@@ -254,20 +254,26 @@ export class SiteCatalogService {
       const descriptions = asLocaleMap(p.descriptions);
       const scaleRaw = Array.isArray(p.scalePresets) ? p.scalePresets : [];
       const scalePresets = scaleRaw
-        .filter((s): s is Record<string, unknown> => !!s && typeof s === "object")
-        .map((s) => {
+        .flatMap((raw) => {
+          if (!raw || typeof raw !== "object" || Array.isArray(raw)) return [];
+          const s = raw as Record<string, unknown>;
           const sn = asLocaleMap(s.names);
-          return {
-            key: typeof s.key === "string" ? s.key : "",
-            name: pickLocale(sn, locale) || (typeof s.key === "string" ? s.key : ""),
-            names: sn,
-            capacity:
-              s.capacity && typeof s.capacity === "object" && !Array.isArray(s.capacity)
-                ? (s.capacity as Record<string, number>)
-                : {},
-          };
-        })
-        .filter((s) => s.key);
+          const key = typeof s.key === "string" ? s.key : "";
+          if (!key) return [];
+          return [
+            {
+              key,
+              name: pickLocale(sn, locale) || key,
+              names: sn,
+              capacity:
+                s.capacity &&
+                typeof s.capacity === "object" &&
+                !Array.isArray(s.capacity)
+                  ? (s.capacity as Record<string, number>)
+                  : {},
+            },
+          ];
+        });
       const prefill =
         p.calcPrefill && typeof p.calcPrefill === "object" && !Array.isArray(p.calcPrefill)
           ? (p.calcPrefill as {
