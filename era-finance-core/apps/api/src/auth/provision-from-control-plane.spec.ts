@@ -1,12 +1,12 @@
 import { UnauthorizedException } from "@nestjs/common";
+import { verifyControlPlaneAccessToken } from "../common/utils/verify-control-plane-jwt";
 import { AuthService } from "./auth.service";
 
 jest.mock("../common/utils/verify-control-plane-jwt", () => ({
   verifyControlPlaneAccessToken: jest.fn(),
 }));
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const { verifyControlPlaneAccessToken } = require("../common/utils/verify-control-plane-jwt");
+const mockedVerify = jest.mocked(verifyControlPlaneAccessToken);
 
 describe("AuthService.provisionFromControlPlane", () => {
   const CP_ORG = "b3f4beh2-d6e2-4d17-9401-b09e59197211";
@@ -90,7 +90,7 @@ describe("AuthService.provisionFromControlPlane", () => {
   });
 
   it("provisions claims.organizationId for a new email (never oldest Finance org)", async () => {
-    verifyControlPlaneAccessToken.mockResolvedValue({
+    mockedVerify.mockResolvedValue({
       sub: "cp-user",
       email: "chingis@era-365.online",
       organizationId: CP_ORG,
@@ -138,7 +138,7 @@ describe("AuthService.provisionFromControlPlane", () => {
   });
 
   it("fails closed when CP org provision throws (no oldest-org fallback)", async () => {
-    verifyControlPlaneAccessToken.mockResolvedValue({
+    mockedVerify.mockResolvedValue({
       sub: "cp-user",
       email: "new@era-365.online",
       organizationId: CP_ORG,
