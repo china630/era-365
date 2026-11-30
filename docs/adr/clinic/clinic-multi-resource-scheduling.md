@@ -6,7 +6,8 @@ Accepted — 2026-07-18
 
 Related: [clinic-procedure-day-ops.md](./clinic-procedure-day-ops.md) · [clinic-scheduling-time-layers.md](./clinic-scheduling-time-layers.md) · [clinic-product-lines-and-presets.md](./clinic-product-lines-and-presets.md) · [sanatorium-vnext.md](./sanatorium-vnext.md) (SV6)
 
-Amended 2026-08-21 — staff calendars stay independent of cabin resource gap.
+Amended 2026-08-21 — staff calendars stay independent of cabin resource gap.  
+Amended 2026-11-30 — optional duty-line **home cabin** binds a posted person to one LOCATION for that SKU; the seat search then takes the free **pair** (person + home cabin), not independent FIFO. Unset home cabin keeps the prior independent pick. See [clinic-staff-duty-roster.md](./clinic-staff-duty-roster.md).
 
 ## Context
 

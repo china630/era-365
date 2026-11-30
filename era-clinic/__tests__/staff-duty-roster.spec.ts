@@ -252,4 +252,74 @@ describe("approve reassigns future staff onto the posted nurse", () => {
     });
     expect(planned[0]?.practitionerId).toBeNull();
   });
+
+  it("returns the home cabin with the chosen person", () => {
+    const planned = planRosterStaffReassignment({
+      slots: [slot("a1", "2026-11-02T06:00:00.000Z")],
+      occupations: [],
+      posts: [
+        {
+          procedureTypeId: "ampli",
+          practitionerId: "n1",
+          homeResourceId: "cabin-1",
+        },
+      ],
+      overrides: [],
+      absent: () => false,
+    });
+    expect(planned[0]).toEqual({
+      allocationId: "a1",
+      practitionerId: "n1",
+      homeResourceId: "cabin-1",
+    });
+  });
+
+  it("skips a person whose home cabin is busy and takes the next free pair", () => {
+    const planned = planRosterStaffReassignment({
+      slots: [slot("a1", "2026-11-02T06:00:00.000Z", "HARD")],
+      occupations: [],
+      posts: [
+        {
+          procedureTypeId: "ampli",
+          practitionerId: "n1",
+          homeResourceId: "cabin-1",
+        },
+        {
+          procedureTypeId: "ampli",
+          practitionerId: "n2",
+          homeResourceId: "cabin-2",
+        },
+      ],
+      overrides: [],
+      absent: () => false,
+      cabinBusy: (resourceId) => resourceId === "cabin-1",
+    });
+    expect(planned[0]).toEqual({
+      allocationId: "a1",
+      practitionerId: "n2",
+      homeResourceId: "cabin-2",
+    });
+  });
+
+  it("uses the monthly home cabin for a day substitute without override home", () => {
+    const planned = planRosterStaffReassignment({
+      slots: [slot("a1", "2026-11-02T06:00:00.000Z")],
+      occupations: [],
+      posts: [
+        {
+          procedureTypeId: "ampli",
+          practitionerId: "n-oct",
+          homeResourceId: "cabin-oct",
+        },
+        {
+          procedureTypeId: "ampli",
+          practitionerId: "n-sub",
+          homeResourceId: "cabin-sub",
+        },
+      ],
+      overrides: [{ procedureTypeId: "ampli", ymd: "2026-11-02", practitionerId: "n-sub" }],
+      absent: () => false,
+    });
+    expect(planned[0]?.homeResourceId).toBe("cabin-sub");
+  });
 });

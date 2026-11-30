@@ -397,3 +397,8 @@ Unified PackageAssign card:
 2. **Card discs:** gray = seated total (package fact + unpaid + paid); blue Paketdən = package **fact** only (not draft goal); red = unpaid extras. Stepper `−/+` remains the editable working total before the next Saxla and stays capped by stay days.
 3. **Audit `package_assign`:** persist full `misses[]` (`procedureCode`, `procedureName`, `ymd`, `reason`, optional staff / hitAttemptCap) plus `missCount`. Bath-only `seatMisses` is not enough for ops forensics.
 4. **Doctor feedback:** map `ANAMNESIS_REQUIRED` / complaint / diagnosis / care-team and `EPISODE_SCOPE` (care-team data scope 404) to clear i18n — not a bare “Episode not found”.
+
+## Amendment 2026-11-30 — after Saxla reload package + paid extras
+
+1. **`refreshBoard`:** after Saxla success (and replace / checkout-morning / partial adjust|package fail), reload package-assign **and** extras-prescribe (paid + unpaid pending) **before** parent `onSaved` (card-summary / plan). Package-only reload left paid rows off the modal table until close-reopen and made steppers look empty while the schedule was correct.
+2. **Open:** clear stale paid/pending from a previous episode; cancel in-flight open loads when the modal closes or `episodeId` changes (`loadExtrasBoard({ alive })` must not apply after cancel).

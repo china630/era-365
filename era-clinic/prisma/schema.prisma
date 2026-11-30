@@ -627,6 +627,7 @@ model Resource {
   procedureOrders      ProcedureOrder[]
   appointments         Appointment[]
   procedureAllocations ProcedureAllocation[]
+  dutyHomeLines        StaffDutyLine[]       @relation("StaffDutyLineHomeResource")
   createdAt            DateTime              @default(now())
 
   @@unique([organizationId, code])
@@ -1701,6 +1702,9 @@ model StaffDutyLine {
   procedureType   ProcedureType   @relation(fields: [procedureTypeId], references: [id], onDelete: Cascade)
   practitionerId  String?         @map("practitioner_id")
   practitioner    Practitioner?   @relation(fields: [practitionerId], references: [id], onDelete: SetNull)
+  /// Optional home LOCATION for this person on this procedure (massage / dual-cabin HARD).
+  homeResourceId  String?         @map("home_resource_id")
+  homeResource    Resource?       @relation("StaffDutyLineHomeResource", fields: [homeResourceId], references: [id], onDelete: SetNull)
   /// Carry this assignment into the next month's draft
   stable          Boolean         @default(false)
   sortOrder       Int             @default(0) @map("sort_order")
@@ -1710,6 +1714,7 @@ model StaffDutyLine {
   /// Several people may cover one procedure (one SKU, many cabins).
   @@unique([rosterId, procedureTypeId, practitionerId])
   @@index([practitionerId])
+  @@index([homeResourceId])
   @@index([organizationId])
   @@map("staff_duty_line")
 }

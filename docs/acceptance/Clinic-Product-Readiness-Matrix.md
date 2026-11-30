@@ -5,6 +5,14 @@
 **Not the same as** [`Clinic-Implementation-Matrix.md`](./Clinic-Implementation-Matrix.md) (= Scaffold BE / AC only).  
 **Not** [`READINESS_MATRIX.md`](../READINESS_MATRIX.md) (engineering API/DELIVERY %).
 
+**Closeout (2026-11-30 staff duty home cabin + Approve reseat + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-38 `/sanatorium/nurse-roster` SCREEN deepen (home cabin chip; Təsdiqlə reseats pair; LOCATION-only pool) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs migrate + clinic image. UAT-SMOKE §17. `era-readiness-matrix` N/A.
+
+**Closeout (2026-11-30 SatAdmin nav IA + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Admin left-nav split + Facility `?tab=` highlight — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
+
+**Closeout (2026-11-30 open-guest list filter chrome):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57/CLI-12 SCREEN deepen (shared Extra tickets ↔ lab/diag filter chrome; dates always on; unpaid hint) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
+
+**Closeout (2026-11-30 after-Saxla board refresh + paid extras):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 stays SCREEN (`refreshBoard` package+extras before parent onSaved; open stale paid clear) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. UAT-SMOKE §6b. `era-readiness-matrix` N/A.
+
 **Closeout (2026-11-27 assign after-Saxla honesty + miss audit + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 stays SCREEN (no preserveGoals; gray=seated / blue=fact; full miss audit; EPISODE_SCOPE/gate i18n on Package + Extras; UAT §6b honesty) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Staging clinic image `24196f4b` (PR #482). UAT-SMOKE §6b. `era-readiness-matrix` N/A.
 
 **Closeout (2026-11-27 unpaid extras same-day orphans + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 stays SCREEN (PROPOSED until seat; same_day unseated unpaid; seat leftover delete; never-seated hard cancel; Plan hides unseated FIXED; Save lock; 504 purge; abandoned mid-seat `PROPOSED` purge; extra-tickets due hides raw `PROPOSED`) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Staging clinic image `24196f4b` (PR #482). UAT-SMOKE §3/§6b. `era-readiness-matrix` N/A.
@@ -292,7 +300,7 @@
 | Ops home / appointments / nurse | `/, /appointments, /nurse, /check-in` | 🟡 (CLI-26 Late + day list/print `/print/nurse-day`; queue=plan / in-cabin=actual clock; cabin busy i18n on nurse + CODE `/check-in`; 2026-10-30 `from`/`to` range, no Həkim, range-neutral KPI copy; analyses and diagnostics are separate home tiles — does not lift Demo/Pilot) |
 | Resource day matrix | `/sanatorium/resources` | 🟡 SCREEN (CLI-26: modal Check-in when `receptionProcedureCheckIn`; busy cabin toast; no bar Köçür/Ləğv et; UAT §4 punched path deepen — not Demo lift) |
 | Patient registry (P-codes, Ad/Soyad/Ata; Open-course badge; room/package on `/sanatorium`) | `/patients` | 🟡 SCREEN (wave UX landed; field UAT open) |
-| Nurse / lab monthly rotation | `/sanatorium/nurse-roster` | ✅ SCREEN (CLI-38 + CLI-38b: dual view + day override) |
+| Nurse / lab monthly rotation | `/sanatorium/nurse-roster` | ✅ SCREEN (CLI-38 + CLI-38b: dual view + day override + home cabin on chip; Approve reseats pair) |
 | МКБ санаторий | `/sanatorium` | 🟡 (2026-10-30 arrival + sort; 2026-11-02 1-click select / 2-click open Guest — list deepen only; not SHOW) |
 | Lab orders (q filter, Name (CODE), cancel ORDERED, repeat confirm) | `/lab-orders?lane=lab` and `?lane=diagnostic` + patient-card **Diagnostics** tab | 🟡 SCREEN (1-click select / 2-click open; lab-tech room filter via episode read; two list lanes (unlinked ECG/US/endoscopy stay on diagnostic); open duplicate of the same code blocked per patient; `AFTER_PAYMENT` services show on the lab lane before pay and stay off the guest blank until settled; reception day sheets at `/reception/nurse-sheets`; same order card; assign modal = package lanes + modality folders + Ödəniləcək; locked auto studies; package and study fulfillment scales sit on the execution-plan chip (İcra planı), not this tab; no Pay on card; Extra tickets hide CLOSED episodes; UAT open — not SHOW) |
 | МКБ карточка пациента | `/patients/[id]` (after contraindications) | 🟡 |

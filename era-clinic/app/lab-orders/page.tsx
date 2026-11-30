@@ -597,19 +597,6 @@ export default function LabOrdersPage() {
                 </option>
               ))}
             </FieldSelect>
-            <FieldSelect
-              label={t("modalityFilter")}
-              preset="select"
-              value={filters.modality}
-              onChange={(e) => patchFilters({ modality: e.target.value })}
-            >
-              <option value="">{tc("all")}</option>
-              {modalities.map((m) => (
-                <option key={m.code} value={m.code}>
-                  {pickL10n(m.title, locale)}
-                </option>
-              ))}
-            </FieldSelect>
             <DatePicker
               label={t("dateFrom")}
               value={filters.dateFrom}
@@ -624,9 +611,35 @@ export default function LabOrdersPage() {
               placeholder={tc("datePlaceholder")}
               openCalendarLabel={tc("openCalendar")}
             />
+            <FieldSelect
+              label={t("modalityFilter")}
+              preset="select"
+              value={filters.modality}
+              onChange={(e) => patchFilters({ modality: e.target.value })}
+            >
+              <option value="">{tc("all")}</option>
+              {modalities.map((m) => (
+                <option key={m.code} value={m.code}>
+                  {pickL10n(m.title, locale)}
+                </option>
+              ))}
+            </FieldSelect>
           </EraListFilterBar>
         }
         table={
+          <>
+            <p className={`px-3 py-2 text-[12px] ${TEXT_MUTED_CLASS}`}>
+              {t.rich("unpaidOnExtraTicketsHint", {
+                link: (chunks) => (
+                  <a
+                    href="/reception/extra-tickets"
+                    className="font-medium text-[#0F766E] underline-offset-2 hover:underline"
+                  >
+                    {chunks}
+                  </a>
+                ),
+              })}
+            </p>
           <table className={DATA_TABLE_CLASS}>
             <thead>
               <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
@@ -785,6 +798,7 @@ export default function LabOrdersPage() {
               )}
             </tbody>
           </table>
+          </>
         }
         footer={
           <ListPaginationFooter

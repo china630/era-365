@@ -94,7 +94,13 @@ export function isAbsentOnYmd(windows: AbsenceWindow[], ymd: string): boolean {
   });
 }
 
-export type DutyCandidate = { id: string; fullName: string; code: string };
+export type DutyCandidate = {
+  id: string;
+  fullName: string;
+  code: string;
+  /** Duty-line home LOCATION when the monthly post (or override) carries one. */
+  homeResourceId?: string | null;
+};
 
 /**
  * Duty resolution for STAFF slots (CLI-38b):
@@ -181,33 +187,62 @@ export type RosterReassignOccupation = {
   staffMode: "HARD" | "SOFT";
 };
 
+export type RosterPost = {
+  procedureTypeId: string;
+  practitionerId: string | null;
+  homeResourceId?: string | null;
+};
+
+export type RosterOverridePost = {
+  procedureTypeId: string;
+  ymd: string;
+  practitionerId: string;
+  homeResourceId?: string | null;
+};
+
 /**
  * On roster approve: future not-started staff slots take a free person from
- * the monthly posts for that procedure (or that day's override). Cabin time
- * stays. HARD skips a person who already overlaps and tries the next post.
- * Past and already-started slots are not in `slots`; pass them as
- * `occupations` so they still block a HARD person.
+ * the monthly posts for that procedure (or that day's override). Time stays.
+ * When the chosen post has a home cabin, the result includes that cabin so
+ * Approve can move LOCATION too (if free). HARD skips a person who already
+ * overlaps; a busy home cabin skips that person the same way.
  */
 export function planRosterStaffReassignment(input: {
   slots: RosterReassignSlot[];
   occupations: RosterReassignOccupation[];
-  posts: Array<{ procedureTypeId: string; practitionerId: string | null }>;
-  overrides: Array<{ procedureTypeId: string; ymd: string; practitionerId: string }>;
+  posts: RosterPost[];
+  overrides: RosterOverridePost[];
   absent: (practitionerId: string, ymd: string) => boolean;
-}): Array<{ allocationId: string; practitionerId: string | null }> {
-  const postByType = new Map<string, string[]>();
+  /** Home cabin busy for this interval (exclude the order being reassigned). */
+  cabinBusy?: (
+    resourceId: string,
+    startsAt: Date,
+    endsAt: Date,
+    staffAllocationId: string,
+  ) => boolean;
+}): Array<{
+  allocationId: string;
+  practitionerId: string | null;
+  homeResourceId: string | null;
+}> {
+  const postByType = new Map<string, RosterPost[]>();
   for (const post of input.posts) {
     if (!post.practitionerId) continue;
     const list = postByType.get(post.procedureTypeId) ?? [];
-    if (!list.includes(post.practitionerId)) list.push(post.practitionerId);
+    if (!list.some((row) => row.practitionerId === post.practitionerId)) list.push(post);
     postByType.set(post.procedureTypeId, list);
   }
   const overrideByKey = new Map(
-    input.overrides.map((row) => [
-      `${row.procedureTypeId}|${row.ymd}`,
-      row.practitionerId,
-    ]),
+    input.overrides.map((row) => [`${row.procedureTypeId}|${row.ymd}`, row]),
   );
+  const homeByPersonType = new Map<string, string | null>();
+  for (const post of input.posts) {
+    if (!post.practitionerId) continue;
+    homeByPersonType.set(
+      `${post.procedureTypeId}|${post.practitionerId}`,
+      post.homeResourceId ?? null,
+    );
+  }
   const busy = input.occupations.map((row) => ({
     practitionerId: row.practitionerId,
     startsAt: row.startsAt,
@@ -218,30 +253,56 @@ export function planRosterStaffReassignment(input: {
       a.startsAt.getTime() - b.startsAt.getTime() ||
       a.allocationId.localeCompare(b.allocationId),
   );
-  const updates: Array<{ allocationId: string; practitionerId: string | null }> = [];
+  const updates: Array<{
+    allocationId: string;
+    practitionerId: string | null;
+    homeResourceId: string | null;
+  }> = [];
   for (const slot of slots) {
-    const overrideId = overrideByKey.get(`${slot.procedureTypeId}|${slot.ymd}`);
-    const candidates = overrideId
-      ? [overrideId]
+    const override = overrideByKey.get(`${slot.procedureTypeId}|${slot.ymd}`);
+    const candidates: RosterPost[] = override
+      ? [
+          {
+            procedureTypeId: slot.procedureTypeId,
+            practitionerId: override.practitionerId,
+            homeResourceId:
+              override.homeResourceId ??
+              homeByPersonType.get(
+                `${slot.procedureTypeId}|${override.practitionerId}`,
+              ) ??
+              null,
+          },
+        ]
       : (postByType.get(slot.procedureTypeId) ?? []);
     let target: string | null = null;
+    let homeResourceId: string | null = null;
     for (const candidate of candidates) {
-      if (input.absent(candidate, slot.ymd)) continue;
+      const personId = candidate.practitionerId;
+      if (!personId) continue;
+      if (input.absent(personId, slot.ymd)) continue;
       if (
         slot.staffMode === "HARD" &&
         busy.some(
           (row) =>
-            row.practitionerId === candidate &&
+            row.practitionerId === personId &&
             row.startsAt < slot.endsAt &&
             row.endsAt > slot.startsAt,
         )
       ) {
         continue;
       }
-      target = candidate;
+      const home = candidate.homeResourceId ?? null;
+      if (
+        home &&
+        input.cabinBusy?.(home, slot.startsAt, slot.endsAt, slot.allocationId)
+      ) {
+        continue;
+      }
+      target = personId;
+      homeResourceId = home;
       break;
     }
-    updates.push({ allocationId: slot.allocationId, practitionerId: target });
+    updates.push({ allocationId: slot.allocationId, practitionerId: target, homeResourceId });
     if (target) {
       busy.push({
         practitionerId: target,
