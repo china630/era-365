@@ -5,7 +5,7 @@
 **Not the same as** [`Clinic-Implementation-Matrix.md`](./Clinic-Implementation-Matrix.md) (= Scaffold BE / AC only).  
 **Not** [`READINESS_MATRIX.md`](../READINESS_MATRIX.md) (engineering API/DELIVERY %).
 
-**Closeout (2026-11-30 staff duty home cabin + Approve reseat + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-38 `/sanatorium/nurse-roster` SCREEN deepen (home cabin chip; Təsdiqlə reseats pair; LOCATION-only pool) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs migrate + clinic image. UAT-SMOKE §17. `era-readiness-matrix` N/A.
+**Closeout (2026-11-30 staff duty home cabin + Approve reseat + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-38 `/sanatorium/nurse-roster` SCREEN deepen (home cabin chip; Təsdiqlə reseats pair; LOCATION-only pool) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Staging clinic image `f15f008` (PR #491). UAT-SMOKE §17. `era-readiness-matrix` N/A.
 
 **Closeout (2026-11-30 SatAdmin nav IA + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Admin left-nav split + Facility `?tab=` highlight — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
 
