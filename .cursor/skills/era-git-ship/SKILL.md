@@ -57,7 +57,7 @@ Always read [quality-gates](../quality-gates/SKILL.md) before any `git push`.
 
 `packages/`, a lockfile, `.github/workflows/`, or `docker/` forces the full CI matrix even without `ci-full`. A second CI on `push` to `dev` uses the same stubs. The comment in `ci.yml` says why that push run exists when more than one person commits.
 
-**CI/CD pause** (`scripts/ci-cd-pause.mjs`): `era-logistics`, `era-construction`, `era-crm`, `era-auto-service`, `era-wholesale`, `era-bank`, `era-bank-dbo`. Both **шип** and **шип + пуш** still commit those trees. They do not run in local `ship:prepush`, CI (`ci-full` does not override), GHCR, or droplet deploy. `era-bank-core` stays on the normal path. The CI job name stays as a green stub so branch protection still sees `satellite (era-…)`.
+**CI/CD pause** (`scripts/ci-cd-pause.mjs`): `era-logistics`, `era-construction`, `era-auto-service`, `era-wholesale`, `era-bank`, `era-bank-dbo`. Both **шип** and **шип + пуш** still commit those trees. They do not run in local `ship:prepush`, CI (`ci-full` does not override), GHCR, or droplet deploy. `era-crm` is **not** paused (unpaused so staging gets CRM images). `era-bank-core` stays on the normal path. The CI job name stays as a green stub so branch protection still sees `satellite (era-…)`.
 
 ## Local ship gates (before push)
 
