@@ -1079,10 +1079,18 @@ export async function loadStaffByDayForScan(
     for (const ymd of ymds) {
       const yearMonth = ymd.slice(0, 7);
       const roster = rosters.find((row) => row.yearMonth === yearMonth) ?? null;
-      const postedList = (roster?.lines ?? [])
-        .filter((line) => line.procedureTypeId === typeId && line.practitioner?.active)
-        .map((line) => line.practitioner!)
-        .map((person) => ({ id: person.id, code: person.code, fullName: person.fullName }));
+      const postedRows = (roster?.lines ?? []).filter(
+        (line) => line.procedureTypeId === typeId && line.practitioner?.active,
+      );
+      const homeByPerson = new Map(
+        postedRows.map((line) => [line.practitioner!.id, line.homeResourceId ?? null]),
+      );
+      const postedList = postedRows.map((line) => ({
+        id: line.practitioner!.id,
+        code: line.practitioner!.code,
+        fullName: line.practitioner!.fullName,
+        homeResourceId: homeByPerson.get(line.practitioner!.id) ?? null,
+      }));
       const absentIds = postedList
         .filter(
           (person) =>
@@ -1094,7 +1102,12 @@ export async function loadStaffByDayForScan(
         (row) => row.procedureTypeId === typeId && bakuDateKey(row.dutyDate) === ymd && row.practitioner?.active,
       );
       const dayOverride = ov?.practitioner
-        ? { id: ov.practitioner.id, code: ov.practitioner.code, fullName: ov.practitioner.fullName }
+        ? {
+            id: ov.practitioner.id,
+            code: ov.practitioner.code,
+            fullName: ov.practitioner.fullName,
+            homeResourceId: homeByPerson.get(ov.practitioner.id) ?? null,
+          }
         : null;
       const people = resolveDutyCandidates({
         rosterStatus: roster?.status ?? null,
@@ -1106,7 +1119,10 @@ export async function loadStaffByDayForScan(
         skilled,
         dayOverridePractitionerId: dayOverride?.id ?? null,
         dayOverride,
-      });
+      }).map((person) => ({
+        ...person,
+        homeResourceId: person.homeResourceId ?? homeByPerson.get(person.id) ?? null,
+      }));
       out.set(`${typeId}|${ymd}`, people);
     }
   }

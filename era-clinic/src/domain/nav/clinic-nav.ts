@@ -16,7 +16,6 @@ import {
   FileInput,
   GitBranch,
   Users,
-  Database,
   BookOpen,
   Building2,
   PersonStanding,
@@ -51,7 +50,9 @@ export type ClinicNavGroupId =
   | "clinical"
   | "reports"
   | "setup:catalogs"
+  | "setup:facility"
   | "setup:rules"
+  | "setup:templates"
   | "platform"
   | "mod:sanatorium"
   | "mod:inpatient"
@@ -91,9 +92,11 @@ const GROUP_ORDER: ClinicNavGroupId[] = [
   "mod:sanatorium",
   "mod:inpatient",
   "mod:wellness",
-  "setup:catalogs",
   "reports",
+  "setup:catalogs",
+  "setup:facility",
   "setup:rules",
+  "setup:templates",
   "platform",
 ];
 
@@ -120,7 +123,9 @@ const GROUP_META: Record<
     modulePreset: CLINIC_PRESET.WELLNESS,
   },
   "setup:catalogs": { titleKey: "sectionCatalogs", icon: BookOpen },
+  "setup:facility": { titleKey: "sectionFacility", icon: Building2 },
   "setup:rules": { titleKey: "sectionRules", icon: Wrench },
+  "setup:templates": { titleKey: "sectionTemplates", icon: ScrollText },
   platform: { titleKey: "sectionPlatform", icon: Shield },
 };
 
@@ -360,7 +365,7 @@ export const CLINIC_NAV: ClinicNavEntry[] = [
     preset: [CLINIC_PRESET.INPATIENT_DAY],
   },
 
-  // Setup — Catalogs (admin/owner)
+  // Setup — Catalogs (what ops pick: prices, packages, taxonomies)
   {
     href: "/admin/catalog",
     labelKey: "catalog",
@@ -390,13 +395,6 @@ export const CLINIC_NAV: ClinicNavEntry[] = [
     permission: CLINIC_PERMISSION.SCREEN_ADMIN_ICD_FAVORITES,
   },
   {
-    href: "/admin/note-templates",
-    labelKey: "noteTemplates",
-    icon: BookOpen,
-    group: "setup:catalogs",
-    permission: CLINIC_PERMISSION.SCREEN_ADMIN_NOTE_TEMPLATES,
-  },
-  {
     href: "/admin/diet-tables",
     labelKey: "dietTables",
     icon: Package,
@@ -421,44 +419,6 @@ export const CLINIC_NAV: ClinicNavEntry[] = [
     preset: [CLINIC_PRESET.SANATORIUM_CLINICAL],
   },
   {
-    href: "/admin/import",
-    labelKey: "cutoverImport",
-    icon: FileInput,
-    group: "setup:catalogs",
-    permission: CLINIC_PERMISSION.SCREEN_ADMIN_IMPORT,
-    preset: [CLINIC_PRESET.SANATORIUM_CLINICAL],
-  },
-
-  // Setup — Rules & data (admin/owner)
-  {
-    href: "/admin/procedure-rules",
-    labelKey: "procedureRules",
-    icon: GitBranch,
-    group: "setup:rules",
-    permission: CLINIC_PERMISSION.SCREEN_ADMIN_PROCEDURE_RULES,
-    preset: [CLINIC_PRESET.SANATORIUM_CLINICAL],
-  },
-  {
-    href: "/admin/lis-profiles",
-    labelKey: "lisProfiles",
-    icon: FileInput,
-    group: "setup:rules",
-    permission: CLINIC_PERMISSION.SCREEN_ADMIN_LIS_PROFILES,
-  },
-  {
-    href: "/admin/master-data",
-    labelKey: "masterData",
-    icon: Database,
-    group: "setup:rules",
-    anyPermission: [
-      CLINIC_PERMISSION.SCREEN_ADMIN_PRACTITIONERS,
-      CLINIC_PERMISSION.SCREEN_ADMIN_ROOMS,
-      CLINIC_PERMISSION.SCREEN_ADMIN_RESOURCES,
-      CLINIC_PERMISSION.SCREEN_ADMIN_PROCEDURE_TYPES,
-      CLINIC_PERMISSION.SCREEN_ADMIN_CATALOG_FAVORITES,
-    ],
-  },
-  {
     href: "/admin/lookups",
     labelKey: "lookups",
     icon: PersonStanding,
@@ -472,6 +432,79 @@ export const CLINIC_NAV: ClinicNavEntry[] = [
     icon: MapPin,
     group: "setup:catalogs",
     permission: CLINIC_PERMISSION.SCREEN_ADMIN_PHYSIO_SITES,
+    preset: [CLINIC_PRESET.SANATORIUM_CLINICAL],
+  },
+
+  // Setup — Facility & staff (four links into master-data tabs)
+  {
+    href: "/admin/master-data",
+    labelKey: "practitioners",
+    icon: UserRound,
+    group: "setup:facility",
+    permission: CLINIC_PERMISSION.SCREEN_ADMIN_PRACTITIONERS,
+  },
+  {
+    href: "/admin/master-data?tab=rooms",
+    labelKey: "rooms",
+    icon: Building2,
+    group: "setup:facility",
+    permission: CLINIC_PERMISSION.SCREEN_ADMIN_ROOMS,
+  },
+  {
+    href: "/admin/master-data?tab=resources",
+    labelKey: "resources",
+    icon: Grid3x3,
+    group: "setup:facility",
+    permission: CLINIC_PERMISSION.SCREEN_ADMIN_RESOURCES,
+  },
+  {
+    href: "/admin/master-data?tab=procedureTypes",
+    labelKey: "procedureTypes",
+    icon: Stethoscope,
+    group: "setup:facility",
+    permission: CLINIC_PERMISSION.SCREEN_ADMIN_PROCEDURE_TYPES,
+  },
+
+  // Setup — Rules (planner / calendar behaviour)
+  {
+    href: "/admin/procedure-rules",
+    labelKey: "procedureRules",
+    icon: GitBranch,
+    group: "setup:rules",
+    permission: CLINIC_PERMISSION.SCREEN_ADMIN_PROCEDURE_RULES,
+    preset: [CLINIC_PRESET.SANATORIUM_CLINICAL],
+  },
+  {
+    href: "/admin/working-hours",
+    labelKey: "workingHours",
+    icon: Clock,
+    group: "setup:rules",
+    permission: CLINIC_PERMISSION.SCREEN_ADMIN_WORKING_HOURS,
+  },
+
+  // Setup — Templates (blanks / protocols)
+  {
+    href: "/admin/note-templates",
+    labelKey: "noteTemplates",
+    icon: BookOpen,
+    group: "setup:templates",
+    permission: CLINIC_PERMISSION.SCREEN_ADMIN_NOTE_TEMPLATES,
+  },
+  {
+    href: "/admin/lis-profiles",
+    labelKey: "lisProfiles",
+    icon: FileInput,
+    group: "setup:templates",
+    permission: CLINIC_PERMISSION.SCREEN_ADMIN_LIS_PROFILES,
+  },
+
+  // Platform
+  {
+    href: "/admin/import",
+    labelKey: "cutoverImport",
+    icon: FileInput,
+    group: "platform",
+    permission: CLINIC_PERMISSION.SCREEN_ADMIN_IMPORT,
     preset: [CLINIC_PRESET.SANATORIUM_CLINICAL],
   },
   {
@@ -501,13 +534,6 @@ export const CLINIC_NAV: ClinicNavEntry[] = [
     icon: Settings,
     group: "platform",
     permission: CLINIC_PERMISSION.SCREEN_ADMIN_SETTINGS,
-  },
-  {
-    href: "/admin/working-hours",
-    labelKey: "workingHours",
-    icon: Clock,
-    group: "platform",
-    permission: CLINIC_PERMISSION.SCREEN_ADMIN_WORKING_HOURS,
   },
   {
     labelKey: "accounts",

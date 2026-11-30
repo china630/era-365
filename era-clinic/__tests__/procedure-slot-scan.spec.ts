@@ -305,6 +305,81 @@ describe("evaluateCandidateSlot", () => {
     expect(verdict.ok).toBe(true);
   });
 
+  it("seats only the duty home cabin for a posted person", () => {
+    const dual = {
+      ...order(),
+      resources: [
+        { id: "cabin-1", capacity: 1, role: "LOCATION" as const },
+        { id: "cabin-2", capacity: 1, role: "LOCATION" as const },
+      ],
+    };
+    const verdict = evaluateCandidateSlot({
+      ...slot,
+      order: dual,
+      staffByTypeAndYmd: new Map([
+        [
+          "type-1|2026-10-16",
+          [{ id: "nurse-1", fullName: "A", code: "N1", homeResourceId: "cabin-2" }],
+        ],
+      ]),
+      allocations: [
+        {
+          role: "LOCATION",
+          resourceId: "cabin-1",
+          practitionerId: null,
+          startsAt: slot.slotStart,
+          endsAt: slot.slotEnd,
+          procedureOrderId: "other",
+          resourceGapMinutes: 0,
+        },
+      ],
+    });
+    expect(verdict.ok).toBe(true);
+    if (verdict.ok) {
+      expect(verdict.staff.id).toBe("nurse-1");
+      expect(verdict.resource.id).toBe("cabin-2");
+    }
+  });
+
+  it("skips a person whose home cabin is busy and takes the next free pair", () => {
+    const dual = {
+      ...order(),
+      resources: [
+        { id: "cabin-1", capacity: 1, role: "LOCATION" as const },
+        { id: "cabin-2", capacity: 1, role: "LOCATION" as const },
+      ],
+    };
+    const verdict = evaluateCandidateSlot({
+      ...slot,
+      order: dual,
+      staffByTypeAndYmd: new Map([
+        [
+          "type-1|2026-10-16",
+          [
+            { id: "nurse-1", fullName: "A", code: "N1", homeResourceId: "cabin-1" },
+            { id: "nurse-2", fullName: "B", code: "N2", homeResourceId: "cabin-2" },
+          ],
+        ],
+      ]),
+      allocations: [
+        {
+          role: "LOCATION",
+          resourceId: "cabin-1",
+          practitionerId: null,
+          startsAt: slot.slotStart,
+          endsAt: slot.slotEnd,
+          procedureOrderId: "other",
+          resourceGapMinutes: 0,
+        },
+      ],
+    });
+    expect(verdict.ok).toBe(true);
+    if (verdict.ok) {
+      expect(verdict.staff.id).toBe("nurse-2");
+      expect(verdict.resource.id).toBe("cabin-2");
+    }
+  });
+
   it("reports day_full, not no_staff, when the package day is already full", () => {
     const bath = {
       ...order(),

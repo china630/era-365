@@ -567,8 +567,92 @@ export function PackageAssignModal({
     return nextAssigned;
   }, [episodeId, locale, tPhysio]);
 
+  /** Paid + unpaid extras board — not included in package-assign GET. */
+  const loadExtrasBoard = useCallback(async (opts?: { alive?: () => boolean }) => {
+    const alive = opts?.alive;
+    try {
+      const extraRes = await fetch(
+        `/api/sanatorium/episodes/${episodeId}/extras-prescribe`,
+      );
+      if (alive && !alive()) return;
+      if (!extraRes.ok) return;
+      const data = await extraRes.json();
+      if (alive && !alive()) return;
+      const payload = data.data ?? data;
+      if (payload.prices && typeof payload.prices === "object") {
+        setExtraPrices(payload.prices as Record<string, number>);
+      }
+      const pending = (Array.isArray(payload.items) ? payload.items : []).filter(
+        (row: { kind?: string }) => row.kind !== "lab",
+      );
+      setExtraPending(
+        pending.map(
+          (row: {
+            id: string;
+            procedureCode?: string;
+            procedureName?: string;
+            amountNet?: number;
+            kind?: "procedure" | "lab" | "visit";
+            regimeKey?: string;
+            scheduledAt?: string;
+            physioFields?: Record<string, unknown> | null;
+            siteIds?: string[];
+            siteApplyMode?: "TURN" | "TOGETHER" | null;
+            siteLaterality?: Record<string, "LEFT" | "RIGHT" | "BOTH" | null>;
+          }) => ({
+            id: row.id,
+            procedureCode: row.procedureCode || "",
+            procedureName: row.procedureName || row.id,
+            amountNet: Number(row.amountNet || 0),
+            kind: row.kind === "lab" || row.kind === "visit" ? row.kind : "procedure",
+            regimeKey: row.regimeKey ?? "",
+            scheduledAt: row.scheduledAt,
+            physioFields: row.physioFields ?? null,
+            siteIds: row.siteIds,
+            siteApplyMode: row.siteApplyMode ?? null,
+            siteLaterality: row.siteLaterality,
+          }),
+        ),
+      );
+      const paid = Array.isArray(payload.paid) ? payload.paid : [];
+      setPaidExtras(
+        paid.map(
+          (row: {
+            id: string;
+            procedureCode?: string;
+            procedureName?: string;
+            amountNet?: number;
+            regimeKey?: string;
+            physioFields?: Record<string, unknown> | null;
+            siteIds?: string[];
+            siteApplyMode?: "TURN" | "TOGETHER" | null;
+            siteLaterality?: Record<string, "LEFT" | "RIGHT" | "BOTH" | null>;
+          }) => ({
+            id: row.id,
+            procedureCode: row.procedureCode || "",
+            procedureName: row.procedureName || row.id,
+            amountNet: Number(row.amountNet || 0),
+            regimeKey: row.regimeKey ?? "",
+            physioFields: row.physioFields ?? null,
+            siteIds: row.siteIds,
+            siteApplyMode: row.siteApplyMode ?? null,
+            siteLaterality: row.siteLaterality,
+          }),
+        ),
+      );
+    } catch {
+      /* optional board */
+    }
+  }, [episodeId]);
+
+  const refreshBoard = useCallback(async () => {
+    await Promise.all([load(), loadExtrasBoard()]);
+  }, [load, loadExtrasBoard]);
+
   const loadRef = useRef(load);
   loadRef.current = load;
+  const loadExtrasBoardRef = useRef(loadExtrasBoard);
+  loadExtrasBoardRef.current = loadExtrasBoard;
   const localeRef = useRef(locale);
   localeRef.current = locale;
   useEffect(() => {
@@ -608,91 +692,35 @@ export function PackageAssignModal({
     setReplaceReason("");
     setReplacePhysio(EMPTY_PHYSIO);
     setReplaceBatchId(null);
+    // Drop previous episode's paid/pending until this open's fetch lands.
+    setExtraPending([]);
+    setPaidExtras([]);
+    let cancelled = false;
     void (async () => {
       await fetch(`/api/sanatorium/episodes/${episodeId}/package-assign`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ releaseUnseated: true, lines: [] }),
       }).catch(() => undefined);
-      await loadRef.current();
+      if (cancelled) return;
+      await Promise.all([
+        loadRef.current(),
+        loadExtrasBoardRef.current({ alive: () => !cancelled }),
+      ]);
     })();
     void (async () => {
       try {
-        const [catRes, typesRes, extraRes] = await Promise.all([
+        const [catRes, typesRes] = await Promise.all([
           fetch("/api/physio-catalog"),
           fetch(`/api/procedure-types?locale=${encodeURIComponent(localeRef.current)}`),
-          fetch(`/api/sanatorium/episodes/${episodeId}/extras-prescribe`),
         ]);
+        if (cancelled) return;
         if (catRes.ok) {
           const data = await catRes.json();
           setCatalog((data.sites ?? data.data?.sites ?? []) as PhysioCatalogSite[]);
           setPrograms((data.programs ?? data.data?.programs ?? []) as PhysioCatalogListItem[]);
           setSubstances(
             (data.substances ?? data.data?.substances ?? []) as PhysioCatalogListItem[],
-          );
-        }
-        if (extraRes.ok) {
-          const data = await extraRes.json();
-          const payload = data.data ?? data;
-          setExtraPrices(payload.prices ?? {});
-          const pending = (Array.isArray(payload.items) ? payload.items : []).filter(
-            (row: { kind?: string }) => row.kind !== "lab",
-          );
-          setExtraPendingCut({});
-          setExtraPending(
-            pending.map(
-              (row: {
-                id: string;
-                procedureCode?: string;
-                procedureName?: string;
-                amountNet?: number;
-                kind?: "procedure" | "lab" | "visit";
-                regimeKey?: string;
-                scheduledAt?: string;
-                physioFields?: Record<string, unknown> | null;
-                siteIds?: string[];
-                siteApplyMode?: "TURN" | "TOGETHER" | null;
-                siteLaterality?: Record<string, "LEFT" | "RIGHT" | "BOTH" | null>;
-              }) => ({
-                id: row.id,
-                procedureCode: row.procedureCode || "",
-                procedureName: row.procedureName || row.id,
-                amountNet: Number(row.amountNet || 0),
-                kind: row.kind === "lab" || row.kind === "visit" ? row.kind : "procedure",
-                regimeKey: row.regimeKey ?? "",
-                scheduledAt: row.scheduledAt,
-                physioFields: row.physioFields ?? null,
-                siteIds: row.siteIds,
-                siteApplyMode: row.siteApplyMode ?? null,
-                siteLaterality: row.siteLaterality,
-              }),
-            ),
-          );
-          const paid = Array.isArray(payload.paid) ? payload.paid : [];
-          setPaidExtras(
-            paid.map(
-              (row: {
-                id: string;
-                procedureCode?: string;
-                procedureName?: string;
-                amountNet?: number;
-                regimeKey?: string;
-                physioFields?: Record<string, unknown> | null;
-                siteIds?: string[];
-                siteApplyMode?: "TURN" | "TOGETHER" | null;
-                siteLaterality?: Record<string, "LEFT" | "RIGHT" | "BOTH" | null>;
-              }) => ({
-                id: row.id,
-                procedureCode: row.procedureCode || "",
-                procedureName: row.procedureName || row.id,
-                amountNet: Number(row.amountNet || 0),
-                regimeKey: row.regimeKey ?? "",
-                physioFields: row.physioFields ?? null,
-                siteIds: row.siteIds,
-                siteApplyMode: row.siteApplyMode ?? null,
-                siteLaterality: row.siteLaterality,
-              }),
-            ),
           );
         }
         if (typesRes.ok) {
@@ -719,6 +747,9 @@ export function PackageAssignModal({
         /* optional catalogs */
       }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, [open, episodeId]);
 
   const formName = useMemo(() => {
@@ -1606,6 +1637,9 @@ export function PackageAssignModal({
         if (!res.ok) {
           const d = await res.json().catch(() => ({}));
           showApiError({ error: assignSaveMessage(d) }, tc("failed"));
+          // Prior adjust rows in this Saxla may already have landed.
+          await refreshBoard();
+          onSaved();
           return;
         }
       }
@@ -1634,6 +1668,9 @@ export function PackageAssignModal({
         const d = await res.json().catch(() => ({}));
         if (!res.ok) {
           showApiError({ error: assignSaveMessage(d) }, tc("saveFailed"));
+          // Cuts above may already be applied — sync board before bail.
+          await refreshBoard();
+          onSaved();
           return;
         }
         packageOk = true;
@@ -1712,7 +1749,7 @@ export function PackageAssignModal({
             setLaneTarget({});
             clearPackageAssignDraft(episodeId);
           }
-          await load();
+          await refreshBoard();
           onSaved();
           showApiError(
             {
@@ -1737,6 +1774,8 @@ export function PackageAssignModal({
         publishAssignOutcome(outcomeRequested, outcomeMisses);
       }
       // After Saxla: board only — do not re-inflate goals/draft for unseated misses.
+      // Refresh package + paid/pending extras BEFORE parent onSaved (avoids empty
+      // paid rows / stepper drop until modal close-reopen).
       setStartOpen(false);
       setDraft([]);
       setExtraDraft([]);
@@ -1746,8 +1785,8 @@ export function PackageAssignModal({
       setLaneTarget({});
       clearPackageAssignDraft(episodeId);
       closeForm();
+      await refreshBoard();
       onSaved();
-      await load();
       if (pendingCheckout) {
         setCheckoutAsk(pendingCheckout);
       }
@@ -2086,14 +2125,14 @@ export function PackageAssignModal({
       const assignBody = await assignRes.json().catch(() => ({}));
       if (!assignRes.ok) {
         showApiError({ error: assignSaveMessage(assignBody) }, tc("failed"));
-        await load();
+        await refreshBoard();
         onSaved();
         return;
       }
       setReplaceOpen(false);
       setReplaceReason("");
       setReplacePhysio(EMPTY_PHYSIO);
-      await load();
+      await refreshBoard();
       onSaved();
     } finally {
       setBusy(false);
@@ -3217,7 +3256,7 @@ export function PackageAssignModal({
             });
           }
         }
-        await load();
+        await refreshBoard();
         onSaved();
       } catch {
         showApiError({ error: tc("saveFailed") });

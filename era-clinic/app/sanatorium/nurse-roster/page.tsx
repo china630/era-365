@@ -34,6 +34,8 @@ import {
 
 type Warning = { kind: string; from: string; to: string; note: string | null };
 
+type CabinOption = { id: string; code: string; name: string };
+
 type Line = {
   id: string;
   procedureTypeId: string;
@@ -41,6 +43,9 @@ type Line = {
   procedureName: string;
   practitionerId: string | null;
   practitionerName: string | null;
+  homeResourceId: string | null;
+  homeResourceCode?: string | null;
+  homeResourceName?: string | null;
   stable: boolean;
   note: string | null;
   warnings: Warning[];
@@ -123,6 +128,7 @@ type RosterView = {
     copiedFromYearMonth: string | null;
   };
   lines: Line[];
+  cabinsByProcedureTypeId?: Record<string, CabinOption[]>;
   staff: StaffRow[];
   absences: Absence[];
   dayOverrides: DayOverride[];
@@ -342,6 +348,9 @@ export default function NurseRosterPage() {
           id: `new-${procedureTypeId}-${practitionerId}`,
           practitionerId,
           practitionerName: personName(practitionerId),
+          homeResourceId: null,
+          homeResourceCode: null,
+          homeResourceName: null,
           warnings: [],
         },
       ];
@@ -363,10 +372,64 @@ export default function NurseRosterPage() {
           id: `empty-${procedureTypeId}`,
           practitionerId: null,
           practitionerName: null,
+          homeResourceId: null,
+          homeResourceCode: null,
+          homeResourceName: null,
           warnings: [],
         },
       ];
     });
+  }
+
+  function setHomeCabin(
+    procedureTypeId: string,
+    practitionerId: string,
+    homeResourceId: string | null,
+  ) {
+    const cabin = homeResourceId
+      ? (view?.cabinsByProcedureTypeId?.[procedureTypeId] ?? []).find(
+          (row) => row.id === homeResourceId,
+        )
+      : null;
+    setLines((prev) =>
+      prev.map((line) =>
+        line.procedureTypeId === procedureTypeId && line.practitionerId === practitionerId
+          ? {
+              ...line,
+              homeResourceId,
+              homeResourceCode: cabin?.code ?? null,
+              homeResourceName: cabin?.name ?? null,
+            }
+          : line,
+      ),
+    );
+  }
+
+  function cabinOptionsFor(
+    procedureTypeId: string,
+    practitionerId: string | null,
+  ): Array<{ value: string; label: string }> {
+    const pool = view?.cabinsByProcedureTypeId?.[procedureTypeId] ?? [];
+    const taken = new Set(
+      lines
+        .filter(
+          (line) =>
+            line.procedureTypeId === procedureTypeId &&
+            line.practitionerId &&
+            line.practitionerId !== practitionerId &&
+            line.homeResourceId,
+        )
+        .map((line) => line.homeResourceId as string),
+    );
+    return [
+      { value: "", label: t("homeCabinNone") },
+      ...pool
+        .filter((row) => !taken.has(row.id))
+        .map((row) => ({
+          value: row.id,
+          label: row.code || row.name,
+        })),
+    ];
   }
 
   function setNurseProcedures(practitionerId: string, procedureTypeIds: string[]) {
@@ -396,6 +459,9 @@ export default function NurseRosterPage() {
           id: `new-${procedureTypeId}-${practitionerId}`,
           practitionerId,
           practitionerName: personName(practitionerId),
+          homeResourceId: null,
+          homeResourceCode: null,
+          homeResourceName: null,
           warnings: [],
         });
       }
@@ -409,6 +475,9 @@ export default function NurseRosterPage() {
           id: `empty-${line.procedureTypeId}`,
           practitionerId: null,
           practitionerName: null,
+          homeResourceId: null,
+          homeResourceCode: null,
+          homeResourceName: null,
           warnings: [],
         });
       }
@@ -447,6 +516,7 @@ export default function NurseRosterPage() {
           lines: lines.map((l) => ({
             procedureTypeId: l.procedureTypeId,
             practitionerId: l.practitionerId,
+            homeResourceId: l.homeResourceId,
             stable: l.stable,
             note: l.note,
           })),
@@ -735,14 +805,37 @@ export default function NurseRosterPage() {
                             const noSkill =
                               staff &&
                               !staff.skillProcedureTypeIds.includes(line.procedureTypeId);
+                            const cabinPool =
+                              view?.cabinsByProcedureTypeId?.[line.procedureTypeId] ?? [];
                             return (
                               <li key={person.practitionerId}>
                                 <span
-                                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] ${
+                                  className={`inline-flex min-h-9 flex-wrap items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] ${
                                     noSkill ? "border-red-300" : "border-slate-300"
                                   }`}
                                 >
                                   {person.practitionerName ?? person.practitionerId}
+                                  {cabinPool.length > 0 ? (
+                                    <span className="min-w-[7.5rem]">
+                                      <CatalogField
+                                        kind="CLOSED_SMALL"
+                                        label=""
+                                        value={person.homeResourceId ?? ""}
+                                        onChange={(v) =>
+                                          setHomeCabin(
+                                            line.procedureTypeId,
+                                            person.practitionerId!,
+                                            String(v ?? "") || null,
+                                          )
+                                        }
+                                        options={cabinOptionsFor(
+                                          line.procedureTypeId,
+                                          person.practitionerId,
+                                        )}
+                                        emptyLabel={t("homeCabin")}
+                                      />
+                                    </span>
+                                  ) : null}
                                   <button
                                     type="button"
                                     className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#7F8C8D]"
@@ -905,12 +998,29 @@ export default function NurseRosterPage() {
                             const line = lines.find((item) => item.procedureTypeId === id);
                             return line ? procedureMatches(line) : true;
                           }).map((id) => {
-                            const line = lines.find((l) => l.procedureTypeId === id);
+                            const line = lines.find(
+                              (l) => l.procedureTypeId === id && l.practitionerId === s.id,
+                            );
                             const overs = dayOverrides.filter((o) => o.procedureTypeId === id);
+                            const cabinPool = view?.cabinsByProcedureTypeId?.[id] ?? [];
                             return (
                               <li key={id} className="text-[13px]">
-                                <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-300 px-3 py-1.5">
+                                <span className="inline-flex min-h-9 flex-wrap items-center gap-1.5 rounded-full border border-slate-300 px-3 py-1.5">
                                   {line?.procedureName ?? id}
+                                  {cabinPool.length > 0 ? (
+                                    <span className="min-w-[7.5rem]">
+                                      <CatalogField
+                                        kind="CLOSED_SMALL"
+                                        label=""
+                                        value={line?.homeResourceId ?? ""}
+                                        onChange={(v) =>
+                                          setHomeCabin(id, s.id, String(v ?? "") || null)
+                                        }
+                                        options={cabinOptionsFor(id, s.id)}
+                                        emptyLabel={t("homeCabin")}
+                                      />
+                                    </span>
+                                  ) : null}
                                   <button
                                     type="button"
                                     className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#7F8C8D]"

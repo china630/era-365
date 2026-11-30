@@ -25,6 +25,14 @@ const saveSchema = z.object({
     z.object({
       procedureTypeId: z.string().min(1),
       practitionerId: z.string().nullable().optional(),
+      homeResourceId: z
+        .union([z.string(), z.null()])
+        .optional()
+        .transform((value) => {
+          if (value === undefined) return undefined;
+          const trimmed = value?.trim();
+          return trimmed ? trimmed : null;
+        }),
       stable: z.boolean().optional(),
       note: z.string().max(200).nullable().optional(),
     }),

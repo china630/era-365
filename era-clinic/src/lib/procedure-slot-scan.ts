@@ -62,7 +62,13 @@ export function nextSearchStart(now: Date, dayStartHour: number, dayEndHour: num
   return parseBakuDateTime(ymd, `${String(next).padStart(2, "0")}:00`);
 }
 
-export type ScanStaff = { id: string; fullName: string; code: string };
+export type ScanStaff = {
+  id: string;
+  fullName: string;
+  code: string;
+  /** Duty-line home LOCATION; when set, only this cabin pairs with the person. */
+  homeResourceId?: string | null;
+};
 
 export type ScanResource = {
   id: string;
@@ -407,32 +413,75 @@ export function nextCabinGridTime(
   return earliest;
 }
 
-function pickStaff(
+function cabinFree(
+  allocs: ScanAllocation[],
+  resource: ScanResource,
+  startsAt: Date,
+  endsAt: Date,
+  orderId: string,
+  byResource?: Map<string, ScanAllocation[]>,
+): boolean {
+  return (
+    resourceUsed(
+      byResource?.get(resource.id) ?? allocs,
+      resource.id,
+      startsAt,
+      endsAt,
+      orderId,
+    ) < resource.capacity
+  );
+}
+
+/**
+ * Seat as a pair when the person has a home cabin; otherwise staff then first free cabin.
+ * HARD exclusivity and home-cabin occupancy are both checked (cross-SKU busy nurse).
+ */
+function pickStaffAndResource(
   people: ScanStaff[],
+  cabinCandidates: ScanResource[],
   allocs: ScanAllocation[],
   startsAt: Date,
   endsAt: Date,
   orderId: string,
   mode: "HARD" | "SOFT",
   byStaff?: Map<string, ScanAllocation[]>,
-): ScanStaff | null {
+  byResource?: Map<string, ScanAllocation[]>,
+): { staff: ScanStaff; resource: ScanResource } | null {
   const rowsFor = (personId: string) => byStaff?.get(personId) ?? allocs;
-  if (people.length === 0) return null;
+  if (people.length === 0 || cabinCandidates.length === 0) return null;
+
+  const tryPerson = (person: ScanStaff): ScanResource | null => {
+    if (mode === "HARD" && staffBusy(rowsFor(person.id), person.id, startsAt, endsAt, orderId) > 0) {
+      return null;
+    }
+    const pool = person.homeResourceId
+      ? cabinCandidates.filter((row) => row.id === person.homeResourceId)
+      : cabinCandidates;
+    if (pool.length === 0) return null;
+    return (
+      pool.find((row) => cabinFree(allocs, row, startsAt, endsAt, orderId, byResource)) ?? null
+    );
+  };
+
   if (mode === "SOFT") {
-    let best = people[0]!;
+    let best: { staff: ScanStaff; resource: ScanResource } | null = null;
     let bestBusy = Number.POSITIVE_INFINITY;
     for (const person of people) {
+      const resource = tryPerson(person);
+      if (!resource) continue;
       const busy = staffBusy(rowsFor(person.id), person.id, startsAt, endsAt, orderId);
       if (busy < bestBusy) {
-        best = person;
+        best = { staff: person, resource };
         bestBusy = busy;
         if (busy === 0) break;
       }
     }
     return best;
   }
+
   for (const person of people) {
-    if (staffBusy(rowsFor(person.id), person.id, startsAt, endsAt, orderId) === 0) return person;
+    const resource = tryPerson(person);
+    if (resource) return { staff: person, resource };
   }
   return null;
 }
@@ -605,16 +654,6 @@ export function evaluateCandidateSlot(
     if (pool.length === 0) return fail("no_staff");
   }
   if (pool.length === 0) return fail("no_staff");
-  const staff = pickStaff(
-    pool,
-    input.allocations,
-    slotStart,
-    slotEnd,
-    order.id,
-    order.staffMode,
-    input.allocationsByStaff,
-  );
-  if (!staff) return fail("staff_busy", true);
 
   // OPEN day-bucket stamps stay in patientSlots for same-day / package caps, but
   // must not enter wall-clock overlap, sequence gap, or compatibility (ADR CLI-62).
@@ -658,19 +697,35 @@ export function evaluateCandidateSlot(
     : order.resources;
   if (order.resources.length === 0) return fail("no_cabin", true);
   if (input.requiredResourceId && candidates.length === 0) return fail("no_cabin", true);
-  const resource = candidates.find(
-    (row) =>
-      resourceUsed(
-        input.allocationsByResource?.get(row.id) ?? input.allocations,
-        row.id,
-        slotStart,
-        slotEnd,
-        order.id,
-      ) < row.capacity,
-  );
-  if (!resource) return fail("cabin_busy", true);
 
-  return { ok: true, resource, staff };
+  const paired = pickStaffAndResource(
+    pool,
+    candidates,
+    input.allocations,
+    slotStart,
+    slotEnd,
+    order.id,
+    order.staffMode,
+    input.allocationsByStaff,
+    input.allocationsByResource,
+  );
+  if (!paired) {
+    const anyStaffFree = pool.some((person) => {
+      if (order.staffMode === "SOFT") return true;
+      return (
+        staffBusy(
+          input.allocationsByStaff?.get(person.id) ?? input.allocations,
+          person.id,
+          slotStart,
+          slotEnd,
+          order.id,
+        ) === 0
+      );
+    });
+    return fail(anyStaffFree ? "cabin_busy" : "staff_busy", true);
+  }
+
+  return { ok: true, resource: paired.resource, staff: paired.staff };
 }
 
 /** Day-full is decided before the staff pool is read — do not report that as no_staff. */
