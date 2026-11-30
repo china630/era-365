@@ -224,20 +224,49 @@ export const ENTITY_ACCESS_MATRIX: {
     cells: {
       view: [PERMISSIONS.LEADS_READ, PERMISSIONS.SCREEN_LEADS, PERMISSIONS.SCREEN_LEADS_DETAIL, PERMISSIONS.SCREEN_HOME],
       change: [PERMISSIONS.LEADS_WRITE],
-      operate: [PERMISSIONS.LEADS_STAGE, PERMISSIONS.LEADS_CONVERT, PERMISSIONS.LEADS_FOLLOW_UP, PERMISSIONS.LEADS_ASSIGN],
+      operate: [
+        PERMISSIONS.LEADS_STAGE,
+        PERMISSIONS.LEADS_CONVERT,
+        PERMISSIONS.LEADS_FOLLOW_UP,
+        PERMISSIONS.LEADS_ASSIGN,
+        PERMISSIONS.LEADS_EXPORT,
+      ],
     },
   },
   { id: "inbox", cells: { view: [PERMISSIONS.INBOX_READ, PERMISSIONS.SCREEN_INBOX], change: [PERMISSIONS.INBOX] } },
+  {
+    id: "conversation",
+    cells: {
+      view: [PERMISSIONS.CONVERSATIONS_READ],
+      change: [PERMISSIONS.CONVERSATIONS_WRITE],
+    },
+  },
+  {
+    id: "call",
+    cells: {
+      view: [PERMISSIONS.CALLS_READ],
+      operate: [PERMISSIONS.CALLS_ORIGINATE, PERMISSIONS.CALLS_RECORDINGS],
+    },
+  },
+  {
+    id: "task",
+    cells: {
+      view: [PERMISSIONS.TASKS_READ],
+      change: [PERMISSIONS.TASKS_WRITE],
+    },
+  },
   { id: "visit", cells: { view: [PERMISSIONS.VISITS_READ, PERMISSIONS.SCREEN_VISITS], change: [PERMISSIONS.VISITS] } },
   { id: "lookup", cells: { view: [PERMISSIONS.LOOKUPS_READ], change: [PERMISSIONS.LOOKUPS] } },
   { id: "users", cells: { view: [PERMISSIONS.USERS_LIST] } },
+  { id: "reports", cells: { view: [PERMISSIONS.SCREEN_REPORTS] } },
   { id: "pipeline", cells: { admin: [PERMISSIONS.ADMIN_PIPELINE, PERMISSIONS.ADMIN_IMPORT] } },
-  { id: "access", cells: { view: [PERMISSIONS.SCREEN_ADMIN_ACCESS], admin: [PERMISSIONS.ACCESS_MANAGE] } },
   {
-    id: "staff_users",
+    id: "integrations",
     cells: {
-      view: [PERMISSIONS.SCREEN_ADMIN_USERS, PERMISSIONS.USERS_LIST],
-      admin: [PERMISSIONS.ACCESS_MANAGE],
+      view: [PERMISSIONS.SCREEN_ADMIN_INTEGRATIONS],
+      admin: [PERMISSIONS.ADMIN_INTEGRATIONS],
     },
   },
+  { id: "access", cells: { view: [PERMISSIONS.SCREEN_ADMIN_ACCESS], admin: [PERMISSIONS.ACCESS_MANAGE] } },
+  { id: "staff_users", cells: { view: [PERMISSIONS.SCREEN_ADMIN_USERS] } },
 ];
