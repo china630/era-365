@@ -202,7 +202,8 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 | FNB-BUFFET-COST-01 | F&B / Finance | Buffet cost attribution (HYBRID/residual) | F&B `/admin/settings` + `/admin/buffet/*` chrome · Finance `/inventory/buffet-food-cost` | — | **SCREEN** | Waves 1–6 + Phase A–D + chef-ready + WP0–WP8 + second-pass (locale sync toasts); punchlist open/unsigned → not SHOW | [fnb-buffet-cost-attribution](../adr/fnb-buffet-cost-attribution.md) · [chef-ready backlog](../adr/fnb-buffet-chef-ready-backlog.md) |
 | BANK-RBAC-01 | Bank | Role×permission matrix + custom roles | Y ops catalog; system seed; clone; BFF grant doors; entity grid, no new keys | `/admin/access` entity grid | **SCREEN** | AC-BNK-RBAC 🟡; UAT open → not SHOW | Variant A |
 | RET-RBAC-01 | Retail | Role×permission matrix + custom roles | Y catalog v2; marketplace is its own key; links stay on settings | `/admin/access` entity grid | **SCREEN** | AC-RET-RBAC 🟡; UAT open → not SHOW | Variant A |
-| CRM-RBAC-01 | CRM | Role×permission matrix + custom roles | Y leads/assign/import/pipeline catalog; system seed; clone; assign | `/admin/access` | **SCREEN** | AC-CRM-RBAC 🟡; UAT open → not SHOW | Variant A |
+| CRM-RBAC-01 | CRM | Role×permission matrix + custom roles | Y leads/assign/import/pipeline catalog; system seed; clone; assign | `/admin/access` useCan + ModalShell clone/delete + mutate guards | **SCREEN** | AC-CRM-RBAC 🟡; UAT open → not SHOW | Variant A |
+| CRM-USERS-01 | CRM | Local staff/bot users + workforce provision | Y `POST/PATCH /api/admin/users` + staff-provision; GET view grants; DISABLED login refuse | `/admin/users` | **SCREEN** | UAT open → not SHOW | Hotel/Clinic parity; catalog v4 |
 | WS-RBAC-01 | Wholesale | Role×permission matrix + custom roles | Y orders/pick/import-orders catalog; system seed; clone; assign | `/admin/access` | **SCREEN** | AC-WHS-RBAC 🟡; UAT open → not SHOW | Variant A |
 | AS-RBAC-01 | Auto | Role×permission matrix + custom roles | Y work-order/appointment/vehicle/tools catalog; system seed; clone; assign | `/admin/access` | **SCREEN** | AC-AUT-RBAC 🟡; UAT open → not SHOW | Variant A |
 | CN-RBAC-01 | Construction | Role×permission matrix + custom roles | Y project/BOQ/site/acts catalog; system seed; clone; assign | `/admin/access` | **SCREEN** | AC-CON-RBAC 🟡; UAT open → not SHOW | Variant A |
@@ -218,16 +219,16 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 | CN-W1-SCAFFOLD-01 | Construction | Wave 1 satellite skeleton shells | Y Nest list/create under `projects/:id/*` | hub Structure replaces empty shells | **SCREEN** | AC-CON-W1-SCAFFOLD 🟡 out of BE rollup; not SHOW | Legacy row |
 | CRM-SEL-01 / CRM-WAR-01 | CRM | Selections + warranty on lead | Y selection/warranty APIs | Y `/leads/[id]` ModalShell | **SCREEN** | AC-CRM-SEL/WAR 🟡; UAT open → not SHOW | SKUs `crm_selections` / `crm_warranty` |
 | CRM-INT-01 | CRM | External integrations admin | Y `/api/integrations/*` + subPath hooks + OAuth + ICS | Y `/admin/integrations` (+ OAuth callback, extensions) | **SCREEN** | AC-CRM-INT 🟡; vendor-06 kit; UAT open → not SHOW | AZ+RF adapters; P2 blocked |
-| CRM-INBOX-01 | CRM | Bidirectional inbox | Y scoped + channel-strict + captcha anti-oracle | Y `/inbox` 3-col + templates | **SCREEN** | AC-CRM-INBOX 🟡; Meta sandbox UAT open → not SHOW | TG/WA/IG/email + Viber/VK/MAX/FB |
+| CRM-INBOX-01 | CRM | Bidirectional inbox | Y scoped + channel-strict + captcha anti-oracle | Y `/inbox` 3-col + filters + `?c=` | **SCREEN** | AC-CRM-INBOX 🟡; Meta sandbox UAT open → not SHOW | TG/WA/IG/email + Viber/VK/MAX/FB |
 | CRM-TEL-01 | CRM | Telephony + extensions | Y calls + originate + recording resolve + VirtualATS/Gravitel/VATS | Y lead calls + admin extensions (incl. novofon/AZ) + RINGING toast | **SCREEN** | AC-CRM-TEL 🟡; keys/UAT open → not SHOW / not SHIPPED | asterisk bridge + Mango/Sipuni/RF |
 | CRM-TASK-01 | CRM | Tasks + ICS | Y `/api/tasks` + ICS feed | Y home today/overdue widget | **SCREEN** | AC-CRM-TASK 🟡; UAT open → not SHOW | complete from home |
-| CRM-PIPE-01 | CRM | Pipelines + Digital Pipeline lite | Y `/api/pipelines*` + PipelineRule | Y `/admin/pipelines` | **SCREEN** | AC-CRM-PIPECFG 🟡; UAT open → not SHOW | MESSAGE_IN + STAGE_ENTER |
-| CRM-RPT-01 | CRM | Funnel reports | Y funnel + dwell + first response | Y `/reports` | **SCREEN** | AC-CRM-RPT 🟡; Demo open → not SHOW | — |
-| CRM-UNSORT-01 | CRM | Unsorted inbound queue | Y `/api/unsorted` Accept/Link/Reject | Y `/unsorted` | **SCREEN** | AC-CRM-UNSORT 🟡; UAT open → not SHOW | Pipeline list hides unsorted by default |
+| CRM-PIPE-01 | CRM | Pipelines + Digital Pipeline lite | Y `/api/pipelines*` + PipelineRule | Y `/leads` board CatalogField + `/admin/pipelines` | **SCREEN** | AC-CRM-PIPECFG 🟡; UAT open → not SHOW | MESSAGE_IN + STAGE_ENTER |
+| CRM-RPT-01 | CRM | Funnel reports | Y funnel + dwell + first response | Y `/reports` + goals DatePicker | **SCREEN** | AC-CRM-RPT 🟡; Demo open → not SHOW | — |
+| CRM-UNSORT-01 | CRM | Unsorted inbound queue | Y `/api/unsorted` Accept/Link/Reject | Y `/unsorted` DATA_TABLE + ENTITY_REF link | **SCREEN** | AC-CRM-UNSORT 🟡; UAT open → not SHOW | Pipeline list hides unsorted by default |
 | CRM-ACT-01 | CRM | Lead activity timeline | Y `/api/leads/:id/activities` + writers | Y `/leads/[id]` timeline | **SCREEN** | AC-CRM-ACT 🟡; UAT open → not SHOW | STAGE/SYSTEM on stage+convert |
 | CRM-SCOPE-01 | CRM | Record-level lead scope | Y list ownerId-intersect + siblings scoped | — (filter / 403) | **NONE** | AC-CRM-SCOPE 🟡; API enforce; UAT open | own/group/all from grants |
-| CRM-ENT-01 | CRM | Companies & contacts | Y `/api/companies|contacts` | Y `/parties` | **SCREEN** | AC-CRM-ENT 🟡; UAT open → not SHOW | MDM/Finance legal SoR |
-| CRM-MERGE-01 | CRM | Lead duplicate merge | Y `POST /api/leads/merge` | Y `/leads/[id]` merge block | **SCREEN** | AC-CRM-MERGE 🟡; UAT open → not SHOW | — |
+| CRM-ENT-01 | CRM | Companies & contacts | Y `/api/companies|contacts` | Y `/parties` DATA_TABLE + ModalShell | **SCREEN** | AC-CRM-ENT 🟡; UAT open → not SHOW | MDM/Finance legal SoR |
+| CRM-MERGE-01 | CRM | Lead duplicate merge | Y `POST /api/leads/merge` | Y `/leads/[id]` ENTITY_REF + confirm modal + kit toasts | **SCREEN** | AC-CRM-MERGE 🟡; UAT open → not SHOW | — |
 | CRM-KPI-01 | CRM | Sales goals plan-fact | Y `/api/sales-goals` + fact | Y `/reports` goals | **SCREEN** | AC-CRM-KPI 🟡; UAT open → not SHOW | — |
 | CRM-CF-01 | CRM | Custom fields + tags | Y CustomFieldDef/tags APIs | Y `/admin/custom-fields` + `/leads/[id]` | **SCREEN** | AC-CRM-CF 🟡; UAT open → not SHOW | MSM.az SMS still BLOCKED (spec) |
 | CRM-PAY-01 | CRM | Payment status E5 | Y `/api/leads/:id/payment` | Y `/leads/[id]` payment | **SCREEN** | AC-CRM-PAY 🟡; UAT open → not SHOW | No PSP in CRM |
@@ -286,6 +287,9 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 
 | Date | Change |
 |------|--------|
+| 2026-11-30 | CRM people + ops UI: CRM-USERS-01 **SCREEN**; PIPE/INBOX/UNSORT/ENT/RPT empty-state deepen. Classes stay **SCREEN** (not SHOW). Gate/Pilot/edition/`mvp` unchanged. |
+| 2026-11-30 | CRM UI deepen W0–W6: Class-A tables + CatalogField board/filters + inbox/access/reports/merge. Classes stay **SCREEN** (not SHOW). Gate/Pilot/edition/`mvp` unchanged. |
+| 2026-11-30 | CRM UI deepen second-pass: lead-card toasts + access mutate guards + i18n hygiene. Classes stay **SCREEN** (not SHOW). Gate/Pilot/edition/`mvp` unchanged. |
 | 2026-11-30 | Control Home deepen: Platform apps shell; Structure Add department; Home outlets hint. CP-HOME/STRUCTURE stay **SCREEN**. Gate/Pilot/edition/`mvp` unchanged. |
 | 2026-11-29 | Platform first-org: CP-HOME-01 `/workspace` empty systems until Connect (Add modal). Class stays **SCREEN**. Gate/Pilot/edition/`mvp` unchanged. |
 | 2026-11-25 | Clinic MED-P1 UI board rows: CLI-65…68 + PORTAL/TELEHEALTH/INS/Rx/FORMS **SCREEN** (nav + AuthZ second-pass). Not SHOW. Gate/Pilot/edition untouched. |
@@ -411,7 +415,7 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 | 2026-11-28 | Hotel HOT-PKG-05 second-pass: catalog compose + sole MEDICAL stamp + FO min/max nights. Stays **SCREEN**; AC-HOT-PKG-CATALOG 🟡; not SHOW. Gate/Pilot/edition/`hotel.yaml` untouched. |
 | 2026-11-27 | Hotel HOT-PKG-05 sellable catalog + gate + pricing hub + door filter. **SCREEN**; AC-HOT-PKG-CATALOG 🟡; COVERAGE API; not SHOW. HOT-FO-04 Room no. = Given\|\|Room type deepen. Gate/Pilot/edition/`hotel.yaml` untouched. |
 | 2026-11-27 | Clinic CLI-26 check-in cabin busy **second-pass**: CODE `/check-in` toast + Nest unwrap; nurse/matrix/tablet honesty. Still under SHIPPED day-ops (not a new SHOW). CLI-62 stays **SCREEN**. Gate/Pilot/edition/`clinic.yaml` untouched. Staging clinic image `b1cbba14` (PR #483). Nurse APK is not rebuilt. |
-| 2026-11-30 | Clinic CLI-38 home cabin (+ Approve reseat + second-pass): chip CatalogField both nurse-roster views; Təsdiqlə reseats STAFF+LOCATION pair; LOCATION-only pool. Stays **SCREEN** (already SHIPPED surface); not SHOW. Gate/Pilot/edition/`clinic.yaml` untouched. Staging clinic image f15f008 (PR #491). |
+| 2026-11-30 | Clinic CLI-38 home cabin (+ Approve reseat + second-pass): chip CatalogField both nurse-roster views; Təsdiqlə reseats STAFF+LOCATION pair; LOCATION-only pool. Stays **SCREEN** (already SHIPPED surface); not SHOW. Gate/Pilot/edition/`clinic.yaml` untouched. Staging clinic image `f15f008` (PR #491). |
 | 2026-11-30 | Clinic SatAdmin nav IA (+ second-pass): Catalogs / Facility&staff×4 / Rules / Templates / Platform; `?tab=` + active resolver. Stays **SCREEN** (CLI-37 chrome); not SHOW. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. |
 | 2026-11-30 | Clinic CLI-57/CLI-12 open-guest list filter chrome: Extra tickets dates always on; lab/diag unpaid→Extra tickets hint; shared filter order. Stays **SCREEN**; AC-CLI-ASSIGN 🟡; not SHOW. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. |
 | 2026-11-30 | Clinic CLI-57 after-Saxla board refresh: `refreshBoard` package+extras before parent onSaved; open clears stale paid/pending. Stays **SCREEN**; AC-CLI-ASSIGN 🟡; not SHOW. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. |

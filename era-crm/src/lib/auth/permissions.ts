@@ -11,6 +11,7 @@ export const PERMISSIONS = {
   SCREEN_INBOX: "screen:inbox",
   SCREEN_VISITS: "screen:visits",
   SCREEN_ADMIN_ACCESS: "screen:admin.access",
+  SCREEN_ADMIN_USERS: "screen:admin.users",
   SCREEN_ADMIN_INTEGRATIONS: "screen:admin.integrations",
   SCREEN_REPORTS: "screen:reports",
 
@@ -86,7 +87,7 @@ export const ROLE_ALIASES: Record<string, RoleCode> = {
   REP: ROLE_CODES.FIELD_REP,
 };
 
-export const PERMISSION_CATALOG_VERSION = 3;
+export const PERMISSION_CATALOG_VERSION = 4;
 
 export const READ_OF_WRITE: Readonly<Record<string, Permission>> = {
   [PERMISSIONS.INBOX]: PERMISSIONS.INBOX_READ,
@@ -129,6 +130,7 @@ export const PERMISSION_GROUPS: readonly PermissionGroup[] = [
       PERMISSIONS.SCREEN_VISITS,
       PERMISSIONS.SCREEN_REPORTS,
       PERMISSIONS.SCREEN_ADMIN_ACCESS,
+      PERMISSIONS.SCREEN_ADMIN_USERS,
       PERMISSIONS.SCREEN_ADMIN_INTEGRATIONS,
     ],
   },
@@ -231,4 +233,11 @@ export const ENTITY_ACCESS_MATRIX: {
   { id: "users", cells: { view: [PERMISSIONS.USERS_LIST] } },
   { id: "pipeline", cells: { admin: [PERMISSIONS.ADMIN_PIPELINE, PERMISSIONS.ADMIN_IMPORT] } },
   { id: "access", cells: { view: [PERMISSIONS.SCREEN_ADMIN_ACCESS], admin: [PERMISSIONS.ACCESS_MANAGE] } },
+  {
+    id: "staff_users",
+    cells: {
+      view: [PERMISSIONS.SCREEN_ADMIN_USERS, PERMISSIONS.USERS_LIST],
+      admin: [PERMISSIONS.ACCESS_MANAGE],
+    },
+  },
 ];

@@ -39,6 +39,11 @@ export const API_ROUTE_RULES: readonly RouteRule<readonly Permission[]>[] = [
   ["/api/admin/convert-settings", [P.ADMIN_PIPELINE]],
   ["/api/admin/webhooks*", [P.ADMIN_INTEGRATIONS]],
   ["/api/admin/api-keys*", [P.ADMIN_INTEGRATIONS]],
+  // List: view grant; create/assign/patch assert ACCESS_MANAGE in the handler.
+  [
+    "/api/admin/users*",
+    [P.ACCESS_MANAGE, P.SCREEN_ADMIN_USERS, P.USERS_LIST],
+  ],
   ["/api/admin/**", [P.ACCESS_MANAGE]],
   ["/api/integrations/catalog", [P.SCREEN_ADMIN_INTEGRATIONS, P.ADMIN_INTEGRATIONS]],
   ["/api/integrations/connections*", [P.ADMIN_INTEGRATIONS]],

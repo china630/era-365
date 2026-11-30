@@ -25,6 +25,7 @@ export const PAGE_ROUTE_RULES: readonly RouteRule<readonly Permission[]>[] = [
   ["/admin/integrations", [P.SCREEN_ADMIN_INTEGRATIONS, P.ADMIN_INTEGRATIONS]],
   ["/admin/integrations/**", [P.SCREEN_ADMIN_INTEGRATIONS, P.ADMIN_INTEGRATIONS]],
   ["/admin/access", [P.SCREEN_ADMIN_ACCESS, P.ACCESS_MANAGE]],
+  ["/admin/users", [P.SCREEN_ADMIN_USERS, P.ACCESS_MANAGE]],
 ];
 
 export function isPublicStaffPage(pathname: string): boolean {
