@@ -10,7 +10,7 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
-**Closeout (2026-12-01 az/ru nav keys):** Gate / BE / UI / Demo / Pilot / Sell unchanged. Filled `nav.home/trips/fleet/customs/fuelReport/settings/logout` (+ siblings) — MISSING_MESSAGE fix only; not SHOW/SHIPPED. `logistics.yaml` untouched. Deploy paused. `era-readiness-matrix` N/A.
+**Closeout (2026-12-01 az/ru nav keys):** Gate / BE / UI / Demo / Pilot / Sell unchanged. Filled `nav.home/trips/fleet/customs/fuelReport/settings/logout` (+ siblings) — MISSING_MESSAGE fix only; not SHOW/SHIPPED. `logistics.yaml` untouched. CI/CD pause cleared 2026-12-01 — next шип + пуш rebuilds/deploys logistics. `era-readiness-matrix` N/A.
 
 **Closeout (2026-11-10 access denied):** A missing screen grant opens `/access-denied`. Scaffold stays 🟡. Gate / BE / UI / Demo / Pilot / Sell unchanged. Edition yaml untouched.
 
