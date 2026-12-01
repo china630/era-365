@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import type { LisWorklistItem } from "@era/contracts/clinic/lis-connector";
+import type { LisWorklistItem } from "@era/contracts";
 
 export async function listWorklistDelta(
   organizationId: string,

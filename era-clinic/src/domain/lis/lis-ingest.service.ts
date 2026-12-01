@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { runWithSatelliteTenant } from "@era/satellite-kit";
-import type { LisResultSetRequest, LisResultSetResponse } from "@era/contracts/clinic/lis-connector";
+import type { LisResultSetRequest, LisResultSetResponse } from "@era/contracts";
 import { normalizeBarcodeCandidate } from "@/domain/lis/luhn";
 import { labAwaitingPaymentDenied } from "@/domain/lab/lab-order-pay-gate";
 import { labResultsDenied } from "@/lib/lab-order-status-gates";

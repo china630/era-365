@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
-import type { LisConfig } from "@era/contracts/clinic/lis-connector";
+import type { LisConfig } from "@era/contracts";
 import { effectiveSendMode, parseProfileBody } from "@/domain/lis/lis-profile-merge";
 import { resolveMergedProfile } from "@/domain/lis/lis-profile-template.service";
 

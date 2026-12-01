@@ -1,4 +1,4 @@
-import type { LisResultSetRequest } from "@era/contracts/clinic/lis-connector";
+import type { LisResultSetRequest } from "@era/contracts";
 
 const prismaMock = {
   lisInboundResultSet: {

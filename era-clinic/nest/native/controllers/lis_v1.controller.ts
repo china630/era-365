@@ -19,7 +19,7 @@ import {
   lisProfileSuggestionRequestSchema,
   lisResultSetRequestSchema,
   lisStaffVerifyRequestSchema,
-} from "@era/contracts/clinic/lis-connector";
+} from "@era/contracts";
 import {
   authenticateLisConnector,
   LisConnectorAuthError,
