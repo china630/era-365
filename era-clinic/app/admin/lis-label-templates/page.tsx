@@ -82,13 +82,13 @@ export default function LisLabelTemplatesAdminPage() {
           />
           <FieldSelect
             label={t("language")}
+            preset="select"
             value={form.language}
             onChange={(e) => setForm({ ...form, language: e.target.value })}
-            options={[
-              { value: "TSPL", label: "TSPL" },
-              { value: "PDF", label: "PDF" },
-            ]}
-          />
+          >
+            <option value="TSPL">TSPL</option>
+            <option value="PDF">PDF</option>
+          </FieldSelect>
           <Field
             label={t("body")}
             preset="longText"
