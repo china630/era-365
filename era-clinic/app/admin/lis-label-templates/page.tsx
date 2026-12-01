@@ -17,7 +17,7 @@ import {
   showApiError,
   showSuccess,
 } from "@era/satellite-kit/ui";
-import { DEFAULT_TSPL_LABEL_BODY } from "@/domain/lis/lis-label.service";
+import { DEFAULT_TSPL_LABEL_BODY } from "@/domain/lis/lis-label-template";
 
 type TemplateRow = {
   id: string;
