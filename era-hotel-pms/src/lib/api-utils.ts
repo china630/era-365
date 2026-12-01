@@ -23,6 +23,25 @@ export function jsonError(message: string, status = 400) {
 export type RouteErrorResult = { status: number; body: Record<string, unknown> };
 
 export function describeRouteError(err: unknown): RouteErrorResult {
+  if (
+    err instanceof Error &&
+    (err.name === "ElektrawebBridgeDisabledError" ||
+      (typeof (err as { code?: unknown }).code === "string" &&
+        (err as { code: string }).code === "ELEKTRAWEB_BRIDGE_DISABLED"))
+  ) {
+    const status =
+      typeof (err as { status?: unknown }).status === "number"
+        ? (err as { status: number }).status
+        : 503;
+    return {
+      status,
+      body: {
+        error: err.message,
+        code: "ELEKTRAWEB_BRIDGE_DISABLED",
+        retryable: false,
+      },
+    };
+  }
   if (isSatelliteBillingBlockedError(err)) {
     return {
       status: err.status,
