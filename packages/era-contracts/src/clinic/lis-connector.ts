@@ -225,12 +225,12 @@ export type LisResultSetRequest = z.infer<typeof lisResultSetRequestSchema>;
 
 export const lisResultSetResponseSchema = z.object({
   state: lisResultSetStateSchema,
-  specimenId: z.string().optional(),
-  labOrderId: z.string().optional(),
-  orderStatus: z.string().optional(),
+  specimenId: z.string().nullish(),
+  labOrderId: z.string().nullish(),
+  orderStatus: z.string().nullish(),
   hasCritical: z.boolean().default(false),
   duplicate: z.boolean().default(false),
-  heldReason: z.string().optional(),
+  heldReason: z.string().nullish(),
 });
 export type LisResultSetResponse = z.infer<typeof lisResultSetResponseSchema>;
 
