@@ -4,6 +4,7 @@ import path from "node:path";
 import type { LisProfileTemplateStatus, LisSendMode } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
+  assertSendModeAllowed,
   deepMergeProfile,
   effectiveSendMode,
   isPlainObject,
