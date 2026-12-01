@@ -11,6 +11,7 @@ import {
   DATA_TABLE_TR_CLASS,
   Field,
   FieldSelect,
+  FieldTextarea,
   FORM_STACK_CLASS,
   PageHeader,
   PRIMARY_BUTTON_CLASS,
@@ -89,12 +90,11 @@ export default function LisLabelTemplatesAdminPage() {
             <option value="TSPL">TSPL</option>
             <option value="PDF">PDF</option>
           </FieldSelect>
-          <Field
+          <FieldTextarea
             label={t("body")}
-            preset="longText"
             value={form.body}
             onChange={(e) => setForm({ ...form, body: e.target.value })}
-            multiline
+            rows={10}
           />
           <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => void createTemplate()}>
             {t("create")}
