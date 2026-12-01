@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-01 Finance i18n runtime+packaging):** AZ-first lazy RU/EN; generated az/ru/en; `i18n:parity` in build. Prior same-day: leaf parity + AZ leftovers + hardcode→`t()`. Does **not** reopen any Finance Scaffold ✅ / 🟡. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-11-29 first-org SSO):** `provisionFromControlPlane` always uses/provisions `claims.organizationId` (unit: `provision-from-control-plane.spec.ts`). No oldest-org fallback. Does **not** reopen any Finance Scaffold ✅. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-11-20 commercial budget second-pass):** CP toggle `mgmt_budget_pro` + Sidebar/i18n + `hardGate` `@IsBoolean`. AC-FIN-BUDGET-COMM stays 🟡 **out of W6 BE rollup**. No Scaffold ✅. Gate/Pilot/`finance.yaml` untouched.
@@ -65,6 +67,7 @@
 **Org access keys (2026-11-10):** PASHA / ABB / Birbank reads take the org secret from the platform (`BANK_*`). Missing key is 503 and does not call the bank. ƏMAS submit uses `GOV_EMAS` when the gateway URL is set. ASAN ID is read from `GOV_ETAXES` (settings value remains a fallback; the settings form no longer writes it). Not Scaffold ✅. Not Pilot. Does not change the BE rollup.  
 **Taxpayer and signature stubs (2026-10-31):** `settings.tax.taxLookupMock` and `signatureGatewayMock` default off. FIN-ASAN-01 stays API/STUB. Not Scaffold ✅. Does not change the BE rollup.  
 **Audit hash writer (2026-10-31):** VAT threshold `THRESHOLD_HIT` uses `AuditService`. AC-FIN-AUD stays 🟡. Not Scaffold ✅. Does not change the BE rollup.  
+**Audit chain ops (2026-12-01):** advisory-lock append + aggregated bank failure audit; SuperAdmin `/admin/security-blocks` diagnose/reseal/lift; `OrganizationSecurityIncident`. FIN-AUD-02 API until UAT-SMOKE. ADR finance-audit-chain-serialization. Does not flip AC-FIN-AUD Scaffold or BE rollup.  
 **Close prompt (2026-10-31):** earliest unclosed past month. Not a new AC row and not Scaffold ✅. Does not change the BE rollup.  
 **Hotel day documents (2026-10-31):** list is `/reporting/hotel-day-documents`, not inventory. The row opens the package lines (revenue, sku, payments, deposits). Quantity purpose is labeled. A rejection notifies the owner and the accountant. The same reason does not notify again. Not a new AC row and not Scaffold ✅. FIN-02 stays HEADLESS. Does not change the BE rollup.  
 **Sidebar UI debt polish (2026-11-01):** PageHeader/Badge/CatalogField/modal/table tokens on Home→Reports. Residual PARTIAL tail closed same day (cash CatalogField, report DATA_TABLE, tax/vat/profit-tax MODAL). Not a new AC row and not Scaffold ✅. Does not change the BE rollup or Pilot-ready.  
