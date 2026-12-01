@@ -74,7 +74,12 @@ export default function LisLabelTemplatesAdminPage() {
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
       <section className={CARD_CONTAINER_CLASS}>
         <div className={FORM_STACK_CLASS}>
-          <Field label={t("name")} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          <Field
+            label={t("name")}
+            preset="shortText"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+          />
           <FieldSelect
             label={t("language")}
             value={form.language}
@@ -86,6 +91,7 @@ export default function LisLabelTemplatesAdminPage() {
           />
           <Field
             label={t("body")}
+            preset="longText"
             value={form.body}
             onChange={(e) => setForm({ ...form, body: e.target.value })}
             multiline

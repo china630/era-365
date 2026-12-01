@@ -119,6 +119,7 @@ export default function LisProfileTemplatesAdminPage() {
         <div className={FORM_STACK_CLASS}>
           <Field
             label={t("connectorId")}
+            preset="code"
             value={connectorId}
             onChange={(e) => setConnectorId(e.target.value)}
           />

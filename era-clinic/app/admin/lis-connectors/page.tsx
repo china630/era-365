@@ -80,7 +80,12 @@ export default function LisConnectorsAdminPage() {
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
       <section className={CARD_CONTAINER_CLASS}>
         <div className={FORM_STACK_CLASS}>
-          <Field label={t("name")} value={name} onChange={(e) => setName(e.target.value)} />
+          <Field
+            label={t("name")}
+            preset="shortText"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
           <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => void createConnector()}>
             {t("create")}
           </button>
