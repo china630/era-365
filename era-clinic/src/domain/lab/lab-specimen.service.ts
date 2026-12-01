@@ -109,7 +109,7 @@ export async function recollectSpecimen(params: {
       },
     });
     await tx.labOrderItem.updateMany({
-      where: { id: { in: old.orderItems.map((i) => i.id) } },
+      where: { id: { in: old.orderItems.map((i: { id: string }) => i.id) } },
       data: { specimenId: created.id },
     });
     await recordClinicAudit(
