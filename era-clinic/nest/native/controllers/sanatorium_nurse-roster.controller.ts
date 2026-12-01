@@ -88,13 +88,21 @@ export class SanatoriumNurseRosterController {
     if (denied) return clinicBody(denied);
     const body = saveSchema.parse(httpReq.body);
     const locale = await readUiLocale(clinicRoute(httpReq));
-    const result = await saveDutyRoster({ ...body, locale });
+    const result = await saveDutyRoster({
+      ...body,
+      locale,
+      actorUserId: session!.sub,
+    });
     await recordClinicAudit(
       { userId: session!.sub, request: expressKitHeaders(httpReq) },
       "staffDutyRoster",
       result.roster.id,
       "UPDATE",
-      { yearMonth: body.yearMonth, lines: body.lines.length },
+      {
+        yearMonth: body.yearMonth,
+        lines: body.lines.length,
+        reassignSummary: result.reassignSummary ?? null,
+      },
     );
     return result;
   
@@ -143,7 +151,10 @@ export class SanatoriumNurseRosterController {
       "staffDutyRoster",
       result.roster.id,
       "APPROVE",
-      { yearMonth: body.yearMonth },
+      {
+        yearMonth: body.yearMonth,
+        reassignSummary: result.reassignSummary ?? null,
+      },
     );
     return result;
   

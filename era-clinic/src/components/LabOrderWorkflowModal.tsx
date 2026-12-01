@@ -192,6 +192,9 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
   const blankFileRef = useRef<HTMLInputElement>(null);
   const [resultsModalOpen, setResultsModalOpen] = useState(false);
   const [printNotice, setPrintNotice] = useState("");
+  const [specimens, setSpecimens] = useState<
+    Array<{ id: string; barcode: string; containerType: string; printCount: number }>
+  >([]);
   const [printOpen, setPrintOpen] = useState(false);
 
   const loadOrder = useCallback(
@@ -275,14 +278,28 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
     [orderId],
   );
 
+  const loadSpecimens = useCallback(async () => {
+    if (!orderId) return;
+    const res = await fetch(`/api/lab-orders/${orderId}/specimens`);
+    if (!res.ok) return;
+    const data = (await res.json()) as {
+      specimens?: Array<{ id: string; barcode: string; containerType: string; printCount: number }>;
+    };
+    setSpecimens(data.specimens ?? []);
+  }, [orderId]);
+
   useEffect(() => {
-    if (open && orderId) void loadOrder();
+    if (open && orderId) {
+      void loadOrder();
+      void loadSpecimens();
+    }
     if (!open) {
       setResultsModalOpen(false);
       setPrintNotice("");
       setPrintOpen(false);
+      setSpecimens([]);
     }
-  }, [open, orderId, loadOrder]);
+  }, [open, orderId, loadOrder, loadSpecimens]);
 
   const resultRows = useMemo<LabResultRow[]>(() => {
     if (!order) return [];
@@ -378,6 +395,28 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
     onClose();
   }
 
+  async function reprintSpecimen(specimenId: string) {
+    setBusy(true);
+    const res = await fetch(`/api/lab-specimens/${specimenId}/print`, { method: "POST" });
+    const data = (await res.json().catch(() => ({}))) as {
+      printRoute?: string;
+      labelUrl?: string;
+      error?: string;
+    };
+    setBusy(false);
+    if (!res.ok) {
+      showApiError(data, t("actionFailed"));
+      return;
+    }
+    if (data.printRoute === "BROWSER" && data.labelUrl) {
+      setPrintNotice(t("browserPrintFallback"));
+      window.open(data.labelUrl, "_blank", "noopener,noreferrer");
+    } else {
+      setPrintNotice(t("connectorPrintQueued"));
+    }
+    await loadSpecimens();
+  }
+
   async function runAction(path: string, body?: unknown) {
     if (!orderId) return;
     setBusy(true);
@@ -394,6 +433,40 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
     }
     setBusy(false);
     if (path === "results") setResultsModalOpen(false);
+    if (path === "collect") {
+      const collected = data as {
+        specimens?: Array<{ id: string; barcode: string; containerType: string; printCount?: number }>;
+        printRoute?: string;
+      };
+      if (collected.specimens?.length) {
+        setSpecimens(
+          collected.specimens.map((s) => ({
+            id: s.id,
+            barcode: s.barcode,
+            containerType: s.containerType,
+            printCount: s.printCount ?? 0,
+          })),
+        );
+      } else {
+        await loadSpecimens();
+      }
+      if (collected.printRoute === "BROWSER") {
+        setPrintNotice(t("browserPrintFallback"));
+        const first = collected.specimens?.[0];
+        if (first?.id) {
+          window.open(
+            `/api/lab-specimens/${first.id}/label.pdf`,
+            "_blank",
+            "noopener,noreferrer",
+          );
+        }
+      } else if (collected.printRoute === "CONNECTOR") {
+        setPrintNotice(t("connectorPrintQueued"));
+        window.setTimeout(() => {
+          setPrintNotice(t("browserPrintFallback"));
+        }, 15_000);
+      }
+    }
     const fresh = await loadOrder({ silent: true });
     if (fresh) onChanged?.({ id: fresh.id, status: fresh.status });
   }
@@ -442,6 +515,7 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
   const canCollect = useCan(CLINIC_PERMISSION.API_LAB_ORDERS_COLLECT);
   const canWriteResults = useCan(CLINIC_PERMISSION.API_LAB_ORDERS_WRITE);
   const canPublish = useCan(CLINIC_PERMISSION.API_LAB_ORDERS_PUBLISH);
+  const canPrintSpecimens = useCan(CLINIC_PERMISSION.API_LAB_SPECIMENS_PRINT);
   const canComplete = useCan(CLINIC_PERMISSION.API_LAB_ORDERS_COMPLETE);
   const canBlank = useCan(CLINIC_PERMISSION.API_LAB_ORDERS_BLANK);
   const currentStep = order ? stepIndex(order.status) : 0;
@@ -562,6 +636,31 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
                 >
                   {t("markCollected")}
                 </button>
+              ) : null}
+
+              {specimens.length > 0 ? (
+                <div className="space-y-2">
+                  <h3 className="m-0 text-[13px] font-semibold">{t("specimensTitle")}</h3>
+                  <ul className="space-y-1 text-[13px]">
+                    {specimens.map((s) => (
+                      <li key={s.id} className="flex flex-wrap items-center gap-2">
+                        <span>
+                          {s.barcode} · {s.containerType}
+                        </span>
+                        {canPrintSpecimens ? (
+                          <button
+                            type="button"
+                            className={SECONDARY_BUTTON_CLASS}
+                            disabled={busy}
+                            onClick={() => void reprintSpecimen(s.id)}
+                          >
+                            {t("reprintLabel")}
+                          </button>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ) : null}
 
               {(order.status === "COLLECTED" || order.status === "IN_PROGRESS") && canWriteResults ? (

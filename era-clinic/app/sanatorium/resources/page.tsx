@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Maximize2, Minimize2, X } from "lucide-react";
+import { History, Maximize2, Minimize2, X } from "lucide-react";
 import { OccupiedRoomFilter } from "@/components/sanatorium/OccupiedRoomFilter";
 import {
   APP_SHELL_CLASS,
@@ -15,6 +15,7 @@ import {
   ModalFooter,
   ModalShell,
   PageHeader,
+  TABLE_ROW_ICON_BTN_CLASS,
   ViewportOverlay,
   DANGER_BUTTON_CLASS,
   PRIMARY_BUTTON_CLASS,
@@ -34,6 +35,7 @@ import {
   type ResourceRow,
   type TimeHorizon,
 } from "@/components/sanatorium/ResourceDayMatrix";
+import { ProcedureOrderTracePanel } from "@/components/sanatorium/ProcedureOrderTracePanel";
 import { bakuDateTimeDisplay, bakuTimeLabel } from "@/lib/baku-day";
 import { localizeSlotDecision } from "@/lib/slot-decision-ui";
 import { formatCheckInBusyMessage } from "@/lib/check-in-busy-ui";
@@ -82,6 +84,7 @@ export default function SanatoriumResourcesPage() {
   const { auth } = useClinicAuth();
   const t = useTranslations("sanatoriumResources");
   const tSettings = useTranslations("adminSettings");
+  const tTrace = useTranslations("procedureTrace");
   const tc = useTranslations("common");
   const locale = useLocale();
   const [date, setDate] = useState(() => bakuYmd());
@@ -99,6 +102,7 @@ export default function SanatoriumResourcesPage() {
   const [cancelId, setCancelId] = useState<string | null>(null);
   const [detailSlot, setDetailSlot] = useState<Slot | null>(null);
   const [orderCard, setOrderCard] = useState<OrderCard | null>(null);
+  const [traceOrderId, setTraceOrderId] = useState<string | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [dayClosed, setDayClosed] = useState(false);
   const [openLanes, setOpenLanes] = useState<OpenAttendanceLane[]>([]);
@@ -210,6 +214,14 @@ export default function SanatoriumResourcesPage() {
 
   async function checkInFromMatrix() {
     if (!detailSlot?.procedureOrderId || checkInBusy) return;
+    const staffLabel = (orderCard?.staffName ?? detailSlot.staffName)?.trim();
+    if (!staffLabel) {
+      const ok =
+        typeof window !== "undefined"
+          ? window.confirm(t("checkInNoStaffConfirm"))
+          : true;
+      if (!ok) return;
+    }
     setCheckInBusy(true);
     try {
       const res = await fetch(`/api/procedures/${detailSlot.procedureOrderId}/check-in`, {
@@ -486,6 +498,22 @@ export default function SanatoriumResourcesPage() {
         title={orderCard?.patientName ?? detailSlot?.patientName ?? t("detailsTitle")}
         onClose={() => setDetailSlot(null)}
         closeLabel={tc("close")}
+        headerActions={
+          auth?.isPlatformSuperAdmin &&
+          (orderCard?.id || detailSlot?.procedureOrderId) ? (
+            <button
+              type="button"
+              className={TABLE_ROW_ICON_BTN_CLASS}
+              aria-label={tTrace("openTrace")}
+              title={tTrace("openTrace")}
+              onClick={() =>
+                setTraceOrderId(orderCard?.id ?? detailSlot?.procedureOrderId ?? null)
+              }
+            >
+              <History className="h-4 w-4 text-[#2980B9]" aria-hidden />
+            </button>
+          ) : null
+        }
         footer={
           detailSlot ? (
             <div className="flex flex-wrap items-center justify-end gap-2">
@@ -569,6 +597,7 @@ export default function SanatoriumResourcesPage() {
               cabin: t("detailCabin"),
               staff: t("staff"),
               staffMissing: t("staffMissing"),
+              staffMissingHint: t("staffMissingHint"),
               status: t("detailStatus"),
               package: t("detailPackage"),
               paid: t("detailPaid"),
@@ -587,6 +616,12 @@ export default function SanatoriumResourcesPage() {
           submitLabel={t("cancel")}
         />
       </ModalShell>
+
+      <ProcedureOrderTracePanel
+        open={Boolean(traceOrderId)}
+        orderId={traceOrderId}
+        onClose={() => setTraceOrderId(null)}
+      />
     </>
   );
 }
@@ -639,6 +674,7 @@ function ProcedureCardBody({
     cabin: string;
     staff: string;
     staffMissing: string;
+    staffMissingHint: string;
     status: string;
     package: string;
     paid: string;
@@ -657,6 +693,7 @@ function ProcedureCardBody({
   );
   const staff = card?.staffName ?? slot.staffName;
   const status = card?.status ?? slot.status;
+  const staffEmpty = !staff?.trim();
   return (
     <div className="space-y-3 text-[13px]">
       <div>
@@ -675,7 +712,12 @@ function ProcedureCardBody({
         <dt className={TEXT_MUTED_CLASS}>{labels.cabin}</dt>
         <dd>{cabin}</dd>
         <dt className={TEXT_MUTED_CLASS}>{labels.staff}</dt>
-        <dd>{staff?.trim() ? staff : labels.staffMissing}</dd>
+        <dd>
+          {staffEmpty ? labels.staffMissing : staff}
+          {staffEmpty ? (
+            <p className={`m-0 mt-1 text-xs ${TEXT_MUTED_CLASS}`}>{labels.staffMissingHint}</p>
+          ) : null}
+        </dd>
         <dt className={TEXT_MUTED_CLASS}>{labels.status}</dt>
         <dd className="font-medium">{statusLabel(status)}</dd>
         {card ? (

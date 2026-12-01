@@ -61,6 +61,8 @@
     "diagnostics": "Diagnostics",
     "inpatient": "Inpatient wards",
     "lisProfiles": "LIS profiles",
+    "lisConnectors": "LIS connectors",
+    "lisLabelTemplates": "Label templates",
     "procedureRules": "Procedure rules",
     "sanatorium": "Sanatorium procedures",
     "walkInParties": "Walk-in groups",
@@ -112,7 +114,8 @@
     "dietTables": "Diet tables",
     "waitlist": "Waitlist",
     "patientForms": "Patient forms",
-    "insuranceReport": "Insurance register"
+    "insuranceReport": "Insurance register",
+    "lisProfileTemplates": "LIS profile templates"
   },
   "adminAccess": {
     "title": "Role access matrix",
@@ -606,7 +609,11 @@
     "noResults": "No results recorded yet.",
     "resultsReadOnly": "Results are read-only after publish.",
     "printButton": "Print",
-    "printComingSoon": "Printing is coming soon."
+    "printComingSoon": "Printing is coming soon.",
+    "specimensTitle": "Specimens / barcodes",
+    "reprintLabel": "Reprint label",
+    "browserPrintFallback": "Print via browser (connector offline or slow)",
+    "connectorPrintQueued": "Label job queued for lab connector"
   },
   "catalogFavorites": {
     "title": "Favorite services and panels",
@@ -865,6 +872,8 @@
     "detailQuota": "In the course",
     "minutesShort": "min",
     "staffMissing": "Staff not assigned",
+    "staffMissingHint": "Approve or save the nurse roster (Təsdiqlə / Saxla) to reseat staff and home cabins.",
+    "checkInNoStaffConfirm": "Staff is not assigned. Check in anyway?",
     "orderStatus": {
       "SCHEDULED": "Scheduled",
       "CHECKED_IN": "Checked in",
@@ -1682,6 +1691,27 @@
     "blankActivated": "Word blank activated.",
     "mapRequired": "Map at least one Word row to a panel analyte.",
     "noPanels": "No lab panels."
+  },
+  "lisConnectors": {
+    "title": "LIS connectors",
+    "subtitle": "Pair lab PCs and monitor connector health",
+    "name": "Name",
+    "create": "Create pairing",
+    "pairingCode": "Pairing code",
+    "status": "Status",
+    "lastSeen": "Last seen",
+    "printer": "Printer",
+    "revoke": "Revoke"
+  },
+  "lisLabelTemplates": {
+    "title": "Label templates",
+    "subtitle": "TSPL / PDF layouts for specimen barcodes",
+    "name": "Name",
+    "language": "Language",
+    "body": "Template body",
+    "create": "Save template",
+    "size": "Size",
+    "default": "Default"
   },
   "procedureRules": {
     "title": "Procedure compatibility rules",
@@ -2966,6 +2996,11 @@
     "saved": "Roster saved",
     "approved": "Roster approved",
     "copied": "Copied from previous month",
+    "reassignSummary": "Reseated staff {staff}, cabins {cabin}; unassigned slots {misses} (cleared {cleared})",
+    "warnDualPost": "Warning: {name} is posted on {count} procedures — overlapping times leave slots without staff",
+    "warnMixedHome": "Warning: {procedure} mixes home cabins and “any cabin” — set a home for every assignee or clear all",
+    "substituteHomeInherit": "Home cabin (from monthly post): {cabin}",
+    "substituteHomeNone": "Home cabin: any (monthly post has none)",
     "loadFailed": "Could not load roster",
     "saveFailed": "Could not save",
     "procedure": "Procedure / device",
@@ -3354,5 +3389,80 @@
     "colPatient": "Patient",
     "colRef": "Ref",
     "colRoom": "Room / case"
+  },
+  "lisProfileTemplates": {
+    "title": "LIS profile templates",
+    "subtitle": "ERA analyzer library — create devices from templates; review connector suggestions",
+    "sync": "Sync from builtin catalog",
+    "connectorId": "Connector id",
+    "createDevice": "Create device from template",
+    "selected": "Selected",
+    "vendor": "Vendor",
+    "model": "Model",
+    "driver": "Driver",
+    "status": "Status",
+    "category": "Category",
+    "select": "Select",
+    "suggestions": "Profile suggestions",
+    "noSuggestions": "No pending suggestions",
+    "accept": "Accept as unverified"
+  },
+  "procedureTrace": {
+    "title": "Procedure journal",
+    "orderId": "Order",
+    "loadFailed": "Could not load procedure journal",
+    "empty": "No journal data",
+    "provenance": "Origin",
+    "createdAt": "Created",
+    "confirmedBy": "Confirmed by",
+    "prescribedBy": "Prescribed by",
+    "source": {
+      "package": "Package assign",
+      "paid_extra": "Paid extra",
+      "unknown": "Unknown"
+    },
+    "batch": "Batch",
+    "package": "Package",
+    "inPackage": "In package",
+    "paidExtra": "Paid",
+    "seating": "Seating now",
+    "seatTone": {
+      "green": "Seated (cabin + staff)",
+      "yellow": "Partial (cabin or staff missing)",
+      "red": "Not seated"
+    },
+    "cabin": "Cabin",
+    "staff": "Staff",
+    "staffMissing": "Staff not assigned",
+    "preferred": "Preferred staff",
+    "assignOutcome": "Saxla outcome",
+    "assignOutcomeEmpty": "No package_assign audit for this order",
+    "assignAt": "When",
+    "assignActor": "Who",
+    "placed": "Placed (green)",
+    "misses": "Misses (red)",
+    "thisSlot": "This slot",
+    "thisSlotPlaced": "In placed",
+    "thisSlotMiss": "Was in misses",
+    "lifecycle": "Lifecycle",
+    "status": "Status",
+    "checkedIn": "Check-in",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "timeline": "Timeline",
+    "openTrace": "Procedure journal",
+    "event": {
+      "created": "Order created",
+      "confirmed": "Confirmed / Saxla",
+      "package_assign": "Package assign",
+      "package_assign_failed": "Package assign failed",
+      "roster_reseat": "Roster reseat",
+      "roster_reseat_miss": "Roster reseat miss",
+      "checked_in": "Check-in",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "no_show": "No-show",
+      "paid": "Paid"
+    }
   }
 }
