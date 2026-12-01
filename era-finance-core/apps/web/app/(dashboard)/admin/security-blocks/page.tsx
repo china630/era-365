@@ -156,7 +156,7 @@ export default function AdminSecurityBlocksPage() {
     <div className="space-y-4 p-4 md:p-6">
       <PageHeader
         title={t("securityBlocksPage.title")}
-        description={t("securityBlocksPage.subtitle")}
+        subtitle={t("securityBlocksPage.subtitle")}
       />
       {err ? (
         <p className="text-sm text-[var(--era-danger)]" role="alert">
