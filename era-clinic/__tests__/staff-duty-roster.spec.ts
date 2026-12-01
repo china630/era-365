@@ -250,7 +250,12 @@ describe("approve reassigns future staff onto the posted nurse", () => {
       overrides: [],
       absent: (id) => id === "n1",
     });
-    expect(planned[0]?.practitionerId).toBeNull();
+    expect(planned[0]).toMatchObject({
+      practitionerId: null,
+      homeResourceId: null,
+      miss: true,
+      missReason: "absent",
+    });
   });
 
   it("returns the home cabin with the chosen person", () => {
@@ -271,6 +276,8 @@ describe("approve reassigns future staff onto the posted nurse", () => {
       allocationId: "a1",
       practitionerId: "n1",
       homeResourceId: "cabin-1",
+      miss: false,
+      missReason: null,
     });
   });
 
@@ -298,6 +305,8 @@ describe("approve reassigns future staff onto the posted nurse", () => {
       allocationId: "a1",
       practitionerId: "n2",
       homeResourceId: "cabin-2",
+      miss: false,
+      missReason: null,
     });
   });
 
@@ -321,5 +330,289 @@ describe("approve reassigns future staff onto the posted nurse", () => {
       absent: () => false,
     });
     expect(planned[0]?.homeResourceId).toBe("cabin-sub");
+  });
+
+  it("prefers a home-cabin pair before moving another slot onto that person", () => {
+    const planned = planRosterStaffReassignment({
+      slots: [
+        {
+          allocationId: "stray",
+          procedureTypeId: "other",
+          startsAt: new Date("2026-11-02T06:00:00.000Z"),
+          endsAt: new Date("2026-11-02T06:10:00.000Z"),
+          staffMode: "HARD",
+          ymd: "2026-11-02",
+          orderId: "o-stray",
+          currentResourceId: "cabin-x",
+        },
+        {
+          allocationId: "home",
+          procedureTypeId: "ultra",
+          startsAt: new Date("2026-11-02T06:00:00.000Z"),
+          endsAt: new Date("2026-11-02T06:10:00.000Z"),
+          staffMode: "HARD",
+          ymd: "2026-11-02",
+          orderId: "o-home",
+          currentResourceId: "cabin-43",
+        },
+      ],
+      occupations: [],
+      posts: [
+        {
+          procedureTypeId: "other",
+          practitionerId: "n1",
+          homeResourceId: "cabin-43",
+          sortOrder: 0,
+        },
+        {
+          procedureTypeId: "ultra",
+          practitionerId: "n1",
+          homeResourceId: "cabin-43",
+          sortOrder: 0,
+        },
+        {
+          procedureTypeId: "other",
+          practitionerId: "n2",
+          homeResourceId: "cabin-2",
+          sortOrder: 1,
+        },
+      ],
+      overrides: [],
+      absent: () => false,
+      cabinOccupations: [
+        {
+          resourceId: "cabin-x",
+          startsAt: new Date("2026-11-02T06:00:00.000Z"),
+          endsAt: new Date("2026-11-02T06:10:00.000Z"),
+          orderId: "o-stray",
+        },
+        {
+          resourceId: "cabin-43",
+          startsAt: new Date("2026-11-02T06:00:00.000Z"),
+          endsAt: new Date("2026-11-02T06:10:00.000Z"),
+          orderId: "o-home",
+        },
+      ],
+    });
+    expect(planned.find((row) => row.allocationId === "home")).toMatchObject({
+      practitionerId: "n1",
+      homeResourceId: "cabin-43",
+      miss: false,
+    });
+    expect(planned.find((row) => row.allocationId === "stray")).toMatchObject({
+      practitionerId: "n2",
+      homeResourceId: "cabin-2",
+      miss: false,
+    });
+  });
+
+  it("marks a cross-SKU HARD clash as miss without moving home", () => {
+    const planned = planRosterStaffReassignment({
+      slots: [
+        {
+          allocationId: "infra",
+          procedureTypeId: "infra",
+          startsAt: new Date("2026-11-02T06:00:00.000Z"),
+          endsAt: new Date("2026-11-02T06:10:00.000Z"),
+          staffMode: "HARD",
+          ymd: "2026-11-02",
+          orderId: "o-infra",
+          currentResourceId: "cabin-31",
+        },
+        {
+          allocationId: "ultra",
+          procedureTypeId: "ultra",
+          startsAt: new Date("2026-11-02T06:05:00.000Z"),
+          endsAt: new Date("2026-11-02T06:15:00.000Z"),
+          staffMode: "HARD",
+          ymd: "2026-11-02",
+          orderId: "o-ultra",
+          currentResourceId: "cabin-43",
+        },
+      ],
+      occupations: [],
+      posts: [
+        {
+          procedureTypeId: "infra",
+          practitionerId: "n1",
+          homeResourceId: "cabin-31",
+          sortOrder: 0,
+        },
+        {
+          procedureTypeId: "ultra",
+          practitionerId: "n1",
+          homeResourceId: "cabin-43",
+          sortOrder: 0,
+        },
+      ],
+      overrides: [],
+      absent: () => false,
+      cabinOccupations: [
+        {
+          resourceId: "cabin-31",
+          startsAt: new Date("2026-11-02T06:00:00.000Z"),
+          endsAt: new Date("2026-11-02T06:10:00.000Z"),
+          orderId: "o-infra",
+        },
+        {
+          resourceId: "cabin-43",
+          startsAt: new Date("2026-11-02T06:05:00.000Z"),
+          endsAt: new Date("2026-11-02T06:15:00.000Z"),
+          orderId: "o-ultra",
+        },
+      ],
+    });
+    expect(planned[0]).toMatchObject({
+      allocationId: "infra",
+      practitionerId: "n1",
+      homeResourceId: "cabin-31",
+      miss: false,
+    });
+    expect(planned[1]).toMatchObject({
+      allocationId: "ultra",
+      practitionerId: null,
+      homeResourceId: null,
+      miss: true,
+      missReason: "all_busy",
+    });
+  });
+
+  it("frees a home cabin in-pass when an earlier slot leaves it", () => {
+    const planned = planRosterStaffReassignment({
+      slots: [
+        {
+          allocationId: "a1",
+          procedureTypeId: "ampli",
+          startsAt: new Date("2026-11-02T06:00:00.000Z"),
+          endsAt: new Date("2026-11-02T06:15:00.000Z"),
+          staffMode: "HARD",
+          ymd: "2026-11-02",
+          orderId: "o1",
+          currentResourceId: "cabin-1",
+        },
+        {
+          allocationId: "a2",
+          procedureTypeId: "ampli",
+          startsAt: new Date("2026-11-02T06:00:00.000Z"),
+          endsAt: new Date("2026-11-02T06:15:00.000Z"),
+          staffMode: "HARD",
+          ymd: "2026-11-02",
+          orderId: "o2",
+          currentResourceId: "cabin-x",
+        },
+      ],
+      occupations: [],
+      posts: [
+        {
+          procedureTypeId: "ampli",
+          practitionerId: "n1",
+          homeResourceId: "cabin-2",
+          sortOrder: 0,
+        },
+        {
+          procedureTypeId: "ampli",
+          practitionerId: "n2",
+          homeResourceId: "cabin-1",
+          sortOrder: 1,
+        },
+      ],
+      overrides: [],
+      absent: () => false,
+      cabinOccupations: [
+        {
+          resourceId: "cabin-1",
+          startsAt: new Date("2026-11-02T06:00:00.000Z"),
+          endsAt: new Date("2026-11-02T06:15:00.000Z"),
+          orderId: "o1",
+        },
+        {
+          resourceId: "cabin-x",
+          startsAt: new Date("2026-11-02T06:00:00.000Z"),
+          endsAt: new Date("2026-11-02T06:15:00.000Z"),
+          orderId: "o2",
+        },
+      ],
+    });
+    // Home-pair first: a1 already on cabin-1 keeps n2 (home cabin-1) instead of
+    // moving n1 onto a1 and freeing cabin-1 for a2.
+    expect(planned[0]).toMatchObject({
+      allocationId: "a1",
+      practitionerId: "n2",
+      homeResourceId: "cabin-1",
+      miss: false,
+    });
+    expect(planned[1]).toMatchObject({
+      allocationId: "a2",
+      practitionerId: "n1",
+      homeResourceId: "cabin-2",
+      miss: false,
+    });
+  });
+
+  it("does not double-book a home cabin claimed earlier in the same pass", () => {
+    const planned = planRosterStaffReassignment({
+      slots: [
+        {
+          allocationId: "a1",
+          procedureTypeId: "ampli",
+          startsAt: new Date("2026-11-02T06:00:00.000Z"),
+          endsAt: new Date("2026-11-02T06:15:00.000Z"),
+          staffMode: "HARD",
+          ymd: "2026-11-02",
+          orderId: "o1",
+          currentResourceId: "cabin-x",
+        },
+        {
+          allocationId: "a2",
+          procedureTypeId: "ampli",
+          startsAt: new Date("2026-11-02T06:00:00.000Z"),
+          endsAt: new Date("2026-11-02T06:15:00.000Z"),
+          staffMode: "HARD",
+          ymd: "2026-11-02",
+          orderId: "o2",
+          currentResourceId: "cabin-y",
+        },
+      ],
+      occupations: [],
+      posts: [
+        {
+          procedureTypeId: "ampli",
+          practitionerId: "n1",
+          homeResourceId: "cabin-1",
+          sortOrder: 0,
+        },
+        {
+          procedureTypeId: "ampli",
+          practitionerId: "n2",
+          homeResourceId: "cabin-1",
+          sortOrder: 1,
+        },
+      ],
+      overrides: [],
+      absent: () => false,
+      cabinOccupations: [
+        {
+          resourceId: "cabin-x",
+          startsAt: new Date("2026-11-02T06:00:00.000Z"),
+          endsAt: new Date("2026-11-02T06:15:00.000Z"),
+          orderId: "o1",
+        },
+        {
+          resourceId: "cabin-y",
+          startsAt: new Date("2026-11-02T06:00:00.000Z"),
+          endsAt: new Date("2026-11-02T06:15:00.000Z"),
+          orderId: "o2",
+        },
+      ],
+    });
+    expect(planned[0]?.practitionerId).toBe("n1");
+    expect(planned[0]?.homeResourceId).toBe("cabin-1");
+    // n1 is staff-busy for the second slot; n2's home is cabin-busy → all_busy.
+    expect(planned[1]).toMatchObject({
+      practitionerId: null,
+      homeResourceId: null,
+      miss: true,
+      missReason: "all_busy",
+    });
   });
 });

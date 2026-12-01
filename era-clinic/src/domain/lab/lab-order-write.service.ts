@@ -1,4 +1,4 @@
-import type { Prisma, LabResultSource } from "@prisma/client";
+import type { LabResultEntrySource, Prisma, LabResultSource } from "@prisma/client";
 import { type SatelliteTransactionClient } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { requestOrganizationId } from "@/lib/request-organization";
@@ -229,19 +229,28 @@ async function createResultsForItems(
   }
 }
 
+type ResultWriteMeta = {
+  entrySource?: LabResultEntrySource;
+  lisDeviceId?: string;
+  lisResultSetId?: string;
+};
+
 /** Upserts LabResult rows (by labOrderItemId+code) so results entry stays editable up to publish. */
 async function upsertResultsForItems(
   tx: Tx,
   items: ResultTargetItem[],
   lines: ResultLineInput[],
+  meta?: ResultWriteMeta,
 ): Promise<void> {
   if (items.length === 0) return;
+  const organizationId = requestOrganizationId();
   for (const line of lines) {
     const target = pickItemForCode(items, line.code);
     if (!target) continue;
     await tx.labResult.upsert({
       where: { labOrderItemId_code: { labOrderItemId: target.id, code: line.code } },
       create: {
+        organizationId,
         labOrderItemId: target.id,
         code: line.code,
         value: line.value,
@@ -252,6 +261,9 @@ async function upsertResultsForItems(
         normTextRu: line.normTextRu,
         normTextAz: line.normTextAz,
         flag: line.flag ?? "NORMAL",
+        entrySource: meta?.entrySource ?? "MANUAL",
+        lisDeviceId: meta?.lisDeviceId ?? null,
+        lisResultSetId: meta?.lisResultSetId ?? null,
       },
       update: {
         value: line.value,
@@ -262,6 +274,9 @@ async function upsertResultsForItems(
         normTextRu: line.normTextRu,
         normTextAz: line.normTextAz,
         flag: line.flag ?? "NORMAL",
+        entrySource: meta?.entrySource ?? undefined,
+        lisDeviceId: meta?.lisDeviceId ?? undefined,
+        lisResultSetId: meta?.lisResultSetId ?? undefined,
       },
     });
   }
@@ -564,7 +579,13 @@ export async function createLabOrderWithItems(
 export async function writeLabResultsForOrder(
   orderId: string,
   rawLines: ResultLineInput[],
-  options?: { preservePublication?: boolean },
+  options?: {
+    preservePublication?: boolean;
+    entrySource?: LabResultEntrySource;
+    lisDeviceId?: string;
+    lisResultSetId?: string;
+    filterItemIds?: string[];
+  },
 ): Promise<{
   order: Prisma.LabOrderGetPayload<{ include: typeof labOrderFullInclude }>;
   enrichedLines: ResultLineInput[];
@@ -607,6 +628,11 @@ export async function writeLabResultsForOrder(
         : null,
     }));
 
+    if (options?.filterItemIds?.length) {
+      const allowed = new Set(options.filterItemIds);
+      items = items.filter((it) => allowed.has(it.id));
+    }
+
     if (items.length === 0) {
       const fallbackCode = order.testCode.split(",")[0]?.trim() ?? order.testCode;
       const created = await tx.labOrderItem.create({
@@ -615,7 +641,11 @@ export async function writeLabResultsForOrder(
       items = [{ id: created.id, diagnosticService: null }];
     }
 
-    await upsertResultsForItems(tx, items, enrichedLines);
+    await upsertResultsForItems(tx, items, enrichedLines, {
+      entrySource: options?.entrySource,
+      lisDeviceId: options?.lisDeviceId,
+      lisResultSetId: options?.lisResultSetId,
+    });
 
     await tx.labOrder.update({
       where: { id: order.id },

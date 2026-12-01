@@ -497,6 +497,27 @@ export const CLINIC_NAV: ClinicNavEntry[] = [
     group: "setup:templates",
     permission: CLINIC_PERMISSION.SCREEN_ADMIN_LIS_PROFILES,
   },
+  {
+    href: "/admin/lis-connectors",
+    labelKey: "lisConnectors",
+    icon: FileInput,
+    group: "setup:templates",
+    permission: CLINIC_PERMISSION.SCREEN_ADMIN_LIS_CONNECTORS,
+  },
+  {
+    href: "/admin/lis-connectors/templates",
+    labelKey: "lisProfileTemplates",
+    icon: FileInput,
+    group: "setup:templates",
+    permission: CLINIC_PERMISSION.SCREEN_ADMIN_LIS_PROFILE_TEMPLATES,
+  },
+  {
+    href: "/admin/lis-label-templates",
+    labelKey: "lisLabelTemplates",
+    icon: FileInput,
+    group: "setup:templates",
+    permission: CLINIC_PERMISSION.SCREEN_ADMIN_LIS_LABEL_TEMPLATES,
+  },
 
   // Platform
   {

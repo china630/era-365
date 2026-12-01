@@ -119,6 +119,13 @@ type DayOverride = {
   note: string | null;
 };
 
+type ReassignSummary = {
+  reassignedStaff: number;
+  reassignedCabin: number;
+  staffMisses: number;
+  clearedToEmpty: number;
+};
+
 type RosterView = {
   roster: {
     id: string;
@@ -132,6 +139,7 @@ type RosterView = {
   staff: StaffRow[];
   absences: Absence[];
   dayOverrides: DayOverride[];
+  reassignSummary?: ReassignSummary;
 };
 
 type MatrixView = "procedures" | "nurses";
@@ -148,6 +156,40 @@ function shiftYearMonth(yearMonth: string, delta: number) {
   const [y, m] = yearMonth.split("-").map(Number);
   const d = new Date(Date.UTC(y, m - 1 + delta, 1));
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+function toastAfterReassign(
+  base: string,
+  summary: ReassignSummary | undefined,
+  format: (values: {
+    staff: number;
+    cabin: number;
+    misses: number;
+    cleared: number;
+  }) => string,
+) {
+  if (!summary) {
+    showSuccess(base);
+    return;
+  }
+  const touched =
+    summary.reassignedStaff +
+      summary.reassignedCabin +
+      summary.staffMisses +
+      summary.clearedToEmpty >
+    0;
+  if (!touched) {
+    showSuccess(base);
+    return;
+  }
+  showSuccess(
+    `${base}. ${format({
+      staff: summary.reassignedStaff,
+      cabin: summary.reassignedCabin,
+      misses: summary.staffMisses,
+      cleared: summary.clearedToEmpty,
+    })}`,
+  );
 }
 
 export default function NurseRosterPage() {
@@ -530,7 +572,9 @@ export default function NurseRosterPage() {
       setView(data);
       setLines(data.lines);
       setDayOverrides(data.dayOverrides ?? []);
-      showSuccess(t("saved"));
+      toastAfterReassign(t("saved"), data.reassignSummary, (values) =>
+        t("reassignSummary", values),
+      );
     } finally {
       setBusy(false);
     }
@@ -553,7 +597,13 @@ export default function NurseRosterPage() {
       setLines(data.lines);
       setDayOverrides(data.dayOverrides ?? []);
       setPage(1);
-      showSuccess(action === "approve" ? t("approved") : t("copied"));
+      if (action === "approve") {
+        toastAfterReassign(t("approved"), data.reassignSummary, (values) =>
+          t("reassignSummary", values),
+        );
+      } else {
+        showSuccess(t("copied"));
+      }
     } finally {
       setBusy(false);
     }
@@ -643,9 +693,84 @@ export default function NurseRosterPage() {
 
   const approved = view?.roster.status === "APPROVED";
 
+  const softWarnings = useMemo(() => {
+    const out: string[] = [];
+    const byPerson = new Map<string, { name: string; count: number }>();
+    for (const line of lines) {
+      if (!line.practitionerId) continue;
+      const cur = byPerson.get(line.practitionerId) ?? {
+        name: line.practitionerName ?? line.practitionerId,
+        count: 0,
+      };
+      cur.count += 1;
+      byPerson.set(line.practitionerId, cur);
+    }
+    for (const row of byPerson.values()) {
+      if (row.count >= 2) {
+        out.push(t("warnDualPost", { name: row.name, count: row.count }));
+      }
+    }
+    const byProc = new Map<string, Line[]>();
+    for (const line of lines) {
+      if (!line.practitionerId) continue;
+      const group = byProc.get(line.procedureTypeId) ?? [];
+      group.push(line);
+      byProc.set(line.procedureTypeId, group);
+    }
+    for (const group of byProc.values()) {
+      if (group.length < 2) continue;
+      const withHome = group.filter((row) => Boolean(row.homeResourceId)).length;
+      if (withHome > 0 && withHome < group.length) {
+        out.push(
+          t("warnMixedHome", {
+            procedure: group[0]?.procedureName ?? group[0]?.procedureCode ?? "",
+          }),
+        );
+      }
+    }
+    return out;
+  }, [lines, t]);
+
+  function inheritedHomeCabin(
+    procedureTypeId: string,
+    practitionerId: string,
+  ): string | null {
+    const line = lines.find(
+      (row) =>
+        row.procedureTypeId === procedureTypeId &&
+        row.practitionerId === practitionerId,
+    );
+    if (!line?.homeResourceId) return null;
+    return (
+      line.homeResourceName ||
+      line.homeResourceCode ||
+      line.homeResourceId
+    );
+  }
+
+  const substituteHomeLabel = useMemo(() => {
+    if (!subForm.procedureTypeId || !subForm.practitionerId) return null;
+    const cabin = inheritedHomeCabin(
+      subForm.procedureTypeId,
+      subForm.practitionerId,
+    );
+    if (!cabin) return t("substituteHomeNone");
+    return t("substituteHomeInherit", { cabin });
+  }, [lines, subForm.procedureTypeId, subForm.practitionerId, t]);
+
   return (
     <div className="space-y-4">
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
+
+      {softWarnings.length > 0 ? (
+        <div className={`${CARD_CONTAINER_CLASS} space-y-1 border-amber-300 bg-amber-50`}>
+          {softWarnings.map((text) => (
+            <p key={text} className={`m-0 text-sm ${TEXT_MUTED_CLASS}`}>
+              {text}
+            </p>
+          ))}
+        </div>
+      ) : null}
 
       <EraListFilterBar
         resetLabel={tc("filterReset")}
@@ -894,6 +1019,13 @@ export default function NurseRosterPage() {
                             >
                               <span>
                                 {o.dutyDate}: {o.practitionerName}
+                                {(() => {
+                                  const cabin = inheritedHomeCabin(
+                                    o.procedureTypeId,
+                                    o.practitionerId,
+                                  );
+                                  return cabin ? ` · ${cabin}` : "";
+                                })()}
                               </span>
                               <button
                                 type="button"
@@ -1052,6 +1184,13 @@ export default function NurseRosterPage() {
                                       onClick={() => openSubstitute(id, o.dutyDate)}
                                     >
                                       {o.dutyDate} — {o.practitionerName}
+                                      {(() => {
+                                        const cabin = inheritedHomeCabin(
+                                          o.procedureTypeId,
+                                          o.practitionerId,
+                                        );
+                                        return cabin ? ` · ${cabin}` : "";
+                                      })()}
                                     </button>
                                   ))
                                 )}
@@ -1083,6 +1222,13 @@ export default function NurseRosterPage() {
                           >
                             <span>
                               {o.dutyDate} · {o.procedureCode}: {o.practitionerName}
+                              {(() => {
+                                const cabin = inheritedHomeCabin(
+                                  o.procedureTypeId,
+                                  o.practitionerId,
+                                );
+                                return cabin ? ` · ${cabin}` : "";
+                              })()}
                             </span>
                             <button
                               type="button"
@@ -1201,6 +1347,9 @@ export default function NurseRosterPage() {
             }
             options={staffOptions}
           />
+          {substituteHomeLabel ? (
+            <p className={`m-0 text-sm ${TEXT_MUTED_CLASS}`}>{substituteHomeLabel}</p>
+          ) : null}
           <Field
             label={t("note")}
             preset="shortText"

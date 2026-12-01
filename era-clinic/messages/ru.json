@@ -36,6 +36,8 @@
     "diagnostics": "Диагностика",
     "inpatient": "Стационарные палаты",
     "lisProfiles": "LIS профили",
+    "lisConnectors": "LIS коннекторы",
+    "lisLabelTemplates": "Шаблоны этикеток",
     "procedureRules": "Правила процедур",
     "sanatorium": "Процедуры санатория",
     "walkInParties": "Группы walk-in",
@@ -87,7 +89,8 @@
     "dietTables": "Диетстолы",
     "waitlist": "Лист ожидания",
     "patientForms": "Анкеты пациентов",
-    "insuranceReport": "Реестр страховки"
+    "insuranceReport": "Реестр страховки",
+    "lisProfileTemplates": "Шаблоны профилей LIS"
   },
   "adminAccess": {
     "title": "Матрица доступа по ролям",
@@ -581,7 +584,11 @@
     "noResults": "Результаты пока не введены.",
     "resultsReadOnly": "После публикации результаты доступны только для просмотра.",
     "printButton": "Печать",
-    "printComingSoon": "Печать скоро будет доступна."
+    "printComingSoon": "Печать скоро будет доступна.",
+    "specimensTitle": "Пробирки / штрихкоды",
+    "reprintLabel": "Повторить печать",
+    "browserPrintFallback": "Печать в браузере (коннектор недоступен или медленный)",
+    "connectorPrintQueued": "Задание этикетки отправлено в коннектор"
   },
   "catalogFavorites": {
     "title": "Избранные услуги и панели",
@@ -840,6 +847,8 @@
     "detailQuota": "В курсе",
     "minutesShort": "мин",
     "staffMissing": "Персонал не назначен",
+    "staffMissingHint": "Сохраните или утвердите ростер медсестёр (Saxla / Təsdiqlə), чтобы пересадить персонал и home-кабины.",
+    "checkInNoStaffConfirm": "Персонал не назначен. Всё равно сделать check-in?",
     "orderStatus": {
       "SCHEDULED": "Запланировано",
       "CHECKED_IN": "Пришёл",
@@ -1619,6 +1628,27 @@
     "blankActivated": "Бланк Word включён.",
     "mapRequired": "Сопоставьте хотя бы одну строку Word с аналитом панели.",
     "noPanels": "Лабораторных панелей нет."
+  },
+  "lisConnectors": {
+    "title": "LIS коннекторы",
+    "subtitle": "Привязка ПК лаборатории и статус",
+    "name": "Название",
+    "create": "Создать код",
+    "pairingCode": "Код привязки",
+    "status": "Статус",
+    "lastSeen": "Последний сигнал",
+    "printer": "Принтер",
+    "revoke": "Отозвать"
+  },
+  "lisLabelTemplates": {
+    "title": "Шаблоны этикеток",
+    "subtitle": "TSPL / PDF для штрихкодов проб",
+    "name": "Название",
+    "language": "Язык",
+    "body": "Тело шаблона",
+    "create": "Сохранить",
+    "size": "Размер",
+    "default": "По умолчанию"
   },
   "procedureRules": {
     "title": "Правила совместимости процедур",
@@ -2915,6 +2945,11 @@
     "saved": "График сохранён",
     "approved": "График утверждён",
     "copied": "Скопировано с прошлого месяца",
+    "reassignSummary": "Пересажено: персонал {staff}, кабины {cabin}; без персонала {misses} (очищено {cleared})",
+    "warnDualPost": "Внимание: {name} стоит на {count} процедурах — пересечения по времени оставят слоты без персонала",
+    "warnMixedHome": "Внимание: у {procedure} часть с home-кабиной, часть без — задайте home всем или снимите у всех",
+    "substituteHomeInherit": "Home-кабина (с месячного поста): {cabin}",
+    "substituteHomeNone": "Home-кабина: любая (в месячном посте нет)",
     "loadFailed": "Не удалось загрузить график",
     "saveFailed": "Не удалось сохранить",
     "procedure": "Процедура / аппарат",
@@ -3351,5 +3386,80 @@
     "colDrug": "Препарат",
     "colQty": "Кол-во",
     "colSig": "Способ приёма"
+  },
+  "lisProfileTemplates": {
+    "title": "Шаблоны профилей LIS",
+    "subtitle": "Библиотека анализаторов ERA — приборы из шаблона и предложения коннектора",
+    "sync": "Синхронизировать каталог",
+    "connectorId": "ID коннектора",
+    "createDevice": "Создать прибор из шаблона",
+    "selected": "Выбрано",
+    "vendor": "Вендор",
+    "model": "Модель",
+    "driver": "Драйвер",
+    "status": "Статус",
+    "category": "Категория",
+    "select": "Выбрать",
+    "suggestions": "Предложения профилей",
+    "noSuggestions": "Нет ожидающих предложений",
+    "accept": "Принять как unverified"
+  },
+  "procedureTrace": {
+    "title": "Журнал процедуры",
+    "orderId": "Заказ",
+    "loadFailed": "Не удалось загрузить журнал процедуры",
+    "empty": "Нет данных журнала",
+    "provenance": "Происхождение",
+    "createdAt": "Создано",
+    "confirmedBy": "Подтвердил",
+    "prescribedBy": "Назначил врач",
+    "source": {
+      "package": "Назначение из пакета",
+      "paid_extra": "Платная доп.услуга",
+      "unknown": "Неизвестно"
+    },
+    "batch": "Батч",
+    "package": "Пакет",
+    "inPackage": "В пакете",
+    "paidExtra": "Платно",
+    "seating": "Посадка сейчас",
+    "seatTone": {
+      "green": "Село (кабина + персонал)",
+      "yellow": "Частично (нет кабины или персонала)",
+      "red": "Не село"
+    },
+    "cabin": "Кабина",
+    "staff": "Персонал",
+    "staffMissing": "Персонал не назначен",
+    "preferred": "Предпочтительный персонал",
+    "assignOutcome": "Итог Saxla",
+    "assignOutcomeEmpty": "Нет audit package_assign для этого заказа",
+    "assignAt": "Когда",
+    "assignActor": "Кто",
+    "placed": "Село (зелёное)",
+    "misses": "Не село (красное)",
+    "thisSlot": "Этот слот",
+    "thisSlotPlaced": "В placed",
+    "thisSlotMiss": "Был в misses",
+    "lifecycle": "Жизненный цикл",
+    "status": "Статус",
+    "checkedIn": "Check-in",
+    "completed": "Завершено",
+    "cancelled": "Отменено",
+    "timeline": "Лента",
+    "openTrace": "Журнал процедуры",
+    "event": {
+      "created": "Заказ создан",
+      "confirmed": "Подтверждение / Saxla",
+      "package_assign": "Назначение из пакета",
+      "package_assign_failed": "Назначение из пакета не удалось",
+      "roster_reseat": "Пересадка по ростеру",
+      "roster_reseat_miss": "Пересадка — miss",
+      "checked_in": "Check-in",
+      "completed": "Завершено",
+      "cancelled": "Отменено",
+      "no_show": "Неявка",
+      "paid": "Оплачено"
+    }
   }
 }

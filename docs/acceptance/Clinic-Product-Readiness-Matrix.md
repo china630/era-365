@@ -5,6 +5,14 @@
 **Not the same as** [`Clinic-Implementation-Matrix.md`](./Clinic-Implementation-Matrix.md) (= Scaffold BE / AC only).  
 **Not** [`READINESS_MATRIX.md`](../READINESS_MATRIX.md) (engineering API/DELIVERY %).
 
+**Closeout (2026-12-01 prod harden login/care-team/episodes/billing + LIS client-safe build):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Reliability + admin Field/build fixes only — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-01 SA procedure journal + home-pair-first Approve + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-38 SCREEN deepen — SA History on `/sanatorium/resources` + guest Plan + `/nurse` info (`GET /api/procedures/:id/trace`); home-pair-first Approve + `roster_reseat` (Approve/Saxla actor) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. UAT-SMOKE §17. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-01 nurse roster Approve miss + in-pass cabin + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-38 `/sanatorium/nurse-roster` SCREEN deepen (in-pass reseat + miss toast/audit; dual-post warnings; override home in lists; matrix staff hint) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. UAT-SMOKE §17. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-01 LIS S8 + HMAC rawBody / CLI-23 API):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-23 **API** + SatAdmin SCREENs (`/admin/lis-connectors`, templates, labels) + lab reprint — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs migrate + clinic image. `era-readiness-matrix` N/A.
+
 **Closeout (2026-11-30 staff duty home cabin + Approve reseat + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-38 `/sanatorium/nurse-roster` SCREEN deepen (home cabin chip; Təsdiqlə reseats pair; LOCATION-only pool) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Staging clinic image `f15f008` (PR #491). UAT-SMOKE §17. `era-readiness-matrix` N/A.
 
 **Closeout (2026-11-30 SatAdmin nav IA + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Admin left-nav split + Facility `?tab=` highlight — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
@@ -287,7 +295,7 @@
 
 | Edition | Gate | Scaffold BE | UI | Demo / TE | Pilot lab | Pilot field | Edition | Sell / show |
 |---------|------|-------------|----|-----------|-----------|-------------|---------|-------------|
-| **Clinic** | ✅ | ✅ | 🟡 | 🟡 | [ ] | [ ] | `mvp` | do not claim GA — fiscal/HL7 STUB; pilot open. DatePicker on package start, shifts, and same-day-until does not move this rollup |
+| **Clinic** | ✅ | ✅ | 🟡 | 🟡 | [ ] | [ ] | `mvp` | do not claim GA — fiscal STUB; CLI-23 LIS **API**/admin SCREEN (live analyzer External); pilot open. DatePicker on package start, shifts, and same-day-until does not move this rollup |
 
 ---
 
@@ -297,13 +305,13 @@
 
 | Surface | Path | Level |
 |---------|------|-------|
-| Ops home / appointments / nurse | `/, /appointments, /nurse, /check-in` | 🟡 (CLI-26 Late + day list/print `/print/nurse-day`; queue=plan / in-cabin=actual clock; cabin busy i18n on nurse + CODE `/check-in`; 2026-10-30 `from`/`to` range, no Həkim, range-neutral KPI copy; analyses and diagnostics are separate home tiles — does not lift Demo/Pilot) |
-| Resource day matrix | `/sanatorium/resources` | 🟡 SCREEN (CLI-26: modal Check-in when `receptionProcedureCheckIn`; busy cabin toast; no bar Köçür/Ləğv et; UAT §4 punched path deepen — not Demo lift) |
+| Ops home / appointments / nurse | `/, /appointments, /nurse, /check-in` | 🟡 (CLI-26 Late + day list/print `/print/nurse-day`; queue=plan / in-cabin=actual clock; cabin busy i18n on nurse + CODE `/check-in`; **2026-12-01** SA History on nurse info → procedure journal; 2026-10-30 `from`/`to` range, no Həkim, range-neutral KPI copy; analyses and diagnostics are separate home tiles — does not lift Demo/Pilot) |
+| Resource day matrix | `/sanatorium/resources` | 🟡 SCREEN (CLI-26: modal Check-in when `receptionProcedureCheckIn`; busy cabin toast; no bar Köçür/Ləğv et; **2026-12-01** SA History → procedure journal; UAT §4 punched path deepen — not Demo lift) |
 | Patient registry (P-codes, Ad/Soyad/Ata; Open-course badge; room/package on `/sanatorium`) | `/patients` | 🟡 SCREEN (wave UX landed; field UAT open) |
-| Nurse / lab monthly rotation | `/sanatorium/nurse-roster` | ✅ SCREEN (CLI-38 + CLI-38b: dual view + day override + home cabin on chip; Approve reseats pair) |
+| Nurse / lab monthly rotation | `/sanatorium/nurse-roster` | ✅ SCREEN (CLI-38 + CLI-38b: dual view + day override + home cabin; Approve/Save home-pair-first + in-pass reseat + miss toast + `roster_reseat` audit) |
 | МКБ санаторий | `/sanatorium` | 🟡 (2026-10-30 arrival + sort; 2026-11-02 1-click select / 2-click open Guest — list deepen only; not SHOW) |
 | Lab orders (q filter, Name (CODE), cancel ORDERED, repeat confirm) | `/lab-orders?lane=lab` and `?lane=diagnostic` + patient-card **Diagnostics** tab | 🟡 SCREEN (1-click select / 2-click open; lab-tech room filter via episode read; two list lanes (unlinked ECG/US/endoscopy stay on diagnostic); open duplicate of the same code blocked per patient; `AFTER_PAYMENT` services show on the lab lane before pay and stay off the guest blank until settled; reception day sheets at `/reception/nurse-sheets`; same order card; assign modal = package lanes + modality folders + Ödəniləcək; locked auto studies; package and study fulfillment scales sit on the execution-plan chip (İcra planı), not this tab; no Pay on card; Extra tickets hide CLOSED episodes; UAT open — not SHOW) |
-| МКБ карточка пациента | `/patients/[id]` (after contraindications) | 🟡 |
+| МКБ карточка пациента | `/patients/[id]` (after contraindications) | 🟡 (Plan: SA History → procedure journal — internal; not SHOW) |
 | Nafta intake checklist (CLI-25/32/34) | `/patients/[id]` İlkin diaqnostik prosedurlar; `/print/checkup/[patientId]` 4 sections | 🟡 SCREEN (not WO `#33`; UAT open) |
 | Nafta slots clock (CLI-25/48) | Card now/next + compact PLAN — Baku labels, `scheduledAt >= now` | 🟡 SCREEN (re-Apply `#23` required on droplet) |
 | МКБ визит/стационар | `/visits/[id]`, `/inpatient` | 🟡 — notes + care plan lite + inpatient MVP SCREEN (CLI-NOTE-01 / CLI-65 / CLI-INP-01; UAT open — not SHOW) |
@@ -320,6 +328,7 @@
 | Пациенты по странам | `/reports/patients-by-country` | 🟡 SCREEN (CLI-56; UAT open) |
 | ICD favorites admin | `/admin/icd-favorites` | 🟡 |
 | SatAdmin catalogs | `/admin/*` | 🟡 |
+| LIS connectors + labels (CLI-23) | `/admin/lis-connectors`; `/admin/lis-connectors/templates`; `/admin/lis-label-templates` | 🟡 SCREEN (device API + S8 catalog; live analyzer UAT open — not SHOW / not Demo lift) |
 | Working hours (CLI-59) | `/admin/working-hours` Schedule / Day calendar / Peaks | 🟡 SCREEN (settings permission loads schedule/calendar/peaks with load-error banners; SA-only bulk recalc/reseat; calendar + peaks do not reseat; a clinic day is the week template plus a manual override, not the country calendar; UAT open; not SHOW) |
 | Cashier | `/cashier` | 🟡 |
 | Print | `/print/*` | 🟡 — procedure, episode, and checkup dates render `дд.мм.гггг`. Guest procedure sheet can repeat name and note in `procedurePrintExtraLang` (lighter line; off by default). Lab/USM blanks: modality signer, then result author; one **Tarix** (issue date; draw date is not printed); a dash result has no norm on the blank or the order screen; **lab** blank omits empty/dash/echo rows and renumbers 1…N (not USM). Assigned studies list is `/print/studies`. Plan print and + sit on the day-chip row. Package start, practitioner dates, and same-day-until are `DatePicker` |

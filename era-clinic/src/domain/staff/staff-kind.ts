@@ -178,6 +178,10 @@ export type RosterReassignSlot = {
   staffMode: "HARD" | "SOFT";
   /** Asia/Baku civil day of the slot. */
   ymd: string;
+  /** Current LOCATION / order resource — released in-pass when moving home. */
+  currentResourceId?: string | null;
+  /** Stable id for cabin occupancy (defaults to allocationId). */
+  orderId?: string | null;
 };
 
 export type RosterReassignOccupation = {
@@ -187,10 +191,19 @@ export type RosterReassignOccupation = {
   staffMode: "HARD" | "SOFT";
 };
 
+export type RosterCabinOccupation = {
+  resourceId: string;
+  startsAt: Date;
+  endsAt: Date;
+  orderId: string;
+};
+
 export type RosterPost = {
   procedureTypeId: string;
   practitionerId: string | null;
   homeResourceId?: string | null;
+  /** Lower first when walking candidates. */
+  sortOrder?: number;
 };
 
 export type RosterOverridePost = {
@@ -200,12 +213,51 @@ export type RosterOverridePost = {
   homeResourceId?: string | null;
 };
 
+export type RosterReassignMissReason =
+  | "no_post"
+  | "all_busy"
+  | "absent"
+  | "cabin_busy";
+
+export type RosterReassignPlanRow = {
+  allocationId: string;
+  practitionerId: string | null;
+  homeResourceId: string | null;
+  miss: boolean;
+  missReason: RosterReassignMissReason | null;
+};
+
+export type RosterReassignSummary = {
+  reassignedStaff: number;
+  reassignedCabin: number;
+  staffMisses: number;
+  clearedToEmpty: number;
+  samples: Array<{
+    allocationId: string;
+    orderId: string | null;
+    ymd: string;
+    procedureTypeId: string;
+    reason: RosterReassignMissReason;
+  }>;
+};
+
+function intervalsOverlap(
+  aStart: Date,
+  aEnd: Date,
+  bStart: Date,
+  bEnd: Date,
+): boolean {
+  return aStart < bEnd && aEnd > bStart;
+}
+
 /**
  * On roster approve: future not-started staff slots take a free person from
  * the monthly posts for that procedure (or that day's override). Time stays.
  * When the chosen post has a home cabin, the result includes that cabin so
  * Approve can move LOCATION too (if free). HARD skips a person who already
  * overlaps; a busy home cabin skips that person the same way.
+ * Cabin and staff busy sets update in-pass so later slots see planned moves.
+ * Miss → STAFF null, home not moved (orphan cabin is an explicit miss).
  */
 export function planRosterStaffReassignment(input: {
   slots: RosterReassignSlot[];
@@ -213,24 +265,33 @@ export function planRosterStaffReassignment(input: {
   posts: RosterPost[];
   overrides: RosterOverridePost[];
   absent: (practitionerId: string, ymd: string) => boolean;
-  /** Home cabin busy for this interval (exclude the order being reassigned). */
+  /** Seed LOCATION occupancy (mutable copy used in-pass). */
+  cabinOccupations?: RosterCabinOccupation[];
+  /**
+   * Legacy seed: true when home is busy excluding this staff allocation.
+   * Prefer cabinOccupations; when both set, occupations win and this is ignored.
+   */
   cabinBusy?: (
     resourceId: string,
     startsAt: Date,
     endsAt: Date,
     staffAllocationId: string,
   ) => boolean;
-}): Array<{
-  allocationId: string;
-  practitionerId: string | null;
-  homeResourceId: string | null;
-}> {
+}): RosterReassignPlanRow[] {
   const postByType = new Map<string, RosterPost[]>();
   for (const post of input.posts) {
     if (!post.practitionerId) continue;
     const list = postByType.get(post.procedureTypeId) ?? [];
     if (!list.some((row) => row.practitionerId === post.practitionerId)) list.push(post);
     postByType.set(post.procedureTypeId, list);
+  }
+  for (const [typeId, list] of postByType) {
+    list.sort(
+      (a, b) =>
+        (a.sortOrder ?? 0) - (b.sortOrder ?? 0) ||
+        String(a.practitionerId).localeCompare(String(b.practitionerId)),
+    );
+    postByType.set(typeId, list);
   }
   const overrideByKey = new Map(
     input.overrides.map((row) => [`${row.procedureTypeId}|${row.ymd}`, row]),
@@ -248,68 +309,204 @@ export function planRosterStaffReassignment(input: {
     startsAt: row.startsAt,
     endsAt: row.endsAt,
   }));
+  const cabinOcc: RosterCabinOccupation[] = (input.cabinOccupations ?? []).map((row) => ({
+    ...row,
+  }));
+  const useCabinOcc = Boolean(input.cabinOccupations);
+  const orderIdOf = (slot: RosterReassignSlot) =>
+    slot.orderId ?? slot.allocationId;
+
   const slots = [...input.slots].sort(
     (a, b) =>
       a.startsAt.getTime() - b.startsAt.getTime() ||
       a.allocationId.localeCompare(b.allocationId),
   );
-  const updates: Array<{
-    allocationId: string;
-    practitionerId: string | null;
-    homeResourceId: string | null;
-  }> = [];
-  for (const slot of slots) {
+
+  const resolveCandidates = (slot: RosterReassignSlot): RosterPost[] => {
     const override = overrideByKey.get(`${slot.procedureTypeId}|${slot.ymd}`);
-    const candidates: RosterPost[] = override
-      ? [
-          {
-            procedureTypeId: slot.procedureTypeId,
-            practitionerId: override.practitionerId,
-            homeResourceId:
-              override.homeResourceId ??
-              homeByPersonType.get(
-                `${slot.procedureTypeId}|${override.practitionerId}`,
-              ) ??
-              null,
-          },
-        ]
-      : (postByType.get(slot.procedureTypeId) ?? []);
-    let target: string | null = null;
-    let homeResourceId: string | null = null;
-    for (const candidate of candidates) {
-      const personId = candidate.practitionerId;
-      if (!personId) continue;
-      if (input.absent(personId, slot.ymd)) continue;
-      if (
-        slot.staffMode === "HARD" &&
-        busy.some(
-          (row) =>
-            row.practitionerId === personId &&
-            row.startsAt < slot.endsAt &&
-            row.endsAt > slot.startsAt,
-        )
-      ) {
-        continue;
-      }
-      const home = candidate.homeResourceId ?? null;
-      if (
-        home &&
-        input.cabinBusy?.(home, slot.startsAt, slot.endsAt, slot.allocationId)
-      ) {
-        continue;
-      }
-      target = personId;
-      homeResourceId = home;
-      break;
+    if (override) {
+      return [
+        {
+          procedureTypeId: slot.procedureTypeId,
+          practitionerId: override.practitionerId,
+          homeResourceId:
+            override.homeResourceId ??
+            homeByPersonType.get(
+              `${slot.procedureTypeId}|${override.practitionerId}`,
+            ) ??
+            null,
+          sortOrder: 0,
+        },
+      ];
     }
-    updates.push({ allocationId: slot.allocationId, practitionerId: target, homeResourceId });
-    if (target) {
-      busy.push({
-        practitionerId: target,
-        startsAt: slot.startsAt,
-        endsAt: slot.endsAt,
+    const list = [...(postByType.get(slot.procedureTypeId) ?? [])];
+    // Home-cabin affinity: person already sitting on their home goes first.
+    if (slot.currentResourceId) {
+      list.sort((a, b) => {
+        const aHome = a.homeResourceId === slot.currentResourceId ? 0 : 1;
+        const bHome = b.homeResourceId === slot.currentResourceId ? 0 : 1;
+        return (
+          aHome - bHome ||
+          (a.sortOrder ?? 0) - (b.sortOrder ?? 0) ||
+          String(a.practitionerId).localeCompare(String(b.practitionerId))
+        );
       });
     }
+    return list;
+  };
+
+  const cabinIsBusyFor = (slot: RosterReassignSlot, resourceId: string): boolean => {
+    const orderId = orderIdOf(slot);
+    if (useCabinOcc) {
+      return cabinOcc.some(
+        (row) =>
+          row.resourceId === resourceId &&
+          row.orderId !== orderId &&
+          intervalsOverlap(row.startsAt, row.endsAt, slot.startsAt, slot.endsAt),
+      );
+    }
+    return Boolean(
+      input.cabinBusy?.(resourceId, slot.startsAt, slot.endsAt, slot.allocationId),
+    );
+  };
+
+  const trySeat = (
+    slot: RosterReassignSlot,
+    candidates: RosterPost[],
+    homeOnly: boolean,
+  ): RosterReassignPlanRow => {
+    let target: string | null = null;
+    let homeResourceId: string | null = null;
+    let missReason: RosterReassignMissReason | null = null;
+    let sawAbsent = false;
+    let sawStaffBusy = false;
+    let sawCabinBusy = false;
+
+    if (candidates.length === 0) {
+      missReason = "no_post";
+    } else {
+      for (const candidate of candidates) {
+        const personId = candidate.practitionerId;
+        if (!personId) continue;
+        const home = candidate.homeResourceId ?? null;
+        if (homeOnly) {
+          if (!slot.currentResourceId || home !== slot.currentResourceId) continue;
+        }
+        if (input.absent(personId, slot.ymd)) {
+          sawAbsent = true;
+          continue;
+        }
+        if (
+          slot.staffMode === "HARD" &&
+          busy.some(
+            (row) =>
+              row.practitionerId === personId &&
+              intervalsOverlap(row.startsAt, row.endsAt, slot.startsAt, slot.endsAt),
+          )
+        ) {
+          sawStaffBusy = true;
+          continue;
+        }
+        if (home && cabinIsBusyFor(slot, home)) {
+          sawCabinBusy = true;
+          continue;
+        }
+        target = personId;
+        homeResourceId = home;
+        break;
+      }
+      if (!target) {
+        if (sawCabinBusy && !sawStaffBusy && !sawAbsent) missReason = "cabin_busy";
+        else if (sawAbsent && !sawStaffBusy && !sawCabinBusy) missReason = "absent";
+        else if (candidates.length === 0) missReason = "no_post";
+        else missReason = "all_busy";
+      }
+    }
+
+    const miss = target == null;
+    return {
+      allocationId: slot.allocationId,
+      practitionerId: target,
+      homeResourceId: miss ? null : homeResourceId,
+      miss,
+      missReason: miss ? missReason : null,
+    };
+  };
+
+  const commitSeat = (slot: RosterReassignSlot, row: RosterReassignPlanRow) => {
+    if (!row.practitionerId) return;
+    const orderId = orderIdOf(slot);
+    busy.push({
+      practitionerId: row.practitionerId,
+      startsAt: slot.startsAt,
+      endsAt: slot.endsAt,
+    });
+    if (!useCabinOcc) return;
+    for (let i = cabinOcc.length - 1; i >= 0; i--) {
+      if (cabinOcc[i]?.orderId === orderId) cabinOcc.splice(i, 1);
+    }
+    if (row.homeResourceId) {
+      cabinOcc.push({
+        resourceId: row.homeResourceId,
+        startsAt: slot.startsAt,
+        endsAt: slot.endsAt,
+        orderId,
+      });
+    } else if (slot.currentResourceId) {
+      cabinOcc.push({
+        resourceId: slot.currentResourceId,
+        startsAt: slot.startsAt,
+        endsAt: slot.endsAt,
+        orderId,
+      });
+    }
+  };
+
+  // Pass 1: keep home pairs (cabin already on posted home) before cross-cabin moves.
+  const byAlloc = new Map<string, RosterReassignPlanRow>();
+  for (const slot of slots) {
+    const candidates = resolveCandidates(slot);
+    const hasHomePair = candidates.some(
+      (c) =>
+        c.practitionerId &&
+        c.homeResourceId &&
+        slot.currentResourceId &&
+        c.homeResourceId === slot.currentResourceId,
+    );
+    if (!hasHomePair) continue;
+    const row = trySeat(slot, candidates, true);
+    if (!row.miss) {
+      byAlloc.set(slot.allocationId, row);
+      commitSeat(slot, row);
+    }
   }
-  return updates;
+
+  // Pass 2: remaining slots — full candidate walk (may move cabin).
+  for (const slot of slots) {
+    if (byAlloc.has(slot.allocationId)) continue;
+    const row = trySeat(slot, resolveCandidates(slot), false);
+    byAlloc.set(slot.allocationId, row);
+    commitSeat(slot, row);
+  }
+
+  return slots.map(
+    (slot) =>
+      byAlloc.get(slot.allocationId) ?? {
+        allocationId: slot.allocationId,
+        practitionerId: null,
+        homeResourceId: null,
+        miss: true,
+        missReason: "no_post" as const,
+      },
+  );
+}
+
+export function emptyRosterReassignSummary(): RosterReassignSummary {
+  return {
+    reassignedStaff: 0,
+    reassignedCabin: 0,
+    staffMisses: 0,
+    clearedToEmpty: 0,
+    samples: [],
+  };
 }

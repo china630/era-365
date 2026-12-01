@@ -435,6 +435,7 @@ function cabinFree(
 /**
  * Seat as a pair when the person has a home cabin; otherwise staff then first free cabin.
  * HARD exclusivity and home-cabin occupancy are both checked (cross-SKU busy nurse).
+ * Never returns a cabin without staff (home mode and FIFO alike) — miss the whole seat.
  */
 function pickStaffAndResource(
   people: ScanStaff[],
