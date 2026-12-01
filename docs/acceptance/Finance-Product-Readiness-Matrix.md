@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-01 hotel payment callback cron tenant ALS):** Gate / BE ✅ / UI 🟡 / Demo ❌ / Pilot [ ] / Edition `mvp` / Sell unchanged. HOT-CL-07 / AC-FIN-ARAP HEADLESS deepen only — **do not** lift Demo/Pilot/sell. `finance.yaml` untouched. Needs finance-api image. `era-readiness-matrix` N/A.
+
 **Closeout (2026-11-29 first-org SSO):** Finance `provisionFromControlPlane` always claims/provisions JWT `organizationId` (no oldest-org attach). Lab path for new SHARED orgs; Gate / BE ✅ / UI 🟡 / Demo ❌ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. `finance.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-11-26 Sync DTO on dev):** `placementFreeze` is allowed in the finance DTO on `dev` `f51cf7c`. The droplet still returns 400 until that image is deployed. AC-FIN-CFG stays Scaffold ✅. Gate / BE ✅ / UI 🟡 / Demo ❌ / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup unchanged. `finance.yaml` untouched. `era-readiness-matrix` N/A.

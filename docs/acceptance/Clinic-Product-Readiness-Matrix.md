@@ -5,6 +5,8 @@
 **Not the same as** [`Clinic-Implementation-Matrix.md`](./Clinic-Implementation-Matrix.md) (= Scaffold BE / AC only).  
 **Not** [`READINESS_MATRIX.md`](../READINESS_MATRIX.md) (engineering API/DELIVERY %).
 
+**Closeout (2026-12-01 prod harden login/care-team/episodes/billing + LIS client-safe build):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Reliability + admin Field/build fixes only — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-01 SA procedure journal + home-pair-first Approve + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-38 SCREEN deepen — SA History on `/sanatorium/resources` + guest Plan + `/nurse` info (`GET /api/procedures/:id/trace`); home-pair-first Approve + `roster_reseat` (Approve/Saxla actor) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. UAT-SMOKE §17. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-01 nurse roster Approve miss + in-pass cabin + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-38 `/sanatorium/nurse-roster` SCREEN deepen (in-pass reseat + miss toast/audit; dual-post warnings; override home in lists; matrix staff hint) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. UAT-SMOKE §17. `era-readiness-matrix` N/A.

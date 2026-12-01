@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — fiscal/HL7 STUB; pilot open
+**Prod harden + LIS client-safe build (2026-12-01):** login/care-team/episodes/billing degrade paths + LIS admin Field/build fixes. Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
 **SA procedure journal + home-pair-first Approve (2026-12-01 + second-pass):** CLI-38 SHIPPED deepen (`GET /api/procedures/:id/trace`; History on matrix + Plan + nurse info; home-pair-first; `roster_reseat` with Approve/Saxla actor; SuperAdmin Y). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
 **Nurse roster Approve miss + in-pass cabin (2026-12-01 + second-pass):** CLI-38 SHIPPED deepen (in-pass reseat; miss toast/audit; dual-post warnings; override home in lists; matrix staff hint + check-in confirm). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
 **Staff duty home cabin (2026-11-30):** CLI-38 SHIPPED deepen (home cabin chip + Approve reseats pair; second-pass LOCATION-only pool + slot-scan pair tests). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Staging clinic image `f15f008` (PR #491). `era-readiness-matrix` N/A.

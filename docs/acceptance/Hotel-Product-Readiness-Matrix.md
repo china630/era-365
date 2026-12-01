@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-01 Elektraweb bridge disabled → 503):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. HOT-06 HEADLESS reliability only (`retryable:false`) — **do not** lift Demo/Pilot/sell / SHIPPED. Rollup unchanged. `hotel.yaml` untouched. Needs hotel image. `era-readiness-matrix` N/A.
+
 **Closeout (2026-11-28 HOT-PKG-05 second-pass):** sole MEDICAL auto-stamp + FO min/max nights + catalog compose (no hardcode FO filter). HOT-PKG-05 stays API / SCREEN. AC-HOT-PKG-CATALOG 🟡. Capability layers unchanged (BE 🟡 / UI 🟡 / Demo ❌). Hotel line rollup stays Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-11-27 sanatorium catalog / door filter / pricing hub):** HOT-PKG-05 API / SCREEN. AC-HOT-PKG-CATALOG 🟡 out of BE rollup. Capability layers: BE 🟡 / UI 🟡 (SCREEN) / Demo ❌ — not SHOW/SHIPPED. Hotel line rollup stays Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. `hotel.yaml` untouched. `era-readiness-matrix` N/A.

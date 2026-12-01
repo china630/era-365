@@ -177,7 +177,7 @@ export async function collectLabOrderWithSpecimens(
   opts: { userId: string; print?: boolean },
 ) {
   const organizationId = requestOrganizationId();
-  return prisma.$transaction(async (tx) => {
+  const collected = await prisma.$transaction(async (tx) => {
     const order = await tx.labOrder.findFirst({
       where: { id: labOrderId, organizationId },
       include: {
@@ -199,50 +199,54 @@ export async function collectLabOrderWithSpecimens(
       items: order.items,
       collectedByUserId: opts.userId,
     });
-    const specimens: {
-      id: string;
-      barcode: string;
-      containerType: string;
-      containerLabel: string;
-      printJob?: { id: string; status: string };
-    }[] = [];
-    let printRoute: "CONNECTOR" | "BROWSER" = "BROWSER";
-    const connector = opts.print ? await pickOnlineConnector(organizationId) : null;
-    if (connector) printRoute = "CONNECTOR";
-    for (const row of created) {
-      const entry: (typeof specimens)[number] = {
-        id: row.specimenId,
-        barcode: row.barcode,
-        containerType: row.containerType,
-        containerLabel: row.containerType,
-      };
-      if (opts.print && connector) {
-        const jobId = await enqueueSpecimenPrintJob(tx, {
+    await recordClinicAudit(
+      { userId: opts.userId },
+      "LabOrder",
+      order.id,
+      "collect",
+      { specimenCount: created.length },
+    );
+    return { order, created };
+  });
+
+  const specimens: {
+    id: string;
+    barcode: string;
+    containerType: string;
+    containerLabel: string;
+    printJob?: { id: string; status: string };
+  }[] = collected.created.map((row) => ({
+    id: row.specimenId,
+    barcode: row.barcode,
+    containerType: row.containerType,
+    containerLabel: row.containerType,
+  }));
+
+  let printRoute: "CONNECTOR" | "BROWSER" = "BROWSER";
+  if (opts.print) {
+    const connector = await pickOnlineConnector(organizationId);
+    if (connector) {
+      printRoute = "CONNECTOR";
+      for (const entry of specimens) {
+        const jobId = await enqueueSpecimenPrintJob(prisma, {
           organizationId,
-          specimenId: row.specimenId,
+          specimenId: entry.id,
           requestedByUserId: opts.userId,
           copies: 1,
           connectorId: connector.id,
         });
         entry.printJob = { id: jobId, status: "QUEUED" };
       }
-      specimens.push(entry);
     }
-    await recordClinicAudit(
-      { userId: opts.userId },
-      "LabOrder",
-      order.id,
-      "collect",
-      { specimenCount: specimens.length },
-    );
-    return {
-      ...order,
-      status: "COLLECTED" as const,
-      collectedAt: new Date(),
-      specimens,
-      printRoute,
-    };
-  });
+  }
+
+  return {
+    ...collected.order,
+    status: "COLLECTED" as const,
+    collectedAt: new Date(),
+    specimens,
+    printRoute,
+  };
 }
 
 export async function listSpecimensForOrder(labOrderId: string, organizationId: string) {
