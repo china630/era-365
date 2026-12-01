@@ -119,18 +119,20 @@ export async function recollectSpecimen(params: {
       "recollect",
       { reason: params.reason, newSpecimenId: created.id, barcode },
     );
-    if (params.enqueuePrint) {
-      await enqueueSpecimenPrintJob(tx, {
-        organizationId: params.organizationId,
-        specimenId: created.id,
-        requestedByUserId: params.actorUserId,
-        copies: 1,
-      });
-    }
     return {
       oldId: old.id,
       newSpecimen: { id: created.id, barcode, containerType: created.containerType },
     };
+  }).then(async (result) => {
+    if (params.enqueuePrint) {
+      await enqueueSpecimenPrintJob(prisma, {
+        organizationId: params.organizationId,
+        specimenId: result.newSpecimen.id,
+        requestedByUserId: params.actorUserId,
+        copies: 1,
+      });
+    }
+    return result;
   });
 }
 
