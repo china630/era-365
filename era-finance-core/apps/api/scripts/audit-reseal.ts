@@ -48,7 +48,21 @@ const envFiles = apiEnvFilePaths();
       ],
     },
     AuditChainDiagnosticsService,
-    AuditChainResealService,
+    {
+      provide: AuditChainResealService,
+      useFactory: (
+        prisma: PrismaService,
+        audit: AuditService,
+        diagnostics: AuditChainDiagnosticsService,
+        config: ConfigService,
+      ) => new AuditChainResealService(prisma, audit, diagnostics, config),
+      inject: [
+        PrismaService,
+        AuditService,
+        AuditChainDiagnosticsService,
+        ConfigService,
+      ],
+    },
   ],
 })
 class AuditResealModule {}
