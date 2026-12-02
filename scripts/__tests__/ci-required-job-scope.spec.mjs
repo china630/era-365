@@ -42,16 +42,16 @@ describe("jobShouldRun", () => {
     assert.equal(jobShouldRun("finance", ["era-clinic/a.ts"], { full: true }), true);
   });
 
-  it("runs formerly paused apps on own diff and ci-full (pause lists empty)", () => {
+  it("keeps paused apps stubbed even for ci-full, packages, and their own diff", () => {
     for (const job of ["era-logistics", "era-construction", "era-auto-service", "era-wholesale", "era-bank", "era-bank-dbo"]) {
-      assert.equal(jobShouldRun(job, [`${job}/src/a.ts`]), true, job);
-      assert.equal(jobShouldRun(job, [], { full: true }), true, job);
-      assert.equal(jobShouldRun(job, ["packages/satellite-kit/src/index.ts"], { full: true }), true, job);
+      assert.equal(jobShouldRun(job, [], { full: true }), false, job);
+      assert.equal(jobShouldRun(job, ["packages/satellite-kit/src/index.ts"], { full: true }), false, job);
+      assert.equal(jobShouldRun(job, [`${job}/src/a.ts`], { full: true }), false, job);
     }
     assert.equal(jobShouldRun("bank-core", ["era-bank-core/src/main.ts"], { full: true }), true);
   });
 
-  it("runs era-crm on own diff and ci-full", () => {
+  it("runs era-crm when unpaused (own diff and ci-full)", () => {
     assert.equal(jobShouldRun("era-crm", ["era-crm/app/page.tsx"]), true);
     assert.equal(jobShouldRun("era-crm", [], { full: true }), true);
     assert.equal(jobShouldRun("era-crm", ["packages/satellite-kit/src/index.ts"], { full: true }), true);

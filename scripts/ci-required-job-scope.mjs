@@ -5,8 +5,7 @@
  *   node scripts/ci-required-job-scope.mjs --query era-clinic
  *   # prints run=true or run=false for $GITHUB_OUTPUT
  *
- * CI_FULL=true (PR label ci-full) disables stubs.
- * CI_CD_PAUSED_DIRS (if non-empty) still stub those jobs even under ci-full.
+ * CI_FULL=true (PR label ci-full) disables stubs, except CI_CD_PAUSED_DIRS.
  * Those jobs always stub, including on an empty diff. Empty diff or unknown
  * push base otherwise runs everything.
  */

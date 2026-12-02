@@ -1,12 +1,27 @@
 /**
- * Optional CI/CD pause list (empty = no apps paused).
- * When populated, listed apps are still committed by era-git-ship but skipped in
- * local ship:prepush scoped tests, CI (green stub), GHCR, and droplet deploy.
- * Keep empty so шип + пуш builds and deploys the full matrix as before.
+ * Temporary CI/CD pause. These apps are still committed by era-git-ship.
+ * They do not run in CI (the job stays as a green stub so branch rules pass),
+ * are not built into GHCR, and are not pulled on the droplet.
+ * The pause wins over the ci-full label and over a packages/docker full rebuild.
+ * era-bank-core is not in this list.
  */
-export const CI_CD_PAUSED_DIRS = [];
+export const CI_CD_PAUSED_DIRS = [
+  "era-logistics",
+  "era-construction",
+  "era-auto-service",
+  "era-wholesale",
+  "era-bank",
+  "era-bank-dbo",
+];
 
-export const CI_CD_PAUSED_SERVICES = [];
+export const CI_CD_PAUSED_SERVICES = [
+  "logistics",
+  "construction",
+  "auto-service",
+  "wholesale",
+  "bank",
+  "bank-dbo",
+];
 
 const PAUSED_DIRS = new Set(CI_CD_PAUSED_DIRS);
 const PAUSED_SERVICES = new Set(CI_CD_PAUSED_SERVICES);

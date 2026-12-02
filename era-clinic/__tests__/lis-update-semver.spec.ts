@@ -1,4 +1,3 @@
-import { describe, expect, it } from "vitest";
 import { compareSemver } from "../src/domain/lis/lis-semver";
 
 describe("compareSemver", () => {
