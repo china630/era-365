@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { TEXT_MUTED_CLASS, showApiError } from "@era/satellite-kit/ui";
 
@@ -14,7 +15,6 @@ type BlockStat = {
 type Summary = {
   date: string;
   visitsToday: number;
-  openLabOrders: number;
   blocks: {
     procedures: BlockStat;
     diagnostics: BlockStat;
@@ -83,25 +83,38 @@ export function ExecutiveDashboard({
     { key: "labs", title: t("blockLabs") },
   ];
 
+  const risk = summary.capacity.riskLevel;
+  const capacityTone =
+    risk === "critical"
+      ? "border-red-400 bg-red-50"
+      : risk === "warning"
+        ? "border-amber-400 bg-amber-50"
+        : "border-[#D5DADF]";
+
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="m-0 text-[14px] font-semibold text-[#34495E]">{t("moneySectionTitle")}</h2>
+        <p className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("moneySectionHint")}</p>
+      </div>
       <div className="grid gap-3 md:grid-cols-3">
         {cards.map((card) => {
           const block = summary.blocks[card.key];
           return (
             <section key={card.key} className="rounded-lg border border-[#D5DADF] p-4">
               <h3 className={`m-0 text-[13px] font-medium ${TEXT_MUTED_CLASS}`}>{card.title}</h3>
-              <p className="mb-3 mt-1 text-2xl font-semibold tabular-nums">
+              <p className="mb-1 mt-1 text-2xl font-semibold tabular-nums">
                 {block.amount.toFixed(2)} AZN
               </p>
+              <p className={`mb-3 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("amountPaidOnly")}</p>
               <dl className="space-y-1 text-[13px]">
-                <div className="flex items-center justify-between gap-3">
-                  <dt className={TEXT_MUTED_CLASS}>{t("countFree")}</dt>
-                  <dd className="m-0 tabular-nums">{block.free}</dd>
-                </div>
                 <div className="flex items-center justify-between gap-3">
                   <dt className={TEXT_MUTED_CLASS}>{t("countPaid")}</dt>
                   <dd className="m-0 tabular-nums">{block.paid}</dd>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <dt className={TEXT_MUTED_CLASS}>{t("countFree")}</dt>
+                  <dd className="m-0 tabular-nums">{block.free}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-3 border-t border-[#D5DADF] pt-1 font-semibold">
                   <dt>{t("countTotal")}</dt>
@@ -112,23 +125,15 @@ export function ExecutiveDashboard({
           );
         })}
       </div>
-      <dl className="grid gap-3 text-[13px] sm:grid-cols-3">
+
+      <div className="grid gap-3 text-[13px] sm:grid-cols-2">
         <div className="rounded-lg border border-[#D5DADF] p-3">
           <dt className={TEXT_MUTED_CLASS}>{t("visitsToday")}</dt>
           <dd className="text-xl font-semibold">{summary.visitsToday}</dd>
         </div>
-        <div className="rounded-lg border border-[#D5DADF] p-3">
-          <dt className={TEXT_MUTED_CLASS}>{t("openLabOrders")}</dt>
-          <dd className="text-xl font-semibold">{summary.openLabOrders}</dd>
-        </div>
-        <div
-          className={`rounded-lg border p-3 ${
-            summary.capacity.riskLevel === "critical"
-              ? "border-red-400 bg-red-50"
-              : summary.capacity.riskLevel === "warning"
-                ? "border-amber-400 bg-amber-50"
-                : "border-[#D5DADF]"
-          }`}
+        <Link
+          href="/sanatorium/resources/load"
+          className={`rounded-lg border p-3 transition hover:border-[#2980B9]/50 ${capacityTone}`}
         >
           <dt className={TEXT_MUTED_CLASS}>{t("capacityTitle")}</dt>
           <dd className="text-xl font-semibold">
@@ -137,15 +142,14 @@ export function ExecutiveDashboard({
               : "—"}
           </dd>
           <dd className={`text-xs ${TEXT_MUTED_CLASS}`}>
-            {t("capacityRemaining")} · {summary.capacity.riskLevel}
+            {t("capacityRemaining")} · {risk}
             {summary.capacity.bookingAllowed === false
               ? ` · ${t("capacityBookingBlocked")}`
               : ""}
           </dd>
           <dd className={`text-xs ${TEXT_MUTED_CLASS}`}>
             {summary.capacity.scheduledSlots} {t("capacitySlots")}
-            {summary.capacity.guestEqMode &&
-            summary.capacity.guestEqMode !== "off" ? (
+            {summary.capacity.guestEqMode && summary.capacity.guestEqMode !== "off" ? (
               <>
                 {" "}
                 · {t("capacityGuestEq")}: ~{summary.capacity.guestEquivalent} (
@@ -153,8 +157,8 @@ export function ExecutiveDashboard({
               </>
             ) : null}
           </dd>
-        </div>
-      </dl>
+        </Link>
+      </div>
     </div>
   );
 }

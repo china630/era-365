@@ -320,14 +320,16 @@ export async function pinOpenAttendanceOrders(
     }
   }
 
-  const prescribedByPractitionerId = opts?.confirmedByUserId
-    ? (
-        await prisma.practitioner.findFirst({
-          where: { userId: opts.confirmedByUserId },
-          select: { id: true },
-        })
-      )?.id ?? null
-    : null;
+  const { resolveEpisodePrescriberId } = await import(
+    "@/domain/sanatorium/episode-care-team.service"
+  );
+  const prescriberByEpisode = new Map<string, string | null>();
+  for (const eid of episodeIds) {
+    prescriberByEpisode.set(
+      eid,
+      await resolveEpisodePrescriberId(eid, opts?.confirmedByUserId),
+    );
+  }
 
   const placedIds: string[] = [];
   const failures: Array<{
@@ -396,6 +398,11 @@ export async function pinOpenAttendanceOrders(
     const { updateProcedureOrderIfPresent } = await import(
       "@/domain/procedure/procedure-order-if-present"
     );
+    const stampPrescriber =
+      order.prescribedByPractitionerId ??
+      (order.clinicalEpisodeId
+        ? (prescriberByEpisode.get(order.clinicalEpisodeId) ?? null)
+        : null);
     const written = await updateProcedureOrderIfPresent(
       order.id,
       {
@@ -406,7 +413,7 @@ export async function pinOpenAttendanceOrders(
         resourceId: null,
         confirmedAt: new Date(),
         confirmedByUserId: opts?.confirmedByUserId,
-        prescribedByPractitionerId,
+        ...(stampPrescriber ? { prescribedByPractitionerId: stampPrescriber } : {}),
         accessCode,
       },
       "pinOpenAttendance",

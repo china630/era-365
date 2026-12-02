@@ -47,14 +47,35 @@ export function nightsInsideMonth(
   return nights;
 }
 
+/**
+ * Hotel internal stays return ISO timestamps (`toISOString()`).
+ * Night math needs a Baku calendar YMD — accept YMD or ISO, never throw.
+ */
+export function hotelDateToYmd(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const t = String(raw).trim();
+  if (!t) return null;
+  // Plain calendar day from hotel UI / older callers.
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  // Hotel internal API uses Date.toISOString() — convert via Asia/Baku.
+  const instant = new Date(t);
+  if (Number.isNaN(instant.getTime())) return null;
+  return bakuDateKey(instant);
+}
+
 /** Prefer hotel check-in/out YMD when present; fail-soft callers pass episode dates instead. */
 export function nightsFromStayWindow(
   checkInYmd: string,
   checkOutYmd: string | null,
   periodKey: string,
 ): number {
-  const opened = parseBakuDateTime(checkInYmd, "12:00");
-  const closed = checkOutYmd ? parseBakuDateTime(checkOutYmd, "12:00") : null;
+  const inYmd = hotelDateToYmd(checkInYmd);
+  if (!inYmd) {
+    throw new Error("Invalid date; use YYYY-MM-DD");
+  }
+  const outYmd = checkOutYmd ? hotelDateToYmd(checkOutYmd) : null;
+  const opened = parseBakuDateTime(inYmd, "12:00");
+  const closed = outYmd ? parseBakuDateTime(outYmd, "12:00") : null;
   return nightsInsideMonth(opened, closed, periodKey);
 }
 
@@ -127,10 +148,11 @@ export async function patientsByCountryReport(input: {
     if (input.origin === "IN_HOUSE") {
       const reservationId = episode.reservationId?.trim();
       const hotel = reservationId ? hotelWindows.get(reservationId) : null;
-      if (hotel?.checkInDate) {
+      const hotelIn = hotelDateToYmd(hotel?.checkInDate);
+      if (hotelIn) {
         nights = nightsFromStayWindow(
-          hotel.checkInDate,
-          hotel.checkOutDate || null,
+          hotelIn,
+          hotelDateToYmd(hotel?.checkOutDate),
           input.periodKey,
         );
       } else {

@@ -798,19 +798,33 @@ export async function placeConfirmedProcedures(
     return { placed: 0, placedIds: [], missingCabinNames, failures };
   }
 
-  const prescribedByPractitionerId = opts?.confirmedByUserId
-      ? (
-          await prisma.practitioner.findFirst({
-            where: { userId: opts.confirmedByUserId },
-            select: { id: true },
-          })
-        )?.id ?? null
-      : null;
+  // Prefer confirming DOCTOR; else earliest episode care doctor (package Saxla
+  // often runs as reception — still attribute to the care-team physician).
+  let prescribedByPractitionerId: string | null = null;
+  if (opts?.confirmedByUserId) {
+    const actor = await prisma.practitioner.findFirst({
+      where: { userId: opts.confirmedByUserId, active: true },
+      select: { id: true, staffKind: true },
+    });
+    if (actor?.staffKind === "DOCTOR") prescribedByPractitionerId = actor.id;
+  }
+  if (!prescribedByPractitionerId && episodeId) {
+    const { resolveEpisodePrescriberId } = await import(
+      "@/domain/sanatorium/episode-care-team.service"
+    );
+    prescribedByPractitionerId = await resolveEpisodePrescriberId(
+      episodeId,
+      opts?.confirmedByUserId,
+    );
+  }
   const orderById = new Map(orders.map((order) => [order.id, order]));
   const written: string[] = [];
   for (const row of scanned.planned) {
     const order = orderById.get(row.orderId);
     const accessCode = order?.accessCode?.trim() || (await generateUniqueAccessCode(row.organizationId));
+    // Keep an existing stamp (package create / doctor prescribe); only fill when null.
+    const stampPrescriber =
+      order?.prescribedByPractitionerId ?? prescribedByPractitionerId ?? null;
     const seated = await updateProcedureOrderIfPresent(
       row.orderId,
       {
@@ -820,7 +834,7 @@ export async function placeConfirmedProcedures(
         resourceId: row.resourceId,
         confirmedAt: new Date(),
         confirmedByUserId: opts?.confirmedByUserId,
-        prescribedByPractitionerId,
+        ...(stampPrescriber ? { prescribedByPractitionerId: stampPrescriber } : {}),
         accessCode,
         bodyPart: row.bodyPart ?? undefined,
       },

@@ -43,7 +43,7 @@ import {
   unpaidExtraVisibleOnPlanWhere,
 } from "@/domain/sanatorium/extra-procedure-route";
 import { getClinicSettings } from "@/domain/settings/settings.service";
-import { resolveExtraPrescriber } from "@/lib/extra-prescriber";
+import { bakuDateKey } from "@/lib/baku-day";
 
 export type ExtraPrescribeLine = {
   procedureCode: string;
@@ -140,22 +140,10 @@ async function resolvePrescriberForExtra(
   episodeId: string,
   actorUserId?: string | null,
 ): Promise<string | null> {
-  const actor = actorUserId
-    ? await prisma.practitioner.findFirst({
-        where: { userId: actorUserId, active: true },
-        select: { id: true, staffKind: true },
-      })
-    : null;
-  const care = await prisma.episodeCareDoctor.findMany({
-    where: { episodeId },
-    orderBy: { assignedAt: "asc" },
-    select: { practitionerId: true },
-  });
-  return resolveExtraPrescriber({
-    actorPractitionerId: actor?.id ?? null,
-    actorIsDoctor: actor?.staffKind === "DOCTOR",
-    careDoctorIdsInAssignedOrder: care.map((row) => row.practitionerId),
-  });
+  const { resolveEpisodePrescriberId } = await import(
+    "@/domain/sanatorium/episode-care-team.service"
+  );
+  return resolveEpisodePrescriberId(episodeId, actorUserId);
 }
 
 /**
@@ -673,8 +661,10 @@ export async function placeHeldExtrasOnCheckoutMorning(
     },
   });
   if (!endsOn || orders.length === 0) return { placed: 0, misses: [] };
+  const checkoutYmd = bakuDateKey(endsOn);
   const openIds = orders.filter((row) => row.procedureType?.openAttendance === true).map((row) => row.id);
-  const cabinIds = orders.filter((row) => row.procedureType?.openAttendance !== true).map((row) => row.id);
+  const cabinOrders = orders.filter((row) => row.procedureType?.openAttendance !== true);
+  const cabinIds = cabinOrders.map((row) => row.id);
   const misses: Array<{
     ymd: string;
     procedureCode: string;
@@ -702,16 +692,21 @@ export async function placeHeldExtrasOnCheckoutMorning(
     );
   }
   if (cabinIds.length > 0) {
+    // Same ask-only bucket as package Place: pin endsOn, do not bump off checkout day.
+    const pinYmdByOrderId: Record<string, string> = {};
+    for (const row of cabinOrders) pinYmdByOrderId[row.id] = checkoutYmd;
     const placement = await placeConfirmedProcedures(cabinIds, {
       confirmedByUserId,
       scheduleBefore: endsOn,
       checkoutMorning: true,
+      pinYmdByOrderId,
+      pinStrict: true,
       deadlineMs: Date.now() + PLACE_CONFIRMED_BUDGET_MS,
     });
     placed += placement.placed;
     misses.push(
       ...placement.failures.map((row) => ({
-        ymd: row.ymd ?? "",
+        ymd: row.ymd ?? checkoutYmd,
         procedureCode: row.procedureCode,
         procedureName: row.procedureName,
         reason: row.reason,

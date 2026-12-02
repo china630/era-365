@@ -1036,14 +1036,24 @@ export function mapAttendanceHttpStatus(err: ProcedureAttendanceError): number {
   }
 }
 
+function overdueWhere(cutoff: Date) {
+  return {
+    status: "SCHEDULED" as const,
+    scheduledAt: { lt: cutoff },
+  };
+}
+
+export async function countOverdueScheduledProcedures(now = new Date()): Promise<number> {
+  const { afterMin } = await getGrace();
+  const cutoff = addMinutes(now, -afterMin);
+  return prisma.procedureOrder.count({ where: overdueWhere(cutoff) });
+}
+
 export async function listOverdueScheduledProcedures(now = new Date()) {
   const { afterMin } = await getGrace();
   const cutoff = addMinutes(now, -afterMin);
   return prisma.procedureOrder.findMany({
-    where: {
-      status: "SCHEDULED",
-      scheduledAt: { lt: cutoff },
-    },
+    where: overdueWhere(cutoff),
     include: { patientRef: true },
     orderBy: { scheduledAt: "asc" },
     take: 100,
