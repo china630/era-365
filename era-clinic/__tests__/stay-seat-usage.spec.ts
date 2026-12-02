@@ -4,6 +4,7 @@ import {
   exceedsStaySeatMax,
   maxStayGoalQty,
   remainingStayAdds,
+  remainingStayAddsWithDraft,
   staySeatHeadcount,
 } from "../src/domain/sanatorium/stay-seat-usage";
 
@@ -76,5 +77,32 @@ describe("tail-based stay goal (past seats outside horizon do not burn)", () => 
     expect(
       remainingStayAdds({ seatsInHorizon: 6, stayWorkingDays: 6 }),
     ).toBe(0);
+  });
+
+  it("unsaved package/extra draft shares the same free buckets (no double-dip to 12)", () => {
+    // Board: 3 marks; package goal +4 and extras +5 claimed without Saxla → 12 total.
+    // Only 6 working days in tail → 0 free left (must not allow another +).
+    expect(
+      remainingStayAddsWithDraft({
+        seatsInHorizon: 3,
+        unsavedAdds: 4 + 5,
+        stayWorkingDays: 6,
+      }),
+    ).toBe(0);
+    // 2 free days left after 3 marks: package draft of 2 fills them; extras get 0.
+    expect(
+      remainingStayAddsWithDraft({
+        seatsInHorizon: 3,
+        unsavedAdds: 2,
+        stayWorkingDays: 5,
+      }),
+    ).toBe(0);
+    expect(
+      remainingStayAddsWithDraft({
+        seatsInHorizon: 3,
+        unsavedAdds: 0,
+        stayWorkingDays: 5,
+      }),
+    ).toBe(2);
   });
 });
