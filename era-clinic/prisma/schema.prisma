@@ -83,6 +83,18 @@ model Tenant {
   peakDayEndHour                 Int                      @default(22) @map("peak_day_end_hour")
   /// Last published `ok`|`warning`|`critical` for capacity foresight debounce
   lastCapacityRiskLevel          String?                  @map("last_capacity_risk_level")
+  /// Soft warn when remainingPct ≤ this (slot inventory). Env CLINIC_CAPACITY_WARN_PCT may override.
+  capacityWarnPct                Int                      @default(15) @map("capacity_warn_pct")
+  /// Critical (block medical booking) when remainingPct ≤ this. Env CLINIC_CAPACITY_CRITICAL_PCT may override.
+  capacityCriticalPct            Int                      @default(0) @map("capacity_critical_pct")
+  /// Divisor for guest-equivalent heuristic (scheduledSlots / N).
+  capacityProcsPerGuestWeek      Int                      @default(8) @map("capacity_procs_per_guest_week")
+  /// Guest-eq soft warn threshold. Null = unused.
+  capacityGuestWarnEq            Int?                     @map("capacity_guest_warn_eq")
+  /// Guest-eq critical threshold (only when guestEqMode=block). Null = unused.
+  capacityGuestCriticalEq        Int?                     @map("capacity_guest_critical_eq")
+  /// off = ignore guest-eq for risk; warn = soft only; block = guest-eq can force critical. Default off (Nafta-safe).
+  capacityGuestEqMode            String                   @default("off") @map("capacity_guest_eq_mode")
   /// Print branding — logo as data URL (no file storage)
   printLogoDataUrl               String?                  @map("print_logo_data_url") @db.Text
   printClinicNameEn              String?                  @map("print_clinic_name_en")
@@ -3192,6 +3204,13 @@ model LisConnector {
   machineFingerprint String?            @map("machine_fingerprint")
   printerName        String?            @map("printer_name")
   printerLanguage    String?            @map("printer_language")
+  /// Last agent heartbeat snapshot (configVersion + device states). Create-only.
+  lastHeartbeatJson  String?            @map("last_heartbeat_json") @db.Text
+  /// Operator update: pin a specific release version (null = follow channel).
+  pinnedVersion      String?            @map("pinned_version")
+  updateChannel      String             @default("stable") @map("update_channel")
+  /// Last update report status from agent (started|success|rolled_back|failed).
+  updateStatus       String?            @map("update_status")
   createdByUserId    String             @map("created_by_user_id")
   createdAt          DateTime           @default(now()) @map("created_at")
   updatedAt          DateTime           @updatedAt @map("updated_at")
@@ -3202,6 +3221,37 @@ model LisConnector {
   @@index([organizationId])
   @@index([organizationId, status])
   @@map("lis_connector")
+}
+
+/// Global key/value server settings (no .env for LIS update storage/signing).
+model SystemConfig {
+  key       String   @id @db.VarChar(128)
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("system_config")
+}
+
+/// Published ERA Lab Connector Windows binaries (operator-driven update).
+model LisConnectorRelease {
+  id           String    @id @default(cuid())
+  version      String
+  channel      String    @default("stable")
+  sha256       String
+  sizeBytes    Int       @map("size_bytes")
+  signature    String
+  downloadKey  String    @map("download_key")
+  releaseNotes String    @default("{}") @map("release_notes") @db.Text
+  minVersion   String?   @map("min_version")
+  mandatory    Boolean   @default(false)
+  publishedAt  DateTime? @map("published_at")
+  revokedAt    DateTime? @map("revoked_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@unique([version, channel])
+  @@index([channel, publishedAt])
+  @@map("lis_connector_releases")
 }
 
 model LisDevice {
@@ -3217,6 +3267,8 @@ model LisDevice {
   templateKey      String?                  @map("template_key")
   templateVersion  String?                  @map("template_version")
   profileStatus    LisProfileTemplateStatus @default(UNVERIFIED) @map("profile_status")
+  /// Runtime connector listener settings (transport/port/allow/ack/encoding). Create-only column.
+  config           String?                  @map("config") @db.Text
   active           Boolean                  @default(true)
   codeMaps         LisCodeMap[]
   inboundResultSets LisInboundResultSet[]

@@ -54,6 +54,36 @@ export type PairRequest = {
   appVersion?: string;
 };
 
+export async function reissueLisConnectorPairingCode(
+  organizationId: string,
+  connectorId: string,
+  actorUserId: string,
+): Promise<PairingIssue> {
+  const row = await prisma.lisConnector.findFirst({
+    where: { id: connectorId, organizationId },
+  });
+  if (!row) throw new Error("Connector not found");
+  if (row.status === "REVOKED") throw new Error("Connector revoked");
+  const pairingCode = mintPairingCode();
+  const expiresAt = new Date(Date.now() + PAIRING_TTL_MS);
+  await prisma.lisConnector.update({
+    where: { id: connectorId },
+    data: {
+      pairingCodeHash: sha256Hex(pairingCode),
+      pairingExpiresAt: expiresAt,
+      // Keep ACTIVE devices; pair will rotate tokenHash.
+    },
+  });
+  await recordClinicAudit(
+    { userId: actorUserId },
+    "LisConnector",
+    connectorId,
+    "pairing_reissued",
+    { name: row.name },
+  );
+  return { connectorId, pairingCode, expiresAt };
+}
+
 export async function pairLisConnector(input: PairRequest): Promise<{
   connectorId: string;
   token: string;
@@ -63,8 +93,8 @@ export async function pairLisConnector(input: PairRequest): Promise<{
   const connector = await prisma.lisConnector.findFirst({
     where: {
       organizationId: input.organizationId,
-      status: "PENDING",
       pairingCodeHash: codeHash,
+      status: { in: ["PENDING", "ACTIVE"] },
     },
   });
   if (!connector) throw new Error("Invalid pairing code");

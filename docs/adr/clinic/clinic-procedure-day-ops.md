@@ -12,7 +12,8 @@ Related: [sanatorium-vnext.md](./sanatorium-vnext.md) · [clinic-product-lines-a
 Amended 2026-10-28 — OPEN day-buckets and SAME_DAY check-in window: see [clinic-open-attendance.md](./clinic-open-attendance.md) (CLI-62).  
 Amended 2026-10-29 — optional reception check-in from resource matrix (`receptionProcedureCheckIn`, Nafta default on); matrix bars drop inline move/cancel (modal only); nurse board ages `PENDING_PAY` into Late after deadline like `SCHEDULED`.  
 Amended 2026-11-26 — plan vs actual occupancy: auto-complete waits on `actualEndsAt` after check-in; see [clinic-open-attendance.md](./clinic-open-attendance.md).  
-Amended 2026-11-27 — check-in asserts cabin free **before** writing `actual_*`/bookings; `RESOURCE_BUSY` returns blocking guest + end; failed check-in leaves no residue; FIXED does **not** fall through to another cabin.
+Amended 2026-11-27 — check-in asserts cabin free **before** writing `actual_*`/bookings; `RESOURCE_BUSY` returns blocking guest + end; failed check-in leaves no residue; FIXED does **not** fall through to another cabin.  
+Amended 2026-12-02 — platform SuperAdmin **A check-in** on `/sanatorium/resources` (`POST …/admin-plan-check-in`): fact = plan (`actualStartsAt`/`actualEndsAt` ← scheduled window); `checkedInAt` = wall clock; no check-in window / no rebase to now; requires seated cabin; past plan end → complete after check-in; audit `PROCEDURE_ADMIN_PLAN_CHECK_IN` / reason `SA_PLAN_FACT_CHECK_IN`. Ordinary Check-in unchanged.
 
 ## Context
 
@@ -32,6 +33,7 @@ The 2026-07-18 amendment treated short cabin procedures as “check-in = complet
 | **RECEPTION** | Day inventory: resource×time matrix, reschedule, cancel, assign walk-in into free slots. Optional matrix check-in when `Tenant.receptionProcedureCheckIn` is on (Nafta default **on**) — same window rules as nurse (`STRICT` / `SAME_DAY` / OPEN). |
 | **NURSE** | Attendance: one click check-in when the window is open → `CHECKED_IN`. No-show is the day sweep, not a nurse button |
 | **DOCTOR / CLINIC_ADMIN** | Check-in **override** with reason (supervisor path); medical program composition unchanged |
+| **Platform SuperAdmin** | Matrix **A check-in** (`admin-plan-check-in`): fact = plan times; bypasses day window; does not rebase cabin to now |
 
 Nurse does **not** orchestrate the matrix. Reception marks check-in from the matrix modal only when the tenant setting allows it (help desk / cutover); nurse board remains the primary attendance surface.
 

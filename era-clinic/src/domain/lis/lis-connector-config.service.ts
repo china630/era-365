@@ -33,6 +33,15 @@ export async function buildConnectorConfig(
       sendMode: d.sendMode,
       profileStatus: d.profileStatus,
     });
+    let runtimeConfig: Record<string, unknown> | undefined;
+    const rawCfg = (d as { config?: string | null }).config;
+    if (rawCfg) {
+      try {
+        runtimeConfig = JSON.parse(rawCfg) as Record<string, unknown>;
+      } catch {
+        runtimeConfig = undefined;
+      }
+    }
     mapped.push({
       id: d.id,
       name: d.name,
@@ -43,6 +52,7 @@ export async function buildConnectorConfig(
       templateKey: d.templateKey ?? undefined,
       templateVersion: d.templateVersion ?? undefined,
       profileStatus: d.profileStatus,
+      config: runtimeConfig,
       codeMap: d.codeMaps.map((m) => ({
         deviceCode: m.deviceCode,
         analyteCode: m.analyteCode,

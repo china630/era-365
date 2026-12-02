@@ -4,7 +4,7 @@ import { useLocale } from "next-intl";
 import { TEXT_MUTED_CLASS } from "@era/satellite-kit/ui";
 import { todayBakuYmd } from "@/lib/baku-day";
 import type { StayPlan, StayPlanMark } from "@/domain/sanatorium/package-assign.service";
-import { stripLatinParamEcho } from "@/components/physio/physio-params-label";
+import { stripAssignParamNoise } from "@/components/physio/physio-params-label";
 import {
   STAY_PLAN_DONE_RING_CLASS,
   STAY_PLAN_MONEY_DOT_CLASS,
@@ -14,12 +14,21 @@ import {
 } from "@/components/sanatorium/stay-plan-mark-tone";
 import {
   STAY_DAY_SLOTS,
+  isBakuSundayYmd,
   stayMonthSpans,
   stayMonthTitle,
+  stayWeekdayShort,
   stayWindowDays,
 } from "@/domain/sanatorium/stay-day-axis";
 
-export { STAY_DAY_SLOTS, stayMonthSpans, stayMonthTitle, stayWindowDays } from "@/domain/sanatorium/stay-day-axis";
+export {
+  STAY_DAY_SLOTS,
+  isBakuSundayYmd,
+  stayMonthSpans,
+  stayMonthTitle,
+  stayWeekdayShort,
+  stayWindowDays,
+} from "@/domain/sanatorium/stay-day-axis";
 
 type Row = {
   key: string;
@@ -29,19 +38,6 @@ type Row = {
   paramsLabel: string;
   marks: StayPlanMark[];
 };
-
-function bakuNoon(ymd: string): Date {
-  const [y, m, d] = ymd.split("-").map(Number);
-  return new Date(Date.UTC(y, (m ?? 1) - 1, d ?? 1, 8));
-}
-
-function isBakuSunday(ymd: string): boolean {
-  return (
-    new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Baku", weekday: "short" }).format(
-      bakuNoon(ymd),
-    ) === "Sun"
-  );
-}
 
 export function StayDayGrid({
   plan,
@@ -86,7 +82,7 @@ export function StayDayGrid({
       procedureCode: mark.procedureCode,
       regimeKey: mark.regimeKey,
       procedureName: mark.procedureName,
-      paramsLabel: stripLatinParamEcho(mark.paramsLabel ?? ""),
+      paramsLabel: stripAssignParamNoise(mark.paramsLabel ?? ""),
       marks: [],
     };
     row.marks.push(mark);
@@ -138,6 +134,22 @@ export function StayDayGrid({
                   );
                 })}
               </tr>
+              <tr>
+                <th className="sticky left-0 z-20 w-36 bg-white" />
+                {days.map((ymd) => {
+                  const tone = dayTone(ymd, checkIn, checkout, today);
+                  return (
+                    <th
+                      key={`wd-${ymd}`}
+                      className={`px-0 pb-1 text-center text-[10px] font-medium leading-none ${
+                        tone === "closed" ? TEXT_MUTED_CLASS : "text-[#64748B]"
+                      } ${ymd === today ? todayMark : ""}`}
+                    >
+                      {stayWeekdayShort(ymd, locale)}
+                    </th>
+                  );
+                })}
+              </tr>
             </thead>
           ) : null}
           <tbody>
@@ -185,7 +197,7 @@ export function StayDayGrid({
                   const hint = mark
                     ? [
                         multi,
-                        stripLatinParamEcho(mark.paramsLabel ?? ""),
+                        stripAssignParamNoise(mark.paramsLabel ?? ""),
                         place,
                         ymd === checkout && !mark.open ? noonLabel : "",
                       ]
@@ -260,7 +272,7 @@ function dayTone(
   checkout: string,
   today: string,
 ): "closed" | "past" | "open" {
-  if (ymd < checkIn || ymd > checkout || ymd === checkout || isBakuSunday(ymd)) return "closed";
+  if (ymd < checkIn || ymd > checkout || ymd === checkout || isBakuSundayYmd(ymd)) return "closed";
   if (ymd < today) return "past";
   return "open";
 }

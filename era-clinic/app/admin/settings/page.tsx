@@ -88,6 +88,12 @@ type SchedulingDefaults = {
   noShowKeepsCharge: boolean;
   noShowBurnsQuota: boolean;
   patientCardArchiveShowNonExecuted: boolean;
+  capacityWarnPct: number;
+  capacityCriticalPct: number;
+  capacityProcsPerGuestWeek: number;
+  capacityGuestWarnEq: number | null;
+  capacityGuestCriticalEq: number | null;
+  capacityGuestEqMode: "off" | "warn" | "block";
   extraProcedureRoute: "PLAN_BEFORE_PAY" | "HOLD_UNTIL_PAY";
 };
 
@@ -147,8 +153,27 @@ const SCHED_DEFAULTS: SchedulingDefaults = {
   noShowKeepsCharge: true,
   noShowBurnsQuota: true,
   patientCardArchiveShowNonExecuted: true,
+  capacityWarnPct: 15,
+  capacityCriticalPct: 0,
+  capacityProcsPerGuestWeek: 8,
+  capacityGuestWarnEq: null,
+  capacityGuestCriticalEq: null,
+  capacityGuestEqMode: "off",
   extraProcedureRoute: "PLAN_BEFORE_PAY",
 };
+
+function parseGuestEqModeUi(raw: unknown): "off" | "warn" | "block" {
+  const s = String(raw ?? "off").trim().toLowerCase();
+  if (s === "warn" || s === "block") return s;
+  return "off";
+}
+
+function parseOptionalEq(raw: unknown): number | null {
+  if (raw == null || raw === "") return null;
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n < 1) return null;
+  return Math.min(10000, Math.floor(n));
+}
 
 const WEEKDAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 
@@ -244,6 +269,19 @@ export default function ClinicAdminSettingsPage() {
           noShowKeepsCharge: row.noShowKeepsCharge !== false,
           noShowBurnsQuota: row.noShowBurnsQuota !== false,
           patientCardArchiveShowNonExecuted: row.patientCardArchiveShowNonExecuted !== false,
+          capacityWarnPct:
+            typeof row.capacityWarnPct === "number" ? row.capacityWarnPct : SCHED_DEFAULTS.capacityWarnPct,
+          capacityCriticalPct:
+            typeof row.capacityCriticalPct === "number"
+              ? row.capacityCriticalPct
+              : SCHED_DEFAULTS.capacityCriticalPct,
+          capacityProcsPerGuestWeek:
+            typeof row.capacityProcsPerGuestWeek === "number"
+              ? row.capacityProcsPerGuestWeek
+              : SCHED_DEFAULTS.capacityProcsPerGuestWeek,
+          capacityGuestWarnEq: parseOptionalEq(row.capacityGuestWarnEq),
+          capacityGuestCriticalEq: parseOptionalEq(row.capacityGuestCriticalEq),
+          capacityGuestEqMode: parseGuestEqModeUi(row.capacityGuestEqMode),
           extraProcedureRoute:
             row.extraProcedureRoute === "HOLD_UNTIL_PAY" ? "HOLD_UNTIL_PAY" : "PLAN_BEFORE_PAY",
         };
@@ -344,6 +382,29 @@ export default function ClinicAdminSettingsPage() {
         noShowKeepsCharge: row.noShowKeepsCharge !== false,
         noShowBurnsQuota: row.noShowBurnsQuota !== false,
         patientCardArchiveShowNonExecuted: row.patientCardArchiveShowNonExecuted !== false,
+        capacityWarnPct:
+          typeof row.capacityWarnPct === "number" ? row.capacityWarnPct : draftSched.capacityWarnPct,
+        capacityCriticalPct:
+          typeof row.capacityCriticalPct === "number"
+            ? row.capacityCriticalPct
+            : draftSched.capacityCriticalPct,
+        capacityProcsPerGuestWeek:
+          typeof row.capacityProcsPerGuestWeek === "number"
+            ? row.capacityProcsPerGuestWeek
+            : draftSched.capacityProcsPerGuestWeek,
+        capacityGuestWarnEq: parseOptionalEq(
+          row.capacityGuestWarnEq !== undefined
+            ? row.capacityGuestWarnEq
+            : draftSched.capacityGuestWarnEq,
+        ),
+        capacityGuestCriticalEq: parseOptionalEq(
+          row.capacityGuestCriticalEq !== undefined
+            ? row.capacityGuestCriticalEq
+            : draftSched.capacityGuestCriticalEq,
+        ),
+        capacityGuestEqMode: parseGuestEqModeUi(
+          row.capacityGuestEqMode ?? draftSched.capacityGuestEqMode,
+        ),
         extraProcedureRoute:
           row.extraProcedureRoute === "HOLD_UNTIL_PAY" ? "HOLD_UNTIL_PAY" : "PLAN_BEFORE_PAY",
       });
@@ -674,6 +735,114 @@ export default function ClinicAdminSettingsPage() {
             />
             {t("noShowBurnsQuota")}
           </label>
+          <div className="space-y-3 rounded-lg border border-[#D5DADF] p-3">
+            <p className="text-sm font-medium">{t("capacityThresholdsTitle")}</p>
+            <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("capacityThresholdsHint")}</p>
+            <Field
+              label={t("capacityWarnPct")}
+              preset="count"
+              type="number"
+              min={0}
+              max={100}
+              value={String(draftSched.capacityWarnPct)}
+              onChange={(e) =>
+                setDraftSched((prev) => ({
+                  ...prev,
+                  capacityWarnPct: Math.min(100, Math.max(0, Number(e.target.value) || 0)),
+                }))
+              }
+            />
+            <Field
+              label={t("capacityCriticalPct")}
+              preset="count"
+              type="number"
+              min={0}
+              max={100}
+              value={String(draftSched.capacityCriticalPct)}
+              onChange={(e) =>
+                setDraftSched((prev) => ({
+                  ...prev,
+                  capacityCriticalPct: Math.min(100, Math.max(0, Number(e.target.value) || 0)),
+                }))
+              }
+            />
+            <Field
+              label={t("capacityProcsPerGuestWeek")}
+              preset="count"
+              type="number"
+              min={1}
+              max={40}
+              value={String(draftSched.capacityProcsPerGuestWeek)}
+              onChange={(e) =>
+                setDraftSched((prev) => ({
+                  ...prev,
+                  capacityProcsPerGuestWeek: Math.min(
+                    40,
+                    Math.max(1, Math.floor(Number(e.target.value) || 8)),
+                  ),
+                }))
+              }
+            />
+            <CatalogField
+              kind="CLOSED_SMALL"
+              label={t("capacityGuestEqMode")}
+              hint={t("capacityGuestEqModeHint")}
+              value={draftSched.capacityGuestEqMode}
+              emptyLabel={null}
+              options={[
+                { value: "off", label: t("capacityGuestEqModeOff") },
+                { value: "warn", label: t("capacityGuestEqModeWarn") },
+                { value: "block", label: t("capacityGuestEqModeBlock") },
+              ]}
+              onChange={(next) => {
+                const value = Array.isArray(next) ? next[0] : next;
+                setDraftSched((prev) => ({
+                  ...prev,
+                  capacityGuestEqMode: parseGuestEqModeUi(value),
+                }));
+              }}
+            />
+            {draftSched.capacityGuestEqMode !== "off" ? (
+              <>
+                <Field
+                  label={t("capacityGuestWarnEq")}
+                  preset="count"
+                  type="number"
+                  min={1}
+                  max={10000}
+                  value={
+                    draftSched.capacityGuestWarnEq == null
+                      ? ""
+                      : String(draftSched.capacityGuestWarnEq)
+                  }
+                  onChange={(e) =>
+                    setDraftSched((prev) => ({
+                      ...prev,
+                      capacityGuestWarnEq: parseOptionalEq(e.target.value),
+                    }))
+                  }
+                />
+                <Field
+                  label={t("capacityGuestCriticalEq")}
+                  preset="count"
+                  type="number"
+                  min={1}
+                  max={10000}
+                  value={
+                    draftSched.capacityGuestCriticalEq == null
+                      ? ""
+                      : String(draftSched.capacityGuestCriticalEq)
+                  }
+                  onChange={(e) =>
+                    setDraftSched((prev) => ({
+                      ...prev,
+                      capacityGuestCriticalEq: parseOptionalEq(e.target.value),
+                    }))
+                  }
+                />
+              </>
+            ) : null}
+          </div>
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"

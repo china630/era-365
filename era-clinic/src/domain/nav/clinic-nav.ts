@@ -235,6 +235,13 @@ export const CLINIC_NAV: ClinicNavEntry[] = [
     permission: CLINIC_PERMISSION.SCREEN_REPORTS_DIAGNOSES,
   },
   {
+    href: "/reports/diagnoses-by-doctor",
+    labelKey: "diagnosisReportByDoctor",
+    icon: FileSpreadsheet,
+    group: "reports",
+    permission: CLINIC_PERMISSION.SCREEN_REPORTS_DIAGNOSES,
+  },
+  {
     href: "/reports/paid-punches",
     labelKey: "paidPunchReport",
     icon: FileSpreadsheet,
@@ -245,6 +252,14 @@ export const CLINIC_NAV: ClinicNavEntry[] = [
   {
     href: "/reports/procedures",
     labelKey: "procedureReport",
+    icon: FileSpreadsheet,
+    group: "reports",
+    permission: CLINIC_PERMISSION.SCREEN_REPORTS_PROCEDURES,
+    preset: [CLINIC_PRESET.SANATORIUM_CLINICAL],
+  },
+  {
+    href: "/reports/procedures-by-doctor",
+    labelKey: "procedureReportByDoctor",
     icon: FileSpreadsheet,
     group: "reports",
     permission: CLINIC_PERMISSION.SCREEN_REPORTS_PROCEDURES,

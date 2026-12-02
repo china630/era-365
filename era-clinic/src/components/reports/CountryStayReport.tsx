@@ -10,13 +10,23 @@ import {
   DATA_TABLE_TH_LEFT_CLASS,
   DATA_TABLE_TH_RIGHT_CLASS,
   DATA_TABLE_TR_CLASS,
+  EraListFilterBar,
   EraListWorkspace,
   LIST_PAGE_SHELL_CLASS,
+  ListPaginationFooter,
   PageHeader,
   countryLabel,
   showApiError,
 } from "@era/satellite-kit/ui";
 import { billingPeriodKeyBaku } from "@era/satellite-kit/time";
+import {
+  compareReportNumber,
+  compareReportText,
+  reportSortMark,
+  sliceReportPage,
+  toggleReportSort,
+  type ReportSortDir,
+} from "@/components/reports/report-list-chrome";
 
 type Row = { code: string; guests: number; nights: number; extras: number };
 type SortKey = "country" | "guests" | "nights" | "extras";
@@ -36,26 +46,36 @@ export function CountryStayReport({
   const [year, setYear] = useState(initial.slice(0, 4));
   const [month, setMonth] = useState(initial.slice(5, 7));
   const [items, setItems] = useState<Row[]>([]);
+  const [busy, setBusy] = useState(false);
   const [sortKey, setSortKey] = useState<SortKey>("guests");
-  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
+  const [sortDir, setSortDir] = useState<ReportSortDir>("desc");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
 
   const load = useCallback(async () => {
+    setBusy(true);
     const period = `${year}-${month}`;
     const res = await fetch(
       `/api/reports/patients-by-country?month=${period}&origin=${origin}`,
     );
     const data = await res.json().catch(() => ({}));
+    setBusy(false);
     if (!res.ok) {
       showApiError(data, tc("failed"));
       return;
     }
     const payload = data.data ?? data;
     setItems(Array.isArray(payload.items) ? payload.items : []);
+    setPage(1);
   }, [year, month, origin, tc]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [year, month, pageSize, sortKey, sortDir]);
 
   const years = useMemo(() => {
     const current = Number(initial.slice(0, 4));
@@ -65,16 +85,19 @@ export function CountryStayReport({
   const sorted = useMemo(() => {
     const copy = [...items];
     copy.sort((a, b) => {
-      const dir = sortDir === "asc" ? 1 : -1;
       if (sortKey === "country") {
         const an = a.code ? countryLabel(a.code, locale) : "";
         const bn = b.code ? countryLabel(b.code, locale) : "";
-        return an.localeCompare(bn) * dir;
+        return compareReportText(an, bn, sortDir);
       }
-      return (a[sortKey] - b[sortKey]) * dir;
+      if (sortKey === "guests") return compareReportNumber(a.guests, b.guests, sortDir);
+      if (sortKey === "nights") return compareReportNumber(a.nights, b.nights, sortDir);
+      return compareReportNumber(a.extras, b.extras, sortDir);
     });
     return copy;
   }, [items, sortKey, sortDir, locale]);
+
+  const paged = sliceReportPage(sorted, page, pageSize);
 
   const totals = useMemo(
     () =>
@@ -89,27 +112,34 @@ export function CountryStayReport({
     [items],
   );
 
-  function toggleSort(key: SortKey) {
-    if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
-    else {
-      setSortKey(key);
-      setSortDir(key === "country" ? "asc" : "desc");
-    }
-  }
-
-  function mark(key: SortKey) {
-    if (sortKey !== key) return " ↕";
-    return sortDir === "asc" ? " ▲" : " ▼";
+  function onSort(key: SortKey) {
+    const next = toggleReportSort(
+      sortKey,
+      sortDir,
+      key,
+      key === "country" ? "asc" : "desc",
+    );
+    setSortKey(next.key);
+    setSortDir(next.dir);
   }
 
   const showNights = origin === "IN_HOUSE";
 
   return (
     <div className={LIST_PAGE_SHELL_CLASS}>
-      <PageHeader title={nav(titleKey)} subtitle={t(origin === "WALK_IN" ? "walkInSubtitle" : "subtitle")} />
+      <PageHeader
+        title={nav(titleKey)}
+        subtitle={t(origin === "WALK_IN" ? "walkInSubtitle" : "subtitle")}
+      />
       <EraListWorkspace
-        toolbar={
-          <div className="flex flex-wrap gap-3">
+        filter={
+          <EraListFilterBar
+            resetLabel={tc("filterReset")}
+            onReset={() => {
+              setYear(initial.slice(0, 4));
+              setMonth(initial.slice(5, 7));
+            }}
+          >
             <CatalogField
               kind="CLOSED_SMALL"
               label={t("year")}
@@ -133,36 +163,36 @@ export function CountryStayReport({
               })}
               emptyLabel={null}
             />
-          </div>
+          </EraListFilterBar>
         }
         table={
           <table className={DATA_TABLE_CLASS}>
             <thead>
               <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
                 <th className={DATA_TABLE_TH_LEFT_CLASS}>
-                  <button type="button" onClick={() => toggleSort("country")}>
+                  <button type="button" onClick={() => onSort("country")}>
                     {t("colCountry")}
-                    {mark("country")}
+                    {reportSortMark(sortKey, "country", sortDir)}
                   </button>
                 </th>
                 <th className={DATA_TABLE_TH_RIGHT_CLASS}>
-                  <button type="button" onClick={() => toggleSort("guests")}>
+                  <button type="button" onClick={() => onSort("guests")}>
                     {t("colGuests")}
-                    {mark("guests")}
+                    {reportSortMark(sortKey, "guests", sortDir)}
                   </button>
                 </th>
                 {showNights ? (
                   <th className={DATA_TABLE_TH_RIGHT_CLASS}>
-                    <button type="button" onClick={() => toggleSort("nights")}>
+                    <button type="button" onClick={() => onSort("nights")}>
                       {t("colNights")}
-                      {mark("nights")}
+                      {reportSortMark(sortKey, "nights", sortDir)}
                     </button>
                   </th>
                 ) : null}
                 <th className={DATA_TABLE_TH_RIGHT_CLASS}>
-                  <button type="button" onClick={() => toggleSort("extras")}>
+                  <button type="button" onClick={() => onSort("extras")}>
                     {t("colExtras")}
-                    {mark("extras")}
+                    {reportSortMark(sortKey, "extras", sortDir)}
                   </button>
                 </th>
               </tr>
@@ -175,7 +205,7 @@ export function CountryStayReport({
                   </td>
                 </tr>
               ) : (
-                sorted.map((row) => (
+                paged.map((row) => (
                   <tr key={row.code || "unknown"} className={DATA_TABLE_TR_CLASS}>
                     <td className={DATA_TABLE_TD_CLASS}>
                       {row.code ? countryLabel(row.code, locale) : "—"}
@@ -192,9 +222,13 @@ export function CountryStayReport({
               )}
               <tr className={DATA_TABLE_TR_CLASS}>
                 <td className={`${DATA_TABLE_TD_CLASS} font-semibold`}>{t("totalRow")}</td>
-                <td className={`${DATA_TABLE_TD_CLASS} text-right font-semibold`}>{totals.guests}</td>
+                <td className={`${DATA_TABLE_TD_CLASS} text-right font-semibold`}>
+                  {totals.guests}
+                </td>
                 {showNights ? (
-                  <td className={`${DATA_TABLE_TD_CLASS} text-right font-semibold`}>{totals.nights}</td>
+                  <td className={`${DATA_TABLE_TD_CLASS} text-right font-semibold`}>
+                    {totals.nights}
+                  </td>
                 ) : null}
                 <td className={`${DATA_TABLE_TD_CLASS} text-right font-semibold`}>
                   {totals.extras.toFixed(2)} AZN
@@ -202,6 +236,25 @@ export function CountryStayReport({
               </tr>
             </tbody>
           </table>
+        }
+        footer={
+          <ListPaginationFooter
+            page={page}
+            pageSize={pageSize}
+            total={sorted.length}
+            loading={busy}
+            onPageChange={setPage}
+            onPageSizeChange={(n) => {
+              setPageSize(n);
+              setPage(1);
+            }}
+            labels={{
+              rowsPerPage: tc("rowsPerPage"),
+              pageOf: tc("pageOf"),
+              prev: tc("prev"),
+              next: tc("next"),
+            }}
+          />
         }
       />
     </div>

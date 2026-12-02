@@ -3,10 +3,13 @@ import {
   addBakuDays,
   bakuDateKey,
   bakuMonthBounds,
+  parseBakuDateTime,
   todayBakuYmd,
 } from "@era/satellite-kit/time";
+import { lookupHotelStayWindow } from "@/lib/hotel-stay-person";
 
 const PAID_EXTRA_STATUSES = ["SCHEDULED", "CHECKED_IN", "COMPLETED", "NO_SHOW"] as const;
+const HOTEL_LOOKUP_CONCURRENCY = 8;
 
 export type CountryReportRow = {
   code: string;
@@ -44,6 +47,37 @@ export function nightsInsideMonth(
   return nights;
 }
 
+/** Prefer hotel check-in/out YMD when present; fail-soft callers pass episode dates instead. */
+export function nightsFromStayWindow(
+  checkInYmd: string,
+  checkOutYmd: string | null,
+  periodKey: string,
+): number {
+  const opened = parseBakuDateTime(checkInYmd, "12:00");
+  const closed = checkOutYmd ? parseBakuDateTime(checkOutYmd, "12:00") : null;
+  return nightsInsideMonth(opened, closed, periodKey);
+}
+
+async function mapPool<T, R>(
+  items: T[],
+  concurrency: number,
+  worker: (item: T) => Promise<R>,
+): Promise<R[]> {
+  if (items.length === 0) return [];
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  async function run() {
+    while (next < items.length) {
+      const i = next;
+      next += 1;
+      results[i] = await worker(items[i]!);
+    }
+  }
+  const runners = Array.from({ length: Math.min(concurrency, items.length) }, () => run());
+  await Promise.all(runners);
+  return results;
+}
+
 export async function patientsByCountryReport(input: {
   organizationId: string;
   periodKey: string;
@@ -62,21 +96,47 @@ export async function patientsByCountryReport(input: {
       patientRefId: true,
       openedAt: true,
       closedAt: true,
+      reservationId: true,
       patientRef: { select: { nationality: true } },
     },
   });
 
-  const byPatient = new Map<
-    string,
-    { code: string; nights: number }
-  >();
+  const hotelWindows = new Map<string, { checkInDate: string; checkOutDate: string } | null>();
+  if (input.origin === "IN_HOUSE") {
+    const reservationIds = [
+      ...new Set(
+        episodes
+          .map((e) => e.reservationId?.trim())
+          .filter((id): id is string => Boolean(id)),
+      ),
+    ];
+    const lookedUp = await mapPool(reservationIds, HOTEL_LOOKUP_CONCURRENCY, async (id) => {
+      const window = await lookupHotelStayWindow(id);
+      return { id, window };
+    });
+    for (const row of lookedUp) {
+      hotelWindows.set(row.id, row.window);
+    }
+  }
+
+  const byPatient = new Map<string, { code: string; nights: number }>();
   for (const episode of episodes) {
     const patientId = episode.patientRefId;
     if (!patientId) continue;
-    const nights =
-      input.origin === "WALK_IN"
-        ? 0
-        : nightsInsideMonth(episode.openedAt, episode.closedAt, input.periodKey);
+    let nights = 0;
+    if (input.origin === "IN_HOUSE") {
+      const reservationId = episode.reservationId?.trim();
+      const hotel = reservationId ? hotelWindows.get(reservationId) : null;
+      if (hotel?.checkInDate) {
+        nights = nightsFromStayWindow(
+          hotel.checkInDate,
+          hotel.checkOutDate || null,
+          input.periodKey,
+        );
+      } else {
+        nights = nightsInsideMonth(episode.openedAt, episode.closedAt, input.periodKey);
+      }
+    }
     const code = episode.patientRef?.nationality?.trim().toUpperCase() || "";
     const prev = byPatient.get(patientId);
     if (!prev) byPatient.set(patientId, { code, nights });
@@ -116,6 +176,8 @@ export async function patientsByCountryReport(input: {
     grouped.set(info.code, row);
   }
 
-  const items = [...grouped.values()].sort((a, b) => b.guests - a.guests || a.code.localeCompare(b.code));
+  const items = [...grouped.values()].sort(
+    (a, b) => b.guests - a.guests || a.code.localeCompare(b.code),
+  );
   return { items, periodKey: input.periodKey };
 }

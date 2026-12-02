@@ -45,6 +45,8 @@ When SAME_DAY is active for today:
 - Mid-day `autoNoShowAfterMin` from the planned slot is skipped while SAME_DAY is active for that day; EOD sweep after `dayEndHour` still applies to FIXED.
 - Cutover end: `/admin/settings` — switch to `STRICT`, or set `procedureCheckInSameDayUntil` to the last free day (next Baku day behaves as STRICT).
 
+Not the same as platform SuperAdmin **A check-in** (`POST …/admin-plan-check-in` on the resource matrix): that path ignores STRICT/SAME_DAY, keeps fact = plan (no rebase to now), and is documented in [clinic-procedure-day-ops.md](./clinic-procedure-day-ops.md).
+
 ### Open foresight (not CLI-27)
 
 Ops signal only: for a Baku day, count OPEN `SCHEDULED` unseated (`waiting`), OPEN `CHECKED_IN` (`inCabin`), and arrivals before vs after lunch (`checkedInAt`, including `COMPLETED`). Drawn as two bands on the resource calendar cabins of that procedure. Nurse board does not duplicate them. Does **not** block hotel booking (CLI-27 remains slot inventory).

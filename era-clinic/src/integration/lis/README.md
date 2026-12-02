@@ -28,6 +28,7 @@
 | Ingest | `POST /api/lis/v1/result-sets` |
 | Staff PIN | `POST /api/lis/v1/staff/verify` (local user login + PIN/password) |
 | Profiles | `GET /api/lis/v1/profile-templates`, `POST /api/lis/v1/profile-suggestions` |
+| Operator update | `GET /api/lis/v1/update/check`, `GET .../update/download/:id` (Range), `POST .../update/report` |
 
 HMAC signs the **raw HTTP body** (`express.json` `verify` → `req.rawBody`). Unverified device profiles coerce `AUTO_SEND` → `TECH_REVIEW`.
 
@@ -35,7 +36,8 @@ Staff session routes: `GET /api/lab-orders/:id/specimens`, `POST /api/lab-specim
 
 ## Admin
 
-- `/admin/lis-connectors` — pairing codes, revoke, held queue summary.
+- `/admin/lis-connectors` — pairing codes, revoke, held queue, device SoR, **update channel / pinnedVersion**, app version from heartbeat.
+- SA only: `GET/POST /api/admin/lis-connector-releases` (+ revoke). Storage/signing keys in `system_config` (`lis_update.storage_dir`, `lis_update.ed25519_private_key_pem`).
 - `/admin/lis-connectors/templates` — ERA profile catalog sync, create device from template, accept suggestions (S8).
 - `/admin/lis-label-templates` — TSPL template CRUD.
 - File import profiles remain at `/admin/lis-profiles`.

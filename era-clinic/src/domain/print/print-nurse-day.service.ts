@@ -17,6 +17,7 @@ import {
   isOpenUnseatedOrder,
 } from "@/domain/procedure/open-attendance-order";
 import { boardOccupancyDisplay } from "@/domain/procedure/board-display-time";
+import { loadHomeCabinsForDate } from "@/domain/reception/nurse-sheets-day.service";
 
 export type NurseDayPrintRow = {
   no: number;
@@ -33,6 +34,8 @@ export type NurseDayPrintDocument = {
   branding: PrintBranding;
   titleDate: string;
   staffName: string;
+  /** Duty-roster home cabin for this practitioner on the sheet date, when known. */
+  homeCabinName: string | null;
   rows: NurseDayPrintRow[];
 };
 
@@ -59,6 +62,7 @@ export async function buildNurseDayPrint(input: {
       branding,
       titleDate: printDateFromYmd(bakuDayBounds(input.date).date),
       staffName: printLabel(input.lang, "allStaff"),
+      homeCabinName: null,
       rows: [],
     };
   }
@@ -68,6 +72,12 @@ export async function buildNurseDayPrint(input: {
     ? await prisma.practitioner.findFirst({
         where: { id: staffId },
         select: { fullName: true },
+      })
+    : null;
+  const homeCabinName = staffId
+    ? await loadHomeCabinsForDate(input.date, [staffId]).then((map) => {
+        const cabin = map.get(staffId);
+        return cabin?.name?.trim() || cabin?.code?.trim() || null;
       })
     : null;
 
@@ -238,6 +248,7 @@ export async function buildNurseDayPrint(input: {
     staffName: input.unassignedStaff
       ? printLabel(input.lang, "noStaff")
       : staff?.fullName?.trim() || printLabel(input.lang, "allStaff"),
+    homeCabinName: input.unassignedStaff ? null : homeCabinName,
     rows,
   };
 }
@@ -246,7 +257,14 @@ export async function buildNurseDayPrint(input: {
 export async function buildNurseDayStaffBundle(input: {
   lang: PrintLang;
   date: string;
+  /** When set (non-empty), only these practitioners — no auto unassigned sheet. */
+  practitionerIds?: string[] | null;
+  includeUnassigned?: boolean;
 }): Promise<NurseDayPrintDocument[]> {
+  const idFilter = (input.practitionerIds ?? [])
+    .map((id) => id.trim())
+    .filter(Boolean);
+  const restrict = idFilter.length > 0;
   const { start, end } = bakuDayBounds(input.date);
   const orders = await prisma.procedureOrder.findMany({
     where: {
@@ -271,19 +289,29 @@ export async function buildNurseDayStaffBundle(input: {
   });
   const people = new Map<string, string>();
   let unassigned = false;
+  const allow = restrict ? new Set(idFilter) : null;
   for (const order of orders) {
     const staff = order.allocations
       .map((row) => row.practitioner)
       .filter((person): person is { id: string; fullName: string } => Boolean(person?.id));
     if (staff.length === 0) {
-      unassigned = true;
+      if (!restrict) unassigned = true;
       continue;
     }
-    for (const person of staff) people.set(person.id, person.fullName?.trim() || person.id);
+    for (const person of staff) {
+      if (allow && !allow.has(person.id)) continue;
+      people.set(person.id, person.fullName?.trim() || person.id);
+    }
   }
+  // Explicit ids keep selection order among people who have sessions; otherwise sort by name.
+  const sorted = restrict
+    ? idFilter.filter((id) => people.has(id)).map((id) => [id, people.get(id)!] as const)
+    : [...people.entries()].sort((a, b) => a[1].localeCompare(b[1], input.lang));
   const docs: NurseDayPrintDocument[] = [];
-  const sorted = [...people.entries()].sort((a, b) => a[1].localeCompare(b[1], input.lang));
+  const seen = new Set<string>();
   for (const [id] of sorted) {
+    if (seen.has(id)) continue;
+    seen.add(id);
     const doc = await buildNurseDayPrint({
       lang: input.lang,
       date: input.date,
@@ -291,7 +319,8 @@ export async function buildNurseDayStaffBundle(input: {
     });
     if (doc.rows.length > 0) docs.push(doc);
   }
-  if (unassigned) {
+  const wantUnassigned = restrict ? Boolean(input.includeUnassigned) : unassigned;
+  if (wantUnassigned) {
     const doc = await buildNurseDayPrint({
       lang: input.lang,
       date: input.date,

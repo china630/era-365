@@ -52,22 +52,25 @@ export function canAddStaySeats(
 }
 
 /**
- * Max total goal for a code: seats already outside the tail keep their count,
- * plus one seat per working day in the tail, plus optional checkout-morning bucket.
+ * Max hard package/extra goal for a code: seats already outside the tail keep
+ * their count, plus one seat per working day in the tail.
+ *
+ * Soft checkout-morning is **not** part of this ceiling — it only unlocks via
+ * the explicit Saxla ask (`remainingStayAdds` / checkoutMorning body). Including
+ * it here inflated steppers (e.g. 7 package → 9 = outside+tail+soft).
  */
 export function maxStayGoalQty(opts: {
   assignedQty: number;
   seatsInHorizon: number;
   stayWorkingDays: number;
-  /** Soft +1 when checkout day is still free for this code (ask path). */
+  /** Ignored — kept for call-site compatibility; use remainingStayAdds for soft. */
   checkoutMorningFree?: boolean;
 }): number {
   const assigned = nonNegInt(opts.assignedQty);
   const inHorizon = Math.min(assigned, nonNegInt(opts.seatsInHorizon));
   const outside = Math.max(0, assigned - inHorizon);
   const tail = nonNegInt(opts.stayWorkingDays);
-  const checkout = opts.checkoutMorningFree && tail > 0 ? 1 : 0;
-  return outside + tail + checkout;
+  return outside + tail;
 }
 
 /**

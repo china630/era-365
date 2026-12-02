@@ -12,6 +12,7 @@ import {
   Res,
 } from "@nestjs/common";
 import type { Request, Response } from "express";
+import { createReadStream, statSync } from "node:fs";
 import {
   lisHeartbeatRequestSchema,
   lisPairRequestSchema,
@@ -19,6 +20,7 @@ import {
   lisProfileSuggestionRequestSchema,
   lisResultSetRequestSchema,
   lisStaffVerifyRequestSchema,
+  lisUpdateReportSchema,
 } from "@era/contracts";
 import {
   authenticateLisConnector,
@@ -45,6 +47,11 @@ import {
   listLisProfileTemplates,
 } from "@/domain/lis/lis-profile-template.service";
 import { verifyLisStaffPin } from "@/domain/lis/lis-staff-verify.service";
+import {
+  checkConnectorUpdate,
+  openReleaseFileStream,
+  reportConnectorUpdate,
+} from "@/domain/lis/lis-update.service";
 import { runWithSatelliteTenant } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 
@@ -131,11 +138,30 @@ export class LisV1Controller {
     const auth = await authLis(req, authorization, signature, timestamp);
     const parsed = lisHeartbeatRequestSchema.safeParse(body);
     if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
+    const appVersion = parsed.data.version || parsed.data.appVersion;
+    const snap = {
+      appVersion,
+      configVersion: parsed.data.configVersion,
+      queueDepth: parsed.data.queueDepth,
+      devices: parsed.data.devices,
+      printer: parsed.data.printer,
+      updateStatus: parsed.data.updateStatus,
+      receivedAt: new Date().toISOString(),
+    };
     await touchConnectorHeartbeat(auth.id, {
-      appVersion: parsed.data.appVersion,
+      appVersion,
       printerName: parsed.data.printer?.name,
       printerLanguage: parsed.data.printer?.language,
+      heartbeat: snap,
     });
+    if (parsed.data.updateStatus) {
+      await prisma.lisConnector.update({
+        where: { id: auth.id },
+        data: { updateStatus: parsed.data.updateStatus } as Parameters<
+          typeof prisma.lisConnector.update
+        >[0]["data"],
+      });
+    }
     const { etag } = await buildConnectorConfig(auth.organizationId, auth.id);
     return {
       serverTime: new Date().toISOString(),
@@ -326,15 +352,74 @@ export class LisV1Controller {
     return { accepted: false, error: "Diagnostics upload storage not configured" };
   }
 
-  @Get("api/lis/v1/updates/manifest")
+  @Get("api/lis/v1/update/check")
   @HttpCode(200)
-  async manifest(
+  async updateCheck(
     @Req() req: Request,
     @Headers("authorization") authorization: string | undefined,
     @Headers("x-era-signature") signature: string | undefined,
     @Headers("x-era-timestamp") timestampHeader: string | undefined,
+    @Query("version") version?: string,
+    @Query("channel") channel?: string,
   ) {
-    await authLis(req, authorization, signature, timestampHeader);
-    throw new HttpException({ error: "No update channel configured" }, 404);
+    const auth = await authLis(req, authorization, signature, timestampHeader);
+    const ver = (version || "").trim();
+    if (!ver) throw new HttpException({ error: "version required" }, 400);
+    return checkConnectorUpdate(auth.id, auth.organizationId, ver, channel);
+  }
+
+  @Get("api/lis/v1/update/download/:id")
+  @HttpCode(200)
+  async updateDownload(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Headers("authorization") authorization: string | undefined,
+    @Headers("x-era-signature") signature: string | undefined,
+    @Headers("x-era-timestamp") timestampHeader: string | undefined,
+    @Param("id") id: string,
+  ) {
+    const auth = await authLis(req, authorization, signature, timestampHeader);
+    const opened = await openReleaseFileStream(id, auth.organizationId);
+    if (!opened) throw new HttpException({ error: "Not found" }, 404);
+    const { path, size, release } = opened;
+    const range = req.headers.range;
+    res.setHeader("Content-Type", "application/octet-stream");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="era-lab-connector-${release.version}.exe"`,
+    );
+    res.setHeader("Accept-Ranges", "bytes");
+    if (range) {
+      const m = /^bytes=(\d*)-(\d*)$/.exec(range);
+      if (!m) throw new HttpException({ error: "Invalid Range" }, 416);
+      const start = m[1] ? Number(m[1]) : 0;
+      const end = m[2] ? Number(m[2]) : size - 1;
+      if (start >= size || end >= size || start > end) {
+        throw new HttpException({ error: "Invalid Range" }, 416);
+      }
+      res.status(206);
+      res.setHeader("Content-Range", `bytes ${start}-${end}/${size}`);
+      res.setHeader("Content-Length", String(end - start + 1));
+      createReadStream(path, { start, end }).pipe(res);
+      return;
+    }
+    const st = statSync(path);
+    res.setHeader("Content-Length", String(st.size));
+    createReadStream(path).pipe(res);
+  }
+
+  @Post("api/lis/v1/update/report")
+  @HttpCode(200)
+  async updateReport(
+    @Req() req: Request,
+    @Headers("authorization") authorization: string | undefined,
+    @Headers("x-era-signature") signature: string | undefined,
+    @Headers("x-era-timestamp") timestampHeader: string | undefined,
+    @Body() body: unknown,
+  ) {
+    const auth = await authLis(req, authorization, signature, timestampHeader);
+    const parsed = lisUpdateReportSchema.safeParse(body);
+    if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
+    return reportConnectorUpdate(auth.id, auth.organizationId, parsed.data);
   }
 }

@@ -33,7 +33,11 @@ import {
 } from "@/components/physio/PhysioSiteChips";
 import { buildPhysioChipsLabels } from "@/components/physio/physio-chips-labels";
 import { inferPhysioTypeGate, siteCodeForNaftalanFill } from "@/domain/physio/physio-type-gate";
-import { paramsLabelFromPhysio, stripLatinParamEcho } from "@/components/physio/physio-params-label";
+import {
+  isDayBlockParamLine,
+  paramsLabelFromPhysio,
+  stripLatinParamEcho,
+} from "@/components/physio/physio-params-label";
 import { regimeFingerprint } from "@/domain/sanatorium/regime-key";
 import {
   normalizeAssignGateBlock,
@@ -55,7 +59,7 @@ import {
   parseTransferQuota,
 } from "@/domain/sanatorium/package-assign-quota";
 import { StayDayGrid } from "@/components/sanatorium/StayDayGrid";
-import { stayWindowDays } from "@/domain/sanatorium/stay-day-axis";
+import { isBakuSundayYmd, stayWindowDays } from "@/domain/sanatorium/stay-day-axis";
 import type { StayPlan } from "@/domain/sanatorium/package-assign.service";
 import {
   canAddOneStaySeat,
@@ -293,7 +297,9 @@ function paramLinesOf(label?: string, lines?: string[]): string[] {
     : label?.trim()
       ? label.split(" · ").map((s) => s.trim()).filter(Boolean)
       : [];
-  return raw.map((line) => stripLatinParamEcho(line)).filter(Boolean);
+  return raw
+    .map((line) => stripLatinParamEcho(line))
+    .filter((line) => line && !isDayBlockParamLine(line));
 }
 
 function draftMatchesAssigned(
@@ -1013,7 +1019,9 @@ export function PackageAssignModal({
     const checkout = stayPlan.checkoutYmd;
     if (!checkout || !code) return false;
     if (checkout < todayBakuYmd()) return false;
+    // Match StayDayGrid closed tone: Sundays and clinic closed days never soft-seat.
     if (stayPlan.closedDays.includes(checkout)) return false;
+    if (isBakuSundayYmd(checkout)) return false;
     return !stayPlan.marks.some((mark) => mark.procedureCode === code && mark.ymd === checkout);
   }
 
@@ -2588,11 +2596,6 @@ export function PackageAssignModal({
           <div className="mb-2 flex items-center justify-between gap-2">
             <h4 className="text-sm font-medium">{tPhysio("assignedReceiptTitle")}</h4>
           </div>
-          {draft.length > 0 ? (
-            <p className={`mb-2 text-[11px] leading-snug ${TEXT_MUTED_CLASS}`}>
-              {tPhysio("saxlaLineOrderHint")}
-            </p>
-          ) : null}
           <div className="min-h-0 flex-1 space-y-2 overflow-y-auto">
           {(() => {
             type Lane = {
@@ -2842,7 +2845,6 @@ export function PackageAssignModal({
                             {saxlaNo != null ? (
                               <span
                                 className={`mr-1.5 inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded bg-[#E8EEF4] px-1 text-[11px] font-semibold tabular-nums ${TEXT_MUTED_CLASS}`}
-                                title={tPhysio("saxlaLineOrderHint")}
                               >
                                 {saxlaNo}
                               </span>
