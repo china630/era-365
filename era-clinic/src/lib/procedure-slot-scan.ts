@@ -435,6 +435,7 @@ function cabinFree(
 /**
  * Seat as a pair when the person has a home cabin; otherwise staff then first free cabin.
  * HARD exclusivity and home-cabin occupancy are both checked (cross-SKU busy nurse).
+ * A cabin claimed as someone else's duty home is never offered to another person.
  * Never returns a cabin without staff (home mode and FIFO alike) — miss the whole seat.
  */
 function pickStaffAndResource(
@@ -447,6 +448,8 @@ function pickStaffAndResource(
   mode: "HARD" | "SOFT",
   byStaff?: Map<string, ScanAllocation[]>,
   byResource?: Map<string, ScanAllocation[]>,
+  /** LOCATION id → owner practitioner id (posted/preferred homes for this procedure×day). */
+  homeOwnerByCabin?: Map<string, string>,
 ): { staff: ScanStaff; resource: ScanResource } | null {
   const rowsFor = (personId: string) => byStaff?.get(personId) ?? allocs;
   if (people.length === 0 || cabinCandidates.length === 0) return null;
@@ -457,7 +460,10 @@ function pickStaffAndResource(
     }
     const pool = person.homeResourceId
       ? cabinCandidates.filter((row) => row.id === person.homeResourceId)
-      : cabinCandidates;
+      : cabinCandidates.filter((row) => {
+          const owner = homeOwnerByCabin?.get(row.id);
+          return !owner || owner === person.id;
+        });
     if (pool.length === 0) return null;
     return (
       pool.find((row) => cabinFree(allocs, row, startsAt, endsAt, orderId, byResource)) ?? null
@@ -649,7 +655,13 @@ export function evaluateCandidateSlot(
   });
   if (!rotation.ok) return fail("rule");
 
-  let pool = input.staffByTypeAndYmd.get(`${order.procedureTypeId}|${ymd}`) ?? [];
+  const dayStaff = input.staffByTypeAndYmd.get(`${order.procedureTypeId}|${ymd}`) ?? [];
+  /** Claimed homes for this procedure×day — exclusive to the owner. */
+  const homeOwnerByCabin = new Map<string, string>();
+  for (const person of dayStaff) {
+    if (person.homeResourceId) homeOwnerByCabin.set(person.homeResourceId, person.id);
+  }
+  let pool = dayStaff;
   if (order.preferredStaffId) {
     pool = pool.filter((person) => person.id === order.preferredStaffId);
     if (pool.length === 0) return fail("no_staff");
@@ -709,6 +721,7 @@ export function evaluateCandidateSlot(
     order.staffMode,
     input.allocationsByStaff,
     input.allocationsByResource,
+    homeOwnerByCabin,
   );
   if (!paired) {
     const anyStaffFree = pool.some((person) => {

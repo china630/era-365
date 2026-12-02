@@ -22,7 +22,7 @@ import {
   showApiError,
   showSuccess,
 } from "@era/satellite-kit/ui";
-import { addBakuDays, todayBakuYmd } from "@/lib/baku-day";
+import { defaultReportRangeBaku } from "@/lib/baku-day";
 import type { BonusSchedule } from "@/domain/reports/bonus-schedule";
 import { BONUS_CATEGORIES } from "@/domain/reports/bonus-schedule";
 import {
@@ -71,8 +71,9 @@ export default function BonusReportPage() {
   const t = useTranslations("bonusReport");
   const tc = useTranslations("nav");
   const common = useTranslations("common");
-  const [from, setFrom] = useState(addBakuDays(todayBakuYmd(), -30));
-  const [to, setTo] = useState(todayBakuYmd());
+  const initialRange = defaultReportRangeBaku();
+  const [from, setFrom] = useState(initialRange.from);
+  const [to, setTo] = useState(initialRange.to);
   const [schedule, setSchedule] = useState<BonusSchedule | null>(null);
   const [people, setPeople] = useState<Person[]>([]);
   const [month, setMonth] = useState<Month | null>(null);
@@ -206,8 +207,9 @@ export default function BonusReportPage() {
           <EraListFilterBar
             resetLabel={common("filterReset")}
             onReset={() => {
-              setFrom(addBakuDays(todayBakuYmd(), -30));
-              setTo(todayBakuYmd());
+              const next = defaultReportRangeBaku();
+              setFrom(next.from);
+              setTo(next.to);
             }}
           >
             <DatePicker

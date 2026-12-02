@@ -3177,6 +3177,30 @@ export async function placeProposedOnCheckoutMorning(
       procedureType: { select: { openAttendance: true } },
     },
   });
+  const { listClinicDays } = await import("@/domain/planning/clinic-day");
+  const { isCheckoutMorningSoftEligible } = await import(
+    "@/domain/sanatorium/checkout-morning"
+  );
+  const clinicDays = await listClinicDays(checkoutYmd, checkoutYmd);
+  const closedDays = clinicDays.filter((day) => !day.working).map((day) => day.ymd);
+  if (
+    !isCheckoutMorningSoftEligible({
+      checkoutYmd,
+      todayYmd: todayBakuYmd(),
+      closedDays,
+    })
+  ) {
+    // Sunday / clinic-closed / past checkout — never pinStrict into a closed morning.
+    return {
+      placed: 0,
+      misses: orders.map((row) => ({
+        ymd: checkoutYmd,
+        procedureCode: row.procedureCode,
+        procedureName: row.procedureName,
+        reason: "closed",
+      })),
+    };
+  }
   const openOrders = orders.filter((row) => row.procedureType?.openAttendance === true);
   const cabinOrders = orders.filter((row) => row.procedureType?.openAttendance !== true);
   const cabinIds = cabinOrders.map((row) => row.id);

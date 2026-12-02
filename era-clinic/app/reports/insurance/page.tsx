@@ -16,7 +16,7 @@ import {
   PageHeader,
   showApiError,
 } from "@era/satellite-kit/ui";
-import { addBakuDays, todayBakuYmd } from "@/lib/baku-day";
+import { defaultReportRangeBaku } from "@/lib/baku-day";
 import {
   compareReportNumber,
   compareReportText,
@@ -41,8 +41,9 @@ type SortKey = "patient" | "payer" | "referral" | "amount";
 export default function InsuranceReportPage() {
   const t = useTranslations("insuranceReport");
   const tc = useTranslations("common");
-  const [from, setFrom] = useState(addBakuDays(todayBakuYmd(), -30));
-  const [to, setTo] = useState(todayBakuYmd());
+  const initialRange = defaultReportRangeBaku();
+  const [from, setFrom] = useState(initialRange.from);
+  const [to, setTo] = useState(initialRange.to);
   const [items, setItems] = useState<InsuranceReportItem[]>([]);
   const [busy, setBusy] = useState(false);
   const [page, setPage] = useState(1);
@@ -120,8 +121,9 @@ export default function InsuranceReportPage() {
           <EraListFilterBar
             resetLabel={tc("filterReset")}
             onReset={() => {
-              setFrom(addBakuDays(todayBakuYmd(), -30));
-              setTo(todayBakuYmd());
+              const next = defaultReportRangeBaku();
+              setFrom(next.from);
+              setTo(next.to);
             }}
           >
             <DatePicker

@@ -33,6 +33,8 @@ export type NurseSheetDayStaffRow = {
   staffKind: PractitionerStaffKind;
   homeCabin: NurseSheetHomeCabin | null;
   sessionCount: number;
+  /** Distinct procedures this person has on the day (for board column + filter). */
+  procedures: Array<{ code: string; name: string }>;
 };
 
 export type NurseSheetDayBoard = {
@@ -126,7 +128,10 @@ export async function loadHomeCabinsForDate(
   return map;
 }
 
-export async function listNurseSheetsDayBoard(date: string): Promise<NurseSheetDayBoard> {
+export async function listNurseSheetsDayBoard(
+  date: string,
+  lang?: string,
+): Promise<NurseSheetDayBoard> {
   const organizationId = requestOrganizationId();
   const [deskStaff, procedures, orders] = await Promise.all([
     listProcedureDeskStaff(),
@@ -134,6 +139,9 @@ export async function listNurseSheetsDayBoard(date: string): Promise<NurseSheetD
     prisma.procedureOrder.findMany({
       where: nurseSheetDayOrderWhere(date),
       select: {
+        procedureCode: true,
+        procedureName: true,
+        procedureTypeId: true,
         allocations: {
           where: { role: "STAFF", practitionerId: { not: null } },
           select: { practitionerId: true },
@@ -142,7 +150,15 @@ export async function listNurseSheetsDayBoard(date: string): Promise<NurseSheetD
     }),
   ]);
 
+  const printLang: PrintLang =
+    lang === "az" || lang === "ru" ? lang : "en";
+  const catalogNames = await loadCatalogDisplayNameMap(
+    orders.map((order) => order.procedureCode),
+    printLang,
+  );
+
   const sessionCount = new Map<string, number>();
+  const proceduresByStaff = new Map<string, Map<string, string>>();
   let unassignedSessionCount = 0;
   for (const order of orders) {
     const staffIds = [
@@ -156,21 +172,35 @@ export async function listNurseSheetsDayBoard(date: string): Promise<NurseSheetD
       unassignedSessionCount += 1;
       continue;
     }
+    const code = order.procedureCode;
+    const name = resolveOrderDisplayName(order, catalogNames);
     for (const id of staffIds) {
       sessionCount.set(id, (sessionCount.get(id) ?? 0) + 1);
+      const bag = proceduresByStaff.get(id) ?? new Map<string, string>();
+      if (!bag.has(code)) bag.set(code, name);
+      proceduresByStaff.set(id, bag);
     }
   }
 
   const deskIds = deskStaff.map((row) => row.id);
   const homeByPerson = await loadHomeCabinsForDate(date, deskIds);
   const staff: NurseSheetDayStaffRow[] = deskStaff
-    .map((row) => ({
-      practitionerId: row.id,
-      fullName: row.fullName?.trim() || row.id,
-      staffKind: row.staffKind,
-      homeCabin: homeByPerson.get(row.id) ?? null,
-      sessionCount: sessionCount.get(row.id) ?? 0,
-    }))
+    .map((row) => {
+      const bag = proceduresByStaff.get(row.id);
+      const procedures = bag
+        ? [...bag.entries()]
+            .map(([code, name]) => ({ code, name }))
+            .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }))
+        : [];
+      return {
+        practitionerId: row.id,
+        fullName: row.fullName?.trim() || row.id,
+        staffKind: row.staffKind,
+        homeCabin: homeByPerson.get(row.id) ?? null,
+        sessionCount: sessionCount.get(row.id) ?? 0,
+        procedures,
+      };
+    })
     .filter((row) => row.sessionCount > 0 || row.homeCabin)
     .sort((a, b) => a.fullName.localeCompare(b.fullName, undefined, { sensitivity: "base" }));
 

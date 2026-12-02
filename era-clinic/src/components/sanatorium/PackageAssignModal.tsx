@@ -59,7 +59,8 @@ import {
   parseTransferQuota,
 } from "@/domain/sanatorium/package-assign-quota";
 import { StayDayGrid } from "@/components/sanatorium/StayDayGrid";
-import { isBakuSundayYmd, stayWindowDays } from "@/domain/sanatorium/stay-day-axis";
+import { isCheckoutMorningSoftEligible } from "@/domain/sanatorium/checkout-morning";
+import { stayWindowDays } from "@/domain/sanatorium/stay-day-axis";
 import type { StayPlan } from "@/domain/sanatorium/package-assign.service";
 import {
   canAddOneStaySeat,
@@ -1018,13 +1019,24 @@ export function PackageAssignModal({
 
   /** Checkout morning is free for this code (soft bucket for Saxla → ask). */
   function checkoutMorningFreeForCode(code: string): boolean {
-    const checkout = stayPlan.checkoutYmd;
-    if (!checkout || !code) return false;
-    if (checkout < todayBakuYmd()) return false;
-    // Match StayDayGrid closed tone: Sundays and clinic closed days never soft-seat.
-    if (stayPlan.closedDays.includes(checkout)) return false;
-    if (isBakuSundayYmd(checkout)) return false;
-    return !stayPlan.marks.some((mark) => mark.procedureCode === code && mark.ymd === checkout);
+    if (!code) return false;
+    return isCheckoutMorningSoftEligible({
+      checkoutYmd: stayPlan.checkoutYmd,
+      todayYmd: todayBakuYmd(),
+      closedDays: stayPlan.closedDays,
+      codeHasMarkOnCheckout: stayPlan.marks.some(
+        (mark) => mark.procedureCode === code && mark.ymd === stayPlan.checkoutYmd,
+      ),
+    });
+  }
+
+  /** Soft ask only when departure morning itself can accept a pin. */
+  function checkoutMorningAskAllowed(): boolean {
+    return isCheckoutMorningSoftEligible({
+      checkoutYmd: stayPlan.checkoutYmd,
+      todayYmd: todayBakuYmd(),
+      closedDays: stayPlan.closedDays,
+    });
   }
 
   /**
@@ -1700,6 +1712,9 @@ export function PackageAssignModal({
     setBusy(true);
     setError(null);
     let pendingCheckout: { names: string[]; package: boolean; extras: boolean } | null = null;
+    /** Noon-hold leftovers when soft checkout is impossible (Sunday/closed) — drop like refuse. */
+    let releasePackageHold = false;
+    let releaseExtrasHold = false;
     const outcomeRequested: AssignToastLine[] = [];
     const outcomeMisses: AssignToastMiss[] = [];
     let packageOk = false;
@@ -1776,7 +1791,11 @@ export function PackageAssignModal({
         outcomeMisses.push(...missRows);
         const noonNames = noonMissNames(missRows);
         if (noonNames.length > 0) {
-          pendingCheckout = { names: noonNames, package: true, extras: false };
+          if (checkoutMorningAskAllowed()) {
+            pendingCheckout = { names: noonNames, package: true, extras: false };
+          } else {
+            releasePackageHold = true;
+          }
         }
         if (payload.softWarn) setSoftWarn(String(payload.softWarn));
         setCourseStarted(true);
@@ -1820,12 +1839,16 @@ export function PackageAssignModal({
           }
           const extraNoon = noonMissNames(extraMisses);
           if (extraNoon.length > 0) {
-            const names = [...new Set([...(pendingCheckout?.names ?? []), ...extraNoon])];
-            pendingCheckout = {
-              names,
-              package: pendingCheckout?.package === true,
-              extras: true,
-            };
+            if (checkoutMorningAskAllowed()) {
+              const names = [...new Set([...(pendingCheckout?.names ?? []), ...extraNoon])];
+              pendingCheckout = {
+                names,
+                package: pendingCheckout?.package === true,
+                extras: true,
+              };
+            } else {
+              releaseExtrasHold = true;
+            }
           }
           setCourseStarted(true);
         } else {
@@ -1872,6 +1895,21 @@ export function PackageAssignModal({
       }
       if (outcomeRequested.length > 0) {
         publishAssignOutcome(outcomeRequested, outcomeMisses);
+      }
+      // Soft checkout impossible (Sunday/closed): drop noon-hold PROPOSED like ask→No.
+      if (!pendingCheckout && releasePackageHold) {
+        await fetch(`/api/sanatorium/episodes/${episodeId}/package-assign`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ releaseUnseated: true, lines: [] }),
+        });
+      }
+      if (!pendingCheckout && releaseExtrasHold) {
+        await fetch(`/api/sanatorium/episodes/${episodeId}/extras-prescribe`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ releaseHeld: true, lines: [] }),
+        });
       }
       // After Saxla: board only — do not re-inflate goals/draft for unseated misses.
       // Refresh package + paid/pending extras BEFORE parent onSaved (avoids empty

@@ -43,7 +43,7 @@ import {
   unpaidExtraVisibleOnPlanWhere,
 } from "@/domain/sanatorium/extra-procedure-route";
 import { getClinicSettings } from "@/domain/settings/settings.service";
-import { bakuDateKey } from "@/lib/baku-day";
+import { bakuDateKey, todayBakuYmd } from "@/lib/baku-day";
 
 export type ExtraPrescribeLine = {
   procedureCode: string;
@@ -657,11 +657,35 @@ export async function placeHeldExtrasOnCheckoutMorning(
     select: {
       id: true,
       procedureCode: true,
+      procedureName: true,
       procedureType: { select: { openAttendance: true } },
     },
   });
   if (!endsOn || orders.length === 0) return { placed: 0, misses: [] };
   const checkoutYmd = bakuDateKey(endsOn);
+  const { listClinicDays } = await import("@/domain/planning/clinic-day");
+  const { isCheckoutMorningSoftEligible } = await import(
+    "@/domain/sanatorium/checkout-morning"
+  );
+  const clinicDays = await listClinicDays(checkoutYmd, checkoutYmd);
+  const closedDays = clinicDays.filter((day) => !day.working).map((day) => day.ymd);
+  if (
+    !isCheckoutMorningSoftEligible({
+      checkoutYmd,
+      todayYmd: todayBakuYmd(),
+      closedDays,
+    })
+  ) {
+    return {
+      placed: 0,
+      misses: orders.map((row) => ({
+        ymd: checkoutYmd,
+        procedureCode: row.procedureCode,
+        procedureName: row.procedureName,
+        reason: "closed",
+      })),
+    };
+  }
   const openIds = orders.filter((row) => row.procedureType?.openAttendance === true).map((row) => row.id);
   const cabinOrders = orders.filter((row) => row.procedureType?.openAttendance !== true);
   const cabinIds = cabinOrders.map((row) => row.id);

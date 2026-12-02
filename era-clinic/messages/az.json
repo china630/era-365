@@ -353,7 +353,7 @@
       "PROPOSED": "Təklif",
       "UNPAID_MISSED": "Ödənişsiz buraxılıb"
     },
-    "rangeLegend": "Göy rəqəmlər seçilmiş dövrə aiddir · boz canlı plitələr — indi açıq kurslar",
+    "rangeLegend": "Susmaya görə: ayın 1-i → bu gün (Asia/Baku). İntervalı istəyə görə dəyişin. Mavi rəqəmlər tarixə görə · boz canlı plitələr açıq kurs işidir",
     "liveSectionTitle": "İndi (açıq kurslar)",
     "liveSectionHint": "Açıq analiz/diaqnostika və gecikmiş — yalnız OPEN epizod (və ya epizodsuz)",
     "periodSectionTitle": "Seçilmiş aralıq",
@@ -435,7 +435,9 @@
     "rowsPerPage": "Səhifədə sətir",
     "pageOf": "Səhifə '{'page'}'/'{'pages'}' · cəmi '{'total'}'",
     "prev": "Əvvəlki",
-    "next": "Növbəti"
+    "next": "Növbəti",
+    "dateFrom": "Başlanğıc",
+    "dateTo": "Son"
   },
   "appointments": {
     "title": "Qəbullar",
@@ -951,7 +953,9 @@
     "sessionsEmpty": "Seçilmiş tarixdə bu tibb bacısının seansı yoxdur",
     "pickStaff": "Tibb bacısını seçin",
     "pickProcedure": "Proseduru seçin",
-    "loadFailed": "Siyahılar açılmadı"
+    "loadFailed": "Siyahılar açılmadı",
+    "colProcedures": "Prosedurlar",
+    "colStatus": "Status"
   },
   "extraTickets": {
     "title": "Əlavə çeklər",
@@ -3033,8 +3037,8 @@
     "to": "Son"
   },
   "patientCountryReport": {
-    "subtitle": "Stasionar qonaqlar. Gecələr hotel stay pəncərəsindən (reservation varsa); əks halda epizod açıq/bağlı tarixləri. Əlavələr — klinik paketdən kənar ödənişli prosedurlar.",
-    "walkInSubtitle": "Walk-in pasiyentlər (gecə 0). Əlavələr — klinik paketdən kənar ödənişli prosedurlar.",
+    "subtitle": "Seçilmiş tarix aralığında qonaqlar və gecələr (əlaqəli olduqda hotel həqiqəti)",
+    "walkInSubtitle": "Seçilmiş tarix aralığında gəliş qonaqları və əlavələr",
     "colCountry": "Ölkə",
     "colGuests": "Qonaq",
     "colNights": "Gecə",

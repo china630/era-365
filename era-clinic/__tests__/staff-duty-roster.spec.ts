@@ -310,6 +310,87 @@ describe("approve reassigns future staff onto the posted nurse", () => {
     });
   });
 
+  it("pass-1 does not steal a foreign seat already held on a home cabin", () => {
+    const planned = planRosterStaffReassignment({
+      slots: [
+        {
+          ...slot("a-farida", "2026-12-03T06:00:00.000Z", "HARD"),
+          currentResourceId: "cabin-1",
+          currentPractitionerId: "n2",
+          orderId: "ord-farida",
+        },
+      ],
+      occupations: [],
+      posts: [
+        {
+          procedureTypeId: "ampli",
+          practitionerId: "n1",
+          homeResourceId: "cabin-1",
+          sortOrder: 0,
+        },
+        {
+          procedureTypeId: "ampli",
+          practitionerId: "n2",
+          homeResourceId: "cabin-2",
+          sortOrder: 1,
+        },
+      ],
+      overrides: [],
+      absent: () => false,
+      cabinOccupations: [],
+    });
+    expect(planned[0]).toMatchObject({
+      allocationId: "a-farida",
+      practitionerId: "n2",
+      homeResourceId: "cabin-2",
+      miss: false,
+    });
+  });
+
+  it("moves a person off a foreign home onto their own free home", () => {
+    const planned = planRosterStaffReassignment({
+      slots: [
+        {
+          ...slot("a-interloper", "2026-12-03T06:00:00.000Z", "HARD"),
+          currentResourceId: "cabin-1",
+          currentPractitionerId: "n2",
+          orderId: "ord-n2",
+        },
+      ],
+      occupations: [],
+      posts: [
+        {
+          procedureTypeId: "ampli",
+          practitionerId: "n1",
+          homeResourceId: "cabin-1",
+          sortOrder: 0,
+        },
+        {
+          procedureTypeId: "ampli",
+          practitionerId: "n2",
+          homeResourceId: "cabin-2",
+          sortOrder: 1,
+        },
+      ],
+      overrides: [],
+      absent: () => false,
+      cabinOccupations: [
+        {
+          resourceId: "cabin-1",
+          startsAt: new Date("2026-12-03T06:00:00.000Z"),
+          endsAt: new Date("2026-12-03T06:30:00.000Z"),
+          orderId: "ord-n2",
+        },
+      ],
+    });
+    expect(planned[0]).toMatchObject({
+      allocationId: "a-interloper",
+      practitionerId: "n2",
+      homeResourceId: "cabin-2",
+      miss: false,
+    });
+  });
+
   it("uses the monthly home cabin for a day substitute without override home", () => {
     const planned = planRosterStaffReassignment({
       slots: [slot("a1", "2026-11-02T06:00:00.000Z")],

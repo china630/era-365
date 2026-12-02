@@ -5,6 +5,10 @@
 **Not the same as** [`Clinic-Implementation-Matrix.md`](./Clinic-Implementation-Matrix.md) (= Scaffold BE / AC only).  
 **Not** [`READINESS_MATRIX.md`](../READINESS_MATRIX.md) (engineering API/DELIVERY %).
 
+**Closeout (2026-12-03 ops UI polish + home exclusivity + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-12/38/reports SCREEN deepen (month→today defaults; nurse-sheets procedures/filter/icon/status + day `lang=`; roster cabin names; preferred+home exclusivity) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-03 CLI-57/58 pause + Sunday checkout honesty + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57/58 SCREEN deepen (no second skip of today after pause; Sunday/closed never soft ask/Place + auto-release hold; outcome/toast collapse) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. UAT-SMOKE §6b/§12. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-02 evening CLI-57/58 checkout hold + pause rhythm + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57/58 SCREEN deepen (checkout Place hold + held-extras `pinStrict` + pause/gap rhythm + lane/grid order + ask/UAT copy) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡 (worst of Gate ✅, BE ✅, UI 🟡, Demo 🟡, Pilot open → `mvp`). `clinic.yaml` `mvp` / `pilot_ready: false` untouched. Needs clinic image. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-02 home `/` layout honesty + CLI-68 strip + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-29 SHIPPED deepen (live OPEN-episode labs/diagnostics/visits; LabOrder `episode` scope; period totals ex-CANCELLED; PENDING_PAY; overdue 100+; money≠live legend); CLI-17 money copy honesty; CLI-68 SCREEN deepen (6-KPI owner strip; LTV/XLSX still deferred) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. UAT-SMOKE home belts. `era-readiness-matrix` N/A.

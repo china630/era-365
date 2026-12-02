@@ -17,7 +17,7 @@ import {
   PageHeader,
   showApiError,
 } from "@era/satellite-kit/ui";
-import { todayBakuYmd } from "@/lib/baku-day";
+import { defaultReportRangeBaku } from "@/lib/baku-day";
 
 type PunchKind = "" | "procedure" | "lab" | "diagnostic";
 
@@ -34,18 +34,15 @@ type PunchRow = {
   amount: number;
 };
 
-function monthStartBaku() {
-  return `${todayBakuYmd().slice(0, 8)}01`;
-}
-
 export default function PaidPunchReportPage() {
   const t = useTranslations("common");
   const tr = useTranslations("paidPunchReport");
   const tc = useTranslations("nav");
   const locale = useLocale();
 
-  const [from, setFrom] = useState(monthStartBaku());
-  const [to, setTo] = useState(todayBakuYmd());
+  const initialRange = defaultReportRangeBaku();
+  const [from, setFrom] = useState(initialRange.from);
+  const [to, setTo] = useState(initialRange.to);
   const [kind, setKind] = useState<PunchKind>("");
   const [room, setRoom] = useState("");
   const [guest, setGuest] = useState("");
@@ -183,8 +180,9 @@ export default function PaidPunchReportPage() {
           <EraListFilterBar
             resetLabel={t("filterReset")}
             onReset={() => {
-              setFrom(monthStartBaku());
-              setTo(todayBakuYmd());
+              const next = defaultReportRangeBaku();
+              setFrom(next.from);
+              setTo(next.to);
               setKind("");
               setRoom("");
               setGuest("");
