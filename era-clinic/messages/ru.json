@@ -3461,5 +3461,26 @@
       "no_show": "Неявка",
       "paid": "Оплачено"
     }
+  },
+  "procedureJournal": {
+    "tabCourse": "Курс",
+    "tabProcedures": "Процедуры",
+    "empty": "На этом курсе ещё нет событий по процедурам.",
+    "loadFailed": "Не удалось загрузить ленту процедур",
+    "openTrace": "Открыть журнал процедуры",
+    "kind": {
+      "package_assign": "Назначение пакета (Saxla)",
+      "package_assign_failed": "Назначение пакета не удалось",
+      "package_apply": "Применение пакета",
+      "roster_reseat": "Пересадка по ростеру",
+      "roster_reseat_miss": "Пропуск пересадки",
+      "order_created": "Заказ создан",
+      "confirmed": "Подтверждение / Saxla",
+      "checked_in": "Check-in",
+      "completed": "Выполнено",
+      "cancelled": "Отменено",
+      "no_show": "Неявка",
+      "paid": "Оплачено"
+    }
   }
 }

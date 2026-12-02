@@ -90,6 +90,14 @@ export const lisConfigSchema = z.object({
     .partial()
     .optional(),
   devices: z.array(lisDeviceConfigSchema).default([]),
+  /** Connector capabilities advertised to agents (e.g. match.labOrderId). */
+  capabilities: z.array(z.string()).default([]),
+  connector: z
+    .object({
+      id: z.string(),
+      name: z.string(),
+    })
+    .optional(),
 });
 export type LisConfig = z.infer<typeof lisConfigSchema>;
 
@@ -190,13 +198,18 @@ export const lisResultSetRequestSchema = z.object({
   kind: z.enum(["patient", "qc", "calibration"]).default("patient"),
   barcode: z.string().optional(),
   deviceSampleId: z.string().optional(),
+  /** ERA patient ref code P-000001 when matching without specimen barcode. */
+  patientRefCode: z
+    .string()
+    .regex(/^P-\d{6}$/)
+    .optional(),
   observedAt: z.string().optional(),
   receivedAt: z.string(),
   match: z
     .object({
       specimenId: z.string().optional(),
       labOrderId: z.string().optional(),
-      method: z.enum(["BARCODE", "MANUAL"]),
+      method: z.enum(["BARCODE", "MANUAL", "PATIENT_REF"]),
     })
     .optional(),
   lines: z.array(lisResultLineSchema).min(1),

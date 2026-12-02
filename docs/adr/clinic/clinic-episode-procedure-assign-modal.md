@@ -62,7 +62,7 @@ Single modal; **no nested second modal**.
 ```
 
 1. **Left:** package lines from `ProgramProcedureBalance` (and template names): procedure name, remaining count, `+`. Not an expanded session list.
-2. **Right:** one card per SKU + quota + regime (sites, laterality, apply mode, physio fields — not the translated label or the note). The same regime from the package and from paid extras shares that card; the paid count is its own row. A different regime is another card, ordered by the first session of that regime. Title is `Name ×qty (draft)`; that regime's params sit under the title. Finished sessions stay on the same card as a done count. Plus and minus change only sessions that have not started. Card actions are compact icons (+ / − / replace / delete).
+2. **Right:** one card per SKU + quota + regime (sites, laterality, apply mode, physio fields — not the translated label or the note). The same regime from the package and from paid extras shares that card; the paid count is its own row. A different regime is another card, ordered by the first session of that regime. Title is `Name ×qty (draft)`; that regime's params sit under the title. Finished sessions stay on the same card as a done count. Minus peels not-yet-started / unpaid only (stops at kept/done). Plus stays while stay free days remain — even on a consumed/locked card — growing package rem first, then paid extras. Card actions are compact icons (+ / − / replace / delete).
 3. **`+` or edit:** form **overlays the right column** (drawer/panel inside the same modal) — type-gated physio fields, sites, note, **quantity**. [Done] on the form only updates **draft** on the right.
 4. **Save (modal):** single commit — create/adjust orders, run placement, refresh balances and card schedule. **Cancel:** discard draft; DB unchanged.
 5. **Reopen:** right side shows last committed state. Doctor may increase qty on an active right row, or use **All** (fill remaining for that line / selection), then Save → planner **incrementally** places only the delta (does not move fixed history).
@@ -116,7 +116,7 @@ After Save has committed:
 
 - Delete on an **active** right row (or qty decrease) removes corresponding **not-yet-consumed** plan slots immediately and returns quota to the left.
 - **Unpaid extras** on the same unified card (draft or `PENDING_PAY`, not yet completed): trash is available and clears that lane's unpaid qty (Saxla `removals` / drop draft). Unpaid may be deleted even when the package half of the card is locked. Paid not-COMPLETED reverse stays Extra tickets (D8).
-- **COMPLETED** never returns quota; stays grey locked.
+- **COMPLETED** never returns quota; package −/trash stay grey locked. Unified **+** is not gated by that lock (stay free + rem/extras — see Amendment 2026-12-02).
 - **CHECKED_IN:** product default for v1 — **lock** like consumed-in-progress (no silent delete from the modal). Force-cancel remains a separate ops path if already supported elsewhere.
 - Manual **Replace** (contraindication / swap code): UI Replace control — cancel SCHEDULED of from-code → if to-code in package, re-assign; else `PENDING_PAY` extras (FO manager). Auto `ProcedureSubstitutionRule` in the engine may remain.
 
@@ -379,14 +379,14 @@ Unified PackageAssign card:
 ## Amendment 2026-11-26 — regime key, Cancel draft, paid badge, done ring
 
 1. **Regime fingerprint:** after dropping seating-only keys (`dayBlock`, `seatMiss`, `restYmds`, `bathSequence`) and null values, an empty physio object equals missing physio (`null` / `{}` / `{bathSequence:null}` → one card). Do not stamp `bathSequence: null` on write — omit the key.
-2. **Cancel / discard:** gray close on the save-ask dialog **clears** `sessionStorage` package-assign draft (matches D2 Cancel discards). Do not persist draft on abandon. Draft key is `…:v2:…` (legacy `…:draft:` ignored/cleared so empty-physio sticky keys do not resurface).
+2. **Cancel / discard:** gray close on the save-ask dialog **clears** package-assign draft keys (matches D2 Cancel discards). Do not persist draft on abandon. Keys `…:v2:…` / legacy `…:draft:` are wiped; qty is no longer written or restored (see 2026-12-02 no qty sessionStorage).
 3. **Card (one ±):** stepper always shown; `N` is the editable working total before Saxla. Gray disc = seated total; blue Paketdən = package **fact** (not draft goal); red = unpaid; static amber = paid. No duplicate «Ödənilib: N» text.
 4. **Stay marks:** money fill stays (package / unpaid / paid); **done** is a green ring overlay, not a green replace. Same-day package+extra: strongest money tone + tooltip lists both lanes.
 5. **Money invariant:** unpaid extras must not remain `SCHEDULED` without `paidAt`. `repairUnpaidScheduledExtras` runs on package-assign snapshot and pending-extras list (flip to `PENDING_PAY`).
 
 ## Amendment 2026-11-26 — unified stay headcount (package + extras)
 
-1. **One ceiling (tail free days):** for each procedure code, new seats need a free working day in the stay tail (today…checkout−1 **inclusive**). Past seats outside that tail do **not** burn future capacity. `staySeatMax` on the board is the working-day count of that tail; the stepper allows `outsideHorizon + staySeatMax` (+ optional soft checkout-morning bucket). Extras share the same per-code day-buckets — not a second full stay budget. **Unsaved** package goal above board fact and unpaid extra draft also occupy those buckets (`remainingStayAddsWithDraft`) so the unified `+` cannot double-dip (e.g. stepper 12 with only 2 free days left).
+1. **One ceiling (tail free days):** for each procedure code, new seats need a free working day in the stay tail (today…checkout−1 **inclusive**). Past seats outside that tail do **not** burn future capacity. `staySeatMax` on the board is the working-day count of that tail; the stepper allows `outsideHorizon + staySeatMax` (+ optional soft checkout-morning bucket). Extras share the same per-code day-buckets — not a second full stay budget. **Unsaved** package goal above board fact and unpaid extra draft also occupy those buckets (`remainingStayAddsWithDraft`) so the unified `+` cannot double-dip (e.g. stepper 12 with only 2 free days left). Soft checkout +1 applies only while occupied ≤ tail size — once draft already overflowed the tail, checkout must not keep returning “1 free” forever (Naftalan extras spam).
 2. **First paid +:** when package rem for the lane is exhausted, the next unified `+` asks confirm (“add as paid extra?”) once per code:regime for the modal session; Cancel leaves headcount unchanged. After OK, further `+` still obeys the shared stay ceiling.
 3. **Server:** package Saxla, paid extras prescribe, and replace use `remainingUnifiedStayQty` — **OPEN and FIXED alike** = free day-buckets in the tail for that code. Only day-pinned statuses occupy a bucket (`SCHEDULED` / `CHECKED_IN` / `COMPLETED` / `NO_SHOW` / `PENDING_PAY`); **PROPOSED** does not (matches stay-plan marks). Saxla/replace/extras preflight may pass `includeCheckoutMorning: true` so leftovers can hold for the checkout-morning ask; the default board horizon still excludes the checkout civil day until the guest agrees. Multi-line extras accumulate against that remaining (same as package Saxla `usedInRequest`).
 4. Units: `stay-seat-usage`, `stay-seat-cap-and-paid-extras` FIXED remaining case, `extras-assign-quota` multi-line STAY_QTY.
@@ -402,3 +402,18 @@ Unified PackageAssign card:
 
 1. **`refreshBoard`:** after Saxla success (and replace / checkout-morning / partial adjust|package fail), reload package-assign **and** extras-prescribe (paid + unpaid pending) **before** parent `onSaved` (card-summary / plan). Package-only reload left paid rows off the modal table until close-reopen and made steppers look empty while the schedule was correct.
 2. **Open:** clear stale paid/pending from a previous episode; cancel in-flight open loads when the modal closes or `episodeId` changes (`loadExtrasBoard({ alive })` must not apply after cancel).
+
+## Amendment 2026-12-02 — locked card does not disable +
+
+1. **`locked` / no movable:** package half cannot −/trash (sessions started, completed, past, or otherwise non-`PROPOSED|SCHEDULED`). It does **not** disable unified **+**.
+2. **+ gate:** stay free days only (`lanePlusDisabled` ← `freeStayAddsForCode < 1`). While free > 0, + grows package rem first, then paid extras (same `bumpLanePlus` path). Selling extras must work without re-picking the left menu.
+3. **− gate:** peel unpaid extras, or package goal/draft above kept (`laneMinusDisabled` uses `totalGoal > minusFloor` — not `pkgLocked` alone). At kept floor with unpaid=0, − stays frozen.
+4. **First paid + confirm:** when rem is exhausted, the next + opens `packageAssignPaidConfirm*` once per `code:regime` for the modal session; Cancel leaves headcount unchanged. Already unpaid draft/pending or restoring a pending cut skips the ask.
+5. Units: `package-assign-lane-trash` (`lanePlusDisabled` / `laneMinusDisabled` / `needsFirstPaidExtraConfirm`).
+
+## Amendment 2026-12-02 — no fake stay length; no qty sessionStorage
+
+1. **`staySeatMax`:** UI starts at **0** and uses `resolveStaySeatMax(payload)` (missing/invalid → 0). Do **not** invent a default of 40 working days before load — that unlocked false `+` headroom.
+2. **sessionStorage:** package/extra **qty** draft is **not** restored on open/F5. Open wipes legacy `…:package-assign-draft:` / `…:v2:` keys. Draft lives in React memory for the open modal only; Saxla success / Cancel / clean close clear storage. Failed Saxla keeps in-memory draft for retry without writing storage.
+3. **One + refuse:** `canAddOneStaySeat` / modal `refuseNoStayRoom` for package bump, leftover, extras, form, fill-all, catalog open, and **Əvəz et** submit/select — same stay-tail math for bath and physio (no SKU branch).
+4. Units: `stay-seat-usage` (`resolveStaySeatMax`, `canAddOneStaySeat`, pre-load 0, overflow sticky soft +1, `maxStayGoalQty` stay=0).

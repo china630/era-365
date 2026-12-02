@@ -1,10 +1,12 @@
 import {
   atStaySeatCap,
+  canAddOneStaySeat,
   canAddStaySeats,
   exceedsStaySeatMax,
   maxStayGoalQty,
   remainingStayAdds,
   remainingStayAddsWithDraft,
+  resolveStaySeatMax,
   staySeatHeadcount,
 } from "../src/domain/sanatorium/stay-seat-usage";
 
@@ -77,6 +79,29 @@ describe("tail-based stay goal (past seats outside horizon do not burn)", () => 
     expect(
       remainingStayAdds({ seatsInHorizon: 6, stayWorkingDays: 6 }),
     ).toBe(0);
+    // Tail exactly full → one soft checkout morning.
+    expect(
+      remainingStayAdds({
+        seatsInHorizon: 6,
+        stayWorkingDays: 6,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(1);
+    // Already past the tail (draft overflow) → checkout must not stay sticky at 1.
+    expect(
+      remainingStayAdds({
+        seatsInHorizon: 7,
+        stayWorkingDays: 6,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(0);
+    expect(
+      remainingStayAdds({
+        seatsInHorizon: 17,
+        stayWorkingDays: 6,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(0);
   });
 
   it("unsaved package/extra draft shares the same free buckets (no double-dip to 12)", () => {
@@ -104,5 +129,103 @@ describe("tail-based stay goal (past seats outside horizon do not burn)", () => 
         stayWorkingDays: 5,
       }),
     ).toBe(2);
+  });
+
+  it("Naftalan-class: checkout soft slot does not unlock infinite extras", () => {
+    // 3 marks in tail, stay 6, checkout free — room for 3 + soft 1.
+    expect(
+      remainingStayAddsWithDraft({
+        seatsInHorizon: 3,
+        unsavedAdds: 0,
+        stayWorkingDays: 6,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(4);
+    // After filling tail + checkout in draft (3+4), further + must stop.
+    expect(
+      remainingStayAddsWithDraft({
+        seatsInHorizon: 3,
+        unsavedAdds: 4,
+        stayWorkingDays: 6,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(0);
+    // Spam extras to 8+ while checkout still “free” on the calendar — still 0.
+    expect(
+      remainingStayAddsWithDraft({
+        seatsInHorizon: 3,
+        unsavedAdds: 4 + 8,
+        stayWorkingDays: 6,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(0);
+  });
+
+  it("unknown stay length (pre-load) is 0 free — never invent 40", () => {
+    expect(resolveStaySeatMax(undefined)).toBe(0);
+    expect(resolveStaySeatMax(null)).toBe(0);
+    expect(resolveStaySeatMax(-1)).toBe(0);
+    expect(resolveStaySeatMax(6.9)).toBe(6);
+    expect(resolveStaySeatMax(0)).toBe(0);
+    expect(
+      remainingStayAdds({
+        seatsInHorizon: 0,
+        stayWorkingDays: 0,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(0);
+    expect(
+      canAddOneStaySeat({
+        seatsInHorizon: 0,
+        unsavedAdds: 0,
+        stayWorkingDays: 0,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(false);
+    // Fake pre-load 40 would wrongly allow +; real gate uses 0 until API.
+    expect(
+      canAddOneStaySeat({
+        seatsInHorizon: 0,
+        unsavedAdds: 0,
+        stayWorkingDays: resolveStaySeatMax(undefined),
+      }),
+    ).toBe(false);
+  });
+
+  it("maxStayGoalQty does not invent soft checkout when stay length is 0", () => {
+    expect(
+      maxStayGoalQty({
+        assignedQty: 0,
+        seatsInHorizon: 0,
+        stayWorkingDays: 0,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(0);
+  });
+
+  it("canAddOneStaySeat matches remaining ≥ 1 for bath and physio alike", () => {
+    expect(
+      canAddOneStaySeat({
+        seatsInHorizon: 5,
+        unsavedAdds: 0,
+        stayWorkingDays: 6,
+      }),
+    ).toBe(true);
+    expect(
+      canAddOneStaySeat({
+        seatsInHorizon: 6,
+        unsavedAdds: 0,
+        stayWorkingDays: 6,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(true);
+    expect(
+      canAddOneStaySeat({
+        seatsInHorizon: 6,
+        unsavedAdds: 1,
+        stayWorkingDays: 6,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(false);
   });
 });

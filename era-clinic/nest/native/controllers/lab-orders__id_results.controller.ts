@@ -65,6 +65,7 @@ export class LabOrdersIdResultsController {
 
     const result = await writeLabResultsForOrder(id, body.lines, {
       preservePublication: labResultsPreservePublication(order.status),
+      enteredByUserId: session.userId ?? null,
     });
     if (!result) throw new HttpException({ error: "Lab order not found" }, 404);
 

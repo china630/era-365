@@ -71,6 +71,9 @@ export async function ingestLisResultSet(
   }
 
   if (!barcode) {
+    if (body.match?.labOrderId) {
+      return ingestByLabOrderMatch(organizationId, connectorId, body, baseRow);
+    }
     const row = await prisma.lisInboundResultSet.create({
       data: { ...baseRow, state: "UNMATCHED", heldReason: "INVALID_BARCODE" },
     });
@@ -330,12 +333,14 @@ export async function ingestLisResultSet(
     },
   });
 
+  const approvalUserId = body.approval?.userId ?? null;
   const result = await runWithSatelliteTenant({ organizationId }, async () => {
     return writeLabResultsForOrder(order.id, mapLines(body), {
       entrySource: "LIS",
       lisDeviceId: body.deviceId,
       lisResultSetId: inbound.id,
       filterItemIds: order.items.filter((i) => !i.specimenId || i.specimenId === specimen.id).map((i) => i.id),
+      enteredByUserId: approvalUserId,
     });
   });
 
@@ -371,6 +376,233 @@ export async function ingestLisResultSet(
   return {
     state: "APPLIED",
     specimenId: specimen.id,
+    labOrderId: order.id,
+    orderStatus: result.order.status,
+    hasCritical: result.hasCritical,
+    duplicate: false,
+    heldReason: null,
+  };
+}
+
+/** Match result-set to an existing lab order by id + optional patientRefCode (no specimen barcode). */
+async function ingestByLabOrderMatch(
+  organizationId: string,
+  connectorId: string,
+  body: LisResultSetRequest,
+  baseRow: {
+    organizationId: string;
+    connectorId: string;
+    deviceId: string;
+    idempotencyKey: string;
+    kind: string;
+    barcode: string | null;
+    deviceSampleId: string | null;
+    payloadJson: string;
+  },
+): Promise<LisResultSetResponse> {
+  const labOrderId = body.match?.labOrderId;
+  if (!labOrderId) {
+    const row = await prisma.lisInboundResultSet.create({
+      data: { ...baseRow, state: "UNMATCHED", heldReason: "INVALID_BARCODE" },
+    });
+    return {
+      state: row.state,
+      specimenId: null,
+      labOrderId: null,
+      orderStatus: null,
+      hasCritical: false,
+      duplicate: false,
+      heldReason: row.heldReason,
+    };
+  }
+
+  const order = await prisma.labOrder.findFirst({
+    where: { id: labOrderId, organizationId },
+    include: { items: true, patientRef: { select: { refCode: true } } },
+  });
+  if (!order) {
+    const row = await prisma.lisInboundResultSet.create({
+      data: { ...baseRow, state: "UNMATCHED", heldReason: "NO_ORDER" },
+    });
+    return {
+      state: row.state,
+      specimenId: null,
+      labOrderId: null,
+      orderStatus: null,
+      hasCritical: false,
+      duplicate: false,
+      heldReason: row.heldReason,
+    };
+  }
+
+  if (body.patientRefCode && order.patientRef?.refCode !== body.patientRefCode) {
+    const row = await prisma.lisInboundResultSet.create({
+      data: {
+        ...baseRow,
+        state: "HELD",
+        heldReason: "MATCH_MISMATCH",
+        labOrderId: order.id,
+      },
+    });
+    return {
+      state: row.state,
+      specimenId: null,
+      labOrderId: order.id,
+      orderStatus: order.status,
+      hasCritical: false,
+      duplicate: false,
+      heldReason: row.heldReason,
+    };
+  }
+
+  if (order.status === "CANCELLED") {
+    const row = await prisma.lisInboundResultSet.create({
+      data: { ...baseRow, state: "HELD", heldReason: "CANCELLED", labOrderId: order.id },
+    });
+    return {
+      state: row.state,
+      specimenId: null,
+      labOrderId: order.id,
+      orderStatus: order.status,
+      hasCritical: false,
+      duplicate: false,
+      heldReason: row.heldReason,
+    };
+  }
+
+  const unpaid = labAwaitingPaymentDenied(order);
+  if (unpaid) {
+    const row = await prisma.lisInboundResultSet.create({
+      data: { ...baseRow, state: "HELD", heldReason: "UNPAID", labOrderId: order.id },
+    });
+    return {
+      state: row.state,
+      specimenId: null,
+      labOrderId: order.id,
+      orderStatus: order.status,
+      hasCritical: false,
+      duplicate: false,
+      heldReason: row.heldReason,
+    };
+  }
+
+  const statusDenied = labResultsDenied(order.status);
+  if (statusDenied) {
+    const held =
+      order.status === "ORDERED" ? "NOT_COLLECTED" : "STATUS";
+    const row = await prisma.lisInboundResultSet.create({
+      data: { ...baseRow, state: "HELD", heldReason: held, labOrderId: order.id },
+    });
+    return {
+      state: row.state,
+      specimenId: null,
+      labOrderId: order.id,
+      orderStatus: order.status,
+      hasCritical: false,
+      duplicate: false,
+      heldReason: row.heldReason,
+    };
+  }
+
+  const device = await prisma.lisDevice.findFirst({
+    where: { id: body.deviceId, organizationId, connectorId, active: true },
+  });
+  if (!device) {
+    const row = await prisma.lisInboundResultSet.create({
+      data: { ...baseRow, state: "REJECTED", heldReason: "UNKNOWN_DEVICE", labOrderId: order.id },
+    });
+    return {
+      state: row.state,
+      specimenId: null,
+      labOrderId: order.id,
+      orderStatus: order.status,
+      hasCritical: false,
+      duplicate: false,
+      heldReason: row.heldReason,
+    };
+  }
+
+  const { effectiveSendMode } = await import("@/domain/lis/lis-profile-merge");
+  const sendMode = effectiveSendMode({
+    sendMode: device.sendMode,
+    profileStatus: device.profileStatus ?? "UNVERIFIED",
+  });
+  if (sendMode === "CAPTURE_ONLY") {
+    const row = await prisma.lisInboundResultSet.create({
+      data: { ...baseRow, state: "HELD", heldReason: "CAPTURE_ONLY", labOrderId: order.id },
+    });
+    return {
+      state: row.state,
+      specimenId: null,
+      labOrderId: order.id,
+      orderStatus: order.status,
+      hasCritical: false,
+      duplicate: false,
+      heldReason: row.heldReason,
+    };
+  }
+  if (sendMode === "TECH_REVIEW" && body.sendMode === "AUTO_SEND") {
+    const row = await prisma.lisInboundResultSet.create({
+      data: { ...baseRow, state: "HELD", heldReason: "UNVERIFIED_PROFILE", labOrderId: order.id },
+    });
+    return {
+      state: row.state,
+      specimenId: null,
+      labOrderId: order.id,
+      orderStatus: order.status,
+      hasCritical: false,
+      duplicate: false,
+      heldReason: row.heldReason,
+    };
+  }
+
+  const inbound = await prisma.lisInboundResultSet.create({
+    data: {
+      ...baseRow,
+      state: "APPLIED",
+      specimenId: null,
+      labOrderId: order.id,
+    },
+  });
+
+  const approvalUserId = body.approval?.userId ?? null;
+  const result = await runWithSatelliteTenant({ organizationId }, async () => {
+    return writeLabResultsForOrder(order.id, mapLines(body), {
+      entrySource: "LIS",
+      lisDeviceId: body.deviceId,
+      lisResultSetId: inbound.id,
+      filterItemIds: order.items.map((i) => i.id),
+      enteredByUserId: approvalUserId,
+    });
+  });
+
+  if (!result) {
+    await prisma.lisInboundResultSet.update({
+      where: { id: inbound.id },
+      data: { state: "HELD", heldReason: "WRITE_FAILED" },
+    });
+    return {
+      state: "HELD",
+      specimenId: null,
+      labOrderId: order.id,
+      orderStatus: order.status,
+      hasCritical: false,
+      duplicate: false,
+      heldReason: "WRITE_FAILED",
+    };
+  }
+
+  await recordClinicAudit(
+    { userId: approvalUserId },
+    "LisInboundResultSet",
+    inbound.id,
+    "applied",
+    { labOrderId: order.id, patientRefCode: body.patientRefCode ?? null, method: "PATIENT_REF" },
+  );
+
+  return {
+    state: "APPLIED",
+    specimenId: null,
     labOrderId: order.id,
     orderStatus: result.order.status,
     hasCritical: result.hasCritical,

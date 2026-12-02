@@ -1009,6 +1009,7 @@ export function PatientCardBody({
           episodeId={selectedEpisodeId}
           open={historyOpen}
           onClose={() => setHistoryOpen(false)}
+          showProcedureTab={isSuperAdmin}
         />
       ) : null}
     </div>

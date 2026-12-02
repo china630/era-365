@@ -3464,5 +3464,26 @@
       "no_show": "No-show",
       "paid": "Paid"
     }
+  },
+  "procedureJournal": {
+    "tabCourse": "Course",
+    "tabProcedures": "Procedures",
+    "empty": "No procedure events on this course yet.",
+    "loadFailed": "Could not load procedure feed",
+    "openTrace": "Open procedure journal",
+    "kind": {
+      "package_assign": "Package assign (Saxla)",
+      "package_assign_failed": "Package assign failed",
+      "package_apply": "Package apply",
+      "roster_reseat": "Roster reseat",
+      "roster_reseat_miss": "Roster reseat miss",
+      "order_created": "Order created",
+      "confirmed": "Confirmed / Saxla",
+      "checked_in": "Check-in",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "no_show": "No-show",
+      "paid": "Paid"
+    }
   }
 }

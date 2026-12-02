@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import type { LisConfig } from "@era/contracts";
+import { resolveLoginOrganizationId } from "@era/satellite-kit";
 import { effectiveSendMode, parseProfileBody } from "@/domain/lis/lis-profile-merge";
 import { resolveMergedProfile } from "@/domain/lis/lis-profile-template.service";
 
@@ -53,9 +54,16 @@ export async function buildConnectorConfig(
     });
   }
 
+  const connector = await prisma.lisConnector.findFirst({
+    where: { id: connectorId, organizationId },
+    select: { id: true, name: true },
+  });
+
   const config: LisConfig = {
     configVersion: "",
     devices: mapped,
+    capabilities: ["match.labOrderId"],
+    connector: connector ? { id: connector.id, name: connector.name } : undefined,
   };
   const etag = createHash("sha256").update(JSON.stringify(config)).digest("hex").slice(0, 16);
   config.configVersion = etag;
@@ -64,6 +72,15 @@ export async function buildConnectorConfig(
 
 export async function resolveOrganizationIdFromPairCode(orgCode: string): Promise<string | null> {
   const trimmed = orgCode.trim();
+  // Prefer real orgNo (6 digits) resolution used by staff login.
+  try {
+    const resolved = await resolveLoginOrganizationId(trimmed);
+    if ("organizationId" in resolved && typeof resolved.organizationId === "string") {
+      return resolved.organizationId;
+    }
+  } catch {
+    /* fall through to UUID/suffix */
+  }
   const tenants = await prisma.tenant.findMany({
     select: { organizationId: true },
     distinct: ["organizationId"],

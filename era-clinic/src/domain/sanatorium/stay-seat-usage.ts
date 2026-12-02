@@ -66,18 +66,28 @@ export function maxStayGoalQty(opts: {
   const inHorizon = Math.min(assigned, nonNegInt(opts.seatsInHorizon));
   const outside = Math.max(0, assigned - inHorizon);
   const tail = nonNegInt(opts.stayWorkingDays);
-  const checkout = opts.checkoutMorningFree ? 1 : 0;
+  const checkout = opts.checkoutMorningFree && tail > 0 ? 1 : 0;
   return outside + tail + checkout;
 }
 
-/** How many more seats may be added into the tail (+ optional checkout). */
+/**
+ * How many more seats may be added into the tail (+ optional checkout).
+ * Checkout soft +1 only while occupied ≤ stayWorkingDays (tail full → one
+ * morning ask). Once draft/marks already overflow the tail, do **not** keep
+ * returning 1 forever (Naftalan extras spam: stepper 17 while toast “ən çox 1”).
+ */
 export function remainingStayAdds(opts: {
   seatsInHorizon: number;
   stayWorkingDays: number;
   checkoutMorningFree?: boolean;
 }): number {
-  const freeTail = Math.max(0, nonNegInt(opts.stayWorkingDays) - nonNegInt(opts.seatsInHorizon));
-  const checkout = opts.checkoutMorningFree ? 1 : 0;
+  const seats = nonNegInt(opts.seatsInHorizon);
+  const stay = nonNegInt(opts.stayWorkingDays);
+  const freeTail = Math.max(0, stay - seats);
+  const over = Math.max(0, seats - stay);
+  // Soft checkout only after a real tail. stay=0 (pre-load / unknown) must not
+  // unlock a fake “ən çox 1” morning slot.
+  const checkout = opts.checkoutMorningFree && stay > 0 && over < 1 ? 1 : 0;
   return freeTail + checkout;
 }
 
@@ -97,4 +107,25 @@ export function remainingStayAddsWithDraft(opts: {
     stayWorkingDays: opts.stayWorkingDays,
     checkoutMorningFree: opts.checkoutMorningFree,
   });
+}
+
+/** Single +1 gate for package / leftover / extras / form / fill-all / replace. */
+export function canAddOneStaySeat(opts: {
+  seatsInHorizon: number;
+  unsavedAdds: number;
+  stayWorkingDays: number;
+  checkoutMorningFree?: boolean;
+}): boolean {
+  return remainingStayAddsWithDraft(opts) >= 1;
+}
+
+/**
+ * Board `staySeatMax` from API. Unknown / missing → 0 (never invent a fake
+ * stay length such as 40 — that unlocked infinite + before load).
+ */
+export function resolveStaySeatMax(raw: unknown): number {
+  if (typeof raw === "number" && Number.isFinite(raw) && raw >= 0) {
+    return Math.max(0, Math.floor(raw));
+  }
+  return 0;
 }
