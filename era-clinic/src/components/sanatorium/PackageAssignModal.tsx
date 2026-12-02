@@ -2024,6 +2024,7 @@ export function PackageAssignModal({
       showApiError({ error: tPhysio("staySeatMaxExceeded", { max: free }) });
       return true;
     }
+    const nextQty = line.qty + 1;
     setLaneTarget((prev) => ({ ...prev, [line.key]: nextQty }));
     setDraft((prev) =>
       prev.map((d) => (d.key === line.key ? { ...d, qty: nextQty } : d)),
