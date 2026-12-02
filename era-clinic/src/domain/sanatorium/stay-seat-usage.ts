@@ -1,6 +1,11 @@
 /**
  * Unified stay-day headcount for one procedure code on the assign card.
- * Package (blue) + unpaid/paid extras (red/amber) share one staySeatMax ceiling.
+ * Package (blue) + unpaid/paid extras (red/amber) share one stay-tail ceiling.
+ *
+ * Cap is the free day-buckets in the stay tail (today…checkout−1), not
+ * “total live seats ever ≤ remaining calendar days”. Past seats outside the
+ * tail do not burn future capacity. Checkout morning is a separate soft bucket
+ * (guest must agree via ask).
  */
 
 export type StaySeatParts = {
@@ -44,4 +49,34 @@ export function canAddStaySeats(
   const addN = nonNegInt(add);
   if (addN < 1) return true;
   return !exceedsStaySeatMax(headcountBefore + addN, staySeatMax);
+}
+
+/**
+ * Max total goal for a code: seats already outside the tail keep their count,
+ * plus one seat per working day in the tail, plus optional checkout-morning bucket.
+ */
+export function maxStayGoalQty(opts: {
+  assignedQty: number;
+  seatsInHorizon: number;
+  stayWorkingDays: number;
+  /** Soft +1 when checkout day is still free for this code (ask path). */
+  checkoutMorningFree?: boolean;
+}): number {
+  const assigned = nonNegInt(opts.assignedQty);
+  const inHorizon = Math.min(assigned, nonNegInt(opts.seatsInHorizon));
+  const outside = Math.max(0, assigned - inHorizon);
+  const tail = nonNegInt(opts.stayWorkingDays);
+  const checkout = opts.checkoutMorningFree ? 1 : 0;
+  return outside + tail + checkout;
+}
+
+/** How many more seats may be added into the tail (+ optional checkout). */
+export function remainingStayAdds(opts: {
+  seatsInHorizon: number;
+  stayWorkingDays: number;
+  checkoutMorningFree?: boolean;
+}): number {
+  const freeTail = Math.max(0, nonNegInt(opts.stayWorkingDays) - nonNegInt(opts.seatsInHorizon));
+  const checkout = opts.checkoutMorningFree ? 1 : 0;
+  return freeTail + checkout;
 }

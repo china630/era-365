@@ -222,6 +222,7 @@ export async function prescribeExtras(
           episodeId,
           line.procedureCode,
           pt.openAttendance === true,
+          { includeCheckoutMorning: true },
         )) - already,
       );
       if (stayMax < 1 || line.qty > stayMax) {

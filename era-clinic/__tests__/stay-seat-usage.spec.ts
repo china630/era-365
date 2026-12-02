@@ -2,6 +2,8 @@ import {
   atStaySeatCap,
   canAddStaySeats,
   exceedsStaySeatMax,
+  maxStayGoalQty,
+  remainingStayAdds,
   staySeatHeadcount,
 } from "../src/domain/sanatorium/stay-seat-usage";
 
@@ -38,5 +40,41 @@ describe("stay seat cap gates", () => {
   it("exceedsStaySeatMax is strict >", () => {
     expect(exceedsStaySeatMax(7, 7)).toBe(false);
     expect(exceedsStaySeatMax(8, 7)).toBe(true);
+  });
+});
+
+describe("tail-based stay goal (past seats outside horizon do not burn)", () => {
+  it("Aziza: 5 total, 3 in tail, 6 working days → max goal 8; +checkout → 9", () => {
+    expect(
+      maxStayGoalQty({
+        assignedQty: 5,
+        seatsInHorizon: 3,
+        stayWorkingDays: 6,
+      }),
+    ).toBe(8);
+    expect(
+      maxStayGoalQty({
+        assignedQty: 5,
+        seatsInHorizon: 3,
+        stayWorkingDays: 6,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(9);
+  });
+
+  it("remainingStayAdds is free tail buckets (+ optional checkout)", () => {
+    expect(
+      remainingStayAdds({ seatsInHorizon: 3, stayWorkingDays: 6 }),
+    ).toBe(3);
+    expect(
+      remainingStayAdds({
+        seatsInHorizon: 3,
+        stayWorkingDays: 6,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(4);
+    expect(
+      remainingStayAdds({ seatsInHorizon: 6, stayWorkingDays: 6 }),
+    ).toBe(0);
   });
 });

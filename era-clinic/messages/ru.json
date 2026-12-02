@@ -2702,10 +2702,10 @@
     "packageAssignAdviceCheckoutNoon": "Совет: в день выезда только до 12:00.",
     "packageAssignAdviceBusy": "Совет: день перегружен — уберите конкурирующие сеансы или начните позже.",
     "procedureLoadSubtitle": "Загрузка относительно дневной ёмкости (синий→красный)",
-    "staySeatMaxHint": "Макс. {max} (оставшиеся рабочие дни)",
-    "staySeatMaxExceeded": "Осталось дней: не больше {max}",
+    "staySeatMaxHint": "Ещё макс. {max} (свободные дни в хвосте; утро выезда — только после вопроса)",
+    "staySeatMaxExceeded": "Свободных дней в хвосте: не больше {max}",
     "packageAssignPaidConfirmTitle": "Добавить как платное?",
-    "packageAssignPaidConfirmBody": "Остаток пакета для «{name}» исчерпан. Дальнейший + будет платной доплатой. Сумма пакет + доп. не больше {max} дней пребывания.",
+    "packageAssignPaidConfirmBody": "Остаток пакета для «{name}» исчерпан. Дальнейший + будет платной доплатой. Новые сеансы нуждаются в свободном дне в хвосте (макс. {max}).",
     "packageAssignPaidConfirmOk": "Добавить платное"
   },
   "catalogAdmin": {

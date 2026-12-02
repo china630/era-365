@@ -386,9 +386,9 @@ Unified PackageAssign card:
 
 ## Amendment 2026-11-26 — unified stay headcount (package + extras)
 
-1. **One ceiling:** for each procedure code, package fact + package draft + unpaid extras + paid extras share `staySeatMax` (working days today…checkout−1). Stepper total must not exceed that number. Extras must not use a separate “another full stayMax” budget on top of package seats already on the plan.
+1. **One ceiling (tail free days):** for each procedure code, new seats need a free working day in the stay tail (today…checkout−1 **inclusive**). Past seats outside that tail do **not** burn future capacity. `staySeatMax` on the board is the working-day count of that tail; the stepper allows `outsideHorizon + staySeatMax` (+ optional soft checkout-morning bucket). Extras share the same per-code day-buckets — not a second full stay budget.
 2. **First paid +:** when package rem for the lane is exhausted, the next unified `+` asks confirm (“add as paid extra?”) once per code:regime for the modal session; Cancel leaves headcount unchanged. After OK, further `+` still obeys the shared stay ceiling.
-3. **Server:** package Saxla, paid extras prescribe, and replace use `remainingUnifiedStayQty` (OPEN = free day-buckets; FIXED = softMax − live orders for that code). Multi-line extras in one request accumulate against that remaining (same as package Saxla `usedInRequest`).
+3. **Server:** package Saxla, paid extras prescribe, and replace use `remainingUnifiedStayQty` — **OPEN and FIXED alike** = free day-buckets in the tail for that code. Only day-pinned statuses occupy a bucket (`SCHEDULED` / `CHECKED_IN` / `COMPLETED` / `NO_SHOW` / `PENDING_PAY`); **PROPOSED** does not (matches stay-plan marks). Saxla/replace/extras preflight may pass `includeCheckoutMorning: true` so leftovers can hold for the checkout-morning ask; the default board horizon still excludes the checkout civil day until the guest agrees. Multi-line extras accumulate against that remaining (same as package Saxla `usedInRequest`).
 4. Units: `stay-seat-usage`, `stay-seat-cap-and-paid-extras` FIXED remaining case, `extras-assign-quota` multi-line STAY_QTY.
 
 ## Amendment 2026-11-27 — after Saxla board = seated only; full miss audit

@@ -2753,10 +2753,10 @@
     "packageAssignAdviceCheckoutNoon": "Tip: on checkout day only until 12:00.",
     "packageAssignAdviceBusy": "Tip: the day is dense — remove competing sessions or start later.",
     "procedureLoadSubtitle": "Load vs daily capacity (blue→red)",
-    "staySeatMaxHint": "Max {max} (remaining working days)",
-    "staySeatMaxExceeded": "Stay days left: at most {max}",
+    "staySeatMaxHint": "Max {max} more (free days in the stay tail; checkout morning only after ask)",
+    "staySeatMaxExceeded": "Free stay days left: at most {max}",
     "packageAssignPaidConfirmTitle": "Add as paid extra?",
-    "packageAssignPaidConfirmBody": "Package remaining for {name} is used up. Further + adds a paid extra. Total package + extras still cannot exceed {max} stay days.",
+    "packageAssignPaidConfirmBody": "Package remaining for {name} is used up. Further + adds a paid extra. New seats still need a free day in the stay tail (max {max}).",
     "packageAssignPaidConfirmOk": "Add paid extra"
   },
   "catalogAdmin": {

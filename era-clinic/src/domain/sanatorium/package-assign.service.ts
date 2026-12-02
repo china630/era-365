@@ -647,7 +647,7 @@ export async function getPackageAssignSnapshot(
   daySeriesCodes: string[];
   /** A live package or paid procedure is already on the stay. Saxla does not ask the start hour again. */
   courseStarted: boolean;
-  /** Working days left for OPEN pin (today…checkout−1). Caps Miqdar / Say / stepper. */
+  /** Working days in stay tail (today…checkout−1 inclusive). Caps Miqdar / Say / stepper with tail occupancy. */
   staySeatMax: number;
 }> {
   // Heal leaked unpaid SCHEDULED extras before board/stay marks (dynamic import: avoid cycle).
@@ -1306,7 +1306,10 @@ async function buildStayPlan(
     days.push(ymd);
   }
   const { listClinicDays } = await import("@/domain/planning/clinic-day");
-  const clinicDays = days.length > 0 ? await listClinicDays(days[0]!, days[days.length - 1]!) : [];
+  const clinicDays =
+    days.length > 0
+      ? await listClinicDays(days[0]!, addBakuDays(days[days.length - 1]!, 1))
+      : [];
   const closedDays = clinicDays.filter((day) => !day.working).map((day) => day.ymd);
   const marks: StayPlanMark[] = [];
   const push = (
@@ -2016,7 +2019,10 @@ export async function assignPackageProcedures(
       const already = usedInRequest.get(line.procedureCode) ?? 0;
       const remaining = Math.max(
         0,
-        (await remainingUnifiedStayQty(episodeId, line.procedureCode, open)) - already,
+        (await remainingUnifiedStayQty(episodeId, line.procedureCode, open, {
+          // Allow one checkout-morning bucket so Saxla can hold leftovers and ask.
+          includeCheckoutMorning: true,
+        })) - already,
       );
       if (line.qty > remaining) {
         throw new PackageAssignError(
@@ -2568,6 +2574,7 @@ export async function replacePackageProcedures(
       episodeId,
       input.toCode,
       toType?.openAttendance === true,
+      { includeCheckoutMorning: true },
     );
     if (stayMax < 1 || input.qty > stayMax) {
       throw new PackageAssignError(

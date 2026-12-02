@@ -2702,10 +2702,10 @@
     "packageAssignAdviceCheckoutNoon": "Məsləhət: çıxış günü yalnız 12:00-a qədər.",
     "packageAssignAdviceBusy": "Məsləhət: gün sıxdır — rəqabətli seansları azaldın və ya sonra başlayın.",
     "procedureLoadSubtitle": "Gündəlik tutuma görə yük (mavi→qırmızı)",
-    "staySeatMaxHint": "Maksimum {max} (qalan iş günləri)",
-    "staySeatMaxExceeded": "Qalıq günlər: ən çox {max}",
+    "staySeatMaxHint": "Daha maksimum {max} (quyruqda boş günlər; çıxış səhəri yalnız sorğudan sonra)",
+    "staySeatMaxExceeded": "Quyruqda boş günlər: ən çox {max}",
     "packageAssignPaidConfirmTitle": "Ödənişli əlavə edilsin?",
-    "packageAssignPaidConfirmBody": "{name} üçün paket qalığı bitib. Növbəti + ödənişli əlavə olacaq. Paket + əlavələr cəmi {max} qalıq gündən çox ola bilməz.",
+    "packageAssignPaidConfirmBody": "{name} üçün paket qalığı bitib. Növbəti + ödənişli əlavə olacaq. Yeni seanslar üçün quyruqda boş gün lazımdır (maks. {max}).",
     "packageAssignPaidConfirmOk": "Ödənişli əlavə et"
   },
   "catalogAdmin": {
