@@ -59,7 +59,7 @@ import { stayWindowDays } from "@/domain/sanatorium/stay-day-axis";
 import type { StayPlan } from "@/domain/sanatorium/package-assign.service";
 import {
   maxStayGoalQty,
-  remainingStayAdds,
+  remainingStayAddsWithDraft,
 } from "@/domain/sanatorium/stay-seat-usage";
 import { packageAssignGoalLayers } from "@/domain/planning/package-assign-goal";
 import {
@@ -1061,9 +1061,34 @@ export function PackageAssignModal({
     return !stayPlan.marks.some((mark) => mark.procedureCode === code && mark.ymd === checkout);
   }
 
+  /**
+   * Unsaved seats for this SKU: package goal above board fact + leftover
+   * package draft + unpaid extra draft. Marks on the stay plan are separate
+   * (seatsInHorizon). Counting both prevents package×extra double-dip past
+   * the free tail (e.g. stepper 12 with only 2 free days left).
+   */
+  function unsavedStayAddsForCode(code: string): number {
+    if (!code) return 0;
+    let n = 0;
+    for (const row of assigned) {
+      if (row.procedureCode !== code) continue;
+      n += Math.max(0, currentGoalForAssigned(row) - row.qty);
+    }
+    for (const line of leftoverDraft) {
+      if (line.procedureCode !== code) continue;
+      n += Math.max(0, line.qty);
+    }
+    for (const row of extraDraft) {
+      if (row.procedureCode !== code) continue;
+      n += Math.max(0, row.qty);
+    }
+    return n;
+  }
+
   function freeStayAddsForCode(code: string): number {
-    return remainingStayAdds({
+    return remainingStayAddsWithDraft({
       seatsInHorizon: seatsInHorizonForCode(code),
+      unsavedAdds: unsavedStayAddsForCode(code),
       stayWorkingDays: staySeatMax,
       checkoutMorningFree: checkoutMorningFreeForCode(code),
     });
@@ -1993,9 +2018,9 @@ export function PackageAssignModal({
     const quota = line.burnPoolCode || line.procedureCode;
     const rem = draftRemaining.get(quota) ?? 0;
     if (rem < 1) return false;
-    const nextQty = line.qty + 1;
     const free = freeStayAddsForCode(line.procedureCode);
-    if (nextQty > free) {
+    // free already subtracts this line's qty via unsavedStayAdds — need ≥1 bucket left.
+    if (free < 1) {
       showApiError({ error: tPhysio("staySeatMaxExceeded", { max: free }) });
       return true;
     }
@@ -2038,6 +2063,14 @@ export function PackageAssignModal({
     siteApplyMode?: "TURN" | "TOGETHER" | null;
     siteLaterality?: Record<string, "LEFT" | "RIGHT" | "BOTH" | null>;
   }) {
+    const sku = lane.assigned?.procedureCode ?? lane.code;
+    const free = freeStayAddsForCode(sku);
+    if (free < 1) {
+      showApiError({
+        error: tPhysio("staySeatMaxExceeded", { max: free }),
+      });
+      return;
+    }
     if (lane.assigned) {
       const rem = packageRemForAssigned(lane.assigned);
       const goal = currentGoalForAssigned(lane.assigned);
@@ -2290,11 +2323,9 @@ export function PackageAssignModal({
       return;
     }
     if (refuseWrongSex(code)) return;
-    const draftLive = extraDraft
-      .filter((row) => row.procedureCode === code)
-      .reduce((sum, row) => sum + row.qty, 0);
+    // freeStayAdds already includes unpaid extra draft + package goal above fact.
     const free = freeStayAddsForCode(code);
-    if (draftLive + 1 > free) {
+    if (free < 1) {
       showApiError({ error: tPhysio("staySeatMaxExceeded", { max: free }) });
       return;
     }

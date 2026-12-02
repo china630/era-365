@@ -80,3 +80,21 @@ export function remainingStayAdds(opts: {
   const checkout = opts.checkoutMorningFree ? 1 : 0;
   return freeTail + checkout;
 }
+
+/**
+ * Free buckets after marks **and** unsaved package/extra draft.
+ * Package goal above fact and unpaid extras share the same tail — do not
+ * let extras re-use days already claimed by an unsaved package bump.
+ */
+export function remainingStayAddsWithDraft(opts: {
+  seatsInHorizon: number;
+  unsavedAdds: number;
+  stayWorkingDays: number;
+  checkoutMorningFree?: boolean;
+}): number {
+  return remainingStayAdds({
+    seatsInHorizon: nonNegInt(opts.seatsInHorizon) + nonNegInt(opts.unsavedAdds),
+    stayWorkingDays: opts.stayWorkingDays,
+    checkoutMorningFree: opts.checkoutMorningFree,
+  });
+}
