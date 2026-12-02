@@ -57,6 +57,10 @@ import {
 import { StayDayGrid } from "@/components/sanatorium/StayDayGrid";
 import { stayWindowDays } from "@/domain/sanatorium/stay-day-axis";
 import type { StayPlan } from "@/domain/sanatorium/package-assign.service";
+import {
+  maxStayGoalQty,
+  remainingStayAdds,
+} from "@/domain/sanatorium/stay-seat-usage";
 import { packageAssignGoalLayers } from "@/domain/planning/package-assign-goal";
 import {
   canTrashAssignLane,
@@ -446,7 +450,7 @@ export function PackageAssignModal({
   /** After Saxla with misses: replaces heat until dismissed. Quota already returned. */
   const [saveOutcome, setSaveOutcome] = useState<AssignSaveOutcomeState | null>(null);
   const [stayPlan, setStayPlan] = useState<StayPlan>({ days: [], checkoutYmd: null, closedDays: [], marks: [] });
-  /** Working days left today…checkout−1 — caps Miqdar / Say / extra +. */
+  /** Working days in stay tail (today…checkout−1). Caps with per-code tail occupancy. */
   const [staySeatMax, setStaySeatMax] = useState(40);
   const [courseStarted, setCourseStarted] = useState(false);
   const [planFocus, setPlanFocus] = useState<string | null>(null);
@@ -1028,13 +1032,69 @@ export function PackageAssignModal({
     return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0], locale));
   }, [allCodes, locale, tPhysio]);
 
+  /** Inclusive last day of the default seat horizon (day before checkout). */
+  function stayHorizonEndYmd(): string | null {
+    if (!stayPlan.checkoutYmd) return null;
+    return addBakuDays(stayPlan.checkoutYmd, -1);
+  }
+
+  /** Distinct civil days in the tail that already hold this procedure. */
+  function seatsInHorizonForCode(code: string): number {
+    const today = todayBakuYmd();
+    const end = stayHorizonEndYmd();
+    if (!end || !code) return 0;
+    const seen = new Set<string>();
+    for (const mark of stayPlan.marks) {
+      if (mark.procedureCode !== code) continue;
+      if (mark.ymd < today || mark.ymd > end) continue;
+      seen.add(mark.ymd);
+    }
+    return seen.size;
+  }
+
+  /** Checkout morning is free for this code (soft bucket for Saxla → ask). */
+  function checkoutMorningFreeForCode(code: string): boolean {
+    const checkout = stayPlan.checkoutYmd;
+    if (!checkout || !code) return false;
+    if (checkout < todayBakuYmd()) return false;
+    if (stayPlan.closedDays.includes(checkout)) return false;
+    return !stayPlan.marks.some((mark) => mark.procedureCode === code && mark.ymd === checkout);
+  }
+
+  function freeStayAddsForCode(code: string): number {
+    return remainingStayAdds({
+      seatsInHorizon: seatsInHorizonForCode(code),
+      stayWorkingDays: staySeatMax,
+      checkoutMorningFree: checkoutMorningFreeForCode(code),
+    });
+  }
+
+  function maxGoalForCode(code: string, assignedQty: number): number {
+    return maxStayGoalQty({
+      assignedQty,
+      seatsInHorizon: seatsInHorizonForCode(code),
+      stayWorkingDays: staySeatMax,
+      checkoutMorningFree: checkoutMorningFreeForCode(code),
+    });
+  }
+
   function openForm(code: string, fillAllQty = false) {
-    setFormLane("package");
     const bal = balances.find((b) => b.procedureCode === code);
     const rem = draftRemaining.get(code) ?? bal?.remaining ?? 0;
-    const qtyCap = Math.max(0, staySeatMax);
+    const skuForCap =
+      bal?.isTransfer || isBathTransferQuota(code)
+        ? bathTransferSku(code)
+        : bal?.isQuotaAlias
+          ? (poolEligible[code] ?? [])[0]?.code ?? code
+          : code;
+    const qtyCap = Math.max(0, freeStayAddsForCode(skuForCap));
+    if (qtyCap < 1) {
+      showApiError({ error: tPhysio("staySeatMaxExceeded", { max: 0 }) });
+      return;
+    }
+    setFormLane("package");
     const fillQty = Math.min(rem, qtyCap);
-    const defaultQty = Math.min(1, Math.max(1, fillQty)) || 1;
+    const defaultQty = Math.min(1, Math.max(1, fillQty));
     if (bal?.isTransfer || isBathTransferQuota(code)) {
       const sku = bathTransferSku(code);
       if (refuseWrongSex(sku)) return;
@@ -1078,7 +1138,13 @@ export function PackageAssignModal({
     if (!formBurnPool || !skuCode) return;
     const name =
       poolEligible[formBurnPool]?.find((s) => s.code === skuCode)?.name ?? skuCode;
+    const cap = Math.max(0, freeStayAddsForCode(skuCode));
+    if (cap < 1) {
+      showApiError({ error: tPhysio("staySeatMaxExceeded", { max: 0 }) });
+      return;
+    }
     setFormCode(skuCode);
+    setFormQty((prev) => Math.min(Math.max(1, prev), cap));
     setFormPhysio(gateToPhysio(skuCode, name));
   }
 
@@ -1243,6 +1309,11 @@ export function PackageAssignModal({
       openForm(xfer);
       return;
     }
+    const free = freeStayAddsForCode(code);
+    if (free < 1) {
+      showApiError({ error: tPhysio("staySeatMaxExceeded", { max: free }) });
+      return;
+    }
     setFormLane("package");
     setFormBurnPool(null);
     setFormCode(code);
@@ -1256,30 +1327,53 @@ export function PackageAssignModal({
       addExtraFromForm();
       return;
     }
-    const line = formDraftLine();
-    const quota = formCode
-      ? formBurnPool
-        ? { rem: draftRemaining.get(formBurnPool) ?? 0, burnPool: formBurnPool }
-        : quotaForCode(formCode)
-      : { rem: 0, burnPool: null };
-    const inPackageQty = formCode
-      ? Math.min(formQty, quota.rem, formFulfillment === "LAB_ORDER" ? 1 : formQty)
-      : 0;
-    const paid = formCode ? Math.max(0, formQty - inPackageQty) : 0;
-    if (line) pushDraft(line);
-    if (paid > 0 && formCode) pushPaid(formCode, formName, paid, formDetail());
-    if (line || paid > 0) closeForm();
+    if (!formCode) return;
+    const free = freeStayAddsForCode(formCode);
+    if (free < 1) {
+      showApiError({ error: tPhysio("staySeatMaxExceeded", { max: free }) });
+      return;
+    }
+    const cappedQty = Math.min(formQty, free);
+    const quota = formBurnPool
+      ? { rem: draftRemaining.get(formBurnPool) ?? 0, burnPool: formBurnPool }
+      : quotaForCode(formCode);
+    const inPackageQty = Math.min(
+      cappedQty,
+      quota.rem,
+      formFulfillment === "LAB_ORDER" ? 1 : cappedQty,
+    );
+    const paid = Math.max(0, cappedQty - inPackageQty);
+    const detail = formDetail();
+    if (inPackageQty >= 1) {
+      pushDraft({
+        procedureCode: formCode,
+        procedureName: formName,
+        qty: inPackageQty,
+        ...detail,
+        fingerprint: fingerprintFromPhysio(formPhysio),
+        burnPoolCode: quota.burnPool,
+      });
+    }
+    if (paid > 0) pushPaid(formCode, formName, paid, detail);
+    if (inPackageQty >= 1 || paid > 0) closeForm();
   }
 
   function fillAll(code: string) {
     const bal = balances.find((b) => b.procedureCode === code);
     const rem = draftRemaining.get(code) ?? bal?.remaining ?? 0;
     if (rem < 1) return;
-    if (staySeatMax < 1) {
-      showApiError({ error: tPhysio("staySeatMaxExceeded", { max: staySeatMax }) });
+    const skuForCap =
+      bal?.isTransfer || isBathTransferQuota(code)
+        ? bathTransferSku(code)
+        : bal?.isQuotaAlias
+          ? (poolEligible[code] ?? [])[0]?.code ?? code
+          : code;
+    const free = freeStayAddsForCode(skuForCap);
+    if (free < 1) {
+      showApiError({ error: tPhysio("staySeatMaxExceeded", { max: free }) });
       return;
     }
-    const qty = Math.min(rem, staySeatMax);
+    const qty = Math.min(rem, free);
     // Transfer remainder: burn XFER key, assign real SKU — never send XFER as procedureCode.
     if (bal?.isTransfer || isBathTransferQuota(code)) {
       const sku = bathTransferSku(code);
@@ -1415,7 +1509,13 @@ export function PackageAssignModal({
     if (misses) return misses;
     if (code === "CABIN_SEX") return tPhysio("packageAssignMissCabinSex");
     if (code === "STAY_QTY_EXCEEDED") {
-      return tPhysio("staySeatMaxExceeded", { max: staySeatMax });
+      const match =
+        typeof payload.error === "string"
+          ? /remaining stay days \((\d+)\)/i.exec(payload.error)
+          : null;
+      return tPhysio("staySeatMaxExceeded", {
+        max: match?.[1] ?? String(Math.max(0, staySeatMax)),
+      });
     }
     if (code === "MASSEUR_NOT_SKILLED") return tPhysio("masseurNotSkilled");
     if (code === "NO_CABIN") return tPhysio("packageAssignNoCabin", { names: serverError });
@@ -1757,7 +1857,17 @@ export function PackageAssignModal({
                 code === "QUOTA_REMAINING"
                   ? tPhysio("packageAssignQuotaRemaining")
                   : code === "STAY_QTY_EXCEEDED"
-                    ? tPhysio("staySeatMaxExceeded", { max: staySeatMax })
+                    ? tPhysio("staySeatMaxExceeded", {
+                        max: String(
+                          (() => {
+                            const m =
+                              typeof extraBody?.error === "string"
+                                ? /remaining stay days \((\d+)\)/i.exec(extraBody.error)
+                                : null;
+                            return m?.[1] ?? Math.max(0, staySeatMax);
+                          })(),
+                        ),
+                      })
                   : code === "NO_PRICE"
                     ? tPhysio("labExtraNoPrice")
                   : code === "CABIN_SEX"
@@ -1884,8 +1994,9 @@ export function PackageAssignModal({
     const rem = draftRemaining.get(quota) ?? 0;
     if (rem < 1) return false;
     const nextQty = line.qty + 1;
-    if (nextQty > staySeatMax) {
-      showApiError({ error: tPhysio("staySeatMaxExceeded", { max: staySeatMax }) });
+    const free = freeStayAddsForCode(line.procedureCode);
+    if (nextQty > free) {
+      showApiError({ error: tPhysio("staySeatMaxExceeded", { max: free }) });
       return true;
     }
     setLaneTarget((prev) => ({ ...prev, [line.key]: nextQty }));
@@ -1931,8 +2042,13 @@ export function PackageAssignModal({
       const rem = packageRemForAssigned(lane.assigned);
       const goal = currentGoalForAssigned(lane.assigned);
       if (goal < lane.assigned.qty + rem) {
-        if (goal + 1 > staySeatMax) {
-          showApiError({ error: tPhysio("staySeatMaxExceeded", { max: staySeatMax }) });
+        const maxGoal = maxGoalForCode(lane.assigned.procedureCode, lane.assigned.qty);
+        if (goal + 1 > maxGoal) {
+          showApiError({
+            error: tPhysio("staySeatMaxExceeded", {
+              max: freeStayAddsForCode(lane.assigned.procedureCode),
+            }),
+          });
           return;
         }
         applyAssignedGoal(lane.assigned, goal + 1);
@@ -2174,13 +2290,12 @@ export function PackageAssignModal({
       return;
     }
     if (refuseWrongSex(code)) return;
-    const pendingLive = extraPending.filter((row) => row.procedureCode === code).length;
     const draftLive = extraDraft
       .filter((row) => row.procedureCode === code)
       .reduce((sum, row) => sum + row.qty, 0);
-    const paidLive = paidExtras.filter((row) => row.procedureCode === code).length;
-    if (pendingLive + draftLive + paidLive >= staySeatMax) {
-      showApiError({ error: tPhysio("staySeatMaxExceeded", { max: staySeatMax }) });
+    const free = freeStayAddsForCode(code);
+    if (draftLive + 1 > free) {
+      showApiError({ error: tPhysio("staySeatMaxExceeded", { max: free }) });
       return;
     }
     const hit = extraDraft.find(
@@ -2834,12 +2949,14 @@ export function PackageAssignModal({
                       className={`${MODAL_INPUT_CLASS} w-[5ch]`}
                       type="number"
                       min={1}
-                      max={Math.max(1, staySeatMax)}
-                      title={tPhysio("staySeatMaxHint", { max: staySeatMax })}
+                      max={Math.max(1, freeStayAddsForCode(formCode))}
+                      title={tPhysio("staySeatMaxHint", {
+                        max: freeStayAddsForCode(formCode),
+                      })}
                       value={formQty}
                       onChange={(e) => {
                         const raw = Number(e.target.value) || 1;
-                        const cap = Math.max(1, staySeatMax);
+                        const cap = Math.max(1, freeStayAddsForCode(formCode));
                         const n = Math.min(cap, Math.max(1, raw));
                         setFormQty(n);
                         if (n <= 1) {
@@ -2988,12 +3105,15 @@ export function PackageAssignModal({
                   className={`${MODAL_INPUT_CLASS} mt-1 w-[6ch]`}
                   type="number"
                   min={1}
-                  max={Math.max(1, staySeatMax)}
-                  title={tPhysio("staySeatMaxHint", { max: staySeatMax })}
+                  max={Math.max(1, replaceTo ? freeStayAddsForCode(replaceTo) : staySeatMax)}
+                  title={tPhysio("staySeatMaxHint", {
+                    max: replaceTo ? freeStayAddsForCode(replaceTo) : staySeatMax,
+                  })}
                   value={replaceQty}
                   onChange={(e) => {
                     const raw = Number(e.target.value) || 1;
-                    setReplaceQty(Math.min(Math.max(1, staySeatMax), Math.max(1, raw)));
+                    const cap = Math.max(1, replaceTo ? freeStayAddsForCode(replaceTo) : staySeatMax);
+                    setReplaceQty(Math.min(cap, Math.max(1, raw)));
                   }}
                 />
               </label>

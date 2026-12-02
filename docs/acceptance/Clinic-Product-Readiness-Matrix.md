@@ -5,6 +5,8 @@
 **Not the same as** [`Clinic-Implementation-Matrix.md`](./Clinic-Implementation-Matrix.md) (= Scaffold BE / AC only).  
 **Not** [`READINESS_MATRIX.md`](../READINESS_MATRIX.md) (engineering API/DELIVERY %).
 
+**Closeout (2026-12-02 stay-seat tail + checkout ask + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 SCREEN deepen (free days in stay tail; inclusive checkout−1; PROPOSED not in occupancy; soft checkout morning on Saxla) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. UAT-SMOKE §6d. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-01 prod harden login/care-team/episodes/billing + LIS client-safe build):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Reliability + admin Field/build fixes only — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-01 SA procedure journal + home-pair-first Approve + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-38 SCREEN deepen — SA History on `/sanatorium/resources` + guest Plan + `/nurse` info (`GET /api/procedures/:id/trace`); home-pair-first Approve + `roster_reseat` (Approve/Saxla actor) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. UAT-SMOKE §17. `era-readiness-matrix` N/A.
