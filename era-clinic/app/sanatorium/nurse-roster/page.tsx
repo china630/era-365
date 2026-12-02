@@ -469,7 +469,7 @@ export default function NurseRosterPage() {
         .filter((row) => !taken.has(row.id))
         .map((row) => ({
           value: row.id,
-          label: row.code || row.name,
+          label: row.name || row.code,
         })),
     ];
   }

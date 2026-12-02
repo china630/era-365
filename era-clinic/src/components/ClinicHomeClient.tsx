@@ -11,15 +11,7 @@ import {
 } from "@era/satellite-kit/ui";
 import { OpsHomeDashboard } from "@/components/OpsHomeDashboard";
 import { ExecutiveDashboard } from "@/components/ExecutiveDashboard";
-
-function todayBaku(): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Baku",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-}
+import { defaultReportRangeBaku } from "@/lib/baku-day";
 
 type ClinicKpis = {
   appointments: { noShowRate: number | null; total: number };
@@ -114,9 +106,9 @@ function OwnerKpiStrip({ from, to }: { from: string; to: string }) {
 export function ClinicHomeClient({ showExecutive }: { showExecutive: boolean }) {
   const t = useTranslations("home");
   const tc = useTranslations("common");
-  const today = todayBaku();
-  const [from, setFrom] = useState(today);
-  const [to, setTo] = useState(today);
+  const initial = defaultReportRangeBaku();
+  const [from, setFrom] = useState(initial.from);
+  const [to, setTo] = useState(initial.to);
 
   return (
     <div className="space-y-6">

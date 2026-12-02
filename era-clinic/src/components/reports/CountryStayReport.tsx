@@ -3,13 +3,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
-  CatalogField,
   DATA_TABLE_CLASS,
   DATA_TABLE_HEAD_ROW_CLASS,
   DATA_TABLE_TD_CLASS,
   DATA_TABLE_TH_LEFT_CLASS,
   DATA_TABLE_TH_RIGHT_CLASS,
   DATA_TABLE_TR_CLASS,
+  DatePicker,
   EraListFilterBar,
   EraListWorkspace,
   LIST_PAGE_SHELL_CLASS,
@@ -18,7 +18,7 @@ import {
   countryLabel,
   showApiError,
 } from "@era/satellite-kit/ui";
-import { billingPeriodKeyBaku } from "@era/satellite-kit/time";
+import { defaultReportRangeBaku } from "@/lib/baku-day";
 import {
   compareReportNumber,
   compareReportText,
@@ -42,9 +42,9 @@ export function CountryStayReport({
   const tc = useTranslations("common");
   const nav = useTranslations("nav");
   const locale = useLocale();
-  const initial = billingPeriodKeyBaku();
-  const [year, setYear] = useState(initial.slice(0, 4));
-  const [month, setMonth] = useState(initial.slice(5, 7));
+  const initial = defaultReportRangeBaku();
+  const [from, setFrom] = useState(initial.from);
+  const [to, setTo] = useState(initial.to);
   const [items, setItems] = useState<Row[]>([]);
   const [busy, setBusy] = useState(false);
   const [sortKey, setSortKey] = useState<SortKey>("guests");
@@ -54,10 +54,8 @@ export function CountryStayReport({
 
   const load = useCallback(async () => {
     setBusy(true);
-    const period = `${year}-${month}`;
-    const res = await fetch(
-      `/api/reports/patients-by-country?month=${period}&origin=${origin}`,
-    );
+    const params = new URLSearchParams({ origin, from, to });
+    const res = await fetch(`/api/reports/patients-by-country?${params.toString()}`);
     const data = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) {
@@ -67,7 +65,7 @@ export function CountryStayReport({
     const payload = data.data ?? data;
     setItems(Array.isArray(payload.items) ? payload.items : []);
     setPage(1);
-  }, [year, month, origin, tc]);
+  }, [from, to, origin, tc]);
 
   useEffect(() => {
     void load();
@@ -75,12 +73,7 @@ export function CountryStayReport({
 
   useEffect(() => {
     setPage(1);
-  }, [year, month, pageSize, sortKey, sortDir]);
-
-  const years = useMemo(() => {
-    const current = Number(initial.slice(0, 4));
-    return Array.from({ length: 6 }, (_, i) => String(current - i));
-  }, [initial]);
+  }, [from, to, pageSize, sortKey, sortDir]);
 
   const sorted = useMemo(() => {
     const copy = [...items];
@@ -136,32 +129,30 @@ export function CountryStayReport({
           <EraListFilterBar
             resetLabel={tc("filterReset")}
             onReset={() => {
-              setYear(initial.slice(0, 4));
-              setMonth(initial.slice(5, 7));
+              const next = defaultReportRangeBaku();
+              setFrom(next.from);
+              setTo(next.to);
             }}
           >
-            <CatalogField
-              kind="CLOSED_SMALL"
-              label={t("year")}
-              value={year}
-              onChange={(v) => setYear(String(v ?? year))}
-              options={years.map((y) => ({ value: y, label: y }))}
-              emptyLabel={null}
+            <DatePicker
+              label={tc("dateFrom")}
+              value={from}
+              onChange={(v) => {
+                setFrom(v);
+                if (v > to) setTo(v);
+              }}
+              placeholder={tc("datePlaceholder")}
+              openCalendarLabel={tc("openCalendar")}
             />
-            <CatalogField
-              kind="CLOSED_SMALL"
-              label={t("month")}
-              value={month}
-              onChange={(v) => setMonth(String(v ?? month))}
-              options={Array.from({ length: 12 }, (_, i) => {
-                const value = String(i + 1).padStart(2, "0");
-                const label = new Intl.DateTimeFormat(locale, {
-                  month: "long",
-                  timeZone: "UTC",
-                }).format(new Date(Date.UTC(2026, i, 1)));
-                return { value, label };
-              })}
-              emptyLabel={null}
+            <DatePicker
+              label={tc("dateTo")}
+              value={to}
+              onChange={(v) => {
+                setTo(v);
+                if (v < from) setFrom(v);
+              }}
+              placeholder={tc("datePlaceholder")}
+              openCalendarLabel={tc("openCalendar")}
             />
           </EraListFilterBar>
         }

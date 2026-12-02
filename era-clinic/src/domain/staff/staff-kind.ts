@@ -180,6 +180,8 @@ export type RosterReassignSlot = {
   ymd: string;
   /** Current LOCATION / order resource — released in-pass when moving home. */
   currentResourceId?: string | null;
+  /** Current STAFF on this slot — pass-1 home keep must not steal another person's seat. */
+  currentPractitionerId?: string | null;
   /** Stable id for cabin occupancy (defaults to allocationId). */
   orderId?: string | null;
 };
@@ -254,8 +256,10 @@ function intervalsOverlap(
  * On roster approve: future not-started staff slots take a free person from
  * the monthly posts for that procedure (or that day's override). Time stays.
  * When the chosen post has a home cabin, the result includes that cabin so
- * Approve can move LOCATION too (if free). HARD skips a person who already
- * overlaps; a busy home cabin skips that person the same way.
+ * Approve can move LOCATION too (if free). A claimed home cabin is exclusive
+ * to its posted owner — never keep or seat another person there. HARD skips a
+ * person who already overlaps; a busy home cabin skips that person the same way
+ * (try the next posted pair — never the same person on a foreign cabin).
  * Cabin and staff busy sets update in-pass so later slots see planned moves.
  * Miss → STAFF null, home not moved (orphan cabin is an explicit miss).
  */
@@ -297,12 +301,20 @@ export function planRosterStaffReassignment(input: {
     input.overrides.map((row) => [`${row.procedureTypeId}|${row.ymd}`, row]),
   );
   const homeByPersonType = new Map<string, string | null>();
+  /** LOCATION → owner practitioner (duty home exclusivity). */
+  const homeOwnerByCabin = new Map<string, string>();
   for (const post of input.posts) {
     if (!post.practitionerId) continue;
     homeByPersonType.set(
       `${post.procedureTypeId}|${post.practitionerId}`,
       post.homeResourceId ?? null,
     );
+    if (post.homeResourceId) {
+      homeOwnerByCabin.set(post.homeResourceId, post.practitionerId);
+    }
+  }
+  for (const ov of input.overrides) {
+    if (ov.homeResourceId) homeOwnerByCabin.set(ov.homeResourceId, ov.practitionerId);
   }
   const busy = input.occupations.map((row) => ({
     practitionerId: row.practitionerId,
@@ -316,8 +328,21 @@ export function planRosterStaffReassignment(input: {
   const orderIdOf = (slot: RosterReassignSlot) =>
     slot.orderId ?? slot.allocationId;
 
+  const offHomeScore = (slot: RosterReassignSlot): number => {
+    const staffId = slot.currentPractitionerId ?? null;
+    if (!staffId) return 1;
+    const home = homeByPersonType.get(`${slot.procedureTypeId}|${staffId}`) ?? null;
+    if (home && slot.currentResourceId && home !== slot.currentResourceId) return 0;
+    const owner = slot.currentResourceId
+      ? homeOwnerByCabin.get(slot.currentResourceId)
+      : undefined;
+    if (owner && owner !== staffId) return 0;
+    return 1;
+  };
+
   const slots = [...input.slots].sort(
     (a, b) =>
+      offHomeScore(a) - offHomeScore(b) ||
       a.startsAt.getTime() - b.startsAt.getTime() ||
       a.allocationId.localeCompare(b.allocationId),
   );
@@ -340,18 +365,27 @@ export function planRosterStaffReassignment(input: {
       ];
     }
     const list = [...(postByType.get(slot.procedureTypeId) ?? [])];
-    // Home-cabin affinity: person already sitting on their home goes first.
-    if (slot.currentResourceId) {
-      list.sort((a, b) => {
-        const aHome = a.homeResourceId === slot.currentResourceId ? 0 : 1;
-        const bHome = b.homeResourceId === slot.currentResourceId ? 0 : 1;
-        return (
-          aHome - bHome ||
-          (a.sortOrder ?? 0) - (b.sortOrder ?? 0) ||
-          String(a.practitionerId).localeCompare(String(b.practitionerId))
-        );
-      });
-    }
+    // Keep current staff when still posted; then home-cabin affinity; then sortOrder.
+    list.sort((a, b) => {
+      const aCur =
+        slot.currentPractitionerId && a.practitionerId === slot.currentPractitionerId
+          ? 0
+          : 1;
+      const bCur =
+        slot.currentPractitionerId && b.practitionerId === slot.currentPractitionerId
+          ? 0
+          : 1;
+      const aHome =
+        slot.currentResourceId && a.homeResourceId === slot.currentResourceId ? 0 : 1;
+      const bHome =
+        slot.currentResourceId && b.homeResourceId === slot.currentResourceId ? 0 : 1;
+      return (
+        aCur - bCur ||
+        aHome - bHome ||
+        (a.sortOrder ?? 0) - (b.sortOrder ?? 0) ||
+        String(a.practitionerId).localeCompare(String(b.practitionerId))
+      );
+    });
     return list;
   };
 
@@ -391,6 +425,13 @@ export function planRosterStaffReassignment(input: {
         const home = candidate.homeResourceId ?? null;
         if (homeOnly) {
           if (!slot.currentResourceId || home !== slot.currentResourceId) continue;
+          // Keep pair only — do not steal a seat already held by another person.
+          if (
+            slot.currentPractitionerId &&
+            slot.currentPractitionerId !== personId
+          ) {
+            continue;
+          }
         }
         if (input.absent(personId, slot.ymd)) {
           sawAbsent = true;
@@ -410,6 +451,14 @@ export function planRosterStaffReassignment(input: {
         if (home && cabinIsBusyFor(slot, home)) {
           sawCabinBusy = true;
           continue;
+        }
+        // No home → never stay on another post's exclusive cabin.
+        if (!home && slot.currentResourceId) {
+          const owner = homeOwnerByCabin.get(slot.currentResourceId);
+          if (owner && owner !== personId) {
+            sawCabinBusy = true;
+            continue;
+          }
         }
         target = personId;
         homeResourceId = home;

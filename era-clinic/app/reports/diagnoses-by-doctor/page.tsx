@@ -18,7 +18,7 @@ import {
   PageHeader,
   showApiError,
 } from "@era/satellite-kit/ui";
-import { bakuDateKey, bakuDayBounds, todayBakuYmd } from "@/lib/baku-day";
+import { defaultReportRangeBaku } from "@/lib/baku-day";
 import {
   compareReportNumber,
   compareReportText,
@@ -41,11 +41,6 @@ type Row = {
 
 type SortKey = "doctor" | "code" | "title" | "episode" | "visit" | "admission" | "total";
 
-function monthAgoIso() {
-  const { start } = bakuDayBounds(todayBakuYmd());
-  return bakuDateKey(new Date(start.getTime() - 30 * 86_400_000));
-}
-
 export default function DiagnosesByDoctorReportPage() {
   const t = useTranslations("icd");
   const tc = useTranslations("common");
@@ -53,8 +48,9 @@ export default function DiagnosesByDoctorReportPage() {
   const locale = useLocale();
   const { auth } = useClinicAuth();
   const canPickDoctor = auth?.staffKind !== "DOCTOR";
-  const [from, setFrom] = useState(monthAgoIso());
-  const [to, setTo] = useState(todayBakuYmd());
+  const initialRange = defaultReportRangeBaku();
+  const [from, setFrom] = useState(initialRange.from);
+  const [to, setTo] = useState(initialRange.to);
   const [source, setSource] = useState("all");
   const [chapter, setChapter] = useState("");
   const [doctorId, setDoctorId] = useState("");
@@ -170,8 +166,9 @@ export default function DiagnosesByDoctorReportPage() {
           <EraListFilterBar
             resetLabel={tc("filterReset")}
             onReset={() => {
-              setFrom(monthAgoIso());
-              setTo(todayBakuYmd());
+              const next = defaultReportRangeBaku();
+              setFrom(next.from);
+              setTo(next.to);
               setSource("all");
               setChapter("");
               setDoctorId("");

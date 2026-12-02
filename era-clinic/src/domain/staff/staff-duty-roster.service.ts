@@ -679,6 +679,7 @@ export async function reassignFutureStaffToApprovedRoster(
           ymd: bakuYmd(row.startsAt),
           orderId: row.procedureOrderId,
           currentResourceId: loc?.resourceId ?? row.procedureOrder.resourceId ?? null,
+          currentPractitionerId: row.practitionerId ?? null,
         },
       ];
     }),

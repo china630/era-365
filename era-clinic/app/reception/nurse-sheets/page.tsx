@@ -30,6 +30,7 @@ type StaffRow = {
   staffKind: string;
   homeCabin: HomeCabin | null;
   sessionCount: number;
+  procedures?: Array<{ code: string; name: string }>;
 };
 type ProcedureOption = { value: string; label: string };
 type SessionRow = {
@@ -51,9 +52,71 @@ function sortArrow(active: boolean, dir: SortDir) {
   return dir === "asc" ? "↑" : "↓";
 }
 
+function procedureStatusLabel(
+  t: (key: string) => string,
+  status: string | null | undefined,
+): string {
+  switch (status) {
+    case "SCHEDULED":
+      return t("orderStatus.SCHEDULED");
+    case "CHECKED_IN":
+      return t("orderStatus.CHECKED_IN");
+    case "COMPLETED":
+      return t("orderStatus.COMPLETED");
+    case "CANCELLED":
+      return t("orderStatus.CANCELLED");
+    case "NO_SHOW":
+      return t("orderStatus.NO_SHOW");
+    case "PROPOSED":
+      return t("orderStatus.PROPOSED");
+    case "PENDING_PAY":
+      return t("orderStatus.PENDING_PAY");
+    default:
+      return status?.trim() || "—";
+  }
+}
+
+function PrintIconButton({
+  label,
+  onClick,
+  disabled,
+}: {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      className={`${SECONDARY_BUTTON_CLASS} !px-2`}
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M7 8V4h10v4M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M7 13h10v7H7v-7Z"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </button>
+  );
+}
+
 export default function ReceptionNurseSheetsPage() {
   const t = useTranslations("receptionSheets");
   const tc = useTranslations("common");
+  const tr = useTranslations("resources");
   const locale = useLocale();
 
   const [date, setDate] = useState(todayBakuYmd());
@@ -75,7 +138,7 @@ export default function ReceptionNurseSheetsPage() {
     setLoading(true);
     try {
       const res = await fetch(
-        `/api/reception/nurse-sheets/day?date=${encodeURIComponent(date)}`,
+        `/api/reception/nurse-sheets/day?date=${encodeURIComponent(date)}&lang=${encodeURIComponent(locale)}`,
       );
       if (!res.ok) {
         showApiError(await res.json().catch(() => ({})));
@@ -99,7 +162,7 @@ export default function ReceptionNurseSheetsPage() {
     } finally {
       setLoading(false);
     }
-  }, [date, t]);
+  }, [date, locale, t]);
 
   useEffect(() => {
     void loadDay();
@@ -108,12 +171,22 @@ export default function ReceptionNurseSheetsPage() {
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
     let rows = staff;
+    if (procedureCode) {
+      rows = rows.filter((row) =>
+        (row.procedures ?? []).some((proc) => proc.code === procedureCode),
+      );
+    }
     if (needle) {
       rows = rows.filter(
         (row) =>
           row.fullName.toLowerCase().includes(needle) ||
           (row.homeCabin?.name ?? "").toLowerCase().includes(needle) ||
-          (row.homeCabin?.code ?? "").toLowerCase().includes(needle),
+          (row.homeCabin?.code ?? "").toLowerCase().includes(needle) ||
+          (row.procedures ?? []).some(
+            (proc) =>
+              proc.name.toLowerCase().includes(needle) ||
+              proc.code.toLowerCase().includes(needle),
+          ),
       );
     }
     const dir = sortDir === "asc" ? 1 : -1;
@@ -128,12 +201,16 @@ export default function ReceptionNurseSheetsPage() {
       }
       return a.fullName.localeCompare(b.fullName, locale, { sensitivity: "base" }) * dir;
     });
-  }, [staff, q, sortKey, sortDir, locale]);
+  }, [staff, q, procedureCode, sortKey, sortDir, locale]);
+
+  useEffect(() => {
+    setSelected(new Set());
+  }, [procedureCode]);
 
   const selectedPrintableCount = useMemo(
     () =>
-      staff.filter((row) => selected.has(row.practitionerId) && row.sessionCount > 0).length,
-    [staff, selected],
+      filtered.filter((row) => selected.has(row.practitionerId) && row.sessionCount > 0).length,
+    [filtered, selected],
   );
 
   function toggleSort(key: SortKey) {
@@ -178,7 +255,7 @@ export default function ReceptionNurseSheetsPage() {
   }
 
   function printSelected() {
-    const printable = staff.filter(
+    const printable = filtered.filter(
       (row) => selected.has(row.practitionerId) && row.sessionCount > 0,
     );
     if (printable.length === 0) {
@@ -300,15 +377,12 @@ export default function ReceptionNurseSheetsPage() {
               onChange={(value) => setProcedureCode(typeof value === "string" ? value : "")}
               emptyLabel={t("procedureEmpty")}
             />
-            <div className="flex items-end pb-0.5">
-              <button
-                type="button"
-                className={SECONDARY_BUTTON_CLASS}
+            <div className="flex items-end gap-2 pb-0.5">
+              <PrintIconButton
+                label={t("printProcedure")}
                 disabled={!procedureCode}
                 onClick={printProcedure}
-              >
-                {t("printProcedure")}
-              </button>
+              />
             </div>
           </EraListFilterBar>
         }
@@ -360,6 +434,7 @@ export default function ReceptionNurseSheetsPage() {
                         {t("colCabin")} {sortArrow(sortKey === "cabin", sortDir)}
                       </button>
                     </th>
+                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colProcedures")}</th>
                     <th className={DATA_TABLE_TH_LEFT_CLASS}>
                       <button
                         type="button"
@@ -382,6 +457,14 @@ export default function ReceptionNurseSheetsPage() {
                 <tbody>
                   {filtered.map((row) => {
                     const checked = selected.has(row.practitionerId);
+                    const procs = row.procedures ?? [];
+                    const procCodes =
+                      procs.map((p) => p.code).filter(Boolean).join(", ") || "—";
+                    const procTitle =
+                      procs
+                        .map((p) => p.name || p.code)
+                        .filter(Boolean)
+                        .join(", ") || undefined;
                     return (
                       <tr
                         key={row.practitionerId}
@@ -402,15 +485,16 @@ export default function ReceptionNurseSheetsPage() {
                             {cabinLabel(row)}
                           </span>
                         </td>
+                        <td className={DATA_TABLE_TD_CLASS} title={procTitle}>
+                          <span className="line-clamp-2">{procCodes}</span>
+                        </td>
                         <td className={DATA_TABLE_TD_CLASS}>{row.sessionCount}</td>
                         <td className={DATA_TABLE_TD_CLASS} onClick={(e) => e.stopPropagation()}>
-                          <button
-                            type="button"
-                            className={SECONDARY_BUTTON_CLASS}
+                          <PrintIconButton
+                            label={t("print")}
+                            disabled={row.sessionCount === 0}
                             onClick={() => printOne(row.practitionerId)}
-                          >
-                            {t("print")}
-                          </button>
+                          />
                         </td>
                       </tr>
                     );
@@ -457,6 +541,7 @@ export default function ReceptionNurseSheetsPage() {
               <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
                 <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colTime")}</th>
                 <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colProcedure")}</th>
+                <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colStatus")}</th>
                 <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colPatient")}</th>
                 <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colRoom")}</th>
                 <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colCabin")}</th>
@@ -468,6 +553,9 @@ export default function ReceptionNurseSheetsPage() {
                 <tr key={row.id} className="border-b border-[var(--era-border,#e5e7eb)]">
                   <td className={DATA_TABLE_TD_CLASS}>{row.time}</td>
                   <td className={DATA_TABLE_TD_CLASS}>{row.procedureName}</td>
+                  <td className={DATA_TABLE_TD_CLASS}>
+                    {procedureStatusLabel(tr, row.status)}
+                  </td>
                   <td className={DATA_TABLE_TD_CLASS}>{row.patient}</td>
                   <td className={DATA_TABLE_TD_CLASS}>{row.hotelRoom}</td>
                   <td className={DATA_TABLE_TD_CLASS}>{row.cabin}</td>

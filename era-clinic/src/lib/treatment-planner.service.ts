@@ -946,9 +946,20 @@ export async function ensurePreferredStaffInPool(
   });
   if (people.length === 0) return;
   const personIds = people.map((person) => person.id);
+  const typeIds = [
+    ...new Set(orders.map((order) => order.procedureTypeId).filter((id): id is string => Boolean(id))),
+  ];
   const from = bakuDayBounds(fromYmd).start;
   const to = bakuDayBounds(horizonEndYmd).start;
-  const [absences, dayOffs] = await Promise.all([
+  const yearMonths = new Set<string>();
+  {
+    let cursor = fromYmd;
+    while (cursor < horizonEndYmd) {
+      yearMonths.add(cursor.slice(0, 7));
+      cursor = addBakuDays(cursor, 1);
+    }
+  }
+  const [absences, dayOffs, dutyHomes] = await Promise.all([
     prisma.staffAbsence.findMany({
       where: { practitionerId: { in: personIds }, startsOn: { lte: to }, endsOn: { gte: from } },
       select: { practitionerId: true, startsOn: true, endsOn: true },
@@ -957,6 +968,33 @@ export async function ensurePreferredStaffInPool(
       where: { practitionerId: { in: personIds }, kind: "DAY_OFF", date: { gte: from, lt: to } },
       select: { practitionerId: true, date: true },
     }),
+    typeIds.length === 0 || yearMonths.size === 0
+      ? Promise.resolve(
+          [] as Array<{
+            practitionerId: string | null;
+            procedureTypeId: string;
+            homeResourceId: string | null;
+            roster: { yearMonth: string };
+          }>,
+        )
+      : prisma.staffDutyLine.findMany({
+          where: {
+            practitionerId: { in: personIds },
+            procedureTypeId: { in: typeIds },
+            homeResourceId: { not: null },
+            roster: {
+              staffKind: "NURSE",
+              status: "APPROVED",
+              yearMonth: { in: [...yearMonths] },
+            },
+          },
+          select: {
+            practitionerId: true,
+            procedureTypeId: true,
+            homeResourceId: true,
+            roster: { select: { yearMonth: true } },
+          },
+        }),
   ]);
   const absenceByPerson = new Map<string, Array<{ startsOn: Date; endsOn: Date }>>();
   for (const row of absences) {
@@ -965,6 +1003,15 @@ export async function ensurePreferredStaffInPool(
     absenceByPerson.set(row.practitionerId, list);
   }
   const dayOffKey = new Set(dayOffs.map((row) => `${row.practitionerId}|${bakuDateKey(row.date)}`));
+  /** yearMonth|procedureTypeId|practitionerId → home LOCATION */
+  const homeByKey = new Map<string, string>();
+  for (const row of dutyHomes) {
+    if (!row.practitionerId || !row.homeResourceId) continue;
+    homeByKey.set(
+      `${row.roster.yearMonth}|${row.procedureTypeId}|${row.practitionerId}`,
+      row.homeResourceId,
+    );
+  }
   const byId = new Map(people.map((person) => [person.id, person]));
   const ymds: string[] = [];
   let cursor = fromYmd;
@@ -979,9 +1026,21 @@ export async function ensurePreferredStaffInPool(
       if (dayOffKey.has(`${person.id}|${ymd}`)) continue;
       if (isAbsentOnYmd(absenceByPerson.get(person.id) ?? [], ymd)) continue;
       const key = `${order.procedureTypeId}|${ymd}`;
+      const homeResourceId =
+        homeByKey.get(`${ymd.slice(0, 7)}|${order.procedureTypeId}|${person.id}`) ?? null;
       const list = staffByTypeAndYmd.get(key) ?? [];
-      if (!list.some((row) => row.id === person.id)) {
-        list.push(person);
+      const existing = list.find((row) => row.id === person.id);
+      if (existing) {
+        if (!existing.homeResourceId && homeResourceId) {
+          existing.homeResourceId = homeResourceId;
+        }
+      } else {
+        list.push({
+          id: person.id,
+          fullName: person.fullName,
+          code: person.code,
+          homeResourceId,
+        });
         staffByTypeAndYmd.set(key, list);
       }
     }

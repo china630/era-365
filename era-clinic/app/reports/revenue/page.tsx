@@ -17,7 +17,7 @@ import {
   TEXT_MUTED_CLASS,
   showApiError,
 } from "@era/satellite-kit/ui";
-import { addBakuDays, todayBakuYmd } from "@/lib/baku-day";
+import { defaultReportRangeBaku } from "@/lib/baku-day";
 import {
   compareReportNumber,
   compareReportText,
@@ -41,8 +41,9 @@ export default function RevenueReportPage() {
   const t = useTranslations("common");
   const tr = useTranslations("revenueReport");
   const tc = useTranslations("nav");
-  const [from, setFrom] = useState(addBakuDays(todayBakuYmd(), -30));
-  const [to, setTo] = useState(todayBakuYmd());
+  const initialRange = defaultReportRangeBaku();
+  const [from, setFrom] = useState(initialRange.from);
+  const [to, setTo] = useState(initialRange.to);
   const [items, setItems] = useState<RevenueItem[]>([]);
   const [grandTotal, setGrandTotal] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
@@ -119,8 +120,9 @@ export default function RevenueReportPage() {
           <EraListFilterBar
             resetLabel={t("filterReset")}
             onReset={() => {
-              setFrom(addBakuDays(todayBakuYmd(), -30));
-              setTo(todayBakuYmd());
+              const next = defaultReportRangeBaku();
+              setFrom(next.from);
+              setTo(next.to);
             }}
           >
             <DatePicker

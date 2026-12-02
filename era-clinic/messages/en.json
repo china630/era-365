@@ -378,7 +378,7 @@
       "PROPOSED": "Proposed",
       "UNPAID_MISSED": "Unpaid missed"
     },
-    "rangeLegend": "Blue figures follow the date range · grey live tiles are open-course work now",
+    "rangeLegend": "Default: 1st of month → today (Asia/Baku). Change the range anytime. Blue figures follow the dates · grey live tiles are open-course work now",
     "liveSectionTitle": "Live now (open courses)",
     "liveSectionHint": "Open analyses/diagnostics and overdue — OPEN episodes only (or no episode yet)",
     "periodSectionTitle": "In selected range",
@@ -460,7 +460,9 @@
     "rowsPerPage": "Rows per page",
     "pageOf": "Page '{'page'}' of '{'pages'}' · '{'total'}' total",
     "prev": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "dateFrom": "From",
+    "dateTo": "To"
   },
   "appointments": {
     "title": "Doctor appointments",
@@ -976,7 +978,9 @@
     "sessionsEmpty": "No sessions for this nurse on the selected date",
     "pickStaff": "Choose a nurse",
     "pickProcedure": "Choose a procedure",
-    "loadFailed": "Could not load the lists"
+    "loadFailed": "Could not load the lists",
+    "colProcedures": "Procedures",
+    "colStatus": "Status"
   },
   "extraTickets": {
     "title": "Extra tickets",
@@ -3084,8 +3088,8 @@
     "to": "To"
   },
   "patientCountryReport": {
-    "subtitle": "In-house guests. Nights use the hotel stay window when a reservation is linked; otherwise episode open/close. Extras are clinic paid out-of-package procedures.",
-    "walkInSubtitle": "Walk-in patients (nights stay 0). Extras are clinic paid out-of-package procedures.",
+    "subtitle": "Guests and nights in the selected date range (hotel truth when linked)",
+    "walkInSubtitle": "Walk-in guests and extras in the selected date range",
     "colCountry": "Country",
     "colGuests": "Guests",
     "colNights": "Nights",

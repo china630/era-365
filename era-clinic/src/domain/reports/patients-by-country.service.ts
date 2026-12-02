@@ -2,11 +2,12 @@ import { prisma } from "@/lib/prisma";
 import {
   addBakuDays,
   bakuDateKey,
-  bakuMonthBounds,
+  bakuDayBounds,
   parseBakuDateTime,
   todayBakuYmd,
 } from "@era/satellite-kit/time";
 import { lookupHotelStayWindow } from "@/lib/hotel-stay-person";
+import { defaultReportRangeBaku } from "@/lib/baku-day";
 
 const PAID_EXTRA_STATUSES = ["SCHEDULED", "CHECKED_IN", "COMPLETED", "NO_SHOW"] as const;
 const HOTEL_LOOKUP_CONCURRENCY = 8;
@@ -26,18 +27,21 @@ function lastDayYmd(periodKey: string): string {
   return `${ys}-${String(m).padStart(2, "0")}-${String(last).padStart(2, "0")}`;
 }
 
-/** Nights slept inside the Baku month. Checkout day and "today" on an open stay are exclusive. */
-export function nightsInsideMonth(
+/**
+ * Nights slept inside an inclusive Baku YMD window [`rangeFrom`, `rangeTo`].
+ * Checkout day and "today" on an open stay are exclusive (same as month helper).
+ */
+export function nightsInsideRange(
   openedAt: Date,
   closedAt: Date | null,
-  periodKey: string,
+  rangeFrom: string,
+  rangeToInclusive: string,
 ): number {
-  const monthStart = `${periodKey}-01`;
-  const monthEndExclusive = addBakuDays(lastDayYmd(periodKey), 1);
+  const rangeEndExclusive = addBakuDays(rangeToInclusive, 1);
   const stayStart = bakuDateKey(openedAt);
   const stayEnd = closedAt ? bakuDateKey(closedAt) : todayBakuYmd();
-  const from = stayStart > monthStart ? stayStart : monthStart;
-  const to = stayEnd < monthEndExclusive ? stayEnd : monthEndExclusive;
+  const from = stayStart > rangeFrom ? stayStart : rangeFrom;
+  const to = stayEnd < rangeEndExclusive ? stayEnd : rangeEndExclusive;
   let nights = 0;
   let day = from;
   while (day < to) {
@@ -45,6 +49,15 @@ export function nightsInsideMonth(
     day = addBakuDays(day, 1);
   }
   return nights;
+}
+
+/** Nights slept inside the Baku month. Checkout day and "today" on an open stay are exclusive. */
+export function nightsInsideMonth(
+  openedAt: Date,
+  closedAt: Date | null,
+  periodKey: string,
+): number {
+  return nightsInsideRange(openedAt, closedAt, `${periodKey}-01`, lastDayYmd(periodKey));
 }
 
 /**
@@ -67,7 +80,8 @@ export function hotelDateToYmd(raw: string | null | undefined): string | null {
 export function nightsFromStayWindow(
   checkInYmd: string,
   checkOutYmd: string | null,
-  periodKey: string,
+  periodKeyOrFrom: string,
+  rangeToInclusive?: string,
 ): number {
   const inYmd = hotelDateToYmd(checkInYmd);
   if (!inYmd) {
@@ -76,7 +90,10 @@ export function nightsFromStayWindow(
   const outYmd = checkOutYmd ? hotelDateToYmd(checkOutYmd) : null;
   const opened = parseBakuDateTime(inYmd, "12:00");
   const closed = outYmd ? parseBakuDateTime(outYmd, "12:00") : null;
-  return nightsInsideMonth(opened, closed, periodKey);
+  if (rangeToInclusive) {
+    return nightsInsideRange(opened, closed, periodKeyOrFrom, rangeToInclusive);
+  }
+  return nightsInsideMonth(opened, closed, periodKeyOrFrom);
 }
 
 async function mapPool<T, R>(
@@ -101,10 +118,38 @@ async function mapPool<T, R>(
 
 export async function patientsByCountryReport(input: {
   organizationId: string;
-  periodKey: string;
   origin: "IN_HOUSE" | "WALK_IN";
-}): Promise<{ items: CountryReportRow[]; periodKey: string }> {
-  const { from, to } = bakuMonthBounds(input.periodKey);
+  /** Inclusive Baku YMD. When both set, wins over periodKey. */
+  fromYmd?: string;
+  toYmd?: string;
+  /** Legacy month key `YYYY-MM` when from/to omitted. */
+  periodKey?: string;
+}): Promise<{ items: CountryReportRow[]; periodKey: string; from: string; to: string }> {
+  const defaults = defaultReportRangeBaku();
+  let rangeFrom = input.fromYmd?.trim() || "";
+  let rangeTo = input.toYmd?.trim() || "";
+  let periodKey = input.periodKey?.trim() || "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(rangeFrom) || !/^\d{4}-\d{2}-\d{2}$/.test(rangeTo)) {
+    if (!/^\d{4}-\d{2}$/.test(periodKey)) {
+      periodKey = defaults.from.slice(0, 7);
+    }
+    rangeFrom = `${periodKey}-01`;
+    rangeTo = lastDayYmd(periodKey);
+    // Current month: cap at today (ops default), not end-of-month future.
+    if (periodKey === defaults.from.slice(0, 7) && rangeTo > defaults.to) {
+      rangeTo = defaults.to;
+    }
+  } else {
+    periodKey = rangeFrom.slice(0, 7);
+  }
+  if (rangeFrom > rangeTo) {
+    const swap = rangeFrom;
+    rangeFrom = rangeTo;
+    rangeTo = swap;
+  }
+
+  const from = bakuDayBounds(rangeFrom).start;
+  const to = bakuDayBounds(rangeTo).end;
   const episodes = await prisma.clinicalEpisode.findMany({
     where: {
       organizationId: input.organizationId,
@@ -153,10 +198,11 @@ export async function patientsByCountryReport(input: {
         nights = nightsFromStayWindow(
           hotelIn,
           hotelDateToYmd(hotel?.checkOutDate),
-          input.periodKey,
+          rangeFrom,
+          rangeTo,
         );
       } else {
-        nights = nightsInsideMonth(episode.openedAt, episode.closedAt, input.periodKey);
+        nights = nightsInsideRange(episode.openedAt, episode.closedAt, rangeFrom, rangeTo);
       }
     }
     const code = episode.patientRef?.nationality?.trim().toUpperCase() || "";
@@ -201,5 +247,5 @@ export async function patientsByCountryReport(input: {
   const items = [...grouped.values()].sort(
     (a, b) => b.guests - a.guests || a.code.localeCompare(b.code),
   );
-  return { items, periodKey: input.periodKey };
+  return { items, periodKey, from: rangeFrom, to: rangeTo };
 }

@@ -58,7 +58,8 @@ export class ReceptionNurseSheetsOptionsController {
       if (denied) return clinicBody(denied);
       const url = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
       const date = ymdOrToday(url.searchParams.get("date"));
-      return listNurseSheetsDayBoard(date);
+      const lang = url.searchParams.get("lang")?.trim() || "en";
+      return listNurseSheetsDayBoard(date, lang);
     });
   }
 

@@ -872,6 +872,45 @@ describe("hard-series continue foreign-day break (Eldəniz-class)", () => {
     const own = cells.filter((c) => c.procedureCode === naft && !c.locked).map((c) => c.ymd);
     expect(own[0]).toBe("2026-11-29");
   });
+
+  it("Sunday pause zeros streak so Monday (today) is a legal new pin — not skipped again", () => {
+    // Fri–Sat own baths → Sunday closed resets streak. Saxla after midnight Monday
+    // must plant on Monday (not invent a second pause into Tuesday).
+    const stayWithSunday: StayDay[] = [
+      { ymd: "2026-11-27", working: true }, // Fri
+      { ymd: "2026-11-28", working: true }, // Sat
+      { ymd: "2026-11-29", working: false }, // Sun
+      { ymd: "2026-11-30", working: true }, // Mon = today / notBefore
+      { ymd: "2026-12-01", working: true },
+      { ymd: "2026-12-02", working: true },
+    ];
+    const cells = planBathSeries({
+      days: stayWithSunday,
+      series: [
+        {
+          seriesCode: "NAFTALAN",
+          procedureCode: naft,
+          mark: "Nk",
+          mode: "3",
+          qty: 4,
+          fillsRestDays: false,
+          weeklyCap: 5,
+        },
+      ],
+      kept: [
+        { ymd: "2026-11-27", procedureCode: naft, locked: true, manualRest: false, anchor: true },
+        { ymd: "2026-11-28", procedureCode: naft, locked: true, manualRest: false },
+      ],
+      layout: "continue",
+      notBeforeYmd: "2026-11-30",
+      policy: { weeklyNaftalanCap: 5 },
+    });
+    const ownNew = cells
+      .filter((c) => c.procedureCode === naft && !c.locked)
+      .map((c) => c.ymd);
+    expect(ownNew[0]).toBe("2026-11-30");
+    expect(ownNew[0]).not.toBe("2026-12-01");
+  });
 });
 
 /** All-working stay — no Sunday — so capacity is pure mode N+R vs qty. */

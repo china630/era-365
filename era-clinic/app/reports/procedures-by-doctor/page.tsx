@@ -19,7 +19,7 @@ import {
   TEXT_MUTED_CLASS,
   showApiError,
 } from "@era/satellite-kit/ui";
-import { addBakuDays, todayBakuYmd } from "@/lib/baku-day";
+import { defaultReportRangeBaku } from "@/lib/baku-day";
 import {
   compareReportNumber,
   compareReportText,
@@ -56,8 +56,9 @@ export default function ProceduresByDoctorReportPage() {
   const { auth } = useClinicAuth();
   const canPickDoctor = auth?.staffKind !== "DOCTOR";
 
-  const [from, setFrom] = useState(addBakuDays(todayBakuYmd(), -30));
-  const [to, setTo] = useState(todayBakuYmd());
+  const initialRange = defaultReportRangeBaku();
+  const [from, setFrom] = useState(initialRange.from);
+  const [to, setTo] = useState(initialRange.to);
   const [procedure, setProcedure] = useState("");
   const [doctorId, setDoctorId] = useState("");
   const [doctors, setDoctors] = useState<Array<{ id: string; fullName: string }>>([]);
@@ -195,8 +196,9 @@ export default function ProceduresByDoctorReportPage() {
           <EraListFilterBar
             resetLabel={t("filterReset")}
             onReset={() => {
-              setFrom(addBakuDays(todayBakuYmd(), -30));
-              setTo(todayBakuYmd());
+              const next = defaultReportRangeBaku();
+              setFrom(next.from);
+              setTo(next.to);
               setProcedure("");
               setDoctorId("");
             }}

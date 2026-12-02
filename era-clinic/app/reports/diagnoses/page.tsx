@@ -18,7 +18,7 @@ import {
   TEXT_MUTED_CLASS,
   showApiError,
 } from "@era/satellite-kit/ui";
-import { bakuDateKey, bakuDayBounds, todayBakuYmd } from "@/lib/baku-day";
+import { defaultReportRangeBaku } from "@/lib/baku-day";
 
 type Row = {
   code: string;
@@ -31,17 +31,13 @@ type Row = {
   practitioners: string[];
 };
 
-function monthAgoIso() {
-  const { start } = bakuDayBounds(todayBakuYmd());
-  return bakuDateKey(new Date(start.getTime() - 30 * 86_400_000));
-}
-
 export default function DiagnosisReportPage() {
   const t = useTranslations("icd");
   const tc = useTranslations("common");
   const locale = useLocale();
-  const [from, setFrom] = useState(monthAgoIso());
-  const [to, setTo] = useState(todayBakuYmd());
+  const initialRange = defaultReportRangeBaku();
+  const [from, setFrom] = useState(initialRange.from);
+  const [to, setTo] = useState(initialRange.to);
   const [source, setSource] = useState("all");
   const [chapter, setChapter] = useState("");
   const [chapters, setChapters] = useState<Array<{ code: string; title: string }>>([]);
@@ -99,8 +95,9 @@ export default function DiagnosisReportPage() {
           <EraListFilterBar
             resetLabel={tc("filterReset")}
             onReset={() => {
-              setFrom(monthAgoIso());
-              setTo(todayBakuYmd());
+              const next = defaultReportRangeBaku();
+              setFrom(next.from);
+              setTo(next.to);
               setSource("all");
               setChapter("");
             }}

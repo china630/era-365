@@ -857,32 +857,12 @@ export async function seatDaySeriesOrders(
 
   const today = todayBakuYmd();
   const startFloor = notBeforeYmdFromStart(opts?.startAt, today);
-  let notBeforeYmd = nextWorkingYmd(snapshot.days, startFloor) ?? startFloor;
+  // Floor = start / next working day only. Pause already zeros the hard-series
+  // streak inside planBathSeries — do not invent a second skip of "today".
+  const notBeforeYmd = nextWorkingYmd(snapshot.days, startFloor) ?? startFloor;
   const seatingIds = new Set(handled.map((order) => order.id));
   const seatingCodes = new Set(byCode.keys());
   const layout: BathLayout = opts?.layout === "fresh" ? "fresh" : "continue";
-  /**
-   * Prior own baths exist but today has none → today already counts as the pause.
-   * First new pin starts on the next working day (not “owe rest into tomorrow+1”).
-   */
-  {
-    const priorOwn = snapshot.orders.filter(
-      (order) =>
-        !seatingIds.has(order.id) &&
-        seatingCodes.has(order.procedureCode) &&
-        order.ymd < today,
-    );
-    const todayOwn = snapshot.orders.some(
-      (order) =>
-        !seatingIds.has(order.id) &&
-        seatingCodes.has(order.procedureCode) &&
-        order.ymd === today,
-    );
-    if (priorOwn.length > 0 && !todayOwn && notBeforeYmd <= today) {
-      notBeforeYmd =
-        nextWorkingYmd(snapshot.days, addBakuDays(today, 1)) ?? notBeforeYmd;
-    }
-  }
   /** Other-series occupy dates; same-SKU live rows are locked kept (count in qty + streak). */
   const kept: KeptCell[] = [
     ...saxlaSeatKept(snapshot.orders, seatingIds, seatingCodes),
