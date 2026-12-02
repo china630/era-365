@@ -230,6 +230,7 @@ async function createResultsForItems(
 }
 
 type ResultWriteMeta = {
+  enteredByUserId?: string | null;
   entrySource?: LabResultEntrySource;
   lisDeviceId?: string;
   lisResultSetId?: string;
@@ -264,6 +265,8 @@ async function upsertResultsForItems(
         entrySource: meta?.entrySource ?? "MANUAL",
         lisDeviceId: meta?.lisDeviceId ?? null,
         lisResultSetId: meta?.lisResultSetId ?? null,
+        enteredByUserId: meta?.enteredByUserId ?? null,
+        enteredAt: meta?.enteredByUserId ? new Date() : undefined,
       },
       update: {
         value: line.value,
@@ -277,6 +280,9 @@ async function upsertResultsForItems(
         entrySource: meta?.entrySource ?? undefined,
         lisDeviceId: meta?.lisDeviceId ?? undefined,
         lisResultSetId: meta?.lisResultSetId ?? undefined,
+        ...(meta?.enteredByUserId
+          ? { enteredByUserId: meta.enteredByUserId, enteredAt: new Date() }
+          : {}),
       },
     });
   }
@@ -585,6 +591,7 @@ export async function writeLabResultsForOrder(
     lisDeviceId?: string;
     lisResultSetId?: string;
     filterItemIds?: string[];
+    enteredByUserId?: string | null;
   },
 ): Promise<{
   order: Prisma.LabOrderGetPayload<{ include: typeof labOrderFullInclude }>;
@@ -645,6 +652,7 @@ export async function writeLabResultsForOrder(
       entrySource: options?.entrySource,
       lisDeviceId: options?.lisDeviceId,
       lisResultSetId: options?.lisResultSetId,
+      enteredByUserId: options?.enteredByUserId,
     });
 
     await tx.labOrder.update({

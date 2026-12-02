@@ -3461,5 +3461,26 @@
       "no_show": "Gəlməyib",
       "paid": "Ödənilib"
     }
+  },
+  "procedureJournal": {
+    "tabCourse": "Kurs",
+    "tabProcedures": "Prosedurlar",
+    "empty": "Bu kursda prosedur hadisəsi yoxdur.",
+    "loadFailed": "Prosedur lentini yükləmək mümkün olmadı",
+    "openTrace": "Prosedur jurnalını aç",
+    "kind": {
+      "package_assign": "Paket təyini (Saxla)",
+      "package_assign_failed": "Paket təyini uğursuz",
+      "package_apply": "Paket tətbiqi",
+      "roster_reseat": "Növbənin yenidən oturtması",
+      "roster_reseat_miss": "Yenidən oturtma buraxılışı",
+      "order_created": "Sifariş yaradıldı",
+      "confirmed": "Təsdiq / Saxla",
+      "checked_in": "Check-in",
+      "completed": "Tamamlandı",
+      "cancelled": "Ləğv edildi",
+      "no_show": "Gəlmədi",
+      "paid": "Ödənildi"
+    }
   }
 }

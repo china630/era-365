@@ -138,6 +138,8 @@ Approving the **nurse** month (or saving an already approved nurse month) reassi
 
 **Layer B audit:** each changed or missed future slot writes `SatelliteAuditLog` (`entityType=ProcedureOrder`, `action=roster_reseat`) with before/after staff+cabin and `missReason` (Approve and Saxla-on-approved both stamp the acting user). Platform SuperAdmin reads the trail via `GET /api/procedures/:id/trace` (History on matrix card, guest Plan, nurse info modal).
 
+**Course procedure feed (SA):** `GET /api/sanatorium/episodes/:id/procedure-journal` merges episode `package_assign` / `package_apply` audits, per-order `roster_reseat`, and lifecycle stamps from `ProcedureOrder` fields into one chronological feed (not a Plan clone). Entry: Course history modal → tab **Procedures** (platform SuperAdmin only). Row with `procedureOrderId` drills into the per-order Trace panel. Ops and Clinic Admin do not see the tab.
+
 `CHECKED_IN`, `COMPLETED`, and past slots stay as they were. Saxla in home-cabin mode seats only a full pair (never LOCATION without STAFF).
 
 UI: on `/sanatorium/nurse-roster`, each assignee chip (Procedures and Nurses views) may pick a cabin from that procedure’s LOCATION pool. Soft warnings: one person on ≥2 procedure lines; mixed home (some assignees have home, others empty) on the same procedure.

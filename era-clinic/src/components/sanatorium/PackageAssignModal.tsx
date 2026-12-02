@@ -58,8 +58,10 @@ import { StayDayGrid } from "@/components/sanatorium/StayDayGrid";
 import { stayWindowDays } from "@/domain/sanatorium/stay-day-axis";
 import type { StayPlan } from "@/domain/sanatorium/package-assign.service";
 import {
+  canAddOneStaySeat,
   maxStayGoalQty,
   remainingStayAddsWithDraft,
+  resolveStaySeatMax,
 } from "@/domain/sanatorium/stay-seat-usage";
 import { packageAssignGoalLayers } from "@/domain/planning/package-assign-goal";
 import {
@@ -67,6 +69,9 @@ import {
   clearExtraDraftForLane,
   cutAllPendingForLane,
   extraCutKey,
+  laneMinusDisabled,
+  lanePlusDisabled,
+  needsFirstPaidExtraConfirm,
 } from "@/domain/sanatorium/package-assign-lane-trash";
 import { ProcedureLoadMatrixView } from "@/components/sanatorium/ProcedureLoadMatrixView";
 import { procedureLoadLevelColor } from "@/domain/planning/procedure-load-matrix";
@@ -197,44 +202,17 @@ type Props = {
   };
 };
 
-type PackageAssignDraftSnapshot = {
-  draft: DraftLine[];
-  extraDraft: ExtraDraftLine[];
-  pendingCut: Record<string, number>;
-  pendingCancel: string[];
-  extraPendingCut: Record<string, number>;
-  masseurByCode: Record<string, string>;
-};
-
-/** v2 drops sticky drafts keyed under empty-physio `||{}` splits (2026-11-26). */
+/**
+ * Qty draft must not survive F5 / reopen via sessionStorage (zombie 13 while
+ * toast “ən çox 1”). Keys are only cleared — never restored for package/extra qty.
+ * Legacy v2 + pre-v2 keys wiped on open/discard/Saxla.
+ */
 function packageAssignDraftKey(episodeId: string): string {
   return `era-clinic:package-assign-draft:v2:${episodeId}`;
 }
 
 function packageAssignDraftKeyLegacy(episodeId: string): string {
   return `era-clinic:package-assign-draft:${episodeId}`;
-}
-
-function readPackageAssignDraft(episodeId: string): PackageAssignDraftSnapshot | null {
-  if (typeof sessionStorage === "undefined") return null;
-  try {
-    const raw = sessionStorage.getItem(packageAssignDraftKey(episodeId));
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as PackageAssignDraftSnapshot;
-    if (!parsed || !Array.isArray(parsed.draft) || !Array.isArray(parsed.extraDraft)) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-function writePackageAssignDraft(episodeId: string, snap: PackageAssignDraftSnapshot): void {
-  if (typeof sessionStorage === "undefined") return;
-  try {
-    sessionStorage.setItem(packageAssignDraftKey(episodeId), JSON.stringify(snap));
-  } catch {
-    /* quota / private mode — ignore */
-  }
 }
 
 function clearPackageAssignDraft(episodeId: string): void {
@@ -445,13 +423,26 @@ export function PackageAssignModal({
   const [pendingSaveStart, setPendingSaveStart] = useState<{ date: string; hour: string } | null | undefined>(undefined);
   /** Kept across start-hour dialog so holes → fresh is not lost. */
   const [pendingBathLayout, setPendingBathLayout] = useState<"continue" | "fresh" | null>(null);
+  /** First paid + confirm: once per code:regime for this modal session. */
+  const [paidConfirmAcked, setPaidConfirmAcked] = useState<Set<string>>(() => new Set());
+  const [paidConfirmAsk, setPaidConfirmAsk] = useState<{
+    code: string;
+    name: string;
+    paramsLabel: string;
+    regimeKey: string;
+    max: number;
+    physioFields?: Record<string, unknown> | null;
+    siteIds?: string[];
+    siteApplyMode?: "TURN" | "TOGETHER" | null;
+    siteLaterality?: Record<string, "LEFT" | "RIGHT" | "BOTH" | null>;
+  } | null>(null);
   const [daySeriesCodes, setDaySeriesCodes] = useState<string[]>([]);
   const [loadMatrix, setLoadMatrix] = useState<ProcedureLoadMatrix | null>(null);
   /** After Saxla with misses: replaces heat until dismissed. Quota already returned. */
   const [saveOutcome, setSaveOutcome] = useState<AssignSaveOutcomeState | null>(null);
   const [stayPlan, setStayPlan] = useState<StayPlan>({ days: [], checkoutYmd: null, closedDays: [], marks: [] });
-  /** Working days in stay tail (today…checkout−1). Caps with per-code tail occupancy. */
-  const [staySeatMax, setStaySeatMax] = useState(40);
+  /** Working days in stay tail (today…checkout−1). 0 until load — never invent 40. */
+  const [staySeatMax, setStaySeatMax] = useState(0);
   const [courseStarted, setCourseStarted] = useState(false);
   const [planFocus, setPlanFocus] = useState<string | null>(null);
   const [pendingCancel, setPendingCancel] = useState<Set<string>>(new Set());
@@ -495,11 +486,7 @@ export function PackageAssignModal({
     setStayPlan(
       payload.stayPlan ?? { days: [], checkoutYmd: null, closedDays: [], marks: [] },
     );
-    setStaySeatMax(
-      typeof payload.staySeatMax === "number" && payload.staySeatMax >= 0
-        ? Math.max(0, Math.floor(payload.staySeatMax))
-        : 40,
-    );
+    setStaySeatMax(resolveStaySeatMax(payload.staySeatMax));
     setCourseStarted(payload.courseStarted === true);
     if (Array.isArray(payload.daySeriesCodes)) {
       setDaySeriesCodes(payload.daySeriesCodes.map((row: unknown) => String(row)));
@@ -661,30 +648,24 @@ export function PackageAssignModal({
   localeRef.current = locale;
   useEffect(() => {
     if (!open) return;
-    const stored = readPackageAssignDraft(episodeId);
-    if (stored) {
-      setDraft(stored.draft);
-      setExtraDraft(stored.extraDraft);
-      setPendingCancel(new Set(stored.pendingCancel ?? []));
-      setPendingCut(stored.pendingCut ?? {});
-      setExtraPendingCut(stored.extraPendingCut ?? {});
-      setMasseurByCode(stored.masseurByCode ?? {});
-      setLaneTarget({});
-    } else {
-      setDraft([]);
-      setExtraDraft([]);
-      setPendingCancel(new Set());
-      setPendingCut({});
-      setExtraPendingCut({});
-      setMasseurByCode({});
-      setLaneTarget({});
-    }
+    // Never hydrate qty from sessionStorage — F5 must show server board only.
+    clearPackageAssignDraft(episodeId);
+    setDraft([]);
+    setExtraDraft([]);
+    setPendingCancel(new Set());
+    setPendingCut({});
+    setExtraPendingCut({});
+    setMasseurByCode({});
+    setLaneTarget({});
+    setStaySeatMax(0);
     setSaveOutcome(null);
     setFormLane(null);
     setMasseurSaved({});
     setMasseurOptions({});
     setFormCode(null);
     setFormBurnPool(null);
+    setPaidConfirmAcked(new Set());
+    setPaidConfirmAsk(null);
     setError(null);
     setSoftWarn(null);
     setBlockReason(null);
@@ -868,44 +849,19 @@ export function PackageAssignModal({
     setReplacePhysio(EMPTY_PHYSIO);
     setReplaceBatchId(null);
   }
-  function snapshotDraft(): PackageAssignDraftSnapshot {
-    return {
-      draft,
-      extraDraft,
-      pendingCut,
-      pendingCancel: [...pendingCancel],
-      extraPendingCut,
-      masseurByCode,
-    };
-  }
-
-  function persistDraftIfAny(): void {
-    const snap = snapshotDraft();
-    const has =
-      snap.draft.length > 0 ||
-      snap.extraDraft.length > 0 ||
-      snap.pendingCancel.length > 0 ||
-      Object.values(snap.pendingCut).some((n) => n > 0) ||
-      Object.values(snap.extraPendingCut).some((n) => n > 0);
-    if (has) writePackageAssignDraft(episodeId, snap);
-    else clearPackageAssignDraft(episodeId);
-  }
-
-  useEffect(() => {
-    if (!open || !busy) return;
-    writePackageAssignDraft(episodeId, snapshotDraft());
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- persist only while save is in flight
-  }, [busy, open, episodeId, draft, extraDraft, pendingCut, pendingCancel, extraPendingCut, masseurByCode]);
-
   function requestClose() {
     if (busy || saveLockRef.current) return;
     if (replaceOpen) clearReplaceState();
+    if (paidConfirmAsk) {
+      setPaidConfirmAsk(null);
+    }
     if (unsaved) {
       setDiscardOpen(true);
       return;
     }
     clearPackageAssignDraft(episodeId);
     setSaveOutcome(null);
+    setPaidConfirmAcked(new Set());
     onClose();
   }
 
@@ -1085,13 +1041,26 @@ export function PackageAssignModal({
     return n;
   }
 
-  function freeStayAddsForCode(code: string): number {
-    return remainingStayAddsWithDraft({
+  function stayAddOptsForCode(code: string) {
+    return {
       seatsInHorizon: seatsInHorizonForCode(code),
       unsavedAdds: unsavedStayAddsForCode(code),
       stayWorkingDays: staySeatMax,
       checkoutMorningFree: checkoutMorningFreeForCode(code),
+    };
+  }
+
+  function freeStayAddsForCode(code: string): number {
+    return remainingStayAddsWithDraft(stayAddOptsForCode(code));
+  }
+
+  /** One refuse path for every + / form / fill-all / extras entry. */
+  function refuseNoStayRoom(code: string): boolean {
+    if (canAddOneStaySeat(stayAddOptsForCode(code))) return false;
+    showApiError({
+      error: tPhysio("staySeatMaxExceeded", { max: freeStayAddsForCode(code) }),
     });
+    return true;
   }
 
   function maxGoalForCode(code: string, assignedQty: number): number {
@@ -1112,11 +1081,8 @@ export function PackageAssignModal({
         : bal?.isQuotaAlias
           ? (poolEligible[code] ?? [])[0]?.code ?? code
           : code;
+    if (refuseNoStayRoom(skuForCap)) return;
     const qtyCap = Math.max(0, freeStayAddsForCode(skuForCap));
-    if (qtyCap < 1) {
-      showApiError({ error: tPhysio("staySeatMaxExceeded", { max: 0 }) });
-      return;
-    }
     setFormLane("package");
     const fillQty = Math.min(rem, qtyCap);
     const defaultQty = Math.min(1, Math.max(1, fillQty));
@@ -1163,13 +1129,10 @@ export function PackageAssignModal({
     if (!formBurnPool || !skuCode) return;
     const name =
       poolEligible[formBurnPool]?.find((s) => s.code === skuCode)?.name ?? skuCode;
+    if (refuseNoStayRoom(skuCode)) return;
     const cap = Math.max(0, freeStayAddsForCode(skuCode));
-    if (cap < 1) {
-      showApiError({ error: tPhysio("staySeatMaxExceeded", { max: 0 }) });
-      return;
-    }
     setFormCode(skuCode);
-    setFormQty((prev) => Math.min(Math.max(1, prev), cap));
+    setFormQty((prev) => Math.min(Math.max(1, prev), Math.max(1, cap)));
     setFormPhysio(gateToPhysio(skuCode, name));
   }
 
@@ -1252,6 +1215,8 @@ export function PackageAssignModal({
 
   function addExtraFromForm() {
     if (!formCode) return;
+    if (refuseNoStayRoom(formCode)) return;
+    const free = freeStayAddsForCode(formCode);
     const unit = unitOf(formCode);
     const fill = formPhysio.physioFields?.naftalanFill;
     const fillCode =
@@ -1263,7 +1228,8 @@ export function PackageAssignModal({
             return row ? [row.id] : [];
           })()
         : formPhysio.siteIds;
-    const qty = Math.max(1, formQty);
+    const qty = Math.min(Math.max(1, formQty), free);
+    if (qty < 1) return;
     setExtraDraft((prev) => [
       ...prev,
       {
@@ -1334,11 +1300,7 @@ export function PackageAssignModal({
       openForm(xfer);
       return;
     }
-    const free = freeStayAddsForCode(code);
-    if (free < 1) {
-      showApiError({ error: tPhysio("staySeatMaxExceeded", { max: free }) });
-      return;
-    }
+    if (refuseNoStayRoom(code)) return;
     setFormLane("package");
     setFormBurnPool(null);
     setFormCode(code);
@@ -1353,11 +1315,8 @@ export function PackageAssignModal({
       return;
     }
     if (!formCode) return;
+    if (refuseNoStayRoom(formCode)) return;
     const free = freeStayAddsForCode(formCode);
-    if (free < 1) {
-      showApiError({ error: tPhysio("staySeatMaxExceeded", { max: free }) });
-      return;
-    }
     const cappedQty = Math.min(formQty, free);
     const quota = formBurnPool
       ? { rem: draftRemaining.get(formBurnPool) ?? 0, burnPool: formBurnPool }
@@ -1393,11 +1352,8 @@ export function PackageAssignModal({
         : bal?.isQuotaAlias
           ? (poolEligible[code] ?? [])[0]?.code ?? code
           : code;
+    if (refuseNoStayRoom(skuForCap)) return;
     const free = freeStayAddsForCode(skuForCap);
-    if (free < 1) {
-      showApiError({ error: tPhysio("staySeatMaxExceeded", { max: free }) });
-      return;
-    }
     const qty = Math.min(rem, free);
     // Transfer remainder: burn XFER key, assign real SKU — never send XFER as procedureCode.
     if (bal?.isTransfer || isBathTransferQuota(code)) {
@@ -1733,7 +1689,6 @@ export function PackageAssignModal({
     saveLockRef.current = true;
     setBusy(true);
     setError(null);
-    writePackageAssignDraft(episodeId, snapshotDraft());
     let pendingCheckout: { names: string[]; package: boolean; extras: boolean } | null = null;
     const outcomeRequested: AssignToastLine[] = [];
     const outcomeMisses: AssignToastMiss[] = [];
@@ -1926,7 +1881,7 @@ export function PackageAssignModal({
         setCheckoutAsk(pendingCheckout);
       }
     } catch {
-      persistDraftIfAny();
+      // Keep in-memory draft for retry; do not write sessionStorage qty zombies.
       showApiError({ error: tc("saveFailed") });
     } finally {
       saveLockRef.current = false;
@@ -2018,12 +1973,8 @@ export function PackageAssignModal({
     const quota = line.burnPoolCode || line.procedureCode;
     const rem = draftRemaining.get(quota) ?? 0;
     if (rem < 1) return false;
-    const free = freeStayAddsForCode(line.procedureCode);
     // free already subtracts this line's qty via unsavedStayAdds — need ≥1 bucket left.
-    if (free < 1) {
-      showApiError({ error: tPhysio("staySeatMaxExceeded", { max: free }) });
-      return true;
-    }
+    if (refuseNoStayRoom(line.procedureCode)) return true;
     const nextQty = line.qty + 1;
     setLaneTarget((prev) => ({ ...prev, [line.key]: nextQty }));
     setDraft((prev) =>
@@ -2049,6 +2000,61 @@ export function PackageAssignModal({
     );
   }
 
+  function paidConfirmLaneKey(code: string, regimeKey: string): string {
+    return `${code}:${regimeKey}`;
+  }
+
+  /** First unpaid draft for this lane needs confirm once per modal session. */
+  function needsFirstPaidConfirm(code: string, regimeKey: string): boolean {
+    const key = paidConfirmLaneKey(code, regimeKey);
+    const cutKey = extraCutKey(code, regimeKey);
+    return needsFirstPaidExtraConfirm({
+      acked: paidConfirmAcked.has(key),
+      hasUnpaidDraft: extraDraft.some(
+        (row) => row.procedureCode === code && regimeOf(row) === regimeKey,
+      ),
+      hasPendingUnpaid: extraPending.some(
+        (row) => row.procedureCode === code && regimeOf(row) === regimeKey,
+      ),
+      restoringCut: (extraPendingCut[cutKey] ?? 0) > 0,
+    });
+  }
+
+  function askOrPushPaidExtra(lane: {
+    code: string;
+    name: string;
+    paramsLabel: string;
+    regimeKey: string;
+    physioFields?: Record<string, unknown> | null;
+    siteIds?: string[];
+    siteApplyMode?: "TURN" | "TOGETHER" | null;
+    siteLaterality?: Record<string, "LEFT" | "RIGHT" | "BOTH" | null>;
+  }) {
+    if (refuseNoStayRoom(lane.code)) return;
+    const free = freeStayAddsForCode(lane.code);
+    if (needsFirstPaidConfirm(lane.code, lane.regimeKey)) {
+      setPaidConfirmAsk({
+        code: lane.code,
+        name: lane.name,
+        paramsLabel: lane.paramsLabel,
+        regimeKey: lane.regimeKey,
+        max: Math.max(0, free),
+        physioFields: lane.physioFields,
+        siteIds: lane.siteIds,
+        siteApplyMode: lane.siteApplyMode,
+        siteLaterality: lane.siteLaterality,
+      });
+      return;
+    }
+    extraPlus(lane.code, lane.name, lane.paramsLabel, lane.regimeKey, {
+      note: "",
+      physioFields: lane.physioFields,
+      siteIds: lane.siteIds,
+      siteApplyMode: lane.siteApplyMode,
+      siteLaterality: lane.siteLaterality,
+    });
+  }
+
   /** One stepper: package while rem>0, then paid extras. */
   function bumpLanePlus(lane: {
     code: string;
@@ -2065,24 +2071,14 @@ export function PackageAssignModal({
     siteLaterality?: Record<string, "LEFT" | "RIGHT" | "BOTH" | null>;
   }) {
     const sku = lane.assigned?.procedureCode ?? lane.code;
-    const free = freeStayAddsForCode(sku);
-    if (free < 1) {
-      showApiError({
-        error: tPhysio("staySeatMaxExceeded", { max: free }),
-      });
-      return;
-    }
+    if (refuseNoStayRoom(sku)) return;
     if (lane.assigned) {
       const rem = packageRemForAssigned(lane.assigned);
       const goal = currentGoalForAssigned(lane.assigned);
       if (goal < lane.assigned.qty + rem) {
         const maxGoal = maxGoalForCode(lane.assigned.procedureCode, lane.assigned.qty);
         if (goal + 1 > maxGoal) {
-          showApiError({
-            error: tPhysio("staySeatMaxExceeded", {
-              max: freeStayAddsForCode(lane.assigned.procedureCode),
-            }),
-          });
+          refuseNoStayRoom(lane.assigned.procedureCode);
           return;
         }
         applyAssignedGoal(lane.assigned, goal + 1);
@@ -2091,13 +2087,7 @@ export function PackageAssignModal({
     } else if (lane.pkgDraft) {
       if (bumpLeftoverGoalPlus(lane.pkgDraft)) return;
     }
-    extraPlus(lane.code, lane.name, lane.paramsLabel, lane.regimeKey, {
-      note: "",
-      physioFields: lane.physioFields,
-      siteIds: lane.siteIds,
-      siteApplyMode: lane.siteApplyMode,
-      siteLaterality: lane.siteLaterality,
-    });
+    askOrPushPaidExtra(lane);
   }
 
   function bumpLaneMinus(lane: {
@@ -2196,6 +2186,8 @@ export function PackageAssignModal({
     const name =
       replaceToOptions.find((row) => row.value === next)?.label ?? next;
     setReplacePhysio(gateToPhysio(next, name));
+    const cap = Math.max(0, freeStayAddsForCode(next));
+    setReplaceQty((prev) => (cap < 1 ? 1 : Math.min(Math.max(1, prev), cap)));
   }
 
   async function submitReplace() {
@@ -2206,6 +2198,11 @@ export function PackageAssignModal({
       return;
     }
     if (refuseWrongSex(replaceTo)) return;
+    if (refuseNoStayRoom(replaceTo)) return;
+    const free = freeStayAddsForCode(replaceTo);
+    const qty = Math.min(replaceQty, free);
+    if (qty < 1) return;
+    if (qty !== replaceQty) setReplaceQty(qty);
     setBusy(true);
     setError(null);
     try {
@@ -2217,7 +2214,7 @@ export function PackageAssignModal({
           body: JSON.stringify({
             fromCode: replaceFrom,
             toCode: replaceTo,
-            qty: replaceQty,
+            qty,
             reason,
           }),
         },
@@ -2251,14 +2248,14 @@ export function PackageAssignModal({
             lines: [
               {
                 procedureCode: replaceTo,
-                qty: replaceQty,
+                qty,
                 note: replacePhysio.note || reason,
                 physioFields: (() => {
                   const base = { ...(replacePhysio.physioFields ?? {}) } as Record<
                     string,
                     unknown
                   >;
-                  if (replaceQty <= 1) delete base.bathSequence;
+                  if (qty <= 1) delete base.bathSequence;
                   return base;
                 })(),
                 siteIds: occupancy,
@@ -2325,11 +2322,7 @@ export function PackageAssignModal({
     }
     if (refuseWrongSex(code)) return;
     // freeStayAdds already includes unpaid extra draft + package goal above fact.
-    const free = freeStayAddsForCode(code);
-    if (free < 1) {
-      showApiError({ error: tPhysio("staySeatMaxExceeded", { max: free }) });
-      return;
-    }
+    if (refuseNoStayRoom(code)) return;
     const hit = extraDraft.find(
       (row) => row.procedureCode === code && regimeOf(row) === regimeKey,
     );
@@ -2827,9 +2820,14 @@ export function PackageAssignModal({
                   /** Seated on board: package fact + unpaid extras + paid extras. */
                   const seatedTotal = lane.factQty + lane.extraQty + lane.paidQty;
                   const minusFloor = lane.assigned ? kept : 0;
-                  const targetMinusDisabled =
-                    lane.pkgLocked || totalGoal <= minusFloor;
-                  const targetPlusDisabled = lane.pkgLocked;
+                  const targetMinusDisabled = laneMinusDisabled({
+                    unpaidQty: lane.extraQty,
+                    totalGoal,
+                    minusFloor,
+                  });
+                  const targetPlusDisabled = lanePlusDisabled({
+                    freeStayAdds: freeStayAddsForCode(lane.code),
+                  });
                   return (
                     <li
                       key={lane.key}
@@ -2981,14 +2979,18 @@ export function PackageAssignModal({
                       className={`${MODAL_INPUT_CLASS} w-[5ch]`}
                       type="number"
                       min={1}
-                      max={Math.max(1, freeStayAddsForCode(formCode))}
+                      max={Math.max(0, freeStayAddsForCode(formCode))}
                       title={tPhysio("staySeatMaxHint", {
                         max: freeStayAddsForCode(formCode),
                       })}
                       value={formQty}
                       onChange={(e) => {
                         const raw = Number(e.target.value) || 1;
-                        const cap = Math.max(1, freeStayAddsForCode(formCode));
+                        const cap = Math.max(0, freeStayAddsForCode(formCode));
+                        if (cap < 1) {
+                          setFormQty(1);
+                          return;
+                        }
                         const n = Math.min(cap, Math.max(1, raw));
                         setFormQty(n);
                         if (n <= 1) {
@@ -3137,14 +3139,24 @@ export function PackageAssignModal({
                   className={`${MODAL_INPUT_CLASS} mt-1 w-[6ch]`}
                   type="number"
                   min={1}
-                  max={Math.max(1, replaceTo ? freeStayAddsForCode(replaceTo) : staySeatMax)}
+                  max={Math.max(
+                    0,
+                    replaceTo ? freeStayAddsForCode(replaceTo) : staySeatMax,
+                  )}
                   title={tPhysio("staySeatMaxHint", {
                     max: replaceTo ? freeStayAddsForCode(replaceTo) : staySeatMax,
                   })}
                   value={replaceQty}
                   onChange={(e) => {
                     const raw = Number(e.target.value) || 1;
-                    const cap = Math.max(1, replaceTo ? freeStayAddsForCode(replaceTo) : staySeatMax);
+                    const cap = Math.max(
+                      0,
+                      replaceTo ? freeStayAddsForCode(replaceTo) : staySeatMax,
+                    );
+                    if (cap < 1) {
+                      setReplaceQty(1);
+                      return;
+                    }
                     setReplaceQty(Math.min(cap, Math.max(1, raw)));
                   }}
                 />
@@ -3609,6 +3621,54 @@ export function PackageAssignModal({
       <p className={`text-sm ${TEXT_MUTED_CLASS}`}>{tPhysio("packageAssignCheckoutAskBody")}</p>
     </ModalShell>
   );
+  const paidConfirm = (
+    <ModalShell
+      open={paidConfirmAsk != null}
+      title={tPhysio("packageAssignPaidConfirmTitle")}
+      onClose={() => setPaidConfirmAsk(null)}
+      overlayZClass="z-[400]"
+      maxWidthClass="max-w-md"
+      footer={
+        <div className="flex flex-wrap justify-end gap-2">
+          <button
+            type="button"
+            className={SECONDARY_BUTTON_CLASS}
+            onClick={() => setPaidConfirmAsk(null)}
+          >
+            {cancelLabel}
+          </button>
+          <button
+            type="button"
+            className={PRIMARY_BUTTON_CLASS}
+            disabled={busy || paidConfirmAsk == null}
+            onClick={() => {
+              const ask = paidConfirmAsk;
+              if (!ask) return;
+              const key = paidConfirmLaneKey(ask.code, ask.regimeKey);
+              setPaidConfirmAcked((prev) => new Set(prev).add(key));
+              setPaidConfirmAsk(null);
+              extraPlus(ask.code, ask.name, ask.paramsLabel, ask.regimeKey, {
+                note: "",
+                physioFields: ask.physioFields,
+                siteIds: ask.siteIds,
+                siteApplyMode: ask.siteApplyMode,
+                siteLaterality: ask.siteLaterality,
+              });
+            }}
+          >
+            {tPhysio("packageAssignPaidConfirmOk")}
+          </button>
+        </div>
+      }
+    >
+      <p className={`text-sm ${TEXT_MUTED_CLASS}`}>
+        {tPhysio("packageAssignPaidConfirmBody", {
+          name: paidConfirmAsk?.name ?? "",
+          max: paidConfirmAsk?.max ?? 0,
+        })}
+      </p>
+    </ModalShell>
+  );
   const tree = (
     <>
       {shell}
@@ -3616,6 +3676,7 @@ export function PackageAssignModal({
       {holesAsk}
       {startAsk}
       {checkout}
+      {paidConfirm}
     </>
   );
   if (typeof document === "undefined") return tree;
