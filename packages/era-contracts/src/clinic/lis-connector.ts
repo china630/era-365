@@ -55,6 +55,18 @@ export type LisPairResponse = z.infer<typeof lisPairResponseSchema>;
 export const lisProfileStatusSchema = z.enum(["DRAFT", "UNVERIFIED", "VERIFIED"]);
 export type LisProfileStatus = z.infer<typeof lisProfileStatusSchema>;
 
+/** Connector runtime listener settings stored on LisDevice.config JSON. */
+export const lisDeviceRuntimeConfigSchema = z.object({
+  transport: z.string().optional(),
+  addr: z.string().optional(),
+  allow: z.array(z.string()).optional(),
+  ack: z.string().optional(),
+  encoding: z.string().optional(),
+  framer: z.string().optional(),
+  sendMode: lisSendModeSchema.optional(),
+});
+export type LisDeviceRuntimeConfig = z.infer<typeof lisDeviceRuntimeConfigSchema>;
+
 export const lisDeviceConfigSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -65,6 +77,8 @@ export const lisDeviceConfigSchema = z.object({
   templateKey: z.string().optional(),
   templateVersion: z.string().optional(),
   profileStatus: lisProfileStatusSchema.optional(),
+  /** Runtime transport/port/allow/ack from §11.2 SoR. */
+  config: lisDeviceRuntimeConfigSchema.optional(),
   codeMap: z
     .array(
       z.object({
@@ -103,12 +117,19 @@ export type LisConfig = z.infer<typeof lisConfigSchema>;
 
 export const lisHeartbeatRequestSchema = z.object({
   appVersion: z.string().min(1).max(64),
+  /** Alias used by update flow; same as appVersion when set. */
+  version: z.string().min(1).max(64).optional(),
+  /** Config version (etag) currently applied by the agent. */
+  configVersion: z.string().max(64).optional(),
+  /** Last local update state for admin visibility. */
+  updateStatus: z.enum(["idle", "available", "downloading", "ready", "started", "success", "rolled_back", "failed"]).optional(),
   devices: z
     .array(
       z.object({
         id: z.string(),
         lastMessageAt: z.string().datetime({ offset: true }).optional(),
         state: z.string().optional(),
+        lastError: z.string().max(500).optional(),
       }),
     )
     .default([]),
@@ -276,3 +297,47 @@ export const lisUpdateManifestSchema = z.object({
   minVersion: z.string().optional(),
 });
 export type LisUpdateManifest = z.infer<typeof lisUpdateManifestSchema>;
+
+export const lisUpdateNotesSchema = z.object({
+  az: z.string().default(""),
+  ru: z.string().default(""),
+  en: z.string().default(""),
+});
+
+export const lisUpdateCheckResponseSchema = z.discriminatedUnion("available", [
+  z.object({ available: z.literal(false) }),
+  z.object({
+    available: z.literal(true),
+    id: z.string(),
+    version: z.string(),
+    sha256: z.string().regex(/^[a-f0-9]{64}$/i),
+    size: z.number().int().nonnegative(),
+    signature: z.string().min(1),
+    notes: lisUpdateNotesSchema,
+    mandatory: z.boolean(),
+    url: z.string().min(1),
+  }),
+]);
+export type LisUpdateCheckResponse = z.infer<typeof lisUpdateCheckResponseSchema>;
+
+export const lisUpdateReportSchema = z.object({
+  fromVersion: z.string().min(1).max(64),
+  toVersion: z.string().min(1).max(64),
+  status: z.enum(["started", "success", "rolled_back", "failed"]),
+  error: z.string().max(1000).optional(),
+});
+export type LisUpdateReport = z.infer<typeof lisUpdateReportSchema>;
+
+export const lisUpdatePublishSchema = z.object({
+  version: z.string().regex(/^\d+\.\d+\.\d+([.-][A-Za-z0-9.]+)?$/),
+  channel: z.enum(["stable", "beta"]).default("stable"),
+  sha256: z.string().regex(/^[a-f0-9]{64}$/i),
+  size: z.number().int().positive(),
+  signature: z.string().min(1),
+  downloadKey: z.string().min(1).max(256),
+  notes: lisUpdateNotesSchema.default({ az: "", ru: "", en: "" }),
+  minVersion: z.string().optional(),
+  mandatory: z.boolean().default(false),
+  publish: z.boolean().default(true),
+});
+export type LisUpdatePublish = z.infer<typeof lisUpdatePublishSchema>;

@@ -23,7 +23,10 @@ type Summary = {
   capacity: {
     guestEquivalent: number;
     scheduledSlots: number;
+    remainingPct: number;
+    bookingAllowed: boolean;
     riskLevel: string;
+    guestEqMode?: string;
   };
 };
 
@@ -128,9 +131,27 @@ export function ExecutiveDashboard({
           }`}
         >
           <dt className={TEXT_MUTED_CLASS}>{t("capacityTitle")}</dt>
-          <dd className="text-xl font-semibold">~{summary.capacity.guestEquivalent}</dd>
+          <dd className="text-xl font-semibold">
+            {Number.isFinite(summary.capacity.remainingPct)
+              ? `${summary.capacity.remainingPct}%`
+              : "—"}
+          </dd>
           <dd className={`text-xs ${TEXT_MUTED_CLASS}`}>
-            {summary.capacity.scheduledSlots} · {summary.capacity.riskLevel}
+            {t("capacityRemaining")} · {summary.capacity.riskLevel}
+            {summary.capacity.bookingAllowed === false
+              ? ` · ${t("capacityBookingBlocked")}`
+              : ""}
+          </dd>
+          <dd className={`text-xs ${TEXT_MUTED_CLASS}`}>
+            {summary.capacity.scheduledSlots} {t("capacitySlots")}
+            {summary.capacity.guestEqMode &&
+            summary.capacity.guestEqMode !== "off" ? (
+              <>
+                {" "}
+                · {t("capacityGuestEq")}: ~{summary.capacity.guestEquivalent} (
+                {summary.capacity.guestEqMode})
+              </>
+            ) : null}
           </dd>
         </div>
       </dl>

@@ -371,6 +371,8 @@ export function paramsLinesFromOrder(
     listTitles?: Map<string, { titleEn?: string | null; titleRu?: string | null; titleAz?: string | null }>;
     /** Assign modal cards: UI language only (no `az (en)` echo). */
     localeOnly?: boolean;
+    /** Hide day-block (N gün) on assign cards / stay grid (planner-only). */
+    omitDayBlock?: boolean;
   },
 ): string[] {
   const lang = uiLang(opts?.locale);
@@ -401,6 +403,7 @@ export function paramsLinesFromOrder(
       ...formatPhysioFieldsPrint(lang, pf as PhysioOrderFields, {
         program: program ? bilingualTitle(lang, program, titleOpts) : null,
         substance: substance ? bilingualTitle(lang, substance, titleOpts) : null,
+        omitDayBlock: opts?.omitDayBlock === true,
       }),
     );
   }
@@ -945,9 +948,11 @@ export async function getPackageAssignSnapshot(
     const displayCode = isBathTransferQuota(line.procedureCode)
       ? bathTransferSku(line.procedureCode)
       : line.procedureCode;
+    // Catalog locale wins over template/snapshot Cyrillic snapshots.
     const displayName =
-      nameByCode.get(displayCode) ??
       catalogNames.get(displayCode) ??
+      nameByCode.get(displayCode) ??
+      catalogNames.get(line.procedureCode) ??
       nameByCode.get(line.procedureCode) ??
       line.procedureCode;
     const snapRow = snapByCode.get(line.procedureCode);
@@ -1071,7 +1076,12 @@ export async function getPackageAssignSnapshot(
       packageQuotaCode: isPackageQuotaAlias(stampedQuota) ? o.procedureCode : stampedQuota,
       regimeKey,
     });
-    const lines = paramsLinesFromOrder(o, { locale, listTitles, localeOnly: true });
+    const lines = paramsLinesFromOrder(o, {
+      locale,
+      listTitles,
+      localeOnly: true,
+      omitDayBlock: true,
+    });
     const movable =
       !started &&
       bakuDateKey(o.scheduledAt) >= todayBakuYmd() &&
@@ -1234,7 +1244,15 @@ export async function getPackageAssignSnapshot(
   }
 
   const sexBlocked = await blockedProcedureCodesForGuest(episode.patientRef?.sex);
-  const stayPlan = await buildStayPlan(episodeId, instance.startsOn, instance.endsOn, orders, locale, listTitles);
+  const stayPlan = await buildStayPlan(
+    episodeId,
+    instance.startsOn,
+    instance.endsOn,
+    orders,
+    locale,
+    listTitles,
+    catalogNames,
+  );
   const paidLive = await prisma.procedureOrder.count({
     where: {
       clinicalEpisodeId: episodeId,
@@ -1298,6 +1316,7 @@ async function buildStayPlan(
   }>,
   locale: string,
   listTitles: Map<string, { titleEn: string; titleRu: string; titleAz: string }>,
+  catalogNames?: Map<string, string>,
 ): Promise<StayPlan> {
   const checkoutYmd = bakuDateKey(endsOn);
   const startYmd = bakuDateKey(startsOn);
@@ -1329,8 +1348,13 @@ async function buildStayPlan(
       ymd,
       procedureCode: order.procedureCode,
       regimeKey: regimeFromOrderSites(order),
-      procedureName: order.procedureName,
-      paramsLabel: paramsLinesFromOrder(order, { locale, listTitles, localeOnly: true }).join(" · "),
+      procedureName: catalogNames?.get(order.procedureCode) || order.procedureName,
+      paramsLabel: paramsLinesFromOrder(order, {
+        locale,
+        listTitles,
+        localeOnly: true,
+        omitDayBlock: true,
+      }).join(" · "),
       done: started,
       paid: opts.paid,
       inPackage: opts.inPackage,

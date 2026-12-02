@@ -20,6 +20,7 @@ import {
   DANGER_BUTTON_CLASS,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
+  SUCCESS_BUTTON_CLASS,
   SUBSECTION_SURFACE_CLASS,
   TEXT_MUTED_CLASS,
   showApiError,
@@ -236,6 +237,52 @@ export default function SanatoriumResourcesPage() {
         return;
       }
       showSuccess(t("checkInOk"));
+      setDetailSlot(null);
+      await load();
+    } finally {
+      setCheckInBusy(false);
+    }
+  }
+
+  /** Platform SA: fact = plan window (no check-in day window / no rebase to now). */
+  async function adminPlanCheckInFromMatrix() {
+    if (!detailSlot?.procedureOrderId || checkInBusy) return;
+    if (auth?.isPlatformSuperAdmin !== true) return;
+    const staffLabel = (orderCard?.staffName ?? detailSlot.staffName)?.trim();
+    if (!staffLabel) {
+      const ok =
+        typeof window !== "undefined"
+          ? window.confirm(t("checkInNoStaffConfirm"))
+          : true;
+      if (!ok) return;
+    }
+    const confirmed =
+      typeof window !== "undefined" ? window.confirm(t("adminPlanCheckInConfirm")) : true;
+    if (!confirmed) return;
+    setCheckInBusy(true);
+    try {
+      const res = await fetch(
+        `/api/procedures/${detailSlot.procedureOrderId}/admin-plan-check-in`,
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" },
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const busyMsg = formatCheckInBusyMessage(data, t);
+        const cabinMsg =
+          data?.code === "CABIN_REQUIRED" ? t("adminPlanCheckInCabinRequired") : null;
+        showApiError(
+          cabinMsg
+            ? { ...data, error: cabinMsg }
+            : busyMsg
+              ? { ...data, error: busyMsg }
+              : data,
+          t("adminPlanCheckInFailed"),
+        );
+        return;
+      }
+      showSuccess(
+        data?.status === "COMPLETED" ? t("adminPlanCheckInCompleted") : t("adminPlanCheckInOk"),
+      );
       setDetailSlot(null);
       await load();
     } finally {
@@ -561,6 +608,26 @@ export default function SanatoriumResourcesPage() {
                         title={t("unpaidBlock")}
                       >
                         {t("unpaidBlock")}
+                      </button>
+                    ) : null}
+                    {status === "SCHEDULED" && auth?.isPlatformSuperAdmin === true ? (
+                      <button
+                        type="button"
+                        className={SUCCESS_BUTTON_CLASS}
+                        disabled={
+                          checkInBusy ||
+                          (orderCard != null &&
+                            !(orderCard.cabinName?.trim() || orderCard.cabinCode?.trim()))
+                        }
+                        title={
+                          orderCard != null &&
+                          !(orderCard.cabinName?.trim() || orderCard.cabinCode?.trim())
+                            ? t("adminPlanCheckInCabinRequired")
+                            : t("adminPlanCheckInHint")
+                        }
+                        onClick={() => void adminPlanCheckInFromMatrix()}
+                      >
+                        {t("adminPlanCheckIn")}
                       </button>
                     ) : null}
                     {status === "SCHEDULED" && canOfferCheckIn ? (

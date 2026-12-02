@@ -20,6 +20,7 @@ Nafta wants five hard-series sessions in a Monday–Saturday week, rest no later
 - Manual move (`slot-decision`) uses the same rest recomputation, streak illegal gate, and **per-series** weekly cap.
 - Iodine / hydromassage: seed series with `fillsRestDays: true`; orgs that deleted those series must recreate them in Day series admin for fills-rest behaviour. Otherwise they seat as FIXED and only package `same_day` applies.
 - One rule kernel (`evaluateCandidateSlot`) for minutes. Closed clinic days from `listClinicDays`. Rest lives on `physioFields.restYmds` of live series orders (no `bath_rest` stubs).
+- **Saxla stamp (2026-12-02):** `seatDaySeriesOrders` writes `physioFields.restYmds` from mode rest (same as bath-calendar path) and treats the checkout civil day as non-working for the joint plan so departure morning is ask-only.
 
 ## Consequences
 

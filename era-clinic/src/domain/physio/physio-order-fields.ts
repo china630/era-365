@@ -382,7 +382,10 @@ export function formatPhysioFieldsPrint(
   labels?: {
     program?: string | null;
     substance?: string | null;
-    /** Guest procedure sheet: day-block (2/3/5 gün) is planner noise, not for the guest. */
+    /**
+     * Guest procedure sheet + package-assign cards: day-block (2/3/5 gün) is
+     * planner rhythm noise, not for the guest / assign receipt.
+     */
     omitDayBlock?: boolean;
   },
 ): string[] {

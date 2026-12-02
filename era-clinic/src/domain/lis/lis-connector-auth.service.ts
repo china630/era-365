@@ -68,17 +68,41 @@ export async function authenticateLisConnector(
   };
 }
 
+export type HeartbeatDeviceSnap = {
+  id: string;
+  state?: string;
+  lastMessageAt?: string;
+  lastError?: string;
+};
+
+export type HeartbeatSnap = {
+  appVersion: string;
+  configVersion?: string;
+  queueDepth?: number;
+  devices: HeartbeatDeviceSnap[];
+  printer?: { name?: string; language?: string; state?: string };
+  updateStatus?: string;
+  receivedAt: string;
+};
+
 export async function touchConnectorHeartbeat(
   connectorId: string,
   patch: Partial<
     Pick<LisConnector, "appVersion" | "machineFingerprint" | "printerName" | "printerLanguage">
-  >,
+  > & { heartbeat?: HeartbeatSnap },
 ): Promise<void> {
+  const data: Record<string, unknown> = {
+    lastSeenAt: new Date(),
+  };
+  if (patch.appVersion != null) data.appVersion = patch.appVersion;
+  if (patch.machineFingerprint != null) data.machineFingerprint = patch.machineFingerprint;
+  if (patch.printerName != null) data.printerName = patch.printerName;
+  if (patch.printerLanguage != null) data.printerLanguage = patch.printerLanguage;
+  if (patch.heartbeat) {
+    data.lastHeartbeatJson = JSON.stringify(patch.heartbeat);
+  }
   await prisma.lisConnector.update({
     where: { id: connectorId },
-    data: {
-      lastSeenAt: new Date(),
-      ...patch,
-    },
+    data: data as Parameters<typeof prisma.lisConnector.update>[0]["data"],
   });
 }

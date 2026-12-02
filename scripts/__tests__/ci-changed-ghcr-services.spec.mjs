@@ -32,7 +32,7 @@ describe("resolveGhcrPlan", () => {
     assert.deepEqual(api.services, ["finance-core"]);
   });
 
-  it("rebuilds active images when packages change and leaves paused apps out", () => {
+  it("rebuilds all images when packages change (pause lists empty)", () => {
     const plan = resolveGhcrPlan(["packages/satellite-kit/src/index.ts"]);
     assert.equal(plan.all, true);
     assert.equal(plan.rebuildPackages, true);
@@ -40,23 +40,20 @@ describe("resolveGhcrPlan", () => {
     assert.equal(plan.deployScope, "custom");
     assert.equal(plan.imageTagMode, "sha");
     const deployed = new Set(plan.deployServices.split(/\s+/));
-    for (const paused of ["logistics", "construction", "auto-service", "wholesale", "bank", "bank-dbo"]) {
-      assert.equal(plan.services.includes(paused), false, paused);
-      assert.equal(deployed.has(paused), false, paused);
+    for (const svc of ["logistics", "construction", "auto-service", "wholesale", "bank", "bank-dbo", "crm", "bank-core", "orchestrator"]) {
+      assert.equal(plan.services.includes(svc), true, svc);
+      assert.equal(deployed.has(svc), true, svc);
     }
-    assert.equal(plan.services.includes("crm"), true);
-    assert.equal(plan.services.includes("bank-core"), true);
-    assert.equal(plan.services.includes("orchestrator"), true);
-    assert.equal(plan.services.length, GHCR_MATRIX.length - 6);
+    assert.equal(plan.services.length, GHCR_MATRIX.length);
   });
 
-  it("satellite-entrypoint change force-rebuilds active images only", () => {
+  it("satellite-entrypoint change force-rebuilds all satellite images", () => {
     const plan = resolveGhcrPlan(["docker/scripts/satellite-entrypoint.sh"]);
     assert.equal(plan.all, true);
     assert.equal(plan.skipImages, false);
     assert.equal(plan.deployScope, "custom");
     assert.equal(plan.imageTagMode, "sha");
-    assert.equal(plan.services.includes("logistics"), false);
+    assert.equal(plan.services.includes("logistics"), true);
     assert.equal(plan.services.includes("clinic"), true);
   });
 
@@ -78,7 +75,7 @@ describe("resolveGhcrPlan", () => {
     assert.equal(plan.deployScope, "custom");
     assert.equal(plan.imageTagMode, "floating");
     assert.match(plan.deployServices, /\borchestrator\b/);
-    assert.equal(plan.deployServices.split(/\s+/).includes("bank"), false);
+    assert.equal(plan.deployServices.split(/\s+/).includes("bank"), true);
     assert.deepEqual(plan.services, []);
     assert.deepEqual(plan.matrix, []);
     assert.equal(plan.rebuildPackages, false);
@@ -90,7 +87,7 @@ describe("resolveGhcrPlan", () => {
     assert.equal(plan.deploySkip, false);
     assert.equal(plan.deployScope, "custom");
     assert.equal(plan.imageTagMode, "floating");
-    assert.equal(plan.deployServices.split(/\s+/).includes("wholesale"), false);
+    assert.equal(plan.deployServices.split(/\s+/).includes("wholesale"), true);
   });
 
   it("install-contract yaml-only: deploy all, no rebuild, floating tag", () => {
@@ -101,12 +98,12 @@ describe("resolveGhcrPlan", () => {
     assert.equal(plan.imageTagMode, "floating");
   });
 
-  it("paused satellite diff builds and deploys nothing", () => {
+  it("logistics + bank satellite diffs build and deploy those services", () => {
     const plan = resolveGhcrPlan(["era-logistics/src/a.ts", "era-bank/src/b.ts"]);
-    assert.equal(plan.skipImages, true);
-    assert.equal(plan.deploySkip, true);
-    assert.equal(plan.deployScope, "skip");
-    assert.deepEqual(plan.services, []);
+    assert.equal(plan.skipImages, false);
+    assert.equal(plan.deploySkip, false);
+    assert.equal(plan.deployScope, "custom");
+    assert.deepEqual(plan.services.sort(), ["bank", "logistics"]);
   });
 
   it("crm satellite diff builds and deploys crm", () => {
@@ -135,7 +132,7 @@ describe("resolveGhcrPlan", () => {
     assert.match(a.envText, /^SKIP=false$/m);
     assert.match(a.envText, /^DEPLOY_SCOPE=custom$/m);
     assert.match(a.envText, /^DEPLOY_SERVICES=.*orchestrator/m);
-    assert.doesNotMatch(a.envText, /(?:^|\s)logistics(?:\s|$)/);
+    assert.match(a.envText, /(?:^|\s)logistics(?:\s|$)/);
     assert.match(a.envText, /^IMAGE_TAG_MODE=floating$/m);
   });
 
@@ -156,15 +153,15 @@ describe("resolveGhcrPlan", () => {
     assert.equal(plan.imageTagMode, "floating");
     assert.match(plan.deployServices, /\bclinic\b/);
     assert.match(plan.deployServices, /\borchestrator\b/);
-    assert.equal(plan.deployServices.split(/\s+/).includes("auto-service"), false);
+    assert.equal(plan.deployServices.split(/\s+/).includes("auto-service"), true);
     assert.equal(plan.matrix.length, 1);
   });
 
   it("treats empty workflow_dispatch as all", () => {
     const plan = resolveGhcrPlan([], { dispatchServices: "" });
     assert.equal(plan.all, true);
-    assert.equal(plan.services.length, GHCR_MATRIX.length - 6);
-    assert.equal(plan.services.includes("bank"), false);
+    assert.equal(plan.services.length, GHCR_MATRIX.length);
+    assert.equal(plan.services.includes("bank"), true);
     assert.equal(plan.services.includes("crm"), true);
   });
 

@@ -106,7 +106,7 @@ Prerequisite: preset `sanatorium_clinical`; hotel guest with medical rate plan c
 1. **`/sanatorium`** — open courses table with **ListPaginationFooter** (server page/pageSize; **no** page echo from API; footer stays visible while loading) + search + origin + **hotel room** + **program/package** filters; episode visible; **1 click** selects the row (blue ring), **2 clicks** open the patient card on **Guest** (hotel FO reservations pattern); row action icons stay one-click (chart / plan / diagnostics / Eye / close walk-in). **no** procedures until checkup (complaint + ICD). Search ICD in **one** searchable field (`I10` / гипертенз) → add diagnosis → then schedule program. Treatment chart: delete complaint/diagnosis rows; delete lab only if ORDERED; adding a duplicate COMPLETED lab shows Yes/No repeat confirm. Quota bars show **Name (CODE)** not raw `WO-TR-*`. **Register walk-in**: Ad / Soyad / Ata adı; nationality SEARCHABLE empty (not AZ); FIN or passport required; allocates `P-######`.
 2. **Complete checkup & schedule program** → FIFO chart with 5-min slots; same procedure not twice same day. Slots require free **cabin/equipment** AND **skilled HARD staff** (Pattern A allocations).
 3. **`/nurse`** — four columns (Queue / In progress / Late / Done) once the board is about 1000px wide; fullscreen overlay always uses four, hides the app header and the filters, and stretches the columns to the bottom (date stays in the overlay header). No countdown line and no lifecycle paragraph above the columns. Queue holds today's slots that are still ahead, soonest first. Seated unpaid extras show a red unpaid block (no check-in) and move to Late after their deadline, same clock as overdue `SCHEDULED`. Slot times via `bakuTimeLabel` (browser TZ ignored). **Check-in** only on today, only on the queue card whose window is open (`endsAt`, +gap if next slot free) → `CHECKED_IN`; the button is absent on later queue cards and everywhere else. `NO_SHOW` stays in Late until today's `dayEndHour`; another date keeps that day's no-shows in Late. No nurse No-show button. Missed rows stay `SCHEDULED` until EOD sweep. Info icon sits under the status chip and opens the doctor order (sites, physio, note). Mine / All stays; a desk login opens **mine**. Staff filter (`GET /api/procedures/desk-staff`) is nurses, bath attendants, massage therapists, and doctors who perform a non-`VISIT-` procedure; lab techs and visit-only doctors stay out.
-4. **`/sanatorium/resources`** — reception **Location day board**: Asia/Baku clocks (**UI labels** via `bakuTimeLabel` / `bakuDateTimeDisplay` — browser TZ ignored); lunch 13–14 shown as muted (not bookable); date + resource/patient filters + horizon (+1h/+3h); per-type `resourceGapMinutes` / `patientRestMinutes` on procedure types (tenant default = create default only); DEMO-WEEK from Randevular (~840 orders). Drag and modal Köçür stay on **this calendar day only** (no day chips; no Köçür/Ləğv et links on bars). A closed clinic day returns `closed: true` and an empty grid. Square click opens the order card (patient, room, code, status, interval, cabin, staff, package vs paid, quota) with modal **Check-in** when Settings → reception matrix check-in is on (Nafta default): blue when window open (same STRICT/SAME_DAY as nurse), red disabled unpaid for `PENDING_PAY`, no button after check-in/done/no-show. A new SKU past that package block's daily cap, or a day without a posted duty line, is 409, not a silent move.
+4. **`/sanatorium/resources`** — reception **Location day board**: Asia/Baku clocks (**UI labels** via `bakuTimeLabel` / `bakuDateTimeDisplay` — browser TZ ignored); lunch 13–14 shown as muted (not bookable); date + resource/patient filters + horizon (+1h/+3h); per-type `resourceGapMinutes` / `patientRestMinutes` on procedure types (tenant default = create default only); DEMO-WEEK from Randevular (~840 orders). Drag and modal Köçür stay on **this calendar day only** (no day chips; no Köçür/Ləğv et links on bars). A closed clinic day returns `closed: true` and an empty grid. Square click opens the order card (patient, room, code, status, interval, cabin, staff, package vs paid, quota) with modal **Check-in** when Settings → reception matrix check-in is on (Nafta default): blue when window open (same STRICT/SAME_DAY as nurse), red disabled unpaid for `PENDING_PAY`, no button after check-in/done/no-show. Platform SuperAdmin also sees green **A check-in** on `SCHEDULED` seated rows → `POST …/admin-plan-check-in` (fact=plan; no day window / no rebase to now; cabin required; past plan end → COMPLETED). Non-SA must not see the button; non-SA POST returns 403. A new SKU past that package block's daily cap, or a day without a posted duty line, is 409, not a silent move.
 5. **`/sanatorium` care-team dot** — assigning the first care doctor turns the episode dot green without reloading the list. The last care doctor cannot be removed (`LAST_CARE_DOCTOR`).
 6. **`/lab-orders`** — first-column dot and status text follow pipeline status (ORDERED red, collected/in progress/result ready yellow, published/completed green, cancelled grey) and update that row after collect/publish without a full reload.
 7. **Hotel folio revenue code** — `/admin/settings` field (default `23` AMBULATOR). Empty setting refuses the folio post with a clear message. Caller `RETAIL` still wins. Pending settlement-hub lines stay on the hub enum.
@@ -135,11 +135,20 @@ Prerequisite: preset `sanatorium_clinical`; hotel guest with medical rate plan c
 4. **`/inpatient`** — admission diagnoses modal (admission/discharge + role).
 5. **Print checkup** — patient print form shows recorded diagnoses.
 6. **`/reports/diagnoses`** (DOCTOR) — date range + source/chapter; table totals episode/visit/admission.
+6a. **`/reports/diagnoses-by-doctor`** — same filters + doctor; rows are doctor × ICD; unknown author shows «—». SCREEN deepen — not a sell lift.
 7. **`/admin/icd-favorites`** — pin a favorite; Sync catalog; retire a code (`active=false`); titles are not editable.
+
+### Procedures / revenue / bonus / country (reports pack)
+
+1. **`/reports/procedures-by-doctor`** — period + procedure/doctor filters; package/extra assigned·completed + extra amount; sort/paging. Keep `/reports/procedures` fulfillment unchanged.
+2. **`/reports/patients-by-country`** — pick month; nights prefer hotel stay when reservation linked (else episode dates); extras = clinic paid out-of-package. Walk-in page nights stay 0.
+3. **`/reports/revenue`** — codes show hotel catalog name when linked; footer grand total under the table.
+4. **`/reports/bonus`** — period filters in the filter bar; empty/loading states; Settings opens a secondary modal (not a naked sheet).
+5. **`/reports/insurance`** — visible on OUTPATIENT preset only; empty state + SCREEN/manual ITS honesty. Sanatorium nav must not list it.
 
 ### Patient assignment ledger (CLI-64)
 
-1. **`/reports/patient-assignments`** — pick patient → one episode; table shows assigned/completed/when/room/amount; unpaid incomplete rows count as assigned only; footer totals; Print opens `/print/patient-assignments/[episodeId]` (same filters). SCREEN — not SHIPPED.
+1. **`/reports/patient-assignments`** — pick patient → one episode; table shows kind/code/name/status/package/assigned/completed/when/room/amount; unpaid incomplete rows count as assigned only; footer totals; Print opens `/print/patient-assignments/[episodeId]` (same filters). SCREEN — not SHIPPED.
 
 ### Diagnostic catalog DB + lab registry (CLI-32)
 
@@ -215,6 +224,14 @@ Prerequisite: org with `platform_workforce` + `industry_clinic`; orchestrator fa
 3. Patient card stay strip **printer** → language dialog → `/print/episode/…?episode=` (stay, anamnesis, complaints, ICD, labs, exam notes, seated procedures). OPEN course still prints (interim note). Results **per-row** print (lab/USM) and Plan **Print schedule** stay separate. Check-up form remains at `/print/checkup/...` (no header button on Results/intake).
 3a. **CLOSED course archive (CLI-25):** Admin → Settings → archive cancelled/no-show **on** (default). Open a checked-out guest (e.g. room 503). Plan lists cancelled procedures with status (not `package_assign_adjust` duplicates) plus completed labs; Print schedule / studies / episode match Plan. Toggle **off** → Plan and those three prints show executed only.
 4. Qualitative analyte (if configured): enter via select; reprint in another language shows translated label.
+
+## Reception nurse day sheets
+
+1. `/reception/nurse-sheets` — pick a date; table lists nurses with sessions and/or a duty-roster home cabin (full list, no pager). Default: **no** checkboxes selected.
+2. Sort by name / home cabin / session count (header arrows). **Select all visible** / **Clear all**; **Print selected** is enabled only for selected nurses with sessions, confirms when printable N>1, opens `/print/reception-day?bundle=staff&ids=…` (one page break per nurse; print header shows home cabin when set).
+3. Row **Print** → one staff sheet (`slice=STAFF`). Row click → modal with that nurse’s sessions for the date → **Print sheet**. Changing the date closes the modal.
+4. Secondary: choose a procedure → **Print procedure sheet** (`slice=PROCEDURE`).
+5. Role without `screen:reception.extra_tickets` cannot open the page or `/print/reception-day`.
 
 ## Extra tickets (Nafta dual-run, HOT-06)
 
@@ -318,7 +335,7 @@ Record result in signoff **Live pool smoke** section. Live smoke ≠ field; stil
 4. **SAN:** Doctor-confirm skipping earlier PROPOSED → **409** FIFO.
 5. **LAB (ops):** Illegal publish/collect/complete status paths refused — **not** live HL7 (CLI-23 External).
 6. **CASH:** Settle deny when visit missing / shift closed; live fiscal KKM refused — **not** NBC live (CLI-24 External).
-7. **PRINT / CAP:** Missing print source / unsupported lang; critical capacity blocks medical-package booking.
+7. **PRINT / CAP:** Missing print source / unsupported lang; critical capacity (slot remaining ≤ criticalPct, or guest-eq mode=`block` at criticalEq) blocks medical-package booking. With default guest-eq **off**, high guest-eq alone must **not** block while slots remain. SatAdmin `/admin/settings` can change thresholds; executive card shows remaining% + bookingAllowed.
 
 ## Procedure TTK → Finance (CLI-47)
 

@@ -47,7 +47,7 @@ describe("stay seat cap gates", () => {
 });
 
 describe("tail-based stay goal (past seats outside horizon do not burn)", () => {
-  it("Aziza: 5 total, 3 in tail, 6 working days → max goal 8; +checkout → 9", () => {
+  it("Aziza: 5 total, 3 in tail, 6 working days → max hard goal 8 (soft checkout ignored)", () => {
     expect(
       maxStayGoalQty({
         assignedQty: 5,
@@ -55,6 +55,7 @@ describe("tail-based stay goal (past seats outside horizon do not burn)", () => 
         stayWorkingDays: 6,
       }),
     ).toBe(8);
+    // Soft checkout must not inflate the package stepper ceiling.
     expect(
       maxStayGoalQty({
         assignedQty: 5,
@@ -62,7 +63,26 @@ describe("tail-based stay goal (past seats outside horizon do not burn)", () => 
         stayWorkingDays: 6,
         checkoutMorningFree: true,
       }),
-    ).toBe(9);
+    ).toBe(8);
+  });
+
+  it("Akhmedova-class: 7 seated in full 7-day tail → hard max stays 7 (not 9)", () => {
+    expect(
+      maxStayGoalQty({
+        assignedQty: 7,
+        seatsInHorizon: 7,
+        stayWorkingDays: 7,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(7);
+    expect(
+      maxStayGoalQty({
+        assignedQty: 7,
+        seatsInHorizon: 5,
+        stayWorkingDays: 6,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(8); // outside 2 + tail 6 — still no soft +1
   });
 
   it("remainingStayAdds is free tail buckets (+ optional checkout)", () => {
@@ -192,7 +212,7 @@ describe("tail-based stay goal (past seats outside horizon do not burn)", () => 
     ).toBe(false);
   });
 
-  it("maxStayGoalQty does not invent soft checkout when stay length is 0", () => {
+  it("maxStayGoalQty does not invent soft checkout (stay 0 or otherwise)", () => {
     expect(
       maxStayGoalQty({
         assignedQty: 0,
@@ -201,6 +221,14 @@ describe("tail-based stay goal (past seats outside horizon do not burn)", () => 
         checkoutMorningFree: true,
       }),
     ).toBe(0);
+    expect(
+      maxStayGoalQty({
+        assignedQty: 4,
+        seatsInHorizon: 4,
+        stayWorkingDays: 4,
+        checkoutMorningFree: true,
+      }),
+    ).toBe(4);
   });
 
   it("canAddOneStaySeat matches remaining ≥ 1 for bath and physio alike", () => {
