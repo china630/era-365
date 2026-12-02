@@ -88,7 +88,18 @@ export function StayDayGrid({
     row.marks.push(mark);
     rows.set(key, row);
   }
-  const list = [...rows.values()];
+  // Stable add order: first mark appearance in plan.marks (matches assign lane addedAt).
+  const firstAt = new Map<string, number>();
+  plan.marks.forEach((mark, index) => {
+    const key = `${mark.procedureCode}:${mark.regimeKey}`;
+    if (!firstAt.has(key)) firstAt.set(key, index);
+  });
+  const list = [...rows.values()].sort((a, b) => {
+    const ia = firstAt.get(a.key) ?? 9999;
+    const ib = firstAt.get(b.key) ?? 9999;
+    if (ia !== ib) return ia - ib;
+    return a.procedureName.localeCompare(b.procedureName);
+  });
   const days = dayColumns?.length ? dayColumns : stayWindowDays(plan);
   if (days.length === 0) {
     return <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{emptyLabel}</p>;

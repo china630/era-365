@@ -21,7 +21,10 @@ import {
   CARE_TEAM_REQUIRED,
   episodeCareTeamDenied,
 } from "@/domain/sanatorium/episode-care-team-gates";
-import { countEpisodeCareDoctors } from "@/domain/sanatorium/episode-care-team.service";
+import {
+  countEpisodeCareDoctors,
+  resolveEpisodePrescriberId,
+} from "@/domain/sanatorium/episode-care-team.service";
 import {
   defaultBathModeFromSettings,
   getSchedulingSettings,
@@ -903,6 +906,8 @@ export async function getPackageAssignSnapshot(
         },
       },
     },
+    // First-created regime first → stay grid row order matches assign lane addedAt.
+    orderBy: [{ createdAt: "asc" }, { scheduledAt: "asc" }],
   });
 
   const counts = new Map<string, { circ: number; consumed: number }>();
@@ -2100,6 +2105,10 @@ export async function assignPackageProcedures(
   let suspended: SuspendedPackageSeat[] = [];
   const nameByCode = new Map<string, string>();
   let seq = 0;
+  const prescribedByPractitionerId = await resolveEpisodePrescriberId(
+    episodeId,
+    opts?.confirmedByUserId,
+  );
   try {
   await dropUnseatedInPackageOrders(
     (
@@ -2158,6 +2167,7 @@ export async function assignPackageProcedures(
           inPackage: true,
           packageQuotaCode: line.quotaCode,
           preferredPractitionerId,
+          prescribedByPractitionerId,
           schedulingMode: pt.openAttendance === true ? "OPEN" : "FIXED",
           patientOrigin: episode.patientOrigin,
           reservationId: episode.reservationId ?? undefined,
@@ -3142,6 +3152,7 @@ export async function cancelFutureScheduledPastEnd(
 /**
  * Seat package rows that stayed PROPOSED because the stay days were full.
  * Only the checkout calendar day, and only until 12:00.
+ * Day-series (naftalan) leftovers are pinned onto endsOn — Saxla never auto-plants there.
  */
 export async function placeProposedOnCheckoutMorning(
   episodeId: string,
@@ -3156,16 +3167,19 @@ export async function placeProposedOnCheckoutMorning(
   });
   const endsOn = episode?.programInstance?.endsOn ?? null;
   if (!endsOn) return { placed: 0, misses: [] };
+  const checkoutYmd = bakuDateKey(endsOn);
   const orders = await prisma.procedureOrder.findMany({
     where: { clinicalEpisodeId: episodeId, status: "PROPOSED", inPackage: true },
     select: {
       id: true,
       procedureCode: true,
+      procedureName: true,
       procedureType: { select: { openAttendance: true } },
     },
   });
   const openOrders = orders.filter((row) => row.procedureType?.openAttendance === true);
-  const cabinIds = orders.filter((row) => row.procedureType?.openAttendance !== true).map((row) => row.id);
+  const cabinOrders = orders.filter((row) => row.procedureType?.openAttendance !== true);
+  const cabinIds = cabinOrders.map((row) => row.id);
   const { compactOpenRegimeQueues } = await import("@/domain/procedure/open-attendance");
   const { placeConfirmedProcedures } = await import("@/lib/treatment-planner.service");
   let placed = 0;
@@ -3187,17 +3201,24 @@ export async function placeProposedOnCheckoutMorning(
     );
   }
   if (cabinIds.length === 0) return { placed, misses };
+  const pinYmdByOrderId: Record<string, string> = {};
+  for (const row of cabinOrders) {
+    // Day-series and FIXED leftovers: force the checkout civil day (ask-only bucket).
+    pinYmdByOrderId[row.id] = checkoutYmd;
+  }
   try {
     const placement = await placeConfirmedProcedures(cabinIds, {
       confirmedByUserId,
       scheduleBefore: endsOn,
       checkoutMorning: true,
+      pinYmdByOrderId,
+      pinStrict: true,
       deadlineMs: Date.now() + PLACE_CONFIRMED_BUDGET_MS,
     });
     placed += placement.placed;
     misses.push(
       ...placement.failures.map((row) => ({
-        ymd: row.ymd ?? "",
+        ymd: row.ymd ?? checkoutYmd,
         procedureCode: row.procedureCode,
         procedureName: row.procedureName,
         reason: row.reason,

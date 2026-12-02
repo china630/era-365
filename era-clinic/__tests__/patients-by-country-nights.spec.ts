@@ -1,4 +1,5 @@
 import {
+  hotelDateToYmd,
   nightsFromStayWindow,
   nightsInsideMonth,
 } from "@/domain/reports/patients-by-country.service";
@@ -13,10 +14,30 @@ describe("nightsInsideMonth", () => {
   });
 });
 
+describe("hotelDateToYmd", () => {
+  it("accepts plain YMD and hotel toISOString payloads in Asia/Baku", () => {
+    expect(hotelDateToYmd("2026-09-28")).toBe("2026-09-28");
+    // 08:00Z = 12:00 Baku same calendar day (hotel noon convention).
+    expect(hotelDateToYmd("2026-09-28T08:00:00.000Z")).toBe("2026-09-28");
+    expect(hotelDateToYmd("")).toBeNull();
+    expect(hotelDateToYmd("not-a-date")).toBeNull();
+  });
+});
+
 describe("nightsFromStayWindow", () => {
   it("uses hotel check-in inclusive / check-out exclusive YMD", () => {
     expect(nightsFromStayWindow("2026-09-28", "2026-10-03", "2026-09")).toBe(3);
     expect(nightsFromStayWindow("2026-09-28", "2026-10-03", "2026-10")).toBe(2);
+  });
+
+  it("accepts hotel ISO timestamps without throwing", () => {
+    expect(
+      nightsFromStayWindow(
+        "2026-09-28T08:00:00.000Z",
+        "2026-10-03T08:00:00.000Z",
+        "2026-09",
+      ),
+    ).toBe(3);
   });
 
   it("prefers hotel window over a shorter episode span when compared side-by-side", () => {

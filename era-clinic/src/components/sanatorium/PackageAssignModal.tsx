@@ -128,6 +128,8 @@ export type PackageAssignedAgg = {
   regimeKey?: string;
   doneQty?: number;
   movableOrderIds?: string[];
+  /** Earliest session of this regime — lane sort (matches stay grid createdAt). */
+  addedAt?: string;
 };
 
 type PoolEligibleSku = { code: string; name: string };
@@ -2803,12 +2805,11 @@ export function PackageAssignModal({
                 </button>
               </div>
             );
+            // Same order as stay grid: first added (assigned.addedAt), then name.
             lanes.sort((a, b) => {
-              const ya =
-                stayPlan.marks.find((m) => m.procedureCode === a.code)?.ymd ?? "9999";
-              const yb =
-                stayPlan.marks.find((m) => m.procedureCode === b.code)?.ymd ?? "9999";
-              if (ya !== yb) return ya.localeCompare(yb);
+              const ta = a.assigned?.addedAt ?? "9999";
+              const tb = b.assigned?.addedAt ?? "9999";
+              if (ta !== tb) return ta.localeCompare(tb);
               return a.name.localeCompare(b.name) || a.regimeKey.localeCompare(b.regimeKey);
             });
             return (

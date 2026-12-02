@@ -1,11 +1,13 @@
 /**
  * Pure helpers mirroring doctor-fulfillment aggregation rules
- * (unknown doctor → «—»; package vs extra buckets).
+ * (prescribed_by → else episode care doctor → «—»; package vs extra buckets).
  */
 
 type OrderLike = {
   prescribedByPractitionerId: string | null;
   doctorName: string | null;
+  careDoctorId?: string | null;
+  careDoctorName?: string | null;
   procedureCode: string;
   procedureName: string;
   inPackage: boolean;
@@ -26,7 +28,7 @@ const ASSIGNED = new Set([
   "UNPAID_MISSED",
 ]);
 
-function aggregateDoctorFulfillment(orders: OrderLike[]) {
+function aggregateDoctorFulfillment(orders: OrderLike[], filterDoctorId?: string) {
   const byKey = new Map<
     string,
     {
@@ -43,8 +45,10 @@ function aggregateDoctorFulfillment(orders: OrderLike[]) {
   >();
 
   for (const order of orders) {
-    const doctorId = order.prescribedByPractitionerId;
-    const doctorName = order.doctorName?.trim() || "—";
+    const doctorId = order.prescribedByPractitionerId ?? order.careDoctorId ?? null;
+    if (filterDoctorId && doctorId !== filterDoctorId) continue;
+    const doctorName =
+      order.doctorName?.trim() || order.careDoctorName?.trim() || "—";
     const mapKey = `${doctorId ?? ""}::${order.procedureCode}`;
     const row = byKey.get(mapKey) ?? {
       doctorId,
@@ -77,11 +81,13 @@ function aggregateDoctorFulfillment(orders: OrderLike[]) {
 }
 
 describe("doctor-fulfillment aggregate", () => {
-  it("buckets unknown doctor as — and separates package vs extra", () => {
+  it("falls back to episode care doctor when prescribed_by is null", () => {
     const rows = aggregateDoctorFulfillment([
       {
         prescribedByPractitionerId: null,
         doctorName: null,
+        careDoctorId: "care-1",
+        careDoctorName: "Dr Care",
         procedureCode: "P1",
         procedureName: "Massage",
         inPackage: true,
@@ -104,11 +110,30 @@ describe("doctor-fulfillment aggregate", () => {
         completedInRange: true,
       },
     ]);
-    const unknown = rows.find((r) => r.doctorId == null);
+    const care = rows.find((r) => r.doctorId === "care-1");
     const known = rows.find((r) => r.doctorId === "doc-1");
-    expect(unknown?.doctorName).toBe("—");
-    expect(unknown?.packageAssigned).toBe(2);
+    expect(care?.doctorName).toBe("Dr Care");
+    expect(care?.packageAssigned).toBe(2);
     expect(known?.extraCompleted).toBe(1);
     expect(known?.extraAmount).toBe(40);
+  });
+
+  it("keeps — only when neither prescribed_by nor care doctor exist", () => {
+    const rows = aggregateDoctorFulfillment([
+      {
+        prescribedByPractitionerId: null,
+        doctorName: null,
+        procedureCode: "P1",
+        procedureName: "Massage",
+        inPackage: true,
+        status: "SCHEDULED",
+        quantity: 1,
+        amountNet: 0,
+        scheduledInRange: true,
+        completedInRange: false,
+      },
+    ]);
+    expect(rows[0]?.doctorId).toBeNull();
+    expect(rows[0]?.doctorName).toBe("—");
   });
 });

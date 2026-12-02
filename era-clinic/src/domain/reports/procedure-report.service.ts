@@ -84,7 +84,7 @@ export async function runProcedureReport(input: ProcedureReportInput) {
     ];
     const orders = await prisma.procedureOrder.findMany({
       where: {
-        ...(doctorId ? { prescribedByPractitionerId: doctorId } : {}),
+        // Doctor filter applied after care-team fallback (same as doctor-*).
         ...(procedureQ ? { procedureCode: procedureQ } : {}),
         OR: [
           {
@@ -106,6 +106,16 @@ export async function runProcedureReport(input: ProcedureReportInput) {
         quantity: true,
         scheduledAt: true,
         completedAt: true,
+        prescribedByPractitionerId: true,
+        clinicalEpisode: {
+          select: {
+            careDoctors: {
+              orderBy: { assignedAt: "asc" },
+              take: 1,
+              select: { practitionerId: true },
+            },
+          },
+        },
       },
     });
 
@@ -123,6 +133,9 @@ export async function runProcedureReport(input: ProcedureReportInput) {
     >();
 
     for (const order of orders) {
+      const careId = order.clinicalEpisode?.careDoctors?.[0]?.practitionerId ?? null;
+      const effectiveDoctorId = order.prescribedByPractitionerId ?? careId;
+      if (doctorId && effectiveDoctorId !== doctorId) continue;
       const row = byCode.get(order.procedureCode) ?? {
         code: order.procedureCode,
         name: order.procedureName,
@@ -191,7 +204,8 @@ export async function runProcedureReport(input: ProcedureReportInput) {
     ];
     const orders = await prisma.procedureOrder.findMany({
       where: {
-        ...(doctorId ? { prescribedByPractitionerId: doctorId } : {}),
+        // Doctor filter applied after care-team fallback (package rows often
+        // have prescribed_by null while EpisodeCareDoctor is set).
         ...(procedureQ ? { procedureCode: procedureQ } : {}),
         OR: [
           {
@@ -215,6 +229,18 @@ export async function runProcedureReport(input: ProcedureReportInput) {
         completedAt: true,
         prescribedByPractitionerId: true,
         prescribedByPractitioner: { select: { fullName: true, code: true } },
+        clinicalEpisode: {
+          select: {
+            careDoctors: {
+              orderBy: { assignedAt: "asc" },
+              take: 1,
+              select: {
+                practitionerId: true,
+                practitioner: { select: { fullName: true, code: true } },
+              },
+            },
+          },
+        },
       },
     });
 
@@ -234,10 +260,15 @@ export async function runProcedureReport(input: ProcedureReportInput) {
     >();
 
     for (const order of orders) {
-      const doctorKey = order.prescribedByPractitionerId ?? "";
+      const care = order.clinicalEpisode?.careDoctors?.[0];
+      const doctorKey =
+        order.prescribedByPractitionerId ?? care?.practitionerId ?? "";
+      if (doctorId && doctorKey !== doctorId) continue;
       const doctorName =
         order.prescribedByPractitioner?.fullName?.trim() ||
         order.prescribedByPractitioner?.code ||
+        care?.practitioner?.fullName?.trim() ||
+        care?.practitioner?.code ||
         "—";
       const mapKey = `${doctorKey}::${order.procedureCode}`;
       const row = byKey.get(mapKey) ?? {
@@ -325,7 +356,7 @@ export async function runProcedureReport(input: ProcedureReportInput) {
 
     const orders = await prisma.procedureOrder.findMany({
       where: {
-        ...(doctorId ? { prescribedByPractitionerId: doctorId } : {}),
+        // Doctor filter applied after care-team fallback (same as doctor-fulfillment).
         scheduledAt: { gte: start, lt: end },
         status: { in: [...statuses] },
         ...(procedureQ ? { procedureCode: procedureQ } : {}),
@@ -346,33 +377,54 @@ export async function runProcedureReport(input: ProcedureReportInput) {
         amountNet: true,
         patientOrigin: true,
         quantity: true,
+        prescribedByPractitionerId: true,
         prescribedByPractitioner: { select: { fullName: true } },
+        clinicalEpisode: {
+          select: {
+            careDoctors: {
+              orderBy: { assignedAt: "asc" },
+              take: 1,
+              select: {
+                practitionerId: true,
+                practitioner: { select: { fullName: true } },
+              },
+            },
+          },
+        },
       },
       orderBy: { scheduledAt: "asc" },
     });
 
-    const items = orders.map((o) => {
-      const paidFlag = o.amountNet.toNumber() > 0;
-      const status =
-        o.status === "NO_SHOW"
-          ? "NO_SHOW"
-          : o.status === "CANCELLED"
-            ? "CANCELLED"
-            : o.status === "COMPLETED"
-              ? "COMPLETED"
-              : "PENDING";
+    const items = orders
+      .map((o) => {
+        const care = o.clinicalEpisode?.careDoctors?.[0];
+        const effectiveDoctorId = o.prescribedByPractitionerId ?? care?.practitionerId ?? null;
+        if (doctorId && effectiveDoctorId !== doctorId) return null;
+        const paidFlag = o.amountNet.toNumber() > 0;
+        const status =
+          o.status === "NO_SHOW"
+            ? "NO_SHOW"
+            : o.status === "CANCELLED"
+              ? "CANCELLED"
+              : o.status === "COMPLETED"
+                ? "COMPLETED"
+                : "PENDING";
 
-      return {
-        procedure: { code: o.procedureCode, name: o.procedureName },
-        procedureDate: o.scheduledAt.toISOString(),
-        status,
-        paid: paidFlag ? "paid" : "free",
-        origin: o.patientOrigin,
-        quantity: o.quantity,
-        totalAmount: o.amountNet.toNumber(),
-        doctorName: o.prescribedByPractitioner?.fullName ?? "",
-      };
-    });
+        return {
+          procedure: { code: o.procedureCode, name: o.procedureName },
+          procedureDate: o.scheduledAt.toISOString(),
+          status,
+          paid: paidFlag ? "paid" : "free",
+          origin: o.patientOrigin,
+          quantity: o.quantity,
+          totalAmount: o.amountNet.toNumber(),
+          doctorName:
+            o.prescribedByPractitioner?.fullName?.trim() ||
+            care?.practitioner?.fullName?.trim() ||
+            "",
+        };
+      })
+      .filter((row): row is NonNullable<typeof row> => row != null);
 
     return { view, items };
   }

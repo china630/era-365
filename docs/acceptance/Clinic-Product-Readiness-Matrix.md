@@ -5,7 +5,13 @@
 **Not the same as** [`Clinic-Implementation-Matrix.md`](./Clinic-Implementation-Matrix.md) (= Scaffold BE / AC only).  
 **Not** [`READINESS_MATRIX.md`](../READINESS_MATRIX.md) (engineering API/DELIVERY %).
 
+**Closeout (2026-12-02 evening CLI-57/58 checkout hold + pause rhythm + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57/58 SCREEN deepen (checkout Place hold + held-extras `pinStrict` + pause/gap rhythm + lane/grid order + ask/UAT copy) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡 (worst of Gate ✅, BE ✅, UI 🟡, Demo 🟡, Pilot open → `mvp`). `clinic.yaml` `mvp` / `pilot_ready: false` untouched. Needs clinic image. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-02 home `/` layout honesty + CLI-68 strip + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-29 SHIPPED deepen (live OPEN-episode labs/diagnostics/visits; LabOrder `episode` scope; period totals ex-CANCELLED; PENDING_PAY; overdue 100+; money≠live legend); CLI-17 money copy honesty; CLI-68 SCREEN deepen (6-KPI owner strip; LTV/XLSX still deferred) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. UAT-SMOKE home belts. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-02 reception nurse-sheets board + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. `/reception/nurse-sheets` day board (home cabin on board + print header, sort, checkboxes, print selected only with sessions + session modal); print stays `/print/reception-day` AuthZ. CLI-12 SCREEN deepen — **do not** lift Demo/Pilot/sell. Rollup stays 🟡 (worst of Gate ✅, BE ✅, UI 🟡, Demo 🟡, Pilot open → `mvp`). `clinic.yaml` `mvp` / `pilot_ready: false` untouched. Needs clinic image. UAT-SMOKE «Reception nurse day sheets». `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-02 reports harden CLI-56/53/63 + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Hotel ISO→Baku YMD (was 500); care-doctor fallback on fulfillment/doctor pivots/paid-punches + shared Saxla/diagnostics stamp — CLI-53/56/63 stay **SCREEN** — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-02 clinic reports R0–R6 + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Report chrome deepen; doctor pivots (DOCTOR self-scope on diagnoses-by-doctor); hotel-truth country nights; revenue BE `name`/`label` + footer total (no admin-only catalog fetch); assignment status/inPackage; bonus UX; insurance OUTPATIENT honesty. CLI-53/56/63/64/INS stay **SCREEN** — not SHOW / not SHIPPED; CLI-42 base stays SHIPPED, by-doctor pivot UAT open. Rollup stays 🟡 (worst of Gate ✅, BE ✅, UI 🟡, Demo 🟡, Pilot open → `mvp`). `clinic.yaml` untouched. UAT-SMOKE reports pack. `era-readiness-matrix` N/A (no consumer API level flip).
 
@@ -343,7 +349,7 @@
 
 | Surface | Path | Level |
 |---------|------|-------|
-| Ops home / appointments / nurse | `/, /appointments, /nurse, /check-in` | 🟡 (CLI-26 Late + day list/print `/print/nurse-day`; queue=plan / in-cabin=actual clock; cabin busy i18n on nurse + CODE `/check-in`; **2026-12-02** CLI-27 executive capacity shows remaining% + bookingAllowed (guest-eq secondary; mode default off); SatAdmin capacity knobs; **2026-12-01** SA History on nurse info → procedure journal; 2026-10-30 `from`/`to` range, no Həkim, range-neutral KPI copy; analyses and diagnostics are separate home tiles — does not lift Demo/Pilot) |
+| Ops home / appointments / nurse | `/, /appointments, /nurse, /check-in` | 🟡 (CLI-26 Late + day list/print `/print/nurse-day`; **2026-12-02** home live vs period belts + OPEN-episode labs/visits + PENDING_PAY + overdue 100+ + owner 6-KPI strip + executive paid-AZN honesty; CLI-27 capacity remaining%; SatAdmin knobs; SA History on nurse info; analyses/diagnostics tiles — does not lift Demo/Pilot) |
 | Resource day matrix | `/sanatorium/resources` | 🟡 SCREEN (CLI-26: modal Check-in when `receptionProcedureCheckIn`; busy cabin toast; no bar Köçür/Ləğv et; **2026-12-01** SA History → procedure journal; UAT §4 punched path deepen — not Demo lift) |
 | Patient registry (P-codes, Ad/Soyad/Ata; Open-course badge; room/package on `/sanatorium`) | `/patients` | 🟡 SCREEN (wave UX landed; field UAT open) |
 | Nurse / lab monthly rotation | `/sanatorium/nurse-roster` | ✅ SCREEN (CLI-38 + CLI-38b: dual view + day override + home cabin; Approve/Save home-pair-first + in-pass reseat + miss toast + `roster_reseat` audit) |
@@ -363,7 +369,7 @@
 | Waitlist (CLI-67) | `/appointments` panel + `/admin/waitlist` | 🟡 SCREEN (auto-offer deferred — not SHOW) |
 | Visit exam CPOE + print (CLI-10) | `/visits/[id]` CPOE; `/patients/[id]` exam notes; `/print/visit-exam/[id]` | ✅ SHOW (UAT-SMOKE punched; FHIR/whole-visit debt) |
 | МКБ отчёт | `/reports/diagnoses` + `/reports/diagnoses-by-doctor` | 🟡 (Fəsil `CatalogField`; by-doctor pivot SCREEN deepen — not SHOW) |
-| Пациенты по странам | `/reports/patients-by-country` + walk-in | 🟡 SCREEN (CLI-56; hotel stay nights when reservation linked; UAT open) |
+| Пациенты по странам | `/reports/patients-by-country` + walk-in | 🟡 SCREEN (CLI-56; hotel stay nights when reservation linked; ISO→Baku YMD harden 2026-12-02; UAT open) |
 | ICD favorites admin | `/admin/icd-favorites` | 🟡 |
 | SatAdmin catalogs | `/admin/*` | 🟡 (**2026-12-02** `/admin/settings` CLI-27 capacity thresholds + guest-eq mode; deepen only — not SHOW) |
 | LIS connectors + labels (CLI-23) | `/admin/lis-connectors` (+ device/codeMap; Applied/Pending/Error; pin/channel; SA releases); templates/labels; agent `0.4.0` Analizlər≈web + autopipeline + operator update | 🟡 SCREEN (0.4 update + prior 0.3; UAT-UPDATE + UAT-APP-V0.3 field open — not SHOW / not Demo lift) |
@@ -375,8 +381,8 @@
 | Extra tickets (Nafta dual-run) | `/reception/extra-tickets` + `/print/extra-ticket/[ticketId]` | ✅ SHOW (procedures + unpaid labs/visits Pay desk; only `OPEN` episodes — checked-out hidden in every scope; kind badge + title search; scope due by default keeps today's already-paid rows (amber, same as hotel in-house) with Appointment and Payment columns; overdue/noshow/issued/all with a kit `DatePicker` range; HOT-06 extension write still HEADLESS; not SHIPPED) |
 | Local staff password (CLI-WF-PWD-01) | `/account/password` | 🟡 SCREEN (UAT listed; not SHOW / not GA) |
 | Doctor first-day confirm (CLI-52 / Wave C) | `/sanatorium` + card proposed; `/admin/settings` scheduling mode | 🟡 SCREEN (no Confirm all; FIFO kept; UAT open; not SHIPPED) |
-| Doctor bonus extras (CLI-53 / Wave D) | `/reports/procedures` + `/reports/procedures-by-doctor`; `/reports/bonus` | 🟡 SCREEN (R0 chrome; doctor×SKU pivot; bonus filters/empty; settings secondary; UAT open; not SHIPPED) |
-| Paid revenue by code (CLI-63) | `/reports/revenue` | 🟡 SCREEN (BE hotel catalog `name`/`label` fail-soft + footer grand total; UAT open; not SHIPPED) |
+| Doctor bonus extras (CLI-53 / Wave D) | `/reports/procedures` + `/reports/procedures-by-doctor`; `/reports/bonus` | 🟡 SCREEN (R0 chrome; doctor×SKU pivot; care-doctor fallback on fulfillment/lines when prescribed_by null + shared Saxla/diagnostics stamp; bonus filters/empty; settings secondary; UAT open; not SHIPPED) |
+| Paid revenue by code (CLI-63) | `/reports/revenue` + `/reports/paid-punches` | 🟡 SCREEN (BE hotel catalog `name`/`label` fail-soft + footer grand total; paid-punches doctor care-doctor fallback; UAT open; not SHIPPED) |
 | Patient assignment ledger (CLI-64) | `/reports/patient-assignments` + print | 🟡 SCREEN (status/inPackage columns + R0 chrome; UAT open — not SHOW / not Pilot) |
 | One stay two episodes (CLI-54 / Wave E) | `/sanatorium` multi-row same room | 🟡 SCREEN (same surname stays two rows; 1-click select / 2-click open Guest; nationality code, first doctor, hotel checkout; UAT open; not SHIPPED) |
 | Episode as care course (CLI-55) | `/patients/[id]` one course: Personal + Course boxes; other courses on `/patients` | 🟡 SCREEN (built; in-house room change and stay-product room write the door on open episodes; UAT open — not SHOW / not Pilot) |
