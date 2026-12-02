@@ -128,6 +128,8 @@ export type PackageAssignedAgg = {
   regimeKey?: string;
   doneQty?: number;
   movableOrderIds?: string[];
+  /** Earliest session of this regime — lane sort (matches stay grid createdAt). */
+  addedAt?: string;
 };
 
 type PoolEligibleSku = { code: string; name: string };
