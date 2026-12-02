@@ -4,6 +4,8 @@
 **Not readiness:** for sell/show/UI use [`Clinic-Product-Readiness-Matrix.md`](./Clinic-Product-Readiness-Matrix.md)  
 **Coverage facts:** [`COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md)
 
+**Closeout (2026-12-02 CLI-23 connector `0.2.1` PIN/pause):** No new Scaffold ✅. CLI-23 stays **API**/External residual (Go app bcrypt `servicePin` + pause confirm/banner; field analyzer UAT still open — not Scaffold ✅). AC-CLI-LAB stays ✅ ops-only. Gate/Pilot unchanged. `clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-02 stay-seat stepper double-dip):** No new Scaffold ✅. AC-CLI-ASSIGN stays 🟡. Unsaved package goal + unpaid extras share free tail (`remainingStayAddsWithDraft`); unified `+` / `extraPlus` / leftover gate on room left (not extras-only vs marks). Unit `stay-seat-usage` double-dip case; ADR assign-modal + UAT §6d. No field UAT — not Scaffold ✅. Gate/Pilot unchanged. `clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-02 stay-seat tail + checkout ask + second-pass):** No new Scaffold ✅. AC-CLI-ASSIGN stays 🟡. Inclusive checkout−1 in `stay-seat-cap`; OPEN+FIXED free day-buckets in tail (past outside tail do not burn; **PROPOSED** does not occupy); stepper `maxStayGoalQty` / `remainingStayAdds` (+ soft checkout morning); Saxla/extras/replace preflight `includeCheckoutMorning`; openForm/catalog/addDraft refuse free=0; ADR assign-modal + UAT §6d; units stay-seat-cap / stay-seat-usage. No field UAT — not Scaffold ✅. Gate/Pilot unchanged. `clinic.yaml` untouched. Staging clinic image `e70a812` (PR #501). `era-readiness-matrix` N/A.
@@ -359,7 +361,7 @@ Do not call this table «product readiness».
 
 | AC | Residual | Severity | Status |
 |----|----------|----------|--------|
-| AC-CLI-LAB / CLI-23 | HL7 / LIS connector (live analyzers) | External ⏸ | Scope-cut (like Hotel HOT-02) — not AC-CLI-LAB ops. **2026-12-01:** device API + admin SCREEN + S8 catalog exist (COVERAGE **API**); live analyzer / Go field UAT still open — stays External, not Scaffold ✅ |
+| AC-CLI-LAB / CLI-23 | HL7 / LIS connector (live analyzers) | External ⏸ | Scope-cut (like Hotel HOT-02) — not AC-CLI-LAB ops. **2026-12-01:** device API + admin SCREEN + S8 catalog (COVERAGE **API**); **2026-12-02:** agent `0.2.1` bcrypt PIN + pause confirm — still live analyzer / field UAT open — External, not Scaffold ✅ |
 | AC-CLI-CASH / CLI-24 | Live fiscal KKM | External ⏸ | Scope-cut — not AC-CLI-CASH settle/ops |
 | Pilot lab / field | UAT signoff / customer | Out of BE plan | Owned by UI/lab plan |
 | AC-CLI-TENANT | Live SHARED pool + field isolation UAT | Out of BE rollup | Wave 5 lab + Wave 9 live-smoke + Wave 10 cron discover; Scaffold ✅ still needs field pass |

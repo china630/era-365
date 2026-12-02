@@ -5,6 +5,8 @@
 **Not the same as** [`Clinic-Implementation-Matrix.md`](./Clinic-Implementation-Matrix.md) (= Scaffold BE / AC only).  
 **Not** [`READINESS_MATRIX.md`](../READINESS_MATRIX.md) (engineering API/DELIVERY %).
 
+**Closeout (2026-12-02 CLI-23 connector `0.2.1` PIN/pause):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Connector OpsUI deepen (bcrypt PIN + pause confirm) — **do not** lift Demo/Pilot/sell; CLI-23 stays API/SCREEN not SHOW. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-02 stay-seat stepper double-dip):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 SCREEN deepen (unsaved package + extras share free tail; no stepper double-dip) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. UAT-SMOKE §6d. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-02 stay-seat tail + checkout ask + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 SCREEN deepen (free days in stay tail; inclusive checkout−1; PROPOSED not in occupancy; soft checkout morning on Saxla) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Staging clinic image `e70a812` (PR #501). UAT-SMOKE §6d. `era-readiness-matrix` N/A.
@@ -332,7 +334,7 @@
 | Пациенты по странам | `/reports/patients-by-country` | 🟡 SCREEN (CLI-56; UAT open) |
 | ICD favorites admin | `/admin/icd-favorites` | 🟡 |
 | SatAdmin catalogs | `/admin/*` | 🟡 |
-| LIS connectors + labels (CLI-23) | `/admin/lis-connectors`; `/admin/lis-connectors/templates`; `/admin/lis-label-templates` | 🟡 SCREEN (device API + S8 catalog; live analyzer UAT open — not SHOW / not Demo lift) |
+| LIS connectors + labels (CLI-23) | `/admin/lis-connectors`; `/admin/lis-connectors/templates`; `/admin/lis-label-templates`; agent app `0.2.1` (PIN/pause) | 🟡 SCREEN (device API + S8 + agent deepen; live analyzer UAT open — not SHOW / not Demo lift) |
 | Working hours (CLI-59) | `/admin/working-hours` Schedule / Day calendar / Peaks | 🟡 SCREEN (settings permission loads schedule/calendar/peaks with load-error banners; SA-only bulk recalc/reseat; calendar + peaks do not reseat; a clinic day is the week template plus a manual override, not the country calendar; UAT open; not SHOW) |
 | Cashier | `/cashier` | 🟡 |
 | Print | `/print/*` | 🟡 — procedure, episode, and checkup dates render `дд.мм.гггг`. Guest procedure sheet can repeat name and note in `procedurePrintExtraLang` (lighter line; off by default). Lab/USM blanks: modality signer, then result author; one **Tarix** (issue date; draw date is not printed); a dash result has no norm on the blank or the order screen; **lab** blank omits empty/dash/echo rows and renumbers 1…N (not USM). Assigned studies list is `/print/studies`. Plan print and + sit on the day-chip row. Package start, practitioner dates, and same-day-until are `DatePicker` |
