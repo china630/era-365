@@ -3,7 +3,7 @@ import { z } from "zod";
 /** Device token prefix for ERA Lab Connector (mirrors attendance `att_`). */
 export const LIS_CONNECTOR_TOKEN_PREFIX = "lisc_";
 
-export const lisConnectorStatusSchema = z.enum(["PENDING", "ACTIVE", "REVOKED"]);
+export const lisConnectorStatusSchema = z.enum(["PENDING", "ACTIVE", "REVOKED", "REJECTED"]);
 export type LisConnectorStatus = z.infer<typeof lisConnectorStatusSchema>;
 
 export const lisSendModeSchema = z.enum([
@@ -13,6 +13,109 @@ export const lisSendModeSchema = z.enum([
   "AUTO_PUBLISH",
 ]);
 export type LisSendMode = z.infer<typeof lisSendModeSchema>;
+
+/** Desktop self-registration (session auth, not machine token). Idempotent per (org, installId). */
+export const lisConnectorRegisterRequestSchema = z.object({
+  installId: z.string().trim().min(8).max(128),
+  machineFingerprint: z.string().trim().min(16).max(128),
+  hostname: z.string().trim().min(1).max(128),
+  appVersion: z.string().trim().min(1).max(64),
+});
+export type LisConnectorRegisterRequest = z.infer<typeof lisConnectorRegisterRequestSchema>;
+
+export const lisConnectorRegisterResponseSchema = z.object({
+  connectorId: z.string().min(1),
+  status: lisConnectorStatusSchema,
+  statusReason: z.string().nullish(),
+});
+export type LisConnectorRegisterResponse = z.infer<typeof lisConnectorRegisterResponseSchema>;
+
+/** `GET /api/lis/connectors/me?installId=` — `token` is present exactly once (first read after approval). */
+export const lisConnectorMeResponseSchema = z.object({
+  connectorId: z.string().min(1),
+  status: lisConnectorStatusSchema,
+  statusReason: z.string().nullish(),
+  hostname: z.string().nullish(),
+  approvedAt: z.string().nullish(),
+  token: z.string().startsWith(LIS_CONNECTOR_TOKEN_PREFIX).optional(),
+});
+export type LisConnectorMeResponse = z.infer<typeof lisConnectorMeResponseSchema>;
+
+/** Admin approve body. Never returns a token; the agent claims it through `/me`. */
+export const lisConnectorApproveBodySchema = z.object({
+  name: z.string().trim().min(2).max(80).optional(),
+  sendMode: lisSendModeSchema.optional(),
+  listeners: z
+    .array(
+      z.object({
+        name: z.string().min(1).max(80),
+        device: z.string().optional(),
+        transport: z.string().optional(),
+        addr: z.string().optional(),
+        allow: z.array(z.string()).optional(),
+        ack: z.string().optional(),
+        encoding: z.string().optional(),
+        framer: z.string().optional(),
+        sendMode: lisSendModeSchema.optional(),
+      }),
+    )
+    .max(40)
+    .optional(),
+});
+export type LisConnectorApproveBody = z.infer<typeof lisConnectorApproveBodySchema>;
+
+export const lisConnectorRejectBodySchema = z.object({
+  reason: z.string().trim().min(1).max(500),
+});
+export type LisConnectorRejectBody = z.infer<typeof lisConnectorRejectBodySchema>;
+
+export const lisConnectorRevokeBodySchema = z.object({
+  reason: z.string().trim().max(500).optional(),
+});
+export type LisConnectorRevokeBody = z.infer<typeof lisConnectorRevokeBodySchema>;
+
+/** `POST /api/lis/code-maps` — upsert one map row from the desktop app (session auth). */
+export const lisCodeMapUpsertBodySchema = z
+  .object({
+    deviceId: z.string().min(1).optional(),
+    listenerName: z.string().min(1).max(80).optional(),
+    /** Optional: disambiguates `listenerName` across connectors of the same org. */
+    installId: z.string().trim().min(8).max(128).optional(),
+    deviceCode: z.string().trim().min(1).max(64),
+    analyteCode: z.string().trim().min(1).max(64),
+    serviceCode: z.string().trim().max(64).nullable().optional(),
+    unitFactor: z.number().finite().nullable().optional(),
+    unitOffset: z.number().finite().nullable().optional(),
+    orderable: z.boolean().optional(),
+  })
+  .refine((v) => Boolean(v.deviceId || v.listenerName), {
+    message: "deviceId or listenerName required",
+    path: ["deviceId"],
+  });
+export type LisCodeMapUpsertBody = z.infer<typeof lisCodeMapUpsertBodySchema>;
+
+/** `GET /api/lis/labs` — read-only list of the org's connectors; no secrets. */
+export const lisLabsResponseSchema = z.object({
+  labs: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      status: lisConnectorStatusSchema,
+      hostname: z.string().nullish(),
+      lastSeenAt: z.string().nullish(),
+      deviceCount: z.number().int().nonnegative(),
+    }),
+  ),
+});
+export type LisLabsResponse = z.infer<typeof lisLabsResponseSchema>;
+
+/** Optional provenance on `POST /api/lab-orders/:id/results` for the connector staff channel. */
+export const lisStaffResultSourceSchema = z.object({
+  kind: z.literal("LIS"),
+  deviceName: z.string().max(120).optional(),
+  packetSha256: z.string().max(128).optional(),
+});
+export type LisStaffResultSource = z.infer<typeof lisStaffResultSourceSchema>;
 
 export const lisPrintJobStatusSchema = z.enum([
   "QUEUED",
@@ -112,6 +215,14 @@ export const lisConfigSchema = z.object({
       name: z.string(),
     })
     .optional(),
+  policy: z
+    .object({
+      unmatchedAutoArchiveDays: z.number().int().min(1).max(365),
+      unmatchedRetentionDays: z.number().int().min(1).max(365),
+      highlightHours: z.number().int().min(1).max(720),
+    })
+    .partial()
+    .optional(),
 });
 export type LisConfig = z.infer<typeof lisConfigSchema>;
 
@@ -210,6 +321,8 @@ export const lisResultLineSchema = z.object({
   refMax: z.string().optional(),
   flag: z.string().optional(),
   deviceFlags: z.array(z.string()).default([]),
+  /** When true, `value` is already in ERA catalog units (agent converted). */
+  unitConverted: z.boolean().optional(),
 });
 
 export const lisResultSetRequestSchema = z.object({
@@ -254,8 +367,90 @@ export const lisResultSetRequestSchema = z.object({
       includeRaw: z.boolean().default(false),
     })
     .optional(),
+  /** Result-set level device alarms (e.g. Mythic `ALARMS;R1;`). */
+  deviceAlarms: z.array(z.string()).default([]),
+  /** Optional explicit lab order for staff `device-results` channel. */
+  labOrderId: z.string().optional(),
 });
 export type LisResultSetRequest = z.infer<typeof lisResultSetRequestSchema>;
+
+export const lisDeviceResultsResponseSchema = z.object({
+  state: lisResultSetStateSchema,
+  labOrderId: z.string().nullish(),
+  orderStatus: z.string().nullish(),
+  appliedCodes: z.array(z.string()).default([]),
+  storedCodes: z.array(z.string()).default([]),
+  unrecognizedCodes: z.array(z.string()).default([]),
+  publish: z.object({
+    done: z.boolean(),
+    reasons: z.array(z.string()).default([]),
+  }),
+  hasCritical: z.boolean().optional(),
+  duplicate: z.boolean().optional(),
+  heldReason: z.string().nullish(),
+});
+export type LisDeviceResultsResponse = z.infer<typeof lisDeviceResultsResponseSchema>;
+
+export const lisUnmatchedSyncEventSchema = z.object({
+  kind: z.string().min(1),
+  old: z.string().optional(),
+  new: z.string().optional(),
+  byUserId: z.string().optional(),
+  at: z.string().optional(),
+  comment: z.string().max(500).optional(),
+});
+
+export const lisUnmatchedSyncItemSchema = z.object({
+  externalId: z.string().min(1).max(128),
+  deviceName: z.string().min(1).max(120),
+  pidRaw: z.string().max(128).optional(),
+  pidCurrent: z.string().max(128).optional(),
+  reason: z.string().min(1).max(64),
+  status: z.enum(["OPEN", "CLOSED", "ARCHIVED"]),
+  closeReason: z.string().max(64).optional(),
+  closeComment: z.string().max(500).optional(),
+  closedByUserId: z.string().optional(),
+  autoArchived: z.boolean().optional(),
+  firstSeenAt: z.string().optional(),
+  lastSeenAt: z.string().optional(),
+  events: z.array(lisUnmatchedSyncEventSchema).optional(),
+});
+
+export const lisUnmatchedSyncRequestSchema = z.object({
+  installId: z.string().trim().min(8).max(128).optional(),
+  items: z.array(lisUnmatchedSyncItemSchema).min(1).max(200),
+});
+export type LisUnmatchedSyncRequest = z.infer<typeof lisUnmatchedSyncRequestSchema>;
+
+export const lisUnmatchedSummarySchema = z.object({
+  byConnector: z.record(
+    z.string(),
+    z.object({
+      open: z.number().int().nonnegative(),
+      olderThanHours: z.number().int().nonnegative(),
+      oldestAt: z.string().nullable(),
+    }),
+  ),
+  byDevice: z.record(
+    z.string(),
+    z.object({
+      open: z.number().int().nonnegative(),
+      olderThanHours: z.number().int().nonnegative(),
+      oldestAt: z.string().nullable(),
+    }),
+  ),
+});
+export type LisUnmatchedSummary = z.infer<typeof lisUnmatchedSummarySchema>;
+
+export const lisPolicySchema = z.object({
+  unmatchedAutoArchiveDays: z.number().int().min(1).max(365),
+  unmatchedRetentionDays: z.number().int().min(1).max(365),
+  highlightHours: z.number().int().min(1).max(720),
+  labStabilityDefaultHours: z.number().int().min(0).max(720),
+  labAutoPublishDefault: z.boolean(),
+  labUnreleasedArchiveDays: z.number().int().min(1).max(365),
+});
+export type LisPolicy = z.infer<typeof lisPolicySchema>;
 
 export const lisResultSetResponseSchema = z.object({
   state: lisResultSetStateSchema,
