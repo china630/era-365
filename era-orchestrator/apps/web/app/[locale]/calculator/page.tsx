@@ -8,9 +8,8 @@ import { CalcWizardView } from "../../../components/calc/calc-wizard-view";
 import { buildStaticPageMetadata } from "../../../lib/site/build-static-page-metadata";
 import { fetchSiteCatalog } from "../../../lib/site/fetch-site-catalog";
 import { fetchPublicPricingSnapshot } from "../../../lib/pricing/fetch-public-pricing";
-import { PUBLIC_PAGE_REVALIDATE } from "../../../lib/site/public-revalidate";
 
-export const revalidate = PUBLIC_PAGE_REVALIDATE;
+export const revalidate = 120;
 
 export async function generateMetadata({
   params,

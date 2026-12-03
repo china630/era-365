@@ -8,9 +8,8 @@ import { getSiteNavCopy } from "../../../lib/i18n/site-nav-copy";
 import { fetchSiteCatalog } from "../../../lib/site/fetch-site-catalog";
 import { fetchSiteContacts } from "../../../lib/site/fetch-site-contacts";
 import { buildStaticPageMetadata } from "../../../lib/site/build-static-page-metadata";
-import { PUBLIC_PAGE_REVALIDATE } from "../../../lib/site/public-revalidate";
 
-export const revalidate = PUBLIC_PAGE_REVALIDATE;
+export const revalidate = 120;
 
 export function generateStaticParams() {
   return [{ locale: "az" }, { locale: "ru" }, { locale: "en" }];

@@ -10,9 +10,8 @@ import { fetchSiteCatalog } from "../../../lib/site/fetch-site-catalog";
 import { siteUrl } from "../../../lib/site/site-origins";
 import { buildStaticPageMetadata } from "../../../lib/site/build-static-page-metadata";
 import { jsonLdItemList } from "../../../lib/site/site-metadata";
-import { PUBLIC_PAGE_REVALIDATE } from "../../../lib/site/public-revalidate";
 
-export const revalidate = PUBLIC_PAGE_REVALIDATE;
+export const revalidate = 120;
 
 export async function generateMetadata({
   params,

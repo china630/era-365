@@ -23,9 +23,8 @@ import {
   resolveMarketingDescription,
   resolveMarketingTitle,
 } from "../../../../lib/site/resolve-public-text";
-import { PUBLIC_PAGE_REVALIDATE } from "../../../../lib/site/public-revalidate";
 
-export const revalidate = PUBLIC_PAGE_REVALIDATE;
+export const revalidate = 120;
 
 export function generateStaticParams() {
   return [{ locale: "az" }, { locale: "ru" }, { locale: "en" }];

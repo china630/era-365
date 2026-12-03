@@ -10,10 +10,9 @@ import { fetchPublicPricingSnapshot } from "../../../lib/pricing/fetch-public-pr
 import { fetchSiteCatalog } from "../../../lib/site/fetch-site-catalog";
 import { buildStaticPageMetadata } from "../../../lib/site/build-static-page-metadata";
 import { siteLocalePath } from "../../../lib/site/locale-path";
-import { PUBLIC_PAGE_REVALIDATE } from "../../../lib/site/public-revalidate";
 import { satelliteGateAccessLabel } from "../../../lib/site/satellite-gate-price";
 
-export const revalidate = PUBLIC_PAGE_REVALIDATE;
+export const revalidate = 120;
 
 export function generateStaticParams() {
   return [{ locale: "az" }, { locale: "ru" }, { locale: "en" }];
