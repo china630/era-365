@@ -16,7 +16,7 @@ function roundHalfUpAwayFromZero(value: string, decimals: number): string {
     const first = fracPart[0];
     const roundUp = first != null && Number(first) >= 5;
     let n = BigInt(intPart || "0");
-    if (roundUp) n += 1n;
+    if (roundUp) n += BigInt(1);
     const out = n.toString();
     return neg ? `-${out}` : out;
   }
@@ -25,17 +25,17 @@ function roundHalfUpAwayFromZero(value: string, decimals: number): string {
   const next = target[decimals];
   let digits = `${intPart || "0"}.${keep}`;
   if (next != null && Number(next) >= 5) {
-    const sign = neg ? -1n : 1n;
-    const scale = 10n ** BigInt(decimals);
+    const sign = neg ? BigInt(-1) : BigInt(1);
+    const scale = BigInt(10) ** BigInt(decimals);
     const parts = digits.replace("-", "").split(".");
     const whole = BigInt(parts[0] || "0");
     const frac = BigInt((parts[1] || "").padEnd(decimals, "0"));
-    let total = whole * scale + frac + 1n;
+    const total = whole * scale + frac + BigInt(1);
     const newWhole = total / scale;
     const newFrac = total % scale;
     const fracStr = newFrac.toString().padStart(decimals, "0");
     digits = decimals > 0 ? `${newWhole}.${fracStr}` : `${newWhole}`;
-    if (sign < 0n) digits = `-${digits}`;
+    if (sign < BigInt(0)) digits = `-${digits}`;
   } else {
     if (decimals > 0) {
       digits = `${intPart || "0"}.${keep.padEnd(decimals, "0")}`;

@@ -83,7 +83,7 @@ async function resolvePatientRefId(
     const legacy = legacyRefCodeToExternalRef(raw);
     if (legacy) {
       const hit = await prisma.patientRef.findFirst({
-        where: { organizationId, externalRef: legacy },
+        where: { organizationId, refCode: legacy },
         select: { id: true },
       });
       if (hit) return hit.id;

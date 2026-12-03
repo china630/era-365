@@ -314,6 +314,8 @@ export type LisPrintJobAck = z.infer<typeof lisPrintJobAckSchema>;
 
 export const lisResultLineSchema = z.object({
   deviceCode: z.string(),
+  /** Optional OBX/test name from the instrument when code map is not yet resolved. */
+  deviceName: z.string().max(120).optional(),
   analyteCode: z.string().optional(),
   value: z.string(),
   unit: z.string().optional(),
