@@ -1,4 +1,4 @@
-import type { LabResultFlag, Prisma } from "@prisma/client";
+import type { LabOrderStatus, LabResultFlag, Prisma } from "@prisma/client";
 import { assertTenantRawOrganizationId } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { bakuDayBounds, bakuDateKey } from "@/lib/baku-day";
@@ -19,7 +19,8 @@ import { recordClinicAudit } from "@/lib/satellite-audit";
 import { enrichResultLines } from "@/lib/lab-result-flags";
 import { enqueueDistribution } from "@/domain/lab/lab-distribution-enqueue.service";
 
-const OPEN_STATUSES = new Set(["ORDERED", "COLLECTED", "RESULT_READY"]);
+const OPEN_STATUSES: LabOrderStatus[] = ["ORDERED", "COLLECTED", "RESULT_READY"];
+const OPEN_STATUS_SET = new Set<LabOrderStatus>(OPEN_STATUSES);
 
 function applyUnit(value: string, factor: number | null, offset: number | null, alreadyConverted: boolean): string {
   if (alreadyConverted || factor == null) return value;
@@ -68,7 +69,7 @@ async function listCandidateOrders(
     where: {
       organizationId,
       patientRefId,
-      status: { in: [...OPEN_STATUSES] },
+      status: { in: OPEN_STATUSES },
       OR: [
         visitId ? { visitId } : undefined,
         clinicalEpisodeId ? { clinicalEpisodeId } : undefined,
@@ -104,7 +105,7 @@ function pickOrder(candidates: CandidateOrder[]): { order: CandidateOrder | null
   const sorted = [...candidates].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   const latest = sorted[0]!;
   const alsoOpen = sorted.filter((o) => o.id !== latest.id);
-  const ambiguous = alsoOpen.some((o) => OPEN_STATUSES.has(o.status));
+  const ambiguous = alsoOpen.some((o) => OPEN_STATUS_SET.has(o.status));
   return { order: ambiguous ? null : latest, ambiguous };
 }
 
@@ -133,7 +134,7 @@ export async function distributeForPatient(organizationId: string, patientRefId:
     where: {
       organizationId,
       patientRefId,
-      status: { in: [...OPEN_STATUSES] },
+      status: { in: OPEN_STATUSES },
     },
     orderBy: { createdAt: "desc" },
     select: { visitId: true, clinicalEpisodeId: true },
