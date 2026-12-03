@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   CatalogField,
+  MODAL_CHECKBOX_CLASS,
+  MODAL_INPUT_CLASS,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
   showApiError,
@@ -400,7 +402,7 @@ export default function TicketPaymentsPanel({
         <label className="block text-xs text-[#7F8C8D]">
           {t("splitEqualN")}
           <input
-            className="mt-1 w-full rounded border border-[#D5DADF] px-2 py-2 text-sm"
+            className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
             value={equalN}
             onChange={(e) => setEqualN(e.target.value)}
             inputMode="numeric"
@@ -414,6 +416,7 @@ export default function TicketPaymentsPanel({
               <label className="flex items-center gap-2">
                 <input
                   type="checkbox"
+                  className={MODAL_CHECKBOX_CLASS}
                   checked={selectedLineIds.includes(line.id)}
                   onChange={() =>
                     setSelectedLineIds((prev) =>
@@ -454,7 +457,7 @@ export default function TicketPaymentsPanel({
       <label className="block text-xs text-[#7F8C8D]">
         {t("tenderAmount")}
         <input
-          className="mt-1 w-full rounded border border-[#D5DADF] px-2 py-2 text-sm"
+          className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
           value={amount}
           onChange={(e) => {
             setSplitMode("AMOUNT");
@@ -467,7 +470,7 @@ export default function TicketPaymentsPanel({
         <label className="block text-xs text-[#7F8C8D]">
           {t("cashReceived")}
           <input
-            className="mt-1 w-full rounded border border-[#D5DADF] px-2 py-2 text-sm"
+            className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
             value={cashTendered}
             onChange={(e) => setCashTendered(e.target.value)}
             inputMode="decimal"
@@ -494,7 +497,7 @@ export default function TicketPaymentsPanel({
               <label className="block text-xs text-[#7F8C8D]">
                 RRN
                 <input
-                  className="mt-1 w-full rounded border border-[#D5DADF] px-2 py-2 text-sm"
+                  className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
                   value={rrn}
                   onChange={(e) => setRrn(e.target.value)}
                 />
@@ -502,7 +505,7 @@ export default function TicketPaymentsPanel({
               <label className="block text-xs text-[#7F8C8D]">
                 Auth
                 <input
-                  className="mt-1 w-full rounded border border-[#D5DADF] px-2 py-2 text-sm"
+                  className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
                   value={authCode}
                   onChange={(e) => setAuthCode(e.target.value)}
                 />

@@ -3,7 +3,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { CatalogField, ColorLegend, showApiError, showSuccess } from "@era/satellite-kit/ui";
+import {
+  CatalogField,
+  ColorLegend,
+  MODAL_INPUT_CLASS,
+  showApiError,
+  showSuccess,
+} from "@era/satellite-kit/ui";
 import { Ban } from "lucide-react";
 import { bakuTimeLabel } from "@era/satellite-kit/time";
 import { CARD_CLASS, INPUT_CLASS } from "@/lib/design-system";
@@ -1150,7 +1156,7 @@ export default function FloorPanel() {
                 value={selectedOutletId}
                 onChange={(e) => void selectOutlet(e.target.value)}
                 disabled={outletSaving || outlets.length === 0}
-                className={`${INPUT_CLASS} mt-1 min-w-[10rem]`}
+                className={`${MODAL_INPUT_CLASS} ${INPUT_CLASS} mt-1 min-w-[10rem]`}
               >
                 {outlets.map((o) => (
                   <option key={o.id} value={o.id}>
@@ -1173,7 +1179,7 @@ export default function FloorPanel() {
                 value={walkInLabel}
                 onChange={(e) => setWalkInLabel(e.target.value)}
                 placeholder={t("walkInPlaceholder")}
-                className={`${INPUT_CLASS} min-w-[8rem] flex-1`}
+                className={`${MODAL_INPUT_CLASS} ${INPUT_CLASS} min-w-[8rem] flex-1`}
               />
               <button
                 type="button"
@@ -1190,7 +1196,7 @@ export default function FloorPanel() {
               <select
                 value={selectedBeoId}
                 onChange={(e) => setSelectedBeoId(e.target.value)}
-                className={`${INPUT_CLASS} min-w-[10rem] flex-1`}
+                className={`${MODAL_INPUT_CLASS} ${INPUT_CLASS} min-w-[10rem] flex-1`}
                 disabled={banquets.length === 0}
               >
                 {banquets.length === 0 ? (
@@ -1389,7 +1395,7 @@ export default function FloorPanel() {
               value={menuQuery}
               onChange={(e) => setMenuQuery(e.target.value)}
               placeholder={t("menuSearch")}
-              className={`${INPUT_CLASS} mb-3 w-full shrink-0`}
+              className={`${MODAL_INPUT_CLASS} ${INPUT_CLASS} mb-3 w-full shrink-0`}
             />
             <div className="lg:min-h-0 lg:overflow-y-auto">
             <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
@@ -1611,7 +1617,7 @@ export default function FloorPanel() {
                             <input
                               value={guestQuery}
                               onChange={(event) => setGuestQuery(event.target.value)}
-                              className={INPUT_CLASS}
+                              className={`${MODAL_INPUT_CLASS} ${INPUT_CLASS}`}
                             />
                             <button
                               type="button"
@@ -1660,7 +1666,7 @@ export default function FloorPanel() {
                       <p className="text-xs text-[#7F8C8D]">{orders("crmGuestSearch")}</p>
                       <div className="flex gap-2">
                         <input
-                          className={`${INPUT_CLASS} flex-1`}
+                          className={`${MODAL_INPUT_CLASS} ${INPUT_CLASS} flex-1`}
                           value={crmQuery}
                           onChange={(e) => setCrmQuery(e.target.value)}
                           placeholder={orders("crmGuestPlaceholder")}
