@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ModalShell, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from "@era/satellite-kit/ui";
+import { bakuTimeLabel } from "@era/satellite-kit/time";
 import {
   listOfflineActions,
   removeOfflineAction,
@@ -117,7 +118,7 @@ export default function OfflineStatusChip() {
                     {t("statusQueueTicket", { id: row.ticketId.slice(0, 8) })}
                   </p>
                   <p className="m-0 text-xs tabular-nums text-[#7F8C8D]">
-                    {new Date(row.createdAt).toLocaleString()}
+                    {bakuTimeLabel(row.createdAt)}
                   </p>
                 </div>
                 <button
