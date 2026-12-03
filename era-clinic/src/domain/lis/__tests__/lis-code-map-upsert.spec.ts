@@ -6,6 +6,9 @@ const prismaMock = {
   lisConnector: {
     findFirst: jest.fn(),
   },
+  labDeviceResult: {
+    updateMany: jest.fn().mockResolvedValue({ count: 0 }),
+  },
   $transaction: jest.fn(),
 };
 
