@@ -1,4 +1,7 @@
-import { authCookieName } from "@era/satellite-kit";
+/** Cookie name only — keep client free of the Node kit barrel. */
+function authCookieName(): string {
+  return process.env.AUTH_COOKIE_NAME ?? "era_session";
+}
 
 export type ApiErrorBody = { error?: string; code?: string };
 
