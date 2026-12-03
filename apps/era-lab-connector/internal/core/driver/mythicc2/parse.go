@@ -27,6 +27,56 @@ type Frame struct {
 	CRC      CRCResult
 }
 
+// Frame kind classes (PacketMeta.Kind).
+const (
+	KindResult  = "result"
+	KindConnect = "connect"
+	KindStartup = "startup"
+	KindReady   = "ready"
+	KindCali    = "cali"
+	KindUnknown = "unknown"
+)
+
+// KindClass maps the raw KIND header field to a PacketMeta.Kind value.
+func (f *Frame) KindClass() string {
+	if f == nil {
+		return KindUnknown
+	}
+	return ClassifyKind(f.Kind)
+}
+
+// ClassifyKind maps a raw KIND token (RESULT, CONNECT, ...) to a kind class.
+func ClassifyKind(kind string) string {
+	switch strings.ToUpper(strings.TrimSpace(kind)) {
+	case "RESULT":
+		return KindResult
+	case "CONNECT":
+		return KindConnect
+	case "STARTUP":
+		return KindStartup
+	case "RESULT_READY":
+		return KindReady
+	case "CALI":
+		return KindCali
+	default:
+		return KindUnknown
+	}
+}
+
+// IsControl reports a single-line service frame (CONNECT, STARTUP, other
+// unknown KIND) that carries no patient sample. RESULT, RESULT_READY and CALI
+// are never control frames.
+func (f *Frame) IsControl() bool {
+	if f == nil || f.Kind == "" {
+		return false
+	}
+	switch ClassifyKind(f.Kind) {
+	case KindResult, KindReady, KindCali:
+		return false
+	}
+	return true
+}
+
 func ParseFrame(raw []byte) (*Frame, error) {
 	s := string(raw)
 	s = strings.ReplaceAll(s, "\r\n", "\n")
@@ -58,7 +108,8 @@ func ParseFrame(raw []byte) (*Frame, error) {
 		case key == "MODE" && len(parts) > 1:
 			out.Mode = strings.TrimSpace(parts[1])
 		case key == "SEQ" && len(parts) > 1:
-			out.SEQ = strings.TrimSpace(parts[1])
+			// Mythic: SEQ;<n>;0 — keep full remainder so UI can show run number.
+			out.SEQ = strings.TrimSpace(strings.Join(parts[1:], ";"))
 		case key == "SID" && len(parts) > 1:
 			out.SID = strings.TrimSpace(parts[1])
 		case key == "PID" && len(parts) > 1:
@@ -88,10 +139,16 @@ func ParseFrame(raw []byte) (*Frame, error) {
 			}
 		}
 	}
+	if out.IsControl() {
+		// Single-line service frame: complete once its CR arrived.
+		out.Complete = len(raw) > 0 && raw[len(raw)-1] == 0x0D
+		out.CRC = CRCResult{Status: CRCUnverified, Detail: "control"}
+		return out, nil
+	}
 	if out.Complete {
 		out.CRC = VerifyENDRESULTCRC(raw)
 	} else {
-		out.CRC = CRCResult{Status: "crc_unverified", Detail: "incomplete"}
+		out.CRC = CRCResult{Status: CRCUnverified, Detail: "incomplete"}
 	}
 	return out, nil
 }

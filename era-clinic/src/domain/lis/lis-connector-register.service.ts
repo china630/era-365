@@ -3,17 +3,9 @@ import { prisma } from "@/lib/prisma";
 import { mintLisConnectorToken, sha256Hex } from "@/domain/lis/lis-crypto";
 import { recordClinicAudit } from "@/lib/satellite-audit";
 import { importDevicesFromListeners } from "@/domain/lis/lis-device-admin.service";
+import { LisConnectorServiceError } from "@/domain/lis/lis-connector-service.error";
 
-/** Domain error carrying a stable machine code + HTTP status for controllers. */
-export class LisConnectorServiceError extends Error {
-  constructor(
-    readonly code: string,
-    readonly status: number,
-    message?: string,
-  ) {
-    super(message ?? code);
-  }
-}
+export { LisConnectorServiceError };
 
 export type RegisterLisConnectorInput = {
   organizationId: string;

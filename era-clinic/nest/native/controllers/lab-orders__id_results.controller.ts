@@ -13,12 +13,12 @@ import {
   findLabOrderById,
   findLabResultsIdempotencyRecord,
   LIS_RESULTS_WRITTEN_ACTION,
-  writeLabResultsForOrder,
 } from "@/domain/lab/lab-order-write.service";
 import { recordClinicAudit } from "@/lib/satellite-audit";
 import { labResultsDenied, labResultsPreservePublication } from "@/lib/lab-order-status-gates";
-import { ingestDeviceLines } from "@/domain/lis/lis-device-results.service";
 import { lisResultLineSchema } from "@era/contracts";
+import { storeRawResults, type StoreRawResultLineInput } from "@/domain/lab/lab-raw-results.service";
+import { distributeForPatient } from "@/domain/lab/lab-distributor.service";
 
 const extraLineSchema = lisResultLineSchema;
 
@@ -109,41 +109,62 @@ export class LabOrdersIdResultsController {
     }
 
     const isLis = body.source?.kind === "LIS";
-    const result = await writeLabResultsForOrder(id, body.lines, {
-      preservePublication: labResultsPreservePublication(order.status),
+    const observedAt = new Date();
+    const bufferLines: StoreRawResultLineInput[] = body.lines.map((line) => ({
+      organizationId: session.organizationId,
+      source: "MANUAL",
       enteredByUserId: session.userId ?? null,
-      ...(isLis ? { entrySource: "LIS" as const, strictAnalyteMatch: true } : {}),
+      lisDeviceId: body.deviceMeta?.deviceId ?? null,
+      deviceName: body.deviceMeta?.deviceName ?? body.source?.deviceName ?? null,
+      patientRefId: order.patientRefId,
+      labOrderIdHint: id,
+      deviceCode: line.code,
+      valueRaw: line.value,
+      unitRaw: line.unit ?? null,
+      observedAt,
+      idempotencyKey: body.idempotencyKey
+        ? `${body.idempotencyKey}:${line.code}`
+        : `manual:${id}:${line.code}:${observedAt.toISOString()}`,
+    }));
+  for (const extra of body.extraLines ?? []) {
+    bufferLines.push({
+      organizationId: session.organizationId,
+      source: isLis ? "INSTRUMENT" : "MANUAL",
+      enteredByUserId: session.userId ?? null,
+      lisDeviceId: body.deviceMeta?.deviceId ?? null,
+      deviceName: body.deviceMeta?.deviceName ?? null,
+      patientRefId: order.patientRefId,
+      labOrderIdHint: id,
+      deviceCode: extra.deviceCode,
+      deviceObxName: extra.deviceName ?? null,
+      valueRaw: extra.value,
+      unitRaw: extra.unit ?? null,
+      observedAt,
+      unitConverted: extra.unitConverted ?? false,
+      idempotencyKey: body.deviceMeta?.idempotencyKey
+        ? `${body.deviceMeta.idempotencyKey}:${extra.deviceCode}`
+        : undefined,
     });
-    if (!result) throw new HttpException({ error: "Lab order not found" }, 404);
+  }
 
-    let storageOutcome: Awaited<ReturnType<typeof ingestDeviceLines>> | null = null;
-    if (isLis && body.extraLines?.length && body.deviceMeta?.deviceId) {
-      const idem =
-        body.deviceMeta.idempotencyKey ??
-        (body.idempotencyKey ? `${body.idempotencyKey}-storage` : undefined);
-      if (idem && idem.length >= 16) {
-        storageOutcome = await ingestDeviceLines({
+    const buffered = await storeRawResults(bufferLines);
+    await distributeForPatient(session.organizationId, order.patientRefId);
+
+    const refreshed = await findLabOrderById(id);
+    if (!refreshed) throw new HttpException({ error: "Lab order not found" }, 404);
+
+    const savedCodes = body.lines.map((l) => l.code);
+    const conflicts = await import("@/lib/prisma").then(({ prisma }) =>
+      prisma.labRawResult.findMany({
+        where: {
           organizationId: session.organizationId,
-          body: {
-            idempotencyKey: idem,
-            deviceId: body.deviceMeta.deviceId,
-            receivedAt: body.deviceMeta.receivedAt ?? new Date().toISOString(),
-            lines: body.extraLines,
-            kind: "patient",
-            rules: [],
-            deviceAlarms: [],
-          },
-          labOrderId: null,
-          patientRefId: order.patientRefId,
-          visitId: order.visitId,
-          clinicalEpisodeId: order.clinicalEpisodeId,
-          sourceLabOrderId: id,
-          approvalUserId: session.userId ?? null,
-          deviceName: body.deviceMeta.deviceName ?? body.source?.deviceName ?? null,
-          matchMethod: "MANUAL",
-        });
-      }
-    }
+          labOrderIdHint: id,
+          distState: "CONFLICT",
+        },
+        select: { deviceCode: true },
+      }),
+    );
+    const skippedCodes = conflicts.map((c) => c.deviceCode);
 
     if (body.idempotencyKey || isLis) {
       await recordClinicAudit(
@@ -154,26 +175,22 @@ export class LabOrdersIdResultsController {
         {
           idempotencyKey: body.idempotencyKey ?? null,
           source: body.source ?? null,
-          savedCodes: result.savedCodes,
-          skippedCodes: result.skippedCodes,
-          storageStoredCodes: storageOutcome?.storedCodes ?? null,
-          storageUnrecognizedCodes: storageOutcome?.unrecognizedCodes ?? null,
+          savedCodes,
+          skippedCodes,
+          bufferAccepted: buffered.accepted,
         },
       );
     }
 
     return {
-      ...result.order,
-      hasCritical: result.hasCritical,
-      resultLines: result.enrichedLines,
-      savedCodes: result.savedCodes,
-      skippedCodes: result.skippedCodes,
-      ...(storageOutcome
-        ? {
-            storedCodes: storageOutcome.storedCodes,
-            unrecognizedCodes: storageOutcome.unrecognizedCodes,
-          }
-        : {}),
+      ...refreshed,
+      hasCritical: false,
+      resultLines: body.lines,
+      savedCodes,
+      skippedCodes,
+      conflicts: skippedCodes.length > 0 ? skippedCodes : undefined,
+      bufferIds: buffered.ids,
+      preservePublication: labResultsPreservePublication(order.status),
     };
   
         });

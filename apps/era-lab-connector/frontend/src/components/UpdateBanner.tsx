@@ -1,4 +1,5 @@
 import type { MsgKey } from '../i18n';
+import { Button } from '../ui/Button';
 
 type Banner = {
   visible: boolean;
@@ -33,16 +34,16 @@ export function UpdateBanner({ tr, lang, banner, onDismiss, onUpdate, onNotes }:
         {tr('updateAvailable')}: v{banner.version}
         {notes ? <span className="muted"> · {notes.slice(0, 80)}</span> : null}
       </span>
-      <button type="button" className="linkish" onClick={onNotes}>
+      <Button type="button" variant="ghost" className="linkish" onClick={onNotes}>
         {tr('updateWhatsNew')}
-      </button>
-      <button type="button" onClick={onUpdate}>
+      </Button>
+      <Button type="button" onClick={onUpdate}>
         {tr('updateNow')}
-      </button>
+      </Button>
       {!banner.mandatory ? (
-        <button type="button" className="icon-x" onClick={onDismiss} aria-label={tr('updateDismiss')}>
+        <Button type="button" variant="ghost" className="icon-x" onClick={onDismiss} aria-label={tr('updateDismiss')}>
           ×
-        </button>
+        </Button>
       ) : null}
     </div>
   );

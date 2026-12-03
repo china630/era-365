@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ConnectorService } from '../../bindings/era/lab-connector/internal/app';
 import type { MsgKey } from '../i18n';
+import { Button } from '../ui/Button';
 
 type LineEdit = {
   code: string;
@@ -132,7 +133,7 @@ export function OrderWorkflowModal({ orderId, deviceLines, permissions, tr, onCl
             <h2>{patient.fullName || patient.refCode || orderId}</h2>
             <p className="muted">{patient.refCode} · {order?.status || '…'}</p>
           </div>
-          <button type="button" onClick={onClose}>×</button>
+          <Button type="button" onClick={onClose}>×</Button>
         </header>
 
         <ol className="steps">
@@ -147,14 +148,14 @@ export function OrderWorkflowModal({ orderId, deviceLines, permissions, tr, onCl
 
         {order?.status === 'ORDERED' && can(permissions, 'api:lab_orders.collect') ? (
           <div className="row">
-            <button
+            <Button
               type="button"
-              className="primary"
+              variant="primary"
               disabled={busy}
               onClick={() => void run(async () => ConnectorService.CollectOrder(orderId))}
             >
               {tr('btnCollect')}
-            </button>
+            </Button>
           </div>
         ) : null}
 
@@ -212,9 +213,9 @@ export function OrderWorkflowModal({ orderId, deviceLines, permissions, tr, onCl
             </table>
             {can(permissions, 'api:lab_orders.write') && step >= 1 ? (
               <div className="row">
-                <button
+                <Button
                   type="button"
-                  className="primary"
+                  variant="primary"
                   disabled={busy}
                   onClick={() =>
                     void run(async () => {
@@ -232,7 +233,7 @@ export function OrderWorkflowModal({ orderId, deviceLines, permissions, tr, onCl
                   }
                 >
                   {tr('btnConfirmResults')}
-                </button>
+                </Button>
               </div>
             ) : null}
           </>
@@ -240,27 +241,27 @@ export function OrderWorkflowModal({ orderId, deviceLines, permissions, tr, onCl
 
         {order?.status === 'RESULT_READY' && can(permissions, 'api:lab_orders.publish') ? (
           <div className="row">
-            <button
+            <Button
               type="button"
-              className="primary"
+              variant="primary"
               disabled={busy}
               onClick={() => void run(async () => ConnectorService.PublishOrder(orderId))}
             >
               {tr('btnPublish')}
-            </button>
+            </Button>
           </div>
         ) : null}
 
         {order?.status === 'PUBLISHED' && can(permissions, 'api:lab_orders.complete') ? (
           <div className="row">
-            <button
+            <Button
               type="button"
-              className="primary"
+              variant="primary"
               disabled={busy}
               onClick={() => void run(async () => ConnectorService.CompleteOrder(orderId))}
             >
               {tr('btnComplete')}
-            </button>
+            </Button>
           </div>
         ) : null}
 

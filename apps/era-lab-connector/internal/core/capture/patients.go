@@ -61,17 +61,28 @@ type PanelDetail struct {
 	Lines       []ResultLine `json:"lines"`
 	ReceivedAt  string       `json:"receivedAt"`
 	Devices     []string     `json:"devices"`
+	HasRepeat   bool         `json:"hasRepeat"`
 }
 
 type UnmatchedRow struct {
-	PacketID   string `json:"packetId"`
-	ReceivedAt string `json:"receivedAt"`
-	Device     string `json:"device"`
-	Reason     string `json:"reason"` // no_id|bad_format|unknown_test
-	PatientRaw string `json:"patientRaw"`
-	RawName    string `json:"rawName,omitempty"`
-	Count      int    `json:"count"`
-	Reviewed   bool   `json:"reviewed"`
+	ItemID         string `json:"itemId,omitempty"`
+	PacketID       string `json:"packetId"`
+	ReceivedAt     string `json:"receivedAt"`
+	Device         string `json:"device"`
+	Reason         string `json:"reason"` // no_id|bad_format|unknown_test|…
+	PatientRaw     string `json:"patientRaw"`
+	PidCurrent     string `json:"pidCurrent,omitempty"`
+	RawName        string `json:"rawName,omitempty"`
+	Count          int    `json:"count"`
+	SentCount      int    `json:"sentCount,omitempty"`
+	RemainingCount int    `json:"remainingCount,omitempty"`
+	Reviewed       bool   `json:"reviewed"`
+	ItemKind       string `json:"itemKind,omitempty"` // packet|outbox|store
+	Status         string `json:"status,omitempty"`
+	CloseReason    string `json:"closeReason,omitempty"`
+	AutoArchived   bool   `json:"autoArchived,omitempty"`
+	DeliveredERA   bool   `json:"deliveredEra,omitempty"`
+	Highlighted    bool   `json:"highlighted,omitempty"`
 }
 
 type UnmatchedPage struct {
@@ -300,10 +311,10 @@ func GetPanelDetail(lines []ResultLine, patientID, panelCode, day, tz, lang stri
 			}
 		}
 		sort.Slice(list, func(i, j int) bool { return list[i].ReceivedAt > list[j].ReceivedAt })
-		for i, rl := range list {
-			if i > 0 {
-				// mark older as repeat visually via FlagSource note — keep as-is; UI dims by order
-			}
+		if len(list) > 1 {
+			d.HasRepeat = true
+		}
+		for _, rl := range list {
 			d.Lines = append(d.Lines, rl)
 		}
 	}
@@ -315,34 +326,93 @@ func ListUnmatched(lines []ResultLine, metas []PacketMeta) UnmatchedPage {
 	var rows []UnmatchedRow
 	seenPkt := map[string]bool{}
 	for _, m := range metas {
-		if m.IDStatus == "ok" || m.IDStatus == "" {
+		if m.IsControl() {
+			continue
+		}
+		crcBad := strings.EqualFold(m.CRC, "crc_bad")
+		idBad := m.IDStatus != "ok" && m.IDStatus != ""
+		if !crcBad && !idBad {
 			continue
 		}
 		reason := m.IDReason
-		if reason == "" {
+		if crcBad {
+			reason = "crc_bad"
+		} else if reason == "" {
 			if m.IDStatus == "absent" {
 				reason = "no_id"
 			} else {
 				reason = "bad_format"
 			}
 		}
+		devName := m.Listener
+		if devName == "" {
+			devName = m.Device
+		}
 		rows = append(rows, UnmatchedRow{
-			PacketID: m.ID, ReceivedAt: m.ReceivedAt, Device: m.Device,
+			PacketID: m.ID, ReceivedAt: m.ReceivedAt, Device: devName,
 			Reason: reason, PatientRaw: m.PatientRaw, Count: 1,
-			Reviewed: strings.HasPrefix(m.Notes.Comment, "[reviewed] "),
+			Reviewed: m.Reviewed || strings.HasPrefix(m.Notes.Comment, "[reviewed] "),
+			ItemKind: "packet",
 		})
 		seenPkt[m.ID] = true
 	}
+	metaByID := map[string]PacketMeta{}
+	for _, m := range metas {
+		metaByID[m.ID] = m
+	}
+	// Group unknown tests by packet so RemainingCount reflects partial delivery.
+	unkByPkt := map[string][]ResultLine{}
+	knownByPkt := map[string]int{}
 	for _, rl := range lines {
-		if !rl.UnknownTest || rl.Ignored || rl.Dup {
+		if rl.Ignored || rl.Dup {
 			continue
 		}
-		if rl.IDStatus != "" && rl.IDStatus != "ok" {
-			continue // whole packet already unmatched
+		if rl.UnknownTest {
+			if rl.IDStatus != "" && rl.IDStatus != "ok" {
+				continue
+			}
+			unkByPkt[rl.PacketID] = append(unkByPkt[rl.PacketID], rl)
+		} else if rl.ERACode != "" && (rl.IDStatus == "" || rl.IDStatus == "ok") {
+			knownByPkt[rl.PacketID]++
 		}
+	}
+	for pktID, unk := range unkByPkt {
+		if len(unk) == 0 {
+			continue
+		}
+		// Already surfaced as crc_bad / ID-bad packet row — avoid duplicate unknown_test lines.
+		if seenPkt[pktID] {
+			continue
+		}
+		if m, ok := metaByID[pktID]; ok && strings.EqualFold(m.CRC, "crc_bad") {
+			continue
+		}
+		rl := unk[0]
+		devName := rl.Device
+		reviewed := false
+		if m, ok := metaByID[pktID]; ok {
+			if m.Listener != "" {
+				devName = m.Listener
+			} else if m.Device != "" {
+				devName = m.Device
+			}
+			reviewed = m.Reviewed || strings.HasPrefix(m.Notes.Comment, "[reviewed] ")
+		}
+		names := make([]string, 0, len(unk))
+		for _, u := range unk {
+			if u.RawName != "" {
+				names = append(names, u.RawName)
+			} else if u.RawCode != "" {
+				names = append(names, u.RawCode)
+			}
+		}
+		remaining := len(unk)
+		sent := knownByPkt[pktID]
 		rows = append(rows, UnmatchedRow{
-			PacketID: rl.PacketID, ReceivedAt: rl.ReceivedAt, Device: rl.Device,
-			Reason: "unknown_test", PatientRaw: rl.PatientRaw, RawName: rl.RawName, Count: 1,
+			PacketID: pktID, ReceivedAt: rl.ReceivedAt, Device: devName,
+			Reason: "unknown_test", PatientRaw: rl.PatientRaw, RawName: strings.Join(names, ","),
+			Count: remaining, SentCount: sent, RemainingCount: remaining,
+			Reviewed: reviewed, ItemKind: "packet",
 		})
 	}
 	sort.Slice(rows, func(i, j int) bool { return rows[i].ReceivedAt > rows[j].ReceivedAt })

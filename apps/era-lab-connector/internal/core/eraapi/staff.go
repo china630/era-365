@@ -136,20 +136,49 @@ func cookieValue(setCookie, name string) string {
 }
 
 type LabOrdersFilter struct {
-	Page          int    `json:"page"`
-	PageSize      int    `json:"pageSize"`
-	Status        string `json:"status"`
-	DateFrom      string `json:"dateFrom"`
-	DateTo        string `json:"dateTo"`
-	Q             string `json:"q"`
-	Sort          string `json:"sort"`
-	SortDir       string `json:"sortDir"`
-	IncludeCancel bool   `json:"includeCancelled"`
-	CriticalOnly  bool   `json:"criticalOnly"`
-	Kinds         string `json:"kinds"`
-	Unclassified  bool   `json:"unclassified"`
-	Room          string `json:"room"`
-	Modality      string `json:"modality"`
+	Page            int    `json:"page"`
+	PageSize        int    `json:"pageSize"`
+	Status          string `json:"status"`
+	DateFrom        string `json:"dateFrom"`
+	DateTo          string `json:"dateTo"`
+	Q               string `json:"q"`
+	Sort            string `json:"sort"`
+	SortDir         string `json:"sortDir"`
+	IncludeCancel   bool   `json:"includeCancelled"`
+	CriticalOnly    bool   `json:"criticalOnly"`
+	Kinds           string `json:"kinds"`
+	Unclassified    bool   `json:"unclassified"`
+	IncludeAnalytes bool   `json:"includeAnalytes"`
+	Room            string `json:"room"`
+	Modality        string `json:"modality"`
+}
+
+type ConnectorRegisterBody struct {
+	InstallID          string `json:"installId"`
+	MachineFingerprint string `json:"machineFingerprint"`
+	Hostname           string `json:"hostname"`
+	AppVersion         string `json:"appVersion"`
+}
+
+type ConnectorRegisterResult struct {
+	ConnectorID  string `json:"connectorId"`
+	Status       string `json:"status"`
+	StatusReason string `json:"statusReason,omitempty"`
+}
+
+type ConnectorMeResult struct {
+	ConnectorID  string `json:"connectorId"`
+	Status       string `json:"status"`
+	StatusReason string `json:"statusReason,omitempty"`
+	Hostname     string `json:"hostname,omitempty"`
+	ApprovedAt   string `json:"approvedAt,omitempty"`
+	Token        string `json:"token,omitempty"`
+}
+
+type WriteResultsOutcome struct {
+	Raw          json.RawMessage
+	SavedCodes   []string
+	SkippedCodes []string
 }
 
 type LabOrdersPage struct {
@@ -209,6 +238,9 @@ func (c *StaffClient) ListLabOrders(ctx context.Context, f LabOrdersFilter) (*La
 	if f.Modality != "" {
 		q.Set("modality", f.Modality)
 	}
+	if f.IncludeAnalytes {
+		q.Set("include", "analytes")
+	}
 	var out LabOrdersPage
 	err := doJSON(ctx, c.HTTP, http.MethodGet, c.BaseURL+"/api/lab-orders?"+q.Encode(), c.authHeaders(), nil, &out)
 	if err != nil {
@@ -235,9 +267,70 @@ func (c *StaffClient) ListSpecimens(ctx context.Context, id string) (json.RawMes
 	return raw, err
 }
 
-func (c *StaffClient) WriteResults(ctx context.Context, id string, lines []map[string]any) (json.RawMessage, error) {
+type WriteResultsOpts struct {
+	IdempotencyKey string
+	SourceKind     string // "LIS"
+	DeviceName     string
+	PacketSHA256   string
+}
+
+func (c *StaffClient) WriteResults(ctx context.Context, id string, lines []map[string]any) (*WriteResultsOutcome, error) {
+	return c.WriteResultsOpts(ctx, id, lines, nil)
+}
+
+func (c *StaffClient) WriteResultsOpts(ctx context.Context, id string, lines []map[string]any, opts *WriteResultsOpts) (*WriteResultsOutcome, error) {
+	body := map[string]any{"lines": lines}
+	if opts != nil {
+		if opts.IdempotencyKey != "" {
+			body["idempotencyKey"] = opts.IdempotencyKey
+		}
+		if opts.SourceKind != "" {
+			src := map[string]any{"kind": opts.SourceKind}
+			if opts.DeviceName != "" {
+				src["deviceName"] = opts.DeviceName
+			}
+			if opts.PacketSHA256 != "" {
+				src["packetSha256"] = opts.PacketSHA256
+			}
+			body["source"] = src
+		}
+	}
 	var raw json.RawMessage
-	err := doJSON(ctx, c.HTTP, http.MethodPost, c.BaseURL+"/api/lab-orders/"+url.PathEscape(id)+"/results", c.authHeaders(), map[string]any{"lines": lines}, &raw)
+	err := doJSON(ctx, c.HTTP, http.MethodPost, c.BaseURL+"/api/lab-orders/"+url.PathEscape(id)+"/results", c.authHeaders(), body, &raw)
+	if err != nil {
+		return nil, err
+	}
+	var parsed struct {
+		SavedCodes   []string `json:"savedCodes"`
+		SkippedCodes []string `json:"skippedCodes"`
+	}
+	_ = json.Unmarshal(raw, &parsed)
+	return &WriteResultsOutcome{Raw: raw, SavedCodes: parsed.SavedCodes, SkippedCodes: parsed.SkippedCodes}, nil
+}
+
+func (c *StaffClient) RegisterConnector(ctx context.Context, body ConnectorRegisterBody) (*ConnectorRegisterResult, error) {
+	var out ConnectorRegisterResult
+	err := doJSON(ctx, c.HTTP, http.MethodPost, c.BaseURL+"/api/lis/connectors/register", c.authHeaders(), body, &out)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *StaffClient) ConnectorMe(ctx context.Context, installID string) (*ConnectorMeResult, error) {
+	q := url.Values{}
+	q.Set("installId", installID)
+	var out ConnectorMeResult
+	err := doJSON(ctx, c.HTTP, http.MethodGet, c.BaseURL+"/api/lis/connectors/me?"+q.Encode(), c.authHeaders(), nil, &out)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *StaffClient) UpsertCodeMap(ctx context.Context, body map[string]any) (json.RawMessage, error) {
+	var raw json.RawMessage
+	err := doJSON(ctx, c.HTTP, http.MethodPost, c.BaseURL+"/api/lis/code-maps", c.authHeaders(), body, &raw)
 	return raw, err
 }
 
@@ -250,6 +343,13 @@ func (c *StaffClient) Publish(ctx context.Context, id string) (json.RawMessage, 
 func (c *StaffClient) Complete(ctx context.Context, id string) (json.RawMessage, error) {
 	var raw json.RawMessage
 	err := doJSON(ctx, c.HTTP, http.MethodPost, c.BaseURL+"/api/lab-orders/"+url.PathEscape(id)+"/complete", c.authHeaders(), nil, &raw)
+	return raw, err
+}
+
+func (c *StaffClient) GetPatientBoard(ctx context.Context, refCode string) (json.RawMessage, error) {
+	var raw json.RawMessage
+	path := "/api/lis/patients/" + url.PathEscape(refCode) + "/board"
+	err := doJSON(ctx, c.HTTP, http.MethodGet, c.BaseURL+path, c.authHeaders(), nil, &raw)
 	return raw, err
 }
 

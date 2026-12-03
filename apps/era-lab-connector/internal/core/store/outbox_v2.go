@@ -124,8 +124,93 @@ func scanOutbox(rows *sql.Rows) ([]OutboxFull, error) {
 
 func (d *DB) CountOutboxPending(ctx context.Context) (int, error) {
 	var n int
-	err := d.sql.QueryRowContext(ctx, `SELECT COUNT(*) FROM outbox WHERE status IN ('PENDING','SENDING','HELD')`).Scan(&n)
+	err := d.sql.QueryRowContext(ctx, `SELECT COUNT(*) FROM outbox WHERE status IN (
+		'PENDING','SENDING','WAITING_SESSION','WAITING_NETWORK','WAITING_APPROVAL'
+	)`).Scan(&n)
 	return n, err
+}
+
+func (d *DB) CountOutboxDelivered(ctx context.Context) (int, error) {
+	var n int
+	err := d.sql.QueryRowContext(ctx, `SELECT COUNT(*) FROM outbox WHERE status IN ('DELIVERED','DELIVERED_PARTIAL')`).Scan(&n)
+	return n, err
+}
+
+func (d *DB) CountOutboxAttention(ctx context.Context) (int, error) {
+	var n int
+	err := d.sql.QueryRowContext(ctx, `SELECT COUNT(*) FROM outbox WHERE status IN ('HELD','FAILED_PERMANENT')`).Scan(&n)
+	return n, err
+}
+
+func (d *DB) MarkOutboxWaiting(ctx context.Context, id, status, reason string, next time.Time) error {
+	if next.IsZero() {
+		next = time.Now().UTC()
+	}
+	_, err := d.sql.ExecContext(ctx,
+		`UPDATE outbox SET status=?, next_attempt_at=?, last_error=?, server_held_reason=? WHERE id=?`,
+		status, next.UTC().Format(time.RFC3339Nano), reason, reason, id)
+	return err
+}
+
+func (d *DB) MarkOutboxDeliveredPartial(ctx context.Context, id, state, skippedReason string) error {
+	now := time.Now().UTC().Format(time.RFC3339Nano)
+	_, err := d.sql.ExecContext(ctx,
+		`UPDATE outbox SET status='DELIVERED_PARTIAL', server_state=?, server_held_reason=?, delivered_at=?, last_error=? WHERE id=?`,
+		state, "rejected_code", now, skippedReason, id)
+	return err
+}
+
+func (d *DB) ListDeferredMatch(ctx context.Context, limit int) ([]OutboxFull, error) {
+	if limit <= 0 {
+		limit = 50
+	}
+	now := time.Now().UTC().Format(time.RFC3339Nano)
+	rows, err := d.sql.QueryContext(ctx, `
+SELECT id, idempotency_key, COALESCE(channel,''), COALESCE(lab_order_id,''), COALESCE(device_id,''),
+       COALESCE(patient_id,''), payload_cipher, status, attempts, COALESCE(next_attempt_at,''),
+       COALESCE(last_error,''), COALESCE(server_state,''), COALESCE(server_held_reason,''),
+       COALESCE(created_at,''), COALESCE(delivered_at,''), COALESCE(actor_user_id,''), COALESCE(actor_login,'')
+FROM outbox
+WHERE channel='defer_match' AND status IN ('WAITING_SESSION','WAITING_NETWORK','PENDING')
+  AND (next_attempt_at IS NULL OR next_attempt_at='' OR next_attempt_at<=?)
+ORDER BY created_at LIMIT ?`, now, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	return scanOutbox(rows)
+}
+
+func (d *DB) MarkOutboxDone(ctx context.Context, id string) error {
+	_, err := d.sql.ExecContext(ctx, `DELETE FROM outbox WHERE id=? AND channel='defer_match'`, id)
+	return err
+}
+
+// PromoteWaitingOutbox moves WAITING_* rows to PENDING when prerequisites are met.
+func (d *DB) PromoteWaitingOutbox(ctx context.Context, sessionOK, networkOK, approvalOK bool) error {
+	now := time.Now().UTC().Format(time.RFC3339Nano)
+	if sessionOK {
+		if _, err := d.sql.ExecContext(ctx, `
+UPDATE outbox SET status='PENDING', next_attempt_at=?, last_error=''
+WHERE status='WAITING_SESSION' AND channel NOT IN ('held','defer_match')`, now); err != nil {
+			return err
+		}
+	}
+	if networkOK {
+		if _, err := d.sql.ExecContext(ctx, `
+UPDATE outbox SET status='PENDING', next_attempt_at=?, last_error=''
+WHERE status='WAITING_NETWORK' AND channel NOT IN ('held','defer_match')`, now); err != nil {
+			return err
+		}
+	}
+	if approvalOK {
+		if _, err := d.sql.ExecContext(ctx, `
+UPDATE outbox SET status='PENDING', next_attempt_at=?, last_error=''
+WHERE status='WAITING_APPROVAL' AND channel NOT IN ('held','defer_match')`, now); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (d *DB) MarkOutboxSending(ctx context.Context, id string) error {

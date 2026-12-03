@@ -219,7 +219,7 @@ var builtinRules = []Rule{
 // TODO(verify): MON→MXD, GRA→NEUT, RDW→RDW-CV mapping for Mythic 3-part diff.
 var mythicDirect = map[string]string{
 	"WBC": "WBC", "RBC": "RBC", "HGB": "HGB", "HCT": "HCT", "PLT": "PLT",
-	"MCV": "MCV", "MCH": "MCH", "MCHC": "MCHC", "MPV": "MPV", "PCT": "PCT", "THT": "PCT", "PDW": "PDW",
+	"MCV": "MCV", "MCH": "MCH", "MCHC": "MCHC", "MPV": "MPV", "PCT": "PLT-PCT", "THT": "PLT-PCT", "PDW": "PDW",
 	"LYM%": "LYMPH%", "MON%": "MXD%", "GRA%": "NEUT%",
 	"LYM": "LYMPH#", "MON": "MXD#", "GRA": "NEUT#",
 	"RDW": "RDW-CV",

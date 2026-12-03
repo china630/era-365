@@ -1,5 +1,6 @@
 import type { MsgKey } from '../i18n';
 import { ConnectorService } from '../api';
+import { Button } from '../ui/Button';
 
 type Props = {
   tr: (k: MsgKey) => string;
@@ -16,7 +17,7 @@ export function QueueScreen({ tr, items, setItems, deletePin, setDeletePin, onRe
     <section className="card">
       <h3>{tr('queueTitle')}</h3>
       <div className="row">
-        <button
+        <Button
           type="button"
           onClick={async () => {
             const raw = await ConnectorService.ListQueueJSON();
@@ -25,7 +26,7 @@ export function QueueScreen({ tr, items, setItems, deletePin, setDeletePin, onRe
           }}
         >
           {tr('refresh')}
-        </button>
+        </Button>
         <label>
           {tr('pinForDelete')}
           <input
@@ -40,10 +41,10 @@ export function QueueScreen({ tr, items, setItems, deletePin, setDeletePin, onRe
       <table className="grid">
         <thead>
           <tr>
-            <th>status</th>
-            <th>order</th>
-            <th>error</th>
-            <th />
+            <th>{tr('col_queue_status')}</th>
+            <th>{tr('col_queue_order')}</th>
+            <th>{tr('col_queue_error')}</th>
+            <th>{tr('col_queue_actions')}</th>
           </tr>
         </thead>
         <tbody>
@@ -56,11 +57,11 @@ export function QueueScreen({ tr, items, setItems, deletePin, setDeletePin, onRe
               <td>{q.labOrderId || '—'}</td>
               <td className="muted">{q.lastError || q.heldReason || ''}</td>
               <td>
-                <button type="button" onClick={() => void ConnectorService.RetryQueue(q.id).then(() => onRefresh())}>
+                <Button type="button" onClick={() => void ConnectorService.RetryQueue(q.id).then(() => onRefresh())}>
                   {tr('retryNow')}
-                </button>
+                </Button>
                 {q.status === 'FAILED_PERMANENT' ? (
-                  <button
+                  <Button
                     type="button"
                     onClick={() =>
                       void ConnectorService.DeleteQueueItemWithPIN(q.id, deletePin).then((r) => {
@@ -70,7 +71,7 @@ export function QueueScreen({ tr, items, setItems, deletePin, setDeletePin, onRe
                     }
                   >
                     {tr('deleteFailed')}
-                  </button>
+                  </Button>
                 ) : null}
               </td>
             </tr>

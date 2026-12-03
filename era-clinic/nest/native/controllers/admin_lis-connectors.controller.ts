@@ -14,11 +14,8 @@ import {
   revokeLisConnector,
 } from "@/domain/lis/lis-connector-admin.service";
 import { reissueLisConnectorPairingCode } from "@/domain/lis/lis-pairing.service";
-import {
-  approveLisConnector,
-  LisConnectorServiceError,
-  rejectLisConnector,
-} from "@/domain/lis/lis-connector-register.service";
+import { approveLisConnector, rejectLisConnector } from "@/domain/lis/lis-connector-register.service";
+import { toLisHttpException } from "@/domain/lis/lis-http-error";
 import {
   lisConnectorApproveBodySchema,
   lisConnectorRejectBodySchema,
@@ -136,8 +133,7 @@ export class AdminLisConnectorsController {
       try {
         await revokeLisConnector(session.organizationId, id, session.userId, parsed.data.reason);
       } catch (e) {
-        const msg = e instanceof Error ? e.message : "revoke failed";
-        throw new HttpException({ error: msg }, msg === "Connector not found" ? 404 : 400);
+        throw toLisHttpException(e, "revoke failed");
       }
       return { ok: true };
     });
@@ -149,8 +145,14 @@ export class AdminLisConnectorsController {
   async approve(@Req() httpReq: Request, @Body() body: unknown) {
     const session = readClinicSession(httpReq);
     return withClinicStaff(httpReq, session, async () => {
-      const denied = await requireClinicPermission(session, CLINIC_PERMISSION.LIS_CONNECTOR_ADMIN);
-      if (denied) return denied;
+      const deniedApprove = await requireClinicPermission(
+        session,
+        CLINIC_PERMISSION.LIS_CONNECTOR_APPROVE,
+      );
+      const deniedAdmin = deniedApprove
+        ? await requireClinicPermission(session, CLINIC_PERMISSION.LIS_CONNECTOR_ADMIN)
+        : null;
+      if (deniedAdmin) return deniedAdmin;
       const parsed = lisConnectorApproveBodySchema.safeParse(body ?? {});
       if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
       try {
@@ -163,7 +165,7 @@ export class AdminLisConnectorsController {
         );
         return { ok: true, ...out };
       } catch (e) {
-        throw toHttpException(e, "approve failed");
+        throw toLisHttpException(e, "approve failed");
       }
     });
   }
@@ -174,8 +176,14 @@ export class AdminLisConnectorsController {
   async reject(@Req() httpReq: Request, @Body() body: unknown) {
     const session = readClinicSession(httpReq);
     return withClinicStaff(httpReq, session, async () => {
-      const denied = await requireClinicPermission(session, CLINIC_PERMISSION.LIS_CONNECTOR_ADMIN);
-      if (denied) return denied;
+      const deniedApprove = await requireClinicPermission(
+        session,
+        CLINIC_PERMISSION.LIS_CONNECTOR_APPROVE,
+      );
+      const deniedAdmin = deniedApprove
+        ? await requireClinicPermission(session, CLINIC_PERMISSION.LIS_CONNECTOR_ADMIN)
+        : null;
+      if (deniedAdmin) return deniedAdmin;
       const parsed = lisConnectorRejectBodySchema.safeParse(body ?? {});
       if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
       try {
@@ -187,7 +195,7 @@ export class AdminLisConnectorsController {
         );
         return { ok: true, ...out };
       } catch (e) {
-        throw toHttpException(e, "reject failed");
+        throw toLisHttpException(e, "reject failed");
       }
     });
   }
@@ -204,8 +212,7 @@ export class AdminLisConnectorsController {
       try {
         return await reissueLisConnectorPairingCode(session.organizationId, id, session.userId);
       } catch (e) {
-        const msg = e instanceof Error ? e.message : "reissue failed";
-        throw new HttpException({ error: msg }, 400);
+        throw toLisHttpException(e, "reissue failed");
       }
     });
   }
@@ -320,9 +327,7 @@ export class AdminLisConnectorsController {
           codeMaps: maps,
         };
       } catch (e) {
-        if (e instanceof HttpException) throw e;
-        const msg = e instanceof Error ? e.message : "update failed";
-        throw new HttpException({ error: msg }, 400);
+        throw toLisHttpException(e, "update failed");
       }
     });
   }
@@ -346,8 +351,7 @@ export class AdminLisConnectorsController {
           parsed.data.listeners,
         );
       } catch (e) {
-        const msg = e instanceof Error ? e.message : "import failed";
-        throw new HttpException({ error: msg }, 400);
+        throw toLisHttpException(e, "import failed");
       }
     });
   }
@@ -381,8 +385,7 @@ export class AdminLisConnectorsController {
           updateChannel: (row as { updateChannel?: string }).updateChannel ?? "stable",
         };
       } catch (e) {
-        const msg = e instanceof Error ? e.message : "update failed";
-        throw new HttpException({ error: msg }, 400);
+        throw toLisHttpException(e, "update failed");
       }
     });
   }
@@ -481,8 +484,7 @@ export class AdminLisConnectorsController {
         });
         return { ok: true, id: row.id, version: row.version, channel: row.channel };
       } catch (e) {
-        const msg = e instanceof Error ? e.message : "publish failed";
-        throw new HttpException({ error: msg }, 400);
+        throw toLisHttpException(e, "publish failed");
       }
     });
   }
@@ -500,14 +502,6 @@ export class AdminLisConnectorsController {
       return { ok: true };
     });
   }
-}
-
-function toHttpException(e: unknown, fallback: string): HttpException {
-  if (e instanceof HttpException) return e;
-  if (e instanceof LisConnectorServiceError) {
-    return new HttpException({ error: e.message, code: e.code }, e.status);
-  }
-  return new HttpException({ error: e instanceof Error ? e.message : fallback }, 400);
 }
 
 function safeJson(raw: string): unknown {

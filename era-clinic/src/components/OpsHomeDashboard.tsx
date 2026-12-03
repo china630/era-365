@@ -33,14 +33,6 @@ import {
 } from "@era/satellite-kit/ui";
 import { CLINIC_PRESET, type ClinicPresetCode } from "@/domain/presets/clinic-presets";
 import { useClinicAuth } from "@/hooks/useClinicAuth";
-import { HOME_PROCEDURE_STATUS_ROWS } from "@/domain/ops/procedure-status-split";
-
-type ProcedureStatusSplit = {
-  total: Record<string, number>;
-  package: Record<string, number>;
-  extra: Record<string, number>;
-};
-
 type OpsDaySummary = {
   date: string;
   appointments: {
@@ -53,7 +45,6 @@ type OpsDaySummary = {
     cancelled?: number;
     pendingPay?: number;
     byStatus: Record<string, number>;
-    byStatusSplit?: ProcedureStatusSplit;
     byType: Array<{
       procedureTypeId: string | null;
       code: string;
@@ -209,66 +200,6 @@ function StatusRows({
   );
 }
 
-function ProcedureStatusSplitTable({
-  split,
-  statusLabel,
-  t,
-}: {
-  split: ProcedureStatusSplit;
-  statusLabel: (status: string) => string;
-  t: (key: string) => string;
-}) {
-  return (
-    <div className="overflow-x-auto">
-      <table className={DATA_TABLE_CLASS}>
-        <thead>
-          <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
-            <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colStatus")}</th>
-            <th className={`${DATA_TABLE_TH_RIGHT_CLASS} text-right`}>
-              {t("proceduresByStatusColTotal")}
-            </th>
-            <th className={`${DATA_TABLE_TH_RIGHT_CLASS} text-right`}>
-              {t("proceduresByStatusColPackage")}
-            </th>
-            <th className={`${DATA_TABLE_TH_RIGHT_CLASS} text-right`}>
-              {t("proceduresByStatusColExtra")}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {HOME_PROCEDURE_STATUS_ROWS.map((status) => {
-            const chip = STATUS_CHIP[status] ?? "bg-slate-500/10 text-slate-700";
-            const packageCell =
-              status === "PENDING_PAY"
-                ? t("proceduresByStatusPackageDash")
-                : String(split.package[status] ?? 0);
-            return (
-              <tr key={status} className={DATA_TABLE_TR_CLASS}>
-                <td className={DATA_TABLE_TD_CLASS}>
-                  <span
-                    className={`inline-flex rounded-lg px-2 py-0.5 text-[11px] font-semibold ${chip}`}
-                  >
-                    {statusLabel(status)}
-                  </span>
-                </td>
-                <td className={`${DATA_TABLE_TD_CLASS} text-right font-semibold tabular-nums`}>
-                  {split.total[status] ?? 0}
-                </td>
-                <td className={`${DATA_TABLE_TD_CLASS} text-right tabular-nums ${TEXT_MUTED_CLASS}`}>
-                  {packageCell}
-                </td>
-                <td className={`${DATA_TABLE_TD_CLASS} text-right font-semibold tabular-nums`}>
-                  {split.extra[status] ?? 0}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 function QuickLink({
   href,
   icon: Icon,
@@ -300,6 +231,8 @@ export function OpsHomeDashboard({
   refreshKey = 0,
   /** When Owner KPI already shows pending pay, skip the live duplicate tile. */
   hidePendingPayTile = false,
+  /** Period visit count from executive summary (İndi row). */
+  visitsInRange = null,
 }: {
   from?: string;
   to?: string;
@@ -307,6 +240,7 @@ export function OpsHomeDashboard({
   date?: string;
   refreshKey?: number;
   hidePendingPayTile?: boolean;
+  visitsInRange?: number | null;
 }) {
   const t = useTranslations("home");
   const tc = useTranslations("common");
@@ -392,11 +326,6 @@ export function OpsHomeDashboard({
       ? "100+"
       : summary.overdueProcedures;
   const pendingPay = summary.procedures.pendingPay ?? summary.procedures.byStatus.PENDING_PAY ?? 0;
-  const statusSplit: ProcedureStatusSplit = summary.procedures.byStatusSplit ?? {
-    total: summary.procedures.byStatus,
-    package: {},
-    extra: {},
-  };
   const byTypeTopN = summary.procedures.byTypeTop ?? 20;
 
   return (
@@ -438,6 +367,15 @@ export function OpsHomeDashboard({
             })}
             href="/lab-orders?lane=diagnostic"
           />
+          {visitsInRange != null ? (
+            <MetricTile
+              icon={Users}
+              iconClass="bg-indigo-500/10 text-indigo-700"
+              label={t("kpiVisitsInRange")}
+              value={visitsInRange}
+              hint={t("kpiVisitsInRangeHint")}
+            />
+          ) : null}
           {hasSanatorium && !hidePendingPayTile ? (
             <MetricTile
               icon={AlertTriangle}
@@ -462,12 +400,12 @@ export function OpsHomeDashboard({
         </div>
       </div>
 
+      {showAppointments ? (
       <div>
         <h2 className="m-0 mb-1 text-[14px] font-semibold text-[#34495E]">
           {t("periodSectionTitle")}
         </h2>
         <p className={`mb-3 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("periodSectionHint")}</p>
-        {showAppointments ? (
           <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <MetricTile
               icon={Stethoscope}
@@ -478,10 +416,8 @@ export function OpsHomeDashboard({
               href="/appointments"
             />
           </div>
-        ) : null}
 
         <div className="space-y-4">
-          {showAppointments ? (
             <SectionPanel icon={ClipboardList} title={t("appointmentsByStatus")}>
               <StatusRows
                 byStatus={summary.appointments.byStatus}
@@ -496,19 +432,9 @@ export function OpsHomeDashboard({
                 </p>
               ) : null}
             </SectionPanel>
-          ) : null}
-
-          {hasSanatorium ? (
-            <SectionPanel icon={LayoutGrid} title={t("proceduresByStatus")}>
-              <ProcedureStatusSplitTable
-                split={statusSplit}
-                statusLabel={statusLabel}
-                t={(key) => t(key as "colStatus")}
-              />
-            </SectionPanel>
-          ) : null}
         </div>
       </div>
+      ) : null}
 
       {hasSanatorium ? (
       <SectionPanel
@@ -585,15 +511,7 @@ export function OpsHomeDashboard({
       ) : null}
 
       <SectionPanel icon={LayoutGrid} title={t("quickLinks")}>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {showAppointments ? (
-            <QuickLink
-              href="/appointments"
-              icon={Stethoscope}
-              label={t("linkAppointments")}
-              iconClass={ACCENT_SURFACE_CLASS}
-            />
-          ) : null}
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
           {hasSanatorium ? (
             <QuickLink
               href="/nurse"
@@ -601,13 +519,12 @@ export function OpsHomeDashboard({
               label={t("linkNurse")}
               iconClass="bg-teal-500/10 text-teal-700"
             />
-          ) : null}
-          {hasOutpatient ? (
+          ) : showAppointments ? (
             <QuickLink
-              href="/reception/queue"
-              icon={ListOrdered}
-              label={t("linkQueue")}
-              iconClass="bg-orange-500/10 text-orange-700"
+              href="/appointments"
+              icon={Stethoscope}
+              label={t("linkAppointments")}
+              iconClass={ACCENT_SURFACE_CLASS}
             />
           ) : null}
           <QuickLink
@@ -629,15 +546,28 @@ export function OpsHomeDashboard({
               label={t("linkResources")}
               iconClass="bg-pink-500/10 text-pink-700"
             />
-          ) : null}
-          {hasInpatient ? (
+          ) : hasOutpatient ? (
+            <QuickLink
+              href="/reception/queue"
+              icon={ListOrdered}
+              label={t("linkQueue")}
+              iconClass="bg-orange-500/10 text-orange-700"
+            />
+          ) : hasInpatient ? (
             <QuickLink
               href="/inpatient"
               icon={BedDouble}
               label={t("linkInpatient")}
               iconClass="bg-indigo-500/10 text-indigo-700"
             />
-          ) : null}
+          ) : (
+            <QuickLink
+              href="/appointments"
+              icon={Stethoscope}
+              label={t("linkAppointments")}
+              iconClass={ACCENT_SURFACE_CLASS}
+            />
+          )}
         </div>
       </SectionPanel>
     </div>

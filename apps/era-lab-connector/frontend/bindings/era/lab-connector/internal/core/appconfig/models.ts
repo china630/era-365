@@ -4,6 +4,16 @@
 export interface ERASettings {
     "enabled": boolean;
     "apiUrl": string;
+
+    /**
+     * CachedAPIURL: last good clinic base URL (no secrets).
+     */
+    "cachedApiUrl"?: string;
+
+    /**
+     * ControlPlaneURL: orchestrator base for launch-url resolution (optional).
+     */
+    "controlPlaneUrl"?: string;
     "orgNo": string;
     "login": string;
 

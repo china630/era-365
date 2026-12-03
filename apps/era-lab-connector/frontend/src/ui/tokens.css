@@ -20,6 +20,8 @@
   --era-dot-green: #27ae60;
   --era-dot-gray: #cbd5e1;
   --era-font: "Segoe UI", system-ui, sans-serif;
+  --era-focus-ring: 0 0 0 2px var(--era-bg), 0 0 0 4px var(--era-primary);
+  --era-btn-pressed: translateY(1px);
 }
 
 * { box-sizing: border-box; }

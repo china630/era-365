@@ -260,6 +260,102 @@ describe("approve reassigns future staff onto the posted nurse", () => {
     expect(planned.map((row) => row.practitionerId)).toEqual(["n1", "n2"]);
   });
 
+  it("SOFT least-load: two overlapping slots split across two posted people", () => {
+    const planned = planRosterStaffReassignment({
+      slots: [
+        slot("a", "2026-11-02T06:00:00.000Z", "SOFT"),
+        slot("b", "2026-11-02T06:00:00.000Z", "SOFT"),
+      ],
+      occupations: [],
+      posts: [
+        { procedureTypeId: "ampli", practitionerId: "n1", sortOrder: 0 },
+        { procedureTypeId: "ampli", practitionerId: "n2", sortOrder: 1 },
+      ],
+      overrides: [],
+      absent: () => false,
+    });
+    expect(planned.map((row) => row.practitionerId).sort()).toEqual(["n1", "n2"]);
+  });
+
+  it("SOFT least-load: four overlapping slots use all four posted (4-chamber pool)", () => {
+    const planned = planRosterStaffReassignment({
+      slots: [
+        slot("s1", "2026-11-02T06:00:00.000Z", "SOFT"),
+        slot("s2", "2026-11-02T06:00:00.000Z", "SOFT"),
+        slot("s3", "2026-11-02T06:00:00.000Z", "SOFT"),
+        slot("s4", "2026-11-02T06:00:00.000Z", "SOFT"),
+      ],
+      occupations: [],
+      posts: [
+        { procedureTypeId: "ampli", practitionerId: "b1", sortOrder: 0 },
+        { procedureTypeId: "ampli", practitionerId: "b2", sortOrder: 1 },
+        { procedureTypeId: "ampli", practitionerId: "b3", sortOrder: 2 },
+        { procedureTypeId: "ampli", practitionerId: "b4", sortOrder: 3 },
+      ],
+      overrides: [],
+      absent: () => false,
+    });
+    expect(new Set(planned.map((row) => row.practitionerId))).toEqual(
+      new Set(["b1", "b2", "b3", "b4"]),
+    );
+  });
+
+  it("SOFT day-load: later non-overlapping slot prefers the less-loaded person", () => {
+    const planned = planRosterStaffReassignment({
+      slots: [
+        slot("morning", "2026-11-02T06:00:00.000Z", "SOFT"),
+        slot("afternoon", "2026-11-02T10:00:00.000Z", "SOFT"),
+      ],
+      occupations: [],
+      posts: [
+        { procedureTypeId: "ampli", practitionerId: "n1", sortOrder: 0 },
+        { procedureTypeId: "ampli", practitionerId: "n2", sortOrder: 1 },
+      ],
+      overrides: [],
+      absent: () => false,
+    });
+    expect(planned.find((row) => row.allocationId === "morning")?.practitionerId).toBe("n1");
+    expect(planned.find((row) => row.allocationId === "afternoon")?.practitionerId).toBe(
+      "n2",
+    );
+  });
+
+  it("SOFT day-per-type: other-SKU load does not starve a shared pool person", () => {
+    const bath = (id: string, at: string, typeId: string) => ({
+      allocationId: id,
+      procedureTypeId: typeId,
+      startsAt: new Date(at),
+      endsAt: new Date(new Date(at).getTime() + 15 * 60_000),
+      staffMode: "SOFT" as const,
+      ymd: "2026-11-02",
+    });
+    const planned = planRosterStaffReassignment({
+      slots: [
+        bath("k1", "2026-11-02T06:00:00.000Z", "kisi"),
+        bath("k2", "2026-11-02T06:00:00.000Z", "kisi"),
+        bath("c1", "2026-11-02T06:00:00.000Z", "chamber"),
+        bath("c2", "2026-11-02T06:00:00.000Z", "chamber"),
+        bath("c3", "2026-11-02T06:00:00.000Z", "chamber"),
+        bath("c4", "2026-11-02T06:00:00.000Z", "chamber"),
+      ],
+      occupations: [],
+      posts: [
+        { procedureTypeId: "kisi", practitionerId: "m1", sortOrder: 0 },
+        { procedureTypeId: "kisi", practitionerId: "m2", sortOrder: 1 },
+        { procedureTypeId: "chamber", practitionerId: "m1", sortOrder: 0 },
+        { procedureTypeId: "chamber", practitionerId: "m2", sortOrder: 1 },
+        { procedureTypeId: "chamber", practitionerId: "f1", sortOrder: 2 },
+        { procedureTypeId: "chamber", practitionerId: "f2", sortOrder: 3 },
+      ],
+      overrides: [],
+      absent: () => false,
+    });
+    const chamberStaff = planned
+      .filter((row) => row.allocationId.startsWith("c"))
+      .map((row) => row.practitionerId);
+    expect(new Set(chamberStaff)).toEqual(new Set(["m1", "m2", "f1", "f2"]));
+  });
+
   it("does not give an absent posted nurse the slot", () => {
     const planned = planRosterStaffReassignment({
       slots: [slot("a1", "2026-11-02T06:00:00.000Z")],

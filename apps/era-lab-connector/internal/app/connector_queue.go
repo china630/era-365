@@ -15,6 +15,7 @@ import (
 	"era/lab-connector/internal/core/outbox"
 	"era/lab-connector/internal/core/rules"
 	"era/lab-connector/internal/core/store"
+	"era/lab-connector/internal/core/unmatched"
 )
 
 func (s *ConnectorService) ensureStore() error {
@@ -50,9 +51,30 @@ func (s *ConnectorService) ensureStore() error {
 			return conn.Token, s.apiBase()
 		},
 		APIBase: s.apiBase,
+		Offline: s.IsOffline,
+		ConnectorActive: func() bool {
+			return s.ConnectorCanSend()
+		},
+		PromoteWaiting: func() {
+			if err := s.ensureStore(); err != nil || s.db == nil {
+				return
+			}
+			_ = s.db.PromoteWaitingOutbox(context.Background(),
+				s.sessionJWT() != "",
+				!s.IsOffline(),
+				s.ConnectorCanSend(),
+			)
+		},
 		OnRevoked: func() {
 			_ = s.secretsStore().ClearConnector()
+			s.setConnectorStatus("REVOKED", "revoked")
 			s.SetPaired(false)
+		},
+		OnHeld: func(labOrderID, reason string) {
+			s.auditEvent("results_held", map[string]string{"labOrderId": labOrderID, "reason": reason})
+			s.mu.Lock()
+			s.attentionPulse = time.Now().UTC()
+			s.mu.Unlock()
 		},
 	})
 	ctx, cancel := context.WithCancel(context.Background())
@@ -82,15 +104,20 @@ func (s *ConnectorService) auditEvent(action string, meta map[string]string) {
 }
 
 type QueueSummary struct {
-	Pending int `json:"pending"`
+	Pending   int `json:"pending"`
+	Delivered int `json:"delivered"`
+	Attention int `json:"attention"`
 }
 
 func (s *ConnectorService) QueueSummary() QueueSummary {
 	if err := s.ensureStore(); err != nil {
 		return QueueSummary{}
 	}
-	n, _ := s.db.CountOutboxPending(context.Background())
-	return QueueSummary{Pending: n}
+	ctx := context.Background()
+	pending, _ := s.db.CountOutboxPending(ctx)
+	delivered, _ := s.db.CountOutboxDelivered(ctx)
+	attention, _ := s.db.CountOutboxAttention(ctx)
+	return QueueSummary{Pending: pending, Delivered: delivered, Attention: attention}
 }
 
 func (s *ConnectorService) ListQueueJSON() json.RawMessage {
@@ -307,6 +334,10 @@ func (s *ConnectorService) RefreshEraConfig() ActionResult {
 		FetchedAt:     time.Now().UTC().Format(time.RFC3339),
 		Raw:           cfg.Raw,
 	})
+	if s.umPolicyStore == nil {
+		s.umPolicyStore = unmatched.NewPolicyStore(s.dataRoot)
+	}
+	_ = s.umPolicyStore.Save(unmatched.ParsePolicyFromConfig(cfg.Raw))
 	s.applyServerDevices(cfg.Devices)
 	s.applyCachedConfigToEngine()
 	s.mu.Lock()
@@ -382,13 +413,19 @@ func (s *ConnectorService) EnqueueStaffResults(labOrderID, linesJSON string) Act
 	}
 	err := s.db.EnqueueOutboxV2(context.Background(), store.EnqueueArgs{
 		ID: id, IdempotencyKey: key, Channel: "staff",
-		LabOrderID: labOrderID, Payload: map[string]any{"labOrderId": labOrderID, "lines": lines},
+		LabOrderID: labOrderID,
+		Payload: map[string]any{
+			"labOrderId":     labOrderID,
+			"lines":          lines,
+			"idempotencyKey": key,
+			"source":         map[string]any{"kind": "LIS", "deviceName": "manual-link"},
+		},
 		ActorUserID: sess.UserID, ActorLogin: sess.Login,
 	})
 	if err != nil {
 		return ActionResult{OK: false, Message: err.Error()}
 	}
-	s.auditEvent("results_confirmed", map[string]string{"labOrderId": labOrderID})
+	s.auditEvent("order_linked_manually", map[string]string{"labOrderId": labOrderID})
 	return ActionResult{OK: true}
 }
 

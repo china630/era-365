@@ -168,7 +168,9 @@ func main() {
 			})
 			tray.SetMenu(menu)
 			sum := svc.GetStatusSummary()
-			q := svc.QueueSummary().Pending
+			qs := svc.QueueSummary()
+			q := qs.Pending
+			att := qs.Attention
 			ver := svc.Version()
 			tip := fmt.Sprintf("ERA Lab Connector %s — %d/%d", ver, sum.Listening, sum.Total)
 			sess := svc.Session()
@@ -179,8 +181,15 @@ func main() {
 			} else if sess.Paired {
 				tip = fmt.Sprintf("ERA Lab Connector %s — qoşulub · %d/%d", ver, sum.Listening, sum.Total)
 			}
+			um := svc.UnmatchedSummary()
+			if um.Open > 0 {
+				tip = fmt.Sprintf("%s · %s: %d", tip, trayLabel(lang, "unmatched"), um.Open)
+			}
 			if q > 0 {
 				tip = fmt.Sprintf("%s · Növbədə: %d", tip, q)
+			}
+			if att > 0 {
+				tip = fmt.Sprintf("%s · Diqqət: %d", tip, att)
 			}
 			ub := svc.GetUpdateBanner()
 			if ub.Dot {
@@ -218,9 +227,9 @@ func main() {
 }
 
 func trayLabel(lang, key string) string {
-	az := map[string]string{"open": "Aç", "devices": "Cihaz statusu", "pause": "Qəbulu dayandır", "resume": "Qəbulu davam et", "checkUpdates": "Yeniləmələri yoxla", "quit": "Çıxış"}
-	ru := map[string]string{"open": "Открыть", "devices": "Статус приборов", "pause": "Пауза приёма", "resume": "Возобновить приём", "checkUpdates": "Проверить обновления", "quit": "Выход"}
-	en := map[string]string{"open": "Open", "devices": "Device status", "pause": "Pause receiving", "resume": "Resume receiving", "checkUpdates": "Check for updates", "quit": "Quit"}
+	az := map[string]string{"open": "Aç", "devices": "Cihaz statusu", "pause": "Qəbulu dayandır", "resume": "Qəbulu davam et", "checkUpdates": "Yeniləmələri yoxla", "quit": "Çıxış", "unmatched": "Uyğunsuz"}
+	ru := map[string]string{"open": "Открыть", "devices": "Статус приборов", "pause": "Пауза приёма", "resume": "Возобновить приём", "checkUpdates": "Проверить обновления", "quit": "Выход", "unmatched": "Несопост."}
+	en := map[string]string{"open": "Open", "devices": "Device status", "pause": "Pause receiving", "resume": "Resume receiving", "checkUpdates": "Check for updates", "quit": "Quit", "unmatched": "Unmatched"}
 	switch lang {
 	case "ru":
 		if v, ok := ru[key]; ok {
@@ -261,13 +270,16 @@ func setupFileLog(logsDir string) {
 }
 
 func ensureCaptureYAML(exeDir string) {
-	dst := filepath.Join(exeDir, "capture.yaml")
-	if _, err := os.Stat(dst); err == nil {
-		return
-	}
+	// Always refresh the example next to the exe so an outdated capture.yaml is not mistaken for SoR.
 	cfg := capture.DefaultConfig()
 	b, err := yaml.Marshal(&cfg)
 	if err != nil {
+		return
+	}
+	_ = os.WriteFile(filepath.Join(exeDir, "capture.yaml.example"), b, 0o600)
+	dst := filepath.Join(exeDir, "capture.yaml")
+	if _, err := os.Stat(dst); err == nil {
+		// Existing file wins (may be operator-edited); do not overwrite.
 		return
 	}
 	_ = os.WriteFile(dst, b, 0o600)

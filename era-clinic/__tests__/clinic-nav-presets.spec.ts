@@ -44,7 +44,7 @@ describe("clinic nav presets", () => {
     expect(links).toContain("/admin/working-hours");
     expect(links).toContain("/admin/import");
     expect(links).toContain("/admin/note-templates");
-    expect(links).toContain("/admin/lis-profiles");
+    expect(links).toContain("/lis/connectors");
     expect(links).toContain("/admin/access");
     expect(links).toContain("/admin/users");
     expect(links).toContain("/admin/logins");

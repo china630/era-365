@@ -917,7 +917,12 @@ export async function loadOccupancyForScan(
       startsAt: true,
       endsAt: true,
       procedureOrderId: true,
-      procedureOrder: { select: { procedureType: { select: { resourceGapMinutes: true } } } },
+      procedureOrder: {
+        select: {
+          procedureTypeId: true,
+          procedureType: { select: { resourceGapMinutes: true } },
+        },
+      },
     },
   });
   return rows.map((row) => ({
@@ -928,6 +933,7 @@ export async function loadOccupancyForScan(
     endsAt: row.endsAt,
     procedureOrderId: row.procedureOrderId,
     resourceGapMinutes: row.procedureOrder.procedureType?.resourceGapMinutes ?? 5,
+    procedureTypeId: row.procedureOrder.procedureTypeId ?? null,
   }));
 }
 

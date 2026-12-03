@@ -14,37 +14,31 @@ import (
 )
 
 type SessionInfo struct {
-	LoggedIn         bool     `json:"loggedIn"`
-	UserID           string   `json:"userId"`
-	Login            string   `json:"login"`
-	FullName         string   `json:"fullName"`
-	Role             string   `json:"role"`
-	OrganizationID   string   `json:"organizationId"`
-	OrganizationName string   `json:"organizationName"`
-	OrgNo            string   `json:"orgNo"`
-	Permissions      []string `json:"permissions"`
-	Paired           bool     `json:"paired"`
-	LabName          string   `json:"labName"`
-	ConnectorID      string   `json:"connectorId"`
-	Offline          bool     `json:"offline"`
-	APIURL           string   `json:"apiUrl"`
-	ExpUnix          int64    `json:"expUnix"`
+	LoggedIn              bool     `json:"loggedIn"`
+	UserID                string   `json:"userId"`
+	Login                 string   `json:"login"`
+	FullName              string   `json:"fullName"`
+	Role                  string   `json:"role"`
+	OrganizationID        string   `json:"organizationId"`
+	OrganizationName      string   `json:"organizationName"`
+	OrgNo                 string   `json:"orgNo"`
+	Permissions           []string `json:"permissions"`
+	Paired                bool     `json:"paired"`
+	LabName               string   `json:"labName"`
+	ConnectorID           string   `json:"connectorId"`
+	ConnectorStatus       string   `json:"connectorStatus"`
+	ConnectorStatusReason string   `json:"connectorStatusReason"`
+	ConnectorHostname     string   `json:"connectorHostname"`
+	AwaitingApproval      bool     `json:"awaitingApproval"`
+	Offline               bool     `json:"offline"`
+	APIURL                string   `json:"apiUrl"`
+	ExpUnix               int64    `json:"expUnix"`
 }
 
 type ActionResult struct {
 	OK      bool   `json:"ok"`
 	Code    string `json:"code"`
 	Message string `json:"message"`
-}
-
-func (s *ConnectorService) apiBase() string {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	u := strings.TrimSpace(s.settings.ERA.APIURL)
-	if u == "" {
-		return "https://clinic.era-365.online"
-	}
-	return u
 }
 
 func (s *ConnectorService) secretsStore() *secrets.Store {
@@ -84,11 +78,20 @@ func (s *ConnectorService) Session() SessionInfo {
 		}
 	}
 	conn, err := st.LoadConnector()
-	if err == nil && conn.Token != "" {
-		out.Paired = true
+	if err == nil {
 		out.LabName = conn.LabName
 		out.ConnectorID = conn.ConnectorID
+		out.ConnectorStatus = strings.ToUpper(strings.TrimSpace(conn.Status))
+		out.ConnectorStatusReason = conn.StatusReason
+		out.ConnectorHostname = conn.Hostname
 	}
+	st2, reason := s.connectorStatusLocked()
+	if st2 != "" {
+		out.ConnectorStatus = st2
+		out.ConnectorStatusReason = reason
+	}
+	out.AwaitingApproval = strings.EqualFold(out.ConnectorStatus, "PENDING")
+	out.Paired = s.ConnectorCanSend()
 	return out
 }
 
@@ -107,7 +110,7 @@ func (s *ConnectorService) Login(login, password, orgNo string) ActionResult {
 	if err != nil {
 		return ActionResult{OK: false, Code: errCode(err), Message: err.Error()}
 	}
-	exp := time.Now().UTC().Add(8 * time.Hour)
+	exp := time.Now().UTC().Add(4 * time.Hour)
 	// Prefer JWT exp claim if present (unsigned decode).
 	if e := jwtExp(res.Token); !e.IsZero() {
 		exp = e
@@ -140,11 +143,11 @@ func (s *ConnectorService) Login(login, password, orgNo string) ActionResult {
 	s.settings.ERA.OrgNo = orgNo
 	s.settings.ERA.Login = login
 	s.settings.ERA.Enabled = true
-	s.paired = true // session active; machine pair separate
 	path := filepath.Join(s.exeDir, "settings.yaml")
 	_ = appconfig.Save(path, s.settings)
 	s.mu.Unlock()
-	s.SetPaired(s.IsPaired())
+	go s.registerAfterLogin()
+	s.SetPaired(s.ConnectorCanSend())
 	s.auditEvent("login", map[string]string{"userId": uid, "login": res.User.Login})
 	return ActionResult{OK: true}
 }
@@ -254,7 +257,9 @@ func (s *ConnectorService) PairWithCode(pairingCode string) ActionResult {
 		Token:       res.Token,
 		OrgID:       res.OrganizationID,
 		LabName:     labName,
+		Status:      "ACTIVE",
 	})
+	s.setConnectorStatus("ACTIVE", "")
 	s.SetPaired(true)
 	s.auditEvent("lab_paired", map[string]string{"connectorId": res.ConnectorID})
 	go func() { _ = s.RefreshEraConfig() }()
@@ -376,6 +381,25 @@ func (s *ConnectorService) ListSpecimensJSON(orderID string) json.RawMessage {
 }
 
 // LocalDeviceLinesJSON returns local capture lines for a patient P-code (or 6 digits).
+func (s *ConnectorService) PatientBoardJSON(patientRef string) json.RawMessage {
+	tok := s.sessionJWT()
+	if tok == "" {
+		return json.RawMessage(`{"error":"unauthorized"}`)
+	}
+	ref := strings.TrimSpace(patientRef)
+	ref = strings.TrimPrefix(strings.ToUpper(ref), "P-")
+	ref = strings.TrimPrefix(ref, "P")
+	client := eraapi.NewStaffClient(s.apiBase(), tok)
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	raw, err := client.GetPatientBoard(ctx, ref)
+	if err != nil {
+		b, _ := json.Marshal(map[string]string{"error": err.Error()})
+		return b
+	}
+	return raw
+}
+
 func (s *ConnectorService) LocalDeviceLinesJSON(patientRef string) json.RawMessage {
 	canon, st := patientidNormalize(patientRef)
 	if st != "ok" {

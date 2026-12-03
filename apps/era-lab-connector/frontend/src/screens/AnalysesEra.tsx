@@ -1,5 +1,7 @@
 import { Fragment, useMemo } from 'react';
 import type { MsgKey } from '../i18n';
+import { Button } from '../ui/Button';
+import { Checkbox } from '../ui/Checkbox';
 
 type Props = {
   tr: (k: MsgKey) => string;
@@ -25,7 +27,8 @@ type Props = {
   onRefresh: () => void;
   page: { page: number; pageSize: number; total: number; totalPages: number };
   setPage: (p: any) => void;
-  badges?: Record<string, string>;
+  badges?: Record<string, string[]>;
+  apiError?: string;
   fmtLocal: (iso: string, tz: string) => string;
   tz: string;
 };
@@ -59,7 +62,7 @@ function orderAmount(o: any): string {
 export function AnalysesEra({
   tr, orders, offline, cachedAt, queryLive, setQueryLive, room, setRoom, modality, setModality,
   status, setStatus, dateFrom, setDateFrom, dateTo, setDateTo, criticalOnly, setCriticalOnly,
-  onReset, onOpen, onRefresh, page, setPage, badges, fmtLocal, tz,
+  onReset, onOpen, onRefresh, page, setPage, badges, apiError, fmtLocal, tz,
 }: Props) {
   const groups = useMemo(() => {
     const map = new Map<string, { key: string; name: string; ref: string; orders: any[] }>();
@@ -75,8 +78,9 @@ export function AnalysesEra({
 
   return (
     <section className="card">
+      {apiError ? <p className="warn">{apiError}</p> : null}
       {offline ? (
-        <p className="warn">Offline{cachedAt ? ` — son yeniləmə ${fmtLocal(cachedAt, tz)}` : ''}</p>
+        <p className="muted">{tr('offlineBanner')}{cachedAt ? ` ${fmtLocal(cachedAt, tz)}` : ''}</p>
       ) : null}
       <div className="filters">
         <input value={queryLive} onChange={(e) => setQueryLive(e.target.value)} placeholder={tr('searchPh')} />
@@ -84,21 +88,21 @@ export function AnalysesEra({
         <input value={modality} onChange={(e) => setModality(e.target.value)} placeholder={tr('modalityPh')} />
         <select value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="all">{tr('statusAll')}</option>
-          <option value="ORDERED">ORDERED</option>
-          <option value="COLLECTED">COLLECTED</option>
-          <option value="IN_PROGRESS">IN_PROGRESS</option>
-          <option value="RESULT_READY">RESULT_READY</option>
-          <option value="PUBLISHED">PUBLISHED</option>
-          <option value="COMPLETED">COMPLETED</option>
+          <option value="ORDERED">{tr('stOrdered')}</option>
+          <option value="COLLECTED">{tr('stCollected')}</option>
+          <option value="IN_PROGRESS">{tr('stInProgress')}</option>
+          <option value="RESULT_READY">{tr('stResultReady')}</option>
+          <option value="PUBLISHED">{tr('stPublished')}</option>
+          <option value="COMPLETED">{tr('stCompleted')}</option>
         </select>
         <label>{tr('dateFrom')}<input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} /></label>
         <label>{tr('dateTo')}<input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} /></label>
-        <label className="chk"><input type="checkbox" checked={criticalOnly} onChange={(e) => setCriticalOnly(e.target.checked)} />{tr('criticalOnly')}</label>
-        <button type="button" onClick={onReset}>{tr('reset')}</button>
-        <button type="button" onClick={onRefresh}>{tr('refresh')}</button>
+        <Checkbox label={tr('criticalOnly')} checked={criticalOnly} onCheckedChange={setCriticalOnly} />
+        <Button type="button" onClick={onReset}>{tr('reset')}</Button>
+        <Button type="button" onClick={onRefresh}>{tr('refresh')}</Button>
       </div>
       {groups.length === 0 ? (
-        <p className="empty">{tr('emptyAnalyses')}</p>
+        <p className="empty">{tr('emptyEraOrders')}</p>
       ) : (
         <table className="grid">
           <thead>
@@ -131,12 +135,14 @@ export function AnalysesEra({
                     <td>{orderServices(o)}</td>
                     <td>
                       {o.status}
-                      {badges?.[o.id] ? <span className="tag">{badges[o.id]}</span> : null}
+                      {(badges?.[o.id] || []).map((b) => (
+                        <span key={b} className="tag">{b}</span>
+                      ))}
                     </td>
                     <td>{orderAmount(o)}</td>
                     <td>{o.orderedAt ? fmtLocal(o.orderedAt, tz) : (o.createdAt ? fmtLocal(o.createdAt, tz) : (o.updatedAt ? fmtLocal(o.updatedAt, tz) : '—'))}</td>
                     <td>
-                      <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(o.id); }}>{tr('openOrder')}</button>
+                      <Button type="button" onClick={() => { onOpen(o.id); }}>{tr('openOrder')}</Button>
                     </td>
                   </tr>
                 ))}
@@ -155,8 +161,8 @@ export function AnalysesEra({
           </select>
         </label>
         <span>{tr('pageOf')} {page.page}/{page.totalPages || 1} · {tr('total')} {page.total}</span>
-        <button type="button" disabled={page.page <= 1} onClick={() => setPage((p: any) => ({ ...p, page: p.page - 1 }))}>‹</button>
-        <button type="button" disabled={page.page >= (page.totalPages || 1)} onClick={() => setPage((p: any) => ({ ...p, page: p.page + 1 }))}>›</button>
+        <Button type="button" disabled={page.page <= 1} onClick={() => setPage((p: any) => ({ ...p, page: p.page - 1 }))}>‹</Button>
+        <Button type="button" disabled={page.page >= (page.totalPages || 1)} onClick={() => setPage((p: any) => ({ ...p, page: p.page + 1 }))}>›</Button>
       </div>
     </section>
   );

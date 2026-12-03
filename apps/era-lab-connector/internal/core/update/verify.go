@@ -1,10 +1,10 @@
 package update
 
 import (
-	_ "embed"
 	"crypto/ed25519"
 	"crypto/sha256"
 	"crypto/x509"
+	_ "embed"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/pem"

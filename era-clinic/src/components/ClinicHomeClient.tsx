@@ -125,6 +125,11 @@ export function ClinicHomeClient({ showExecutive }: { showExecutive: boolean }) 
   const initial = defaultReportRangeBaku();
   const [from, setFrom] = useState(initial.from);
   const [to, setTo] = useState(initial.to);
+  const [visitsInRange, setVisitsInRange] = useState<number | null>(null);
+
+  const onExecutiveSummary = useCallback((summary: { visitsToday: number }) => {
+    setVisitsInRange(summary.visitsToday);
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -162,12 +167,22 @@ export function ClinicHomeClient({ showExecutive }: { showExecutive: boolean }) 
               <h2 className="m-0 text-[14px] font-semibold text-[#34495E]">{t("kpiStripTitle")}</h2>
               <p className={`mt-1 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("kpiStripHint")}</p>
             </div>
-            <ExecutiveDashboard from={from} to={to} embedded />
+            <ExecutiveDashboard
+              from={from}
+              to={to}
+              embedded
+              onSummary={onExecutiveSummary}
+            />
             <OwnerSignalStrip from={from} to={to} />
           </div>
         ) : null}
 
-        <OpsHomeDashboard from={from} to={to} hidePendingPayTile={showExecutive} />
+        <OpsHomeDashboard
+          from={from}
+          to={to}
+          hidePendingPayTile={showExecutive}
+          visitsInRange={showExecutive ? visitsInRange : null}
+        />
       </div>
     </div>
   );

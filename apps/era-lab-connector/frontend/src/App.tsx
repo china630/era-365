@@ -2,7 +2,7 @@ import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { WML } from '@wailsio/runtime';
 import { ConnectorService } from '../bindings/era/lab-connector/internal/app';
 import { OrderWorkflowModal } from './components/OrderWorkflowModal';
-import { fetchLabOrders, fetchLabs } from './api';
+import { deleteTestMapRule, fetchLabOrders, fetchLabs, loadTestMapBundle } from './api';
 import type { Lang, MsgKey } from './i18n';
 import { t } from './i18n';
 import { UpdateBanner } from './components/UpdateBanner';
@@ -12,9 +12,23 @@ import { AuditScreen } from './screens/Audit';
 import { LabScreen } from './screens/Lab';
 import { LoginScreen } from './screens/LoginScreen';
 import { QueueScreen } from './screens/Queue';
+import { mapLabOrdersError } from './lib/unmatchedReason';
 import './ui/tokens.css';
+import './ui/ui.css';
+import { ToastProvider } from './ui/Toast';
+import { UnmatchedScreen } from './screens/UnmatchedScreen';
+import { PatientBoardScreen } from './screens/PatientBoardScreen';
+import { Button } from './ui/Button';
+import { Checkbox } from './ui/Checkbox';
 
-type Screen = 'analyses' | 'unmatched' | 'devices' | 'settings' | 'service' | 'capture';
+type Screen = 'analyses' | 'patients' | 'unmatched' | 'devices' | 'settings' | 'service' | 'capture';
+
+/** Transitional analyte hints until ListDiagnosticCatalogJSON is in Wails bindings. */
+const CBC_ANALYTE_CODES = [
+  'WBC', 'LYMPH%', 'MXD%', 'NEUT%', 'LYMPH#', 'MXD#', 'NEUT#',
+  'RBC', 'HGB', 'HCT', 'MCV', 'MCH', 'MCHC', 'RDW-CV', 'RDW-SD',
+  'PLT', 'MPV', 'PCT', 'PLT-PCT', 'PDW', 'P-LCR', 'ESR',
+];
 
 function todayYmd(tz: string): string {
   try {
@@ -68,6 +82,8 @@ function App() {
   const [pauseDialog, setPauseDialog] = useState(false);
   const [pinForm, setPinForm] = useState({ open: false as false | 'change' | 'remove', current: '', next: '', repeat: '' });
   const [unmatched, setUnmatched] = useState<any[]>([]);
+  const [unmatchedOpenCount, setUnmatchedOpenCount] = useState(0);
+  const [diagJournal, setDiagJournal] = useState<Array<Record<string, string>>>([]);
   const [devices, setDevices] = useState<any[]>([]);
   const [settings, setSettings] = useState<any>(null);
   const [captureCfg, setCaptureCfg] = useState<any>(null);
@@ -85,6 +101,8 @@ function App() {
   const [msg, setMsg] = useState('');
   const [queryLive, setQueryLive] = useState('');
   const [queueCount, setQueueCount] = useState(0);
+  const [queueDelivered, setQueueDelivered] = useState(0);
+  const [queueAttention, setQueueAttention] = useState(0);
   const [queueItems, setQueueItems] = useState<any[]>([]);
   const [auditItems, setAuditItems] = useState<any[]>([]);
   const [auditFilter, setAuditFilter] = useState({ dateFrom: '', user: '', orderId: '' });
@@ -92,9 +110,29 @@ function App() {
   const [workflowOrderId, setWorkflowOrderId] = useState<string | null>(null);
   const [eraOffline, setEraOffline] = useState(false);
   const [eraCachedAt, setEraCachedAt] = useState('');
-  const [orderBadges, setOrderBadges] = useState<Record<string, string>>({});
+  const [orderBadges, setOrderBadges] = useState<Record<string, string[]>>({});
   const [showCaptureList, setShowCaptureList] = useState(false);
   const [labs, setLabs] = useState<any[]>([]);
+  const [eraOrdersError, setEraOrdersError] = useState('');
+  const [linkModal, setLinkModal] = useState<null | { packetId: string; patientRaw: string }>(null);
+  const [linkOrders, setLinkOrders] = useState<any[]>([]);
+  const [linkSelected, setLinkSelected] = useState('');
+  const [linkLines, setLinkLines] = useState<any[]>([]);
+  const [linkBusy, setLinkBusy] = useState(false);
+  const [testMapRules, setTestMapRules] = useState<any[]>([]);
+  const [testMapUnmapped, setTestMapUnmapped] = useState<any[]>([]);
+  const [testMapForm, setTestMapForm] = useState({ device: 'mythic', match: '', code: '', era: '' });
+  const [codeMapModal, setCodeMapModal] = useState<null | { device: string; deviceCode: string }>(null);
+  const [codeMapForm, setCodeMapForm] = useState({ analyteCode: '', serviceCode: 'LAB-CBC', unitFactor: '' });
+  const [analyteCatalogOptions, setAnalyteCatalogOptions] = useState<string[]>(CBC_ANALYTE_CODES);
+  const [serviceCatalogOptions, setServiceCatalogOptions] = useState<string[]>(['LAB-CBC']);
+  const [analyteCatalogBinding, setAnalyteCatalogBinding] = useState(false);
+  const [captureEffectiveInfo, setCaptureEffectiveInfo] = useState<{
+    path?: string;
+    examplePath?: string;
+    exists?: boolean;
+  } | null>(null);
+  const [idTrialErr, setIdTrialErr] = useState('');
 
   const tr = useCallback((k: MsgKey) => t(lang, k), [lang]);
   const isLoggedIn = !!(session && (session.loggedIn === true || (session as any).LoggedIn === true));
@@ -145,11 +183,13 @@ function App() {
         ConnectorService.ServiceActive(),
         ConnectorService.HasServicePIN(),
         ConnectorService.PauseConfirmPending(),
-        ConnectorService.QueueSummary().catch(() => ({ pending: 0 })),
+        ConnectorService.QueueSummary().catch(() => ({ pending: 0, delivered: 0, attention: 0 })),
       ]);
       setSummary(sum ?? {});
       setHasPin(!!pinOn);
       setQueueCount((qsum as any)?.pending ?? 0);
+      setQueueDelivered((qsum as any)?.delivered ?? 0);
+      setQueueAttention((qsum as any)?.attention ?? 0);
       if (sess && !loginForm.login) {
         setLoginForm((f) => ({
           ...f,
@@ -187,6 +227,7 @@ function App() {
           setEraOrders(pageRes.data);
           setEraOffline(!!pageRes.offline);
           setEraCachedAt(pageRes.cachedAt || '');
+          setEraOrdersError(mapLabOrdersError(pageRes.error, tr, pageRes.offline, pageRes.cachedAt));
           setPage((p) => ({
             ...p,
             page: pageRes.page,
@@ -194,8 +235,9 @@ function App() {
             totalPages: Math.max(1, Math.ceil((pageRes.total || 0) / (pageRes.pageSize || p.pageSize || 25))),
             pageSize: pageRes.pageSize || p.pageSize,
           }));
-        } catch {
+        } catch (e: any) {
           setEraOffline(true);
+          setEraOrdersError(mapLabOrdersError(String(e?.message || e), tr, true, eraCachedAt));
         }
       }
       if (sess?.paired) {
@@ -237,6 +279,12 @@ function App() {
       }
       const um = await ConnectorService.ListUnmatched();
       setUnmatched(um?.items ?? []);
+      try {
+        const umSum = await ConnectorService.UnmatchedSummary();
+        setUnmatchedOpenCount(Number(umSum?.open ?? 0));
+      } catch {
+        setUnmatchedOpenCount(0);
+      }
       setDevices((await ConnectorService.ListDevices()) ?? []);
       if (act) {
         setPackets((await ConnectorService.ListPackets()) ?? []);
@@ -266,7 +314,11 @@ function App() {
     pullUpdate();
     const fast = window.setInterval(() => {
       void ConnectorService.GetStatusSummary().then((sum) => setSummary(sum ?? {}));
-      void ConnectorService.QueueSummary().then((q) => setQueueCount((q as any)?.pending ?? 0)).catch(() => undefined);
+      void ConnectorService.QueueSummary().then((q) => {
+        setQueueCount((q as any)?.pending ?? 0);
+        setQueueDelivered((q as any)?.delivered ?? 0);
+        setQueueAttention((q as any)?.attention ?? 0);
+      }).catch(() => undefined);
       void ConnectorService.PauseConfirmPending().then((p) => { if (p) setPauseDialog(true); }).catch(() => undefined);
       pullUpdate();
     }, 2000);
@@ -326,7 +378,7 @@ function App() {
     setPage((p) => ({ ...p, page: 1 }));
   };
 
-  const openPanel = async (patientId: string, panelCode: string, receivedAt: string) => {
+  const openPanel = async (patientId: string, panelCode: string, receivedAt: string, hasRepeat?: boolean) => {
     const day = receivedAt ? fmtLocal(receivedAt, tz).slice(0, 10).split('.').reverse().join('-') : '';
     // backend expects YYYY-MM-DD in timezone — derive via ISO day helper
     let ymd = '';
@@ -336,11 +388,16 @@ function App() {
       ymd = day;
     }
     const detail = await ConnectorService.GetPanelDetail(patientId, panelCode, ymd);
-    setModal(detail);
+    setModal({ ...(detail as object), hasRepeat: !!(hasRepeat || (detail as any)?.hasRepeat) });
   };
 
   const saveSettings = async () => {
     if (!settings || !captureCfg) return;
+    const digits = Number(settings.idRule?.digits ?? 6);
+    if (!Number.isFinite(digits) || digits < 4 || digits > 12) {
+      setMsg(tr('idDigitsRange'));
+      return;
+    }
     if (service) {
       for (const l of captureCfg.listeners || []) {
         if (l?.name) {
@@ -355,9 +412,17 @@ function App() {
     if (res.ok) await refresh();
   };
 
+  const roleLabel = (role?: string) => {
+    if (!role) return '';
+    const key = `role_${role}` as MsgKey;
+    const human = tr(key);
+    return human !== key ? human : role;
+  };
+
   const nav: { id: Screen; key: MsgKey; badge?: number }[] = [
     { id: 'analyses', key: 'nav_analyses' },
-    { id: 'unmatched', key: 'nav_unmatched', badge: unmatched.length },
+    { id: 'patients', key: 'nav_patients' },
+    { id: 'unmatched', key: 'nav_unmatched', badge: unmatchedOpenCount || undefined },
     { id: 'devices', key: 'nav_devices' },
     { id: 'settings', key: 'nav_settings' },
   ];
@@ -369,11 +434,21 @@ function App() {
     }
     let cancelled = false;
     void (async () => {
-      const next: Record<string, string> = {};
+      const next: Record<string, string[]> = {};
+      const push = (id: string, label: string) => {
+        if (!id) return;
+        const cur = next[id] || [];
+        if (!cur.includes(label)) next[id] = [...cur, label];
+      };
       for (const o of eraOrders) {
         const ref = o.patientRef?.refCode || '';
         const local = patients.find((p) => p.displayCode === ref || p.patientId === ref.replace(/^P-/i, ''));
-        if (local) next[o.id] = tr('fromDevice');
+        if (local) {
+          push(o.id, tr('badgeDeviceResult'));
+          if ((local.panels || []).some((pan: { hasRepeat?: boolean }) => pan.hasRepeat)) {
+            push(o.id, tr('repeat'));
+          }
+        }
       }
       try {
         const raw = await ConnectorService.ListQueueJSON();
@@ -381,9 +456,12 @@ function App() {
         for (const q of parsed?.items || []) {
           const id = q.labOrderId;
           if (!id) continue;
-          if (q.status === 'DELIVERED') next[id] = tr('badgeSent');
-          else if (q.status === 'HELD') next[id] = tr('badgeHeld');
-          else if (q.status === 'PENDING' || q.status === 'SENDING') next[id] = tr('badgeQueued');
+          if (q.status === 'DELIVERED' || q.status === 'DELIVERED_PARTIAL') push(id, tr('badgeSent'));
+          else if (q.status === 'HELD') push(id, tr('badgeUnmatched'));
+          else if (q.status === 'FAILED_PERMANENT') push(id, tr('badgeError'));
+          else if (q.status === 'PENDING' || q.status === 'SENDING' || q.status === 'WAITING_SESSION' || q.status === 'WAITING_NETWORK') {
+            push(id, tr('badgeQueued'));
+          }
         }
       } catch { /* ignore */ }
       if (!cancelled) setOrderBadges(next);
@@ -395,6 +473,92 @@ function App() {
     if (screen !== 'settings' || !isLoggedIn) return;
     void fetchLabs().then(setLabs).catch(() => setLabs([]));
   }, [screen, isLoggedIn]);
+
+  useEffect(() => {
+    if (screen !== 'service' || !service) return;
+    void (async () => {
+      try {
+        const raw = await ConnectorService.ListDiagnosticJournalJSON();
+        const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        setDiagJournal(Array.isArray(parsed) ? parsed : []);
+      } catch {
+        setDiagJournal([]);
+      }
+    })();
+  }, [screen, service, packets.length]);
+
+  useEffect(() => {
+    if (screen !== 'settings') {
+      setCaptureEffectiveInfo(null);
+      return;
+    }
+    void ConnectorService.EffectiveCaptureInfo()
+      .then((info) => setCaptureEffectiveInfo(info as typeof captureEffectiveInfo))
+      .catch(() => setCaptureEffectiveInfo(null));
+  }, [screen]);
+
+  useEffect(() => {
+    if (!codeMapModal) return;
+    void ConnectorService.ListDiagnosticCatalogJSON()
+      .then((raw) => {
+        const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        const codes = new Set<string>();
+        const services = new Set<string>(['LAB-CBC']);
+        for (const p of (parsed as any)?.panels || []) {
+          for (const c of p?.tests || []) {
+            if (typeof c === 'string' && c.trim()) codes.add(c.trim());
+          }
+          const sc = typeof p === 'string' ? p : p?.code;
+          if (typeof sc === 'string' && sc.trim()) services.add(sc.trim());
+        }
+        for (const a of (parsed as any)?.analytes || []) {
+          const c = typeof a === 'string' ? a : a?.code;
+          if (typeof c === 'string' && c.trim()) codes.add(c.trim());
+        }
+        for (const s of (parsed as any)?.services || []) {
+          const c = typeof s === 'string' ? s : s?.code;
+          if (typeof c === 'string' && c.trim()) services.add(c.trim());
+        }
+        if (codes.size > 0) {
+          setAnalyteCatalogBinding(true);
+          setAnalyteCatalogOptions(Array.from(codes).sort());
+        } else {
+          setAnalyteCatalogBinding(false);
+          setAnalyteCatalogOptions(CBC_ANALYTE_CODES);
+        }
+        setServiceCatalogOptions(Array.from(services).sort());
+      })
+      .catch(() => {
+        setAnalyteCatalogBinding(false);
+        setAnalyteCatalogOptions(CBC_ANALYTE_CODES);
+        setServiceCatalogOptions(['LAB-CBC']);
+      });
+  }, [codeMapModal]);
+
+  useEffect(() => {
+    if (screen !== 'service' || !service) return;
+    void loadTestMapBundle().then((b) => {
+      setTestMapRules(b.rules);
+      setTestMapUnmapped(b.unmapped);
+    }).catch(() => undefined);
+  }, [screen, service, packets.length]);
+
+  const openLinkOrder = async (patientRaw: string, packetId: string) => {
+    setLinkModal({ packetId, patientRaw });
+    setLinkSelected('');
+    setLinkBusy(true);
+    try {
+      const q = patientRaw.trim();
+      const pageRes = await fetchLabOrders({ q, pageSize: 50, dateFrom, dateTo });
+      setLinkOrders(pageRes.data);
+      setEraOrdersError(mapLabOrdersError(pageRes.error, tr, pageRes.offline, pageRes.cachedAt));
+      const dlRaw = await ConnectorService.LocalDeviceLinesJSON(q);
+      const lines = typeof dlRaw === 'string' ? JSON.parse(dlRaw) : dlRaw;
+      setLinkLines(Array.isArray(lines) ? lines : []);
+    } finally {
+      setLinkBusy(false);
+    }
+  };
 
   const showLogin = !isLoggedIn && !captureOnly;
   if (showLogin) {
@@ -413,6 +577,11 @@ function App() {
             if (res?.ok) {
               setCaptureOnly(false);
               await refresh();
+              try {
+                const umSum = await ConnectorService.UnmatchedSummary();
+                const open = Number(umSum?.open ?? 0);
+                if (open > 0) setMsg(tr('unmatchedOpenToast').replace('{count}', String(open)));
+              } catch { /* ignore */ }
             } else {
               setMsg(res?.message || res?.code || 'error');
             }
@@ -430,19 +599,24 @@ function App() {
   }
 
   return (
+    <ToastProvider copyLabel={tr('btn.copy')}>
     <div className="shell">
       <aside className="nav">
         <div className="brand">{tr('appTitle')}</div>
-        <div className="badge-ro">{tr('receiveOnly')}</div>
-        {session?.fullName ? <div className="muted" style={{ fontSize: 12 }}>{session.fullName}<br />{session.role}</div> : null}
+        {session?.fullName ? (
+          <div className="user-card">
+            <div className="user-card-name">{session.fullName}</div>
+            <div className="user-card-role">{roleLabel(session.role)}</div>
+          </div>
+        ) : null}
         {nav.map((n) => (
-          <button key={n.id} type="button" className={screen === n.id ? 'active' : ''} onClick={() => setScreen(n.id)}>
+          <Button key={n.id} type="button" className={screen === n.id ? 'active' : ''} onClick={() => setScreen(n.id)}>
             {tr(n.key)}
             {n.badge ? <span className="badge">{n.badge}</span> : null}
-          </button>
+          </Button>
         ))}
         <div className="nav-bottom">
-          <button
+          <Button
             type="button"
             onClick={async () => {
               const first = await ConnectorService.ServiceUnlock('');
@@ -462,13 +636,19 @@ function App() {
             }}
           >
             {tr('nav_service')}
-          </button>
+          </Button>
           {isLoggedIn ? (
-            <button type="button" onClick={async () => { await ConnectorService.Logout(); setCaptureOnly(false); setMsg(''); await refresh(); }}>{tr('signOut')}</button>
+            <Button type="button" onClick={async () => { await ConnectorService.Logout(); setCaptureOnly(false); setMsg(''); await refresh(); }}>{tr('signOut')}</Button>
           ) : (
-            <button type="button" onClick={() => setCaptureOnly(false)}>{tr('signIn')}</button>
+            <Button type="button" onClick={() => setCaptureOnly(false)}>{tr('signIn')}</Button>
           )}
-          <div className="ver">v{version}{service ? ` · ${tr('serviceBadge')}` : ''}{session?.paired ? ' · lab' : ''}{queueCount ? ` · ${tr('queueCount')}: ${queueCount}` : ''}</div>
+          <div className="ver">
+            v{version}{service ? ` · ${tr('serviceBadge')}` : ''}{session?.paired ? ' · lab' : ''}
+            {queueDelivered ? ` · ${tr('queueDelivered')}: ${queueDelivered}` : ''}
+            {queueCount ? ` · ${tr('queueCount')}: ${queueCount}` : ''}
+            {queueAttention ? ` · ${tr('queueAttention')}: ${queueAttention}` : ''}
+            {unmatchedOpenCount ? ` · ${tr('nav_unmatched')}: ${unmatchedOpenCount}` : ''}
+          </div>
         </div>
       </aside>
       <main className="main">
@@ -494,15 +674,28 @@ function App() {
         {summary.paused ? (
           <div className="pause-banner" role="status">
             <span>{tr('pauseBanner')}</span>
-            <button type="button" onClick={() => void ConnectorService.ResumeReceiving().then(() => refresh())}>{tr('resume')}</button>
+            <Button type="button" onClick={() => void ConnectorService.ResumeReceiving().then(() => refresh())}>{tr('resume')}</Button>
+          </div>
+        ) : null}
+        {unmatchedOpenCount > 0 ? (
+          <div className="pause-banner" role="status">
+            <span>{tr('unmatchedOpenBanner').replace('{count}', String(unmatchedOpenCount))}</span>
+            <Button type="button" onClick={() => setScreen('unmatched')}>{tr('nav_unmatched')}</Button>
           </div>
         ) : null}
         <header className="top">
-          <h1>{tr(screen === 'analyses' ? 'nav_analyses' : screen === 'unmatched' ? 'nav_unmatched' : screen === 'devices' ? 'nav_devices' : screen === 'settings' ? 'nav_settings' : 'nav_service')}</h1>
+          <h1>{tr(
+            screen === 'analyses' ? 'nav_analyses'
+              : screen === 'patients' ? 'nav_patients'
+                : screen === 'unmatched' ? 'nav_unmatched'
+                  : screen === 'devices' ? 'nav_devices'
+                    : screen === 'settings' ? 'nav_settings'
+                      : 'nav_service',
+          )}</h1>
           <div className="top-right">
             <div className="lang">
               {(['az', 'ru', 'en'] as Lang[]).map((l) => (
-                <button
+                <Button
                   key={l}
                   type="button"
                   className={lang === l ? 'on' : ''}
@@ -517,15 +710,23 @@ function App() {
                   }}
                 >
                   {l.toUpperCase()}
-                </button>
+                </Button>
               ))}
             </div>
             <span className={`chip st-${summary.state || 'running'}`}>{chip}</span>
+            {queueDelivered ? <span className="chip">{tr('queueDelivered')}: {queueDelivered}</span> : null}
             {queueCount ? <span className="chip">{tr('queueCount')}: {queueCount}</span> : null}
+            {queueAttention ? <span className="chip warn">{tr('queueAttention')}: {queueAttention}</span> : null}
             <span className="badge-ro">{tr('receiveOnly')}</span>
-            <button type="button" onClick={() => void refresh()}>{tr('refresh')}</button>
+            <Button type="button" onClick={() => void refresh()}>{tr('refresh')}</Button>
           </div>
         </header>
+
+        {queueAttention > 0 ? (
+          <div className="pause-banner queue-attention" role="alert">
+            <span>{tr('queueAttention')}: {queueAttention}</span>
+          </div>
+        ) : null}
 
         {screen === 'analyses' && isLoggedIn ? (
           <>
@@ -554,13 +755,14 @@ function App() {
               page={page}
               setPage={setPage}
               badges={orderBadges}
+              apiError={eraOrdersError}
               fmtLocal={fmtLocal}
               tz={tz}
             />
             <div className="row" style={{ marginTop: 8 }}>
-              <button type="button" onClick={() => setShowCaptureList((v) => !v)}>
+              <Button type="button" onClick={() => setShowCaptureList((v) => !v)}>
                 {showCaptureList ? '▾' : '▸'} {tr('receiveOnly')}
-              </button>
+              </Button>
             </div>
           </>
         ) : null}
@@ -576,7 +778,7 @@ function App() {
                 <option value="mythic">Mythic 18</option>
                 <option value="finecare">Finecare FS-114</option>
               </select>
-              <button type="button" onClick={resetFilters}>{tr('reset')}</button>
+              <Button type="button" onClick={resetFilters}>{tr('reset')}</Button>
             </div>
             {patients.length === 0 ? (
               <p className="empty">{tr('emptyAnalyses')}</p>
@@ -599,13 +801,16 @@ function App() {
                           <strong>{p.fullName || p.displayCode}</strong>
                           {p.fullName ? <span className="muted"> {p.displayCode}</span> : null}
                           {p.hasCritical ? <span className="dot red" /> : null}
+                          {(p.panels || []).some((pan: { hasRepeat?: boolean }) => pan.hasRepeat)
+                            ? <span className="tag">{tr('repeat')}</span>
+                            : null}
                         </td>
                         <td>{p.panelCount}</td>
                         <td>{fmtLocal(p.lastAt, tz)}</td>
                       </tr>
                       {expanded[p.patientId]
                         ? (p.panels || []).map((pan: any) => (
-                            <tr key={`${p.patientId}-${pan.panelCode}-${pan.receivedAt}`} className="panel-row" onClick={() => void openPanel(p.patientId, pan.panelCode, pan.receivedAt)}>
+                            <tr key={`${p.patientId}-${pan.panelCode}-${pan.receivedAt}`} className="panel-row" onClick={() => void openPanel(p.patientId, pan.panelCode, pan.receivedAt, pan.hasRepeat)}>
                               <td />
                               <td colSpan={1}>
                                 {pan.panelTitle} <span className="muted">{pan.accepted}/{pan.total}</span>
@@ -616,9 +821,9 @@ function App() {
                               </td>
                               <td>
                                 {(pan.devices || []).join(', ')} · {fmtLocal(pan.receivedAt, tz)}
-                                <button type="button" className="icon" aria-label={tr('eyeOpen')} title={tr('eyeOpen')} onClick={(e) => { e.stopPropagation(); void openPanel(p.patientId, pan.panelCode, pan.receivedAt); }}>
+                                <Button type="button" variant="ghost" className="icon" aria-label={tr('eyeOpen')} title={tr('eyeOpen')} onClick={() => { void openPanel(p.patientId, pan.panelCode, pan.receivedAt, pan.hasRepeat); }}>
                                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2980B9" strokeWidth="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-                                </button>
+                                </Button>
                               </td>
                             </tr>
                           ))
@@ -631,41 +836,20 @@ function App() {
           </section>
         ) : null}
 
+        {screen === 'patients' && (
+          <PatientBoardScreen tr={tr} isLoggedIn={isLoggedIn} paired={!!session?.paired} />
+        )}
+
         {screen === 'unmatched' && (
-          <section className="card">
-            <table className="grid">
-              <thead>
-                <tr>
-                  <th>{tr('col_date')}</th>
-                  <th>{tr('col_device')}</th>
-                  <th>{tr('col_status')}</th>
-                  <th>ID</th>
-                  <th>{tr('reviewed')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {unmatched.map((u) => (
-                  <tr key={`${u.packetId}-${u.rawName || ''}`}>
-                    <td>{fmtLocal(u.receivedAt, tz)}</td>
-                    <td>{u.device}</td>
-                    <td>
-                      {u.reason === 'no_id' ? tr('noId') : u.reason === 'bad_format' ? tr('badId') : `${tr('unknownTest')}: ${u.rawName || ''}`}
-                    </td>
-                    <td>{u.patientRaw || '—'}</td>
-                    <td>
-                      <label className="chk">
-                        <input
-                          type="checkbox"
-                          checked={!!u.reviewed}
-                          onChange={(e) => void ConnectorService.MarkReviewed(u.packetId, e.target.checked).then(() => refresh())}
-                        />
-                      </label>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
+          <UnmatchedScreen
+            rows={unmatched}
+            tr={tr}
+            tz={tz}
+            fmtLocal={fmtLocal}
+            onRefresh={refresh}
+            setRows={(fn) => setUnmatched(fn)}
+            onLinkOrder={(patientRaw, packetId) => void openLinkOrder(patientRaw, packetId)}
+          />
         )}
 
         {screen === 'devices' && (
@@ -680,15 +864,16 @@ function App() {
                   {list.map((d) => (
                     <div key={d.name} className="dev-line">
                       <span className={`dot ${d.status === 'error' ? 'red' : d.status === 'paused' ? 'yellow' : 'green'}`} />
-                      {d.name} · {d.addr} · {d.status}
+                      {d.name} · {d.addr} · {d.status === 'connected' || d.lastControlAt ? tr('deviceOnline') : d.status}
+                      {d.lastControlAt ? ` · ${tr('lastStartup')}: ${fmtLocal(d.lastControlAt, tz)}${d.lastControlKind ? ` (${d.lastControlKind})` : ''}` : ''}
                       {d.clockSuspect ? ` · ${tr('clockSuspect')}` : ''}
                       <div className="muted">{d.lastError || ''}</div>
                     </div>
                   ))}
                   <div className="row">
-                    <button type="button" onClick={askPause}>
+                    <Button type="button" onClick={askPause}>
                       {summary.paused ? tr('resume') : tr('pause')}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               );
@@ -700,9 +885,9 @@ function App() {
           <section className="card settings">
             {!hasPin ? <p className="warn">{tr('pinLess')}</p> : <p className="muted">{tr('pinConfigured')}</p>}
             <div className="row">
-              <button type="button" onClick={() => setPinForm({ open: 'change', current: '', next: '', repeat: '' })}>{tr('changePin')}</button>
+              <Button type="button" onClick={() => setPinForm({ open: 'change', current: '', next: '', repeat: '' })}>{tr('changePin')}</Button>
               {hasPin ? (
-                <button type="button" onClick={() => setPinForm({ open: 'remove', current: '', next: '', repeat: '' })}>{tr('removePin')}</button>
+                <Button type="button" onClick={() => setPinForm({ open: 'remove', current: '', next: '', repeat: '' })}>{tr('removePin')}</Button>
               ) : null}
             </div>
             <LabScreen
@@ -721,6 +906,17 @@ function App() {
             />
             {eraOrders.length ? <p className="muted">{tr('eraOrdersLoaded')}: {eraOrders.length}</p> : null}
             <h3>{tr('general')}</h3>
+            {captureEffectiveInfo?.path ? (
+              <div className="muted capture-effective">
+                <p>
+                  {tr('captureEffectivePath')}: <code className="mono-inline">{captureEffectiveInfo.path}</code>
+                  {captureEffectiveInfo.exists === false && captureEffectiveInfo.examplePath
+                    ? ` · ${captureEffectiveInfo.examplePath}`
+                    : ''}
+                </p>
+                <p>{tr('captureEffectiveNote')}</p>
+              </div>
+            ) : null}
             <label>{tr('language')}
               <select value={settings.language} onChange={(e) => setSettings({ ...settings, language: e.target.value })}>
                 <option value="az">AZ</option><option value="ru">RU</option><option value="en">EN</option>
@@ -729,13 +925,19 @@ function App() {
             <label>{tr('timezone')}
               <input value={settings.timezone} onChange={(e) => setSettings({ ...settings, timezone: e.target.value })} />
             </label>
-            <label className="chk"><input type="checkbox" checked={!!settings.autostart} onChange={(e) => setSettings({ ...settings, autostart: e.target.checked })} />{tr('autostart')}</label>
-            <label className="chk"><input type="checkbox" checked={!!settings.startMinimized} onChange={(e) => setSettings({ ...settings, startMinimized: e.target.checked })} />{tr('startMin')}</label>
+            <Checkbox label={tr('autostart')} checked={!!settings.autostart} onCheckedChange={(checked) => setSettings({ ...settings, autostart: checked })} />
+            <Checkbox label={tr('startMin')} checked={!!settings.startMinimized} onCheckedChange={(checked) => setSettings({ ...settings, startMinimized: checked })} />
             <h3>{tr('listeners')}</h3>
-            <p className="muted">{tr('serverManaged')}</p>
             <table className="grid">
               <thead>
-                <tr><th>name</th><th>device</th><th>addr</th><th>allow</th><th>{tr('eraDeviceId')}</th></tr>
+                <tr>
+                  <th>{tr('th_name')}</th>
+                  <th>{tr('th_device')}</th>
+                  <th>{tr('th_addr')}</th>
+                  <th>{tr('th_allow')}</th>
+                  <th>{tr('eraDeviceId')}</th>
+                  <th>{tr('col_status')}</th>
+                </tr>
               </thead>
               <tbody>
                 {(captureCfg?.listeners ?? []).map((l: any, idx: number) => (
@@ -785,12 +987,13 @@ function App() {
                         ))}
                       </select>
                     </td>
+                    <td className="muted">{!l.localOverride && l.eraDeviceId ? tr('serverManaged') : tr('localManaged')}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
             <div className="row">
-              <button
+              <Button
                 type="button"
                 onClick={() =>
                   void (async () => {
@@ -809,20 +1012,33 @@ function App() {
                 }
               >
                 {tr('applyRx')}
-              </button>
-              <button type="button" onClick={() => void ConnectorService.RestartApp()}>{tr('restartApp')}</button>
+              </Button>
+              <Button type="button" onClick={() => void ConnectorService.RestartApp()}>{tr('restartApp')}</Button>
             </div>
             <h3>{tr('eraApi')}</h3>
             <label>{tr('eraApi')}
               <input
-                placeholder="https://clinic.era-365.online"
+                placeholder="https://clinic.example.local"
                 value={settings.era?.apiUrl || ''}
                 onChange={(e) => setSettings({ ...settings, era: { ...settings.era, apiUrl: e.target.value } })}
               />
             </label>
-            <p className="muted">{session?.loggedIn ? `${session.fullName || ''} · ${session.organizationName || session.orgNo || ''}` : tr('notPaired')}</p>
+            <p className="muted">
+              {session?.loggedIn
+                ? `${session.fullName || ''} · ${session.organizationName || session.orgNo || ''}`
+                : tr('notPaired')}
+            </p>
+            {session?.loggedIn && session?.awaitingApproval ? (
+              <p className="warn">{tr('connectorPending')}{session?.connectorHostname ? ` · ${session.connectorHostname}` : ''}</p>
+            ) : null}
+            {session?.loggedIn && (session?.connectorStatus === 'REJECTED' || session?.connectorStatus === 'REVOKED') ? (
+              <p className="warn">{tr('connectorBlocked')}: {session.connectorStatusReason || session.connectorStatus}</p>
+            ) : null}
+            {session?.loggedIn && session?.paired ? (
+              <p className="ok">{tr('connectorActive')}</p>
+            ) : null}
             <div className="row">
-              <button
+              <Button
                 type="button"
                 onClick={() =>
                   void ConnectorService.RefreshEraConfig().then(async (r) => {
@@ -832,8 +1048,8 @@ function App() {
                 }
               >
                 {tr('checkConn')}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={() =>
                   void ConnectorService.ImportLocalListenersToServer().then(async (r) => {
@@ -843,24 +1059,20 @@ function App() {
                 }
               >
                 {tr('importListeners')}
-              </button>
+              </Button>
             </div>
             <h3>{tr('sendMode')}</h3>
-            <p className="muted">{tr('serverManaged')}</p>
-            <label className="chk">
-              <input
-                type="checkbox"
-                checked={settings.era?.exactMatchOnly !== false}
-                onChange={(e) => setSettings({
-                  ...settings,
-                  era: { ...settings.era, exactMatchOnly: e.target.checked },
-                })}
-              />
-              {tr('exactMatchOnly')}
-            </label>
+            <Checkbox
+              label={tr('exactMatchOnly')}
+              checked={settings.era?.exactMatchOnly !== false}
+              onCheckedChange={(checked) => setSettings({
+                ...settings,
+                era: { ...settings.era, exactMatchOnly: checked },
+              })}
+            />
             <table className="grid">
               <thead>
-                <tr><th>name</th><th>server</th><th>local</th></tr>
+                <tr><th>{tr('th_name')}</th><th>{tr('th_server')}</th><th>{tr('th_local')}</th></tr>
               </thead>
               <tbody>
                 {(captureCfg?.listeners ?? []).map((l: any) => (
@@ -874,10 +1086,10 @@ function App() {
                           void ConnectorService.SetLocalSendMode(l.name, e.target.value).then(() => refresh());
                         }}
                       >
-                        <option value="">(server)</option>
-                        <option value="AUTO_SEND">auto</option>
-                        <option value="TECH_REVIEW">manual</option>
-                        <option value="CAPTURE_ONLY">capture only</option>
+                        <option value="">{tr('sendModeFromServer')}</option>
+                        <option value="AUTO_SEND">{tr('sendModeAuto')}</option>
+                        <option value="TECH_REVIEW">{tr('sendModeManual')}</option>
+                        <option value="CAPTURE_ONLY">{tr('sendModeCaptureOnly')}</option>
                       </select>
                     </td>
                   </tr>
@@ -885,32 +1097,50 @@ function App() {
               </tbody>
             </table>
             <h3>{tr('idRule')}</h3>
-            <label>digits <input type="number" value={settings.idRule?.digits ?? 6} onChange={(e) => setSettings({ ...settings, idRule: { ...settings.idRule, digits: Number(e.target.value) } })} /></label>
-            <label className="chk"><input type="checkbox" checked={settings.idRule?.acceptPrefix !== false} onChange={(e) => setSettings({ ...settings, idRule: { ...settings.idRule, acceptPrefix: e.target.checked } })} />P / P-</label>
+            <label>{tr('idDigits')}
+              <input
+                type="number"
+                min={4}
+                max={12}
+                value={settings.idRule?.digits ?? 6}
+                onChange={(e) => setSettings({ ...settings, idRule: { ...settings.idRule, digits: Number(e.target.value) } })}
+              />
+            </label>
+            <Checkbox label="P / P-" checked={settings.idRule?.acceptPrefix !== false} onCheckedChange={(checked) => setSettings({ ...settings, idRule: { ...settings.idRule, acceptPrefix: checked } })} />
             <div className="row">
-              <input value={idTrial.raw} onChange={(e) => setIdTrial({ ...idTrial, raw: e.target.value })} placeholder="p-002683" />
-              <button type="button" onClick={async () => {
+              <input value={idTrial.raw} onChange={(e) => setIdTrial({ ...idTrial, raw: e.target.value, canon: '', display: '', status: '' })} placeholder="p-002683" />
+              <Button type="button" onClick={async () => {
+                const digits = Number(settings.idRule?.digits ?? 6);
+                if (digits < 4 || digits > 12) {
+                  setIdTrialErr(tr('idDigitsRange'));
+                  return;
+                }
+                setIdTrialErr('');
                 const r = await ConnectorService.NormalizeIDTrial(idTrial.raw);
                 setIdTrial({ ...idTrial, ...r });
-              }}>{tr('trialBtn')}</button>
-              <span>{idTrial.display || idTrial.canon} ({idTrial.status})</span>
+                if (!r?.canon && !r?.display) setIdTrialErr(tr('reason_bad_format'));
+              }}>{tr('trialBtn')}</Button>
             </div>
+            <p className="muted">
+              {tr('idCanon')}: {idTrial.canon || '—'} · {tr('idDisplay')}: {idTrial.display || '—'} · {tr('idStatusLabel')}: {idTrial.status || '—'}
+            </p>
+            {idTrialErr ? <p className="warn">{idTrialErr}</p> : null}
             <h3>{tr('paths')}</h3>
-            <button type="button" onClick={() => void ConnectorService.OpenFolder('data')}>{tr('openFolder')} data</button>
-            <button type="button" onClick={() => void ConnectorService.OpenFolder('logs')}>{tr('openFolder')} logs</button>
+            <Button type="button" onClick={() => void ConnectorService.OpenFolder('data')}>{tr('openFolder')} data</Button>
+            <Button type="button" onClick={() => void ConnectorService.OpenFolder('logs')}>{tr('openFolder')} logs</Button>
             <h3>{tr('about')}</h3>
             <p>v{version}{updateBanner?.dot ? ' · ●' : ''}</p>
-            <button
+            <Button
               type="button"
               onClick={() => {
                 void (ConnectorService as any).CheckForUpdates?.().then(() => setMsg(tr('updateChecking')));
               }}
             >
               {tr('updateCheck')}
-            </button>
+            </Button>
             <div className="row">
-              <button type="button" className="primary" onClick={() => void saveSettings()}>{tr('save')}</button>
-              <button type="button" onClick={() => void refresh()}>{tr('cancel')}</button>
+              <Button type="button" variant="primary" onClick={() => void saveSettings()}>{tr('save')}</Button>
+              <Button type="button" onClick={() => void refresh()}>{tr('cancel')}</Button>
             </div>
             {msg ? <p>{msg}</p> : null}
           </section>
@@ -920,7 +1150,19 @@ function App() {
           <section className="card">
             <h3>{tr('packets')}</h3>
             <p>{packets.length} packets</p>
-            <button type="button" onClick={async () => setMsg(await ConnectorService.ExportCapture())}>{tr('export')}</button>
+            <Button
+              type="button"
+              onClick={async () => {
+                try {
+                  const dir = await ConnectorService.ExportCapture();
+                  setMsg(`${tr('exportDone')}: ${dir}`);
+                } catch (e: any) {
+                  setMsg(String(e?.message || e));
+                }
+              }}
+            >
+              {tr('export')}
+            </Button>
             <QueueScreen
               tr={tr}
               items={queueItems}
@@ -941,9 +1183,96 @@ function App() {
             <h3>{tr('diagnostics')}</h3>
             <pre className="mono log">{logTail}</pre>
             <h3>{tr('testMap')}</h3>
-            <p className="muted">Map unknown tests via SaveTestMapRule (service).</p>
+            <table className="grid">
+              <thead>
+                <tr>
+                  <th>{tr('testMapDevice')}</th>
+                  <th>{tr('testMapMatch')}</th>
+                  <th>{tr('testMapCode')}</th>
+                  <th>{tr('testMapEra')}</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {testMapRules.map((r, i) => (
+                  <tr key={`${r.device}-${r.code}-${i}`}>
+                    <td>{r.device}</td>
+                    <td>{r.match || '—'}</td>
+                    <td>{r.code || '—'}</td>
+                    <td>{r.era}</td>
+                    <td>
+                      <Button
+                        type="button"
+                        onClick={() =>
+                          void deleteTestMapRule(r.device, r.match || '', r.code || '').then(async (res: any) => {
+                            if (res?.ok) {
+                              const b = await loadTestMapBundle();
+                              setTestMapRules(b.rules);
+                              setTestMapUnmapped(b.unmapped);
+                            }
+                          })
+                        }
+                      >
+                        {tr('testMapRemove')}
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="row">
+              <input value={testMapForm.device} onChange={(e) => setTestMapForm({ ...testMapForm, device: e.target.value })} placeholder={tr('testMapDevice')} />
+              <input value={testMapForm.match} onChange={(e) => setTestMapForm({ ...testMapForm, match: e.target.value })} placeholder={tr('testMapMatch')} />
+              <input value={testMapForm.code} onChange={(e) => setTestMapForm({ ...testMapForm, code: e.target.value })} placeholder={tr('testMapCode')} />
+              <input value={testMapForm.era} onChange={(e) => setTestMapForm({ ...testMapForm, era: e.target.value })} placeholder={tr('testMapEra')} />
+              <Button
+                type="button"
+                onClick={() =>
+                  void ConnectorService.SaveTestMapRule(
+                    testMapForm.device,
+                    testMapForm.match,
+                    testMapForm.code,
+                    testMapForm.era,
+                  ).then(async () => {
+                    const b = await loadTestMapBundle();
+                    setTestMapRules(b.rules);
+                    setTestMapUnmapped(b.unmapped);
+                  })
+                }
+              >
+                {tr('testMapAdd')}
+              </Button>
+            </div>
+            <h4>{tr('testMapUnmapped')}</h4>
+            <ul className="muted">
+              {testMapUnmapped.map((u, i) => (
+                <li key={`${u.device}-${u.rawCode}-${i}`}>{u.device}: {u.rawName || u.rawCode} = {u.value}</li>
+              ))}
+            </ul>
             <h3>{tr('journal')}</h3>
-            <button type="button" onClick={() => void ConnectorService.OpenFolder('logs')}>{tr('openFolder')}</button>
+            {diagJournal.length === 0 ? (
+              <p className="muted">{tr('journalEmpty')}</p>
+            ) : (
+              <table className="grid">
+                <thead>
+                  <tr>
+                    <th>{tr('journalAt')}</th>
+                    <th>{tr('journalDevice')}</th>
+                    <th>{tr('journalKind')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {diagJournal.map((row, i) => (
+                    <tr key={`${row.at ?? ''}-${row.packetId ?? i}`}>
+                      <td>{row.at ? fmtLocal(row.at, tz) : '—'}</td>
+                      <td>{row.device || '—'}</td>
+                      <td>{row.kind || row.summary || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            <Button type="button" onClick={() => void ConnectorService.OpenFolder('logs')}>{tr('openFolder')}</Button>
           </section>
         )}
       </main>
@@ -953,8 +1282,8 @@ function App() {
           <div className="modal confirm" onClick={(e) => e.stopPropagation()}>
             <p>{tr('pauseConfirm')}</p>
             <div className="row">
-              <button type="button" className="primary" onClick={() => resolvePause(true)}>{tr('pauseConfirmOk')}</button>
-              <button type="button" onClick={() => resolvePause(false)}>{tr('cancel')}</button>
+              <Button type="button" variant="primary" onClick={() => resolvePause(true)}>{tr('pauseConfirmOk')}</Button>
+              <Button type="button" onClick={() => resolvePause(false)}>{tr('cancel')}</Button>
             </div>
           </div>
         </div>
@@ -998,9 +1327,9 @@ function App() {
               </>
             ) : null}
             <div className="row">
-              <button
+              <Button
                 type="button"
-                className="primary"
+                variant="primary"
                 onClick={async () => {
                   const res = pinForm.open === 'remove'
                     ? await ConnectorService.RemoveServicePIN(pinForm.current)
@@ -1015,10 +1344,138 @@ function App() {
                 }}
               >
                 {tr('save')}
-              </button>
-              <button type="button" onClick={() => setPinForm({ open: false, current: '', next: '', repeat: '' })}>{tr('cancel')}</button>
+              </Button>
+              <Button type="button" onClick={() => setPinForm({ open: false, current: '', next: '', repeat: '' })}>{tr('cancel')}</Button>
             </div>
             {msg ? <p className="warn">{msg}</p> : null}
+          </div>
+        </div>
+      ) : null}
+
+      {codeMapModal ? (
+        <div className="modal-backdrop" onClick={() => setCodeMapModal(null)}>
+          <div className="modal confirm" onClick={(e) => e.stopPropagation()}>
+            <h3>{tr('assignCode')}</h3>
+            <label>{tr('testMapDevice')}
+              <input value={codeMapModal.device} onChange={(e) => setCodeMapModal({ ...codeMapModal, device: e.target.value })} />
+            </label>
+            <label>{tr('testMapCode')}
+              <input value={codeMapModal.deviceCode} onChange={(e) => setCodeMapModal({ ...codeMapModal, deviceCode: e.target.value })} />
+            </label>
+            <label>{tr('testMapEra')}
+              <select
+                value={codeMapForm.analyteCode}
+                onChange={(e) => setCodeMapForm({ ...codeMapForm, analyteCode: e.target.value })}
+              >
+                <option value="">{tr('selectAnalyte')}</option>
+                {codeMapForm.analyteCode
+                  && !analyteCatalogOptions.includes(codeMapForm.analyteCode) ? (
+                  <option value={codeMapForm.analyteCode}>{codeMapForm.analyteCode}</option>
+                ) : null}
+                {analyteCatalogOptions.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </label>
+            {!analyteCatalogBinding ? (
+              <p className="muted">{tr('codeMapCatalogNote')}</p>
+            ) : null}
+            <label>{tr('serviceCode')}
+              <select
+                value={codeMapForm.serviceCode}
+                onChange={(e) => setCodeMapForm({ ...codeMapForm, serviceCode: e.target.value })}
+              >
+                {serviceCatalogOptions.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </label>
+            <label>{tr('unitFactor')}
+              <input value={codeMapForm.unitFactor} onChange={(e) => setCodeMapForm({ ...codeMapForm, unitFactor: e.target.value })} placeholder="10" />
+            </label>
+            <div className="row">
+              <Button type="button" onClick={() => setCodeMapModal(null)}>{tr('cancel')}</Button>
+              <Button
+                type="button"
+                variant="primary"
+                disabled={!codeMapModal.deviceCode || !codeMapForm.analyteCode}
+                onClick={() => {
+                  const factor = codeMapForm.unitFactor.trim() === '' ? null : Number(codeMapForm.unitFactor);
+                  void ConnectorService.UpsertCodeMapRule(
+                    codeMapModal.device,
+                    codeMapModal.deviceCode,
+                    codeMapForm.analyteCode,
+                    codeMapForm.serviceCode || '',
+                    Number.isFinite(factor as number) ? (factor as number) : null,
+                  ).then(async (res: any) => {
+                    if (res?.ok) {
+                      await ConnectorService.RematchAfterCodeMap();
+                      setMsg(res?.message ? `${tr('save')}: ${res.message}` : tr('save'));
+                      setCodeMapModal(null);
+                      const b = await loadTestMapBundle();
+                      setTestMapRules(b.rules);
+                      setTestMapUnmapped(b.unmapped);
+                      void refresh();
+                    } else {
+                      setMsg(res?.message || res?.code || tr('reason_send_failed'));
+                    }
+                  }).catch((e: any) => setMsg(String(e?.message || e)));
+                }}
+              >
+                {tr('save')}
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {linkModal ? (
+        <div className="modal-backdrop" onClick={() => setLinkModal(null)}>
+          <div className="modal confirm" onClick={(e) => e.stopPropagation()}>
+            <h3>{tr('linkOrderTitle')}</h3>
+            <p className="muted">{linkModal.patientRaw}</p>
+            {linkBusy ? <p>{tr('refresh')}…</p> : (
+              <>
+                <label>{tr('linkOrderPick')}
+                  <select value={linkSelected} onChange={(e) => setLinkSelected(e.target.value)}>
+                    <option value="">—</option>
+                    {linkOrders.map((o) => (
+                      <option key={o.id} value={o.id}>{o.patientRef?.refCode || o.id} · {o.status}</option>
+                    ))}
+                  </select>
+                </label>
+                <p className="muted">{linkLines.length} {tr('results')}</p>
+                <div className="row">
+                  <Button type="button" onClick={() => setLinkModal(null)}>{tr('cancel')}</Button>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    disabled={!linkSelected || !linkLines.length}
+                    onClick={() =>
+                      void ConnectorService.EnqueueStaffResults(
+                        linkSelected,
+                        JSON.stringify(linkLines.map((l) => ({
+                          code: l.code,
+                          value: l.value,
+                          unit: l.unit,
+                          flag: l.flag,
+                        }))),
+                      ).then((res) => {
+                        if (res?.ok) {
+                          setMsg(tr('save'));
+                          setLinkModal(null);
+                          void refresh();
+                        } else {
+                          setMsg(res?.message || res?.code || tr('reason_send_failed'));
+                        }
+                      })
+                    }
+                  >
+                    {tr('linkOrderSend')}
+                  </Button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       ) : null}
@@ -1039,8 +1496,8 @@ function App() {
             <header>
               <h2>{modal.fullName || modal.displayCode} — {modal.panelTitle}</h2>
               <div>
-                <button type="button" onClick={() => window.print()}>{tr('print')}</button>
-                <button type="button" onClick={() => setModal(null)}>×</button>
+                <Button type="button" onClick={() => window.print()}>{tr('print')}</Button>
+                <Button type="button" onClick={() => setModal(null)}>×</Button>
               </div>
             </header>
             <h3>{tr('results')}</h3>
@@ -1061,7 +1518,16 @@ function App() {
                       {ln.reject ? <span className="tag">⚠ {tr('rejected')}</span> : null}
                       {ln.packetIncomplete ? <span className="tag">{tr('incompletePkt')}</span> : null}
                     </td>
-                    <td className={ln.flag && ln.flag !== 'NORMAL' ? 'bad' : ''}>{ln.value}</td>
+                    <td
+                      className={ln.flag && ln.flag !== 'NORMAL' ? 'bad' : ''}
+                      title={
+                        ln.deviceValue
+                          ? `${ln.deviceValue}${ln.deviceUnits ? ` ${ln.deviceUnits}` : ''} → ${ln.value}${ln.units ? ` ${ln.units}` : ''}`
+                          : undefined
+                      }
+                    >
+                      {ln.value}
+                    </td>
                     <td>{ln.units || '—'}</td>
                     <td>{ln.normText || '—'} <span className="muted">{ln.normSource}</span></td>
                     <td className={ln.flag && ln.flag !== 'NORMAL' ? 'bad' : ''}>{ln.flag || '—'}</td>
@@ -1069,13 +1535,22 @@ function App() {
                 ))}
               </tbody>
             </table>
-            <p className="muted">{tr('col_received')}: {fmtLocal(modal.receivedAt, tz)} · {(modal.devices || []).join(', ')}</p>
+            <p className="muted">
+              {tr('col_received')}: {fmtLocal(modal.receivedAt, tz)} · {(modal.devices || []).join(', ')}
+              {modal.hasRepeat ? ` · ${tr('repeat')}` : ''}
+              {(modal.lines || []).some((ln: any) => ln.seq) ? ` · SEQ ${(modal.lines || []).map((ln: any) => ln.seq).filter(Boolean)[0]}` : ''}
+              {(modal.lines || []).some((ln: any) => ln.sampleRef) ? ` · SID ${(modal.lines || []).map((ln: any) => ln.sampleRef).filter(Boolean)[0]}` : ''}
+            </p>
           </div>
         </div>
       ) : null}
 
       <style>{`
         .pause-banner{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;padding:8px 12px;border-radius:8px;margin-bottom:12px;}
+        .queue-attention{margin-top:0;}
+        .capture-effective{margin-bottom:12px;}
+        .mono-inline{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all;}
+        .chip.warn{background:#FEF3C7;border-color:#F59E0B;color:#92400E;}
         .update-banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#E8F4FC;border:1px solid #2980b9;color:#1a5276;padding:8px 12px;border-radius:8px;margin-bottom:12px;}
         .update-banner-ico{font-weight:700;opacity:.7;}
         .update-banner .linkish{background:transparent;border:0;color:#2471a3;text-decoration:underline;cursor:pointer;padding:0;}
@@ -1087,8 +1562,16 @@ function App() {
         .modal.confirm input{height:36px;border:1px solid var(--era-border);border-radius:8px;padding:0 8px;}
         .shell{display:flex;height:100%;}
         .nav{width:200px;background:#fff;border-right:1px solid var(--era-border);padding:12px;display:flex;flex-direction:column;gap:6px;}
-        .nav button{text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--era-text);}
-        .nav button.active,.nav button:hover{background:#EBEDF0;}
+        .nav{width:220px;align-items:stretch;padding:12px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--era-border);background:#fff;}
+        .nav .brand{font-weight:700;font-size:15px;text-align:left;}
+        .nav button{width:100%;justify-content:flex-start;text-align:left;font-weight:600;border:0;background:transparent;padding:10px 12px;border-radius:8px;cursor:pointer;color:var(--era-text);border-left:3px solid transparent;}
+        .nav button.active{border-left-color:var(--era-primary);background:var(--era-row-hover);}
+        .nav button:hover{background:#EBEDF0;}
+        .nav-bottom{margin-top:auto;display:flex;flex-direction:column;gap:6px;align-items:stretch;}
+        .user-card{margin:8px 0;padding:10px;border:1px solid var(--era-border);border-radius:10px;background:var(--era-thead-bg);text-align:left;}
+        .user-card-name{font-weight:700;font-size:13px;}
+        .user-card-role{font-size:12px;color:var(--era-muted);}
+        .fixed-cols{table-layout:fixed;width:100%;}
         .brand{font-weight:700;font-size:15px;margin-bottom:4px;}
         .badge-ro{display:inline-block;background:#e8f4fb;color:var(--era-primary);border-radius:999px;padding:2px 8px;font-size:11px;}
         .badge{background:var(--era-danger);color:#fff;border-radius:999px;padding:0 6px;margin-left:6px;font-size:11px;}
@@ -1136,6 +1619,7 @@ function App() {
         }
       `}</style>
     </div>
+    </ToastProvider>
   );
 }
 

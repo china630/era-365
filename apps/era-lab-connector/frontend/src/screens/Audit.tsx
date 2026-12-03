@@ -1,5 +1,6 @@
 import type { MsgKey } from '../i18n';
 import { ConnectorService } from '../api';
+import { Button } from '../ui/Button';
 
 type Props = {
   tr: (k: MsgKey) => string;
@@ -29,7 +30,7 @@ export function AuditScreen({ tr, items, setItems, filter, setFilter, setMsg }: 
         </label>
       </div>
       <div className="row">
-        <button
+        <Button
           type="button"
           onClick={async () => {
             const raw = await ConnectorService.ListAuditFilteredJSON(filter.dateFrom, filter.user, filter.orderId);
@@ -38,8 +39,8 @@ export function AuditScreen({ tr, items, setItems, filter, setFilter, setMsg }: 
           }}
         >
           {tr('refresh')}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           onClick={async () => {
             const csv = await ConnectorService.ExportAuditCSV(filter.dateFrom, filter.user, filter.orderId);
@@ -51,8 +52,8 @@ export function AuditScreen({ tr, items, setItems, filter, setFilter, setMsg }: 
           }}
         >
           {tr('exportCsv')}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           onClick={async () => {
             const r = await ConnectorService.VerifyAuditChain();
@@ -60,7 +61,7 @@ export function AuditScreen({ tr, items, setItems, filter, setFilter, setMsg }: 
           }}
         >
           {tr('verifyChain')}
-        </button>
+        </Button>
       </div>
       <pre className="mono log">{items.slice(0, 80).map((a) => `${a.at} ${a.actor} ${a.action}`).join('\n')}</pre>
     </section>

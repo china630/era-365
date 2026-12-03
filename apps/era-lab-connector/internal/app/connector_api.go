@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	"os/exec"
@@ -12,9 +13,12 @@ import (
 	"era/lab-connector/internal/core/appconfig"
 	"era/lab-connector/internal/core/autostart"
 	"era/lab-connector/internal/core/capture"
+	"era/lab-connector/internal/core/labcatalog"
 	"era/lab-connector/internal/core/labmap"
 	"era/lab-connector/internal/core/patientid"
 	"era/lab-connector/internal/core/servicepin"
+	"era/lab-connector/internal/core/store"
+	"era/lab-connector/internal/core/unmatched"
 )
 
 func (s *ConnectorService) Version() string { return "0.4.0" }
@@ -79,40 +83,82 @@ func (s *ConnectorService) RestartApp() error {
 	return nil
 }
 
-func (s *ConnectorService) MarkReviewed(packetID string, reviewed bool) error {
+// MarkReviewed flags a packet or HELD outbox row. Prefer MarkReviewedKind.
+func (s *ConnectorService) MarkReviewed(packetID string, reviewed bool) ActionResult {
+	return s.MarkReviewedKind("auto", packetID, reviewed)
+}
+
+// MarkReviewedKind stores reviewed under kind "packet" | "outbox" (or "auto" to detect).
+func (s *ConnectorService) MarkReviewedKind(kind, id string, reviewed bool) ActionResult {
+	kind = strings.ToLower(strings.TrimSpace(kind))
+	if kind == "" {
+		kind = "auto"
+	}
 	e := s.eng()
-	if e == nil {
-		return os.ErrInvalid
-	}
-	meta, ok := e.Packets().GetMeta(packetID)
-	if !ok {
-		return os.ErrNotExist
-	}
-	// Store reviewed flag in notes comment prefix for capture-only persistence without schema break.
-	const prefix = "[reviewed] "
-	c := meta.Notes.Comment
-	if reviewed {
-		if !strings.HasPrefix(c, prefix) {
-			meta.Notes.Comment = prefix + strings.TrimPrefix(c, prefix)
+	actor := reviewActor(s)
+
+	tryOutbox := func() ActionResult {
+		if err := s.ensureStore(); err != nil || s.db == nil {
+			return ActionResult{OK: false, Code: "not_found", Message: "store unavailable"}
 		}
-	} else {
-		meta.Notes.Comment = strings.TrimPrefix(c, prefix)
+		if err := s.db.SetReviewed(context.Background(), store.ReviewKindOutbox, id, reviewed, actor); err != nil {
+			return ActionResult{OK: false, Code: "save_failed", Message: err.Error()}
+		}
+		s.auditEvent("reviewed_changed", map[string]string{"kind": store.ReviewKindOutbox, "id": id})
+		return ActionResult{OK: true}
 	}
-	if err := e.Packets().UpdateMeta(meta); err != nil {
-		return err
-	}
-	s.mu.RLock()
-	rs := s.results
-	s.mu.RUnlock()
-	if rs != nil {
-		if lines, ok := rs.Get(packetID); ok {
-			for i := range lines {
-				lines[i].Reviewed = reviewed
+
+	tryPacket := func() ActionResult {
+		if e == nil {
+			return ActionResult{OK: false, Code: "engine", Message: "receive engine not started"}
+		}
+		meta, ok := e.Packets().GetMeta(id)
+		if !ok {
+			return ActionResult{OK: false, Code: "not_found", Message: "packet not found"}
+		}
+		meta.Reviewed = reviewed
+		if err := e.Packets().UpdateMeta(meta); err != nil {
+			return ActionResult{OK: false, Code: "save_failed", Message: err.Error()}
+		}
+		if err := s.ensureStore(); err == nil && s.db != nil {
+			_ = s.db.SetReviewed(context.Background(), store.ReviewKindPacket, id, reviewed, actor)
+		}
+		s.mu.RLock()
+		rs := s.results
+		s.mu.RUnlock()
+		if rs != nil {
+			if lines, ok := rs.Get(id); ok {
+				for i := range lines {
+					lines[i].Reviewed = reviewed
+				}
+				_ = rs.Save(id, lines)
 			}
-			_ = rs.Save(packetID, lines)
 		}
+		s.auditEvent("reviewed_changed", map[string]string{"kind": store.ReviewKindPacket, "id": id})
+		return ActionResult{OK: true}
 	}
-	return nil
+
+	switch kind {
+	case store.ReviewKindOutbox, "held":
+		return tryOutbox()
+	case store.ReviewKindPacket:
+		return tryPacket()
+	default: // auto
+		if e != nil {
+			if _, ok := e.Packets().GetMeta(id); ok {
+				return tryPacket()
+			}
+		}
+		return tryOutbox()
+	}
+}
+
+func reviewActor(s *ConnectorService) string {
+	sess, err := s.secretsStore().LoadSession()
+	if err != nil || sess.Login == "" {
+		return ""
+	}
+	return sess.Login
 }
 
 func (s *ConnectorService) ResumeReceiving() error {
@@ -146,6 +192,46 @@ func (s *ConnectorService) HasServicePIN() bool {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	return s.settings.HasServicePIN()
+}
+
+// ListDiagnosticCatalogJSON returns analyte/service codes from the embedded ERA lab catalog (Kod təyin et).
+func (s *ConnectorService) ListDiagnosticCatalogJSON() json.RawMessage {
+	cat := labcatalog.MustLoad()
+	type row struct {
+		Code    string `json:"code"`
+		Unit    string `json:"unit,omitempty"`
+		Panel   string `json:"panel,omitempty"`
+		LabelEn string `json:"labelEn,omitempty"`
+	}
+	analytes := make([]row, 0, len(cat.Analytes))
+	for code, a := range cat.Analytes {
+		analytes = append(analytes, row{Code: code, Unit: a.Unit, LabelEn: a.Label.En})
+	}
+	services := make([]row, 0, len(cat.Panels))
+	for _, p := range cat.Panels {
+		services = append(services, row{Code: p.Code, LabelEn: p.Title.En})
+	}
+	b, _ := json.Marshal(map[string]any{"analytes": analytes, "services": services})
+	return b
+}
+
+// EffectiveCaptureInfo returns the path and whether the on-disk capture.yaml exists (Parametrlər diagnostics).
+func (s *ConnectorService) EffectiveCaptureInfo() map[string]any {
+	s.mu.RLock()
+	exe := s.exeDir
+	cfg := s.captureCfg
+	s.mu.RUnlock()
+	path := filepath.Join(exe, "capture.yaml")
+	example := filepath.Join(exe, "capture.yaml.example")
+	_, err := os.Stat(path)
+	exists := err == nil
+	return map[string]any{
+		"path":          path,
+		"examplePath":   example,
+		"exists":        exists,
+		"listenerCount": len(cfg.Listeners),
+		"note":          "Runtime uses in-memory config (server merge + local overrides); on-disk capture.yaml is not always the SoR.",
+	}
 }
 
 func (s *ConnectorService) GetCaptureConfig() capture.Config {
@@ -253,6 +339,14 @@ func (s *ConnectorService) ListUnmatched() capture.UnmatchedPage {
 	}
 	page := capture.ListUnmatched(s.allResultLines(), metas)
 	if err := s.ensureStore(); err == nil && s.db != nil {
+		for i := range page.Items {
+			if page.Items[i].Reviewed {
+				continue
+			}
+			if ok, err := s.db.IsReviewed(context.Background(), store.ReviewKindPacket, page.Items[i].PacketID); err == nil && ok {
+				page.Items[i].Reviewed = true
+			}
+		}
 		rows, _ := s.db.ListOutbox(context.Background(), 200)
 		for _, r := range rows {
 			if r.Status != "HELD" && r.Channel != "held" {
@@ -265,12 +359,44 @@ func (s *ConnectorService) ListUnmatched() capture.UnmatchedPage {
 			if reason == "" {
 				reason = "held"
 			}
+			deviceName := s.heldRowDeviceName(e, r)
+			reviewed := false
+			if ok, err := s.db.IsReviewed(context.Background(), store.ReviewKindOutbox, r.ID); err == nil {
+				reviewed = ok
+			}
+			patientDisp := r.PatientID
+			if patientDisp != "" {
+				patientDisp = patientid.DisplayP(patientDisp)
+			}
 			page.Items = append(page.Items, capture.UnmatchedRow{
-				PacketID: r.ID, ReceivedAt: r.CreatedAt, Device: r.DeviceID,
-				Reason: reason, PatientRaw: r.PatientID, Count: 1,
+				PacketID: r.ID, ReceivedAt: r.CreatedAt, Device: deviceName,
+				Reason: reason, PatientRaw: patientDisp, Count: 1, Reviewed: reviewed,
+				ItemKind: "outbox",
 			})
 		}
 		page.Total = len(page.Items)
+	}
+	if repo := s.umRepo(); repo != nil {
+		pol := s.umPolicy()
+		now := time.Now().UTC()
+		stored, err := repo.ListByStatus(context.Background(), unmatched.StatusOpen, 200)
+		if err == nil {
+			seen := map[string]bool{}
+			for _, row := range page.Items {
+				key := row.ItemID
+				if key == "" {
+					key = row.PacketID
+				}
+				seen[key] = true
+			}
+			for _, it := range stored {
+				if seen[it.ID] {
+					continue
+				}
+				page.Items = append(page.Items, itemToRow(it, pol, now))
+			}
+			page.Total = len(page.Items)
+		}
 	}
 	return page
 }
@@ -283,6 +409,82 @@ func (s *ConnectorService) ListUnmappedTests() []capture.ResultLine {
 		}
 	}
 	return out
+}
+
+func (s *ConnectorService) heldRowDeviceName(e *capture.Engine, r store.OutboxFull) string {
+	if len(r.PayloadCipher) > 0 && s.db != nil {
+		plain, err := s.db.DecryptOutboxPayload(r.PayloadCipher)
+		if err == nil {
+			var pl map[string]any
+			if json.Unmarshal(plain, &pl) == nil {
+				if d, ok := pl["listener"].(string); ok && strings.TrimSpace(d) != "" {
+					return d
+				}
+				if pid, ok := pl["packetId"].(string); ok && pid != "" && e != nil {
+					if meta, ok := e.Packets().GetMeta(pid); ok {
+						if meta.Listener != "" {
+							return meta.Listener
+						}
+						if meta.Device != "" {
+							return meta.Device
+						}
+					}
+				}
+				if d, ok := pl["device"].(string); ok && strings.TrimSpace(d) != "" {
+					return d
+				}
+			}
+		}
+	}
+	if e != nil && r.PatientID != "" {
+		for _, m := range e.ListPackets() {
+			if m.PatientIDCanon == r.PatientID || m.PatientRaw == r.PatientID {
+				if m.Listener != "" {
+					return m.Listener
+				}
+				if m.Device != "" {
+					return m.Device
+				}
+			}
+		}
+	}
+	return ""
+}
+
+func (s *ConnectorService) ListTestMapRulesJSON() json.RawMessage {
+	s.mu.RLock()
+	m := s.mapper
+	s.mu.RUnlock()
+	type unmapped struct {
+		Device  string `json:"device"`
+		RawName string `json:"rawName"`
+		RawCode string `json:"rawCode"`
+		Value   string `json:"value,omitempty"`
+	}
+	rulesOut := []labmap.Rule{}
+	if m != nil {
+		rulesOut = m.Rules()
+	}
+	um := []unmapped{}
+	for _, rl := range s.ListUnmappedTests() {
+		um = append(um, unmapped{Device: rl.Device, RawName: rl.RawName, RawCode: rl.RawCode, Value: rl.Value})
+	}
+	b, _ := json.Marshal(map[string]any{"rules": rulesOut, "unmapped": um})
+	return b
+}
+
+func (s *ConnectorService) DeleteTestMapRule(device, match, code string) ActionResult {
+	s.mu.RLock()
+	m := s.mapper
+	s.mu.RUnlock()
+	if m == nil {
+		return ActionResult{OK: false, Code: "mapper"}
+	}
+	if err := m.DeleteRule(device, match, code); err != nil {
+		return ActionResult{OK: false, Code: "delete_failed", Message: err.Error()}
+	}
+	s.reindexResults()
+	return ActionResult{OK: true}
 }
 
 func (s *ConnectorService) SaveTestMapRule(device, match, code, era string) error {

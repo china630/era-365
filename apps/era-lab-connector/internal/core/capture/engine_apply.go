@@ -45,6 +45,12 @@ func (e *Engine) Start(parent context.Context) error {
 	}
 	e.paused = false
 	for _, l := range e.cfg.Listeners {
+		if !ListenerEnabled(l) {
+			if st, ok := e.statuses[l.Name]; ok {
+				st.Status = "disabled"
+			}
+			continue
+		}
 		if _, ok := e.runtimes[l.Name]; ok {
 			continue
 		}
@@ -132,6 +138,9 @@ func (e *Engine) Resume() error {
 	}
 	var first error
 	for _, l := range e.cfg.Listeners {
+		if !ListenerEnabled(l) {
+			continue
+		}
 		e.startListenerLocked(l)
 		// brief bind retry handled inside runTCP setErr
 		_ = first

@@ -1,8 +1,10 @@
 package capture_test
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"era/lab-connector/internal/core/capture"
@@ -64,6 +66,30 @@ func TestOldYAMLEmptyAckGetsDeviceDefaults(t *testing.T) {
 	}
 }
 
+func TestConfigJSONRoundTripCamelCase(t *testing.T) {
+	cfg := capture.Config{Listeners: []capture.ListenerConfig{{
+		Name: "mythic-18-tcp", Device: "mythic", Transport: "tcp-server", Addr: "0.0.0.0:8002",
+		Allow: []string{"10.10.50.203"}, LocalSendMode: "manual",
+	}}}
+	b, err := json.Marshal(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(b)
+	for _, key := range []string{`"listeners"`, `"name"`, `"addr"`, `"localSendMode"`} {
+		if !strings.Contains(s, key) {
+			t.Fatalf("missing %s in %s", key, s)
+		}
+	}
+	var back capture.Config
+	if err := json.Unmarshal(b, &back); err != nil {
+		t.Fatal(err)
+	}
+	if back.Listeners[0].Addr != cfg.Listeners[0].Addr {
+		t.Fatalf("%+v", back)
+	}
+}
+
 func TestDefaultConfigIncludesAll(t *testing.T) {
 	cfg := capture.DefaultConfig()
 	var mindray, fine, mythic bool
@@ -71,8 +97,13 @@ func TestDefaultConfigIncludesAll(t *testing.T) {
 		switch l.Name {
 		case "mindray-hl7":
 			mindray = l.Ack == "hl7" && l.AckFraming == "mllp" && l.Encoding == "latin1"
-		case "finecare-tcp", "finecare-udp-8001", "finecare-udp-20035":
+		case "finecare-tcp":
 			fine = true
+		case "finecare-udp-8001", "finecare-udp-20035":
+			fine = true
+			if l.Enabled == nil || *l.Enabled {
+				t.Fatalf("udp listener %s should default disabled: %+v", l.Name, l)
+			}
 		case "mythic-18-tcp":
 			mythic = l.Addr == "0.0.0.0:8002"
 		}

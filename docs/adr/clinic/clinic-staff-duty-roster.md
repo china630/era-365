@@ -8,7 +8,8 @@ Accepted — 2026-08-17
 **CLI-38b SHIPPED — 2026-09-03** (`StaffDutyDayOverride`; dual Procedures|Nurses UI; planner order override → posted → no silent pool)  
 **Amended — 2026-11-30** (optional **home cabin** on `StaffDutyLine`: person×procedure → LOCATION; Saxla seats the pair; Approve reseats future SCHEDULED staff **and** cabin when home is set)  
 **Amended — 2026-12-01** (Approve in-pass cabin+staff simulation; miss report; no silent orphan cabin; roster dual-post / mixed-home warnings; PENDING_PAY blocks HARD; check-in warns when STAFF empty)  
-**Amended — 2026-12-03** (Approve/Saxla also **creates** STAFF on orphan OPEN day-buckets that have no STAFF allocation; cabin stays null)
+**Amended — 2026-12-03** (Approve/Saxla also **creates** STAFF on orphan OPEN day-buckets that have no STAFF allocation; cabin stays null)  
+**Amended — 2026-12-03** (SOFT reseat/seat: least procedure-type load then overlap — not first posted; shared bath pool e.g. 4-chamber)
 
 Related: [clinic-multi-resource-scheduling.md](./clinic-multi-resource-scheduling.md) · [clinic-practitioner-shifts.md](./clinic-practitioner-shifts.md) · [clinic-procedure-day-ops.md](./clinic-procedure-day-ops.md) · capability **CLI-38** / **CLI-38b** in [`docs/COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md)
 
@@ -58,7 +59,7 @@ Bath attendants and massage therapists are their own kinds. The procedure duty c
 | Axis of truth | Rows = **procedure types** (SVC-*); a procedure may list **several** people |
 | Uniqueness | `@@unique([rosterId, procedureTypeId, practitionerId])` — one row per person per procedure per month |
 | One person, many procedures | Allowed |
-| Several people, one procedure | Allowed. One SKU can have several cabins, so the month can post several people. HARD still stops one person covering two overlapping slots; the planner takes the next posted person. |
+| Several people, one procedure | Allowed. One SKU can have several cabins, so the month can post several people. HARD still stops one person covering two overlapping slots; the planner takes the next free posted person. **SOFT** keeps concurrency but Approve/Saxla/`planRosterStaffReassignment` pick **least type-load then least overlap** (not first `sortOrder`) so bath/massage names stay even when cabins are already balanced. |
 | Home cabin (optional) | `StaffDutyLine.homeResourceId` — LOCATION from that procedure’s requirement pool. Empty = legacy independent cabin FIFO. When set, Saxla and Approve seat only the **pair** (this person + this cabin). That cabin is **exclusive** to the bound person — no other post may sit there; the bound person never seats on a foreign cabin. Preferred masseur inject must carry the same home. Two people on one procedure must not share the same home cabin. |
 | Pair integrity (P1–P4) | Home set → move STAFF and LOCATION together. HARD keeps one person off overlapping wall-clock slots across procedure SKUs. A future `SCHEDULED` slot must not stay as occupied cabin + empty STAFF when posts exist — that is a **miss** (clear STAFF to null, **do not** move cabin; surface counts on Approve/Save). |
 | Dual post (P6) | One person on several devices remains allowed (paper Nafta form). Roster UI warns when one person owns ≥2 procedure lines; Apply still HARD-skips and reports misses instead of inventing a silent fallback. |

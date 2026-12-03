@@ -25,10 +25,13 @@ type Session struct {
 }
 
 type Connector struct {
-	ConnectorID string `json:"connectorId"`
-	Token       string `json:"token"`
-	OrgID       string `json:"organizationId"`
-	LabName     string `json:"labName"`
+	ConnectorID  string `json:"connectorId"`
+	Token        string `json:"token"`
+	OrgID        string `json:"organizationId"`
+	LabName      string `json:"labName"`
+	Status       string `json:"status,omitempty"`
+	StatusReason string `json:"statusReason,omitempty"`
+	Hostname     string `json:"hostname,omitempty"`
 }
 
 type Store struct {

@@ -34,15 +34,19 @@ export class LabSpecimensIdLabelPdfController {
       const patient = specimen.labOrder.patientRef;
       const ctx = {
         barcode: specimen.barcode,
+        labelCode: specimen.labelCode,
         patientShort: patient?.fullName?.split(/\s+/).slice(0, 2).join(" ") ?? "Guest",
         birthYear: patient?.birthDate ? String(patient.birthDate.getUTCFullYear()) : "—",
         containerLabel: specimen.containerType,
         collectedAt: bakuDateTimeDisplay(specimen.collectedAt ?? new Date()),
         copies: 1,
       };
+      const fileStem = specimen.labelCode ?? specimen.barcode;
       const svg = buildPdfLabelSvg(ctx, 50, 25);
-      res.setHeader("Content-Type", "image/svg+xml");
-      res.setHeader("Content-Disposition", `inline; filename="label-${specimen.barcode}.svg"`);
+      res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
+      res.setHeader("Content-Security-Policy", "default-src 'none'");
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Content-Disposition", `attachment; filename="label-${fileStem}.svg"`);
       res.send(svg);
     });
   }

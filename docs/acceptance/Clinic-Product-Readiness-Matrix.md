@@ -5,7 +5,15 @@
 **Not the same as** [`Clinic-Implementation-Matrix.md`](./Clinic-Implementation-Matrix.md) (= Scaffold BE / AC only).  
 **Not** [`READINESS_MATRIX.md`](../READINESS_MATRIX.md) (engineering API/DELIVERY %).
 
+**Closeout (2026-12-04 CLI-23 LIS v0.4 second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Staff raw-results mapper + PatientBoard ref normalize + docs sync — **do not** lift Demo/Pilot/sell; CLI-23 stays API/SCREEN not SHOW (`UAT-APP-V0.4.md` field open). Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image + agent rebuild. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-03 CLI-23 LIS v0.4 buffer/distributor + connector 0.4.0):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Buffer+distributor+`/lis/*`+agent 0.4.0 — **do not** lift Demo/Pilot/sell; CLI-23 stays API/SCREEN not SHOW (`UAT-APP-V0.4.md` field open). Rollup stays 🟡. `clinic.yaml` untouched. Needs migrate `20261204*` + clinic image + agent rebuild + cron hooks. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-03 CLI-30/38 SOFT staff least-load + bath reseat + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. SOFT seating/reseat least procedure-type load (bath/massage; 4-chamber full pool); droplet SCHEDULED baths 2026-12-04…31 rebalanced; second-pass slot-scan `procedureTypeId` type-load — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image for new seating. UAT-SMOKE §16. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-03 CLI-23 connector `0.3.2` thin tails / field-prep):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Reassign + unmatched cron/events + Assign-code UX — **do not** lift Demo/Pilot/sell; CLI-23 stays API/SCREEN not SHOW (`UAT-APP-V0.3.2.md` field open). Rollup stays 🟡. `clinic.yaml` untouched. Needs migrate + clinic image + agent rebuild + cron hooks. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-03 CLI-29/17/68 Owner KPI home layout + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Home layout deepen (status×paket in 3 Owner cards; visits→İndi; 4 quick links; module-map/UI-board sync) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. UAT-SMOKE home belts. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-03 CLI-23 connector `0.3.2` second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Permissions matrix + hotel fulfill + unmatched items/byDevice/badge + rematch/Digər/`unitConverted` — **do not** lift Demo/Pilot/sell; CLI-23 stays API/SCREEN not SHOW. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image + agent rebuild. `era-readiness-matrix` N/A.
 
@@ -365,7 +373,7 @@
 
 | Edition | Gate | Scaffold BE | UI | Demo / TE | Pilot lab | Pilot field | Edition | Sell / show |
 |---------|------|-------------|----|-----------|-----------|-------------|---------|-------------|
-| **Clinic** | ✅ | ✅ | 🟡 | 🟡 | [ ] | [ ] | `mvp` | do not claim GA — fiscal STUB; CLI-23 LIS **API**/admin SCREEN (live analyzer External); pilot open. DatePicker on package start, shifts, and same-day-until does not move this rollup |
+| **Clinic** | ✅ | ✅ | 🟡 | 🟡 | [ ] | [ ] | `mvp` | do not claim GA — fiscal STUB; CLI-23 LIS **API**/`/lis/*` SCREEN + agent `0.4.0` (live analyzer External; `UAT-APP-V0.4.md`); pilot open. DatePicker on package start, shifts, and same-day-until does not move this rollup |
 
 ---
 
@@ -398,7 +406,7 @@
 | Пациенты по странам | `/reports/patients-by-country` + walk-in | 🟡 SCREEN (CLI-56; hotel stay nights when reservation linked; ISO→Baku YMD harden 2026-12-02; UAT open) |
 | ICD favorites admin | `/admin/icd-favorites` | 🟡 |
 | SatAdmin catalogs | `/admin/*` | 🟡 (**2026-12-02** `/admin/settings` CLI-27 capacity thresholds + guest-eq mode; deepen only — not SHOW) |
-| LIS connectors + labels (CLI-23) | `/admin/lis-connectors` (+ approve modal listeners/sendMode; fingerprint; device/codeMap; Applied/Pending/Error; pin/channel; SA releases); templates/labels; agent `0.3.1` (+ `0.4.0` update) Analizlər≈web + autopipeline + register/codeMap/partial + `crc_bad` hold | 🟡 SCREEN (`0.3.1` fixes + second-pass + prior 0.4/0.3; UAT-APP-V0.3.1 + UAT-UPDATE + UAT-APP-V0.3 field open — not SHOW / not Demo lift) |
+| LIS connectors + labels (CLI-23) | **`/lis/*`** (connectors/devices/code-map/unmatched/unreleased/labels) + legacy `/admin/lis-*`; templates/labels; agent **`0.4.0`** raw-results/PatientBoard + prior register/codeMap/`crc_bad`/Uyğunsuz | 🟡 SCREEN (LIS v0.4 + agent 0.4.0; `UAT-APP-V0.4.md` field open — not SHOW / not Demo lift) |
 | Working hours (CLI-59) | `/admin/working-hours` Schedule / Day calendar / Peaks | 🟡 SCREEN (settings permission loads schedule/calendar/peaks with load-error banners; SA-only bulk recalc/reseat; calendar + peaks do not reseat; a clinic day is the week template plus a manual override, not the country calendar; UAT open; not SHOW) |
 | Cashier | `/cashier` | 🟡 |
 | Print | `/print/*` | 🟡 — procedure, episode, and checkup dates render `дд.мм.гггг`. Guest procedure sheet can repeat name and note in `procedurePrintExtraLang` (lighter line; off by default); **2026-12-02** Qeyd omits physio `dayBlock` («N gün»). Lab/USM blanks: modality signer, then result author; one **Tarix** (issue date; draw date is not printed); a dash result has no norm on the blank or the order screen; **lab** blank omits empty/dash/echo rows and renumbers 1…N (not USM). Assigned studies list is `/print/studies`. Plan print and + sit on the day-chip row. Package start, practitioner dates, and same-day-until are `DatePicker` |

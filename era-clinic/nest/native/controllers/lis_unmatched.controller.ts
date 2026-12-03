@@ -13,6 +13,7 @@ import {
 import { getDefaultTenant } from "@/domain/settings/settings.service";
 import { prisma } from "@/lib/prisma";
 import type { LisUnmatchedItemStatus } from "@prisma/client";
+import { toLisHttpException } from "@/domain/lis/lis-http-error";
 import { z } from "zod";
 
 const syncBodySchema = lisUnmatchedSyncRequestSchema.extend({
@@ -42,7 +43,11 @@ export class LisUnmatchedController {
       }
       if (!connectorId) throw new HttpException({ error: "connectorId required" }, 400);
 
-      return syncLisUnmatchedItems(session.organizationId, connectorId, parsed.data);
+      try {
+        return await syncLisUnmatchedItems(session.organizationId, connectorId, parsed.data);
+      } catch (e) {
+        throw toLisHttpException(e, "unmatched sync failed");
+      }
     });
   }
 
