@@ -206,6 +206,11 @@ export async function replaceLisDeviceCodeMaps(
     count: cleaned.length,
   });
 
+  const { rematchUnrecognizedAfterCodeMaps } = await import(
+    "@/domain/lab/lab-device-results.service"
+  );
+  await rematchUnrecognizedAfterCodeMaps(organizationId, deviceId, cleaned);
+
   return prisma.lisCodeMap.findMany({
     where: { deviceId, organizationId },
     orderBy: { deviceCode: "asc" },

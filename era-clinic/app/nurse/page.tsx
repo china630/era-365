@@ -319,7 +319,13 @@ export default function NursePage() {
     const source = boardReady ? orders : [];
     return source
       .filter((order) => {
-        if (order.status === "PENDING_PAY") return Boolean(order.resourceId || order.resource);
+        if (order.status === "PENDING_PAY") {
+          return Boolean(
+            order.resourceId ||
+              order.resource ||
+              order.schedulingMode === "OPEN",
+          );
+        }
         return (
           order.status === "SCHEDULED" ||
           order.status === "CHECKED_IN" ||

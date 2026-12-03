@@ -31,6 +31,7 @@ import {
   ModalFooter,
   ModalShell,
   PageHeader,
+  PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
   TABLE_ROW_ICON_BTN_CLASS,
   TEXT_MUTED_CLASS,
@@ -69,6 +70,24 @@ type WorkHours = {
   closedDaySpendsOwedRest: boolean;
   closedDayResetsOpenStreak: boolean;
   weeklyNaftalanCap: number;
+};
+
+type LabTenantPolicy = {
+  labStabilityDefaultHours: number;
+  labAutoPublishDefault: boolean;
+  labUnreleasedArchiveDays: number;
+  lisUnmatchedAutoArchiveDays: number;
+  lisUnmatchedRetentionDays: number;
+  lisUnmatchedHighlightHours: number;
+};
+
+const LAB_POLICY_DEFAULTS: LabTenantPolicy = {
+  labStabilityDefaultHours: 2,
+  labAutoPublishDefault: false,
+  labUnreleasedArchiveDays: 30,
+  lisUnmatchedAutoArchiveDays: 7,
+  lisUnmatchedRetentionDays: 90,
+  lisUnmatchedHighlightHours: 24,
 };
 
 type SchedulingDefaults = {
@@ -199,6 +218,7 @@ export default function ClinicAdminSettingsPage() {
   const [draftWork, setDraftWork] = useState<WorkHours>(WORK_DEFAULTS);
   const [draftSched, setDraftSched] = useState<SchedulingDefaults>(SCHED_DEFAULTS);
   const [laneGate, setLaneGate] = useState<LaneGatePolicy>(NAFTA_LANE_GATE);
+  const [draftLab, setDraftLab] = useState<LabTenantPolicy>(LAB_POLICY_DEFAULTS);
   const [chip, setChip] = useState("clinic");
 
   useEffect(() => {
@@ -288,6 +308,30 @@ export default function ClinicAdminSettingsPage() {
         setSchedDefaults(sched);
         setLaneGate(normalizeLaneGate(row.laneGate));
         setDraftSched(sched);
+        const lab: LabTenantPolicy = {
+          labStabilityDefaultHours:
+            typeof row.labStabilityDefaultHours === "number"
+              ? row.labStabilityDefaultHours
+              : LAB_POLICY_DEFAULTS.labStabilityDefaultHours,
+          labAutoPublishDefault: Boolean(row.labAutoPublishDefault ?? false),
+          labUnreleasedArchiveDays:
+            typeof row.labUnreleasedArchiveDays === "number"
+              ? row.labUnreleasedArchiveDays
+              : LAB_POLICY_DEFAULTS.labUnreleasedArchiveDays,
+          lisUnmatchedAutoArchiveDays:
+            typeof row.lisUnmatchedAutoArchiveDays === "number"
+              ? row.lisUnmatchedAutoArchiveDays
+              : LAB_POLICY_DEFAULTS.lisUnmatchedAutoArchiveDays,
+          lisUnmatchedRetentionDays:
+            typeof row.lisUnmatchedRetentionDays === "number"
+              ? row.lisUnmatchedRetentionDays
+              : LAB_POLICY_DEFAULTS.lisUnmatchedRetentionDays,
+          lisUnmatchedHighlightHours:
+            typeof row.lisUnmatchedHighlightHours === "number"
+              ? row.lisUnmatchedHighlightHours
+              : LAB_POLICY_DEFAULTS.lisUnmatchedHighlightHours,
+        };
+        setDraftLab(lab);
       });
   }, []);
 
@@ -318,6 +362,7 @@ export default function ClinicAdminSettingsPage() {
         ...draftCard,
         ...draftWork,
         ...draftSched,
+        ...draftLab,
         laneGate,
         procedureCheckInSameDayUntil: draftSched.procedureCheckInSameDayUntil
           ? `${draftSched.procedureCheckInSameDayUntil}T12:00:00.000Z`
@@ -409,6 +454,30 @@ export default function ClinicAdminSettingsPage() {
           row.extraProcedureRoute === "HOLD_UNTIL_PAY" ? "HOLD_UNTIL_PAY" : "PLAN_BEFORE_PAY",
       });
       setLaneGate(normalizeLaneGate(row.laneGate));
+      const savedLab: LabTenantPolicy = {
+        labStabilityDefaultHours:
+          typeof row.labStabilityDefaultHours === "number"
+            ? row.labStabilityDefaultHours
+            : draftLab.labStabilityDefaultHours,
+        labAutoPublishDefault: Boolean(row.labAutoPublishDefault ?? draftLab.labAutoPublishDefault),
+        labUnreleasedArchiveDays:
+          typeof row.labUnreleasedArchiveDays === "number"
+            ? row.labUnreleasedArchiveDays
+            : draftLab.labUnreleasedArchiveDays,
+        lisUnmatchedAutoArchiveDays:
+          typeof row.lisUnmatchedAutoArchiveDays === "number"
+            ? row.lisUnmatchedAutoArchiveDays
+            : draftLab.lisUnmatchedAutoArchiveDays,
+        lisUnmatchedRetentionDays:
+          typeof row.lisUnmatchedRetentionDays === "number"
+            ? row.lisUnmatchedRetentionDays
+            : draftLab.lisUnmatchedRetentionDays,
+        lisUnmatchedHighlightHours:
+          typeof row.lisUnmatchedHighlightHours === "number"
+            ? row.lisUnmatchedHighlightHours
+            : draftLab.lisUnmatchedHighlightHours,
+      };
+      setDraftLab(savedLab);
       setOpen(false);
       showSuccess(tc("saved"));
       window.location.reload();
@@ -443,7 +512,106 @@ export default function ClinicAdminSettingsPage() {
           { id: "print", label: t("chipPrint") },
         ]}
       />
-      {chip === "labs" ? <PrintSettingsPanel part="signers" /> : null}
+      {chip === "labs" ? (
+        <div className={`${CARD_CONTAINER_CLASS} mt-4 space-y-4 p-4`}>
+          <h2 className="text-base font-semibold">{t("labPolicyTitle")}</h2>
+          <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("labPolicyHint")}</p>
+          <div className={FORM_STACK_CLASS}>
+            <Field
+              label={t("labStabilityDefaultHours")}
+              hint={t("labStabilityDefaultHoursHint")}
+              preset="count"
+              type="number"
+              min={0}
+              max={720}
+              value={String(draftLab.labStabilityDefaultHours)}
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                setDraftLab((p) => ({
+                  ...p,
+                  labStabilityDefaultHours: Number.isFinite(n) ? n : p.labStabilityDefaultHours,
+                }));
+              }}
+            />
+            <label className={`flex items-center gap-2 text-sm ${MODAL_FIELD_LABEL_CLASS}`}>
+              <input
+                type="checkbox"
+                className={MODAL_CHECKBOX_CLASS}
+                checked={draftLab.labAutoPublishDefault}
+                onChange={(e) =>
+                  setDraftLab((p) => ({ ...p, labAutoPublishDefault: e.target.checked }))
+                }
+              />
+              {t("labAutoPublishDefault")}
+            </label>
+            <Field
+              label={t("labUnreleasedArchiveDays")}
+              hint={t("labUnreleasedArchiveDaysHint")}
+              preset="count"
+              type="number"
+              min={1}
+              max={365}
+              value={String(draftLab.labUnreleasedArchiveDays)}
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                setDraftLab((p) => ({
+                  ...p,
+                  labUnreleasedArchiveDays: Number.isFinite(n) ? n : p.labUnreleasedArchiveDays,
+                }));
+              }}
+            />
+            <Field
+              label={t("lisUnmatchedAutoArchiveDays")}
+              preset="count"
+              type="number"
+              min={1}
+              max={365}
+              value={String(draftLab.lisUnmatchedAutoArchiveDays)}
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                setDraftLab((p) => ({
+                  ...p,
+                  lisUnmatchedAutoArchiveDays: Number.isFinite(n) ? n : p.lisUnmatchedAutoArchiveDays,
+                }));
+              }}
+            />
+            <Field
+              label={t("lisUnmatchedRetentionDays")}
+              preset="count"
+              type="number"
+              min={1}
+              max={365}
+              value={String(draftLab.lisUnmatchedRetentionDays)}
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                setDraftLab((p) => ({
+                  ...p,
+                  lisUnmatchedRetentionDays: Number.isFinite(n) ? n : p.lisUnmatchedRetentionDays,
+                }));
+              }}
+            />
+            <Field
+              label={t("lisUnmatchedHighlightHours")}
+              preset="count"
+              type="number"
+              min={1}
+              max={168}
+              value={String(draftLab.lisUnmatchedHighlightHours)}
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                setDraftLab((p) => ({
+                  ...p,
+                  lisUnmatchedHighlightHours: Number.isFinite(n) ? n : p.lisUnmatchedHighlightHours,
+                }));
+              }}
+            />
+            <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => void save()}>
+              {tc("save")}
+            </button>
+          </div>
+          <PrintSettingsPanel part="signers" />
+        </div>
+      ) : null}
       {chip === "print" ? <PrintSettingsPanel part="brand" /> : null}
       {chip === "labs" || chip === "print" ? null : (
       <table className={`${CARD_CONTAINER_CLASS} mt-4 w-full text-left text-sm`}>

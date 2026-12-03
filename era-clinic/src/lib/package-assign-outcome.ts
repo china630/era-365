@@ -92,6 +92,8 @@ export function packageAssignMissAdviceKey(
   switch (reason) {
     case "no_staff":
       return "packageAssignAdviceNoStaff";
+    case "staff_missing":
+      return "packageAssignAdviceStaffMissing";
     case "staff_busy":
       return "packageAssignAdviceStaffBusy";
     case "cabin_sex":

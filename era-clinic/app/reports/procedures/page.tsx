@@ -20,6 +20,14 @@ import {
   showApiError,
 } from "@era/satellite-kit/ui";
 import { defaultReportRangeBaku } from "@/lib/baku-day";
+import {
+  compareReportNumber,
+  compareReportText,
+  reportSortMark,
+  sliceReportPage,
+  toggleReportSort,
+  type ReportSortDir,
+} from "@/components/reports/report-list-chrome";
 
 type FulfillmentItem = {
   procedure: { code: string; name: string };
@@ -29,6 +37,14 @@ type FulfillmentItem = {
   extraCompleted: number;
   extraAmount: number;
 };
+
+type SortKey =
+  | "procedure"
+  | "packageAssigned"
+  | "packageCompleted"
+  | "extraAssigned"
+  | "extraCompleted"
+  | "extraAmount";
 
 export default function ProceduresReportPage() {
   const t = useTranslations("common");
@@ -52,10 +68,12 @@ export default function ProceduresReportPage() {
   const [grandTotal, setGrandTotal] = useState<number | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
+  const [sortKey, setSortKey] = useState<SortKey>("procedure");
+  const [sortDir, setSortDir] = useState<ReportSortDir>("asc");
 
   useEffect(() => {
     setPage(1);
-  }, [from, to, procedure, doctorId, pageSize]);
+  }, [from, to, procedure, doctorId, pageSize, sortKey, sortDir]);
 
   const url = useMemo(() => {
     const params = new URLSearchParams({ view: "fulfillment", from, to, locale });
@@ -135,7 +153,43 @@ export default function ProceduresReportPage() {
     };
   }, [url, tr]);
 
-  const pagedItems = items.slice((page - 1) * pageSize, page * pageSize);
+  const sorted = useMemo(() => {
+    const copy = [...items];
+    copy.sort((a, b) => {
+      switch (sortKey) {
+        case "procedure":
+          return compareReportText(
+            `${a.procedure.code} ${a.procedure.name}`,
+            `${b.procedure.code} ${b.procedure.name}`,
+            sortDir,
+          );
+        case "packageAssigned":
+          return compareReportNumber(a.packageAssigned, b.packageAssigned, sortDir);
+        case "packageCompleted":
+          return compareReportNumber(a.packageCompleted, b.packageCompleted, sortDir);
+        case "extraAssigned":
+          return compareReportNumber(a.extraAssigned, b.extraAssigned, sortDir);
+        case "extraCompleted":
+          return compareReportNumber(a.extraCompleted, b.extraCompleted, sortDir);
+        default:
+          return compareReportNumber(a.extraAmount, b.extraAmount, sortDir);
+      }
+    });
+    return copy;
+  }, [items, sortKey, sortDir]);
+
+  const pagedItems = sliceReportPage(sorted, page, pageSize);
+
+  function onSort(key: SortKey) {
+    const next = toggleReportSort(
+      sortKey,
+      sortDir,
+      key,
+      key === "procedure" ? "asc" : "desc",
+    );
+    setSortKey(next.key);
+    setSortDir(next.dir);
+  }
 
   return (
     <div className={LIST_PAGE_SHELL_CLASS}>
@@ -202,16 +256,27 @@ export default function ProceduresReportPage() {
           <table className={DATA_TABLE_CLASS}>
             <thead>
               <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colProcedure")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colPackageAssigned")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colPackageCompleted")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colExtraAssigned")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colExtraCompleted")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{tr("colExtraAmount")}</th>
+                {(
+                  [
+                    ["procedure", tr("colProcedure")],
+                    ["packageAssigned", tr("colPackageAssigned")],
+                    ["packageCompleted", tr("colPackageCompleted")],
+                    ["extraAssigned", tr("colExtraAssigned")],
+                    ["extraCompleted", tr("colExtraCompleted")],
+                    ["extraAmount", tr("colExtraAmount")],
+                  ] as const
+                ).map(([key, label]) => (
+                  <th key={key} className={DATA_TABLE_TH_LEFT_CLASS}>
+                    <button type="button" onClick={() => onSort(key)}>
+                      {label}
+                      {reportSortMark(sortKey, key, sortDir)}
+                    </button>
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {items.length === 0 ? (
+              {sorted.length === 0 ? (
                 <tr className={DATA_TABLE_TR_CLASS}>
                   <td className={DATA_TABLE_TD_CLASS} colSpan={6}>
                     {tr("empty")}
@@ -238,7 +303,7 @@ export default function ProceduresReportPage() {
           <ListPaginationFooter
             page={page}
             pageSize={pageSize}
-            total={items.length}
+            total={sorted.length}
             loading={busy}
             onPageChange={setPage}
             onPageSizeChange={(n) => {

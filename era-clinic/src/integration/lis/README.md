@@ -25,18 +25,18 @@
 | Sync | `GET /api/lis/v1/config`, `POST /api/lis/v1/heartbeat` |
 | Worklist | `GET /api/lis/v1/worklist`, `.../by-barcode/:barcode`, `.../search` |
 | Print | `GET /api/lis/v1/print-jobs/next`, `POST .../:id/ack` |
-| Ingest | `POST /api/lis/v1/result-sets` |
+| Ingest | `POST /api/lis/v1/result-sets` (strict ordered codes; all lines → `LabDeviceResult`) |
 | Staff PIN | `POST /api/lis/v1/staff/verify` (local user login + PIN/password) |
 | Profiles | `GET /api/lis/v1/profile-templates`, `POST /api/lis/v1/profile-suggestions` |
 | Operator update | `GET /api/lis/v1/update/check`, `GET .../update/download/:id` (Range), `POST .../update/report` |
 
 HMAC signs the **raw HTTP body** (`express.json` `verify` → `req.rawBody`). Unverified device profiles coerce `AUTO_SEND` → `TECH_REVIEW`.
 
-Staff session routes: `GET /api/lab-orders/:id/specimens`, `POST /api/lab-specimens/:id/print`, `GET .../label.pdf`, `POST .../recollect`. Ops UI: lab workflow modal shows barcodes + reprint.
+Staff session routes: `GET /api/lab-orders/:id/specimens`, `POST /api/lab-specimens/:id/print`, `GET .../label.pdf`, `POST .../recollect`; connector agent **0.3.1+**: `POST /api/lis/connectors/register`, `GET /api/lis/connectors/me?installId=`, `GET /api/lis/labs`, `POST /api/lis/code-maps`. **0.3.2:** `POST /api/lis/device-results`, `POST /api/lis/unmatched/sync`, `GET /api/lis/unmatched/summary`, `GET /api/patients/:id/lab-unreleased`, `POST /api/lab-unreleased/archive`. Ops UI: `/lab-orders/unreleased`, `/lab-orders/unmatched`; lab modal barcodes + reprint. Staff result posts may include `source` (LIS) + `idempotencyKey` + optional `extraLines`/`deviceMeta`; strict analyte match returns `skippedCodes` / `storedCodes` / `unrecognizedCodes`.
 
 ## Admin
 
-- `/admin/lis-connectors` — pairing codes, revoke, held queue, device SoR, **update channel / pinnedVersion**, app version from heartbeat.
+- `/admin/lis-connectors` — pairing codes, **approve** (listeners/sendMode) / **reject**, revoke, held queue, fingerprint, device SoR, unmatched OPEN counter, **update channel / pinnedVersion**, app version from heartbeat.
 - SA only: `GET/POST /api/admin/lis-connector-releases` (+ revoke). Storage/signing keys in `system_config` (`lis_update.storage_dir`, `lis_update.ed25519_private_key_pem`).
 - `/admin/lis-connectors/templates` — ERA profile catalog sync, create device from template, accept suggestions (S8).
 - `/admin/lis-label-templates` — TSPL template CRUD.
@@ -52,4 +52,4 @@ Shared Zod types: `packages/era-contracts/src/clinic/lis-connector.ts` (+ `__fix
 
 - `docs/adr/clinic/lis-connector.md`
 - `docs/era-lab-connector-spec.md` §9, §13
-- `apps/era-lab-connector` (desktop agent — separate repo folder, not modified in server wave)
+- `apps/era-lab-connector` (desktop agent — `0.3.2` unmatched store + Button/Toast; `0.3.1` register/approve, codeMap, CRC hold)

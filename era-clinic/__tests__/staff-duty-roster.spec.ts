@@ -70,6 +70,24 @@ describe("staff kind + monthly duty roster", () => {
     ).toEqual(["n1", "n2"]);
   });
 
+  it("day override wins for OPEN day-bucket staff resolve", () => {
+    const skilled = [
+      { id: "n1", fullName: "Amina", code: "NR-01" },
+      { id: "n2", fullName: "Maya", code: "NR-02" },
+    ];
+    expect(
+      resolveDutyCandidates({
+        rosterStatus: "APPROVED",
+        postedPractitionerId: "n1",
+        posted: skilled[0]!,
+        postedAbsent: false,
+        skilled,
+        dayOverridePractitionerId: "n2",
+        dayOverride: skilled[1]!,
+      }).map((p) => p.id),
+    ).toEqual(["n2"]);
+  });
+
   it("restricts to the posted nurse when approved and present", () => {
     const skilled = [
       { id: "n1", fullName: "Amina", code: "NR-01" },

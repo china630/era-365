@@ -959,6 +959,16 @@ export function PackageAssignModal({
     [balances],
   );
 
+  /** Same block order as left package menu → StayDayGrid row groups. */
+  const stayPlanBlockOrder = useMemo(
+    () =>
+      menuBalances.map((b) => ({
+        code: b.procedureCode,
+        order: b.procedureOrder ?? 0,
+      })),
+    [menuBalances],
+  );
+
   const replaceToOptions = useMemo(() => {
     return allCodes.filter((row) => !isReplaceableQuotaLine(row.value, row.label));
   }, [allCodes]);
@@ -3317,6 +3327,7 @@ export function PackageAssignModal({
                 dayColumns={stayDayColumns}
                 ownScroll={false}
                 showLegend={false}
+                blockOrder={stayPlanBlockOrder}
                 focusKey={planFocus}
                 onFocus={(procedureCode, regimeKey) => {
                   const key = `${procedureCode}:${regimeKey}`;

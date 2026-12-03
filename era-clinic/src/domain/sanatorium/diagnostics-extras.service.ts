@@ -726,6 +726,14 @@ export async function payDiagnosticsExtras(
               reservationId,
             },
           });
+          try {
+            const { fulfillOrderFromStorage } = await import(
+              "@/domain/lab/lab-order-fulfill-from-storage.service"
+            );
+            await fulfillOrderFromStorage(order.id, { actorUserId });
+          } catch {
+            /* storage buy-in is best-effort after pay */
+          }
           accepted.push({ id: order.id, kind: "lab", name });
         } else {
           const { postHotelSettlementPending } = await import("@/lib/settlement-hub-client");

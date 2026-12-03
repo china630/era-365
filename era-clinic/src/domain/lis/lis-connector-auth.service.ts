@@ -19,6 +19,9 @@ export class LisConnectorAuthError extends Error {
   constructor(
     message: string,
     readonly code: "UNAUTHORIZED" | "REVOKED" | "TIMESTAMP" = "UNAUTHORIZED",
+    /** Connector status when known (REVOKED/REJECTED/PENDING) for v1 error bodies. */
+    readonly status?: LisConnectorStatus,
+    readonly statusReason?: string | null,
   ) {
     super(message);
   }
@@ -38,11 +41,21 @@ export async function authenticateLisConnector(
     where: { tokenHash },
   });
   if (!connector?.tokenHash) throw new LisConnectorAuthError("Invalid connector token");
-  if (connector.status === "REVOKED") {
-    throw new LisConnectorAuthError("Connector revoked", "REVOKED");
+  if (connector.status === "REVOKED" || connector.status === "REJECTED") {
+    throw new LisConnectorAuthError(
+      connector.status === "REJECTED" ? "Connector rejected" : "Connector revoked",
+      "REVOKED",
+      connector.status,
+      connector.statusReason ?? null,
+    );
   }
   if (connector.status !== "ACTIVE") {
-    throw new LisConnectorAuthError("Connector not active");
+    throw new LisConnectorAuthError(
+      "Connector not active",
+      "UNAUTHORIZED",
+      connector.status,
+      connector.statusReason ?? null,
+    );
   }
   if (opts?.requireTimestamp !== false) {
     try {

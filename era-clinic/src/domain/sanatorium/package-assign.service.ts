@@ -526,6 +526,8 @@ export type StayPlanMark = {
   paid: boolean;
   /** Package vs paid-extra lane (unpaid extra = !inPackage && !paid). */
   inPackage: boolean;
+  /** Package block burned (pool/alias). Null/empty → grid falls back to procedureCode. */
+  packageQuotaCode: string | null;
   open: boolean;
   /** Wall time for a cabin row. Empty for open attendance. */
   time: string;
@@ -906,7 +908,7 @@ export async function getPackageAssignSnapshot(
         },
       },
     },
-    // First-created regime first → stay grid row order matches assign lane addedAt.
+    // First-created regime first → assign lane addedAt / within-block stay-grid firstAt.
     orderBy: [{ createdAt: "asc" }, { scheduledAt: "asc" }],
   });
 
@@ -1304,6 +1306,7 @@ async function buildStayPlan(
   packageOrders: Array<{
     procedureCode: string;
     procedureName: string;
+    packageQuotaCode?: string | null;
     status: string;
     scheduledAt: Date;
     checkedInAt: Date | null;
@@ -1363,6 +1366,7 @@ async function buildStayPlan(
       done: started,
       paid: opts.paid,
       inPackage: opts.inPackage,
+      packageQuotaCode: order.packageQuotaCode?.trim() || null,
       open,
       time: open ? "" : bakuTimeLabel(order.scheduledAt),
       cabin: order.resource?.name ?? "",
@@ -1378,6 +1382,7 @@ async function buildStayPlan(
     select: {
       procedureCode: true,
       procedureName: true,
+      packageQuotaCode: true,
       status: true,
       scheduledAt: true,
       checkedInAt: true,

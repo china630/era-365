@@ -359,7 +359,8 @@ After package/extras Save, when any session fails to seat:
 2. **UI:** the heat strip under the stay grid (or empty-plan heat) is **replaced** by an outcome panel: `placed / requested`, grouped misses with human reason + short fix tip, click focuses the assign lane. **Show load** restores heat. Modal size is not increased.
 3. Green toast lists only what placed; red miss toast is omitted while the panel is shown (avoids duplicate).
 4. Checkout-morning ask and holes ask keep their existing dialogs; outcome panel is for post-Saxla misses after those gates.
-5. **2026-12-02:** Checkout «Place» must seat held PROPOSED (incl. naftalan) on `endsOn` until 12:00 — day-series leftovers are not deleted before the ask. Package `placeProposedOnCheckoutMorning` and extras `placeHeldExtrasOnCheckoutMorning` both pin `endsOn` with `pinStrict`. Holes ask copy: continue = after last bath; fresh = replan from today with pause resetting rhythm. Assign lane order = `addedAt`; stay grid rows follow first mark / createdAt.
+5. **2026-12-02:** Checkout «Place» must seat held PROPOSED (incl. naftalan) on `endsOn` until 12:00 — day-series leftovers are not deleted before the ask. Package `placeProposedOnCheckoutMorning` and extras `placeHeldExtrasOnCheckoutMorning` both pin `endsOn` with `pinStrict`. Holes ask copy: continue = after last bath; fresh = replan from today with pause resetting rhythm. Assign lane order = `addedAt`.
+6. **2026-12-03:** Stay grid (`StayDayGrid`) rows follow **package block order** (`balances.procedureOrder` / template sort — same as left menu). Marks carry `packageQuotaCode`. Within a block, first-mark / add order; paid/unpaid extras after all package blocks. Dashed horizontal line between blocks (and once before the first extra). Heat matrix order unchanged.
 
 ### Clinic debt (parked — not this wave)
 

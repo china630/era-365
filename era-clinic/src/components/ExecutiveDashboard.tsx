@@ -35,12 +35,15 @@ export function ExecutiveDashboard({
   to,
   date,
   refreshKey = 0,
+  /** When true, omit section title (parent Owner KPI card owns the heading). */
+  embedded = false,
 }: {
   from?: string;
   to?: string;
   /** @deprecated prefer from/to */
   date?: string;
   refreshKey?: number;
+  embedded?: boolean;
 }) {
   const t = useTranslations("executive");
   const tc = useTranslations("common");
@@ -93,10 +96,12 @@ export function ExecutiveDashboard({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="m-0 text-[14px] font-semibold text-[#34495E]">{t("moneySectionTitle")}</h2>
-        <p className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("moneySectionHint")}</p>
-      </div>
+      {embedded ? null : (
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="m-0 text-[14px] font-semibold text-[#34495E]">{t("moneySectionTitle")}</h2>
+          <p className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("moneySectionHint")}</p>
+        </div>
+      )}
       <div className="grid gap-3 md:grid-cols-3">
         {cards.map((card) => {
           const block = summary.blocks[card.key];
@@ -126,38 +131,42 @@ export function ExecutiveDashboard({
         })}
       </div>
 
-      <div className="grid gap-3 text-[13px] sm:grid-cols-2">
+      <div
+        className={`grid gap-3 text-[13px] ${embedded ? "sm:grid-cols-1" : "sm:grid-cols-2"}`}
+      >
         <div className="rounded-lg border border-[#D5DADF] p-3">
           <dt className={TEXT_MUTED_CLASS}>{t("visitsToday")}</dt>
           <dd className="text-xl font-semibold">{summary.visitsToday}</dd>
         </div>
-        <Link
-          href="/sanatorium/resources/load"
-          className={`rounded-lg border p-3 transition hover:border-[#2980B9]/50 ${capacityTone}`}
-        >
-          <dt className={TEXT_MUTED_CLASS}>{t("capacityTitle")}</dt>
-          <dd className="text-xl font-semibold">
-            {Number.isFinite(summary.capacity.remainingPct)
-              ? `${summary.capacity.remainingPct}%`
-              : "—"}
-          </dd>
-          <dd className={`text-xs ${TEXT_MUTED_CLASS}`}>
-            {t("capacityRemaining")} · {risk}
-            {summary.capacity.bookingAllowed === false
-              ? ` · ${t("capacityBookingBlocked")}`
-              : ""}
-          </dd>
-          <dd className={`text-xs ${TEXT_MUTED_CLASS}`}>
-            {summary.capacity.scheduledSlots} {t("capacitySlots")}
-            {summary.capacity.guestEqMode && summary.capacity.guestEqMode !== "off" ? (
-              <>
-                {" "}
-                · {t("capacityGuestEq")}: ~{summary.capacity.guestEquivalent} (
-                {summary.capacity.guestEqMode})
-              </>
-            ) : null}
-          </dd>
-        </Link>
+        {embedded ? null : (
+          <Link
+            href="/sanatorium/resources/load"
+            className={`rounded-lg border p-3 transition hover:border-[#2980B9]/50 ${capacityTone}`}
+          >
+            <dt className={TEXT_MUTED_CLASS}>{t("capacityTitle")}</dt>
+            <dd className="text-xl font-semibold">
+              {Number.isFinite(summary.capacity.remainingPct)
+                ? `${summary.capacity.remainingPct}%`
+                : "—"}
+            </dd>
+            <dd className={`text-xs ${TEXT_MUTED_CLASS}`}>
+              {t("capacityRemaining")} · {risk}
+              {summary.capacity.bookingAllowed === false
+                ? ` · ${t("capacityBookingBlocked")}`
+                : ""}
+            </dd>
+            <dd className={`text-xs ${TEXT_MUTED_CLASS}`}>
+              {summary.capacity.scheduledSlots} {t("capacitySlots")}
+              {summary.capacity.guestEqMode && summary.capacity.guestEqMode !== "off" ? (
+                <>
+                  {" "}
+                  · {t("capacityGuestEq")}: ~{summary.capacity.guestEquivalent} (
+                  {summary.capacity.guestEqMode})
+                </>
+              ) : null}
+            </dd>
+          </Link>
+        )}
       </div>
     </div>
   );

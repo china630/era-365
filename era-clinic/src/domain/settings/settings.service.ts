@@ -143,6 +143,12 @@ export async function getClinicSettings() {
       );
       return resolveCpPrintLocks();
     })(),
+    labStabilityDefaultHours: tenant.labStabilityDefaultHours ?? 2,
+    labAutoPublishDefault: tenant.labAutoPublishDefault ?? false,
+    labUnreleasedArchiveDays: tenant.labUnreleasedArchiveDays ?? 30,
+    lisUnmatchedAutoArchiveDays: tenant.lisUnmatchedAutoArchiveDays ?? 7,
+    lisUnmatchedRetentionDays: tenant.lisUnmatchedRetentionDays ?? 90,
+    lisUnmatchedHighlightHours: tenant.lisUnmatchedHighlightHours ?? 24,
   };
 }
 
@@ -222,6 +228,12 @@ export async function updateClinicSettings(input: {
   extraProcedureRoute?: string | null;
   procedurePrintExtraLang?: string | null;
   laneGate?: LaneGatePolicy;
+  labStabilityDefaultHours?: number;
+  labAutoPublishDefault?: boolean;
+  labUnreleasedArchiveDays?: number;
+  lisUnmatchedAutoArchiveDays?: number;
+  lisUnmatchedRetentionDays?: number;
+  lisUnmatchedHighlightHours?: number;
 }) {
   // CP-ORG-PROFILE-01 Track A: ignore header branding writes when orch snapshot is cached.
   const cpLocks = await (async () => {
@@ -495,6 +507,49 @@ export async function updateClinicSettings(input: {
               input.procedurePrintExtraLang === "en"
                 ? input.procedurePrintExtraLang
                 : null,
+          }
+        : {}),
+      ...(input.labStabilityDefaultHours != null
+        ? {
+            labStabilityDefaultHours: Math.min(
+              720,
+              Math.max(0, Math.floor(input.labStabilityDefaultHours)),
+            ),
+          }
+        : {}),
+      ...(input.labAutoPublishDefault != null
+        ? { labAutoPublishDefault: Boolean(input.labAutoPublishDefault) }
+        : {}),
+      ...(input.labUnreleasedArchiveDays != null
+        ? {
+            labUnreleasedArchiveDays: Math.min(
+              365,
+              Math.max(1, Math.floor(input.labUnreleasedArchiveDays)),
+            ),
+          }
+        : {}),
+      ...(input.lisUnmatchedAutoArchiveDays != null
+        ? {
+            lisUnmatchedAutoArchiveDays: Math.min(
+              365,
+              Math.max(1, Math.floor(input.lisUnmatchedAutoArchiveDays)),
+            ),
+          }
+        : {}),
+      ...(input.lisUnmatchedRetentionDays != null
+        ? {
+            lisUnmatchedRetentionDays: Math.min(
+              365,
+              Math.max(1, Math.floor(input.lisUnmatchedRetentionDays)),
+            ),
+          }
+        : {}),
+      ...(input.lisUnmatchedHighlightHours != null
+        ? {
+            lisUnmatchedHighlightHours: Math.min(
+              720,
+              Math.max(1, Math.floor(input.lisUnmatchedHighlightHours)),
+            ),
           }
         : {}),
     },

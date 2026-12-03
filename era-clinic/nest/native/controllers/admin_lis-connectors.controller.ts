@@ -15,6 +15,16 @@ import {
 } from "@/domain/lis/lis-connector-admin.service";
 import { reissueLisConnectorPairingCode } from "@/domain/lis/lis-pairing.service";
 import {
+  approveLisConnector,
+  LisConnectorServiceError,
+  rejectLisConnector,
+} from "@/domain/lis/lis-connector-register.service";
+import {
+  lisConnectorApproveBodySchema,
+  lisConnectorRejectBodySchema,
+  lisConnectorRevokeBodySchema,
+} from "@era/contracts";
+import {
   importDevicesFromListeners,
   listDevicesForConnector,
   replaceLisDeviceCodeMaps,
@@ -115,14 +125,70 @@ export class AdminLisConnectorsController {
   @UseGuards(ClinicApiGuard)
   @Post("api/admin/lis-connectors/:id/revoke")
   @HttpCode(200)
-  async revoke(@Req() httpReq: Request) {
+  async revoke(@Req() httpReq: Request, @Body() body: unknown) {
     const session = readClinicSession(httpReq);
     return withClinicStaff(httpReq, session, async () => {
       const denied = await requireClinicPermission(session, CLINIC_PERMISSION.LIS_CONNECTOR_ADMIN);
       if (denied) return denied;
       const { id } = httpReq.params;
-      await revokeLisConnector(session.organizationId, id, session.userId);
+      const parsed = lisConnectorRevokeBodySchema.safeParse(body ?? {});
+      if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
+      try {
+        await revokeLisConnector(session.organizationId, id, session.userId, parsed.data.reason);
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : "revoke failed";
+        throw new HttpException({ error: msg }, msg === "Connector not found" ? 404 : 400);
+      }
       return { ok: true };
+    });
+  }
+
+  @UseGuards(ClinicApiGuard)
+  @Post("api/admin/lis-connectors/:id/approve")
+  @HttpCode(200)
+  async approve(@Req() httpReq: Request, @Body() body: unknown) {
+    const session = readClinicSession(httpReq);
+    return withClinicStaff(httpReq, session, async () => {
+      const denied = await requireClinicPermission(session, CLINIC_PERMISSION.LIS_CONNECTOR_ADMIN);
+      if (denied) return denied;
+      const parsed = lisConnectorApproveBodySchema.safeParse(body ?? {});
+      if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
+      try {
+        // Never returns a token: the registering desktop claims it once via GET /api/lis/connectors/me.
+        const out = await approveLisConnector(
+          session.organizationId,
+          httpReq.params.id,
+          session.userId,
+          parsed.data,
+        );
+        return { ok: true, ...out };
+      } catch (e) {
+        throw toHttpException(e, "approve failed");
+      }
+    });
+  }
+
+  @UseGuards(ClinicApiGuard)
+  @Post("api/admin/lis-connectors/:id/reject")
+  @HttpCode(200)
+  async reject(@Req() httpReq: Request, @Body() body: unknown) {
+    const session = readClinicSession(httpReq);
+    return withClinicStaff(httpReq, session, async () => {
+      const denied = await requireClinicPermission(session, CLINIC_PERMISSION.LIS_CONNECTOR_ADMIN);
+      if (denied) return denied;
+      const parsed = lisConnectorRejectBodySchema.safeParse(body ?? {});
+      if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
+      try {
+        const out = await rejectLisConnector(
+          session.organizationId,
+          httpReq.params.id,
+          session.userId,
+          parsed.data.reason,
+        );
+        return { ok: true, ...out };
+      } catch (e) {
+        throw toHttpException(e, "reject failed");
+      }
     });
   }
 
@@ -434,6 +500,14 @@ export class AdminLisConnectorsController {
       return { ok: true };
     });
   }
+}
+
+function toHttpException(e: unknown, fallback: string): HttpException {
+  if (e instanceof HttpException) return e;
+  if (e instanceof LisConnectorServiceError) {
+    return new HttpException({ error: e.message, code: e.code }, e.status);
+  }
+  return new HttpException({ error: e instanceof Error ? e.message : fallback }, 400);
 }
 
 function safeJson(raw: string): unknown {

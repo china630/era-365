@@ -9,9 +9,18 @@ import { z } from "zod";
 import { requireClinicPermission } from "@/lib/api-utils";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { assertLabOrderDataScope } from "@/lib/auth/clinic-data-scope";
-import { findLabOrderById, writeLabResultsForOrder } from "@/domain/lab/lab-order-write.service";
+import {
+  findLabOrderById,
+  findLabResultsIdempotencyRecord,
+  LIS_RESULTS_WRITTEN_ACTION,
+  writeLabResultsForOrder,
+} from "@/domain/lab/lab-order-write.service";
+import { recordClinicAudit } from "@/lib/satellite-audit";
 import { labResultsDenied, labResultsPreservePublication } from "@/lib/lab-order-status-gates";
+import { ingestDeviceLines } from "@/domain/lis/lis-device-results.service";
+import { lisResultLineSchema } from "@era/contracts";
 
+const extraLineSchema = lisResultLineSchema;
 
 const bodySchema = z.object({
   lines: z
@@ -32,6 +41,27 @@ const bodySchema = z.object({
       }),
     )
     .min(1),
+  /** Optional LIS staff-channel provenance (ERA Lab Connector). Old clients omit it. */
+  source: z
+    .object({
+      kind: z.literal("LIS"),
+      deviceName: z.string().max(120).optional(),
+      packetSha256: z.string().max(128).optional(),
+    })
+    .optional(),
+  /** Optional replay guard: a repeated key on the same order is a no-op. */
+  idempotencyKey: z.string().min(8).max(128).optional(),
+  /** Additional device lines stored to lab storage (LIS staff channel). */
+  extraLines: z.array(extraLineSchema).optional(),
+  deviceMeta: z
+    .object({
+      deviceId: z.string().min(1),
+      deviceName: z.string().max(120).optional(),
+      idempotencyKey: z.string().min(16).max(128).optional(),
+      packetSha256: z.string().max(128).optional(),
+      receivedAt: z.string().optional(),
+    })
+    .optional(),
 });
 
 @Controller()
@@ -63,16 +93,87 @@ export class LabOrdersIdResultsController {
       throw new HttpException({ error: statusDenied }, 400);
     }
 
+    if (body.idempotencyKey) {
+      const prior = await findLabResultsIdempotencyRecord(id, body.idempotencyKey);
+      if (prior) {
+        // Replay: no write, return current state with the originally recorded outcome.
+        return {
+          ...order,
+          hasCritical: false,
+          resultLines: [],
+          savedCodes: prior.savedCodes,
+          skippedCodes: prior.skippedCodes,
+          idempotentReplay: true,
+        };
+      }
+    }
+
+    const isLis = body.source?.kind === "LIS";
     const result = await writeLabResultsForOrder(id, body.lines, {
       preservePublication: labResultsPreservePublication(order.status),
       enteredByUserId: session.userId ?? null,
+      ...(isLis ? { entrySource: "LIS" as const, strictAnalyteMatch: true } : {}),
     });
     if (!result) throw new HttpException({ error: "Lab order not found" }, 404);
+
+    let storageOutcome: Awaited<ReturnType<typeof ingestDeviceLines>> | null = null;
+    if (isLis && body.extraLines?.length && body.deviceMeta?.deviceId) {
+      const idem =
+        body.deviceMeta.idempotencyKey ??
+        (body.idempotencyKey ? `${body.idempotencyKey}-storage` : undefined);
+      if (idem && idem.length >= 16) {
+        storageOutcome = await ingestDeviceLines({
+          organizationId: session.organizationId,
+          body: {
+            idempotencyKey: idem,
+            deviceId: body.deviceMeta.deviceId,
+            receivedAt: body.deviceMeta.receivedAt ?? new Date().toISOString(),
+            lines: body.extraLines,
+            kind: "patient",
+            rules: [],
+            deviceAlarms: [],
+          },
+          labOrderId: null,
+          patientRefId: order.patientRefId,
+          visitId: order.visitId,
+          clinicalEpisodeId: order.clinicalEpisodeId,
+          sourceLabOrderId: id,
+          approvalUserId: session.userId ?? null,
+          deviceName: body.deviceMeta.deviceName ?? body.source?.deviceName ?? null,
+          matchMethod: "MANUAL",
+        });
+      }
+    }
+
+    if (body.idempotencyKey || isLis) {
+      await recordClinicAudit(
+        { userId: session.userId ?? null },
+        "LabOrder",
+        id,
+        LIS_RESULTS_WRITTEN_ACTION,
+        {
+          idempotencyKey: body.idempotencyKey ?? null,
+          source: body.source ?? null,
+          savedCodes: result.savedCodes,
+          skippedCodes: result.skippedCodes,
+          storageStoredCodes: storageOutcome?.storedCodes ?? null,
+          storageUnrecognizedCodes: storageOutcome?.unrecognizedCodes ?? null,
+        },
+      );
+    }
 
     return {
       ...result.order,
       hasCritical: result.hasCritical,
       resultLines: result.enrichedLines,
+      savedCodes: result.savedCodes,
+      skippedCodes: result.skippedCodes,
+      ...(storageOutcome
+        ? {
+            storedCodes: storageOutcome.storedCodes,
+            unrecognizedCodes: storageOutcome.unrecognizedCodes,
+          }
+        : {}),
     };
   
         });

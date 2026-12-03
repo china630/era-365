@@ -4,6 +4,11 @@ import { useLocale } from "next-intl";
 import { TEXT_MUTED_CLASS } from "@era/satellite-kit/ui";
 import { todayBakuYmd } from "@/lib/baku-day";
 import type { StayPlan, StayPlanMark } from "@/domain/sanatorium/package-assign.service";
+import {
+  sortStayPlanRows,
+  stayPlanRowStartsBlock,
+  type StayPlanBlockOrder,
+} from "@/domain/sanatorium/stay-plan-row-order";
 import { stripAssignParamNoise } from "@/components/physio/physio-params-label";
 import {
   STAY_PLAN_DONE_RING_CLASS,
@@ -36,6 +41,8 @@ type Row = {
   regimeKey: string;
   procedureName: string;
   paramsLabel: string;
+  inPackage: boolean;
+  packageQuotaCode: string | null;
   marks: StayPlanMark[];
 };
 
@@ -55,6 +62,8 @@ export function StayDayGrid({
   showLegend = true,
   /** When false, skip month/day thead (parent already showed axis above). */
   showDayHeaders = true,
+  /** Package block order from balances (same as left menu). */
+  blockOrder = [],
 }: {
   plan: StayPlan;
   focusKey: string | null;
@@ -72,6 +81,7 @@ export function StayDayGrid({
   ownScroll?: boolean;
   showLegend?: boolean;
   showDayHeaders?: boolean;
+  blockOrder?: StayPlanBlockOrder[];
 }) {
   const locale = useLocale();
   const rows = new Map<string, Row>();
@@ -83,23 +93,25 @@ export function StayDayGrid({
       regimeKey: mark.regimeKey,
       procedureName: mark.procedureName,
       paramsLabel: stripAssignParamNoise(mark.paramsLabel ?? ""),
+      inPackage: mark.inPackage,
+      packageQuotaCode: mark.packageQuotaCode ?? null,
       marks: [],
     };
+    // Prefer package stamp if any mark on the lane is in-package.
+    if (mark.inPackage) {
+      row.inPackage = true;
+      if (mark.packageQuotaCode) row.packageQuotaCode = mark.packageQuotaCode;
+    }
     row.marks.push(mark);
     rows.set(key, row);
   }
-  // Stable add order: first mark appearance in plan.marks (matches assign lane addedAt).
+  // Within-block: first mark appearance in plan.marks (matches assign lane addedAt).
   const firstAt = new Map<string, number>();
   plan.marks.forEach((mark, index) => {
     const key = `${mark.procedureCode}:${mark.regimeKey}`;
     if (!firstAt.has(key)) firstAt.set(key, index);
   });
-  const list = [...rows.values()].sort((a, b) => {
-    const ia = firstAt.get(a.key) ?? 9999;
-    const ib = firstAt.get(b.key) ?? 9999;
-    if (ia !== ib) return ia - ib;
-    return a.procedureName.localeCompare(b.procedureName);
-  });
+  const list = sortStayPlanRows([...rows.values()], blockOrder, firstAt);
   const days = dayColumns?.length ? dayColumns : stayWindowDays(plan);
   if (days.length === 0) {
     return <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{emptyLabel}</p>;
@@ -164,7 +176,11 @@ export function StayDayGrid({
             </thead>
           ) : null}
           <tbody>
-            {list.map((row) => (
+            {list.map((row, index) => {
+              const prev = index > 0 ? list[index - 1]! : null;
+              const blockStart = stayPlanRowStartsBlock(row, prev);
+              const borderTop = blockStart ? "border-t border-dashed border-slate-300" : "";
+              return (
               <tr
                 key={row.key}
                 className={`cursor-pointer ${focusKey === row.key ? "bg-[#E8EEF4]" : ""}`}
@@ -173,7 +189,7 @@ export function StayDayGrid({
                 <th
                   className={`sticky left-0 z-10 w-36 max-w-36 truncate px-1 py-0.5 text-left font-medium ${
                     focusKey === row.key ? "bg-[#E8EEF4]" : "bg-white"
-                  }`}
+                  } ${borderTop}`}
                 >
                   <span className="block truncate">{row.procedureName}</span>
                   {row.paramsLabel ? (
@@ -225,7 +241,7 @@ export function StayDayGrid({
                           : tone === "past"
                             ? "bg-rose-50"
                             : ""
-                      } ${ymd === today ? todayMark : ""}`}
+                      } ${ymd === today ? todayMark : ""} ${borderTop}`}
                     >
                       {mark ? (
                         <span
@@ -236,7 +252,8 @@ export function StayDayGrid({
                   );
                 })}
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>

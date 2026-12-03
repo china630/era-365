@@ -64,6 +64,7 @@ export async function reissueLisConnectorPairingCode(
   });
   if (!row) throw new Error("Connector not found");
   if (row.status === "REVOKED") throw new Error("Connector revoked");
+  if (row.status === "REJECTED") throw new Error("Connector rejected");
   const pairingCode = mintPairingCode();
   const expiresAt = new Date(Date.now() + PAIRING_TTL_MS);
   await prisma.lisConnector.update({
@@ -129,14 +130,24 @@ export async function revokeLisConnector(
   organizationId: string,
   connectorId: string,
   actorUserId: string,
+  reason?: string,
 ): Promise<void> {
   const row = await prisma.lisConnector.findFirst({
     where: { id: connectorId, organizationId },
   });
   if (!row) throw new Error("Connector not found");
+  const cleanReason = reason?.trim().slice(0, 500) || null;
   await prisma.lisConnector.update({
     where: { id: connectorId },
-    data: { status: "REVOKED", tokenHash: null },
+    // tokenHash is kept on purpose: the status gate in authenticateLisConnector blocks the token,
+    // and the hash lets lis/v1 answer `{ error: "REVOKED", statusReason }` instead of a generic 401.
+    data: { status: "REVOKED", statusReason: cleanReason },
   });
-  await recordClinicAudit({ userId: actorUserId }, "LisConnector", connectorId, "revoked");
+  await recordClinicAudit(
+    { userId: actorUserId },
+    "LisConnector",
+    connectorId,
+    "revoked",
+    cleanReason ? { reason: cleanReason } : undefined,
+  );
 }

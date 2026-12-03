@@ -4,24 +4,44 @@ import type { LisResultSetRequest, LisResultSetResponse } from "@era/contracts";
 import { normalizeBarcodeCandidate } from "@/domain/lis/luhn";
 import { labAwaitingPaymentDenied } from "@/domain/lab/lab-order-pay-gate";
 import { labResultsDenied } from "@/lib/lab-order-status-gates";
-import {
-  writeLabResultsForOrder,
-  type ResultLineInput,
-} from "@/domain/lab/lab-order-write.service";
+import { ingestDeviceLines } from "@/domain/lis/lis-device-results.service";
+import type { LisMatchMethod } from "@/domain/lab/lab-release-policy";
 import { recordClinicAudit } from "@/lib/satellite-audit";
 
-function mapLines(input: LisResultSetRequest): ResultLineInput[] {
-  return input.lines.map((line) => ({
-    code: line.analyteCode || line.deviceCode,
-    value: line.value,
-    unit: line.unit,
-    refMin: line.refMin,
-    refMax: line.refMax,
-    flag:
-      line.flag === "HIGH" || line.flag === "LOW" || line.flag === "CRITICAL" || line.flag === "NORMAL"
-        ? line.flag
-        : undefined,
-  }));
+function matchMethodFromRequest(body: LisResultSetRequest): LisMatchMethod {
+  const m = body.match?.method;
+  if (m === "BARCODE" || m === "PATIENT_REF" || m === "MANUAL") return m;
+  return body.barcode ? "BARCODE" : "MANUAL";
+}
+
+async function applyDeviceIngest(params: {
+  organizationId: string;
+  connectorId: string;
+  body: LisResultSetRequest & { deviceAlarms?: string[] };
+  order: {
+    id: string;
+    patientRefId: string;
+    visitId: string | null;
+    clinicalEpisodeId: string | null;
+  };
+  inboundId: string;
+  specimenId: string | null;
+  approvalUserId: string | null;
+}) {
+  return ingestDeviceLines({
+    organizationId: params.organizationId,
+    connectorId: params.connectorId,
+    body: params.body,
+    labOrderId: params.order.id,
+    patientRefId: params.order.patientRefId,
+    visitId: params.order.visitId,
+    clinicalEpisodeId: params.order.clinicalEpisodeId,
+    sourceLabOrderId: params.order.id,
+    sourceSpecimenId: params.specimenId,
+    lisResultSetId: params.inboundId,
+    matchMethod: matchMethodFromRequest(params.body),
+    approvalUserId: params.approvalUserId,
+  });
 }
 
 export async function ingestLisResultSet(
@@ -334,31 +354,23 @@ export async function ingestLisResultSet(
   });
 
   const approvalUserId = body.approval?.userId ?? null;
-  const result = await runWithSatelliteTenant({ organizationId }, async () => {
-    return writeLabResultsForOrder(order.id, mapLines(body), {
-      entrySource: "LIS",
-      lisDeviceId: body.deviceId,
-      lisResultSetId: inbound.id,
-      filterItemIds: order.items.filter((i) => !i.specimenId || i.specimenId === specimen.id).map((i) => i.id),
-      enteredByUserId: approvalUserId,
-    });
-  });
-
-  if (!result) {
-    await prisma.lisInboundResultSet.update({
-      where: { id: inbound.id },
-      data: { state: "HELD", heldReason: "WRITE_FAILED" },
-    });
-    return {
-      state: "HELD",
+  const ingestBody = body as LisResultSetRequest & { deviceAlarms?: string[] };
+  const result = await runWithSatelliteTenant({ organizationId }, async () =>
+    applyDeviceIngest({
+      organizationId,
+      connectorId,
+      body: ingestBody,
+      order: {
+        id: order.id,
+        patientRefId: order.patientRefId,
+        visitId: order.visitId,
+        clinicalEpisodeId: order.clinicalEpisodeId,
+      },
+      inboundId: inbound.id,
       specimenId: specimen.id,
-      labOrderId: order.id,
-      orderStatus: order.status,
-      hasCritical: false,
-      duplicate: false,
-      heldReason: "WRITE_FAILED",
-    };
-  }
+      approvalUserId,
+    }),
+  );
 
   await prisma.labSpecimen.update({
     where: { id: specimen.id },
@@ -370,15 +382,17 @@ export async function ingestLisResultSet(
     "LisInboundResultSet",
     inbound.id,
     "applied",
-    { labOrderId: order.id, barcode },
+    { labOrderId: order.id, barcode, storedCodes: result.storedCodes, appliedCodes: result.appliedCodes },
   );
+
+  const refreshed = await prisma.labOrder.findUnique({ where: { id: order.id }, select: { status: true } });
 
   return {
     state: "APPLIED",
     specimenId: specimen.id,
     labOrderId: order.id,
-    orderStatus: result.order.status,
-    hasCritical: result.hasCritical,
+    orderStatus: refreshed?.status ?? result.orderStatus,
+    hasCritical: result.hasCritical ?? false,
     duplicate: false,
     heldReason: null,
   };
@@ -566,31 +580,23 @@ async function ingestByLabOrderMatch(
   });
 
   const approvalUserId = body.approval?.userId ?? null;
-  const result = await runWithSatelliteTenant({ organizationId }, async () => {
-    return writeLabResultsForOrder(order.id, mapLines(body), {
-      entrySource: "LIS",
-      lisDeviceId: body.deviceId,
-      lisResultSetId: inbound.id,
-      filterItemIds: order.items.map((i) => i.id),
-      enteredByUserId: approvalUserId,
-    });
-  });
-
-  if (!result) {
-    await prisma.lisInboundResultSet.update({
-      where: { id: inbound.id },
-      data: { state: "HELD", heldReason: "WRITE_FAILED" },
-    });
-    return {
-      state: "HELD",
+  const ingestBody = body as LisResultSetRequest & { deviceAlarms?: string[] };
+  const result = await runWithSatelliteTenant({ organizationId }, async () =>
+    applyDeviceIngest({
+      organizationId,
+      connectorId,
+      body: ingestBody,
+      order: {
+        id: order.id,
+        patientRefId: order.patientRefId,
+        visitId: order.visitId,
+        clinicalEpisodeId: order.clinicalEpisodeId,
+      },
+      inboundId: inbound.id,
       specimenId: null,
-      labOrderId: order.id,
-      orderStatus: order.status,
-      hasCritical: false,
-      duplicate: false,
-      heldReason: "WRITE_FAILED",
-    };
-  }
+      approvalUserId,
+    }),
+  );
 
   await recordClinicAudit(
     { userId: approvalUserId },
@@ -600,12 +606,14 @@ async function ingestByLabOrderMatch(
     { labOrderId: order.id, patientRefCode: body.patientRefCode ?? null, method: "PATIENT_REF" },
   );
 
+  const refreshed = await prisma.labOrder.findUnique({ where: { id: order.id }, select: { status: true } });
+
   return {
     state: "APPLIED",
     specimenId: null,
     labOrderId: order.id,
-    orderStatus: result.order.status,
-    hasCritical: result.hasCritical,
+    orderStatus: refreshed?.status ?? result.orderStatus,
+    hasCritical: result.hasCritical ?? false,
     duplicate: false,
     heldReason: null,
   };

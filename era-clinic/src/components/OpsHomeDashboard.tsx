@@ -16,7 +16,6 @@ import {
   Stethoscope,
   Syringe,
   Users,
-  Wallet,
 } from "lucide-react";
 import {
   CARD_CONTAINER_CLASS,
@@ -27,7 +26,6 @@ import {
   DATA_TABLE_TH_RIGHT_CLASS,
   DATA_TABLE_TR_CLASS,
   LINK_ACCENT_CLASS,
-  SUBSECTION_SURFACE_CLASS,
   TEXT_DANGER_CLASS,
   TEXT_MUTED_CLASS,
   TEXT_SUCCESS_CLASS,
@@ -35,6 +33,13 @@ import {
 } from "@era/satellite-kit/ui";
 import { CLINIC_PRESET, type ClinicPresetCode } from "@/domain/presets/clinic-presets";
 import { useClinicAuth } from "@/hooks/useClinicAuth";
+import { HOME_PROCEDURE_STATUS_ROWS } from "@/domain/ops/procedure-status-split";
+
+type ProcedureStatusSplit = {
+  total: Record<string, number>;
+  package: Record<string, number>;
+  extra: Record<string, number>;
+};
 
 type OpsDaySummary = {
   date: string;
@@ -48,12 +53,16 @@ type OpsDaySummary = {
     cancelled?: number;
     pendingPay?: number;
     byStatus: Record<string, number>;
+    byStatusSplit?: ProcedureStatusSplit;
     byType: Array<{
       procedureTypeId: string | null;
       code: string;
       name: string;
       count: number;
     }>;
+    byTypeTop?: number;
+    byTypeTruncated?: boolean;
+    byTypeTotalKinds?: number;
   };
   visits: { inProgress: number; completedToday: number };
   labs: { open: number; resultReady: number; completedToday: number };
@@ -181,29 +190,82 @@ function StatusRows({
   if (entries.length === 0) {
     return <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{emptyLabel}</p>;
   }
-  const max = Math.max(...entries.map(([, n]) => n), 1);
   return (
-    <ul className="space-y-2.5">
+    <ul className="space-y-2">
       {entries.map(([status, count]) => {
         const chip = STATUS_CHIP[status] ?? "bg-slate-500/10 text-slate-700";
-        const pct = Math.round((count / max) * 100);
         return (
-          <li key={status} className="space-y-1">
-            <div className="flex items-center justify-between gap-3 text-[13px]">
-              <span
-                className={`inline-flex rounded-lg px-2 py-0.5 text-[11px] font-semibold ${chip}`}
-              >
-                {statusLabel(status)}
-              </span>
-              <span className="font-semibold tabular-nums text-[#34495E]">{count}</span>
-            </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-[#EBEDF0]">
-              <div className="h-full rounded-full bg-[#2980B9]/70" style={{ width: `${pct}%` }} />
-            </div>
+          <li key={status} className="flex items-center justify-between gap-3 text-[13px]">
+            <span
+              className={`inline-flex rounded-lg px-2 py-0.5 text-[11px] font-semibold ${chip}`}
+            >
+              {statusLabel(status)}
+            </span>
+            <span className="font-semibold tabular-nums text-[#34495E]">{count}</span>
           </li>
         );
       })}
     </ul>
+  );
+}
+
+function ProcedureStatusSplitTable({
+  split,
+  statusLabel,
+  t,
+}: {
+  split: ProcedureStatusSplit;
+  statusLabel: (status: string) => string;
+  t: (key: string) => string;
+}) {
+  return (
+    <div className="overflow-x-auto">
+      <table className={DATA_TABLE_CLASS}>
+        <thead>
+          <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
+            <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colStatus")}</th>
+            <th className={`${DATA_TABLE_TH_RIGHT_CLASS} text-right`}>
+              {t("proceduresByStatusColTotal")}
+            </th>
+            <th className={`${DATA_TABLE_TH_RIGHT_CLASS} text-right`}>
+              {t("proceduresByStatusColPackage")}
+            </th>
+            <th className={`${DATA_TABLE_TH_RIGHT_CLASS} text-right`}>
+              {t("proceduresByStatusColExtra")}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {HOME_PROCEDURE_STATUS_ROWS.map((status) => {
+            const chip = STATUS_CHIP[status] ?? "bg-slate-500/10 text-slate-700";
+            const packageCell =
+              status === "PENDING_PAY"
+                ? t("proceduresByStatusPackageDash")
+                : String(split.package[status] ?? 0);
+            return (
+              <tr key={status} className={DATA_TABLE_TR_CLASS}>
+                <td className={DATA_TABLE_TD_CLASS}>
+                  <span
+                    className={`inline-flex rounded-lg px-2 py-0.5 text-[11px] font-semibold ${chip}`}
+                  >
+                    {statusLabel(status)}
+                  </span>
+                </td>
+                <td className={`${DATA_TABLE_TD_CLASS} text-right font-semibold tabular-nums`}>
+                  {split.total[status] ?? 0}
+                </td>
+                <td className={`${DATA_TABLE_TD_CLASS} text-right tabular-nums ${TEXT_MUTED_CLASS}`}>
+                  {packageCell}
+                </td>
+                <td className={`${DATA_TABLE_TD_CLASS} text-right font-semibold tabular-nums`}>
+                  {split.extra[status] ?? 0}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -236,12 +298,15 @@ export function OpsHomeDashboard({
   to,
   date,
   refreshKey = 0,
+  /** When Owner KPI already shows pending pay, skip the live duplicate tile. */
+  hidePendingPayTile = false,
 }: {
   from?: string;
   to?: string;
   /** @deprecated prefer from/to; kept for one-day callers */
   date?: string;
   refreshKey?: number;
+  hidePendingPayTile?: boolean;
 }) {
   const t = useTranslations("home");
   const tc = useTranslations("common");
@@ -327,13 +392,19 @@ export function OpsHomeDashboard({
       ? "100+"
       : summary.overdueProcedures;
   const pendingPay = summary.procedures.pendingPay ?? summary.procedures.byStatus.PENDING_PAY ?? 0;
+  const statusSplit: ProcedureStatusSplit = summary.procedures.byStatusSplit ?? {
+    total: summary.procedures.byStatus,
+    package: {},
+    extra: {},
+  };
+  const byTypeTopN = summary.procedures.byTypeTop ?? 20;
 
   return (
     <div className="space-y-5">
       <div>
         <h2 className="m-0 mb-1 text-[14px] font-semibold text-[#34495E]">{t("liveSectionTitle")}</h2>
         <p className={`mb-3 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("liveSectionHint")}</p>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {hasSanatorium ? (
             <MetricTile
               icon={AlertTriangle}
@@ -367,9 +438,9 @@ export function OpsHomeDashboard({
             })}
             href="/lab-orders?lane=diagnostic"
           />
-          {hasSanatorium ? (
+          {hasSanatorium && !hidePendingPayTile ? (
             <MetricTile
-              icon={Wallet}
+              icon={AlertTriangle}
               iconClass="bg-amber-500/10 text-amber-800"
               label={t("kpiPendingPay")}
               value={pendingPay}
@@ -396,8 +467,8 @@ export function OpsHomeDashboard({
           {t("periodSectionTitle")}
         </h2>
         <p className={`mb-3 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("periodSectionHint")}</p>
-        <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {showAppointments ? (
+        {showAppointments ? (
+          <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <MetricTile
               icon={Stethoscope}
               iconClass={ACCENT_SURFACE_CLASS}
@@ -406,26 +477,10 @@ export function OpsHomeDashboard({
               hint={t("kpiAppointmentsHint")}
               href="/appointments"
             />
-          ) : null}
-          {hasSanatorium ? (
-            <MetricTile
-              icon={Syringe}
-              iconClass="bg-teal-500/10 text-teal-700"
-              label={t("kpiProcedures")}
-              value={summary.procedures.total}
-              hint={
-                (summary.procedures.cancelled ?? 0) > 0
-                  ? t("kpiProceduresHintCancelled", {
-                      n: summary.procedures.cancelled ?? 0,
-                    })
-                  : t("kpiProceduresHint")
-              }
-              href="/nurse"
-            />
-          ) : null}
-        </div>
+          </div>
+        ) : null}
 
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="space-y-4">
           {showAppointments ? (
             <SectionPanel icon={ClipboardList} title={t("appointmentsByStatus")}>
               <StatusRows
@@ -443,77 +498,24 @@ export function OpsHomeDashboard({
             </SectionPanel>
           ) : null}
 
-          <SectionPanel icon={Users} title={t("visitsSectionTitle")}>
-            <div className="grid grid-cols-2 gap-2">
-              <div className={`${SUBSECTION_SURFACE_CLASS} rounded-xl px-3 py-2`}>
-                <p
-                  className={`text-[11px] font-semibold uppercase tracking-wide ${TEXT_MUTED_CLASS}`}
-                >
-                  {t("visitsInProgress")}
-                </p>
-                <p className="mt-0.5 text-lg font-bold tabular-nums text-[#34495E]">
-                  {summary.visits.inProgress}
-                </p>
-                <p className={`mt-0.5 text-[11px] ${TEXT_MUTED_CLASS}`}>
-                  {t("visitsInProgressHint")}
-                </p>
-              </div>
-              <div className={`${SUBSECTION_SURFACE_CLASS} rounded-xl px-3 py-2`}>
-                <p
-                  className={`text-[11px] font-semibold uppercase tracking-wide ${TEXT_MUTED_CLASS}`}
-                >
-                  {t("visitsCompleted")}
-                </p>
-                <p className="mt-0.5 text-lg font-bold tabular-nums text-[#34495E]">
-                  {summary.visits.completedToday}
-                </p>
-              </div>
-            </div>
-          </SectionPanel>
-
-          <SectionPanel icon={Syringe} title={t("proceduresByStatus")}>
-            <StatusRows
-              byStatus={summary.procedures.byStatus}
-              emptyLabel={t("emptyDay")}
-              statusLabel={statusLabel}
-            />
-            <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[#EBEDF0] pt-3">
-              <div className={`${SUBSECTION_SURFACE_CLASS} rounded-xl px-3 py-2`}>
-                <p
-                  className={`text-[11px] font-semibold uppercase tracking-wide ${TEXT_MUTED_CLASS}`}
-                >
-                  {t("labsDoneShort")}
-                </p>
-                <p className="mt-0.5 text-lg font-bold tabular-nums text-[#34495E]">
-                  {summary.labs.completedToday}
-                </p>
-              </div>
-              <div className={`${SUBSECTION_SURFACE_CLASS} rounded-xl px-3 py-2`}>
-                <p
-                  className={`text-[11px] font-semibold uppercase tracking-wide ${TEXT_MUTED_CLASS}`}
-                >
-                  {t("labsReadyShort")}
-                </p>
-                <p className="mt-0.5 text-lg font-bold tabular-nums text-[#34495E]">
-                  {summary.labs.resultReady}
-                </p>
-              </div>
-              <div className={`${SUBSECTION_SURFACE_CLASS} rounded-xl px-3 py-2`}>
-                <p
-                  className={`text-[11px] font-semibold uppercase tracking-wide ${TEXT_MUTED_CLASS}`}
-                >
-                  {t("labsOpenShort")}
-                </p>
-                <p className="mt-0.5 text-lg font-bold tabular-nums text-[#34495E]">
-                  {summary.labs.open}
-                </p>
-              </div>
-            </div>
-          </SectionPanel>
+          {hasSanatorium ? (
+            <SectionPanel icon={LayoutGrid} title={t("proceduresByStatus")}>
+              <ProcedureStatusSplitTable
+                split={statusSplit}
+                statusLabel={statusLabel}
+                t={(key) => t(key as "colStatus")}
+              />
+            </SectionPanel>
+          ) : null}
         </div>
       </div>
 
-      <SectionPanel icon={LayoutGrid} title={t("proceduresByType")}>
+      {hasSanatorium ? (
+      <SectionPanel
+        icon={LayoutGrid}
+        title={t("proceduresByType", { n: byTypeTopN })}
+      >
+        <p className={`mb-3 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("proceduresByTypeHint")}</p>
         {summary.procedures.byType.length === 0 ? (
           <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("emptyDay")}</p>
         ) : (
@@ -542,9 +544,18 @@ export function OpsHomeDashboard({
                 ))}
               </tbody>
             </table>
+            {summary.procedures.byTypeTruncated ? (
+              <p className={`mt-2 text-[12px] ${TEXT_MUTED_CLASS}`}>
+                {t("proceduresByTypeTruncated", {
+                  shown: summary.procedures.byType.length,
+                  total: summary.procedures.byTypeTotalKinds ?? summary.procedures.byType.length,
+                })}
+              </p>
+            ) : null}
           </div>
         )}
       </SectionPanel>
+      ) : null}
 
       {summary.inpatient ? (
         <SectionPanel
