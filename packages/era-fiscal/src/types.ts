@@ -48,6 +48,8 @@ export type TenderExternal = {
   rrn?: string;
   authCode?: string;
   terminalLabel?: string;
+  tid?: string;
+  mid?: string;
 };
 
 export type Tender = {
