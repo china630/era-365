@@ -58,14 +58,26 @@ export type NurseSheetSessionRow = {
 /** Shared day filter for reception nurse sheets (aligned with print nurse-day). */
 export function nurseSheetDayOrderWhere(date: string): Prisma.ProcedureOrderWhereInput {
   const { start, end } = bakuDayBounds(date);
+  const openUnpaidWithStaff: Prisma.ProcedureOrderWhereInput = {
+    status: "PENDING_PAY",
+    schedulingMode: "OPEN",
+    allocations: { some: { role: "STAFF", practitionerId: { not: null } } },
+  };
   return {
     scheduledAt: { gte: start, lt: end },
     OR: [
       { status: { in: SHEET_STATUSES } },
       { status: "PENDING_PAY", resourceId: { not: null } },
+      openUnpaidWithStaff,
     ],
     AND: [
-      { OR: [{ status: { not: "PENDING_PAY" } }, { resourceId: { not: null } }] },
+      {
+        OR: [
+          { status: { not: "PENDING_PAY" } },
+          { resourceId: { not: null } },
+          openUnpaidWithStaff,
+        ],
+      },
       { OR: [{ clinicalEpisodeId: null }, { clinicalEpisode: { status: "OPEN" } }] },
     ],
   };

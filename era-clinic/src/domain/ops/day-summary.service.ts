@@ -9,8 +9,18 @@ import {
   openEpisodeOrNoneWhere,
   openLabEpisodeOrNoneWhere,
 } from "@/domain/ops/open-episode-scope";
+import {
+  HOME_PROCEDURE_TYPE_TOP,
+  foldProcedureStatusSplit,
+  takeProcedureTypeTop,
+  type ProcedureStatusSplitMaps,
+} from "@/domain/ops/procedure-status-split";
 
 export { bakuDayBounds, todayBakuYmd } from "@/lib/baku-day";
+export {
+  HOME_PROCEDURE_STATUS_ROWS,
+  HOME_PROCEDURE_TYPE_TOP,
+} from "@/domain/ops/procedure-status-split";
 
 function countsByKey(
   rows: Array<{ status: string; _count: { _all: number } }>,
@@ -30,17 +40,22 @@ export type OpsDaySummary = {
     noShowRate: number | null;
   };
   procedures: {
-    /** Excludes CANCELLED so period total matches owner Cəmi. */
+    /** Excludes CANCELLED (legacy; home no longer shows the 1455 tile). */
     total: number;
     cancelled: number;
     pendingPay: number;
     byStatus: Record<string, number>;
+    /** Period status counts: all / package / extras. */
+    byStatusSplit: ProcedureStatusSplitMaps;
     byType: Array<{
       procedureTypeId: string | null;
       code: string;
       name: string;
       count: number;
     }>;
+    byTypeTop: number;
+    byTypeTruncated: boolean;
+    byTypeTotalKinds: number;
   };
   visits: { inProgress: number; completedToday: number };
   labs: { open: number; resultReady: number; completedToday: number };
@@ -110,7 +125,7 @@ export async function getOpsDaySummary(
       _count: { _all: true },
     }),
     prisma.procedureOrder.groupBy({
-      by: ["status"],
+      by: ["status", "inPackage"],
       where: { scheduledAt: dayFilter },
       _count: { _all: true },
     }),
@@ -175,7 +190,14 @@ export async function getOpsDaySummary(
   const appointmentDenom = appointmentTotal - (appointmentByStatus.CANCELLED ?? 0);
   const noShowRate =
     appointmentDenom > 0 ? Math.round((noShowCount / appointmentDenom) * 1000) / 1000 : null;
-  const procedureByStatus = countsByKey(procedureGroups);
+  const byStatusSplit = foldProcedureStatusSplit(
+    procedureGroups.map((row) => ({
+      status: row.status,
+      inPackage: row.inPackage === true,
+      count: row._count._all,
+    })),
+  );
+  const procedureByStatus = byStatusSplit.total;
   const procedureCancelled = procedureByStatus.CANCELLED ?? 0;
   const procedurePendingPay = procedureByStatus.PENDING_PAY ?? 0;
   const procedureTotal = Object.entries(procedureByStatus).reduce(
@@ -190,6 +212,13 @@ export async function getOpsDaySummary(
     procedureTypeRows.map((r) => r.procedureCode),
     locale,
   );
+  const byTypeAll = procedureTypeRows.map((r) => ({
+    procedureTypeId: r.procedureTypeId,
+    code: r.procedureCode,
+    name: catalogNames.get(r.procedureCode) || r.procedureCode,
+    count: r._count._all,
+  }));
+  const byTypeTop = takeProcedureTypeTop(byTypeAll, HOME_PROCEDURE_TYPE_TOP);
 
   const overdueCapped = overdueCount >= 100;
   const summary: OpsDaySummary = {
@@ -204,14 +233,11 @@ export async function getOpsDaySummary(
       cancelled: procedureCancelled,
       pendingPay: procedurePendingPay,
       byStatus: procedureByStatus,
-      byType: [...procedureTypeRows]
-        .sort((a, b) => b._count._all - a._count._all)
-        .map((r) => ({
-          procedureTypeId: r.procedureTypeId,
-          code: r.procedureCode,
-          name: catalogNames.get(r.procedureCode) || r.procedureCode,
-          count: r._count._all,
-        })),
+      byStatusSplit,
+      byType: byTypeTop.rows,
+      byTypeTop: HOME_PROCEDURE_TYPE_TOP,
+      byTypeTruncated: byTypeTop.truncated,
+      byTypeTotalKinds: byTypeTop.totalKinds,
     },
     visits: {
       inProgress: visitsInProgress,

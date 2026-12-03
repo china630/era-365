@@ -81,9 +81,18 @@ export async function buildNurseDayPrint(input: {
       })
     : null;
 
+  const openUnpaidWithStaff: Prisma.ProcedureOrderWhereInput = {
+    status: "PENDING_PAY",
+    schedulingMode: "OPEN",
+    allocations: { some: { role: "STAFF", practitionerId: { not: null } } },
+  };
   const seatedOrPackage: Prisma.ProcedureOrderWhereInput[] = [
     {
-      OR: [{ status: { not: "PENDING_PAY" } }, { resourceId: { not: null } }],
+      OR: [
+        { status: { not: "PENDING_PAY" } },
+        { resourceId: { not: null } },
+        openUnpaidWithStaff,
+      ],
     },
   ];
   if (input.mine) {
@@ -92,6 +101,7 @@ export async function buildNurseDayPrint(input: {
         { inPackage: true },
         { extraTicketIssuedAt: { not: null } },
         { status: "PENDING_PAY", resourceId: { not: null } },
+        openUnpaidWithStaff,
       ],
     });
   }
@@ -100,6 +110,7 @@ export async function buildNurseDayPrint(input: {
     OR: [
       { status: { in: SHEET_STATUSES } },
       { status: "PENDING_PAY", resourceId: { not: null } },
+      openUnpaidWithStaff,
     ],
     AND: [
       ...seatedOrPackage,
@@ -266,15 +277,27 @@ export async function buildNurseDayStaffBundle(input: {
     .filter(Boolean);
   const restrict = idFilter.length > 0;
   const { start, end } = bakuDayBounds(input.date);
+  const openUnpaidWithStaff: Prisma.ProcedureOrderWhereInput = {
+    status: "PENDING_PAY",
+    schedulingMode: "OPEN",
+    allocations: { some: { role: "STAFF", practitionerId: { not: null } } },
+  };
   const orders = await prisma.procedureOrder.findMany({
     where: {
       scheduledAt: { gte: start, lt: end },
       OR: [
         { status: { in: SHEET_STATUSES } },
         { status: "PENDING_PAY", resourceId: { not: null } },
+        openUnpaidWithStaff,
       ],
       AND: [
-        { OR: [{ status: { not: "PENDING_PAY" } }, { resourceId: { not: null } }] },
+        {
+          OR: [
+            { status: { not: "PENDING_PAY" } },
+            { resourceId: { not: null } },
+            openUnpaidWithStaff,
+          ],
+        },
         { OR: [{ clinicalEpisodeId: null }, { clinicalEpisode: { status: "OPEN" } }] },
       ],
     },

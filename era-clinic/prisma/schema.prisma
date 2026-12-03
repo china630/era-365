@@ -141,6 +141,12 @@ model Tenant {
   icd10SyncedAt                  DateTime?                @map("icd10_synced_at")
   /// Last ICD-10 load origin: orchestrator | bundled
   icd10Source                    String?                  @map("icd10_source")
+  labStabilityDefaultHours       Int                      @default(2) @map("lab_stability_default_hours")
+  labAutoPublishDefault          Boolean                  @default(false) @map("lab_auto_publish_default")
+  labUnreleasedArchiveDays       Int                      @default(30) @map("lab_unreleased_archive_days")
+  lisUnmatchedAutoArchiveDays    Int                      @default(7) @map("lis_unmatched_auto_archive_days")
+  lisUnmatchedRetentionDays      Int                      @default(90) @map("lis_unmatched_retention_days")
+  lisUnmatchedHighlightHours     Int                      @default(24) @map("lis_unmatched_highlight_hours")
   createdAt                      DateTime                 @default(now())
   outlets                        Outlet[]
 
@@ -283,6 +289,23 @@ enum LabResultSource {
   EXTERNAL
 }
 
+enum LabDeviceResultRelease {
+  UNRELEASED
+  RELEASED
+  ARCHIVED
+}
+
+enum LabDeviceResultRecognition {
+  RECOGNIZED
+  UNRECOGNIZED
+}
+
+enum LisUnmatchedItemStatus {
+  OPEN
+  CLOSED
+  ARCHIVED
+}
+
 enum LabResultFlag {
   NORMAL
   HIGH
@@ -299,6 +322,7 @@ enum LisConnectorStatus {
   PENDING
   ACTIVE
   REVOKED
+  REJECTED
 }
 
 enum LisSendMode {
@@ -956,6 +980,10 @@ model DiagnosticService {
   packageOnly    Boolean             @default(false) @map("package_only")
   /// Specimen container type for LIS barcode grouping (managed list).
   containerType  String?             @map("container_type")
+  stabilityHours Int?                @map("stability_hours")
+  autoPublish    Boolean?            @map("auto_publish")
+  /// JSON string[] of analyte codes sufficient for storage buy-in; null = all service analytes.
+  fulfillRequiredCodesJson String?   @map("fulfill_required_codes_json") @db.Text
   analytes       DiagnosticAnalyte[]
   labOrderItems  LabOrderItem[]
   createdAt      DateTime            @default(now())
@@ -1030,6 +1058,8 @@ model DiagnosticAnalyte {
   section        String?
   valueType      AnalyteValueType     @default(NUMERIC) @map("value_type")
   sortOrder      Int                  @default(0) @map("sort_order")
+  stabilityHours Int?                 @map("stability_hours")
+  autoPublish    Boolean?             @map("auto_publish")
   cardId         String?              @map("card_id")
   card           AnalyteCard?         @relation(fields: [cardId], references: [id], onDelete: SetNull)
   valueOptions   AnalyteValueOption[]
@@ -1212,6 +1242,9 @@ model LabOrderItem {
   packageQuotaCode    String?            @map("package_quota_code")
   specimenId          String?            @map("specimen_id")
   specimen            LabSpecimen?       @relation(fields: [specimenId], references: [id], onDelete: SetNull)
+  fulfilledFromSpecimenId String?        @map("fulfilled_from_specimen_id")
+  fulfilledFromAt     DateTime?          @map("fulfilled_from_at")
+  fulfilledAuto       Boolean            @default(false) @map("fulfilled_auto")
   results             LabResult[]
   createdAt           DateTime           @default(now())
 
@@ -3212,6 +3245,16 @@ model LisConnector {
   /// Last update report status from agent (started|success|rolled_back|failed).
   updateStatus       String?            @map("update_status")
   createdByUserId    String             @map("created_by_user_id")
+  /// Self-registration (v0.3.1): stable per-install id sent by the desktop agent. Create-only column.
+  installId          String?            @map("install_id")
+  hostname           String?            @map("hostname")
+  requestedByUserId  String?            @map("requested_by_user_id")
+  approvedByUserId   String?            @map("approved_by_user_id")
+  approvedAt         DateTime?          @map("approved_at")
+  rejectedByUserId   String?            @map("rejected_by_user_id")
+  rejectedAt         DateTime?          @map("rejected_at")
+  /// Operator-facing reason for REJECTED / REVOKED.
+  statusReason       String?            @map("status_reason")
   createdAt          DateTime           @default(now()) @map("created_at")
   updatedAt          DateTime           @updatedAt @map("updated_at")
   devices            LisDevice[]
@@ -3220,6 +3263,7 @@ model LisConnector {
 
   @@index([organizationId])
   @@index([organizationId, status])
+  @@index([organizationId, installId])
   @@map("lis_connector")
 }
 
@@ -3436,6 +3480,86 @@ model LisInboundResultSet {
   @@index([organizationId, state])
   @@index([connectorId])
   @@map("lis_inbound_result_set")
+}
+
+/// Unreleased device lines — not visible to portal/patient card (v0.3.2 storage).
+model LabDeviceResult {
+  id                      String                     @id @default(cuid())
+  organizationId          String                     @map("organization_id")
+  patientRefId            String                     @map("patient_ref_id")
+  visitId                 String?                    @map("visit_id")
+  clinicalEpisodeId       String?                    @map("clinical_episode_id")
+  sourceLabOrderId        String?                    @map("source_lab_order_id")
+  sourceSpecimenId        String?                    @map("source_specimen_id")
+  lisResultSetId          String?                    @map("lis_result_set_id")
+  lisDeviceId             String?                    @map("lis_device_id")
+  deviceName              String?                    @map("device_name")
+  connectorId             String?                    @map("connector_id")
+  deviceCode              String                     @map("device_code")
+  analyteCode             String?                    @map("analyte_code")
+  recognition             LabDeviceResultRecognition
+  release                 LabDeviceResultRelease     @default(UNRELEASED)
+  value                   String
+  unit                    String?
+  refMin                  String?                    @map("ref_min")
+  refMax                  String?                    @map("ref_max")
+  flag                    LabResultFlag              @default(NORMAL)
+  deviceFlagsJson         String?                    @map("device_flags_json") @db.Text
+  observedAt              DateTime                   @map("observed_at")
+  receivedAt              DateTime                   @default(now()) @map("received_at")
+  releasedLabOrderItemId  String?                    @map("released_lab_order_item_id")
+  releasedAt              DateTime?                  @map("released_at")
+  archivedAt              DateTime?                  @map("archived_at")
+  archiveReason           String?                    @map("archive_reason")
+  dedupeKey               String                     @unique @map("dedupe_key")
+
+  @@index([organizationId, patientRefId, release])
+  @@index([organizationId, release, receivedAt])
+  @@index([organizationId, analyteCode])
+  @@map("lab_device_result")
+}
+
+/// ERA mirror of connector unmatched queue rows (metadata only, no result values).
+model LisUnmatchedItem {
+  id              String                 @id @default(cuid())
+  organizationId  String                 @map("organization_id")
+  connectorId     String                 @map("connector_id")
+  installId       String?                @map("install_id")
+  deviceName      String                 @map("device_name")
+  externalId      String                 @map("external_id")
+  pidRaw          String?                @map("pid_raw")
+  pidCurrent      String?                @map("pid_current")
+  reason          String
+  status          LisUnmatchedItemStatus @default(OPEN)
+  closeReason     String?                @map("close_reason")
+  closeComment    String?                @map("close_comment")
+  closedByUserId  String?                @map("closed_by_user_id")
+  autoArchived    Boolean                @default(false) @map("auto_archived")
+  firstSeenAt     DateTime               @default(now()) @map("first_seen_at")
+  lastEventAt     DateTime               @default(now()) @map("last_event_at")
+  events          LisUnmatchedEvent[]
+
+  @@unique([organizationId, connectorId, externalId])
+  @@index([organizationId, status])
+  @@index([connectorId])
+  @@map("lis_unmatched_item")
+}
+
+model LisUnmatchedEvent {
+  id             String           @id @default(cuid())
+  organizationId String           @map("organization_id")
+  itemId         String           @map("item_id")
+  item           LisUnmatchedItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  kind           String
+  old            String?
+  new            String?
+  byUserId       String?          @map("by_user_id")
+  at             DateTime         @default(now())
+  comment        String?
+
+  @@index([itemId, at])
+  @@index([organizationId])
+  @@map("lis_unmatched_event")
 }
 
 model LisFileProfile {

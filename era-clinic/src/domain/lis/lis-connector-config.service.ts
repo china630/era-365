@@ -69,11 +69,19 @@ export async function buildConnectorConfig(
     select: { id: true, name: true },
   });
 
+  const { getLisUnmatchedPolicy } = await import("@/domain/lis/lis-unmatched.service");
+  const policy = await getLisUnmatchedPolicy(organizationId);
+
   const config: LisConfig = {
     configVersion: "",
     devices: mapped,
     capabilities: ["match.labOrderId"],
     connector: connector ? { id: connector.id, name: connector.name } : undefined,
+    policy: {
+      unmatchedAutoArchiveDays: policy.unmatchedAutoArchiveDays,
+      unmatchedRetentionDays: policy.unmatchedRetentionDays,
+      highlightHours: policy.highlightHours,
+    },
   };
   const etag = createHash("sha256").update(JSON.stringify(config)).digest("hex").slice(0, 16);
   config.configVersion = etag;

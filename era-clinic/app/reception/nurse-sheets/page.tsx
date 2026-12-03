@@ -116,7 +116,6 @@ function PrintIconButton({
 export default function ReceptionNurseSheetsPage() {
   const t = useTranslations("receptionSheets");
   const tc = useTranslations("common");
-  const tr = useTranslations("resources");
   const locale = useLocale();
 
   const [date, setDate] = useState(todayBakuYmd());
@@ -554,7 +553,7 @@ export default function ReceptionNurseSheetsPage() {
                   <td className={DATA_TABLE_TD_CLASS}>{row.time}</td>
                   <td className={DATA_TABLE_TD_CLASS}>{row.procedureName}</td>
                   <td className={DATA_TABLE_TD_CLASS}>
-                    {procedureStatusLabel(tr, row.status)}
+                    {procedureStatusLabel(t, row.status)}
                   </td>
                   <td className={DATA_TABLE_TD_CLASS}>{row.patient}</td>
                   <td className={DATA_TABLE_TD_CLASS}>{row.hotelRoom}</td>

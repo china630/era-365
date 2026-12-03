@@ -2,14 +2,54 @@ import { prisma } from "@/lib/prisma";
 import { createLisConnectorPending, revokeLisConnector } from "@/domain/lis/lis-pairing.service";
 
 export async function listLisConnectors(organizationId: string) {
-  return prisma.lisConnector.findMany({
+  const rows = await prisma.lisConnector.findMany({
     where: { organizationId },
     orderBy: { createdAt: "desc" },
-    include: {
+    select: {
+      id: true,
+      name: true,
+      status: true,
+      statusReason: true,
+      lastSeenAt: true,
+      appVersion: true,
+      hostname: true,
+      installId: true,
+      machineFingerprint: true,
+      printerName: true,
+      printerLanguage: true,
+      pinnedVersion: true,
+      updateChannel: true,
+      updateStatus: true,
+      requestedByUserId: true,
+      approvedAt: true,
+      rejectedAt: true,
+      createdAt: true,
+      createdByUserId: true,
       devices: { select: { id: true, name: true, active: true, sendMode: true } },
       _count: { select: { printJobs: true, inboundResultSets: true } },
     },
   });
+  const requesterIds = [
+    ...new Set(rows.map((r) => r.requestedByUserId).filter((id): id is string => Boolean(id))),
+  ];
+  const users =
+    requesterIds.length > 0
+      ? await prisma.user.findMany({
+          where: { organizationId, id: { in: requesterIds } },
+          select: { id: true, login: true, fullName: true },
+        })
+      : [];
+  const userById = new Map(users.map((u) => [u.id, u]));
+  return rows.map((row) => ({
+    ...row,
+    requestedBy: row.requestedByUserId
+      ? (userById.get(row.requestedByUserId) ?? {
+          id: row.requestedByUserId,
+          login: row.requestedByUserId,
+          fullName: row.requestedByUserId,
+        })
+      : null,
+  }));
 }
 
 export async function listInboundHeld(organizationId: string) {

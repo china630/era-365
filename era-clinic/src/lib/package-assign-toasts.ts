@@ -33,7 +33,7 @@ export function packageAssignMissReasonText(
   opts?: { hitAttemptCap?: boolean },
 ): string {
   if (opts?.hitAttemptCap) return t("packageAssignMissBusy");
-  if (reason === "no_staff") return t("packageAssignMissNoStaff");
+  if (reason === "no_staff" || reason === "staff_missing") return t("packageAssignMissNoStaff");
   if (reason === "staff_busy") return t("packageAssignMissStaffBusy");
   if (reason === "cabin_sex") return t("packageAssignMissCabinSex");
   if (reason === "no_cabin" || reason === "cabin_busy") return t("packageAssignMissNoCabin");

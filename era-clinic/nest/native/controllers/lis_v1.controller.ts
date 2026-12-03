@@ -20,6 +20,7 @@ import {
   lisProfileSuggestionRequestSchema,
   lisResultSetRequestSchema,
   lisStaffVerifyRequestSchema,
+  lisUnmatchedSyncRequestSchema,
   lisUpdateReportSchema,
 } from "@era/contracts";
 import {
@@ -33,6 +34,7 @@ import {
   resolveOrganizationIdFromPairCode,
 } from "@/domain/lis/lis-connector-config.service";
 import { ingestLisResultSet } from "@/domain/lis/lis-ingest.service";
+import { syncLisUnmatchedItems } from "@/domain/lis/lis-unmatched.service";
 import {
   ackPrintJob,
   pollNextPrintJob,
@@ -73,9 +75,23 @@ async function authLis(
   } catch (err) {
     if (err instanceof LisConnectorAuthError) {
       if (err.code === "REVOKED") {
-        throw new HttpException({ error: "REVOKED", message: err.message }, 401);
+        throw new HttpException(
+          {
+            error: "REVOKED",
+            message: err.message,
+            status: err.status ?? "REVOKED",
+            statusReason: err.statusReason ?? null,
+          },
+          401,
+        );
       }
-      throw new HttpException({ error: err.message }, 401);
+      throw new HttpException(
+        {
+          error: err.message,
+          ...(err.status ? { status: err.status, statusReason: err.statusReason ?? null } : {}),
+        },
+        401,
+      );
     }
     throw err;
   }
@@ -252,6 +268,23 @@ export class LisV1Controller {
     if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
     await ackPrintJob(auth.id, auth.organizationId, id, parsed.data.status, parsed.data.error);
     return { ok: true };
+  }
+
+  @Post("api/lis/v1/unmatched")
+  @HttpCode(200)
+  async unmatchedV1(
+    @Req() req: Request,
+    @Headers("authorization") authorization: string | undefined,
+    @Headers("x-era-signature") signature: string | undefined,
+    @Headers("x-era-timestamp") timestamp: string | undefined,
+    @Body() body: unknown,
+  ) {
+    const auth = await authLis(req, authorization, signature, timestamp);
+    const parsed = lisUnmatchedSyncRequestSchema.safeParse(body);
+    if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
+    return runWithSatelliteTenant({ organizationId: auth.organizationId }, () =>
+      syncLisUnmatchedItems(auth.organizationId, auth.id, parsed.data),
+    );
   }
 
   @Post("api/lis/v1/result-sets")

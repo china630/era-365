@@ -112,6 +112,12 @@ const patchSchema = z.object({
     })
     .optional(),
   procedurePrintExtraLang: z.enum(["az", "ru", "en"]).nullable().optional(),
+  labStabilityDefaultHours: z.number().int().min(0).max(720).optional(),
+  labAutoPublishDefault: z.boolean().optional(),
+  labUnreleasedArchiveDays: z.number().int().min(1).max(365).optional(),
+  lisUnmatchedAutoArchiveDays: z.number().int().min(1).max(365).optional(),
+  lisUnmatchedRetentionDays: z.number().int().min(1).max(365).optional(),
+  lisUnmatchedHighlightHours: z.number().int().min(1).max(168).optional(),
 });
 
 @Controller()

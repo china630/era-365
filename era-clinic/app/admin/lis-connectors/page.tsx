@@ -47,16 +47,28 @@ type DeviceRow = {
   codeMaps?: CodeMapRow[];
 };
 
+type ListenerDraftRow = {
+  name: string;
+  device: string;
+  addr: string;
+  transport: string;
+};
+
 type ConnectorRow = {
   id: string;
   name: string;
   status: string;
+  statusReason?: string | null;
+  hostname?: string | null;
+  machineFingerprint?: string | null;
   lastSeenAt: string | null;
+  createdAt?: string;
   appVersion: string | null;
   printerName: string | null;
   pinnedVersion?: string | null;
   updateChannel?: string | null;
   updateStatus?: string | null;
+  requestedBy?: { id: string; login: string; fullName: string } | null;
   devices?: Array<{ id: string; name: string; active: boolean; sendMode: string }>;
 };
 
@@ -78,6 +90,18 @@ function applyTone(status?: string): string {
   return "text-amber-700";
 }
 
+function truncateMid(value: string, head = 8, tail = 4): string {
+  if (value.length <= head + tail + 1) return value;
+  return `${value.slice(0, head)}…${value.slice(-tail)}`;
+}
+
+const EMPTY_LISTENER_ROW = (): ListenerDraftRow => ({
+  name: "",
+  device: "",
+  addr: "",
+  transport: "tcp-server",
+});
+
 export default function LisConnectorsAdminPage() {
   const t = useTranslations("lisConnectors");
   const tc = useTranslations("common");
@@ -88,15 +112,74 @@ export default function LisConnectorsAdminPage() {
   const [devices, setDevices] = useState<DeviceRow[]>([]);
   const [edit, setEdit] = useState<DeviceRow | null>(null);
   const [codeMaps, setCodeMaps] = useState<CodeMapRow[]>([]);
+  const [rejectId, setRejectId] = useState<string | null>(null);
+  const [rejectReason, setRejectReason] = useState("");
+  const [revokeId, setRevokeId] = useState<string | null>(null);
+  const [revokeReason, setRevokeReason] = useState("");
+  const [approveId, setApproveId] = useState<string | null>(null);
+  const [approveName, setApproveName] = useState("");
+  const [approveSendMode, setApproveSendMode] = useState("TECH_REVIEW");
+  const [approveListenersJson, setApproveListenersJson] = useState("");
+  const [approveListenerRows, setApproveListenerRows] = useState<ListenerDraftRow[]>([
+    EMPTY_LISTENER_ROW(),
+    EMPTY_LISTENER_ROW(),
+  ]);
+  const [unmatchedOpen, setUnmatchedOpen] = useState<number | null>(null);
+  const [unmatchedByConnector, setUnmatchedByConnector] = useState<Record<string, { open: number }>>(
+    {},
+  );
+  const [unmatchedByDevice, setUnmatchedByDevice] = useState<
+    Record<string, { open: number; olderThanHours?: number; oldestAt?: string | null }>
+  >({});
+  const [unrecognized, setUnrecognized] = useState<
+    Array<{
+      id: string;
+      lisDeviceId: string | null;
+      deviceCode: string;
+      deviceName: string | null;
+      receivedAt: string;
+    }>
+  >([]);
+  const [unrecognizedDraft, setUnrecognizedDraft] = useState<
+    Record<string, { analyteCode: string; serviceCode: string }>
+  >({});
+  const [assignBusyId, setAssignBusyId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const res = await fetch("/api/admin/lis-connectors");
-    if (!res.ok) {
-      showApiError(await res.json().catch(() => ({})));
+    const [connRes, summaryRes, unrecRes] = await Promise.all([
+      fetch("/api/admin/lis-connectors"),
+      fetch("/api/lis/unmatched/summary").catch(() => null),
+      fetch("/api/lis/device-results/unrecognized?limit=25").catch(() => null),
+    ]);
+    if (!connRes.ok) {
+      showApiError(await connRes.json().catch(() => ({})));
       return;
     }
-    const data = (await res.json()) as { connectors: ConnectorRow[] };
+    const data = (await connRes.json()) as { connectors: ConnectorRow[] };
     setRows(data.connectors);
+    if (summaryRes?.ok) {
+      const summary = (await summaryRes.json()) as {
+        byConnector?: Record<string, { open: number }>;
+        byDevice?: Record<string, { open: number; olderThanHours?: number; oldestAt?: string | null }>;
+      };
+      const byConn = summary.byConnector ?? {};
+      setUnmatchedByConnector(byConn);
+      setUnmatchedByDevice(summary.byDevice ?? {});
+      const open = Object.values(byConn).reduce((n, b) => n + (b.open ?? 0), 0);
+      setUnmatchedOpen(open);
+    }
+    if (unrecRes?.ok) {
+      const body = (await unrecRes.json()) as {
+        items?: Array<{
+          id: string;
+          lisDeviceId: string | null;
+          deviceCode: string;
+          deviceName: string | null;
+          receivedAt: string;
+        }>;
+      };
+      setUnrecognized(body.items ?? []);
+    }
   }, []);
 
   useEffect(() => {
@@ -111,6 +194,45 @@ export default function LisConnectorsAdminPage() {
     }
     const data = (await res.json()) as { devices: DeviceRow[] };
     setDevices(data.devices);
+  }
+
+  async function assignCodeForUnrecognized(row: (typeof unrecognized)[number]) {
+    if (!row.lisDeviceId) {
+      showApiError({ error: "missing device" }, t("assignCodeNoDevice"));
+      return;
+    }
+    const draft = unrecognizedDraft[row.id] ?? { analyteCode: "", serviceCode: "" };
+    const analyteCode = draft.analyteCode.trim();
+    if (!analyteCode) {
+      showApiError({ error: "analyte required" }, t("assignCodeAnalyteRequired"));
+      return;
+    }
+    setAssignBusyId(row.id);
+    const res = await fetch("/api/lis/code-maps", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        deviceId: row.lisDeviceId,
+        deviceCode: row.deviceCode,
+        analyteCode,
+        serviceCode: draft.serviceCode.trim() || null,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    setAssignBusyId(null);
+    if (!res.ok) {
+      showApiError(data, t("assignCodeFailed"));
+      return;
+    }
+    const rematched = typeof data.rematchedCount === "number" ? data.rematchedCount : 0;
+    showSuccess(
+      rematched > 0 ? t("assignCodeDoneRematch", { count: rematched }) : t("assignCodeDone"),
+    );
+    const unrecRes = await fetch("/api/lis/device-results/unrecognized?limit=25");
+    if (unrecRes.ok) {
+      const body = (await unrecRes.json()) as { items?: typeof unrecognized };
+      setUnrecognized(body.items ?? []);
+    }
   }
 
   async function createConnector() {
@@ -130,13 +252,108 @@ export default function LisConnectorsAdminPage() {
     await load();
   }
 
-  async function revoke(id: string) {
-    const res = await fetch(`/api/admin/lis-connectors/${id}/revoke`, { method: "POST" });
+  function openApprove(row: ConnectorRow) {
+    setApproveId(row.id);
+    setApproveName((row.hostname?.trim() || row.name?.trim() || "").slice(0, 80));
+    setApproveSendMode("TECH_REVIEW");
+    setApproveListenersJson("");
+    setApproveListenerRows([EMPTY_LISTENER_ROW(), EMPTY_LISTENER_ROW()]);
+  }
+
+  async function submitApprove() {
+    if (!approveId) return;
+
+    const body: {
+      name?: string;
+      sendMode: string;
+      listeners?: Array<{
+        name: string;
+        device?: string;
+        transport?: string;
+        addr?: string;
+      }>;
+    } = { sendMode: approveSendMode };
+
+    const trimmedName = approveName.trim();
+    if (trimmedName.length >= 2) body.name = trimmedName;
+
+    const jsonRaw = approveListenersJson.trim();
+    if (jsonRaw) {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(jsonRaw) as unknown;
+      } catch {
+        showApiError({ message: "Invalid listeners JSON" });
+        return;
+      }
+      if (!Array.isArray(parsed)) {
+        showApiError({ message: "Listeners JSON must be an array" });
+        return;
+      }
+      if (parsed.length > 0) body.listeners = parsed as typeof body.listeners;
+    } else {
+      const fromRows = approveListenerRows
+        .map((r) => ({
+          name: r.name.trim(),
+          device: r.device.trim() || undefined,
+          addr: r.addr.trim() || undefined,
+          transport: r.transport.trim() || undefined,
+        }))
+        .filter((r) => r.name.length > 0);
+      if (fromRows.length > 0) body.listeners = fromRows;
+    }
+
+    const connectorId = approveId;
+    const res = await fetch(`/api/admin/lis-connectors/${connectorId}/approve`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
     if (!res.ok) {
       showApiError(await res.json().catch(() => ({})));
       return;
     }
     showSuccess(tc("saved"));
+    setApproveId(null);
+    setApproveName("");
+    setApproveListenersJson("");
+    setApproveListenerRows([EMPTY_LISTENER_ROW(), EMPTY_LISTENER_ROW()]);
+    await load();
+    setExpanded(connectorId);
+    await loadDevices(connectorId);
+  }
+
+  async function submitReject() {
+    if (!rejectId || !rejectReason.trim()) return;
+    const res = await fetch(`/api/admin/lis-connectors/${rejectId}/reject`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reason: rejectReason.trim() }),
+    });
+    if (!res.ok) {
+      showApiError(await res.json().catch(() => ({})));
+      return;
+    }
+    showSuccess(tc("saved"));
+    setRejectId(null);
+    setRejectReason("");
+    await load();
+  }
+
+  async function submitRevoke() {
+    if (!revokeId) return;
+    const res = await fetch(`/api/admin/lis-connectors/${revokeId}/revoke`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reason: revokeReason.trim() || undefined }),
+    });
+    if (!res.ok) {
+      showApiError(await res.json().catch(() => ({})));
+      return;
+    }
+    showSuccess(tc("saved"));
+    setRevokeId(null);
+    setRevokeReason("");
     await load();
   }
 
@@ -210,7 +427,14 @@ export default function LisConnectorsAdminPage() {
 
   return (
     <main className="mx-auto w-full max-w-5xl space-y-6 p-6">
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
+      <PageHeader
+        title={t("title")}
+        subtitle={
+          unmatchedOpen != null
+            ? `${t("subtitle")} · ${t("unmatchedOpen", { count: unmatchedOpen })}`
+            : t("subtitle")
+        }
+      />
       <section className={CARD_CONTAINER_CLASS}>
         <div className={FORM_STACK_CLASS}>
           <Field
@@ -230,12 +454,40 @@ export default function LisConnectorsAdminPage() {
           <p className={TEXT_MUTED_CLASS}>{t("reissueHint")}</p>
         </div>
       </section>
+      {Object.keys(unmatchedByDevice).length > 0 ? (
+        <section className={CARD_CONTAINER_CLASS}>
+          <h2 className="mb-2 text-base font-semibold">{t("unmatchedByDeviceTitle")}</h2>
+          <table className={DATA_TABLE_CLASS}>
+            <thead>
+              <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
+                <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("deviceName")}</th>
+                <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("unmatchedOpenCol")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(unmatchedByDevice).map(([key, bucket]) => {
+                const device = key.includes(":") ? key.split(":").slice(1).join(":") : key;
+                return (
+                  <tr key={key} className={DATA_TABLE_TR_CLASS}>
+                    <td className={DATA_TABLE_TD_CLASS}>{device}</td>
+                    <td className={DATA_TABLE_TD_CLASS}>{bucket.open ?? 0}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </section>
+      ) : null}
       <section className={DATA_TABLE_CLASS}>
         <table className="w-full text-sm">
           <thead>
             <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
               <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("name")}</th>
+              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("hostname")}</th>
+              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("fingerprint")}</th>
+              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("unmatchedOpenCol")}</th>
               <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("status")}</th>
+              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("requestedBy")}</th>
               <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("appVersion")}</th>
               <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("lastSeen")}</th>
               <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("printer")}</th>
@@ -245,9 +497,31 @@ export default function LisConnectorsAdminPage() {
           <tbody>
             {rows.map((row) => (
               <Fragment key={row.id}>
-                <tr className={DATA_TABLE_TR_CLASS}>
+                <tr
+                  className={`${DATA_TABLE_TR_CLASS} ${row.status === "PENDING" ? "bg-amber-50/80" : ""}`}
+                >
                   <td className={DATA_TABLE_TD_CLASS}>{row.name}</td>
-                  <td className={DATA_TABLE_TD_CLASS}>{row.status}</td>
+                  <td className={DATA_TABLE_TD_CLASS}>{row.hostname ?? "—"}</td>
+                  <td className={DATA_TABLE_TD_CLASS} title={row.machineFingerprint ?? undefined}>
+                    {row.machineFingerprint ? truncateMid(row.machineFingerprint) : "—"}
+                  </td>
+                  <td className={DATA_TABLE_TD_CLASS}>
+                    {unmatchedByConnector[row.id]?.open ?? 0}
+                  </td>
+                  <td className={DATA_TABLE_TD_CLASS}>
+                    <span>{row.status}</span>
+                    {row.statusReason ? (
+                      <p className={`${TEXT_MUTED_CLASS} mt-0.5 text-xs`}>{row.statusReason}</p>
+                    ) : null}
+                  </td>
+                  <td className={DATA_TABLE_TD_CLASS}>
+                    {row.requestedBy
+                      ? `${row.requestedBy.fullName} (${row.requestedBy.login})`
+                      : "—"}
+                    {row.createdAt ? (
+                      <p className={`${TEXT_MUTED_CLASS} text-xs`}>{row.createdAt.slice(0, 19)}</p>
+                    ) : null}
+                  </td>
                   <td className={DATA_TABLE_TD_CLASS}>
                     {row.appVersion ?? "—"}
                     {row.updateStatus ? (
@@ -301,6 +575,27 @@ export default function LisConnectorsAdminPage() {
                   <td className={DATA_TABLE_TD_CLASS}>{row.lastSeenAt?.slice(0, 19) ?? "—"}</td>
                   <td className={DATA_TABLE_TD_CLASS}>{row.printerName ?? "—"}</td>
                   <td className={`${DATA_TABLE_TD_CLASS} flex flex-wrap gap-2`}>
+                    {row.status === "PENDING" ? (
+                      <button
+                        type="button"
+                        className={PRIMARY_BUTTON_CLASS}
+                        onClick={() => openApprove(row)}
+                      >
+                        {t("approve")}
+                      </button>
+                    ) : null}
+                    {row.status === "PENDING" ? (
+                      <button
+                        type="button"
+                        className={PRIMARY_BUTTON_CLASS}
+                        onClick={() => {
+                          setRejectId(row.id);
+                          setRejectReason("");
+                        }}
+                      >
+                        {t("reject")}
+                      </button>
+                    ) : null}
                     <button
                       type="button"
                       className={PRIMARY_BUTTON_CLASS}
@@ -312,13 +607,20 @@ export default function LisConnectorsAdminPage() {
                     >
                       {t("devices")}
                     </button>
-                    {row.status !== "REVOKED" ? (
+                    {row.status === "ACTIVE" || row.status === "PENDING" ? (
                       <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => void reissue(row.id)}>
                         {t("reissue")}
                       </button>
                     ) : null}
-                    {row.status !== "REVOKED" ? (
-                      <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => void revoke(row.id)}>
+                    {row.status === "ACTIVE" || row.status === "PENDING" ? (
+                      <button
+                        type="button"
+                        className={PRIMARY_BUTTON_CLASS}
+                        onClick={() => {
+                          setRevokeId(row.id);
+                          setRevokeReason("");
+                        }}
+                      >
                         {t("revoke")}
                       </button>
                     ) : null}
@@ -326,7 +628,7 @@ export default function LisConnectorsAdminPage() {
                 </tr>
                 {expanded === row.id ? (
                   <tr className={DATA_TABLE_TR_CLASS}>
-                    <td colSpan={6} className={DATA_TABLE_TD_CLASS}>
+                    <td colSpan={10} className={DATA_TABLE_TD_CLASS}>
                       <table className="w-full text-sm">
                         <thead>
                           <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
@@ -375,6 +677,154 @@ export default function LisConnectorsAdminPage() {
           </tbody>
         </table>
       </section>
+
+      {approveId ? (
+        <section className={CARD_CONTAINER_CLASS}>
+          <div className={FORM_STACK_CLASS}>
+            <h3 className="text-base font-semibold">{t("approveTitle")}</h3>
+            <Field
+              label={t("name")}
+              preset="shortText"
+              value={approveName}
+              onChange={(e) => setApproveName(e.target.value)}
+            />
+            <CatalogField
+              kind="CLOSED_SMALL"
+              label={t("sendMode")}
+              value={approveSendMode}
+              options={SEND_MODE_OPTIONS}
+              onChange={(v) => setApproveSendMode(String(v))}
+            />
+            <p className={TEXT_MUTED_CLASS}>{t("approveListenersHint")}</p>
+            <Field
+              label={t("approveListenersJson")}
+              preset="longText"
+              value={approveListenersJson}
+              onChange={(e) => setApproveListenersJson(e.target.value)}
+            />
+            {approveListenerRows.map((lr, idx) => (
+              <div key={idx} className="grid grid-cols-1 gap-2 md:grid-cols-4">
+                <Field
+                  label={t("deviceName")}
+                  preset="shortText"
+                  value={lr.name}
+                  onChange={(e) =>
+                    setApproveListenerRows((prev) =>
+                      prev.map((r, i) => (i === idx ? { ...r, name: e.target.value } : r)),
+                    )
+                  }
+                />
+                <Field
+                  label={t("deviceCode")}
+                  preset="shortText"
+                  value={lr.device}
+                  onChange={(e) =>
+                    setApproveListenerRows((prev) =>
+                      prev.map((r, i) => (i === idx ? { ...r, device: e.target.value } : r)),
+                    )
+                  }
+                />
+                <Field
+                  label={t("addr")}
+                  preset="shortText"
+                  value={lr.addr}
+                  onChange={(e) =>
+                    setApproveListenerRows((prev) =>
+                      prev.map((r, i) => (i === idx ? { ...r, addr: e.target.value } : r)),
+                    )
+                  }
+                />
+                <CatalogField
+                  kind="CLOSED_SMALL"
+                  label={t("transport")}
+                  value={lr.transport}
+                  options={TRANSPORT_OPTIONS}
+                  onChange={(v) =>
+                    setApproveListenerRows((prev) =>
+                      prev.map((r, i) => (i === idx ? { ...r, transport: String(v) } : r)),
+                    )
+                  }
+                />
+              </div>
+            ))}
+            <div className="flex gap-2">
+              <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => void submitApprove()}>
+                {t("approve")}
+              </button>
+              <button
+                type="button"
+                className={PRIMARY_BUTTON_CLASS}
+                onClick={() => {
+                  setApproveId(null);
+                  setApproveName("");
+                  setApproveListenersJson("");
+                  setApproveListenerRows([EMPTY_LISTENER_ROW(), EMPTY_LISTENER_ROW()]);
+                }}
+              >
+                {tc("cancel")}
+              </button>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {rejectId ? (
+        <section className={CARD_CONTAINER_CLASS}>
+          <div className={FORM_STACK_CLASS}>
+            <h3 className="text-base font-semibold">{t("rejectTitle")}</h3>
+            <Field
+              label={t("rejectReason")}
+              preset="longText"
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+            />
+            <div className="flex gap-2">
+              <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => void submitReject()}>
+                {t("reject")}
+              </button>
+              <button
+                type="button"
+                className={PRIMARY_BUTTON_CLASS}
+                onClick={() => {
+                  setRejectId(null);
+                  setRejectReason("");
+                }}
+              >
+                {tc("cancel")}
+              </button>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {revokeId ? (
+        <section className={CARD_CONTAINER_CLASS}>
+          <div className={FORM_STACK_CLASS}>
+            <h3 className="text-base font-semibold">{t("revokeTitle")}</h3>
+            <Field
+              label={t("revokeReason")}
+              preset="longText"
+              value={revokeReason}
+              onChange={(e) => setRevokeReason(e.target.value)}
+            />
+            <div className="flex gap-2">
+              <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => void submitRevoke()}>
+                {t("revoke")}
+              </button>
+              <button
+                type="button"
+                className={PRIMARY_BUTTON_CLASS}
+                onClick={() => {
+                  setRevokeId(null);
+                  setRevokeReason("");
+                }}
+              >
+                {tc("cancel")}
+              </button>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {edit ? (
         <section className={CARD_CONTAINER_CLASS}>
@@ -503,6 +953,74 @@ export default function LisConnectorsAdminPage() {
               </button>
             </div>
           </div>
+        </section>
+      ) : null}
+      {unrecognized.length > 0 ? (
+        <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
+          <h2 className="text-base font-semibold">{t("unrecognizedTitle")}</h2>
+          <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("unrecognizedHint")}</p>
+          <table className={DATA_TABLE_CLASS}>
+            <thead>
+              <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
+                <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("deviceCode")}</th>
+                <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("deviceName")}</th>
+                <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("analyteCode")}</th>
+                <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("serviceCode")}</th>
+                <th className={DATA_TABLE_TH_LEFT_CLASS} />
+              </tr>
+            </thead>
+            <tbody>
+              {unrecognized.map((row) => {
+                const draft = unrecognizedDraft[row.id] ?? { analyteCode: "", serviceCode: "" };
+                return (
+                  <tr key={row.id} className={DATA_TABLE_TR_CLASS}>
+                    <td className={`${DATA_TABLE_TD_CLASS} font-mono text-[13px]`}>{row.deviceCode}</td>
+                    <td className={`${DATA_TABLE_TD_CLASS} text-[13px]`}>
+                      {row.deviceName ?? "—"}
+                      <span className={`ml-2 ${TEXT_MUTED_CLASS}`}>{row.receivedAt.slice(0, 19)}</span>
+                    </td>
+                    <td className={DATA_TABLE_TD_CLASS}>
+                      <Field
+                        label={t("analyteCode")}
+                        preset="code"
+                        value={draft.analyteCode}
+                        onChange={(e) =>
+                          setUnrecognizedDraft((prev) => ({
+                            ...prev,
+                            [row.id]: { ...draft, analyteCode: e.target.value },
+                          }))
+                        }
+                      />
+                    </td>
+                    <td className={DATA_TABLE_TD_CLASS}>
+                      <Field
+                        label={t("serviceCode")}
+                        preset="code"
+                        value={draft.serviceCode}
+                        onChange={(e) =>
+                          setUnrecognizedDraft((prev) => ({
+                            ...prev,
+                            [row.id]: { ...draft, serviceCode: e.target.value },
+                          }))
+                        }
+                      />
+                    </td>
+                    <td className={DATA_TABLE_TD_CLASS}>
+                      <button
+                        type="button"
+                        className={PRIMARY_BUTTON_CLASS}
+                        disabled={!row.lisDeviceId || assignBusyId === row.id}
+                        onClick={() => void assignCodeForUnrecognized(row)}
+                      >
+                        {t("assignCode")}
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("unrecognizedCodeMapHint")}</p>
         </section>
       ) : null}
     </main>
