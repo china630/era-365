@@ -11,6 +11,7 @@ import {
   reassignUnreleasedDeviceResult,
 } from "@/domain/lab/lab-device-results.service";
 import { prisma } from "@/lib/prisma";
+import { toLisHttpException } from "@/domain/lis/lis-http-error";
 import { z } from "zod";
 
 const deviceResultsBodySchema = lisResultSetRequestSchema.extend({
@@ -125,16 +126,21 @@ export class LisDeviceResultsController {
         throw new HttpException({ error: "labOrderId or patientRefCode required" }, 400);
       }
 
-      const outcome = await ingestDeviceLines({
-        organizationId: session.organizationId,
-        body: parsed.data,
-        labOrderId,
-        patientRefId,
-        visitId,
-        clinicalEpisodeId,
-        approvalUserId: session.userId,
-        matchMethod: parsed.data.match?.method ?? "MANUAL",
-      });
+      let outcome;
+      try {
+        outcome = await ingestDeviceLines({
+          organizationId: session.organizationId,
+          body: parsed.data,
+          labOrderId,
+          patientRefId,
+          visitId,
+          clinicalEpisodeId,
+          approvalUserId: session.userId,
+          matchMethod: parsed.data.match?.method ?? "MANUAL",
+        });
+      } catch (e) {
+        throw toLisHttpException(e, "ingest device results failed");
+      }
 
       return lisDeviceResultsResponseSchema.parse({
         state: "APPLIED",

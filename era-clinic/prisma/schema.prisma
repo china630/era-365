@@ -147,6 +147,8 @@ model Tenant {
   lisUnmatchedAutoArchiveDays    Int                      @default(7) @map("lis_unmatched_auto_archive_days")
   lisUnmatchedRetentionDays      Int                      @default(90) @map("lis_unmatched_retention_days")
   lisUnmatchedHighlightHours     Int                      @default(24) @map("lis_unmatched_highlight_hours")
+  /// When true, LIS connector may listen for Finecare UDP feeds (opt-in; stage 6).
+  lisFinecareUdpEnabled          Boolean                  @default(false) @map("lis_finecare_udp_enabled")
   createdAt                      DateTime                 @default(now())
   outlets                        Outlet[]
 
@@ -1060,6 +1062,7 @@ model DiagnosticAnalyte {
   sortOrder      Int                  @default(0) @map("sort_order")
   stabilityHours Int?                 @map("stability_hours")
   autoPublish    Boolean?             @map("auto_publish")
+  decimals       Int?
   cardId         String?              @map("card_id")
   card           AnalyteCard?         @relation(fields: [cardId], references: [id], onDelete: SetNull)
   valueOptions   AnalyteValueOption[]
@@ -1217,12 +1220,44 @@ model AnalyteDictionary {
   section      String?
   valueType    AnalyteValueType @default(NUMERIC) @map("value_type")
   optionsJson  String?          @map("options_json") @db.Text
+  loincCode    String?          @map("loinc_code")
+  ucumUnit     String?          @map("ucum_unit")
+  decimals     Int?
+  status       String           @default("ACTIVE")
   active       Boolean          @default(true)
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
 
   @@index([active])
   @@map("analyte_dictionary")
+}
+
+/// Global instrument → ERA analyte aliases (platform glossary, v0.4).
+model InstrumentAnalyteAlias {
+  id             String   @id @default(cuid())
+  vendor         String
+  model          String
+  firmwareFrom   String?  @map("firmware_from")
+  firmwareTo     String?  @map("firmware_to")
+  protocol       String
+  keyKind        String   @map("key_kind")
+  deviceCode     String?  @map("device_code")
+  deviceNameNorm String?  @map("device_name_norm")
+  deviceUnit     String?  @map("device_unit")
+  analyteCode    String   @map("analyte_code")
+  unitFactor     Decimal? @map("unit_factor") @db.Decimal(18, 8)
+  unitOffset     Decimal? @map("unit_offset") @db.Decimal(18, 8)
+  evidence       String
+  status         String   @default("ACTIVE")
+  sourceRef      String?  @map("source_ref")
+  note           String?
+  supersededById String?  @map("superseded_by_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([vendor, model, protocol, keyKind, deviceCode, deviceNameNorm, firmwareFrom], map: "instrument_analyte_alias_unique_key")
+  @@index([vendor, model, protocol, keyKind, deviceCode, deviceNameNorm, firmwareFrom], map: "instrument_analyte_alias_lookup_idx")
+  @@map("instrument_analyte_alias")
 }
 
 model LabOrderItem {
@@ -1265,6 +1300,8 @@ model LabResult {
   code            String
   label           String?
   value           String
+  valueRaw        String?              @map("value_raw")
+  rawResultId     String?              @map("raw_result_id")
   unit            String?
   /// Chosen numeric pair for this guest (after sex resolve).
   refMin          String?       @map("ref_min")
@@ -3304,6 +3341,9 @@ model LisDevice {
   connectorId      String                   @map("connector_id")
   connector        LisConnector             @relation(fields: [connectorId], references: [id], onDelete: Cascade)
   name             String
+  vendor           String?
+  model            String?
+  protocol         String?
   profileJson      String                   @map("profile_json") @db.Text
   profileVersion   Int                      @default(1) @map("profile_version")
   sendMode         LisSendMode              @default(AUTO_SEND) @map("send_mode")
@@ -3375,6 +3415,9 @@ model LisCodeMap {
   serviceCode    String?   @map("service_code")
   unitFactor     Decimal?  @map("unit_factor") @db.Decimal(18, 8)
   unitOffset     Decimal?  @map("unit_offset") @db.Decimal(18, 8)
+  decimals       Int?
+  state          String    @default("CONFIRMED")
+  aliasId        String?   @map("alias_id")
   orderable      Boolean   @default(true)
   createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt      DateTime  @updatedAt @map("updated_at")
@@ -3390,6 +3433,8 @@ model LabSpecimen {
   labOrderId            String            @map("lab_order_id")
   labOrder              LabOrder          @relation(fields: [labOrderId], references: [id], onDelete: Cascade)
   barcode               String
+  /// Patient-facing Code128 payload (6-digit clinic ref without P- prefix); null for guests.
+  labelCode             String?           @map("label_code")
   containerType         String            @map("container_type")
   status                LabSpecimenStatus @default(LABELED)
   rejectReason          String?           @map("reject_reason")
@@ -3511,12 +3556,78 @@ model LabDeviceResult {
   releasedAt              DateTime?                  @map("released_at")
   archivedAt              DateTime?                  @map("archived_at")
   archiveReason           String?                    @map("archive_reason")
+  rawResultId             String?                    @map("raw_result_id")
   dedupeKey               String                     @unique @map("dedupe_key")
 
   @@index([organizationId, patientRefId, release])
   @@index([organizationId, release, receivedAt])
   @@index([organizationId, analyteCode])
   @@map("lab_device_result")
+}
+
+/// Unified buffer for all lab values (instrument + manual) before distribution (v0.4).
+model LabRawResult {
+  id                 String    @id @default(cuid())
+  organizationId     String    @map("organization_id")
+  source             String
+  enteredByUserId    String?   @map("entered_by_user_id")
+  connectorId        String?   @map("connector_id")
+  lisDeviceId        String?   @map("lis_device_id")
+  deviceName         String?   @map("device_name")
+  vendor             String?
+  model              String?
+  firmware           String?
+  protocol           String?
+  patientIdRaw       String?   @map("patient_id_raw")
+  patientRefId       String?   @map("patient_ref_id")
+  sampleKey          String?   @map("sample_key")
+  labOrderIdHint     String?   @map("lab_order_id_hint")
+  deviceCode         String    @map("device_code")
+  deviceObxName      String?   @map("device_name_obx")
+  valueRaw           String    @map("value_raw")
+  unitRaw            String?   @map("unit_raw")
+  refRaw             String?   @map("ref_raw")
+  deviceFlagsJson    String?   @map("device_flags_json")
+  observedAt         DateTime  @map("observed_at")
+  receivedAt         DateTime  @default(now()) @map("received_at")
+  analyteCode        String?   @map("analyte_code")
+  valueNorm          String?   @map("value_norm")
+  unitNorm           String?   @map("unit_norm")
+  unitConverted      Boolean   @default(false) @map("unit_converted")
+  distState          String    @default("PENDING") @map("dist_state")
+  distReason         String?   @map("dist_reason")
+  distAttempts       Int       @default(0) @map("dist_attempts")
+  distributedAt      DateTime? @map("distributed_at")
+  labResultId        String?   @map("lab_result_id")
+  labDeviceResultId  String?   @map("lab_device_result_id")
+  conflictLabResultId String?  @map("conflict_lab_result_id")
+  supersededById     String?   @map("superseded_by_id")
+  closeReason        String?   @map("close_reason")
+  closedByUserId     String?   @map("closed_by_user_id")
+  dedupeKey          String    @unique @map("dedupe_key")
+
+  @@index([organizationId, distState, receivedAt], map: "lab_raw_result_org_dist_received_idx")
+  @@index([organizationId, patientRefId, distState], map: "lab_raw_result_org_patient_dist_idx")
+  @@index([organizationId, patientIdRaw], map: "lab_raw_result_org_patient_raw_idx")
+  @@index([organizationId, connectorId, receivedAt], map: "lab_raw_result_org_connector_received_idx")
+  @@map("lab_raw_result")
+}
+
+model LabDistributionJob {
+  id             String    @id @default(cuid())
+  organizationId String    @map("organization_id")
+  patientRefId   String?   @map("patient_ref_id")
+  rawResultId    String?   @map("raw_result_id")
+  reason         String
+  status         String    @default("PENDING")
+  attempts       Int       @default(0)
+  lastError      String?   @map("last_error")
+  runAfter       DateTime  @default(now()) @map("run_after")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@index([organizationId, status, runAfter], map: "lab_distribution_job_org_status_run_after_idx")
+  @@map("lab_distribution_job")
 }
 
 /// ERA mirror of connector unmatched queue rows (metadata only, no result values).

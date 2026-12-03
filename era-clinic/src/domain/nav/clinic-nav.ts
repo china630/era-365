@@ -48,6 +48,7 @@ import {
 export type ClinicNavGroupId =
   | "frontdesk"
   | "clinical"
+  | "lis"
   | "reports"
   | "setup:catalogs"
   | "setup:facility"
@@ -89,6 +90,7 @@ type NavTranslator = (key: string) => string;
 const GROUP_ORDER: ClinicNavGroupId[] = [
   "frontdesk",
   "clinical",
+  "lis",
   "mod:sanatorium",
   "mod:inpatient",
   "mod:wellness",
@@ -106,6 +108,7 @@ const GROUP_META: Record<
 > = {
   frontdesk: { titleKey: "sectionFrontdesk", icon: ClipboardList },
   clinical: { titleKey: "sectionClinical", icon: Activity },
+  lis: { titleKey: "sectionLis", icon: FlaskConical },
   reports: { titleKey: "sectionReports", icon: FileSpreadsheet },
   "mod:sanatorium": {
     titleKey: "moduleSanatorium",
@@ -211,41 +214,63 @@ export const CLINIC_NAV: ClinicNavEntry[] = [
     permission: CLINIC_PERMISSION.SCREEN_CHECK_IN,
     preset: [CLINIC_PRESET.SANATORIUM_CLINICAL],
   },
+
+  // LIS (laboratory ops + connector admin)
   {
+    href: "/lab-orders?lane=lab",
     labelKey: "labOrders",
     icon: FlaskConical,
-    group: "clinical",
+    group: "lis",
     permission: CLINIC_PERMISSION.SCREEN_LAB_ORDERS,
-    children: [
-      {
-        href: "/lab-orders?lane=lab",
-        labelKey: "labOrders",
-        icon: FlaskConical,
-        group: "clinical",
-        permission: CLINIC_PERMISSION.SCREEN_LAB_ORDERS,
-      },
-      {
-        href: "/lab-orders?lane=diagnostic",
-        labelKey: "diagnostics",
-        icon: Activity,
-        group: "clinical",
-        permission: CLINIC_PERMISSION.SCREEN_LAB_ORDERS,
-      },
-      {
-        href: "/lab-orders/unreleased",
-        labelKey: "labUnreleased",
-        icon: Package,
-        group: "clinical",
-        permission: CLINIC_PERMISSION.LAB_UNRELEASED_VIEW,
-      },
-      {
-        href: "/lab-orders/unmatched",
-        labelKey: "lisUnmatchedOverview",
-        icon: Link2,
-        group: "clinical",
-        permission: CLINIC_PERMISSION.LIS_UNMATCHED_OVERVIEW,
-      },
-    ],
+  },
+  {
+    href: "/lab-orders?lane=diagnostic",
+    labelKey: "diagnostics",
+    icon: Activity,
+    group: "lis",
+    permission: CLINIC_PERMISSION.SCREEN_LAB_ORDERS,
+  },
+  {
+    href: "/lis/connectors",
+    labelKey: "lisConnectors",
+    icon: Link2,
+    group: "lis",
+    permission: CLINIC_PERMISSION.SCREEN_ADMIN_LIS_CONNECTORS,
+  },
+  {
+    href: "/lis/devices",
+    labelKey: "lisProfileTemplates",
+    icon: Beaker,
+    group: "lis",
+    permission: CLINIC_PERMISSION.SCREEN_ADMIN_LIS_PROFILE_TEMPLATES,
+  },
+  {
+    href: "/lis/code-map",
+    labelKey: "lisCodeMap",
+    icon: Grid3x3,
+    group: "lis",
+    permission: CLINIC_PERMISSION.SCREEN_ADMIN_LIS_CONNECTORS,
+  },
+  {
+    href: "/lis/unmatched",
+    labelKey: "lisUnmatchedOverview",
+    icon: Link2,
+    group: "lis",
+    permission: CLINIC_PERMISSION.LIS_UNMATCHED_OVERVIEW,
+  },
+  {
+    href: "/lis/unreleased",
+    labelKey: "labUnreleased",
+    icon: Package,
+    group: "lis",
+    permission: CLINIC_PERMISSION.LAB_UNRELEASED_VIEW,
+  },
+  {
+    href: "/lis/labels",
+    labelKey: "lisLabelTemplates",
+    icon: FileInput,
+    group: "lis",
+    permission: CLINIC_PERMISSION.SCREEN_ADMIN_LIS_LABEL_TEMPLATES,
   },
 
   // Reports
@@ -526,34 +551,6 @@ export const CLINIC_NAV: ClinicNavEntry[] = [
     icon: BookOpen,
     group: "setup:templates",
     permission: CLINIC_PERMISSION.SCREEN_ADMIN_NOTE_TEMPLATES,
-  },
-  {
-    href: "/admin/lis-profiles",
-    labelKey: "lisProfiles",
-    icon: FileInput,
-    group: "setup:templates",
-    permission: CLINIC_PERMISSION.SCREEN_ADMIN_LIS_PROFILES,
-  },
-  {
-    href: "/admin/lis-connectors",
-    labelKey: "lisConnectors",
-    icon: FileInput,
-    group: "setup:templates",
-    permission: CLINIC_PERMISSION.SCREEN_ADMIN_LIS_CONNECTORS,
-  },
-  {
-    href: "/admin/lis-connectors/templates",
-    labelKey: "lisProfileTemplates",
-    icon: FileInput,
-    group: "setup:templates",
-    permission: CLINIC_PERMISSION.SCREEN_ADMIN_LIS_PROFILE_TEMPLATES,
-  },
-  {
-    href: "/admin/lis-label-templates",
-    labelKey: "lisLabelTemplates",
-    icon: FileInput,
-    group: "setup:templates",
-    permission: CLINIC_PERMISSION.SCREEN_ADMIN_LIS_LABEL_TEMPLATES,
   },
 
   // Platform

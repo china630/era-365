@@ -19,6 +19,7 @@ import {
   lisPrintJobAckSchema,
   lisProfileSuggestionRequestSchema,
   lisResultSetRequestSchema,
+  lisRawResultsRequestSchema,
   lisStaffVerifyRequestSchema,
   lisUnmatchedSyncRequestSchema,
   lisUpdateReportSchema,
@@ -34,6 +35,9 @@ import {
   resolveOrganizationIdFromPairCode,
 } from "@/domain/lis/lis-connector-config.service";
 import { ingestLisResultSet } from "@/domain/lis/lis-ingest.service";
+import { mapRawResultsRequestToLines } from "@/domain/lab/lab-raw-results-mapper";
+import { storeRawResults } from "@/domain/lab/lab-raw-results.service";
+import { distributeForPatient } from "@/domain/lab/lab-distributor.service";
 import { syncLisUnmatchedItems } from "@/domain/lis/lis-unmatched.service";
 import {
   ackPrintJob,
@@ -56,6 +60,7 @@ import {
 } from "@/domain/lis/lis-update.service";
 import { runWithSatelliteTenant } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
+import { toLisHttpException } from "@/domain/lis/lis-http-error";
 
 function rawBody(req: Request): string {
   const buf = (req as Request & { rawBody?: Buffer | string }).rawBody;
@@ -120,10 +125,7 @@ export class LisV1Controller {
         organizationId: result.organizationId,
       };
     } catch (err) {
-      throw new HttpException(
-        { error: err instanceof Error ? err.message : "Pair failed" },
-        400,
-      );
+      throw toLisHttpException(err, "Pair failed");
     }
   }
 
@@ -285,6 +287,31 @@ export class LisV1Controller {
     return runWithSatelliteTenant({ organizationId: auth.organizationId }, () =>
       syncLisUnmatchedItems(auth.organizationId, auth.id, parsed.data),
     );
+  }
+
+  @Post("api/lis/v1/raw-results")
+  @HttpCode(200)
+  async rawResults(
+    @Req() req: Request,
+    @Headers("authorization") authorization: string | undefined,
+    @Headers("x-era-signature") signature: string | undefined,
+    @Headers("x-era-timestamp") timestamp: string | undefined,
+    @Body() body: unknown,
+  ) {
+    const auth = await authLis(req, authorization, signature, timestamp);
+    const parsed = lisRawResultsRequestSchema.safeParse(body);
+    if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
+    return runWithSatelliteTenant({ organizationId: auth.organizationId }, async () => {
+      const lines = mapRawResultsRequestToLines({
+        organizationId: auth.organizationId,
+        connectorId: auth.id,
+        body: parsed.data,
+      });
+      const outcome = await storeRawResults(lines);
+      const patientRef = lines.find((l) => l.patientRefId)?.patientRefId;
+      if (patientRef) await distributeForPatient(auth.organizationId, patientRef);
+      return outcome;
+    });
   }
 
   @Post("api/lis/v1/result-sets")

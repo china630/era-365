@@ -10,7 +10,19 @@ export const HOME_PROCEDURE_STATUS_ROWS = [
   "UNPAID_MISSED",
 ] as const;
 
+/** Lab / diagnostic order statuses for Owner KPI status×package tables. */
+export const HOME_LAB_STATUS_ROWS = [
+  "ORDERED",
+  "COLLECTED",
+  "IN_PROGRESS",
+  "RESULT_READY",
+  "PUBLISHED",
+  "COMPLETED",
+  "CANCELLED",
+] as const;
+
 export type HomeProcedureStatusRow = (typeof HOME_PROCEDURE_STATUS_ROWS)[number];
+export type HomeLabStatusRow = (typeof HOME_LAB_STATUS_ROWS)[number];
 
 export type ProcedureStatusSplitMaps = {
   total: Record<string, number>;
@@ -18,24 +30,29 @@ export type ProcedureStatusSplitMaps = {
   extra: Record<string, number>;
 };
 
+export type StatusPackageSplitMaps = ProcedureStatusSplitMaps;
+
 export const HOME_PROCEDURE_TYPE_TOP = 20;
 
-export function emptyStatusMap(): Record<string, number> {
+export function emptyStatusMap(
+  catalog: readonly string[] = HOME_PROCEDURE_STATUS_ROWS,
+): Record<string, number> {
   const out: Record<string, number> = {};
-  for (const status of HOME_PROCEDURE_STATUS_ROWS) out[status] = 0;
+  for (const status of catalog) out[status] = 0;
   return out;
 }
 
 /**
- * Fold Prisma groupBy(status, inPackage) into total / package / extra maps.
- * Unknown statuses are kept on the maps (UI rows use HOME_PROCEDURE_STATUS_ROWS).
+ * Fold status × inPackage counts into total / package / extra maps.
+ * Unknown statuses are kept on the maps (UI rows use the catalog).
  */
-export function foldProcedureStatusSplit(
+export function foldStatusPackageSplit(
   rows: Array<{ status: string; inPackage: boolean; count: number }>,
-): ProcedureStatusSplitMaps {
-  const total = emptyStatusMap();
-  const pkg = emptyStatusMap();
-  const extra = emptyStatusMap();
+  catalog: readonly string[],
+): StatusPackageSplitMaps {
+  const total = emptyStatusMap(catalog);
+  const pkg = emptyStatusMap(catalog);
+  const extra = emptyStatusMap(catalog);
   for (const row of rows) {
     const n = row.count;
     if (!Number.isFinite(n) || n < 1) continue;
@@ -47,6 +64,22 @@ export function foldProcedureStatusSplit(
     }
   }
   return { total, package: pkg, extra };
+}
+
+/**
+ * Fold Prisma groupBy(status, inPackage) into total / package / extra maps.
+ * Unknown statuses are kept on the maps (UI rows use HOME_PROCEDURE_STATUS_ROWS).
+ */
+export function foldProcedureStatusSplit(
+  rows: Array<{ status: string; inPackage: boolean; count: number }>,
+): ProcedureStatusSplitMaps {
+  return foldStatusPackageSplit(rows, HOME_PROCEDURE_STATUS_ROWS);
+}
+
+export function foldLabStatusSplit(
+  rows: Array<{ status: string; inPackage: boolean; count: number }>,
+): StatusPackageSplitMaps {
+  return foldStatusPackageSplit(rows, HOME_LAB_STATUS_ROWS);
 }
 
 export function takeProcedureTypeTop<T extends { count: number }>(

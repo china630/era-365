@@ -45,6 +45,7 @@ async function labelContextForSpecimen(
   const birthYear = patient?.birthDate ? String(patient.birthDate.getUTCFullYear()) : "—";
   return {
     barcode: specimen.barcode,
+    labelCode: specimen.labelCode,
     patientShort: shortName,
     birthYear,
     containerLabel: specimen.containerType,

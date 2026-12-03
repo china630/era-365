@@ -16,6 +16,7 @@
   "nav": {
     "sectionFrontdesk": "Qəbul",
     "sectionClinical": "Klinika",
+    "sectionLis": "Laboratoriya / LIS",
     "sectionReports": "Hesabatlar",
     "sectionCatalogs": "Kataloqlar",
     "sectionFacility": "Obyekt və kadr",
@@ -94,7 +95,8 @@
     "waitlist": "Gözləmə siyahısı",
     "patientForms": "Pasiyent anketləri",
     "insuranceReport": "Sığorta reyestri",
-    "lisProfileTemplates": "LIS profil şablonları"
+    "lisProfileTemplates": "LIS profil şablonları",
+    "lisCodeMap": "Kod xəritəsi / Qlossari"
   },
   "adminAccess": {
     "title": "Rol giriş matrisi",
@@ -364,9 +366,11 @@
     },
     "rangeLegend": "Susmaya görə: ayın 1-i → bu gün (Asia/Baku). İntervalı istəyə görə dəyişin. Mavi rəqəmlər tarixə görə · boz canlı plitələr açıq kurs işidir",
     "liveSectionTitle": "İndi (açıq kurslar)",
-    "liveSectionHint": "Açıq analiz/diaqnostika və gecikmiş — yalnız OPEN epizod (və ya epizodsuz)",
+    "liveSectionHint": "Açıq analiz/diaqnostika və gecikmiş — OPEN epizod; vizitlər — seçilmiş aralıq (Sahibkar)",
     "periodSectionTitle": "Seçilmiş aralıq",
-    "periodSectionHint": "Seçilmiş tarixlər üzrə status sayları (paket və ödənişli əlavə)",
+    "periodSectionHint": "Seçilmiş tarixlər üzrə qəbullar (status × paket/əlavə — Sahibkar kartlarında)",
+    "kpiVisitsInRange": "Aralıqdakı vizitlər",
+    "kpiVisitsInRangeHint": "Seçilmiş tarix aralığı (Sahibkar)",
     "kpiPendingPay": "Ödəniş gözləyir",
     "kpiPendingPayHint": "Əlavə biletlər",
     "kpiOverdueHintCapped": "Ən azı 100 gecikmiş (check-in pəncərəsi)",
@@ -374,7 +378,7 @@
     "visitsSectionTitle": "Vizitlər",
     "visitsInProgressHint": "Yalnız açıq kurslarda IN_PROGRESS",
     "kpiStripTitle": "Sahibkar göstəriciləri",
-    "kpiStripHint": "Dövr üzrə ödənişli AZN və paket sayları, həmçinin canlı siqnallar (LTV / XLSX hələ yox)",
+    "kpiStripHint": "Dövr üzrə ödənişli AZN, paket/əlavə və status cədvəli; canlı siqnallar (LTV / XLSX hələ yox)",
     "kpiStripSignalsTitle": "Siqnallar",
     "kpiStripNoShow": "Gəlməmə %",
     "kpiStripProcDone": "Prosedur bitmə %",
@@ -402,6 +406,9 @@
   },
   "common": {
     "loading": "Yüklənir…",
+    "saving": "Saxlanılır…",
+    "yes": "Bəli",
+    "no": "Xeyr",
     "hotelRevenueEmpty": "Bu təşkilat üçün aktiv otel gəlir kodu yoxdur.",
     "hotelRevenueNotLinked": "Otel təşkilatı bağlanmayıb.",
     "hotelRevenueUnavailable": "Otel gəlir kataloqu əlçatan deyil.",
@@ -624,6 +631,9 @@
     "printComingSoon": "Çap tezliklə əlçatan olacaq.",
     "specimensTitle": "Nümunələr / barkodlar",
     "reprintLabel": "Etiketi yenidən çap et",
+    "printLabel": "Çap et",
+    "browserPrintLabel": "Brauzerdə çap et",
+    "labelMissingPatientId": "Etiket üçün pasiyent ID yoxdur (qonaq və ya köhnə kod).",
     "browserPrintFallback": "Brauzerdə çap (konnektor yoxdur və ya gecikir)",
     "connectorPrintQueued": "Etiket tapşırığı konnektora göndərildi"
   },
@@ -3728,5 +3738,45 @@
       "no_show": "Gəlmədi",
       "paid": "Ödənildi"
     }
+  },
+  "lis": {
+    "nav": {
+      "connectors": "Konnektorlar və sorğular",
+      "devices": "Cihazlar",
+      "codeMap": "Kod xəritəsi",
+      "unmatched": "Uyğunsuz",
+      "unreleased": "Tətbiq olunmamış",
+      "labels": "Etiketlər",
+      "orders": "Sifarişlər"
+    },
+    "connectors": {
+      "tab": {
+        "pending": "Gözləyir",
+        "active": "Aktiv",
+        "rejected": "Rədd edilib",
+        "revoked": "Ləğv edilib"
+      },
+      "approve": "Təsdiq et",
+      "reject": "Rədd et",
+      "revoke": "Ləğv et",
+      "pendingBadge": "{count} gözləyir"
+    },
+    "codeMap": {
+      "title": "Kod xəritəsi / Qlossari"
+    },
+    "devices": {
+      "addFromCatalog": "Kataloqdan cihaz əlavə et",
+      "pickConnector": "Konnektor seç"
+    },
+    "errors": {
+      "internal": "Daxili server xətası"
+    },
+    "codeMapTitle": "Kod xəritəsi / Qlossari",
+    "codeMapHint": "Cihaz kodlarının ERA analitlərinə uyğunlaşdırılması.",
+    "deviceCode": "Cihaz kodu",
+    "analyte": "Analit",
+    "state": "Vəziyyət",
+    "analyteSearch": "Analit axtarışı",
+    "analyteSearchPlaceholder": "Kod və ya ad"
   }
 }
