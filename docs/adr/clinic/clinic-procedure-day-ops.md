@@ -13,7 +13,8 @@ Amended 2026-10-28 — OPEN day-buckets and SAME_DAY check-in window: see [clini
 Amended 2026-10-29 — optional reception check-in from resource matrix (`receptionProcedureCheckIn`, Nafta default on); matrix bars drop inline move/cancel (modal only); nurse board ages `PENDING_PAY` into Late after deadline like `SCHEDULED`.  
 Amended 2026-11-26 — plan vs actual occupancy: auto-complete waits on `actualEndsAt` after check-in; see [clinic-open-attendance.md](./clinic-open-attendance.md).  
 Amended 2026-11-27 — check-in asserts cabin free **before** writing `actual_*`/bookings; `RESOURCE_BUSY` returns blocking guest + end; failed check-in leaves no residue; FIXED does **not** fall through to another cabin.  
-Amended 2026-12-02 — platform SuperAdmin **A check-in** on `/sanatorium/resources` (`POST …/admin-plan-check-in`): fact = plan (`actualStartsAt`/`actualEndsAt` ← scheduled window); `checkedInAt` = wall clock; no check-in window / no rebase to now; requires seated cabin; past plan end → complete after check-in; audit `PROCEDURE_ADMIN_PLAN_CHECK_IN` / reason `SA_PLAN_FACT_CHECK_IN`. Ordinary Check-in unchanged.
+Amended 2026-12-02 — platform SuperAdmin **A check-in** on `/sanatorium/resources` (`POST …/admin-plan-check-in`): fact = plan (`actualStartsAt`/`actualEndsAt` ← scheduled window); `checkedInAt` = wall clock; no check-in window / no rebase to now; requires seated cabin; past plan end → complete after check-in; audit `PROCEDURE_ADMIN_PLAN_CHECK_IN` / reason `SA_PLAN_FACT_CHECK_IN`. Ordinary Check-in unchanged.  
+Amended 2026-12-03 — hotel checkout / guest departed / stay close (`closeEpisodes`): past + **today** (Asia/Baku) unattended **FIXED** `SCHEDULED` → `NO_SHOW` (keeps `ResourceBooking` / matrix bar); **OPEN** day-buckets cancel (no auto-NO_SHOW burn, same as EOD sweep); **future** `SCHEDULED` and `PROPOSED` / `PENDING_PAY` → `CANCELLED` (occupancy cleared). Prevents early daytime checkout from erasing today’s no-show evidence before EOD sweep. EOD cron still covers overnight stays; self-timer wiring is separate ops.
 
 ## Context
 
@@ -87,6 +88,7 @@ Nurse board shows **Check-in** only on a today row whose window is open (no disa
 ### NO_SHOW and matrix evidence
 
 - EOD / `autoNoShowAfterMin` sweep marks `SCHEDULED` → `NO_SHOW` for the **current Asia/Baku day only** (does not backfill history).
+- Hotel stay close (checkout / guest departed / walk-in close that uses `closeEpisodes`): leftover **FIXED** `SCHEDULED` with `scheduledAt` before tomorrow’s Baku midnight → `NO_SHOW` (same keep-booking rule); **OPEN** day-buckets, later days, and unpaid drafts → `CANCELLED`.
 - `NO_SHOW` **keeps** `ResourceBooking` so the resource matrix still shows the bar (proof the guest was booked and did not attend). Availability already ignores `NO_SHOW` via status filter — relevant only for historical viewing after day close.
 
 ### Cron / lazy catch-up
