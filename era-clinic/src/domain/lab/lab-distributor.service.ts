@@ -1,4 +1,5 @@
 import type { LabResultFlag, Prisma } from "@prisma/client";
+import { assertTenantRawOrganizationId } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { bakuDayBounds, bakuDateKey } from "@/lib/baku-day";
 import { labAwaitingPaymentDenied } from "@/domain/lab/lab-order-pay-gate";
@@ -28,14 +29,18 @@ function applyUnit(value: string, factor: number | null, offset: number | null, 
 }
 
 async function lockPatientDistribution(organizationId: string, patientRefId: string): Promise<void> {
+  const orgId = assertTenantRawOrganizationId(organizationId);
   const key = Math.abs(
     Number(
       BigInt(
-        `0x${Buffer.from(`${organizationId}:${patientRefId}`).toString("hex").slice(0, 12)}`,
+        `0x${Buffer.from(`${orgId}:${patientRefId}`).toString("hex").slice(0, 12)}`,
       ),
     ),
   );
-  await prisma.$executeRaw`SELECT pg_advisory_xact_lock(${key})`;
+  await prisma.$executeRaw`
+    SELECT pg_advisory_xact_lock(${key})
+    FROM (SELECT ${orgId}::text AS organization_id) AS _tenant
+    WHERE _tenant.organization_id = ${orgId}`;
 }
 
 type CandidateOrder = Prisma.LabOrderGetPayload<{
