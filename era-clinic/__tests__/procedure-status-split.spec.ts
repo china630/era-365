@@ -1,6 +1,8 @@
 import {
+  HOME_LAB_STATUS_ROWS,
   HOME_PROCEDURE_STATUS_ROWS,
   HOME_PROCEDURE_TYPE_TOP,
+  foldLabStatusSplit,
   foldProcedureStatusSplit,
   takeProcedureTypeTop,
 } from "@/domain/ops/procedure-status-split";
@@ -30,6 +32,27 @@ describe("foldProcedureStatusSplit", () => {
       expect(split.total[status]).toBe(0);
       expect(split.package[status]).toBe(0);
       expect(split.extra[status]).toBe(0);
+    }
+  });
+});
+
+describe("foldLabStatusSplit", () => {
+  it("splits package vs extra for lab statuses", () => {
+    const split = foldLabStatusSplit([
+      { status: "ORDERED", inPackage: true, count: 4 },
+      { status: "ORDERED", inPackage: false, count: 2 },
+      { status: "COMPLETED", inPackage: false, count: 1 },
+    ]);
+    expect(split.package.ORDERED).toBe(4);
+    expect(split.extra.ORDERED).toBe(2);
+    expect(split.total.ORDERED).toBe(6);
+    expect(split.extra.COMPLETED).toBe(1);
+  });
+
+  it("seeds all lab status rows at zero", () => {
+    const split = foldLabStatusSplit([]);
+    for (const status of HOME_LAB_STATUS_ROWS) {
+      expect(split.total[status]).toBe(0);
     }
   });
 });

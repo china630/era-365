@@ -6,6 +6,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { luhnCheckDigit } from "@/domain/lis/luhn";
+import { patientRefCodeToLabelCode } from "@/domain/patient/patient-ref-code";
 import { recordClinicAudit } from "@/lib/satellite-audit";
 import { enqueueSpecimenPrintJob, pickOnlineConnector } from "@/domain/lis/lis-print-job.service";
 
@@ -46,8 +47,11 @@ export async function createSpecimensForOrder(
       diagnosticService: { containerType: string | null } | null;
     }[];
     collectedByUserId?: string;
+    patientRefCode?: string | null;
   },
-): Promise<{ specimenId: string; containerType: string; barcode: string; itemIds: string[] }[]> {
+): Promise<
+  { specimenId: string; containerType: string; barcode: string; labelCode: string | null; itemIds: string[] }[]
+> {
   const groups = new Map<string, string[]>();
   for (const item of params.items) {
     const key = containerKeyForItem(item);
@@ -55,8 +59,14 @@ export async function createSpecimensForOrder(
     ids.push(item.id);
     groups.set(key, ids);
   }
-  const out: { specimenId: string; containerType: string; barcode: string; itemIds: string[] }[] =
-    [];
+  const labelCode = patientRefCodeToLabelCode(params.patientRefCode);
+  const out: {
+    specimenId: string;
+    containerType: string;
+    barcode: string;
+    labelCode: string | null;
+    itemIds: string[];
+  }[] = [];
   for (const [containerType, itemIds] of groups) {
     const barcode = await issueBarcode(params.organizationId, tx);
     const specimen = await tx.labSpecimen.create({
@@ -64,6 +74,7 @@ export async function createSpecimensForOrder(
         organizationId: params.organizationId,
         labOrderId: params.labOrderId,
         barcode,
+        labelCode,
         containerType,
         status: "COLLECTED",
         collectedAt: new Date(),
@@ -74,7 +85,7 @@ export async function createSpecimensForOrder(
       where: { id: { in: itemIds }, organizationId: params.organizationId },
       data: { specimenId: specimen.id },
     });
-    out.push({ specimenId: specimen.id, containerType, barcode, itemIds });
+    out.push({ specimenId: specimen.id, containerType, barcode, labelCode, itemIds });
   }
   return out;
 }
@@ -89,7 +100,10 @@ export async function recollectSpecimen(params: {
   return prisma.$transaction(async (tx) => {
     const old = await tx.labSpecimen.findFirst({
       where: { id: params.specimenId, organizationId: params.organizationId },
-      include: { orderItems: { select: { id: true } } },
+      include: {
+        orderItems: { select: { id: true } },
+        labOrder: { include: { patientRef: { select: { refCode: true } } } },
+      },
     });
     if (!old) throw new Error("Specimen not found");
     await tx.labSpecimen.update({
@@ -97,11 +111,13 @@ export async function recollectSpecimen(params: {
       data: { status: "REJECTED", rejectReason: params.reason },
     });
     const barcode = await issueBarcode(params.organizationId, tx);
+    const labelCode = patientRefCodeToLabelCode(old.labOrder.patientRef?.refCode);
     const created = await tx.labSpecimen.create({
       data: {
         organizationId: params.organizationId,
         labOrderId: old.labOrderId,
         barcode,
+        labelCode,
         containerType: old.containerType,
         status: "COLLECTED",
         collectedAt: new Date(),
@@ -198,6 +214,7 @@ export async function collectLabOrderWithSpecimens(
       labOrderId: order.id,
       items: order.items,
       collectedByUserId: opts.userId,
+      patientRefCode: order.patientRef?.refCode ?? null,
     });
     await recordClinicAudit(
       { userId: opts.userId },
@@ -212,12 +229,14 @@ export async function collectLabOrderWithSpecimens(
   const specimens: {
     id: string;
     barcode: string;
+    labelCode: string | null;
     containerType: string;
     containerLabel: string;
     printJob?: { id: string; status: string };
   }[] = collected.created.map((row) => ({
     id: row.specimenId,
     barcode: row.barcode,
+    labelCode: row.labelCode,
     containerType: row.containerType,
     containerLabel: row.containerType,
   }));

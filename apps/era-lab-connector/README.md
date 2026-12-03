@@ -1,6 +1,6 @@
-# ERA Lab Connector 0.2.1
+# ERA Lab Connector 0.3.1
 
-Portable Windows app (Go + Wails v3) for laboratory analyzers: receive-only capture, lab tech UI (**Analizlər**), settings, tray.
+Portable Windows app (Go + Wails v3): receive lab analyzers, ERA lab orders UI, unmatched handling, tray.
 
 ## Build
 
@@ -8,44 +8,34 @@ Portable Windows app (Go + Wails v3) for laboratory analyzers: receive-only capt
 .\build.ps1
 ```
 
-`-Capture` is accepted as a no-op alias. The script:
+Generates bindings, frontend (`check-i18n` + `tsc`), `wails3 build`, `verify-exe`.
 
-1. Syncs embedded ERA catalog from Clinic seed JSON (read-only)
-2. Generates Wails bindings
-3. Builds frontend (`check-i18n` + `tsc`)
-4. Runs `wails3 build` (GUI subsystem, icon, version) — **no second `go build`**
-5. Runs `cmd/verify-exe` (Subsystem=GUI, version `0.2.1`, icon)
-6. Writes `bin\portable.flag`, examples, `.sha256`
+## PC package
 
-## Lab PC package
+From `bin\`: `era-lab-connector.exe`, `portable.flag`, `capture.yaml.example`, `settings.yaml.example`, `.sha256`.
 
-Copy from `bin\`:
+## Registration / approval (0.3.1)
 
-- `era-lab-connector.exe`
-- `portable.flag`
-- `capture.yaml.example` (keep existing lab `capture.yaml` if present)
-- `settings.yaml.example` → becomes `settings.yaml` on first run
+After staff login the connector calls `POST /api/lis/connectors/register` (installId + fingerprint). UI shows **waiting for admin approval**; machine channel only after `ACTIVE`. Manual 8-digit pairing code remains a fallback via admin «pairing code».
 
-## Modes
+## Mythic C2 control frames
 
-- **Receive-only / offline** by default (no ERA sync in 0.2.x)
-- Service PIN stored as bcrypt only (`servicePin: bcrypt:$2a$…`); pause requires in-window confirm
-- `--minimized` — start hidden (autostart)
-- Autostart: HKCU Run, **off** by default (Parametrlər → Ümumi)
+`CONNECT` / `STARTUP` single-line frames are stored as **control** packets (not unmatched, no patient ID). Result frames end at `END_RESULT;<decimal_crc>\r` with `ACK_RESULT;OK;\r` (15 bytes in fixtures). **TODO(verify):** whether Mythic expects ACK on control frames (`PDW` unit and ACK length on site hardware).
 
 ## UI
 
-- Lab: Analizlər, Uyğunsuz, Cihazlar, Parametrlər
-- Service mode: raw packets, diagnostics, export, test map, logs
-- Patient row shows `P-002683` until ERA directory sync (stub `PatientDirectory`)
+- **Analizlər** — ERA `GET /api/lab-orders` (filters, badges, order workflow modal).
+- **Uyğunsuz** — reason codes i18n, device listener name, reviewed flag, link to order.
+- **Parametrlər** — listeners (JSON camelCase), send modes, ID trial, connection.
+- **Servis** — export bundle (packets + diagnostics), queue, test map table, logs.
 
-## Core tests
+## Tests
 
 ```powershell
 go test ./internal/core/... -count=1
-go vet ./internal/core/...
+go vet ./internal/core/... ./internal/app/...
 ```
 
 ## UAT
 
-See `UAT-APP-V0.2.md` and earlier `UAT-CONNECTOR-FIXES.md`.
+See `UAT-APP-V0.3.1.md` (Russian checklist).

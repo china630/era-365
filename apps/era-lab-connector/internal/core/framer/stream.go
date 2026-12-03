@@ -5,7 +5,7 @@ type Frame struct {
 	Payload  []byte // payload without MLLP wrapper when Wrapped
 	Wire     []byte // bytes as on the wire (MLLP includes SB/EB/CR)
 	Complete bool
-	End      string // mllp|end_result|next_msh|idle|eof|max_size|datagram|ready
+	End      string // mllp|end_result|next_msh|idle|eof|max_size|datagram|ready|control
 	Wrapped  bool
 }
 

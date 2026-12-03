@@ -391,6 +391,45 @@ export const lisDeviceResultsResponseSchema = z.object({
 });
 export type LisDeviceResultsResponse = z.infer<typeof lisDeviceResultsResponseSchema>;
 
+/** v0.4 buffer ingest — all instrument/manual lines land in LabRawResult first. */
+export const lisRawResultLineSchema = z.object({
+  deviceCode: z.string().min(1).max(64),
+  deviceName: z.string().max(120).optional(),
+  valueRaw: z.string().min(1).max(500),
+  unitRaw: z.string().max(32).optional(),
+  refRaw: z.string().max(120).optional(),
+  deviceFlags: z.array(z.string()).optional(),
+  observedAt: z.string().datetime().optional(),
+  unitConverted: z.boolean().optional(),
+  analyteCode: z.string().max(64).optional(),
+});
+
+export const lisRawResultsRequestSchema = z.object({
+  source: z.enum(["INSTRUMENT", "MANUAL"]).default("INSTRUMENT"),
+  connectorId: z.string().optional(),
+  lisDeviceId: z.string().optional(),
+  deviceName: z.string().max(120).optional(),
+  vendor: z.string().max(64).optional(),
+  model: z.string().max(64).optional(),
+  firmware: z.string().max(64).optional(),
+  protocol: z.string().max(64).optional(),
+  patientIdRaw: z.string().max(128).optional(),
+  patientRefCode: z.string().max(64).optional(),
+  sampleKey: z.string().max(128).optional(),
+  labOrderId: z.string().optional(),
+  idempotencyKey: z.string().min(8).max(128).optional(),
+  receivedAt: z.string().datetime().optional(),
+  lines: z.array(lisRawResultLineSchema).min(1).max(500),
+});
+export type LisRawResultsRequest = z.infer<typeof lisRawResultsRequestSchema>;
+
+export const lisRawResultsResponseSchema = z.object({
+  accepted: z.number().int().nonnegative(),
+  duplicates: z.number().int().nonnegative(),
+  ids: z.array(z.string()).default([]),
+});
+export type LisRawResultsResponse = z.infer<typeof lisRawResultsResponseSchema>;
+
 export const lisUnmatchedSyncEventSchema = z.object({
   kind: z.string().min(1),
   old: z.string().optional(),

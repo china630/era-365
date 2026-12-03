@@ -56,6 +56,14 @@ type PacketMeta struct {
 	IDStatus       string        `json:"idStatus,omitempty"`
 	IDReason       string        `json:"idReason,omitempty"`
 	SampleRef      string        `json:"sampleRef,omitempty"`
+	// Kind: result|connect|startup|ready|cali|unknown (Mythic frames; empty for other devices).
+	Kind     string `json:"kind,omitempty"`
+	Reviewed bool   `json:"reviewed,omitempty"`
+}
+
+// IsControl reports a device service frame (connect/startup/unknown service kinds).
+func (m PacketMeta) IsControl() bool {
+	return m.IDReason == ReasonControl || m.Kind == "connect" || m.Kind == "startup"
 }
 
 type PacketStore struct {

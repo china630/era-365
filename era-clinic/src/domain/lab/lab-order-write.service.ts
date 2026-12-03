@@ -619,6 +619,16 @@ export async function createLabOrderWithItems(
     console.warn("[lab-order] fulfillOrderFromStorage after create failed", err);
   }
 
+  try {
+    const { enqueueDistribution } = await import("@/domain/lab/lab-distribution-enqueue.service");
+    await enqueueDistribution(requestOrganizationId(), {
+      patientRefId: params.patientRefId,
+      reason: "order_created",
+    });
+  } catch (err) {
+    console.warn("[lab-order] enqueueDistribution after create failed", err);
+  }
+
   return (
     (await prisma.labOrder.findUnique({
       where: { id: orderId },

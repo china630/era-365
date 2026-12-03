@@ -35,6 +35,13 @@ func Open(path string, key []byte) (*DB, error) {
 	return &DB{sql: db, cipher: cipher}, nil
 }
 
+func (d *DB) SQL() *sql.DB {
+	if d == nil {
+		return nil
+	}
+	return d.sql
+}
+
 func (d *DB) Close() error {
 	if d == nil || d.sql == nil {
 		return nil

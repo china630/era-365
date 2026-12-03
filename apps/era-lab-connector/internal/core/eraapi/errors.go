@@ -10,6 +10,7 @@ var (
 	ErrRevoked      = errors.New("revoked")
 	ErrForbidden    = errors.New("forbidden")
 	ErrNetwork      = errors.New("network")
+	ErrNotFound     = errors.New("not found")
 )
 
 // GateError carries server gate/validation text for display as-is.

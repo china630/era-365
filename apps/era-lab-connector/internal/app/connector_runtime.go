@@ -25,16 +25,32 @@ func (s *ConnectorService) StartRuntimeLoops() {
 	s.mu.Unlock()
 
 	_ = s.ensureStore()
-	s.tryRefreshSession(true)
+	if conn, err := s.secretsStore().LoadConnector(); err == nil {
+		s.setConnectorStatus(conn.Status, conn.StatusReason)
+	}
+	_ = s.secretsStore().ClearSession()
 	s.RefreshNetworkFlag()
+	if sess := s.sessionJWT(); sess != "" {
+		s.pollConnectorStatusOnce()
+	}
+	s.startConnectorPoll(ctx)
 	_ = s.RefreshEraConfig()
 
-	go s.loopEvery(ctx, 30*time.Second, func() { s.RefreshNetworkFlag() })
+	go s.loopEvery(ctx, 30*time.Second, func() {
+		prev := s.IsOffline()
+		s.RefreshNetworkFlag()
+		if prev && !s.IsOffline() {
+			s.onNetworkRestored()
+		}
+	})
+	go s.loopEvery(ctx, 60*time.Second, func() { s.ReprocessDeferredMatches() })
 	go s.loopEvery(ctx, 60*time.Minute, func() { s.tryRefreshSession(false) })
 	go s.loopEvery(ctx, 60*time.Second, func() { s.sendHeartbeat() })
 	go s.loopEvery(ctx, 5*time.Minute, func() { _ = s.RefreshEraConfig() })
 	go s.loopEvery(ctx, 6*time.Hour, func() { s.runUpdateCheck(false) })
 	go s.runUpdateCheck(false)
+	go s.loopEvery(ctx, time.Hour, func() { s.runUnmatchedMaintenance() })
+	s.runUnmatchedMaintenance()
 }
 
 func (s *ConnectorService) StopRuntimeLoops() {
@@ -74,8 +90,7 @@ func (s *ConnectorService) tryRefreshSession(forceIfSoon bool) {
 	if !forceIfSoon && until < 5*time.Minute {
 		return
 	}
-	if !forceIfSoon && until > 7*time.Hour {
-		// freshly issued; skip until next hour tick near expiry window
+	if !forceIfSoon && until > 3*time.Hour+30*time.Minute {
 		return
 	}
 	// Refresh when less than 60 min left, or forceIfSoon on startup with >5 min left.
@@ -97,7 +112,7 @@ func (s *ConnectorService) tryRefreshSession(forceIfSoon bool) {
 		slog.Warn("session refresh", "err", err)
 		return
 	}
-	exp := time.Now().UTC().Add(8 * time.Hour)
+	exp := time.Now().UTC().Add(4 * time.Hour)
 	if e := jwtExp(tok); !e.IsZero() {
 		exp = e
 	}

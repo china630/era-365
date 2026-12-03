@@ -108,10 +108,22 @@ export async function ingestLisResultSet(
     };
   }
 
-  const specimen = await prisma.labSpecimen.findFirst({
+  let specimen = await prisma.labSpecimen.findFirst({
     where: { organizationId, barcode },
     include: { labOrder: true },
   });
+
+  if (!specimen && /^\d{6}$/.test(barcode)) {
+    specimen = await prisma.labSpecimen.findFirst({
+      where: {
+        organizationId,
+        labelCode: barcode,
+        status: { not: "REJECTED" },
+      },
+      orderBy: { collectedAt: "desc" },
+      include: { labOrder: true },
+    });
+  }
 
   if (!specimen) {
     const row = await prisma.lisInboundResultSet.create({

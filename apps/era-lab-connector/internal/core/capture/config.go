@@ -10,19 +10,20 @@ import (
 )
 
 type ListenerConfig struct {
-	Name           string   `yaml:"name"`
-	Device         string   `yaml:"device"`
-	Transport      string   `yaml:"transport"`
-	Addr           string   `yaml:"addr"`
-	Allow          []string `yaml:"allow"`
-	Framer         string   `yaml:"framer"`
-	Ack            string   `yaml:"ack"`
-	AckFraming     string   `yaml:"ackFraming"`
-	Encoding       string   `yaml:"encoding"`
-	IdleMs         int      `yaml:"idleMs"`
-	MaxFrameBytes  int      `yaml:"maxFrameBytes"`
-	ConnIdleSec    int      `yaml:"connIdleSec"`
-	Driver         string   `yaml:"driver"`
+	Name           string   `yaml:"name" json:"name"`
+	Enabled        *bool    `yaml:"enabled,omitempty" json:"enabled,omitempty"`
+	Device         string   `yaml:"device" json:"device"`
+	Transport      string   `yaml:"transport" json:"transport"`
+	Addr           string   `yaml:"addr" json:"addr"`
+	Allow          []string `yaml:"allow" json:"allow"`
+	Framer         string   `yaml:"framer" json:"framer"`
+	Ack            string   `yaml:"ack" json:"ack"`
+	AckFraming     string   `yaml:"ackFraming" json:"ackFraming"`
+	Encoding       string   `yaml:"encoding" json:"encoding"`
+	IdleMs         int      `yaml:"idleMs" json:"idleMs"`
+	MaxFrameBytes  int      `yaml:"maxFrameBytes" json:"maxFrameBytes"`
+	ConnIdleSec    int      `yaml:"connIdleSec" json:"connIdleSec"`
+	Driver         string   `yaml:"driver" json:"driver"`
 	EraDeviceID    string   `yaml:"eraDeviceId,omitempty" json:"eraDeviceId,omitempty"`
 	LocalSendMode  string   `yaml:"localSendMode,omitempty" json:"localSendMode,omitempty"`
 	ServerSendMode string   `yaml:"serverSendMode,omitempty" json:"serverSendMode,omitempty"`
@@ -31,7 +32,7 @@ type ListenerConfig struct {
 }
 
 type Config struct {
-	Listeners []ListenerConfig `yaml:"listeners"`
+	Listeners []ListenerConfig `yaml:"listeners" json:"listeners"`
 }
 
 func Mythic18TCP() ListenerConfig {
@@ -44,15 +45,16 @@ func Mythic18TCP() ListenerConfig {
 }
 
 func DefaultConfig() Config {
+	disableUDP := false
 	cfg := Config{Listeners: []ListenerConfig{
 		{Name: "mindray-hl7", Device: "mindray", Transport: "tcp-server",
 			Addr: "0.0.0.0:7118", Allow: []string{"10.10.50.201", "127.0.0.1"}, Driver: "hl7-generic"},
 		{Name: "finecare-tcp", Device: "finecare", Transport: "tcp-server",
 			Addr: "0.0.0.0:8001", Allow: []string{"10.10.50.202", "127.0.0.1"}, Driver: "hl7-generic"},
 		{Name: "finecare-udp-8001", Device: "finecare", Transport: "udp-server",
-			Addr: "0.0.0.0:8001", Allow: []string{"10.10.50.202", "127.0.0.1"}, Driver: "raw-capture"},
+			Addr: "0.0.0.0:8001", Allow: []string{"10.10.50.202", "127.0.0.1"}, Driver: "raw-capture", Enabled: &disableUDP},
 		{Name: "finecare-udp-20035", Device: "finecare", Transport: "udp-server",
-			Addr: "0.0.0.0:20035", Allow: []string{"10.10.50.202", "127.0.0.1"}, Driver: "raw-capture"},
+			Addr: "0.0.0.0:20035", Allow: []string{"10.10.50.202", "127.0.0.1"}, Driver: "raw-capture", Enabled: &disableUDP},
 		{Name: "mythic-18-tcp", Device: "mythic", Transport: "tcp-server",
 			Addr: "0.0.0.0:8002", Allow: []string{"10.10.50.203", "127.0.0.1"}, Driver: "mythic-c2"},
 	}}
@@ -139,6 +141,39 @@ func ApplyDeviceDefaults(l ListenerConfig) ListenerConfig {
 	return l
 }
 
+func ListenerEnabled(l ListenerConfig) bool {
+	if l.Enabled != nil {
+		return *l.Enabled
+	}
+	return !strings.EqualFold(l.Transport, "udp-server")
+}
+
+// MigrateUDPListeners disables Finecare UDP listeners that never received traffic.
+func MigrateUDPListeners(cfg Config, packetMetas []PacketMeta) (Config, bool) {
+	hadTraffic := map[string]bool{}
+	for _, m := range packetMetas {
+		if m.Listener != "" {
+			hadTraffic[m.Listener] = true
+		}
+	}
+	changed := false
+	for i := range cfg.Listeners {
+		l := &cfg.Listeners[i]
+		if !strings.EqualFold(l.Transport, "udp-server") {
+			continue
+		}
+		if l.Enabled != nil {
+			continue
+		}
+		dis := hadTraffic[l.Name]
+		l.Enabled = &dis
+		if !dis {
+			changed = true
+		}
+	}
+	return cfg, changed
+}
+
 func LoadConfig(path string) (Config, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
@@ -151,7 +186,15 @@ func LoadConfig(path string) (Config, error) {
 	if len(c.Listeners) == 0 {
 		return Config{}, fmt.Errorf("capture.yaml: no listeners")
 	}
-	return EnsurePilotListeners(c), nil
+	c = EnsurePilotListeners(c)
+	for i := range c.Listeners {
+		l := &c.Listeners[i]
+		if l.Enabled == nil && strings.EqualFold(l.Transport, "udp-server") {
+			off := false
+			l.Enabled = &off
+		}
+	}
+	return c, nil
 }
 
 func EnsurePilotListeners(c Config) Config {

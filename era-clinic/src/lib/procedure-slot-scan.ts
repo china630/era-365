@@ -84,6 +84,8 @@ export type ScanAllocation = {
   endsAt: Date;
   procedureOrderId: string;
   resourceGapMinutes: number;
+  /** When set, SOFT type-load counts only same procedure type (matches roster reseat). */
+  procedureTypeId?: string | null;
 };
 
 export type ScanPatientSlot = {
@@ -317,6 +319,28 @@ function staffBusy(
   return count;
 }
 
+/**
+ * SOFT type-load (in-pass + seed): seats of this procedure type only.
+ * Matches planRosterStaffReassignment — Kişi/Qadın piles must not starve 4-chamber.
+ */
+function staffTypeLoad(
+  allocs: ScanAllocation[],
+  practitionerId: string,
+  procedureTypeId: string | null | undefined,
+  excludeOrderId: string,
+): number {
+  let count = 0;
+  for (const row of allocs) {
+    if (row.role !== "STAFF" || row.practitionerId !== practitionerId) continue;
+    if (row.procedureOrderId === excludeOrderId) continue;
+    if (procedureTypeId) {
+      if (!row.procedureTypeId || row.procedureTypeId !== procedureTypeId) continue;
+    }
+    count++;
+  }
+  return count;
+}
+
 function resourceUsed(
   allocs: ScanAllocation[],
   resourceId: string,
@@ -450,6 +474,7 @@ function pickStaffAndResource(
   byResource?: Map<string, ScanAllocation[]>,
   /** LOCATION id → owner practitioner id (posted/preferred homes for this procedure×day). */
   homeOwnerByCabin?: Map<string, string>,
+  procedureTypeId?: string | null,
 ): { staff: ScanStaff; resource: ScanResource } | null {
   const rowsFor = (personId: string) => byStaff?.get(personId) ?? allocs;
   if (people.length === 0 || cabinCandidates.length === 0) return null;
@@ -473,14 +498,18 @@ function pickStaffAndResource(
   if (mode === "SOFT") {
     let best: { staff: ScanStaff; resource: ScanResource } | null = null;
     let bestBusy = Number.POSITIVE_INFINITY;
+    let bestType = Number.POSITIVE_INFINITY;
     for (const person of people) {
       const resource = tryPerson(person);
       if (!resource) continue;
-      const busy = staffBusy(rowsFor(person.id), person.id, startsAt, endsAt, orderId);
-      if (busy < bestBusy) {
+      const rows = rowsFor(person.id);
+      const busy = staffBusy(rows, person.id, startsAt, endsAt, orderId);
+      const typeLoad = staffTypeLoad(rows, person.id, procedureTypeId, orderId);
+      // Type-load first (shared SOFT pools), then concurrent overlap.
+      if (typeLoad < bestType || (typeLoad === bestType && busy < bestBusy)) {
         best = { staff: person, resource };
         bestBusy = busy;
-        if (busy === 0) break;
+        bestType = typeLoad;
       }
     }
     return best;
@@ -722,6 +751,7 @@ export function evaluateCandidateSlot(
     input.allocationsByStaff,
     input.allocationsByResource,
     homeOwnerByCabin,
+    order.procedureTypeId,
   );
   if (!paired) {
     const anyStaffFree = pool.some((person) => {
@@ -1281,6 +1311,7 @@ export function scanProcedureSlots(input: {
         endsAt: slotEnd,
         procedureOrderId: order.id,
         resourceGapMinutes: order.resourceGapMinutes,
+        procedureTypeId: order.procedureTypeId,
       };
       const staffRow: ScanAllocation = {
         role: "STAFF",
@@ -1290,6 +1321,7 @@ export function scanProcedureSlots(input: {
         endsAt: slotEnd,
         procedureOrderId: order.id,
         resourceGapMinutes: 0,
+        procedureTypeId: order.procedureTypeId,
       };
       input.allocations.push(cabinRow, staffRow);
       occupancy.add(cabinRow);

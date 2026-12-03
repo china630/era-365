@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { MsgKey } from '../i18n';
 import { ConnectorService } from '../api';
+import { Button } from '../ui/Button';
+import { Checkbox } from '../ui/Checkbox';
 
 type Props = {
   tr: (k: MsgKey) => string;
@@ -25,7 +27,7 @@ export function UpdateConfirmModal({ tr, version, open, onClose, onApplied }: Pr
     let alive = true;
     const tick = async () => {
       try {
-        const st = await ConnectorService.GetUpdateConfirmStatus();
+        const st = await (ConnectorService as any).GetUpdateConfirmStatus?.();
         if (alive) setStatus(st);
       } catch {
         /* ignore */
@@ -60,10 +62,7 @@ export function UpdateConfirmModal({ tr, version, open, onClose, onApplied }: Pr
           {tr('queueCount')}: {status?.queueDepth ?? 0}
         </p>
         {devicesBusy ? <p className="warn">{tr('updateDeviceBusy')}</p> : null}
-        <label className="chk">
-          <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} />
-          {tr('updateAck')}
-        </label>
+        <Checkbox label={tr('updateAck')} checked={ack} onCheckedChange={setAck} />
         {status?.hasPin ? (
           <label>
             {tr('pinPrompt')}
@@ -72,16 +71,16 @@ export function UpdateConfirmModal({ tr, version, open, onClose, onApplied }: Pr
         ) : null}
         {err ? <p className="warn">{err}</p> : null}
         <div className="row">
-          <button type="button" onClick={onClose}>
+          <Button type="button" onClick={onClose}>
             {tr('cancel')}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             disabled={!canApply}
             onClick={() => {
               setBusy(true);
               setErr('');
-              void ConnectorService.ApplyUpdate(pin)
+              void (ConnectorService as any).ApplyUpdate?.(pin)
                 .then((r) => {
                   if (!(r as any)?.ok) {
                     setErr((r as any)?.code || (r as any)?.message || 'failed');
@@ -97,7 +96,7 @@ export function UpdateConfirmModal({ tr, version, open, onClose, onApplied }: Pr
             }}
           >
             {tr('updateApply')} v{version}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

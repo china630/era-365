@@ -30,6 +30,8 @@ export interface PacketDetail {
 
 export interface QueueSummary {
     "pending": number;
+    "delivered": number;
+    "attention": number;
 }
 
 export interface SaveSettingsResult {
@@ -55,6 +57,10 @@ export interface SessionInfo {
     "paired": boolean;
     "labName": string;
     "connectorId": string;
+    "connectorStatus": string;
+    "connectorStatusReason": string;
+    "connectorHostname": string;
+    "awaitingApproval": boolean;
     "offline": boolean;
     "apiUrl": string;
     "expUnix": number;
@@ -64,4 +70,41 @@ export interface StreamItem {
     "barcode": string;
     "state": string;
     "kind": string;
+}
+
+export interface UnmatchedArchivePage {
+    "items": capture$0.UnmatchedRow[] | null;
+    "total": number;
+}
+
+export interface UnmatchedSummary {
+    "open": number;
+    "openHighlighted": number;
+    "oldestOpenAt"?: string;
+}
+
+export interface UpdateBannerDTO {
+    "visible": boolean;
+    "version": string;
+    "mandatory": boolean;
+    "notesAz": string;
+    "notesRu": string;
+    "notesEn": string;
+    "status": string;
+    "dot": boolean;
+    "error"?: string;
+}
+
+export interface UpdateConfirmDTO {
+    "devicesBusy": boolean;
+    "queueDepth": number;
+    "devices": UpdateDeviceRow[] | null;
+    "hasPin": boolean;
+}
+
+export interface UpdateDeviceRow {
+    "name": string;
+    "status": string;
+    "secondsAgo": number;
+    "busy": boolean;
 }

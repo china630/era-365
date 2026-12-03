@@ -42,7 +42,7 @@ export class LabOrdersIdCollectController {
     }
 
     const body = typeof httpReq.body === "object" && httpReq.body != null ? httpReq.body : {};
-    const print = (body as { print?: boolean }).print !== false;
+    const print = (body as { print?: boolean }).print === true;
     const collected = await collectLabOrderWithSpecimens(id, {
       userId: session.userId,
       print,

@@ -35,12 +35,15 @@ export function isValidSpecimenBarcode(barcode: string): boolean {
 
 export function normalizeBarcodeCandidate(barcode?: string, deviceSampleId?: string): string | null {
   const primary = (barcode ?? "").replace(/\D/g, "");
+  if (primary.length === 6 && /^\d{6}$/.test(primary)) return primary;
   if (primary.length === 10 && isValidSpecimenBarcode(primary)) return primary;
   const fallback = (deviceSampleId ?? "").replace(/\D/g, "");
+  if (fallback.length === 6 && /^\d{6}$/.test(fallback)) return fallback;
   if (fallback.length === 9) {
     const withCheck = luhnCheckDigit(fallback);
     if (isValidSpecimenBarcode(withCheck)) return withCheck;
   }
   if (fallback.length === 10 && isValidSpecimenBarcode(fallback)) return fallback;
-  return primary.length === 10 ? primary : null;
+  if (primary.length === 10) return primary;
+  return null;
 }

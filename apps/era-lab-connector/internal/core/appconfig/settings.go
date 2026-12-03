@@ -21,8 +21,12 @@ import (
 type ERASettings struct {
 	Enabled bool   `yaml:"enabled" json:"enabled"`
 	APIURL  string `yaml:"apiUrl" json:"apiUrl"`
-	OrgNo   string `yaml:"orgNo" json:"orgNo"`
-	Login   string `yaml:"login" json:"login"`
+	// CachedAPIURL: last good clinic base URL (no secrets).
+	CachedAPIURL string `yaml:"cachedApiUrl,omitempty" json:"cachedApiUrl,omitempty"`
+	// ControlPlaneURL: orchestrator base for launch-url resolution (optional).
+	ControlPlaneURL string `yaml:"controlPlaneUrl,omitempty" json:"controlPlaneUrl,omitempty"`
+	OrgNo           string `yaml:"orgNo" json:"orgNo"`
+	Login           string `yaml:"login" json:"login"`
 	// ExactMatchOnly: auto-send only when order match is unambiguous (default true).
 	ExactMatchOnly bool `yaml:"exactMatchOnly" json:"exactMatchOnly"`
 }
@@ -73,7 +77,6 @@ func DefaultSettings() Settings {
 		Autostart: true,
 		ERA: ERASettings{
 			Enabled:        false,
-			APIURL:         "https://clinic.era-365.online",
 			ExactMatchOnly: true,
 		},
 		IDRule:       IDRule{Digits: 6, AcceptPrefix: true},

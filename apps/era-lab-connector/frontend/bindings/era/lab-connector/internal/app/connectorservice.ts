@@ -25,12 +25,24 @@ import * as capture$0 from "../core/capture/models.js";
 // @ts-ignore: Unused imports
 import * as $models from "./models.js";
 
+export function APIBaseOrError(): $CancellablePromise<[string, string]> {
+    return $Call.ByID(2083773189);
+}
+
 export function AppName(): $CancellablePromise<string> {
     return $Call.ByID(3989103861);
 }
 
 export function ApplyListeners(): $CancellablePromise<capture$0.ApplyResult> {
     return $Call.ByID(1691198390);
+}
+
+export function ApplyUpdate(pin: string): $CancellablePromise<$models.ActionResult> {
+    return $Call.ByID(3767317476, pin);
+}
+
+export function AssignID(itemID: string, rawPID: string): $CancellablePromise<$models.ActionResult> {
+    return $Call.ByID(601136583, itemID, rawPID);
 }
 
 export function BindDevice(listenerName: string, eraDeviceID: string): $CancellablePromise<$models.ActionResult> {
@@ -44,8 +56,16 @@ export function ChangeServicePIN(current: string, next: string, repeat: string):
     return $Call.ByID(575296977, current, next, repeat);
 }
 
+export function CheckForUpdates(): $CancellablePromise<$models.ActionResult> {
+    return $Call.ByID(690150406);
+}
+
 export function ClearOrgPref(): $CancellablePromise<$models.ActionResult> {
     return $Call.ByID(1106149495);
+}
+
+export function CloseUnmatched(itemID: string, reason: string, comment: string): $CancellablePromise<$models.ActionResult> {
+    return $Call.ByID(2953392822, itemID, reason, comment);
 }
 
 export function CollectOrder(id: string): $CancellablePromise<$models.ActionResult> {
@@ -54,6 +74,21 @@ export function CollectOrder(id: string): $CancellablePromise<$models.ActionResu
 
 export function CompleteOrder(id: string): $CancellablePromise<$models.ActionResult> {
     return $Call.ByID(2298326776, id);
+}
+
+export function ConnectorAwaitingApproval(): $CancellablePromise<boolean> {
+    return $Call.ByID(4013731891);
+}
+
+/**
+ * ConnectorCanSend returns true when the desktop connector is ACTIVE for ERA auto/machine send.
+ */
+export function ConnectorCanSend(): $CancellablePromise<boolean> {
+    return $Call.ByID(1088591162);
+}
+
+export function ConnectorCaptureOnly(): $CancellablePromise<boolean> {
+    return $Call.ByID(1959207206);
 }
 
 export function CreateLab(name: string): $CancellablePromise<$models.ActionResult> {
@@ -74,6 +109,21 @@ export function DeleteQueueItem(id: string): $CancellablePromise<$models.ActionR
 
 export function DeleteQueueItemWithPIN(id: string, pin: string): $CancellablePromise<$models.ActionResult> {
     return $Call.ByID(1698219183, id, pin);
+}
+
+export function DeleteTestMapRule(device: string, match: string, code: string): $CancellablePromise<$models.ActionResult> {
+    return $Call.ByID(313325756, device, match, code);
+}
+
+export function DismissUpdateBanner(): $CancellablePromise<$models.ActionResult> {
+    return $Call.ByID(2333090278);
+}
+
+/**
+ * EffectiveCaptureInfo returns the path and whether the on-disk capture.yaml exists (Parametrlər diagnostics).
+ */
+export function EffectiveCaptureInfo(): $CancellablePromise<{ [_ in string]?: any } | null> {
+    return $Call.ByID(2703768110);
 }
 
 export function EffectiveSendModeForListener(name: string): $CancellablePromise<string> {
@@ -124,6 +174,26 @@ export function GetStatusSummary(): $CancellablePromise<capture$0.StatusSummary>
     return $Call.ByID(3285650449);
 }
 
+export function GetUpdateBanner(): $CancellablePromise<$models.UpdateBannerDTO> {
+    return $Call.ByID(2590508802);
+}
+
+export function GetUpdateConfirmStatus(): $CancellablePromise<$models.UpdateConfirmDTO> {
+    return $Call.ByID(19851086);
+}
+
+export function GetUpdateToastJSON(): $CancellablePromise<json$0.RawMessage> {
+    return $Call.ByID(793635305);
+}
+
+export function HandlePostUpdate(fromVersion: string): $CancellablePromise<void> {
+    return $Call.ByID(1932362774, fromVersion);
+}
+
+export function HandleRolledBack(): $CancellablePromise<void> {
+    return $Call.ByID(3885017432);
+}
+
 export function HasMachinePair(): $CancellablePromise<boolean> {
     return $Call.ByID(1460542210);
 }
@@ -155,6 +225,10 @@ export function IsPaused(): $CancellablePromise<boolean> {
     return $Call.ByID(3993799865);
 }
 
+export function ListArchive(query: string, autoOnly: boolean): $CancellablePromise<$models.UnmatchedArchivePage> {
+    return $Call.ByID(138804275, query, autoOnly);
+}
+
 export function ListAuditFilteredJSON(dateFrom: string, user: string, orderID: string): $CancellablePromise<json$0.RawMessage> {
     return $Call.ByID(3977773387, dateFrom, user, orderID);
 }
@@ -165,6 +239,17 @@ export function ListAuditJSON(): $CancellablePromise<json$0.RawMessage> {
 
 export function ListDevices(): $CancellablePromise<capture$0.DeviceStatus[] | null> {
     return $Call.ByID(2878282102);
+}
+
+/**
+ * ListDiagnosticCatalogJSON returns analyte/service codes from the embedded ERA lab catalog (Kod təyin et).
+ */
+export function ListDiagnosticCatalogJSON(): $CancellablePromise<json$0.RawMessage> {
+    return $Call.ByID(639188453);
+}
+
+export function ListDiagnosticJournalJSON(): $CancellablePromise<json$0.RawMessage> {
+    return $Call.ByID(331196141);
 }
 
 export function ListLabOrdersJSON(filterJSON: string): $CancellablePromise<json$0.RawMessage> {
@@ -195,6 +280,10 @@ export function ListStream(): $CancellablePromise<$models.StreamItem[] | null> {
     return $Call.ByID(2873181699);
 }
 
+export function ListTestMapRulesJSON(): $CancellablePromise<json$0.RawMessage> {
+    return $Call.ByID(123934384);
+}
+
 export function ListUnmappedTests(): $CancellablePromise<capture$0.ResultLine[] | null> {
     return $Call.ByID(623400816);
 }
@@ -203,9 +292,6 @@ export function ListUnmatched(): $CancellablePromise<capture$0.UnmatchedPage> {
     return $Call.ByID(3530848492);
 }
 
-/**
- * LocalDeviceLinesJSON returns local capture lines for a patient P-code (or 6 digits).
- */
 export function LocalDeviceLinesJSON(patientRef: string): $CancellablePromise<json$0.RawMessage> {
     return $Call.ByID(3808984557, patientRef);
 }
@@ -225,8 +311,18 @@ export function MarkListenerOverride(name: string): $CancellablePromise<$models.
     return $Call.ByID(2338765762, name);
 }
 
-export function MarkReviewed(packetID: string, reviewed: boolean): $CancellablePromise<void> {
+/**
+ * MarkReviewed flags a packet or HELD outbox row. Prefer MarkReviewedKind.
+ */
+export function MarkReviewed(packetID: string, reviewed: boolean): $CancellablePromise<$models.ActionResult> {
     return $Call.ByID(484756799, packetID, reviewed);
+}
+
+/**
+ * MarkReviewedKind stores reviewed under kind "packet" | "outbox" (or "auto" to detect).
+ */
+export function MarkReviewedKind(kind: string, id: string, reviewed: boolean): $CancellablePromise<$models.ActionResult> {
+    return $Call.ByID(940700949, kind, id, reviewed);
 }
 
 export function NormalizeIDTrial(raw: string): $CancellablePromise<{ [_ in string]?: string } | null> {
@@ -239,6 +335,13 @@ export function OpenFolder(kind: string): $CancellablePromise<void> {
 
 export function PairWithCode(pairingCode: string): $CancellablePromise<$models.ActionResult> {
     return $Call.ByID(3814795634, pairingCode);
+}
+
+/**
+ * LocalDeviceLinesJSON returns local capture lines for a patient P-code (or 6 digits).
+ */
+export function PatientBoardJSON(patientRef: string): $CancellablePromise<json$0.RawMessage> {
+    return $Call.ByID(947474846, patientRef);
 }
 
 /**
@@ -272,6 +375,10 @@ export function Quit(): $CancellablePromise<void> {
     return $Call.ByID(2986582156);
 }
 
+export function RefreshAPIURL(): $CancellablePromise<$models.ActionResult> {
+    return $Call.ByID(2334577691);
+}
+
 export function RefreshEraConfig(): $CancellablePromise<$models.ActionResult> {
     return $Call.ByID(915391646);
 }
@@ -292,10 +399,21 @@ export function ReissueLabPairing(connectorID: string): $CancellablePromise<json
 }
 
 /**
+ * RematchAfterCodeMap re-extracts results and re-runs match pipeline for packets with unknown tests.
+ */
+export function RematchAfterCodeMap(): $CancellablePromise<void> {
+    return $Call.ByID(3795444652);
+}
+
+/**
  * RemoveServicePIN clears the PIN after verifying the current one.
  */
 export function RemoveServicePIN(current: string): $CancellablePromise<$models.PINActionResult> {
     return $Call.ByID(233976681, current);
+}
+
+export function ReprocessDeferredMatches(): $CancellablePromise<void> {
+    return $Call.ByID(3482221749);
 }
 
 /**
@@ -318,6 +436,10 @@ export function ResolvePauseConfirm(confirmed: boolean): $CancellablePromise<voi
  */
 export function RestartApp(): $CancellablePromise<void> {
     return $Call.ByID(1950003417);
+}
+
+export function RestoreUnmatched(itemID: string): $CancellablePromise<$models.ActionResult> {
+    return $Call.ByID(3622075156, itemID);
 }
 
 export function ResumeReceiving(): $CancellablePromise<void> {
@@ -403,12 +525,38 @@ export function StopRuntimeLoops(): $CancellablePromise<void> {
     return $Call.ByID(1429517680);
 }
 
+/**
+ * SyncPendingCodeMaps posts locally queued code-map rows after ACTIVE (+ device available).
+ */
+export function SyncPendingCodeMaps(): $CancellablePromise<void> {
+    return $Call.ByID(840332353);
+}
+
 export function TailLog(maxBytes: number): $CancellablePromise<string> {
     return $Call.ByID(1891138597, maxBytes);
 }
 
+export function Unbind(itemID: string): $CancellablePromise<$models.ActionResult> {
+    return $Call.ByID(2304103355, itemID);
+}
+
+export function UnmatchedSummary(): $CancellablePromise<$models.UnmatchedSummary> {
+    return $Call.ByID(1872713388);
+}
+
 export function Unpair(revokeRemote: boolean): $CancellablePromise<$models.ActionResult> {
     return $Call.ByID(1004237000, revokeRemote);
+}
+
+export function UpdateStatusForHeartbeat(): $CancellablePromise<string> {
+    return $Call.ByID(1842352225);
+}
+
+/**
+ * UpsertCodeMapRule always persists locally first; posts to ERA when ACTIVE.
+ */
+export function UpsertCodeMapRule(deviceName: string, deviceCode: string, analyteCode: string, serviceCode: string, unitFactor: number | null): $CancellablePromise<$models.ActionResult> {
+    return $Call.ByID(4282652087, deviceName, deviceCode, analyteCode, serviceCode, unitFactor);
 }
 
 export function VerifyAuditChain(): $CancellablePromise<$models.ActionResult> {

@@ -19,6 +19,7 @@ import (
 	"era/lab-connector/internal/core/rules"
 	"era/lab-connector/internal/core/servicepin"
 	"era/lab-connector/internal/core/store"
+	"era/lab-connector/internal/core/unmatched"
 )
 
 // ConnectorService exposes core status to the Wails UI.
@@ -51,6 +52,11 @@ type ConnectorService struct {
 	workerCancel  context.CancelFunc
 	loopsCancel   context.CancelFunc
 	appliedCfgVer string
+	umPolicyStore *unmatched.PolicyStore
+
+	connectorStatus       string
+	connectorStatusReason string
+	attentionPulse        time.Time // last HELD/FAILED pulse for tray badge
 }
 
 type Options struct {
@@ -150,12 +156,7 @@ func (s *ConnectorService) SetLanguage(lang string) bool {
 }
 
 func (s *ConnectorService) IsPaired() bool {
-	if s.HasMachinePair() {
-		return true
-	}
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	return s.paired
+	return s.ConnectorCanSend()
 }
 
 func (s *ConnectorService) SetPaired(paired bool) {
@@ -249,6 +250,9 @@ func (s *ConnectorService) StartCapture() error {
 	})
 	eng.SetOnPacket(func() {
 		s.reindexLatest()
+	})
+	eng.SetOnControl(func(meta capture.PacketMeta) {
+		s.recordControlJournal(meta)
 	})
 	ctx, cancel := context.WithCancel(context.Background())
 	if err := eng.Start(ctx); err != nil {
@@ -375,11 +379,7 @@ func (s *ConnectorService) SavePacketNotes(id, sampleID, patientID, testName, sc
 }
 
 func (s *ConnectorService) ExportCapture() (string, error) {
-	e := s.eng()
-	if e == nil {
-		return "", os.ErrInvalid
-	}
-	return e.ExportAll()
+	return s.exportCaptureDir()
 }
 
 func loadOrCreateLocalKey(path string) ([]byte, error) {

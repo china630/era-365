@@ -10,7 +10,7 @@ export interface ApplyResult {
 }
 
 export interface Config {
-    "Listeners": ListenerConfig[] | null;
+    "listeners": ListenerConfig[] | null;
 }
 
 export interface DeviceStatus {
@@ -23,6 +23,8 @@ export interface DeviceStatus {
     "packetCount": number;
     "dupCount": number;
     "lastPacketAt": string;
+    "lastControlAt"?: string;
+    "lastControlKind"?: string;
     "lastError": string;
     "secondsAgo": number;
     "clockOffsetSec"?: number | null;
@@ -36,19 +38,20 @@ export interface HL7Field {
 }
 
 export interface ListenerConfig {
-    "Name": string;
-    "Device": string;
-    "Transport": string;
-    "Addr": string;
-    "Allow": string[] | null;
-    "Framer": string;
-    "Ack": string;
-    "AckFraming": string;
-    "Encoding": string;
-    "IdleMs": number;
-    "MaxFrameBytes": number;
-    "ConnIdleSec": number;
-    "Driver": string;
+    "name": string;
+    "enabled"?: boolean | null;
+    "device": string;
+    "transport": string;
+    "addr": string;
+    "allow": string[] | null;
+    "framer": string;
+    "ack": string;
+    "ackFraming": string;
+    "encoding": string;
+    "idleMs": number;
+    "maxFrameBytes": number;
+    "connIdleSec": number;
+    "driver": string;
     "eraDeviceId"?: string;
     "localSendMode"?: string;
     "serverSendMode"?: string;
@@ -104,6 +107,12 @@ export interface PacketMeta {
     "idStatus"?: string;
     "idReason"?: string;
     "sampleRef"?: string;
+
+    /**
+     * Kind: result|connect|startup|ready|cali|unknown (Mythic frames; empty for other devices).
+     */
+    "kind"?: string;
+    "reviewed"?: boolean;
 }
 
 export interface PacketPeek {
@@ -123,6 +132,7 @@ export interface PanelDetail {
     "lines": ResultLine[] | null;
     "receivedAt": string;
     "devices": string[] | null;
+    "hasRepeat": boolean;
 }
 
 export interface PanelRow {
@@ -192,6 +202,12 @@ export interface ResultLine {
     "rawCode"?: string;
     "value": string;
     "units"?: string;
+
+    /**
+     * DeviceValue/DeviceUnits are the raw instrument reading before unitFactor conversion (UI tooltip).
+     */
+    "deviceValue"?: string;
+    "deviceUnits"?: string;
     "normText"?: string;
     "normSource"?: string;
     "flag"?: string;
@@ -205,6 +221,9 @@ export interface ResultLine {
     "deviceTime"?: string;
     "reviewed"?: boolean;
     "catalogMissing"?: boolean;
+    "manualOnly"?: boolean;
+    "sampleRef"?: string;
+    "seq"?: string;
 }
 
 export interface StatusSummary {
@@ -224,16 +243,30 @@ export interface UnmatchedPage {
 }
 
 export interface UnmatchedRow {
+    "itemId"?: string;
     "packetId": string;
     "receivedAt": string;
     "device": string;
 
     /**
-     * no_id|bad_format|unknown_test
+     * no_id|bad_format|unknown_test|…
      */
     "reason": string;
     "patientRaw": string;
+    "pidCurrent"?: string;
     "rawName"?: string;
     "count": number;
+    "sentCount"?: number;
+    "remainingCount"?: number;
     "reviewed": boolean;
+
+    /**
+     * packet|outbox|store
+     */
+    "itemKind"?: string;
+    "status"?: string;
+    "closeReason"?: string;
+    "autoArchived"?: boolean;
+    "deliveredEra"?: boolean;
+    "highlighted"?: boolean;
 }

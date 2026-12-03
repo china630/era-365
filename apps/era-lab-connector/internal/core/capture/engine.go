@@ -24,19 +24,21 @@ import (
 )
 
 type DeviceStatus struct {
-	Name           string `json:"name"`
-	Device         string `json:"device"`
-	Transport      string `json:"transport"`
-	Driver         string `json:"driver"`
-	Addr           string `json:"addr"`
-	Status         string `json:"status"`
-	PacketCount    int    `json:"packetCount"`
-	DupCount       int    `json:"dupCount"`
-	LastPacketAt   string `json:"lastPacketAt"`
-	LastError      string `json:"lastError"`
-	SecondsAgo     int    `json:"secondsAgo"`
-	ClockOffsetSec *int64 `json:"clockOffsetSec,omitempty"`
-	ClockSuspect   bool   `json:"clockSuspect,omitempty"`
+	Name            string `json:"name"`
+	Device          string `json:"device"`
+	Transport       string `json:"transport"`
+	Driver          string `json:"driver"`
+	Addr            string `json:"addr"`
+	Status          string `json:"status"`
+	PacketCount     int    `json:"packetCount"`
+	DupCount        int    `json:"dupCount"`
+	LastPacketAt    string `json:"lastPacketAt"`
+	LastControlAt   string `json:"lastControlAt,omitempty"`
+	LastControlKind string `json:"lastControlKind,omitempty"`
+	LastError       string `json:"lastError"`
+	SecondsAgo      int    `json:"secondsAgo"`
+	ClockOffsetSec  *int64 `json:"clockOffsetSec,omitempty"`
+	ClockSuspect    bool   `json:"clockSuspect,omitempty"`
 }
 
 type Engine struct {
@@ -54,6 +56,7 @@ type Engine struct {
 	dups      *dupIndex
 	onPacket  func()
 	onResult  func(meta PacketMeta, wire []byte)
+	onControl func(meta PacketMeta)
 }
 
 func NewEngine(cfg Config, packetDir, exportDir string, cipher *store.Cipher) (*Engine, error) {
@@ -89,6 +92,12 @@ func (e *Engine) SetOnResult(fn func(meta PacketMeta, wire []byte)) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	e.onResult = fn
+}
+
+func (e *Engine) SetOnControl(fn func(meta PacketMeta)) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.onControl = fn
 }
 
 func (e *Engine) Packets() *PacketStore { return e.packets }
@@ -210,6 +219,11 @@ func (e *Engine) onFrame(l ListenerConfig, remote, remotePort, connID string, re
 	meta.IDStatus = string(ident.Status)
 	meta.IDReason = ident.Reason
 	meta.SampleRef = ident.SampleRef
+	meta.Kind = ident.Kind
+	if meta.IsControl() {
+		// Service frames (CONNECT/STARTUP) are complete single lines, not cut-off RESULTs.
+		meta.Truncated = !fr.Complete
+	}
 
 	fillClock(&meta, l.Device, payload, now)
 
@@ -242,17 +256,32 @@ func (e *Engine) onFrame(l ListenerConfig, remote, remotePort, connID string, re
 		st.Status = "connected"
 		st.ClockOffsetSec = meta.ClockOffsetSec
 		st.ClockSuspect = meta.ClockSuspect
+		if meta.IsControl() {
+			st.LastControlAt = meta.ReceivedAt
+			st.LastControlKind = meta.Kind
+		}
 	}
 	cb := e.onPacket
 	rb := e.onResult
 	e.mu.Unlock()
-	if rb != nil {
+	// Control frames are diagnostics only — do not feed the result pipeline.
+	if meta.IsControl() {
+		oc := e.onControl
+		if oc != nil {
+			oc(meta)
+		}
+	} else if rb != nil {
 		rb(meta, wire)
 	}
 	if cb != nil {
 		cb()
 	}
 
+	// Prompt §3: do not ACK RESULT frames that fail CRC (device may retransmit — TODO(verify)).
+	if strings.EqualFold(meta.CRC, "crc_bad") {
+		e.logger.Warn("skip ack: crc_bad", "listener", l.Name, "packet", meta.ID, "detail", meta.CRCDetail)
+		return
+	}
 	ackBytes, ackKind, ackFraming := e.buildAck(l, fr, payload)
 	if len(ackBytes) == 0 {
 		return

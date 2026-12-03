@@ -4,7 +4,15 @@
 **Not readiness:** for sell/show/UI use [`Clinic-Product-Readiness-Matrix.md`](./Clinic-Product-Readiness-Matrix.md)  
 **Coverage facts:** [`COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md)
 
+**Closeout (2026-12-04 CLI-23 LIS v0.4 second-pass):** No new Scaffold ✅. CLI-23 stays **API**/SCREEN/External residual (staff raw-results `valueRaw` mapper; board ref normalize; ADR/module-map sync — `UAT-APP-V0.4.md` field UAT still open — not Scaffold ✅). AC-CLI-LAB stays ✅ ops-only. Gate/Pilot unchanged. `clinic.yaml` untouched. Needs clinic image + agent rebuild. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-03 CLI-23 LIS v0.4 buffer/distributor + connector 0.4.0):** No new Scaffold ✅. CLI-23 stays **API**/SCREEN/External residual (`LabRawResult` buffer + distributor; raw-results contract; glossary/decimals; `/lis/*` nav; labelCode; migrator/runbook; agent `0.4.0` — `UAT-APP-V0.4.md` field UAT still open — not Scaffold ✅). AC-CLI-LAB stays ✅ ops-only. Gate/Pilot unchanged. `clinic.yaml` untouched. Needs migrate `20261204*` + clinic image + agent rebuild + cron hooks. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-03 CLI-30/38 SOFT staff least-load + bath reseat + second-pass):** No new Scaffold ✅. AC-CLI-MD / AC-CLI-SAN stay ✅ (deepen only). `planRosterStaffReassignment` + slot-scan + `pickSoftStaff` SOFT least procedure-type load then overlap; second-pass `ScanAllocation.procedureTypeId` + `loadOccupancyForScan`; units staff-duty-roster; droplet bath STAFF APPLY 2026-12-04…31. No new AuthZ/negative → not Scaffold ✅. Gate/Pilot unchanged. `clinic.yaml` untouched. Needs clinic image. UAT-SMOKE §16. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-03 CLI-23 connector `0.3.2` thin tails / field-prep):** No new Scaffold ✅. CLI-23 stays **API**/External residual (UNRELEASED reassign API/UI; cron `lis-unmatched-archive`; unmatched event history UI; unrecognized Assign-code + `rematchedCount` — `UAT-APP-V0.3.2.md` field UAT still open — not Scaffold ✅). AC-CLI-LAB stays ✅ ops-only. Gate/Pilot unchanged. `clinic.yaml` untouched. Needs migrate + clinic image + agent rebuild + cron hooks. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-03 CLI-29/17/68 Owner KPI home layout + second-pass):** No new Scaffold ✅. AC-CLI-OPS stays ✅; AC-CLI-KPI stays 🟡. Executive `blocks.*.byStatusSplit` (proc+lab+diag; free/paid via `inPackage`); Sahibkar tinted cards + mini status tables; visits → İndi; remove wide period status table; Tez keçidlər 4-up; module-map `/` + UI-board CLI-68; units foldLab + executive-day-blocks. Gate/Pilot unchanged. `clinic.yaml` untouched. Needs clinic image. UAT-SMOKE home belts. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-03 CLI-23 connector `0.3.2` second-pass):** No new Scaffold ✅. CLI-23 stays **API**/External residual (entity-matrix `lab.unreleased.*` / `lis.unmatched.overview`; hotel settle→fulfill; code-map rematch UNRECOGNIZED; unmatched items+byDevice+lab-orders badge; AssignID `unitConverted`/Digər UI; PatientCard value+unit — analyzer UAT still open — not Scaffold ✅). AC-CLI-LAB stays ✅ ops-only. Gate/Pilot unchanged. `clinic.yaml` untouched. Needs clinic image + agent rebuild. `era-readiness-matrix` N/A.
 
@@ -403,7 +411,7 @@
 | AC-CLI-CARE-PLAN | Ambulatory care plan lite (CLI-65) | 🟡 | [ ] | CLI-65 | **Out of BE rollup.** Not sanatorium ProgramTemplate — not Scaffold ✅ |
 | AC-CLI-DIET | Diet tables + portions (CLI-66) | 🟡 | [ ] | CLI-66; migration `20261125150000_diets` | **Out of BE rollup.** Kitchen export minimal — not Scaffold ✅ |
 | AC-CLI-WAITLIST | Appointment waitlist (CLI-67) | 🟡 | [ ] | CLI-67 | **Out of BE rollup.** Auto-offer deferred — not Scaffold ✅ |
-| AC-CLI-KPI | Clinic KPI / no-show deepen (CLI-68) | 🟡 | [ ] | CLI-68; CLI-29 SHIPPED deepen | **Out of BE rollup.** Owner 6-KPI strip on `/` (2026-12-02); LTV/XLSX/conversion still deferred — not Scaffold ✅ |
+| AC-CLI-KPI | Clinic KPI / no-show deepen (CLI-68) | 🟡 | [ ] | CLI-68; CLI-29 SHIPPED deepen; `__tests__/executive-day-blocks.spec.ts` | **Out of BE rollup.** Owner 6-KPI strip on `/` (2026-12-02); **2026-12-03** Owner money cards embed status×paket (exec summary); LTV/XLSX/conversion still deferred — not Scaffold ✅ |
 
 **Edition / wave rollup (BE only)** = worst(Scaffold of in-scope ACs except AC-CLI-TENANT, AC-CLI-SAN-PKG, AC-CLI-SAN-QUOTA, AC-CLI-SAN-DAY1, AC-CLI-ASSIGN, AC-CLI-BONUS, AC-CLI-REV, AC-CLI-ASSIGN-LEDGER, AC-CLI-SAN-PAX, AC-CLI-EPISODE, AC-CLI-RBAC, AC-CLI-WALKIN-PARTY, AC-CLI-OPEN-ATTEND, AC-CLI-NOTE, AC-CLI-DOCTOR-DESK, AC-CLI-BOOKING, AC-CLI-INP, AC-CLI-PORTAL, AC-CLI-TELEHEALTH, AC-CLI-INS, AC-CLI-RX, AC-CLI-FORMS, AC-CLI-CARE-PLAN, AC-CLI-DIET, AC-CLI-WAITLIST, AC-CLI-KPI) → **✅**.
 AC-CLI-TENANT is 🟡 (Nafta clinic placement is SHARED; schema+filter) and stays **out of Scaffold BE rollup** until field isolation UAT.
@@ -426,7 +434,7 @@ Do not call this table «product readiness».
 
 | AC | Residual | Severity | Status |
 |----|----------|----------|--------|
-| AC-CLI-LAB / CLI-23 | HL7 / LIS connector (live analyzers) | External ⏸ | Scope-cut (like Hotel HOT-02) — not AC-CLI-LAB ops. **2026-12-01:** device API + admin SCREEN + S8; **2026-12-02:** agent `0.2.1`→`0.3.0` waves + §11.2/§11.4 polish; **2026-12-02:** agent `0.4.0` operator update (`UAT-UPDATE.md`); **2026-12-03:** agent `0.3.1` + CRC second-pass (`UAT-APP-V0.3.1.md`; migrate `120000`); **2026-12-03:** agent `0.3.2` storage/unmatched + second-pass + thin tails/field-prep (`UAT-APP-V0.3.2.md`; migrate `140000`+`150000`) — field analyzer UAT still open — External, not Scaffold ✅ |
+| AC-CLI-LAB / CLI-23 | HL7 / LIS connector (live analyzers) | External ⏸ | Scope-cut (like Hotel HOT-02) — not AC-CLI-LAB ops. **2026-12-01:** device API + admin SCREEN + S8; **2026-12-02:** agent `0.2.1`→`0.3.0` waves + §11.2/§11.4 polish; **2026-12-02:** agent operator-update (`UAT-UPDATE.md`); **2026-12-03:** agent `0.3.1`/`0.3.2` + thin tails; **2026-12-03:** LIS **v0.4** buffer/distributor + agent **`0.4.0`** (`UAT-APP-V0.4.md`; migrate `20261204*`) — field analyzer UAT still open — External, not Scaffold ✅ |
 | AC-CLI-CASH / CLI-24 | Live fiscal KKM | External ⏸ | Scope-cut — not AC-CLI-CASH settle/ops |
 | Pilot lab / field | UAT signoff / customer | Out of BE plan | Owned by UI/lab plan |
 | AC-CLI-TENANT | Live SHARED pool + field isolation UAT | Out of BE rollup | Wave 5 lab + Wave 9 live-smoke + Wave 10 cron discover; Scaffold ✅ still needs field pass |

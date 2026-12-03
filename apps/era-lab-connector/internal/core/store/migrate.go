@@ -109,7 +109,21 @@ func Migrate(db *sql.DB) error {
 		}
 		ver = 1
 	}
-	return migrateToV2(db, ver)
+	if err := migrateToV2(db, ver); err != nil {
+		return err
+	}
+	ver, err = currentVersion(db)
+	if err != nil {
+		return err
+	}
+	if err := migrateToV3(db, ver); err != nil {
+		return err
+	}
+	ver, err = currentVersion(db)
+	if err != nil {
+		return err
+	}
+	return migrateToV4(db, ver)
 }
 
 func applyPragmas(db *sql.DB) error {

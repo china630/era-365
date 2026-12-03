@@ -13,6 +13,15 @@ func TestEffectiveSendMode(t *testing.T) {
 		t.Fatal("capture only")
 	}
 	if EffectiveSendMode("AUTO_SEND", "") != AutoSend {
-		t.Fatal("empty local keeps auto")
+		t.Fatal("empty local keeps server auto")
+	}
+	if EffectiveSendMode("", "") != TechReview {
+		t.Fatal("empty server + empty local => manual default")
+	}
+	if EffectiveSendMode("", "AUTO_SEND") != AutoSend {
+		t.Fatal("empty server uses local auto")
+	}
+	if EffectiveSendMode("", "CAPTURE_ONLY") != CaptureOnly {
+		t.Fatal("empty server uses local capture")
 	}
 }

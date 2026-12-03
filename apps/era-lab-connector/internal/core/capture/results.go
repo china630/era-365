@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"era/lab-connector/internal/core/codemap"
 	"era/lab-connector/internal/core/driver/mythicc2"
 	"era/lab-connector/internal/core/labcatalog"
 	"era/lab-connector/internal/core/labmap"
@@ -17,17 +18,20 @@ import (
 )
 
 type ResultLine struct {
-	PacketID         string `json:"packetId"`
-	Device           string `json:"device"`
-	PatientID        string `json:"patientId"`
-	PatientRaw       string `json:"patientRaw,omitempty"`
-	IDStatus         string `json:"idStatus,omitempty"`
-	ERACode          string `json:"eraCode,omitempty"`
-	PanelCode        string `json:"panelCode,omitempty"`
-	RawName          string `json:"rawName,omitempty"`
-	RawCode          string `json:"rawCode,omitempty"`
-	Value            string `json:"value"`
-	Units            string `json:"units,omitempty"`
+	PacketID   string `json:"packetId"`
+	Device     string `json:"device"`
+	PatientID  string `json:"patientId"`
+	PatientRaw string `json:"patientRaw,omitempty"`
+	IDStatus   string `json:"idStatus,omitempty"`
+	ERACode    string `json:"eraCode,omitempty"`
+	PanelCode  string `json:"panelCode,omitempty"`
+	RawName    string `json:"rawName,omitempty"`
+	RawCode    string `json:"rawCode,omitempty"`
+	Value      string `json:"value"`
+	Units      string `json:"units,omitempty"`
+	// DeviceValue/DeviceUnits are the raw instrument reading before unitFactor conversion (UI tooltip).
+	DeviceValue      string `json:"deviceValue,omitempty"`
+	DeviceUnits      string `json:"deviceUnits,omitempty"`
 	NormText         string `json:"normText,omitempty"`
 	NormSource       string `json:"normSource,omitempty"`
 	Flag             string `json:"flag,omitempty"`
@@ -41,6 +45,9 @@ type ResultLine struct {
 	DeviceTime       string `json:"deviceTime,omitempty"`
 	Reviewed         bool   `json:"reviewed,omitempty"`
 	CatalogMissing   bool   `json:"catalogMissing,omitempty"`
+	ManualOnly       bool   `json:"manualOnly,omitempty"`
+	SampleRef        string `json:"sampleRef,omitempty"`
+	Seq              string `json:"seq,omitempty"`
 }
 
 type ResultsStore struct {
@@ -143,6 +150,7 @@ func ExtractResults(meta PacketMeta, wireOrPayload []byte, enc Encoding, mapper 
 	if strings.Contains(dev, "mythic") || strings.HasPrefix(strings.TrimSpace(text), "MYTHIC") {
 		fr, err := mythicc2.ParseFrame(payload)
 		if err == nil && fr != nil {
+			unitMap := codemap.NewTable("mythic", nil, mapper)
 			for _, p := range fr.Params {
 				out := mapper.Map("mythic", p.Code, p.Code)
 				rl := base
@@ -167,6 +175,18 @@ func ExtractResults(meta PacketMeta, wireOrPayload []byte, enc Encoding, mapper 
 					continue
 				}
 				rl.ERACode = out.ERA
+				rl.DeviceValue = rl.Value
+				rl.DeviceUnits = "g/dL" // Mythic HGB/MCHC; empty/ignored for others after transform
+				if p.Code != "HGB" && p.Code != "MCHC" {
+					rl.DeviceUnits = ""
+				}
+				rl.SampleRef = fr.SID
+				rl.Seq = fr.SEQ
+				before := rl.Value
+				rl.Value, rl.ManualOnly = unitMap.UnitTransform(p.Code, rl.ERACode, rl.Value)
+				if rl.Value != before && rl.DeviceUnits == "" {
+					rl.DeviceUnits = "raw"
+				}
 				if pan, ok := cat.PanelForTest(rl.ERACode); ok {
 					rl.PanelCode = pan.Code
 				}
@@ -276,6 +296,14 @@ func splitRange(s string) (string, string) {
 		return "", ""
 	}
 	return strings.ReplaceAll(m[1], ",", "."), strings.ReplaceAll(m[2], ",", ".")
+}
+
+// RefBoundsFromText returns numeric refMin/refMax when s is a device-style range string.
+func RefBoundsFromText(s string) (refMin, refMax string) {
+	if !looksNumericRange(s) {
+		return "", ""
+	}
+	return splitRange(s)
 }
 
 // GroupKey patient|panel|date in timezone.

@@ -7,6 +7,7 @@ import { recordClinicAudit } from "@/lib/satellite-audit";
 export type StoreDeviceLineInput = {
   organizationId: string;
   patientRefId: string;
+  rawResultId?: string | null;
   visitId?: string | null;
   clinicalEpisodeId?: string | null;
   sourceLabOrderId?: string | null;
@@ -67,6 +68,7 @@ export async function storeDeviceLines(
         ? JSON.stringify(line.deviceFlags)
         : null,
     observedAt: line.observedAt,
+    rawResultId: line.rawResultId ?? null,
     dedupeKey: buildDeviceResultDedupeKey(orgId, line.idempotencyKey, line.deviceCode),
   }));
 

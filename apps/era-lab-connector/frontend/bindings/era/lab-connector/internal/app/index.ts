@@ -14,5 +14,10 @@ export type {
     SaveSettingsResult,
     ScreenStub,
     SessionInfo,
-    StreamItem
+    StreamItem,
+    UnmatchedArchivePage,
+    UnmatchedSummary,
+    UpdateBannerDTO,
+    UpdateConfirmDTO,
+    UpdateDeviceRow
 } from "./models.js";

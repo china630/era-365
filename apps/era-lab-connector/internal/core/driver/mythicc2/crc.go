@@ -1,8 +1,7 @@
 package mythicc2
 
 import (
-	"encoding/binary"
-	"encoding/hex"
+	"bytes"
 	"fmt"
 	"strconv"
 	"strings"
@@ -23,86 +22,65 @@ func CRC16(data []byte) uint16 {
 	return crc
 }
 
+// CRC statuses.
+const (
+	CRCOK         = "crc_ok"
+	CRCBad        = "crc_bad"
+	CRCUnverified = "crc_unverified"
+)
+
 type CRCResult struct {
-	Status string // crc_ok | crc_unverified | ""
+	Status string // crc_ok | crc_bad | crc_unverified
 	Detail string
 }
 
-// VerifyENDRESULTCRC tries candidates A/B vs field after END_RESULT;.
-// TODO(verify): which candidate matches full lab frames.
+// VerifyENDRESULTCRC checks the decimal CRC after "END_RESULT;".
+//
+// Verified on 5/5 full lab frames (2026-12-03): CRC-16/MODBUS over every byte
+// from the start of "MYTHIC 1;;RESULT" through the CR that precedes the
+// END_RESULT line; the value is written as a decimal number, not hex.
 func VerifyENDRESULTCRC(frame []byte) CRCResult {
-	idx := indexOf(frame, []byte("END_RESULT"))
+	idx := endResultLineStart(frame)
 	if idx < 0 {
-		return CRCResult{Status: "crc_unverified", Detail: "no END_RESULT"}
+		return CRCResult{Status: CRCUnverified, Detail: "no END_RESULT"}
 	}
 	lineEnd := idx
 	for lineEnd < len(frame) && frame[lineEnd] != 0x0D {
 		lineEnd++
 	}
-	line := string(frame[idx:lineEnd])
-	parts := strings.Split(line, ";")
+	parts := strings.Split(string(frame[idx:lineEnd]), ";")
 	field := ""
 	if len(parts) > 1 {
 		field = strings.TrimSpace(parts[1])
 	}
-	// A: bytes before END_RESULT line (up to CR of previous line)
-	aEnd := idx
-	if aEnd > 0 && frame[aEnd-1] == 0x0D {
-		// keep through previous CR
-	} else if aEnd > 0 {
-		// trim to previous CR
-		p := aEnd - 1
-		for p >= 0 && frame[p] != 0x0D {
-			p--
-		}
-		if p >= 0 {
-			aEnd = p + 1
-		}
-	}
-	candA := frame[:aEnd]
-	// B: through END_RESULT;
-	bEnd := idx + len("END_RESULT")
-	if bEnd < len(frame) && frame[bEnd] == ';' {
-		bEnd++
-	}
-	candB := frame[:bEnd]
-	var details []string
-	for _, c := range []struct {
-		name string
-		data []byte
-	}{{"A", candA}, {"B", candB}} {
-		v := CRC16(c.data)
-		details = append(details, fmt.Sprintf("%s=0x%04X", c.name, v))
-		if matchCRCField(field, v) {
-			return CRCResult{Status: "crc_ok", Detail: c.name + "/hex"}
-		}
-	}
-	return CRCResult{Status: "crc_unverified", Detail: fmt.Sprintf("field=%q computed=%s", field, strings.Join(details, ","))}
-}
-
-func matchCRCField(field string, v uint16) bool {
 	if field == "" {
-		return false
+		return CRCResult{Status: CRCUnverified, Detail: "no crc field"}
 	}
-	f := strings.TrimPrefix(strings.ToUpper(strings.TrimSpace(field)), "0X")
-	hex4 := fmt.Sprintf("%04X", v)
-	if strings.EqualFold(f, hex4) {
-		return true
+	computed := CRC16(frame[:idx])
+	got, err := strconv.ParseUint(field, 10, 16)
+	if err != nil {
+		return CRCResult{Status: CRCBad, Detail: fmt.Sprintf("field=%q not decimal computed=%d", field, computed)}
 	}
-	// swapped bytes
-	swapped := binary.BigEndian.Uint16([]byte{byte(v), byte(v >> 8)})
-	if strings.EqualFold(f, fmt.Sprintf("%04X", swapped)) {
-		return true
+	if uint16(got) == computed {
+		return CRCResult{Status: CRCOK, Detail: "A/dec"}
 	}
-	if n, err := strconv.ParseUint(f, 10, 16); err == nil && uint16(n) == v {
-		return true
-	}
-	if _, err := hex.DecodeString(f); err == nil && len(f) == 4 && strings.EqualFold(f, hex4) {
-		return true
-	}
-	return false
+	return CRCResult{Status: CRCBad, Detail: fmt.Sprintf("field=%d computed=%d", got, computed)}
 }
 
-func indexOf(b, sub []byte) int {
-	return strings.Index(string(b), string(sub))
+// endResultLineStart returns the offset of the END_RESULT line (candidate A
+// boundary: the CR before it is the last CRC-covered byte), or -1.
+func endResultLineStart(frame []byte) int {
+	key := []byte("END_RESULT")
+	from := 0
+	for {
+		i := bytes.Index(frame[from:], key)
+		if i < 0 {
+			return -1
+		}
+		i += from
+		if i == 0 || frame[i-1] == 0x0D || frame[i-1] == 0x0A {
+			return i
+		}
+		from = i + len(key)
+	}
 }

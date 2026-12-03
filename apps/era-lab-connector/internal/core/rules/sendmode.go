@@ -2,9 +2,16 @@ package rules
 
 import "strings"
 
-// EffectiveSendMode tightens local preference against server mode.
-// Local may only harden: AUTO -> MANUAL -> CAPTURE_ONLY.
+// EffectiveSendMode picks send behaviour. When the server mode is unset, local
+// settings decide (default manual). When the server mode is set, local may only
+// tighten: AUTO -> MANUAL -> CAPTURE_ONLY.
 func EffectiveSendMode(server, local string) Mode {
+	if strings.TrimSpace(server) == "" {
+		if strings.TrimSpace(local) == "" {
+			return TechReview
+		}
+		return normalizeMode(local)
+	}
 	s := normalizeMode(server)
 	if strings.TrimSpace(local) == "" {
 		return s

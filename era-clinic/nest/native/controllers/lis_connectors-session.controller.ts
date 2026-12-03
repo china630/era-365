@@ -13,20 +13,12 @@ import { sessionHasAnyClinicPermission } from "@/lib/auth/clinic-permission-chec
 import {
   getLisConnectorMe,
   listLisLabs,
-  LisConnectorServiceError,
   registerLisConnector,
   upsertLisCodeMap,
 } from "@/domain/lis/lis-connector-register.service";
+import { toLisHttpException } from "@/domain/lis/lis-http-error";
 
 const meQuerySchema = z.object({ installId: z.string().trim().min(8).max(128) });
-
-function toHttpException(e: unknown, fallback: string): HttpException {
-  if (e instanceof HttpException) return e;
-  if (e instanceof LisConnectorServiceError) {
-    return new HttpException({ error: e.message, code: e.code }, e.status);
-  }
-  return new HttpException({ error: e instanceof Error ? e.message : fallback }, 400);
-}
 
 /**
  * Staff-session endpoints used by the ERA Lab Connector desktop app (v0.3.1).
@@ -55,7 +47,7 @@ export class LisConnectorsSessionController {
           appVersion: parsed.data.appVersion,
         });
       } catch (e) {
-        throw toHttpException(e, "register failed");
+        throw toLisHttpException(e, "register failed");
       }
     });
   }
@@ -78,7 +70,7 @@ export class LisConnectorsSessionController {
           installId: parsed.data.installId,
         });
       } catch (e) {
-        throw toHttpException(e, "lookup failed");
+        throw toLisHttpException(e, "lookup failed");
       }
     });
   }
@@ -122,7 +114,7 @@ export class LisConnectorsSessionController {
           ...parsed.data,
         });
       } catch (e) {
-        throw toHttpException(e, "code map upsert failed");
+        throw toLisHttpException(e, "code map upsert failed");
       }
     });
   }

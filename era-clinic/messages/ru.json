@@ -16,6 +16,7 @@
   "nav": {
     "sectionFrontdesk": "Ресепшен",
     "sectionClinical": "Клиника",
+    "sectionLis": "Лаборатория / LIS",
     "sectionReports": "Отчёты",
     "sectionCatalogs": "Справочники",
     "sectionFacility": "Объект и кадры",
@@ -94,7 +95,8 @@
     "waitlist": "Лист ожидания",
     "patientForms": "Анкеты пациентов",
     "insuranceReport": "Реестр страховки",
-    "lisProfileTemplates": "Шаблоны профилей LIS"
+    "lisProfileTemplates": "Шаблоны профилей LIS",
+    "lisCodeMap": "Карта кодов / Глоссарий"
   },
   "adminAccess": {
     "title": "Матрица доступа по ролям",
@@ -364,9 +366,11 @@
     },
     "rangeLegend": "По умолчанию: 1-е число месяца → сегодня (Asia/Baku). Интервал можно менять. Синие цифры по датам · серые живые плитки — открытый курс",
     "liveSectionTitle": "Сейчас (открытые курсы)",
-    "liveSectionHint": "Открытые анализы/диагностика и просрочки — только OPEN-эпизоды (или без эпизода)",
+    "liveSectionHint": "Открытые анализы/диагностика и просрочки — OPEN-эпизоды; визиты — выбранный период (KPI владельца)",
     "periodSectionTitle": "Выбранный период",
-    "periodSectionHint": "Счётчики статусов за выбранные даты (пакет и платные допы)",
+    "periodSectionHint": "Приёмы за выбранные даты (статус × пакет/доп — в карточках KPI владельца)",
+    "kpiVisitsInRange": "Визиты в диапазоне",
+    "kpiVisitsInRangeHint": "Выбранный период (KPI владельца)",
     "kpiPendingPay": "Ждёт оплаты",
     "kpiPendingPayHint": "Стол доп. билетов",
     "kpiOverdueHintCapped": "Не меньше 100 просроченных (окно check-in)",
@@ -374,7 +378,7 @@
     "visitsSectionTitle": "Визиты",
     "visitsInProgressHint": "IN_PROGRESS только на открытых курсах",
     "kpiStripTitle": "Показатели владельца",
-    "kpiStripHint": "AZN допов и штуки пакета за период, плюс живые сигналы (LTV / XLSX ещё нет)",
+    "kpiStripHint": "AZN допов, пакет/доп и таблица статусов за период; плюс живые сигналы (LTV / XLSX ещё нет)",
     "kpiStripSignalsTitle": "Сигналы",
     "kpiStripNoShow": "No-show %",
     "kpiStripProcDone": "Процедуры выполнены %",
@@ -402,6 +406,9 @@
   },
   "common": {
     "loading": "Загрузка…",
+    "saving": "Сохранение…",
+    "yes": "Да",
+    "no": "Нет",
     "hotelRevenueEmpty": "Для этой организации нет активных кодов дохода отеля.",
     "hotelRevenueNotLinked": "Организация отеля не связана.",
     "hotelRevenueUnavailable": "Каталог кодов дохода отеля недоступен.",
@@ -624,6 +631,9 @@
     "printComingSoon": "Печать скоро будет доступна.",
     "specimensTitle": "Пробирки / штрихкоды",
     "reprintLabel": "Повторить печать",
+    "printLabel": "Печать этикетки",
+    "browserPrintLabel": "Печать в браузере",
+    "labelMissingPatientId": "Нет ID пациента для этикетки (гость или legacy ref).",
     "browserPrintFallback": "Печать в браузере (коннектор недоступен или медленный)",
     "connectorPrintQueued": "Задание этикетки отправлено в коннектор"
   },
@@ -3728,5 +3738,45 @@
       "no_show": "Неявка",
       "paid": "Оплачено"
     }
+  },
+  "lis": {
+    "nav": {
+      "connectors": "Коннекторы и запросы",
+      "devices": "Приборы",
+      "codeMap": "Карта кодов",
+      "unmatched": "Несопоставленные",
+      "unreleased": "Невыпущенные",
+      "labels": "Этикетки",
+      "orders": "Заказы"
+    },
+    "connectors": {
+      "tab": {
+        "pending": "Ожидают",
+        "active": "Активные",
+        "rejected": "Отклонены",
+        "revoked": "Отозваны"
+      },
+      "approve": "Подтвердить",
+      "reject": "Отклонить",
+      "revoke": "Отозвать",
+      "pendingBadge": "{count} ожидают"
+    },
+    "codeMap": {
+      "title": "Карта кодов / Глоссарий"
+    },
+    "devices": {
+      "addFromCatalog": "Добавить прибор из каталога",
+      "pickConnector": "Выберите коннектор"
+    },
+    "errors": {
+      "internal": "Внутренняя ошибка сервера"
+    },
+    "codeMapTitle": "Карта кодов / Глоссарий",
+    "codeMapHint": "Сопоставление кодов приборов с аналитами ERA.",
+    "deviceCode": "Код прибора",
+    "analyte": "Аналит",
+    "state": "Статус",
+    "analyteSearch": "Автодополнение аналита",
+    "analyteSearchPlaceholder": "Код или название"
   }
 }

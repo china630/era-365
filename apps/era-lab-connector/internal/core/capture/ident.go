@@ -15,7 +15,12 @@ type Identity struct {
 	Status    patientid.Status
 	Reason    string
 	SampleRef string
+	// Kind is the Mythic frame class (result|connect|startup|ready|cali|unknown); empty for other devices.
+	Kind string
 }
+
+// ReasonControl marks service frames (Mythic CONNECT/STARTUP): no patient ID is expected.
+const ReasonControl = "control"
 
 func ExtractIdentity(device string, payload []byte, enc Encoding) Identity {
 	dev := strings.ToLower(device)
@@ -64,6 +69,11 @@ func extractMythicID(payload []byte) Identity {
 	if err != nil || fr == nil {
 		return Identity{Status: patientid.Absent, Reason: "no_id"}
 	}
+	kind := fr.KindClass()
+	if fr.IsControl() {
+		// Service frame: not a sample, so the ID is not "absent".
+		return Identity{Reason: ReasonControl, Kind: kind}
+	}
 	raw := fr.PID
 	canon, st := patientid.Normalize(raw)
 	reason := "ok"
@@ -73,5 +83,5 @@ func extractMythicID(payload []byte) Identity {
 	case patientid.Invalid:
 		reason = "bad_format"
 	}
-	return Identity{Raw: raw, Canon: canon, Status: st, Reason: reason, SampleRef: fr.SID}
+	return Identity{Raw: raw, Canon: canon, Status: st, Reason: reason, SampleRef: fr.SID, Kind: kind}
 }

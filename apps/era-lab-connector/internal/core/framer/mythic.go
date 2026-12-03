@@ -29,7 +29,7 @@ func (m *mythicStream) Feed(chunk []byte) []Frame {
 			m.buf = nil
 			return out
 		}
-		ready := takeReadyLine(m.buf)
+		ready := takeSingleLine(m.buf)
 		if ready != nil {
 			m.buf = m.buf[len(ready.Wire):]
 			out = append(out, *ready)
@@ -60,7 +60,11 @@ func (m *mythicStream) Flush(reason string) []Frame {
 	return []Frame{{Payload: wire, Wire: wire, Complete: complete, End: end}}
 }
 
-func takeReadyLine(buf []byte) *Frame {
+// takeSingleLine extracts a one-line MYTHIC frame that completes on CR: the
+// RESULT_READY handshake (End "ready") and service frames such as CONNECT /
+// STARTUP (End "control"). RESULT and CALI are multi-line and are completed by
+// the END_RESULT / END_CALI scan instead.
+func takeSingleLine(buf []byte) *Frame {
 	if !bytes.HasPrefix(buf, []byte("MYTHIC ")) {
 		return nil
 	}
@@ -68,16 +72,26 @@ func takeReadyLine(buf []byte) *Frame {
 	if cr < 0 {
 		return nil
 	}
-	line := buf[:cr+1]
-	if !strings.Contains(string(line), "RESULT_READY") {
+	kind := headerKind(buf[:cr])
+	switch strings.ToUpper(kind) {
+	case "RESULT", "CALI":
 		return nil
 	}
-	// single-line handshake only when RESULT_READY appears before any DATE/SID block
-	if bytes.Contains(line, []byte("RESULT;")) && !bytes.Contains(line, []byte("RESULT_READY")) {
-		return nil
+	end := "control"
+	if strings.EqualFold(kind, "RESULT_READY") {
+		end = "ready"
 	}
-	wire := append([]byte(nil), line...)
-	return &Frame{Payload: wire, Wire: wire, Complete: true, End: "ready"}
+	wire := append([]byte(nil), buf[:cr+1]...)
+	return &Frame{Payload: wire, Wire: wire, Complete: true, End: end}
+}
+
+// headerKind returns the KIND field of "MYTHIC 1;;<KIND>;..." (empty if absent).
+func headerKind(line []byte) string {
+	parts := strings.Split(string(line), ";")
+	if len(parts) < 3 {
+		return ""
+	}
+	return strings.TrimSpace(parts[2])
 }
 
 func indexEndResultCR(buf []byte) int {

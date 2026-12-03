@@ -75,7 +75,7 @@ export async function buildConnectorConfig(
   const config: LisConfig = {
     configVersion: "",
     devices: mapped,
-    capabilities: ["match.labOrderId"],
+    capabilities: ["match.labOrderId", "raw-results"],
     connector: connector ? { id: connector.id, name: connector.name } : undefined,
     policy: {
       unmatchedAutoArchiveDays: policy.unmatchedAutoArchiveDays,

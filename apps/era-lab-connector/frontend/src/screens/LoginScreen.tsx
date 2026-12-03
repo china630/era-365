@@ -1,4 +1,5 @@
 import type { MsgKey } from '../i18n';
+import { Button } from '../ui/Button';
 
 type Props = {
   tr: (k: MsgKey) => string;
@@ -31,16 +32,6 @@ export function LoginScreen({
         <p className="muted">Lab Connector v{version}</p>
         {loading ? <p className="muted">…</p> : null}
         <label>
-          {tr('orgId')}
-          <input
-            value={loginForm.orgNo}
-            inputMode="numeric"
-            maxLength={6}
-            disabled={!!loading}
-            onChange={(e) => setLoginForm({ ...loginForm, orgNo: e.target.value.replace(/\D/g, '').slice(0, 6) })}
-          />
-        </label>
-        <label>
           {tr('username')}
           <input
             value={loginForm.login}
@@ -57,22 +48,32 @@ export function LoginScreen({
             value={loginForm.password}
             disabled={!!loading}
             onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
+          />
+        </label>
+        <label>
+          {tr('orgId')}
+          <input
+            value={loginForm.orgNo}
+            inputMode="numeric"
+            maxLength={6}
+            disabled={!!loading}
+            onChange={(e) => setLoginForm({ ...loginForm, orgNo: e.target.value.replace(/\D/g, '').slice(0, 6) })}
             onKeyDown={(e) => {
               if (e.key === 'Enter') onLogin();
             }}
           />
         </label>
-        <div className="row">
-          <button type="button" className="primary" disabled={!!loading} onClick={onLogin}>
-            {tr('signInBtn')}
-          </button>
-          <button type="button" disabled={!!loading} onClick={onClearOrg}>
+        <div className="row login-actions">
+          <Button type="button" disabled={!!loading} onClick={onClearOrg}>
             {tr('changeOrg')}
-          </button>
+          </Button>
+          <Button type="button" variant="primary" disabled={!!loading} onClick={onLogin}>
+            {tr('signInBtn')}
+          </Button>
         </div>
-        <button type="button" className="linkish" disabled={!!loading} onClick={onCaptureOnly}>
+        <Button type="button" variant="ghost" className="linkish" disabled={!!loading} onClick={onCaptureOnly}>
           {tr('captureOnlyLink')}
-        </button>
+        </Button>
         {msg ? <p className="warn">{msg}</p> : null}
       </section>
       <style>{`
@@ -94,6 +95,7 @@ export function LoginScreen({
         .login-card button.primary{background:#2980b9;color:#fff;border-color:#2980b9;font-weight:600;}
         .login-card button:disabled{opacity:.6;cursor:default;}
         .login-card .row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;}
+        .login-card .login-actions{justify-content:flex-end;}
         .login-card .linkish{margin-top:8px;border:0;background:transparent;color:#7f8c8d;text-decoration:underline;height:auto;padding:4px 0;}
         .muted{color:#7f8c8d;font-size:12px;margin:0 0 8px;}
         .warn{background:#fff7ed;border:1px solid #fed7aa;padding:8px;border-radius:8px;color:#9a3412;}
