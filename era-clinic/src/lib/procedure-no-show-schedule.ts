@@ -69,7 +69,7 @@ export async function runProcedureNoShowSweepAllOrgs(now = new Date()): Promise<
         const ymd = resolveNoShowSweepYmd(now, hours.dayStartHour);
         const noShows = await sweepNoShowScheduled(now, { ymd, forceEod: true });
         const unpaidMissed = await sweepUnpaidMissed(now, { ymd });
-        return { organizationId, ymd, ...noShows, unpaidMissed };
+        return { organizationId, ...noShows, unpaidMissed, ymd };
       });
       byOrganization.push(part);
     }
