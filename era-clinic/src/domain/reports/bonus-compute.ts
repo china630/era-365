@@ -63,6 +63,12 @@ export type BonusMonth = {
   to: string;
   netPercent: number;
   lines: BonusLine[];
+  /** Sum of COMPLETED-priced turnover before fund split (procedures + labs + visits). */
+  completedTurnover: number;
+  /** COMPLETED procedure extras amountNet in range (fulfillment-style cash pipeline). */
+  procedureCompletedExtraAzN: number;
+  /** Procedure portion credited into bonus categories (catalog/price may differ). */
+  bonusProcedureTurnover: number;
   fundTurnover: number;
   fundBonus: number;
   fundShare: number;
@@ -140,7 +146,7 @@ export async function computeBonusMonth(from: string, to: string): Promise<Bonus
   const { start } = bakuDayBounds(from);
   const { end } = bakuDayBounds(to);
 
-  const [procedures, labs, visits, catalog, people] = await Promise.all([
+  const [procedures, labs, visits, catalog, people, procedureCompletedExtra] = await Promise.all([
     prisma.procedureOrder.findMany({
       where: { status: "COMPLETED", completedAt: { gte: start, lt: end } },
       select: {
@@ -176,6 +182,15 @@ export async function computeBonusMonth(from: string, to: string): Promise<Bonus
       where: { id: { in: rosterIds } },
       select: { id: true, fullName: true, staffKind: true },
     }),
+    prisma.procedureOrder.aggregate({
+      where: {
+        status: "COMPLETED",
+        completedAt: { gte: start, lt: end },
+        inPackage: false,
+        amountNet: { gt: 0 },
+      },
+      _sum: { amountNet: true },
+    }),
   ]);
 
   const priceByCode = new Map(catalog.map((row) => [row.code, Number(row.amount)]));
@@ -187,6 +202,7 @@ export async function computeBonusMonth(from: string, to: string): Promise<Bonus
 
   let allTurnover = 0;
   let poolTurnover = 0;
+  let bonusProcedureTurnover = 0;
 
   for (const order of procedures) {
     const performer = personById.get(order.preferredPractitionerId ?? "");
@@ -204,6 +220,7 @@ export async function computeBonusMonth(from: string, to: string): Promise<Bonus
     const price = Number(order.amountNet) > 0 ? Number(order.amountNet) : list;
     if (!(price > 0)) continue;
     allTurnover += price;
+    bonusProcedureTurnover += price;
     if (category === "massage") poolTurnover += price;
     const rates = (order.patientOrigin === "WALK_IN" ? schedule.walkIn : schedule.inHouse)[category];
     creditBonusPair(
@@ -302,6 +319,9 @@ export async function computeBonusMonth(from: string, to: string): Promise<Bonus
     to,
     netPercent: Math.round((100 - schedule.vatPercent - schedule.profitTaxPercent) * 100) / 100,
     lines,
+    completedTurnover: round2(allTurnover),
+    procedureCompletedExtraAzN: round2(Number(procedureCompletedExtra._sum.amountNet ?? 0)),
+    bonusProcedureTurnover: round2(bonusProcedureTurnover),
     fundTurnover: round2(fundTurnover),
     fundBonus,
     fundShare: share(fundBonus),

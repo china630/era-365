@@ -20,7 +20,7 @@
 ## Platform
 
 - [ ] `GET /api/health` → 200
-- [x] Home page loads — **`/`** ops day dashboard: live tiles (overdue/labs/diagnostics + period visits when Owner KPI); **TOP-20** by type; change date (Asia/Baku); **Tez keçidlər** 4-up. Owner: **Owner KPI** first — three tinted cards (Prosedurlar/Diaqnostika/Analizlər) each with AZN + free/paid + **status×paket×əlavə** mini-table; visits tile in İndi (not under money); no wide period status table; no 1455 tile
+- [x] Home page loads — **`/`** ops day dashboard: live tiles (overdue/labs/diagnostics + period visits when Owner KPI); **TOP-20** by type; change date (Asia/Baku); **Tez keçidlər** 4-up. Owner: **Owner KPI** first — three tinted cards (Prosedurlar/Diaqnostika/Analizlər) each with **hero cash paid (paidAt)** + completed AZN + awaiting-pay AZN + free/paid qty + **status×paket×əlavə**; skeleton while `/api/executive/summary` loads; visits tile in İndi; no wide period status table; no 1455 tile
 - [x] **Clock:** queue ticket numbering, appointments/sanatorium calendar defaults, executive summary, and EOD no-show sweep use **Asia/Baku** day bounds (`bakuDayBounds` / `parseBakuDateTime`) — not host `setHours(0)` / UTC slice. After 20:00Z previous UTC day = still current Baku calendar day until 20:00Z.
 - [ ] `POST /api/events/dispatch` (with orchestrator running)
 
@@ -45,7 +45,7 @@
 - [ ] CLI-36 shifts: `/admin/master-data` → practitioner **Shifts** → add a WEEKLY rule (Mon–Wed 09:00–14:00), Save; on `/appointments` that doctor's Thu/Fri + afternoon cells are blocked (off-shift); booking an off-shift slot returns 409; a doctor with no rules stays fully available
 - [ ] `POST /api/visits/[id]/discount` — `CLINIC_ADMIN` or `BUSINESS_OWNER` only; audit row created
 - [ ] **Mutation audit Layer A (CLI-19 belt — open):** after any successful admin mutation, open `/admin/audit` (`GET /api/admin/audit`) → filter **HTTP mutations (Layer A)** (+ entityId / action / user / dates) → row shows method + path; ProcedureOrder / Visit still show Layer B; **Cashier receipt** SETTLE/VOID and **Cashier shift** OPEN/CLOSE filter after a settle or Z-close. Login must not appear.
-- [ ] Home `/` (owner, `canViewExecutive`) — **Owner KPI** first: 3 money cards with status×paket×əlavə (`GET /api/executive/summary`) + signal strip (`GET /api/ops/clinic-kpis`); İndi includes Aralıqdakı vizitlər; TOP-20 (`day-summary`); Tez keçidlər 4-up
+- [ ] Home `/` (owner, `canViewExecutive`) — **Owner KPI** first: 3 money cards with **three AZN signals** (paid / completed / pending) + status×paket×əlavə (`GET /api/executive/summary`) + signal strip (`GET /api/ops/clinic-kpis`); İndi includes Aralıqdakı vizitlər; TOP-20 (`day-summary`); Tez keçidlər 4-up
 - [ ] Home `/` (non-owner role) — no Owner KPI card; ops live + TOP (pending-pay live tile may show); no visits-in-range tile
 - [ ] `GET /api/executive/summary` — 403 for non-owner roles
 
@@ -86,7 +86,7 @@ Prerequisite: `shirinov.chingiz@gmail.com` / bootstrap password, `CLINIC_ADMIN`.
 4. **`/appointments`** — practitioner day matrix uses the clinic grid step; click free cell → **New appointment** with duration (from the visit service, otherwise the clinic default); occupied → check-in / cancel; DnD reschedule keeps that duration. Grid step and default reception length are on `/admin/settings`.
 5. **`/lab-orders`** — **New lab order** modal from patient list.
 6. **`/visits/[id]`** — complete confirm modal; issue prescription modal; discount modal.
-7. **Home `/`** (owner) — Owner KPI (3 tinted cards + embedded status×paket×əlavə + signals); İndi has visits-in-range; TOP-20; Tez keçidlər 4-up; no wide period status table; no 1455 tile.
+7. **Home `/`** (owner) — Owner KPI (3 tinted cards: hero=paidAt cash, completed + awaiting-pay lines, status×paket×əlavə + signals); İndi has visits-in-range; TOP-20; Tez keçidlər 4-up; no wide period status table; no 1455 tile.
 8. **`/cashier`** — open shift (optional KKM / bank POS when catalog synced); **To pay** table (filters date/patient/origin/channel); row opens settle modal (unified lines: visit + lab + procedures). Channel actions: local pay (split CASH/CARD), folio charge, or send to hub. Local pay uses `@era/fiscal` (empty catalog = recorded_no_device; mock driver when a KKM row exists). Deep link `/cashier?visitId=` opens modal.
 9. **`/cashier` History** — reprint; VOID local PAID receipt with reason.
 10. **`/cashier` Over-quota** — see sanatorium over-quota / folio logs; **Collect locally** for standalone `LOCAL` rows.
@@ -144,7 +144,7 @@ Prerequisite: preset `sanatorium_clinical`; hotel guest with medical rate plan c
 2. **`/reports/diagnoses`** (+ by-doctor) — same filters; all data columns sortable; paging.
 3. **`/reports/patients-by-country`** — from–to; nights prefer hotel stay when reservation linked (else episode dates); extras = clinic paid out-of-package; sortable. Walk-in page nights stay 0.
 4. **`/reports/paid-punches`** + **`/reports/revenue`** — sortable headers; revenue footer grand total.
-5. **`/reports/bonus`** — period filters; columns staff → Pay % → category turnover (consult…cosmo) → Dövriyyə → Bonus (sortable); Settings = wide secondary modal. SCREEN — not SHIPPED.
+5. **`/reports/bonus`** — subtitle says COMPLETED×Settings (≠ procedure Yekun / ≠ Owner KPI cash); header COMPLETED turnover → fund → payout; empty category cells show `0`; reconcile line vs procedure extras; columns staff → Pay % → categories → Dövriyyə → Bonus; Settings = wide modal. SCREEN — not SHIPPED.
 6. **`/reports/insurance`** — visible on OUTPATIENT preset only; sortable; empty state + SCREEN/manual ITS honesty. Sanatorium nav must not list it.
 
 ### Patient assignment ledger (CLI-64)
