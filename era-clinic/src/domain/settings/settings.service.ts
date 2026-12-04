@@ -25,6 +25,7 @@ import {
   parseGuestEqMode,
   type CapacityGuestEqMode,
 } from "@/lib/capacity-thresholds";
+import { clampNoShowNightSweepHour } from "@/domain/procedure/no-show-night-sweep";
 
 const DEFAULT_TENANT_CODE = "default";
 
@@ -79,6 +80,8 @@ export async function getClinicSettings() {
       tenant.procedureCheckInMode ??
       (tenant.checkInRequiresQr === false ? "MANUAL" : "QR"),
     autoNoShowAfterMin: tenant.autoNoShowAfterMin ?? null,
+    noShowNightSweepEnabled: tenant.noShowNightSweepEnabled === true,
+    noShowNightSweepHour: clampNoShowNightSweepHour(tenant.noShowNightSweepHour),
     procedureCheckInWindow:
       tenant.procedureCheckInWindow === "SAME_DAY" ? "SAME_DAY" : "STRICT",
     procedureCheckInSameDayUntil: tenant.procedureCheckInSameDayUntil
@@ -192,6 +195,8 @@ export async function updateClinicSettings(input: {
   procedureCheckInSameDayUntil?: string | null;
   receptionProcedureCheckIn?: boolean;
   autoNoShowAfterMin?: number | null;
+  noShowNightSweepEnabled?: boolean;
+  noShowNightSweepHour?: number;
   patientCardResultsPreview?: number;
   patientCardPlanPreview?: number;
   patientCardHistoryPageSize?: number;
@@ -465,6 +470,12 @@ export async function updateClinicSettings(input: {
         : {}),
       ...(input.noShowBurnsQuota !== undefined
         ? { noShowBurnsQuota: input.noShowBurnsQuota }
+        : {}),
+      ...(input.noShowNightSweepEnabled !== undefined
+        ? { noShowNightSweepEnabled: input.noShowNightSweepEnabled === true }
+        : {}),
+      ...(input.noShowNightSweepHour !== undefined
+        ? { noShowNightSweepHour: clampNoShowNightSweepHour(input.noShowNightSweepHour) }
         : {}),
       ...(input.capacityWarnPct !== undefined
         ? { capacityWarnPct: clampPct(Number(input.capacityWarnPct), DEFAULT_WARN_PCT) }

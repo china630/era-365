@@ -11,7 +11,7 @@
   },
   "procedureDayClose": {
     "title": "Procedure no-show day-close",
-    "hint": "Platform SuperAdmin only. Closes yesterday’s missed FIXED sessions (same as the 00:30 Asia/Baku cron). Optional backfill marks all older open-course SCHEDULED FIXED rows as NO_SHOW.",
+    "hint": "Platform SuperAdmin only. Closes yesterday’s missed FIXED sessions (same work as the night cron at the configured HH:30 when Cron / night jobs is enabled; this panel works even when that cron is off). Optional backfill marks all older open-course SCHEDULED FIXED rows as NO_SHOW.",
     "includePast": "Also backfill all past days still SCHEDULED",
     "dryRun": "Dry run (count only)",
     "run": "Run no-show close",
@@ -20,6 +20,15 @@
     "dryOk": "Dry run: {count} would be marked",
     "runOk": "Marked {count} as NO_SHOW",
     "failed": "Day-close failed"
+  },
+  "cronNightJobs": {
+    "title": "Cron / night jobs",
+    "hint": "Automatic overnight jobs for this organization. Off by default until you turn them on.",
+    "noShowNightSweepEnabled": "Night no-show / unpaid day-close",
+    "noShowNightSweepEnabledHint": "When on, the Asia/Baku timer (chosen hour :30) and HTTP procedure-no-show-sweep close yesterday’s missed FIXED sessions and unpaid extras. Manual SuperAdmin day-close below still works when this is off.",
+    "noShowNightSweepHour": "Sweep hour (Asia/Baku)",
+    "noShowNightSweepHourHint": "Runs at HH:30 Asia/Baku for this organization. Default 00:30.",
+    "loadFailed": "Could not load cron settings"
   },
   "auth": {
     "loginFailed": "Login failed",

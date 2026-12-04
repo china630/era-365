@@ -5,9 +5,19 @@
 **Not the same as** [`Clinic-Implementation-Matrix.md`](./Clinic-Implementation-Matrix.md) (= Scaffold BE / AC only).  
 **Not** [`READINESS_MATRIX.md`](../READINESS_MATRIX.md) (engineering API/DELIVERY %).
 
-**Closeout (2026-12-04 CLI-57 card + soft goal second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. UI-short synced to `maxEditableStayGoalQty` — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A.
+**Closeout (2026-12-04 CLI-26 night-sweep hour second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Docs/UX honesty (HTTP vs timer hour; day-close copy) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
-**Closeout (2026-12-04 CLI-57 card + soft goal):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Card `+` soft-aligned (`maxEditableStayGoalQty`; no hard checkout day inflation) — **do not** lift Demo/Pilot/sell; CLI-57 stays SCREEN. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. UAT-SMOKE §6d. `era-readiness-matrix` N/A.
+**Closeout (2026-12-04 CLI-26 night-sweep hour):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Configurable HH:30 Cron hour — **do not** lift Demo/Pilot/sell; CLI-26 SHIPPED deepen. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic migrate+image. UAT-SMOKE §12. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-04 CLI-26 night-sweep opt-in second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. SatAdmin UI-short + copy sync — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-04 CLI-26 night-sweep opt-in):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Cron Settings opt-in (default off) — **do not** lift Demo/Pilot/sell; CLI-26 SHIPPED deepen. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic migrate+image. UAT-SMOKE §12. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-04 ship PR #513 staging `9bc3dcd`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Soft stepper SCREEN deepen only — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Staging clinic image landed. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-04 CLI-57 card + soft goal second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. UI-short synced to `maxEditableStayGoalQty` — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Staging `9bc3dcd` (PR #513). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-04 CLI-57 card + soft goal):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Card `+` soft-aligned (`maxEditableStayGoalQty`; no hard checkout day inflation) — **do not** lift Demo/Pilot/sell; CLI-57 stays SCREEN. Rollup stays 🟡. `clinic.yaml` untouched. Staging `9bc3dcd` (PR #513). UAT-SMOKE §6d. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-04 ship PR #512 staging `54bae419`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Docs sync for MAIN patient board + day-close + assign/bonus deepen — **do not** lift Demo/Pilot/sell; CLI-23 stays API/SCREEN not SHOW. Rollup stays 🟡. `clinic.yaml` untouched. Staging clinic image landed. `era-readiness-matrix` N/A.
 
@@ -427,7 +437,7 @@
 | МКБ отчёт | `/reports/diagnoses` + `/reports/diagnoses-by-doctor` | 🟡 (Fəsil `CatalogField`; by-doctor pivot SCREEN deepen — not SHOW) |
 | Пациенты по странам | `/reports/patients-by-country` + walk-in | 🟡 SCREEN (CLI-56; hotel stay nights when reservation linked; ISO→Baku YMD harden 2026-12-02; UAT open) |
 | ICD favorites admin | `/admin/icd-favorites` | 🟡 |
-| SatAdmin catalogs | `/admin/*` | 🟡 (**2026-12-02** `/admin/settings` CLI-27 capacity thresholds + guest-eq mode; deepen only — not SHOW) |
+| SatAdmin catalogs | `/admin/*` | 🟡 (**2026-12-04** Settings Cron / night jobs `noShowNightSweepEnabled` + hour picker; **2026-12-02** CLI-27 capacity thresholds + guest-eq mode; deepen only — not SHOW) |
 | LIS connectors + labels (CLI-23) | **`/lis/*`** (connectors/devices/code-map/unmatched/unreleased/labels) + legacy `/admin/lis-*`; templates/labels; agent **`0.4.0`** raw-results/PatientBoard + prior register/codeMap/`crc_bad`/Uyğunsuz | 🟡 SCREEN (LIS v0.4 + agent 0.4.0; `UAT-APP-V0.4.md` field open — not SHOW / not Demo lift) |
 | Working hours (CLI-59) | `/admin/working-hours` Schedule / Day calendar / Peaks | 🟡 SCREEN (settings permission loads schedule/calendar/peaks with load-error banners; SA-only bulk recalc/reseat; calendar + peaks do not reseat; a clinic day is the week template plus a manual override, not the country calendar; UAT open; not SHOW) |
 | Cashier | `/cashier` | 🟡 |
