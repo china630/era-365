@@ -316,6 +316,15 @@ export default function LabOrdersPage() {
     );
   }, [lane]);
 
+  function openPatientBoard(order: LabOrder) {
+    const ref = order.patientRef?.refCode?.trim();
+    if (!ref) {
+      setWorkflowId(order.id);
+      return;
+    }
+    router.push(`/lis/patient-board?ref=${encodeURIComponent(ref)}`);
+  }
+
   function closeWorkflow() {
     setWorkflowId(null);
     if (searchParams.get("order")) {
@@ -505,6 +514,12 @@ export default function LabOrdersPage() {
     setExternalResultsText("");
     if (order?.id) {
       await loadOrders();
+      const ref =
+        (order as LabOrder).patientRef?.refCode?.trim() || form.patientRefCode.trim();
+      if (ref) {
+        router.push(`/lis/patient-board?ref=${encodeURIComponent(ref)}`);
+        return;
+      }
       setWorkflowId(order.id as string);
     } else await loadOrders();
   }
@@ -764,7 +779,7 @@ export default function LabOrdersPage() {
                                 onClick={() => setSelectedId(order.id)}
                                 onDoubleClick={() => {
                                   setSelectedId(order.id);
-                                  setWorkflowId(order.id);
+                                  openPatientBoard(order);
                                 }}
                               >
                                 <td className={DATA_TABLE_TD_CLASS} />
@@ -776,7 +791,7 @@ export default function LabOrdersPage() {
                                     className="text-left font-medium text-[#2980B9] hover:underline"
                                     onClick={(event) => {
                                       event.stopPropagation();
-                                      setWorkflowId(order.id);
+                                      openPatientBoard(order);
                                     }}
                                   >
                                     {servicesLabel(order, locale)}
@@ -795,9 +810,18 @@ export default function LabOrdersPage() {
                                       type="button"
                                       className={TABLE_ROW_ICON_BTN_CLASS}
                                       aria-label={t("openOrder")}
-                                      onClick={() => setWorkflowId(order.id)}
+                                      onClick={() => openPatientBoard(order)}
                                     >
                                       <Eye className="h-4 w-4 text-[#2980B9]" aria-hidden />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className={TABLE_ROW_ICON_BTN_CLASS}
+                                      aria-label={t("openWorkflow")}
+                                      title={t("openWorkflow")}
+                                      onClick={() => setWorkflowId(order.id)}
+                                    >
+                                      <span className="text-[11px] font-medium text-[#7F8C8D]">WF</span>
                                     </button>
                                     {status === "ORDERED" ? (
                                       <button

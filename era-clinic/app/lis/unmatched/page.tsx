@@ -11,6 +11,8 @@ import {
   DATA_TABLE_TD_CLASS,
   DATA_TABLE_TH_LEFT_CLASS,
   DATA_TABLE_TR_CLASS,
+  EraListFilterBar,
+  EraListWorkspace,
   LIST_PAGE_SHELL_CLASS,
   PageHeader,
   SECONDARY_BUTTON_CLASS,
@@ -48,8 +50,17 @@ type UnmatchedItem = {
 
 type StatusFilter = "OPEN" | "CLOSED" | "ARCHIVED";
 
+function statusChipClass(status: string): string {
+  const s = status.toUpperCase();
+  if (s === "OPEN") return "bg-amber-500/10 text-amber-800";
+  if (s === "CLOSED") return "bg-emerald-500/10 text-emerald-800";
+  if (s === "ARCHIVED") return "bg-slate-500/10 text-slate-700";
+  return "bg-slate-500/10 text-slate-700";
+}
+
 export default function LabUnmatchedOverviewPage() {
   const t = useTranslations("lisUnmatched");
+  const tc = useTranslations("common");
   const [summary, setSummary] = useState<SummaryPayload | null>(null);
   const [items, setItems] = useState<UnmatchedItem[]>([]);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("OPEN");
@@ -124,160 +135,191 @@ export default function LabUnmatchedOverviewPage() {
 
   return (
     <div className={LIST_PAGE_SHELL_CLASS}>
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <span className="text-lg font-semibold">{t("openTotal", { count: totalOpen })}</span>
-        <CatalogField
-          kind="CLOSED_SMALL"
-          label={t("filterStatus")}
-          options={statusOptions}
-          value={statusFilter}
-          onChange={(v) => setStatusFilter((String(v ?? "OPEN") as StatusFilter) || "OPEN")}
-        />
-        <button type="button" className={SECONDARY_BUTTON_CLASS} disabled={busy} onClick={() => void load()}>
-          {t("refresh")}
-        </button>
-        <Link href="/admin/lis-connectors" className="text-[var(--era-primary)] underline">
-          {t("gotoConnectors")}
-        </Link>
-      </div>
+      <PageHeader
+        title={t("title")}
+        subtitle={t("subtitle")}
+        actions={
+          <Link href="/lis/connectors" className={SECONDARY_BUTTON_CLASS}>
+            {t("gotoConnectors")}
+          </Link>
+        }
+      />
 
-      <div className={CARD_CONTAINER_CLASS}>
-        <h2 className="mb-2 text-base font-semibold">{t("openItemsTitle")}</h2>
-        <table className={DATA_TABLE_CLASS}>
-          <thead>
-            <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
-              <th className={DATA_TABLE_TH_LEFT_CLASS} aria-label={t("colEvents")} />
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colPid")}</th>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colDevice")}</th>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colReason")}</th>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colStatus")}</th>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colLastEvent")}</th>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colConnector")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((row) => {
-              const isOpen = expanded.has(row.id);
-              const events = row.events ?? [];
-              return (
-                <Fragment key={row.id}>
-                  <tr className={DATA_TABLE_TR_CLASS}>
-                    <td className={DATA_TABLE_TD_CLASS}>
-                      {events.length > 0 ? (
-                        <button
-                          type="button"
-                          className="text-[var(--era-primary)] underline"
-                          onClick={() => toggleExpanded(row.id)}
-                        >
-                          {isOpen ? t("hideEvents") : t("showEvents", { count: events.length })}
-                        </button>
-                      ) : (
-                        <span className={TEXT_MUTED_CLASS}>—</span>
-                      )}
-                    </td>
-                    <td className={DATA_TABLE_TD_CLASS}>{row.pid ?? "—"}</td>
-                    <td className={DATA_TABLE_TD_CLASS}>{row.deviceName}</td>
-                    <td className={DATA_TABLE_TD_CLASS}>{row.reason}</td>
-                    <td className={DATA_TABLE_TD_CLASS}>{row.status}</td>
-                    <td className={DATA_TABLE_TD_CLASS}>{bakuDateDisplay(row.lastEventAt)}</td>
-                    <td className={DATA_TABLE_TD_CLASS}>{row.connectorId}</td>
+      <EraListWorkspace
+        filter={
+          <EraListFilterBar
+            resetLabel={tc("filterReset")}
+            onReset={() => setStatusFilter("OPEN")}
+            actionsExtra={
+              <button
+                type="button"
+                className={SECONDARY_BUTTON_CLASS}
+                disabled={busy}
+                onClick={() => void load()}
+              >
+                {t("refresh")}
+              </button>
+            }
+          >
+            <CatalogField
+              kind="CLOSED_SMALL"
+              label={t("filterStatus")}
+              options={statusOptions}
+              value={statusFilter}
+              onChange={(v) => setStatusFilter((String(v ?? "OPEN") as StatusFilter) || "OPEN")}
+            />
+            <p className="self-end pb-2 text-[14px] font-semibold">
+              {t("openTotal", { count: totalOpen })}
+            </p>
+          </EraListFilterBar>
+        }
+        table={
+          <div className="space-y-6">
+            <div className={CARD_CONTAINER_CLASS}>
+              <h2 className="mb-2 px-3 pt-3 text-base font-semibold">{t("openItemsTitle")}</h2>
+              <table className={DATA_TABLE_CLASS}>
+                <thead>
+                  <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
+                    <th className={DATA_TABLE_TH_LEFT_CLASS} aria-label={t("colEvents")} />
+                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colPid")}</th>
+                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colDevice")}</th>
+                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colReason")}</th>
+                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colStatus")}</th>
+                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colLastEvent")}</th>
+                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colConnector")}</th>
                   </tr>
-                  {isOpen && events.length > 0 ? (
+                </thead>
+                <tbody>
+                  {items.map((row) => {
+                    const isOpen = expanded.has(row.id);
+                    const events = row.events ?? [];
+                    return (
+                      <Fragment key={row.id}>
+                        <tr className={DATA_TABLE_TR_CLASS}>
+                          <td className={DATA_TABLE_TD_CLASS}>
+                            {events.length > 0 ? (
+                              <button
+                                type="button"
+                                className="text-[var(--era-primary)] underline"
+                                onClick={() => toggleExpanded(row.id)}
+                              >
+                                {isOpen ? t("hideEvents") : t("showEvents", { count: events.length })}
+                              </button>
+                            ) : (
+                              <span className={TEXT_MUTED_CLASS}>—</span>
+                            )}
+                          </td>
+                          <td className={DATA_TABLE_TD_CLASS}>{row.pid ?? "—"}</td>
+                          <td className={DATA_TABLE_TD_CLASS}>{row.deviceName}</td>
+                          <td className={DATA_TABLE_TD_CLASS}>{row.reason}</td>
+                          <td className={DATA_TABLE_TD_CLASS}>
+                            <span
+                              className={`inline-flex rounded-md px-2 py-0.5 text-[12px] ${statusChipClass(row.status)}`}
+                            >
+                              {row.status}
+                            </span>
+                          </td>
+                          <td className={DATA_TABLE_TD_CLASS}>{bakuDateDisplay(row.lastEventAt)}</td>
+                          <td className={DATA_TABLE_TD_CLASS}>{row.connectorId}</td>
+                        </tr>
+                        {isOpen && events.length > 0 ? (
+                          <tr className={DATA_TABLE_TR_CLASS}>
+                            <td colSpan={7} className={DATA_TABLE_TD_CLASS}>
+                              <ul className={`space-y-1 text-[13px] ${TEXT_MUTED_CLASS}`}>
+                                {events.map((ev, idx) => (
+                                  <li key={`${row.id}-ev-${idx}`}>
+                                    <span className="font-mono">{ev.kind}</span>
+                                    {ev.old || ev.new ? (
+                                      <span>
+                                        {" "}
+                                        {ev.old ?? "—"} → {ev.new ?? "—"}
+                                      </span>
+                                    ) : null}
+                                    <span className="ml-2">{bakuDateDisplay(ev.at)}</span>
+                                    {ev.comment ? <span className="ml-2">— {ev.comment}</span> : null}
+                                  </li>
+                                ))}
+                              </ul>
+                            </td>
+                          </tr>
+                        ) : null}
+                      </Fragment>
+                    );
+                  })}
+                  {items.length === 0 ? (
                     <tr className={DATA_TABLE_TR_CLASS}>
-                      <td colSpan={7} className={DATA_TABLE_TD_CLASS}>
-                        <ul className={`space-y-1 text-[13px] ${TEXT_MUTED_CLASS}`}>
-                          {events.map((ev, idx) => (
-                            <li key={`${row.id}-ev-${idx}`}>
-                              <span className="font-mono">{ev.kind}</span>
-                              {ev.old || ev.new ? (
-                                <span>
-                                  {" "}
-                                  {ev.old ?? "—"} → {ev.new ?? "—"}
-                                </span>
-                              ) : null}
-                              <span className="ml-2">{bakuDateDisplay(ev.at)}</span>
-                              {ev.comment ? <span className="ml-2">— {ev.comment}</span> : null}
-                            </li>
-                          ))}
-                        </ul>
+                      <td colSpan={7} className={`${DATA_TABLE_TD_CLASS} ${TEXT_MUTED_CLASS}`}>
+                        {t("emptyItems")}
                       </td>
                     </tr>
                   ) : null}
-                </Fragment>
-              );
-            })}
-            {items.length === 0 ? (
-              <tr className={DATA_TABLE_TR_CLASS}>
-                <td colSpan={7} className={`${DATA_TABLE_TD_CLASS} ${TEXT_MUTED_CLASS}`}>
-                  {t("emptyItems")}
-                </td>
-              </tr>
-            ) : null}
-          </tbody>
-        </table>
-      </div>
+                </tbody>
+              </table>
+            </div>
 
-      <div className={`${CARD_CONTAINER_CLASS} mt-6`}>
-        <h2 className="mb-2 text-base font-semibold">{t("byConnectorTitle")}</h2>
-        <table className={DATA_TABLE_CLASS}>
-          <thead>
-            <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colConnector")}</th>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colOpen")}</th>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colStale")}</th>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colOldest")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {connectorRows.map((row) => (
-              <tr key={row.connectorId} className={DATA_TABLE_TR_CLASS}>
-                <td className={DATA_TABLE_TD_CLASS}>{row.connectorId}</td>
-                <td className={DATA_TABLE_TD_CLASS}>{row.open}</td>
-                <td className={DATA_TABLE_TD_CLASS}>{row.olderThanHours}</td>
-                <td className={DATA_TABLE_TD_CLASS}>
-                  {row.oldestAt ? bakuDateDisplay(row.oldestAt) : "—"}
-                </td>
-              </tr>
-            ))}
-            {connectorRows.length === 0 ? (
-              <tr className={DATA_TABLE_TR_CLASS}>
-                <td colSpan={4} className={`${DATA_TABLE_TD_CLASS} ${TEXT_MUTED_CLASS}`}>
-                  {t("empty")}
-                </td>
-              </tr>
-            ) : null}
-          </tbody>
-        </table>
-      </div>
+            <div className={CARD_CONTAINER_CLASS}>
+              <h2 className="mb-2 px-3 pt-3 text-base font-semibold">{t("byConnectorTitle")}</h2>
+              <table className={DATA_TABLE_CLASS}>
+                <thead>
+                  <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
+                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colConnector")}</th>
+                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colOpen")}</th>
+                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colStale")}</th>
+                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colOldest")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {connectorRows.map((row) => (
+                    <tr key={row.connectorId} className={DATA_TABLE_TR_CLASS}>
+                      <td className={DATA_TABLE_TD_CLASS}>{row.connectorId}</td>
+                      <td className={DATA_TABLE_TD_CLASS}>{row.open}</td>
+                      <td className={DATA_TABLE_TD_CLASS}>{row.olderThanHours}</td>
+                      <td className={DATA_TABLE_TD_CLASS}>
+                        {row.oldestAt ? bakuDateDisplay(row.oldestAt) : "—"}
+                      </td>
+                    </tr>
+                  ))}
+                  {connectorRows.length === 0 ? (
+                    <tr className={DATA_TABLE_TR_CLASS}>
+                      <td colSpan={4} className={`${DATA_TABLE_TD_CLASS} ${TEXT_MUTED_CLASS}`}>
+                        {t("empty")}
+                      </td>
+                    </tr>
+                  ) : null}
+                </tbody>
+              </table>
+            </div>
 
-      {deviceRows.length > 0 ? (
-        <div className={`${CARD_CONTAINER_CLASS} mt-6`}>
-          <h2 className="mb-2 text-base font-semibold">{t("byDeviceTitle")}</h2>
-          <table className={DATA_TABLE_CLASS}>
-            <thead>
-              <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colDevice")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colOpen")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colStale")}</th>
-                <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colOldest")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {deviceRows.map((row) => (
-                <tr key={row.key} className={DATA_TABLE_TR_CLASS}>
-                  <td className={DATA_TABLE_TD_CLASS}>{row.device}</td>
-                  <td className={DATA_TABLE_TD_CLASS}>{row.open}</td>
-                  <td className={DATA_TABLE_TD_CLASS}>{row.olderThanHours}</td>
-                  <td className={DATA_TABLE_TD_CLASS}>
-                    {row.oldestAt ? bakuDateDisplay(row.oldestAt) : "—"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : null}
+            {deviceRows.length > 0 ? (
+              <div className={CARD_CONTAINER_CLASS}>
+                <h2 className="mb-2 px-3 pt-3 text-base font-semibold">{t("byDeviceTitle")}</h2>
+                <table className={DATA_TABLE_CLASS}>
+                  <thead>
+                    <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colDevice")}</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colOpen")}</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colStale")}</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("colOldest")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {deviceRows.map((row) => (
+                      <tr key={row.key} className={DATA_TABLE_TR_CLASS}>
+                        <td className={DATA_TABLE_TD_CLASS}>{row.device}</td>
+                        <td className={DATA_TABLE_TD_CLASS}>{row.open}</td>
+                        <td className={DATA_TABLE_TD_CLASS}>{row.olderThanHours}</td>
+                        <td className={DATA_TABLE_TD_CLASS}>
+                          {row.oldestAt ? bakuDateDisplay(row.oldestAt) : "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : null}
+          </div>
+        }
+      />
     </div>
   );
 }

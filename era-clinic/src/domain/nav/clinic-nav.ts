@@ -217,9 +217,16 @@ export const CLINIC_NAV: ClinicNavEntry[] = [
 
   // LIS (laboratory ops + connector admin)
   {
+    href: "/lis/patient-board",
+    labelKey: "lisPatientBoard",
+    icon: FlaskConical,
+    group: "lis",
+    permission: CLINIC_PERMISSION.SCREEN_LAB_ORDERS,
+  },
+  {
     href: "/lab-orders?lane=lab",
     labelKey: "labOrders",
-    icon: FlaskConical,
+    icon: Beaker,
     group: "lis",
     permission: CLINIC_PERMISSION.SCREEN_LAB_ORDERS,
   },

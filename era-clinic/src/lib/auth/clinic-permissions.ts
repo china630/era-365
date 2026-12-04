@@ -829,6 +829,7 @@ const ROUTE_PERMISSION_EXACT: Record<string, ClinicPermission> = {
   "/admin/lis-connectors": CLINIC_PERMISSION.SCREEN_ADMIN_LIS_CONNECTORS,
   "/admin/lis-connectors/templates": CLINIC_PERMISSION.SCREEN_ADMIN_LIS_PROFILE_TEMPLATES,
   "/admin/lis-label-templates": CLINIC_PERMISSION.SCREEN_ADMIN_LIS_LABEL_TEMPLATES,
+  "/lis/patient-board": CLINIC_PERMISSION.SCREEN_LAB_ORDERS,
   "/lis/connectors": CLINIC_PERMISSION.SCREEN_ADMIN_LIS_CONNECTORS,
   "/lis/devices": CLINIC_PERMISSION.SCREEN_ADMIN_LIS_PROFILE_TEMPLATES,
   "/lis/code-map": CLINIC_PERMISSION.SCREEN_ADMIN_LIS_CONNECTORS,
@@ -1031,6 +1032,8 @@ const ADMIN_API_PREFIX_PERMISSIONS: Array<{
   { prefix: "/api/admin/lis-profiles", permission: CLINIC_PERMISSION.SCREEN_ADMIN_LIS_PROFILES },
   { prefix: "/api/admin/lis-connectors", permission: CLINIC_PERMISSION.LIS_CONNECTOR_ADMIN },
   { prefix: "/api/admin/lis-connector-releases", permission: CLINIC_PERMISSION.LIS_CONNECTOR_ADMIN },
+  { prefix: "/api/admin/lis-analyte-aliases", permission: CLINIC_PERMISSION.LIS_CONNECTOR_ADMIN },
+  { prefix: "/api/admin/lis-code-maps", permission: CLINIC_PERMISSION.LIS_CONNECTOR_ADMIN },
   { prefix: "/api/admin/lis-profile-templates", permission: CLINIC_PERMISSION.LIS_CONNECTOR_ADMIN },
   { prefix: "/api/admin/lis-profile-suggestions", permission: CLINIC_PERMISSION.LIS_CONNECTOR_ADMIN },
   { prefix: "/api/admin/lis-label-templates", permission: CLINIC_PERMISSION.LIS_CONNECTOR_ADMIN },
@@ -1055,7 +1058,7 @@ const ADMIN_API_PREFIX_PERMISSIONS: Array<{
   { prefix: "/api/admin/audit-exempt", permission: CLINIC_PERMISSION.SCREEN_ADMIN_SETTINGS },
   { prefix: "/api/admin/clinic-days", permission: CLINIC_PERMISSION.SCREEN_ADMIN_WORKING_HOURS },
   { prefix: "/api/admin/peak-rules", permission: CLINIC_PERMISSION.SCREEN_ADMIN_WORKING_HOURS },
-  // schedule-recalc / schedule-reseat stay off this map — platform SA only in their routes.
+  // schedule-recalc / schedule-reseat / procedure-day-close stay off this map — platform SA only in their routes.
   { prefix: "/api/admin/workforce-policy", permission: CLINIC_PERMISSION.SCREEN_ADMIN_WORKFORCE },
   {
     prefix: "/api/admin/finance-products",
@@ -1121,6 +1124,11 @@ const OPS_API_PREFIX_PERMISSIONS: Array<{
   { prefix: "/api/lab-orders", permission: CLINIC_PERMISSION.API_LAB_ORDERS },
   { prefix: "/api/lab-specimens", permission: CLINIC_PERMISSION.API_LAB_SPECIMENS_PRINT },
   { prefix: "/api/lab", permission: CLINIC_PERMISSION.API_LAB_ORDERS },
+  // Staff LIS buffer board + manual ingest (Nest also checks these in-handler).
+  { prefix: "/api/lis/patients", permission: CLINIC_PERMISSION.API_LAB_ORDERS },
+  { prefix: "/api/lis/raw-results", permission: CLINIC_PERMISSION.API_LAB_ORDERS },
+  { prefix: "/api/lis/unmatched", permission: CLINIC_PERMISSION.LIS_UNMATCHED_OVERVIEW },
+  { prefix: "/api/lis/code-maps", permission: CLINIC_PERMISSION.LIS_CONNECTOR_ADMIN },
   { prefix: "/api/patients", permission: CLINIC_PERMISSION.API_PATIENTS },
   { prefix: "/api/appointments", permission: CLINIC_PERMISSION.API_APPOINTMENTS_WRITE },
   { prefix: "/api/queue", permission: CLINIC_PERMISSION.API_QUEUE },
@@ -1222,7 +1230,9 @@ function resolveOpsPermissionKey(
     path === "/api/lab-orders" ||
     path.startsWith("/api/lab-orders/") ||
     path === "/api/lab" ||
-    path.startsWith("/api/lab/");
+    path.startsWith("/api/lab/") ||
+    path === "/api/lis/raw-results" ||
+    path.startsWith("/api/lis/raw-results/");
   if (lab && key === CLINIC_PERMISSION.API_LAB_ORDERS) {
     return CLINIC_PERMISSION.API_LAB_ORDERS_WRITE;
   }

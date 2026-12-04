@@ -25,6 +25,8 @@ export type StoreRawResultLineInput = {
   labOrderIdHint?: string | null;
   deviceCode: string;
   deviceObxName?: string | null;
+  /** Optional ERA analyte when caller already knows the map (e.g. MANUAL board edit). */
+  analyteCode?: string | null;
   valueRaw: string;
   unitRaw?: string | null;
   refRaw?: string | null;
@@ -151,6 +153,7 @@ export async function storeRawResults(
       labOrderIdHint: line.labOrderIdHint ?? null,
       deviceCode: line.deviceCode,
       deviceObxName: line.deviceObxName ?? null,
+      analyteCode: line.analyteCode ?? null,
       valueRaw: line.valueRaw,
       unitRaw: line.unitRaw ?? null,
       refRaw: line.refRaw ?? null,

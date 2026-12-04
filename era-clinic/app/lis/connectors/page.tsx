@@ -18,7 +18,7 @@ import {
   TEXT_MUTED_CLASS,
   showApiError,
   showSuccess,
-  useCan,
+  useCanAny,
 } from "@era/satellite-kit/ui";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 
@@ -108,9 +108,11 @@ const EMPTY_LISTENER_ROW = (): ListenerDraftRow => ({
 export default function LisConnectorsAdminPage() {
   const t = useTranslations("lisConnectors");
   const tc = useTranslations("common");
-  const canApproveConnector =
-    useCan(CLINIC_PERMISSION.LIS_CONNECTOR_APPROVE) ||
-    useCan(CLINIC_PERMISSION.LIS_CONNECTOR_ADMIN);
+  // useCanAny (not `useCan || useCan`) — short-circuit would skip a hook and crash the page.
+  const canApproveConnector = useCanAny([
+    CLINIC_PERMISSION.LIS_CONNECTOR_APPROVE,
+    CLINIC_PERMISSION.LIS_CONNECTOR_ADMIN,
+  ]);
   const [rows, setRows] = useState<ConnectorRow[]>([]);
   const [pairing, setPairing] = useState<{ pairingCode: string; connectorId: string } | null>(null);
   const [name, setName] = useState("");
@@ -537,6 +539,7 @@ export default function LisConnectorsAdminPage() {
                       <CatalogField
                         kind="CLOSED_SMALL"
                         label={t("updateChannel")}
+                        hideLabel
                         value={row.updateChannel || "stable"}
                         options={[
                           { value: "stable", label: "stable" },

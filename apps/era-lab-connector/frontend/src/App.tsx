@@ -391,9 +391,28 @@ function App() {
     setModal({ ...(detail as object), hasRepeat: !!(hasRepeat || (detail as any)?.hasRepeat) });
   };
 
+  const formatSettingsErrors = (errors: Array<{ path?: string; code?: string; params?: string }> | undefined) => {
+    if (!errors?.length) return tr('toast.error');
+    return errors
+      .map((e) => {
+        const code = String(e.code || '');
+        const key = `err_${code}` as MsgKey;
+        const human = tr(key);
+        const label = human !== key ? human : code || tr('toast.error');
+        return e.path ? `${e.path}: ${label}` : label;
+      })
+      .join('; ');
+  };
+
   const saveSettings = async () => {
     if (!settings || !captureCfg) return;
-    const digits = Number(settings.idRule?.digits ?? 6);
+    const trimmedUrl = String(settings.era?.apiUrl || '').trim();
+    const nextSettings = {
+      ...settings,
+      era: { ...settings.era, apiUrl: trimmedUrl },
+    };
+    setSettings(nextSettings);
+    const digits = Number(nextSettings.idRule?.digits ?? 6);
     if (!Number.isFinite(digits) || digits < 4 || digits > 12) {
       setMsg(tr('idDigitsRange'));
       return;
@@ -407,8 +426,8 @@ function App() {
         }
       }
     }
-    const res = await ConnectorService.SaveSettings(settings, captureCfg);
-    setMsg(res.ok ? tr('save') : JSON.stringify(res.errors));
+    const res = await ConnectorService.SaveSettings(nextSettings, captureCfg);
+    setMsg(res.ok ? tr('toast.saved') : formatSettingsErrors(res.errors));
     if (res.ok) await refresh();
   };
 
@@ -717,7 +736,9 @@ function App() {
             {queueDelivered ? <span className="chip">{tr('queueDelivered')}: {queueDelivered}</span> : null}
             {queueCount ? <span className="chip">{tr('queueCount')}: {queueCount}</span> : null}
             {queueAttention ? <span className="chip warn">{tr('queueAttention')}: {queueAttention}</span> : null}
-            <span className="badge-ro">{tr('receiveOnly')}</span>
+            {captureOnly || (!isLoggedIn && !session?.paired) ? (
+              <span className="badge-ro">{tr('receiveOnly')}</span>
+            ) : null}
             <Button type="button" onClick={() => void refresh()}>{tr('refresh')}</Button>
           </div>
         </header>
@@ -882,51 +903,209 @@ function App() {
         )}
 
         {screen === 'settings' && settings && (
-          <section className="card settings">
-            {!hasPin ? <p className="warn">{tr('pinLess')}</p> : <p className="muted">{tr('pinConfigured')}</p>}
-            <div className="row">
-              <Button type="button" onClick={() => setPinForm({ open: 'change', current: '', next: '', repeat: '' })}>{tr('changePin')}</Button>
-              {hasPin ? (
-                <Button type="button" onClick={() => setPinForm({ open: 'remove', current: '', next: '', repeat: '' })}>{tr('removePin')}</Button>
-              ) : null}
-            </div>
-            <LabScreen
-              tr={tr}
-              session={session}
-              pairCode={pairCode}
-              setPairCode={setPairCode}
-              newLabName={newLabName}
-              setNewLabName={setNewLabName}
-              labs={labs}
-              onRefresh={() => {
-                void fetchLabs().then(setLabs).catch(() => setLabs([]));
-                void refresh();
-              }}
-              setMsg={setMsg}
-            />
-            {eraOrders.length ? <p className="muted">{tr('eraOrdersLoaded')}: {eraOrders.length}</p> : null}
-            <h3>{tr('general')}</h3>
-            {captureEffectiveInfo?.path ? (
-              <div className="muted capture-effective">
-                <p>
-                  {tr('captureEffectivePath')}: <code className="mono-inline">{captureEffectiveInfo.path}</code>
-                  {captureEffectiveInfo.exists === false && captureEffectiveInfo.examplePath
-                    ? ` · ${captureEffectiveInfo.examplePath}`
-                    : ''}
-                </p>
-                <p>{tr('captureEffectiveNote')}</p>
+          <div className="settings-cards">
+            <section className="card settings-card">
+              <h3>{tr('serviceMode')}</h3>
+              {!hasPin ? <p className="warn">{tr('pinLess')}</p> : <p className="muted">{tr('pinConfigured')}</p>}
+              <div className="row">
+                <Button type="button" onClick={() => setPinForm({ open: 'change', current: '', next: '', repeat: '' })}>{tr('changePin')}</Button>
+                {hasPin ? (
+                  <Button type="button" onClick={() => setPinForm({ open: 'remove', current: '', next: '', repeat: '' })}>{tr('removePin')}</Button>
+                ) : null}
               </div>
-            ) : null}
-            <label>{tr('language')}
-              <select value={settings.language} onChange={(e) => setSettings({ ...settings, language: e.target.value })}>
-                <option value="az">AZ</option><option value="ru">RU</option><option value="en">EN</option>
-              </select>
-            </label>
-            <label>{tr('timezone')}
-              <input value={settings.timezone} onChange={(e) => setSettings({ ...settings, timezone: e.target.value })} />
-            </label>
-            <Checkbox label={tr('autostart')} checked={!!settings.autostart} onCheckedChange={(checked) => setSettings({ ...settings, autostart: checked })} />
-            <Checkbox label={tr('startMin')} checked={!!settings.startMinimized} onCheckedChange={(checked) => setSettings({ ...settings, startMinimized: checked })} />
+              <p className="muted">{tr('listenersInService')}</p>
+            </section>
+
+            <section className="card settings-card">
+              <h3>{tr('eraApi')}</h3>
+              <LabScreen
+                tr={tr}
+                session={session}
+                pairCode={pairCode}
+                setPairCode={setPairCode}
+                newLabName={newLabName}
+                setNewLabName={setNewLabName}
+                labs={labs}
+                onRefresh={() => {
+                  void fetchLabs().then(setLabs).catch(() => setLabs([]));
+                  void refresh();
+                }}
+                setMsg={setMsg}
+              />
+              {eraOrders.length ? <p className="muted">{tr('eraOrdersLoaded')}: {eraOrders.length}</p> : null}
+              <label>{tr('eraApi')}
+                <input
+                  placeholder="https://clinic.era-365.online"
+                  value={settings.era?.apiUrl || ''}
+                  onChange={(e) => setSettings({ ...settings, era: { ...settings.era, apiUrl: e.target.value } })}
+                  onBlur={(e) =>
+                    setSettings({
+                      ...settings,
+                      era: { ...settings.era, apiUrl: e.target.value.trim() },
+                    })
+                  }
+                />
+              </label>
+              <p className="muted">
+                {session?.loggedIn
+                  ? `${session.fullName || ''} · ${session.organizationName || session.orgNo || ''}`
+                  : tr('notPaired')}
+              </p>
+              {session?.loggedIn && session?.awaitingApproval ? (
+                <p className="warn">{tr('connectorPending')}{session?.connectorHostname ? ` · ${session.connectorHostname}` : ''}</p>
+              ) : null}
+              {session?.loggedIn && (session?.connectorStatus === 'REJECTED' || session?.connectorStatus === 'REVOKED') ? (
+                <p className="warn">{tr('connectorBlocked')}: {session.connectorStatusReason || session.connectorStatus}</p>
+              ) : null}
+              {session?.loggedIn && session?.paired ? (
+                <p className="ok">{tr('connectorActive')}</p>
+              ) : null}
+              <div className="row">
+                <Button
+                  type="button"
+                  onClick={() =>
+                    void ConnectorService.RefreshEraConfig().then(async (r) => {
+                      setMsg(r?.ok ? (r.message || tr('toast.saved')) : (r?.message || r?.code || ''));
+                      await refresh();
+                    })
+                  }
+                >
+                  {tr('checkConn')}
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() =>
+                    void ConnectorService.ImportLocalListenersToServer().then(async (r) => {
+                      setMsg(r?.ok ? tr('importListeners') : (r?.message || r?.code || ''));
+                      await refresh();
+                    })
+                  }
+                >
+                  {tr('importListeners')}
+                </Button>
+              </div>
+              <h4>{tr('sendMode')}</h4>
+              <Checkbox
+                label={tr('exactMatchOnly')}
+                checked={settings.era?.exactMatchOnly !== false}
+                onCheckedChange={(checked) => setSettings({
+                  ...settings,
+                  era: { ...settings.era, exactMatchOnly: checked },
+                })}
+              />
+              <table className="grid">
+                <thead>
+                  <tr><th>{tr('th_name')}</th><th>{tr('th_server')}</th><th>{tr('th_local')}</th></tr>
+                </thead>
+                <tbody>
+                  {(captureCfg?.listeners ?? []).map((l: any) => (
+                    <tr key={l.name}>
+                      <td>{l.name}</td>
+                      <td>{l.serverSendMode || '—'}</td>
+                      <td>
+                        <select
+                          value={l.localSendMode || ''}
+                          onChange={(e) => {
+                            void ConnectorService.SetLocalSendMode(l.name, e.target.value).then(() => refresh());
+                          }}
+                        >
+                          <option value="">{tr('sendModeFromServer')}</option>
+                          <option value="AUTO_SEND">{tr('sendModeAuto')}</option>
+                          <option value="TECH_REVIEW">{tr('sendModeManual')}</option>
+                          <option value="CAPTURE_ONLY">{tr('sendModeCaptureOnly')}</option>
+                        </select>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+
+            <section className="card settings-card">
+              <h3>{tr('general')}</h3>
+              {captureEffectiveInfo?.path ? (
+                <div className="muted capture-effective">
+                  <p>
+                    {tr('captureEffectivePath')}: <code className="mono-inline">{captureEffectiveInfo.path}</code>
+                    {captureEffectiveInfo.exists === false && captureEffectiveInfo.examplePath
+                      ? ` · ${captureEffectiveInfo.examplePath}`
+                      : ''}
+                  </p>
+                  <p>{tr('captureEffectiveNote')}</p>
+                </div>
+              ) : null}
+              <label>{tr('language')}
+                <select value={settings.language} onChange={(e) => setSettings({ ...settings, language: e.target.value })}>
+                  <option value="az">AZ</option><option value="ru">RU</option><option value="en">EN</option>
+                </select>
+              </label>
+              <label>{tr('timezone')}
+                <input value={settings.timezone} onChange={(e) => setSettings({ ...settings, timezone: e.target.value })} />
+              </label>
+              <Checkbox label={tr('autostart')} checked={!!settings.autostart} onCheckedChange={(checked) => setSettings({ ...settings, autostart: checked })} />
+              <Checkbox label={tr('startMin')} checked={!!settings.startMinimized} onCheckedChange={(checked) => setSettings({ ...settings, startMinimized: checked })} />
+            </section>
+
+            <section className="card settings-card">
+              <h3>{tr('idRule')}</h3>
+              <label>{tr('idDigits')}
+                <input
+                  type="number"
+                  min={4}
+                  max={12}
+                  value={settings.idRule?.digits ?? 6}
+                  onChange={(e) => setSettings({ ...settings, idRule: { ...settings.idRule, digits: Number(e.target.value) } })}
+                />
+              </label>
+              <Checkbox label="P / P-" checked={settings.idRule?.acceptPrefix !== false} onCheckedChange={(checked) => setSettings({ ...settings, idRule: { ...settings.idRule, acceptPrefix: checked } })} />
+              <div className="row">
+                <input value={idTrial.raw} onChange={(e) => setIdTrial({ ...idTrial, raw: e.target.value, canon: '', display: '', status: '' })} placeholder="p-002683" />
+                <Button type="button" onClick={async () => {
+                  const digits = Number(settings.idRule?.digits ?? 6);
+                  if (digits < 4 || digits > 12) {
+                    setIdTrialErr(tr('idDigitsRange'));
+                    return;
+                  }
+                  setIdTrialErr('');
+                  const r = await ConnectorService.NormalizeIDTrial(idTrial.raw);
+                  setIdTrial({ ...idTrial, ...r });
+                  if (!r?.canon && !r?.display) setIdTrialErr(tr('reason_bad_format'));
+                }}>{tr('trialBtn')}</Button>
+              </div>
+              <p className="muted">
+                {tr('idCanon')}: {idTrial.canon || '—'} · {tr('idDisplay')}: {idTrial.display || '—'} · {tr('idStatusLabel')}: {idTrial.status || '—'}
+              </p>
+              {idTrialErr ? <p className="warn">{idTrialErr}</p> : null}
+            </section>
+
+            <section className="card settings-card">
+              <h3>{tr('paths')}</h3>
+              <div className="row">
+                <Button type="button" onClick={() => void ConnectorService.OpenFolder('data')}>{tr('openFolder')} data</Button>
+                <Button type="button" onClick={() => void ConnectorService.OpenFolder('logs')}>{tr('openFolder')} logs</Button>
+              </div>
+              <h4>{tr('about')}</h4>
+              <p>v{version}{updateBanner?.dot ? ' · ●' : ''}</p>
+              <Button
+                type="button"
+                onClick={() => {
+                  void (ConnectorService as any).CheckForUpdates?.().then(() => setMsg(tr('updateChecking')));
+                }}
+              >
+                {tr('updateCheck')}
+              </Button>
+            </section>
+
+            <div className="settings-actions row">
+              <Button type="button" variant="primary" onClick={() => void saveSettings()}>{tr('save')}</Button>
+              <Button type="button" onClick={() => void refresh()}>{tr('cancel')}</Button>
+            </div>
+            {msg ? <p className={msg.includes('invalid') || msg.includes('err_') || msg.includes(':') ? 'warn' : 'ok'}>{msg}</p> : null}
+          </div>
+        )}
+
+        {screen === 'service' && service && (
+          <section className="card">
             <h3>{tr('listeners')}</h3>
             <table className="grid">
               <thead>
@@ -947,11 +1126,8 @@ function App() {
                     <td>
                       <input
                         value={l.addr || ''}
-                        readOnly={!service}
-                        disabled={!service}
                         onChange={(e) => {
-                          if (!service) return;
-                          const listeners = [...(captureCfg.listeners || [])];
+                          const listeners = [...(captureCfg?.listeners || [])];
                           listeners[idx] = { ...listeners[idx], addr: e.target.value };
                           setCaptureCfg({ ...captureCfg, listeners });
                         }}
@@ -960,11 +1136,8 @@ function App() {
                     <td>
                       <input
                         value={(l.allow || []).join(', ')}
-                        readOnly={!service}
-                        disabled={!service}
                         onChange={(e) => {
-                          if (!service) return;
-                          const listeners = [...(captureCfg.listeners || [])];
+                          const listeners = [...(captureCfg?.listeners || [])];
                           listeners[idx] = {
                             ...listeners[idx],
                             allow: e.target.value.split(',').map((x: string) => x.trim()).filter(Boolean),
@@ -997,13 +1170,11 @@ function App() {
                 type="button"
                 onClick={() =>
                   void (async () => {
-                    if (service) {
-                      for (const l of captureCfg?.listeners || []) {
-                        if (l?.name) {
-                          try {
-                            await ConnectorService.MarkListenerOverride(l.name);
-                          } catch { /* ignore */ }
-                        }
+                    for (const l of captureCfg?.listeners || []) {
+                      if (l?.name) {
+                        try {
+                          await ConnectorService.MarkListenerOverride(l.name);
+                        } catch { /* ignore */ }
                       }
                     }
                     await ConnectorService.ApplyListeners();
@@ -1015,139 +1186,6 @@ function App() {
               </Button>
               <Button type="button" onClick={() => void ConnectorService.RestartApp()}>{tr('restartApp')}</Button>
             </div>
-            <h3>{tr('eraApi')}</h3>
-            <label>{tr('eraApi')}
-              <input
-                placeholder="https://clinic.example.local"
-                value={settings.era?.apiUrl || ''}
-                onChange={(e) => setSettings({ ...settings, era: { ...settings.era, apiUrl: e.target.value } })}
-              />
-            </label>
-            <p className="muted">
-              {session?.loggedIn
-                ? `${session.fullName || ''} · ${session.organizationName || session.orgNo || ''}`
-                : tr('notPaired')}
-            </p>
-            {session?.loggedIn && session?.awaitingApproval ? (
-              <p className="warn">{tr('connectorPending')}{session?.connectorHostname ? ` · ${session.connectorHostname}` : ''}</p>
-            ) : null}
-            {session?.loggedIn && (session?.connectorStatus === 'REJECTED' || session?.connectorStatus === 'REVOKED') ? (
-              <p className="warn">{tr('connectorBlocked')}: {session.connectorStatusReason || session.connectorStatus}</p>
-            ) : null}
-            {session?.loggedIn && session?.paired ? (
-              <p className="ok">{tr('connectorActive')}</p>
-            ) : null}
-            <div className="row">
-              <Button
-                type="button"
-                onClick={() =>
-                  void ConnectorService.RefreshEraConfig().then(async (r) => {
-                    setMsg(r?.ok ? (r.message || tr('save')) : (r?.message || r?.code || ''));
-                    await refresh();
-                  })
-                }
-              >
-                {tr('checkConn')}
-              </Button>
-              <Button
-                type="button"
-                onClick={() =>
-                  void ConnectorService.ImportLocalListenersToServer().then(async (r) => {
-                    setMsg(r?.ok ? tr('importListeners') : (r?.message || r?.code || ''));
-                    await refresh();
-                  })
-                }
-              >
-                {tr('importListeners')}
-              </Button>
-            </div>
-            <h3>{tr('sendMode')}</h3>
-            <Checkbox
-              label={tr('exactMatchOnly')}
-              checked={settings.era?.exactMatchOnly !== false}
-              onCheckedChange={(checked) => setSettings({
-                ...settings,
-                era: { ...settings.era, exactMatchOnly: checked },
-              })}
-            />
-            <table className="grid">
-              <thead>
-                <tr><th>{tr('th_name')}</th><th>{tr('th_server')}</th><th>{tr('th_local')}</th></tr>
-              </thead>
-              <tbody>
-                {(captureCfg?.listeners ?? []).map((l: any) => (
-                  <tr key={l.name}>
-                    <td>{l.name}</td>
-                    <td>{l.serverSendMode || '—'}</td>
-                    <td>
-                      <select
-                        value={l.localSendMode || ''}
-                        onChange={(e) => {
-                          void ConnectorService.SetLocalSendMode(l.name, e.target.value).then(() => refresh());
-                        }}
-                      >
-                        <option value="">{tr('sendModeFromServer')}</option>
-                        <option value="AUTO_SEND">{tr('sendModeAuto')}</option>
-                        <option value="TECH_REVIEW">{tr('sendModeManual')}</option>
-                        <option value="CAPTURE_ONLY">{tr('sendModeCaptureOnly')}</option>
-                      </select>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <h3>{tr('idRule')}</h3>
-            <label>{tr('idDigits')}
-              <input
-                type="number"
-                min={4}
-                max={12}
-                value={settings.idRule?.digits ?? 6}
-                onChange={(e) => setSettings({ ...settings, idRule: { ...settings.idRule, digits: Number(e.target.value) } })}
-              />
-            </label>
-            <Checkbox label="P / P-" checked={settings.idRule?.acceptPrefix !== false} onCheckedChange={(checked) => setSettings({ ...settings, idRule: { ...settings.idRule, acceptPrefix: checked } })} />
-            <div className="row">
-              <input value={idTrial.raw} onChange={(e) => setIdTrial({ ...idTrial, raw: e.target.value, canon: '', display: '', status: '' })} placeholder="p-002683" />
-              <Button type="button" onClick={async () => {
-                const digits = Number(settings.idRule?.digits ?? 6);
-                if (digits < 4 || digits > 12) {
-                  setIdTrialErr(tr('idDigitsRange'));
-                  return;
-                }
-                setIdTrialErr('');
-                const r = await ConnectorService.NormalizeIDTrial(idTrial.raw);
-                setIdTrial({ ...idTrial, ...r });
-                if (!r?.canon && !r?.display) setIdTrialErr(tr('reason_bad_format'));
-              }}>{tr('trialBtn')}</Button>
-            </div>
-            <p className="muted">
-              {tr('idCanon')}: {idTrial.canon || '—'} · {tr('idDisplay')}: {idTrial.display || '—'} · {tr('idStatusLabel')}: {idTrial.status || '—'}
-            </p>
-            {idTrialErr ? <p className="warn">{idTrialErr}</p> : null}
-            <h3>{tr('paths')}</h3>
-            <Button type="button" onClick={() => void ConnectorService.OpenFolder('data')}>{tr('openFolder')} data</Button>
-            <Button type="button" onClick={() => void ConnectorService.OpenFolder('logs')}>{tr('openFolder')} logs</Button>
-            <h3>{tr('about')}</h3>
-            <p>v{version}{updateBanner?.dot ? ' · ●' : ''}</p>
-            <Button
-              type="button"
-              onClick={() => {
-                void (ConnectorService as any).CheckForUpdates?.().then(() => setMsg(tr('updateChecking')));
-              }}
-            >
-              {tr('updateCheck')}
-            </Button>
-            <div className="row">
-              <Button type="button" variant="primary" onClick={() => void saveSettings()}>{tr('save')}</Button>
-              <Button type="button" onClick={() => void refresh()}>{tr('cancel')}</Button>
-            </div>
-            {msg ? <p>{msg}</p> : null}
-          </section>
-        )}
-
-        {screen === 'service' && service && (
-          <section className="card">
             <h3>{tr('packets')}</h3>
             <p>{packets.length} packets</p>
             <Button
@@ -1600,6 +1638,10 @@ function App() {
         .tag{display:inline-block;margin-left:6px;background:#fee2e2;border-radius:6px;padding:0 6px;font-size:11px;}
         .pager{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--era-bg);padding-top:8px;margin-top:8px;}
         .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;}
+        .settings-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;align-items:start;}
+        .settings-card h3{margin:0 0 8px;font-size:15px;}
+        .settings-card h4{margin:12px 0 6px;font-size:13px;}
+        .settings-actions{grid-column:1 / -1;}
         .mono{font-family:ui-monospace,monospace;font-size:11px;max-height:240px;overflow:auto;background:#f8fafc;padding:8px;border-radius:8px;}
         .log{max-height:320px;}
         .warn{background:#fff7ed;border:1px solid #fed7aa;padding:8px;border-radius:8px;}

@@ -82,6 +82,8 @@ func main() {
 		winMu.Lock()
 		defer winMu.Unlock()
 		if current != nil {
+			current.UnMinimise()
+			current.Restore()
 			current.Show()
 			current.Focus()
 			return

@@ -28,14 +28,22 @@ export async function saveBonusSchedule(schedule: BonusSchedule): Promise<void> 
   });
 }
 
-function categoryOfProcedure(code: string, name: string): BonusCategory | null {
+/** Exported for unit probes — keep keywords in sync with Nafta SKU naming. */
+export function categoryOfProcedure(code: string, name: string): BonusCategory | null {
   const hay = `${code} ${name}`.toLowerCase();
-  if (/lfk|müalicəvi|mualicevi|лечебн/.test(hay)) return "lfk";
+  if (/lfk|müalicəvi|mualicevi|лечебн|bədən tərbi|beden terbi/.test(hay)) return "lfk";
   if (/kosmet|kosmeto|космет/.test(hay)) return "cosmo";
-  if (/konsult|consult|приём|прием|müayinə|muayine/.test(hay)) return "consult";
-  if (/fizioterap|fizyo|physio|физио/.test(hay)) return "physio";
+  if (/konsult|consult|приём|прием|müayinə|muayine|vizit|visit/.test(hay)) return "consult";
+  if (
+    /fizioterap|fizyo|physio|физио|ozon|озон|inqalyas|inhal|hidroqalvan|гидрогальван|amplipuls|амплипульс|lazer|лазер|maqnit|магнит|elektro|электро|ultrafono|ультрафоно|vakuum|вакуум|darsonval|дарсонвал|parafino|парафин|solyuks|солюкс|infraqirmizi|инфракрас/.test(
+      hay,
+    )
+  ) {
+    return "physio";
+  }
   if (/massaj|masaj|massage|массаж/.test(hay)) return "massage";
-  if (/ekg|ecg|экг|funks|функ/.test(hay)) return "func";
+  if (/ekg|ecg|экг|funks|функ|usg|usm|ultras|ультраз|узи/.test(hay)) return "func";
+  if (/lab|analiz|cbc|urine|biochem|serolog/.test(hay)) return "lab";
   return null;
 }
 
@@ -65,9 +73,9 @@ export type BonusMonth = {
   lines: BonusLine[];
   /** Sum of COMPLETED-priced turnover before fund split (procedures + labs + visits). */
   completedTurnover: number;
-  /** COMPLETED procedure extras amountNet in range (fulfillment-style cash pipeline). */
+  /** COMPLETED procedure extras amountNet in range (fulfillment-style / Yekun). */
   procedureCompletedExtraAzN: number;
-  /** Procedure portion credited into bonus categories (catalog/price may differ). */
+  /** Procedure portion in bonus — paid extras only (aligned with procedureCompletedExtraAzN). */
   bonusProcedureTurnover: number;
   fundTurnover: number;
   fundBonus: number;
@@ -146,9 +154,14 @@ export async function computeBonusMonth(from: string, to: string): Promise<Bonus
   const { start } = bakuDayBounds(from);
   const { end } = bakuDayBounds(to);
 
-  const [procedures, labs, visits, catalog, people, procedureCompletedExtra] = await Promise.all([
+  const [procedures, labs, visits, people, procedureCompletedExtra] = await Promise.all([
     prisma.procedureOrder.findMany({
-      where: { status: "COMPLETED", completedAt: { gte: start, lt: end } },
+      where: {
+        status: "COMPLETED",
+        completedAt: { gte: start, lt: end },
+        inPackage: false,
+        amountNet: { gt: 0 },
+      },
       select: {
         procedureCode: true,
         procedureName: true,
@@ -159,7 +172,12 @@ export async function computeBonusMonth(from: string, to: string): Promise<Bonus
       },
     }),
     prisma.labOrder.findMany({
-      where: { status: { in: ["COMPLETED", "PUBLISHED"] }, completedAt: { gte: start, lt: end } },
+      where: {
+        status: { in: ["COMPLETED", "PUBLISHED"] },
+        completedAt: { gte: start, lt: end },
+        inPackage: false,
+        amountNet: { gt: 0 },
+      },
       select: {
         testCode: true,
         amountNet: true,
@@ -169,7 +187,11 @@ export async function computeBonusMonth(from: string, to: string): Promise<Bonus
       },
     }),
     prisma.visit.findMany({
-      where: { status: "COMPLETED", completedAt: { gte: start, lt: end } },
+      where: {
+        status: "COMPLETED",
+        completedAt: { gte: start, lt: end },
+        amountNet: { gt: 0 },
+      },
       select: {
         amountNet: true,
         patientOrigin: true,
@@ -177,7 +199,6 @@ export async function computeBonusMonth(from: string, to: string): Promise<Bonus
         serviceLines: { select: { serviceCode: true, description: true, amount: true } },
       },
     }),
-    prisma.serviceCatalogCache.findMany({ select: { code: true, amount: true } }),
     prisma.practitioner.findMany({
       where: { id: { in: rosterIds } },
       select: { id: true, fullName: true, staffKind: true },
@@ -193,7 +214,6 @@ export async function computeBonusMonth(from: string, to: string): Promise<Bonus
     }),
   ]);
 
-  const priceByCode = new Map(catalog.map((row) => [row.code, Number(row.amount)]));
   const personById = new Map(people.map((row) => [row.id, row]));
   const allowedIds = new Set(personById.keys());
 
@@ -207,17 +227,11 @@ export async function computeBonusMonth(from: string, to: string): Promise<Bonus
   for (const order of procedures) {
     const performer = personById.get(order.preferredPractitionerId ?? "");
     const code = order.procedureCode;
-    const massage =
-      performer?.staffKind === "MASSAGE" ||
-      categoryOfProcedure(code, order.procedureName) === "massage";
-    const category = massage
-      ? "massage"
-      : performer?.staffKind === "DOCTOR"
-        ? categoryOfProcedure(code, order.procedureName)
-        : null;
+    const fromName = categoryOfProcedure(code, order.procedureName);
+    const massage = performer?.staffKind === "MASSAGE" || fromName === "massage";
+    const category = massage ? "massage" : fromName;
     if (!category) continue;
-    const list = priceByCode.get(code) ?? 0;
-    const price = Number(order.amountNet) > 0 ? Number(order.amountNet) : list;
+    const price = Number(order.amountNet);
     if (!(price > 0)) continue;
     allTurnover += price;
     bonusProcedureTurnover += price;
@@ -236,8 +250,7 @@ export async function computeBonusMonth(from: string, to: string): Promise<Bonus
   }
 
   for (const lab of labs) {
-    const list = priceByCode.get(lab.testCode) ?? 0;
-    const price = Number(lab.amountNet) > 0 ? Number(lab.amountNet) : list;
+    const price = Number(lab.amountNet);
     if (!(price > 0)) continue;
     allTurnover += price;
     const codes = [lab.testCode, ...lab.items.map((item) => item.serviceCode)].join(" ");
@@ -261,12 +274,7 @@ export async function computeBonusMonth(from: string, to: string): Promise<Bonus
   for (const visit of visits) {
     const lines = visit.serviceLines;
     const hay = lines.map((line) => `${line.serviceCode} ${line.description}`).join(" ");
-    const listed = lines.reduce(
-      (sum, line) =>
-        sum + (Number(line.amount) > 0 ? Number(line.amount) : priceByCode.get(line.serviceCode) ?? 0),
-      0,
-    );
-    const price = Number(visit.amountNet) > 0 ? Number(visit.amountNet) : listed;
+    const price = Number(visit.amountNet);
     if (!(price > 0)) continue;
     const ultra = isUltrasound(hay, hay);
     const category = ultra ? "func" : categoryOfProcedure(hay, hay);

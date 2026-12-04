@@ -9,6 +9,18 @@
     "loadFailed": "Siyahı yüklənmədi",
     "saveFailed": "Siyahı saxlanmadı"
   },
+  "procedureDayClose": {
+    "title": "Prosedur no-show gün bağlanışı",
+    "hint": "Yalnız Platform SuperAdmin. Dünənki buraxılmış FIXED seansları bağlayır (00:30 Asia/Baku kron ilə eyni). Əlavə seçim — köhnə açıq kurs SCHEDULED FIXED sətirlərini NO_SHOW edir.",
+    "includePast": "Keçmiş günlərdə qalan SCHEDULED-ləri də bağla",
+    "dryRun": "Dry run (yalnız say)",
+    "run": "No-show bağlanışını işə sal",
+    "confirmYesterday": "Dünənki buraxılmış FIXED prosedurlar NO_SHOW olsun?",
+    "confirmBoth": "Dünən və bütün köhnə açıq-kurs FIXED SCHEDULED prosedurlar NO_SHOW olsun?",
+    "dryOk": "Dry run: {count} işarələnəcək",
+    "runOk": "{count} NO_SHOW edildi",
+    "failed": "Gün bağlanışı alınmadı"
+  },
   "meta": {
     "title": "ERA Clinic",
     "description": "Klinika və tibbi əməliyyatlar peyk modulu"
@@ -34,6 +46,7 @@
     "appointments": "Qəbullar",
     "queue": "Resepsiya növbəsi",
     "labOrders": "Analizlər",
+    "lisPatientBoard": "Lab pasiyent lövhəsi",
     "labUnreleased": "Tətbiq olunmamış nəticələr",
     "lisUnmatchedOverview": "LIS uyğunsuz icmalı",
     "diagnostics": "Diaqnostika",
@@ -560,6 +573,7 @@
     },
     "colCreated": "Tarix",
     "openOrder": "Aç",
+    "openWorkflow": "Sifariş axını",
     "patientSearchPlaceholder": "Xəstə adı və ya P-kodu…",
     "cancelOrder": "Sifarişi ləğv et",
     "cancelConfirm": "Bu lab sifarişi ləğv edilsin?",
@@ -1777,6 +1791,32 @@
     "reassignDone": "Təyin olundu: {count}.",
     "reassignFailed": "Təyin alınmadı"
   },
+  "lisPatientBoard": {
+    "title": "Lab pasiyent lövhəsi",
+    "subtitle": "LabRawResult buferindən pasiyent mərkəzli nəticələr",
+    "patientFilter": "Pasiyent",
+    "patientSearchPlaceholder": "Xəstə adı və ya P-kodu…",
+    "colPatient": "Pasiyent",
+    "colPending": "Gözləyən",
+    "colOrders": "Açıq sifarişlər",
+    "openBoard": "Lövhəni aç",
+    "emptyIndex": "Bufer sətiri və ya açıq sifarişi olan pasiyent yoxdur.",
+    "loadIndexFailed": "Pasiyent lövhəsi yüklənmədi",
+    "loadDetailFailed": "Panelər yüklənmədi",
+    "pickPatient": "Siyahıdan pasiyent seçin.",
+    "patientNotFound": "Pasiyent tapılmadı.",
+    "noPanels": "Bu pasiyent üçün sifariş paneli və ya raw nəticə yoxdur.",
+    "colAnalyte": "Analit",
+    "colValue": "Dəyər",
+    "colUnit": "Vahid",
+    "colSource": "Mənbə",
+    "colState": "Status",
+    "saveManual": "Saxla ({count})",
+    "saveOk": "{count} sətir saxlanıldı.",
+    "saveFailed": "Əl ilə nəticələr saxlanmadı",
+    "openWorkflow": "Sifariş axını",
+    "accessDenied": "Lab pasiyent lövhəsinə girişiniz yoxdur."
+  },
   "lisUnmatched": {
     "title": "LIS uyğunsuz icmalı",
     "subtitle": "Konnektorlardan OPEN sayları",
@@ -1877,7 +1917,9 @@
     "body": "Şablon mətni",
     "create": "Saxla",
     "size": "Ölçü",
-    "default": "Default"
+    "default": "Default",
+    "nameRequired": "Ad mütləqdir",
+    "empty": "Şablon yoxdur"
   },
   "procedureRules": {
     "title": "Prosedur uyğunluq qaydaları",
@@ -2795,7 +2837,7 @@
     "packageAssignMissCabinSex": "Kişi qadın kabinəsinə, qadın kişi kabinəsinə yazılmır",
     "packageAssignMissNoDay": "qalma günlərində yer qalmayıb",
     "packageAssignMissAnamnesis": "əvvəlcə anamnezi doldurun",
-    "packageAssignMissNoSlot": "qalma günlərində boş vaxt qalmayıb",
+    "packageAssignMissNoSlot": "qısa/bağlı gün və ya kabinə pəncərəsində boş slot yoxdur (heatmap weekday faizi aldadıcı ola bilər)",
     "packageAssignMissNoBathMode": "vanna üçün gün blokunu seçin",
     "packageAssignNeedBathPlan": "Vanna təqvimində dəyişiklikləri əvvəl Plana yaz ilə yazın",
     "packageAssignMissStaffBusy": "boş vaxtlarda personal məşğuldur",
@@ -2805,8 +2847,8 @@
     "masseurNotSkilled": "Bu masajçı artıq bu proseduru etmir",
     "labExtraNoPrice": "Bu analizin qiyməti yoxdur — pullu təyin etmək olmaz",
     "labBroughtInCovers": "Bu analiz üçün artıq öz blankı qəbul edilib",
-    "packageAssignMissDayFull": "bu paket blokunun gün limiti dolub",
-    "packageAssignMissSameDay": "bu prosedur artıq həmin günə yazılıb",
+    "packageAssignMissDayFull": "paket blokunun gün limiti dolub (əvəz əvvəlki blokun limitini yandırır — məs. vanna/parafin)",
+    "packageAssignMissSameDay": "eyni prosedur artıq bu günə yazılıb (bütün XFER + paket bir SKU sayılır)",
     "packageAssignMissBusy": "gün çox doludur — yer axtarışı vaxtında bitmədi",
     "replaceInfo": "Əvəz",
     "packageAssignMissRule": "boş vaxtı plan qaydası bağlayır",
@@ -2954,7 +2996,12 @@
     "staySeatMaxExceeded": "Quyruqda boş günlər: ən çox {max}",
     "packageAssignPaidConfirmTitle": "Ödənişli əlavə edilsin?",
     "packageAssignPaidConfirmBody": "{name} üçün paket qalığı bitib. Növbəti + ödənişli əlavə olacaq. Yeni seanslar üçün quyruqda boş gün lazımdır (maks. {max}).",
-    "packageAssignPaidConfirmOk": "Ödənişli əlavə et"
+    "packageAssignPaidConfirmOk": "Ödənişli əlavə et",
+    "replaceBathsReasonHint": "Səbəb mütləqdir — ən azı 7 simvol",
+    "replaceReturn": "Geri",
+    "replaceReturnUnused": "İstifadə olunmayan əvəzi valideynə qaytar",
+    "replaceReturnOk": "Əvəz kvotası valideynə qaytarıldı",
+    "replaceEnvelopeHint": "Konvert: {used}/{max}"
   },
   "catalogAdmin": {
     "title": "Xidmət kataloqu",
@@ -3068,6 +3115,15 @@
     "shareOfTotal": "Bonusdan pay, %",
     "emptyRoster": "Hesabda heç kim yoxdur. Ayarları açıb əməkdaş əlavə edin.",
     "empty": "Bu dövr üçün bonus sətri yoxdur",
+    "emptyCategoryCell": "0",
+    "emptyCategoryHint": "0 = bu əməkdaşın bu kateqoriyasında ödənişli COMPLETED əlavə yoxdur",
+    "headerCompletedTurnover": "Bonus bazası (ödənişli COMPLETED)",
+    "headerCompletedExtras": "Tamamlanan əlavə (Yekun)",
+    "headerFund": "Ümumi fond dövriyyəsi",
+    "headerPayout": "Ödəniləcək cəm",
+    "reconcileTitle": "Əlavə Yekun ↔ bonus prosedur sütunu",
+    "reconcileBody": "Tamamlanan əlavə (Yekun) {procedureAzN} AZN — bonus prosedur dövriyyəsi {bonusProcAzN} AZN (eyni ödənişli əlavələr; lab/vizit digər sütunlardadır).",
+    "categoryTotals": "Kateqoriya cəmləri",
     "turnover": "Dövriyyə",
     "bonus": "Bonus",
     "fundRow": "Ümumi fond",
@@ -3085,18 +3141,15 @@
     "lab": "Laboratoriya",
     "func": "Funksional",
     "lfk": "Müalicəvi bədən tərbiyəsi",
-    "cosmo": "Kosmetologiya",
-    "emptyCategoryCell": "0",
-    "emptyCategoryHint": "0 = bu əməkdaşın bu kateqoriyasında COMPLETED dövriyyə yoxdur",
-    "headerCompletedTurnover": "COMPLETED dövriyyə",
-    "headerFund": "Ümumi fond dövriyyəsi",
-    "headerPayout": "Ödəniləcək cəm",
-    "reconcileTitle": "Niyə Prosedur hesabatı ilə eyni deyil",
-    "reconcileBody": "Tamamlanan əlavə amountNet {procedureAzN} AZN ↔ bonus prosedur dövriyyəsi {bonusProcAzN} AZN. Fərq: kataloq qiyməti amountNet=0-da, lab/vizitlər, yalnız refer/perform."
+    "cosmo": "Kosmetologiya"
   },
   "procedureReports": {
-    "subtitle": "Paket və əlavə: təyin və tamamlanan. Məbləğ yalnız tamamlanan ödənişli əlavədə.",
-    "subtitleByDoctor": "Təyin edən həkim üzrə paket və əlavə. Məbləğ yalnız tamamlanan ödənişli əlavədə.",
+    "subtitle": "Paket və əlavə: təyin və tamamlanan. Məbləğ yalnız tamamlanan ödənişli əlavədə. Analiz və diaqnostika əlavələri aşağıda.",
+    "labSection": "Analizlər (ödənişli tamamlanan əlavə)",
+    "diagnosticSection": "Diaqnostika (ödənişli tamamlanan əlavə)",
+    "labTotal": "Analizlər Yekun: {amount} AZN",
+    "diagnosticTotal": "Diaqnostika Yekun: {amount} AZN",
+    "subtitleByDoctor": "Təyin edən həkim üzrə paket və əlavə. Məbləğ yalnız tamamlanan ödənişli əlavədə. Analiz və diaqnostika əlavələri aşağıda.",
     "view": "Görünüş",
     "viewFulfillment": "Paket və əlavə",
     "viewDoctorLines": "Həkim sətirləri",
@@ -3668,7 +3721,10 @@
     "select": "Seç",
     "suggestions": "Profil təklifləri",
     "noSuggestions": "Gözləyən təklif yoxdur",
-    "accept": "unverified kimi qəbul et"
+    "accept": "unverified kimi qəbul et",
+    "search": "Axtarış",
+    "searchPlaceholder": "Vendor, model, driver…",
+    "emptyTemplates": "Şablon yoxdur — kataloqu sinxronlayın"
   },
   "procedureTrace": {
     "title": "Prosedur jurnali",
@@ -3786,7 +3842,19 @@
     "deviceCode": "Cihaz kodu",
     "analyte": "Analit",
     "state": "Vəziyyət",
+    "source": "Mənbə",
+    "sourceTenant": "Tenant",
+    "sourcePlatform": "Platforma",
+    "tenantMapsTitle": "Tenant kod xəritələri",
+    "platformAliasesTitle": "Platforma alət aliasları",
+    "platformAliasesEmpty": "Platforma aliasları yoxdur",
+    "vendorModel": "Vendor / model",
     "analyteSearch": "Analit axtarışı",
-    "analyteSearchPlaceholder": "Kod və ya ad"
+    "analyteSearchPlaceholder": "Kod və ya ad",
+    "mapSearch": "Xəritə axtarışı",
+    "mapSearchPlaceholder": "Cihaz kodu və ya analit",
+    "codeMapEmpty": "Kod xəritəsi boşdur",
+    "analyteSearchEmpty": "Analit tapılmadı",
+    "device": "Cihaz"
   }
 }

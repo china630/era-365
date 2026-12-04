@@ -182,20 +182,39 @@ export async function distributeForPatient(organizationId: string, patientRefId:
       : null;
 
     if (!resolved && raw.source === "MANUAL") {
-      const dict = await prisma.analyteDictionary.findUnique({
-        where: { code: raw.deviceCode },
-        select: { code: true, decimals: true, status: true },
-      });
-      if (dict && dict.status !== "DEPRECATED") {
-        resolved = {
-          kind: "resolved",
-          analyteCode: dict.code,
-          unitFactor: null,
-          unitOffset: null,
-          decimals: dict.decimals,
-          source: "platform",
-          aliasId: null,
-        };
+      const manualCode = (raw.analyteCode || raw.deviceCode || "").trim();
+      if (manualCode) {
+        const dict = await prisma.analyteDictionary.findUnique({
+          where: { code: manualCode },
+          select: { code: true, decimals: true, status: true },
+        });
+        if (dict && dict.status !== "DEPRECATED") {
+          resolved = {
+            kind: "resolved",
+            analyteCode: dict.code,
+            unitFactor: null,
+            unitOffset: null,
+            decimals: dict.decimals,
+            source: "platform",
+            aliasId: null,
+          };
+        } else {
+          const panelAnalyte = await prisma.diagnosticAnalyte.findFirst({
+            where: { organizationId, code: manualCode },
+            select: { code: true, decimals: true },
+          });
+          if (panelAnalyte) {
+            resolved = {
+              kind: "resolved",
+              analyteCode: panelAnalyte.code,
+              unitFactor: null,
+              unitOffset: null,
+              decimals: panelAnalyte.decimals,
+              source: "tenant",
+              aliasId: null,
+            };
+          }
+        }
       }
     }
 

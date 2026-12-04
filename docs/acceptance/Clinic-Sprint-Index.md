@@ -6,6 +6,16 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — fiscal/HL7 STUB; pilot open
+**CLI-26 second-pass 00:30/day-close/locale (2026-12-04):** SHIPPED deepen (SA allowlist; both dryRun; load locale; Latin type fallback). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
+
+**CLI-26 no-show 00:30 + SA day-close + matrix locale (2026-12-04):** SHIPPED deepen (`resolveNoShowSweepYmd` / 00:30 Asia/Baku yesterday; SA day-close; `calendar?locale=`). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image (+ orch pool for SHARED cron). UAT-SMOKE §4/§12. `era-readiness-matrix` N/A.
+
+**CLI-26 matrix bar after stay close (2026-12-04):** SHIPPED deepen (`resourceMatrixSlotGone`; keep room on close). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. UAT-SMOKE §12. `era-readiness-matrix` N/A.
+
+**CLI-53/57 second-pass (2026-12-04):** SCREEN deepen (`stayFull` soft-success for `same_day`/`day_full`; by-doctor lab/diag; en/ru Yekun). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. UAT-SMOKE §6b + by-doctor lab/diag. `era-readiness-matrix` N/A.
+
+**CLI-53/57 paid-extras bonus + checkout same_day ask (2026-12-04):** SCREEN deepen (bonus paid extras only = Yekun; category AZN footers; procedures lab/diag sections; Saxla ask on `same_day`/`day_full`). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. UAT-SMOKE §6b + bonus Yekun. `era-readiness-matrix` N/A.
+
 **CLI-17/29/68/53 Owner KPI + bonus money honesty (2026-12-04 + second-pass):** SHIPPED/SCREEN deepen (hero=paidAt cash; completed/pending; KPI aggregates+skeleton; bonus COMPLETED×rates + reconcile ≠ procedure Yekun; module-map sync). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. UAT-SMOKE home 3 AZN + bonus. `era-readiness-matrix` N/A.
 **LIS connector `0.4.0` / clinic LIS v0.4 second-pass (2026-12-04):** CLI-23 API/SCREEN deepen (staff raw-results `valueRaw` mapper; board `normalizePatientRefLookup`; ADR/module-map; no hardcoded clinic URL). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image + agent rebuild. `era-readiness-matrix` N/A.
 **LIS connector `0.4.0` / clinic LIS v0.4 (2026-12-03):** CLI-23 API/SCREEN deepen (`LabRawResult` buffer + distributor; raw-results; glossary/decimals; `/lis/*`; labelCode; migrator/runbook; agent 0.4.0; `UAT-APP-V0.4.md`). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs migrate `20261204*` + clinic image + agent rebuild + cron hooks. `era-readiness-matrix` N/A.
