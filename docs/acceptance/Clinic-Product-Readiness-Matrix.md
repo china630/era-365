@@ -5,7 +5,21 @@
 **Not the same as** [`Clinic-Implementation-Matrix.md`](./Clinic-Implementation-Matrix.md) (= Scaffold BE / AC only).  
 **Not** [`READINESS_MATRIX.md`](../READINESS_MATRIX.md) (engineering API/DELIVERY %).
 
+**Closeout (2026-12-04 CLI-26 second-pass 00:30/day-close/locale):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Second-pass deepen only — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-04 CLI-26 no-show 00:30 + SA day-close + matrix locale):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. 00:30 yesterday close + SA day-close + az catalog names — **do not** lift Demo/Pilot/sell; CLI-26 SHIPPED deepen. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image (+ orch pool for SHARED cron). UAT-SMOKE §4/§12. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-04 CLI-26 matrix bar after stay close):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Matrix keeps NO_SHOW/COMPLETED bars after episode CLOSED + room kept — **do not** lift Demo/Pilot/sell; CLI-26 SHIPPED deepen. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. UAT-SMOKE §12. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-04 CLI-53/57 second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. `stayFull` soft-success + by-doctor lab/diag + en/ru Yekun — **do not** lift Demo/Pilot/sell; CLI-53/57 stay SCREEN. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. UAT-SMOKE §6b + by-doctor lab/diag. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-04 CLI-53/57 paid-extras bonus + checkout same_day ask):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Bonus paid-extras-only + category AZN footers + procedures lab/diag sections; Saxla checkout ask on `same_day`/`day_full` — **do not** lift Demo/Pilot/sell; CLI-53/57 stay SCREEN. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. UAT-SMOKE §6b + bonus Yekun. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-04 CLI-17/29/68/53 Owner KPI + bonus money honesty + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Owner KPI hero=cash paidAt + completed/pending + aggregate perf/skeleton; bonus COMPLETED×rates honesty + reconcile; second-pass module-map + lab RESULT_READY + UI short — **do not** lift Demo/Pilot/sell; CLI-68/53 stay SCREEN. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. UAT-SMOKE home 3 AZN + bonus. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-04 CLI-23 LIS MAIN patient board + ops UX + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. `/lis/patient-board` + board APIs + ordered-service panels + MANUAL edit + connectors/code-map/agent Parametrlər — **do not** lift Demo/Pilot/sell; CLI-23 stays API/SCREEN not SHOW (`UAT-APP-V0.4.md` field open). Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image (+ migrate/alias/agent when pending). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-04 CLI-23/CLI-12 MAIN board acceptance honesty):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Ordered-service panel board + lab-orders→board wiring — **do not** lift Demo/Pilot/sell; CLI-23 stays API/SCREEN not SHOW (`UAT-APP-V0.4.md` field open). Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-04 CLI-23 LIS v0.4 second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Staff raw-results mapper + PatientBoard ref normalize + docs sync — **do not** lift Demo/Pilot/sell; CLI-23 stays API/SCREEN not SHOW (`UAT-APP-V0.4.md` field open). Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image + agent rebuild. `era-readiness-matrix` N/A.
 
@@ -417,7 +431,7 @@
 | Extra tickets (Nafta dual-run) | `/reception/extra-tickets` + `/print/extra-ticket/[ticketId]` | ✅ SHOW (procedures + unpaid labs/visits Pay desk; only `OPEN` episodes — checked-out hidden in every scope; kind badge + title search; scope due by default keeps today's already-paid rows (amber, same as hotel in-house) with Appointment and Payment columns; overdue/noshow/issued/all with a kit `DatePicker` range; HOT-06 extension write still HEADLESS; not SHIPPED) |
 | Local staff password (CLI-WF-PWD-01) | `/account/password` | 🟡 SCREEN (UAT listed; not SHOW / not GA) |
 | Doctor first-day confirm (CLI-52 / Wave C) | `/sanatorium` + card proposed; `/admin/settings` scheduling mode | 🟡 SCREEN (no Confirm all; FIFO kept; UAT open; not SHIPPED) |
-| Doctor bonus extras (CLI-53 / Wave D) | `/reports/procedures` + `/reports/procedures-by-doctor`; `/reports/bonus` | 🟡 SCREEN (COMPLETED×rates honesty + header/reconcile + empty `0`; category cols + Pay %; wide settings; care-doctor fallback; UAT open; not SHIPPED) |
+| Doctor bonus extras (CLI-53 / Wave D) | `/reports/procedures` (+ lab/diag) + `/reports/procedures-by-doctor` (+ lab/diag); `/reports/bonus` | 🟡 SCREEN (paid-extras-only base = Yekun; Tamamlanan card; category AZN footers; empty `0`; Pay %; wide settings; care-doctor fallback; UAT open; not SHIPPED) |
 | Paid revenue by code (CLI-63) | `/reports/revenue` + `/reports/paid-punches` | 🟡 SCREEN (BE hotel catalog `name`/`label` fail-soft + footer grand total; paid-punches doctor care-doctor fallback; UAT open; not SHIPPED) |
 | Patient assignment ledger (CLI-64) | `/reports/patient-assignments` + print | 🟡 SCREEN (status/inPackage columns + R0 chrome; UAT open — not SHOW / not Pilot) |
 | One stay two episodes (CLI-54 / Wave E) | `/sanatorium` multi-row same room | 🟡 SCREEN (same surname stays two rows; 1-click select / 2-click open Guest; nationality code, first doctor, hotel checkout; UAT open; not SHIPPED) |

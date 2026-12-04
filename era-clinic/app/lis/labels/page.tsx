@@ -4,17 +4,19 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   CARD_CONTAINER_CLASS,
+  CatalogField,
   DATA_TABLE_CLASS,
   DATA_TABLE_HEAD_ROW_CLASS,
   DATA_TABLE_TD_CLASS,
   DATA_TABLE_TH_LEFT_CLASS,
   DATA_TABLE_TR_CLASS,
   Field,
-  FieldSelect,
   FieldTextarea,
   FORM_STACK_CLASS,
+  LIST_PAGE_SHELL_CLASS,
   PageHeader,
   PRIMARY_BUTTON_CLASS,
+  TEXT_MUTED_CLASS,
   showApiError,
   showSuccess,
 } from "@era/satellite-kit/ui";
@@ -41,6 +43,11 @@ export default function LisLabelTemplatesAdminPage() {
     body: DEFAULT_TSPL_LABEL_BODY,
   });
 
+  const languageOptions = [
+    { value: "TSPL", label: "TSPL" },
+    { value: "PDF", label: "PDF" },
+  ];
+
   const load = useCallback(async () => {
     const res = await fetch("/api/admin/lis-label-templates");
     if (!res.ok) {
@@ -56,6 +63,10 @@ export default function LisLabelTemplatesAdminPage() {
   }, [load]);
 
   async function createTemplate() {
+    if (!form.name.trim()) {
+      showApiError({ error: t("nameRequired") });
+      return;
+    }
     const res = await fetch("/api/admin/lis-label-templates", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -71,9 +82,10 @@ export default function LisLabelTemplatesAdminPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-6 p-6">
+    <div className={LIST_PAGE_SHELL_CLASS}>
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
-      <section className={CARD_CONTAINER_CLASS}>
+
+      <section className={`${CARD_CONTAINER_CLASS} mb-6 p-4`}>
         <div className={FORM_STACK_CLASS}>
           <Field
             label={t("name")}
@@ -81,28 +93,29 @@ export default function LisLabelTemplatesAdminPage() {
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
-          <FieldSelect
+          <CatalogField
+            kind="CLOSED_SMALL"
             label={t("language")}
-            preset="select"
             value={form.language}
-            onChange={(e) => setForm({ ...form, language: e.target.value })}
-          >
-            <option value="TSPL">TSPL</option>
-            <option value="PDF">PDF</option>
-          </FieldSelect>
+            options={languageOptions}
+            onChange={(v) => setForm({ ...form, language: String(v ?? "TSPL") })}
+          />
           <FieldTextarea
             label={t("body")}
             value={form.body}
             onChange={(e) => setForm({ ...form, body: e.target.value })}
             rows={10}
           />
-          <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => void createTemplate()}>
-            {t("create")}
-          </button>
+          <div>
+            <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => void createTemplate()}>
+              {t("create")}
+            </button>
+          </div>
         </div>
       </section>
-      <section className={DATA_TABLE_CLASS}>
-        <table className="w-full text-sm">
+
+      <section className={CARD_CONTAINER_CLASS}>
+        <table className={DATA_TABLE_CLASS}>
           <thead>
             <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
               <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("name")}</th>
@@ -119,12 +132,27 @@ export default function LisLabelTemplatesAdminPage() {
                 <td className={DATA_TABLE_TD_CLASS}>
                   {row.widthMm}×{row.heightMm} mm
                 </td>
-                <td className={DATA_TABLE_TD_CLASS}>{row.isDefault ? "✓" : ""}</td>
+                <td className={DATA_TABLE_TD_CLASS}>
+                  {row.isDefault ? (
+                    <span className="inline-flex rounded-md bg-emerald-500/10 px-2 py-0.5 text-[12px] text-emerald-800">
+                      ✓
+                    </span>
+                  ) : (
+                    <span className={TEXT_MUTED_CLASS}>—</span>
+                  )}
+                </td>
               </tr>
             ))}
+            {rows.length === 0 ? (
+              <tr className={DATA_TABLE_TR_CLASS}>
+                <td colSpan={4} className={`${DATA_TABLE_TD_CLASS} ${TEXT_MUTED_CLASS}`}>
+                  {t("empty")}
+                </td>
+              </tr>
+            ) : null}
           </tbody>
         </table>
       </section>
-    </main>
+    </div>
   );
 }

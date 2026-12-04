@@ -25,9 +25,10 @@ export class CronProcedureNoShowSweepController {
         fetchPoolOrganizationIds: fetchClinicPoolOrganizationIds,
       },
       async (organizationId) => {
+        // 00:30 Baku → previous civil day via resolveNoShowSweepYmd; daytime → today.
         const result = await sweepNoShowScheduled();
-        const unpaidMissed = await sweepUnpaidMissed();
-        return { organizationId, ...result, unpaidMissed };
+        const unpaidMissed = await sweepUnpaidMissed(new Date(), { ymd: result.ymd });
+        return { organizationId, ymd: result.ymd, ...result, unpaidMissed };
       },
     );
     if (!gate.ok) {

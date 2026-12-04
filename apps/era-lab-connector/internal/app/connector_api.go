@@ -249,6 +249,7 @@ type SaveSettingsResult struct {
 }
 
 func (s *ConnectorService) SaveSettings(settings appconfig.Settings, cfg capture.Config) SaveSettingsResult {
+	appconfig.Normalize(&settings)
 	errs := appconfig.Validate(settings, cfg)
 	if len(errs) > 0 {
 		return SaveSettingsResult{OK: false, Errors: errs}

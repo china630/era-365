@@ -128,7 +128,12 @@ describe("hotel person-level lifecycle (Depart / Move)", () => {
           status: "OPEN",
           OR: [{ id: { in: ["ep-spouse"] } }],
         }),
-        data: expect.objectContaining({ status: "CLOSED", roomNumber: null }),
+        data: expect.objectContaining({ status: "CLOSED" }),
+      }),
+    );
+    expect(mockedEpisodes.updateMany).not.toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ roomNumber: null }),
       }),
     );
     expect(mockedAllocations.deleteMany).toHaveBeenCalledWith({

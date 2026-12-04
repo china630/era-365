@@ -53,12 +53,10 @@ export function PatientBoardScreen({ tr, isLoggedIn, paired }: Props) {
   if (!isLoggedIn) {
     return <p className="muted">{tr('reason_waiting_session')}</p>;
   }
-  if (!paired) {
-    return <p className="muted">{tr('connectorPending')}</p>;
-  }
 
   return (
     <div className="patient-board">
+      {!paired ? <p className="warn">{tr('connectorPending')}</p> : null}
       <div className="filters-row">
         <label>
           {tr('patientId')}

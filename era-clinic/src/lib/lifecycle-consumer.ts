@@ -155,16 +155,12 @@ export async function closeEpisodes(
       ...(stayIds.length > 0 ? [{ reservationId: { in: stayIds }, status: "OPEN" as const }] : []),
     ],
   };
+  // Keep roomNumber: matrix NO_SHOW/COMPLETED bars after checkout still show the room.
+  // Live sanatorium list is OPEN-only, so a closed course with a room does not reappear there.
   await prisma.clinicalEpisode.updateMany({
     where: { ...episodeMatch, status: "OPEN" },
-    data: { status: "CLOSED", closedAt: new Date(), roomNumber: null },
+    data: { status: "CLOSED", closedAt: new Date() },
   });
-  if (ids.length > 0) {
-    await prisma.clinicalEpisode.updateMany({
-      where: { id: { in: ids }, status: "CLOSED" },
-      data: { roomNumber: null },
-    });
-  }
   const orderMatch = {
     OR: [
       ...(ids.length > 0 ? [{ clinicalEpisodeId: { in: ids } }] : []),

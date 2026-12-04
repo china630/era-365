@@ -9,6 +9,18 @@
     "loadFailed": "Не удалось загрузить список",
     "saveFailed": "Не удалось сохранить список"
   },
+  "procedureDayClose": {
+    "title": "Закрытие дня no-show процедур",
+    "hint": "Только Platform SuperAdmin. Закрывает вчерашние пропущенные FIXED (как cron в 00:30 Asia/Baku). Опция — backfill всех старых SCHEDULED FIXED на открытых курсах в NO_SHOW.",
+    "includePast": "Также закрыть все прошлые дни, ещё SCHEDULED",
+    "dryRun": "Dry run (только счёт)",
+    "run": "Запустить закрытие no-show",
+    "confirmYesterday": "Пометить вчерашние пропущенные FIXED как NO_SHOW?",
+    "confirmBoth": "Пометить вчера и все старые FIXED SCHEDULED открытых курсов как NO_SHOW?",
+    "dryOk": "Dry run: будет помечено {count}",
+    "runOk": "Помечено NO_SHOW: {count}",
+    "failed": "Закрытие дня не выполнено"
+  },
   "meta": {
     "title": "ERA Clinic",
     "description": "Спутник клиники и медицинских операций"
@@ -34,6 +46,7 @@
     "appointments": "Приёмы",
     "queue": "Очередь ресепшена",
     "labOrders": "Анализы",
+    "lisPatientBoard": "Лабораторная доска пациента",
     "labUnreleased": "Неприменённые результаты",
     "lisUnmatchedOverview": "Обзор несопоставленных LIS",
     "diagnostics": "Диагностика",
@@ -560,6 +573,7 @@
     },
     "colCreated": "Дата",
     "openOrder": "Открыть",
+    "openWorkflow": "Workflow заказа",
     "patientSearchPlaceholder": "Имя пациента или P-код…",
     "cancelOrder": "Отменить заказ",
     "cancelConfirm": "Отменить этот лабораторный заказ?",
@@ -1777,6 +1791,32 @@
     "reassignDone": "Переназначено строк: {count}.",
     "reassignFailed": "Не удалось переназначить"
   },
+  "lisPatientBoard": {
+    "title": "Лабораторная доска пациента",
+    "subtitle": "Пациентоцентричные результаты из буфера LabRawResult",
+    "patientFilter": "Пациент",
+    "patientSearchPlaceholder": "Имя пациента или P-код…",
+    "colPatient": "Пациент",
+    "colPending": "Ожидает",
+    "colOrders": "Открытые заказы",
+    "openBoard": "Открыть доску",
+    "emptyIndex": "Нет пациентов с буфером или открытыми заказами.",
+    "loadIndexFailed": "Не удалось загрузить доску пациентов",
+    "loadDetailFailed": "Не удалось загрузить панели пациента",
+    "pickPatient": "Выберите пациента из списка.",
+    "patientNotFound": "Пациент не найден.",
+    "noPanels": "Нет заказанных панелей или raw-результатов у этого пациента.",
+    "colAnalyte": "Аналит",
+    "colValue": "Значение",
+    "colUnit": "Ед.",
+    "colSource": "Источник",
+    "colState": "Состояние",
+    "saveManual": "Сохранить ({count})",
+    "saveOk": "Сохранено строк: {count}.",
+    "saveFailed": "Не удалось сохранить ручные результаты",
+    "openWorkflow": "Workflow заказа",
+    "accessDenied": "Нет доступа к лабораторной доске пациента."
+  },
   "lisUnmatched": {
     "title": "Обзор несопоставленных LIS",
     "subtitle": "Открытые позиции с коннекторов",
@@ -1877,7 +1917,9 @@
     "body": "Тело шаблона",
     "create": "Сохранить",
     "size": "Размер",
-    "default": "По умолчанию"
+    "default": "По умолчанию",
+    "nameRequired": "Имя обязательно",
+    "empty": "Шаблонов пока нет"
   },
   "procedureRules": {
     "title": "Правила совместимости процедур",
@@ -2795,7 +2837,7 @@
     "packageAssignMissCabinSex": "Мужчину нельзя сажать в женскую кабину, женщину — в мужскую",
     "packageAssignMissNoDay": "в днях проживания не осталось места",
     "packageAssignMissAnamnesis": "сначала заполните анамнез",
-    "packageAssignMissNoSlot": "в днях проживания не осталось свободного времени",
+    "packageAssignMissNoSlot": "нет слота в окне дня (короткий/закрытый день — %% heatmap будней может врать)",
     "packageAssignMissNoBathMode": "выберите режим ванн",
     "packageAssignNeedBathPlan": "Сначала запишите изменения календаря ванн кнопкой Plana yaz",
     "packageAssignMissStaffBusy": "в свободное время персонал занят",
@@ -2805,8 +2847,8 @@
     "masseurNotSkilled": "Этот массажист больше не делает эту процедуру",
     "labExtraNoPrice": "У этого анализа нет цены — платное назначение невозможно",
     "labBroughtInCovers": "Уже принят свой бланк по этому анализу",
-    "packageAssignMissDayFull": "дневной лимит этого блока пакета исчерпан",
-    "packageAssignMissSameDay": "эта процедура уже стоит в этот день",
+    "packageAssignMissDayFull": "дневной лимит блока пакета исчерпан (замена жжёт лимит предшественника, напр. ванна/парафин)",
+    "packageAssignMissSameDay": "эта процедура уже стоит в этот день (все XFER + пакет — один SKU)",
     "packageAssignMissBusy": "день слишком плотный — поиск слота не успел завершиться",
     "replaceInfo": "Замена",
     "packageAssignMissRule": "свободное время закрывает правило расписания",
@@ -2954,7 +2996,12 @@
     "staySeatMaxExceeded": "Свободных дней в хвосте: не больше {max}",
     "packageAssignPaidConfirmTitle": "Добавить как платное?",
     "packageAssignPaidConfirmBody": "Остаток пакета для «{name}» исчерпан. Дальнейший + будет платной доплатой. Новые сеансы нуждаются в свободном дне в хвосте (макс. {max}).",
-    "packageAssignPaidConfirmOk": "Добавить платное"
+    "packageAssignPaidConfirmOk": "Добавить платное",
+    "replaceBathsReasonHint": "Причина обязательна — минимум 7 символов",
+    "replaceReturn": "Вернуть",
+    "replaceReturnUnused": "Вернуть неиспользованную замену родителю",
+    "replaceReturnOk": "Квота замены возвращена родителю",
+    "replaceEnvelopeHint": "Конверт: {used}/{max}"
   },
   "catalogAdmin": {
     "title": "Каталог услуг",
@@ -3068,6 +3115,15 @@
     "shareOfTotal": "Доля от бонуса, %",
     "emptyRoster": "В расчёте никого нет. Откройте настройки и добавьте сотрудников.",
     "empty": "Нет строк бонуса за период",
+    "emptyCategoryCell": "0",
+    "emptyCategoryHint": "0 = у сотрудника нет оплаченных COMPLETED допов в этой категории",
+    "headerCompletedTurnover": "База бонуса (оплаченные COMPLETED)",
+    "headerCompletedExtras": "Выполненные допы (Yekun)",
+    "headerFund": "Оборот общего фонда",
+    "headerPayout": "Итого к выплате",
+    "reconcileTitle": "Допы Yekun ↔ колонка процедур бонуса",
+    "reconcileBody": "Выполненные допы (Yekun) {procedureAzN} AZN — оборот процедур в бонусе {bonusProcAzN} AZN (те же оплаченные допы; лабы/визиты в других колонках).",
+    "categoryTotals": "Итого по категориям",
     "turnover": "Оборот",
     "bonus": "Бонус",
     "fundRow": "Общий фонд",
@@ -3085,18 +3141,15 @@
     "lab": "Лаборатория",
     "func": "Функционал",
     "lfk": "ЛФК",
-    "cosmo": "Косметология",
-    "emptyCategoryCell": "0",
-    "emptyCategoryHint": "0 = у сотрудника нет COMPLETED оборота в этой категории",
-    "headerCompletedTurnover": "Оборот COMPLETED",
-    "headerFund": "Оборот общего фонда",
-    "headerPayout": "Итого к выплате",
-    "reconcileTitle": "Почему ≠ отчёт по процедурам",
-    "reconcileBody": "Выполненные допы amountNet {procedureAzN} AZN ↔ оборот процедур в бонусе {bonusProcAzN} AZN. Разница: каталог при amountNet=0, лаборатория/визиты, только refer/perform."
+    "cosmo": "Косметология"
   },
   "procedureReports": {
-    "subtitle": "Пакет и допники: назначено и выполнено. Сумма только по выполненным платным допникам.",
-    "subtitleByDoctor": "Пакет и допники по назначившему врачу. Сумма только по выполненным платным допникам.",
+    "subtitle": "Пакет и допники: назначено и выполнено. Сумма только по выполненным платным допникам. Анализы и диагностика — ниже.",
+    "labSection": "Анализы (оплаченные выполненные допы)",
+    "diagnosticSection": "Диагностика (оплаченные выполненные допы)",
+    "labTotal": "Анализы Yekun: {amount} AZN",
+    "diagnosticTotal": "Диагностика Yekun: {amount} AZN",
+    "subtitleByDoctor": "Пакет и допники по назначившему врачу. Сумма только по выполненным платным допникам. Анализы и диагностика — ниже.",
     "view": "Вид",
     "viewFulfillment": "Пакет и допники",
     "viewDoctorLines": "Строки врача",
@@ -3668,7 +3721,10 @@
     "select": "Выбрать",
     "suggestions": "Предложения профилей",
     "noSuggestions": "Нет ожидающих предложений",
-    "accept": "Принять как unverified"
+    "accept": "Принять как unverified",
+    "search": "Поиск",
+    "searchPlaceholder": "Vendor, model, driver…",
+    "emptyTemplates": "Нет шаблонов — синхронизируйте каталог"
   },
   "procedureTrace": {
     "title": "Журнал процедуры",
@@ -3786,7 +3842,19 @@
     "deviceCode": "Код прибора",
     "analyte": "Аналит",
     "state": "Статус",
+    "source": "Источник",
+    "sourceTenant": "Тенант",
+    "sourcePlatform": "Платформа",
+    "tenantMapsTitle": "Карты кодов тенанта",
+    "platformAliasesTitle": "Платформенные алиасы приборов",
+    "platformAliasesEmpty": "Платформенные алиасы не загружены",
+    "vendorModel": "Вендор / модель",
     "analyteSearch": "Автодополнение аналита",
-    "analyteSearchPlaceholder": "Код или название"
+    "analyteSearchPlaceholder": "Код или название",
+    "mapSearch": "Поиск по карте",
+    "mapSearchPlaceholder": "Код устройства или аналитит",
+    "codeMapEmpty": "Карта кодов пуста",
+    "analyteSearchEmpty": "Аналититы не найдены",
+    "device": "Устройство"
   }
 }

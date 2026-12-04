@@ -9,8 +9,10 @@ import {
   DATA_TABLE_TD_CLASS,
   DATA_TABLE_TH_LEFT_CLASS,
   DATA_TABLE_TR_CLASS,
+  EraListFilterBar,
+  EraListWorkspace,
   Field,
-  FORM_STACK_CLASS,
+  LIST_PAGE_SHELL_CLASS,
   PageHeader,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
@@ -44,6 +46,7 @@ export default function LisProfileTemplatesAdminPage() {
   const [connectorId, setConnectorId] = useState("");
   const [selectedKey, setSelectedKey] = useState("");
   const [selectedVersion, setSelectedVersion] = useState("");
+  const [q, setQ] = useState("");
 
   const load = useCallback(async () => {
     const [tplRes, sugRes] = await Promise.all([
@@ -65,6 +68,15 @@ export default function LisProfileTemplatesAdminPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const filtered = rows.filter((r) => {
+    const needle = q.trim().toLowerCase();
+    if (!needle) return true;
+    return [r.vendor, r.model, r.driver, r.key, r.category, r.status]
+      .join(" ")
+      .toLowerCase()
+      .includes(needle);
+  });
 
   async function syncCatalog() {
     const res = await fetch("/api/admin/lis-profile-templates/sync", { method: "POST" });
@@ -107,83 +119,117 @@ export default function LisProfileTemplatesAdminPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-6 p-6">
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
-
-      <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
-        <div className="flex flex-wrap gap-2">
+    <div className={LIST_PAGE_SHELL_CLASS}>
+      <PageHeader
+        title={t("title")}
+        subtitle={t("subtitle")}
+        actions={
           <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => void syncCatalog()}>
             {t("sync")}
           </button>
-        </div>
-        <div className={FORM_STACK_CLASS}>
-          <Field
-            label={t("connectorId")}
-            preset="code"
-            value={connectorId}
-            onChange={(e) => setConnectorId(e.target.value)}
-          />
-          <button
-            type="button"
-            className={PRIMARY_BUTTON_CLASS}
-            disabled={!connectorId.trim() || !selectedKey}
-            onClick={() => void createDevice()}
+        }
+      />
+
+      <EraListWorkspace
+        filter={
+          <EraListFilterBar
+            resetLabel={tc("filterReset")}
+            onReset={() => {
+              setQ("");
+              setConnectorId("");
+              setSelectedKey("");
+              setSelectedVersion("");
+            }}
+            actionsExtra={
+              <button
+                type="button"
+                className={PRIMARY_BUTTON_CLASS}
+                disabled={!connectorId.trim() || !selectedKey}
+                onClick={() => void createDevice()}
+              >
+                {t("createDevice")}
+              </button>
+            }
           >
-            {t("createDevice")}
-          </button>
-          {selectedKey ? (
-            <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>
-              {t("selected")}: {selectedKey}
-              {selectedVersion ? `@${selectedVersion}` : ""}
-            </p>
-          ) : null}
-        </div>
-      </section>
+            <Field
+              label={t("search")}
+              preset="shortText"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={t("searchPlaceholder")}
+            />
+            <Field
+              label={t("connectorId")}
+              preset="code"
+              value={connectorId}
+              onChange={(e) => setConnectorId(e.target.value)}
+            />
+            {selectedKey ? (
+              <p className={`self-end pb-2 text-[13px] ${TEXT_MUTED_CLASS}`}>
+                {t("selected")}: {selectedKey}
+                {selectedVersion ? `@${selectedVersion}` : ""}
+              </p>
+            ) : null}
+          </EraListFilterBar>
+        }
+        table={
+          <div className={CARD_CONTAINER_CLASS}>
+            <table className={DATA_TABLE_CLASS}>
+              <thead>
+                <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
+                  <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("vendor")}</th>
+                  <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("model")}</th>
+                  <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("driver")}</th>
+                  <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("status")}</th>
+                  <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("category")}</th>
+                  <th className={DATA_TABLE_TH_LEFT_CLASS} />
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((r) => (
+                  <tr key={`${r.key}@${r.version}`} className={DATA_TABLE_TR_CLASS}>
+                    <td className={DATA_TABLE_TD_CLASS}>{r.vendor}</td>
+                    <td className={DATA_TABLE_TD_CLASS}>
+                      {r.model}
+                      <div className={`text-[11px] ${TEXT_MUTED_CLASS}`}>
+                        {r.key}@{r.version}
+                      </div>
+                    </td>
+                    <td className={DATA_TABLE_TD_CLASS}>{r.driver}</td>
+                    <td className={DATA_TABLE_TD_CLASS}>
+                      <span className="inline-flex rounded-md bg-slate-500/10 px-2 py-0.5 text-[12px] text-slate-700">
+                        {r.status}
+                      </span>
+                    </td>
+                    <td className={DATA_TABLE_TD_CLASS}>{r.category}</td>
+                    <td className={DATA_TABLE_TD_CLASS}>
+                      <button
+                        type="button"
+                        className={SECONDARY_BUTTON_CLASS}
+                        onClick={() => {
+                          setSelectedKey(r.key);
+                          setSelectedVersion(r.version);
+                        }}
+                      >
+                        {t("select")}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {filtered.length === 0 ? (
+                  <tr className={DATA_TABLE_TR_CLASS}>
+                    <td colSpan={6} className={`${DATA_TABLE_TD_CLASS} ${TEXT_MUTED_CLASS}`}>
+                      {t("emptyTemplates")}
+                    </td>
+                  </tr>
+                ) : null}
+              </tbody>
+            </table>
+          </div>
+        }
+      />
 
-      <section className={`${CARD_CONTAINER_CLASS} overflow-x-auto p-2`}>
-        <table className={DATA_TABLE_CLASS}>
-          <thead>
-            <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("vendor")}</th>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("model")}</th>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("driver")}</th>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("status")}</th>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("category")}</th>
-              <th className={DATA_TABLE_TH_LEFT_CLASS} />
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={`${r.key}@${r.version}`} className={DATA_TABLE_TR_CLASS}>
-                <td className={DATA_TABLE_TD_CLASS}>{r.vendor}</td>
-                <td className={DATA_TABLE_TD_CLASS}>
-                  {r.model}
-                  <div className={`text-[11px] ${TEXT_MUTED_CLASS}`}>
-                    {r.key}@{r.version}
-                  </div>
-                </td>
-                <td className={DATA_TABLE_TD_CLASS}>{r.driver}</td>
-                <td className={DATA_TABLE_TD_CLASS}>{r.status}</td>
-                <td className={DATA_TABLE_TD_CLASS}>{r.category}</td>
-                <td className={DATA_TABLE_TD_CLASS}>
-                  <button
-                    type="button"
-                    className={SECONDARY_BUTTON_CLASS}
-                    onClick={() => {
-                      setSelectedKey(r.key);
-                      setSelectedVersion(r.version);
-                    }}
-                  >
-                    {t("select")}
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-
-      <section className={`${CARD_CONTAINER_CLASS} space-y-2 p-4`}>
+      <section className={`${CARD_CONTAINER_CLASS} mt-6 space-y-2 p-4`}>
         <h2 className="m-0 text-[14px] font-semibold">{t("suggestions")}</h2>
         {suggestions.length === 0 ? (
           <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("noSuggestions")}</p>
@@ -206,6 +252,6 @@ export default function LisProfileTemplatesAdminPage() {
           </ul>
         )}
       </section>
-    </main>
+    </div>
   );
 }
