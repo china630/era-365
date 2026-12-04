@@ -134,6 +134,8 @@ export default function NursePage() {
   const [demoStaff, setDemoStaff] = useState<
     Array<{ id: string; fullName: string; code: string; staffKind: string; specialty: string | null }>
   >([]);
+  const [saJump, setSaJump] = useState("");
+  const [procedureTypes, setProcedureTypes] = useState<Array<{ code: string; name: string }>>([]);
   const [loading, setLoading] = useState(true);
   const [nowTick, setNowTick] = useState(() => Date.now());
   const [fullscreen, setFullscreen] = useState(false);
@@ -476,8 +478,6 @@ export default function NursePage() {
     }
   }
 
-  function resetFilters() {
-    const today = todayBakuYmd();
   async function pastAttend(id: string, outcome: "WAS" | "WAS_NOT") {
     if (!isDemoStaffFilter || busyRef.current) return;
     const confirmed =
@@ -511,6 +511,8 @@ export default function NursePage() {
     return isDemoStaffFilter && order.status === "SCHEDULED" && order.checkInOpen !== true;
   }
 
+  function resetFilters() {
+    const today = todayBakuYmd();
     const kind = auth?.staffKind;
     const defaultMine =
       !auth?.isPlatformSuperAdmin &&
@@ -520,10 +522,15 @@ export default function NursePage() {
     setProcedure("");
     setMineOn(defaultMine);
     setDemoPractitionerId("");
-    setMineUnlinked(false);
-  }
     setSaJump("");
     setMineUnlinked(false);
+  }
+
+  function deskKindLabel(kind: string, specialty: string | null) {
+    if (kind === "DOCTOR") return specialty?.trim() || t("staffKindDoctor");
+    if (kind === "BATH") return t("staffKindBath");
+    if (kind === "MASSAGE") return t("staffKindMassage");
+    return t("staffKindNurse");
   }
 
   useEffect(() => {
@@ -550,14 +557,7 @@ export default function NursePage() {
       cancelled = true;
     };
   }, [isDemoStaffFilter]);
-    if (kind === "DOCTOR") return specialty?.trim() || t("staffKindDoctor");
-    if (kind === "BATH") return t("staffKindBath");
-    if (kind === "MASSAGE") return t("staffKindMassage");
-    return t("staffKindNurse");
-  }
 
-  function renderOrderCard(order: Proc, allowCheckIn?: boolean) {
-    const chip = STATUS_CHIP[order.status] ?? "bg-slate-100 text-slate-700";
   function renderPastAttendButtons(order: Proc) {
     if (!canSaPastAttend(order)) return null;
     return (
@@ -641,6 +641,8 @@ export default function NursePage() {
           </button>
         ) : null}
         {renderPastAttendButtons(order)}
+      </li>
+    );
   }
 
   function Column({
@@ -686,8 +688,6 @@ export default function NursePage() {
       instruction.fields.length === 0 &&
       !instruction.note);
 
-  const demoFilter = isDemoStaffFilter ? (
-    <div className="mb-4 rounded-xl border-2 border-amber-500 bg-amber-50 p-3">
   const saJumpOptions = useMemo(() => {
     const staffOpts = demoStaff.map((s) => ({
       value: `staff:${s.id}`,
@@ -699,6 +699,43 @@ export default function NursePage() {
     }));
     return [...staffOpts, ...procOpts];
   }, [demoStaff, procedureTypes, t]);
+
+  const demoFilter = isDemoStaffFilter ? (
+    <div className="mb-4 rounded-xl border-2 border-amber-500 bg-amber-50 p-3">
+      <p className="mb-2 text-[13px] font-bold uppercase tracking-wide text-amber-950">
+        {t("demoStaffFilterTitle")}
+      </p>
+      <p className="mb-2 text-[12px] font-semibold text-amber-900">{t("demoStaffFilterHint")}</p>
+      <CatalogField
+        kind="SEARCHABLE"
+        label={t("demoStaffFilterLabel")}
+        value={saJump}
+        options={saJumpOptions}
+        emptyLabel={t("demoStaffFilterEmpty")}
+        onChange={(value) => {
+          const next = typeof value === "string" ? value : "";
+          setSaJump(next);
+          if (!next) {
+            setDemoPractitionerId("");
+            return;
+          }
+          if (next.startsWith("staff:")) {
+            setDemoPractitionerId(next.slice("staff:".length));
+            setMineOn(false);
+            return;
+          }
+          if (next.startsWith("proc:")) {
+            const code = next.slice("proc:".length);
+            const named = procedureTypes.find((p) => p.code === code);
+            setDemoPractitionerId("");
+            setProcedure(named?.name || code);
+          }
+        }}
+      />
+    </div>
+  ) : null;
+
+  const filters = (
     <EraListFilterBar
       resetLabel={t("resetFilters")}
       onReset={resetFilters}
@@ -774,36 +811,6 @@ export default function NursePage() {
     >
       <DatePicker
         label={t("filterDate")}
-      {isDemoStaffFilter ? (
-        <div className="flex min-w-[16rem] flex-1 items-end gap-2 sm:min-w-[20rem]">
-          <CatalogField
-            kind="SEARCHABLE"
-            label={t("demoStaffFilterLabel")}
-            value={saJump}
-            options={saJumpOptions}
-            emptyLabel={t("demoStaffFilterEmpty")}
-            onChange={(value) => {
-              const next = typeof value === "string" ? value : "";
-              setSaJump(next);
-              if (!next) {
-                setDemoPractitionerId("");
-                return;
-              }
-              if (next.startsWith("staff:")) {
-                setDemoPractitionerId(next.slice("staff:".length));
-                setMineOn(false);
-                return;
-              }
-              if (next.startsWith("proc:")) {
-                const code = next.slice("proc:".length);
-                const named = procedureTypes.find((p) => p.code === code);
-                setDemoPractitionerId("");
-                setProcedure(named?.name || code);
-              }
-            }}
-          />
-        </div>
-      ) : null}
         value={date}
         onChange={setDate}
         placeholder={tc("datePlaceholder")}
@@ -910,7 +917,6 @@ export default function NursePage() {
           <PageHeader title={t("title")} subtitle={t("subtitle")} />
           {demoFilter}
           {filters}
-          {filters}
           {view === "list" ? (
             <div className={`${CARD_CONTAINER_CLASS} mt-3 overflow-x-auto p-0`}>
               <table className="w-full border-collapse text-[13px]">
@@ -921,9 +927,7 @@ export default function NursePage() {
                     <th className="p-2">{t("colPatient")}</th>
                     <th className="p-2">{t("colRoom")}</th>
                     <th className="p-2">{t("colNote")}</th>
-                    {isDemoStaffFilter ? (
-                      <th className="p-2 print:hidden">{t("colActions")}</th>
-                    ) : null}
+                    {isDemoStaffFilter ? <th className="p-2 print:hidden" /> : null}
                   </tr>
                 </thead>
                 <tbody>
@@ -942,6 +946,8 @@ export default function NursePage() {
                   {sheetRows.length === 0 ? (
                     <tr>
                       <td colSpan={isDemoStaffFilter ? 6 : 5} className="p-3 text-slate-500">
+                        {boardReady ? t("sheetEmpty") : tc("loading")}
+                      </td>
                     </tr>
                   ) : null}
                 </tbody>
