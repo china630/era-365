@@ -64,7 +64,7 @@ import { stayWindowDays } from "@/domain/sanatorium/stay-day-axis";
 import type { StayPlan } from "@/domain/sanatorium/package-assign.service";
 import {
   canAddOneStaySeat,
-  maxStayGoalQty,
+  maxEditableStayGoalQty,
   remainingStayAddsWithDraft,
   resolveStaySeatMax,
 } from "@/domain/sanatorium/stay-seat-usage";
@@ -1097,8 +1097,9 @@ export function PackageAssignModal({
     return true;
   }
 
+  /** Hard tail + optional soft checkout morning (anti-sticky still via refuseNoStayRoom). */
   function maxGoalForCode(code: string, assignedQty: number): number {
-    return maxStayGoalQty({
+    return maxEditableStayGoalQty({
       assignedQty,
       seatsInHorizon: seatsInHorizonForCode(code),
       stayWorkingDays: staySeatMax,

@@ -388,10 +388,17 @@ Unified PackageAssign card:
 
 ## Amendment 2026-11-26 — unified stay headcount (package + extras)
 
-1. **One ceiling (tail free days):** for each procedure code, new seats need a free working day in the stay tail (today…checkout−1 **inclusive**). Past seats outside that tail do **not** burn future capacity. `staySeatMax` on the board is the working-day count of that tail; hard stepper/`maxStayGoalQty` allows `outsideHorizon + staySeatMax` only — soft checkout-morning is **not** in that ceiling (ask path / `remainingStayAdds` only; Sunday and clinic-closed checkout never soft-free). Extras share the same per-code day-buckets — not a second full stay budget. **Unsaved** package goal above board fact and unpaid extra draft also occupy those buckets (`remainingStayAddsWithDraft`) so the unified `+` cannot double-dip (e.g. stepper 12 with only 2 free days left). Soft checkout +1 applies only while occupied ≤ tail size — once draft already overflowed the tail, checkout must not keep returning “1 free” forever (Naftalan extras spam).
+1. **One ceiling (tail free days):** for each procedure code, new seats need a free working day in the stay tail (today…checkout−1 **inclusive**). Past seats outside that tail do **not** burn future capacity. `staySeatMax` on the board is the working-day count of that tail; hard `maxStayGoalQty` allows `outsideHorizon + staySeatMax` only — soft checkout-morning is **not** baked into that hard helper (Sunday and clinic-closed checkout never soft-free). Card `+` goal uses `maxEditableStayGoalQty` = hard + at most one soft when calendar-eligible — see amendment 2026-12-04. Extras share the same per-code day-buckets — not a second full stay budget. **Unsaved** package goal above board fact and unpaid extra draft also occupy those buckets (`remainingStayAddsWithDraft`) so the unified `+` cannot double-dip (e.g. stepper 12 with only 2 free days left). Soft checkout +1 applies only while occupied ≤ tail size — once draft already overflowed the tail, checkout must not keep returning “1 free” forever (Naftalan extras spam).
 2. **First paid +:** when package rem for the lane is exhausted, the next unified `+` asks confirm (“add as paid extra?”) once per code:regime for the modal session; Cancel leaves headcount unchanged. After OK, further `+` still obeys the shared stay ceiling.
 3. **Server:** package Saxla, paid extras prescribe, and replace use `remainingUnifiedStayQty` — **OPEN and FIXED alike** = free day-buckets in the tail for that code. Only day-pinned statuses occupy a bucket (`SCHEDULED` / `CHECKED_IN` / `COMPLETED` / `NO_SHOW` / `PENDING_PAY`); **PROPOSED** does not (matches stay-plan marks). Saxla/replace/extras preflight may pass `includeCheckoutMorning: true` so leftovers can hold for the checkout-morning ask; the default board horizon still excludes the checkout civil day until the guest agrees. Multi-line extras accumulate against that remaining (same as package Saxla `usedInRequest`).
 4. Units: `stay-seat-usage`, `stay-seat-cap-and-paid-extras` FIXED remaining case, `extras-assign-quota` multi-line STAY_QTY.
+
+## Amendment 2026-12-04 — card + soft-aligned (no extra checkout hard day)
+
+1. **Bug:** `bumpLanePlus` gated package goal with hard-only `maxStayGoalQty`. When every mark sat in the tail (`seatsInHorizon == staySeatMax`), soft morning could not raise goal (bath/paraffin stuck at 3) while SKUs with past-outside seats still reached 4 via `outside + tail` headroom — an outside lottery, not a physio privilege.
+2. **Fix:** card goal ceiling = `maxEditableStayGoalQty` = hard `maxStayGoalQty` + **at most one** soft when `checkoutMorningFree`, `stayWorkingDays > 0`, and `seatsInHorizon ≤ stay` (marks not already past the hard tail). Hard helper stays soft-free (anti “7→9” fake hard day). Draft overflow anti-sticky remains `remainingStayAdds` / `refuseNoStayRoom`.
+3. **Out of scope:** dropping `outside` from hard max (Fix B) — not this wave.
+4. Units: `stay-seat-usage` (`maxEditableStayGoalQty`); UAT-SMOKE §6d.
 
 ## Amendment 2026-11-27 — after Saxla board = seated only; full miss audit
 
@@ -418,7 +425,7 @@ Unified PackageAssign card:
 1. **`staySeatMax`:** UI starts at **0** and uses `resolveStaySeatMax(payload)` (missing/invalid → 0). Do **not** invent a default of 40 working days before load — that unlocked false `+` headroom.
 2. **sessionStorage:** package/extra **qty** draft is **not** restored on open/F5. Open wipes legacy `…:package-assign-draft:` / `…:v2:` keys. Draft lives in React memory for the open modal only; Saxla success / Cancel / clean close clear storage. Failed Saxla keeps in-memory draft for retry without writing storage.
 3. **One + refuse:** `canAddOneStaySeat` / modal `refuseNoStayRoom` for package bump, leftover, extras, form, fill-all, catalog open, and **Əvəz et** submit/select — same stay-tail math for bath and physio (no SKU branch).
-4. Units: `stay-seat-usage` (`resolveStaySeatMax`, `canAddOneStaySeat`, pre-load 0, overflow sticky soft +1, hard `maxStayGoalQty` without soft checkout).
+4. Units: `stay-seat-usage` (`resolveStaySeatMax`, `canAddOneStaySeat`, pre-load 0, overflow sticky soft +1, hard `maxStayGoalQty` without soft checkout; card ceiling `maxEditableStayGoalQty` — amendment 2026-12-04).
 
 ## Amendment 2026-12-02 — assign polish + stay/bath honesty
 
