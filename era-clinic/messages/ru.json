@@ -378,7 +378,7 @@
     "visitsSectionTitle": "Визиты",
     "visitsInProgressHint": "IN_PROGRESS только на открытых курсах",
     "kpiStripTitle": "Показатели владельца",
-    "kpiStripHint": "AZN допов, пакет/доп и таблица статусов за период; плюс живые сигналы (LTV / XLSX ещё нет)",
+    "kpiStripHint": "Крупная сумма = касса (paidAt). Выполнено и к оплате — отдельные строки. Пакет не в деньгах. Ниже живые сигналы (LTV / XLSX ещё нет).",
     "kpiStripSignalsTitle": "Сигналы",
     "kpiStripNoShow": "No-show %",
     "kpiStripProcDone": "Процедуры выполнены %",
@@ -1195,8 +1195,11 @@
     "capacityGuestEq": "Guest-eq",
     "capacitySlots": "запланировано",
     "moneySectionTitle": "Показатели владельца",
-    "moneySectionHint": "Крупный AZN — только платные допы; пакет не в деньгах",
-    "amountPaidOnly": "Только платные допы (пакет не в AZN)"
+    "moneySectionHint": "Крупный AZN = касса (paidAt). Выполнено и к оплате — отдельно. Кол-во пакета не деньги.",
+    "amountPaidOnly": "Оплаченные допы (paidAt в периоде)",
+    "amountPaidHero": "Касса · {count} допов",
+    "amountCompletedLabel": "Выполнено (доп AZN)",
+    "amountPendingLabel": "К оплате (доп AZN)"
   },
   "sanatorium": {
     "title": "Процедуры санатория",
@@ -3047,7 +3050,7 @@
     "cancel": "Отмена"
   },
   "bonusReport": {
-    "subtitle": "Оборот по категориям и бонус. Доля % — из настроек; бонус считается. Настройки — во вторичной модалке.",
+    "subtitle": "Считается из COMPLETED × ставки в Настройках — не Yekun отчёта процедур и не касса Owner KPI. PENDING_PAY не входит.",
     "save": "Сохранить",
     "saved": "Сохранено",
     "loadFailed": "Не удалось загрузить бонусный отчёт",
@@ -3082,7 +3085,14 @@
     "lab": "Лаборатория",
     "func": "Функционал",
     "lfk": "ЛФК",
-    "cosmo": "Косметология"
+    "cosmo": "Косметология",
+    "emptyCategoryCell": "0",
+    "emptyCategoryHint": "0 = у сотрудника нет COMPLETED оборота в этой категории",
+    "headerCompletedTurnover": "Оборот COMPLETED",
+    "headerFund": "Оборот общего фонда",
+    "headerPayout": "Итого к выплате",
+    "reconcileTitle": "Почему ≠ отчёт по процедурам",
+    "reconcileBody": "Выполненные допы amountNet {procedureAzN} AZN ↔ оборот процедур в бонусе {bonusProcAzN} AZN. Разница: каталог при amountNet=0, лаборатория/визиты, только refer/perform."
   },
   "procedureReports": {
     "subtitle": "Пакет и допники: назначено и выполнено. Сумма только по выполненным платным допникам.",

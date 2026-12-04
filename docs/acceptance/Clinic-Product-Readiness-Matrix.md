@@ -5,6 +5,8 @@
 **Not the same as** [`Clinic-Implementation-Matrix.md`](./Clinic-Implementation-Matrix.md) (= Scaffold BE / AC only).  
 **Not** [`READINESS_MATRIX.md`](../READINESS_MATRIX.md) (engineering API/DELIVERY %).
 
+**Closeout (2026-12-04 CLI-17/29/68/53 Owner KPI + bonus money honesty + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Owner KPI hero=cash paidAt + completed/pending + aggregate perf/skeleton; bonus COMPLETED×rates honesty + reconcile; second-pass module-map + lab RESULT_READY + UI short — **do not** lift Demo/Pilot/sell; CLI-68/53 stay SCREEN. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. UAT-SMOKE home 3 AZN + bonus. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-04 CLI-23 LIS v0.4 second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Staff raw-results mapper + PatientBoard ref normalize + docs sync — **do not** lift Demo/Pilot/sell; CLI-23 stays API/SCREEN not SHOW (`UAT-APP-V0.4.md` field open). Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image + agent rebuild. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-03 CLI-23 LIS v0.4 buffer/distributor + connector 0.4.0):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Buffer+distributor+`/lis/*`+agent 0.4.0 — **do not** lift Demo/Pilot/sell; CLI-23 stays API/SCREEN not SHOW (`UAT-APP-V0.4.md` field open). Rollup stays 🟡. `clinic.yaml` untouched. Needs migrate `20261204*` + clinic image + agent rebuild + cron hooks. `era-readiness-matrix` N/A.
@@ -383,7 +385,7 @@
 
 | Surface | Path | Level |
 |---------|------|-------|
-| Ops home / appointments / nurse | `/, /appointments, /nurse, /check-in` | 🟡 (CLI-26 Late + day list/print `/print/nurse-day`; **2026-12-02** home live vs period belts + OPEN-episode labs/visits + PENDING_PAY + overdue 100+ + owner 6-KPI strip + executive paid-AZN honesty; CLI-27 capacity remaining%; SatAdmin knobs; SA History on nurse info; analyses/diagnostics tiles — does not lift Demo/Pilot) |
+| Ops home / appointments / nurse | `/, /appointments, /nurse, /check-in` | 🟡 (CLI-26 Late + day list/print `/print/nurse-day`; home live vs period + OPEN-episode labs/visits + PENDING_PAY + overdue 100+; **Owner KPI** hero=`paidAt` + completed/pending + status×paket + signals; CLI-27 capacity; SatAdmin knobs; SA History on nurse info — does not lift Demo/Pilot) |
 | Resource day matrix | `/sanatorium/resources` | 🟡 SCREEN (CLI-26: modal Check-in when `receptionProcedureCheckIn`; busy cabin toast; no bar Köçür/Ləğv et; **2026-12-01** SA History → procedure journal; UAT §4 punched path deepen — not Demo lift) |
 | Patient registry (P-codes, Ad/Soyad/Ata; Open-course badge; room/package on `/sanatorium`) | `/patients` | 🟡 SCREEN (wave UX landed; field UAT open) |
 | Nurse / lab monthly rotation | `/sanatorium/nurse-roster` | ✅ SCREEN (CLI-38 + CLI-38b: dual view + day override + home cabin; Approve/Save home-pair-first + in-pass reseat + miss toast + `roster_reseat` audit) |
@@ -415,7 +417,7 @@
 | Extra tickets (Nafta dual-run) | `/reception/extra-tickets` + `/print/extra-ticket/[ticketId]` | ✅ SHOW (procedures + unpaid labs/visits Pay desk; only `OPEN` episodes — checked-out hidden in every scope; kind badge + title search; scope due by default keeps today's already-paid rows (amber, same as hotel in-house) with Appointment and Payment columns; overdue/noshow/issued/all with a kit `DatePicker` range; HOT-06 extension write still HEADLESS; not SHIPPED) |
 | Local staff password (CLI-WF-PWD-01) | `/account/password` | 🟡 SCREEN (UAT listed; not SHOW / not GA) |
 | Doctor first-day confirm (CLI-52 / Wave C) | `/sanatorium` + card proposed; `/admin/settings` scheduling mode | 🟡 SCREEN (no Confirm all; FIFO kept; UAT open; not SHIPPED) |
-| Doctor bonus extras (CLI-53 / Wave D) | `/reports/procedures` + `/reports/procedures-by-doctor`; `/reports/bonus` | 🟡 SCREEN (category turnover columns + Pay %; wide settings; doctor×SKU pivot; care-doctor fallback; UAT open; not SHIPPED) |
+| Doctor bonus extras (CLI-53 / Wave D) | `/reports/procedures` + `/reports/procedures-by-doctor`; `/reports/bonus` | 🟡 SCREEN (COMPLETED×rates honesty + header/reconcile + empty `0`; category cols + Pay %; wide settings; care-doctor fallback; UAT open; not SHIPPED) |
 | Paid revenue by code (CLI-63) | `/reports/revenue` + `/reports/paid-punches` | 🟡 SCREEN (BE hotel catalog `name`/`label` fail-soft + footer grand total; paid-punches doctor care-doctor fallback; UAT open; not SHIPPED) |
 | Patient assignment ledger (CLI-64) | `/reports/patient-assignments` + print | 🟡 SCREEN (status/inPackage columns + R0 chrome; UAT open — not SHOW / not Pilot) |
 | One stay two episodes (CLI-54 / Wave E) | `/sanatorium` multi-row same room | 🟡 SCREEN (same surname stays two rows; 1-click select / 2-click open Guest; nationality code, first doctor, hotel checkout; UAT open; not SHIPPED) |

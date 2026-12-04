@@ -378,7 +378,7 @@
     "visitsSectionTitle": "Vizitlər",
     "visitsInProgressHint": "Yalnız açıq kurslarda IN_PROGRESS",
     "kpiStripTitle": "Sahibkar göstəriciləri",
-    "kpiStripHint": "Dövr üzrə ödənişli AZN, paket/əlavə və status cədvəli; canlı siqnallar (LTV / XLSX hələ yox)",
+    "kpiStripHint": "Böyük rəqəm = kassa (paidAt). Tamamlanan və ödəniş gözləyənlər ayrıdır. Paket sayı pul deyil. Aşağıda canlı siqnallar (LTV / XLSX hələ yox).",
     "kpiStripSignalsTitle": "Siqnallar",
     "kpiStripNoShow": "Gəlməmə %",
     "kpiStripProcDone": "Prosedur bitmə %",
@@ -1195,8 +1195,11 @@
     "capacityGuestEq": "Guest-eq",
     "capacitySlots": "planlanıb",
     "moneySectionTitle": "Sahibkar göstəriciləri",
-    "moneySectionHint": "Böyük AZN — yalnız ödənişli doplar; paket pul deyil",
-    "amountPaidOnly": "Yalnız ödənişli doplar (paket AZN-ə daxil deyil)"
+    "moneySectionHint": "Böyük AZN = kassa (paidAt). Tamamlanan və gözləyən ödəniş ayrıdır. Paket sayı pul deyil.",
+    "amountPaidOnly": "Kassada ödənilən əlavələr (paidAt dövründə)",
+    "amountPaidHero": "Kassada · {count} əlavə",
+    "amountCompletedLabel": "Tamamlanan (əlavə AZN)",
+    "amountPendingLabel": "Ödəniş gözləyir (əlavə AZN)"
   },
   "sanatorium": {
     "title": "Sanatoriya prosedurları",
@@ -3047,7 +3050,7 @@
     "cancel": "Ləğv"
   },
   "bonusReport": {
-    "subtitle": "Kateqoriya üzrə dövriyyə və bonus. Pay % — ayarlardan; bonus hesablanır. Ayarlar ikinci dərəcəli modaldadır.",
+    "subtitle": "COMPLETED iş × Ayarlar dərəcələri — Prosedur hesabatı Yekun və Sahibkar kassası deyil. PENDING_PAY daxil deyil.",
     "save": "Saxla",
     "saved": "Saxlanıldı",
     "loadFailed": "Bonus hesabatı yüklənmədi",
@@ -3082,7 +3085,14 @@
     "lab": "Laboratoriya",
     "func": "Funksional",
     "lfk": "Müalicəvi bədən tərbiyəsi",
-    "cosmo": "Kosmetologiya"
+    "cosmo": "Kosmetologiya",
+    "emptyCategoryCell": "0",
+    "emptyCategoryHint": "0 = bu əməkdaşın bu kateqoriyasında COMPLETED dövriyyə yoxdur",
+    "headerCompletedTurnover": "COMPLETED dövriyyə",
+    "headerFund": "Ümumi fond dövriyyəsi",
+    "headerPayout": "Ödəniləcək cəm",
+    "reconcileTitle": "Niyə Prosedur hesabatı ilə eyni deyil",
+    "reconcileBody": "Tamamlanan əlavə amountNet {procedureAzN} AZN ↔ bonus prosedur dövriyyəsi {bonusProcAzN} AZN. Fərq: kataloq qiyməti amountNet=0-da, lab/vizitlər, yalnız refer/perform."
   },
   "procedureReports": {
     "subtitle": "Paket və əlavə: təyin və tamamlanan. Məbləğ yalnız tamamlanan ödənişli əlavədə.",

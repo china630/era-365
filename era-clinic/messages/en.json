@@ -403,7 +403,7 @@
     "visitsSectionTitle": "Visits",
     "visitsInProgressHint": "IN_PROGRESS on open courses only",
     "kpiStripTitle": "Owner KPI",
-    "kpiStripHint": "Paid AZN, package/extra counts and status tables for the period, plus live signals (LTV / XLSX still deferred)",
+    "kpiStripHint": "Hero = cash paid (paidAt). Completed and awaiting pay are separate lines. Package qty is not money. Live signals below (LTV / XLSX still deferred).",
     "kpiStripSignalsTitle": "Signals",
     "kpiStripNoShow": "No-show %",
     "kpiStripProcDone": "Procedures done %",
@@ -1258,8 +1258,11 @@
     "capacityGuestEq": "Guest-eq",
     "capacitySlots": "scheduled",
     "moneySectionTitle": "Owner KPI",
-    "moneySectionHint": "Large AZN = paid extras only; package qty is not money",
-    "amountPaidOnly": "Paid extras only (package not in AZN)"
+    "moneySectionHint": "Hero AZN = cash paid (paidAt). Completed and awaiting pay are separate. Package qty is not money.",
+    "amountPaidOnly": "Cash paid extras (paidAt in range)",
+    "amountPaidHero": "Cash paid · {count} extras",
+    "amountCompletedLabel": "Completed (extra AZN)",
+    "amountPendingLabel": "Awaiting pay (extra AZN)"
   },
   "sanatorium": {
     "title": "Sanatorium procedures",
@@ -3098,7 +3101,7 @@
     "cancel": "Cancel"
   },
   "bonusReport": {
-    "subtitle": "Turnover by category and bonus. Share % is from settings; bonus is computed. Settings stay in a secondary modal.",
+    "subtitle": "Built from COMPLETED work × rates in Settings — not the procedure fulfillment Yekun and not Owner KPI cash. PENDING_PAY is excluded.",
     "save": "Save",
     "saved": "Saved",
     "loadFailed": "Could not load bonus report",
@@ -3133,7 +3136,14 @@
     "lab": "Laboratory",
     "func": "Functional",
     "lfk": "Exercise therapy",
-    "cosmo": "Cosmetology"
+    "cosmo": "Cosmetology",
+    "emptyCategoryCell": "0",
+    "emptyCategoryHint": "0 = no COMPLETED turnover in that category for this roster person",
+    "headerCompletedTurnover": "COMPLETED turnover",
+    "headerFund": "Common fund turnover",
+    "headerPayout": "Total to pay",
+    "reconcileTitle": "Why this ≠ procedure report",
+    "reconcileBody": "Procedure completed extras (amountNet) {procedureAzN} AZN vs bonus procedure turnover {bonusProcAzN} AZN. Differs when catalog price fills amountNet=0, labs/visits are included, or only refer/perform rates apply."
   },
   "procedureReports": {
     "subtitle": "Package and extras: assigned and completed. Amount is completed paid extras only.",
