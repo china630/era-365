@@ -2068,7 +2068,7 @@ export function PackageAssignModal({
   function bumpLeftoverGoalPlus(line: DraftLine) {
     let quota = line.burnPoolCode || line.procedureCode;
     let rem = draftRemaining.get(quota) ?? 0;
-    let nextBurn: string | null = line.burnPoolCode;
+    let nextBurn: string | null = line.burnPoolCode ?? null;
     if (rem < 1) {
       const nextXfer = openTransferForSku(line.procedureCode);
       if (!nextXfer) return false;
