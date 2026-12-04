@@ -1092,6 +1092,26 @@ export async function seatDaySeriesOrders(
       }
     }
   }
+  // TEMP: bath fresh same_day root cause — remove after droplet repro.
+  console.info("[clinic][diag-same-day] seatDaySeries before pins", {
+    episodeId: handled[0]?.clinicalEpisodeId ?? null,
+    layout,
+    notBeforeYmd,
+    daySeriesOrderIds: handled.map((order) => ({
+      id: order.id,
+      code: order.procedureCode,
+      status: order.status,
+      ymd: bakuDateKey(order.scheduledAt),
+    })),
+    kept: kept.map((cell) => ({
+      ymd: cell.ymd,
+      code: cell.procedureCode,
+      locked: cell.locked,
+      manualRest: cell.manualRest === true,
+    })),
+    planned: planned.map((cell) => ({ ymd: cell.ymd, code: cell.procedureCode })),
+    pins,
+  });
   const seated = await seatPinnedOrders(pins, {
     startAt: opts?.startAt,
     scheduleBefore: opts?.scheduleBefore ?? snapshot.stayEndsOn,
@@ -1099,6 +1119,23 @@ export async function seatDaySeriesOrders(
     clinicDays: snapshot.days,
     modes: snapshot.modes,
     seriesByOrderId,
+  });
+  // TEMP: bath fresh same_day root cause — remove after droplet repro.
+  console.info("[clinic][diag-same-day] seatDaySeries after pins", {
+    episodeId: handled[0]?.clinicalEpisodeId ?? null,
+    placedIds: seated.placedIds,
+    failures: seated.failures.map((row) => ({
+      orderId: row.orderId,
+      code: row.procedureCode,
+      ymd: row.ymd ?? pins[row.orderId] ?? null,
+      reason: row.reason,
+    })),
+    seatMisses: seated.seatMisses.map((row) => ({
+      orderId: row.orderId,
+      code: row.procedureCode,
+      ymd: row.ymd,
+      reason: row.reason,
+    })),
   });
   placedIds.push(...seated.placedIds);
   for (const fail of seated.failures) {

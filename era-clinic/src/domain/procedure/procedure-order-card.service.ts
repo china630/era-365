@@ -11,6 +11,8 @@ export type ProcedureOrderCard = {
   procedureName: string;
   procedureCode: string;
   status: string;
+  /** FIXED timed cabin vs OPEN day-bucket. */
+  schedulingMode: string;
   scheduledAt: string;
   endsAt: string | null;
   durationMinutes: number;

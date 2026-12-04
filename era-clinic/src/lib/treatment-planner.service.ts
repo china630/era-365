@@ -446,6 +446,7 @@ export async function placeConfirmedProcedures(
       OR: guestDayOccupancyStatusOr(),
     },
     select: {
+      id: true,
       status: true,
       procedureCode: true,
       bodyPart: true,
@@ -458,6 +459,26 @@ export async function placeConfirmedProcedures(
       procedureType: { select: { patientRestMinutes: true } },
     },
     orderBy: { scheduledAt: "asc" },
+  });
+
+  // TEMP: bath fresh same_day root cause — remove after droplet repro.
+  const batchCodes = [...new Set(orders.map((row) => row.procedureCode))];
+  console.info("[clinic][diag-same-day] placeConfirmed existing", {
+    patientRefId,
+    episodeId,
+    batchOrderIds: orderIds,
+    batchCodes,
+    existingForBatchCodes: existing
+      .filter((row) => batchCodes.includes(row.procedureCode))
+      .map((row) => ({
+        id: row.id,
+        status: row.status,
+        code: row.procedureCode,
+        ymd: bakuDateKey(row.scheduledAt),
+        resourceId: row.resourceId,
+        inPackage: row.inPackage === true,
+        schedulingMode: row.schedulingMode,
+      })),
   });
 
   const patientSlots = existing.map((row) => {
@@ -480,6 +501,8 @@ export async function placeConfirmedProcedures(
         resourceId: row.resourceId,
       }),
       holdsGuestDay: false,
+      orderId: row.id,
+      status: row.status,
     };
   });
   const rotationContext: RotationContextSlot[] = existing
@@ -792,6 +815,24 @@ export async function placeConfirmedProcedures(
       attemptsSum,
       ms: Date.now() - scanStarted,
       budgetHit: scanned.budgetHit === true,
+    });
+  }
+  // TEMP: bath fresh same_day root cause — remove after droplet repro.
+  const sameDayFails = failures.filter((row) => row.reason === "same_day");
+  if (sameDayFails.length > 0) {
+    console.info("[clinic][diag-same-day] placeConfirmed failures", {
+      patientRefId,
+      episodeId,
+      sameDayFails: sameDayFails.map((row) => ({
+        orderId: row.orderId,
+        code: row.procedureCode,
+        ymd: row.ymd ?? null,
+      })),
+      planned: scanned.planned.map((row) => ({
+        orderId: row.orderId,
+        code: row.procedureCode,
+        ymd: bakuDateKey(row.slotStart),
+      })),
     });
   }
   if (opts?.atomic && failures.length > 0) {

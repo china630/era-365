@@ -25,6 +25,8 @@ export type MatrixSlot = {
   staffPractitionerId?: string;
   staffName?: string;
   manuallyAdjusted?: boolean;
+  /** FIXED timed cabin vs OPEN day-bucket (from ProcedureOrder). */
+  schedulingMode?: string;
   /** Outpatient appointment visit (when mapped from Appointment). */
   visitId?: string | null;
   /** Reception length in minutes. Procedure cells leave this empty. */

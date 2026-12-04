@@ -316,6 +316,7 @@ export async function handleGuestMoved(event: SatelliteHotelGuestMovedEvent) {
     paxKey: p.paxKey,
   });
 
+  const nextRoom = p.newRoomNumber?.trim() || undefined;
   await prisma.clinicalEpisode.updateMany({
     where: {
       status: "OPEN",
@@ -325,7 +326,8 @@ export async function handleGuestMoved(event: SatelliteHotelGuestMovedEvent) {
     data: {
       reservationId: p.toReservationId,
       hotelStayId: toStayId,
-      roomNumber: p.newRoomNumber,
+      // Never clear room on empty payload — only stamp a real new number.
+      ...(nextRoom ? { roomNumber: nextRoom } : {}),
     },
   });
 
@@ -339,7 +341,7 @@ export async function handleGuestMoved(event: SatelliteHotelGuestMovedEvent) {
       },
       data: {
         reservationId: p.toReservationId,
-        roomNumber: p.newRoomNumber,
+        ...(nextRoom ? { roomNumber: nextRoom } : {}),
       },
     });
   }
@@ -348,14 +350,17 @@ export async function handleGuestMoved(event: SatelliteHotelGuestMovedEvent) {
 export async function handleRoomChanged(event: SatelliteHotelRoomChangedEvent) {
   enterRequestTenant(event.organizationId);
   const p = event.payload;
+  const nextRoom = p.newRoomNumber?.trim();
+  // Never wipe episode/visit room with empty ROOM_CHANGED; only replace with a real number.
+  if (!nextRoom) return;
   await prisma.visit.updateMany({
     where: { reservationId: p.reservationId, status: "IN_PROGRESS" },
-    data: { roomNumber: p.newRoomNumber },
+    data: { roomNumber: nextRoom },
   });
-  // Fan-out room to all OPEN episodes on this reservation
+  // Fan-out room to all OPEN episodes on this reservation (matrix reads episode.roomNumber).
   await prisma.clinicalEpisode.updateMany({
     where: { reservationId: p.reservationId, status: "OPEN" },
-    data: { roomNumber: p.newRoomNumber },
+    data: { roomNumber: nextRoom },
   });
 }
 

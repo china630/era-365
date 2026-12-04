@@ -14,11 +14,11 @@ import {
   isoDateToDisplay,
   FIELD_SECTION_CLASS,
   Field,
-  FieldSelect,
   ModalShell,
   PageHeader,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
+  SUCCESS_BUTTON_CLASS,
   TABLE_ROW_ICON_BTN_CLASS,
   TEXT_MUTED_CLASS,
   TEXT_SUCCESS_CLASS,
@@ -478,6 +478,39 @@ export default function NursePage() {
 
   function resetFilters() {
     const today = todayBakuYmd();
+  async function pastAttend(id: string, outcome: "WAS" | "WAS_NOT") {
+    if (!isDemoStaffFilter || busyRef.current) return;
+    const confirmed =
+      typeof window !== "undefined"
+        ? window.confirm(outcome === "WAS" ? t("adminWasConfirm") : t("adminWasNotConfirm"))
+        : true;
+    if (!confirmed) return;
+    busyRef.current = true;
+    setBusyId(id);
+    try {
+      const res = await fetch(`/api/procedures/${id}/admin-past-attend`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ outcome }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const busyMsg = formatCheckInBusyMessage(data, t);
+        showApiError(busyMsg ? { ...data, error: busyMsg } : data, t("adminPastAttendFailed"));
+        return;
+      }
+      showSuccess(outcome === "WAS" ? t("adminWasOk") : t("adminWasNotOk"));
+      await load();
+    } finally {
+      busyRef.current = false;
+      setBusyId(null);
+    }
+  }
+
+  function canSaPastAttend(order: Proc) {
+    return isDemoStaffFilter && order.status === "SCHEDULED" && order.checkInOpen !== true;
+  }
+
     const kind = auth?.staffKind;
     const defaultMine =
       !auth?.isPlatformSuperAdmin &&
@@ -489,12 +522,66 @@ export default function NursePage() {
     setDemoPractitionerId("");
     setMineUnlinked(false);
   }
+    setSaJump("");
+    setMineUnlinked(false);
+  }
 
-  function deskKindLabel(kind: string, specialty: string | null) {
+  useEffect(() => {
+    if (!isDemoStaffFilter) return;
+    let cancelled = false;
+    void fetch("/api/procedure-types")
+      .then(async (res) => (res.ok ? res.json() : null))
+      .then((raw) => {
+        if (cancelled) return;
+        const rows = Array.isArray(raw) ? raw : Array.isArray(raw?.data) ? raw.data : [];
+        setProcedureTypes(
+          rows
+            .map((row: { code?: string; name?: string }) => ({
+              code: String(row.code ?? "").trim(),
+              name: String(row.name ?? "").trim(),
+            }))
+            .filter((row: { code: string; name: string }) => row.code && row.name),
+        );
+      })
+      .catch(() => {
+        if (!cancelled) setProcedureTypes([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isDemoStaffFilter]);
     if (kind === "DOCTOR") return specialty?.trim() || t("staffKindDoctor");
     if (kind === "BATH") return t("staffKindBath");
     if (kind === "MASSAGE") return t("staffKindMassage");
     return t("staffKindNurse");
+  }
+
+  function renderOrderCard(order: Proc, allowCheckIn?: boolean) {
+    const chip = STATUS_CHIP[order.status] ?? "bg-slate-100 text-slate-700";
+  function renderPastAttendButtons(order: Proc) {
+    if (!canSaPastAttend(order)) return null;
+    return (
+      <div className="flex flex-wrap gap-2 print:hidden">
+        <button
+          type="button"
+          className={`${SUCCESS_BUTTON_CLASS} flex-1`}
+          disabled={busyId !== null}
+          title={t("adminWasHint")}
+          onClick={() => void pastAttend(order.id, "WAS")}
+        >
+          {t("adminWas")}
+        </button>
+        <button
+          type="button"
+          className={`${SECONDARY_BUTTON_CLASS} flex-1 !bg-[#D68910] !text-white !border-[#D68910] hover:!bg-[#B9770E]`}
+          disabled={busyId !== null}
+          title={t("adminWasNotHint")}
+          onClick={() => void pastAttend(order.id, "WAS_NOT")}
+        >
+          {t("adminWasNot")}
+        </button>
+      </div>
+    );
   }
 
   function renderOrderCard(order: Proc, allowCheckIn?: boolean) {
@@ -553,8 +640,7 @@ export default function NursePage() {
             {t("checkIn")}
           </button>
         ) : null}
-      </li>
-    );
+        {renderPastAttendButtons(order)}
   }
 
   function Column({
@@ -602,33 +688,17 @@ export default function NursePage() {
 
   const demoFilter = isDemoStaffFilter ? (
     <div className="mb-4 rounded-xl border-2 border-amber-500 bg-amber-50 p-3">
-      <p className="mb-2 text-[13px] font-bold uppercase tracking-wide text-amber-950">
-        {t("demoStaffFilterTitle")}
-      </p>
-      <p className="mb-2 text-[12px] font-semibold text-amber-900">{t("demoStaffFilterHint")}</p>
-      <FieldSelect
-        label={t("demoStaffFilterLabel")}
-        preset="select"
-        value={demoPractitionerId}
-        onChange={(e) => {
-          const next = e.target.value;
-          setDemoPractitionerId(next);
-          if (next) setMineOn(false);
-        }}
-        className="font-bold"
-        selectClassName="font-bold"
-      >
-        <option value="">{t("demoStaffFilterAll")}</option>
-        {demoStaff.map((s) => (
-          <option key={s.id} value={s.id}>
-            {s.fullName} · {deskKindLabel(s.staffKind, s.specialty)}
-          </option>
-        ))}
-      </FieldSelect>
-    </div>
-  ) : null;
-
-  const filters = (
+  const saJumpOptions = useMemo(() => {
+    const staffOpts = demoStaff.map((s) => ({
+      value: `staff:${s.id}`,
+      label: `${s.fullName} · ${deskKindLabel(s.staffKind, s.specialty)}`,
+    }));
+    const procOpts = procedureTypes.map((p) => ({
+      value: `proc:${p.code}`,
+      label: `${p.name} (${p.code})`,
+    }));
+    return [...staffOpts, ...procOpts];
+  }, [demoStaff, procedureTypes, t]);
     <EraListFilterBar
       resetLabel={t("resetFilters")}
       onReset={resetFilters}
@@ -704,6 +774,36 @@ export default function NursePage() {
     >
       <DatePicker
         label={t("filterDate")}
+      {isDemoStaffFilter ? (
+        <div className="flex min-w-[16rem] flex-1 items-end gap-2 sm:min-w-[20rem]">
+          <CatalogField
+            kind="SEARCHABLE"
+            label={t("demoStaffFilterLabel")}
+            value={saJump}
+            options={saJumpOptions}
+            emptyLabel={t("demoStaffFilterEmpty")}
+            onChange={(value) => {
+              const next = typeof value === "string" ? value : "";
+              setSaJump(next);
+              if (!next) {
+                setDemoPractitionerId("");
+                return;
+              }
+              if (next.startsWith("staff:")) {
+                setDemoPractitionerId(next.slice("staff:".length));
+                setMineOn(false);
+                return;
+              }
+              if (next.startsWith("proc:")) {
+                const code = next.slice("proc:".length);
+                const named = procedureTypes.find((p) => p.code === code);
+                setDemoPractitionerId("");
+                setProcedure(named?.name || code);
+              }
+            }}
+          />
+        </div>
+      ) : null}
         value={date}
         onChange={setDate}
         placeholder={tc("datePlaceholder")}
@@ -810,6 +910,7 @@ export default function NursePage() {
           <PageHeader title={t("title")} subtitle={t("subtitle")} />
           {demoFilter}
           {filters}
+          {filters}
           {view === "list" ? (
             <div className={`${CARD_CONTAINER_CLASS} mt-3 overflow-x-auto p-0`}>
               <table className="w-full border-collapse text-[13px]">
@@ -820,6 +921,9 @@ export default function NursePage() {
                     <th className="p-2">{t("colPatient")}</th>
                     <th className="p-2">{t("colRoom")}</th>
                     <th className="p-2">{t("colNote")}</th>
+                    {isDemoStaffFilter ? (
+                      <th className="p-2 print:hidden">{t("colActions")}</th>
+                    ) : null}
                   </tr>
                 </thead>
                 <tbody>
@@ -830,13 +934,14 @@ export default function NursePage() {
                       <td className="p-2">{patientLine(order)}</td>
                       <td className="whitespace-nowrap p-2">{roomLine(order)}</td>
                       <td className="p-2">{noteLine(order)}</td>
+                      {isDemoStaffFilter ? (
+                        <td className="p-2 print:hidden">{renderPastAttendButtons(order)}</td>
+                      ) : null}
                     </tr>
                   ))}
                   {sheetRows.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="p-3 text-slate-500">
-                        {boardReady ? t("sheetEmpty") : tc("loading")}
-                      </td>
+                      <td colSpan={isDemoStaffFilter ? 6 : 5} className="p-3 text-slate-500">
                     </tr>
                   ) : null}
                 </tbody>
