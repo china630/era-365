@@ -11,7 +11,7 @@
   },
   "procedureDayClose": {
     "title": "Закрытие дня no-show процедур",
-    "hint": "Только Platform SuperAdmin. Закрывает вчерашние пропущенные FIXED (как cron в 00:30 Asia/Baku). Опция — backfill всех старых SCHEDULED FIXED на открытых курсах в NO_SHOW.",
+    "hint": "Только Platform SuperAdmin. Закрывает вчерашние пропущенные FIXED (та же работа, что у ночного cron в настроенный HH:30 при включённом Cron / ночные задания; панель работает и при выключенном cron). Опция — backfill всех старых SCHEDULED FIXED на открытых курсах в NO_SHOW.",
     "includePast": "Также закрыть все прошлые дни, ещё SCHEDULED",
     "dryRun": "Dry run (только счёт)",
     "run": "Запустить закрытие no-show",
@@ -20,6 +20,15 @@
     "dryOk": "Dry run: будет помечено {count}",
     "runOk": "Помечено NO_SHOW: {count}",
     "failed": "Закрытие дня не выполнено"
+  },
+  "cronNightJobs": {
+    "title": "Cron / ночные задания",
+    "hint": "Автоматические ночные задания для этой организации. По умолчанию выключено, пока вы не включите.",
+    "noShowNightSweepEnabled": "Ночной no-show / закрытие неоплаченных",
+    "noShowNightSweepEnabledHint": "Если включено, таймер Asia/Baku (выбранный час :30) и HTTP procedure-no-show-sweep закрывают вчерашние пропущенные FIXED и неоплаченные extras. Ручное SuperAdmin day-close ниже работает и при выключенном флаге.",
+    "noShowNightSweepHour": "Час закрытия (Asia/Baku)",
+    "noShowNightSweepHourHint": "Запуск в HH:30 Asia/Baku для этой организации. По умолчанию 00:30.",
+    "loadFailed": "Не удалось загрузить настройки cron"
   },
   "meta": {
     "title": "ERA Clinic",

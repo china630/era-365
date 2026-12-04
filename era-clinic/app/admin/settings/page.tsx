@@ -40,6 +40,7 @@ import {
 } from "@era/satellite-kit/ui";
 import { PrintSettingsPanel } from "@/components/print/PrintSettingsPanel";
 import { AuditExemptPanel } from "@/components/admin/AuditExemptPanel";
+import { CronNightJobsPanel } from "@/components/admin/CronNightJobsPanel";
 import { ProcedureDayClosePanel } from "@/components/admin/ProcedureDayClosePanel";
 
 const PRESET_LABELS: Record<ClinicPresetCode, string> = {
@@ -1169,6 +1170,7 @@ export default function ClinicAdminSettingsPage() {
         <ModalFooter onCancel={() => setOpen(false)} onSubmit={() => void save()} submitLabel={tc("save")} />
       </ModalShell>
       <PrintSettingsPanel />
+      <CronNightJobsPanel />
       <ProcedureDayClosePanel />
       <AuditExemptPanel />
     </>

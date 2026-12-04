@@ -33,7 +33,7 @@ export type NoShowSweepOpts = {
 };
 
 /**
- * Night cron (00:30 Baku) and pre-open window close the **previous** civil day.
+ * Night cron (configured HH:30 Baku) and pre-open window close the **previous** civil day.
  * After dayStartHour, sweeps target **today** (autoNoShowAfterMin / post-dayEndHour).
  */
 export function resolveNoShowSweepYmd(

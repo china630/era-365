@@ -292,8 +292,13 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 | Date | Change |
 |------|--------|
 | 2026-12-04 | Clinic CLI-57 card + soft goal second-pass: CLI-57 body + UI-short synced (`maxEditableStayGoalQty`). Stays **SCREEN**; not SHOW. Gate/Pilot/`clinic.yaml` untouched. |
-| 2026-12-04 | Clinic CLI-57 card + soft goal: `maxEditableStayGoalQty` for package stepper (soft morning without hard-day inflation). Stays **SCREEN**; AC-CLI-ASSIGN 🟡; not SHOW. Gate/Pilot/`clinic.yaml` untouched. Needs clinic image. |
+| 2026-12-04 | Clinic ship closeout PR #513 (`9bc3dcd`): CLI-57 soft stepper SCREEN deepen; not SHOW. Gate/Pilot/`clinic.yaml` untouched. Staging clinic image landed. |
+| 2026-12-04 | Clinic CLI-57 card + soft goal: `maxEditableStayGoalQty` for package stepper (soft morning without hard-day inflation). Stays **SCREEN**; AC-CLI-ASSIGN 🟡; not SHOW. Gate/Pilot/`clinic.yaml` untouched. Staging `9bc3dcd` (PR #513). |
 | 2026-12-04 | Clinic ship closeout PR #512: CLI-23 **`/lis/patient-board`** SCREEN deepen (still API/not SHOW); CLI-57 XFER `transfer-return` UI; CLI-26 day-close Settings. Gate/Pilot/`clinic.yaml` untouched. Staging clinic `54bae419`. |
+| 2026-12-04 | Clinic CLI-26 night-sweep opt-in second-pass: SatAdmin Settings Cron honesty. SHIPPED deepen; not SHOW. Gate/Pilot/`clinic.yaml` untouched. |
+| 2026-12-04 | Clinic CLI-26 night-sweep hour second-pass: hour editable while flag off; day-close i18n; HTTP vs timer hour honesty. SHIPPED deepen; not SHOW flip. |
+| 2026-12-04 | Clinic CLI-26 night-sweep hour: Settings Cron hour CatalogField (`noShowNightSweepHour` 0–23). SHIPPED deepen; not SHOW flip. Gate/Pilot/`clinic.yaml` untouched. Needs migrate+image. |
+| 2026-12-04 | Clinic CLI-26 night-sweep opt-in: Settings Cron panel (`noShowNightSweepEnabled` default off). SHIPPED deepen; not SHOW flip. Gate/Pilot/`clinic.yaml` untouched. Needs migrate+image. |
 | 2026-12-04 | Clinic CLI-26 second-pass 00:30/day-close/locale: load heat locale + SA allowlist + both dryRun. SHIPPED deepen; not SHOW flip. Gate/Pilot/`clinic.yaml` untouched. Needs clinic image. |
 | 2026-12-04 | Clinic CLI-26 no-show 00:30 + SA day-close + matrix locale: yesterday close / Settings panel / az catalog names. SHIPPED deepen; not SHOW flip. Gate/Pilot/`clinic.yaml` untouched. Needs clinic image. |
 | 2026-12-04 | Clinic CLI-26 matrix bar after stay close: NO_SHOW/COMPLETED stay on `/sanatorium/resources` when episode CLOSED; room kept. SHIPPED deepen; not SHOW flip. Gate/Pilot/`clinic.yaml` untouched. Needs clinic image. |

@@ -3,13 +3,14 @@ import {
   sweepNoShowScheduled,
   sweepUnpaidMissed,
 } from "@/domain/procedure/procedure-day-close.service";
+import {
+  getNoShowNightSweepHour,
+  isNoShowNightSweepEnabled,
+  NO_SHOW_NIGHT_SWEEP_MINUTE,
+} from "@/domain/procedure/no-show-night-sweep";
 import { getTenantWorkHours } from "@/domain/settings/scheduling-settings";
 
-/** Asia/Baku wall time for the nightly previous-day close. */
-const TARGET_HOUR = 0;
-const TARGET_MINUTE = 30;
-
-function bakuMinuteKey(now = new Date()): string {
+function bakuWallParts(now = new Date()): { hour: number; minute: number; key: string } {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Baku",
     year: "numeric",
@@ -20,19 +21,13 @@ function bakuMinuteKey(now = new Date()): string {
     hourCycle: "h23",
   }).formatToParts(now);
   const pick = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
-  return `${pick("year")}-${pick("month")}-${pick("day")}T${pick("hour")}:${pick("minute")}`;
-}
-
-function isTargetSlot(now = new Date()): boolean {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Baku",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(now);
-  const hour = Number(parts.find((p) => p.type === "hour")?.value ?? "-1");
-  const minute = Number(parts.find((p) => p.type === "minute")?.value ?? "-1");
-  return hour === TARGET_HOUR && minute === TARGET_MINUTE;
+  const hour = Number(pick("hour") || "-1");
+  const minute = Number(pick("minute") || "-1");
+  return {
+    hour,
+    minute,
+    key: `${pick("year")}-${pick("month")}-${pick("day")}T${pick("hour")}:${pick("minute")}`,
+  };
 }
 
 let lastSlot = "";
@@ -40,7 +35,8 @@ let timer: ReturnType<typeof setInterval> | undefined;
 let running = false;
 
 /**
- * SHARED pool: run yesterday (or resolveNoShowSweepYmd) no-show + unpaid for each org.
+ * SHARED pool: run yesterday (or resolveNoShowSweepYmd) no-show + unpaid for each org
+ * whose night-sweep is enabled and whose configured Asia/Baku hour matches `now`.
  * Same work as POST /api/cron/procedure-no-show-sweep without HTTP/secret.
  */
 export async function runProcedureNoShowSweepAllOrgs(now = new Date()): Promise<{
@@ -51,6 +47,7 @@ export async function runProcedureNoShowSweepAllOrgs(now = new Date()): Promise<
   try {
     const { fetchClinicPoolOrganizationIds } = await import("@/lib/cron-organization-ids");
     const { runWithSatelliteTenant } = await import("@era/satellite-kit");
+    const wall = bakuWallParts(now);
     let orgs: string[];
     try {
       orgs = await fetchClinicPoolOrganizationIds();
@@ -65,11 +62,25 @@ export async function runProcedureNoShowSweepAllOrgs(now = new Date()): Promise<
     const byOrganization = [];
     for (const organizationId of orgs) {
       const part = await runWithSatelliteTenant({ organizationId }, async () => {
+        if (!(await isNoShowNightSweepEnabled())) {
+          return { organizationId, skipped: true, reason: "night_sweep_disabled" };
+        }
+        const configuredHour = await getNoShowNightSweepHour();
+        if (wall.hour !== configuredHour || wall.minute !== NO_SHOW_NIGHT_SWEEP_MINUTE) {
+          return {
+            organizationId,
+            skipped: true,
+            reason: "hour_mismatch",
+            configuredHour,
+            wallHour: wall.hour,
+            wallMinute: wall.minute,
+          };
+        }
         const hours = await getTenantWorkHours();
         const ymd = resolveNoShowSweepYmd(now, hours.dayStartHour);
         const noShows = await sweepNoShowScheduled(now, { ymd, forceEod: true });
         const unpaidMissed = await sweepUnpaidMissed(now, { ymd });
-        return { organizationId, ...noShows, unpaidMissed, ymd };
+        return { organizationId, ...noShows, unpaidMissed, ymd, configuredHour };
       });
       byOrganization.push(part);
     }
@@ -79,14 +90,17 @@ export async function runProcedureNoShowSweepAllOrgs(now = new Date()): Promise<
   }
 }
 
-/** In-process 00:30 Asia/Baku tick (idempotent). Does not boot-fire a full sweep. */
+/**
+ * In-process Asia/Baku tick (idempotent). Fires each :30 minute; per-org hour
+ * filter is inside the runner. Does not boot-fire a full sweep.
+ */
 export function startProcedureNoShowSweepSchedule(): void {
   if (timer) return;
   const tick = () => {
-    if (!isTargetSlot()) return;
-    const key = bakuMinuteKey();
-    if (key === lastSlot) return;
-    lastSlot = key;
+    const wall = bakuWallParts();
+    if (wall.minute !== NO_SHOW_NIGHT_SWEEP_MINUTE) return;
+    if (wall.key === lastSlot) return;
+    lastSlot = wall.key;
     void runProcedureNoShowSweepAllOrgs()
       .then((result) =>
         console.info("[clinic] procedure no-show sweep", JSON.stringify(result)),

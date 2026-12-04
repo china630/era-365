@@ -16,7 +16,9 @@ Amended 2026-11-27 — check-in asserts cabin free **before** writing `actual_*`
 Amended 2026-12-02 — platform SuperAdmin **A check-in** on `/sanatorium/resources` (`POST …/admin-plan-check-in`): fact = plan (`actualStartsAt`/`actualEndsAt` ← scheduled window); `checkedInAt` = wall clock; no check-in window / no rebase to now; requires seated cabin; past plan end → complete after check-in; audit `PROCEDURE_ADMIN_PLAN_CHECK_IN` / reason `SA_PLAN_FACT_CHECK_IN`. Ordinary Check-in unchanged.  
 Amended 2026-12-03 — hotel checkout / guest departed / stay close (`closeEpisodes`): past + **today** (Asia/Baku) unattended **FIXED** `SCHEDULED` → `NO_SHOW` (keeps `ResourceBooking` / matrix bar); **OPEN** day-buckets cancel (no auto-NO_SHOW burn, same as EOD sweep); **future** `SCHEDULED` and `PROPOSED` / `PENDING_PAY` → `CANCELLED` (occupancy cleared). Prevents early daytime checkout from erasing today’s no-show evidence before EOD sweep. EOD cron still covers overnight stays; self-timer wiring is separate ops.  
 Amended 2026-12-04 — `/sanatorium/resources` must **not** clear a bar solely because `ClinicalEpisode.status === CLOSED`. `getResourceDayMatrix` uses `resourceMatrixSlotGone` (hide `CANCELLED` / `UNPAID_MISSED` / `PROPOSED` only). Stay close keeps `roomNumber` on the episode so NO_SHOW/COMPLETED bars still show the room (live sanatorium list is OPEN-only).  
-Amended 2026-12-04 (evening) — EOD no-show cron / in-process timer at **00:30 Asia/Baku** closes the **previous** civil day (`resolveNoShowSweepYmd`); unpaid extras use the same ymd. Matrix calendar honors `?locale=` via `loadCatalogDisplayNameMap` (no Cyrillic snapshot on az). Platform SuperAdmin `POST /api/admin/procedure-day-close` (`yesterday` / `today` / `backfill_past` / `both`, optional `dryRun`) on session org — Settings panel.
+Amended 2026-12-04 (evening) — EOD no-show cron / in-process timer at **00:30 Asia/Baku** closes the **previous** civil day (`resolveNoShowSweepYmd`); unpaid extras use the same ymd. Matrix calendar honors `?locale=` via `loadCatalogDisplayNameMap` (no Cyrillic snapshot on az). Platform SuperAdmin `POST /api/admin/procedure-day-close` (`yesterday` / `today` / `backfill_past` / `both`, optional `dryRun`) on session org — Settings panel.  
+Amended 2026-12-04 (night) — Tenant `noShowNightSweepEnabled` (**default false**). In-process night timer + HTTP `procedure-no-show-sweep` skip the org until Settings → **Cron / night jobs** turns it on. Manual SA day-close ignores the flag.  
+Amended 2026-12-04 (late) — Tenant `noShowNightSweepHour` (0–23, **default 0** → HH:30 Asia/Baku). In-process timer ticks every `:30`; each org runs only when wall hour matches (`hour_mismatch` otherwise). HTTP cron still gated by enabled flag only (no hour filter).
 
 ## Context
 
@@ -99,7 +101,7 @@ Nurse board shows **Check-in** only on a today row whose window is open (no disa
 | Endpoint | Action |
 |----------|--------|
 | `POST /api/cron/procedure-auto-complete` | `CHECKED_IN` with `actualEndsAt` (else plan `endsAt`) `< now` → `COMPLETED` |
-| `POST /api/cron/procedure-no-show-sweep` | stale FIXED `SCHEDULED` → `NO_SHOW` for the resolved civil day (before `dayStartHour` / 00:30 timer → **yesterday**; else today), then unpaid extras → `UNPAID_MISSED` for that ymd (see ADR clinic-extra-procedure-route). In-process timer 00:30 Asia/Baku. |
+| `POST /api/cron/procedure-no-show-sweep` | stale FIXED `SCHEDULED` → `NO_SHOW` for the resolved civil day (before `dayStartHour` / configured HH:30 timer → **yesterday**; else today), then unpaid extras → `UNPAID_MISSED` for that ymd (see ADR clinic-extra-procedure-route). In-process timer ticks `:30` Asia/Baku; org hour = `noShowNightSweepHour` (default 0). **Requires** tenant `noShowNightSweepEnabled` (default off) — else per-org `night_sweep_disabled`. |
 | `POST /api/admin/procedure-day-close` | Platform SuperAdmin; session org; `mode` yesterday\|today\|backfill_past\|both + optional `dryRun` |
 | `POST /api/cron/episode-walkin-close` | idle `WALK_IN`+`OPEN` → `CLOSED` (CLI-55) |
 | `GET /api/procedures` (nurse board) | lazy `autoCompleteElapsedCheckedIn` before list |
@@ -107,7 +109,7 @@ Nurse board shows **Check-in** only on a today row whose window is open (no disa
 Auth: `Authorization: Bearer PLATFORM_CRON_SECRET` (same pattern as other clinic crons).
 Path→module: `CLINIC_MODULE_BY_ROUTE` in satellite-kit (`/api/cron/episode-walkin-close` → `clinic_inpatient`).
 
-Tenant flags: `checkInRequiresQr` (default true), `autoNoShowAfterMin` (nullable = EOD-only).
+Tenant flags: `checkInRequiresQr` (default true), `autoNoShowAfterMin` (nullable = EOD-only), `noShowNightSweepEnabled` (default false), `noShowNightSweepHour` (0–23, default 0 → 00:30).
 
 ### Inventory UX (reception)
 
@@ -151,7 +153,7 @@ Four columns when the board itself is about 1000px wide, and always inside the f
 | GET | `/api/sanatorium/resources/calendar` | RECEPTION/NURSE/DOCTOR — matrix incl. status; `?locale=` catalog display names |
 | GET | `/api/sanatorium/resources/available-slots` | RECEPTION — free slots for assign/move |
 | POST | `/api/cron/procedure-auto-complete` | cron secret |
-| POST | `/api/cron/procedure-no-show-sweep` | cron secret (00:30 Baku → previous civil day) |
+| POST | `/api/cron/procedure-no-show-sweep` | cron secret (configured HH:30 Baku → previous civil day) |
 | POST | `/api/admin/procedure-day-close` | Platform SuperAdmin — manual yesterday/today/backfill (+ dryRun) |
 
 Legacy `POST …/start` remains an alias of check-in.

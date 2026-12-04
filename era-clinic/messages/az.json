@@ -11,7 +11,7 @@
   },
   "procedureDayClose": {
     "title": "Prosedur no-show gün bağlanışı",
-    "hint": "Yalnız Platform SuperAdmin. Dünənki buraxılmış FIXED seansları bağlayır (00:30 Asia/Baku kron ilə eyni). Əlavə seçim — köhnə açıq kurs SCHEDULED FIXED sətirlərini NO_SHOW edir.",
+    "hint": "Yalnız Platform SuperAdmin. Dünənki buraxılmış FIXED seansları bağlayır (Cron / gecə işləri yanılı olanda konfiqurasiya olunmuş HH:30 kron ilə eyni iş; bu panel kron sönülü olanda da işləyir). Əlavə seçim — köhnə açıq kurs SCHEDULED FIXED sətirlərini NO_SHOW edir.",
     "includePast": "Keçmiş günlərdə qalan SCHEDULED-ləri də bağla",
     "dryRun": "Dry run (yalnız say)",
     "run": "No-show bağlanışını işə sal",
@@ -20,6 +20,15 @@
     "dryOk": "Dry run: {count} işarələnəcək",
     "runOk": "{count} NO_SHOW edildi",
     "failed": "Gün bağlanışı alınmadı"
+  },
+  "cronNightJobs": {
+    "title": "Cron / gecə işləri",
+    "hint": "Təşkilat üçün avtomatik gecə işləri. Defolt olaraq sönülüdür — siz yandırana qədər.",
+    "noShowNightSweepEnabled": "Gecə no-show / ödənilməmiş gün bağlanışı",
+    "noShowNightSweepEnabledHint": "Yanılı olanda Asia/Baku taymeri (seçilmiş saat :30) və HTTP procedure-no-show-sweep dünənki buraxılmış FIXED seansları və ödənilməmiş əlavələri bağlayır. Aşağıdakı əl ilə SuperAdmin day-close bu sönülü olanda da işləyir.",
+    "noShowNightSweepHour": "Bağlanış saatı (Asia/Baku)",
+    "noShowNightSweepHourHint": "Bu təşkilat üçün HH:30 Asia/Baku-da işləyir. Defolt 00:30.",
+    "loadFailed": "Cron ayarları yüklənmədi"
   },
   "meta": {
     "title": "ERA Clinic",

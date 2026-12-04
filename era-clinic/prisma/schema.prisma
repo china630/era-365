@@ -43,6 +43,10 @@ model Tenant {
   procedureCheckInMode           ProcedureCheckInMode     @default(QR) @map("procedure_check_in_mode")
   /// Optional: auto-NO_SHOW a SCHEDULED order this many minutes past scheduledAt (null = end-of-day sweep only)
   autoNoShowAfterMin             Int?                     @map("auto_no_show_after_min")
+  /// When true, in-process Asia/Baku timer + HTTP procedure-no-show-sweep may close yesterday. Default off.
+  noShowNightSweepEnabled        Boolean                  @default(false) @map("no_show_night_sweep_enabled")
+  /// Asia/Baku hour (0–23) for the night sweep; runs at HH:30. Default 0 → 00:30.
+  noShowNightSweepHour           Int                      @default(0) @map("no_show_night_sweep_hour")
   /// Cutover: allow FIXED check-in any time during the clinic day (ADR clinic-open-attendance).
   procedureCheckInWindow         ProcedureCheckInWindowMode @default(STRICT) @map("procedure_check_in_window")
   /// Inclusive Asia/Baku calendar end date for SAME_DAY; after this day STRICT applies.
