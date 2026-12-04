@@ -7,6 +7,7 @@ import {
   DATA_TABLE_HEAD_ROW_CLASS,
   DATA_TABLE_TD_CLASS,
   DATA_TABLE_TH_LEFT_CLASS,
+  MODAL_INPUT_CLASS,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
   TEXT_MUTED_CLASS,
@@ -279,7 +280,7 @@ export function LabPatientBoardDetail({ refCode, onOpenWorkflow, onChanged }: Pr
                         <td className={DATA_TABLE_TD_CLASS}>
                           {canWrite ? (
                             <input
-                              className="w-full max-w-[10rem] rounded border border-[#D5DADF] px-2 py-1 text-[13px]"
+                              className={`${MODAL_INPUT_CLASS} w-full max-w-[10rem]`}
                               value={drafts[draftKey] ?? ""}
                               onChange={(e) =>
                                 setDrafts((prev) => ({ ...prev, [draftKey]: e.target.value }))

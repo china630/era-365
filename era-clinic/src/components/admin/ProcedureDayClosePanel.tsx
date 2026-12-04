@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   CARD_CONTAINER_CLASS,
+  MODAL_CHECKBOX_CLASS,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
   TEXT_MUTED_CLASS,
@@ -80,6 +81,7 @@ export function ProcedureDayClosePanel() {
       <label className="mt-3 flex items-center gap-2 text-sm">
         <input
           type="checkbox"
+          className={MODAL_CHECKBOX_CLASS}
           checked={includePast}
           onChange={(e) => setIncludePast(e.target.checked)}
         />
