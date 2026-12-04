@@ -85,6 +85,7 @@ export async function getProcedureOrderCard(
     procedureName: order.procedureName,
     procedureCode: order.procedureCode,
     status: order.status,
+    schedulingMode: order.schedulingMode,
     scheduledAt: order.scheduledAt.toISOString(),
     endsAt: order.endsAt?.toISOString() ?? null,
     durationMinutes,
