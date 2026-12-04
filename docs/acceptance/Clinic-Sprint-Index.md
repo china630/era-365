@@ -7,13 +7,21 @@
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — fiscal/HL7 STUB; pilot open
 
-**CLI-26 night-sweep hour second-pass (2026-12-04):** SHIPPED deepen docs/UX (HTTP no hour filter; day-close i18n; hour editable while off). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
+**CLI-23 patientRefCode deep-link + LIS nav reorder (2026-12-05):** API/SCREEN deepen only. `/lis/patient-board` keeps the same surface, lab-orders → board now uses `patientRefCode` (no referral redirect collision on satellite middleware), and LIS nav places **Lab pasiyent lövhəsi** under Diaqnostika with **Panel şablonları** (`/lis/panel-templates`) immediately after it. Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
-**CLI-26 night-sweep hour (2026-12-04):** SHIPPED deepen (`noShowNightSweepHour` 0–23 default 0; Settings Cron hour; timer per-org HH:30). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs migrate `20261204210000` + clinic image. UAT-SMOKE §12. `era-readiness-matrix` N/A.
+**CLI-26/62 SA past attend + Ozon OPEN (2026-12-05):** SHIPPED/SCREEN deepen (`admin-past-attend` WAS/WAS_NOT; nurse Late+list+matrix; SA autocomplete; ozone → openAttendance + convert script). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. Staging ozone already had 0 movable FIXED rows. `era-readiness-matrix` N/A.
 
-**CLI-26 night-sweep opt-in second-pass (2026-12-04):** SHIPPED deepen docs/actor sync. Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
+**CLI-26 SA matrix A NO_SHOW / A Restore + second-pass (2026-12-05):** SHIPPED deepen (admin-no-show + admin-restore; A-Pay stub; OPEN hide; empty room-event no wipe). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
 
-**CLI-26 night-sweep opt-in (2026-12-04):** SHIPPED deepen (`noShowNightSweepEnabled` default off; Settings Cron panel; 00:30/HTTP gated). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs migrate `20261204200000` + clinic image. UAT-SMOKE §12. `era-readiness-matrix` N/A.
+**Ship closeout PR #514 (2026-12-04):** Staging clinic `bf55ec99`. CLI-26 night-sweep opt-in + hour — SHIPPED deepen only; **no** Scaffold ✅ / SHOW / Pilot / `clinic.yaml` flip. `era-readiness-matrix` N/A.
+
+**CLI-26 night-sweep hour second-pass (2026-12-04):** SHIPPED deepen docs/UX (HTTP no hour filter; day-close i18n; hour editable while off). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Staging `bf55ec99` (PR #514). `era-readiness-matrix` N/A.
+
+**CLI-26 night-sweep hour (2026-12-04):** SHIPPED deepen (`noShowNightSweepHour` 0–23 default 0; Settings Cron hour; timer per-org HH:30). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Staging `bf55ec99` (PR #514). UAT-SMOKE §12. `era-readiness-matrix` N/A.
+
+**CLI-26 night-sweep opt-in second-pass (2026-12-04):** SHIPPED deepen docs/actor sync. Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Staging `bf55ec99` (PR #514). `era-readiness-matrix` N/A.
+
+**CLI-26 night-sweep opt-in (2026-12-04):** SHIPPED deepen (`noShowNightSweepEnabled` default off; Settings Cron panel; 00:30/HTTP gated). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Staging `bf55ec99` (PR #514). UAT-SMOKE §12. `era-readiness-matrix` N/A.
 
 **Ship closeout PR #513 (2026-12-04):** Staging clinic `9bc3dcd`. CLI-57 card + soft `maxEditableStayGoalQty` — SCREEN deepen only; **no** Scaffold ✅ / SHOW / Pilot / `clinic.yaml` flip. `era-readiness-matrix` N/A.
 

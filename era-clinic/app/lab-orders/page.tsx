@@ -322,7 +322,7 @@ export default function LabOrdersPage() {
       setWorkflowId(order.id);
       return;
     }
-    router.push(`/lis/patient-board?ref=${encodeURIComponent(ref)}`);
+    router.push(`/lis/patient-board?patientRefCode=${encodeURIComponent(ref)}`);
   }
 
   function closeWorkflow() {
@@ -517,7 +517,7 @@ export default function LabOrdersPage() {
       const ref =
         (order as LabOrder).patientRef?.refCode?.trim() || form.patientRefCode.trim();
       if (ref) {
-        router.push(`/lis/patient-board?ref=${encodeURIComponent(ref)}`);
+        router.push(`/lis/patient-board?patientRefCode=${encodeURIComponent(ref)}`);
         return;
       }
       setWorkflowId(order.id as string);

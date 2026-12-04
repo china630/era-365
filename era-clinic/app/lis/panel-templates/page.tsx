@@ -68,7 +68,7 @@ function emptyForm(): {
   };
 }
 
-export default function LisProfilesAdminPage() {
+export default function LisPanelTemplatesPage() {
   const t = useTranslations("lisProfiles");
   const tc = useTranslations("common");
   const [profiles, setProfiles] = useState<LisProfile[]>([]);
@@ -190,10 +190,10 @@ export default function LisProfilesAdminPage() {
         subtitle={t("subtitle")}
         actions={
           tab === "files" ? (
-          <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={openCreate}>
-            <Plus className="h-4 w-4" aria-hidden />
-            {t("addProfile")}
-          </button>
+            <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={openCreate}>
+              <Plus className="h-4 w-4" aria-hidden />
+              {t("addProfile")}
+            </button>
           ) : null
         }
       />
@@ -208,123 +208,123 @@ export default function LisProfilesAdminPage() {
       />
 
       {tab === "files" ? (
-      <div className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
-        <div className={DATA_TABLE_VIEWPORT_CLASS}>
-          <table className={DATA_TABLE_CLASS}>
-          <thead>
-            <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>{tc("name")}</th>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("format")}</th>
-              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("delimiter")}</th>
-              <th className={`${DATA_TABLE_TH_LEFT_CLASS} text-right`}>{tc("actions")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {profiles.length === 0 ? (
-              <tr className={DATA_TABLE_TR_CLASS}>
-                <td colSpan={4} className={`${DATA_TABLE_TD_CLASS} ${TEXT_MUTED_CLASS}`}>
-                  {t("empty")}
-                </td>
-              </tr>
-            ) : (
-              pagedProfiles.map((p) => (
-                <tr key={p.id} className={DATA_TABLE_TR_CLASS}>
-                  <td className={`${DATA_TABLE_TD_CLASS} font-medium`}>{p.name}</td>
-                  <td className={DATA_TABLE_TD_CLASS}>{p.format}</td>
-                  <td className={DATA_TABLE_TD_CLASS}>{p.delimiter}</td>
-                  <td className={DATA_TABLE_TD_CLASS}>
-                    <div className="flex justify-end gap-1">
-                      <button
-                        type="button"
-                        className={TABLE_ROW_ICON_BTN_CLASS}
-                        aria-label={tc("edit")}
-                        onClick={() => openEdit(p)}
-                      >
-                        <Pencil className="h-3.5 w-3.5" aria-hidden />
-                      </button>
-                      <button
-                        type="button"
-                        className={TABLE_ROW_ICON_BTN_CLASS}
-                        aria-label={t("delete")}
-                        onClick={() => void deleteProfile(p.id)}
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden />
-                      </button>
-                    </div>
-                  </td>
+        <div className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
+          <div className={DATA_TABLE_VIEWPORT_CLASS}>
+            <table className={DATA_TABLE_CLASS}>
+              <thead>
+                <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
+                  <th className={DATA_TABLE_TH_LEFT_CLASS}>{tc("name")}</th>
+                  <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("format")}</th>
+                  <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("delimiter")}</th>
+                  <th className={`${DATA_TABLE_TH_LEFT_CLASS} text-right`}>{tc("actions")}</th>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              </thead>
+              <tbody>
+                {profiles.length === 0 ? (
+                  <tr className={DATA_TABLE_TR_CLASS}>
+                    <td colSpan={4} className={`${DATA_TABLE_TD_CLASS} ${TEXT_MUTED_CLASS}`}>
+                      {t("empty")}
+                    </td>
+                  </tr>
+                ) : (
+                  pagedProfiles.map((p) => (
+                    <tr key={p.id} className={DATA_TABLE_TR_CLASS}>
+                      <td className={`${DATA_TABLE_TD_CLASS} font-medium`}>{p.name}</td>
+                      <td className={DATA_TABLE_TD_CLASS}>{p.format}</td>
+                      <td className={DATA_TABLE_TD_CLASS}>{p.delimiter}</td>
+                      <td className={DATA_TABLE_TD_CLASS}>
+                        <div className="flex justify-end gap-1">
+                          <button
+                            type="button"
+                            className={TABLE_ROW_ICON_BTN_CLASS}
+                            aria-label={tc("edit")}
+                            onClick={() => openEdit(p)}
+                          >
+                            <Pencil className="h-3.5 w-3.5" aria-hidden />
+                          </button>
+                          <button
+                            type="button"
+                            className={TABLE_ROW_ICON_BTN_CLASS}
+                            aria-label={t("delete")}
+                            onClick={() => void deleteProfile(p.id)}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+          <ListPaginationFooter
+            page={page}
+            pageSize={pageSize}
+            total={profiles.length}
+            onPageChange={setPage}
+            onPageSizeChange={(n) => {
+              setPageSize(n);
+              setPage(1);
+            }}
+            labels={{
+              rowsPerPage: tc("rowsPerPage"),
+              pageOf: tc("pageOf"),
+              prev: tc("prev"),
+              next: tc("next"),
+            }}
+          />
         </div>
-        <ListPaginationFooter
-          page={page}
-          pageSize={pageSize}
-          total={profiles.length}
-          onPageChange={setPage}
-          onPageSizeChange={(n) => {
-            setPageSize(n);
-            setPage(1);
-          }}
-          labels={{
-            rowsPerPage: tc("rowsPerPage"),
-            pageOf: tc("pageOf"),
-            prev: tc("prev"),
-            next: tc("next"),
-          }}
-        />
-      </div>
       ) : null}
 
       {tab === "import" ? (
-      <div className={`${CARD_CONTAINER_CLASS} p-4`}>
-        <h2 className="mb-3 text-sm font-semibold">{t("importTitle")}</h2>
-        <p className={`mb-4 text-[13px] ${TEXT_MUTED_CLASS}`}>{t("importHint")}</p>
-        <form onSubmit={(e) => void runImport(e)} className="flex flex-wrap items-end gap-3 text-[13px]">
-          <FieldSelect
-            label={t("selectProfile")}
-            preset="select"
-            value={importProfileId}
-            onChange={(e) => setImportProfileId(e.target.value)}
-            required
-          >
-            <option value="">{tc("select")}</option>
-            {profiles.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </FieldSelect>
-          <Field
-            label={t("patientRefId")}
-            preset="code"
-            value={importPatientRefId}
-            onChange={(e) => setImportPatientRefId(e.target.value)}
-            placeholder="cuid…"
-            required
-          />
-          <Field
-            label={t("visitIdOptional")}
-            preset="code"
-            value={importVisitId}
-            onChange={(e) => setImportVisitId(e.target.value)}
-          />
-          <label className="flex flex-col gap-1">
-            {t("csvFile")}
-            <input
-              type="file"
-              accept=".csv,text/csv"
-              className="text-[13px]"
-              onChange={(e) => setImportFile(e.target.files?.[0] ?? null)}
+        <div className={`${CARD_CONTAINER_CLASS} p-4`}>
+          <h2 className="mb-3 text-sm font-semibold">{t("importTitle")}</h2>
+          <p className={`mb-4 text-[13px] ${TEXT_MUTED_CLASS}`}>{t("importHint")}</p>
+          <form onSubmit={(e) => void runImport(e)} className="flex flex-wrap items-end gap-3 text-[13px]">
+            <FieldSelect
+              label={t("selectProfile")}
+              preset="select"
+              value={importProfileId}
+              onChange={(e) => setImportProfileId(e.target.value)}
+              required
+            >
+              <option value="">{tc("select")}</option>
+              {profiles.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </FieldSelect>
+            <Field
+              label={t("patientRefId")}
+              preset="code"
+              value={importPatientRefId}
+              onChange={(e) => setImportPatientRefId(e.target.value)}
+              placeholder="cuid…"
               required
             />
-          </label>
-          <button type="submit" className={PRIMARY_BUTTON_CLASS} disabled={importBusy}>
-            {importBusy ? tc("loading") : t("runImport")}
-          </button>
-        </form>
-      </div>
+            <Field
+              label={t("visitIdOptional")}
+              preset="code"
+              value={importVisitId}
+              onChange={(e) => setImportVisitId(e.target.value)}
+            />
+            <label className="flex flex-col gap-1">
+              {t("csvFile")}
+              <input
+                type="file"
+                accept=".csv,text/csv"
+                className="text-[13px]"
+                onChange={(e) => setImportFile(e.target.files?.[0] ?? null)}
+                required
+              />
+            </label>
+            <button type="submit" className={PRIMARY_BUTTON_CLASS} disabled={importBusy}>
+              {importBusy ? tc("loading") : t("runImport")}
+            </button>
+          </form>
+        </div>
       ) : null}
 
       {tab === "panels" ? <WordBlankMapper /> : null}
@@ -346,9 +346,7 @@ export default function LisProfilesAdminPage() {
             label={t("format")}
             preset="select"
             value={form.format}
-            onChange={(e) =>
-              setForm({ ...form, format: e.target.value as LisProfile["format"] })
-            }
+            onChange={(e) => setForm({ ...form, format: e.target.value as LisProfile["format"] })}
           >
             <option value="CSV">{t("format_CSV")}</option>
             <option value="HL7_FRAGMENT">{t("format_HL7")}</option>

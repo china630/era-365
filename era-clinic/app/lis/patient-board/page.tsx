@@ -51,7 +51,7 @@ export default function LisPatientBoardPage() {
   const [workflowId, setWorkflowId] = useState<string | null>(null);
 
   useEffect(() => {
-    const fromQuery = searchParams.get("ref")?.trim() ?? "";
+    const fromQuery = searchParams.get("patientRefCode")?.trim() ?? "";
     if (fromQuery) setSelectedRef(fromQuery);
   }, [searchParams]);
 
@@ -77,7 +77,7 @@ export default function LisPatientBoardPage() {
   function selectPatient(refCode: string) {
     setSelectedRef(refCode);
     const params = new URLSearchParams(searchParams.toString());
-    params.set("ref", refCode);
+    params.set("patientRefCode", refCode);
     router.replace(`/lis/patient-board?${params.toString()}`);
   }
 
