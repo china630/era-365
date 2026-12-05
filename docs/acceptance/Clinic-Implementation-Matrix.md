@@ -4,7 +4,15 @@
 **Not readiness:** for sell/show/UI use [`Clinic-Product-Readiness-Matrix.md`](./Clinic-Product-Readiness-Matrix.md)  
 **Coverage facts:** [`COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md)
 
-**Closeout (2026-12-05 CLI-12/23 lab-orders workflow restore):** No new Scaffold ✅. `/lab-orders` lanes Open/Eye/create → `LabOrderWorkflowModal` (manual/Word → `LabResult`/BL); `/lis/patient-board` remains CLI-23 buffer desk. AC-CLI-LAB stays ✅ ops-only; CLI-23 stays **API**/SCREEN/External residual. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
+**Closeout (2026-12-05 CLI-57/58 day-series leftover PROPOSED park):** No new Scaffold ✅. AC-CLI-ASSIGN stays 🟡. Day-series create stamps stubs on checkout (not Saxla today); `seatDaySeriesOrders` parks unpinned leftovers off the pin day + `occupancyExcludeIds` so PROPOSED cannot `same_day`-bite pins. Units `guest-day-occupancy` (`occupancyNotInIds`). No field UAT → not Scaffold ✅. Gate/Pilot/`clinic.yaml` untouched. **Needs clinic image**. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-05 CLI-23 connector self-register `session.sub`):** No new Scaffold ✅. Nest register/admin LIS actors use `session.sub` for `createdByUserId` (staging 500 was empty `userId`); agent clears fake PENDING; unit missing-userId. AC-CLI-LAB stays ✅ ops-only; CLI-23 stays **API**/SCREEN/External residual (`UAT-APP-V0.4.md` field open). Gate/Pilot/`clinic.yaml` untouched. **Needs clinic image**. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-05 CLI-23 agent 0.4.0 rebuild):** No new Scaffold ✅. Connector OpsUI build fix only (`listenersInService` i18n + SaveSettings `errors` null-safe; verify-exe 0.4.0). AC-CLI-LAB stays ✅ ops-only; CLI-23 stays **API**/SCREEN/External residual (`UAT-APP-V0.4.md` field open). Gate/Pilot/`clinic.yaml` untouched. Local `bin/era-lab-connector.exe` refreshed. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-05 ship PR #516 staging `c3632ce0d8`):** No new Scaffold ✅. CLI-12/23 lab-orders Open/Eye/create → `LabOrderWorkflowModal` restore landed; `/lis/patient-board` stays LIS buffer nav. AC-CLI-LAB stays ✅ ops-only; CLI-23 stays **API**/SCREEN. Gate/Pilot/`clinic.yaml` untouched. Staging clinic image + public smoke landed. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-05 CLI-12/23 lab-orders workflow restore):** No new Scaffold ✅. `/lab-orders` lanes Open/Eye/create → `LabOrderWorkflowModal` (manual/Word → `LabResult`/BL); `/lis/patient-board` remains CLI-23 buffer desk. AC-CLI-LAB stays ✅ ops-only; CLI-23 stays **API**/SCREEN/External residual. Gate/Pilot/`clinic.yaml` untouched. Staging `c3632ce0d8` (PR #516). `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-05 ship PR #515 staging `b4c41c3786`):** No new Scaffold ✅. CLI-26 SA past-attend / A NO_SHOW / A Restore SHIPPED deepen + CLI-23 `patientRefCode` deep-link + `/lis/panel-templates` nav SCREEN deepen landed. AC-CLI-OPS stays ✅; AC-CLI-OPEN-ATTEND stays 🟡; CLI-23 stays **API**/SCREEN. Gate/Pilot/`clinic.yaml` untouched. Staging clinic image + public smoke landed. `era-readiness-matrix` N/A.
 
@@ -478,7 +486,7 @@ Do not call this table «product readiness».
 
 | AC | Residual | Severity | Status |
 |----|----------|----------|--------|
-| AC-CLI-LAB / CLI-23 | HL7 / LIS connector (live analyzers) | External ⏸ | Scope-cut (like Hotel HOT-02) — not AC-CLI-LAB ops. **2026-12-01:** device API + admin SCREEN + S8; **2026-12-02:** agent `0.2.1`→`0.3.0` waves + §11.2/§11.4 polish; **2026-12-02:** agent operator-update (`UAT-UPDATE.md`); **2026-12-03:** agent `0.3.1`/`0.3.2` + thin tails; **2026-12-03:** LIS **v0.4** buffer/distributor + agent **`0.4.0`** (`UAT-APP-V0.4.md`; migrate `20261204*`) — field analyzer UAT still open — External, not Scaffold ✅ |
+| AC-CLI-LAB / CLI-23 | HL7 / LIS connector (live analyzers) | External ⏸ | Scope-cut (like Hotel HOT-02) — not AC-CLI-LAB ops. **2026-12-01:** device API + admin SCREEN + S8; **2026-12-02:** agent `0.2.1`→`0.3.0` waves + §11.2/§11.4 polish; **2026-12-02:** agent operator-update (`UAT-UPDATE.md`); **2026-12-03:** agent `0.3.1`/`0.3.2` + thin tails; **2026-12-03:** LIS **v0.4** buffer/distributor + agent **`0.4.0`**; **2026-12-05:** agent rebuild + register `session.sub` fix (`UAT-APP-V0.4.md`; migrate `20261204*`; needs clinic image) — field analyzer UAT still open — External, not Scaffold ✅ |
 | AC-CLI-CASH / CLI-24 | Live fiscal KKM | External ⏸ | Scope-cut — not AC-CLI-CASH settle/ops |
 | Pilot lab / field | UAT signoff / customer | Out of BE plan | Owned by UI/lab plan |
 | AC-CLI-TENANT | Live SHARED pool + field isolation UAT | Out of BE rollup | Wave 5 lab + Wave 9 live-smoke + Wave 10 cron discover; Scaffold ✅ still needs field pass |
