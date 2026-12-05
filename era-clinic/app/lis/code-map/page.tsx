@@ -12,6 +12,7 @@ import {
   EraListFilterBar,
   EraListWorkspace,
   Field,
+  FilterChips,
   LIST_PAGE_SHELL_CLASS,
   PageHeader,
   TEXT_MUTED_CLASS,
@@ -63,6 +64,7 @@ export default function LisCodeMapPage() {
   const [q, setQ] = useState("");
   const [analyteQ, setAnalyteQ] = useState("");
   const [loading, setLoading] = useState(false);
+  const [mapTab, setMapTab] = useState<"tenant" | "platform">("tenant");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -164,8 +166,17 @@ export default function LisCodeMapPage() {
               setQ("");
               setAnalyteQ("");
               setAnalytes([]);
+              setMapTab("tenant");
             }}
           >
+            <FilterChips
+              value={mapTab}
+              onChange={(id) => setMapTab(id as "tenant" | "platform")}
+              items={[
+                { id: "tenant", label: t("tenantMapsTitle") },
+                { id: "platform", label: t("platformAliasesTitle") },
+              ]}
+            />
             <Field
               label={t("mapSearch")}
               preset="shortText"
@@ -180,30 +191,57 @@ export default function LisCodeMapPage() {
               onChange={(e) => setAnalyteQ(e.target.value)}
               placeholder={t("analyteSearchPlaceholder")}
             />
+            {analyteQ.trim().length >= 2 ? (
+              <div className="col-span-full rounded-md border border-[#D5DADF] bg-white px-3 py-2">
+                {analytes.length === 0 ? (
+                  <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("analyteSearchEmpty")}</p>
+                ) : (
+                  <ul className="max-h-32 space-y-1 overflow-y-auto text-[13px]">
+                    {analytes.map((a) => (
+                      <li key={a.code}>
+                        <span className="font-medium">{a.code}</span>
+                        <span className={`ml-2 ${TEXT_MUTED_CLASS}`}>{a.labelAz || a.labelEn}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ) : null}
           </EraListFilterBar>
         }
         table={
-          <div className="space-y-6">
-            <div className={CARD_CONTAINER_CLASS}>
-              <h2 className="mb-2 px-1 text-[14px] font-semibold">{t("tenantMapsTitle")}</h2>
-              <table className={DATA_TABLE_CLASS}>
-                <thead>
-                  <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
-                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("device")}</th>
-                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("deviceCode")}</th>
-                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("analyte")}</th>
-                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("state")}</th>
-                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("source")}</th>
+          <div className={CARD_CONTAINER_CLASS}>
+            <table className={DATA_TABLE_CLASS}>
+              <thead>
+                <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
+                  {mapTab === "tenant" ? (
+                    <>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("device")}</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("deviceCode")}</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("analyte")}</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("state")}</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("source")}</th>
+                    </>
+                  ) : (
+                    <>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("vendorModel")}</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("deviceCode")}</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("analyte")}</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("state")}</th>
+                      <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("source")}</th>
+                    </>
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {loading ? (
+                  <tr className={DATA_TABLE_TR_CLASS}>
+                    <td colSpan={5} className={`${DATA_TABLE_TD_CLASS} ${TEXT_MUTED_CLASS}`}>
+                      {tc("loading")}
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {loading ? (
-                    <tr className={DATA_TABLE_TR_CLASS}>
-                      <td colSpan={5} className={`${DATA_TABLE_TD_CLASS} ${TEXT_MUTED_CLASS}`}>
-                        {tc("loading")}
-                      </td>
-                    </tr>
-                  ) : filteredMaps.length === 0 ? (
+                ) : mapTab === "tenant" ? (
+                  filteredMaps.length === 0 ? (
                     <tr className={DATA_TABLE_TR_CLASS}>
                       <td colSpan={5} className={`${DATA_TABLE_TD_CLASS} ${TEXT_MUTED_CLASS}`}>
                         {t("codeMapEmpty")}
@@ -225,81 +263,37 @@ export default function LisCodeMapPage() {
                         <td className={DATA_TABLE_TD_CLASS}>{t("sourceTenant")}</td>
                       </tr>
                     ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            <div className={CARD_CONTAINER_CLASS}>
-              <h2 className="mb-2 px-1 text-[14px] font-semibold">{t("platformAliasesTitle")}</h2>
-              <table className={DATA_TABLE_CLASS}>
-                <thead>
-                  <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
-                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("vendorModel")}</th>
-                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("deviceCode")}</th>
-                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("analyte")}</th>
-                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("state")}</th>
-                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("source")}</th>
+                  )
+                ) : filteredAliases.length === 0 ? (
+                  <tr className={DATA_TABLE_TR_CLASS}>
+                    <td colSpan={5} className={`${DATA_TABLE_TD_CLASS} ${TEXT_MUTED_CLASS}`}>
+                      {t("platformAliasesEmpty")}
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {loading ? (
-                    <tr className={DATA_TABLE_TR_CLASS}>
-                      <td colSpan={5} className={`${DATA_TABLE_TD_CLASS} ${TEXT_MUTED_CLASS}`}>
-                        {tc("loading")}
-                      </td>
-                    </tr>
-                  ) : filteredAliases.length === 0 ? (
-                    <tr className={DATA_TABLE_TR_CLASS}>
-                      <td colSpan={5} className={`${DATA_TABLE_TD_CLASS} ${TEXT_MUTED_CLASS}`}>
-                        {t("platformAliasesEmpty")}
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredAliases.map((row) => (
-                      <tr key={row.id} className={DATA_TABLE_TR_CLASS}>
-                        <td className={DATA_TABLE_TD_CLASS}>
-                          {row.vendor} / {row.model}
-                          <span className={`ml-2 ${TEXT_MUTED_CLASS}`}>{row.protocol}</span>
-                        </td>
-                        <td className={DATA_TABLE_TD_CLASS}>
-                          {row.deviceCode ?? row.deviceNameNorm ?? "—"}
-                        </td>
-                        <td className={DATA_TABLE_TD_CLASS}>{row.analyteCode}</td>
-                        <td className={DATA_TABLE_TD_CLASS}>
-                          <span
-                            className={`inline-flex rounded-md px-2 py-0.5 text-[12px] ${stateChipClass(row.status)}`}
-                          >
-                            {row.status}
-                          </span>
-                        </td>
-                        <td className={DATA_TABLE_TD_CLASS}>{t("sourcePlatform")}</td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            {analyteQ.trim().length >= 2 ? (
-              <div className={`${CARD_CONTAINER_CLASS} p-4`}>
-                <h2 className="mb-2 text-[14px] font-semibold">{t("analyteSearch")}</h2>
-                {analytes.length === 0 ? (
-                  <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("analyteSearchEmpty")}</p>
                 ) : (
-                  <ul className="space-y-1 text-[13px]">
-                    {analytes.map((a) => (
-                      <li key={a.code}>
-                        <span className="font-medium">{a.code}</span>
-                        <span className={`ml-2 ${TEXT_MUTED_CLASS}`}>
-                          {a.labelAz || a.labelEn}
+                  filteredAliases.map((row) => (
+                    <tr key={row.id} className={DATA_TABLE_TR_CLASS}>
+                      <td className={DATA_TABLE_TD_CLASS}>
+                        {row.vendor} / {row.model}
+                        <span className={`ml-2 ${TEXT_MUTED_CLASS}`}>{row.protocol}</span>
+                      </td>
+                      <td className={DATA_TABLE_TD_CLASS}>
+                        {row.deviceCode ?? row.deviceNameNorm ?? "—"}
+                      </td>
+                      <td className={DATA_TABLE_TD_CLASS}>{row.analyteCode}</td>
+                      <td className={DATA_TABLE_TD_CLASS}>
+                        <span
+                          className={`inline-flex rounded-md px-2 py-0.5 text-[12px] ${stateChipClass(row.status)}`}
+                        >
+                          {row.status}
                         </span>
-                      </li>
-                    ))}
-                  </ul>
+                      </td>
+                      <td className={DATA_TABLE_TD_CLASS}>{t("sourcePlatform")}</td>
+                    </tr>
+                  ))
                 )}
-              </div>
-            ) : null}
+              </tbody>
+            </table>
           </div>
         }
       />

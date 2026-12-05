@@ -81,6 +81,10 @@ type LabTenantPolicy = {
   lisUnmatchedAutoArchiveDays: number;
   lisUnmatchedRetentionDays: number;
   lisUnmatchedHighlightHours: number;
+  lisUnmatchedAutoArchiveHours: number;
+  lisUnmatchedLocalRetentionDays: number;
+  lisUnmatchedArchiveOnCheckout: boolean;
+  lisUnmatchedCheckoutGraceHours: number;
 };
 
 const LAB_POLICY_DEFAULTS: LabTenantPolicy = {
@@ -90,6 +94,10 @@ const LAB_POLICY_DEFAULTS: LabTenantPolicy = {
   lisUnmatchedAutoArchiveDays: 7,
   lisUnmatchedRetentionDays: 90,
   lisUnmatchedHighlightHours: 24,
+  lisUnmatchedAutoArchiveHours: 72,
+  lisUnmatchedLocalRetentionDays: 30,
+  lisUnmatchedArchiveOnCheckout: true,
+  lisUnmatchedCheckoutGraceHours: 24,
 };
 
 type SchedulingDefaults = {
@@ -332,6 +340,21 @@ export default function ClinicAdminSettingsPage() {
             typeof row.lisUnmatchedHighlightHours === "number"
               ? row.lisUnmatchedHighlightHours
               : LAB_POLICY_DEFAULTS.lisUnmatchedHighlightHours,
+          lisUnmatchedAutoArchiveHours:
+            typeof row.lisUnmatchedAutoArchiveHours === "number"
+              ? row.lisUnmatchedAutoArchiveHours
+              : LAB_POLICY_DEFAULTS.lisUnmatchedAutoArchiveHours,
+          lisUnmatchedLocalRetentionDays:
+            typeof row.lisUnmatchedLocalRetentionDays === "number"
+              ? row.lisUnmatchedLocalRetentionDays
+              : LAB_POLICY_DEFAULTS.lisUnmatchedLocalRetentionDays,
+          lisUnmatchedArchiveOnCheckout: Boolean(
+            row.lisUnmatchedArchiveOnCheckout ?? LAB_POLICY_DEFAULTS.lisUnmatchedArchiveOnCheckout,
+          ),
+          lisUnmatchedCheckoutGraceHours:
+            typeof row.lisUnmatchedCheckoutGraceHours === "number"
+              ? row.lisUnmatchedCheckoutGraceHours
+              : LAB_POLICY_DEFAULTS.lisUnmatchedCheckoutGraceHours,
         };
         setDraftLab(lab);
       });
@@ -478,6 +501,21 @@ export default function ClinicAdminSettingsPage() {
           typeof row.lisUnmatchedHighlightHours === "number"
             ? row.lisUnmatchedHighlightHours
             : draftLab.lisUnmatchedHighlightHours,
+        lisUnmatchedAutoArchiveHours:
+          typeof row.lisUnmatchedAutoArchiveHours === "number"
+            ? row.lisUnmatchedAutoArchiveHours
+            : draftLab.lisUnmatchedAutoArchiveHours,
+        lisUnmatchedLocalRetentionDays:
+          typeof row.lisUnmatchedLocalRetentionDays === "number"
+            ? row.lisUnmatchedLocalRetentionDays
+            : draftLab.lisUnmatchedLocalRetentionDays,
+        lisUnmatchedArchiveOnCheckout: Boolean(
+          row.lisUnmatchedArchiveOnCheckout ?? draftLab.lisUnmatchedArchiveOnCheckout,
+        ),
+        lisUnmatchedCheckoutGraceHours:
+          typeof row.lisUnmatchedCheckoutGraceHours === "number"
+            ? row.lisUnmatchedCheckoutGraceHours
+            : draftLab.lisUnmatchedCheckoutGraceHours,
       };
       setDraftLab(savedLab);
       setOpen(false);
@@ -604,6 +642,69 @@ export default function ClinicAdminSettingsPage() {
                 setDraftLab((p) => ({
                   ...p,
                   lisUnmatchedHighlightHours: Number.isFinite(n) ? n : p.lisUnmatchedHighlightHours,
+                }));
+              }}
+            />
+            <Field
+              label={t("lisUnmatchedAutoArchiveHours")}
+              hint={t("lisUnmatchedAutoArchiveHoursHint")}
+              preset="count"
+              type="number"
+              min={1}
+              max={720}
+              value={String(draftLab.lisUnmatchedAutoArchiveHours)}
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                setDraftLab((p) => ({
+                  ...p,
+                  lisUnmatchedAutoArchiveHours: Number.isFinite(n) ? n : p.lisUnmatchedAutoArchiveHours,
+                }));
+              }}
+            />
+            <Field
+              label={t("lisUnmatchedLocalRetentionDays")}
+              hint={t("lisUnmatchedLocalRetentionDaysHint")}
+              preset="count"
+              type="number"
+              min={1}
+              max={365}
+              value={String(draftLab.lisUnmatchedLocalRetentionDays)}
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                setDraftLab((p) => ({
+                  ...p,
+                  lisUnmatchedLocalRetentionDays: Number.isFinite(n)
+                    ? n
+                    : p.lisUnmatchedLocalRetentionDays,
+                }));
+              }}
+            />
+            <label className={`flex items-center gap-2 text-sm ${MODAL_FIELD_LABEL_CLASS}`}>
+              <input
+                type="checkbox"
+                className={MODAL_CHECKBOX_CLASS}
+                checked={draftLab.lisUnmatchedArchiveOnCheckout}
+                onChange={(e) =>
+                  setDraftLab((p) => ({ ...p, lisUnmatchedArchiveOnCheckout: e.target.checked }))
+                }
+              />
+              {t("lisUnmatchedArchiveOnCheckout")}
+            </label>
+            <Field
+              label={t("lisUnmatchedCheckoutGraceHours")}
+              hint={t("lisUnmatchedCheckoutGraceHoursHint")}
+              preset="count"
+              type="number"
+              min={0}
+              max={168}
+              value={String(draftLab.lisUnmatchedCheckoutGraceHours)}
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                setDraftLab((p) => ({
+                  ...p,
+                  lisUnmatchedCheckoutGraceHours: Number.isFinite(n)
+                    ? n
+                    : p.lisUnmatchedCheckoutGraceHours,
                 }));
               }}
             />

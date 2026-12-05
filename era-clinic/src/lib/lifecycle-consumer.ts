@@ -232,6 +232,41 @@ export async function closeEpisodes(
     },
     data: { status: "CANCELLED" },
   });
+
+  // LIS v0.4.1 §3.H: archive OPEN unmatched rows for checked-out patients (tenant toggle).
+  try {
+    const closedEps = await prisma.clinicalEpisode.findMany({
+      where: {
+        OR: [
+          ...(ids.length > 0 ? [{ id: { in: ids } }] : []),
+          ...(stayIds.length > 0 ? [{ reservationId: { in: stayIds } }] : []),
+        ],
+      },
+      select: { organizationId: true, patientRefId: true },
+    });
+    const byOrg = new Map<string, string[]>();
+    for (const ep of closedEps) {
+      if (!ep.patientRefId) continue;
+      const list = byOrg.get(ep.organizationId) ?? [];
+      list.push(ep.patientRefId);
+      byOrg.set(ep.organizationId, list);
+    }
+    if (byOrg.size > 0) {
+      const { scheduleLisPatientDeparted } = await import(
+        "@/domain/lis/lis-unmatched.service"
+      );
+      for (const [organizationId, patientRefIds] of byOrg) {
+        await scheduleLisPatientDeparted(
+          organizationId,
+          patientRefIds,
+          "stay_checkout",
+        );
+      }
+    }
+  } catch {
+    // Fail-soft: stay close must not fail because of LIS unmatched archive.
+  }
+
   return {
     closed: ids.length,
     cancelled: cancelIds.length,

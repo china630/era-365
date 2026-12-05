@@ -101,10 +101,6 @@ export type ScanPatientSlot = {
   countsForRest: boolean;
   /** Seated paid extra counts toward the block cap. */
   holdsGuestDay?: boolean;
-  /** TEMP diag-same-day: source ProcedureOrder id when known. */
-  orderId?: string;
-  /** TEMP diag-same-day: source status when known. */
-  status?: string;
 };
 
 type ScanRule = {
@@ -528,24 +524,7 @@ function pickStaffAndResource(
 
 function sameProcedureThatDay(slots: ScanPatientSlot[], code: string, day: Date): boolean {
   const key = bakuDateKey(day);
-  const hits = slots.filter((slot) => slot.code === code && bakuDateKey(slot.start) === key);
-  if (hits.length > 0) {
-    // TEMP: bath fresh same_day root cause — remove after droplet repro.
-    console.info("[clinic][diag-same-day] match", {
-      code,
-      ymd: key,
-      hitCount: hits.length,
-      hits: hits.map((slot) => ({
-        orderId: slot.orderId ?? null,
-        status: slot.status ?? null,
-        start: slot.start.toISOString(),
-        ymd: bakuDateKey(slot.start),
-        inPackage: slot.inPackage,
-        resourceish: slot.holdsGuestDay === true,
-      })),
-    });
-  }
-  return hits.length > 0;
+  return slots.some((slot) => slot.code === code && bakuDateKey(slot.start) === key);
 }
 
 /**
@@ -1317,8 +1296,6 @@ export function scanProcedureSlots(input: {
         quotaKey: order.quotaKey,
         countsForRest: true,
         holdsGuestDay: order.shareGuestDayCap === true,
-        orderId: order.id,
-        status: "SCAN_PLACED",
       });
       input.rotationContext.push({
         procedureCode: order.procedureCode,

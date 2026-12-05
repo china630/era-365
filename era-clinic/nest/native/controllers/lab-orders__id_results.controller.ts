@@ -18,7 +18,11 @@ import {
 import { recordClinicAudit } from "@/lib/satellite-audit";
 import { labResultsDenied, labResultsPreservePublication } from "@/lib/lab-order-status-gates";
 import { lisResultLineSchema } from "@era/contracts";
-import { storeRawResults, type StoreRawResultLineInput } from "@/domain/lab/lab-raw-results.service";
+import {
+  correctLabOrderResultsViaBuffer,
+  storeRawResults,
+  type StoreRawResultLineInput,
+} from "@/domain/lab/lab-raw-results.service";
 import { distributeForPatient } from "@/domain/lab/lab-distributor.service";
 
 const extraLineSchema = lisResultLineSchema;
@@ -52,6 +56,8 @@ const bodySchema = z.object({
     .optional(),
   /** Optional replay guard: a repeated key on the same order is a no-op. */
   idempotencyKey: z.string().min(8).max(128).optional(),
+  /** Optional reason when correcting COMPLETED/PUBLISHED results (buffer version). */
+  editReason: z.string().max(500).optional(),
   /** Additional device lines stored to lab storage (LIS staff channel). */
   extraLines: z.array(extraLineSchema).optional(),
   deviceMeta: z
@@ -109,36 +115,71 @@ export class LabOrdersIdResultsController {
       }
     }
 
+    if (!session.sub) {
+      throw new HttpException({ error: "Authenticated user id required" }, 401);
+    }
+
     const isLis = body.source?.kind === "LIS";
     const observedAt = new Date();
     const preservePublication = labResultsPreservePublication(order.status);
 
-    // Staff / Düzəlt: write LabResult rows directly (distribute alone skips COMPLETED/PUBLISHED).
-    const written = await writeLabResultsForOrder(
-      id,
-      body.lines.map((line) => ({
-        code: line.code,
-        value: line.value,
-        unit: line.unit,
-        refMin: line.refMin,
-        refMax: line.refMax,
-        normTextEn: line.normTextEn,
-        normTextRu: line.normTextRu,
-        normTextAz: line.normTextAz,
-        boundKind: line.boundKind,
-        flag: line.flag,
-      })),
-      {
-        preservePublication,
-        entrySource: isLis ? "LIS" : "MANUAL",
-        lisDeviceId: body.deviceMeta?.deviceId,
-        enteredByUserId: session.userId ?? null,
-      },
-    );
-    if (!written) throw new HttpException({ error: "Lab order not found" }, 404);
-
     let bufferIds: string[] = [];
     let bufferAccepted = 0;
+    let written: Awaited<ReturnType<typeof writeLabResultsForOrder>> | null = null;
+
+    if (preservePublication) {
+      const amended = await correctLabOrderResultsViaBuffer({
+        organizationId: session.organizationId,
+        orderId: id,
+        patientRefId: order.patientRefId,
+        editedByUserId: session.sub,
+        lines: body.lines.map((line) => ({
+          code: line.code,
+          value: line.value,
+          unit: line.unit,
+          editReason: body.editReason,
+        })),
+        lisDeviceId: body.deviceMeta?.deviceId ?? null,
+        deviceName: body.deviceMeta?.deviceName ?? body.source?.deviceName ?? null,
+        idempotencyKey: body.idempotencyKey,
+      });
+      bufferIds = amended.amendments.map((a) => a.id);
+      bufferAccepted = amended.amendments.length - amended.duplicates;
+      const refreshed = await findLabOrderById(id);
+      if (!refreshed) throw new HttpException({ error: "Lab order not found" }, 404);
+      written = {
+        order: refreshed,
+        enrichedLines: body.lines,
+        hasCritical: body.lines.some((l) => l.flag === "CRITICAL"),
+        savedCodes: body.lines
+          .filter((_, i) => !amended.amendments[i]?.duplicate)
+          .map((line) => line.code),
+        skippedCodes: [],
+      };
+    } else {
+      written = await writeLabResultsForOrder(
+        id,
+        body.lines.map((line) => ({
+          code: line.code,
+          value: line.value,
+          unit: line.unit,
+          refMin: line.refMin,
+          refMax: line.refMax,
+          normTextEn: line.normTextEn,
+          normTextRu: line.normTextRu,
+          normTextAz: line.normTextAz,
+          boundKind: line.boundKind,
+          flag: line.flag,
+        })),
+        {
+          preservePublication,
+          entrySource: isLis ? "LIS" : "MANUAL",
+          lisDeviceId: body.deviceMeta?.deviceId,
+          enteredByUserId: session.sub,
+        },
+      );
+      if (!written) throw new HttpException({ error: "Lab order not found" }, 404);
+    }
     const bufferLines: StoreRawResultLineInput[] = [];
     // LIS staff channel still mirrors primary lines into the raw buffer for unmatched/rematch.
     if (isLis) {
@@ -146,26 +187,26 @@ export class LabOrdersIdResultsController {
         bufferLines.push({
           organizationId: session.organizationId,
           source: "INSTRUMENT",
-          enteredByUserId: session.userId ?? null,
-          lisDeviceId: body.deviceMeta?.deviceId ?? null,
-          deviceName: body.deviceMeta?.deviceName ?? body.source?.deviceName ?? null,
-          patientRefId: order.patientRefId,
-          labOrderIdHint: id,
-          deviceCode: line.code,
-          valueRaw: line.value,
-          unitRaw: line.unit ?? null,
-          observedAt,
-          idempotencyKey: body.idempotencyKey
-            ? `${body.idempotencyKey}:${line.code}`
-            : `lis:${id}:${line.code}:${observedAt.toISOString()}`,
-        });
-      }
+          enteredByUserId: session.sub,
+        lisDeviceId: body.deviceMeta?.deviceId ?? null,
+        deviceName: body.deviceMeta?.deviceName ?? body.source?.deviceName ?? null,
+        patientRefId: order.patientRefId,
+        labOrderIdHint: id,
+        deviceCode: line.code,
+        valueRaw: line.value,
+        unitRaw: line.unit ?? null,
+        observedAt,
+        idempotencyKey: body.idempotencyKey
+          ? `${body.idempotencyKey}:${line.code}`
+          : `lis:${id}:${line.code}:${observedAt.toISOString()}`,
+      });
+    }
     }
     for (const extra of body.extraLines ?? []) {
       bufferLines.push({
         organizationId: session.organizationId,
         source: isLis ? "INSTRUMENT" : "MANUAL",
-        enteredByUserId: session.userId ?? null,
+        enteredByUserId: session.sub,
         lisDeviceId: body.deviceMeta?.deviceId ?? null,
         deviceName: body.deviceMeta?.deviceName ?? null,
         patientRefId: order.patientRefId,
@@ -181,7 +222,7 @@ export class LabOrdersIdResultsController {
           : undefined,
       });
     }
-    if (bufferLines.length > 0) {
+    if (!preservePublication && bufferLines.length > 0) {
       const buffered = await storeRawResults(bufferLines);
       bufferIds = buffered.ids;
       bufferAccepted = buffered.accepted;
@@ -189,7 +230,7 @@ export class LabOrdersIdResultsController {
     }
 
     await recordClinicAudit(
-      { userId: session.userId ?? null },
+      { userId: session.sub },
       "LabOrder",
       id,
       LIS_RESULTS_WRITTEN_ACTION,
@@ -200,6 +241,7 @@ export class LabOrdersIdResultsController {
         skippedCodes: written.skippedCodes,
         bufferAccepted,
         preservePublication,
+        viaBufferCorrection: preservePublication,
       },
     );
 

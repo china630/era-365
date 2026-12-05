@@ -6,7 +6,7 @@ export {
     ConnectorService
 };
 
-export {
+export type {
     ActionResult,
     PINActionResult,
     PacketDetail,

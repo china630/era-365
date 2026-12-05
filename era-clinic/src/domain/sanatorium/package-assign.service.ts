@@ -1711,18 +1711,6 @@ export async function unseatFreshDaySeriesTail(
   const toUnseat = unfinished.filter(
     (row) => codeSet.has(row.procedureCode) && bakuDateKey(row.scheduledAt) >= today,
   );
-  // TEMP: bath fresh same_day root cause — remove after droplet repro.
-  console.info("[clinic][diag-same-day] unseatFresh", {
-    episodeId,
-    procedureCodes,
-    today,
-    unfinishedCount: unfinished.length,
-    toUnseat: toUnseat.map((row) => ({
-      id: row.id,
-      code: row.procedureCode,
-      ymd: bakuDateKey(row.scheduledAt),
-    })),
-  });
   if (toUnseat.length === 0) return { unseatedIds: [], suspended: [] };
   const ids = toUnseat.map((row) => row.id);
   const [seatRows, allocationRows] = await Promise.all([

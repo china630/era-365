@@ -53,6 +53,7 @@ const devicePatchSchema = z.object({
   name: z.string().min(1).max(80).optional(),
   sendMode: sendModeSchema.optional(),
   active: z.boolean().optional(),
+  resultReleaseMode: z.enum(["confirm", "auto"]).optional(),
   config: z
     .object({
       transport: z.string().optional(),
@@ -267,6 +268,7 @@ export class AdminLisConnectorsController {
             name: d.name,
             active: d.active,
             sendMode: d.sendMode,
+            resultReleaseMode: (d as { resultReleaseMode?: string }).resultReleaseMode ?? "confirm",
             profileStatus: d.profileStatus,
             config: d.config ? safeJson(d.config) : null,
             updatedAt: d.updatedAt,
@@ -298,6 +300,7 @@ export class AdminLisConnectorsController {
           runtime.name != null ||
           runtime.sendMode != null ||
           runtime.active != null ||
+          runtime.resultReleaseMode != null ||
           runtime.config != null;
         let updated: { id: string; config: string | null } | null = null;
         if (hasRuntime) {

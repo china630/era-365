@@ -487,6 +487,7 @@ export default function SanatoriumResourcesPage() {
         legendScheduled: t("legendScheduled"),
         legendCompleted: t("legendCompleted"),
         legendBlocked: t("legendBlocked"),
+        legendCabinRest: t("legendCabinRest"),
         legendLunch: t("legendLunch"),
         legendOutside: t("legendOutside"),
         legendOpenQueue: t("legendOpenQueue"),

@@ -9,7 +9,7 @@
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import { Call as $Call, CancellablePromise as $CancellablePromise, Create as $Create } from "@wailsio/runtime";
+import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wailsio/runtime";
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -26,484 +26,429 @@ import * as capture$0 from "../core/capture/models.js";
 import * as $models from "./models.js";
 
 export function APIBaseOrError(): $CancellablePromise<[string, string]> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.APIBaseOrError");
+    return $Call.ByID(2083773189);
 }
 
 export function AppName(): $CancellablePromise<string> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.AppName");
+    return $Call.ByID(3989103861);
 }
 
 export function ApplyListeners(): $CancellablePromise<capture$0.ApplyResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ApplyListeners").then(($result: any) => {
-        return $$createType0($result);
-    });
+    return $Call.ByID(1691198390);
 }
 
 export function ApplyUpdate(pin: string): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ApplyUpdate", pin).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(3767317476, pin);
 }
 
 export function AssignID(itemID: string, rawPID: string): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.AssignID", itemID, rawPID).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(601136583, itemID, rawPID);
+}
+
+/**
+ * BeginQuit marks the process as exiting so WindowClosing does not hide to tray.
+ */
+export function BeginQuit(): $CancellablePromise<void> {
+    return $Call.ByID(1232121731);
 }
 
 export function BindDevice(listenerName: string, eraDeviceID: string): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.BindDevice", listenerName, eraDeviceID).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(3995519558, listenerName, eraDeviceID);
 }
 
 /**
  * ChangeServicePIN sets or replaces the service PIN (bcrypt only). Never logs PIN values.
  */
 export function ChangeServicePIN(current: string, next: string, repeat: string): $CancellablePromise<$models.PINActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ChangeServicePIN", current, next, repeat).then(($result: any) => {
-        return $$createType2($result);
-    });
+    return $Call.ByID(575296977, current, next, repeat);
 }
 
 export function CheckForUpdates(): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.CheckForUpdates").then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(690150406);
 }
 
 export function ClearOrgPref(): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ClearOrgPref").then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(1106149495);
 }
 
 export function CloseUnmatched(itemID: string, reason: string, comment: string): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.CloseUnmatched", itemID, reason, comment).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(2953392822, itemID, reason, comment);
 }
 
 export function CollectOrder(id: string): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.CollectOrder", id).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(3865007089, id);
 }
 
 export function CompleteOrder(id: string): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.CompleteOrder", id).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(2298326776, id);
 }
 
 export function ConnectorAwaitingApproval(): $CancellablePromise<boolean> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ConnectorAwaitingApproval");
+    return $Call.ByID(4013731891);
 }
 
 /**
  * ConnectorCanSend returns true when the desktop connector is ACTIVE for ERA auto/machine send.
  */
 export function ConnectorCanSend(): $CancellablePromise<boolean> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ConnectorCanSend");
+    return $Call.ByID(1088591162);
 }
 
 export function ConnectorCaptureOnly(): $CancellablePromise<boolean> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ConnectorCaptureOnly");
+    return $Call.ByID(1959207206);
 }
 
 export function CreateLab(name: string): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.CreateLab", name).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(2150197906, name);
 }
 
 export function DataRoot(): $CancellablePromise<string> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.DataRoot");
+    return $Call.ByID(135892967);
 }
 
 export function DefaultSendMode(): $CancellablePromise<string> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.DefaultSendMode");
+    return $Call.ByID(2927329649);
 }
 
 export function DeleteQueueItem(id: string): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.DeleteQueueItem", id).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(3700177512, id);
 }
 
 export function DeleteQueueItemWithPIN(id: string, pin: string): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.DeleteQueueItemWithPIN", id, pin).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(1698219183, id, pin);
 }
 
 export function DeleteTestMapRule(device: string, match: string, code: string): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.DeleteTestMapRule", device, match, code).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(313325756, device, match, code);
 }
 
 export function DismissUpdateBanner(): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.DismissUpdateBanner").then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(2333090278);
 }
 
 /**
  * EffectiveCaptureInfo returns the path and whether the on-disk capture.yaml exists (Parametrlər diagnostics).
  */
-export function EffectiveCaptureInfo(): $CancellablePromise<{ [_ in string]?: any }> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.EffectiveCaptureInfo").then(($result: any) => {
-        return $$createType3($result);
-    });
+export function EffectiveCaptureInfo(): $CancellablePromise<{ [_ in string]?: any } | null> {
+    return $Call.ByID(2703768110);
 }
 
 export function EffectiveSendModeForListener(name: string): $CancellablePromise<string> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.EffectiveSendModeForListener", name);
+    return $Call.ByID(1996916876, name);
 }
 
 export function EnqueueStaffResults(labOrderID: string, linesJSON: string): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.EnqueueStaffResults", labOrderID, linesJSON).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(2906192279, labOrderID, linesJSON);
+}
+
+/**
+ * EraLinkStatusJSON reports ERA link for the status bar (heartbeat-aware).
+ */
+export function EraLinkStatusJSON(): $CancellablePromise<json$0.RawMessage> {
+    return $Call.ByID(687462527);
 }
 
 export function ExportAuditCSV(dateFrom: string, user: string, orderID: string): $CancellablePromise<string> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ExportAuditCSV", dateFrom, user, orderID);
+    return $Call.ByID(235358580, dateFrom, user, orderID);
 }
 
 export function ExportCapture(): $CancellablePromise<string> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ExportCapture");
+    return $Call.ByID(564680485);
 }
 
 export function GetCaptureConfig(): $CancellablePromise<capture$0.Config> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.GetCaptureConfig").then(($result: any) => {
-        return $$createType4($result);
-    });
+    return $Call.ByID(3503962379);
 }
 
 export function GetEraConfigCachedJSON(): $CancellablePromise<json$0.RawMessage> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.GetEraConfigCachedJSON");
+    return $Call.ByID(787031251);
 }
 
 export function GetLabOrderJSON(id: string): $CancellablePromise<json$0.RawMessage> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.GetLabOrderJSON", id);
+    return $Call.ByID(1546848710, id);
 }
 
 export function GetLanguage(): $CancellablePromise<string> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.GetLanguage");
+    return $Call.ByID(2454867299);
 }
 
 export function GetPacketDetail(id: string): $CancellablePromise<$models.PacketDetail> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.GetPacketDetail", id).then(($result: any) => {
-        return $$createType5($result);
-    });
+    return $Call.ByID(758814648, id);
 }
 
 export function GetPanelDetail(patientID: string, panelCode: string, date: string): $CancellablePromise<capture$0.PanelDetail> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.GetPanelDetail", patientID, panelCode, date).then(($result: any) => {
-        return $$createType6($result);
-    });
+    return $Call.ByID(3154323916, patientID, panelCode, date);
 }
 
 export function GetSettings(): $CancellablePromise<appconfig$0.Settings> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.GetSettings").then(($result: any) => {
-        return $$createType7($result);
-    });
+    return $Call.ByID(1508206608);
 }
 
 export function GetStatusSummary(): $CancellablePromise<capture$0.StatusSummary> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.GetStatusSummary").then(($result: any) => {
-        return $$createType8($result);
-    });
+    return $Call.ByID(3285650449);
 }
 
 export function GetUpdateBanner(): $CancellablePromise<$models.UpdateBannerDTO> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.GetUpdateBanner").then(($result: any) => {
-        return $$createType9($result);
-    });
+    return $Call.ByID(2590508802);
 }
 
 export function GetUpdateConfirmStatus(): $CancellablePromise<$models.UpdateConfirmDTO> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.GetUpdateConfirmStatus").then(($result: any) => {
-        return $$createType10($result);
-    });
+    return $Call.ByID(19851086);
 }
 
 export function GetUpdateToastJSON(): $CancellablePromise<json$0.RawMessage> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.GetUpdateToastJSON");
+    return $Call.ByID(793635305);
 }
 
 export function HandlePostUpdate(fromVersion: string): $CancellablePromise<void> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.HandlePostUpdate", fromVersion);
+    return $Call.ByID(1932362774, fromVersion);
 }
 
 export function HandleRolledBack(): $CancellablePromise<void> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.HandleRolledBack");
+    return $Call.ByID(3885017432);
 }
 
 export function HasMachinePair(): $CancellablePromise<boolean> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.HasMachinePair");
+    return $Call.ByID(1460542210);
 }
 
 export function HasServicePIN(): $CancellablePromise<boolean> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.HasServicePIN");
+    return $Call.ByID(519653383);
 }
 
 /**
  * ImportLocalListenersToServer uploads capture.yaml listeners when the paired connector has no devices.
  */
 export function ImportLocalListenersToServer(): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ImportLocalListenersToServer").then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(2705569612);
 }
 
 export function IsCaptureMode(): $CancellablePromise<boolean> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.IsCaptureMode");
+    return $Call.ByID(2732992824);
 }
 
 export function IsOffline(): $CancellablePromise<boolean> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.IsOffline");
+    return $Call.ByID(2774474646);
 }
 
 export function IsPaired(): $CancellablePromise<boolean> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.IsPaired");
+    return $Call.ByID(3993248982);
 }
 
 export function IsPaused(): $CancellablePromise<boolean> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.IsPaused");
+    return $Call.ByID(3993799865);
+}
+
+/**
+ * IsQuitting reports whether a confirmed quit/restart is in progress.
+ */
+export function IsQuitting(): $CancellablePromise<boolean> {
+    return $Call.ByID(1566429196);
 }
 
 export function ListArchive(query: string, autoOnly: boolean): $CancellablePromise<$models.UnmatchedArchivePage> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ListArchive", query, autoOnly).then(($result: any) => {
-        return $$createType11($result);
-    });
+    return $Call.ByID(138804275, query, autoOnly);
 }
 
 export function ListAuditFilteredJSON(dateFrom: string, user: string, orderID: string): $CancellablePromise<json$0.RawMessage> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ListAuditFilteredJSON", dateFrom, user, orderID);
+    return $Call.ByID(3977773387, dateFrom, user, orderID);
 }
 
 export function ListAuditJSON(): $CancellablePromise<json$0.RawMessage> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ListAuditJSON");
+    return $Call.ByID(1909961516);
 }
 
-export function ListDevices(): $CancellablePromise<capture$0.DeviceStatus[]> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ListDevices").then(($result: any) => {
-        return $$createType13($result);
-    });
+export function ListDevices(): $CancellablePromise<capture$0.DeviceStatus[] | null> {
+    return $Call.ByID(2878282102);
 }
 
 /**
  * ListDiagnosticCatalogJSON returns analyte/service codes from the embedded ERA lab catalog (Kod təyin et).
  */
 export function ListDiagnosticCatalogJSON(): $CancellablePromise<json$0.RawMessage> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ListDiagnosticCatalogJSON");
+    return $Call.ByID(639188453);
 }
 
 export function ListDiagnosticJournalJSON(): $CancellablePromise<json$0.RawMessage> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ListDiagnosticJournalJSON");
+    return $Call.ByID(331196141);
 }
 
 export function ListLabOrdersJSON(filterJSON: string): $CancellablePromise<json$0.RawMessage> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ListLabOrdersJSON", filterJSON);
+    return $Call.ByID(925121041, filterJSON);
 }
 
 export function ListLabs(): $CancellablePromise<json$0.RawMessage> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ListLabs");
+    return $Call.ByID(3766909819);
 }
 
-export function ListPackets(): $CancellablePromise<capture$0.PacketMeta[]> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ListPackets").then(($result: any) => {
-        return $$createType15($result);
-    });
+export function ListPackets(): $CancellablePromise<capture$0.PacketMeta[] | null> {
+    return $Call.ByID(1100041756);
 }
 
 export function ListPatients(filter: capture$0.PatientFilter): $CancellablePromise<capture$0.PatientPage> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ListPatients", filter).then(($result: any) => {
-        return $$createType16($result);
-    });
+    return $Call.ByID(1559875085, filter);
 }
 
 export function ListQueueJSON(): $CancellablePromise<json$0.RawMessage> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ListQueueJSON");
+    return $Call.ByID(493395012);
 }
 
 export function ListSpecimensJSON(orderID: string): $CancellablePromise<json$0.RawMessage> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ListSpecimensJSON", orderID);
+    return $Call.ByID(3662669452, orderID);
 }
 
-export function ListStream(): $CancellablePromise<$models.StreamItem[]> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ListStream").then(($result: any) => {
-        return $$createType18($result);
-    });
+export function ListStream(): $CancellablePromise<$models.StreamItem[] | null> {
+    return $Call.ByID(2873181699);
 }
 
 export function ListTestMapRulesJSON(): $CancellablePromise<json$0.RawMessage> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ListTestMapRulesJSON");
+    return $Call.ByID(123934384);
 }
 
-export function ListUnmappedTests(): $CancellablePromise<capture$0.ResultLine[]> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ListUnmappedTests").then(($result: any) => {
-        return $$createType20($result);
-    });
+export function ListUnmappedTests(): $CancellablePromise<capture$0.ResultLine[] | null> {
+    return $Call.ByID(623400816);
 }
 
 export function ListUnmatched(): $CancellablePromise<capture$0.UnmatchedPage> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ListUnmatched").then(($result: any) => {
-        return $$createType21($result);
-    });
+    return $Call.ByID(3530848492);
 }
 
 export function LocalDeviceLinesJSON(patientRef: string): $CancellablePromise<json$0.RawMessage> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.LocalDeviceLinesJSON", patientRef);
+    return $Call.ByID(3808984557, patientRef);
 }
 
 export function Login(login: string, password: string, orgNo: string): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.Login", login, password, orgNo).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(2021154224, login, password, orgNo);
 }
 
 export function Logout(): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.Logout").then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(1254733525);
 }
 
 /**
  * MarkListenerOverride marks a listener as service-PIN temporary override (cleared on next config apply).
  */
 export function MarkListenerOverride(name: string): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.MarkListenerOverride", name).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(2338765762, name);
 }
 
 /**
  * MarkReviewed flags a packet or HELD outbox row. Prefer MarkReviewedKind.
  */
 export function MarkReviewed(packetID: string, reviewed: boolean): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.MarkReviewed", packetID, reviewed).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(484756799, packetID, reviewed);
 }
 
 /**
  * MarkReviewedKind stores reviewed under kind "packet" | "outbox" (or "auto" to detect).
  */
 export function MarkReviewedKind(kind: string, id: string, reviewed: boolean): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.MarkReviewedKind", kind, id, reviewed).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(940700949, kind, id, reviewed);
 }
 
-export function NormalizeIDTrial(raw: string): $CancellablePromise<{ [_ in string]?: string }> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.NormalizeIDTrial", raw).then(($result: any) => {
-        return $$createType22($result);
-    });
+export function NormalizeIDTrial(raw: string): $CancellablePromise<{ [_ in string]?: string } | null> {
+    return $Call.ByID(561399865, raw);
 }
 
 export function OpenFolder(kind: string): $CancellablePromise<void> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.OpenFolder", kind);
+    return $Call.ByID(2026803771, kind);
 }
 
 export function PairWithCode(pairingCode: string): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.PairWithCode", pairingCode).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(3814795634, pairingCode);
 }
 
 /**
  * LocalDeviceLinesJSON returns local capture lines for a patient P-code (or 6 digits).
  */
 export function PatientBoardJSON(patientRef: string): $CancellablePromise<json$0.RawMessage> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.PatientBoardJSON", patientRef);
+    return $Call.ByID(947474846, patientRef);
+}
+
+/**
+ * PatientsBoardJSON lists patients with buffer activity for dateYmd (Asia/Baku YYYY-MM-DD).
+ */
+export function PatientsBoardJSON(dateYmd: string): $CancellablePromise<json$0.RawMessage> {
+    return $Call.ByID(1766584841, dateYmd);
 }
 
 /**
  * PauseConfirmPending reports whether the in-window pause dialog should open.
  */
 export function PauseConfirmPending(): $CancellablePromise<boolean> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.PauseConfirmPending");
+    return $Call.ByID(2693732820);
 }
 
 export function PauseReceiving(): $CancellablePromise<void> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.PauseReceiving");
+    return $Call.ByID(2087856531);
 }
 
 export function Ping(): $CancellablePromise<string> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.Ping");
+    return $Call.ByID(1992264087);
 }
 
 export function ProbeListenerPort(network: string, addr: string): $CancellablePromise<string> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ProbeListenerPort", network, addr);
+    return $Call.ByID(3084751744, network, addr);
 }
 
 export function PublishOrder(id: string): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.PublishOrder", id).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(2327730138, id);
 }
 
 export function QueueSummary(): $CancellablePromise<$models.QueueSummary> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.QueueSummary").then(($result: any) => {
-        return $$createType23($result);
-    });
+    return $Call.ByID(1415600398);
 }
 
 export function Quit(): $CancellablePromise<void> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.Quit");
+    return $Call.ByID(2986582156);
+}
+
+/**
+ * QuitConfirmPending reports whether the in-window quit dialog should open.
+ */
+export function QuitConfirmPending(): $CancellablePromise<boolean> {
+    return $Call.ByID(3590023615);
 }
 
 export function RefreshAPIURL(): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.RefreshAPIURL").then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(2334577691);
 }
 
 export function RefreshEraConfig(): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.RefreshEraConfig").then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(915391646);
 }
 
 /**
  * RefreshEraConfigAndApply pulls machine config and applies listener changes.
  */
 export function RefreshEraConfigAndApply(): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.RefreshEraConfigAndApply").then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(681555785);
 }
 
 export function RefreshNetworkFlag(): $CancellablePromise<void> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.RefreshNetworkFlag");
+    return $Call.ByID(2273144190);
 }
 
 export function ReissueLabPairing(connectorID: string): $CancellablePromise<json$0.RawMessage> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ReissueLabPairing", connectorID);
+    return $Call.ByID(3846000500, connectorID);
 }
 
 /**
  * RematchAfterCodeMap re-extracts results and re-runs match pipeline for packets with unknown tests.
  */
 export function RematchAfterCodeMap(): $CancellablePromise<void> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.RematchAfterCodeMap");
+    return $Call.ByID(3795444652);
 }
 
 /**
  * RemoveServicePIN clears the PIN after verifying the current one.
  */
 export function RemoveServicePIN(current: string): $CancellablePromise<$models.PINActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.RemoveServicePIN", current).then(($result: any) => {
-        return $$createType2($result);
-    });
+    return $Call.ByID(233976681, current);
 }
 
 export function ReprocessDeferredMatches(): $CancellablePromise<void> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ReprocessDeferredMatches");
+    return $Call.ByID(3482221749);
 }
 
 /**
@@ -511,108 +456,113 @@ export function ReprocessDeferredMatches(): $CancellablePromise<void> {
  * Resume does not use this path.
  */
 export function RequestPauseConfirm(): $CancellablePromise<void> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.RequestPauseConfirm");
+    return $Call.ByID(94268886);
+}
+
+/**
+ * RequestQuitConfirm shows the main window and asks the UI to confirm exit.
+ */
+export function RequestQuitConfirm(): $CancellablePromise<void> {
+    return $Call.ByID(1392646813);
+}
+
+/**
+ * ResolveClinicURLForOrgCode calls orchestrator GET /v1/connector/resolve (no bearer).
+ */
+export function ResolveClinicURLForOrgCode(orgCode: string): $CancellablePromise<$models.ActionResult> {
+    return $Call.ByID(2986382712, orgCode);
 }
 
 /**
  * ResolvePauseConfirm applies or cancels a pending pause. Cancel must not pause.
  */
 export function ResolvePauseConfirm(confirmed: boolean): $CancellablePromise<void> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ResolvePauseConfirm", confirmed);
+    return $Call.ByID(180961071, confirmed);
+}
+
+/**
+ * ResolveQuitConfirm quits the app or cancels a pending quit request.
+ */
+export function ResolveQuitConfirm(confirmed: boolean): $CancellablePromise<void> {
+    return $Call.ByID(1451787326, confirmed);
 }
 
 /**
  * RestartApp launches a new process with the same args then quits (after listeners stop).
  */
 export function RestartApp(): $CancellablePromise<void> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.RestartApp");
+    return $Call.ByID(1950003417);
 }
 
 export function RestoreUnmatched(itemID: string): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.RestoreUnmatched", itemID).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(3622075156, itemID);
 }
 
 export function ResumeReceiving(): $CancellablePromise<void> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ResumeReceiving");
+    return $Call.ByID(1899177422);
 }
 
 export function RetryQueue(id: string): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.RetryQueue", id).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(3932443786, id);
 }
 
 export function SavePacketNotes(id: string, sampleID: string, patientID: string, testName: string, screenValue: string, comment: string): $CancellablePromise<void> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.SavePacketNotes", id, sampleID, patientID, testName, screenValue, comment);
+    return $Call.ByID(1302061459, id, sampleID, patientID, testName, screenValue, comment);
 }
 
 export function SaveResults(id: string, linesJSON: string): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.SaveResults", id, linesJSON).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(3030376428, id, linesJSON);
 }
 
 export function SaveSettings(settings: appconfig$0.Settings, cfg: capture$0.Config): $CancellablePromise<$models.SaveSettingsResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.SaveSettings", settings, cfg).then(($result: any) => {
-        return $$createType24($result);
-    });
+    return $Call.ByID(826470923, settings, cfg);
 }
 
 export function SaveTestMapRule(device: string, match: string, code: string, era: string): $CancellablePromise<void> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.SaveTestMapRule", device, match, code, era);
+    return $Call.ByID(2196916030, device, match, code, era);
 }
 
-export function Screens(): $CancellablePromise<$models.ScreenStub[]> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.Screens").then(($result: any) => {
-        return $$createType26($result);
-    });
+export function Screens(): $CancellablePromise<$models.ScreenStub[] | null> {
+    return $Call.ByID(2557714852);
 }
 
 export function ServiceActive(): $CancellablePromise<boolean> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ServiceActive");
+    return $Call.ByID(2746778352);
 }
 
 export function ServiceUnlock(pin: string): $CancellablePromise<$models.PINActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ServiceUnlock", pin).then(($result: any) => {
-        return $$createType2($result);
-    });
+    return $Call.ByID(1092610498, pin);
 }
 
 export function Session(): $CancellablePromise<$models.SessionInfo> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.Session").then(($result: any) => {
-        return $$createType27($result);
-    });
+    return $Call.ByID(246643117);
 }
 
 export function SetLanguage(lang: string): $CancellablePromise<boolean> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.SetLanguage", lang);
+    return $Call.ByID(1395275447, lang);
 }
 
 export function SetLocalSendMode(listenerName: string, mode: string): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.SetLocalSendMode", listenerName, mode).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(2740281937, listenerName, mode);
 }
 
 export function SetPaired(paired: boolean): $CancellablePromise<void> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.SetPaired", paired);
+    return $Call.ByID(3151057060, paired);
 }
 
 export function SetWindowHooks(show: any, quit: any): $CancellablePromise<void> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.SetWindowHooks", show, quit);
+    return $Call.ByID(2984963263, show, quit);
 }
 
 export function ShowMainWindow(): $CancellablePromise<void> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.ShowMainWindow");
+    return $Call.ByID(904391039);
 }
 
 /**
  * StartCapture boots listeners from capture.yaml (or defaults). Safe to call once at process start.
  */
 export function StartCapture(): $CancellablePromise<void> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.StartCapture");
+    return $Call.ByID(3347271021);
 }
 
 /**
@@ -620,96 +570,62 @@ export function StartCapture(): $CancellablePromise<void> {
  * Safe to call once; subsequent calls are no-ops while loopsCtx is live.
  */
 export function StartRuntimeLoops(): $CancellablePromise<void> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.StartRuntimeLoops");
+    return $Call.ByID(3067809578);
 }
 
 export function StopCapture(): $CancellablePromise<void> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.StopCapture");
+    return $Call.ByID(1819194995);
 }
 
 export function StopRuntimeLoops(): $CancellablePromise<void> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.StopRuntimeLoops");
+    return $Call.ByID(1429517680);
 }
 
 /**
  * SyncPendingCodeMaps posts locally queued code-map rows after ACTIVE (+ device available).
  */
 export function SyncPendingCodeMaps(): $CancellablePromise<void> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.SyncPendingCodeMaps");
+    return $Call.ByID(840332353);
 }
 
 export function TailLog(maxBytes: number): $CancellablePromise<string> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.TailLog", maxBytes);
+    return $Call.ByID(1891138597, maxBytes);
 }
 
 export function Unbind(itemID: string): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.Unbind", itemID).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(2304103355, itemID);
+}
+
+/**
+ * UnmatchedPolicyJSON returns active local unmatched archive/retention policy (no secrets).
+ */
+export function UnmatchedPolicyJSON(): $CancellablePromise<json$0.RawMessage> {
+    return $Call.ByID(2727798600);
 }
 
 export function UnmatchedSummary(): $CancellablePromise<$models.UnmatchedSummary> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.UnmatchedSummary").then(($result: any) => {
-        return $$createType28($result);
-    });
+    return $Call.ByID(1872713388);
 }
 
 export function Unpair(revokeRemote: boolean): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.Unpair", revokeRemote).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(1004237000, revokeRemote);
 }
 
 export function UpdateStatusForHeartbeat(): $CancellablePromise<string> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.UpdateStatusForHeartbeat");
+    return $Call.ByID(1842352225);
 }
 
 /**
  * UpsertCodeMapRule always persists locally first; posts to ERA when ACTIVE.
  */
 export function UpsertCodeMapRule(deviceName: string, deviceCode: string, analyteCode: string, serviceCode: string, unitFactor: number | null): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.UpsertCodeMapRule", deviceName, deviceCode, analyteCode, serviceCode, unitFactor).then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(4282652087, deviceName, deviceCode, analyteCode, serviceCode, unitFactor);
 }
 
 export function VerifyAuditChain(): $CancellablePromise<$models.ActionResult> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.VerifyAuditChain").then(($result: any) => {
-        return $$createType1($result);
-    });
+    return $Call.ByID(1757035578);
 }
 
 export function Version(): $CancellablePromise<string> {
-    return $Call.ByName("era/lab-connector/internal/app.ConnectorService.Version");
+    return $Call.ByID(1018874205);
 }
-
-// Private type creation functions
-const $$createType0 = capture$0.ApplyResult.createFrom;
-const $$createType1 = $models.ActionResult.createFrom;
-const $$createType2 = $models.PINActionResult.createFrom;
-const $$createType3 = $Create.Map($Create.Any, $Create.Any);
-const $$createType4 = capture$0.Config.createFrom;
-const $$createType5 = $models.PacketDetail.createFrom;
-const $$createType6 = capture$0.PanelDetail.createFrom;
-const $$createType7 = appconfig$0.Settings.createFrom;
-const $$createType8 = capture$0.StatusSummary.createFrom;
-const $$createType9 = $models.UpdateBannerDTO.createFrom;
-const $$createType10 = $models.UpdateConfirmDTO.createFrom;
-const $$createType11 = $models.UnmatchedArchivePage.createFrom;
-const $$createType12 = capture$0.DeviceStatus.createFrom;
-const $$createType13 = $Create.Array($$createType12);
-const $$createType14 = capture$0.PacketMeta.createFrom;
-const $$createType15 = $Create.Array($$createType14);
-const $$createType16 = capture$0.PatientPage.createFrom;
-const $$createType17 = $models.StreamItem.createFrom;
-const $$createType18 = $Create.Array($$createType17);
-const $$createType19 = capture$0.ResultLine.createFrom;
-const $$createType20 = $Create.Array($$createType19);
-const $$createType21 = capture$0.UnmatchedPage.createFrom;
-const $$createType22 = $Create.Map($Create.Any, $Create.Any);
-const $$createType23 = $models.QueueSummary.createFrom;
-const $$createType24 = $models.SaveSettingsResult.createFrom;
-const $$createType25 = $models.ScreenStub.createFrom;
-const $$createType26 = $Create.Array($$createType25);
-const $$createType27 = $models.SessionInfo.createFrom;
-const $$createType28 = $models.UnmatchedSummary.createFrom;

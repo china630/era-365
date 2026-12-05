@@ -4,6 +4,7 @@ import type { MsgKey } from '../i18n';
 import { formatUnmatchedReason } from '../lib/unmatchedReason';
 import { useAction } from '../lib/useAction';
 import { useToast } from '../ui/Toast';
+import type { CsvTable } from '../lib/exportVisibleCsv';
 import { Button } from '../ui/Button';
 import { Checkbox } from '../ui/Checkbox';
 import { patientidPreview } from '../lib/patientIdPreview';
@@ -16,11 +17,13 @@ type Props = {
   onRefresh: () => Promise<void>;
   setRows: (fn: (r: any[]) => any[]) => void;
   onLinkOrder?: (patientRaw: string, packetId: string) => void;
+  searchQ?: string;
+  onCsvProvider?: (fn: (() => CsvTable | null) | null) => void;
 };
 
 const CLOSE_REASONS = ['qc', 'repeat', 'wrong_sample', 'other'] as const;
 
-export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, onLinkOrder }: Props) {
+export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, onLinkOrder, searchQ, onCsvProvider }: Props) {
   const toast = useToast();
   const { busy, run } = useAction();
   const [tab, setTab] = useState<'open' | 'archive'>('open');
@@ -44,6 +47,44 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
   useEffect(() => {
     if (tab === 'archive') void loadArchive();
   }, [tab, loadArchive]);
+
+  const visibleOpen = useMemo(() => {
+    const needle = searchQ?.trim().toLowerCase();
+    if (!needle) return rows;
+    return rows.filter((u) => {
+      const hay = `${u.device || ''} ${u.patientRaw || ''} ${u.pidCurrent || ''} ${u.reason || ''}`.toLowerCase();
+      return hay.includes(needle);
+    });
+  }, [rows, searchQ]);
+
+  const visibleArchive = useMemo(() => {
+    const needle = (archiveQ || searchQ || '').trim().toLowerCase();
+    if (!needle) return archiveRows;
+    return archiveRows.filter((u) => {
+      const hay = `${u.device || ''} ${u.patientRaw || ''} ${u.pidCurrent || ''} ${u.reason || ''}`.toLowerCase();
+      return hay.includes(needle);
+    });
+  }, [archiveRows, archiveQ, searchQ]);
+
+  useEffect(() => {
+    if (!onCsvProvider) return;
+    onCsvProvider(() => {
+      const src = tab === 'archive' ? visibleArchive : visibleOpen;
+      if (!src.length) return null;
+      return {
+        filename: tab === 'archive' ? 'lis-unmatched-archive.csv' : 'lis-unmatched-open.csv',
+        headers: [tr('col_date'), tr('col_device'), tr('col_reason'), tr('col_id'), tr('col_tests')],
+        rows: src.map((u) => [
+          u.receivedAt ? fmtLocal(u.receivedAt, tz) : '',
+          u.device || '',
+          formatUnmatchedReason(u.reason, u.rawName, tr),
+          u.pidCurrent || u.patientRaw || '',
+          String(u.count ?? ''),
+        ]),
+      };
+    });
+    return () => onCsvProvider(null);
+  }, [onCsvProvider, tab, visibleArchive, visibleOpen, tr, fmtLocal, tz]);
 
   const pidPreview = useMemo(() => patientidPreview(assignPid), [assignPid]);
 
@@ -74,7 +115,7 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
             </tr>
           </thead>
           <tbody>
-            {rows.map((u) => (
+            {visibleOpen.map((u) => (
               <tr key={`${u.itemId || u.packetId}-${u.rawName || ''}`} className={u.highlighted ? 'row-highlight' : ''}>
                 <td>{fmtLocal(u.receivedAt, tz)}</td>
                 <td>{u.device || '—'}</td>
@@ -114,6 +155,20 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
                   ) : (
                     <Button size="sm" disabled={!!u.deliveredEra} onClick={() => showAssign(u)}>{tr('btn.rebind')}</Button>
                   )}
+                  {(u.pidCurrent || u.patientRaw) && !u.deliveredEra ? (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={busy}
+                      onClick={() => void run(async () => {
+                        const res = await ConnectorService.Unbind(u.itemId || u.packetId);
+                        if (!res?.ok) throw new Error(res?.message || res?.code || tr('toast.error'));
+                        await onRefresh();
+                      }, { success: tr('toast.recalled') })}
+                    >
+                      {tr('act.recall')}
+                    </Button>
+                  ) : null}
                   <Button size="sm" variant="danger" onClick={() => { setCloseModal(u); setCloseReason('wrong_sample'); setCloseComment(''); }}>{tr('btn.close')}</Button>
                   {u.patientRaw && onLinkOrder ? (
                     <Button size="sm" variant="ghost" onClick={() => onLinkOrder(u.patientRaw, u.packetId)}>{tr('linkToOrder')}</Button>
@@ -143,11 +198,25 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
             <tbody>
               {archiveRows.length === 0 ? (
                 <tr><td colSpan={5}>{tr('archive.empty')}</td></tr>
-              ) : archiveRows.map((u) => (
+              ) : visibleArchive.map((u) => (
                 <tr key={u.itemId || u.packetId}>
                   <td>{fmtLocal(u.receivedAt, tz)}</td>
                   <td>{u.device || '—'}</td>
-                  <td>{u.closeReason || u.reason}{u.autoArchived ? ` (${tr('unmatched.autoClosed')})` : ''}</td>
+                  <td>
+                    {(() => {
+                      const raw = String(u.closeReason || u.reason || '');
+                      const key = (
+                        raw === 'wrong_sample' ? 'closeReason.wrongSample'
+                          : raw === 'qc' ? 'closeReason.qc'
+                            : raw === 'repeat' ? 'closeReason.repeat'
+                              : raw === 'other' ? 'closeReason.other'
+                                : raw === 'checkout' ? 'closeReason.checkout'
+                                  : ''
+                      ) as MsgKey | '';
+                      const label = key ? tr(key) : (raw || '—');
+                      return `${label}${u.autoArchived ? ` (${tr('unmatched.autoClosed')})` : ''}`;
+                    })()}
+                  </td>
                   <td>{u.patientRaw || '—'}</td>
                   <td>
                     <Button size="sm" onClick={() => void run(async () => {

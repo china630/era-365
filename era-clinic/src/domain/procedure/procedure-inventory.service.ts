@@ -255,21 +255,28 @@ export async function getResourceDayMatrix(date: Date, locale = "az") {
                 catalogNames,
               )
             : s.procedureName;
+        const cabinRest =
+          !gone && "cabinRest" in s ? Boolean((s as { cabinRest?: boolean }).cabinRest) : false;
         return {
           ...s,
-          procedureName,
-          status: gone ? undefined : ord?.status,
-          patientRefId: gone ? undefined : ord?.patientRefId,
-          patientRefCode: gone ? undefined : ord?.patientRef?.refCode ?? undefined,
+          procedureName: cabinRest ? undefined : procedureName,
+          status: gone || cabinRest ? undefined : ord?.status,
+          patientRefId: gone || cabinRest ? undefined : ord?.patientRefId,
+          patientRefCode: gone || cabinRest ? undefined : ord?.patientRef?.refCode ?? undefined,
           // Episode may stay CLOSED after checkout; keep room when still stored.
-          roomNumber: gone ? undefined : ord?.clinicalEpisode?.roomNumber ?? undefined,
-          procedureCode: gone ? undefined : ord?.procedureCode,
-          manuallyAdjusted: ord?.manuallyAdjusted,
-          schedulingMode: ord?.schedulingMode,
+          roomNumber: gone || cabinRest ? undefined : ord?.clinicalEpisode?.roomNumber ?? undefined,
+          procedureCode: gone || cabinRest ? undefined : ord?.procedureCode,
+          manuallyAdjusted: cabinRest ? undefined : ord?.manuallyAdjusted,
+          schedulingMode: cabinRest ? undefined : ord?.schedulingMode,
           occupied: gone ? false : s.occupied,
           blocked: gone ? false : s.occupied,
+          cabinRest,
           lunch: s.lunch,
           outside: "outside" in s ? Boolean((s as { outside?: boolean }).outside) : false,
+          resourceGapMinutes:
+            "resourceGapMinutes" in s
+              ? (s as { resourceGapMinutes?: number }).resourceGapMinutes
+              : undefined,
         };
       }),
     })),

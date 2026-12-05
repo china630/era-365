@@ -146,6 +146,7 @@ export async function distributeForPatient(organizationId: string, patientRefId:
     where: {
       organizationId,
       patientRefId,
+      supersededAt: null,
       distState: { in: ["PENDING", "WAITING_PAYMENT"] },
     },
     orderBy: { receivedAt: "asc" },
@@ -544,6 +545,7 @@ export async function reconcileDistribution(organizationId: string): Promise<{
   const bufferRows = await prisma.labRawResult.findMany({
     where: {
       organizationId,
+      supersededAt: null,
       distState: { in: ["PENDING", "WAITING_PAYMENT"] },
       patientRefId: { not: null },
     },
