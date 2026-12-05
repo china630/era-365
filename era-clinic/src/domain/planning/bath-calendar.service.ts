@@ -1130,10 +1130,10 @@ export async function seatDaySeriesOrders(
   if (parkAt) {
     for (const order of handled) {
       if (pinnedIds.has(order.id)) continue;
-      const durationMs = Math.max(
-        30 * 60_000,
-        order.endsAt.getTime() - order.scheduledAt.getTime(),
-      );
+      const durationMs =
+        order.endsAt != null && order.scheduledAt != null
+          ? Math.max(30 * 60_000, order.endsAt.getTime() - order.scheduledAt.getTime())
+          : 30 * 60_000;
       await prisma.procedureOrder.update({
         where: { id: order.id },
         data: {
