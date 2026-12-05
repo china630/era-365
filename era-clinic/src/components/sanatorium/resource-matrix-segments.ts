@@ -12,17 +12,17 @@ export type MatrixSegmentSlot = {
   resourceGapMinutes?: number;
 };
 
-export type MatrixSegment =
-  | { kind: "free"; slot: MatrixSegmentSlot; col: number }
-  | { kind: "blocked"; slot: MatrixSegmentSlot; col: number }
-  | { kind: "lunch"; slot: MatrixSegmentSlot; col: number }
-  | { kind: "outside"; slot: MatrixSegmentSlot; col: number }
-  | { kind: "cabin_rest"; slot: MatrixSegmentSlot; col: number; span: number }
-  | { kind: "bar"; slot: MatrixSegmentSlot; col: number; span: number };
+export type MatrixSegment<T extends MatrixSegmentSlot = MatrixSegmentSlot> =
+  | { kind: "free"; slot: T; col: number }
+  | { kind: "blocked"; slot: T; col: number }
+  | { kind: "lunch"; slot: T; col: number }
+  | { kind: "outside"; slot: T; col: number }
+  | { kind: "cabin_rest"; slot: T; col: number; span: number }
+  | { kind: "bar"; slot: T; col: number; span: number };
 
 /** Procedure bar vs cabin-rest tail must not merge into one white paint span. */
-export function buildSegments(slots: MatrixSegmentSlot[]): MatrixSegment[] {
-  const out: MatrixSegment[] = [];
+export function buildSegments<T extends MatrixSegmentSlot>(slots: T[]): MatrixSegment<T>[] {
+  const out: MatrixSegment<T>[] = [];
   let i = 0;
   while (i < slots.length) {
     const slot = slots[i];
