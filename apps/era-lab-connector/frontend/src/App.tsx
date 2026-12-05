@@ -427,7 +427,7 @@ function App() {
       }
     }
     const res = await ConnectorService.SaveSettings(nextSettings, captureCfg);
-    setMsg(res.ok ? tr('toast.saved') : formatSettingsErrors(res.errors));
+    setMsg(res.ok ? tr('toast.saved') : formatSettingsErrors(res.errors ?? undefined));
     if (res.ok) await refresh();
   };
 

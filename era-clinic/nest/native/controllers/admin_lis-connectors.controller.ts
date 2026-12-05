@@ -114,7 +114,7 @@ export class AdminLisConnectorsController {
       return createLisConnectorPending({
         organizationId: session.organizationId,
         name: parsed.data.name,
-        createdByUserId: session.userId,
+        createdByUserId: session.sub,
       });
     });
   }
@@ -131,7 +131,7 @@ export class AdminLisConnectorsController {
       const parsed = lisConnectorRevokeBodySchema.safeParse(body ?? {});
       if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
       try {
-        await revokeLisConnector(session.organizationId, id, session.userId, parsed.data.reason);
+        await revokeLisConnector(session.organizationId, id, session.sub, parsed.data.reason);
       } catch (e) {
         throw toLisHttpException(e, "revoke failed");
       }
@@ -160,7 +160,7 @@ export class AdminLisConnectorsController {
         const out = await approveLisConnector(
           session.organizationId,
           httpReq.params.id,
-          session.userId,
+          session.sub,
           parsed.data,
         );
         return { ok: true, ...out };
@@ -190,7 +190,7 @@ export class AdminLisConnectorsController {
         const out = await rejectLisConnector(
           session.organizationId,
           httpReq.params.id,
-          session.userId,
+          session.sub,
           parsed.data.reason,
         );
         return { ok: true, ...out };
@@ -210,7 +210,7 @@ export class AdminLisConnectorsController {
       if (denied) return denied;
       const { id } = httpReq.params;
       try {
-        return await reissueLisConnectorPairingCode(session.organizationId, id, session.userId);
+        return await reissueLisConnectorPairingCode(session.organizationId, id, session.sub);
       } catch (e) {
         throw toLisHttpException(e, "reissue failed");
       }
@@ -304,7 +304,7 @@ export class AdminLisConnectorsController {
           updated = await updateLisDeviceRuntime(
             session.organizationId,
             deviceId,
-            session.userId,
+            session.sub,
             runtime,
           );
         }
@@ -313,7 +313,7 @@ export class AdminLisConnectorsController {
           maps = await replaceLisDeviceCodeMaps(
             session.organizationId,
             deviceId,
-            session.userId,
+            session.sub,
             codeMaps,
           );
         }
@@ -347,7 +347,7 @@ export class AdminLisConnectorsController {
         return await importDevicesFromListeners(
           session.organizationId,
           id,
-          session.userId,
+          session.sub,
           parsed.data.listeners,
         );
       } catch (e) {
@@ -375,7 +375,7 @@ export class AdminLisConnectorsController {
         const row = await patchConnectorUpdatePrefs(
           session.organizationId,
           httpReq.params.id,
-          session.userId,
+          session.sub,
           parsed.data,
         );
         return {
@@ -448,13 +448,13 @@ export class AdminLisConnectorsController {
       if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
       try {
         if (parsed.data.storageDir) {
-          await setSystemConfig("lis_update.storage_dir", parsed.data.storageDir, session.userId);
+          await setSystemConfig("lis_update.storage_dir", parsed.data.storageDir, session.sub);
         }
         if (parsed.data.privateKeyPem) {
           await setSystemConfig(
             "lis_update.ed25519_private_key_pem",
             parsed.data.privateKeyPem,
-            session.userId,
+            session.sub,
           );
         }
         const buf = parsed.data.fileBase64
@@ -469,7 +469,7 @@ export class AdminLisConnectorsController {
         const downloadKey =
           parsed.data.downloadKey ||
           `era-lab-connector-${parsed.data.version}-${parsed.data.channel}.exe`;
-        const row = await publishRelease(session.userId, {
+        const row = await publishRelease(session.sub, {
           version: parsed.data.version,
           channel: parsed.data.channel,
           sha256: sha,
@@ -498,7 +498,7 @@ export class AdminLisConnectorsController {
       if (!isPlatformSuperAdminUser({ email: session.email, login: session.login })) {
         throw new HttpException({ error: "Forbidden" }, 403);
       }
-      await revokeRelease(session.userId, httpReq.params.id);
+      await revokeRelease(session.sub, httpReq.params.id);
       return { ok: true };
     });
   }

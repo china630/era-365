@@ -1504,8 +1504,9 @@ async function abandonCreatedPackageOrders(ids: string[]) {
 
 /**
  * Package rows unseated for a refill that never received a new cabin.
- * Leaving them PROPOSED keeps the old clock on the plan and does not block
- * a second seat of the same code that day.
+ * Leaving them PROPOSED keeps the old clock on the plan — and PROPOSED *does*
+ * hold guest-day occupancy (same_day), so they must be released or parked off
+ * the working day before a second seat of the same code.
  */
 /** Package rows that never received a day. They go back to the remaining quota. */
 export async function releaseUnseatedPackageOrders(episodeId: string): Promise<number> {
@@ -2128,6 +2129,16 @@ export async function assignPackageProcedures(
     episodeId,
     opts?.confirmedByUserId,
   );
+  const { seatDaySeriesOrders, daySeriesProcedureCodes } = await import(
+    "@/domain/planning/bath-calendar.service"
+  );
+  const daySeriesCodes = await daySeriesProcedureCodes();
+  /**
+   * Day-series stubs must not stamp on Saxla «today». Create piles N PROPOSED
+   * on workStart, then pins only K of them — leftovers on today same_day-bite
+   * the pin we seat on today. Park creates on checkout (non-working for plan).
+   */
+  const seriesCreateAnchor = instance.endsOn ?? workStart;
   try {
   await dropUnseatedInPackageOrders(
     (
@@ -2159,8 +2170,9 @@ export async function assignPackageProcedures(
         : await resolveMasseurId(pt.id, line.preferredPractitionerId);
     const batchId = newBatchId();
     const duration = pt.durationMin ?? 30;
+    const createAnchor = daySeriesCodes.has(line.procedureCode) ? seriesCreateAnchor : workStart;
     for (let i = 0; i < line.qty; i++) {
-      const scheduledAt = new Date(workStart.getTime() + seq * 60_000);
+      const scheduledAt = new Date(createAnchor.getTime() + seq * 60_000);
       const order = await prisma.procedureOrder.create({
         data: {
           organizationId: orgId,
@@ -2209,10 +2221,6 @@ export async function assignPackageProcedures(
     }
   }
 
-  const { seatDaySeriesOrders, daySeriesProcedureCodes } = await import(
-    "@/domain/planning/bath-calendar.service"
-  );
-  const daySeriesCodes = await daySeriesProcedureCodes();
   const bathCodes = daySeriesCodes;
   const episodeCaps = await loadEpisodeDailyCaps(episodeId);
   // Adding sessions does not lift the seated quota tail. A new start hour,
