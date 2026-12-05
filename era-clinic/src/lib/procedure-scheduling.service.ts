@@ -193,6 +193,8 @@ export async function getResourceCalendar(date: Date, opts?: { procedureCode?: s
       durationMinutes?: number;
       lunch?: boolean;
       outside?: boolean;
+      cabinRest?: boolean;
+      resourceGapMinutes?: number;
     }> = [];
     for (let h = startHour; h < endHour; h++) {
       for (let m = 0; m < 60; m += schedulingSlotMinutes) {
