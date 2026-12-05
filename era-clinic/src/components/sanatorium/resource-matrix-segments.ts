@@ -8,6 +8,8 @@ export type MatrixSegmentSlot = {
   outside?: boolean;
   cabinRest?: boolean;
   procedureOrderId?: string;
+  /** Type gap minutes when this slot is under an allocation (cabin-rest tooltip). */
+  resourceGapMinutes?: number;
 };
 
 export type MatrixSegment =
