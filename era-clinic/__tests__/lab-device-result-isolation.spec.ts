@@ -9,6 +9,7 @@ const WHITELIST = new Set([
   "domain/lab/lab-raw-results.service.ts",
   "domain/lab/lab-patient-board.service.ts",
   "domain/lis/lis-device-results.service.ts",
+  "domain/lis/lis-unmatched.service.ts",
   "domain/lab/lab-order-fulfill-from-storage.service.ts",
 ]);
 

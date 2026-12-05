@@ -1,5 +1,6 @@
 import {
   Controller,
+  ExecutionContext,
   ForbiddenException,
   Get,
   Logger,
@@ -18,6 +19,29 @@ import {
   SatelliteEndpointRegistryService,
 } from "./satellite-endpoint-registry.service";
 
+function connectorResolveThrottleKey(
+  context: ExecutionContext,
+  _tracker: string,
+  _throttlerName: string,
+): string {
+  // Enumerate by orgCode: key includes IP + org query so one IP cannot burn the
+  // whole bucket across codes forever without cost, and one code cannot be
+  // hammered from many forged XFF alone without sharing tracker.
+  const req = context.switchToHttp().getRequest<{
+    ip?: string;
+    headers?: Record<string, string | string[] | undefined>;
+    query?: Record<string, unknown>;
+  }>();
+  const ip =
+    (typeof req?.ip === "string" && req.ip) ||
+    String(req?.headers?.["x-forwarded-for"] ?? "")
+      .split(",")[0]
+      ?.trim() ||
+    "unknown";
+  const org = String(req?.query?.orgCode ?? "").trim() || "-";
+  return `connector-resolve:${ip}:${org}`;
+}
+
 /**
  * Device bootstrap for ERA Lab Connector: resolve clinic base URL by public org code.
  * No bearer; returns only { baseUrl }. Rate-limited hard to discourage org-code enumeration.
@@ -28,22 +52,7 @@ import {
   default: {
     limit: 30,
     ttl: 60_000,
-    // Enumerate by orgCode: key includes IP + org query so one IP cannot burn the whole bucket across codes forever without cost, and one code cannot be hammered from many forged XFF alone without sharing tracker.
-    generateKey: (req: Record<string, unknown>) => {
-      const r = req as {
-        ip?: string;
-        headers?: Record<string, string | string[] | undefined>;
-        query?: Record<string, unknown>;
-      };
-      const ip =
-        (typeof r.ip === "string" && r.ip) ||
-        String(r.headers?.["x-forwarded-for"] ?? "")
-          .split(",")[0]
-          ?.trim() ||
-        "unknown";
-      const org = String(r.query?.orgCode ?? "").trim() || "-";
-      return `connector-resolve:${ip}:${org}`;
-    },
+    generateKey: connectorResolveThrottleKey,
   },
 })
 @Controller("v1/connector")
