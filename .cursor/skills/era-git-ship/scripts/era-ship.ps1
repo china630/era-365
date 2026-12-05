@@ -522,7 +522,19 @@ function ConvertTo-UtcFromGhTime {
         ).UtcDateTime
     }
     catch {
-        return [datetimeoffset]::Parse($text).UtcDateTime
+        # PS 5.1 may stringify [datetime] as locale dd.MM.yyyy; try current culture next.
+        try {
+            return [datetime]::Parse(
+                $text,
+                [System.Globalization.CultureInfo]::CurrentCulture,
+                [System.Globalization.DateTimeStyles]::AssumeLocal
+            ).ToUniversalTime()
+        }
+        catch {
+            $parsed = [datetime]::MinValue
+            if ([datetime]::TryParse($text, [ref]$parsed)) { return $parsed.ToUniversalTime() }
+            throw ("ConvertTo-UtcFromGhTime: cannot parse createdAt '{0}'" -f $text)
+        }
     }
 }
 
