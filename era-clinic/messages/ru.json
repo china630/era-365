@@ -583,7 +583,6 @@
     },
     "colCreated": "Дата",
     "openOrder": "Открыть",
-    "openWorkflow": "Workflow заказа",
     "patientSearchPlaceholder": "Имя пациента или P-код…",
     "cancelOrder": "Отменить заказ",
     "cancelConfirm": "Отменить этот лабораторный заказ?",

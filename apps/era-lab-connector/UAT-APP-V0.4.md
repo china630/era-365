@@ -28,4 +28,4 @@
 16. **Parametrlər** — карточки (ERA / General / ID / Paths); listeners только в **Servis**.
 17. **apiUrl** — пробелы trim; `invalid_api_url` человекочитаемо; badge «Yalnız qəbul» только в capture-only.
 18. **Tray** — Hide в трей; клик → UnMinimise/Restore/Show; autostart HKCU Run `--minimized`.
-19. **Clinic board** — `/lis/patient-board` + `/lab-orders` Open → board; migrate `20261204100000_*` + `node prisma/load-instrument-analyte-aliases.mjs` на стенде.
+19. **Clinic board** — `/lis/patient-board` (LIS buffer desk; own nav). `/lab-orders` Open/Eye/create → `LabOrderWorkflowModal` (direct `LabResult`/BL). Migrate `20261204100000_*` + `node prisma/load-instrument-analyte-aliases.mjs` на стенде.
