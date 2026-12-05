@@ -608,7 +608,6 @@
     },
     "colCreated": "Date",
     "openOrder": "Open",
-    "openWorkflow": "Order workflow",
     "patientSearchPlaceholder": "Patient name or P-code…",
     "cancelOrder": "Cancel order",
     "cancelConfirm": "Cancel this lab order?",

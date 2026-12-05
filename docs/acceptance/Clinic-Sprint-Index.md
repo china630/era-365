@@ -7,11 +7,15 @@
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — fiscal/HL7 STUB; pilot open
 
-**CLI-23 patientRefCode deep-link + LIS nav reorder (2026-12-05):** API/SCREEN deepen only. `/lis/patient-board` keeps the same surface, lab-orders → board now uses `patientRefCode` (no referral redirect collision on satellite middleware), and LIS nav places **Lab pasiyent lövhəsi** under Diaqnostika with **Panel şablonları** (`/lis/panel-templates`) immediately after it. Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
+**CLI-12/23 lab-orders workflow restore (2026-12-05):** `/lab-orders?lane=lab|diagnostic` Open/Eye/create → `LabOrderWorkflowModal` again (manual/Word → `LabResult`/BL). `/lis/patient-board` stays LIS buffer on own nav (still deep-linkable via `patientRefCode`). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
-**CLI-26/62 SA past attend + Ozon OPEN (2026-12-05):** SHIPPED/SCREEN deepen (`admin-past-attend` WAS/WAS_NOT; nurse Late+list+matrix; SA autocomplete; ozone → openAttendance + convert script). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. Staging ozone already had 0 movable FIXED rows. `era-readiness-matrix` N/A.
+**Ship closeout PR #515 (2026-12-05):** Staging clinic `b4c41c3786`. CLI-26 SA past-attend / A NO_SHOW / A Restore SHIPPED deepen + CLI-23 `patientRefCode` + `/lis/panel-templates` nav SCREEN deepen — **no** Scaffold ✅ / SHOW / Pilot / `clinic.yaml` flip. `era-readiness-matrix` N/A.
 
-**CLI-26 SA matrix A NO_SHOW / A Restore + second-pass (2026-12-05):** SHIPPED deepen (admin-no-show + admin-restore; A-Pay stub; OPEN hide; empty room-event no wipe). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
+**CLI-23 patientRefCode deep-link + LIS nav reorder (2026-12-05):** API/SCREEN deepen only. `/lis/patient-board` keeps the same surface and `patientRefCode` deep-link (no referral redirect collision on satellite middleware); LIS nav places **Lab pasiyent lövhəsi** under Diaqnostika with **Panel şablonları** (`/lis/panel-templates`) immediately after it. **Superseded for open path:** lab-orders lanes open workflow modal again (see restore note above). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Staging `b4c41c3786` (PR #515). `era-readiness-matrix` N/A.
+
+**CLI-26/62 SA past attend + Ozon OPEN (2026-12-05):** SHIPPED/SCREEN deepen (`admin-past-attend` WAS/WAS_NOT; nurse Late+list+matrix; SA autocomplete; ozone → openAttendance + convert script). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Staging `b4c41c3786` (PR #515). Staging ozone already had 0 movable FIXED rows. `era-readiness-matrix` N/A.
+
+**CLI-26 SA matrix A NO_SHOW / A Restore + second-pass (2026-12-05):** SHIPPED deepen (admin-no-show + admin-restore; A-Pay stub; OPEN hide; empty room-event no wipe). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Staging `b4c41c3786` (PR #515). `era-readiness-matrix` N/A.
 
 **Ship closeout PR #514 (2026-12-04):** Staging clinic `bf55ec99`. CLI-26 night-sweep opt-in + hour — SHIPPED deepen only; **no** Scaffold ✅ / SHOW / Pilot / `clinic.yaml` flip. `era-readiness-matrix` N/A.
 
@@ -31,7 +35,7 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 
 **Ship closeout PR #512 (2026-12-04):** Staging clinic `54bae419`. CLI-23 MAIN `/lis/patient-board` + CLI-26 day-close/00:30 + CLI-53/57 bonus/checkout/`transfer-return` — deepen only; **no** Scaffold ✅ / SHOW / Pilot / `clinic.yaml` flip. `era-readiness-matrix` N/A.
 
-**LIS MAIN patient board + ops UX (2026-12-04):** CLI-23 API/SCREEN deepen (`/lis/patient-board` + board list/detail APIs + ordered-service panels + MANUAL edit; lab-orders→board; connectors/code-map). Field UAT (`UAT-APP-V0.4.md`) still open — not Scaffold ✅ / not SHOW. Rollup unchanged. Staging `54bae419` (PR #512). `era-readiness-matrix` N/A.
+**LIS MAIN patient board + ops UX (2026-12-04):** CLI-23 API/SCREEN deepen (`/lis/patient-board` + board list/detail APIs + ordered-service panels + MANUAL edit; connectors/code-map). Lab-orders open later restored to workflow modal. Field UAT (`UAT-APP-V0.4.md`) still open — not Scaffold ✅ / not SHOW. Rollup unchanged. Staging `54bae419` (PR #512). `era-readiness-matrix` N/A.
 
 **CLI-26 second-pass 00:30/day-close/locale (2026-12-04):** SHIPPED deepen (SA allowlist; both dryRun; load locale; Latin type fallback). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Staging clinic `54bae419` (PR #512). `era-readiness-matrix` N/A.
 
