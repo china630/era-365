@@ -3,9 +3,11 @@ package app
 import (
 	"context"
 	"crypto/rand"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"era/lab-connector/internal/core/appconfig"
@@ -46,6 +48,7 @@ type ConnectorService struct {
 	quitApp       func()
 	pinGuard      *servicepin.Guard
 	pauseGate     *pausectrl.Gate
+	quitGate      *pausectrl.Gate
 	db            *store.DB
 	audit         *audit.Chain
 	worker        *outbox.Worker
@@ -57,6 +60,12 @@ type ConnectorService struct {
 	connectorStatus       string
 	connectorStatusReason string
 	attentionPulse        time.Time // last HELD/FAILED pulse for tray badge
+
+	lastHeartbeatOKAt time.Time
+	lastHeartbeatErr  string
+
+	// quitting is set before wailsApp.Quit so WindowClosing does not Hide+Cancel.
+	quitting atomic.Bool
 }
 
 type Options struct {
@@ -81,6 +90,7 @@ func NewConnectorServiceOpts(opts Options) *ConnectorService {
 		auto:      autostart.New(""),
 		pinGuard:  servicepin.NewGuard(),
 		pauseGate: pausectrl.NewGate(),
+		quitGate:  pausectrl.NewGate(),
 	}
 	if opts.ExeDir != "" {
 		settingsPath := filepath.Join(opts.ExeDir, "settings.yaml")
@@ -117,8 +127,21 @@ func (s *ConnectorService) ShowMainWindow() {
 	}
 }
 
+// BeginQuit marks the process as exiting so WindowClosing does not hide to tray.
+func (s *ConnectorService) BeginQuit() {
+	s.quitting.Store(true)
+}
+
+// IsQuitting reports whether a confirmed quit/restart is in progress.
+func (s *ConnectorService) IsQuitting() bool {
+	return s.quitting.Load()
+}
+
 func (s *ConnectorService) Quit() {
+	slog.Info("quit-confirm")
 	s.StopCapture()
+	s.BeginQuit()
+	slog.Info("quit")
 	s.mu.RLock()
 	fn := s.quitApp
 	s.mu.RUnlock()

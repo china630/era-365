@@ -152,6 +152,14 @@ export async function getClinicSettings() {
     lisUnmatchedAutoArchiveDays: tenant.lisUnmatchedAutoArchiveDays ?? 7,
     lisUnmatchedRetentionDays: tenant.lisUnmatchedRetentionDays ?? 90,
     lisUnmatchedHighlightHours: tenant.lisUnmatchedHighlightHours ?? 24,
+    lisUnmatchedAutoArchiveHours:
+      (tenant as { lisUnmatchedAutoArchiveHours?: number }).lisUnmatchedAutoArchiveHours ?? 72,
+    lisUnmatchedLocalRetentionDays:
+      (tenant as { lisUnmatchedLocalRetentionDays?: number }).lisUnmatchedLocalRetentionDays ?? 30,
+    lisUnmatchedArchiveOnCheckout:
+      (tenant as { lisUnmatchedArchiveOnCheckout?: boolean }).lisUnmatchedArchiveOnCheckout ?? true,
+    lisUnmatchedCheckoutGraceHours:
+      (tenant as { lisUnmatchedCheckoutGraceHours?: number }).lisUnmatchedCheckoutGraceHours ?? 24,
   };
 }
 
@@ -239,6 +247,10 @@ export async function updateClinicSettings(input: {
   lisUnmatchedAutoArchiveDays?: number;
   lisUnmatchedRetentionDays?: number;
   lisUnmatchedHighlightHours?: number;
+  lisUnmatchedAutoArchiveHours?: number;
+  lisUnmatchedLocalRetentionDays?: number;
+  lisUnmatchedArchiveOnCheckout?: boolean;
+  lisUnmatchedCheckoutGraceHours?: number;
 }) {
   // CP-ORG-PROFILE-01 Track A: ignore header branding writes when orch snapshot is cached.
   const cpLocks = await (async () => {
@@ -560,6 +572,33 @@ export async function updateClinicSettings(input: {
             lisUnmatchedHighlightHours: Math.min(
               720,
               Math.max(1, Math.floor(input.lisUnmatchedHighlightHours)),
+            ),
+          }
+        : {}),
+      ...(input.lisUnmatchedAutoArchiveHours != null
+        ? {
+            lisUnmatchedAutoArchiveHours: Math.min(
+              720,
+              Math.max(1, Math.floor(input.lisUnmatchedAutoArchiveHours)),
+            ),
+          }
+        : {}),
+      ...(input.lisUnmatchedLocalRetentionDays != null
+        ? {
+            lisUnmatchedLocalRetentionDays: Math.min(
+              365,
+              Math.max(1, Math.floor(input.lisUnmatchedLocalRetentionDays)),
+            ),
+          }
+        : {}),
+      ...(input.lisUnmatchedArchiveOnCheckout != null
+        ? { lisUnmatchedArchiveOnCheckout: Boolean(input.lisUnmatchedArchiveOnCheckout) }
+        : {}),
+      ...(input.lisUnmatchedCheckoutGraceHours != null
+        ? {
+            lisUnmatchedCheckoutGraceHours: Math.min(
+              168,
+              Math.max(0, Math.floor(input.lisUnmatchedCheckoutGraceHours)),
             ),
           }
         : {}),

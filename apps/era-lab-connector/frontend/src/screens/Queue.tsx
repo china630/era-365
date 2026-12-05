@@ -1,5 +1,6 @@
 import type { MsgKey } from '../i18n';
 import { ConnectorService } from '../api';
+import { parseBinding } from '../lib/parseBinding';
 import { Button } from '../ui/Button';
 
 type Props = {
@@ -21,8 +22,8 @@ export function QueueScreen({ tr, items, setItems, deletePin, setDeletePin, onRe
           type="button"
           onClick={async () => {
             const raw = await ConnectorService.ListQueueJSON();
-            const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
-            setItems(parsed?.items || []);
+            const parsed = parseBinding<{ items?: unknown[] }>(raw);
+            setItems((parsed?.items || []) as any[]);
           }}
         >
           {tr('refresh')}

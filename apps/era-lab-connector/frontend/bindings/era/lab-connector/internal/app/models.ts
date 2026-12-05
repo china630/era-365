@@ -3,193 +3,48 @@
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import { Create as $Create } from "@wailsio/runtime";
-
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore: Unused imports
 import * as appconfig$0 from "../core/appconfig/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as capture$0 from "../core/capture/models.js";
 
-export class ActionResult {
+export interface ActionResult {
     "ok": boolean;
     "code": string;
     "message": string;
-
-    /** Creates a new ActionResult instance. */
-    constructor($$source: Partial<ActionResult> = {}) {
-        if (!("ok" in $$source)) {
-            this["ok"] = false;
-        }
-        if (!("code" in $$source)) {
-            this["code"] = "";
-        }
-        if (!("message" in $$source)) {
-            this["message"] = "";
-        }
-
-        Object.assign(this, $$source);
-    }
-
-    /**
-     * Creates a new ActionResult instance from a string or object.
-     */
-    static createFrom($$source: any = {}): ActionResult {
-        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
-        return new ActionResult($$parsedSource as Partial<ActionResult>);
-    }
 }
 
 /**
  * PINActionResult is returned by PIN unlock / change / remove (never includes the PIN).
  */
-export class PINActionResult {
+export interface PINActionResult {
     "ok": boolean;
     "code": string;
     "lockRemainSec": number;
-
-    /** Creates a new PINActionResult instance. */
-    constructor($$source: Partial<PINActionResult> = {}) {
-        if (!("ok" in $$source)) {
-            this["ok"] = false;
-        }
-        if (!("code" in $$source)) {
-            this["code"] = "";
-        }
-        if (!("lockRemainSec" in $$source)) {
-            this["lockRemainSec"] = 0;
-        }
-
-        Object.assign(this, $$source);
-    }
-
-    /**
-     * Creates a new PINActionResult instance from a string or object.
-     */
-    static createFrom($$source: any = {}): PINActionResult {
-        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
-        return new PINActionResult($$parsedSource as Partial<PINActionResult>);
-    }
 }
 
-export class PacketDetail {
+export interface PacketDetail {
     "meta": capture$0.PacketMeta;
     "peek": capture$0.PacketPeek;
-
-    /** Creates a new PacketDetail instance. */
-    constructor($$source: Partial<PacketDetail> = {}) {
-        if (!("meta" in $$source)) {
-            this["meta"] = (new capture$0.PacketMeta());
-        }
-        if (!("peek" in $$source)) {
-            this["peek"] = (new capture$0.PacketPeek());
-        }
-
-        Object.assign(this, $$source);
-    }
-
-    /**
-     * Creates a new PacketDetail instance from a string or object.
-     */
-    static createFrom($$source: any = {}): PacketDetail {
-        const $$createField0_0 = $$createType0;
-        const $$createField1_0 = $$createType1;
-        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
-        if ("meta" in $$parsedSource) {
-            $$parsedSource["meta"] = $$createField0_0($$parsedSource["meta"]);
-        }
-        if ("peek" in $$parsedSource) {
-            $$parsedSource["peek"] = $$createField1_0($$parsedSource["peek"]);
-        }
-        return new PacketDetail($$parsedSource as Partial<PacketDetail>);
-    }
 }
 
-export class QueueSummary {
+export interface QueueSummary {
     "pending": number;
     "delivered": number;
     "attention": number;
-
-    /** Creates a new QueueSummary instance. */
-    constructor($$source: Partial<QueueSummary> = {}) {
-        if (!("pending" in $$source)) {
-            this["pending"] = 0;
-        }
-        if (!("delivered" in $$source)) {
-            this["delivered"] = 0;
-        }
-        if (!("attention" in $$source)) {
-            this["attention"] = 0;
-        }
-
-        Object.assign(this, $$source);
-    }
-
-    /**
-     * Creates a new QueueSummary instance from a string or object.
-     */
-    static createFrom($$source: any = {}): QueueSummary {
-        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
-        return new QueueSummary($$parsedSource as Partial<QueueSummary>);
-    }
 }
 
-export class SaveSettingsResult {
+export interface SaveSettingsResult {
     "ok": boolean;
-    "errors": appconfig$0.FieldError[];
-
-    /** Creates a new SaveSettingsResult instance. */
-    constructor($$source: Partial<SaveSettingsResult> = {}) {
-        if (!("ok" in $$source)) {
-            this["ok"] = false;
-        }
-        if (!("errors" in $$source)) {
-            this["errors"] = [];
-        }
-
-        Object.assign(this, $$source);
-    }
-
-    /**
-     * Creates a new SaveSettingsResult instance from a string or object.
-     */
-    static createFrom($$source: any = {}): SaveSettingsResult {
-        const $$createField1_0 = $$createType3;
-        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
-        if ("errors" in $$parsedSource) {
-            $$parsedSource["errors"] = $$createField1_0($$parsedSource["errors"]);
-        }
-        return new SaveSettingsResult($$parsedSource as Partial<SaveSettingsResult>);
-    }
+    "errors": appconfig$0.FieldError[] | null;
 }
 
-export class ScreenStub {
+export interface ScreenStub {
     "id": string;
     "ready": boolean;
-
-    /** Creates a new ScreenStub instance. */
-    constructor($$source: Partial<ScreenStub> = {}) {
-        if (!("id" in $$source)) {
-            this["id"] = "";
-        }
-        if (!("ready" in $$source)) {
-            this["ready"] = false;
-        }
-
-        Object.assign(this, $$source);
-    }
-
-    /**
-     * Creates a new ScreenStub instance from a string or object.
-     */
-    static createFrom($$source: any = {}): ScreenStub {
-        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
-        return new ScreenStub($$parsedSource as Partial<ScreenStub>);
-    }
 }
 
-export class SessionInfo {
+export interface SessionInfo {
     "loggedIn": boolean;
     "userId": string;
     "login": string;
@@ -198,7 +53,7 @@ export class SessionInfo {
     "organizationId": string;
     "organizationName": string;
     "orgNo": string;
-    "permissions": string[];
+    "permissions": string[] | null;
     "paired": boolean;
     "labName": string;
     "connectorId": string;
@@ -209,168 +64,26 @@ export class SessionInfo {
     "offline": boolean;
     "apiUrl": string;
     "expUnix": number;
-
-    /** Creates a new SessionInfo instance. */
-    constructor($$source: Partial<SessionInfo> = {}) {
-        if (!("loggedIn" in $$source)) {
-            this["loggedIn"] = false;
-        }
-        if (!("userId" in $$source)) {
-            this["userId"] = "";
-        }
-        if (!("login" in $$source)) {
-            this["login"] = "";
-        }
-        if (!("fullName" in $$source)) {
-            this["fullName"] = "";
-        }
-        if (!("role" in $$source)) {
-            this["role"] = "";
-        }
-        if (!("organizationId" in $$source)) {
-            this["organizationId"] = "";
-        }
-        if (!("organizationName" in $$source)) {
-            this["organizationName"] = "";
-        }
-        if (!("orgNo" in $$source)) {
-            this["orgNo"] = "";
-        }
-        if (!("permissions" in $$source)) {
-            this["permissions"] = [];
-        }
-        if (!("paired" in $$source)) {
-            this["paired"] = false;
-        }
-        if (!("labName" in $$source)) {
-            this["labName"] = "";
-        }
-        if (!("connectorId" in $$source)) {
-            this["connectorId"] = "";
-        }
-        if (!("connectorStatus" in $$source)) {
-            this["connectorStatus"] = "";
-        }
-        if (!("connectorStatusReason" in $$source)) {
-            this["connectorStatusReason"] = "";
-        }
-        if (!("connectorHostname" in $$source)) {
-            this["connectorHostname"] = "";
-        }
-        if (!("awaitingApproval" in $$source)) {
-            this["awaitingApproval"] = false;
-        }
-        if (!("offline" in $$source)) {
-            this["offline"] = false;
-        }
-        if (!("apiUrl" in $$source)) {
-            this["apiUrl"] = "";
-        }
-        if (!("expUnix" in $$source)) {
-            this["expUnix"] = 0;
-        }
-
-        Object.assign(this, $$source);
-    }
-
-    /**
-     * Creates a new SessionInfo instance from a string or object.
-     */
-    static createFrom($$source: any = {}): SessionInfo {
-        const $$createField8_0 = $$createType4;
-        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
-        if ("permissions" in $$parsedSource) {
-            $$parsedSource["permissions"] = $$createField8_0($$parsedSource["permissions"]);
-        }
-        return new SessionInfo($$parsedSource as Partial<SessionInfo>);
-    }
 }
 
-export class StreamItem {
+export interface StreamItem {
     "barcode": string;
     "state": string;
     "kind": string;
-
-    /** Creates a new StreamItem instance. */
-    constructor($$source: Partial<StreamItem> = {}) {
-        if (!("barcode" in $$source)) {
-            this["barcode"] = "";
-        }
-        if (!("state" in $$source)) {
-            this["state"] = "";
-        }
-        if (!("kind" in $$source)) {
-            this["kind"] = "";
-        }
-
-        Object.assign(this, $$source);
-    }
-
-    /**
-     * Creates a new StreamItem instance from a string or object.
-     */
-    static createFrom($$source: any = {}): StreamItem {
-        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
-        return new StreamItem($$parsedSource as Partial<StreamItem>);
-    }
 }
 
-export class UnmatchedArchivePage {
-    "items": capture$0.UnmatchedRow[];
+export interface UnmatchedArchivePage {
+    "items": capture$0.UnmatchedRow[] | null;
     "total": number;
-
-    /** Creates a new UnmatchedArchivePage instance. */
-    constructor($$source: Partial<UnmatchedArchivePage> = {}) {
-        if (!("items" in $$source)) {
-            this["items"] = [];
-        }
-        if (!("total" in $$source)) {
-            this["total"] = 0;
-        }
-
-        Object.assign(this, $$source);
-    }
-
-    /**
-     * Creates a new UnmatchedArchivePage instance from a string or object.
-     */
-    static createFrom($$source: any = {}): UnmatchedArchivePage {
-        const $$createField0_0 = $$createType6;
-        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
-        if ("items" in $$parsedSource) {
-            $$parsedSource["items"] = $$createField0_0($$parsedSource["items"]);
-        }
-        return new UnmatchedArchivePage($$parsedSource as Partial<UnmatchedArchivePage>);
-    }
 }
 
-export class UnmatchedSummary {
+export interface UnmatchedSummary {
     "open": number;
     "openHighlighted": number;
     "oldestOpenAt"?: string;
-
-    /** Creates a new UnmatchedSummary instance. */
-    constructor($$source: Partial<UnmatchedSummary> = {}) {
-        if (!("open" in $$source)) {
-            this["open"] = 0;
-        }
-        if (!("openHighlighted" in $$source)) {
-            this["openHighlighted"] = 0;
-        }
-
-        Object.assign(this, $$source);
-    }
-
-    /**
-     * Creates a new UnmatchedSummary instance from a string or object.
-     */
-    static createFrom($$source: any = {}): UnmatchedSummary {
-        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
-        return new UnmatchedSummary($$parsedSource as Partial<UnmatchedSummary>);
-    }
 }
 
-export class UpdateBannerDTO {
+export interface UpdateBannerDTO {
     "visible": boolean;
     "version": string;
     "mandatory": boolean;
@@ -380,123 +93,18 @@ export class UpdateBannerDTO {
     "status": string;
     "dot": boolean;
     "error"?: string;
-
-    /** Creates a new UpdateBannerDTO instance. */
-    constructor($$source: Partial<UpdateBannerDTO> = {}) {
-        if (!("visible" in $$source)) {
-            this["visible"] = false;
-        }
-        if (!("version" in $$source)) {
-            this["version"] = "";
-        }
-        if (!("mandatory" in $$source)) {
-            this["mandatory"] = false;
-        }
-        if (!("notesAz" in $$source)) {
-            this["notesAz"] = "";
-        }
-        if (!("notesRu" in $$source)) {
-            this["notesRu"] = "";
-        }
-        if (!("notesEn" in $$source)) {
-            this["notesEn"] = "";
-        }
-        if (!("status" in $$source)) {
-            this["status"] = "";
-        }
-        if (!("dot" in $$source)) {
-            this["dot"] = false;
-        }
-
-        Object.assign(this, $$source);
-    }
-
-    /**
-     * Creates a new UpdateBannerDTO instance from a string or object.
-     */
-    static createFrom($$source: any = {}): UpdateBannerDTO {
-        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
-        return new UpdateBannerDTO($$parsedSource as Partial<UpdateBannerDTO>);
-    }
 }
 
-export class UpdateConfirmDTO {
+export interface UpdateConfirmDTO {
     "devicesBusy": boolean;
     "queueDepth": number;
-    "devices": UpdateDeviceRow[];
+    "devices": UpdateDeviceRow[] | null;
     "hasPin": boolean;
-
-    /** Creates a new UpdateConfirmDTO instance. */
-    constructor($$source: Partial<UpdateConfirmDTO> = {}) {
-        if (!("devicesBusy" in $$source)) {
-            this["devicesBusy"] = false;
-        }
-        if (!("queueDepth" in $$source)) {
-            this["queueDepth"] = 0;
-        }
-        if (!("devices" in $$source)) {
-            this["devices"] = [];
-        }
-        if (!("hasPin" in $$source)) {
-            this["hasPin"] = false;
-        }
-
-        Object.assign(this, $$source);
-    }
-
-    /**
-     * Creates a new UpdateConfirmDTO instance from a string or object.
-     */
-    static createFrom($$source: any = {}): UpdateConfirmDTO {
-        const $$createField2_0 = $$createType8;
-        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
-        if ("devices" in $$parsedSource) {
-            $$parsedSource["devices"] = $$createField2_0($$parsedSource["devices"]);
-        }
-        return new UpdateConfirmDTO($$parsedSource as Partial<UpdateConfirmDTO>);
-    }
 }
 
-export class UpdateDeviceRow {
+export interface UpdateDeviceRow {
     "name": string;
     "status": string;
     "secondsAgo": number;
     "busy": boolean;
-
-    /** Creates a new UpdateDeviceRow instance. */
-    constructor($$source: Partial<UpdateDeviceRow> = {}) {
-        if (!("name" in $$source)) {
-            this["name"] = "";
-        }
-        if (!("status" in $$source)) {
-            this["status"] = "";
-        }
-        if (!("secondsAgo" in $$source)) {
-            this["secondsAgo"] = 0;
-        }
-        if (!("busy" in $$source)) {
-            this["busy"] = false;
-        }
-
-        Object.assign(this, $$source);
-    }
-
-    /**
-     * Creates a new UpdateDeviceRow instance from a string or object.
-     */
-    static createFrom($$source: any = {}): UpdateDeviceRow {
-        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
-        return new UpdateDeviceRow($$parsedSource as Partial<UpdateDeviceRow>);
-    }
 }
-
-// Private type creation functions
-const $$createType0 = capture$0.PacketMeta.createFrom;
-const $$createType1 = capture$0.PacketPeek.createFrom;
-const $$createType2 = appconfig$0.FieldError.createFrom;
-const $$createType3 = $Create.Array($$createType2);
-const $$createType4 = $Create.Array($Create.Any);
-const $$createType5 = capture$0.UnmatchedRow.createFrom;
-const $$createType6 = $Create.Array($$createType5);
-const $$createType7 = UpdateDeviceRow.createFrom;
-const $$createType8 = $Create.Array($$createType7);

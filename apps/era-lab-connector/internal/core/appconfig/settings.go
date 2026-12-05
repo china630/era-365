@@ -23,7 +23,7 @@ type ERASettings struct {
 	APIURL  string `yaml:"apiUrl" json:"apiUrl"`
 	// CachedAPIURL: last good clinic base URL (no secrets).
 	CachedAPIURL string `yaml:"cachedApiUrl,omitempty" json:"cachedApiUrl,omitempty"`
-	// ControlPlaneURL: orchestrator base for launch-url resolution (optional).
+	// ControlPlaneURL: orchestrator base for GET /v1/connector/resolve (optional; platform default applied when empty).
 	ControlPlaneURL string `yaml:"controlPlaneUrl,omitempty" json:"controlPlaneUrl,omitempty"`
 	OrgNo           string `yaml:"orgNo" json:"orgNo"`
 	Login           string `yaml:"login" json:"login"`
@@ -76,8 +76,9 @@ func DefaultSettings() Settings {
 		Timezone:  "Asia/Baku",
 		Autostart: true,
 		ERA: ERASettings{
-			Enabled:        false,
-			ExactMatchOnly: true,
+			Enabled:         false,
+			ExactMatchOnly:  true,
+			ControlPlaneURL: "https://api.era-365.online",
 		},
 		IDRule:       IDRule{Digits: 6, AcceptPrefix: true},
 		ListPageSize: 25,
@@ -125,6 +126,9 @@ func normalizeSettings(s *Settings) {
 	s.ERA.APIURL = strings.TrimSpace(s.ERA.APIURL)
 	s.ERA.CachedAPIURL = strings.TrimSpace(s.ERA.CachedAPIURL)
 	s.ERA.ControlPlaneURL = strings.TrimSpace(s.ERA.ControlPlaneURL)
+	if s.ERA.ControlPlaneURL == "" {
+		s.ERA.ControlPlaneURL = "https://api.era-365.online"
+	}
 	s.ERA.OrgNo = strings.TrimSpace(s.ERA.OrgNo)
 	s.ERA.Login = strings.TrimSpace(s.ERA.Login)
 	// Prefer servicePin; fall back to legacy adminPinHash once.

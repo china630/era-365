@@ -100,6 +100,7 @@ Canonical SuperAdmin UI. Session keys `era_platform_*` (not shared with `app`). 
 | `GET /internal/v1/organizations/:id/access/:code` | `internal-organizations.controller.ts` — Finance reads org connector id + secret (service token). Inactive codes are not found |
 | `GET /v1/subscription/me` | `subscription.controller.ts` — satelliteEntitlements, connectableSatellites |
 | `GET /v1/satellites/launch-url` | `satellite-launch-url.controller.ts` — owner launcher baseUrl from SatelliteEndpoint; env fallback only when endpoint not disabled; `403 SATELLITE_SUSPENDED` when entitlement.suspendedAt set |
+| `GET /v1/connector/resolve` | `connector-resolve.controller.ts` — public (no bearer) clinic `baseUrl` for Lab Connector by 6-digit `orgCode`; satellite key `industry_clinic`; hard throttle; suspended → 403; no secrets |
 | `GET /v1/structure/tree` | `structure.controller.ts` — Org→Dept→Sat→Outlet tree (effective suspend/block) |
 | `POST /v1/structure/departments` | `structure.controller.ts` — owner creates DEPARTMENT under STANDALONE root |
 | `POST /v1/structure/satellites/:key/suspend` | `structure.controller.ts` — owner kill sat (`suspendedAt` + endpoint disable) |

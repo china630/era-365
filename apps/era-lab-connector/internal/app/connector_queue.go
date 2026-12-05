@@ -295,13 +295,22 @@ func (s *ConnectorService) SetLocalSendMode(listenerName, mode string) ActionRes
 			continue
 		}
 		server := s.captureCfg.Listeners[i].ServerSendMode
-		eff := rules.EffectiveSendMode(server, mode)
-		s.captureCfg.Listeners[i].LocalSendMode = string(eff)
+		want := rules.NormalizeSendMode(mode)
+		if !rules.ServerAllowsLocal(server, string(want)) {
+			return ActionResult{
+				OK:      false,
+				Code:    "server_policy",
+				Message: string(rules.EffectiveSendMode(server, "")),
+			}
+		}
+		// Persist the requested local mode (not only effective); EffectiveSendMode applies at runtime.
+		s.captureCfg.Listeners[i].LocalSendMode = string(want)
 		path := filepath.Join(s.exeDir, "capture.yaml")
 		_ = appconfig.SaveCapture(path, s.captureCfg, !s.captureSaved)
 		s.captureSaved = true
+		eff := rules.EffectiveSendMode(server, string(want))
 		go s.auditEvent("send_mode_changed", map[string]string{
-			"listener": listenerName, "mode": string(eff),
+			"listener": listenerName, "local": string(want), "effective": string(eff), "server": server,
 		})
 		return ActionResult{OK: true, Message: string(eff)}
 	}

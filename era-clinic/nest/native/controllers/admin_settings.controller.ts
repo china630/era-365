@@ -120,6 +120,10 @@ const patchSchema = z.object({
   lisUnmatchedAutoArchiveDays: z.number().int().min(1).max(365).optional(),
   lisUnmatchedRetentionDays: z.number().int().min(1).max(365).optional(),
   lisUnmatchedHighlightHours: z.number().int().min(1).max(168).optional(),
+  lisUnmatchedAutoArchiveHours: z.number().int().min(1).max(720).optional(),
+  lisUnmatchedLocalRetentionDays: z.number().int().min(1).max(365).optional(),
+  lisUnmatchedArchiveOnCheckout: z.boolean().optional(),
+  lisUnmatchedCheckoutGraceHours: z.number().int().min(0).max(168).optional(),
 });
 
 @Controller()

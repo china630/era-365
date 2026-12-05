@@ -380,6 +380,23 @@ func (s *ConnectorService) ListSpecimensJSON(orderID string) json.RawMessage {
 	return raw
 }
 
+// PatientsBoardJSON lists patients with buffer activity for dateYmd (Asia/Baku YYYY-MM-DD).
+func (s *ConnectorService) PatientsBoardJSON(dateYmd string) json.RawMessage {
+	tok := s.sessionJWT()
+	if tok == "" {
+		return json.RawMessage(`{"error":"unauthorized"}`)
+	}
+	client := eraapi.NewStaffClient(s.apiBase(), tok)
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	raw, err := client.ListPatientsBoard(ctx, strings.TrimSpace(dateYmd))
+	if err != nil {
+		b, _ := json.Marshal(map[string]string{"error": err.Error()})
+		return b
+	}
+	return raw
+}
+
 // LocalDeviceLinesJSON returns local capture lines for a patient P-code (or 6 digits).
 func (s *ConnectorService) PatientBoardJSON(patientRef string) json.RawMessage {
 	tok := s.sessionJWT()

@@ -83,6 +83,8 @@ export const CLINIC_PERMISSION = {
   LIS_CONNECTOR_APPROVE: "lis.connector.approve",
   LIS_RESULTS_REVIEW: "lis.results.review",
   LIS_RESULTS_MATCH: "lis.results.match",
+  /** Reassign patient / recall / move validated results (LIS v0.4.1). */
+  LIS_RESULT_REASSIGN: "lis.result.reassign",
   LIS_TEMPLATES_VERIFY: "lis.templates.verify",
   LAB_UNRELEASED_VIEW: "lab.unreleased.view",
   LAB_UNRELEASED_MANAGE: "lab.unreleased.manage",
@@ -306,6 +308,7 @@ const RAW_ROLE_PERMISSIONS: Record<ClinicRoleCode, ClinicPermission[]> =
       CLINIC_PERMISSION.API_LAB_SPECIMENS_PRINT,
       CLINIC_PERMISSION.LIS_RESULTS_REVIEW,
       CLINIC_PERMISSION.LIS_RESULTS_MATCH,
+      CLINIC_PERMISSION.LIS_RESULT_REASSIGN,
       CLINIC_PERMISSION.API_SANATORIUM_EPISODES_READ,
       CLINIC_PERMISSION.API_PATIENTS,
       CLINIC_PERMISSION.API_CATALOG_READ,
@@ -416,7 +419,7 @@ export function isClinicPermission(value: string): value is ClinicPermission {
 const LEGACY_SCREEN_ADMIN_MASTER_DATA = "screen:admin.master_data";
 
 /** Bump when expandClinicCatalog gains new implications (roles re-expand on boot). */
-export const CLINIC_PERMISSION_CATALOG_VERSION = 4;
+export const CLINIC_PERMISSION_CATALOG_VERSION = 5;
 
 /** GET/HEAD uses the read key. The original key stays on writes. */
 export const READ_OF_WRITE: Readonly<Partial<Record<ClinicPermission, ClinicPermission>>> = {
@@ -641,6 +644,7 @@ export const ENTITY_ACCESS_MATRIX: {
         CLINIC_PERMISSION.LIS_CONNECTOR_APPROVE,
         CLINIC_PERMISSION.LIS_RESULTS_REVIEW,
         CLINIC_PERMISSION.LIS_RESULTS_MATCH,
+        CLINIC_PERMISSION.LIS_RESULT_REASSIGN,
         CLINIC_PERMISSION.LIS_TEMPLATES_VERIFY,
         CLINIC_PERMISSION.LIS_UNMATCHED_OVERVIEW,
         CLINIC_PERMISSION.API_LAB_SPECIMENS_PRINT,
