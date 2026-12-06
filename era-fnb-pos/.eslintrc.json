@@ -1,0 +1,45 @@
+{
+  "extends": "next/core-web-vitals",
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "@era/contracts/server",
+            "message": "Server-only lab demo credentials. Never import in Next client/app code; use Node seeds/scripts only."
+          },
+          {
+            "name": "@era/contracts/lab-demo-server",
+            "message": "Server-only lab demo credentials. Never import in Next client/app code; use Node seeds/scripts only."
+          },
+          {
+            "name": "@era/satellite-kit/auth/platform-super-admin-bootstrap",
+            "message": "Server-only bootstrap password helper. Do not import in client bundles."
+          },
+          {
+            "name": "@era/satellite-kit/auth/local-credentials-file",
+            "message": "Server-only credentials file helper. Do not import in client bundles."
+          },
+          {
+            "name": "@era/satellite-kit/auth/staff-pin",
+            "message": "Staff PIN hashing is server-only. Do not import in client bundles."
+          }
+        ]
+      }
+    ]
+  },
+  "plugins": [
+    "@typescript-eslint"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "src/lib/labor-pin.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ]
+}

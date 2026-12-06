@@ -14,7 +14,7 @@ import (
 	"os"
 )
 
-//go:embed dev_public.pem
+//go:embed update_public.pem
 var embeddedPublicPEM []byte
 
 func PublicKeyPEM() []byte { return embeddedPublicPEM }
@@ -49,6 +49,19 @@ func parsePublicKey(pemBytes []byte) (ed25519.PublicKey, error) {
 	return k, nil
 }
 
+// VerifyWithKey checks ed25519 signature over "sha256|version" using an explicit public key.
+func VerifyWithKey(pub ed25519.PublicKey, shaHex, version, signatureB64 string) error {
+	sig, err := base64.StdEncoding.DecodeString(signatureB64)
+	if err != nil {
+		return fmt.Errorf("bad signature encoding: %w", err)
+	}
+	msg := []byte(fmt.Sprintf("%s|%s", toLowerHex(shaHex), version))
+	if !ed25519.Verify(pub, msg, sig) {
+		return errors.New("ed25519 signature invalid")
+	}
+	return nil
+}
+
 // VerifyFile checks size, sha256 and ed25519 signature over "sha256|version".
 func VerifyFile(path string, expectSHA string, expectSize int64, version, signatureB64 string) error {
 	sum, size, err := FileSHA256(path)
@@ -61,19 +74,11 @@ func VerifyFile(path string, expectSHA string, expectSize int64, version, signat
 	if !equalFoldHex(sum, expectSHA) {
 		return fmt.Errorf("sha256 mismatch")
 	}
-	sig, err := base64.StdEncoding.DecodeString(signatureB64)
-	if err != nil {
-		return fmt.Errorf("bad signature encoding: %w", err)
-	}
 	pub, err := parsePublicKey(embeddedPublicPEM)
 	if err != nil {
 		return err
 	}
-	msg := []byte(fmt.Sprintf("%s|%s", toLowerHex(sum), version))
-	if !ed25519.Verify(pub, msg, sig) {
-		return errors.New("ed25519 signature invalid")
-	}
-	return nil
+	return VerifyWithKey(pub, sum, version, signatureB64)
 }
 
 func equalFoldHex(a, b string) bool {

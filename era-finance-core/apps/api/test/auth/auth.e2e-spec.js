@@ -116,7 +116,7 @@ describe("AuthService (JWT: login + switch-org)", () => {
         const { auth, jwt } = await createAuthModule(prisma);
         const out = await auth.login({
             email: "u@test.local",
-            password: "pass123",
+            password: "pass123", // secrets-scan:allow reviewed non-secret password
         });
         const payload = jwt.decode(out.accessToken);
         expect(payload.sub).toBe(userId);

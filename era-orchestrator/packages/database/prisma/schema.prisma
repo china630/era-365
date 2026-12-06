@@ -1299,8 +1299,10 @@ model WorkforceEmployment {
   platformUserId             String?                   @map("platform_user_id") @db.Uuid
   /// Local satellite login override; default emp-{employmentId hex prefix} when null at provision.
   satelliteStaffLogin        String?                   @map("satellite_staff_login") @db.VarChar(64)
-  /// Default PIN pushed on provision / reprovision (pilot default 0000).
+  /// Legacy plaintext PIN (pre-hash era). Cleared after backfill; do not write new values.
   satelliteStaffPin          String?                   @map("satellite_staff_pin") @db.VarChar(32)
+  /// scrypt staff PIN hash (`saltHex:hashHex` from satellite-kit). Prefer this over plaintext.
+  satelliteStaffPinHash      String?                   @map("satellite_staff_pin_hash") @db.VarChar(255)
   /// Solid-line manager override; empty → OrgUnit manager walk (job-architecture ADR).
   managerEmploymentId        String?                   @map("manager_employment_id") @db.Uuid
   /// Dotted-line / matrix manager.

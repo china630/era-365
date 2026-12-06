@@ -19,10 +19,10 @@ jest.mock("@/lib/prisma", () => {
   return { prisma };
 });
 
-const scheduleLisPatientDeparted = jest.fn(async () => 1);
+const scheduleLisPatientDeparted = jest.fn(async (..._args: unknown[]) => 1);
 jest.mock("@/domain/lis/lis-unmatched.service", () => ({
   scheduleLisPatientDeparted: (...args: unknown[]) =>
-    scheduleLisPatientDeparted(...args),
+    (scheduleLisPatientDeparted as (...a: unknown[]) => Promise<number>)(...args),
 }));
 
 jest.mock("@/domain/procedure/procedure-attendance.service", () => ({

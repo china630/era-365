@@ -23,13 +23,13 @@ cp .env.example .env
 npm install
 npx prisma db push
 npm run db:seed              # system role templates only
-npm run db:seed:demo         # lab tellers (teller-a / demo1234, …)
+npm run db:seed:demo         # lab tellers (teller-a / <ECOSYSTEM_DEMO_PASSWORD>, …)
 npm run dev
 ```
 
 Open http://localhost:3210/login
 
-### Demo users (password `demo1234`) — after `db:seed:demo`
+### Demo users (password `<ECOSYSTEM_DEMO_PASSWORD>`) — after `db:seed:demo`
 
 | Username | Role |
 |----------|------|

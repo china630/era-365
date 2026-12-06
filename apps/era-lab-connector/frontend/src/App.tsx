@@ -7,6 +7,7 @@ import type { Lang, MsgKey } from './i18n';
 import { t } from './i18n';
 import { UpdateConfirmModal } from './components/UpdateConfirmModal';
 import { AuditScreen } from './screens/Audit';
+import { clearShiftWorkRefs } from './lib/boardShiftWork';
 import { parseBinding } from './lib/parseBinding';
 import { patientIdPreview } from './lib/patientIdPreview';
 import { LoginScreen } from './screens/LoginScreen';
@@ -32,17 +33,16 @@ import { isOpenDialogId } from './lib/dialogIds';
 import { downloadCsv, type CsvTable } from './lib/exportVisibleCsv';
 import { humanDeviceLabel } from './lib/deviceLabels';
 import {
-  allowedLocalModes,
+  aggregateServerPolicyLabel,
   effectiveSendMode,
-  normalizeSendMode,
-  sendModesMismatch,
-  type SendModeCode,
+  type LisSendPolicySnapshot,
 } from './lib/sendMode';
+import { listenerDotClass, listenerVisualState } from './lib/listenerVisualState';
 
 type Screen = 'patients' | 'unmatched' | 'incoming';
 const SCREEN_ORDER: Screen[] = ['patients', 'unmatched', 'incoming'];
 const TZ_PRESET = ['Asia/Baku', 'Europe/Moscow', 'UTC', 'Europe/Istanbul', 'Asia/Tbilisi'];
-type ProgramTab = 'lang' | 'tz' | 'pin' | 'idRule';
+type ProgramTab = 'general' | 'tz' | 'pin' | 'idRule';
 type ConnectionTab = 'era' | 'listeners' | 'sendMode';
 type ExportTab = 'archive' | 'paths';
 
@@ -90,7 +90,7 @@ function App() {
   });
   const [tz, setTz] = useState('Asia/Baku');
   const [screen, setScreen] = useState<Screen>('patients');
-  const [version, setVersion] = useState('0.4.5');
+  const [version, setVersion] = useState('0.4.6');
   const [updateBanner, setUpdateBanner] = useState<any>({ visible: false });
   const [updateModal, setUpdateModal] = useState(false);
   const [updateToast, setUpdateToast] = useState('');
@@ -174,7 +174,9 @@ function App() {
   const [serviceCatalogOptions, setServiceCatalogOptions] = useState<string[]>(['LAB-CBC']);
   const [analyteCatalogBinding, setAnalyteCatalogBinding] = useState(false);
   const [logoutConfirm, setLogoutConfirm] = useState(false);
-  const [programTab, setProgramTab] = useState<ProgramTab>('lang');
+  const [programTab, setProgramTab] = useState<ProgramTab>('general');
+  const [sendPolicy, setSendPolicy] = useState<LisSendPolicySnapshot | null>(null);
+  const [sendPolicyError, setSendPolicyError] = useState(false);
   const [connectionTab, setConnectionTab] = useState<ConnectionTab>('era');
   const [exportTab, setExportTab] = useState<ExportTab>('archive');
   const [settingsBaseline, setSettingsBaseline] = useState('');
@@ -270,6 +272,11 @@ function App() {
 
   const attentionN = unmatchedOpenCount;
 
+  const sendPolicyBand = useMemo(() => {
+    if (sendPolicyError || !sendPolicy) return 'unknown' as const;
+    return aggregateServerPolicyLabel(sendPolicy);
+  }, [sendPolicy, sendPolicyError]);
+
   const refresh = useCallback(async () => {
     try {
       // Session first so login gate never waits on slower list calls.
@@ -315,6 +322,23 @@ function App() {
         }
       }
       if (sess?.loggedIn) {
+        const policyFn = (ConnectorService as { LisPolicyJSON?: () => Promise<unknown> }).LisPolicyJSON;
+        if (typeof policyFn === 'function') {
+          try {
+            const policyRaw = await policyFn();
+            const policyParsed = parseBinding<{ sendPolicy?: LisSendPolicySnapshot; error?: string }>(policyRaw);
+            if (policyParsed?.error) {
+              setSendPolicy(null);
+              setSendPolicyError(true);
+            } else {
+              setSendPolicy(policyParsed?.sendPolicy ?? null);
+              setSendPolicyError(false);
+            }
+          } catch {
+            setSendPolicy(null);
+            setSendPolicyError(true);
+          }
+        }
         try {
           const pageRes = await fetchLabOrders({
             page: page.page,
@@ -511,6 +535,17 @@ function App() {
   };
 
   const saveSettingsNow = async () => {
+    if (pinForm.next || pinForm.current) {
+      const res =
+        pinForm.open === 'remove'
+          ? await ConnectorService.RemoveServicePIN(pinForm.current)
+          : await ConnectorService.ChangeServicePIN(pinForm.current, pinForm.next, pinForm.repeat);
+      if (!res?.ok) {
+        setMsg(pinMsg(res?.code));
+        return;
+      }
+      setPinForm({ open: false, current: '', next: '', repeat: '' });
+    }
     if (settings) {
       await ConnectorService.SaveSettings(settings, captureCfg ?? { listeners: [] });
       setSettingsBaseline(stableSettingsJSON(settings));
@@ -590,7 +625,7 @@ function App() {
       if (id === 'settings.pin') setProgramTab('pin');
       else if (id === 'settings.idRule') setProgramTab('idRule');
       else if (id === 'settings.general') setProgramTab('tz');
-      else setProgramTab('lang');
+      else setProgramTab('general');
       setDialog('settings.program');
       return true;
     }
@@ -881,6 +916,7 @@ function App() {
             searchQ={boardSearch}
             refreshKey={boardRefreshKey}
             onCsvProvider={setCsvProvider}
+            onOpenUnmatched={() => setScreen('unmatched')}
           />
         )}
 
@@ -1212,10 +1248,13 @@ function App() {
         userName={session?.fullName || undefined}
         version={version}
         updateDot={!!updateBanner?.visible}
+        sendPolicyBand={sendPolicyBand}
+        sendPolicyTooltip={sendPolicy?.devices?.map((d) => `${d.name}: ${d.mode}`).join('\n')}
         onClickZone={(z) => {
           if (z === 'attention') setScreen('unmatched');
           if (z === 'queue') setDialog('queue');
           if (z === 'era') { setConnectionTab('era'); setDialog('settings.connection'); }
+          if (z === 'sendPolicy') { setConnectionTab('sendMode'); setDialog('settings.connection'); }
           if (z === 'devices') setDialog('devices.portStatus');
           if (z === 'receive') askPause();
           if (z === 'version') setDialog('help.about');
@@ -1231,7 +1270,12 @@ function App() {
           onCancel={() => setLogoutConfirm(false)}
           onOk={() => {
             setLogoutConfirm(false);
-            void ConnectorService.Logout().then(() => refresh()).catch(() => undefined);
+            void ConnectorService.Logout()
+              .then(() => {
+                clearShiftWorkRefs();
+                refresh();
+              })
+              .catch(() => undefined);
           }}
           okLabel={tr('logoutConfirmOk' as MsgKey)}
         >
@@ -1265,14 +1309,30 @@ function App() {
         onApply={() => void saveSettingsNow()}
       >
         <div className="dialog-section-tabs" role="tablist">
-          {sectionTabBtn(programTab === 'lang', tr('settings.tab.lang' as MsgKey), () => setProgramTab('lang'))}
+          {sectionTabBtn(programTab === 'general', tr('settings.tab.general' as MsgKey), () => setProgramTab('general'))}
           {sectionTabBtn(programTab === 'tz', tr('settings.tab.tz' as MsgKey), () => setProgramTab('tz'))}
           {sectionTabBtn(programTab === 'pin', tr('settings.tab.pin' as MsgKey), () => setProgramTab('pin'))}
           {sectionTabBtn(programTab === 'idRule', tr('settings.tab.idRule' as MsgKey), () => setProgramTab('idRule'))}
         </div>
-        {programTab === 'lang' ? (
+        {programTab === 'general' ? (
           <>
-            <p className="muted">{tr('menu.view.language' as MsgKey)}: {tr(`menu.lang.${lang}` as MsgKey)} — Görünüş → Dil</p>
+            <SettingsLabeled label={tr('menu.view.language' as MsgKey)}>
+              <select
+                value={lang}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  if (v === 'az' || v === 'ru' || v === 'en') {
+                    setLang(v);
+                    void ConnectorService.SetLanguage(v);
+                    if (settings) setSettings({ ...settings, language: v });
+                  }
+                }}
+              >
+                <option value="az">{tr('menu.lang.az' as MsgKey)}</option>
+                <option value="ru">{tr('menu.lang.ru' as MsgKey)}</option>
+                <option value="en">{tr('menu.lang.en' as MsgKey)}</option>
+              </select>
+            </SettingsLabeled>
             <SettingsLabeled label={tr('autostart')}>
               <Checkbox
                 checked={!!settings?.autostart}
@@ -1335,48 +1395,58 @@ function App() {
                 onChange={(e) => setPinForm({ ...pinForm, open: 'change', repeat: e.target.value.replace(/\D/g, '').slice(0, 8) })}
               />
             </label>
-            <div className="row">
-              <Button
-                type="button"
-                variant="primary"
-                onClick={async () => {
-                  const res = await ConnectorService.ChangeServicePIN(pinForm.current, pinForm.next, pinForm.repeat);
-                  if (res?.ok) {
-                    setPinForm({ open: false, current: '', next: '', repeat: '' });
-                    setMsg(tr('save'));
-                    await refresh();
-                  } else {
-                    setMsg(pinMsg(res?.code));
-                  }
-                }}
-              >
-                {tr('save')}
-              </Button>
-            </div>
           </>
         ) : null}
         {programTab === 'idRule' ? (
           <>
-            <label>{tr('patientId')}
+            <SettingsLabeled label={tr('settings.idDigits' as MsgKey)}>
+              <div className="row">
+                <Button
+                  type="button"
+                  onClick={() =>
+                    settings &&
+                    setSettings({
+                      ...settings,
+                      idRule: { ...settings.idRule, digits: Math.max(4, (settings.idRule?.digits ?? 6) - 1) },
+                    })
+                  }
+                >
+                  −
+                </Button>
+                <span>{settings?.idRule?.digits ?? 6}</span>
+                <Button
+                  type="button"
+                  onClick={() =>
+                    settings &&
+                    setSettings({
+                      ...settings,
+                      idRule: { ...settings.idRule, digits: Math.min(12, (settings.idRule?.digits ?? 6) + 1) },
+                    })
+                  }
+                >
+                  +
+                </Button>
+              </div>
+            </SettingsLabeled>
+            <SettingsLabeled label={tr('settings.idSample' as MsgKey)}>
               <input
-                type="number"
-                min={4}
-                max={12}
-                value={String(settings?.idRule?.digits ?? 6)}
-                onChange={(e) =>
-                  settings &&
-                  setSettings({
-                    ...settings,
-                    idRule: { ...settings.idRule, digits: Number(e.target.value) || 6 },
-                  })
-                }
+                value={idTrial.raw}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  const p = patientIdPreview(raw);
+                  setIdTrial({
+                    raw,
+                    canon: p?.canon || '',
+                    status: p?.status || '',
+                    display: p?.display || '',
+                  });
+                }}
               />
-            </label>
-            {idTrial.raw || idTrial.display ? (
-              <p className="muted">{idTrial.display || idTrial.canon || idTrial.raw}</p>
-            ) : (
-              <p className="muted">P-######</p>
-            )}
+            </SettingsLabeled>
+            <p className="muted">
+              {tr('settings.idReadable' as MsgKey)}: {idTrial.display || 'P-######'} ({tr('idCanon')}:{' '}
+              {idTrial.canon || '—'})
+            </p>
           </>
         ) : null}
       </DialogFrame>
@@ -1437,10 +1507,10 @@ function App() {
             <ul className="device-dialog-list">
               {(devices || []).map((d: any) => (
                 <li key={d.name || d.device}>
-                  <span className={'dot ' + (d.status === 'error' || d.lastError ? 'red' : d.status === 'paused' ? 'yellow' : 'green')} />
+                  <span className={`dot ${listenerDotClass(listenerVisualState(d))}`} />
                   {humanDeviceLabel(d.device || d.driver || d.name)} · {d.name}
                   {d.addr ? ' · ' + d.addr : ''}
-                  {' · ' + (d.status || '—')}
+                  {' · ' + deviceStatusLabel(d)}
                   {d.lastPacketAt ? ' · ' + fmtLocal(d.lastPacketAt, tz) : ''}
                   {d.lastError ? ' · ' + d.lastError : ''}
                 </li>
@@ -1449,58 +1519,53 @@ function App() {
           )
         ) : null}
         {connectionTab === 'sendMode' ? (
-          (captureCfg?.listeners || []).length === 0 ? (
-            <p className="muted">—</p>
-          ) : (
-            <ul className="device-dialog-list">
-              {(captureCfg?.listeners || []).map((l: any) => {
-                const serverRaw = String(l.serverSendMode || '');
-                const localRaw = String(l.localSendMode || '');
-                const serverMode = serverRaw ? normalizeSendMode(serverRaw) : null;
-                const eff = effectiveSendMode(serverRaw, localRaw);
-                const allowed = allowedLocalModes(serverRaw, !!service);
-                const selectValue: SendModeCode = localRaw ? normalizeSendMode(localRaw) : eff;
-                const selectOpts = allowed.includes(selectValue) ? allowed : ([selectValue, ...allowed] as SendModeCode[]);
-                const labelFor = (m: SendModeCode) =>
-                  m === 'AUTO_SEND'
-                    ? tr('sendModeAuto')
-                    : m === 'CAPTURE_ONLY'
-                      ? tr('sendModeCaptureOnly')
-                      : tr('sendModeConfirm' as MsgKey);
-                const mismatch = sendModesMismatch(serverRaw, localRaw);
-                return (
-                  <li key={l.name}>
-                    <div>{humanDeviceLabel(l.device || l.driver || l.name)} · {l.name}</div>
-                    <div className="muted">
-                      {tr('sendModeServer' as MsgKey)}:{' '}
-                      {serverMode ? labelFor(serverMode) + ' ' + tr('sendModeFromServer') : '—'}
-                      {' · '}
-                      {tr('sendModeEffective' as MsgKey)}: {labelFor(eff)}
-                    </div>
-                    {mismatch ? (
-                      <div style={{ color: 'var(--era-warn)' }}>
-                        {tr('sendModeMismatchWarn' as MsgKey).replace('{server}', labelFor(serverMode!))}
-                      </div>
-                    ) : null}
-                    <select
-                      disabled={!service || selectOpts.length === 0}
-                      value={selectValue}
-                      onChange={(e) => {
-                        void ConnectorService.SetLocalSendMode(l.name, e.target.value).then((res: any) => {
-                          if (res && res.ok === false) setMsg(tr('sendModeServerReject' as MsgKey));
-                          void refresh();
-                        });
-                      }}
-                    >
-                      {selectOpts.map((m) => (
-                        <option key={m} value={m}>{labelFor(m)}</option>
-                      ))}
-                    </select>
-                  </li>
-                );
-              })}
-            </ul>
-          )
+          <>
+            <p className="muted">{tr('sendPolicy.readOnly' as MsgKey)}</p>
+            <table className="data-table fixed-cols">
+              <thead>
+                <tr>
+                  <th>{tr('col_device')}</th>
+                  <th>{tr('sendPolicy.colPolicy' as MsgKey)}</th>
+                  <th>{tr('sendPolicy.colSource' as MsgKey)}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(sendPolicy?.devices || []).length === 0 ? (
+                  <tr>
+                    <td colSpan={3}>
+                      {sendPolicyError
+                        ? tr('sendPolicy.unknownDetail' as MsgKey)
+                        : tr('sendPolicy.noDevices' as MsgKey)}
+                    </td>
+                  </tr>
+                ) : (
+                  (sendPolicy?.devices || []).map((d) => (
+                    <tr key={d.lisDeviceId || d.name}>
+                      <td>{d.name || '—'}</td>
+                      <td>
+                        {d.mode === 'AUTO' ? tr('sendPolicy.auto' as MsgKey) : tr('sendPolicy.manual' as MsgKey)}
+                      </td>
+                      <td>{d.source ? tr(`sendPolicy.source.${d.source}` as MsgKey) : '—'}</td>
+                    </tr>
+                  ))
+                )}
+                {(captureCfg?.listeners || []).map((l: any) => {
+                  const serverRaw = String(l.serverSendMode || '');
+                  if (!serverRaw || (sendPolicy?.devices || []).length) return null;
+                  const eff = effectiveSendMode(serverRaw);
+                  return (
+                    <tr key={l.name}>
+                      <td>{humanDeviceLabel(l.device || l.driver || l.name)}</td>
+                      <td>
+                        {eff === 'AUTO_SEND' ? tr('sendPolicy.auto' as MsgKey) : tr('sendPolicy.manual' as MsgKey)}
+                      </td>
+                      <td>{tr('sendPolicy.source.device' as MsgKey)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </>
         ) : null}
       </DialogFrame>
       <DialogFrame
@@ -1772,67 +1837,12 @@ function App() {
         onOk={() => setDialog(null)}
         okLabel={tr('dlg.close' as MsgKey)}
       >
-        {!service ? <p className="muted">{tr('menu.disabled.techMode' as MsgKey)}</p> : null}
-        {(captureCfg?.listeners || []).length === 0 ? (
-          <p className="muted">—</p>
-        ) : (
-          <ul className="device-dialog-list">
-            {(captureCfg?.listeners || []).map((l: any) => {
-              const serverRaw = String(l.serverSendMode || '');
-              const localRaw = String(l.localSendMode || '');
-              const serverMode = serverRaw ? normalizeSendMode(serverRaw) : null;
-              const eff = effectiveSendMode(serverRaw, localRaw);
-              const allowed = allowedLocalModes(serverRaw, !!service);
-              const selectValue: SendModeCode = localRaw
-                ? normalizeSendMode(localRaw)
-                : eff;
-              const selectOpts = allowed.includes(selectValue) ? allowed : ([selectValue, ...allowed] as SendModeCode[]);
-              const labelFor = (m: SendModeCode) =>
-                m === 'AUTO_SEND'
-                  ? tr('sendModeAuto')
-                  : m === 'CAPTURE_ONLY'
-                    ? tr('sendModeCaptureOnly')
-                    : tr('sendModeConfirm' as MsgKey);
-              const mismatch = sendModesMismatch(serverRaw, localRaw);
-              return (
-                <li key={l.name}>
-                  <div>
-                    {humanDeviceLabel(l.device || l.driver || l.name)} · {l.name}
-                  </div>
-                  <div className="muted">
-                    {tr('sendModeServer' as MsgKey)}:{' '}
-                    {serverMode ? labelFor(serverMode) + ' ' + tr('sendModeFromServer') : '—'}
-                    {' · '}
-                    {tr('sendModeEffective' as MsgKey)}: {labelFor(eff)}
-                  </div>
-                  {mismatch ? (
-                    <div style={{ color: 'var(--era-warn)' }}>
-                      {tr('sendModeMismatchWarn' as MsgKey).replace('{server}', labelFor(serverMode!))}
-                    </div>
-                  ) : null}
-                  <select
-                    disabled={!service || selectOpts.length === 0}
-                    value={selectValue}
-                    onChange={(e) => {
-                      void ConnectorService.SetLocalSendMode(l.name, e.target.value).then((res: any) => {
-                        if (res && res.ok === false) {
-                          setMsg(tr('sendModeServerReject' as MsgKey));
-                        }
-                        void refresh();
-                      });
-                    }}
-                  >
-                    {selectOpts.map((m) => (
-                      <option key={m} value={m}>
-                        {labelFor(m)}
-                      </option>
-                    ))}
-                  </select>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        <p className="muted">{tr('sendPolicy.readOnly' as MsgKey)}</p>
+        <p>
+          <Button type="button" onClick={() => { setConnectionTab('sendMode'); setDialog('settings.connection'); }}>
+            {tr('sendPolicy.bar' as MsgKey)}
+          </Button>
+        </p>
       </DialogFrame>
       <DialogFrame
         tr={tr}
@@ -2068,7 +2078,7 @@ function App() {
         .panel-row:hover td{background:var(--era-closed-hover)!important;}
         .muted{color:var(--era-muted);font-size:12px;}
         .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;}
-        .dot.red{background:var(--era-dot-red);} .dot.yellow{background:var(--era-dot-yellow);} .dot.green{background:var(--era-dot-green);}
+        .dot.red{background:var(--era-dot-red);} .dot.yellow{background:var(--era-dot-yellow);} .dot.green{background:var(--era-dot-green);} .dot.gray{background:var(--era-muted,#888);}
         .tag{display:inline-block;margin-left:6px;background:#fee2e2;border-radius:6px;padding:0 6px;font-size:11px;}
         .pager{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--era-bg);padding-top:8px;margin-top:8px;}
         .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;}

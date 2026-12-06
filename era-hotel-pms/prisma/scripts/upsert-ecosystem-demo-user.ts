@@ -3,6 +3,8 @@
  * Requires ERA_SATELLITE_ORGANIZATION_ID (demo-org forbidden). Manual only — not entrypoint.
  *
  * Run from satellite root: npx tsx prisma/scripts/upsert-ecosystem-demo-user.ts
+ *   [--reset-password] [--i-know-this-resets-prod]
+ * Existing users: passwordHash preserved unless --reset-password.
  */
 import { createRequire } from "node:module";
 
@@ -10,21 +12,32 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { Prisma, PrismaClient } = require("@prisma/client") as typeof import("@prisma/client");
 const {
+  ecosystemDemoPassword,
   hashPassword,
+  isProductionRuntime,
   platformSuperAdminEmails,
-  platformSuperAdminBootstrapPassword,
 } = require("@era/satellite-kit") as typeof import("@era/satellite-kit");
 const { createSatelliteTenantExtension } = require("@era/satellite-kit/tenancy") as typeof import("@era/satellite-kit/tenancy");
 
 const { ROLE_CODES } = require("../../src/lib/auth/permissions") as typeof import("../../src/lib/auth/permissions");
 const { ensureHotelAdminRole } = require("../../src/lib/auth/ensure-system-hotel-roles") as typeof import("../../src/lib/auth/ensure-system-hotel-roles");
 
-const password =
-  process.env.ECOSYSTEM_DEMO_PASSWORD?.trim() ||
-  platformSuperAdminBootstrapPassword();
 const fullName = process.env.ECOSYSTEM_DEMO_FULL_NAME ?? "Platform Super Admin";
 const adminRoleCode =
   process.env.ECOSYSTEM_DEMO_ADMIN_ROLE?.trim() || ROLE_CODES.HOTEL_ADMIN;
+
+function wantResetPassword(argv: readonly string[] = process.argv): boolean {
+  if (!argv.includes("--reset-password")) return false;
+  if (
+    isProductionRuntime() &&
+    !argv.includes("--i-know-this-resets-prod")
+  ) {
+    throw new Error(
+      "In production, --reset-password also requires --i-know-this-resets-prod",
+    );
+  }
+  return true;
+}
 
 function requireSeedOrgId(): string {
   const id =
@@ -55,7 +68,7 @@ const prisma = new PrismaClient().$extends(
 async function main() {
   const organizationId = requireSeedOrgId();
   process.env.ERA_SATELLITE_ORGANIZATION_ID = organizationId;
-  const hash = await hashPassword(password);
+  const resetPassword = wantResetPassword();
   const adminRole =
     adminRoleCode === ROLE_CODES.HOTEL_ADMIN
       ? await ensureHotelAdminRole(prisma, organizationId)
@@ -69,29 +82,45 @@ async function main() {
           return role;
         })();
 
+  let hash: string | null = null;
+  async function ensureHash(): Promise<string> {
+    if (!hash) hash = await hashPassword(ecosystemDemoPassword());
+    return hash;
+  }
+
   for (const login of resolveLogins()) {
-    await prisma.user.upsert({
+    const existing = await prisma.user.findUnique({
       where: { organizationId_login: { organizationId, login } },
-      create: {
-        organizationId,
-        login,
-        email: login,
-        fullName,
-        passwordHash: hash,
-        roleId: adminRole.id,
-        status: "ACTIVE",
-        isCrossSystem: true,
-      },
-      update: {
-        email: login,
-        fullName,
-        passwordHash: hash,
-        roleId: adminRole.id,
-        status: "ACTIVE",
-        isCrossSystem: true,
-      },
     });
-    console.info(`[demo-user] upserted ${login} → ${adminRoleCode}`);
+    if (existing) {
+      await prisma.user.update({
+        where: { id: existing.id },
+        data: {
+          email: login,
+          fullName,
+          roleId: adminRole.id,
+          status: "ACTIVE",
+          isCrossSystem: true,
+          ...(resetPassword ? { passwordHash: await ensureHash() } : {}),
+        },
+      });
+    } else {
+      await prisma.user.create({
+        data: {
+          organizationId,
+          login,
+          email: login,
+          fullName,
+          passwordHash: await ensureHash(),
+          roleId: adminRole.id,
+          status: "ACTIVE",
+          isCrossSystem: true,
+        },
+      });
+    }
+    console.info(
+      `[demo-user] upserted ${login} → ${adminRoleCode}${resetPassword ? " (password reset)" : ""}`,
+    );
   }
 }
 

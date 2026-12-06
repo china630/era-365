@@ -94,9 +94,9 @@ Prerequisite: `shirinov.chingiz@gmail.com` / bootstrap password, `CLINIC_ADMIN`.
 
 ## Workforce local login (CLI-WF-01 / CLI-WF-PWD-01)
 
-1. CP Workforce grant or Reprovision for a clinic binding → clinic `/login` with `emp-{staffCode}` and PIN **`0000`**.
+1. CP Workforce grant or Reprovision for a clinic binding → clinic `/login` with `emp-{staffCode}` and the staff PIN set by the administrator (use Generate PIN).
 2. **SHARED pool:** enter the 6-digit **ERA ID** (`orgNo`) on `/login` (field or `?org=104221`). Copy from Control Plane → Super-admin → Organizations or Workforce → Login & access. Do **not** paste the UUID.
-3. After sign-in: profile menu → **Change password** (`/account/password`). Current = `0000`, new password ≥ 8 characters. Re-login with the new password.
+3. After sign-in: profile menu → **Change password** (`/account/password`). Current = the staff PIN from hire/reprovision; new password ≥ 8 characters. Re-login with the new password.
 4. SSO owner accounts have no local password (the form returns 403).
 
 ## Sanatorium clinical day

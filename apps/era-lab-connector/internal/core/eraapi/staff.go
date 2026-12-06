@@ -354,11 +354,14 @@ func (c *StaffClient) GetPatientBoard(ctx context.Context, refCode string) (json
 }
 
 // ListPatientsBoard returns the patient index for a calendar day (Asia/Baku YYYY-MM-DD).
-func (c *StaffClient) ListPatientsBoard(ctx context.Context, dateYmd string) (json.RawMessage, error) {
+func (c *StaffClient) ListPatientsBoard(ctx context.Context, dateYmd string, includeOpen bool) (json.RawMessage, error) {
 	var raw json.RawMessage
 	q := url.Values{}
 	if strings.TrimSpace(dateYmd) != "" {
 		q.Set("date", strings.TrimSpace(dateYmd))
+	}
+	if includeOpen {
+		q.Set("includeOpen", "1")
 	}
 	path := "/api/lis/patients/board"
 	if enc := q.Encode(); enc != "" {

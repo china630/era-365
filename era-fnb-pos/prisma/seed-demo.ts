@@ -8,10 +8,12 @@
  *   or CONTROL_PLANE_SERVICE_TOKEN + orch URL to resolve orgNo 100000.
  */
 import { Prisma, PrismaClient } from "@prisma/client";
-import { ERA_LAB_DEMO } from "@era/contracts";
+import { ERA_LAB_DEMO } from "@era/contracts/lab-demo";
+import { resolveLabDemoCredentials } from "@era/contracts/lab-demo-server";
 import {
   enterSatelliteTenant,
   hashPassword,
+  isProductionRuntime,
   isSentinelOrganizationId,
 } from "@era/satellite-kit";
 import {
@@ -84,28 +86,50 @@ async function main() {
     where: { code: "FB_MANAGER" },
   });
 
-  const ownerHash = await hashPassword(ERA_LAB_DEMO.ownerPassword);
-  await prisma.user.upsert({
+  const labCreds = resolveLabDemoCredentials();
+  const resetPassword =
+    process.argv.includes("--reset-password") &&
+    (!isProductionRuntime() ||
+      process.argv.includes("--i-know-this-resets-prod"));
+  if (
+    process.argv.includes("--reset-password") &&
+    isProductionRuntime() &&
+    !process.argv.includes("--i-know-this-resets-prod")
+  ) {
+    throw new Error(
+      "In production, --reset-password also requires --i-know-this-resets-prod",
+    );
+  }
+  const ownerHash = await hashPassword(labCreds.ownerPassword);
+  const existingOwner = await prisma.user.findUnique({
     where: {
       organizationId_login: {
         organizationId,
         login: ERA_LAB_DEMO.ownerLogin,
       },
     },
-    update: {
-      passwordHash: ownerHash,
-      email: ERA_LAB_DEMO.ownerEmail,
-      roleId: managerRole.id,
-      fullName: "ERA Lab Owner",
-    },
-    create: {
-      login: ERA_LAB_DEMO.ownerLogin,
-      email: ERA_LAB_DEMO.ownerEmail,
-      fullName: "ERA Lab Owner",
-      passwordHash: ownerHash,
-      roleId: managerRole.id,
-    },
   });
+  if (existingOwner) {
+    await prisma.user.update({
+      where: { id: existingOwner.id },
+      data: {
+        email: ERA_LAB_DEMO.ownerEmail,
+        roleId: managerRole.id,
+        fullName: "ERA Lab Owner",
+        ...(resetPassword ? { passwordHash: ownerHash } : {}),
+      },
+    });
+  } else {
+    await prisma.user.create({
+      data: {
+        login: ERA_LAB_DEMO.ownerLogin,
+        email: ERA_LAB_DEMO.ownerEmail,
+        fullName: "ERA Lab Owner",
+        passwordHash: ownerHash,
+        roleId: managerRole.id,
+      },
+    });
+  }
 
   await prisma.fnbOrgProfile.upsert({
     where: { organizationId },
@@ -183,7 +207,9 @@ async function main() {
       organizationId_staffCode: { organizationId, staffCode: "CASHIER-01" },
     },
     update: {
-      pinHash: hashStaffPin(ERA_LAB_DEMO.cashierPin),
+      ...(resetPassword
+        ? { pinHash: await hashStaffPin(labCreds.cashierPin) }
+        : {}),
       pinRole: "CASHIER",
       outletId: outlet.id,
       active: true,
@@ -192,7 +218,7 @@ async function main() {
     create: {
       staffCode: "CASHIER-01",
       fullName: "Lab Cashier",
-      pinHash: hashStaffPin(ERA_LAB_DEMO.cashierPin),
+      pinHash: await hashStaffPin(labCreds.cashierPin),
       pinRole: "CASHIER",
       outletId: outlet.id,
       active: true,
@@ -204,7 +230,9 @@ async function main() {
       organizationId_staffCode: { organizationId, staffCode: "WAITER-01" },
     },
     update: {
-      pinHash: hashStaffPin(ERA_LAB_DEMO.waiterPin),
+      ...(resetPassword
+        ? { pinHash: await hashStaffPin(labCreds.waiterPin) }
+        : {}),
       pinRole: "WAITER",
       outletId: outlet.id,
       active: true,
@@ -213,7 +241,7 @@ async function main() {
     create: {
       staffCode: "WAITER-01",
       fullName: "Lab Waiter",
-      pinHash: hashStaffPin(ERA_LAB_DEMO.waiterPin),
+      pinHash: await hashStaffPin(labCreds.waiterPin),
       pinRole: "WAITER",
       outletId: outlet.id,
       active: true,
@@ -261,7 +289,7 @@ async function main() {
   }
 
   console.log(
-    `era-fnb-pos lab kafe OK org=${organizationId} login=${ERA_LAB_DEMO.ownerLogin} orgNo=${ERA_LAB_DEMO.publicOrgNumber} PIN cashier=${ERA_LAB_DEMO.cashierPin} waiter=${ERA_LAB_DEMO.waiterPin}`,
+    `era-fnb-pos lab kafe OK org=${organizationId} login=${ERA_LAB_DEMO.ownerLogin} orgNo=${ERA_LAB_DEMO.publicOrgNumber} (PINs in tmp/era-local-credentials.md)`,
   );
 }
 

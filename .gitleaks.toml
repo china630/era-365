@@ -1,0 +1,56 @@
+# ERA gitleaks config.
+#
+# Exact known secret values (default management password, staff PINs, lab demo
+# creds, env-example fingerprints, compose defaults, etc.) are caught by
+# scripts/check-no-known-secrets.mjs (fingerprints / local known-values), NOT by
+# gitleaks. Do not put secret values in this file — rules are class patterns only.
+#
+# Go RE2 (gitleaks) has no lookahead, so placeholder exclusions are allowlist regexes,
+# not (?!…) inside rules. Verify with: gitleaks detect --no-git --config .gitleaks.toml
+
+title = "ERA ecosystem"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Build artifacts, locks, generated code, i18n catalogs, VOEN/tax fixtures"
+paths = [
+  '''(?i)node_modules''',
+  '''(?i)npm-cache''',
+  '''(?i)package-lock\.json$''',
+  '''(?i)\.next(/|$)''',
+  '''(?i)(^|/)dist(/|$)''',
+  '''(?i)(^|/)build(/|$)''',
+  '''(?i)coverage(/|$)''',
+  '''(?i)playwright-report(/|$)''',
+  '''(?i)test-results(/|$)''',
+  '''(?i)(^|/)generated(/|$)''',
+  '''(?i)i18n-default-catalog-data\.json$''',
+  '''(?i)/messages/(az|en|ru)\.json$''',
+  '''(?i)data/government-procurement/.*voen.*\.json$''',
+  '''(?i)data/legal-entities/''',
+  '''(?i)\.gitleaks\.toml$''',
+  # Public / non-secret content that trips generic-api-key (reviewed false positives)
+  '''(?i)(^|/)__fixtures__/''',
+  '''(?i)era-finance-core/apps/extension/wxt\.config\.ts$''',
+  '''(?i)era-hotel-pms/\.env\.example$''',
+  '''(?i)docs/(acceptance/Hotel-Implementation-Matrix|SMOKE_ALL_SERVICES)\.md$''',
+  '''(?i)era-hotel-pms/doc/ELEKTRAWEB-LIVE-BRIDGE\.md$''',
+  '''(?i)era-fnb-pos/doc/09-wireflow-ticket-to-folio\.md$''',
+  '''(?i)apps/era-lab-connector/(docs-ref|scripts|profiles|internal/core/profile)/''',
+  '''(?i)era-clinic/prisma/seed-data/lis-profile-templates/''',
+]
+# Line-level exclusions: identifiers/alphabets/dummy CI values that look like keys but are not secrets.
+regexTarget = "line"
+regexes = [
+  '''(?i)templateKey|idempotency-?key|ACCESS_CODE_ALPHABET''',
+  '''secrets-scan:allow''',
+  '''(?i)(secret|key)\w*\s*[:=]\s*["']?(ci-dummy|ci-only-|replace)''',
+]
+
+[[rules]]
+id = "era-private-key-pem"
+description = "PEM private key header in tracked content"
+regex = '''-----BEGIN [A-Z ]*PRIVATE KEY-----'''
+keywords = ["PRIVATE KEY"]

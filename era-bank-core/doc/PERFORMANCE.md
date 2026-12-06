@@ -7,7 +7,7 @@ Dev hardware target from Sprint 5 gate: **500 postings in 60 seconds**, zero bal
 ```bash
 cd era-bank-core
 ERA_BANK_CORE_URL=http://127.0.0.1:4300 \
-BANK_CORE_SERVICE_TOKEN=dev-bank-core-service-token \
+BANK_CORE_SERVICE_TOKEN=CHANGE_ME_generate_with_openssl_rand_hex_32 \
 node tools/load/posting-benchmark.mjs
 ```
 

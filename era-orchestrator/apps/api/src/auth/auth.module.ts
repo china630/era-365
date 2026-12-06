@@ -4,9 +4,13 @@ import { JwtModule } from "@nestjs/jwt";
 import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
 import { MdmModule } from "../mdm/mdm.module";
 import { PrismaModule } from "../prisma/prisma.module";
+import { resolveJwtSecret } from "../security/jwt-secret.util";
 import { ReferralsModule } from "../referrals/referrals.module";
 import { SubscriptionTrialModule } from "../subscription/subscription-trial.module";
 import { AuthController } from "./auth.controller";
+import { AuthRateLimitGuard } from "./auth-rate-limit.guard";
+import { AuthRateLimitInterceptor } from "./auth-rate-limit.interceptor";
+import { AuthRateLimitService } from "./auth-rate-limit.service";
 import { AuthService } from "./auth.service";
 import { HandoffTicketStore } from "./handoff-ticket.store";
 import { WellKnownController } from "./well-known.controller";
@@ -21,16 +25,28 @@ import { WellKnownController } from "./well-known.controller";
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: (config: ConfigService) => ({
-        secret:
-          config.get<string>("ERA_JWT_SECRET") ??
-          "dev-era-jwt-secret-change-me",
+        secret: resolveJwtSecret(config, "dev-era-jwt-secret-local-only"),
         signOptions: { algorithm: "HS256" },
       }),
       inject: [ConfigService],
     }),
   ],
   controllers: [AuthController, WellKnownController],
-  providers: [AuthService, HandoffTicketStore, JwtAuthGuard],
-  exports: [AuthService, JwtModule, JwtAuthGuard],
+  providers: [
+    AuthService,
+    HandoffTicketStore,
+    JwtAuthGuard,
+    AuthRateLimitService,
+    AuthRateLimitGuard,
+    AuthRateLimitInterceptor,
+  ],
+  exports: [
+    AuthService,
+    JwtModule,
+    JwtAuthGuard,
+    AuthRateLimitService,
+    AuthRateLimitGuard,
+    AuthRateLimitInterceptor,
+  ],
 })
 export class AuthModule {}

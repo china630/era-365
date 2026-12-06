@@ -4,9 +4,11 @@ import {
   satelliteStaffDeactivatedSchema,
   satelliteStaffProvisionedSchema,
 } from "@era/contracts";
-import { hashPassword } from "@era/satellite-kit";
+import {
+  resolveStaffSecret,
+  StaffPinRequiredError,
+} from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
-import { hashStaffPin } from "@/lib/labor-pin";
 import { requestOrganizationId } from "@/lib/request-organization";
 import {
   ensureSystemFnbRoles,
@@ -76,12 +78,24 @@ export async function handleStaffProvisionEvent(event: unknown) {
     const pinRole = isSystemFnbRoleCode(role.code)
       ? roleCodeToPinRole(role.code)
       : role.code;
-    const pin = p.pin ?? "000000";
     const login = p.login ?? `emp-${p.staffCode.toLowerCase()}`;
     const cpEmploymentId = p.cpEmploymentId;
-    const pinHash = hashStaffPin(pin);
-    const passwordHash = await hashPassword(pin);
     const globalPersonId = parsed.globalPersonId ?? null;
+
+    const resolved = await resolveUserForLogin({
+      cpEmploymentId,
+      login,
+      organizationId,
+    });
+
+    let passwordHash: string | undefined;
+    try {
+      ({ passwordHash } = await resolveStaffSecret(p));
+    } catch (err) {
+      if (!(err instanceof StaffPinRequiredError) || resolved.mode === "create") {
+        throw err;
+      }
+    }
 
     const rosterByCp = await prisma.staffRoster.findFirst({
       where: { cpEmploymentId },
@@ -91,9 +105,10 @@ export async function handleStaffProvisionEvent(event: unknown) {
       (await prisma.staffRoster.findFirst({
         where: { staffCode: p.staffCode, organizationId },
       }));
+
     const rosterPatch = {
       fullName: p.fullName,
-      pinHash,
+      ...(passwordHash ? { pinHash: passwordHash } : {}),
       pinRole,
       globalPersonId,
       cpEmploymentId,
@@ -106,20 +121,24 @@ export async function handleStaffProvisionEvent(event: unknown) {
         data: rosterPatch,
       });
     } else {
+      if (!passwordHash) throw new StaffPinRequiredError();
       await prisma.staffRoster.create({
         data: {
           organizationId,
           staffCode: p.staffCode,
-          ...rosterPatch,
+          fullName: p.fullName,
+          pinHash: passwordHash,
+          pinRole,
+          globalPersonId,
+          cpEmploymentId,
+          active: true,
+          ...(p.financeEmployeeId
+            ? { financeEmployeeId: p.financeEmployeeId }
+            : {}),
         },
       });
     }
 
-    const resolved = await resolveUserForLogin({
-      cpEmploymentId,
-      login,
-      organizationId,
-    });
     if (resolved.mode === "update" && resolved.existing) {
       await prisma.user.update({
         where: { id: resolved.existing.id },
@@ -128,7 +147,7 @@ export async function handleStaffProvisionEvent(event: unknown) {
           fullName: p.fullName,
           globalPersonId,
           cpEmploymentId,
-          passwordHash,
+          ...(passwordHash ? { passwordHash } : {}),
           status: "ACTIVE",
           roleId: role.id,
         },
@@ -136,6 +155,7 @@ export async function handleStaffProvisionEvent(event: unknown) {
       return { satelliteUserId: resolved.existing.id };
     }
 
+    if (!passwordHash) throw new StaffPinRequiredError();
     const user = await prisma.user.create({
       data: {
         organizationId,

@@ -5,6 +5,8 @@
 **Not the same as** [`Clinic-Implementation-Matrix.md`](./Clinic-Implementation-Matrix.md) (= Scaffold BE / AC only).  
 **Not** [`READINESS_MATRIX.md`](../READINESS_MATRIX.md) (engineering API/DELIVERY %).
 
+**Closeout (2026-12-06 CLI-23 resolve throttle enforced):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Throttle is an API guard, not a new show screen. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-06 CLI-23 LIS v0.4.5 second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Path picker/dirty + About/Audit/Port/event-log + toolbar — **do not** lift Demo/Pilot/sell; CLI-23 stays API/SCREEN not SHOW (`UAT-APP-V0.4.5.md` field open; live Mindray value proof open). Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image + agent rebuild together. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-06 CLI-23 LIS v0.4.5 UI polish):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Agent `0.4.5` shell/settings/tabs/quit + clinic board M5/M8 — **do not** lift Demo/Pilot/sell; CLI-23 stays API/SCREEN not SHOW (`UAT-APP-V0.4.5.md` field open). Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image + agent rebuild. `era-readiness-matrix` N/A.
@@ -264,7 +266,7 @@
 
 **Closeout (2026-11-16 infect paid auto block charge):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-12 stays SHIPPED. Charge fix for CHECKIN `LAB_INFECT` → priced `LAB-BIOCHEM-INFECT` does not lift Demo or Pilot. `clinic.yaml` untouched. Needs clinic image (droplet overlay until then).
 
-**Closeout (2026-11-13 nurse tablet UI/PIN):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup unchanged. Card/header polish and PIN `0000` / `versionCode` 4 do not lift Demo or Pilot. `clinic.yaml` untouched.
+**Closeout (2026-11-13 nurse tablet UI/PIN):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup unchanged. Card/header polish and admin-set service PIN / `versionCode` 4 do not lift Demo or Pilot. `clinic.yaml` untouched.
 
 **Closeout (2026-11-13 nurse tablet kiosk/OTA):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup stays worst-of layers (UI/Demo 🟡, Pilot open). HyperOS kiosk harden and published `versionCode` 3 do not lift Demo or Pilot. CLI-26 web `/nurse` stays SHIPPED. `clinic.yaml` untouched.
 

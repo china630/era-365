@@ -2,7 +2,12 @@
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { z } from "zod";
-import { createPinClockEvent, findStaffRosterByStaffCode, pinMatches } from "@/lib/labor-pin";
+import {
+  createPinClockEvent,
+  findStaffRosterByStaffCode,
+  pinMatches,
+  upgradeStaffPinHash,
+} from "@/lib/labor-pin";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const bodySchema = z.object({
@@ -27,7 +32,11 @@ export class LaborClockController {
     const body = bodySchema.parse(httpReq.body);
     const staff = await findStaffRosterByStaffCode(body.staffCode);
     if (!staff || !staff.active) return sendJson(httpRes, { error: "Staff not found" }, 404);
-    if (!pinMatches(staff.pinHash, body.pin)) return sendJson(httpRes, { error: "Invalid PIN" }, 401);
+    const match = await pinMatches(staff.pinHash, body.pin);
+    if (!match.ok) return sendJson(httpRes, { error: "Invalid PIN" }, 401);
+    if (match.upgradedHash) {
+      await upgradeStaffPinHash(staff.id, match.upgradedHash);
+    }
     const event = await createPinClockEvent({
       staffCode: body.staffCode,
       eventType: body.eventType,

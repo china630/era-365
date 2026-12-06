@@ -200,10 +200,10 @@ export default nextConfig;
 
   w(
     `${base}/.env.example`,
-    `DATABASE_URL=postgresql://era:era_dev_password@localhost:5432/${s.db}?schema=public
+    `DATABASE_URL=postgresql://era:CHANGE_ME_generate_password_16@localhost:5432/${s.db}?schema=public
 PORT=${s.port}
 ORCHESTRATOR_EVENT_URL=http://127.0.0.1:4000
-SATELLITE_EVENT_SERVICE_TOKEN=dev-satellite-event-token
+SATELLITE_EVENT_SERVICE_TOKEN=CHANGE_ME_generate_with_openssl_rand_hex_32
 # Leave unset so Sync/DB bind wins. Never demo-org.
 # ERA_SATELLITE_ORGANIZATION_ID=
 `,

@@ -19,5 +19,9 @@ module.exports = {
   moduleNameMapper: {
     "^@era/satellite-kit/integration/person-name$":
       "<rootDir>/../../../../packages/satellite-kit/src/integration/person-name.ts",
+    "^@era/satellite-kit$":
+      "<rootDir>/../../../../packages/satellite-kit/dist/auth/staff-pin.js",
+    "^@era/satellite-kit/auth/staff-pin$":
+      "<rootDir>/../../../../packages/satellite-kit/dist/auth/staff-pin.js",
   },
 };

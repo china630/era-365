@@ -1,6 +1,7 @@
 import type { MsgKey } from '../i18n';
 import { ConnectorService } from '../api';
 import { parseBinding } from '../lib/parseBinding';
+import { formatUnmatchedReason, isKnownUnmatchedReason } from '../lib/unmatchedReason';
 import { Button } from '../ui/Button';
 
 type Props = {
@@ -58,14 +59,29 @@ export function QueueScreen({ tr, items, setItems, deletePin, setDeletePin, onRe
             items.map((q) => (
               <tr key={q.id}>
                 <td>
-                  {q.status}
+                  {(() => {
+                    const st = String(q.status || '');
+                    const key = `queue.status.${st}` as MsgKey;
+                    const label = tr(key);
+                    return label !== key ? label : st;
+                  })()}
                   {q.status === 'HELD' ? ` · ${tr('badgeHeld')}` : ''}
                 </td>
                 <td>{q.labOrderId || '—'}</td>
-                <td className="muted">{q.lastError || q.heldReason || ''}</td>
-                <td>
-                  <Button type="button" onClick={() => void ConnectorService.RetryQueue(q.id).then(() => onRefresh())}>
-                    {tr('retryNow')}
+                <td className="muted">
+                  {(() => {
+                    const raw = String(q.lastError || q.heldReason || '');
+                    if (!raw) return '';
+                    return isKnownUnmatchedReason(raw) ? formatUnmatchedReason(raw, undefined, tr) : raw;
+                  })()}
+                </td>
+                <td className="queue-actions">
+                  <Button
+                    type="button"
+                    title={tr('retryNow')}
+                    onClick={() => void ConnectorService.RetryQueue(q.id).then(() => onRefresh())}
+                  >
+                    {tr('queue.retryShort')}
                   </Button>
                   {q.status === 'FAILED_PERMANENT' ? (
                     <Button

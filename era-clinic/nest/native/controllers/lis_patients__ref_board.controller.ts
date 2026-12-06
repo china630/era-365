@@ -25,11 +25,13 @@ export class LisPatientsRefBoardController {
       const q = url.searchParams.get("q") ?? undefined;
       const date = url.searchParams.get("date") ?? undefined;
       const limit = Number(url.searchParams.get("limit") ?? "100");
+      const includeOpen = url.searchParams.get("includeOpen") === "1";
       const items = await listPatientBoardIndex({
         organizationId: session.organizationId,
         q,
         date,
         limit: Number.isFinite(limit) ? limit : 100,
+        includeOpen,
       });
       return { items };
     });

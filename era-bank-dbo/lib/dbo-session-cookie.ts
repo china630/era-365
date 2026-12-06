@@ -14,10 +14,19 @@ export type DboSessionPayload = {
   exp: number;
 };
 
+/** Thin copy of bank-core `isPlaceholderSecret` (CHANGE_ME / change-me, `_`≡`-`). */
+export function isPlaceholderSecret(value: string | undefined | null): boolean {
+  const folded = (value ?? "").trim().toLowerCase().replace(/_/g, "-");
+  return !folded || folded.startsWith("change-me");
+}
+
 function jwtSecret(): string {
   const secret = process.env.BANK_DBO_JWT_SECRET;
   if (!secret || secret.length < 16) {
     throw new Error("BANK_DBO_JWT_SECRET must be at least 16 characters");
+  }
+  if (process.env.NODE_ENV === "production" && isPlaceholderSecret(secret)) {
+    throw new Error("BANK_DBO_JWT_SECRET must not be a placeholder");
   }
   return secret;
 }

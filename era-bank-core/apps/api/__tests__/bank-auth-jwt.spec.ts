@@ -11,7 +11,7 @@ function signHs256(payload: object, secret: string): string {
 }
 
 describe("verifyHs256JwtPayload", () => {
-  const secret = "test-jwt-secret-min-32-chars-xxxxxx";
+  const secret = "test-jwt-secret-min-32-chars-xxxxxx"; // secrets-scan:allow test fixture secret
 
   it("accepts a valid HS256 signature", () => {
     const token = signHs256(
@@ -60,7 +60,7 @@ describe("verifyHs256JwtPayload", () => {
   });
 
   it("never skips HMAC when secret is a known placeholder", () => {
-    const placeholder = "change-me-shared-hs256-secret-min-32-chars";
+    const placeholder = "CHANGE_ME_generate_with_openssl_rand_hex_32";
     const token = signHs256(
       { sub: "user-1", exp: Math.floor(Date.now() / 1000) + 3600 },
       "other-secret-min-32-chars-xxxxxxxx",

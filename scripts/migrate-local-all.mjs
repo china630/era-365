@@ -35,7 +35,7 @@ for (const f of [".env", ".env.local"]) {
 
 const user = process.env.POSTGRES_USER || "era";
 const pass = encodeURIComponent(
-  process.env.POSTGRES_PASSWORD || "era_dev_password",
+  process.env.POSTGRES_PASSWORD || "CHANGE_ME_generate_password_16",
 );
 const host = process.env.POSTGRES_HOST || "127.0.0.1";
 const port = process.env.POSTGRES_PUBLISH_PORT || "5432";

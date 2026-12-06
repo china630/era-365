@@ -24,7 +24,7 @@ describe("jwt-signing.util", () => {
     const sign = accessTokenSignOptions(
       cfg({
         ERA_JWT_SIGNING_MODE: "dual",
-        ERA_JWT_SECRET: "unit-test-hs256-secret-min-32-chars!!",
+        ERA_JWT_SECRET: "unit-test-hs256-secret-min-32-chars!!", // secrets-scan:allow test fixture ERA_JWT_SECRET
       }),
     );
     expect(sign.algorithm).toBe("HS256");
@@ -46,7 +46,7 @@ describe("jwt-signing.util", () => {
     const verify = accessTokenVerifyOptions(
       cfg({
         ERA_JWT_SIGNING_MODE: "dual",
-        ERA_JWT_SECRET: "unit-test-hs256-secret-min-32-chars!!",
+        ERA_JWT_SECRET: "unit-test-hs256-secret-min-32-chars!!", // secrets-scan:allow test fixture ERA_JWT_SECRET
       }),
       token,
     );

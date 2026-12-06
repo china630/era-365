@@ -14,12 +14,8 @@
 const folklore = (t) => {
   const s = (t ?? "").trim();
   if (!s || s.length < 16) return true;
-  const lower = s.toLowerCase();
-  return (
-    lower.startsWith("change-me") ||
-    lower === "dev-satellite-event-token" ||
-    lower === "dev-control-plane-token"
-  );
+  // `CHANGE_ME_…` / `change-me-…` placeholders (case and `_`/`-` insensitive).
+  return s.toLowerCase().replace(/_/g, "-").startsWith("change-me");
 };
 
 function skip(msg) {

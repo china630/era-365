@@ -332,7 +332,7 @@
   },
   "account": {
     "title": "Change password",
-    "subtitle": "Workforce accounts start with PIN 0000. Set your own password here.",
+    "subtitle": "Workforce accounts start with the PIN set by the administrator. Set your own password here.",
     "current": "Current password",
     "newPassword": "New password (min 8 characters)",
     "confirm": "Confirm new password",
@@ -609,6 +609,9 @@
     },
     "colCreated": "Date",
     "openOrder": "Open",
+    "publish": "Publish",
+    "publishPartial": "Partial publish",
+    "publishPartialConfirm": "Panel is not complete. Publish partial results anyway?",
     "patientSearchPlaceholder": "Patient name or P-code…",
     "cancelOrder": "Cancel order",
     "cancelConfirm": "Cancel this lab order?",

@@ -19,6 +19,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Always runs (not scoped). Mark "secrets-scan" required in branch protection
+  # for dev/master so merges cannot skip known-secret / env-example gates.
+  secrets-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Known secrets + env-example placeholders
+        run: node scripts/check-no-known-secrets.mjs
+      - name: Secrets scanner unit tests
+        run: node --test --test-concurrency=2 scripts/__tests__/check-no-known-secrets.test.mjs scripts/__tests__/check-env-example-placeholders.test.mjs scripts/__tests__/check-client-bundle-secrets.test.mjs
+      - name: Env-example placeholders (explicit)
+        run: node scripts/check-env-example-placeholders.mjs
+
   packages:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -74,6 +91,13 @@ jobs:
           npm run db:generate
           npm run test:api
           npm run build
+      - name: Client bundle secrets scan (orchestrator Next)
+        run: |
+          node scripts/check-client-bundle-secrets.mjs \
+            era-orchestrator/apps/web/.next/static \
+            era-orchestrator/apps/web/.next/server/app \
+            era-orchestrator/apps/platform-web/.next/static \
+            era-orchestrator/apps/platform-web/.next/server/app
 
   data-hub:
     runs-on: ubuntu-latest
@@ -213,6 +237,12 @@ jobs:
         env:
           NODE_ENV: production
         run: npm run build
+      - name: Client bundle secrets scan (finance Next)
+        if: steps.scope.outputs.run == 'true'
+        run: |
+          node scripts/check-client-bundle-secrets.mjs \
+            era-finance-core/apps/web/.next/static \
+            era-finance-core/apps/web/.next/server/app
 
   bank-core:
     runs-on: ubuntu-latest
@@ -304,4 +334,14 @@ jobs:
           node ../.github/scripts/check-satellite-kit-exports.mjs
           if [ -f .eslintrc.json ] || [ -f eslint.config.mjs ] || [ -f eslint.config.js ]; then
             npm run lint
+          fi
+      - name: Client bundle secrets scan (${{ matrix.dir }})
+        if: steps.scope.outputs.run == 'true'
+        run: |
+          if [ -d "${{ matrix.dir }}/.next/static" ] || [ -d "${{ matrix.dir }}/.next/server/app" ]; then
+            node scripts/check-client-bundle-secrets.mjs \
+              ${{ matrix.dir }}/.next/static \
+              ${{ matrix.dir }}/.next/server/app
+          else
+            echo "no .next output under ${{ matrix.dir }}; skip bundle scan"
           fi

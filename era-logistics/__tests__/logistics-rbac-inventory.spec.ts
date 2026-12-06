@@ -38,9 +38,31 @@ function samplePath(file: string, base: string): string {
 const pageFiles = walk(APP, "page.tsx").filter(
   (f) => !path.relative(APP, f).split(path.sep).includes("api"),
 );
-const routeFiles = walk(path.join(APP, "api"), "route.ts");
 const pagePaths = pageFiles.map((f) => samplePath(f, APP));
-const apiPaths = routeFiles.map((f) => `/api${samplePath(f, path.join(APP, "api")).replace(/^\/$/, "")}`);
+const NEST_GEN = path.join(ROOT, "nest", "generated");
+
+// Nest handlers replaced app/api route modules. Sample paths match :param to x1.
+function collectHttpPaths(file: string, out: Set<string>) {
+  const src = fs.readFileSync(file, "utf8");
+  for (const m of src.matchAll(/http\.(?:get|post|put|patch|delete)\("([^"]+)"/g)) {
+    out.add(m[1].replace(/:([A-Za-z0-9_]+)/g, "x1"));
+  }
+  for (const m of src.matchAll(/mount\(\s*http\s*,\s*"(?:get|post|put|patch|delete)"\s*,\s*"([^"]+)"/g)) {
+    out.add(m[1].replace(/:([A-Za-z0-9_]+)/g, "x1"));
+  }
+}
+
+function nestApiPaths(): string[] {
+  const out = new Set<string>();
+  for (const name of fs.readdirSync(NEST_GEN)) {
+    if (name.endsWith(".ts")) collectHttpPaths(path.join(NEST_GEN, name), out);
+  }
+  const kitRoutes = path.join(ROOT, "nest", "kit-routes.ts");
+  if (fs.existsSync(kitRoutes)) collectHttpPaths(kitRoutes, out);
+  return [...out];
+}
+
+const apiPaths = nestApiPaths();
 
 describe("page inventory", () => {
   it.each(pagePaths)("%s is public, session-only, or mapped to a grant", (p) => {
@@ -82,15 +104,22 @@ describe("API inventory", () => {
   });
 
   it("every staff route handler goes through getSatelliteSession (or an import helper) unless it is a declared exception", () => {
-    const missing = routeFiles
-      .map((file, i) => ({ file, p: apiPaths[i]! }))
-      .filter(({ p }) => !matchesAnyRoute(PUBLIC_API_ROUTES, p))
-      .filter(({ p }) => !matchesAnyRoute(HANDLER_GATE_EXCEPTIONS, p))
-      .filter(({ file }) => {
-        const src = fs.readFileSync(file, "utf8");
-        return !/getSatelliteSession\(|assert\w*ImportAccess\(/.test(src);
-      })
-      .map(({ p }) => p);
+    const missing: string[] = [];
+    for (const name of fs.readdirSync(NEST_GEN)) {
+      if (!name.endsWith(".ts")) continue;
+      const file = path.join(NEST_GEN, name);
+      const src = fs.readFileSync(file, "utf8");
+      const routes = [...src.matchAll(/http\.(?:get|post|put|patch|delete)\("([^"]+)"/g)].map((m) =>
+        m[1].replace(/:([A-Za-z0-9_]+)/g, "x1"),
+      );
+      const gated = routes.filter(
+        (p) => !matchesAnyRoute(PUBLIC_API_ROUTES, p) && !matchesAnyRoute(HANDLER_GATE_EXCEPTIONS, p),
+      );
+      if (gated.length === 0) continue;
+      if (!/getSatelliteSession\(|assert\w*ImportAccess\(|enter\w*Staff\(/.test(src)) {
+        missing.push(...gated);
+      }
+    }
     expect(missing).toEqual([]);
   });
 

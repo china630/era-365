@@ -6,6 +6,7 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
+import { AuthRateLimited } from "../auth/decorators/auth-rate-limited.decorator";
 import { Public } from "../auth/decorators/public.decorator";
 import { assertInternalServiceToken } from "../common/utils/internal-service-token.util";
 import { AgencyPortalService } from "./agency-portal.service";
@@ -31,6 +32,7 @@ export class AgencyPortalController {
   ) {}
 
   @Public()
+  @AuthRateLimited("login")
   @Post("login")
   async login(@Body() body: AgencyPortalLoginDto) {
     const result = await this.service.login(body);
@@ -56,6 +58,7 @@ export class AgencyPortalController {
   }
 
   @Public()
+  @AuthRateLimited("set-password")
   @Post("set-password")
   setPassword(@Body() body: AgencyPortalSetPasswordDto) {
     return this.service.setPassword(body);

@@ -1,3 +1,4 @@
+import { invokeRegistered } from "./nest-route";
 jest.mock("next/headers", () => ({
   cookies: jest.fn(async () => ({ get: () => undefined })),
   headers: jest.fn(async () => ({
@@ -18,6 +19,7 @@ jest.mock("@era/satellite-kit", () => {
   return {
     IndustryModuleInactiveError,
     requireSatelliteModule: jest.fn(),
+    runWithSatelliteTenant: async (_ctx: unknown, fn: () => unknown) => fn(),
     readSatelliteStaffSession: jest.fn(async () => ({
       session: { sub: "u-1", login: "staff", role: "STAFF", organizationId: "org-1" },
       user: { organizationId: "org-1", active: true },
@@ -34,7 +36,8 @@ describe("Logistics reference / customs negative paths (AC-LOG-REF)", () => {
 
   describe("HS preview", () => {
     it("rejects HS code shorter than 4 chars", async () => {
-      const { GET } = await import("../app/api/hs-preview/route");
+      const { register: __reg_GET_hs_preview } = await import("../nest/generated/hs-preview");
+      const GET = (req?: Request, _params?: unknown) => invokeRegistered(__reg_GET_hs_preview, req ?? new Request("http://localhost/api/hs-preview"));
       const res = await GET(
         new Request("http://localhost/api/hs-preview?code=12"),
       );
@@ -50,7 +53,8 @@ describe("Logistics reference / customs negative paths (AC-LOG-REF)", () => {
       kit.financeHsTariffPreview.mockRejectedValue(
         new Error("HS preview unavailable"),
       );
-      const { GET } = await import("../app/api/hs-preview/route");
+      const { register: __reg_GET_hs_preview } = await import("../nest/generated/hs-preview");
+      const GET = (req?: Request, _params?: unknown) => invokeRegistered(__reg_GET_hs_preview, req ?? new Request("http://localhost/api/hs-preview"));
       const res = await GET(
         new Request("http://localhost/api/hs-preview?code=8703"),
       );
@@ -62,7 +66,8 @@ describe("Logistics reference / customs negative paths (AC-LOG-REF)", () => {
 
   describe("FX preview", () => {
     it("rejects missing from currency", async () => {
-      const { GET } = await import("../app/api/fx-preview/route");
+      const { register: __reg_GET_fx_preview } = await import("../nest/generated/fx-preview");
+      const GET = (req?: Request, _params?: unknown) => invokeRegistered(__reg_GET_fx_preview, req ?? new Request("http://localhost/api/fx-preview"));
       const res = await GET(
         new Request("http://localhost/api/fx-preview?amount=100"),
       );
@@ -80,7 +85,8 @@ describe("Logistics reference / customs negative paths (AC-LOG-REF)", () => {
           "FX preview unavailable (orchestrator platform catalog — check ORCHESTRATOR_URL and SATELLITE_EVENT_SERVICE_TOKEN)",
         ),
       );
-      const { GET } = await import("../app/api/fx-preview/route");
+      const { register: __reg_GET_fx_preview } = await import("../nest/generated/fx-preview");
+      const GET = (req?: Request, _params?: unknown) => invokeRegistered(__reg_GET_fx_preview, req ?? new Request("http://localhost/api/fx-preview"));
       const res = await GET(
         new Request("http://localhost/api/fx-preview?from=USD&amount=100"),
       );

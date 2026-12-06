@@ -91,17 +91,27 @@ export class SatelliteEventsService {
       };
     }
 
+    const staffProvisioned = isSatelliteStaffProvisioned(body);
     const job = await this.getQueue().add(eventType, body, {
       // BullMQ rejects custom ids that contain ":". Night audit uses hotel-na:YYYY-MM-DD.
       jobId: bullJobId(correlationId),
-      removeOnComplete: 1000,
-      removeOnFail: 5000,
+      // STAFF_PROVISIONED may carry pinHash — age-limit retention instead of long count retention.
+      ...(staffProvisioned
+        ? {
+            removeOnComplete: { age: 3600 },
+            removeOnFail: { age: 86400 },
+          }
+        : {
+            removeOnComplete: 1000,
+            removeOnFail: 5000,
+          }),
     });
     this.logger.log(
       `Enqueued ${eventType} correlation=${correlationId} job=${job.id}`,
     );
 
-    if (isSatelliteStaffProvisioned(body)) {
+    if (staffProvisioned) {
+      // upsertFromEvent persists role/assignment only — never pin / pinHash.
       await this.workforce.upsertFromEvent(body);
     }
 

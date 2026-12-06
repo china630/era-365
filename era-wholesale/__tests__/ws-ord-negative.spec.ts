@@ -1,3 +1,4 @@
+import { invokeRegistered } from "./nest-route";
 jest.mock("next/headers", () => ({
   cookies: jest.fn(async () => ({ get: () => undefined })),
   headers: jest.fn(async () => ({
@@ -18,6 +19,7 @@ jest.mock("@era/satellite-kit", () => {
   return {
     IndustryModuleInactiveError,
     requireSatelliteModule: jest.fn(),
+    runWithSatelliteTenant: async (_ctx: unknown, fn: () => unknown) => fn(),
     readSatelliteStaffSession: jest.fn(async () => ({
       session: { sub: "u-1", login: "staff", role: "STAFF", organizationId: "org-1" },
       user: { organizationId: "org-1", active: true },
@@ -78,7 +80,8 @@ describe("Wholesale order negative paths (AC-WS-ORD)", () => {
       gate.requireWholesaleSatellite.mockRejectedValueOnce(
         new gate.IndustryModuleInactiveError("industry_wholesale"),
       );
-      const { GET } = await import("../app/api/orders/route");
+      const { register: __reg_GET_orders } = await import("../nest/generated/orders");
+      const GET = (req?: Request, _params?: unknown) => invokeRegistered(__reg_GET_orders, req ?? new Request("http://localhost/api/orders"));
       const res = await GET();
       expect(res.status).toBe(403);
       const body = await res.json();
@@ -92,7 +95,8 @@ describe("Wholesale order negative paths (AC-WS-ORD)", () => {
         prisma: { b2BOrder: { findUnique: jest.Mock } };
       };
       prisma.b2BOrder.findUnique.mockResolvedValue(null);
-      const { POST } = await import("../app/api/orders/[id]/confirm/route");
+      const { register: __reg_POST_orders__id_confirm } = await import("../nest/generated/orders__id_confirm");
+      const POST = (req?: Request, _params?: unknown) => invokeRegistered(__reg_POST_orders__id_confirm, req ?? new Request("http://localhost/api/orders/x/confirm"));
       const res = await POST(
         new Request("http://localhost/api/orders/missing/confirm", {
           method: "POST",
@@ -113,7 +117,8 @@ describe("Wholesale order negative paths (AC-WS-ORD)", () => {
         requireWholesaleSatellite: jest.Mock;
       };
       gate.requireWholesaleSatellite.mockResolvedValue(undefined);
-      const { POST } = await import("../app/api/orders/route");
+      const { register: __reg_POST_orders } = await import("../nest/generated/orders");
+      const POST = (req?: Request, _params?: unknown) => invokeRegistered(__reg_POST_orders, req ?? new Request("http://localhost/api/orders"));
       const res = await POST(
         new Request("http://localhost/api/orders", {
           method: "POST",

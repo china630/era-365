@@ -1,7 +1,11 @@
 node_modules/
 **/npm-cache/
 era-finance-core/D*/
+# Env files: ignore .env / .env.* except tracked *.example templates
 .env
+.env.*
+!.env.example
+!.env.*.example
 .env.local
 .env*.local
 .env.ci
@@ -18,17 +22,26 @@ dist/
 
 # Local scratch under tmp/ (never commit; ship never_commit already lists tmp/)
 tmp/
+tmp/secrets-scrub/
+tmp/era-local-credentials.md
 # One-off probes (guest lookups, droplet SQL). Not product code.
 **/scripts/tmp-*
 # Local screenshot / APK dumps at repo root (ship rest bucket would otherwise add them)
 /tmp-*
 
+# Private key material (never commit). Keep public PEMs and *.pem.example templates.
+*.pem
+!**/*public*.pem
+!**/*.pem.example
+**/*private*.pem*
+!**/*.pem.example
+*.key
+!**/*.key.example
+
 # Gradle output for RN modules that sit outside apps/*/android/.gitignore
 **/android/build/
 # Expo device cache (local APK and device ids)
 **/.expo/
-# Local dev credentials (never commit)
-tmp/era-local-credentials.md
 # Droplet → local DB pull dumps (may contain PII)
 tmp/db-pull/
 .env.droplet-pull
@@ -80,6 +93,7 @@ data/legal-entities/.token-seeds-*.json
 
 # WebOnly clinic cutover dumps (patient PII — never commit; keep under D:\ERA-BACKUP)
 data/nafta-webonly-dumps/
+data/_park_lab_docs/
 
 
 # Kiosk APK binaries (served from data/tablet-apps on the droplet)
@@ -88,4 +102,13 @@ era-orchestrator/apps/web/tablet-apps/**/*.apk
 
 
 graphify-out/
+
+# Android Gradle build output (local paths; do not track)
+apps/clinic-nurse-cover/app/build/
+
+# Mocked Playwright output (baselines stay under e2e/mocked/snapshots/)
+e2e/mocked/artifacts/
+e2e/mocked/playwright-report/
+e2e/mocked/test-results/
+test-results/
 

@@ -87,7 +87,7 @@ describe("lis-connector v0.3.1 register / me", () => {
       lisConnectorMeResponseSchema.parse({
         connectorId: "conn_1",
         status: "ACTIVE",
-        token: "lisc_abcd1234",
+        token: "lisc_abcd1234", // secrets-scan:allow test fixture token
         approvedAt: "2026-12-03T08:00:00.000Z",
       }),
     ).toBeDefined();
@@ -95,7 +95,7 @@ describe("lis-connector v0.3.1 register / me", () => {
       lisConnectorMeResponseSchema.parse({
         connectorId: "conn_1",
         status: "ACTIVE",
-        token: "att_wrong_prefix",
+        token: "att_wrong_prefix", // secrets-scan:allow test fixture token
       }),
     ).toThrow();
   });
@@ -241,6 +241,12 @@ describe("lis-connector v0.3.2 device storage", () => {
         labStabilityDefaultHours: 2,
         labAutoPublishDefault: false,
         labUnreleasedArchiveDays: 30,
+        sendPolicy: {
+          mode: "MANUAL",
+          source: "global",
+          autoSendEnabled: false,
+          devices: [],
+        },
       }),
     ).toBeDefined();
   });

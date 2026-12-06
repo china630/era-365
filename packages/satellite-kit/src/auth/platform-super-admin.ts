@@ -1,13 +1,23 @@
+/**
+ * Edge/client-safe platform super-admin helpers (no Node fs/crypto).
+ * Bootstrap password generation lives in `./platform-super-admin-bootstrap`
+ * (server/scripts only — do not import that from Next client bundles).
+ */
+
 const DEFAULT_EMAILS = ["shirinov.chingiz@gmail.com"] as const;
 
-const DEFAULT_PASSWORD = "12345678";
+function isProductionRuntime(): boolean {
+  const node = process.env.NODE_ENV?.trim().toLowerCase();
+  const era = process.env.ERA_ENV?.trim().toLowerCase();
+  return node === "production" || era === "production";
+}
 
 /** Parse `PLATFORM_SUPER_ADMIN_EMAILS` (comma/semicolon/space separated). */
 export function platformSuperAdminEmails(): readonly string[] {
   const raw = process.env.PLATFORM_SUPER_ADMIN_EMAILS?.trim();
   if (!raw) {
     // SEC-SSO-04: never ship production with baked-in PSA allowlist
-    if (process.env.NODE_ENV === "production") return [];
+    if (isProductionRuntime()) return [];
     return DEFAULT_EMAILS;
   }
   const parsed = [
@@ -19,23 +29,8 @@ export function platformSuperAdminEmails(): readonly string[] {
     ),
   ];
   if (parsed.length > 0) return parsed;
-  if (process.env.NODE_ENV === "production") return [];
+  if (isProductionRuntime()) return [];
   return DEFAULT_EMAILS;
-}
-
-/** Bootstrap / seed password for platform super-admins (local satellite login). */
-export function platformSuperAdminBootstrapPassword(): string {
-  const fromEnv =
-    process.env.PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD?.trim() ||
-    process.env.ECOSYSTEM_DEMO_PASSWORD?.trim();
-  if (fromEnv) return fromEnv;
-  // SEC-SSO-04: no default password in production
-  if (process.env.NODE_ENV === "production") {
-    throw new Error(
-      "PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD (or ECOSYSTEM_DEMO_PASSWORD) required in production",
-    );
-  }
-  return DEFAULT_PASSWORD;
 }
 
 export function isPlatformSuperAdminUser(user: {

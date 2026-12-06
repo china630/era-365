@@ -1,8 +1,7 @@
-/** Mirror of internal/core/rules send-mode softness (AUTO < TECH_REVIEW < CAPTURE_ONLY). */
+/** Server send policy normalization (v0.4.6 — no local override). */
 
 export type SendModeCode = 'AUTO_SEND' | 'TECH_REVIEW' | 'CAPTURE_ONLY';
-
-const ORDER: SendModeCode[] = ['AUTO_SEND', 'TECH_REVIEW', 'CAPTURE_ONLY'];
+export type ServerPolicyMode = 'MANUAL' | 'AUTO';
 
 export function normalizeSendMode(raw: string | undefined | null): SendModeCode {
   const m = String(raw || '').trim().toUpperCase();
@@ -13,37 +12,38 @@ export function normalizeSendMode(raw: string | undefined | null): SendModeCode 
   return 'TECH_REVIEW';
 }
 
-export function softness(m: SendModeCode): number {
-  return ORDER.indexOf(m);
+export function serverPolicyMode(raw: string | undefined | null): ServerPolicyMode {
+  return normalizeSendMode(raw) === 'AUTO_SEND' ? 'AUTO' : 'MANUAL';
 }
 
-export function effectiveSendMode(server: string | undefined | null, local: string | undefined | null): SendModeCode {
-  const sRaw = String(server || '').trim();
-  const lRaw = String(local || '').trim();
-  if (!sRaw) {
-    return lRaw ? normalizeSendMode(lRaw) : 'TECH_REVIEW';
+export function effectiveSendMode(server: string | undefined | null): SendModeCode {
+  return normalizeSendMode(server);
+}
+
+export type LisSendPolicyDevice = {
+  lisDeviceId?: string;
+  name?: string;
+  mode?: ServerPolicyMode;
+  source?: 'global' | 'device' | 'panel';
+};
+
+export type LisSendPolicySnapshot = {
+  mode?: ServerPolicyMode;
+  source?: 'global' | 'device' | 'panel';
+  autoSendEnabled?: boolean;
+  devices?: LisSendPolicyDevice[];
+};
+
+export function aggregateServerPolicyLabel(
+  snap: LisSendPolicySnapshot | null | undefined,
+): 'manual' | 'auto' | 'mixed' | 'unknown' {
+  if (!snap) return 'unknown';
+  const modes = new Set<ServerPolicyMode>();
+  if (snap.mode) modes.add(snap.mode);
+  for (const d of snap.devices || []) {
+    if (d.mode) modes.add(d.mode);
   }
-  const s = normalizeSendMode(sRaw);
-  if (!lRaw) return s;
-  const l = normalizeSendMode(lRaw);
-  return softness(l) > softness(s) ? l : s;
-}
-
-/** Local may only tighten vs server; empty server allows any. CAPTURE only when includeCapture (tech mode). */
-export function allowedLocalModes(server: string | undefined | null, includeCapture: boolean): SendModeCode[] {
-  const sRaw = String(server || '').trim();
-  const floor = sRaw ? softness(normalizeSendMode(sRaw)) : softness('AUTO_SEND');
-  const out = ORDER.filter((m) => {
-    if (softness(m) < floor) return false;
-    if (m === 'CAPTURE_ONLY' && !includeCapture) return false;
-    return true;
-  });
-  return out.length ? out : [normalizeSendMode(sRaw)];
-}
-
-export function sendModesMismatch(server: string | undefined | null, local: string | undefined | null): boolean {
-  const sRaw = String(server || '').trim();
-  const lRaw = String(local || '').trim();
-  if (!sRaw || !lRaw) return false;
-  return normalizeSendMode(sRaw) !== normalizeSendMode(lRaw);
+  if (!modes.size) return 'unknown';
+  if (modes.size > 1) return 'mixed';
+  return modes.has('AUTO') ? 'auto' : 'manual';
 }

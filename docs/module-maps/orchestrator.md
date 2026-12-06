@@ -10,7 +10,7 @@
 | Route | File | Notes |
 |-------|------|-------|
 | `/login` | `app/login/page.tsx` | AuthLoginCard; post-login 0/1/N routing (0 → onboarding gate, 1 → `/workspace`, N → `/organizations` picker on every login). Expired JWT → `/login?reason=expired` (session-guard in `lib/orch-api.ts` + `auth-context.tsx`) |
-| `/kafe` | `app/kafe/page.tsx` | ERA Kafe chromeless signup. `POST /v1/public/kafe/onboard` bills Gate always; Zal/KDS/QR default off. Provisions F&B owner password + KAFE outlet, then SSO (fallback `/login?org=`). Lab firm: VÖEN `0123456789`, ERA ID `100000`, `owner@demo.com` / `12345678` |
+| `/kafe` | `app/kafe/page.tsx` | ERA Kafe chromeless signup. `POST /v1/public/kafe/onboard` bills Gate always; Zal/KDS/QR default off. Provisions F&B owner password + KAFE outlet, then SSO (fallback `/login?org=`). Lab firm: VÖEN `0123456789`, ERA ID `100000`, `owner@demo.com` / the management password set via `PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD` |
 | `/register` | `app/register/page.tsx` | User signup → `/organizations` |
 | `/register-org` | `app/register-org/page.tsx` | Fallback org registration (modal preferred) |
 | `/pricing` | `app/pricing/**` | Public catalog (TOC, meters, SKU constructor); prefer `/{locale}/pricing` |

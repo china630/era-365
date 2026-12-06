@@ -21,7 +21,7 @@ npm run dev
 
 Health: `GET http://127.0.0.1:4200/healthz`  
 Swagger: `http://127.0.0.1:4200/registry/v1/docs`  
-Auth: `X-Api-Key: dev-data-hub-key` or `Authorization: Bearer <DATA_HUB_SERVICE_TOKEN>`
+Auth: `X-Api-Key: CHANGE_ME_generate_with_openssl_rand_hex_32` or `Authorization: Bearer <DATA_HUB_SERVICE_TOKEN>`
 
 Smoke: `node ../scripts/smoke-data-hub.mjs` (from repo root)
 

@@ -174,6 +174,13 @@ export class PashaBankPaymentProvider {
   private requireWebhookSecret(): string {
     const s = this.config.get<string>("PAYMENT_WEBHOOK_SECRET", "")?.trim();
     if (!s) {
+      const nodeEnv = (this.config.get<string>("NODE_ENV") ?? process.env.NODE_ENV ?? "")
+        .trim()
+        .toLowerCase();
+      if (nodeEnv === "production") {
+        // Never verify webhooks with ERA_JWT_SECRET or a hardcoded string in production.
+        throw new Error("PAYMENT_WEBHOOK_SECRET is required in production");
+      }
       return (
         this.config.get<string>("ERA_JWT_SECRET", "dev-insecure") ?? "dev"
       );

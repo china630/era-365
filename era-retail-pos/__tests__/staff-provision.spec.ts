@@ -1,8 +1,12 @@
+import { randomBytes } from "crypto";
 import {
   handleStaffProvisionEvent,
   SatelliteLoginTakenError,
   UnknownSatelliteRoleError,
 } from "@/lib/staff-provision";
+
+/** Per-run PIN — not a product default. */
+const TEST_STAFF_PIN = randomBytes(3).toString("hex").replace(/\D/g, "").padEnd(6, "7").slice(0, 6);
 
 jest.mock("@/lib/prisma", () => ({
   prisma: {
@@ -26,9 +30,26 @@ jest.mock("@/lib/auth/ensure-system-retail-roles", () => ({
   ensureSystemRoles: jest.fn().mockResolvedValue(undefined),
 }));
 
-jest.mock("@era/satellite-kit", () => ({
-  hashPassword: async (password: string) => `salt:${password}`,
-}));
+jest.mock("@era/satellite-kit", () => {
+  class StaffPinRequiredError extends Error {
+    readonly code = "PIN_REQUIRED";
+    constructor(message = "Staff PIN or pinHash is required") {
+      super(message);
+      this.name = "StaffPinRequiredError";
+    }
+  }
+  return {
+    StaffPinRequiredError,
+    resolveStaffSecret: async (input: {
+      pin?: string | null;
+      pinHash?: string | null;
+    }) => {
+      if (input.pinHash?.trim()) return { passwordHash: input.pinHash.trim() };
+      if (input.pin?.trim()) return { passwordHash: `salt:${input.pin.trim()}` };
+      throw new StaffPinRequiredError();
+    },
+  };
+});
 
 const CP_EMPLOYMENT_ID = "550e8400-e29b-41d4-a716-446655440000";
 const ORG_ID = "770e8400-e29b-41d4-a716-446655440002";
@@ -47,7 +68,7 @@ describe("retail staff-provision", () => {
       staffCode: "FINEMP1",
       fullName: "Cash Desk",
       login: "emp-cash",
-      pin: "1234",
+      pin: TEST_STAFF_PIN,
     },
   };
 
@@ -68,7 +89,7 @@ describe("retail staff-provision", () => {
         data: expect.objectContaining({
           organizationId: ORG_ID,
           login: "emp-cash",
-          passwordHash: "salt:1234",
+          passwordHash: `salt:${TEST_STAFF_PIN}`,
           cpEmploymentId: CP_EMPLOYMENT_ID,
           roleId: "role-1",
         }),

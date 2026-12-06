@@ -4,8 +4,9 @@ import { join } from "node:path";
 import { Prisma, PrismaClient } from "@prisma/client";
 import { createSatelliteTenantExtension } from "@era/satellite-kit/tenancy";
 import {
+  ecosystemDemoPassword,
   hashPassword,
-  platformSuperAdminBootstrapPassword,
+  isProductionRuntime,
   platformSuperAdminEmails,
 } from "@era/satellite-kit";
 import { ensureSystemClinicRoles } from "../src/lib/auth/ensure-system-clinic-roles";
@@ -163,9 +164,21 @@ async function seedDiagnosticCatalog(catalog: DiagnosticCatalog) {
 }
 
 async function seedDemoAdmin() {
-  const password = platformSuperAdminBootstrapPassword();
   const organizationId = seedOrgId();
   await ensureSystemClinicRoles(prisma, organizationId);
+  const resetPassword =
+    process.argv.includes("--reset-password") &&
+    (!isProductionRuntime() ||
+      process.argv.includes("--i-know-this-resets-prod"));
+  if (
+    process.argv.includes("--reset-password") &&
+    isProductionRuntime() &&
+    !process.argv.includes("--i-know-this-resets-prod")
+  ) {
+    throw new Error(
+      "In production, --reset-password also requires --i-know-this-resets-prod",
+    );
+  }
 
   const preferred =
     process.env.ECOSYSTEM_DEMO_ADMIN_ROLE?.trim() || CLINIC_ROLE.CLINIC_ADMIN;
@@ -184,7 +197,14 @@ async function seedDemoAdmin() {
   const extra = process.env.ECOSYSTEM_DEMO_LOGIN?.trim().toLowerCase();
   if (extra?.includes("@") && !logins.includes(extra)) logins.push(extra);
 
-  const passwordHash = await hashPassword(password);
+  let passwordHash: string | null = null;
+  async function ensureHash(): Promise<string> {
+    if (!passwordHash) {
+      passwordHash = await hashPassword(ecosystemDemoPassword());
+    }
+    return passwordHash;
+  }
+
   for (const login of logins) {
     const existing = await prisma.user.findFirst({
       where: { organizationId, login },
@@ -194,10 +214,10 @@ async function seedDemoAdmin() {
         where: { id: existing.id },
         data: {
           email: login,
-          passwordHash,
           roleId: role.id,
           status: "ACTIVE",
           isCrossSystem: true,
+          ...(resetPassword ? { passwordHash: await ensureHash() } : {}),
         },
       });
     } else {
@@ -207,7 +227,7 @@ async function seedDemoAdmin() {
           login,
           email: login,
           fullName: "Platform Super Admin",
-          passwordHash,
+          passwordHash: await ensureHash(),
           roleId: role.id,
           status: "ACTIVE",
           isCrossSystem: true,

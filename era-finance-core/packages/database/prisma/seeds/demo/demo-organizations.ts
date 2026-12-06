@@ -11,14 +11,17 @@ import {
   blindIndexVoenForSeed,
   normalizeVoenForSeed,
 } from "../../lib/demo/pii-for-org-seed";
-import { PLATFORM_SUPER_ADMIN_EMAILS } from "../../lib/platform/upsert-platform-super-admins";
+import {
+  platformSuperAdminBootstrapPassword,
+  platformSuperAdminEmails,
+  resolveUpsertModeFromArgv,
+} from "../../lib/platform/upsert-platform-super-admins";
 import type { SeedContext } from "../_engine/upsert";
 
 const BCRYPT_ROUNDS = 10;
 
 /** Keep in sync with @era/contracts ERA_LAB_DEMO */
 const LAB_DEMO_OWNER_EMAIL = "owner@demo.com";
-const LAB_DEMO_OWNER_PASSWORD = "12345678";
 const LAB_DEMO_TAX_ID = "0123456789";
 const LAB_DEMO_NAME = "ERA Lab Kafe";
 
@@ -37,18 +40,30 @@ async function upsertDemoOwnerUser(
   prisma: SeedContext["prisma"],
   email: string,
   password: string,
+  resetPassword: boolean,
 ): Promise<{ id: string }> {
+  const normalized = email.toLowerCase().trim();
+  const existing = await prisma.user.findUnique({
+    where: { email: normalized },
+    select: { id: true },
+  });
+  if (existing) {
+    if (resetPassword) {
+      const hash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+      await prisma.user.update({
+        where: { email: normalized },
+        data: { passwordHash: hash },
+      });
+    }
+    return existing;
+  }
   const hash = await bcrypt.hash(password, BCRYPT_ROUNDS);
-  return prisma.user.upsert({
-    where: { email: email.toLowerCase().trim() },
-    create: {
-      email: email.toLowerCase().trim(),
+  return prisma.user.create({
+    data: {
+      email: normalized,
       passwordHash: hash,
       isSuperAdmin: false,
       locale: "AZ",
-    },
-    update: {
-      passwordHash: hash,
     },
     select: { id: true },
   });
@@ -81,7 +96,7 @@ async function attachDemoOrgMembershipsForLocalTesters(
 
   const extra = parseExtraDemoMemberEmails();
   const emails = [
-    ...new Set<string>([...PLATFORM_SUPER_ADMIN_EMAILS, ...extra]),
+    ...new Set<string>([...platformSuperAdminEmails(), ...extra]),
   ];
 
   for (const emailRaw of emails) {
@@ -167,7 +182,7 @@ async function ensureDemoSubscription(
  *
  * Env (optional):
  * - `SEED_DEMO_USER_EMAIL` — default owner@demo.com
- * - `SEED_DEMO_USER_PASSWORD` — default 12345678
+ * - `SEED_DEMO_USER_PASSWORD` — else platform bootstrap / local credentials
  * - `SEED_DEMO_EXTRA_MEMBER_EMAILS` — extra ADMIN memberships
  */
 export async function seedDemoOrganizations(ctx: SeedContext): Promise<void> {
@@ -177,9 +192,16 @@ export async function seedDemoOrganizations(ctx: SeedContext): Promise<void> {
   const email =
     process.env.SEED_DEMO_USER_EMAIL?.trim().toLowerCase() || LAB_DEMO_OWNER_EMAIL;
   const password =
-    process.env.SEED_DEMO_USER_PASSWORD?.trim() || LAB_DEMO_OWNER_PASSWORD;
+    process.env.SEED_DEMO_USER_PASSWORD?.trim() ||
+    platformSuperAdminBootstrapPassword();
+  const resetPassword = resolveUpsertModeFromArgv() === "reset_password";
 
-  const owner = await upsertDemoOwnerUser(ctx.prisma, email, password);
+  const owner = await upsertDemoOwnerUser(
+    ctx.prisma,
+    email,
+    password,
+    resetPassword,
+  );
   const voen = normalizeVoenForSeed(LAB_DEMO_TAX_ID);
   const taxIdBlindIndex = blindIndexVoenForSeed(voen);
   const existing = await ctx.prisma.organization.findFirst({

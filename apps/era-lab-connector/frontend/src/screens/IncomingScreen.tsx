@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ConnectorService } from '../../bindings/era/lab-connector/internal/app';
-import type { PacketMeta, UnmatchedRow } from '../../bindings/era/lab-connector/internal/core/capture';
 import type { MsgKey } from '../i18n';
 import { humanDeviceLabel } from '../lib/deviceLabels';
+import { mergeRows } from '../lib/incomingMerge';
 import { parseBinding } from '../lib/parseBinding';
 import type { CsvTable } from '../lib/exportVisibleCsv';
 import { Button } from '../ui/Button';
@@ -97,85 +97,141 @@ function listenerDeviceLabel(raw: string, tr: (k: MsgKey) => string): string {
   return human === '—' ? tr('unknownDevice') : human;
 }
 
-function inferStatusFromUnmatched(u: UnmatchedRow): IncomingStatus {
-  if (u.autoArchived || u.status === 'archived' || u.closeReason) return 'archive';
-  if (u.deliveredEra) return 'sent';
-  return 'unmatched';
+function formatHumanSize(bytes: number, tr: (k: MsgKey) => string): string {
+  if (!Number.isFinite(bytes) || bytes < 0) return '—';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-function previewFromUnmatched(u: UnmatchedRow, testsLabel: string): string {
-  const parts: string[] = [];
-  if (u.rawName) parts.push(u.rawName);
-  if (u.count > 0) parts.push(`${u.count} ${testsLabel}`);
-  return parts.join(' · ') || u.reason || '—';
-}
-
-function mapUnmatched(u: UnmatchedRow, testsLabel: string): IncomingRow {
-  const pid = u.pidCurrent || u.patientRaw || '';
-  return {
-    id: u.itemId || u.packetId,
-    packetId: u.packetId,
-    receivedAt: u.receivedAt,
-    device: u.device,
-    deviceDisplayName: u.device,
-    patientId: pid,
-    patientRaw: u.patientRaw,
-    status: inferStatusFromUnmatched(u),
-    preview: previewFromUnmatched(u, testsLabel),
-    pipeline: {
-      receivedAt: u.receivedAt,
-      parsedAt: u.receivedAt,
-      stopReason: u.reason,
-    },
+type PacketMetaView = {
+  device?: string;
+  listener?: string;
+  protocol?: string;
+  encoding?: string;
+  receivedAt?: string;
+  size?: number;
+  notes?: {
+    sampleId?: string;
+    patientId?: string;
+    testName?: string;
+    screenValue?: string;
+    comment?: string;
   };
+};
+
+function IncomingMetaPanel({
+  detail,
+  tr,
+  fmtLocal,
+  tz,
+}: {
+  detail: Record<string, unknown> | null;
+  tr: (k: MsgKey) => string;
+  fmtLocal: (iso: string, tz: string) => string;
+  tz: string;
+}) {
+  if (!detail?.meta || typeof detail.meta !== 'object') return null;
+  const meta = detail.meta as PacketMetaView;
+  const deviceRaw = (meta.device || meta.listener || '').trim();
+  const device = deviceRaw ? humanDeviceLabel(deviceRaw) : tr('unknownDevice');
+  const protocol = (meta.protocol || '').trim() || '—';
+  const encoding = (meta.encoding || '').trim() || '—';
+  const received = meta.receivedAt ? fmtLocal(meta.receivedAt, tz) : '—';
+  const size = formatHumanSize(Number(meta.size ?? 0), tr);
+  const notes = meta.notes;
+  const hasNotes =
+    notes &&
+    [notes.sampleId, notes.patientId, notes.testName, notes.screenValue, notes.comment].some(
+      (v) => String(v || '').trim().length > 0,
+    );
+
+  return (
+    <>
+      <dl className="shell-incoming__meta">
+        <div>
+          <dt>{tr('incoming.meta.device' as MsgKey)}</dt>
+          <dd>{device === '—' ? tr('unknownDevice') : device}</dd>
+        </div>
+        <div>
+          <dt>{tr('incoming.meta.protocol' as MsgKey)}</dt>
+          <dd>{protocol}</dd>
+        </div>
+        <div>
+          <dt>{tr('incoming.meta.encoding' as MsgKey)}</dt>
+          <dd>{encoding}</dd>
+        </div>
+        <div>
+          <dt>{tr('incoming.meta.receivedAt' as MsgKey)}</dt>
+          <dd>{received}</dd>
+        </div>
+        <div>
+          <dt>{tr('incoming.meta.size' as MsgKey)}</dt>
+          <dd>{size}</dd>
+        </div>
+      </dl>
+      {hasNotes ? (
+        <div className="shell-incoming__notes-block">
+          <p className="shell-incoming__section-title">{tr('incoming.notes' as MsgKey)}</p>
+          <dl className="shell-incoming__meta">
+            {notes?.sampleId ? (
+              <div>
+                <dt>{tr('incoming.notes.sampleId' as MsgKey)}</dt>
+                <dd>{notes.sampleId}</dd>
+              </div>
+            ) : null}
+            {notes?.patientId ? (
+              <div>
+                <dt>{tr('patientId')}</dt>
+                <dd>{notes.patientId}</dd>
+              </div>
+            ) : null}
+            {notes?.testName ? (
+              <div>
+                <dt>{tr('incoming.notes.testName' as MsgKey)}</dt>
+                <dd>{notes.testName}</dd>
+              </div>
+            ) : null}
+            {notes?.screenValue ? (
+              <div>
+                <dt>{tr('incoming.notes.screenValue' as MsgKey)}</dt>
+                <dd>{notes.screenValue}</dd>
+              </div>
+            ) : null}
+            {notes?.comment ? (
+              <div>
+                <dt>{tr('unmatched.commentLabel' as MsgKey)}</dt>
+                <dd>{notes.comment}</dd>
+              </div>
+            ) : null}
+          </dl>
+        </div>
+      ) : null}
+    </>
+  );
 }
 
-function mapPacket(p: PacketMeta): IncomingRow | null {
-  if (p.kind && p.kind !== 'result' && p.kind !== '') return null;
-  const pid = p.patientId || p.patientRaw || p.notes?.patientId || '';
-  let status: IncomingStatus = 'buffer';
-  if (p.idStatus === 'bad' || p.idReason) status = 'unmatched';
-  else if (!p.complete) status = 'pending';
-  const previewParts = [p.notes?.testName, p.notes?.screenValue].filter(Boolean);
-  return {
-    id: p.id,
-    packetId: p.id,
-    receivedAt: p.receivedAt,
-    device: p.device || p.listener,
-    deviceDisplayName: p.device || p.listener,
-    patientId: pid,
-    patientRaw: p.patientRaw,
-    status,
-    preview: previewParts.join(' · ') || (p.complete ? 'OK' : '…'),
-    pipeline: {
-      receivedAt: p.receivedAt,
-      parsedAt: p.receivedAt,
-    },
-  };
-}
-
-function mergeRows(unmatched: UnmatchedRow[], packets: PacketMeta[], testsLabel: string): IncomingRow[] {
-  const byPacket = new Map<string, IncomingRow>();
-  for (const p of packets) {
-    const row = mapPacket(p);
-    if (row) byPacket.set(row.packetId, row);
-  }
-  for (const u of unmatched) {
-    const row = mapUnmatched(u, testsLabel);
-    const existing = byPacket.get(row.packetId);
-    if (existing) {
-      byPacket.set(row.packetId, {
-        ...existing,
-        ...row,
-        preview: row.preview || existing.preview,
-        pipeline: { ...existing.pipeline, ...row.pipeline },
-      });
-    } else {
-      byPacket.set(row.packetId, row);
-    }
-  }
-  return [...byPacket.values()].sort(
-    (a, b) => new Date(b.receivedAt).getTime() - new Date(a.receivedAt).getTime(),
+function ParsedHl7Peek({ detail }: { detail: Record<string, unknown> | null }) {
+  if (!detail) return null;
+  const peek = detail.peek as Record<string, unknown> | undefined;
+  const fields = (peek?.hl7Fields as Array<{ selector?: string; value?: string }> | undefined) ?? [];
+  if (!fields.length && !peek?.segments) return null;
+  return (
+    <div className="shell-incoming__parsed">
+      {fields.length > 0 ? (
+        <dl>
+          {fields.map((f, i) => (
+            <div key={`${f.selector}-${i}`}>
+              <dt>{f.selector}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      {peek?.segments ? (
+        <pre className="shell-incoming__mono">{String((peek.segments as string[]).join('\n'))}</pre>
+      ) : null}
+    </div>
   );
 }
 
@@ -222,43 +278,6 @@ function PipelineStrip({
   );
 }
 
-function ParsedBlock({ detail }: { detail: Record<string, unknown> | null }) {
-  if (!detail) return null;
-  const peek = detail.peek as Record<string, unknown> | undefined;
-  const meta = detail.meta as Record<string, unknown> | undefined;
-  const fields = (peek?.hl7Fields as Array<{ selector?: string; value?: string }> | undefined) ?? [];
-  return (
-    <div className="shell-incoming__parsed">
-      {meta ? (
-        <dl>
-          {Object.entries(meta)
-            .filter(([, v]) => v != null && v !== '')
-            .slice(0, 12)
-            .map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{String(v)}</dd>
-              </div>
-            ))}
-        </dl>
-      ) : null}
-      {fields.length > 0 ? (
-        <dl>
-          {fields.map((f, i) => (
-            <div key={`${f.selector}-${i}`}>
-              <dt>{f.selector}</dt>
-              <dd>{f.value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-      {peek?.segments ? (
-        <pre className="shell-incoming__mono">{String((peek.segments as string[]).join('\n'))}</pre>
-      ) : null}
-    </div>
-  );
-}
-
 export function IncomingScreen({
   tr,
   tz,
@@ -285,7 +304,7 @@ export function IncomingScreen({
     setLoading(true);
     try {
       const page = await ConnectorService.ListUnmatched();
-      let packets: PacketMeta[] = [];
+      let packets: Awaited<ReturnType<typeof ConnectorService.ListPackets>> = [];
       try {
         packets = (await ConnectorService.ListPackets()) ?? [];
       } catch {
@@ -509,8 +528,9 @@ export function IncomingScreen({
             </div>
             <div className="shell-incoming__drawer-body">
               <PipelineStrip tr={tr} fmtLocal={fmtLocal} tz={tz} pipeline={selected.pipeline} />
+              <IncomingMetaPanel detail={detail} tr={tr} fmtLocal={fmtLocal} tz={tz} />
               <p className="shell-incoming__section-title">{tr('pipeline.parsed' as MsgKey)}</p>
-              <ParsedBlock detail={detail} />
+              <ParsedHl7Peek detail={detail} />
               <p className="shell-incoming__section-title">{tr('packets')}</p>
               <pre className="shell-incoming__mono">{detailRaw || '—'}</pre>
               <div className="row" style={{ marginTop: 8, gap: 8 }}>

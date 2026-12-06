@@ -61559,6 +61559,7 @@ export namespace Prisma {
     platformUserId: string | null
     satelliteStaffLogin: string | null
     satelliteStaffPin: string | null
+    satelliteStaffPinHash: string | null
     managerEmploymentId: string | null
     matrixManagerEmploymentId: string | null
     createdAt: Date | null
@@ -61581,6 +61582,7 @@ export namespace Prisma {
     platformUserId: string | null
     satelliteStaffLogin: string | null
     satelliteStaffPin: string | null
+    satelliteStaffPinHash: string | null
     managerEmploymentId: string | null
     matrixManagerEmploymentId: string | null
     createdAt: Date | null
@@ -61603,6 +61605,7 @@ export namespace Prisma {
     platformUserId: number
     satelliteStaffLogin: number
     satelliteStaffPin: number
+    satelliteStaffPinHash: number
     managerEmploymentId: number
     matrixManagerEmploymentId: number
     createdAt: number
@@ -61627,6 +61630,7 @@ export namespace Prisma {
     platformUserId?: true
     satelliteStaffLogin?: true
     satelliteStaffPin?: true
+    satelliteStaffPinHash?: true
     managerEmploymentId?: true
     matrixManagerEmploymentId?: true
     createdAt?: true
@@ -61649,6 +61653,7 @@ export namespace Prisma {
     platformUserId?: true
     satelliteStaffLogin?: true
     satelliteStaffPin?: true
+    satelliteStaffPinHash?: true
     managerEmploymentId?: true
     matrixManagerEmploymentId?: true
     createdAt?: true
@@ -61671,6 +61676,7 @@ export namespace Prisma {
     platformUserId?: true
     satelliteStaffLogin?: true
     satelliteStaffPin?: true
+    satelliteStaffPinHash?: true
     managerEmploymentId?: true
     matrixManagerEmploymentId?: true
     createdAt?: true
@@ -61766,6 +61772,7 @@ export namespace Prisma {
     platformUserId: string | null
     satelliteStaffLogin: string | null
     satelliteStaffPin: string | null
+    satelliteStaffPinHash: string | null
     managerEmploymentId: string | null
     matrixManagerEmploymentId: string | null
     createdAt: Date
@@ -61805,6 +61812,7 @@ export namespace Prisma {
     platformUserId?: boolean
     satelliteStaffLogin?: boolean
     satelliteStaffPin?: boolean
+    satelliteStaffPinHash?: boolean
     managerEmploymentId?: boolean
     matrixManagerEmploymentId?: boolean
     createdAt?: boolean
@@ -61853,6 +61861,7 @@ export namespace Prisma {
     platformUserId?: boolean
     satelliteStaffLogin?: boolean
     satelliteStaffPin?: boolean
+    satelliteStaffPinHash?: boolean
     managerEmploymentId?: boolean
     matrixManagerEmploymentId?: boolean
     createdAt?: boolean
@@ -61881,6 +61890,7 @@ export namespace Prisma {
     platformUserId?: boolean
     satelliteStaffLogin?: boolean
     satelliteStaffPin?: boolean
+    satelliteStaffPinHash?: boolean
     managerEmploymentId?: boolean
     matrixManagerEmploymentId?: boolean
     createdAt?: boolean
@@ -61909,13 +61919,14 @@ export namespace Prisma {
     platformUserId?: boolean
     satelliteStaffLogin?: boolean
     satelliteStaffPin?: boolean
+    satelliteStaffPinHash?: boolean
     managerEmploymentId?: boolean
     matrixManagerEmploymentId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type WorkforceEmploymentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "workforceScopeId" | "orgUnitId" | "positionId" | "globalPersonId" | "status" | "hireDate" | "contractEndDate" | "workRegime" | "financeEmployeeId" | "commercialOrganizationId" | "platformUserId" | "satelliteStaffLogin" | "satelliteStaffPin" | "managerEmploymentId" | "matrixManagerEmploymentId" | "createdAt" | "updatedAt", ExtArgs["result"]["workforceEmployment"]>
+  export type WorkforceEmploymentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "workforceScopeId" | "orgUnitId" | "positionId" | "globalPersonId" | "status" | "hireDate" | "contractEndDate" | "workRegime" | "financeEmployeeId" | "commercialOrganizationId" | "platformUserId" | "satelliteStaffLogin" | "satelliteStaffPin" | "satelliteStaffPinHash" | "managerEmploymentId" | "matrixManagerEmploymentId" | "createdAt" | "updatedAt", ExtArgs["result"]["workforceEmployment"]>
   export type WorkforceEmploymentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     workforceScope?: boolean | WorkforceScopeDefaultArgs<ExtArgs>
@@ -62012,9 +62023,13 @@ export namespace Prisma {
        */
       satelliteStaffLogin: string | null
       /**
-       * Default PIN pushed on provision / reprovision (pilot default 0000).
+       * Legacy plaintext PIN (pre-hash era). Cleared after backfill; do not write new values.
        */
       satelliteStaffPin: string | null
+      /**
+       * scrypt staff PIN hash (`saltHex:hashHex` from satellite-kit). Prefer this over plaintext.
+       */
+      satelliteStaffPinHash: string | null
       /**
        * Solid-line manager override; empty → OrgUnit manager walk (job-architecture ADR).
        */
@@ -62488,6 +62503,7 @@ export namespace Prisma {
     readonly platformUserId: FieldRef<"WorkforceEmployment", 'String'>
     readonly satelliteStaffLogin: FieldRef<"WorkforceEmployment", 'String'>
     readonly satelliteStaffPin: FieldRef<"WorkforceEmployment", 'String'>
+    readonly satelliteStaffPinHash: FieldRef<"WorkforceEmployment", 'String'>
     readonly managerEmploymentId: FieldRef<"WorkforceEmployment", 'String'>
     readonly matrixManagerEmploymentId: FieldRef<"WorkforceEmployment", 'String'>
     readonly createdAt: FieldRef<"WorkforceEmployment", 'DateTime'>
@@ -176816,6 +176832,7 @@ export namespace Prisma {
     platformUserId: 'platformUserId',
     satelliteStaffLogin: 'satelliteStaffLogin',
     satelliteStaffPin: 'satelliteStaffPin',
+    satelliteStaffPinHash: 'satelliteStaffPinHash',
     managerEmploymentId: 'managerEmploymentId',
     matrixManagerEmploymentId: 'matrixManagerEmploymentId',
     createdAt: 'createdAt',
@@ -183052,6 +183069,7 @@ export namespace Prisma {
     platformUserId?: UuidNullableFilter<"WorkforceEmployment"> | string | null
     satelliteStaffLogin?: StringNullableFilter<"WorkforceEmployment"> | string | null
     satelliteStaffPin?: StringNullableFilter<"WorkforceEmployment"> | string | null
+    satelliteStaffPinHash?: StringNullableFilter<"WorkforceEmployment"> | string | null
     managerEmploymentId?: UuidNullableFilter<"WorkforceEmployment"> | string | null
     matrixManagerEmploymentId?: UuidNullableFilter<"WorkforceEmployment"> | string | null
     createdAt?: DateTimeFilter<"WorkforceEmployment"> | Date | string
@@ -183099,6 +183117,7 @@ export namespace Prisma {
     platformUserId?: SortOrderInput | SortOrder
     satelliteStaffLogin?: SortOrderInput | SortOrder
     satelliteStaffPin?: SortOrderInput | SortOrder
+    satelliteStaffPinHash?: SortOrderInput | SortOrder
     managerEmploymentId?: SortOrderInput | SortOrder
     matrixManagerEmploymentId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -183149,6 +183168,7 @@ export namespace Prisma {
     platformUserId?: UuidNullableFilter<"WorkforceEmployment"> | string | null
     satelliteStaffLogin?: StringNullableFilter<"WorkforceEmployment"> | string | null
     satelliteStaffPin?: StringNullableFilter<"WorkforceEmployment"> | string | null
+    satelliteStaffPinHash?: StringNullableFilter<"WorkforceEmployment"> | string | null
     managerEmploymentId?: UuidNullableFilter<"WorkforceEmployment"> | string | null
     matrixManagerEmploymentId?: UuidNullableFilter<"WorkforceEmployment"> | string | null
     createdAt?: DateTimeFilter<"WorkforceEmployment"> | Date | string
@@ -183196,6 +183216,7 @@ export namespace Prisma {
     platformUserId?: SortOrderInput | SortOrder
     satelliteStaffLogin?: SortOrderInput | SortOrder
     satelliteStaffPin?: SortOrderInput | SortOrder
+    satelliteStaffPinHash?: SortOrderInput | SortOrder
     managerEmploymentId?: SortOrderInput | SortOrder
     matrixManagerEmploymentId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -183224,6 +183245,7 @@ export namespace Prisma {
     platformUserId?: UuidNullableWithAggregatesFilter<"WorkforceEmployment"> | string | null
     satelliteStaffLogin?: StringNullableWithAggregatesFilter<"WorkforceEmployment"> | string | null
     satelliteStaffPin?: StringNullableWithAggregatesFilter<"WorkforceEmployment"> | string | null
+    satelliteStaffPinHash?: StringNullableWithAggregatesFilter<"WorkforceEmployment"> | string | null
     managerEmploymentId?: UuidNullableWithAggregatesFilter<"WorkforceEmployment"> | string | null
     matrixManagerEmploymentId?: UuidNullableWithAggregatesFilter<"WorkforceEmployment"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"WorkforceEmployment"> | Date | string
@@ -195221,6 +195243,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -195266,6 +195289,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -195303,6 +195327,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -195348,6 +195373,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -195389,6 +195415,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -195407,6 +195434,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -195427,6 +195455,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -207616,6 +207645,7 @@ export namespace Prisma {
     platformUserId?: SortOrder
     satelliteStaffLogin?: SortOrder
     satelliteStaffPin?: SortOrder
+    satelliteStaffPinHash?: SortOrder
     managerEmploymentId?: SortOrder
     matrixManagerEmploymentId?: SortOrder
     createdAt?: SortOrder
@@ -207638,6 +207668,7 @@ export namespace Prisma {
     platformUserId?: SortOrder
     satelliteStaffLogin?: SortOrder
     satelliteStaffPin?: SortOrder
+    satelliteStaffPinHash?: SortOrder
     managerEmploymentId?: SortOrder
     matrixManagerEmploymentId?: SortOrder
     createdAt?: SortOrder
@@ -207660,6 +207691,7 @@ export namespace Prisma {
     platformUserId?: SortOrder
     satelliteStaffLogin?: SortOrder
     satelliteStaffPin?: SortOrder
+    satelliteStaffPinHash?: SortOrder
     managerEmploymentId?: SortOrder
     matrixManagerEmploymentId?: SortOrder
     createdAt?: SortOrder
@@ -233743,6 +233775,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -233786,6 +233819,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -234164,6 +234198,7 @@ export namespace Prisma {
     platformUserId?: UuidNullableFilter<"WorkforceEmployment"> | string | null
     satelliteStaffLogin?: StringNullableFilter<"WorkforceEmployment"> | string | null
     satelliteStaffPin?: StringNullableFilter<"WorkforceEmployment"> | string | null
+    satelliteStaffPinHash?: StringNullableFilter<"WorkforceEmployment"> | string | null
     managerEmploymentId?: UuidNullableFilter<"WorkforceEmployment"> | string | null
     matrixManagerEmploymentId?: UuidNullableFilter<"WorkforceEmployment"> | string | null
     createdAt?: DateTimeFilter<"WorkforceEmployment"> | Date | string
@@ -234920,6 +234955,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -234964,6 +235000,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -235055,6 +235092,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -235098,6 +235136,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -235430,6 +235469,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -235474,6 +235514,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -236396,6 +236437,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -236439,6 +236481,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -236863,6 +236906,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -236907,6 +236951,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -236988,6 +237033,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -237032,6 +237078,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -237103,6 +237150,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -237147,6 +237195,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -237239,6 +237288,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -237283,6 +237333,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -237391,6 +237442,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -237435,6 +237487,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -237530,6 +237583,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -237574,6 +237628,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -237938,6 +237993,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -237982,6 +238038,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -238023,6 +238080,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -238067,6 +238125,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -238113,6 +238172,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -238157,6 +238217,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -238198,6 +238259,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -238242,6 +238304,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -239348,6 +239411,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -239392,6 +239456,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -239455,6 +239520,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -239499,6 +239565,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -240081,6 +240148,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -240125,6 +240193,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -240177,6 +240246,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -240221,6 +240291,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -240760,6 +240831,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -240804,6 +240876,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -240887,6 +240960,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -240931,6 +241005,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -242477,6 +242552,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -242521,6 +242597,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -242778,6 +242855,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -242822,6 +242900,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -243133,6 +243212,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -243177,6 +243257,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -243554,6 +243635,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -243598,6 +243680,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -244372,6 +244455,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -244416,6 +244500,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -244673,6 +244758,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -244717,6 +244803,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -244952,6 +245039,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -244996,6 +245084,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -245253,6 +245342,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -245297,6 +245387,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -245800,6 +245891,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -245844,6 +245936,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -245925,6 +246018,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -245969,6 +246063,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -246204,6 +246299,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -246248,6 +246344,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -246505,6 +246602,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -246549,6 +246647,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -248320,6 +248419,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -248364,6 +248464,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -248482,6 +248583,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -248526,6 +248628,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -248831,6 +248934,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -248875,6 +248979,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -249241,6 +249346,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -249285,6 +249391,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -249553,6 +249660,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -249597,6 +249705,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -249932,6 +250041,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -249976,6 +250086,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -250426,6 +250537,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -250470,6 +250582,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -250575,6 +250688,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -250619,6 +250733,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -250692,6 +250807,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutWorkforceEmploymentsInput
@@ -250736,6 +250852,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -250831,6 +250948,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -250875,6 +250993,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -255095,6 +255214,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     workforceScope: WorkforceScopeCreateNestedOneWithoutEmploymentsInput
@@ -255138,6 +255258,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -278333,6 +278454,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -278505,6 +278627,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -278548,6 +278671,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -278588,6 +278712,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -279059,6 +279184,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -279244,6 +279370,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -279287,6 +279414,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -279327,6 +279455,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -279541,6 +279670,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -279637,6 +279767,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -279680,6 +279811,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -279720,6 +279852,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -279868,6 +280001,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -279889,6 +280023,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -280155,6 +280290,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -280199,6 +280335,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -280239,6 +280376,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -280256,6 +280394,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutWorkforceEmploymentsNestedInput
@@ -280300,6 +280439,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -280340,6 +280480,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -282576,6 +282717,7 @@ export namespace Prisma {
     platformUserId?: string | null
     satelliteStaffLogin?: string | null
     satelliteStaffPin?: string | null
+    satelliteStaffPinHash?: string | null
     managerEmploymentId?: string | null
     matrixManagerEmploymentId?: string | null
     createdAt?: Date | string
@@ -284235,6 +284377,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     workforceScope?: WorkforceScopeUpdateOneRequiredWithoutEmploymentsNestedInput
@@ -284278,6 +284421,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -284318,6 +284462,7 @@ export namespace Prisma {
     platformUserId?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffLogin?: NullableStringFieldUpdateOperationsInput | string | null
     satelliteStaffPin?: NullableStringFieldUpdateOperationsInput | string | null
+    satelliteStaffPinHash?: NullableStringFieldUpdateOperationsInput | string | null
     managerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     matrixManagerEmploymentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string

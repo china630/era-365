@@ -142,26 +142,41 @@ async function main() {
     },
   });
 
-  const demoHash = await hashPassword(platformSuperAdminBootstrapPassword());
+  const resetPlatformPassword = process.argv.includes('--reset-password');
+  let demoHash: string | null = null;
+  async function ensureDemoHash(): Promise<string> {
+    if (!demoHash) {
+      demoHash = await hashPassword(platformSuperAdminBootstrapPassword());
+    }
+    return demoHash;
+  }
   for (const email of platformSuperAdminEmails()) {
-    await prisma.user.upsert({
-      where: { login: email },
-      create: {
-        login: email,
-        email,
-        fullName: 'Platform Super Admin',
-        passwordHash: demoHash,
-        roleId: roles[ROLE_CODES.HOTEL_ADMIN],
-        department: 'Management',
-        isCrossSystem: true,
-      },
-      update: {
-        email,
-        passwordHash: demoHash,
-        roleId: roles[ROLE_CODES.HOTEL_ADMIN],
-        isCrossSystem: true,
-      },
-    });
+    const existing = await prisma.user.findUnique({ where: { login: email } });
+    if (existing) {
+      await prisma.user.update({
+        where: { login: email },
+        data: {
+          email,
+          roleId: roles[ROLE_CODES.HOTEL_ADMIN],
+          isCrossSystem: true,
+          ...(resetPlatformPassword
+            ? { passwordHash: await ensureDemoHash() }
+            : {}),
+        },
+      });
+    } else {
+      await prisma.user.create({
+        data: {
+          login: email,
+          email,
+          fullName: 'Platform Super Admin',
+          passwordHash: await ensureDemoHash(),
+          roleId: roles[ROLE_CODES.HOTEL_ADMIN],
+          department: 'Management',
+          isCrossSystem: true,
+        },
+      });
+    }
   }
 
   const deptAcc = await prisma.department.create({

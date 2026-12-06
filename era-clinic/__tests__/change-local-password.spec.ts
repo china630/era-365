@@ -1,3 +1,4 @@
+import { randomBytes } from "crypto";
 import { changeLocalPassword, LocalPasswordError } from "@/lib/change-local-password";
 
 jest.mock("@/lib/prisma", () => ({
@@ -8,6 +9,10 @@ jest.mock("@/lib/prisma", () => ({
     },
   },
 }));
+
+/** Per-run test secrets — not product defaults. */
+const CURRENT_PIN = randomBytes(3).toString("hex").replace(/\D/g, "").padEnd(6, "7").slice(0, 6);
+const NEW_PASSWORD = `np-${randomBytes(6).toString("base64url")}`;
 
 describe("clinic changeLocalPassword", () => {
   beforeEach(() => {
@@ -25,7 +30,7 @@ describe("clinic changeLocalPassword", () => {
       changeLocalPassword({
         userId: "u1",
         currentPassword: "anything",
-        newPassword: "newpass12",
+        newPassword: NEW_PASSWORD,
       }),
     ).rejects.toMatchObject({ name: "LocalPasswordError", status: 403 });
   });
@@ -35,13 +40,13 @@ describe("clinic changeLocalPassword", () => {
     prisma.user.findUnique.mockResolvedValue({
       id: "u1",
       status: "ACTIVE",
-      passwordHash: "salt:0000",
+      passwordHash: `salt:${CURRENT_PIN}`,
     });
     await expect(
       changeLocalPassword({
         userId: "u1",
         currentPassword: "wrong",
-        newPassword: "newpass12",
+        newPassword: NEW_PASSWORD,
       }),
     ).rejects.toBeInstanceOf(LocalPasswordError);
   });
@@ -51,18 +56,18 @@ describe("clinic changeLocalPassword", () => {
     prisma.user.findUnique.mockResolvedValue({
       id: "u1",
       status: "ACTIVE",
-      passwordHash: "salt:0000",
+      passwordHash: `salt:${CURRENT_PIN}`,
     });
     prisma.user.update.mockResolvedValue({ id: "u1" });
     await changeLocalPassword({
       userId: "u1",
-      currentPassword: "0000",
-      newPassword: "newpass12",
+      currentPassword: CURRENT_PIN,
+      newPassword: NEW_PASSWORD,
     });
     expect(prisma.user.update).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: "u1" },
-        data: { passwordHash: "salt:newpass12" },
+        data: { passwordHash: `salt:${NEW_PASSWORD}` },
       }),
     );
   });

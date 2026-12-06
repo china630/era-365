@@ -108,7 +108,10 @@ func (s *ConnectorService) buildRawResultsPayload(
 		}
 		deviceName := packetDeviceName
 		if deviceName == "" {
-			deviceName = strings.TrimSpace(ln.RawName)
+			deviceName = strings.TrimSpace(ln.Device)
+		}
+		if deviceName == "" {
+			deviceName = strings.TrimSpace(meta.Listener)
 		}
 		row := map[string]any{
 			"deviceCode":    code,

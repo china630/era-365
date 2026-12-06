@@ -238,9 +238,18 @@ export async function screenshot(page: Page, name: string, app: string, locale: 
   fs.mkdirSync(artDir, { recursive: true });
   const artPath = path.join(artDir, `${name}.png`);
   await page.screenshot({ path: artPath, fullPage: false });
-  if (process.env.UPDATE_BASELINE === '1' || process.env.CI) {
-    await expect(page).toHaveScreenshot(`${name}.png`, {
-      maxDiffPixelRatio: 0.01,
-    });
+  const updateBaseline = process.env.UPDATE_BASELINE === '1';
+  if (!updateBaseline && !process.env.CI) return;
+  const platform = process.platform;
+  const baseline = path.join(here, 'snapshots', app, platform, `${name}.png`);
+  if (!updateBaseline && !fs.existsSync(baseline)) {
+    throw new Error(
+      `No ${platform} screenshot baseline at ${baseline}. ` +
+        `Generate it with UPDATE_BASELINE=1 (PowerShell: $env:UPDATE_BASELINE='1'; npm run qa:ui -- --project=${app.includes('clinic') ? 'clinic' : 'lab-connector'}). ` +
+        `Linux baselines are produced on the ship host, not by skipping the check.`,
+    );
   }
+  await expect(page).toHaveScreenshot(`${name}.png`, {
+    maxDiffPixelRatio: 0.01,
+  });
 }

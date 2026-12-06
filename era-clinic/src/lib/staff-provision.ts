@@ -4,7 +4,11 @@ import {
   satelliteStaffDeactivatedSchema,
   satelliteStaffProvisionedSchema,
 } from "@era/contracts";
-import { hashPassword, splitFullNameToParts } from "@era/satellite-kit";
+import {
+  resolveStaffSecret,
+  splitFullNameToParts,
+  StaffPinRequiredError,
+} from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import {
   parseClinicRoleStaffKind,
@@ -207,7 +211,6 @@ export async function handleStaffProvisionEvent(event: unknown) {
     const role = await resolveProvisionRole(organizationId, p.satelliteRole);
 
     const login = p.login ?? `emp-${p.staffCode.toLowerCase()}`;
-    const passwordHash = await hashPassword(p.pin ?? "0000");
     const globalPersonId = parsed.globalPersonId ?? null;
     const cpEmploymentId = p.cpEmploymentId;
 
@@ -216,6 +219,15 @@ export async function handleStaffProvisionEvent(event: unknown) {
       login,
       organizationId,
     });
+    let passwordHash: string | undefined;
+    try {
+      ({ passwordHash } = await resolveStaffSecret(p));
+    } catch (err) {
+      if (!(err instanceof StaffPinRequiredError) || resolved.mode === "create") {
+        throw err;
+      }
+      // Existing user without pin/pinHash: keep current passwordHash.
+    }
     let userId: string;
     if (resolved.mode === "update" && resolved.existing) {
       await prisma.user.update({
@@ -225,7 +237,7 @@ export async function handleStaffProvisionEvent(event: unknown) {
           fullName: p.fullName,
           roleId: role.id,
           status: "ACTIVE",
-          passwordHash,
+          ...(passwordHash ? { passwordHash } : {}),
           globalPersonId,
           cpEmploymentId,
           ...(p.financeEmployeeId ? { financeEmployeeId: p.financeEmployeeId } : {}),
@@ -233,6 +245,7 @@ export async function handleStaffProvisionEvent(event: unknown) {
       });
       userId = resolved.existing.id;
     } else {
+      if (!passwordHash) throw new StaffPinRequiredError();
       const user = await prisma.user.create({
         data: {
           organizationId,

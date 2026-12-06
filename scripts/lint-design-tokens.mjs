@@ -13,7 +13,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const baselinePath = path.join(root, "scripts", "baselines", "design-token-baseline.json");
+const baselinePath =
+  process.env.DESIGN_TOKEN_BASELINE_PATH ||
+  path.join(root, "scripts", "baselines", "design-token-baseline.json");
 
 const updateBaseline = process.argv.includes("--update-baseline");
 const strict = process.argv.includes("--strict");

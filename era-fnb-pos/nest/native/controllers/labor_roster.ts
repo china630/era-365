@@ -79,7 +79,7 @@ export class LaborRosterController {
       organizationId,
       staffCode: body.staffCode,
       fullName: body.fullName,
-      pinHash: hashStaffPin(body.pin),
+      pinHash: await hashStaffPin(body.pin),
       pinRole: body.pinRole,
       outletId: body.outletId,
       globalPersonId: body.globalPersonId,

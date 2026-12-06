@@ -43,7 +43,7 @@ func (s *ConnectorService) handleCapturedResults(meta capture.PacketMeta, wire [
 	}
 
 	_, sendMode := s.listenerSendForDevice(meta.Device)
-	eff := rules.EffectiveSendMode(sendMode.server, sendMode.local)
+	eff := rules.EffectiveSendMode(sendMode.server, "")
 	if eff == rules.CaptureOnly || s.ConnectorCaptureOnly() {
 		return
 	}
@@ -61,13 +61,12 @@ func (s *ConnectorService) handleCapturedResults(meta capture.PacketMeta, wire [
 		candidates, err := s.fetchMatchCandidates(canon)
 		if err != nil {
 			wait := s.waitingStatusForFetchErr(err)
-			if eff == rules.AutoSend {
-				waitStatus := ""
-				if s.ConnectorAwaitingApproval() {
-					waitStatus = "WAITING_APPROVAL"
-				}
-				s.enqueueRawResults(meta, wire, sendLines, "", "", waitStatus)
+			waitStatus := ""
+			if s.ConnectorAwaitingApproval() {
+				waitStatus = "WAITING_APPROVAL"
 			}
+			// Always buffer raw results (manual/auto); server holds AWAITING_SEND in manual mode.
+			s.enqueueRawResults(meta, wire, sendLines, "", "", waitStatus)
 			s.enqueueDeferredMatch(meta, wire, sendLines, wait, err.Error())
 			return
 		}
@@ -86,31 +85,25 @@ func (s *ConnectorService) handleCapturedResults(meta capture.PacketMeta, wire [
 	holdReason := ""
 	switch decision.Reason {
 	case "ok":
-		if eff == rules.TechReview {
-			return
+		waitStatus := ""
+		if s.ConnectorAwaitingApproval() {
+			waitStatus = "WAITING_APPROVAL"
 		}
-		if eff == rules.AutoSend {
-			waitStatus := ""
-			if s.ConnectorAwaitingApproval() {
-				waitStatus = "WAITING_APPROVAL"
-			}
-			s.enqueueRawResults(meta, wire, sendLines, decision.OrderID, canon, waitStatus)
-		}
+		s.enqueueRawResults(meta, wire, sendLines, decision.OrderID, canon, waitStatus)
 	default:
 		holdReason = decision.Reason
 		if holdReason == "" {
 			holdReason = decision.Reason
 		}
 	}
+	_ = eff // CaptureOnly already returned above; TechReview/AutoSend both buffer.
 	if holdReason != "" {
 		s.holdUnmatched(meta, wire, sendLines, decision.OrderID, holdReason)
-		if eff == rules.AutoSend {
-			waitStatus := ""
-			if s.ConnectorAwaitingApproval() {
-				waitStatus = "WAITING_APPROVAL"
-			}
-			s.enqueueRawResults(meta, wire, sendLines, "", canon, waitStatus)
+		waitStatus := ""
+		if s.ConnectorAwaitingApproval() {
+			waitStatus = "WAITING_APPROVAL"
 		}
+		s.enqueueRawResults(meta, wire, sendLines, "", canon, waitStatus)
 	}
 }
 
@@ -125,7 +118,7 @@ func (s *ConnectorService) listenerSendForDevice(device string) (eraDeviceID str
 	for _, l := range s.captureCfg.Listeners {
 		if strings.EqualFold(l.Device, device) || strings.EqualFold(l.Name, device) ||
 			(dev != "" && strings.Contains(strings.ToLower(l.Device), dev)) {
-			return l.EraDeviceID, sendModes{server: l.ServerSendMode, local: l.LocalSendMode}
+			return l.EraDeviceID, sendModes{server: l.ServerSendMode}
 		}
 	}
 	return "", sendModes{}
@@ -176,6 +169,8 @@ func parseCandidateOrders(data json.RawMessage, wantRef string) []ordermatch.Can
 			RefCode string `json:"refCode"`
 		} `json:"patientRef"`
 		Items []struct {
+			ID                string `json:"id"`
+			CreatedAt         string `json:"createdAt"`
 			DiagnosticService struct {
 				Code     string `json:"code"`
 				Analytes []struct {
@@ -188,6 +183,16 @@ func parseCandidateOrders(data json.RawMessage, wantRef string) []ordermatch.Can
 	if json.Unmarshal(data, &rows) != nil {
 		return nil
 	}
+	parseTS := func(ts string) time.Time {
+		if ts == "" {
+			return time.Time{}
+		}
+		t, _ := time.Parse(time.RFC3339, ts)
+		if t.IsZero() {
+			t, _ = time.Parse(time.RFC3339Nano, ts)
+		}
+		return t
+	}
 	out := make([]ordermatch.CandidateOrder, 0, len(rows))
 	for _, r := range rows {
 		ref := r.PatientRef.RefCode
@@ -196,34 +201,33 @@ func parseCandidateOrders(data json.RawMessage, wantRef string) []ordermatch.Can
 		}
 		services := make([]string, 0, len(r.Items))
 		analytes := make([]string, 0, len(r.Items))
+		lineItems := make([]ordermatch.CandidateOrderItem, 0, len(r.Items))
 		for _, it := range r.Items {
 			c := it.DiagnosticService.Code
 			if c == "" {
 				c = it.Code
 			}
+			itemServices := make([]string, 0, 1)
+			itemAnalytes := make([]string, 0, 4)
 			if c != "" {
 				services = append(services, c)
+				itemServices = append(itemServices, c)
 			}
 			for _, a := range it.DiagnosticService.Analytes {
 				if a.Code != "" {
 					analytes = append(analytes, a.Code)
+					itemAnalytes = append(itemAnalytes, a.Code)
 				}
 			}
-		}
-		parseTS := func(ts string) time.Time {
-			if ts == "" {
-				return time.Time{}
-			}
-			t, _ := time.Parse(time.RFC3339, ts)
-			if t.IsZero() {
-				t, _ = time.Parse(time.RFC3339Nano, ts)
-			}
-			return t
+			lineItems = append(lineItems, ordermatch.CandidateOrderItem{
+				ID: it.ID, CreatedAt: parseTS(it.CreatedAt),
+				ServiceCodes: itemServices, AnalyteCodes: itemAnalytes,
+			})
 		}
 		out = append(out, ordermatch.CandidateOrder{
 			ID: r.ID, RefCode: ref, Status: r.Status,
 			UpdatedAt: parseTS(r.UpdatedAt), CollectedAt: parseTS(r.CollectedAt), CreatedAt: parseTS(r.CreatedAt),
-			ServiceCodes: services, AnalyteCodes: analytes,
+			ServiceCodes: services, AnalyteCodes: analytes, Items: lineItems,
 		})
 	}
 	return out

@@ -11,6 +11,10 @@ const WHITELIST = new Set([
   "domain/lis/lis-device-results.service.ts",
   "domain/lis/lis-unmatched.service.ts",
   "domain/lab/lab-order-fulfill-from-storage.service.ts",
+  // v0.4.6 manual-send flow: panel send / correction work directly on raw rows.
+  "domain/lab/lab-apply-raw.service.ts",
+  "domain/lab/lab-correct-result.service.ts",
+  "domain/lab/lab-send-panel.service.ts",
 ]);
 
 describe("labRawResult import isolation", () => {

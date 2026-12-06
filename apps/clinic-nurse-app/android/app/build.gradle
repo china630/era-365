@@ -97,6 +97,8 @@ android {
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
         buildConfigField "String", "UPDATE_BASE_URL", "\"${System.getenv('EXPO_PUBLIC_UPDATE_URL') ?: 'https://app.era-365.online/tablet-apps/nurse'}\""
+        // PBKDF2 hash from -PadminPinHash or EXPO_PUBLIC_KIOSK_PIN_HASH (never a plaintext PIN).
+        buildConfigField "String", "ADMIN_PIN_HASH", "\"${findProperty('adminPinHash') ?: System.getenv('EXPO_PUBLIC_KIOSK_PIN_HASH') ?: ''}\""
     }
     signingConfigs {
         debug {

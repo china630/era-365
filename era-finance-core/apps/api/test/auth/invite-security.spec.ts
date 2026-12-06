@@ -36,7 +36,7 @@ describe("AuthService invite security (M1)", () => {
               INVITE_TOKEN_SECRET: "invite-secret-test-only",
               PII_ENCRYPTION_KEY: "test-pii-encryption-key-32chars!!",
               PII_BLIND_INDEX_KEY: "test-pii-blind-index-key-32chars!",
-              AUDIT_HASH_SECRET: "test-audit-hash-secret-min-32-chars",
+              AUDIT_HASH_SECRET: "test-audit-hash-secret-min-32-chars", // secrets-scan:allow test fixture AUDIT_HASH_SECRET
             }),
           ],
         }),

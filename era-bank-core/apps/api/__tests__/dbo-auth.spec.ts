@@ -7,7 +7,7 @@ import {
 } from "../src/modules/dbo/dbo-crypto.util";
 
 describe("dbo-crypto", () => {
-  const secret = "change-me-bank-dbo-session-secret-min-32";
+  const secret = "CHANGE_ME_generate_with_openssl_rand_hex_32";
 
   it("hashes login identifiers consistently", () => {
     expect(hashLoginIdentifier("1234567")).toBe(hashLoginIdentifier("1234567"));
@@ -28,8 +28,9 @@ describe("dbo-crypto", () => {
     expect(hashOtpCode("123456")).toBe(hashOtpCode("123456"));
   });
 
-  it("matches era-bank-dbo demo API key hash", () => {
-    expect(hashApiKey("dbo-demo-api-key-change-in-prod")).toHaveLength(64);
+  it("hashes API keys to 64-char hex", () => {
+    const sample = process.env.DBO_DEMO_API_KEY?.trim() || "lab-only-test-api-key-32chars!!";
+    expect(hashApiKey(sample)).toHaveLength(64);
   });
 });
 

@@ -1,9 +1,10 @@
 /**
  * Upsert platform super-admin / ecosystem demo users in a satellite DB.
- * Creates every email from PLATFORM_SUPER_ADMIN_EMAILS (defaults include
- * shirinov.chingiz@gmail.com) with max admin role + bootstrap password.
+ * Creates every email from PLATFORM_SUPER_ADMIN_EMAILS with max admin role.
  *
  * Run from satellite root: npx tsx prisma/scripts/upsert-ecosystem-demo-user.ts
+ *   [--reset-password] [--i-know-this-resets-prod]
+ * Existing users: passwordHash preserved unless --reset-password.
  */
 import { createRequire } from "node:module";
 
@@ -11,20 +12,31 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { Prisma, PrismaClient } = require("@prisma/client") as typeof import("@prisma/client");
 const {
+  ecosystemDemoPassword,
   hashPassword,
+  isProductionRuntime,
   platformSuperAdminEmails,
-  platformSuperAdminBootstrapPassword,
 } = require("@era/satellite-kit") as typeof import("@era/satellite-kit");
 const { ensureSystemClinicRoles } = require("../../src/lib/auth/ensure-system-clinic-roles") as typeof import("../../src/lib/auth/ensure-system-clinic-roles");
 const { CLINIC_ROLE } = require("../../src/lib/clinic-roles") as typeof import("../../src/lib/clinic-roles");
 const { createSatelliteTenantExtension } = require("@era/satellite-kit/tenancy") as typeof import("@era/satellite-kit/tenancy");
 
-const password =
-  process.env.ECOSYSTEM_DEMO_PASSWORD?.trim() ||
-  platformSuperAdminBootstrapPassword();
 const adminRoleCode =
   process.env.ECOSYSTEM_DEMO_ADMIN_ROLE?.trim() || CLINIC_ROLE.CLINIC_ADMIN;
 const fullName = process.env.ECOSYSTEM_DEMO_FULL_NAME ?? "Platform Super Admin";
+
+function wantResetPassword(argv: readonly string[] = process.argv): boolean {
+  if (!argv.includes("--reset-password")) return false;
+  if (
+    isProductionRuntime() &&
+    !argv.includes("--i-know-this-resets-prod")
+  ) {
+    throw new Error(
+      "In production, --reset-password also requires --i-know-this-resets-prod",
+    );
+  }
+  return true;
+}
 
 function seedOrgId(): string {
   const id =
@@ -55,6 +67,7 @@ const prisma = new PrismaClient().$extends(
 async function main() {
   const organizationId = seedOrgId();
   await ensureSystemClinicRoles(prisma, organizationId);
+  const resetPassword = wantResetPassword();
 
   const role =
     (await prisma.role.findFirst({
@@ -67,7 +80,12 @@ async function main() {
     throw new Error("CLINIC_ADMIN missing after ensureSystemClinicRoles");
   }
 
-  const hash = await hashPassword(password);
+  let hash: string | null = null;
+  async function ensureHash(): Promise<string> {
+    if (!hash) hash = await hashPassword(ecosystemDemoPassword());
+    return hash;
+  }
+
   for (const login of resolveLogins()) {
     const existing = await prisma.user.findFirst({
       where: { organizationId, login },
@@ -78,10 +96,10 @@ async function main() {
         data: {
           email: login,
           fullName,
-          passwordHash: hash,
           roleId: role.id,
           status: "ACTIVE",
           isCrossSystem: true,
+          ...(resetPassword ? { passwordHash: await ensureHash() } : {}),
         },
       });
     } else {
@@ -91,14 +109,16 @@ async function main() {
           login,
           email: login,
           fullName,
-          passwordHash: hash,
+          passwordHash: await ensureHash(),
           roleId: role.id,
           status: "ACTIVE",
           isCrossSystem: true,
         },
       });
     }
-    console.info(`[demo-user] upserted ${login} (${role.code})`);
+    console.info(
+      `[demo-user] upserted ${login} (${role.code}${resetPassword ? ", password reset" : ""})`,
+    );
   }
 }
 

@@ -36,6 +36,7 @@ import {
   normalizeName,
   normalizeVoen,
 } from "../security/pii-crypto.util";
+import { platformSuperAdminBootstrapPassword } from "@era/satellite-kit";
 
 const Decimal = Prisma.Decimal;
 
@@ -257,7 +258,10 @@ async function createOrGetOwner(prisma: PrismaService) {
   });
   if (existing) return existing;
 
-  const passwordHash = await bcrypt.hash("12345678", 10);
+  const passwordHash = await bcrypt.hash(
+    platformSuperAdminBootstrapPassword(),
+    10,
+  );
   return prisma.user.create({
     data: {
       email: OWNER_EMAIL,

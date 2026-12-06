@@ -8,7 +8,7 @@ import {
   type SatelliteBillingGate,
 } from "../billing/satellite-billing-gate";
 
-const ORG_TOKEN = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const ORG_TOKEN = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"; // secrets-scan:allow test fixture ORG_TOKEN
 const ORG_HEADER = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const ORG_OTHER = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 const COOKIE = "era_test_session";
@@ -36,7 +36,7 @@ describe("readSatelliteStaffSession", () => {
   const loads: { sub: string; enteredBefore: number }[] = [];
 
   before(() => {
-    process.env.AUTH_JWT_SECRET = "test-secret-at-least-16-chars";
+    process.env.AUTH_JWT_SECRET = "test-secret-at-least-16-chars"; // secrets-scan:allow test fixture AUTH_JWT_SECRET
   });
 
   beforeEach(() => {

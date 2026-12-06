@@ -4,6 +4,7 @@ import type { LisConfig } from "@era/contracts";
 import { resolveLoginOrganizationId } from "@era/satellite-kit";
 import { effectiveSendMode, parseProfileBody } from "@/domain/lis/lis-profile-merge";
 import { resolveMergedProfile } from "@/domain/lis/lis-profile-template.service";
+import { buildOrgSendPolicySnapshot } from "@/domain/lab/lab-send-policy";
 
 export async function buildConnectorConfig(
   organizationId: string,
@@ -79,12 +80,14 @@ export async function buildConnectorConfig(
 
   const { getLisUnmatchedPolicy } = await import("@/domain/lis/lis-unmatched.service");
   const policy = await getLisUnmatchedPolicy(organizationId);
+  const sendPolicy = await buildOrgSendPolicySnapshot(organizationId);
 
   const config: LisConfig = {
     configVersion: "",
     devices: mapped,
     capabilities: ["match.labOrderId", "raw-results"],
     connector: connector ? { id: connector.id, name: connector.name } : undefined,
+    sendPolicy,
     policy: {
       unmatchedAutoArchiveDays: policy.unmatchedAutoArchiveDays,
       unmatchedRetentionDays: policy.unmatchedRetentionDays,

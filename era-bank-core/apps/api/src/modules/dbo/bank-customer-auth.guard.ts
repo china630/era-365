@@ -5,7 +5,11 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import type { BankAuthRequest } from "../../auth/bank-auth.guard";
+import {
+  isPlaceholderSecret,
+  isProductionEnv,
+  type BankAuthRequest,
+} from "../../auth/bank-auth.guard";
 import { verifyCustomerJwt, type CustomerJwtPayload } from "./dbo-crypto.util";
 
 export type BankCustomerRequest = BankAuthRequest & {
@@ -21,6 +25,10 @@ export class BankCustomerAuthGuard implements CanActivate {
     const secret = this.config.get<string>("BANK_DBO_JWT_SECRET")?.trim();
     if (!secret || secret.length < 16) {
       throw new UnauthorizedException("BANK_DBO_JWT_SECRET not configured");
+    }
+    const nodeEnv = this.config.get<string>("NODE_ENV") ?? process.env.NODE_ENV;
+    if (isProductionEnv(nodeEnv) && isPlaceholderSecret(secret)) {
+      throw new UnauthorizedException("BANK_DBO_JWT_SECRET must not be a placeholder");
     }
 
     const header =

@@ -3,12 +3,12 @@
  * Smoke ERA Data Hub — health, FX, calendar.
  * Usage:
  *   node scripts/smoke-data-hub.mjs
- *   DATA_HUB_URL=http://127.0.0.1:4200 DATA_HUB_API_KEY=dev-data-hub-key node scripts/smoke-data-hub.mjs
+ *   DATA_HUB_URL=http://127.0.0.1:4200 DATA_HUB_API_KEY=CHANGE_ME_generate_with_openssl_rand_hex_32 node scripts/smoke-data-hub.mjs
  */
 import { todayBakuYmd } from "./lib/today-baku-ymd.mjs";
 
 const base = (process.env.DATA_HUB_URL ?? "http://127.0.0.1:4200").replace(/\/$/, "");
-const apiKey = process.env.DATA_HUB_API_KEY ?? "dev-data-hub-key";
+const apiKey = process.env.DATA_HUB_API_KEY ?? "CHANGE_ME_generate_with_openssl_rand_hex_32";
 const serviceToken = process.env.DATA_HUB_SERVICE_TOKEN ?? "";
 
 const headers = serviceToken

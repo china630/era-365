@@ -80,8 +80,63 @@ import type { Proc } from "./src/types";
 const UPDATE_URL = (
   process.env.EXPO_PUBLIC_UPDATE_URL ?? "https://app.era-365.online/tablet-apps/nurse"
 ).replace(/\/$/, "");
-const KIOSK_PIN = process.env.EXPO_PUBLIC_KIOSK_PIN || "0000";
+/** Format: pbkdf2-sha256$<iter>$<saltHex>$<hashHex> from EAS secret / make-pin-hash.mjs */
+const KIOSK_PIN_HASH = (process.env.EXPO_PUBLIC_KIOSK_PIN_HASH ?? "").trim();
 const SIX_HOURS = 6 * 60 * 60 * 1000;
+const PIN_FAIL_LIMIT = 5;
+const PIN_LOCK_MS = 60_000;
+
+function hexToBytes(hex: string): Uint8Array {
+  const out = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < out.length; i++) {
+    out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+  return out;
+}
+
+function timingSafeEqual(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i]! ^ b[i]!;
+  return diff === 0;
+}
+
+/**
+ * Verify kiosk PIN against PBKDF2 hash.
+ * Limitation: requires `globalThis.crypto.subtle` (no extra deps). If missing, fails closed.
+ */
+async function verifyKioskPinHash(pin: string, stored: string): Promise<boolean> {
+  const parts = stored.split("$");
+  if (parts.length !== 4 || parts[0] !== "pbkdf2-sha256") return false;
+  const iter = Number(parts[1]);
+  const saltHex = parts[2] ?? "";
+  const hashHex = parts[3] ?? "";
+  if (!Number.isFinite(iter) || iter < 1 || saltHex.length < 16 || hashHex.length < 32) {
+    return false;
+  }
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) return false;
+  const key = await subtle.importKey(
+    "raw",
+    new TextEncoder().encode(pin),
+    "PBKDF2",
+    false,
+    ["deriveBits"],
+  );
+  const derived = new Uint8Array(
+    await subtle.deriveBits(
+      {
+        name: "PBKDF2",
+        hash: "SHA-256",
+        salt: hexToBytes(saltHex),
+        iterations: iter,
+      },
+      key,
+      hashHex.length * 4,
+    ),
+  );
+  return timingSafeEqual(derived, hexToBytes(hashHex));
+}
 
 export default function App() {
   const [locale, setLocale] = useState<Locale>("az");
@@ -112,6 +167,8 @@ export default function App() {
   const [pinOpen, setPinOpen] = useState(false);
   const [pin, setPin] = useState("");
   const [pinError, setPinError] = useState<string | null>(null);
+  const pinFails = useRef(0);
+  const pinLockedUntil = useRef(0);
   const [batteryPct, setBatteryPct] = useState<number | null>(null);
   const [kioskPaused, setKioskPaused] = useState(false);
   const taps = useRef<number[]>([]);
@@ -442,11 +499,26 @@ export default function App() {
     }
   }
 
-  function submitPin() {
-    if (!KIOSK_PIN || pin !== KIOSK_PIN) {
+  async function submitPin() {
+    if (Date.now() < pinLockedUntil.current) {
       setPinError(t.pinWrong);
       return;
     }
+    if (!KIOSK_PIN_HASH) {
+      setPinError(t.pinWrong);
+      return;
+    }
+    const ok = await verifyKioskPinHash(pin, KIOSK_PIN_HASH);
+    if (!ok) {
+      pinFails.current += 1;
+      if (pinFails.current >= PIN_FAIL_LIMIT) {
+        pinFails.current = 0;
+        pinLockedUntil.current = Date.now() + PIN_LOCK_MS;
+      }
+      setPinError(t.pinWrong);
+      return;
+    }
+    pinFails.current = 0;
     nativeLog("Kiosk", "PIN ok — leaveKiosk / adminMode");
     stopKiosk();
     setKioskPaused(true);

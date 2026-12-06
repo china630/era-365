@@ -1,4 +1,5 @@
 import * as path from "path";
+import { randomBytes } from "crypto";
 import { ConfigService } from "@nestjs/config";
 import {
   SatelliteOrgBindSyncService,
@@ -138,7 +139,7 @@ describe("Platform CFG negative paths (AC-CP-CFG)", () => {
     };
     const config = {
       get: (key: string) => {
-        if (key === "ERA_SSO_SHARED_SECRET") return "change-me-sso-hmac-secret";
+        if (key === "ERA_SSO_SHARED_SECRET") return "CHANGE_ME_generate_with_openssl_rand_hex_32";
         if (key === "SATELLITE_EVENT_SERVICE_TOKEN") {
           return "change-me-satellite-event-token_!@";
         }
@@ -160,6 +161,56 @@ describe("Platform CFG negative paths (AC-CP-CFG)", () => {
     expect(body.orchestratorEventUrl).toBe("http://orchestrator:4000");
     expect(body.orchestratorPublicBaseUrl).toBe("https://app.era-365.online");
     expect(body.publicBaseUrl).toBeUndefined();
+  });
+
+  it("Sync runtimeConfigPayload includes a non-placeholder SSO and event token", async () => {
+    const orgId = "00000000-0000-4000-8000-000000000001";
+    const sso = randomBytes(16).toString("hex");
+    const eventToken = randomBytes(16).toString("hex");
+    const prisma = {
+      organization: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: orgId,
+          deploymentTopology: "DEDICATED",
+          subscriptionPlan: null,
+          operatingMode: "STANDALONE",
+          fiscalRouting: "OWN",
+          parentOrgId: null,
+        }),
+      },
+      organizationSubscription: {
+        findUnique: jest.fn().mockResolvedValue(null),
+      },
+      elektrawebBridgePolicy: {
+        findUnique: jest.fn().mockResolvedValue(null),
+      },
+      clinicCutoverPolicy: {
+        findUnique: jest.fn().mockResolvedValue(null),
+      },
+      fiscalHardwareDevice: {
+        findMany: jest.fn().mockResolvedValue([]),
+      },
+      orgPaymentMethod: {
+        count: jest.fn().mockResolvedValue(1),
+        findMany: jest.fn().mockResolvedValue([]),
+      },
+    };
+    const config = {
+      get: (key: string) => {
+        if (key === "ERA_SSO_SHARED_SECRET") return sso;
+        if (key === "SATELLITE_EVENT_SERVICE_TOKEN") return eventToken;
+        return undefined;
+      },
+    } as unknown as ConfigService;
+    const svc = new SatelliteOrgBindSyncService(
+      prisma as never,
+      {} as never,
+      config,
+      { getSnapshot: jest.fn().mockResolvedValue({ organizationId: orgId, legalName: "T" }) } as never,
+    );
+    const body = await svc.buildRuntimeConfigPayload(orgId);
+    expect(body.ssoSharedSecret).toBe(sso);
+    expect(body.satelliteEventServiceToken).toBe(eventToken);
   });
 
   it("resolveSatelliteEventUrl uses docker DNS when ERA_IN_DOCKER even if public HTTPS is set", () => {
@@ -248,9 +299,9 @@ describe("Platform CFG negative paths (AC-CP-CFG)", () => {
     };
     const config = {
       get: (key: string) => {
-        if (key === "ERA_SSO_SHARED_SECRET") return "change-me-sso-hmac-secret";
+        if (key === "ERA_SSO_SHARED_SECRET") return "CHANGE_ME_generate_with_openssl_rand_hex_32";
         if (key === "SATELLITE_EVENT_SERVICE_TOKEN") {
-          return "dev-satellite-event-token";
+          return "CHANGE_ME_generate_with_openssl_rand_hex_32";
         }
         if (key === "ERA_ORCHESTRATOR_INTERNAL_URL") return "http://orchestrator:4000";
         return undefined;

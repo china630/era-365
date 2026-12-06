@@ -1,8 +1,12 @@
+import { randomBytes } from "crypto";
 import {
   handleStaffProvisionEvent,
   SatelliteLoginTakenError,
   UnknownSatelliteRoleError,
 } from "@/lib/staff-provision";
+
+/** Per-run PIN — not a product default. */
+const TEST_STAFF_PIN = randomBytes(3).toString("hex").replace(/\D/g, "").padEnd(6, "7").slice(0, 6);
 
 jest.mock("@/lib/prisma", () => ({
   prisma: {
@@ -28,9 +32,23 @@ jest.mock("@/lib/request-organization", () => ({
   requestOrganizationId: () => ORG_ID,
 }));
 
-jest.mock("@era/satellite-kit", () => ({
-  hashPassword: jest.fn(async (p: string) => `hash:${p}`),
-}));
+jest.mock("@era/satellite-kit", () => {
+  class StaffPinRequiredError extends Error {
+    readonly code = "PIN_REQUIRED";
+    constructor(message = "Staff PIN or pinHash is required") {
+      super(message);
+      this.name = "StaffPinRequiredError";
+    }
+  }
+  return {
+    StaffPinRequiredError,
+    resolveStaffSecret: jest.fn(async (input: { pin?: string | null; pinHash?: string | null }) => {
+      if (input.pinHash?.trim()) return { passwordHash: input.pinHash.trim() };
+      if (input.pin?.trim()) return { passwordHash: `hash:${input.pin.trim()}` };
+      throw new StaffPinRequiredError();
+    }),
+  };
+});
 
 const provisionBase = {
   type: "STAFF_PROVISIONED" as const,
@@ -44,7 +62,7 @@ const provisionBase = {
     staffCode: "CRM1",
     fullName: "Agent One",
     login: "agent1",
-    pin: "1234",
+    pin: TEST_STAFF_PIN,
   },
 };
 

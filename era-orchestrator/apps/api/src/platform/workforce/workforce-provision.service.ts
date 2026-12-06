@@ -39,10 +39,9 @@ import { filterEntitledSatellites, shouldAllocateNewSeat } from "./workforce-sat
 import {
   assertSatelliteLoginAvailable,
   normalizeSatelliteStaffLogin,
-  normalizeSatelliteStaffPin,
+  normalizeNewSatelliteStaffPin,
   resolveSatelliteStaffLogin,
-  requireSatelliteStaffPin,
-  resolveSatelliteStaffPin,
+  requireSatelliteStaffPinHash,
   staffCodeFromEmployment,
 } from "./workforce-staff-login";
 
@@ -210,16 +209,26 @@ export class WorkforceProvisionService {
         include: { orgUnit: true, position: true },
       });
       const resolvedLogin = resolveSatelliteStaffLogin(row.id, null, dto.login);
-      const resolvedPin =
-        entitledKeys.length > 0
-          ? requireSatelliteStaffPin(null, dto.pin)
-          : resolveSatelliteStaffPin(null, dto.pin);
+      let pinHash: string | null = null;
+      if (entitledKeys.length > 0) {
+        pinHash = await requireSatelliteStaffPinHash({
+          pinOverride: dto.pin,
+        });
+      } else {
+        const optionalPin = normalizeNewSatelliteStaffPin(dto.pin ?? undefined);
+        if (optionalPin) {
+          pinHash = await requireSatelliteStaffPinHash({
+            pinOverride: optionalPin,
+          });
+        }
+      }
       await assertSatelliteLoginAvailable(tx, organizationId, resolvedLogin);
       await tx.workforceEmployment.update({
         where: { id: row.id },
         data: {
           satelliteStaffLogin: resolvedLogin,
-          satelliteStaffPin: resolvedPin,
+          satelliteStaffPinHash: pinHash,
+          satelliteStaffPin: null,
         },
       });
       if (needsNewSeat) {
@@ -233,7 +242,8 @@ export class WorkforceProvisionService {
       return {
         ...row,
         satelliteStaffLogin: resolvedLogin,
-        satelliteStaffPin: resolvedPin,
+        satelliteStaffPinHash: pinHash,
+        satelliteStaffPin: null as string | null,
       };
     });
 
@@ -465,7 +475,7 @@ export class WorkforceProvisionService {
     });
 
     const loginOverride = normalizeSatelliteStaffLogin(opts?.login);
-    const pinOverride = normalizeSatelliteStaffPin(opts?.pin);
+    const pinOverride = normalizeNewSatelliteStaffPin(opts?.pin);
     if ((loginOverride || pinOverride) && bindings.length === 0) {
       if (opts?.satelliteKeys === undefined) {
         throw new BadRequestException({
@@ -477,6 +487,7 @@ export class WorkforceProvisionService {
 
     const saveLogin = bindings.length > 0 && Boolean(loginOverride || pinOverride);
     let cpSaved = false;
+    let freshPinHash: string | undefined;
     if (saveLogin) {
       if (loginOverride) {
         await assertSatelliteLoginAvailable(
@@ -486,17 +497,30 @@ export class WorkforceProvisionService {
           employmentId,
         );
       }
+      if (pinOverride) {
+        freshPinHash = await requireSatelliteStaffPinHash({
+          pinOverride,
+        });
+      }
       await this.prisma.workforceEmployment.update({
         where: { id: employmentId },
         data: {
           ...(loginOverride ? { satelliteStaffLogin: loginOverride } : {}),
-          ...(pinOverride ? { satelliteStaffPin: pinOverride } : {}),
+          ...(freshPinHash
+            ? {
+                satelliteStaffPinHash: freshPinHash,
+                satelliteStaffPin: null,
+              }
+            : {}),
         },
       });
       employment.satelliteStaffLogin =
         loginOverride ?? employment.satelliteStaffLogin;
-      employment.satelliteStaffPin =
-        pinOverride ?? employment.satelliteStaffPin;
+      if (freshPinHash) {
+        (employment as { satelliteStaffPinHash?: string | null }).satelliteStaffPinHash =
+          freshPinHash;
+        employment.satelliteStaffPin = null;
+      }
       cpSaved = true;
     }
 
@@ -615,6 +639,7 @@ export class WorkforceProvisionService {
       workforceScopeId: string;
       satelliteStaffLogin: string | null;
       satelliteStaffPin: string | null;
+      satelliteStaffPinHash?: string | null;
       orgUnit: { name: string };
       position: { name: string };
     },
@@ -866,6 +891,7 @@ export class WorkforceProvisionService {
       orgUnit: { name: string };
       satelliteStaffLogin?: string | null;
       satelliteStaffPin?: string | null;
+      satelliteStaffPinHash?: string | null;
     };
     binding: { id: string; satelliteKey: string; satelliteRole: string };
     fullName: string;
@@ -879,10 +905,11 @@ export class WorkforceProvisionService {
       args.employment.satelliteStaffLogin,
       args.login,
     );
-    const pin = requireSatelliteStaffPin(
-      args.employment.satelliteStaffPin,
-      args.pin,
-    );
+    const pinHash = await requireSatelliteStaffPinHash({
+      pinOverride: args.pin,
+      satelliteStaffPinHash: args.employment.satelliteStaffPinHash,
+      satelliteStaffPin: args.employment.satelliteStaffPin,
+    });
     await this.prisma.workforceRoleBinding.update({
       where: { id: args.binding.id },
       data: {
@@ -906,7 +933,7 @@ export class WorkforceProvisionService {
         satelliteRole: args.binding.satelliteRole,
         staffCode,
         fullName: args.fullName,
-        pin,
+        pinHash,
         login,
         positionTitle: args.position.name,
         orgUnitName: args.employment.orgUnit.name,

@@ -17,7 +17,7 @@ describe("satellite mutation audit interceptor", () => {
   const rows: SatelliteMutationAuditRow[] = [];
 
   before(async () => {
-    process.env.AUTH_JWT_SECRET = "test-secret-at-least-16-chars";
+    process.env.AUTH_JWT_SECRET = "test-secret-at-least-16-chars"; // secrets-scan:allow test fixture AUTH_JWT_SECRET
     const router = (
       req: { method?: string; url?: string },
       res: { status: (code: number) => { json: (body: unknown) => void } },

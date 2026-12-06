@@ -1,3 +1,4 @@
+import { invokeRegistered } from "./nest-route";
 jest.mock("next/headers", () => ({
   cookies: jest.fn(async () => ({ get: () => undefined })),
   headers: jest.fn(async () => ({
@@ -18,6 +19,7 @@ jest.mock("@era/satellite-kit", () => {
   return {
     IndustryModuleInactiveError,
     requireSatelliteModule: jest.fn(),
+    runWithSatelliteTenant: async (_ctx: unknown, fn: () => unknown) => fn(),
     readSatelliteStaffSession: jest.fn(async () => ({
       session: { sub: "u-1", login: "staff", role: "STAFF", organizationId: "org-1" },
       user: { organizationId: "org-1", active: true },
@@ -60,9 +62,8 @@ describe("Wholesale pick negative paths (AC-WS-PICK)", () => {
         qtyPicked: 0,
         pickList: { id: "pl1", status: "OPEN", lines: [] },
       });
-      const { PATCH } = await import(
-        "../app/api/pick-lists/[id]/lines/[lineId]/route"
-      );
+      const { register: __reg_PATCH_pick_lists__id_lines__lineId } = await import("../nest/generated/pick-lists__id_lines__lineId");
+      const PATCH = (req?: Request, _params?: unknown) => invokeRegistered(__reg_PATCH_pick_lists__id_lines__lineId, req ?? new Request("http://localhost/api/pick-lists/x/lines/x"));
       const res = await PATCH(
         new Request("http://localhost/api/pick-lists/pl1/lines/line1", {
           method: "PATCH",
@@ -81,9 +82,8 @@ describe("Wholesale pick negative paths (AC-WS-PICK)", () => {
         prisma: { pickListLine: { findFirst: jest.Mock } };
       };
       prisma.pickListLine.findFirst.mockResolvedValue(null);
-      const { PATCH } = await import(
-        "../app/api/pick-lists/[id]/lines/[lineId]/route"
-      );
+      const { register: __reg_PATCH_pick_lists__id_lines__lineId } = await import("../nest/generated/pick-lists__id_lines__lineId");
+      const PATCH = (req?: Request, _params?: unknown) => invokeRegistered(__reg_PATCH_pick_lists__id_lines__lineId, req ?? new Request("http://localhost/api/pick-lists/x/lines/x"));
       const res = await PATCH(
         new Request("http://localhost/api/pick-lists/pl1/lines/missing", {
           method: "PATCH",
@@ -104,7 +104,8 @@ describe("Wholesale pick negative paths (AC-WS-PICK)", () => {
         prisma: { b2BOrder: { findUnique: jest.Mock } };
       };
       prisma.b2BOrder.findUnique.mockResolvedValue(null);
-      const { POST } = await import("../app/api/pick-lists/route");
+      const { register: __reg_POST_pick_lists } = await import("../nest/generated/pick-lists");
+      const POST = (req?: Request, _params?: unknown) => invokeRegistered(__reg_POST_pick_lists, req ?? new Request("http://localhost/api/pick-lists"));
       const res = await POST(
         new Request("http://localhost/api/pick-lists", {
           method: "POST",

@@ -28,7 +28,8 @@ export function isComposeFolkloreSecret(value: string | undefined | null): boole
   const t = typeof value === "string" ? value.trim() : "";
   if (!t) return true;
   if (t === "dev-control-plane-token" || t === "dev-satellite-event-token") return true;
-  return t.toLowerCase().startsWith("change-me");
+  const folded = t.toLowerCase().replace(/_/g, "-");
+  return folded.startsWith("change-me");
 }
 
 /** In-cluster event ingest URL — never Traefik public HTTPS when ERA_IN_DOCKER=1. */
@@ -268,10 +269,6 @@ export class SatelliteOrgBindSyncService {
     });
     const psa =
       this.config.get<string>("PLATFORM_SUPER_ADMIN_EMAILS")?.trim() || "";
-    const sso =
-      this.config.get<string>("ERA_SSO_SHARED_SECRET")?.trim() || "";
-    const eventToken =
-      this.config.get<string>("SATELLITE_EVENT_SERVICE_TOKEN")?.trim() || "";
 
     const body: Record<string, unknown> = {
       organizationId,
@@ -292,6 +289,10 @@ export class SatelliteOrgBindSyncService {
         ),
       ];
     }
+    const sso =
+      this.config.get<string>("ERA_SSO_SHARED_SECRET")?.trim() || "";
+    const eventToken =
+      this.config.get<string>("SATELLITE_EVENT_SERVICE_TOKEN")?.trim() || "";
     if (sso.length >= 16 && !isComposeFolkloreSecret(sso)) {
       body.ssoSharedSecret = sso;
     }

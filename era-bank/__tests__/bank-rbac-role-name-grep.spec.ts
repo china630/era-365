@@ -32,8 +32,8 @@ describe("bank rbac role-name hygiene", () => {
     expect(text).not.toMatch(/ROLE_NAV_ALLOW/);
   });
 
-  it("app/api does not use limitsJson.canApprove as door", () => {
-    const apiRoot = path.join(ROOT, "app", "api");
+  it("nest handlers do not use limitsJson.canApprove as door", () => {
+    const apiRoot = path.join(ROOT, "nest");
     const hits: string[] = [];
     for (const file of walk(apiRoot)) {
       const text = fs.readFileSync(file, "utf8");

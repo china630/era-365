@@ -60,6 +60,42 @@ function boardList() {
 function boardDetail() {
   return {
     patient: { refCode: "P1000", fullName: "Patient 1" },
+    panels: [
+      {
+        key: "o1:i1",
+        serviceCode: "LAB-CBC",
+        titleEn: "CBC",
+        titleAz: "ÜKT",
+        orderItemId: "i1",
+        itemStatus: "READY",
+        sendable: true,
+        instanceNo: 1,
+        orderCreatedAt: "2026-12-06T08:00:00Z",
+        analytes: [
+          { code: "LYMPH#", labelEn: "LYMPH#", valueRaw: "1.2-3.4", unitDisplay: "#", rawResultId: "r1" },
+          { code: "WBC", labelEn: "WBC", valueRaw: "5.1", rawResultId: "r2" },
+        ],
+      },
+      {
+        key: "o1:i2",
+        serviceCode: "LAB-CBC",
+        titleEn: "CBC repeat",
+        orderItemId: "i2",
+        itemStatus: "PARTIAL",
+        isRepeat: true,
+        instanceNo: 2,
+        missingCodes: ["HGB"],
+        analytes: [{ code: "WBC", labelEn: "WBC", valueRaw: "4.9", rawResultId: "r3" }],
+      },
+    ],
+    unordered: [
+      {
+        key: "orphan",
+        serviceCode: "ORPHAN",
+        titleEn: "Orphan",
+        analytes: [{ code: "X", labelEn: "X", valueRaw: "1", rawResultId: "r9" }],
+      },
+    ],
     rawResults: [
       {
         id: "r1",
@@ -115,10 +151,22 @@ const impl: Record<string, AnyFn> = {
   ListDevices: async () => [{ id: "dev1", name: "Mindray BC-6000" }],
   ListPackets: async () => [],
   ListArchive: async () => [],
-  PatientsBoardJSON: async () => {
+  LisPolicyJSON: async () =>
+    json({
+      sendPolicy: {
+        mode: 'MANUAL',
+        source: 'global',
+        autoSendEnabled: false,
+        devices: [{ lisDeviceId: 'd1', name: 'Mindray BC-6000', mode: 'MANUAL', source: 'device' }],
+      },
+    }),
+  EnqueueSendPanelJSON: async () => ok,
+  EnqueueCorrectPanelJSON: async () => ok,
+  PatientsBoardJSON: async (..._args: unknown[]) => {
     if (scenario() === "era500") return json({ error: "ERA 500" });
     if (scenario() === "offline") return json({ offline: true, error: "offline", patients: [] });
-    return json({ patients: boardList(), total: boardList().length });
+    const items = boardList();
+    return json({ items, total: items.length });
   },
   PatientBoardJSON: async () => json(boardDetail()),
   ListLabOrdersJSON: async () => {
@@ -169,7 +217,18 @@ const impl: Record<string, AnyFn> = {
   LocalDeviceLinesJSON: async () => json({ lines: [] }),
   GetLabOrderJSON: async () => json({ id: "o1", status: "ready" }),
   ListSpecimensJSON: async () => json({ items: [] }),
-  GetPacketDetail: async () => ({}),
+  GetPacketDetail: async () =>
+    json({
+      meta: {
+        device: "Mindray BC-6000",
+        protocol: "hl7",
+        encoding: "utf-8",
+        receivedAt: "2026-12-06T08:00:00.000Z",
+        size: 2048,
+        notes: { testName: "CBC", comment: "mock note" },
+      },
+      peek: { text: "MSH|...", hl7Fields: [{ selector: "PID-3", value: "P1000" }] },
+    }),
   Login: async () => ok,
   Logout: async () => ok,
   SetLanguage: async (lang: unknown) => {

@@ -24,7 +24,7 @@ export class ApiKeyGuard implements CanActivate {
     if (!key) return false;
 
     if (mode === "mvp") {
-      const devKeys = (this.config.get<string>("DATA_HUB_DEV_API_KEYS") ?? "dev-data-hub-key")
+      const devKeys = (this.config.get<string>("DATA_HUB_DEV_API_KEYS") ?? "")
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean);

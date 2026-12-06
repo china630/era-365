@@ -77,7 +77,7 @@ describe("normalizeIban / VÖEN / branchCode / SWIFT", () => {
     expect(normalizeBranchCode("805250")).toBe("805250");
     expect(normalizeBranchCode("200004")).toBe("200004");
     expect(normalizeBranchCode("99")).toBeNull();
-    expect(normalizeBranchCode("12345678")).toBeNull();
+    expect(normalizeBranchCode("87654321")).toBeNull(); // secrets-scan:allow non-credential invalid branch fixture
   });
 
   it("validates SWIFT codes", () => {

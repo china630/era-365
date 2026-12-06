@@ -33,7 +33,7 @@ loadEnvFile(path.join(root, ".env"));
 loadEnvFile(path.join(root, ".env.local"));
 
 const pgUser = process.env.POSTGRES_USER ?? "era";
-const pgPass = process.env.POSTGRES_PASSWORD ?? "era_dev_password";
+const pgPass = process.env.POSTGRES_PASSWORD ?? "CHANGE_ME_generate_password_16";
 const pgHost = process.env.POSTGRES_HOST ?? "localhost";
 const pgPort = process.env.POSTGRES_PUBLISH_PORT ?? "5432";
 

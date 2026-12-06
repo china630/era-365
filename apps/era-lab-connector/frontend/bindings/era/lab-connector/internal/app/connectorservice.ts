@@ -137,6 +137,20 @@ export function EffectiveSendModeForListener(name: string): $CancellablePromise<
     return $Call.ByID(1996916876, name);
 }
 
+/**
+ * EnqueueCorrectPanelJSON queues POST /api/lis/patients/:ref/correct.
+ */
+export function EnqueueCorrectPanelJSON(patientRef: string, bodyJSON: string): $CancellablePromise<$models.ActionResult> {
+    return $Call.ByID(1866333197, patientRef, bodyJSON);
+}
+
+/**
+ * EnqueueSendPanelJSON queues POST /api/lis/patients/:ref/send via outbox channel send_panel.
+ */
+export function EnqueueSendPanelJSON(patientRef: string, bodyJSON: string): $CancellablePromise<$models.ActionResult> {
+    return $Call.ByID(2159341595, patientRef, bodyJSON);
+}
+
 export function EnqueueStaffResults(labOrderID: string, linesJSON: string): $CancellablePromise<$models.ActionResult> {
     return $Call.ByID(2906192279, labOrderID, linesJSON);
 }
@@ -251,6 +265,13 @@ export function IsQuitting(): $CancellablePromise<boolean> {
  */
 export function IsUiCaptureOnly(): $CancellablePromise<boolean> {
     return $Call.ByID(3937188195);
+}
+
+/**
+ * LisPolicyJSON returns GET /api/lis/policy for staff session (includes sendPolicy).
+ */
+export function LisPolicyJSON(): $CancellablePromise<json$0.RawMessage> {
+    return $Call.ByID(3644070085);
 }
 
 export function ListArchive(query: string, autoOnly: boolean): $CancellablePromise<$models.UnmatchedArchivePage> {
@@ -374,9 +395,10 @@ export function PatientBoardJSON(patientRef: string): $CancellablePromise<json$0
 
 /**
  * PatientsBoardJSON lists patients with buffer activity for dateYmd (Asia/Baku YYYY-MM-DD).
+ * includeOpen keeps patients with open panel work past the calendar day (S7).
  */
-export function PatientsBoardJSON(dateYmd: string): $CancellablePromise<json$0.RawMessage> {
-    return $Call.ByID(1766584841, dateYmd);
+export function PatientsBoardJSON(dateYmd: string, includeOpen: boolean): $CancellablePromise<json$0.RawMessage> {
+    return $Call.ByID(1766584841, dateYmd, includeOpen);
 }
 
 /**

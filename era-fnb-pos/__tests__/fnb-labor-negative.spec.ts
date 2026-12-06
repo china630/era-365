@@ -58,10 +58,10 @@ describe("F&B LABOR negative paths (AC-FNB-LABOR)", () => {
   describe("domain deny", () => {
     it("refuses clock when PIN hash does not match", async () => {
       const { hashStaffPin, pinMatches } = await import("@/lib/labor-pin");
-      const stored = hashStaffPin("1234");
-      expect(pinMatches(stored, "1234")).toBe(true);
-      expect(pinMatches(stored, "9999")).toBe(false);
-      expect(pinMatches(null, "1234")).toBe(false);
+      const stored = await hashStaffPin("482917");
+      expect((await pinMatches(stored, "482917")).ok).toBe(true);
+      expect((await pinMatches(stored, "999999")).ok).toBe(false);
+      expect((await pinMatches(null, "482917")).ok).toBe(false);
     });
   });
 });

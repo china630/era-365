@@ -430,6 +430,34 @@
   box-shadow: none;
 }
 
+.board-panel-row__value {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 12rem;
+}
+.board-panel-row,
+.board-panel-table tr {
+  height: 2rem;
+}
+.board-panel-warn {
+  margin-left: 4px;
+  cursor: help;
+}
+.board-panel-group {
+  margin-bottom: 12px;
+  border: 1px solid var(--era-border, #ddd);
+  border-radius: 6px;
+  padding: 8px;
+}
+.board-panel-group__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
 .patient-board-split {
   --board-split-w: 48%;
 }
@@ -784,6 +812,85 @@
   margin: 0;
 }
 
+.shell-incoming__meta {
+  margin: 0 0 8px;
+  display: grid;
+  grid-template-columns: minmax(100px, 38%) 1fr;
+  gap: 4px 12px;
+  font-size: 12px;
+}
+
+.shell-incoming__meta dt {
+  color: var(--era-muted);
+  margin: 0;
+}
+
+.shell-incoming__meta dd {
+  margin: 0;
+  word-break: break-word;
+}
+
+.shell-incoming__notes-block {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--era-border);
+}
+
+.unmatched-actions-col {
+  width: 160px;
+  min-width: 160px;
+  max-width: 160px;
+  white-space: nowrap;
+}
+
+.queue-actions {
+  white-space: nowrap;
+  width: 120px;
+}
+
+.unmatched-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.unmatched-actions-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.unmatched-actions-popup {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  min-width: 168px;
+  background: #fff;
+  border: 1px solid var(--era-border);
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+}
+
+.unmatched-actions-popup .unmatched-menu-item {
+  width: 100%;
+  justify-content: flex-start;
+  font-size: 12px;
+  padding: 8px 10px;
+  min-height: unset;
+}
+
+@media (max-width: 1024px) {
+  .grid .unmatched-actions-col {
+    width: 160px;
+    min-width: 160px;
+    max-width: 160px;
+  }
+}
+
 /* —— Dialog frame —— */
 .shell-dialog-backdrop {
   position: fixed;
@@ -864,6 +971,11 @@
 .shell-dialog--tool {
   width: min(1000px, 96vw);
   max-height: min(640px, 92vh);
+}
+
+.shell-dialog--compact {
+  width: min(480px, 94vw);
+  max-width: 480px;
 }
 
 .shell-dialog__body label,

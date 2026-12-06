@@ -47,7 +47,7 @@ for (const [app, db, port, ready] of satellites) {
     ...process.env,
     DATABASE_URL: `postgresql://postgres:postgres@127.0.0.1:5433/${db}?schema=public`,
     ORCHESTRATOR_URL: "http://127.0.0.1:4000",
-    SATELLITE_EVENT_SERVICE_TOKEN: "dev-satellite-event-token",
+    SATELLITE_EVENT_SERVICE_TOKEN: process.env.SATELLITE_EVENT_SERVICE_TOKEN || "",
   });
   try {
     await waitFor(child, ready);

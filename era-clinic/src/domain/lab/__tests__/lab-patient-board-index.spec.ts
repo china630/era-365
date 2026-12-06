@@ -8,6 +8,15 @@ const prismaMock = {
   lisDevice: { findMany: jest.fn() },
 };
 
+function mockIndexQueries() {
+  prismaMock.labOrder.findMany
+    .mockResolvedValueOnce([])
+    .mockResolvedValue([]);
+  prismaMock.labRawResult.findMany
+    .mockResolvedValueOnce([])
+    .mockResolvedValue([]);
+}
+
 jest.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
 jest.mock("@era/satellite-kit/time", () => ({
   bakuDayBounds: (ymd: string) => ({
@@ -34,7 +43,10 @@ describe("listPatientBoardIndex", () => {
         { patientRefId: "patient-with-raw", _max: { receivedAt }, _count: { _all: 3 } },
       ])
       .mockResolvedValueOnce([]);
-    prismaMock.labOrder.findMany.mockResolvedValue([
+    mockIndexQueries();
+    prismaMock.labOrder.findMany.mockReset();
+    prismaMock.labOrder.findMany
+      .mockResolvedValueOnce([
       {
         id: "order-open-only",
         patientRefId: "patient-order-only",
@@ -51,16 +63,21 @@ describe("listPatientBoardIndex", () => {
         createdAt: new Date(),
         items: [{ serviceCode: "LAB-CBC", diagnosticService: { code: "LAB-CBC", titleEn: "CBC", titleRu: "CBC", titleAz: "CBC" } }],
       },
-    ]);
-    prismaMock.labRawResult.findMany.mockResolvedValue([
-      {
-        patientRefId: "patient-with-raw",
-        deviceCode: "WBC",
-        analyteCode: "WBC",
-        deviceName: "Hematology",
-        lisDeviceId: null,
-      },
-    ]);
+    ])
+      .mockResolvedValueOnce([])
+      .mockResolvedValue([]);
+    prismaMock.labRawResult.findMany.mockReset();
+    prismaMock.labRawResult.findMany
+      .mockResolvedValueOnce([
+        {
+          patientRefId: "patient-with-raw",
+          deviceCode: "WBC",
+          analyteCode: "WBC",
+          deviceName: "Hematology",
+          lisDeviceId: null,
+        },
+      ])
+      .mockResolvedValueOnce([]);
     prismaMock.patientRef.findMany.mockResolvedValue([
       { id: "patient-with-raw", refCode: "P-000042", fullName: "Test Patient" },
     ]);
@@ -74,6 +91,7 @@ describe("listPatientBoardIndex", () => {
     expect(rows[0]?.patientRefId).toBe("patient-with-raw");
     expect(rows[0]?.openOrderCount).toBe(1);
     expect(rows[0]?.testCount).toBe(1);
+    expect(rows[0]?.panelsStatus).toEqual({ waiting: 0, partial: 0, ready: 0, sent: 0 });
     expect(prismaMock.patientRef.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({
@@ -90,8 +108,8 @@ describe("listPatientBoardIndex", () => {
         { patientRefId: "p1", _max: { receivedAt }, _count: { _all: 4 } },
       ])
       .mockResolvedValueOnce([]);
-    prismaMock.labOrder.findMany.mockResolvedValue([]);
-    prismaMock.labRawResult.findMany.mockResolvedValue([
+    prismaMock.labOrder.findMany.mockResolvedValueOnce([]).mockResolvedValueOnce([]).mockResolvedValue([]);
+    prismaMock.labRawResult.findMany.mockResolvedValueOnce([
       {
         patientRefId: "p1",
         deviceCode: "DEV1",
@@ -113,7 +131,7 @@ describe("listPatientBoardIndex", () => {
         deviceName: "Mindray",
         lisDeviceId: null,
       },
-    ]);
+    ]).mockResolvedValueOnce([]).mockResolvedValue([]);
     prismaMock.patientRef.findMany.mockResolvedValue([
       { id: "p1", refCode: "P-1", fullName: "Patient One" },
     ]);

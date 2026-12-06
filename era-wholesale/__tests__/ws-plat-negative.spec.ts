@@ -1,3 +1,4 @@
+import { invokeRegistered } from "./nest-route";
 jest.mock("@era/satellite-kit", () => {
   // Use real fail-closed token helper without loading jose via kit barrel.
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -6,6 +7,7 @@ jest.mock("@era/satellite-kit", () => {
     assertEnvServiceToken,
     publishToOrchestratorGateway: jest.fn(),
     satelliteOrganizationId: jest.fn(() => "org-test"),
+    runWithSatelliteTenant: async (_ctx: unknown, fn: () => unknown) => fn(),
     readSatelliteStaffSession: jest.fn(async () => null),
     requireSatelliteModule: jest.fn(),
     platformNotificationsEnabled: jest.fn(() => false),
@@ -29,7 +31,8 @@ describe("Wholesale platform hooks negative paths (AC-WS-PLAT)", () => {
   describe("events/dispatch service token", () => {
     it("denies when service token is not configured", async () => {
       delete process.env.SATELLITE_EVENT_SERVICE_TOKEN;
-      const { POST } = await import("../app/api/events/dispatch/route");
+      const { register: __reg_POST_events_dispatch } = await import("../nest/generated/events_dispatch");
+      const POST = (req?: Request, _params?: unknown) => invokeRegistered(__reg_POST_events_dispatch, req ?? new Request("http://localhost/api/events/dispatch"));
       const res = await POST(
         new Request("http://localhost/api/events/dispatch", {
           method: "POST",
@@ -45,7 +48,8 @@ describe("Wholesale platform hooks negative paths (AC-WS-PLAT)", () => {
 
     it("denies when Bearer token does not match", async () => {
       process.env.SATELLITE_EVENT_SERVICE_TOKEN = "expected-secret";
-      const { POST } = await import("../app/api/events/dispatch/route");
+      const { register: __reg_POST_events_dispatch } = await import("../nest/generated/events_dispatch");
+      const POST = (req?: Request, _params?: unknown) => invokeRegistered(__reg_POST_events_dispatch, req ?? new Request("http://localhost/api/events/dispatch"));
       const res = await POST(
         new Request("http://localhost/api/events/dispatch", {
           method: "POST",

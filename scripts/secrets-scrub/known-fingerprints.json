@@ -1,0 +1,1176 @@
+{
+  "version": 1,
+  "salt": "5d3501c75d24ce0ce4fada644efab391",
+  "entries": [
+    {
+      "id": "bank-dbo-demo-api-key",
+      "kind": "key",
+      "len": 31,
+      "sha256": "960e44696fd7a925b97baa13734c6487a6b9d92e2f44e4a44c7ee4cde20e111d"
+    },
+    {
+      "id": "bank-demo-password",
+      "kind": "password",
+      "len": 8,
+      "sha256": "7374d468ef69427695485272182a28335a37bc68e2defdfc82b069adf6d1f43d"
+    },
+    {
+      "id": "ci-literal:.github/workflows/design-regression.yml:51",
+      "kind": "token",
+      "len": 8,
+      "sha256": "dea85b88b899d3e5a4a8f066ac70900cb641e46ddcc99ec5bf77abaac9c294dc"
+    },
+    {
+      "id": "ci-literal:.github/workflows/design-regression.yml:52",
+      "kind": "token",
+      "len": 8,
+      "sha256": "dea85b88b899d3e5a4a8f066ac70900cb641e46ddcc99ec5bf77abaac9c294dc"
+    },
+    {
+      "id": "ci-literal:.github/workflows/design-regression.yml:69",
+      "kind": "token",
+      "len": 8,
+      "sha256": "dea85b88b899d3e5a4a8f066ac70900cb641e46ddcc99ec5bf77abaac9c294dc"
+    },
+    {
+      "id": "ci-literal:.github/workflows/design-regression.yml:71",
+      "kind": "token",
+      "len": 8,
+      "sha256": "dea85b88b899d3e5a4a8f066ac70900cb641e46ddcc99ec5bf77abaac9c294dc"
+    },
+    {
+      "id": "compose-default:AUDIT_HASH_SECRET:1",
+      "kind": "token",
+      "len": 38,
+      "sha256": "73bead9a38f6a3dddb16eda0f69a7f4722f1efe3b04730d65633f173e9a077eb"
+    },
+    {
+      "id": "compose-default:AUTH_JWT_SECRET:1",
+      "kind": "token",
+      "len": 36,
+      "sha256": "cce57c05f4fe056544413d93e5bd9012f6b3cbbaec2e50a0b20a2f0fe7a26bf3"
+    },
+    {
+      "id": "compose-default:AUTH_JWT_SECRET:10",
+      "kind": "token",
+      "len": 37,
+      "sha256": "b6824bbfa8775a8bf2060a2294b3452832503c31256289b61eea4262d68648da"
+    },
+    {
+      "id": "compose-default:AUTH_JWT_SECRET:2",
+      "kind": "token",
+      "len": 37,
+      "sha256": "b6824bbfa8775a8bf2060a2294b3452832503c31256289b61eea4262d68648da"
+    },
+    {
+      "id": "compose-default:AUTH_JWT_SECRET:3",
+      "kind": "token",
+      "len": 37,
+      "sha256": "b6824bbfa8775a8bf2060a2294b3452832503c31256289b61eea4262d68648da"
+    },
+    {
+      "id": "compose-default:AUTH_JWT_SECRET:4",
+      "kind": "token",
+      "len": 37,
+      "sha256": "b6824bbfa8775a8bf2060a2294b3452832503c31256289b61eea4262d68648da"
+    },
+    {
+      "id": "compose-default:AUTH_JWT_SECRET:5",
+      "kind": "token",
+      "len": 37,
+      "sha256": "b6824bbfa8775a8bf2060a2294b3452832503c31256289b61eea4262d68648da"
+    },
+    {
+      "id": "compose-default:AUTH_JWT_SECRET:6",
+      "kind": "token",
+      "len": 37,
+      "sha256": "b6824bbfa8775a8bf2060a2294b3452832503c31256289b61eea4262d68648da"
+    },
+    {
+      "id": "compose-default:AUTH_JWT_SECRET:7",
+      "kind": "token",
+      "len": 37,
+      "sha256": "b6824bbfa8775a8bf2060a2294b3452832503c31256289b61eea4262d68648da"
+    },
+    {
+      "id": "compose-default:AUTH_JWT_SECRET:8",
+      "kind": "token",
+      "len": 37,
+      "sha256": "b6824bbfa8775a8bf2060a2294b3452832503c31256289b61eea4262d68648da"
+    },
+    {
+      "id": "compose-default:AUTH_JWT_SECRET:9",
+      "kind": "token",
+      "len": 37,
+      "sha256": "b6824bbfa8775a8bf2060a2294b3452832503c31256289b61eea4262d68648da"
+    },
+    {
+      "id": "compose-default:BANK_CORE_SERVICE_TOKEN:1",
+      "kind": "token",
+      "len": 27,
+      "sha256": "79d1e17d2ddd86b038533daea062522d09824b67a79419426cc00548de1acc92"
+    },
+    {
+      "id": "compose-default:BANK_CORE_SERVICE_TOKEN:2",
+      "kind": "token",
+      "len": 27,
+      "sha256": "79d1e17d2ddd86b038533daea062522d09824b67a79419426cc00548de1acc92"
+    },
+    {
+      "id": "compose-default:BANK_CORE_SERVICE_TOKEN:3",
+      "kind": "token",
+      "len": 27,
+      "sha256": "79d1e17d2ddd86b038533daea062522d09824b67a79419426cc00548de1acc92"
+    },
+    {
+      "id": "compose-default:BANK_DBO_JWT_SECRET:1",
+      "kind": "token",
+      "len": 55,
+      "sha256": "9fb0be79b8ceaace4ae102acd85f05e2fe521ebd7e6acecc2091a89c505f7e2e"
+    },
+    {
+      "id": "compose-default:BANK_DBO_JWT_SECRET:2",
+      "kind": "token",
+      "len": 55,
+      "sha256": "9fb0be79b8ceaace4ae102acd85f05e2fe521ebd7e6acecc2091a89c505f7e2e"
+    },
+    {
+      "id": "compose-default:CLINIC_BRIDGE_SECRET:1",
+      "kind": "token",
+      "len": 54,
+      "sha256": "16d36647fed4c5912a50b87089695d5de72009d9a943802f0d41adc465cdee34"
+    },
+    {
+      "id": "compose-default:CLINIC_BRIDGE_SECRET:2",
+      "kind": "token",
+      "len": 54,
+      "sha256": "16d36647fed4c5912a50b87089695d5de72009d9a943802f0d41adc465cdee34"
+    },
+    {
+      "id": "compose-default:CONTROL_PLANE_SERVICE_TOKEN:1",
+      "kind": "token",
+      "len": 23,
+      "sha256": "bf86206af14fcc66f45f2e8f461343eb83c1df5c558f1b1a01858afe457d62bf"
+    },
+    {
+      "id": "compose-default:CONTROL_PLANE_SERVICE_TOKEN:2",
+      "kind": "token",
+      "len": 23,
+      "sha256": "bf86206af14fcc66f45f2e8f461343eb83c1df5c558f1b1a01858afe457d62bf"
+    },
+    {
+      "id": "compose-default:CONTROL_PLANE_SERVICE_TOKEN:3",
+      "kind": "token",
+      "len": 23,
+      "sha256": "bf86206af14fcc66f45f2e8f461343eb83c1df5c558f1b1a01858afe457d62bf"
+    },
+    {
+      "id": "compose-default:CONTROL_PLANE_SERVICE_TOKEN:4",
+      "kind": "token",
+      "len": 58,
+      "sha256": "1f3d5b32a86c8dc4e88d7a12c6dba8204ade70182886afeb0620885fe46e2549"
+    },
+    {
+      "id": "compose-default:CONTROL_PLANE_SERVICE_TOKEN:5",
+      "kind": "token",
+      "len": 58,
+      "sha256": "1f3d5b32a86c8dc4e88d7a12c6dba8204ade70182886afeb0620885fe46e2549"
+    },
+    {
+      "id": "compose-default:CONTROL_PLANE_SERVICE_TOKEN:6",
+      "kind": "token",
+      "len": 23,
+      "sha256": "bf86206af14fcc66f45f2e8f461343eb83c1df5c558f1b1a01858afe457d62bf"
+    },
+    {
+      "id": "compose-default:DATA_HUB_DEV_API_KEYS:1",
+      "kind": "token",
+      "len": 16,
+      "sha256": "38802be65f02b3f4920d3fdf3986c4f077b2b2888d7b2faaa5203c5db64bdd95"
+    },
+    {
+      "id": "compose-default:DATA_HUB_SERVICE_TOKEN:1",
+      "kind": "token",
+      "len": 26,
+      "sha256": "b597b007a525f789dabf810697509b6b5fec00d80942a366a80fccf450bb2be2"
+    },
+    {
+      "id": "compose-default:DATA_HUB_SERVICE_TOKEN:2",
+      "kind": "token",
+      "len": 26,
+      "sha256": "b597b007a525f789dabf810697509b6b5fec00d80942a366a80fccf450bb2be2"
+    },
+    {
+      "id": "compose-default:ERA_JWT_AUDIENCE_FINANCE:1",
+      "kind": "token",
+      "len": 16,
+      "sha256": "d44487485ab620c5e825d801876b22feb2d454aeb51f9bb220905cfc2e9f0017"
+    },
+    {
+      "id": "compose-default:ERA_JWT_AUDIENCE_FINANCE:2",
+      "kind": "token",
+      "len": 16,
+      "sha256": "d44487485ab620c5e825d801876b22feb2d454aeb51f9bb220905cfc2e9f0017"
+    },
+    {
+      "id": "compose-default:ERA_JWT_ISSUER:1",
+      "kind": "token",
+      "len": 16,
+      "sha256": "4f76eacb6ff4b093304404755aea2f98ed73fb95c25f86b623c692e85f277344"
+    },
+    {
+      "id": "compose-default:ERA_JWT_ISSUER:2",
+      "kind": "token",
+      "len": 16,
+      "sha256": "4f76eacb6ff4b093304404755aea2f98ed73fb95c25f86b623c692e85f277344"
+    },
+    {
+      "id": "compose-default:ERA_JWT_JWKS_URL:1",
+      "kind": "token",
+      "len": 46,
+      "sha256": "a7f6f141f36475e958778e8c417474f949b9b7de686fc97f2e22192d7294b778"
+    },
+    {
+      "id": "compose-default:ERA_JWT_SECRET:1",
+      "kind": "token",
+      "len": 42,
+      "sha256": "c50667269d44d340d9827db98b7057b53ae863c750c8c14ac7bd890909212ac8"
+    },
+    {
+      "id": "compose-default:ERA_JWT_SECRET:2",
+      "kind": "token",
+      "len": 42,
+      "sha256": "c50667269d44d340d9827db98b7057b53ae863c750c8c14ac7bd890909212ac8"
+    },
+    {
+      "id": "compose-default:ERA_JWT_SIGNING_MODE:1",
+      "kind": "token",
+      "len": 4,
+      "sha256": "1929690abf2576aad880d7d5d19f1db462df7e7a5902f780649d5a37ddb9c239"
+    },
+    {
+      "id": "compose-default:ERA_JWT_VERIFY_MODE:1",
+      "kind": "token",
+      "len": 4,
+      "sha256": "1929690abf2576aad880d7d5d19f1db462df7e7a5902f780649d5a37ddb9c239"
+    },
+    {
+      "id": "compose-default:ERA_SSO_SHARED_SECRET:1",
+      "kind": "token",
+      "len": 25,
+      "sha256": "92b8eb9add7699d12e806ae7dc7b304c28e303143c19751ab2b951c336d37906"
+    },
+    {
+      "id": "compose-default:ERA_SSO_SHARED_SECRET:10",
+      "kind": "token",
+      "len": 25,
+      "sha256": "92b8eb9add7699d12e806ae7dc7b304c28e303143c19751ab2b951c336d37906"
+    },
+    {
+      "id": "compose-default:ERA_SSO_SHARED_SECRET:11",
+      "kind": "token",
+      "len": 25,
+      "sha256": "92b8eb9add7699d12e806ae7dc7b304c28e303143c19751ab2b951c336d37906"
+    },
+    {
+      "id": "compose-default:ERA_SSO_SHARED_SECRET:2",
+      "kind": "token",
+      "len": 25,
+      "sha256": "92b8eb9add7699d12e806ae7dc7b304c28e303143c19751ab2b951c336d37906"
+    },
+    {
+      "id": "compose-default:ERA_SSO_SHARED_SECRET:3",
+      "kind": "token",
+      "len": 25,
+      "sha256": "92b8eb9add7699d12e806ae7dc7b304c28e303143c19751ab2b951c336d37906"
+    },
+    {
+      "id": "compose-default:ERA_SSO_SHARED_SECRET:4",
+      "kind": "token",
+      "len": 25,
+      "sha256": "92b8eb9add7699d12e806ae7dc7b304c28e303143c19751ab2b951c336d37906"
+    },
+    {
+      "id": "compose-default:ERA_SSO_SHARED_SECRET:5",
+      "kind": "token",
+      "len": 25,
+      "sha256": "92b8eb9add7699d12e806ae7dc7b304c28e303143c19751ab2b951c336d37906"
+    },
+    {
+      "id": "compose-default:ERA_SSO_SHARED_SECRET:6",
+      "kind": "token",
+      "len": 25,
+      "sha256": "92b8eb9add7699d12e806ae7dc7b304c28e303143c19751ab2b951c336d37906"
+    },
+    {
+      "id": "compose-default:ERA_SSO_SHARED_SECRET:7",
+      "kind": "token",
+      "len": 25,
+      "sha256": "92b8eb9add7699d12e806ae7dc7b304c28e303143c19751ab2b951c336d37906"
+    },
+    {
+      "id": "compose-default:ERA_SSO_SHARED_SECRET:8",
+      "kind": "token",
+      "len": 25,
+      "sha256": "92b8eb9add7699d12e806ae7dc7b304c28e303143c19751ab2b951c336d37906"
+    },
+    {
+      "id": "compose-default:ERA_SSO_SHARED_SECRET:9",
+      "kind": "token",
+      "len": 25,
+      "sha256": "92b8eb9add7699d12e806ae7dc7b304c28e303143c19751ab2b951c336d37906"
+    },
+    {
+      "id": "compose-default:FNB_POS_WEBHOOK_SECRET:1",
+      "kind": "token",
+      "len": 26,
+      "sha256": "43e351993874b352377a889857040aed57fe86cde0fe057b5462c242887c5d2e"
+    },
+    {
+      "id": "compose-default:MDM_INTERNAL_SERVICE_TOKEN:1",
+      "kind": "token",
+      "len": 103,
+      "sha256": "318cb67af97f83b7fc3d501e45187a58db1172fe705fd2654910e27bb2cd1f2f"
+    },
+    {
+      "id": "compose-default:MDM_INTERNAL_SERVICE_TOKEN:2",
+      "kind": "token",
+      "len": 103,
+      "sha256": "318cb67af97f83b7fc3d501e45187a58db1172fe705fd2654910e27bb2cd1f2f"
+    },
+    {
+      "id": "compose-default:ORCHESTRATOR_INTERNAL_SERVICE_TOKEN:1",
+      "kind": "token",
+      "len": 54,
+      "sha256": "4e8aaa34d320b4fe34b64746b98fa21c045428e72e94b3ee319a3ef407d923fc"
+    },
+    {
+      "id": "compose-default:ORCHESTRATOR_INTERNAL_SERVICE_TOKEN:2",
+      "kind": "token",
+      "len": 54,
+      "sha256": "4e8aaa34d320b4fe34b64746b98fa21c045428e72e94b3ee319a3ef407d923fc"
+    },
+    {
+      "id": "compose-default:ORCHESTRATOR_INTERNAL_SERVICE_TOKEN:3",
+      "kind": "token",
+      "len": 64,
+      "sha256": "b60fd03c70bee91d880d38a62ee40c7c885e78e028ff334414c0b5e25938126d"
+    },
+    {
+      "id": "compose-default:ORCHESTRATOR_INTERNAL_SERVICE_TOKEN:4",
+      "kind": "token",
+      "len": 89,
+      "sha256": "5f0e234e2ee0e9a258ffef30d41735f8c7794395b072473cd8384a6767cd1b6c"
+    },
+    {
+      "id": "compose-default:PII_ENCRYPTION_KEY:1",
+      "kind": "token",
+      "len": 36,
+      "sha256": "6310d2a99e225fe7e4a740322d39f4a5050f3a638cceb0fe617d4e36d71b2c95"
+    },
+    {
+      "id": "compose-default:PII_ENCRYPTION_KEY:2",
+      "kind": "token",
+      "len": 36,
+      "sha256": "6310d2a99e225fe7e4a740322d39f4a5050f3a638cceb0fe617d4e36d71b2c95"
+    },
+    {
+      "id": "compose-default:PII_ENCRYPTION_KEY:3",
+      "kind": "token",
+      "len": 36,
+      "sha256": "6310d2a99e225fe7e4a740322d39f4a5050f3a638cceb0fe617d4e36d71b2c95"
+    },
+    {
+      "id": "compose-default:POS_BRIDGE_SECRET:1",
+      "kind": "token",
+      "len": 21,
+      "sha256": "bd95b783edc26cf88e95c1b87927b25799de401fc7e3e6a55be20d6e5018a6ec"
+    },
+    {
+      "id": "compose-default:POS_BRIDGE_SECRET:2",
+      "kind": "token",
+      "len": 21,
+      "sha256": "bd95b783edc26cf88e95c1b87927b25799de401fc7e3e6a55be20d6e5018a6ec"
+    },
+    {
+      "id": "compose-default:POS_BRIDGE_SECRET:3",
+      "kind": "token",
+      "len": 21,
+      "sha256": "bd95b783edc26cf88e95c1b87927b25799de401fc7e3e6a55be20d6e5018a6ec"
+    },
+    {
+      "id": "compose-default:POSTGRES_PASSWORD:1",
+      "kind": "token",
+      "len": 16,
+      "sha256": "e9bd9b5c67b8f91bf36793b0bd9d0d54a58fa9ac50428d0987dfd88c2250f8c6"
+    },
+    {
+      "id": "compose-default:POSTGRES_PASSWORD:10",
+      "kind": "token",
+      "len": 16,
+      "sha256": "e9bd9b5c67b8f91bf36793b0bd9d0d54a58fa9ac50428d0987dfd88c2250f8c6"
+    },
+    {
+      "id": "compose-default:POSTGRES_PASSWORD:11",
+      "kind": "token",
+      "len": 16,
+      "sha256": "e9bd9b5c67b8f91bf36793b0bd9d0d54a58fa9ac50428d0987dfd88c2250f8c6"
+    },
+    {
+      "id": "compose-default:POSTGRES_PASSWORD:12",
+      "kind": "token",
+      "len": 16,
+      "sha256": "e9bd9b5c67b8f91bf36793b0bd9d0d54a58fa9ac50428d0987dfd88c2250f8c6"
+    },
+    {
+      "id": "compose-default:POSTGRES_PASSWORD:13",
+      "kind": "token",
+      "len": 16,
+      "sha256": "e9bd9b5c67b8f91bf36793b0bd9d0d54a58fa9ac50428d0987dfd88c2250f8c6"
+    },
+    {
+      "id": "compose-default:POSTGRES_PASSWORD:14",
+      "kind": "token",
+      "len": 16,
+      "sha256": "e9bd9b5c67b8f91bf36793b0bd9d0d54a58fa9ac50428d0987dfd88c2250f8c6"
+    },
+    {
+      "id": "compose-default:POSTGRES_PASSWORD:15",
+      "kind": "token",
+      "len": 16,
+      "sha256": "e9bd9b5c67b8f91bf36793b0bd9d0d54a58fa9ac50428d0987dfd88c2250f8c6"
+    },
+    {
+      "id": "compose-default:POSTGRES_PASSWORD:16",
+      "kind": "token",
+      "len": 16,
+      "sha256": "e9bd9b5c67b8f91bf36793b0bd9d0d54a58fa9ac50428d0987dfd88c2250f8c6"
+    },
+    {
+      "id": "compose-default:POSTGRES_PASSWORD:17",
+      "kind": "token",
+      "len": 16,
+      "sha256": "e9bd9b5c67b8f91bf36793b0bd9d0d54a58fa9ac50428d0987dfd88c2250f8c6"
+    },
+    {
+      "id": "compose-default:POSTGRES_PASSWORD:2",
+      "kind": "token",
+      "len": 16,
+      "sha256": "e9bd9b5c67b8f91bf36793b0bd9d0d54a58fa9ac50428d0987dfd88c2250f8c6"
+    },
+    {
+      "id": "compose-default:POSTGRES_PASSWORD:3",
+      "kind": "token",
+      "len": 16,
+      "sha256": "e9bd9b5c67b8f91bf36793b0bd9d0d54a58fa9ac50428d0987dfd88c2250f8c6"
+    },
+    {
+      "id": "compose-default:POSTGRES_PASSWORD:4",
+      "kind": "token",
+      "len": 16,
+      "sha256": "e9bd9b5c67b8f91bf36793b0bd9d0d54a58fa9ac50428d0987dfd88c2250f8c6"
+    },
+    {
+      "id": "compose-default:POSTGRES_PASSWORD:5",
+      "kind": "token",
+      "len": 16,
+      "sha256": "e9bd9b5c67b8f91bf36793b0bd9d0d54a58fa9ac50428d0987dfd88c2250f8c6"
+    },
+    {
+      "id": "compose-default:POSTGRES_PASSWORD:6",
+      "kind": "token",
+      "len": 16,
+      "sha256": "e9bd9b5c67b8f91bf36793b0bd9d0d54a58fa9ac50428d0987dfd88c2250f8c6"
+    },
+    {
+      "id": "compose-default:POSTGRES_PASSWORD:7",
+      "kind": "token",
+      "len": 16,
+      "sha256": "e9bd9b5c67b8f91bf36793b0bd9d0d54a58fa9ac50428d0987dfd88c2250f8c6"
+    },
+    {
+      "id": "compose-default:POSTGRES_PASSWORD:8",
+      "kind": "token",
+      "len": 16,
+      "sha256": "e9bd9b5c67b8f91bf36793b0bd9d0d54a58fa9ac50428d0987dfd88c2250f8c6"
+    },
+    {
+      "id": "compose-default:POSTGRES_PASSWORD:9",
+      "kind": "token",
+      "len": 16,
+      "sha256": "e9bd9b5c67b8f91bf36793b0bd9d0d54a58fa9ac50428d0987dfd88c2250f8c6"
+    },
+    {
+      "id": "compose-default:SATELLITE_BRIDGE_SECRET:1",
+      "kind": "token",
+      "len": 51,
+      "sha256": "44aec71154f1bd1d97db67c7f4996f4b8833b32bb0a7575cf4c33dba164eaf73"
+    },
+    {
+      "id": "compose-default:SATELLITE_BRIDGE_SECRET:2",
+      "kind": "token",
+      "len": 51,
+      "sha256": "44aec71154f1bd1d97db67c7f4996f4b8833b32bb0a7575cf4c33dba164eaf73"
+    },
+    {
+      "id": "compose-default:SATELLITE_BRIDGE_SECRET:3",
+      "kind": "token",
+      "len": 51,
+      "sha256": "44aec71154f1bd1d97db67c7f4996f4b8833b32bb0a7575cf4c33dba164eaf73"
+    },
+    {
+      "id": "compose-default:SATELLITE_BRIDGE_SECRET:4",
+      "kind": "token",
+      "len": 51,
+      "sha256": "44aec71154f1bd1d97db67c7f4996f4b8833b32bb0a7575cf4c33dba164eaf73"
+    },
+    {
+      "id": "compose-default:SATELLITE_EVENT_SERVICE_TOKEN:1",
+      "kind": "token",
+      "len": 25,
+      "sha256": "c8678998f3019dec8f0d954e4b20ad99f998d008a310897b4caf93379ae0ec29"
+    },
+    {
+      "id": "compose-default:SATELLITE_EVENT_SERVICE_TOKEN:2",
+      "kind": "token",
+      "len": 25,
+      "sha256": "c8678998f3019dec8f0d954e4b20ad99f998d008a310897b4caf93379ae0ec29"
+    },
+    {
+      "id": "compose-default:SATELLITE_EVENT_SERVICE_TOKEN:3",
+      "kind": "token",
+      "len": 25,
+      "sha256": "c8678998f3019dec8f0d954e4b20ad99f998d008a310897b4caf93379ae0ec29"
+    },
+    {
+      "id": "compose-default:SATELLITE_EVENT_SERVICE_TOKEN:4",
+      "kind": "token",
+      "len": 25,
+      "sha256": "c8678998f3019dec8f0d954e4b20ad99f998d008a310897b4caf93379ae0ec29"
+    },
+    {
+      "id": "connector-key",
+      "kind": "key",
+      "len": 64,
+      "sha256": "f0cc96592571979d730deb6ca6c0c29ff5f943d7eab99003bcf68e59310d6fc5"
+    },
+    {
+      "id": "env-example:.env.ci.example:AUTH_JWT_SECRET",
+      "kind": "token",
+      "len": 31,
+      "sha256": "f687281a99520453de6165d2ffe944c8f6274d871c2a9c7011d8e2fea7c5900c"
+    },
+    {
+      "id": "env-example:.env.ci.example:BANK_CORE_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 26,
+      "sha256": "77dc5def31b8b4fdef45aec5aafd8302bd89ebaa751634228fa3dcf083ccadaa"
+    },
+    {
+      "id": "env-example:.env.ci.example:CONTROL_PLANE_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 22,
+      "sha256": "c8a7f8d7ebcdf1295cf3594f50840c516c9f6bea8c9e14459777b4ca22de6f8a"
+    },
+    {
+      "id": "env-example:.env.ci.example:DATA_HUB_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 25,
+      "sha256": "4e150e53f2330a7e0c8b09aa2d0e3cc0b3e42ef513f0b24e56352a2ff295b077"
+    },
+    {
+      "id": "env-example:.env.ci.example:DBO_JWT_SECRET",
+      "kind": "token",
+      "len": 35,
+      "sha256": "ba206a81743c67db45d74d6a1152a3663f55e2a63c2aed1b2c25d78211b2b406"
+    },
+    {
+      "id": "env-example:.env.ci.example:ERA_JWT_SECRET",
+      "kind": "token",
+      "len": 36,
+      "sha256": "15fbf906c3bbc1f0ece62c69b1effca3813fc8770fc0298a5010b5b0a5919f65"
+    },
+    {
+      "id": "env-example:.env.ci.example:ERA_SSO_SHARED_SECRET",
+      "kind": "token",
+      "len": 31,
+      "sha256": "c61e540c45d4573b76af93138b9f0d89b91589b468b35d08337ebba58ff6e6a4"
+    },
+    {
+      "id": "env-example:.env.ci.example:FNB_POS_WEBHOOK_SECRET",
+      "kind": "token",
+      "len": 25,
+      "sha256": "d154728e9c017f5801f13e906db030a148c849f9dc150df335f13621f38c826e"
+    },
+    {
+      "id": "env-example:.env.ci.example:JWT_SECRET",
+      "kind": "token",
+      "len": 36,
+      "sha256": "15fbf906c3bbc1f0ece62c69b1effca3813fc8770fc0298a5010b5b0a5919f65"
+    },
+    {
+      "id": "env-example:.env.ci.example:PII_ENCRYPTION_KEY",
+      "kind": "token",
+      "len": 37,
+      "sha256": "852e8bb1469eda817465e850b70920caf4ecaab97de54f9b4177cf924deee298"
+    },
+    {
+      "id": "env-example:.env.ci.example:POS_BRIDGE_SECRET",
+      "kind": "token",
+      "len": 20,
+      "sha256": "4051c7181170d971e195c19b2b5b0e103f62e311e3825354c786e8a3419c291b"
+    },
+    {
+      "id": "env-example:.env.ci.example:POSTGRES_PASSWORD",
+      "kind": "token",
+      "len": 20,
+      "sha256": "052b80bb4b54437288dfdf9312b6ea5b2305aeafc02d96ea668f0d5c1cc615cf"
+    },
+    {
+      "id": "env-example:.env.ci.example:SATELLITE_EVENT_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 24,
+      "sha256": "02fa8bc13005ad62506f2d1713463909238508c1c51a39ebc746f9824b4aebcb"
+    },
+    {
+      "id": "env-example:.env.example:AUTH_JWT_SECRET",
+      "kind": "token",
+      "len": 36,
+      "sha256": "cce57c05f4fe056544413d93e5bd9012f6b3cbbaec2e50a0b20a2f0fe7a26bf3"
+    },
+    {
+      "id": "env-example:.env.example:BANK_CORE_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 27,
+      "sha256": "79d1e17d2ddd86b038533daea062522d09824b67a79419426cc00548de1acc92"
+    },
+    {
+      "id": "env-example:.env.example:BANK_DBO_JWT_SECRET",
+      "kind": "token",
+      "len": 37,
+      "sha256": "d8aff5ed3020540f59b8c667d82f37f93f28c1423cea32b6f3cac67e264fd239"
+    },
+    {
+      "id": "env-example:.env.example:CLINIC_BRIDGE_SECRET",
+      "kind": "token",
+      "len": 24,
+      "sha256": "a249829d161fd0b493d5c179381ea8a3140ee01ab929e8c4ba011522d14476f4"
+    },
+    {
+      "id": "env-example:.env.example:CONTROL_PLANE_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 23,
+      "sha256": "bf86206af14fcc66f45f2e8f461343eb83c1df5c558f1b1a01858afe457d62bf"
+    },
+    {
+      "id": "env-example:.env.example:DATA_HUB_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 26,
+      "sha256": "b597b007a525f789dabf810697509b6b5fec00d80942a366a80fccf450bb2be2"
+    },
+    {
+      "id": "env-example:.env.example:ERA_JWT_SECRET",
+      "kind": "token",
+      "len": 42,
+      "sha256": "c50667269d44d340d9827db98b7057b53ae863c750c8c14ac7bd890909212ac8"
+    },
+    {
+      "id": "env-example:.env.example:ERA_SSO_SHARED_SECRET",
+      "kind": "token",
+      "len": 25,
+      "sha256": "92b8eb9add7699d12e806ae7dc7b304c28e303143c19751ab2b951c336d37906"
+    },
+    {
+      "id": "env-example:.env.example:FINANCE_INTERNAL_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 26,
+      "sha256": "8191a38b1e43ad7e0b02ced58b202b614492999e32b43768839023800f623d02"
+    },
+    {
+      "id": "env-example:.env.example:FNB_POS_WEBHOOK_SECRET",
+      "kind": "token",
+      "len": 26,
+      "sha256": "43e351993874b352377a889857040aed57fe86cde0fe057b5462c242887c5d2e"
+    },
+    {
+      "id": "env-example:.env.example:ORCHESTRATOR_INTERNAL_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 23,
+      "sha256": "bf86206af14fcc66f45f2e8f461343eb83c1df5c558f1b1a01858afe457d62bf"
+    },
+    {
+      "id": "env-example:.env.example:ORCHESTRATOR_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 23,
+      "sha256": "bf86206af14fcc66f45f2e8f461343eb83c1df5c558f1b1a01858afe457d62bf"
+    },
+    {
+      "id": "env-example:.env.example:PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD",
+      "kind": "token",
+      "len": 8,
+      "sha256": "dea85b88b899d3e5a4a8f066ac70900cb641e46ddcc99ec5bf77abaac9c294dc"
+    },
+    {
+      "id": "env-example:.env.example:POS_BRIDGE_SECRET",
+      "kind": "token",
+      "len": 21,
+      "sha256": "bd95b783edc26cf88e95c1b87927b25799de401fc7e3e6a55be20d6e5018a6ec"
+    },
+    {
+      "id": "env-example:.env.example:POSTGRES_PASSWORD",
+      "kind": "token",
+      "len": 25,
+      "sha256": "08eedad364de5698b18b8426e2288064527d9e7ac375a5a261d1394841979e96"
+    },
+    {
+      "id": "env-example:.env.example:SATELLITE_BRIDGE_SECRET",
+      "kind": "token",
+      "len": 27,
+      "sha256": "b78ced946e559f978b12f03e19320ba08fdd9d68f54367a3917f3f1ee1294d4b"
+    },
+    {
+      "id": "env-example:.env.example:SATELLITE_EVENT_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 25,
+      "sha256": "c8678998f3019dec8f0d954e4b20ad99f998d008a310897b4caf93379ae0ec29"
+    },
+    {
+      "id": "env-example:.env.production.example:AUTH_JWT_SECRET",
+      "kind": "token",
+      "len": 48,
+      "sha256": "b587b87ff6f82378dc258833701501668ec2385afef8641baa8ee8d58c7db48c"
+    },
+    {
+      "id": "env-example:.env.production.example:CLINIC_BRIDGE_SECRET",
+      "kind": "token",
+      "len": 41,
+      "sha256": "e6853da2700b66bdbc3d0da24ac55ef076c337e0435a8a44c8bebafb2325f1d5"
+    },
+    {
+      "id": "env-example:.env.production.example:CONTROL_PLANE_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 40,
+      "sha256": "3189b582785d2feb28b294d68900a780f8b4c137bd0b240637a26b0dd5b913bc"
+    },
+    {
+      "id": "env-example:.env.production.example:DATA_HUB_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 43,
+      "sha256": "f1fdde25d49d6446c721f54f8d9939d43f3d5b580bb65d7dc69f398129cbfc04"
+    },
+    {
+      "id": "env-example:.env.production.example:ERA_GUEST_QR_SECRET",
+      "kind": "token",
+      "len": 41,
+      "sha256": "bb37a82189c7a7c8c58a34f50471febe719709608ce8deabececfc65ce55d360"
+    },
+    {
+      "id": "env-example:.env.production.example:ERA_JWT_SECRET",
+      "kind": "token",
+      "len": 53,
+      "sha256": "7545976019e6ed76cf57ce818d586e20a71c5631228b3ebd96c7cc55122efec2"
+    },
+    {
+      "id": "env-example:.env.production.example:ERA_SSO_SHARED_SECRET",
+      "kind": "token",
+      "len": 36,
+      "sha256": "8735e4a90ea562a897172156c42fa863fe66aafe619e72bee42e8b3702fcbe2d"
+    },
+    {
+      "id": "env-example:.env.production.example:FNB_POS_WEBHOOK_SECRET",
+      "kind": "token",
+      "len": 43,
+      "sha256": "f60ce0f9115734a674a75129857e56861bc093bf6d5e6001388ac2cb72a61c97"
+    },
+    {
+      "id": "env-example:.env.production.example:JWT_SECRET",
+      "kind": "token",
+      "len": 53,
+      "sha256": "7545976019e6ed76cf57ce818d586e20a71c5631228b3ebd96c7cc55122efec2"
+    },
+    {
+      "id": "env-example:.env.production.example:ORCHESTRATOR_INTERNAL_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 40,
+      "sha256": "3189b582785d2feb28b294d68900a780f8b4c137bd0b240637a26b0dd5b913bc"
+    },
+    {
+      "id": "env-example:.env.production.example:POS_BRIDGE_SECRET",
+      "kind": "token",
+      "len": 38,
+      "sha256": "8219faee659d557d98ec1716050c4800520d5294c0812e901d961d607603bd1a"
+    },
+    {
+      "id": "env-example:.env.production.example:POSTGRES_PASSWORD",
+      "kind": "token",
+      "len": 36,
+      "sha256": "f935cf4e8e6c5cae516d25a9f100ceaf5e582946990a907e02fc2aa3986c6d72"
+    },
+    {
+      "id": "env-example:.env.production.example:SATELLITE_BRIDGE_SECRET",
+      "kind": "token",
+      "len": 44,
+      "sha256": "5c7a23f0a575304c6e4591b973b597d0f311afac87db7c0993ef9591f42d0c40"
+    },
+    {
+      "id": "env-example:.env.production.example:SATELLITE_EVENT_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 42,
+      "sha256": "82b17a72aef5ac3ae0d3b3d7a7c71007cdf19e8023ec879cfa475f623eb78714"
+    },
+    {
+      "id": "env-example:era-auto-service/.env.example:AUTH_JWT_SECRET",
+      "kind": "token",
+      "len": 22,
+      "sha256": "61f419d9a0d4ad741a678d6a5a95cba009ec6ed87cc81ff6c1c6e3c16e43e4ed"
+    },
+    {
+      "id": "env-example:era-auto-service/.env.example:ERA_SSO_SHARED_SECRET",
+      "kind": "token",
+      "len": 21,
+      "sha256": "27d199f0fc3b0d35b7b7bdf030487e69ac2c603623b40611ee5fc2fc5c664ddc"
+    },
+    {
+      "id": "env-example:era-auto-service/.env.example:SATELLITE_EVENT_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 25,
+      "sha256": "c8678998f3019dec8f0d954e4b20ad99f998d008a310897b4caf93379ae0ec29"
+    },
+    {
+      "id": "env-example:era-bank-core/.env.example:BANK_CORE_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 27,
+      "sha256": "79d1e17d2ddd86b038533daea062522d09824b67a79419426cc00548de1acc92"
+    },
+    {
+      "id": "env-example:era-bank-core/.env.example:BANK_DBO_JWT_SECRET",
+      "kind": "token",
+      "len": 40,
+      "sha256": "ceacc50f19f1ba99dc5cc22e6dc08742a8f75fc62515a0acece0e6ca66415e42"
+    },
+    {
+      "id": "env-example:era-bank-core/.env.example:DBO_DEMO_API_KEY",
+      "kind": "token",
+      "len": 31,
+      "sha256": "960e44696fd7a925b97baa13734c6487a6b9d92e2f44e4a44c7ee4cde20e111d"
+    },
+    {
+      "id": "env-example:era-bank-core/.env.example:ERA_JWT_SECRET",
+      "kind": "token",
+      "len": 35,
+      "sha256": "eb9f1dd4cd09deeeda493fca037e5c7b997b12f8d075b8db4f16711f174c8770"
+    },
+    {
+      "id": "env-example:era-bank-core/.env.example:PII_ENCRYPTION_KEY",
+      "kind": "token",
+      "len": 32,
+      "sha256": "d752e7c6cfba2cd17c7e5d6fa010cd202fc3f7083490b836bfca8a78d1db2392"
+    },
+    {
+      "id": "env-example:era-bank-core/.env.example:SATELLITE_EVENT_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 25,
+      "sha256": "c8678998f3019dec8f0d954e4b20ad99f998d008a310897b4caf93379ae0ec29"
+    },
+    {
+      "id": "env-example:era-bank-dbo/.env.example:BANK_CORE_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 27,
+      "sha256": "79d1e17d2ddd86b038533daea062522d09824b67a79419426cc00548de1acc92"
+    },
+    {
+      "id": "env-example:era-bank-dbo/.env.example:BANK_DBO_JWT_SECRET",
+      "kind": "token",
+      "len": 40,
+      "sha256": "ceacc50f19f1ba99dc5cc22e6dc08742a8f75fc62515a0acece0e6ca66415e42"
+    },
+    {
+      "id": "env-example:era-bank/.env.example:AUTH_JWT_SECRET",
+      "kind": "token",
+      "len": 22,
+      "sha256": "61f419d9a0d4ad741a678d6a5a95cba009ec6ed87cc81ff6c1c6e3c16e43e4ed"
+    },
+    {
+      "id": "env-example:era-bank/.env.example:BANK_CORE_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 27,
+      "sha256": "79d1e17d2ddd86b038533daea062522d09824b67a79419426cc00548de1acc92"
+    },
+    {
+      "id": "env-example:era-bank/.env.example:ERA_SSO_SHARED_SECRET",
+      "kind": "token",
+      "len": 21,
+      "sha256": "27d199f0fc3b0d35b7b7bdf030487e69ac2c603623b40611ee5fc2fc5c664ddc"
+    },
+    {
+      "id": "env-example:era-clinic/.env.example:AUTH_JWT_SECRET",
+      "kind": "token",
+      "len": 22,
+      "sha256": "61f419d9a0d4ad741a678d6a5a95cba009ec6ed87cc81ff6c1c6e3c16e43e4ed"
+    },
+    {
+      "id": "env-example:era-clinic/.env.example:CONTROL_PLANE_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 23,
+      "sha256": "bf86206af14fcc66f45f2e8f461343eb83c1df5c558f1b1a01858afe457d62bf"
+    },
+    {
+      "id": "env-example:era-clinic/.env.example:ERA_SSO_SHARED_SECRET",
+      "kind": "token",
+      "len": 21,
+      "sha256": "27d199f0fc3b0d35b7b7bdf030487e69ac2c603623b40611ee5fc2fc5c664ddc"
+    },
+    {
+      "id": "env-example:era-clinic/.env.example:POS_BRIDGE_SECRET",
+      "kind": "token",
+      "len": 20,
+      "sha256": "34507472fea6789f952122ffbd9c6d85b3de8bb49296d6b28feac85f765194ad"
+    },
+    {
+      "id": "env-example:era-clinic/.env.example:SATELLITE_EVENT_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 25,
+      "sha256": "c8678998f3019dec8f0d954e4b20ad99f998d008a310897b4caf93379ae0ec29"
+    },
+    {
+      "id": "env-example:era-construction/.env.example:AUTH_JWT_SECRET",
+      "kind": "token",
+      "len": 22,
+      "sha256": "61f419d9a0d4ad741a678d6a5a95cba009ec6ed87cc81ff6c1c6e3c16e43e4ed"
+    },
+    {
+      "id": "env-example:era-construction/.env.example:ERA_SSO_SHARED_SECRET",
+      "kind": "token",
+      "len": 21,
+      "sha256": "27d199f0fc3b0d35b7b7bdf030487e69ac2c603623b40611ee5fc2fc5c664ddc"
+    },
+    {
+      "id": "env-example:era-construction/.env.example:SATELLITE_EVENT_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 25,
+      "sha256": "c8678998f3019dec8f0d954e4b20ad99f998d008a310897b4caf93379ae0ec29"
+    },
+    {
+      "id": "env-example:era-crm/.env.example:AUTH_JWT_SECRET",
+      "kind": "token",
+      "len": 22,
+      "sha256": "61f419d9a0d4ad741a678d6a5a95cba009ec6ed87cc81ff6c1c6e3c16e43e4ed"
+    },
+    {
+      "id": "env-example:era-crm/.env.example:ERA_SSO_SHARED_SECRET",
+      "kind": "token",
+      "len": 21,
+      "sha256": "27d199f0fc3b0d35b7b7bdf030487e69ac2c603623b40611ee5fc2fc5c664ddc"
+    },
+    {
+      "id": "env-example:era-crm/.env.example:SATELLITE_EVENT_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 25,
+      "sha256": "c8678998f3019dec8f0d954e4b20ad99f998d008a310897b4caf93379ae0ec29"
+    },
+    {
+      "id": "env-example:era-data-hub/.env.example:CONTROL_PLANE_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 23,
+      "sha256": "bf86206af14fcc66f45f2e8f461343eb83c1df5c558f1b1a01858afe457d62bf"
+    },
+    {
+      "id": "env-example:era-data-hub/.env.example:DATA_HUB_DEV_API_KEYS",
+      "kind": "token",
+      "len": 16,
+      "sha256": "38802be65f02b3f4920d3fdf3986c4f077b2b2888d7b2faaa5203c5db64bdd95"
+    },
+    {
+      "id": "env-example:era-data-hub/.env.example:DATA_HUB_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 26,
+      "sha256": "b597b007a525f789dabf810697509b6b5fec00d80942a366a80fccf450bb2be2"
+    },
+    {
+      "id": "env-example:era-finance-core/.env.example:CONTROL_PLANE_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 23,
+      "sha256": "bf86206af14fcc66f45f2e8f461343eb83c1df5c558f1b1a01858afe457d62bf"
+    },
+    {
+      "id": "env-example:era-finance-core/.env.example:FINANCE_INTERNAL_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 26,
+      "sha256": "8191a38b1e43ad7e0b02ced58b202b614492999e32b43768839023800f623d02"
+    },
+    {
+      "id": "env-example:era-finance-core/.env.example:ORCHESTRATOR_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 23,
+      "sha256": "bf86206af14fcc66f45f2e8f461343eb83c1df5c558f1b1a01858afe457d62bf"
+    },
+    {
+      "id": "env-example:era-fnb-pos/.env.example:AUTH_JWT_SECRET",
+      "kind": "token",
+      "len": 22,
+      "sha256": "61f419d9a0d4ad741a678d6a5a95cba009ec6ed87cc81ff6c1c6e3c16e43e4ed"
+    },
+    {
+      "id": "env-example:era-fnb-pos/.env.example:ERA_SSO_SHARED_SECRET",
+      "kind": "token",
+      "len": 21,
+      "sha256": "27d199f0fc3b0d35b7b7bdf030487e69ac2c603623b40611ee5fc2fc5c664ddc"
+    },
+    {
+      "id": "env-example:era-fnb-pos/.env.example:FB_POS_WEBHOOK_SECRET",
+      "kind": "token",
+      "len": 25,
+      "sha256": "314ec97e56e2bf087b97f41af97a12fd8bbee69be7e282344d2d2da5a5485e62"
+    },
+    {
+      "id": "env-example:era-fnb-pos/.env.example:POS_BRIDGE_SECRET",
+      "kind": "token",
+      "len": 21,
+      "sha256": "bd95b783edc26cf88e95c1b87927b25799de401fc7e3e6a55be20d6e5018a6ec"
+    },
+    {
+      "id": "env-example:era-hotel-pms/.env.example:AUTH_JWT_SECRET",
+      "kind": "token",
+      "len": 46,
+      "sha256": "87b4f39f02da3578d2391cc2f6f4e7c3e7a3d1a674d0383605b1f45bae4f8125"
+    },
+    {
+      "id": "env-example:era-hotel-pms/.env.example:CLINIC_BRIDGE_SECRET",
+      "kind": "token",
+      "len": 24,
+      "sha256": "a249829d161fd0b493d5c179381ea8a3140ee01ab929e8c4ba011522d14476f4"
+    },
+    {
+      "id": "env-example:era-hotel-pms/.env.example:ERA_SSO_SHARED_SECRET",
+      "kind": "token",
+      "len": 35,
+      "sha256": "ff195eedefbf677471ef75045a856deb6957eaa53dd61ede7053deeeed424c98"
+    },
+    {
+      "id": "env-example:era-hotel-pms/.env.example:ERP_INBOUND_WEBHOOK_SECRET",
+      "kind": "token",
+      "len": 22,
+      "sha256": "03b68e205d7b0898a98864a186242945b5d05586774e4e84e073107023be8fa2"
+    },
+    {
+      "id": "env-example:era-hotel-pms/.env.example:POS_BRIDGE_SECRET",
+      "kind": "token",
+      "len": 21,
+      "sha256": "bd95b783edc26cf88e95c1b87927b25799de401fc7e3e6a55be20d6e5018a6ec"
+    },
+    {
+      "id": "env-example:era-logistics/.env.example:AUTH_JWT_SECRET",
+      "kind": "token",
+      "len": 22,
+      "sha256": "61f419d9a0d4ad741a678d6a5a95cba009ec6ed87cc81ff6c1c6e3c16e43e4ed"
+    },
+    {
+      "id": "env-example:era-logistics/.env.example:ERA_SSO_SHARED_SECRET",
+      "kind": "token",
+      "len": 21,
+      "sha256": "27d199f0fc3b0d35b7b7bdf030487e69ac2c603623b40611ee5fc2fc5c664ddc"
+    },
+    {
+      "id": "env-example:era-logistics/.env.example:SATELLITE_EVENT_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 25,
+      "sha256": "c8678998f3019dec8f0d954e4b20ad99f998d008a310897b4caf93379ae0ec29"
+    },
+    {
+      "id": "env-example:era-orchestrator/.env.example:FINANCE_INTERNAL_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 26,
+      "sha256": "8191a38b1e43ad7e0b02ced58b202b614492999e32b43768839023800f623d02"
+    },
+    {
+      "id": "env-example:era-orchestrator/.env.example:ORCHESTRATOR_INTERNAL_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 23,
+      "sha256": "bf86206af14fcc66f45f2e8f461343eb83c1df5c558f1b1a01858afe457d62bf"
+    },
+    {
+      "id": "env-example:era-orchestrator/.env.example:ORCHESTRATOR_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 23,
+      "sha256": "bf86206af14fcc66f45f2e8f461343eb83c1df5c558f1b1a01858afe457d62bf"
+    },
+    {
+      "id": "env-example:era-retail-pos/.env.example:AUTH_JWT_SECRET",
+      "kind": "token",
+      "len": 22,
+      "sha256": "61f419d9a0d4ad741a678d6a5a95cba009ec6ed87cc81ff6c1c6e3c16e43e4ed"
+    },
+    {
+      "id": "env-example:era-retail-pos/.env.example:ERA_SSO_SHARED_SECRET",
+      "kind": "token",
+      "len": 21,
+      "sha256": "27d199f0fc3b0d35b7b7bdf030487e69ac2c603623b40611ee5fc2fc5c664ddc"
+    },
+    {
+      "id": "env-example:era-retail-pos/.env.example:SATELLITE_EVENT_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 25,
+      "sha256": "c8678998f3019dec8f0d954e4b20ad99f998d008a310897b4caf93379ae0ec29"
+    },
+    {
+      "id": "env-example:era-wholesale/.env.example:AUTH_JWT_SECRET",
+      "kind": "token",
+      "len": 22,
+      "sha256": "61f419d9a0d4ad741a678d6a5a95cba009ec6ed87cc81ff6c1c6e3c16e43e4ed"
+    },
+    {
+      "id": "env-example:era-wholesale/.env.example:ERA_SSO_SHARED_SECRET",
+      "kind": "token",
+      "len": 21,
+      "sha256": "27d199f0fc3b0d35b7b7bdf030487e69ac2c603623b40611ee5fc2fc5c664ddc"
+    },
+    {
+      "id": "env-example:era-wholesale/.env.example:SATELLITE_EVENT_SERVICE_TOKEN",
+      "kind": "token",
+      "len": 25,
+      "sha256": "c8678998f3019dec8f0d954e4b20ad99f998d008a310897b4caf93379ae0ec29"
+    },
+    {
+      "id": "kiosk-pin",
+      "kind": "pin",
+      "len": 4,
+      "sha256": "d67a6e4e7f3ef97e961790dcde9454452061d67604e382fb6faabdba93698bb4"
+    },
+    {
+      "id": "lab-demo-cashier-pin",
+      "kind": "pin",
+      "len": 4,
+      "sha256": "349ac16773c6bb3b77789107493d6c7bb7d2cb0e94df69620e5311c2d7c699ea"
+    },
+    {
+      "id": "lab-demo-owner-password",
+      "kind": "password",
+      "len": 8,
+      "sha256": "dea85b88b899d3e5a4a8f066ac70900cb641e46ddcc99ec5bf77abaac9c294dc"
+    },
+    {
+      "id": "lab-demo-waiter-pin",
+      "kind": "pin",
+      "len": 4,
+      "sha256": "64a7c06003f6d03dc603e4a2bd3e07309d56a9feb6cb39ea2170d34f536ba1fc"
+    },
+    {
+      "id": "mgmt-default",
+      "kind": "password",
+      "len": 8,
+      "sha256": "dea85b88b899d3e5a4a8f066ac70900cb641e46ddcc99ec5bf77abaac9c294dc"
+    },
+    {
+      "id": "staff-pin-default-4",
+      "kind": "pin",
+      "len": 4,
+      "sha256": "d67a6e4e7f3ef97e961790dcde9454452061d67604e382fb6faabdba93698bb4"
+    },
+    {
+      "id": "staff-pin-default-6",
+      "kind": "pin",
+      "len": 6,
+      "sha256": "a22937a998846b439994b11f67b44f136c78bfc4a7694f77037098352214277e"
+    }
+  ]
+}

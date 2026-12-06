@@ -9,6 +9,8 @@ module.exports = {
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/src/$1",
     "^@era/satellite-kit/nest$": "<rootDir>/__tests__/mocks/satellite-kit-nest.ts",
+    "^@era/satellite-kit/auth/staff-pin$":
+      "<rootDir>/../packages/satellite-kit/src/auth/staff-pin.ts",
     "^@era/satellite-kit/integration/hotel-revenue-route$":
       "<rootDir>/../packages/satellite-kit/src/integration/hotel-revenue-route.ts",
     "^@era/satellite-kit/integration/folio-charge-ref$":

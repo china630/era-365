@@ -653,6 +653,7 @@ exports.Prisma.WorkforceEmploymentScalarFieldEnum = {
   platformUserId: 'platformUserId',
   satelliteStaffLogin: 'satelliteStaffLogin',
   satelliteStaffPin: 'satelliteStaffPin',
+  satelliteStaffPinHash: 'satelliteStaffPinHash',
   managerEmploymentId: 'managerEmploymentId',
   matrixManagerEmploymentId: 'matrixManagerEmploymentId',
   createdAt: 'createdAt',

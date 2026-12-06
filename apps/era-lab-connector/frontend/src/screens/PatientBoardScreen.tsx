@@ -1,11 +1,13 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ConnectorService } from '../../bindings/era/lab-connector/internal/app';
 import type { Lang, MsgKey } from '../i18n';
 import type { CsvTable } from '../lib/exportVisibleCsv';
 import { humanDeviceLabel } from '../lib/deviceLabels';
-import { formatLabDisplay } from '../lib/labValueDisplay';
 import { parseBinding } from '../lib/parseBinding';
 import { Button } from '../ui/Button';
+import { BoardPanelDetail } from './BoardPanelDetail';
+import type { BoardPanel } from '../lib/boardPanels';
+import { addShiftWorkRef, readShiftWorkRefs } from '../lib/boardShiftWork';
 
 type Props = {
   tr: (k: MsgKey) => string;
@@ -23,6 +25,7 @@ type Props = {
   refreshKey?: number;
   onRefresh?: () => void;
   onCsvProvider?: (fn: (() => CsvTable | null) | null) => void;
+  onOpenUnmatched?: () => void;
 };
 
 type BoardListRow = {
@@ -34,41 +37,10 @@ type BoardListRow = {
   lastReceivedAt?: string | null;
 };
 
-type BoardVersionRow = {
-  id?: string;
-  valueRaw?: string;
-  unitRaw?: string | null;
-  decimals?: number | null;
-  source?: string;
-  distState?: string;
-  observedAt?: string;
-  receivedAt?: string;
-  editedByDisplay?: string | null;
-  editReason?: string | null;
-  isCurrent?: boolean;
-};
-
-type BoardRawRow = {
-  id?: string;
-  deviceCode?: string;
-  analyteCode?: string | null;
-  valueRaw?: string;
-  valueNorm?: string;
-  unitRaw?: string | null;
-  decimals?: number | null;
-  source?: string;
-  distState?: string;
-  observedAt?: string;
-  receivedAt?: string;
-  vendor?: string;
-  deviceName?: string;
-  deviceDisplayName?: string | null;
-  versions?: BoardVersionRow[];
-};
-
 type BoardPayload = {
   patient?: { refCode?: string; fullName?: string };
-  rawResults?: BoardRawRow[];
+  panels?: BoardPanel[];
+  unordered?: BoardPanel[];
   error?: string;
 };
 
@@ -76,55 +48,13 @@ function displayId(refCode: string): string {
   return refCode.replace(/^P-/i, '').replace(/^P/i, '');
 }
 
-function rawRowKey(row: BoardRawRow): string {
-  const analyte = row.analyteCode?.trim().toUpperCase();
-  const device = (row.deviceCode || '').toUpperCase();
-  return analyte ? `${analyte}||${device}` : device;
-}
-
-function dedupeRawRows(rows: BoardRawRow[]): BoardRawRow[] {
-  const byKey = new Map<string, BoardRawRow>();
-  for (const row of rows) {
-    const key = rawRowKey(row);
-    const prev = byKey.get(key);
-    if (!prev) {
-      byKey.set(key, row);
-      continue;
-    }
-    const prevTs = prev.receivedAt ? Date.parse(prev.receivedAt) : 0;
-    const nextTs = row.receivedAt ? Date.parse(row.receivedAt) : 0;
-    if (nextTs >= prevTs) byKey.set(key, row);
-  }
-  return [...byKey.values()];
-}
-
-function distStateLabel(tr: (k: MsgKey) => string, state: string | undefined): string {
-  if (!state) return '—';
-  const key = `distState.${state}` as MsgKey;
-  const localized = tr(key);
-  return localized !== key ? localized : state;
-}
-
-function analyteLabel(row: BoardRawRow): string {
-  return row.analyteCode?.trim() || row.deviceCode || '—';
-}
-
-function boardDeviceLabel(row: BoardRawRow, tr: (k: MsgKey) => string): string {
-  const raw =
-    row.deviceDisplayName?.trim() ||
-    row.deviceName?.trim() ||
-    row.vendor?.trim() ||
-    row.deviceCode?.trim() ||
-    '';
-  if (!raw) return tr('unknownDevice');
-  const human = humanDeviceLabel(raw);
-  return human === '—' ? tr('unknownDevice') : human;
-}
-
-function listDeviceNames(names: string[] | undefined, tr: (k: MsgKey) => string): string {
-  if (names === undefined) return '—';
-  if (!names.length) return '—';
-  return names
+function listDeviceNames(
+  names: string[] | undefined,
+  tr: (k: MsgKey) => string,
+): { text: string; stale?: boolean } {
+  if (names === undefined) return { text: '—', stale: true };
+  if (!names.length) return { text: tr('unknownDevice') };
+  const text = names
     .map((n) => {
       const raw = String(n || '').trim();
       if (!raw) return tr('unknownDevice');
@@ -132,6 +62,7 @@ function listDeviceNames(names: string[] | undefined, tr: (k: MsgKey) => string)
       return human === '—' ? tr('unknownDevice') : human;
     })
     .join(', ');
+  return { text };
 }
 
 export function PatientBoardScreen({
@@ -148,15 +79,16 @@ export function PatientBoardScreen({
   refreshKey,
   onRefresh,
   onCsvProvider,
+  onOpenUnmatched,
 }: Props) {
   const [internalDateYmd, setInternalDateYmd] = useState(todayYmd);
   const dateYmd = dateYmdProp ?? internalDateYmd;
   const [list, setList] = useState<BoardListRow[]>([]);
+  const [shiftTick, setShiftTick] = useState(0);
   const [listMsg, setListMsg] = useState('');
   const [selectedRef, setSelectedRef] = useState<string | null>(null);
   const [board, setBoard] = useState<BoardPayload | null>(null);
   const [detailMsg, setDetailMsg] = useState('');
-  const [expandedVersions, setExpandedVersions] = useState<Set<string>>(() => new Set());
   const [splitPct, setSplitPct] = useState(48);
   const splitDrag = useRef(false);
   const onRefreshRef = useRef(onRefresh);
@@ -188,15 +120,34 @@ export function PatientBoardScreen({
     return 'en';
   }, [lang]);
 
+  const mergedList = useMemo(() => {
+    const byRef = new Map<string, BoardListRow>();
+    for (const row of list) {
+      if (row.refCode) byRef.set(row.refCode, row);
+    }
+    for (const refCode of readShiftWorkRefs()) {
+      if (!byRef.has(refCode)) {
+        byRef.set(refCode, {
+          refCode,
+          fullName: tr('board.shiftWorkStub' as MsgKey),
+          testCount: 0,
+          deviceNames: [],
+          lastReceivedAt: null,
+        });
+      }
+    }
+    return [...byRef.values()];
+  }, [list, shiftTick, tr]);
+
   const filteredList = useMemo(() => {
     const needle = searchQ?.trim().toLowerCase();
-    if (!needle) return list;
-    return list.filter((row) => {
+    if (!needle) return mergedList;
+    return mergedList.filter((row) => {
       const name = (row.fullName || '').toLowerCase();
       const id = row.refCode ? displayId(row.refCode).toLowerCase() : '';
       return name.includes(needle) || id.includes(needle);
     });
-  }, [list, searchQ]);
+  }, [mergedList, searchQ]);
 
   const selectedIndex = useMemo(() => {
     if (!selectedRef) return -1;
@@ -225,7 +176,7 @@ export function PatientBoardScreen({
             row.refCode ? displayId(row.refCode) : '',
             row.fullName || '',
             String(row.testCount ?? ''),
-            devices === '—' ? '' : devices,
+            devices.text === '—' ? '' : devices.text,
             row.lastReceivedAt ? fmtLocal(row.lastReceivedAt, tz) : '',
           ];
         }),
@@ -234,23 +185,23 @@ export function PatientBoardScreen({
     return () => onCsvProvider(null);
   }, [onCsvProvider, filteredList, dateYmd, tr, fmtLocal, tz]);
 
-  const detailRows = useMemo(
-    () => dedupeRawRows(board?.rawResults ?? []),
-    [board?.rawResults],
-  );
-
   const loadList = useCallback(async () => {
     if (!isLoggedIn) return;
     setListMsg('');
     try {
-      const raw = await ConnectorService.PatientsBoardJSON(dateYmd);
+      const listFn = ConnectorService.PatientsBoardJSON as typeof ConnectorService.PatientsBoardJSON & {
+        (d: string, open?: boolean): ReturnType<typeof ConnectorService.PatientsBoardJSON>;
+      };
+      const raw = await listFn(dateYmd, true);
       const parsed = parseBinding<{ items?: BoardListRow[]; error?: string }>(raw);
       if (parsed.error) {
         setListMsg(parsed.error);
         setList([]);
         return;
       }
-      setList(parsed.items || []);
+      const items = parsed.items || [];
+      setList(items);
+      setShiftTick((t) => t + 1);
       onRefreshRef.current?.();
     } catch (e: any) {
       setListMsg(e?.message || tr('loadFail'));
@@ -263,7 +214,6 @@ export function PatientBoardScreen({
       const q = patientRef.trim();
       if (!q) return;
       setDetailMsg('');
-      setExpandedVersions(new Set());
       try {
         const raw = await ConnectorService.PatientBoardJSON(q);
         const parsed = parseBinding<BoardPayload>(raw);
@@ -284,6 +234,8 @@ export function PatientBoardScreen({
   const selectPatient = useCallback(
     (row: BoardListRow) => {
       if (!row.refCode) return;
+      addShiftWorkRef(row.refCode);
+      setShiftTick((t) => t + 1);
       const id = displayId(row.refCode);
       setSelectedRef(row.refCode);
       void loadDetail(id);
@@ -350,22 +302,13 @@ export function PatientBoardScreen({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [filteredList.length, selectedIndex, selectByIndex]);
 
-  const toggleVersions = (rowId: string) => {
-    setExpandedVersions((prev) => {
-      const next = new Set(prev);
-      if (next.has(rowId)) next.delete(rowId);
-      else next.add(rowId);
-      return next;
-    });
-  };
-
   const listEmptyMessage = useMemo(() => {
     if (listMsg) return null;
     const q = searchQ?.trim();
-    if (list.length === 0) return tr('emptyBoardDay');
+    if (mergedList.length === 0) return tr('emptyBoardDay');
     if (q && filteredList.length === 0) return tr('searchNoMatch');
     return null;
-  }, [list.length, filteredList.length, searchQ, listMsg, tr]);
+  }, [mergedList.length, filteredList.length, searchQ, listMsg, tr]);
 
   if (!isLoggedIn) {
     return <p className="muted">{tr('reason_waiting_session')}</p>;
@@ -435,8 +378,14 @@ export function PatientBoardScreen({
                       <td title={row.fullName || ''}>{row.fullName || '—'}</td>
                       <td>{id}</td>
                       <td>{row.testCount === undefined ? '—' : row.testCount}</td>
-                      <td title={listDeviceNames(row.deviceNames, tr)}>
-                        {listDeviceNames(row.deviceNames, tr)}
+                      <td
+                        title={
+                          listDeviceNames(row.deviceNames, tr).stale
+                            ? tr('board.deviceNamesStale' as MsgKey)
+                            : listDeviceNames(row.deviceNames, tr).text
+                        }
+                      >
+                        {listDeviceNames(row.deviceNames, tr).text}
                       </td>
                       <td>{row.lastReceivedAt ? fmtLocal(row.lastReceivedAt, tz) : '—'}</td>
                     </tr>
@@ -472,83 +421,17 @@ export function PatientBoardScreen({
             </div>
           ) : null}
           {detailMsg ? <p className="warn">{detailMsg}</p> : null}
-          {selectedRef && board && !detailMsg && detailRows.length === 0 ? (
-            <p className="muted">{tr('emptyBoardDay')}</p>
-          ) : null}
-          {detailRows.length > 0 ? (
-            <table className="data-table fixed-cols">
-              <thead>
-                <tr>
-                  <th>{tr('label')}</th>
-                  <th>{tr('value')}</th>
-                  <th>{tr('col_status')}</th>
-                  <th>{tr('col_device')}</th>
-                  <th aria-label={tr('term.history')} />
-                </tr>
-              </thead>
-              <tbody>
-                {detailRows.map((row) => {
-                  const rowId = row.id || rawRowKey(row);
-                  const versions = row.versions?.length ? row.versions : [];
-                  const showHistory = versions.length > 1;
-                  const expanded = expandedVersions.has(rowId);
-                  const labDisp = formatLabDisplay(row, lang, tr);
-                  return (
-                    <Fragment key={rowId}>
-                      <tr>
-                        <td>{analyteLabel(row)}</td>
-                        <td title={row.valueRaw}>
-                          {labDisp.displayValue}
-                          {labDisp.unit ? ` ${labDisp.unit}` : ''}
-                          {labDisp.warn ? (
-                            <span className="warn" style={{ display: 'block', fontSize: '0.85em', marginTop: 2 }}>
-                              {labDisp.warn}
-                            </span>
-                          ) : null}
-                        </td>
-                        <td>{distStateLabel(tr, row.distState)}</td>
-                        <td>{boardDeviceLabel(row, tr)}</td>
-                        <td>
-                          {showHistory ? (
-                            <Button
-                              type="button"
-                              className="icon"
-                              title={tr('term.history')}
-                              aria-label={tr('term.history')}
-                              aria-expanded={expanded}
-                              onClick={() => toggleVersions(rowId)}
-                            >
-                              {expanded ? '▾' : '▸'}
-                            </Button>
-                          ) : null}
-                        </td>
-                      </tr>
-                      {showHistory && expanded
-                        ? versions.map((v, vi) => {
-                            const vDisp = formatLabDisplay(
-                              { valueRaw: v.valueRaw, unitRaw: v.unitRaw, decimals: v.decimals ?? row.decimals },
-                              lang,
-                              tr,
-                            );
-                            return (
-                              <tr key={`${rowId}-v-${v.id ?? vi}`} className="muted">
-                                <td colSpan={5} style={{ fontSize: '0.9em', paddingLeft: 16 }}>
-                                  {v.isCurrent ? '● ' : '○ '}
-                                  {vDisp.displayValue}
-                                  {vDisp.unit ? ` ${vDisp.unit}` : ''} · {distStateLabel(tr, v.distState)} ·{' '}
-                                  {v.editedByDisplay || v.source || '—'} ·{' '}
-                                  {v.receivedAt ? fmtLocal(v.receivedAt, tz) : '—'}
-                                  {v.editReason ? ` — ${v.editReason}` : ''}
-                                </td>
-                              </tr>
-                            );
-                          })
-                        : null}
-                    </Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
+          {selectedRef && board && !detailMsg ? (
+            <BoardPanelDetail
+              tr={tr}
+              lang={lang}
+              tz={tz}
+              fmtLocal={fmtLocal}
+              patientRef={selectedRef}
+              board={board}
+              onSent={() => void loadDetail(displayId(selectedRef))}
+              onOpenUnmatched={onOpenUnmatched}
+            />
           ) : null}
         </div>
       </div>

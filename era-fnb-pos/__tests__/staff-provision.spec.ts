@@ -1,12 +1,30 @@
+import { randomBytes } from "crypto";
 import {
   handleStaffProvisionEvent,
   SatelliteLoginTakenError,
   UnknownSatelliteRoleError,
 } from "@/lib/staff-provision";
 
-jest.mock("@era/satellite-kit", () => ({
-  hashPassword: jest.fn(async (p: string) => `salt:${p}`),
-}));
+/** Per-run PIN — not a product default. */
+const TEST_STAFF_PIN = randomBytes(3).toString("hex").replace(/\D/g, "").padEnd(6, "7").slice(0, 6);
+
+jest.mock("@era/satellite-kit", () => {
+  class StaffPinRequiredError extends Error {
+    readonly code = "PIN_REQUIRED";
+    constructor(message = "Staff PIN or pinHash is required") {
+      super(message);
+      this.name = "StaffPinRequiredError";
+    }
+  }
+  return {
+    StaffPinRequiredError,
+    resolveStaffSecret: jest.fn(async (input: { pin?: string | null; pinHash?: string | null }) => {
+      if (input.pinHash?.trim()) return { passwordHash: input.pinHash.trim() };
+      if (input.pin?.trim()) return { passwordHash: `salt:${input.pin.trim()}` };
+      throw new StaffPinRequiredError();
+    }),
+  };
+});
 
 jest.mock("@/lib/prisma", () => ({
   prisma: {
@@ -73,7 +91,7 @@ describe("fnb staff-provision", () => {
       staffCode: "FINEMP1",
       fullName: "Waiter One",
       login: "emp-wait",
-      pin: "1234",
+      pin: TEST_STAFF_PIN,
     },
   };
 
@@ -87,7 +105,7 @@ describe("fnb staff-provision", () => {
     prisma.staffRoster.create.mockResolvedValue({ id: "roster-1" });
   });
 
-  it("stamps organizationId, pinRole WAITER, scrypt User + SHA-256 PIN", async () => {
+  it("stamps organizationId, pinRole WAITER, scrypt User + roster pinHash", async () => {
     const result = await handleStaffProvisionEvent(provisionEvent);
     expect(result).toEqual({ satelliteUserId: "user-1" });
     const { prisma } = jest.requireMock("@/lib/prisma");
@@ -96,7 +114,7 @@ describe("fnb staff-provision", () => {
         data: expect.objectContaining({
           organizationId: ORG_ID,
           login: "emp-wait",
-          passwordHash: "salt:1234",
+          passwordHash: `salt:${TEST_STAFF_PIN}`,
         }),
       }),
     );
@@ -109,12 +127,10 @@ describe("fnb staff-provision", () => {
           organizationId: ORG_ID,
           staffCode: "FINEMP1",
           pinRole: "WAITER",
+          pinHash: `salt:${TEST_STAFF_PIN}`,
         }),
       }),
     );
-    const rosterData = prisma.staffRoster.create.mock.calls[0][0].data;
-    expect(rosterData.pinHash).not.toBe("salt:1234");
-    expect(rosterData.pinHash).toHaveLength(64);
   });
 
   it("throws UnknownSatelliteRoleError for unknown CP role", async () => {

@@ -11,7 +11,7 @@ Signed-in employment cabinet at `/workspace/me`: own leave requests, announcemen
 
 - Permission `api:workforce.self` + `screen:workspace.me`.
 - Bound via `WorkforceEmployment.platformUserId`.
-- HR enables with `POST …/employments/:id/enable-cabinet` (`loginEmail` required when creating the user). Creates org role `WORKFORCE_SELF` (not OWNER / HR_MANAGER). Satellite PIN `0000` is not the orch password.
+- HR enables with `POST …/employments/:id/enable-cabinet` (`loginEmail` required when creating the user). Creates org role `WORKFORCE_SELF` (not OWNER / HR_MANAGER). The staff PIN set by the administrator (use Generate PIN) is not the orch password.
 - Two VÖEN → multiple employments for one user; cabinet switches org.
 
 ## Requests

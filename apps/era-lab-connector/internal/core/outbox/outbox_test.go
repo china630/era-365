@@ -18,6 +18,17 @@ func TestIdempotencyStable(t *testing.T) {
 	}
 }
 
+func TestPanelSendIdempotencyOrderIndependent(t *testing.T) {
+	a := outbox.PanelSendIdempotencyKey("inst", "item1", []string{"r2:", "r1:"})
+	b := outbox.PanelSendIdempotencyKey("inst", "item1", []string{"r1:", "r2:"})
+	if a != b {
+		t.Fatal("order independent")
+	}
+	if a == outbox.PanelSendIdempotencyKey("inst", "item2", []string{"r1:"}) {
+		t.Fatal("item differs")
+	}
+}
+
 func TestBackoffCap(t *testing.T) {
 	b := outbox.DefaultBackoff()
 	d := b.Next(20)

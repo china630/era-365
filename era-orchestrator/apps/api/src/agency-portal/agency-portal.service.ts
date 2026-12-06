@@ -19,6 +19,10 @@ import type {
 const HOTEL_KEY = "industry_hotel_pms";
 const MODULE_KEY = "hotel_agency_portal";
 
+/** Valid bcrypt hash used only to equalize login timing when the account is missing. */
+const DUMMY_BCRYPT_HASH =
+  "$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy";
+
 @Injectable()
 export class AgencyPortalService {
   constructor(
@@ -31,11 +35,9 @@ export class AgencyPortalService {
     const account = await this.prisma.agencyPortalAccount.findUnique({
       where: { email },
     });
-    if (!account?.active) {
-      throw new UnauthorizedException("Invalid credentials");
-    }
-    const ok = await bcrypt.compare(dto.password, account.passwordHash);
-    if (!ok) {
+    const hash = account?.active ? account.passwordHash : DUMMY_BCRYPT_HASH;
+    const ok = await bcrypt.compare(dto.password, hash);
+    if (!account?.active || !ok) {
       throw new UnauthorizedException("Invalid credentials");
     }
     const properties = await this.listActiveProperties(account.id);
@@ -236,11 +238,9 @@ export class AgencyPortalService {
   async setPassword(dto: AgencyPortalSetPasswordDto) {
     const email = dto.email.trim().toLowerCase();
     const account = await this.prisma.agencyPortalAccount.findUnique({ where: { email } });
-    if (!account?.active) {
-      throw new UnauthorizedException("Invalid credentials");
-    }
-    const ok = await bcrypt.compare(dto.currentPassword, account.passwordHash);
-    if (!ok) {
+    const hash = account?.active ? account.passwordHash : DUMMY_BCRYPT_HASH;
+    const ok = await bcrypt.compare(dto.currentPassword, hash);
+    if (!account?.active || !ok) {
       throw new UnauthorizedException("Invalid credentials");
     }
     const passwordHash = await bcrypt.hash(dto.newPassword, 10);

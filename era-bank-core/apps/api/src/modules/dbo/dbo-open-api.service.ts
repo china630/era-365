@@ -45,7 +45,10 @@ export class DboOpenApiService {
         return [];
       }
     }
-    const demoKey = this.config.get<string>("DBO_DEMO_API_KEY") ?? "dbo-demo-api-key-change-in-prod";
+    const demoKey = this.config.get<string>("DBO_DEMO_API_KEY")?.trim();
+    if (!demoKey) {
+      return [];
+    }
     return [
       {
         keyHash: hashApiKey(demoKey),

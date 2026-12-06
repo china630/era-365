@@ -7,17 +7,12 @@
  */
 import { createHash, createCipheriv, createHmac, randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
+import { ERA_LAB_DEMO } from "@era/contracts/lab-demo";
+import { resolveLabDemoCredentials } from "@era/contracts/lab-demo-server";
 import { Prisma, TariffTier, UserRole } from "../../generated/client";
 import { closePrismaPool, createPrismaClient } from "../prisma-client";
 
-/** Keep in sync with @era/contracts ERA_LAB_DEMO */
-const LAB = {
-  taxId: "0123456789",
-  publicOrgNumber: 100_000,
-  ownerEmail: "owner@demo.com",
-  ownerPassword: "12345678",
-  cafeName: "ERA Lab Kafe",
-} as const;
+const LAB = ERA_LAB_DEMO;
 
 const FNB_KEY = "industry_fnb_pos";
 const FNB_ZAL = "fnb_waiter_pin";
@@ -189,18 +184,44 @@ function poolBaseUrl(): string {
 async function main() {
   const prisma = createPrismaClient();
   const taxIdBlindIndex = blindIndexVoen(LAB.taxId);
-  const passwordHash = await bcrypt.hash(LAB.ownerPassword, 10);
+  const resetPassword =
+    process.argv.includes("--reset-password") &&
+    (!(
+      process.env.NODE_ENV?.trim().toLowerCase() === "production" ||
+      process.env.ERA_ENV?.trim().toLowerCase() === "production"
+    ) ||
+      process.argv.includes("--i-know-this-resets-prod"));
+  if (
+    process.argv.includes("--reset-password") &&
+    (process.env.NODE_ENV?.trim().toLowerCase() === "production" ||
+      process.env.ERA_ENV?.trim().toLowerCase() === "production") &&
+    !process.argv.includes("--i-know-this-resets-prod")
+  ) {
+    throw new Error(
+      "In production, --reset-password also requires --i-know-this-resets-prod",
+    );
+  }
+  const passwordHash = await bcrypt.hash(
+    resolveLabDemoCredentials().ownerPassword,
+    10,
+  );
 
-  const user = await prisma.user.upsert({
+  const existingOwner = await prisma.user.findUnique({
     where: { email: LAB.ownerEmail },
-    create: {
-      email: LAB.ownerEmail,
-      passwordHash,
-      firstNameCipher: encryptText("Lab"),
-      lastNameCipher: encryptText("Owner"),
-    },
-    update: { passwordHash },
   });
+  const user = existingOwner
+    ? await prisma.user.update({
+        where: { email: LAB.ownerEmail },
+        data: resetPassword ? { passwordHash } : {},
+      })
+    : await prisma.user.create({
+        data: {
+          email: LAB.ownerEmail,
+          passwordHash,
+          firstNameCipher: encryptText("Lab"),
+          lastNameCipher: encryptText("Owner"),
+        },
+      });
 
   const takenNumber = await prisma.organization.findUnique({
     where: { publicOrgNumber: LAB.publicOrgNumber },

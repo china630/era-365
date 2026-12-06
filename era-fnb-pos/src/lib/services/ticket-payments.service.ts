@@ -180,7 +180,8 @@ export async function verifyManagerPin(
     where: { organizationId, active: true, pinRole: "MANAGER" },
   });
   for (const row of managers) {
-    if (pinMatches(row.pinHash, pin)) {
+    const match = await pinMatches(row.pinHash, pin);
+    if (match.ok) {
       return { staffCode: row.staffCode, fullName: row.fullName };
     }
   }

@@ -1,5 +1,9 @@
 import { SignJWT, jwtVerify } from "jose";
-import { verifySatelliteSession, type SatelliteSessionPayload } from "@era/satellite-kit";
+import {
+  isFolkloreS2sToken,
+  verifySatelliteSession,
+  type SatelliteSessionPayload,
+} from "@era/satellite-kit";
 import {
   enterBridgeTenant,
   getElektrawebBridgePolicy,
@@ -29,6 +33,9 @@ function getSecret() {
   const secret = process.env.AUTH_JWT_SECRET;
   if (!secret || secret.length < 16) {
     throw new Error("AUTH_JWT_SECRET must be set (min 16 chars)");
+  }
+  if (process.env.NODE_ENV === "production" && isFolkloreS2sToken(secret)) {
+    throw new Error("AUTH_JWT_SECRET must not be a placeholder");
   }
   return new TextEncoder().encode(secret);
 }

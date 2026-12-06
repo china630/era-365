@@ -5,12 +5,14 @@ globs: ["era-data-hub/**"]
 
 # data-hub
 
-- Port: **see docs/ECOSYSTEM_URLS.md** (`docs/ECOSYSTEM_URLS.md`).
+- Read `docs/agent-cards/data-hub.md` first; open the long module map only for the sections it lists.
+- Port: **4200** (`docs/ECOSYSTEM_URLS.md`).
 - Env names: `DATABASE_URL`.
 - Before editing matched paths, read `docs/module-maps/data-hub.md`.
 - i18n: az / ru / en. Auth: local staff + SSO owner where applicable.
 
 ## Never
+- Stay inside the paths in the card's `agent-scope` block; changes outside go in the PR description as a flagged exception.
 - API-only Nest.
 - Map: data-hub.md.
 - organizationId where tenant.

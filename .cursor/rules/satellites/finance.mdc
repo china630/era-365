@@ -5,12 +5,14 @@ globs: ["era-finance-core/**"]
 
 # finance
 
+- Read `docs/agent-cards/finance.md` first; open the long module map only for the sections it lists.
 - Port: **4100** (`docs/ECOSYSTEM_URLS.md`).
 - Env names: `DATABASE_URL`, `REDIS_URL`, `SATELLITE_EVENT_SERVICE_TOKEN`.
 - Before editing matched paths, read `docs/module-maps/finance-core.md`.
 - i18n: az / ru / en. Auth: local staff + SSO owner where applicable.
 
 ## Never
+- Stay inside the paths in the card's `agent-scope` block; changes outside go in the PR description as a flagged exception.
 - Ledger postings atomic.
 - Never reset finance to origin/dev for CI green.
 - AuditMutationInterceptor is Nest audit reference.

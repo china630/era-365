@@ -98,6 +98,7 @@ export class SatelliteFanoutWorker implements OnModuleInit, OnModuleDestroy {
       ? bullJobId(`staff-${satelliteKey}-${correlationId}`)
       : `staff-${satelliteKey}-${Date.now()}`;
 
+    const staffProvisioned = isSatelliteStaffProvisioned(event);
     await this.getQueue().add(
       "forward_satellite",
       {
@@ -110,8 +111,15 @@ export class SatelliteFanoutWorker implements OnModuleInit, OnModuleDestroy {
         jobId,
         attempts: 5,
         backoff: { type: "exponential", delay: 3000 },
-        removeOnComplete: 1000,
-        removeOnFail: 5000,
+        ...(staffProvisioned
+          ? {
+              removeOnComplete: { age: 3600 },
+              removeOnFail: { age: 86400 },
+            }
+          : {
+              removeOnComplete: 1000,
+              removeOnFail: 5000,
+            }),
       },
     );
   }
@@ -126,6 +134,7 @@ export class SatelliteFanoutWorker implements OnModuleInit, OnModuleDestroy {
       ? bullJobId(`clinic-${correlationId}`)
       : `clinic-${Date.now()}`;
 
+    const staffProvisioned = isSatelliteStaffProvisioned(event);
     await this.getQueue().add(
       "forward_clinic",
       {
@@ -137,8 +146,15 @@ export class SatelliteFanoutWorker implements OnModuleInit, OnModuleDestroy {
         jobId,
         attempts: 5,
         backoff: { type: "exponential", delay: 3000 },
-        removeOnComplete: 1000,
-        removeOnFail: 5000,
+        ...(staffProvisioned
+          ? {
+              removeOnComplete: { age: 3600 },
+              removeOnFail: { age: 86400 },
+            }
+          : {
+              removeOnComplete: 1000,
+              removeOnFail: 5000,
+            }),
       },
     );
   }

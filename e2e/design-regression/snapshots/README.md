@@ -9,7 +9,7 @@ cd packages/satellite-kit && npm run build && cd ../..
 npm run test:design-regression:update
 ```
 
-**Credentials (clinic):** `shirinov.chingiz@gmail.com` / `12345678` (see `e2e/design-regression/auth/helpers.ts`).
+**Credentials:** login from `PLAYWRIGHT_LOGIN` / `PLAYWRIGHT_CLINIC_LOGIN` (or `ECOSYSTEM_DEMO_LOGIN`). Password only from `PLAYWRIGHT_PASSWORD` / `PLAYWRIGHT_CLINIC_PASSWORD` (or `ECOSYSTEM_DEMO_PASSWORD`) — no source defaults; CI generates per-run values (see `.github/workflows/design-regression.yml`).
 
 **CI:** GitHub Actions `Design regression` runs smoke specs only (login + modal structure). Pixel compare is local — Linux CI fonts/Chrome differ from Windows goldens.
 

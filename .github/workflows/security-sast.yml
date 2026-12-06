@@ -1,5 +1,5 @@
 # ERA Security Hygiene Program section 3 — SAST (secrets + Semgrep + OSV).
-# Tune-in: scanners report findings but the job stays green until branch protection is enabled.
+# Gitleaks is blocking. Semgrep/OSV remain tune-in (non-blocking) until branch protection expands.
 name: Security SAST
 
 on:
@@ -22,14 +22,10 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - name: "Gitleaks (tune-in: non-blocking)"
+      - name: Gitleaks (blocking)
         run: |
-          set +e
           docker run --rm -v "$PWD:/repo" -w /repo zricethezav/gitleaks:v8.24.3 \
-            detect --no-git --source . --verbose --redact --no-banner
-          code=$?
-          echo "gitleaks_exit=$code"
-          exit 0
+            detect --no-git --source . --config .gitleaks.toml --redact --no-banner --verbose
 
   semgrep:
     name: sast

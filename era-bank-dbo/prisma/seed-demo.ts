@@ -3,6 +3,7 @@
  * Never entrypoint / RUN_SEED. Use: npm run db:seed:demo
  * Requires ERA_BANK_ORGANIZATION_ID or ERA_SATELLITE_ORGANIZATION_ID (real org, not a demo sentinel).
  */
+import { randomBytes } from "crypto";
 import { ApiKeyStatus, DboChannel } from "@prisma/client";
 import { runWithSatelliteTenant } from "@era/satellite-kit";
 import { hashApiKey } from "../lib/customer-session";
@@ -10,7 +11,12 @@ import { prisma } from "../lib/prisma";
 
 const DEMO_RETAIL_CUSTOMER_ID = "demo-retail-customer";
 const DEMO_CORPORATE_CUSTOMER_ID = "demo-corporate-customer";
-const DEMO_API_KEY = "dbo-demo-api-key-change-in-prod";
+
+function resolveDemoApiKey(): string {
+  const fromEnv = process.env.DBO_DEMO_API_KEY?.trim();
+  if (fromEnv && fromEnv.length >= 16) return fromEnv;
+  return randomBytes(24).toString("hex");
+}
 
 function requireLabBankOrg(): string {
   const id =
@@ -27,7 +33,8 @@ function requireLabBankOrg(): string {
 
 async function main() {
   const organizationId = requireLabBankOrg();
-  const apiKeyHash = hashApiKey(DEMO_API_KEY);
+  const demoApiKey = resolveDemoApiKey();
+  const apiKeyHash = hashApiKey(demoApiKey);
 
   await runWithSatelliteTenant({ organizationId }, async () => {
     await prisma.corporateApiKey.upsert({
@@ -53,8 +60,16 @@ async function main() {
   console.log(`  lab bank organizationId: ${organizationId}`);
   console.log(`  demo retail customerId: ${DEMO_RETAIL_CUSTOMER_ID}`);
   console.log(`  demo corporate customerId: ${DEMO_CORPORATE_CUSTOMER_ID}`);
-  console.log(`  demo Open API key: ${DEMO_API_KEY}`);
-  console.log(`  demo OTP code: ${process.env.DEV_OTP_CODE ?? "123456"}`);
+  console.log(
+    process.env.DBO_DEMO_API_KEY?.trim()
+      ? "  demo Open API key: from DBO_DEMO_API_KEY"
+      : "  demo Open API key: generated for this run (set DBO_DEMO_API_KEY to pin it; value not printed)",
+  );
+  console.log(
+    process.env.DEV_OTP_CODE?.trim()
+      ? "  demo OTP: from DEV_OTP_CODE"
+      : "  demo OTP: unset (set DEV_OTP_CODE for lab OTP)",
+  );
   console.log(`  channels: ${DboChannel.RETAIL}, ${DboChannel.CORPORATE}`);
 }
 
