@@ -142,3 +142,46 @@ test("CLI binary parses and requires dirs", () => {
   assert.equal(r.status, 2);
   assert.equal((r.stdout || "").length === 0 || !/\b[A-Za-z0-9+/=]{12,}\b/.test(r.stdout), true);
 });
+
+test("generic scan ignores i18n labels, placeholders and minified-code fragments", () => {
+  withTempDir((dir) => {
+    const fpPath = path.join(dir, "known-fingerprints.json");
+    fs.writeFileSync(fpPath, JSON.stringify({ version: 1, salt: "s", entries: [] }));
+    const chunkDir = path.join(dir, "chunks");
+    fs.mkdirSync(chunkDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(chunkDir, "labels.js"),
+      [
+        'auth:{email:"Email",password:"Password",x:1}',
+        'auth:{password:"Şifrə",y:2}',
+        'auth:{password:"Пароль",z:3}',
+        't.password&&(t.password="%filtered%")',
+        'throw Error("Unrecognized Formula Token: "+String(E))}var P=["a"]',
+      ].join("\n") + "\n",
+    );
+    const lines = [];
+    const code = runScan([chunkDir], {
+      fingerprintsPath: fpPath,
+      root: dir,
+      log: (s) => lines.push(s),
+    });
+    assert.equal(code, 0, lines.join("\n"));
+  });
+});
+
+test("scan is linear on multi-MB minified lines (no catastrophic backtracking)", () => {
+  withTempDir((dir) => {
+    const fpPath = path.join(dir, "known-fingerprints.json");
+    fs.writeFileSync(fpPath, JSON.stringify({ version: 1, salt: "s", entries: [] }));
+    const chunkDir = path.join(dir, "chunks");
+    fs.mkdirSync(chunkDir, { recursive: true });
+    // long identifier-like run, many unmatched quotes and many escaped quotes on ONE line
+    const line =
+      "A".repeat(1_000_000) + "'".repeat(20_000) + '\\"x'.repeat(20_000) + 'a="b"'.repeat(20_000);
+    fs.writeFileSync(path.join(chunkDir, "big.js"), line + "\n");
+    const t0 = Date.now();
+    const code = runScan([chunkDir], { fingerprintsPath: fpPath, root: dir, log: () => {} });
+    assert.equal(code, 0);
+    assert.ok(Date.now() - t0 < 10_000, `scan took ${Date.now() - t0}ms`);
+  });
+});

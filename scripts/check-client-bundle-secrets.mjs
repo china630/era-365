@@ -35,25 +35,76 @@ function walk(dir, out = []) {
   return out;
 }
 
+/**
+ * Linear-time quoted-string extraction (minified bundles have multi-MB lines; the previous
+ * backtracking regexes were quadratic and hung CI on hotel/clinic server bundles).
+ * Semantics: a quote opens at the first unescaped quote char and closes at the next
+ * unescaped same quote char on the same line; unmatched quotes are skipped.
+ */
 function extractQuoted(content) {
   const out = [];
-  const re = /(["'])((?:\\.|(?!\1).)*)\1/g;
-  let m;
-  while ((m = re.exec(content)) !== null) {
+  const len = content.length;
+  const exhausted = { '"': false, "'": false };
+  let nl = -1; // index of the newline ending the current line (len when none)
+  let i = 0;
+  while (i < len) {
+    const c = content[i];
+    if (c !== '"' && c !== "'") {
+      i++;
+      continue;
+    }
+    if (nl < i) {
+      nl = content.indexOf("\n", i);
+      if (nl < 0) nl = len;
+    }
+    let j = -1;
+    if (!exhausted[c]) {
+      let k = i + 1;
+      for (;;) {
+        k = content.indexOf(c, k);
+        if (k < 0) {
+          exhausted[c] = true;
+          break;
+        }
+        let bs = 0;
+        for (let t = k - 1; t > i && content[t] === "\\"; t--) bs++;
+        if (bs % 2 === 1) {
+          k++;
+          continue;
+        }
+        j = k;
+        break;
+      }
+    }
+    if (j < 0 || j > nl) {
+      i++;
+      continue;
+    }
     out.push({
-      value: m[2].replace(/\\(.)/g, "$1"),
-      index: m.index,
-      end: m.index + m[0].length,
+      value: content.slice(i + 1, j).replace(/\\(.)/g, "$1"),
+      index: i,
+      end: j + 1,
     });
+    i = j + 1;
   }
-  // escaped quotes in minified: \"...\"
-  const ere = /\\"((?:\\\\.|[^"\\])*)\\"/g;
-  while ((m = ere.exec(content)) !== null) {
+  // escaped quotes in minified/RSC payloads: \"...\"
+  let p = 0;
+  for (;;) {
+    const open = content.indexOf('\\"', p);
+    if (open < 0) break;
+    const close = content.indexOf('\\"', open + 2);
+    if (close < 0) break;
+    const inner = content.slice(open + 2, close);
+    if (inner.length <= 300 && inner.includes('"')) {
+      p = open + 2;
+      continue;
+    }
     out.push({
-      value: m[1].replace(/\\(.)/g, "$1"),
-      index: m.index,
-      end: m.index + m[0].length,
+      value: inner.replace(/\\(.)/g, "$1"),
+      index: open,
+      end: close + 2,
     });
+    p = close + 2;
   }
   return out;
 }
@@ -73,9 +124,25 @@ function lineCol(content, index) {
 const SECRET_KEY_TOKEN =
   /(?:^|_)(?:pass(?:word|wd)?|pwd|pin|secret|token|api[_-]?key)(?:_|$)/i;
 
+/**
+ * Heuristic false-positive filter for the generic key=literal scan (exact/known
+ * secrets are caught by fingerprints, not here):
+ * - UI labels / translations: letters, spaces and punctuation only, no digits
+ * - placeholders such as "%filtered%"
+ * - minified-code fragments (string concatenation artifacts) containing ()[]{};
+ * - value that merely repeats the key name
+ */
+function isNonSecretLiteral(key, value) {
+  if (/^%[A-Za-z_]+%$/.test(value)) return true;
+  if (/[()\[\]{};]/.test(value)) return true;
+  if (value.toLowerCase() === key.toLowerCase()) return true;
+  if (value.length <= 40 && /^[\p{L}\s.,:;!?'’\-–/]+$/u.test(value)) return true;
+  return false;
+}
+
 function scanGeneric(file, content, hits) {
   const re =
-    /([A-Za-z0-9_]+)\s*[:=]\s*["']([^"']{4,})["']/gi;
+    /(?<![A-Za-z0-9_])([A-Za-z0-9_]+)\s*[:=]\s*["']([^"']{4,})["']/gi;
   let m;
   while ((m = re.exec(content)) !== null) {
     const key = m[1];
@@ -84,6 +151,7 @@ function scanGeneric(file, content, hits) {
     if (/_PREFIX$|_TYPE$|_KIND$|_STATUS$|_ROLE$/i.test(key)) continue;
     // namespaced permission / i18n ids such as "admin:staff_pin" are identifiers, not secrets
     if (/^[a-z0-9_-]+(?::[a-z0-9_.*-]+)+$/.test(m[2])) continue;
+    if (isNonSecretLiteral(key, m[2])) continue;
     const { line, col } = lineCol(content, m.index);
     hits.push({
       file,
