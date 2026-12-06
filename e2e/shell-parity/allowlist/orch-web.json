@@ -59,7 +59,7 @@
     "viewport": 1440,
     "locale": "az",
     "expected": "",
-    "actual": "IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod",
+    "actual": "IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../../../.. | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../../../.. | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../../../..",
     "reason": "Recorded on dev before shell unification."
   },
   "h1.lineHeight|1024|/holdings|az": {
@@ -122,7 +122,7 @@
     "viewport": 1024,
     "locale": "az",
     "expected": "",
-    "actual": "IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod",
+    "actual": "IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../../../.. | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../../../.. | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `az`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../../../..",
     "reason": "Recorded on dev before shell unification."
   },
   "h1.lineHeight|1440|/holdings|ru": {
@@ -194,7 +194,7 @@
     "viewport": 1440,
     "locale": "ru",
     "expected": "",
-    "actual": "IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod",
+    "actual": "IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../../../.. | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../../../.. | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../../../..",
     "reason": "Recorded on dev before shell unification."
   },
   "h1.lineHeight|1024|/holdings|ru": {
@@ -266,7 +266,7 @@
     "viewport": 1024,
     "locale": "ru",
     "expected": "",
-    "actual": "IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../node_mod",
+    "actual": "IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../../../.. | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../../../.. | IntlError: MISSING_MESSAGE: Could not resolve `nav.access` in messages for locale `ru`.\n    at getFallbackFromErrorAndNotify (webpack-internal:///(app-pages-browser)/../../../../..",
     "reason": "Recorded on dev before shell unification."
   }
 }
