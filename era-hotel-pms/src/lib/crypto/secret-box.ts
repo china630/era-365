@@ -2,13 +2,35 @@ import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, 
 
 const ALG = 'aes-256-gcm';
 const VERSION = 'v1';
+const DEV_FALLBACK = 'era-hotel-dev-secret-box';
+
+function isProduction(): boolean {
+  return (process.env.NODE_ENV ?? '').trim().toLowerCase() === 'production';
+}
+
+/** CHANGE_ME / change-me, treating `_` as `-` (same placeholder rule as other ERA secrets). */
+function isPlaceholderSecret(value: string): boolean {
+  const folded = value.trim().toLowerCase().replace(/_/g, '-');
+  return !folded || folded.startsWith('change-me');
+}
+
+/**
+ * Production must set HOTEL_SECRET_BOX_KEY. AUTH_JWT_SECRET is a dev-only
+ * fallback so rotating the session secret does not silently re-key channel secrets.
+ */
+function keyMaterial(): string {
+  const dedicated = process.env.HOTEL_SECRET_BOX_KEY?.trim() ?? '';
+  if (isProduction()) {
+    if (!dedicated || isPlaceholderSecret(dedicated)) {
+      throw new Error('HOTEL_SECRET_BOX_KEY is required in production');
+    }
+    return dedicated;
+  }
+  return dedicated || process.env.AUTH_JWT_SECRET?.trim() || DEV_FALLBACK;
+}
 
 function keyBytes(): Buffer {
-  const raw =
-    process.env.HOTEL_SECRET_BOX_KEY?.trim() ||
-    process.env.AUTH_JWT_SECRET?.trim() ||
-    'era-hotel-dev-secret-box';
-  return createHash('sha256').update(raw).digest();
+  return createHash('sha256').update(keyMaterial()).digest();
 }
 
 /** AES-256-GCM payload `v1.iv.ct.tag` (base64url). */

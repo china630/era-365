@@ -35,6 +35,8 @@ services:
     <<: *ghcr-image
     build: !reset null
     image: ${GHCR_IMAGE_PREFIX}/hotel-pms:${IMAGE_TAG}
+    environment:
+      HOTEL_SECRET_BOX_KEY: ${HOTEL_SECRET_BOX_KEY:-}
     # Cap on the 8 GB Nafta droplet so one Node cannot host-OOM the box (2026-11-18).
     mem_limit: ${HOTEL_MEM_LIMIT:-2560m}
 

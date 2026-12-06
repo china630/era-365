@@ -6,7 +6,7 @@ Short policy for passwords, PINs, tokens, and keys. Details and work packages: `
 
 | Kind | Location |
 |------|----------|
-| Runtime (staging/prod) | Host / droplet `.env` (never committed). Compose prod overlay must supply required keys. |
+| Runtime (staging/prod) | Host / droplet `.env` (never committed). Compose prod overlay must supply required keys. `HOTEL_SECRET_BOX_KEY` is required for `hotel-pms` in production and must not fall back to `AUTH_JWT_SECRET`. |
 | Local bootstrap | Generated into git-ignored `tmp/era-local-credentials.md` by `tools/bootstrap-local.mjs` / satellite-kit helpers. |
 | CI per-run passwords | Generated in the job (`openssl rand`), masked (`::add-mask::`), exported to `$GITHUB_ENV` (e.g. design-regression). |
 | Staff PIN at rest (CP) | `WorkforceEmployment.satelliteStaffPinHash` only (scrypt). Plaintext column is legacy until backfill clears it. |
