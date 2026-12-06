@@ -39,6 +39,15 @@ export class HotelPaymentCallbackService {
   }
 
   async enqueueAndDeliverAsync(input: HotelPaymentCallbackInput): Promise<void> {
+    await runWithTenantContextAsync(
+      { organizationId: input.organizationId, skipTenantFilter: false },
+      () => this.enqueueAndDeliverInContext(input),
+    );
+  }
+
+  private async enqueueAndDeliverInContext(
+    input: HotelPaymentCallbackInput,
+  ): Promise<void> {
     const amount = new Prisma.Decimal(input.amountAzn.toFixed(4));
     const row = await this.prisma.hotelPaymentCallbackOutbox.upsert({
       where: {
@@ -161,28 +170,40 @@ export class HotelPaymentCallbackService {
     );
   }
 
-  /** Retry pending outbox rows. */
+  /** Retry pending outbox rows, one organization at a time. */
   @Cron("*/15 * * * *", { timeZone: "Asia/Baku" })
   async processPendingOutbox(): Promise<void> {
     if (process.env.ERA_HOTEL_PAYMENT_CALLBACK_CRON === "0") return;
-    const due = await runWithTenantContextAsync(
-      { organizationId: "", skipTenantFilter: true },
-      () =>
-        this.prisma.hotelPaymentCallbackOutbox.findMany({
-          where: {
-            status: HotelPaymentCallbackStatus.PENDING,
-            nextAttemptAt: { lte: new Date() },
+    const orgs = await this.prisma.organization.findMany({
+      select: { id: true },
+    });
+    for (const { id: organizationId } of orgs) {
+      try {
+        await runWithTenantContextAsync(
+          { organizationId, skipTenantFilter: false },
+          async () => {
+            const due = await this.prisma.hotelPaymentCallbackOutbox.findMany({
+              where: {
+                organizationId,
+                status: HotelPaymentCallbackStatus.PENDING,
+                nextAttemptAt: { lte: new Date() },
+              },
+              orderBy: { nextAttemptAt: "asc" },
+              take: 50,
+              select: { id: true },
+            });
+            for (const row of due) {
+              await this.deliverOne(row.id);
+            }
           },
-          orderBy: { nextAttemptAt: "asc" },
-          take: 50,
-          select: { id: true, organizationId: true },
-        }),
-    );
-    for (const row of due) {
-      await runWithTenantContextAsync(
-        { organizationId: row.organizationId, skipTenantFilter: false },
-        () => this.deliverOne(row.id),
-      );
+        );
+      } catch (e) {
+        this.logger.warn(
+          `Hotel payment callback retry failed org=${organizationId}: ${
+            e instanceof Error ? e.message : String(e)
+          }`,
+        );
+      }
     }
   }
 
@@ -194,72 +215,84 @@ export class HotelPaymentCallbackService {
   @Cron("5 * * * *", { timeZone: "Asia/Baku" })
   async reconcilePaidHotelInvoices(): Promise<void> {
     if (process.env.ERA_HOTEL_PAYMENT_CALLBACK_CRON === "0") return;
-    const invoices = await runWithTenantContextAsync(
-      { organizationId: "", skipTenantFilter: true },
-      () =>
-        this.prisma.invoice.findMany({
-          where: {
-            sourceFolioId: { not: null },
-            status: InvoiceStatus.PAID,
-            paidAmount: { gt: 0 },
-          },
-          select: {
-            id: true,
-            organizationId: true,
-            sourceFolioId: true,
-            paidAmount: true,
-            updatedAt: true,
-          },
-          orderBy: { updatedAt: "desc" },
-          take: 100,
-        }),
-    );
+    const orgs = await this.prisma.organization.findMany({
+      select: { id: true },
+    });
+    for (const { id: organizationId } of orgs) {
+      try {
+        await runWithTenantContextAsync(
+          { organizationId, skipTenantFilter: false },
+          () => this.reconcileOrganization(organizationId),
+        );
+      } catch (e) {
+        this.logger.warn(
+          `Hotel payment reconcile failed org=${organizationId}: ${
+            e instanceof Error ? e.message : String(e)
+          }`,
+        );
+      }
+    }
+  }
+
+  private async reconcileOrganization(organizationId: string): Promise<void> {
+    const invoices = await this.prisma.invoice.findMany({
+      where: {
+        organizationId,
+        sourceFolioId: { not: null },
+        status: InvoiceStatus.PAID,
+        paidAmount: { gt: 0 },
+      },
+      select: {
+        id: true,
+        organizationId: true,
+        sourceFolioId: true,
+        paidAmount: true,
+        updatedAt: true,
+      },
+      orderBy: { updatedAt: "desc" },
+      take: 100,
+    });
 
     for (const inv of invoices) {
       if (!inv.sourceFolioId) continue;
 
-      await runWithTenantContextAsync(
-        { organizationId: inv.organizationId, skipTenantFilter: false },
-        async () => {
-          const existing = await this.prisma.hotelPaymentCallbackOutbox.findFirst({
-            where: {
-              organizationId: inv.organizationId,
-              invoiceId: inv.id,
-            },
-            orderBy: { updatedAt: "desc" },
-          });
-
-          if (existing?.status === HotelPaymentCallbackStatus.DONE) return;
-
-          if (existing?.status === HotelPaymentCallbackStatus.PENDING) {
-            await this.deliverOne(existing.id);
-            return;
-          }
-
-          if (existing?.status === HotelPaymentCallbackStatus.DEAD) {
-            await this.prisma.hotelPaymentCallbackOutbox.update({
-              where: { id: existing.id },
-              data: {
-                status: HotelPaymentCallbackStatus.PENDING,
-                nextAttemptAt: new Date(),
-                lastError: null,
-              },
-            });
-            await this.deliverOne(existing.id);
-            return;
-          }
-
-          // No outbox row at all (e.g. env/token gap before peer-url wave) — one stable id.
-          await this.enqueueAndDeliverAsync({
-            organizationId: inv.organizationId,
-            folioId: inv.sourceFolioId!,
-            invoiceId: inv.id,
-            paymentId: `reconcile:${inv.id}`,
-            amountAzn: Number(inv.paidAmount),
-            fullyPaid: true,
-          });
+      const existing = await this.prisma.hotelPaymentCallbackOutbox.findFirst({
+        where: {
+          organizationId: inv.organizationId,
+          invoiceId: inv.id,
         },
-      );
+        orderBy: { updatedAt: "desc" },
+      });
+
+      if (existing?.status === HotelPaymentCallbackStatus.DONE) continue;
+
+      if (existing?.status === HotelPaymentCallbackStatus.PENDING) {
+        await this.deliverOne(existing.id);
+        continue;
+      }
+
+      if (existing?.status === HotelPaymentCallbackStatus.DEAD) {
+        await this.prisma.hotelPaymentCallbackOutbox.update({
+          where: { id: existing.id },
+          data: {
+            status: HotelPaymentCallbackStatus.PENDING,
+            nextAttemptAt: new Date(),
+            lastError: null,
+          },
+        });
+        await this.deliverOne(existing.id);
+        continue;
+      }
+
+      // No outbox row at all (e.g. env/token gap before peer-url wave) — one stable id.
+      await this.enqueueAndDeliverInContext({
+        organizationId: inv.organizationId,
+        folioId: inv.sourceFolioId,
+        invoiceId: inv.id,
+        paymentId: `reconcile:${inv.id}`,
+        amountAzn: Number(inv.paidAmount),
+        fullyPaid: true,
+      });
     }
   }
 }
