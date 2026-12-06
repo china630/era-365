@@ -7,6 +7,8 @@
  *   node scripts/era-ship-prepush.mjs --strict
  *   node scripts/era-ship-prepush.mjs --quality-only
  *   node scripts/era-ship-prepush.mjs --base origin/dev
+ *   node scripts/era-ship-prepush.mjs --keep-going   (or ERA_SHIP_KEEP_GOING=1): run every step,
+ *                                                    print a PASS/FAIL/SKIPPED table, exit 1 on any FAIL
  *
  * Skip (explicit only): ERA_SHIP_SKIP_GATES=1
  */
@@ -15,11 +17,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isCiCdPausedDir } from "./ci-cd-pause.mjs";
+import { createStepRunner } from "./lib/ship-step-runner.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
 const strict = argv.includes("--strict");
 const qualityOnly = argv.includes("--quality-only");
+const keepGoing = argv.includes("--keep-going") || process.env.ERA_SHIP_KEEP_GOING === "1";
 const baseIdx = argv.indexOf("--base");
 const baseArg = baseIdx >= 0 ? argv[baseIdx + 1] : "";
 
@@ -157,19 +161,20 @@ if (process.env.ERA_SHIP_GATES_DONE === "1") {
   process.exit(0);
 }
 
+const steps = createStepRunner({
+  keepGoing,
+  exec: (_label, cmd, args, cwd) =>
+    spawnSync(cmd, args, {
+      cwd,
+      encoding: "utf8",
+      shell: true,
+      stdio: "inherit",
+      env: process.env,
+    }).status ?? 1,
+});
+
 function run(label, cmd, args, cwd = root) {
-  console.log(`\n==> ${label}`);
-  const r = spawnSync(cmd, args, {
-    cwd,
-    encoding: "utf8",
-    shell: true,
-    stdio: "inherit",
-    env: process.env,
-  });
-  if ((r.status ?? 1) !== 0) {
-    console.error(`FAIL: ${label}`);
-    process.exit(r.status ?? 1);
-  }
+  return steps.run(label, cmd, args, cwd);
 }
 
 function gitLines(args) {
@@ -241,8 +246,13 @@ function rebuildDirtyPackages(files) {
     const pkgDir = path.join(root, "packages", dir);
     if (!fs.existsSync(path.join(pkgDir, "package.json"))) continue;
     const hasNm = fs.existsSync(path.join(pkgDir, "node_modules"));
-    if (!hasNm) run(`npm ci packages/${dir}`, "npm", ["ci"], pkgDir);
-    run(`build packages/${dir}`, "npm", ["run", "build"], pkgDir);
+    if (!hasNm && !run(`npm ci packages/${dir}`, "npm", ["ci"], pkgDir)) {
+      steps.blockRemaining();
+      continue;
+    }
+    if (!run(`build packages/${dir}`, "npm", ["run", "build"], pkgDir)) {
+      steps.blockRemaining();
+    }
   }
 }
 
@@ -328,6 +338,7 @@ run(
 );
 
 if (qualityOnly) {
+  if (steps.summary() !== 0) process.exit(1);
   console.log("\nPASS — quality gates (--quality-only, no scoped app tests)");
   assertWorkingTreeShipClean();
   process.exit(0);
@@ -378,6 +389,10 @@ for (const dir of SATELLITE_DIRS) {
   runSatellite(dir);
 }
 
+if (steps.summary() !== 0) {
+  console.error("\nFAIL — local ship gates (see summary above)");
+  process.exit(1);
+}
 console.log("\nPASS — local ship gates");
 assertWorkingTreeShipClean();
 process.exit(0);

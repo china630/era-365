@@ -73,6 +73,9 @@ Ship from the Linux box with Node 22. `scripts/ci-build-packages.sh` is invoked 
 npm run ship:prepush
 # strict acceptance (SHIPPED / PR):
 npm run ship:prepush:strict
+# diagnosis: run every step, print a PASS/FAIL/SKIPPED table, exit 1 on any FAIL
+# (the pre-push hook stays fail-fast):
+npm run ship:prepush:all
 ```
 
 This runs:
