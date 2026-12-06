@@ -88,6 +88,8 @@ services:
     <<: *ghcr-image
     build: !reset null
     image: ${GHCR_IMAGE_PREFIX}/bank-core:${IMAGE_TAG}
+    environment:
+      BANK_DBO_JWT_SECRET: ${BANK_DBO_JWT_SECRET:?BANK_DBO_JWT_SECRET is required}
 
   bank:
     <<: *ghcr-image
@@ -98,3 +100,5 @@ services:
     <<: *ghcr-image
     build: !reset null
     image: ${GHCR_IMAGE_PREFIX}/bank-dbo:${IMAGE_TAG}
+    environment:
+      BANK_DBO_JWT_SECRET: ${BANK_DBO_JWT_SECRET:?BANK_DBO_JWT_SECRET is required}

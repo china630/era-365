@@ -644,7 +644,7 @@ services:
       PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:-dev-era-pii-encryption-key-32chars!!}
       PII_BLIND_INDEX_KEY: ${PII_BLIND_INDEX_KEY:-dev-era-pii-blind-index-key-32chars!}
       # Shared with era-bank-dbo for customer JWT + channel session signing
-      BANK_DBO_JWT_SECRET: ${BANK_DBO_JWT_SECRET:-${DBO_JWT_SECRET:-change-me-dbo-jwt-secret-min-32-chars}}
+      BANK_DBO_JWT_SECRET: ${BANK_DBO_JWT_SECRET:-change-me-dbo-jwt-secret-min-32-chars}
       # Production OTP stays closed until a live provider and pepper are supplied.
       BANK_OTP_MODE: ${BANK_OTP_MODE:-}
       BANK_DBO_OTP_PEPPER: ${BANK_DBO_OTP_PEPPER:-}
@@ -721,7 +721,7 @@ services:
       ERA_BANK_CORE_URL: http://bank-core:4300
       BANK_CORE_SERVICE_TOKEN: ${BANK_CORE_SERVICE_TOKEN:-dev-bank-core-service-token}
       ERA_BANK_ORGANIZATION_ID: ${ERA_BANK_ORGANIZATION_ID:-}
-      BANK_DBO_JWT_SECRET: ${BANK_DBO_JWT_SECRET:-${DBO_JWT_SECRET:-change-me-dbo-jwt-secret-min-32-chars}}
+      BANK_DBO_JWT_SECRET: ${BANK_DBO_JWT_SECRET:-change-me-dbo-jwt-secret-min-32-chars}
       BANK_TRUSTED_PROXY_HOPS: ${BANK_TRUSTED_PROXY_HOPS:-0}
       ERA_SATELLITE_KEY: banking_dbo
       ERA_LOGIN_POOL_HOSTS: dbo.era-365.online
