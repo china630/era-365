@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title data-i18n="extName">ERA Elektraweb Bridge</title>
+    <link rel="stylesheet" href="settings.css" />
+  </head>
+  <body class="ew-options">
+    <div class="ew-wrap">
+      <header class="ew-header">
+        <div class="ew-header-main">
+          <span id="lampDot" class="ew-lamp ew-lamp-lg" data-color="gray" aria-hidden="true"></span>
+          <div>
+            <h1 data-i18n="extName">ERA Elektraweb Bridge</h1>
+            <p class="ew-tag" data-i18n="extTag">Temporary dual-run — not a product</p>
+            <p id="lampHint" class="ew-lamp-hint"></p>
+          </div>
+        </div>
+        <div class="ew-lang" role="group" aria-label="Language">
+          <button type="button" data-locale="en">EN</button>
+          <button type="button" data-locale="ru">RU</button>
+          <button type="button" data-locale="az">AZ</button>
+        </div>
+      </header>
+
+      <section class="ew-card">
+        <h2 data-i18n="connection">Connection</h2>
+        <label class="ew-field" for="hotelBaseUrl" data-i18n="hotelUrl">ERA Hotel PMS URL</label>
+        <input id="hotelBaseUrl" type="url" data-i18n-placeholder="hotelUrl" placeholder="http://127.0.0.1:3201" />
+
+        <label class="ew-field" for="orgNo" data-i18n="orgNo">ERA ID</label>
+        <input id="orgNo" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="6" placeholder="104221" />
+
+        <label class="ew-field" for="login" data-i18n="login">ERA login</label>
+        <input id="login" autocomplete="username" />
+
+        <label class="ew-field" for="password" data-i18n="password">ERA password</label>
+        <input id="password" type="password" autocomplete="current-password" />
+
+        <div class="ew-actions">
+          <button id="btnLogin" type="button" data-i18n="btnLogin">Log in &amp; save</button>
+          <button id="btnLogout" class="secondary" type="button" data-i18n="btnLogout">Log out</button>
+        </div>
+        <div id="msg" class="ew-msg"></div>
+        <div class="ew-session" id="session"></div>
+      </section>
+
+      <section class="ew-card">
+        <h2 data-i18n="desk">This desk</h2>
+        <p class="ew-hint" data-i18n="deskHint">
+          Pick where this PC sits. Write (SPA tickets) only runs on sanatorium reception.
+        </p>
+        <div class="ew-desks">
+          <label class="ew-desk">
+            <input type="radio" name="deskRole" value="hotel_fo" />
+            <div>
+              <strong data-i18n="deskFo">Hotel front office</strong>
+              <span data-i18n="deskFoHint">Inbound only: reservations, guests, folio grids → ERA.</span>
+            </div>
+          </label>
+          <label class="ew-desk">
+            <input type="radio" name="deskRole" value="sanatorium" />
+            <div>
+              <strong data-i18n="deskSan">Sanatorium reception</strong>
+              <span data-i18n="deskSanHint">SPA session. Extra tickets: guest folio, or house folio Tibbi Ambulator.</span>
+            </div>
+          </label>
+        </div>
+      </section>
+
+      <section class="ew-card">
+        <h2 data-i18n="inbound">Inbound (Elektraweb → ERA)</h2>
+        <p class="ew-hint" data-i18n="inboundHint">
+          Forwards Elektraweb Select JSON to hotel ingest. Keep Elektraweb open on this PC.
+        </p>
+        <label class="ew-switch">
+          <input type="checkbox" id="enabled" />
+          <span data-i18n="inboundToggle">Capture &amp; sync</span>
+        </label>
+        <div class="ew-meta" id="inboundMeta"></div>
+        <div class="ew-actions">
+          <button id="flush" type="button" data-i18n="flushNow">Flush now</button>
+        </div>
+      </section>
+
+      <section class="ew-card" id="writeCard">
+        <h2 data-i18n="write">SPA write (ERA → Elektraweb)</h2>
+        <p class="ew-hint" data-i18n="writeHint">
+          Issues SPA folio lines from ERA “Issue ticket”: in-house guest, or walk-in onto Tibbi Ambulator house folio. Hotel FO never drains this
+          queue.
+        </p>
+        <label class="ew-switch">
+          <input type="checkbox" id="writeEnabled" />
+          <span data-i18n="writeToggle">Drain extra-ticket outbox</span>
+        </label>
+        <div class="ew-banner" id="writeBanner"></div>
+      </section>
+
+      <section class="ew-card">
+        <h2 data-i18n="cutover">Hour X</h2>
+        <p class="ew-hint" data-i18n="cutoverHint">
+          Disable inbound and write, uninstall this extension, revoke the bridge token. Clinic then posts extras to ERA folio.
+        </p>
+      </section>
+    </div>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

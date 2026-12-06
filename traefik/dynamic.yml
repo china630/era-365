@@ -1,0 +1,292 @@
+# Traefik dynamic routing — era-network (see docs/ECOSYSTEM_URLS.md).
+# Finance API public host: finance-api.era-365.online (same :4100; gate at edge if needed).
+
+http:
+  routers:
+    # HTTP→HTTPS for all hosts except ACME HTTP-01 challenge path.
+    http-to-https:
+      rule: "HostRegexp(`{host:.+}`) && !PathPrefix(`/.well-known/acme-challenge/`)"
+      entryPoints:
+        - web
+      middlewares:
+        - redirect-to-https
+      service: noop
+      priority: 1
+
+    # Public marketing site on apex (no redirect to app).
+    site-apex:
+      rule: Host(`era-365.online`)
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: orchestrator-web
+      priority: 100
+
+    # www → apex (canonical marketing host).
+    site-www:
+      rule: Host(`www.era-365.online`)
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      middlewares:
+        - www-to-apex
+      service: noop
+      priority: 100
+
+    # APK + version.json for kiosk auto-update (static tree under data/tablet-apps).
+    # Higher priority than orchestrator-app so Next does not 404 missing routes.
+    tablet-apps:
+      rule: "Host(`app.era-365.online`) && PathPrefix(`/tablet-apps`)"
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: tablet-apps
+      priority: 200
+
+    orchestrator-app:
+      rule: Host(`app.era-365.online`)
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: orchestrator-web
+
+    orchestrator-platform:
+      rule: Host(`platform.era-365.online`)
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: orchestrator-platform-web
+
+    orchestrator-api:
+      rule: Host(`api.era-365.online`)
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: orchestrator-api
+
+    finance-web:
+      rule: Host(`finance-core.era-365.online`)
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: finance-web
+
+    finance-api:
+      rule: Host(`finance-api.era-365.online`)
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: finance-api
+
+    data-hub:
+      rule: Host(`data.era-365.online`)
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: data-hub
+
+    hotel-pms:
+      rule: Host(`hotel-pms.era-365.online`) || HostRegexp(`^[0-9]{6}\\.hotel-pms\\.era-365\\.online$`)
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: hotel-pms
+
+    fnb-pos:
+      rule: Host(`fnb-pos.era-365.online`) || HostRegexp(`^[0-9]{6}\\.fnb-pos\\.era-365\\.online$`)
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: fnb-pos
+
+    retail-pos:
+      rule: Host(`retail-pos.era-365.online`) || HostRegexp(`^[0-9]{6}\\.retail-pos\\.era-365\\.online$`)
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: retail-pos
+
+    logistics:
+      rule: Host(`logistics.era-365.online`) || HostRegexp(`^[0-9]{6}\\.logistics\\.era-365\\.online$`)
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: logistics
+
+    construction:
+      rule: Host(`construction.era-365.online`) || HostRegexp(`^[0-9]{6}\\.construction\\.era-365\\.online$`)
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: construction
+
+    crm:
+      rule: Host(`crm.era-365.online`) || HostRegexp(`^[0-9]{6}\\.crm\\.era-365\\.online$`)
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: crm
+
+    auto-service:
+      rule: Host(`auto-service.era-365.online`) || HostRegexp(`^[0-9]{6}\\.auto-service\\.era-365\\.online$`)
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: auto-service
+
+    wholesale:
+      rule: Host(`wholesale.era-365.online`) || HostRegexp(`^[0-9]{6}\\.wholesale\\.era-365\\.online$`)
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: wholesale
+
+    clinic:
+      rule: Host(`clinic.era-365.online`) || HostRegexp(`^[0-9]{6}\\.clinic\\.era-365\\.online$`)
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: clinic
+
+    bank:
+      rule: Host(`bank.era-365.online`) || HostRegexp(`^[0-9]{6}\\.bank\\.era-365\\.online$`)
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: bank
+
+    dbo:
+      rule: Host(`dbo.era-365.online`) || HostRegexp(`^[0-9]{6}\\.dbo\\.era-365\\.online$`)
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: dbo
+
+  middlewares:
+    redirect-to-https:
+      redirectScheme:
+        scheme: https
+        permanent: true
+
+    www-to-apex:
+      redirectRegex:
+        regex: "^https?://www\\.era-365\\.online/(.*)"
+        replacement: "https://era-365.online/${1}"
+        permanent: true
+
+  services:
+    # Dummy backend for the HTTP redirect router (middleware short-circuits).
+    noop:
+      loadBalancer:
+        servers:
+          - url: "http://127.0.0.1"
+
+    tablet-apps:
+      loadBalancer:
+        servers:
+          - url: "http://tablet-apps:80"
+
+    orchestrator-web:
+      loadBalancer:
+        servers:
+          - url: "http://orchestrator:3000"
+
+    orchestrator-platform-web:
+      loadBalancer:
+        servers:
+          - url: "http://orchestrator:3001"
+
+    orchestrator-api:
+      loadBalancer:
+        servers:
+          - url: "http://orchestrator:4000"
+
+    finance-web:
+      loadBalancer:
+        servers:
+          - url: "http://finance-web:3100"
+
+    finance-api:
+      loadBalancer:
+        servers:
+          - url: "http://finance-core:4100"
+
+    data-hub:
+      loadBalancer:
+        servers:
+          - url: "http://data-hub:4200"
+
+    hotel-pms:
+      loadBalancer:
+        servers:
+          - url: "http://hotel-pms:3201"
+
+    fnb-pos:
+      loadBalancer:
+        servers:
+          - url: "http://fnb-pos:3202"
+
+    retail-pos:
+      loadBalancer:
+        servers:
+          - url: "http://retail-pos:3204"
+
+    logistics:
+      loadBalancer:
+        servers:
+          - url: "http://logistics:3205"
+
+    construction:
+      loadBalancer:
+        servers:
+          - url: "http://construction:3206"
+
+    crm:
+      loadBalancer:
+        servers:
+          - url: "http://crm:3207"
+
+    auto-service:
+      loadBalancer:
+        servers:
+          - url: "http://auto-service:3208"
+
+    wholesale:
+      loadBalancer:
+        servers:
+          - url: "http://wholesale:3209"
+
+    clinic:
+      loadBalancer:
+        servers:
+          - url: "http://clinic:3203"
+
+    bank:
+      loadBalancer:
+        servers:
+          - url: "http://bank:3210"
+
+    dbo:
+      loadBalancer:
+        servers:
+          - url: "http://bank-dbo:3211"

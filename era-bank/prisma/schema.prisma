@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OpsUserStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+/// Operational staff — branch-bound; no ledger data.
+model OpsRole {
+  id                       String    @id @default(cuid())
+  organizationId           String    @map("organization_id")
+  code                     String
+  name                     String
+  /// Numeric amount caps only (maxDebitMinor, dailyPostingLimitAzn). Doors live in permissionsJson.
+  limitsJson               Json      @default("{}")
+  permissionsJson          String    @default("[]") @map("permissions_json")
+  isSystem                 Boolean   @default(false) @map("is_system")
+  cloneFromCode            String?   @map("clone_from_code")
+  permissionCatalogVersion Int       @default(0) @map("permission_catalog_version")
+  users                    OpsUser[]
+  createdAt                DateTime  @default(now())
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model OpsUser {
+  id             String         @id @default(cuid())
+  organizationId String         @map("organization_id")
+  username       String
+  passwordHash   String?
+  fullName       String
+  globalPersonId String?
+  branchId       String
+  opsRoleId      String
+  opsRole        OpsRole        @relation(fields: [opsRoleId], references: [id])
+  status         OpsUserStatus  @default(ACTIVE)
+  sessions       OpsSession[]
+  actionLogs     OpsActionLog[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@unique([organizationId, username])
+  @@index([opsRoleId])
+  @@index([branchId])
+  @@index([status])
+  @@index([organizationId])
+}
+
+model OpsSession {
+  id             String    @id @default(cuid())
+  organizationId String    @map("organization_id")
+  opsUserId      String
+  opsUser        OpsUser   @relation(fields: [opsUserId], references: [id], onDelete: Cascade)
+  branchId       String
+  openedAt       DateTime  @default(now())
+  closedAt       DateTime?
+
+  @@index([opsUserId])
+  @@index([branchId])
+  @@index([organizationId])
+}
+
+/// Operational UI audit — immutable ledger audit lives in era-bank-core.
+model OpsActionLog {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  opsUserId      String
+  opsUser        OpsUser  @relation(fields: [opsUserId], references: [id], onDelete: Cascade)
+  action         String
+  refType        String?
+  refId          String?
+  metadataJson   Json?
+  at             DateTime @default(now())
+
+  @@index([opsUserId])
+  @@index([at])
+  @@index([organizationId])
+}
+
+/// HTTP mutation belt. Same shape as the other industry satellites.
+model SatelliteAuditLog {
+  id             String   @id @default(cuid())
+  organizationId String
+  userId         String?  @map("user_id")
+  entityType     String   @map("entity_type")
+  entityId       String   @map("entity_id")
+  action         String
+  changesJson    String   @default("{}") @map("changes_json")
+  ipAddress      String?  @map("ip_address")
+  integrityHash  String?  @map("integrity_hash")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, createdAt])
+  @@index([entityType, entityId])
+  @@map("satellite_audit_logs")
+}

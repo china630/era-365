@@ -1,0 +1,58 @@
+import { CP_PERMISSION } from "@era/contracts";
+import { Permissions } from "../common/decorators/permissions.decorator";
+import { PermissionsGuard } from "../common/guards/permissions.guard";
+import { Body, Controller, Get, Param, Post, UseGuards } from "@nestjs/common";
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiTags,
+} from "@nestjs/swagger";
+
+import { OrganizationId } from "../common/org-id.decorator";
+import { SignatureService } from "../signature/signature.service";
+import { InitiateSignatureDto } from "./dto/initiate-signature.dto";
+import { InvoicesService } from "./invoices.service";
+
+@ApiTags("invoices")
+@ApiBearerAuth("bearer")
+@Controller("invoices")
+export class InvoiceSignatureController {
+  constructor(
+    private readonly signatures: SignatureService,
+    private readonly invoices: InvoicesService,
+  ) {}
+
+  @Post(":id/signature/initiate")
+  @UseGuards(PermissionsGuard)
+  @Permissions(CP_PERMISSION.API_INVOICES_UPDATE)
+  @ApiOperation({
+    summary:
+      "Запуск ЭЦП: ASAN İmza или SİMA. Заглушка включается в настройках организации (signatureGatewayMock), по умолчанию выключена.",
+  })
+  async initiate(
+    @OrganizationId() orgId: string,
+    @Param("id") id: string,
+    @Body() dto: InitiateSignatureDto,
+  ) {
+    return this.signatures.initiateInvoiceSignature(orgId, id, dto.provider);
+  }
+
+  @Get(":id/signature/:logId/status")
+  @ApiOperation({ summary: "Статус сессии подписи (poll после initiate)" })
+  async status(
+    @OrganizationId() orgId: string,
+    @Param("id") id: string,
+    @Param("logId") logId: string,
+  ) {
+    const payload = await this.signatures.getInvoiceSignatureStatus(
+      orgId,
+      id,
+      logId,
+    );
+    if (payload.freshCompletion) {
+      await this.invoices.enqueueInvoicePdf(orgId, id);
+    }
+    const { freshCompletion: _f, ...rest } = payload;
+    return rest;
+  }
+}

@@ -1,0 +1,16 @@
+node_modules
+.next
+.git
+.env
+.env.local
+.env.*.local
+logs
+data
+doc/screens
+doc/archive
+doc/.cache
+*.md
+!README.md
+.cursor
+coverage
+.turbo

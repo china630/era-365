@@ -1,0 +1,17 @@
+---
+description: Cursor cloud agent overlay (applies only when ERA_CLOUD_AGENT=1)
+alwaysApply: true
+---
+
+# Cloud agent overlay
+
+Applies **only** when `echo $ERA_CLOUD_AGENT` prints `1`. On a developer PC ignore this file completely.
+
+In the cloud VM these PC-only rules from `00-era-core` are relaxed:
+- You **may** commit on a branch `cursor/<satellite>-<topic>`, push it and open a PR into `dev`. Never push to `dev`/`master`, never force-push, never merge.
+- You **may** run Postgres, Redis, Prisma generate/migrate deploy against the local test DB, builds and the full scoped test suite of the package you touched. Setup: `AGENTS.md` section "Cursor Cloud specific instructions".
+- Still `--maxWorkers=2`, Playwright `--workers=1`, builds one at a time.
+
+Unchanged and absolute: no secrets or `.env*`, migrations create-only, no client hard-coding, i18n az/ru/en, Asia/Baku time, tenancy, satellites never import each other, `NOT RUN` is not PASS, never write "done" without the 01-era-dod report.
+
+Scope: a pinned agent reads `docs/agent-cards/<its-satellite>.md` first and edits only the paths it lists.

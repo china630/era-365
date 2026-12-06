@@ -1,0 +1,41 @@
+{
+  "name": "@era/contracts",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Cross-system event JSON schemas and shared API types for the ERA ecosystem",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./lab-demo": {
+      "types": "./dist/lab-demo.d.ts",
+      "default": "./dist/lab-demo.js"
+    },
+    "./lab-demo-server": {
+      "types": "./dist/lab-demo-server.d.ts",
+      "default": "./dist/lab-demo-server.js"
+    },
+    "./server": {
+      "types": "./dist/lab-demo-server.d.ts",
+      "default": "./dist/lab-demo-server.js"
+    },
+    "./workforce": {
+      "types": "./dist/workforce/index.d.ts",
+      "default": "./dist/workforce/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "@types/node": "^22.15.21"
+  }
+}

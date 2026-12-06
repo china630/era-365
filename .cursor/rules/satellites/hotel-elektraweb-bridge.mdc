@@ -1,0 +1,11 @@
+---
+description: Hotel Elektraweb bridge feature module
+globs: ["era-hotel-pms/extensions/elektraweb-bridge/**"]
+---
+
+# Hotel Elektraweb bridge
+
+- Read `docs/agent-cards/hotel.md` first; open the long module map only for the sections it lists.
+- Before editing matched paths, read `docs/module-maps/hotel-pms.md`.
+- Keep bridge tenant bind (`npm run check:bridge-tenant-bind`).
+- Do not bypass organizationId filters.

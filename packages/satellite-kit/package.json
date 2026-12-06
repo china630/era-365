@@ -1,0 +1,171 @@
+{
+  "name": "@era/satellite-kit",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Shared helpers for ERA industry satellites — orchestrator gateway, DESIGN.md UI kit",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./orchestrator-gateway": {
+      "types": "./dist/orchestrator-gateway.d.ts",
+      "default": "./dist/orchestrator-gateway.js"
+    },
+    "./print": {
+      "types": "./dist/print/print-snapshot.d.ts",
+      "default": "./dist/print/print-snapshot.js"
+    },
+    "./ui": {
+      "types": "./dist/ui/index.d.ts",
+      "default": "./dist/ui/index.js"
+    },
+    "./ui/nav": {
+      "types": "./dist/ui/ops-nav-conditions.d.ts",
+      "default": "./dist/ui/ops-nav-conditions.js"
+    },
+    "./platform/industry-modules": {
+      "types": "./dist/platform/industry-modules.d.ts",
+      "default": "./dist/platform/industry-modules.js"
+    },
+    "./platform/workspace-system-catalog": {
+      "types": "./dist/platform/workspace-system-catalog.d.ts",
+      "default": "./dist/platform/workspace-system-catalog.js"
+    },
+    "./auth/sso-launch": {
+      "types": "./dist/auth/sso-launch.d.ts",
+      "default": "./dist/auth/sso-launch.js"
+    },
+    "./integration/hotel-revenue-route": {
+      "types": "./dist/integration/hotel-revenue-route.d.ts",
+      "default": "./dist/integration/hotel-revenue-route.js"
+    },
+    "./integration/finance-deep-links": {
+      "types": "./dist/integration/finance-deep-links.d.ts",
+      "default": "./dist/integration/finance-deep-links.js"
+    },
+    "./auth/middleware-edge": {
+      "types": "./dist/auth/middleware-edge.d.ts",
+      "default": "./dist/auth/middleware-edge.js"
+    },
+    "./auth/platform-super-admin": {
+      "types": "./dist/auth/platform-super-admin.d.ts",
+      "default": "./dist/auth/platform-super-admin.js"
+    },
+    "./auth/platform-super-admin-bootstrap": {
+      "types": "./dist/auth/platform-super-admin-bootstrap.d.ts",
+      "default": "./dist/auth/platform-super-admin-bootstrap.js"
+    },
+    "./auth/staff-pin": {
+      "types": "./dist/auth/staff-pin.d.ts",
+      "default": "./dist/auth/staff-pin.js"
+    },
+    "./auth/local-credentials-file": {
+      "types": "./dist/auth/local-credentials-file.d.ts",
+      "default": "./dist/auth/local-credentials-file.js"
+    },
+    "./tenancy": {
+      "types": "./dist/tenancy/satellite-tenant-extension.d.ts",
+      "default": "./dist/tenancy/satellite-tenant-extension.js"
+    },
+    "./tenancy/boot": {
+      "types": "./dist/tenancy/organization-bind-core.d.ts",
+      "default": "./dist/tenancy/organization-bind-core.js"
+    },
+    "./placement": {
+      "types": "./dist/placement/index.d.ts",
+      "default": "./dist/placement/index.js"
+    },
+    "./placement/freeze": {
+      "types": "./dist/placement/placement-freeze-edge.d.ts",
+      "default": "./dist/placement/placement-freeze-edge.js"
+    },
+    "./bff/voen-preview": {
+      "types": "./dist/bff/voen-preview-route.d.ts",
+      "default": "./dist/bff/voen-preview-route.js"
+    },
+    "./integration/folio-charge-ref": {
+      "types": "./dist/integration/folio-charge-ref.d.ts",
+      "default": "./dist/integration/folio-charge-ref.js"
+    },
+    "./integration/person-name": {
+      "types": "./dist/integration/person-name.d.ts",
+      "default": "./dist/integration/person-name.js"
+    },
+    "./person/name": {
+      "types": "./dist/person/person-name-match.d.ts",
+      "default": "./dist/person/person-name-match.js"
+    },
+    "./phone": {
+      "types": "./dist/phone/normalize-person-phone.d.ts",
+      "default": "./dist/phone/normalize-person-phone.js"
+    },
+    "./time": {
+      "types": "./dist/time/baku.d.ts",
+      "default": "./dist/time/baku.js"
+    },
+    "./catalog/iso-countries": {
+      "types": "./dist/catalog/iso-countries.d.ts",
+      "default": "./dist/catalog/iso-countries.js"
+    },
+    "./billing/gate": {
+      "types": "./dist/billing/satellite-billing-gate.d.ts",
+      "default": "./dist/billing/satellite-billing-gate.js"
+    },
+    "./billing/status-route": {
+      "types": "./dist/billing/billing-status-route.d.ts",
+      "default": "./dist/billing/billing-status-route.js"
+    },
+    "./nest": {
+      "types": "./dist/nest/satellite-nest.d.ts",
+      "default": "./dist/nest/satellite-nest.js"
+    },
+    "./tailwind-content": "./tailwind-content.js",
+    "./icd10/catalog": "./icd10/catalog.cjs"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test --test-concurrency=1 dist/time/baku.test.js dist/tenancy/organization-bind-core.test.js dist/tenancy/satellite-tenant-extension.test.js dist/tenancy/satellite-tenant-context.test.js dist/tenancy/login-org-no-persist.test.js dist/tenancy/login-hostname-memory.test.js dist/tenancy/era-org-subdomain.test.js dist/tenancy/resolve-orchestrator-url.test.js dist/tenancy/resolve-peer-satellite-url.test.js dist/tenancy/folklore-s2s-token.test.js dist/tenancy/runtime-config-memory.test.js dist/tenancy/runtime-config-core.test.js dist/tenancy/desired-state-pull.test.js dist/auth/assert-service-token.test.js dist/auth/session-placeholder-secret.test.js dist/auth/login-user.test.js dist/auth/industry-staff-login.test.js dist/auth/resolve-login-org.test.js dist/auth/staff-login-org.test.js dist/auth/get-satellite-session.test.js dist/auth/platform-super-admin.test.js dist/auth/staff-pin.test.js dist/nest/satellite-nest.test.js dist/nest/satellite-nest.http.test.js dist/nest/satellite-mutation-audit.http.test.js dist/nest/route-translate.test.js dist/billing/satellite-billing-gate.test.js dist/auth/middleware-edge.test.js dist/integration/org-entitlement-gate.test.js dist/integration/person-name.test.js dist/placement/slice-export.test.js dist/placement/full-org-slice.test.js dist/ui/paginated-list.test.js dist/ui/ops-nav-conditions.test.js dist/ui/nav-href-match.test.js dist/ui/ui-barrel-no-node-crypto.test.js dist/extra-fields/extra-attributes.test.js dist/list-views/saved-list-view.test.js dist/print/print-snapshot.test.js dist/integration/hotel-revenue-route.test.js dist/integration/folio-charge-ref.test.js dist/integration/satellite-channels.test.js dist/catalog/iso-countries.test.js dist/audit/mutation-audit-belt.test.js dist/audit/satellite-audit.test.js dist/phone/normalize-person-phone.test.js"
+  },
+  "dependencies": {
+    "@era/contracts": "file:../era-contracts",
+    "@era/fiscal": "file:../era-fiscal",
+    "@era/i18n-common": "file:../i18n-common",
+    "@era/storage": "file:../era-storage",
+    "jose": "^6.0.11",
+    "libphonenumber-js": "^1.13.15",
+    "lucide-react": "^0.511.0",
+    "sonner": "^2.0.3",
+    "zod": "^3.25.36"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "^11.0.0",
+    "axios": "^1.7.0",
+    "next": "^14.0.0 || ^15.0.0",
+    "next-intl": "^4.0.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@nestjs/common": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@nestjs/common": "^11.0.8",
+    "@nestjs/core": "^11.2.9",
+    "@nestjs/platform-express": "^11.2.9",
+    "@types/node": "^22.15.21",
+    "@types/react": "^19.1.4",
+    "@types/react-dom": "^19.2.7",
+    "axios": "^1.9.0",
+    "next": "^15.3.3",
+    "next-intl": "^4.12.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.2.8",
+    "typescript": "^5.7.3"
+  }
+}

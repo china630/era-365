@@ -1,0 +1,25 @@
+---
+description: logistics satellite thin rule (port, env names, never-do)
+globs: ["era-logistics/**"]
+---
+
+# logistics
+
+- Read `docs/agent-cards/logistics.md` first; open the long module map only for the sections it lists.
+- Port: **3205** (`docs/ECOSYSTEM_URLS.md`).
+- Env names: `DATABASE_URL`, `CONTROL_PLANE_URL`, `SATELLITE_EVENT_SERVICE_TOKEN`, `ERA_SSO_SHARED_SECRET`.
+- Before editing matched paths, read `docs/module-maps/logistics.md`.
+- i18n: az / ru / en. Auth: local staff + SSO owner where applicable.
+
+## Never
+- Stay inside the paths in the card's `agent-scope` block; changes outside go in the PR description as a flagged exception.
+- Map: logistics.md.
+- organizationId.
+- i18n az/ru/en.
+- CatalogField.
+- No cross-imports.
+- jest maxWorkers 2.
+- No client hard-coding.
+- Auth patterns.
+- Docs on change.
+- No Docker local QA.

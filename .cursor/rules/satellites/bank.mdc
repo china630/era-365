@@ -1,0 +1,25 @@
+---
+description: bank satellite thin rule (port, env names, never-do)
+globs: ["era-bank/**","era-bank-core/**"]
+---
+
+# bank
+
+- Read `docs/agent-cards/bank.md` and `docs/agent-cards/bank-core.md` first; open the long module map only for the sections they list.
+- Port: **3210** public; bank-core API **4300** (`docs/ECOSYSTEM_URLS.md`).
+- Env names: `DATABASE_URL`.
+- Before editing matched paths, read `docs/module-maps/bank.md`.
+- Before editing matched paths, read `docs/module-maps/bank-core.md`.
+
+## Never
+- Stay inside the paths in the card's `agent-scope` block; changes outside go in the PR description as a flagged exception.
+- AC!=full ABS; see Capability Inventory.
+- Fixtures under era-bank-core/apps/api/__fixtures__.
+- No trade/custody without inventory.
+- bank.md + bank-core.md TODO(owner): reconcile.
+- No hardcoded demo credentials.
+- jest maxWorkers 2.
+- No cross-tree imports without contracts.
+- VOEN/AZN compliance.
+- UI playbook for bank Next.
+- Document OUT scope honestly.

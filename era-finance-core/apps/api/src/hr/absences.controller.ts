@@ -1,0 +1,119 @@
+import { CP_PERMISSION } from "@era/contracts";
+import { Permissions } from "../common/decorators/permissions.decorator";
+import { PermissionsGuard } from "../common/guards/permissions.guard";
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiTags,
+} from "@nestjs/swagger";
+
+import { CurrentUser } from "../auth/decorators/current-user.decorator";
+import { isDepartmentHeadRole } from "../auth/policies/hr-payroll.policy";
+import { requireOrgRole } from "../auth/require-org-role";
+import type { AuthUser } from "../auth/types/auth-user";
+import { OrganizationId } from "../common/org-id.decorator";
+import { DepartmentHeadScopeService } from "./department-head-scope.service";
+import { AbsencesService } from "./absences.service";
+import { ListAbsencesQueryDto } from "./dto/list-absences-query.dto";
+import { SickPayCalcDto } from "./dto/sick-pay-calc.dto";
+import { VacationPayCalcDto } from "./dto/vacation-pay-calc.dto";
+
+@ApiTags("hr-absences")
+@ApiBearerAuth("bearer")
+@Controller("hr/absences")
+export class AbsencesController {
+  constructor(
+    private readonly absences: AbsencesService,
+    private readonly scope: DepartmentHeadScopeService,
+  ) {}
+
+  @Get()
+  @UseGuards(PermissionsGuard)
+  @Permissions(CP_PERMISSION.API_PAYROLL_HR_CARD)
+  @ApiOperation({ summary: "Список отсутствий (отпуск / больничный)" })
+  async list(
+    @OrganizationId() organizationId: string,
+    @CurrentUser() user: AuthUser,
+    @Query() query: ListAbsencesQueryDto,
+  ) {
+    const role = requireOrgRole(user);
+    let departmentId = query.departmentId;
+    if (isDepartmentHeadRole(role)) {
+      departmentId =
+        (await this.scope.resolveManagedDepartmentId(
+          organizationId,
+          user.userId,
+        )) ?? undefined;
+    }
+    const dateFrom = query.dateFrom
+      ? new Date(`${query.dateFrom.slice(0, 10)}T00:00:00.000Z`)
+      : undefined;
+    const dateTo = query.dateTo
+      ? new Date(`${query.dateTo.slice(0, 10)}T23:59:59.999Z`)
+      : undefined;
+    return this.absences.list(organizationId, {
+      departmentId,
+      dateFrom,
+      dateTo,
+    });
+  }
+
+  @Get(":id")
+  @UseGuards(PermissionsGuard)
+  @Permissions(CP_PERMISSION.API_PAYROLL_HR_CARD)
+  @ApiOperation({ summary: "Запись отсутствия (read-only mirror from CP)" })
+  async getOne(
+    @OrganizationId() organizationId: string,
+    @Param("id") id: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    const role = requireOrgRole(user);
+    const departmentId = isDepartmentHeadRole(role)
+      ? await this.scope.resolveManagedDepartmentId(organizationId, user.userId)
+      : undefined;
+    return this.absences.getOne(organizationId, id, departmentId);
+  }
+
+  @Post("vacation-pay/calculate")
+  @UseGuards(PermissionsGuard)
+  @Permissions(CP_PERMISSION.API_PAYROLL_HR_CARD)
+  @ApiOperation({
+    summary:
+      "Расчёт отпускных: средняя ЗП за 12 мес. до месяца отпуска / 30.4 × календарные дни",
+  })
+  calcVacationPay(
+    @OrganizationId() organizationId: string,
+    @Body() dto: VacationPayCalcDto,
+  ) {
+    return this.absences.calculateVacationPay(
+      organizationId,
+      dto.employeeId,
+      dto.vacationStart,
+      dto.vacationEnd,
+      dto.absenceTypeId,
+    );
+  }
+
+  @Post("sick-pay/calculate")
+  @UseGuards(PermissionsGuard)
+  @Permissions(CP_PERMISSION.API_PAYROLL_HR_CARD)
+  @ApiOperation({
+    summary:
+      "Xəstəlik vərəqəsi: ilk 14 gün işəgötürən (staj %), qalan təqvim günləri DSMF (kənar)",
+  })
+  calcSickPay(
+    @OrganizationId() organizationId: string,
+    @Body() dto: SickPayCalcDto,
+  ) {
+    return this.absences.calculateSickPay(organizationId, dto);
+  }
+}

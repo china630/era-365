@@ -1,0 +1,3 @@
+# Bridge/internal routes that still query Prisma before enterRequestTenant.
+# Shrink this list when a route is fixed. A path not listed here fails the gate.
+# Next App Router bridge routes were removed in the Nest cutover; none remain.

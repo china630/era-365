@@ -1,0 +1,3988 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id                             String                   @id @default(cuid())
+  organizationId                 String
+  code                           String
+  name                           String
+  enabledPresets                 String[]                 @default(["outpatient"]) @map("enabled_presets")
+  programSchedulingMode          ProgramSchedulingMode    @default(AFTER_CHECKUP) @map("program_scheduling_mode")
+  schedulingSlotMinutes          Int                      @default(5) @map("scheduling_slot_minutes")
+  /// Default appointment slot length for new practitioners (outpatient doctor matrix).
+  /// Each practitioner may override via `Practitioner.defaultSlotMinutes`.
+  defaultAppointmentSlotMinutes  Int                      @default(30) @map("default_appointment_slot_minutes")
+  procedureOverQuotaPolicy       ProcedureOverQuotaPolicy @default(CHARGE_FOLIO) @map("procedure_over_quota_policy")
+  defaultOutletId                String?                  @map("default_outlet_id")
+  /// Favorite diagnostic keys: `mod:USG`, `mod:USG:abdomen`, `lab:hematology`, `code:LAB-CBC`
+  catalogFavoriteCodes           String[]                 @default([]) @map("catalog_favorite_codes")
+  /// `first` = favorites sorted to top; `only` = hide non-favorites in pickers
+  catalogFavoritesMode           String                   @default("first") @map("catalog_favorites_mode")
+  /// When non-empty, replaces the platform audit exempt prefixes for this org.
+  auditExemptPrefixes            String[]                 @default([]) @map("audit_exempt_prefixes")
+  patientCardResultsPreview      Int                      @default(5) @map("patient_card_results_preview")
+  patientCardPlanPreview         Int                      @default(15) @map("patient_card_plan_preview")
+  patientCardHistoryPageSize     Int                      @default(25) @map("patient_card_history_page_size")
+  patientCardPlanPageSize        Int                      @default(25) @map("patient_card_plan_page_size")
+  /// Closed-course Plan + guest prints: include CANCELLED/NO_SHOW (not package_assign_adjust).
+  patientCardArchiveShowNonExecuted Boolean               @default(true) @map("patient_card_archive_show_non_executed")
+  /// Check-in allowed from scheduledAt − N minutes
+  procedureCheckInGraceBeforeMin Int                      @default(5) @map("procedure_check_in_grace_before_min")
+  /// Check-in allowed until scheduledAt + N minutes
+  procedureCheckInGraceAfterMin  Int                      @default(15) @map("procedure_check_in_grace_after_min")
+  /// When true nurse check-in needs a guest QR (or supervised override); when false MANUAL check-in is allowed
+  checkInRequiresQr              Boolean                  @default(true) @map("check_in_requires_qr")
+  /// Check-in mode for procedures in this clinic.
+  /// Legacy compat: `checkInRequiresQr` is treated as derived from this value (QR <-> true, MANUAL <-> false).
+  procedureCheckInMode           ProcedureCheckInMode     @default(QR) @map("procedure_check_in_mode")
+  /// Optional: auto-NO_SHOW a SCHEDULED order this many minutes past scheduledAt (null = end-of-day sweep only)
+  autoNoShowAfterMin             Int?                     @map("auto_no_show_after_min")
+  /// When true, in-process Asia/Baku timer + HTTP procedure-no-show-sweep may close yesterday. Default off.
+  noShowNightSweepEnabled        Boolean                  @default(false) @map("no_show_night_sweep_enabled")
+  /// Asia/Baku hour (0–23) for the night sweep; runs at HH:30. Default 0 → 00:30.
+  noShowNightSweepHour           Int                      @default(0) @map("no_show_night_sweep_hour")
+  /// Cutover: allow FIXED check-in any time during the clinic day (ADR clinic-open-attendance).
+  procedureCheckInWindow         ProcedureCheckInWindowMode @default(STRICT) @map("procedure_check_in_window")
+  /// Inclusive Asia/Baku calendar end date for SAME_DAY; after this day STRICT applies.
+  procedureCheckInSameDayUntil   DateTime?                @map("procedure_check_in_same_day_until")
+  /// When true, reception may check in from the resource matrix modal (Nafta default ON).
+  receptionProcedureCheckIn      Boolean                  @default(true) @map("reception_procedure_check_in")
+  /// Clinic day start hour (Asia/Baku wall clock), inclusive
+  dayStartHour                   Int                      @default(9) @map("day_start_hour")
+  /// Clinic day end hour (Asia/Baku), exclusive
+  dayEndHour                     Int                      @default(17) @map("day_end_hour")
+  lunchStartHour                 Int                      @default(13) @map("lunch_start_hour")
+  lunchEndHour                   Int                      @default(14) @map("lunch_end_hour")
+  /// JS getUTCDay-style weekday numbers closed (0=Sunday). Default Sunday only.
+  closedWeekdays                 Int[]                    @default([0]) @map("closed_weekdays")
+  /// Legacy Saturday end hour. Scheduling treats Saturday as a short day and uses shortenedDay* hours.
+  saturdayEndHour                Int                      @default(13) @map("saturday_end_hour")
+  /// Short day start hour (Asia/Baku), inclusive. Saturday and country shortened days use this.
+  shortenedDayStartHour          Int                      @default(9) @map("shortened_day_start_hour")
+  /// Short day end hour (Asia/Baku), exclusive. Saturday and country shortened days use this.
+  shortenedDayEndHour            Int                      @default(13) @map("shortened_day_end_hour")
+  /// Bath day modes JSON: [{ code, baths, rest }]. Null uses 2, 3, 5, and alternating.
+  bathDayModesJson               String?                  @map("bath_day_modes_json") @db.Text
+  /// Mode code Saxla uses when the order has no dayBlock (Nafta default 3).
+  defaultBathMode                String                   @default("3") @map("default_bath_mode")
+  /// A closed day spends an owed rest (Thu–Sat baths → Sunday is the rest).
+  closedDaySpendsOwedRest        Boolean                  @default(true) @map("closed_day_spends_owed_rest")
+  /// A closed day with no owed rest clears a 1–2 day streak (Fri–Sat → Mon starts a new 3).
+  closedDayResetsOpenStreak      Boolean                  @default(true) @map("closed_day_resets_open_streak")
+  /// Max naftalan-family sessions per Monday–Sunday week. 0 = off.
+  weeklyNaftalanCap              Int                      @default(5) @map("weekly_naftalan_cap")
+  /// Procedure-load heat horizon (Asia/Baku civil days). Clamped 3–31 in service.
+  procedureLoadHorizonDays       Int                      @default(21) @map("procedure_load_horizon_days")
+  /// Default resourceGapMinutes copied onto new ProcedureType rows (cabin idle after occupancy)
+  defaultProcedureGapMinutes     Int                      @default(5) @map("default_procedure_gap_minutes")
+  /// When true, procedures/resources with extendedEndHour may run past dayEndHour
+  peakModeEnabled                Boolean                  @default(false) @map("peak_mode_enabled")
+  /// Peak-mode clinic day end hour (Asia/Baku), exclusive; used when procedure/resource has no override
+  peakDayEndHour                 Int                      @default(22) @map("peak_day_end_hour")
+  /// Last published `ok`|`warning`|`critical` for capacity foresight debounce
+  lastCapacityRiskLevel          String?                  @map("last_capacity_risk_level")
+  /// Soft warn when remainingPct ≤ this (slot inventory). Env CLINIC_CAPACITY_WARN_PCT may override.
+  capacityWarnPct                Int                      @default(15) @map("capacity_warn_pct")
+  /// Critical (block medical booking) when remainingPct ≤ this. Env CLINIC_CAPACITY_CRITICAL_PCT may override.
+  capacityCriticalPct            Int                      @default(0) @map("capacity_critical_pct")
+  /// Divisor for guest-equivalent heuristic (scheduledSlots / N).
+  capacityProcsPerGuestWeek      Int                      @default(8) @map("capacity_procs_per_guest_week")
+  /// Guest-eq soft warn threshold. Null = unused.
+  capacityGuestWarnEq            Int?                     @map("capacity_guest_warn_eq")
+  /// Guest-eq critical threshold (only when guestEqMode=block). Null = unused.
+  capacityGuestCriticalEq        Int?                     @map("capacity_guest_critical_eq")
+  /// off = ignore guest-eq for risk; warn = soft only; block = guest-eq can force critical. Default off (Nafta-safe).
+  capacityGuestEqMode            String                   @default("off") @map("capacity_guest_eq_mode")
+  /// Print branding — logo as data URL (no file storage)
+  printLogoDataUrl               String?                  @map("print_logo_data_url") @db.Text
+  printClinicNameEn              String?                  @map("print_clinic_name_en")
+  printClinicNameRu              String?                  @map("print_clinic_name_ru")
+  printClinicNameAz              String?                  @map("print_clinic_name_az")
+  printAddressEn                 String?                  @map("print_address_en")
+  printAddressRu                 String?                  @map("print_address_ru")
+  printAddressAz                 String?                  @map("print_address_az")
+  printPhone                     String?                  @map("print_phone")
+  printEmail                     String?                  @map("print_email")
+  printWebsite                   String?                  @map("print_website")
+  printFooterEn                  String?                  @map("print_footer_en") @db.Text
+  printFooterRu                  String?                  @map("print_footer_ru") @db.Text
+  printFooterAz                  String?                  @map("print_footer_az") @db.Text
+  printSignatureLab              String?                  @map("print_signature_lab")
+  printSignatureDoctor           String?                  @map("print_signature_doctor")
+  /// Ordered checkup sections JSON: [{ specialty, enabled }]
+  checkupSectionsJson            String?                  @map("checkup_sections_json") @db.Text
+  /// Doctor bonus % of COMPLETED extras (IN_HOUSE) — Wave D; default 0 until FO sets
+  doctorBonusPercentInHouse      Float                    @default(0) @map("doctor_bonus_percent_in_house")
+  /// Doctor bonus % of COMPLETED extras (WALK_IN) — Wave D; default 0 until FO sets
+  doctorBonusPercentWalkIn       Float                    @default(0) @map("doctor_bonus_percent_walk_in")
+  /// Nafta-style bonus schedule JSON. Empty = built-in Nafta defaults.
+  bonusScheduleJson              String?                  @map("bonus_schedule_json") @db.Text
+  /// Which intake facts a lane needs before it opens. Null = Nafta default.
+  laneGateJson                   String?                  @map("lane_gate_json") @db.Text
+  /// Hotel RevenueCode.code posted on clinic folio charges (Nafta: 23 AMBULATOR). Empty refuses the charge.
+  hotelFolioRevenueCode          String?                  @map("hotel_folio_revenue_code")
+  /// Paid no-show keeps the folio charge (default). False lets the hotel void it.
+  noShowKeepsCharge              Boolean                  @default(true) @map("no_show_keeps_charge")
+  /// Package no-show burns the quota (default), cabin and open attendance alike.
+  noShowBurnsQuota               Boolean                  @default(true) @map("no_show_burns_quota")
+  /// Unpaid extra: seat before pay (default) or hide until pay/folio.
+  extraProcedureRoute            ExtraProcedureRoute      @default(PLAN_BEFORE_PAY) @map("extra_procedure_route")
+  /// Extra catalog language on the guest procedure sheet. Empty = sheet language only.
+  procedurePrintExtraLang        String?                  @map("procedure_print_extra_lang")
+  /// Blank signer name per diagnostic modality code. JSON object, empty = use the result author.
+  printModalitySignersJson       String?                  @map("print_modality_signers_json") @db.Text
+  /// Next clinic-native patient refCode sequence (P-000001 …) per org appliance
+  nextPatientSeq                 Int                      @default(1) @map("next_patient_seq")
+  /// Favorite selectable ICD-10 codes for pickers (does not hide the rest)
+  icdFavoriteCodes               String[]                 @default([]) @map("icd_favorite_codes")
+  icd10Version                   String?                  @map("icd10_version")
+  icd10SyncedAt                  DateTime?                @map("icd10_synced_at")
+  /// Last ICD-10 load origin: orchestrator | bundled
+  icd10Source                    String?                  @map("icd10_source")
+  labStabilityDefaultHours       Int                      @default(2) @map("lab_stability_default_hours")
+  labAutoPublishDefault          Boolean                  @default(false) @map("lab_auto_publish_default")
+  labUnreleasedArchiveDays       Int                      @default(30) @map("lab_unreleased_archive_days")
+  lisUnmatchedAutoArchiveDays    Int                      @default(7) @map("lis_unmatched_auto_archive_days")
+  lisUnmatchedRetentionDays      Int                      @default(90) @map("lis_unmatched_retention_days")
+  lisUnmatchedHighlightHours     Int                      @default(24) @map("lis_unmatched_highlight_hours")
+  /// Auto-archive unmatched rows with no ID/edits after N hours (connector journal; v0.4.1).
+  lisUnmatchedAutoArchiveHours   Int                      @default(72) @map("lis_unmatched_auto_archive_hours")
+  /// Local connector retention for archived incoming journal rows (days).
+  lisUnmatchedLocalRetentionDays Int                      @default(30) @map("lis_unmatched_local_retention_days")
+  /// Archive unmatched LIS rows when patient checks out.
+  lisUnmatchedArchiveOnCheckout  Boolean                  @default(true) @map("lis_unmatched_archive_on_checkout")
+  /// Hours to wait after patient departure before archiving open unmatched (v0.4.3).
+  lisUnmatchedCheckoutGraceHours Int                      @default(24) @map("lis_unmatched_checkout_grace_hours")
+  /// When true, LIS connector may listen for Finecare UDP feeds (opt-in; stage 6).
+  lisFinecareUdpEnabled          Boolean                  @default(false) @map("lis_finecare_udp_enabled")
+  createdAt                      DateTime                 @default(now())
+  outlets                        Outlet[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+enum LabOrderStatus {
+  ORDERED
+  COLLECTED
+  IN_PROGRESS
+  RESULT_READY
+  PUBLISHED
+  COMPLETED
+  CANCELLED
+}
+
+enum PatientOrigin {
+  WALK_IN
+  IN_HOUSE
+}
+
+/// Course opened without a hotel room (CLI-63). null = hotel / legacy.
+enum ClinicalCourseKind {
+  AMBULATORY
+  STAFF_BENEFIT
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  CHECKED_IN
+  IN_PROGRESS
+  COMPLETED
+  NO_SHOW
+  CANCELLED
+}
+
+enum AppointmentMode {
+  IN_PERSON
+  VIDEO
+}
+
+enum ClinicPayerKind {
+  ITS
+  DMS
+  CORPORATE
+  PATIENT
+}
+
+enum InsuranceReferralSource {
+  E_TABIB
+  INSURER
+  MANUAL
+}
+
+enum InsuranceReferralStatus {
+  NEW
+  USED
+  EXPIRED
+  REJECTED
+}
+
+enum PrescriptionStatus {
+  ISSUED
+  SENT_TO_PHARMACY
+  DISPENSED
+  CANCELLED
+}
+
+enum PatientFormSignatureKind {
+  SIMPLE
+  OTP
+  ASAN_IMZA
+}
+
+enum ClinicalNoteKind {
+  VISIT_EXAM
+  ADMISSION_EXAM
+  DAILY_DIARY
+  STAGE_EPICRISIS
+  DISCHARGE_SUMMARY
+  CONSULTATION
+}
+
+enum ClinicalNoteStatus {
+  DRAFT
+  SIGNED
+  AMENDED
+}
+
+enum VisitStatus {
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum BillingTarget {
+  FINANCE
+  HOTEL_FOLIO
+  SETTLEMENT_HUB
+}
+
+enum ResourceKind {
+  ROOM
+  EQUIPMENT
+}
+
+enum ProcedureRequirementRole {
+  LOCATION
+  EQUIPMENT
+  STAFF
+}
+
+enum ProcedureStaffMode {
+  HARD
+  SOFT
+}
+
+enum ProcedureOrderStatus {
+  /// Package line shown on patient card; not on resources until doctor confirms
+  PROPOSED
+  /// Paid extra prescribed. PLAN_BEFORE_PAY may already hold a cabin.
+  PENDING_PAY
+  SCHEDULED
+  CHECKED_IN
+  COMPLETED
+  NO_SHOW
+  /// Seated extra still unpaid at day end or checkout. No folio charge, no bonus, no package quota.
+  UNPAID_MISSED
+  CANCELLED
+}
+
+enum RotationScope {
+  BODY_PART
+  GROUP
+}
+
+enum LabResultSource {
+  IN_HOUSE
+  EXTERNAL
+}
+
+enum LabDeviceResultRelease {
+  UNRELEASED
+  RELEASED
+  ARCHIVED
+}
+
+enum LabDeviceResultRecognition {
+  RECOGNIZED
+  UNRECOGNIZED
+}
+
+enum LisUnmatchedItemStatus {
+  OPEN
+  CLOSED
+  ARCHIVED
+}
+
+enum LabResultFlag {
+  NORMAL
+  HIGH
+  LOW
+  CRITICAL
+}
+
+enum LabResultEntrySource {
+  MANUAL
+  LIS
+}
+
+enum LisConnectorStatus {
+  PENDING
+  ACTIVE
+  REVOKED
+  REJECTED
+}
+
+enum LisSendMode {
+  AUTO_SEND
+  TECH_REVIEW
+  CAPTURE_ONLY
+  AUTO_PUBLISH
+}
+
+enum LisProfileTemplateStatus {
+  DRAFT
+  UNVERIFIED
+  VERIFIED
+}
+
+enum LisProfileSuggestionStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum LabSpecimenStatus {
+  LABELED
+  COLLECTED
+  RECEIVED
+  REJECTED
+}
+
+enum LisPrintJobStatus {
+  QUEUED
+  SENT
+  PRINTED
+  FAILED
+  EXPIRED
+}
+
+enum LisInboundResultSetState {
+  APPLIED
+  HELD
+  UNMATCHED
+  DUPLICATE
+  REJECTED
+}
+
+enum ProcedureCheckInChannel {
+  QR
+  OVERRIDE
+  CODE
+  MANUAL
+}
+
+enum ProcedureCheckInMode {
+  QR
+  CODE
+  MANUAL
+}
+
+/// STRICT = scheduledAt ± grace (day-ops). SAME_DAY = any time during clinic hours that Baku day (cutover).
+enum ProcedureCheckInWindowMode {
+  STRICT
+  SAME_DAY
+}
+
+/// FIXED = cabin×clock. OPEN = day bucket, seat on nurse check-in (CLI-62).
+enum ProcedureSchedulingMode {
+  FIXED
+  OPEN
+}
+
+enum ProgramSchedulingMode {
+  ON_CHECKIN
+  AFTER_CHECKUP
+}
+
+enum ProcedureOverQuotaPolicy {
+  CHARGE_FOLIO
+  BLOCK
+  WARN_ONLY
+}
+
+/// Where an unpaid extra (inPackage = false, PENDING_PAY) sits before pay or folio.
+enum ExtraProcedureRoute {
+  /// Legacy name. Reads and writes as PLAN_BEFORE_PAY.
+  SHOW_ON_PLAN
+  HOLD_UNTIL_PAY
+  /// Planner seats each extra on its own day and cabin before payment.
+  PLAN_BEFORE_PAY
+}
+
+enum ClinicReceiptStatus {
+  OPEN
+  PAID
+  VOID
+}
+
+enum ClinicReceiptChannel {
+  LOCAL
+  FINANCE
+  HOTEL_FOLIO
+  SETTLEMENT_HUB
+}
+
+enum ClinicReceiptLineSource {
+  VISIT_LINE
+  LAB_ITEM
+  PROCEDURE
+  MANUAL
+}
+
+enum QueueTicketStatus {
+  WAITING
+  CALLED
+  SERVED
+  SKIPPED
+}
+
+enum LisFileFormat {
+  CSV
+  HL7_FRAGMENT
+}
+
+/// Clinical/administrative sex for dosing, protocols, rooming (ops cache — not MDM SoR yet).
+enum PatientSex {
+  MALE
+  FEMALE
+  UNKNOWN
+}
+
+/// Who may be seated in this cabin. ANY is a shared room.
+enum ResourceSexAudience {
+  MALE
+  FEMALE
+  ANY
+}
+
+enum PatientBloodGroup {
+  A_POS
+  A_NEG
+  B_POS
+  B_NEG
+  AB_POS
+  AB_NEG
+  O_POS
+  O_NEG
+  UNKNOWN
+}
+
+model Outlet {
+  id             String   @id @default(cuid())
+  organizationId String
+  tenantId       String
+  code           String
+  name           String
+  preset         String?
+  tenant         Tenant   @relation(fields: [tenantId], references: [id])
+  createdAt      DateTime @default(now())
+
+  @@unique([tenantId, code])
+  @@index([organizationId])
+}
+
+model PatientRef {
+  id                    String                    @id @default(cuid())
+  organizationId        String
+  refCode               String
+  /// Ops display parts (Ad / Ata adı / Soyad). fullName is denormalized for search.
+  firstName             String                    @default("") @map("given_name")
+  lastName              String                    @default("") @map("surname")
+  middleName            String?                   @map("father_name")
+  fullName              String
+  phone                 String?
+  nationality           String?
+  /// Clinical sex (ops cache). SoR for identifiers remains MDM.
+  sex                   PatientSex                @default(UNKNOWN)
+  /// Calendar date only; age is derived at read time.
+  birthDate             DateTime?                 @db.Date
+  bloodGroup            PatientBloodGroup         @default(UNKNOWN) @map("blood_group")
+  emergencyContactName  String?                   @map("emergency_contact_name")
+  emergencyContactPhone String?                   @map("emergency_contact_phone")
+  globalPersonId        String?
+  /// Free-text anamnesis; required before demographics save in ops UI
+  anamnesisText         String?                   @map("anamnesis_text") @db.Text
+  anamnesisUpdatedAt    DateTime?                 @map("anamnesis_updated_at")
+  appointments          Appointment[]
+  visits                Visit[]
+  labOrders             LabOrder[]
+  insurancePolicies     PatientInsurancePolicy[]
+  formResponses         PatientFormResponse[]
+  prescriptions         Prescription[]
+  episodes              ClinicalEpisode[]
+  procedureOrders       ProcedureOrder[]
+  contraindications     PatientContraindication[]
+  bedAssignments        BedAssignment[]
+  inpatientAdmissions   InpatientAdmission[]
+  vitalSigns            VitalSign[]
+  clinicalNotes         ClinicalNote[]
+  receipts              ClinicReceipt[]
+  procedureChargeLogs   ProcedureChargeLog[]
+  walkInPartyGuests     WalkInPartyGuest[]
+  waitlistEntries       WaitlistEntry[]
+  ambulatoryCarePlans   AmbulatoryCarePlan[]
+  createdAt             DateTime                  @default(now())
+
+  @@unique([organizationId, refCode])
+  @@index([organizationId])
+}
+
+enum PractitionerStaffKind {
+  DOCTOR
+  NURSE
+  LAB
+  /// Naftalan bath attendant. Not a nurse.
+  BATH
+  /// Massage therapist. Not a nurse.
+  MASSAGE
+}
+
+enum StaffDutyRosterStatus {
+  DRAFT
+  APPROVED
+}
+
+enum StaffAbsenceKind {
+  VACATION
+  SICK
+  TRAINING
+  OTHER
+}
+
+model Practitioner {
+  id                        String                          @id @default(cuid())
+  organizationId            String
+  code                      String
+  fullName                  String
+  firstName                 String?                         @map("first_name")
+  middleName                String?                         @map("middle_name")
+  lastName                  String?                         @map("last_name")
+  specialty                 String?
+  /// Clinical staff class — doctors vs procedure nurses vs lab techs.
+  staffKind                 PractitionerStaffKind           @default(DOCTOR) @map("staff_kind")
+  globalPersonId            String?                         @map("global_person_id")
+  financeEmployeeId         String?                         @unique @map("finance_employee_id")
+  cpEmploymentId            String?                         @unique @map("cp_employment_id")
+  userId                    String?                         @unique @map("user_id")
+  user                      User?                           @relation(fields: [userId], references: [id])
+  active                    Boolean                         @default(true)
+  defaultSlotMinutes        Int                             @default(30) @map("default_slot_minutes")
+  appointments              Appointment[]
+  visits                    Visit[]
+  resourceBookings          ResourceBooking[]
+  skills                    PractitionerSkill[]
+  procedureAllocations      ProcedureAllocation[]
+  prescribedProcedureOrders ProcedureOrder[]                @relation("ProcedureOrder_prescribedByPractitioner")
+  prescribedLabOrders       LabOrder[]                      @relation("LabOrder_prescribedByPractitioner")
+  clinicalNotesAuthored     ClinicalNote[]                  @relation("ClinicalNoteAuthor")
+  scheduleRules             PractitionerScheduleRule[]
+  scheduleExceptions        PractitionerScheduleException[]
+  dutyLines                 StaffDutyLine[]
+  dutyDayOverrides          StaffDutyDayOverride[]
+  absences                  StaffAbsence[]
+  episodeCareRows           EpisodeCareDoctor[]
+  preferredProcedureOrders  ProcedureOrder[]                @relation("ProcedureOrder_preferredPractitioner")
+  attendingInpatientAdmissions InpatientAdmission[]           @relation("InpatientAttending")
+  inpatientOrdersAuthored   InpatientOrder[]                @relation("InpatientOrderAuthor")
+  anamnesisEpisodes         ClinicalEpisode[]               @relation("EpisodeAnamnesisAuthor")
+  authoredComplaints        ClinicalComplaint[]             @relation("ComplaintAuthor")
+  authoredDiagnoses         ClinicalDiagnosis[]             @relation("DiagnosisAuthor")
+  dietAssignmentsAssigned   DietAssignment[]                @relation("DietAssignedBy")
+  waitlistEntries           WaitlistEntry[]                 @relation("WaitlistPractitioner")
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+  @@index([staffKind])
+}
+
+/// CLI-36 — doctor shift rotation.
+/// A practitioner's weekly/parity/cycle availability. Multiple rules stack
+/// (union of intervals). No active rule for a practitioner ⇒ unrestricted
+/// (tenant working hours), preserving pre-CLI-36 behaviour.
+enum PractitionerSchedulePattern {
+  WEEKLY // weekdaysJson every week
+  WEEK_PARITY // weekdaysJson on even/odd ISO weeks (parity)
+  MONTH_DAY_PARITY // even/odd day-of-month (parity)
+  CYCLE // N-day rotation from cycleAnchor (cycleOffsetsJson)
+}
+
+enum ScheduleParity {
+  EVEN
+  ODD
+}
+
+enum PractitionerScheduleExceptionKind {
+  DAY_OFF // block the whole date (overrides rules)
+  EXTRA_SHIFT // add an interval on the date
+  CUSTOM_HOURS // replace the date's intervals with the given window
+}
+
+model PractitionerScheduleRule {
+  id               String                      @id @default(cuid())
+  organizationId   String
+  practitionerId   String                      @map("practitioner_id")
+  pattern          PractitionerSchedulePattern
+  /// JSON int[] of weekdays (0=Sun .. 6=Sat) — WEEKLY / WEEK_PARITY
+  weekdaysJson     String?                     @map("weekdays_json")
+  /// WEEK_PARITY: even/odd ISO week; MONTH_DAY_PARITY: even/odd day-of-month
+  parity           ScheduleParity?
+  /// CYCLE anchor date (00:00 Asia/Baku)
+  cycleAnchor      DateTime?                   @map("cycle_anchor")
+  /// CYCLE length in days
+  cycleLengthDays  Int?                        @map("cycle_length_days")
+  /// CYCLE: JSON int[] of active day offsets within the cycle
+  cycleOffsetsJson String?                     @map("cycle_offsets_json")
+  /// Working window on a matching day, minutes from midnight (Asia/Baku)
+  startMinute      Int                         @map("start_minute")
+  endMinute        Int                         @map("end_minute")
+  /// Optional seasonal validity (inclusive from / exclusive to)
+  effectiveFrom    DateTime?                   @map("effective_from")
+  effectiveTo      DateTime?                   @map("effective_to")
+  active           Boolean                     @default(true)
+  sortOrder        Int                         @default(0) @map("sort_order")
+  createdAt        DateTime                    @default(now()) @map("created_at")
+  practitioner     Practitioner                @relation(fields: [practitionerId], references: [id], onDelete: Cascade)
+
+  @@index([practitionerId, active])
+  @@index([organizationId])
+}
+
+model PractitionerScheduleException {
+  id             String                            @id @default(cuid())
+  organizationId String
+  practitionerId String                            @map("practitioner_id")
+  /// The affected calendar day (00:00 Asia/Baku)
+  date           DateTime                          @map("date")
+  kind           PractitionerScheduleExceptionKind
+  /// Minutes from midnight — EXTRA_SHIFT / CUSTOM_HOURS
+  startMinute    Int?                              @map("start_minute")
+  endMinute      Int?                              @map("end_minute")
+  note           String?
+  createdAt      DateTime                          @default(now()) @map("created_at")
+  practitioner   Practitioner                      @relation(fields: [practitionerId], references: [id], onDelete: Cascade)
+
+  @@unique([practitionerId, date, kind])
+  @@index([practitionerId, date])
+  @@index([organizationId])
+}
+
+model PractitionerSkill {
+  id              String        @id @default(cuid())
+  organizationId  String
+  practitionerId  String        @map("practitioner_id")
+  procedureTypeId String        @map("procedure_type_id")
+  active          Boolean       @default(true)
+  practitioner    Practitioner  @relation(fields: [practitionerId], references: [id], onDelete: Cascade)
+  procedureType   ProcedureType @relation(fields: [procedureTypeId], references: [id], onDelete: Cascade)
+  createdAt       DateTime      @default(now()) @map("created_at")
+
+  @@unique([practitionerId, procedureTypeId])
+  @@index([procedureTypeId])
+  @@index([organizationId])
+  @@map("practitioner_skill")
+}
+
+model Room {
+  id             String     @id @default(cuid())
+  organizationId String
+  code           String
+  name           String
+  resources      Resource[]
+  createdAt      DateTime   @default(now())
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model Resource {
+  id                   String                @id @default(cuid())
+  organizationId       String
+  code                 String
+  name                 String
+  kind                 ResourceKind          @default(EQUIPMENT)
+  capacity             Int                   @default(1)
+  /// MALE / FEMALE cabins refuse the other sex. ANY is shared.
+  sexAudience          ResourceSexAudience   @default(ANY) @map("sex_audience")
+  /// Optional earlier start hour under peak rules (inclusive Asia/Baku).
+  extendedStartHour    Int?                  @map("extended_start_hour")
+  /// Optional later end hour under peak rules (exclusive Asia/Baku).
+  extendedEndHour      Int?                  @map("extended_end_hour")
+  roomId               String?
+  room                 Room?                 @relation(fields: [roomId], references: [id])
+  bookings             ResourceBooking[]
+  procedureOrders      ProcedureOrder[]
+  appointments         Appointment[]
+  procedureAllocations ProcedureAllocation[]
+  dutyHomeLines        StaffDutyLine[]       @relation("StaffDutyLineHomeResource")
+  createdAt            DateTime              @default(now())
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model ResourceBooking {
+  id               String          @id @default(cuid())
+  organizationId   String
+  resourceId       String
+  practitionerId   String?
+  appointmentId    String?         @unique
+  procedureOrderId String?         @unique
+  startsAt         DateTime
+  endsAt           DateTime
+  resource         Resource        @relation(fields: [resourceId], references: [id])
+  practitioner     Practitioner?   @relation(fields: [practitionerId], references: [id])
+  appointment      Appointment?    @relation(fields: [appointmentId], references: [id])
+  procedureOrder   ProcedureOrder? @relation(fields: [procedureOrderId], references: [id])
+
+  @@index([resourceId, startsAt, endsAt])
+  @@index([organizationId])
+}
+
+model Appointment {
+  id              String            @id @default(cuid())
+  organizationId  String
+  patientRefId    String
+  practitionerId  String
+  scheduledAt     DateTime
+  roomCode        String?
+  /// Pattern B secondary location/equipment (optional).
+  resourceId      String?           @map("resource_id")
+  status          AppointmentStatus @default(SCHEDULED)
+  mode            AppointmentMode   @default(IN_PERSON)
+  videoRoomUrl    String?           @map("video_room_url")
+  videoProvider   String?           @map("video_provider")
+  /// Length of this reception. The calendar paints occupancy from this, not from the doctor card.
+  durationMinutes Int               @default(30) @map("duration_minutes")
+  reminderSentAt  DateTime?
+  patientRef      PatientRef        @relation(fields: [patientRefId], references: [id])
+  formResponses   PatientFormResponse[]
+  practitioner    Practitioner      @relation(fields: [practitionerId], references: [id])
+  resource        Resource?         @relation(fields: [resourceId], references: [id])
+  visit           Visit?
+  resourceBooking ResourceBooking?
+  createdAt       DateTime          @default(now())
+
+  @@index([scheduledAt, status])
+  @@index([resourceId, scheduledAt])
+  @@index([organizationId])
+}
+
+model Visit {
+  id                  String               @id @default(cuid())
+  organizationId      String
+  appointmentId       String?              @unique
+  patientRefId        String
+  practitionerId      String
+  /// Optional link to sanatorium care course (Pattern B outpatient may stay null).
+  clinicalEpisodeId   String?              @map("clinical_episode_id")
+  status              VisitStatus          @default(IN_PROGRESS)
+  payerKind           ClinicPayerKind?     @map("payer_kind")
+  referralId          String?              @map("referral_id")
+  patientOrigin       PatientOrigin        @default(WALK_IN)
+  billingTarget       BillingTarget        @default(FINANCE)
+  settlementPendingId String?
+  hubFiscalReceiptId  String?
+  settledAt           DateTime?
+  /// Clinic receipt number once reception Pay / walk-in send stamped this visit.
+  paymentReceiptRef   String?              @map("payment_receipt_ref")
+  /// When reception or the hotel confirmation stamped this visit as paid.
+  paidAt              DateTime?            @map("paid_at")
+  /// Clinic user who punched the cheque. Null when the hotel confirmed without a clinic user.
+  paidByUserId        String?              @map("paid_by_user_id")
+  reservationId       String?
+  roomNumber          String?
+  amountNet           Decimal              @default(0) @db.Decimal(12, 2)
+  completedAt         DateTime?
+  patientRef          PatientRef           @relation(fields: [patientRefId], references: [id])
+  practitioner        Practitioner         @relation(fields: [practitionerId], references: [id])
+  appointment         Appointment?         @relation(fields: [appointmentId], references: [id])
+  referral            InsuranceReferral?   @relation(fields: [referralId], references: [id], onDelete: SetNull)
+  prescriptions       Prescription[]
+  clinicalEpisode     ClinicalEpisode?     @relation(fields: [clinicalEpisodeId], references: [id])
+  serviceLines        VisitServiceLine[]
+  labOrders           LabOrder[]
+  discountAudits      VisitDiscountAudit[]
+  cpoeEntries         CpoeEntry[]
+  procedureOrders     ProcedureOrder[]
+  receipts            ClinicReceipt[]
+  queueTickets        QueueTicket[]
+  diagnoses           VisitDiagnosis[]
+  vitalSigns          VitalSign[]
+  clinicalNotes       ClinicalNote[]
+  ambulatoryCarePlan  AmbulatoryCarePlan?
+  createdAt           DateTime             @default(now())
+
+  @@index([patientRefId, status])
+  @@index([organizationId])
+  @@index([clinicalEpisodeId])
+}
+
+model VisitServiceLine {
+  id               String  @id @default(cuid())
+  organizationId   String
+  visitId          String
+  serviceCode      String
+  description      String
+  amount           Decimal @db.Decimal(12, 2)
+  /// Burns a package entitlement when true (CLI package quota sync).
+  inPackage        Boolean @default(false) @map("in_package")
+  /// Balance line code burned (may differ from serviceCode for pools/aliases).
+  packageQuotaCode String? @map("package_quota_code")
+  visit            Visit   @relation(fields: [visitId], references: [id], onDelete: Cascade)
+
+  @@index([visitId])
+  @@index([packageQuotaCode])
+  @@index([inPackage])
+  @@index([organizationId])
+}
+
+model LabOrder {
+  id                    String           @id @default(cuid())
+  organizationId        String
+  patientRefId          String
+  visitId               String?
+  clinicalEpisodeId     String?
+  /// @deprecated dual-write snapshot; prefer LabOrderItem.serviceCode
+  testCode              String
+  status                LabOrderStatus   @default(ORDERED)
+  amountNet             Decimal          @default(0) @db.Decimal(12, 2)
+  collectedAt           DateTime?
+  /// @deprecated dual-write snapshot; prefer LabResult rows
+  resultJson            String?
+  publishedAt           DateTime?
+  telehealthUrl         String?
+  completedAt           DateTime?
+  cancelledAt           DateTime?        @map("cancelled_at")
+  cancelledByUserId     String?          @map("cancelled_by_user_id")
+  cancelReason          String?          @map("cancel_reason")
+  /// IN_HOUSE (clinic) or EXTERNAL (patient-brought results)
+  source                LabResultSource  @default(IN_HOUSE)
+  /// Actual lab draw / result date (required for EXTERNAL; max 90 days age)
+  resultDate            DateTime?        @map("result_date")
+  fasting               Boolean          @default(false)
+  /// Planned collection slot (e.g. next morning fasting)
+  scheduledCollectionAt DateTime?        @map("scheduled_collection_at")
+  /// Hotel cashier pending id once a walk-in party sent this lab.
+  settlementPendingId   String?          @map("settlement_pending_id")
+  settledAt             DateTime?        @map("settled_at")
+  /// Burns package entitlement when true (header mirror of LabOrderItem).
+  inPackage             Boolean          @default(false) @map("in_package")
+  /// Package balance line burned (pool / block / same as service code).
+  packageQuotaCode      String?          @map("package_quota_code")
+  /// Acting doctor who prescribed a paid diagnostic / lab extra.
+  prescribedByPractitionerId String?     @map("prescribed_by_practitioner_id")
+  /// Clinic receipt number once reception Pay / walk-in send stamped this order.
+  paymentReceiptRef     String?          @map("payment_receipt_ref")
+  /// When reception or the hotel confirmation stamped this order as paid.
+  paidAt                DateTime?        @map("paid_at")
+  /// Clinic user who punched the cheque. Null when the hotel confirmed without a clinic user.
+  paidByUserId          String?          @map("paid_by_user_id")
+  /// Lab works before pay; guest blank stays closed until settledAt. Ignored when inPackage.
+  releaseAfterPay       Boolean          @default(false) @map("release_after_pay")
+  /// Created by the paid-on-open flag. Day-end cheque skip stays. Checkout cancels an ORDERED row.
+  autoPaidStay          Boolean          @default(false) @map("auto_paid_stay")
+  reservationId         String?          @map("reservation_id")
+  roomNumber            String?          @map("room_number")
+  patientOrigin         PatientOrigin    @default(WALK_IN) @map("patient_origin")
+  patientRef            PatientRef       @relation(fields: [patientRefId], references: [id])
+  visit                 Visit?           @relation(fields: [visitId], references: [id])
+  episode               ClinicalEpisode? @relation(fields: [clinicalEpisodeId], references: [id])
+  prescribedByPractitioner Practitioner? @relation("LabOrder_prescribedByPractitioner", fields: [prescribedByPractitionerId], references: [id])
+  items                 LabOrderItem[]
+  specimens             LabSpecimen[]
+  createdAt             DateTime         @default(now())
+
+  @@index([patientRefId, status])
+  @@index([visitId])
+  @@index([clinicalEpisodeId])
+  @@index([createdAt])
+  @@index([organizationId])
+  @@index([inPackage])
+  @@index([settledAt])
+  @@index([prescribedByPractitionerId])
+}
+
+/// Diagnostic modality (LAB, USG, FUNCTIONAL, …) — catalog source of truth in DB.
+model Modality {
+  id             String              @id @default(cuid())
+  organizationId String
+  code           String
+  kind           String
+  titleEn        String              @map("title_en")
+  titleRu        String              @map("title_ru")
+  titleAz        String              @map("title_az")
+  /// Default hotel revenue article for a new diagnostic service.
+  hotelRevenueCode String?           @map("hotel_revenue_code")
+  sortOrder      Int                 @default(0) @map("sort_order")
+  active         Boolean             @default(true)
+  services       DiagnosticService[]
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+/// Shared label on diagnostic services. Inactive categories stay off assignment lists.
+model DiagnosticCategory {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+}
+
+/// Diagnostic / lab service from catalog (USG-ABD, LAB-CBC, packages, visit templates).
+model DiagnosticService {
+  id             String              @id @default(cuid())
+  organizationId String
+  code           String
+  modalityId     String              @map("modality_id")
+  modality       Modality            @relation(fields: [modalityId], references: [id])
+  category       String              @default("")
+  kind           String
+  titleEn        String              @map("title_en")
+  titleRu        String              @map("title_ru")
+  titleAz        String              @map("title_az")
+  /// Price / Finance link code
+  serviceCode    String              @map("service_code")
+  /// Sellable Finance Product.sku on the hotel parent catalog
+  financeSku     String?             @map("finance_sku")
+  /// Hotel RevenueCode.code when this clinic is a hotel department.
+  hotelRevenueCode String?           @map("hotel_revenue_code")
+  /// Imaging / visit template fields JSON (CatalogFieldDef[])
+  fieldsJson     String?             @map("fields_json") @db.Text
+  /// Package composition: child service codes JSON (string[])
+  includesJson   String?             @map("includes_json") @db.Text
+  /// PAY_WITH_WORK: lab sees a priced order only after pay.
+  /// AFTER_PAYMENT: lab works immediately; the guest blank waits for pay unless the line is in the package.
+  guestBlankRelease GuestBlankRelease @default(PAY_WITH_WORK) @map("guest_blank_release")
+  /// GUEST bills the stay. INTERNAL stays off the guest folio.
+  usageContour   String              @default("GUEST") @map("usage_contour")
+  /// LAB or DIAGNOSTIC overrides the modality kind when the menu lane is chosen.
+  menuSurface    String?             @map("menu_surface")
+  /// FIXED cabin clock or OPEN day bucket. The resource matrix still seats procedures only.
+  schedulingMode String              @default("FIXED") @map("scheduling_mode")
+  /// On episode open, create one paid lab order the lab can see before the cashier.
+  autoPaidOnOpen Boolean             @default(false) @map("auto_paid_on_open")
+  /// When set on an auto-paid lab, the intake list accepts the guest's own blank not older than this many days.
+  broughtInMaxDays Int?              @map("brought_in_max_days")
+  sortOrder      Int                 @default(0) @map("sort_order")
+  active         Boolean             @default(true)
+  /// Package composition only. Stays on the course and off the paid-extra catalog.
+  packageOnly    Boolean             @default(false) @map("package_only")
+  /// Specimen container type for LIS barcode grouping (managed list).
+  containerType  String?             @map("container_type")
+  stabilityHours Int?                @map("stability_hours")
+  autoPublish    Boolean?            @map("auto_publish")
+  /// JSON string[] of analyte codes sufficient for storage buy-in; null = all service analytes.
+  fulfillRequiredCodesJson String?   @map("fulfill_required_codes_json") @db.Text
+  analytes       DiagnosticAnalyte[]
+  labOrderItems  LabOrderItem[]
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@unique([organizationId, code])
+  @@index([modalityId])
+  @@index([kind])
+  @@index([active])
+  @@index([organizationId])
+}
+
+/// Guest arrived with their own lab blank. Satisfies that panel on the episode without an in-house order.
+model EpisodeBroughtInResult {
+  id             String          @id @default(cuid())
+  organizationId String
+  episodeId      String          @map("episode_id")
+  episode        ClinicalEpisode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  serviceCode    String          @map("service_code")
+  /// Date printed on the guest's blank (Asia/Baku calendar day).
+  resultOn       DateTime        @map("result_on") @db.Date
+  createdAt      DateTime        @default(now()) @map("created_at")
+
+  @@unique([episodeId, serviceCode])
+  @@index([organizationId])
+  @@map("episode_brought_in_result")
+}
+
+enum GuestBlankRelease {
+  PAY_WITH_WORK
+  AFTER_PAYMENT
+}
+
+enum AnalyteValueType {
+  NUMERIC
+  QUALITATIVE
+}
+
+/// How numeric/qualitative bounds are interpreted for flags vs print.
+enum AnalyteBoundKind {
+  INTERVAL
+  UPPER_ONLY
+  LOWER_ONLY
+  QUALITATIVE
+  ZONES
+}
+
+model DiagnosticAnalyte {
+  id             String               @id @default(cuid())
+  organizationId String
+  serviceId      String               @map("service_id")
+  service        DiagnosticService    @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  code           String
+  unit           String?
+  labelEn        String               @map("label_en")
+  labelRu        String               @map("label_ru")
+  labelAz        String               @map("label_az")
+  /// Blank sentence for print (az/ru/en). When set, print does not append unit.
+  normTextEn     String?              @map("norm_text_en") @db.Text
+  normTextRu     String?              @map("norm_text_ru") @db.Text
+  normTextAz     String?              @map("norm_text_az") @db.Text
+  boundKind      AnalyteBoundKind     @default(INTERVAL) @map("bound_kind")
+  refMin         String?              @map("ref_min")
+  refMax         String?              @map("ref_max")
+  refMinFemale   String?              @map("ref_min_female")
+  refMaxFemale   String?              @map("ref_max_female")
+  refMinMale     String?              @map("ref_min_male")
+  refMaxMale     String?              @map("ref_max_male")
+  /// JSON array of { code, min?, max?, labelEn, labelRu, labelAz } for ZONES (e.g. vitamin D).
+  zonesJson      String?              @map("zones_json") @db.Text
+  /// Print grouping within a panel (e.g. physical-chemical / microscopy)
+  section        String?
+  valueType      AnalyteValueType     @default(NUMERIC) @map("value_type")
+  sortOrder      Int                  @default(0) @map("sort_order")
+  stabilityHours Int?                 @map("stability_hours")
+  autoPublish    Boolean?             @map("auto_publish")
+  decimals       Int?
+  cardId         String?              @map("card_id")
+  card           AnalyteCard?         @relation(fields: [cardId], references: [id], onDelete: SetNull)
+  valueOptions   AnalyteValueOption[]
+
+  @@unique([serviceId, code])
+  @@index([serviceId])
+  @@index([organizationId])
+  @@index([cardId])
+}
+
+/// Trilingual allowed values for QUALITATIVE analytes (store code in LabResult.value).
+model AnalyteValueOption {
+  id             String            @id @default(cuid())
+  organizationId String
+  analyteId      String            @map("analyte_id")
+  analyte        DiagnosticAnalyte @relation(fields: [analyteId], references: [id], onDelete: Cascade)
+  code           String
+  labelEn        String            @map("label_en")
+  labelRu        String            @map("label_ru")
+  labelAz        String            @map("label_az")
+  sortOrder      Int               @default(0) @map("sort_order")
+
+  @@unique([analyteId, code])
+  @@index([analyteId])
+  @@index([organizationId])
+}
+
+/// Trilingual USM / imaging phrase library (store phrase code in LabResult.value).
+model ImagingPhrase {
+  id                  String   @id @default(cuid())
+  organizationId      String
+  organKey            String   @map("organ_key")
+  code                String
+  textEn              String   @map("text_en") @db.Text
+  textRu              String   @map("text_ru") @db.Text
+  textAz              String   @map("text_az") @db.Text
+  /// JSON string[] of measurement placeholder keys (e.g. ["sizeCm"])
+  measurementKeysJson String?  @map("measurement_keys_json") @db.Text
+  sortOrder           Int      @default(0) @map("sort_order")
+  active              Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([organizationId, code])
+  @@index([organKey, sortOrder])
+  @@index([active])
+  @@index([organizationId])
+}
+
+/// Global common meta fields for imaging/visit result forms.
+model DiagnosticMetaField {
+  id          String  @id @default(cuid())
+  key         String  @unique
+  fieldType   String  @map("field_type")
+  labelEn     String  @map("label_en")
+  labelRu     String  @map("label_ru")
+  labelAz     String  @map("label_az")
+  unit        String?
+  optionsJson String? @map("options_json") @db.Text
+  required    Boolean @default(false)
+  sortOrder   Int     @default(0) @map("sort_order")
+}
+
+/// Satellite-level diagnostic modality template (no organizationId). ADR clinic-catalog-template-overlay.
+model ModalityTemplate {
+  id        String                      @id @default(cuid())
+  code      String                      @unique
+  kind      String
+  titleEn   String                      @map("title_en")
+  titleRu   String                      @map("title_ru")
+  titleAz   String                      @map("title_az")
+  sortOrder Int                         @default(0) @map("sort_order")
+  active    Boolean                     @default(true)
+  services  DiagnosticServiceTemplate[]
+  createdAt DateTime                    @default(now())
+  updatedAt DateTime                    @updatedAt
+
+  @@map("modality_template")
+}
+
+/// Satellite-level diagnostic / lab / visit / package service template.
+model DiagnosticServiceTemplate {
+  id           String                      @id @default(cuid())
+  code         String                      @unique
+  modalityId   String                      @map("modality_id")
+  modality     ModalityTemplate            @relation(fields: [modalityId], references: [id], onDelete: Cascade)
+  category     String                      @default("")
+  kind         String
+  titleEn      String                      @map("title_en")
+  titleRu      String                      @map("title_ru")
+  titleAz      String                      @map("title_az")
+  serviceCode  String                      @map("service_code")
+  fieldsJson   String?                     @map("fields_json") @db.Text
+  includesJson String?                     @map("includes_json") @db.Text
+  sortOrder    Int                         @default(0) @map("sort_order")
+  active       Boolean                     @default(true)
+  analytes     DiagnosticAnalyteTemplate[]
+  createdAt    DateTime                    @default(now())
+  updatedAt    DateTime                    @updatedAt
+
+  @@index([modalityId])
+  @@index([kind])
+  @@map("diagnostic_service_template")
+}
+
+model DiagnosticAnalyteTemplate {
+  id           String                    @id @default(cuid())
+  serviceId    String                    @map("service_id")
+  service      DiagnosticServiceTemplate @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  code         String
+  unit         String?
+  labelEn      String                    @map("label_en")
+  labelRu      String                    @map("label_ru")
+  labelAz      String                    @map("label_az")
+  normTextEn   String?                   @map("norm_text_en") @db.Text
+  normTextRu   String?                   @map("norm_text_ru") @db.Text
+  normTextAz   String?                   @map("norm_text_az") @db.Text
+  boundKind    AnalyteBoundKind          @default(INTERVAL) @map("bound_kind")
+  refMin       String?                   @map("ref_min")
+  refMax       String?                   @map("ref_max")
+  refMinFemale String?                   @map("ref_min_female")
+  refMaxFemale String?                   @map("ref_max_female")
+  refMinMale   String?                   @map("ref_min_male")
+  refMaxMale   String?                   @map("ref_max_male")
+  zonesJson    String?                   @map("zones_json") @db.Text
+  section      String?
+  valueType    AnalyteValueType          @default(NUMERIC) @map("value_type")
+  sortOrder    Int                       @default(0) @map("sort_order")
+
+  @@unique([serviceId, code])
+  @@index([serviceId])
+  @@map("diagnostic_analyte_template")
+}
+
+/// Unscoped lab analyte dictionary. Shared by every organization.
+/// A panel row copies code, unit, labels, and the usual adult range; the panel keeps its own norms.
+model AnalyteDictionary {
+  id           String           @id @default(cuid())
+  code         String           @unique
+  unit         String?
+  labelEn      String           @map("label_en")
+  labelRu      String           @map("label_ru")
+  labelAz      String           @map("label_az")
+  normTextEn   String?          @map("norm_text_en") @db.Text
+  normTextRu   String?          @map("norm_text_ru") @db.Text
+  normTextAz   String?          @map("norm_text_az") @db.Text
+  boundKind    AnalyteBoundKind @default(INTERVAL) @map("bound_kind")
+  refMin       String?          @map("ref_min")
+  refMax       String?          @map("ref_max")
+  refMinFemale String?          @map("ref_min_female")
+  refMaxFemale String?          @map("ref_max_female")
+  refMinMale   String?          @map("ref_min_male")
+  refMaxMale   String?          @map("ref_max_male")
+  zonesJson    String?          @map("zones_json") @db.Text
+  section      String?
+  valueType    AnalyteValueType @default(NUMERIC) @map("value_type")
+  optionsJson  String?          @map("options_json") @db.Text
+  loincCode    String?          @map("loinc_code")
+  ucumUnit     String?          @map("ucum_unit")
+  decimals     Int?
+  status       String           @default("ACTIVE")
+  active       Boolean          @default(true)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([active])
+  @@map("analyte_dictionary")
+}
+
+/// Global instrument → ERA analyte aliases (platform glossary, v0.4).
+model InstrumentAnalyteAlias {
+  id             String   @id @default(cuid())
+  vendor         String
+  model          String
+  firmwareFrom   String?  @map("firmware_from")
+  firmwareTo     String?  @map("firmware_to")
+  protocol       String
+  keyKind        String   @map("key_kind")
+  deviceCode     String?  @map("device_code")
+  deviceNameNorm String?  @map("device_name_norm")
+  deviceUnit     String?  @map("device_unit")
+  analyteCode    String   @map("analyte_code")
+  unitFactor     Decimal? @map("unit_factor") @db.Decimal(18, 8)
+  unitOffset     Decimal? @map("unit_offset") @db.Decimal(18, 8)
+  evidence       String
+  status         String   @default("ACTIVE")
+  sourceRef      String?  @map("source_ref")
+  note           String?
+  supersededById String?  @map("superseded_by_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([vendor, model, protocol, keyKind, deviceCode, deviceNameNorm, firmwareFrom], map: "instrument_analyte_alias_unique_key")
+  @@index([vendor, model, protocol, keyKind, deviceCode, deviceNameNorm, firmwareFrom], map: "instrument_analyte_alias_lookup_idx")
+  @@map("instrument_analyte_alias")
+}
+
+model LabOrderItem {
+  id                  String             @id @default(cuid())
+  organizationId      String
+  labOrderId          String             @map("lab_order_id")
+  labOrder            LabOrder           @relation(fields: [labOrderId], references: [id], onDelete: Cascade)
+  diagnosticServiceId String?            @map("diagnostic_service_id")
+  diagnosticService   DiagnosticService? @relation(fields: [diagnosticServiceId], references: [id])
+  /// Snapshot of catalog / order code at create time
+  serviceCode         String             @map("service_code")
+  amountNet           Decimal            @default(0) @map("amount_net") @db.Decimal(12, 2)
+  sortOrder           Int                @default(0) @map("sort_order")
+  /// Burns a package entitlement when true (CLI package quota sync).
+  inPackage           Boolean            @default(false) @map("in_package")
+  /// Balance line code burned (may differ from serviceCode for pools/aliases).
+  packageQuotaCode    String?            @map("package_quota_code")
+  specimenId          String?            @map("specimen_id")
+  specimen            LabSpecimen?       @relation(fields: [specimenId], references: [id], onDelete: SetNull)
+  fulfilledFromSpecimenId String?        @map("fulfilled_from_specimen_id")
+  fulfilledFromAt     DateTime?          @map("fulfilled_from_at")
+  fulfilledAuto       Boolean            @default(false) @map("fulfilled_auto")
+  results             LabResult[]
+  createdAt           DateTime           @default(now())
+
+  @@index([labOrderId])
+  @@index([specimenId])
+  @@index([diagnosticServiceId])
+  @@index([serviceCode])
+  @@index([packageQuotaCode])
+  @@index([inPackage])
+  @@index([organizationId])
+}
+
+model LabResult {
+  id              String        @id @default(cuid())
+  organizationId  String
+  labOrderItemId  String        @map("lab_order_item_id")
+  labOrderItem    LabOrderItem  @relation(fields: [labOrderItemId], references: [id], onDelete: Cascade)
+  code            String
+  label           String?
+  value           String
+  valueRaw        String?              @map("value_raw")
+  rawResultId     String?              @map("raw_result_id")
+  unit            String?
+  /// Chosen numeric pair for this guest (after sex resolve).
+  refMin          String?       @map("ref_min")
+  refMax          String?       @map("ref_max")
+  /// Blank sentence snapshot at save (print prefers this over min–max glue).
+  normTextEn      String?       @map("norm_text_en") @db.Text
+  normTextRu      String?       @map("norm_text_ru") @db.Text
+  normTextAz      String?       @map("norm_text_az") @db.Text
+  flag            LabResultFlag @default(NORMAL)
+  entrySource     LabResultEntrySource @default(MANUAL) @map("entry_source")
+  lisDeviceId     String?              @map("lis_device_id")
+  lisResultSetId  String?              @map("lis_result_set_id")
+  enteredByUserId String?       @map("entered_by_user_id")
+  enteredAt       DateTime      @default(now()) @map("entered_at")
+
+  @@unique([labOrderItemId, code])
+  @@index([lisResultSetId])
+  @@index([labOrderItemId])
+  @@index([flag])
+  @@index([organizationId])
+}
+
+model ClinicalEpisode {
+  id                         String                    @id @default(cuid())
+  patientRefId               String?
+  patientRef                 PatientRef?               @relation(fields: [patientRefId], references: [id])
+  globalPersonId             String?
+  hotelStayId                String?
+  reservationId              String?
+  roomNumber                 String?
+  organizationId             String
+  patientOrigin              PatientOrigin             @default(IN_HOUSE)
+  programCode                String?
+  /// AMBULATORY / STAFF_BENEFIT when opened without a hotel room (CLI-63).
+  courseKind                 ClinicalCourseKind?       @map("course_kind")
+  /// Extras / seat horizon when there is no ProgramInstance (ambulatory N-day course).
+  plannedEndsOn              DateTime?                 @map("planned_ends_on")
+  /// CP Workforce employment id when courseKind = STAFF_BENEFIT.
+  benefitEmploymentId        String?                   @map("benefit_employment_id")
+  checkupCompletedAt         DateTime?
+  /// Paid auto-labs that could not be created (no list price). Shown on the episode.
+  autoPaidLabMisses          String?                   @map("auto_paid_lab_misses") @db.Text
+  /// Package auto-apply skips (labs/visits) last run — shown on the episode card.
+  packageApplyMisses         String?                   @map("package_apply_misses") @db.Text
+  /// Course-scoped anamnesis (CLI-55); not PatientRef demographics.
+  anamnesisText              String?                   @map("anamnesis_text") @db.Text
+  anamnesisUpdatedAt         DateTime?                 @map("anamnesis_updated_at")
+  /// Practitioner who first wrote anamnesis (kept on later edits).
+  anamnesisByPractitionerId  String?                   @map("anamnesis_by_practitioner_id")
+  anamnesisByPractitioner    Practitioner?             @relation("EpisodeAnamnesisAuthor", fields: [anamnesisByPractitionerId], references: [id], onDelete: SetNull)
+  status                     String                    @default("OPEN")
+  openedAt                   DateTime                  @default(now())
+  closedAt                   DateTime?
+  /// Ops confirmed guest has no medical package (signal, not a ProgramInstance).
+  noPackageConfirmedAt       DateTime?                 @map("no_package_confirmed_at")
+  noPackageConfirmedByUserId String?                   @map("no_package_confirmed_by_user_id")
+  complaints                 ClinicalComplaint[]
+  diagnoses                  ClinicalDiagnosis[]
+  contraindications          PatientContraindication[]
+  labOrders                  LabOrder[]
+  broughtInResults           EpisodeBroughtInResult[]
+  visits                     Visit[]
+  procedureOrders            ProcedureOrder[]
+  programInstance            ProgramInstance?
+  /// CLI-56 — doctors on this course (therapist, gyn, uro, …).
+  careDoctors                EpisodeCareDoctor[]
+  walkInPartyGuests          WalkInPartyGuest[]
+  vitalSigns                 VitalSign[]
+  clinicalNotes              ClinicalNote[]
+  dietAssignments            DietAssignment[]
+
+  @@index([reservationId])
+  @@index([organizationId, status])
+  @@index([reservationId, patientRefId, status])
+  @@index([anamnesisByPractitionerId])
+  @@index([organizationId, courseKind, status])
+  @@index([benefitEmploymentId])
+}
+
+enum WalkInPartyStatus {
+  DRAFT
+  SENT_TO_CASHIER
+  PAID
+}
+
+/// One walk-in crowd (no hotel rooms). Each guest is a normal WALK_IN episode.
+model WalkInParty {
+  id              String             @id @default(cuid())
+  organizationId  String
+  name            String
+  visitDate       DateTime           @db.Date
+  status          WalkInPartyStatus  @default(DRAFT)
+  receiptRef      String?            @map("receipt_ref")
+  createdByUserId String?            @map("created_by_user_id")
+  guests          WalkInPartyGuest[]
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  @@index([organizationId, visitDate])
+  @@map("walk_in_parties")
+}
+
+model WalkInPartyGuest {
+  id                String          @id @default(cuid())
+  organizationId    String
+  partyId           String          @map("party_id")
+  sortOrder         Int             @map("sort_order")
+  patientRefId      String          @map("patient_ref_id")
+  clinicalEpisodeId String          @map("clinical_episode_id")
+  party             WalkInParty     @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  patientRef        PatientRef      @relation(fields: [patientRefId], references: [id])
+  episode           ClinicalEpisode @relation(fields: [clinicalEpisodeId], references: [id])
+  createdAt         DateTime        @default(now())
+
+  @@unique([partyId, sortOrder])
+  @@index([organizationId])
+  @@index([clinicalEpisodeId])
+  @@map("walk_in_party_guests")
+}
+
+/// CLI-56 — multi-doctor care team for a sanatorium / walk-in course.
+model EpisodeCareDoctor {
+  id               String          @id @default(cuid())
+  organizationId   String
+  episodeId        String          @map("episode_id")
+  practitionerId   String          @map("practitioner_id")
+  assignedAt       DateTime        @default(now()) @map("assigned_at")
+  assignedByUserId String?         @map("assigned_by_user_id")
+  episode          ClinicalEpisode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  practitioner     Practitioner    @relation(fields: [practitionerId], references: [id], onDelete: Cascade)
+
+  @@unique([episodeId, practitionerId])
+  @@index([practitionerId])
+  @@index([episodeId, assignedAt])
+  @@index([organizationId])
+  @@map("episode_care_doctor")
+}
+
+model ClinicalComplaint {
+  id                       String          @id @default(cuid())
+  organizationId           String
+  episodeId                String
+  episode                  ClinicalEpisode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  text                     String
+  recordedAt               DateTime        @default(now())
+  recordedByPractitionerId String?         @map("recorded_by_practitioner_id")
+  recordedByPractitioner   Practitioner?   @relation("ComplaintAuthor", fields: [recordedByPractitionerId], references: [id], onDelete: SetNull)
+
+  @@index([episodeId])
+  @@index([recordedByPractitionerId])
+  @@index([organizationId])
+}
+
+model ClinicalDiagnosis {
+  id                       String          @id @default(cuid())
+  organizationId           String
+  episodeId                String
+  episode                  ClinicalEpisode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  icdCodeId                String          @map("icd_code_id")
+  icdCode                  IcdCode         @relation(fields: [icdCodeId], references: [id])
+  note                     String?
+  recordedAt               DateTime        @default(now())
+  recordedByUserId         String?         @map("recorded_by_user_id")
+  recordedByPractitionerId String?         @map("recorded_by_practitioner_id")
+  recordedByPractitioner   Practitioner?   @relation("DiagnosisAuthor", fields: [recordedByPractitionerId], references: [id], onDelete: SetNull)
+
+  @@index([episodeId])
+  @@index([icdCodeId])
+  @@index([recordedByPractitionerId])
+  @@index([organizationId])
+}
+
+enum IcdCodeKind {
+  CHAPTER
+  BLOCK
+  CATEGORY
+  LEAF
+}
+
+enum DiagnosisRole {
+  PRIMARY
+  SECONDARY
+}
+
+enum AdmissionDiagnosisKind {
+  ADMISSION
+  DISCHARGE
+}
+
+/// Global WHO ICD-10 catalog — platform reference, never tenant-scoped (no organizationId).
+/// Titles come only from the original sources; null when a code has no translation there.
+model IcdCode {
+  id                 String               @id @default(cuid())
+  code               String               @unique
+  kind               IcdCodeKind
+  chapterCode        String               @map("chapter_code")
+  blockCode          String               @map("block_code")
+  parentCode         String?              @map("parent_code")
+  titleAz            String?              @map("title_az")
+  titleRu            String?              @map("title_ru")
+  titleEn            String               @map("title_en")
+  searchText         String               @map("search_text") @db.Text
+  selectable         Boolean              @default(false)
+  active             Boolean              @default(true)
+  retiredAt          DateTime?            @map("retired_at")
+  episodeDiagnoses   ClinicalDiagnosis[]
+  visitDiagnoses     VisitDiagnosis[]
+  admissionDiagnoses AdmissionDiagnosis[]
+
+  @@index([kind, selectable, active])
+  @@index([chapterCode])
+}
+
+model VisitDiagnosis {
+  id               String        @id @default(cuid())
+  organizationId   String
+  visitId          String        @map("visit_id")
+  visit            Visit         @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  icdCodeId        String        @map("icd_code_id")
+  icdCode          IcdCode       @relation(fields: [icdCodeId], references: [id])
+  role             DiagnosisRole @default(PRIMARY)
+  note             String?
+  recordedAt       DateTime      @default(now()) @map("recorded_at")
+  recordedByUserId String?       @map("recorded_by_user_id")
+
+  @@index([visitId])
+  @@index([icdCodeId])
+  @@index([organizationId])
+}
+
+model AdmissionDiagnosis {
+  id               String                 @id @default(cuid())
+  organizationId   String
+  admissionId      String                 @map("admission_id")
+  admission        InpatientAdmission     @relation(fields: [admissionId], references: [id], onDelete: Cascade)
+  icdCodeId        String                 @map("icd_code_id")
+  icdCode          IcdCode                @relation(fields: [icdCodeId], references: [id])
+  kind             AdmissionDiagnosisKind @default(ADMISSION)
+  role             DiagnosisRole          @default(PRIMARY)
+  note             String?
+  recordedAt       DateTime               @default(now()) @map("recorded_at")
+  recordedByUserId String?                @map("recorded_by_user_id")
+
+  @@index([admissionId])
+  @@index([icdCodeId])
+  @@index([organizationId])
+}
+
+/// Former BodyPart Prisma enum — String codes from ClinicLookup kind=BODY_PART (ADR A4).
+
+/// T1 SatAdmin pick-lists — ADR managed-lists-vs-enums A4
+enum ClinicLookupKind {
+  BODY_PART
+}
+
+model ClinicLookup {
+  id             String           @id @default(cuid())
+  organizationId String
+  kind           ClinicLookupKind
+  code           String
+  name           String
+  active         Boolean          @default(true)
+  sortOrder      Int              @default(0)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@unique([organizationId, kind, code])
+  @@index([kind, active, sortOrder])
+  @@index([organizationId])
+}
+
+/// Device program vs electrophoresis/inhalation substance (not stuffed into ClinicLookup).
+enum PhysioListKind {
+  DEVICE_PROGRAM
+  SUBSTANCE
+}
+
+/// CIS protocol site S (USSR 817 / Shcherbak / hydro / local). Retire, do not delete.
+model PhysioSite {
+  id             String               @id @default(cuid())
+  organizationId String
+  code           String
+  kind           String
+  prikaz817      Int?                 @map("prikaz_817")
+  laterality     Boolean              @default(false)
+  titleAz        String               @map("title_az")
+  titleRu        String               @map("title_ru")
+  titleEn        String               @map("title_en")
+  titleLa        String               @map("title_la")
+  boundary       String?              @db.Text
+  coarse         String[]
+  anatomyJson    String?              @map("anatomy_json") @db.Text
+  active         Boolean              @default(true)
+  sortOrder      Int                  @default(0) @map("sort_order")
+  aliases        PhysioSiteAlias[]
+  orderSites     ProcedureOrderSite[]
+  createdAt      DateTime             @default(now()) @map("created_at")
+  updatedAt      DateTime             @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@index([organizationId, active, sortOrder])
+  @@map("physio_site")
+}
+
+/// Satellite-level physio site S template (no organizationId). ADR clinic-catalog-template-overlay.
+model PhysioSiteTemplate {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  kind        String
+  prikaz817   Int?     @map("prikaz_817")
+  laterality  Boolean  @default(false)
+  titleAz     String   @map("title_az")
+  titleRu     String   @map("title_ru")
+  titleEn     String   @map("title_en")
+  titleLa     String   @map("title_la")
+  boundary    String?  @db.Text
+  coarse      String[]
+  anatomyJson String?  @map("anatomy_json") @db.Text
+  active      Boolean  @default(true)
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([active, sortOrder])
+  @@map("physio_site_template")
+}
+
+/// Satellite-level physio list (device program / substance) template.
+model PhysioListItemTemplate {
+  id        String         @id @default(cuid())
+  listKind  PhysioListKind @map("list_kind")
+  code      String
+  titleAz   String         @map("title_az")
+  titleRu   String         @map("title_ru")
+  titleEn   String         @map("title_en")
+  active    Boolean        @default(true)
+  sortOrder Int            @default(0) @map("sort_order")
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
+
+  @@unique([listKind, code])
+  @@index([listKind, active])
+  @@map("physio_list_item_template")
+}
+
+model PhysioSiteAlias {
+  id             String     @id @default(cuid())
+  organizationId String
+  siteId         String     @map("site_id")
+  alias          String
+  site           PhysioSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  createdAt      DateTime   @default(now()) @map("created_at")
+
+  @@unique([organizationId, alias])
+  @@index([siteId])
+  @@map("physio_site_alias")
+}
+
+/// Named stim program or substance/additive — SatAdmin CRUD (WO tail is open-ended).
+model PhysioListItem {
+  id             String            @id @default(cuid())
+  organizationId String
+  listKind       PhysioListKind    @map("list_kind")
+  code           String
+  titleAz        String            @map("title_az")
+  titleRu        String            @map("title_ru")
+  titleEn        String            @map("title_en")
+  active         Boolean           @default(true)
+  sortOrder      Int               @default(0) @map("sort_order")
+  aliases        PhysioListAlias[]
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+
+  @@unique([organizationId, listKind, code])
+  @@index([organizationId, listKind, active])
+  @@map("physio_list_item")
+}
+
+model PhysioListAlias {
+  id             String         @id @default(cuid())
+  organizationId String
+  itemId         String         @map("item_id")
+  listKind       PhysioListKind @map("list_kind")
+  alias          String
+  item           PhysioListItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  createdAt      DateTime       @default(now()) @map("created_at")
+
+  @@unique([organizationId, listKind, alias])
+  @@index([itemId])
+  @@map("physio_list_alias")
+}
+
+enum ProcedureRuleKind {
+  SEQUENCE_GAP
+  MUTUAL_EXCLUSION
+}
+
+enum ProcedureCompatibilityRuleType {
+  FORBID_SAME_DAY
+  MIN_HOURS_GAP
+  FORBID_SEQUENCE
+}
+
+model ProcedureCompatibilityRule {
+  id             String                         @id @default(cuid())
+  organizationId String
+  procedureCodeA String
+  procedureCodeB String
+  ruleType       ProcedureCompatibilityRuleType
+  minHours       Int?
+  active         Boolean                        @default(true)
+  note           String?
+  createdAt      DateTime                       @default(now())
+
+  @@index([procedureCodeA])
+  @@index([procedureCodeB])
+  @@index([active])
+  @@index([organizationId])
+}
+
+model ProcedureType {
+  id                 String                     @id @default(cuid())
+  organizationId     String
+  code               String
+  name               String
+  /// Hidden from assignment lists. Existing orders stay.
+  active             Boolean                    @default(true)
+  durationMin        Int                        @default(30)
+  /// Cabin/device idle minutes after occupancy ends (0 = back-to-back). ADR clinic-scheduling-time-layers.
+  resourceGapMinutes Int                        @default(5) @map("resource_gap_minutes")
+  /// Guest rest before any next same-day procedure (WO PatientGapMin). Not cabin idle.
+  patientRestMinutes Int                        @default(15) @map("patient_rest_minutes")
+  resourceKind       ResourceKind?
+  resourceCode       String?
+  /// ClinicLookup BODY_PART code
+  bodyPart           String?
+  /// When false, doctor does not pick S (ozone, inhalation, IV). Seeded from SKU; SatAdmin can override.
+  needsSite          Boolean                    @default(true) @map("needs_site")
+  /// Day-bucket attendance: no rigid cabin clock until nurse seat (CLI-62).
+  openAttendance     Boolean                    @default(false) @map("open_attendance")
+  /// Package block family. Null until classified; the picker falls back to the name heuristic.
+  blockCategory      String?                    @map("block_category")
+  /// GUEST bills the stay. INTERNAL is the sanatorium's own use and does not wait for pay.
+  usageContour       String                     @default("GUEST") @map("usage_contour")
+  /// Order-field codes (DEVICE_PROGRAM, SUBSTANCE_OR_ADDITIVE, …). Empty = sites + note only.
+  physioOrderFields  String[]                   @default([]) @map("physio_order_fields")
+  /// PhysioSite.code allowlist for the doctor picker. Empty + needsSite = legacy all; seed fills concrete lists.
+  allowedSiteCodes   String[]                   @default([]) @map("allowed_site_codes")
+  afterLunchAllowed  Boolean                    @default(true)
+  /// When false, slot must start at or after lunchEndHour (men 4-chamber after lunch).
+  beforeLunchAllowed Boolean                    @default(true) @map("before_lunch_allowed")
+  /// Optional wall-clock start (Asia/Baku hour). Null = tenant dayStartHour.
+  dayStartHour       Int?                       @map("day_start_hour")
+  /// Optional exclusive end hour. Null = tenant dayEndHour.
+  dayEndHour         Int?                       @map("day_end_hour")
+  /// Peak journal / legacy peakMode: optional earlier start hour (inclusive Asia/Baku).
+  extendedStartHour  Int?                       @map("extended_start_hour")
+  /// Peak journal / legacy peakMode: optional later end hour (exclusive Asia/Baku).
+  extendedEndHour    Int?                       @map("extended_end_hour")
+  /// Sellable Finance Product.sku on the hotel parent catalog
+  financeSku         String?                    @map("finance_sku")
+  /// Hotel RevenueCode.code (department) or this clinic's own revenue key.
+  hotelRevenueCode   String?                    @map("hotel_revenue_code")
+  orders             ProcedureOrder[]
+  prices             ProcedureTypePrice[]
+  requirements       ProcedureTypeRequirement[]
+  consumableLines    ProcedureConsumableLine[]
+  skills             PractitionerSkill[]
+  dutyLines          StaffDutyLine[]
+  dutyDayOverrides   StaffDutyDayOverride[]
+  inpatientOrders    InpatientOrder[]
+
+  @@unique([organizationId, code])
+  @@index([resourceCode])
+  @@index([organizationId])
+}
+
+/// Dated extra price. Sold procedure orders keep the amount they were posted with.
+model ProcedureTypePrice {
+  id              String        @id @default(cuid())
+  organizationId  String
+  procedureTypeId String        @map("procedure_type_id")
+  amount          Decimal       @db.Decimal(12, 2)
+  effectiveFrom   DateTime      @default(now()) @map("effective_from")
+  procedureType   ProcedureType @relation(fields: [procedureTypeId], references: [id], onDelete: Cascade)
+
+  @@index([procedureTypeId, effectiveFrom])
+  @@index([organizationId])
+  @@map("procedure_type_prices")
+}
+
+/// Cabin TTK / consumable BOM per procedure session (Finance warehouse SKUs).
+/// Not manufacturing ProductRecipe; not retail pharmacy.
+model ProcedureConsumableLine {
+  id               String        @id @default(cuid())
+  organizationId   String
+  procedureTypeId  String        @map("procedure_type_id")
+  /// Org-stable Finance product SKU
+  sku              String
+  /// Optional Finance Product.id (UUID) when resolved from picker
+  financeProductId String?       @map("finance_product_id")
+  qtyPerSession    Decimal       @default(1) @map("qty_per_session") @db.Decimal(19, 4)
+  wasteFactor      Decimal       @default(0) @map("waste_factor") @db.Decimal(19, 6)
+  procedureType    ProcedureType @relation(fields: [procedureTypeId], references: [id], onDelete: Cascade)
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+
+  @@unique([procedureTypeId, sku])
+  @@index([procedureTypeId])
+  @@index([organizationId])
+  @@map("procedure_consumable_line")
+}
+
+/// Monthly duty roster: which nurse (or lab tech) sits on which procedure/device.
+/// Distinct from PractitionerSkill (capability) and CLI-36 shifts (when they work).
+model StaffDutyRoster {
+  id                  String                 @id @default(cuid())
+  organizationId      String
+  /// Calendar month in Asia/Baku, `YYYY-MM`
+  yearMonth           String                 @map("year_month")
+  staffKind           PractitionerStaffKind  @default(NURSE) @map("staff_kind")
+  status              StaffDutyRosterStatus  @default(DRAFT)
+  approvedAt          DateTime?              @map("approved_at")
+  approvedByUserId    String?                @map("approved_by_user_id")
+  copiedFromYearMonth String?                @map("copied_from_year_month")
+  note                String?
+  lines               StaffDutyLine[]
+  dayOverrides        StaffDutyDayOverride[]
+  createdAt           DateTime               @default(now()) @map("created_at")
+  updatedAt           DateTime               @updatedAt @map("updated_at")
+
+  @@unique([organizationId, yearMonth, staffKind])
+  @@index([organizationId])
+  @@map("staff_duty_roster")
+}
+
+model StaffDutyLine {
+  id              String          @id @default(cuid())
+  organizationId  String
+  rosterId        String          @map("roster_id")
+  roster          StaffDutyRoster @relation(fields: [rosterId], references: [id], onDelete: Cascade)
+  procedureTypeId String          @map("procedure_type_id")
+  procedureType   ProcedureType   @relation(fields: [procedureTypeId], references: [id], onDelete: Cascade)
+  practitionerId  String?         @map("practitioner_id")
+  practitioner    Practitioner?   @relation(fields: [practitionerId], references: [id], onDelete: SetNull)
+  /// Optional home LOCATION for this person on this procedure (massage / dual-cabin HARD).
+  homeResourceId  String?         @map("home_resource_id")
+  homeResource    Resource?       @relation("StaffDutyLineHomeResource", fields: [homeResourceId], references: [id], onDelete: SetNull)
+  /// Carry this assignment into the next month's draft
+  stable          Boolean         @default(false)
+  sortOrder       Int             @default(0) @map("sort_order")
+  note            String?
+  createdAt       DateTime        @default(now()) @map("created_at")
+
+  /// Several people may cover one procedure (one SKU, many cabins).
+  @@unique([rosterId, procedureTypeId, practitionerId])
+  @@index([practitionerId])
+  @@index([homeResourceId])
+  @@index([organizationId])
+  @@map("staff_duty_line")
+}
+
+/// Head-doctor day substitution for one procedure on one civil day (Asia/Baku).
+/// Wins over the monthly posted nurse; never invents a silent skilled-pool fallback.
+model StaffDutyDayOverride {
+  id              String          @id @default(cuid())
+  organizationId  String
+  rosterId        String          @map("roster_id")
+  roster          StaffDutyRoster @relation(fields: [rosterId], references: [id], onDelete: Cascade)
+  /// UTC midnight of the Asia/Baku civil day
+  dutyDate        DateTime        @map("duty_date")
+  procedureTypeId String          @map("procedure_type_id")
+  procedureType   ProcedureType   @relation(fields: [procedureTypeId], references: [id], onDelete: Cascade)
+  practitionerId  String          @map("practitioner_id")
+  practitioner    Practitioner    @relation(fields: [practitionerId], references: [id], onDelete: Cascade)
+  note            String?
+  createdByUserId String?         @map("created_by_user_id")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  @@unique([rosterId, dutyDate, procedureTypeId])
+  @@index([organizationId, dutyDate])
+  @@index([practitionerId])
+  @@map("staff_duty_day_override")
+}
+
+/// Clinic-local absence overlay (vacation / sick / training). Finance HR sync is later.
+model StaffAbsence {
+  id             String           @id @default(cuid())
+  organizationId String
+  practitionerId String           @map("practitioner_id")
+  practitioner   Practitioner     @relation(fields: [practitionerId], references: [id], onDelete: Cascade)
+  kind           StaffAbsenceKind
+  startsOn       DateTime         @map("starts_on")
+  endsOn         DateTime         @map("ends_on")
+  note           String?
+  createdAt      DateTime         @default(now()) @map("created_at")
+
+  @@index([practitionerId, startsOn, endsOn])
+  @@index([organizationId])
+  @@map("staff_absence")
+}
+
+/// Consecutive-day rotation (e.g. naftalan max 2 days then iod-brom; superinductive by body part)
+model ProcedureRotationRule {
+  id                 String        @id @default(cuid())
+  organizationId     String
+  code               String
+  name               String
+  memberCodes        String[]      @map("member_codes")
+  scope              RotationScope @default(GROUP)
+  maxConsecutiveDays Int           @default(1) @map("max_consecutive_days")
+  restProcedureCode  String?       @map("rest_procedure_code")
+  active             Boolean       @default(true)
+  note               String?
+  createdAt          DateTime      @default(now()) @map("created_at")
+
+  @@unique([organizationId, code])
+  @@index([active])
+  @@index([organizationId])
+}
+
+/// Day-series family (any procedure codes). Rhythm policy lives on the series.
+model ProcedureDaySeries {
+  id             String                     @id @default(cuid())
+  organizationId String
+  code           String
+  name           String
+  active         Boolean                    @default(true)
+  /// When true, a rest day of another series may take a procedure from this series.
+  fillsRestDays  Boolean                    @default(false) @map("fills_rest_days")
+  /// Mode template code (e.g. "3"); null = tenant defaultBathMode.
+  modeCode       String?                    @map("mode_code")
+  /// Per-series weekly cap for !fillsRestDays members; null = tenant weeklyNaftalanCap; 0 = off.
+  weeklyCap      Int?                       @map("weekly_cap")
+  /// Morning miss retries from lunch end before shifting the pin day.
+  afternoonPinRetry Boolean                 @default(true) @map("afternoon_pin_retry")
+  sortOrder      Int                        @default(0) @map("sort_order")
+  members        ProcedureDaySeriesMember[]
+  createdAt      DateTime                   @default(now()) @map("created_at")
+  updatedAt      DateTime                   @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@index([organizationId, active])
+  @@map("procedure_day_series")
+}
+
+model ProcedureDaySeriesMember {
+  id             String             @id @default(cuid())
+  organizationId String
+  seriesId       String             @map("series_id")
+  series         ProcedureDaySeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  procedureCode  String             @map("procedure_code")
+  shortMark      String             @map("short_mark")
+  sortOrder      Int                @default(0) @map("sort_order")
+
+  @@unique([seriesId, procedureCode])
+  @@index([organizationId, procedureCode])
+  @@map("procedure_day_series_member")
+}
+
+enum ClinicDayKind {
+  WORKING
+  SHORT
+  CLOSED
+}
+
+enum PeakDayKind {
+  WORKING
+  SHORT
+}
+
+enum PeakScope {
+  OWN_ONLY
+  EMPTY_DEFAULT
+  CLINIC_WIDE
+}
+
+/// One civil day opened, shortened, or closed on top of the production calendar.
+model ClinicDayOverride {
+  id             String         @id @default(cuid())
+  organizationId String
+  dayYmd         String         @map("day_ymd")
+  /// Legacy flag kept in sync with dayKind === CLOSED.
+  closed         Boolean
+  dayKind        ClinicDayKind  @default(WORKING) @map("day_kind")
+  startHour      Int?           @map("start_hour")
+  endHour        Int?           @map("end_hour")
+  note           String?
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  @@unique([organizationId, dayYmd])
+  @@index([organizationId])
+  @@map("clinic_day_override")
+}
+
+/// Dated peak rule. Does not reseat; does not close or shorten a day.
+model ClinicPeakRule {
+  id             String      @id @default(cuid())
+  organizationId String
+  fromYmd        String      @map("from_ymd")
+  toYmd          String      @map("to_ymd")
+  dayKind        PeakDayKind @map("day_kind")
+  scope          PeakScope
+  startHour      Int?        @map("start_hour")
+  endHour        Int?        @map("end_hour")
+  note           String?
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @updatedAt @map("updated_at")
+
+  @@index([organizationId, fromYmd, toYmd])
+  @@index([organizationId, dayKind])
+  @@map("clinic_peak_rule")
+}
+
+enum LabBlankKind {
+  TABLE
+  NARRATIVE
+}
+
+/// Word (or later narrative) blank. Row labels map to analyte codes. The file is not hardcoded to one clinic.
+model LabBlankProfile {
+  id             String        @id @default(cuid())
+  organizationId String
+  name           String
+  kind           LabBlankKind  @default(TABLE)
+  serviceCode    String?       @map("service_code")
+  active         Boolean       @default(true)
+  rows           LabBlankRow[]
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  @@unique([organizationId, name])
+  @@index([organizationId, active])
+  @@map("lab_blank_profile")
+}
+
+model LabBlankRow {
+  id             String           @id @default(cuid())
+  organizationId String
+  profileId      String           @map("profile_id")
+  profile        LabBlankProfile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  sourceLabel    String           @map("source_label")
+  analyteCode    String           @map("analyte_code")
+  sortOrder      Int              @default(0) @map("sort_order")
+
+  @@unique([profileId, sourceLabel])
+  @@index([organizationId])
+  @@map("lab_blank_row")
+}
+
+/// Shared analyte card. Several panel rows may point at one card so TSH is not defined twice.
+model AnalyteCard {
+  id             String              @id @default(cuid())
+  organizationId String
+  code           String
+  labelEn        String              @map("label_en")
+  labelRu        String              @map("label_ru")
+  labelAz        String              @map("label_az")
+  unit           String?
+  valueType      AnalyteValueType    @default(NUMERIC) @map("value_type")
+  refMin         String?             @map("ref_min")
+  refMax         String?             @map("ref_max")
+  analytes       DiagnosticAnalyte[]
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+  @@map("analyte_card")
+}
+
+/// Quota-preserving substitute when original is contraindicated
+model ProcedureSubstitutionRule {
+  id             String   @id @default(cuid())
+  organizationId String
+  originalCode   String   @map("original_code")
+  substituteCode String   @map("substitute_code")
+  active         Boolean  @default(true)
+  note           String?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([originalCode])
+  @@index([substituteCode])
+  @@index([active])
+  @@index([organizationId])
+}
+
+model ProcedureTypeRequirement {
+  id              String                   @id @default(cuid())
+  organizationId  String
+  procedureTypeId String                   @map("procedure_type_id")
+  role            ProcedureRequirementRole
+  resourceKind    ResourceKind?            @map("resource_kind")
+  resourceCode    String?                  @map("resource_code")
+  quantity        Int                      @default(1)
+  staffMode       ProcedureStaffMode       @default(HARD) @map("staff_mode")
+  required        Boolean                  @default(true)
+  procedureType   ProcedureType            @relation(fields: [procedureTypeId], references: [id], onDelete: Cascade)
+  createdAt       DateTime                 @default(now()) @map("created_at")
+
+  @@index([procedureTypeId])
+  @@index([organizationId])
+  @@map("procedure_type_requirement")
+}
+
+model ProcedureRule {
+  id             String            @id @default(cuid())
+  organizationId String
+  beforeCode     String
+  afterCode      String
+  kind           ProcedureRuleKind @default(SEQUENCE_GAP)
+  minGapMinutes  Int               @default(0)
+  /// ClinicLookup BODY_PART code
+  bodyPart       String?
+
+  @@index([beforeCode])
+  @@index([afterCode])
+  @@index([organizationId])
+}
+
+model PatientContraindication {
+  id             String           @id @default(cuid())
+  organizationId String
+  patientRefId   String
+  /// Care-course scope (CLI-55). Null only for pre-migration orphans / patients with no episode.
+  episodeId      String?          @map("episode_id")
+  /// ClinicLookup BODY_PART code
+  bodyPart       String
+  note           String?
+  patientRef     PatientRef       @relation(fields: [patientRefId], references: [id], onDelete: Cascade)
+  episode        ClinicalEpisode? @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  createdAt      DateTime         @default(now())
+
+  @@index([patientRefId])
+  @@index([episodeId])
+  @@index([organizationId])
+}
+
+/// Commercial department. One card per distinct imported label (AZ and RU strings stay separate).
+model ServiceDepartment {
+  id             String                @id @default(cuid())
+  organizationId String
+  code           String
+  nameAz         String?               @map("name_az")
+  nameRu         String?               @map("name_ru")
+  nameEn         String?               @map("name_en")
+  /// Default hotel revenue article for a new catalog row in this department.
+  hotelRevenueCode String?             @map("hotel_revenue_code")
+  active         Boolean               @default(true)
+  createdAt      DateTime              @default(now()) @map("created_at")
+  updatedAt      DateTime              @updatedAt @map("updated_at")
+  catalogRows         ServiceCatalogCache[]
+  inpatientAdmissions InpatientAdmission[]
+  movementsFrom       InpatientMovement[]      @relation("MovementFromDept")
+  movementsTo         InpatientMovement[]      @relation("MovementToDept")
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+  @@map("service_department")
+}
+
+enum ServiceCatalogKind {
+  PROCEDURE
+  DIAGNOSTIC
+  LAB
+  VISIT
+  OTHER
+}
+
+model ServiceCatalogCache {
+  id              String             @id @default(cuid())
+  organizationId  String
+  code            String
+  description     String
+  /// Locale-specific commercial names (Finance sync / Nafta import). UI picks via localizedCatalogDescription.
+  descriptionAz   String?            @map("description_az")
+  descriptionRu   String?            @map("description_ru")
+  descriptionEn   String?            @map("description_en")
+  /// Payable catalog price. Older Nafta rows stored this in listAmount and left amount at 0.
+  amount          Decimal            @db.Decimal(12, 2)
+  /// Same price as amount. Kept so rows imported before the single-price change still resolve.
+  listAmount      Decimal?           @map("list_amount") @db.Decimal(12, 2)
+  /// Unused for charging. In-quota is 0 from the guest quota, not from this flag.
+  packageIncluded Boolean            @default(false) @map("package_included")
+  /// Legacy label kept in sync with the department card (import and filters).
+  department      String?
+  /// ServiceDepartment.code. Empty means the assign modal groups the row as Other.
+  departmentCode  String?            @map("department_code")
+  departmentRef   ServiceDepartment? @relation(fields: [organizationId, departmentCode], references: [organizationId, code], onDelete: SetNull, onUpdate: Cascade)
+  kind            ServiceCatalogKind @default(OTHER)
+  /// Hotel or own revenue key for analytics. Package lines stay amount 0.
+  hotelRevenueCode String?           @map("hotel_revenue_code")
+  syncedAt        DateTime           @default(now())
+  prices          ServiceCatalogPrice[]
+
+  @@unique([organizationId, code])
+  @@index([kind])
+  @@index([organizationId])
+  @@index([organizationId, departmentCode])
+}
+
+/// Append-only retail / commercial price. Current row on ServiceCatalogCache is the latest.
+model ServiceCatalogPrice {
+  id             String              @id @default(cuid())
+  organizationId String
+  catalogId      String              @map("catalog_id")
+  catalog        ServiceCatalogCache @relation(fields: [catalogId], references: [id], onDelete: Cascade)
+  code           String
+  amount         Decimal             @db.Decimal(12, 2)
+  listAmount     Decimal?            @map("list_amount") @db.Decimal(12, 2)
+  effectiveFrom  DateTime            @map("effective_from")
+  createdAt      DateTime            @default(now()) @map("created_at")
+
+  @@index([organizationId, code, effectiveFrom])
+  @@index([catalogId, effectiveFrom])
+  @@map("service_catalog_price")
+}
+
+model VisitDiscountAudit {
+  id             String   @id @default(cuid())
+  organizationId String
+  visitId        String
+  percent        Decimal  @db.Decimal(5, 2)
+  approvedBy     String
+  reason         String
+  visit          Visit    @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+
+  @@index([visitId])
+  @@index([organizationId])
+}
+
+model ProgramTemplate {
+  id             String                       @id @default(cuid())
+  organizationId String
+  /**
+   * Stable product code (PKG-STANDART). Versions share the same code.
+   */
+  code           String
+  name           String
+  durationDays   Int
+  /**
+   * Wave B — PDF stay window; instantiate refuses below min, clamps to max.
+   */
+  minNights      Int?
+  maxNights      Int?
+  /**
+   * FIXED = PDF knot grid (quotaFor). DAILY_RATE = counted nights × quotaPerNight.
+   */
+  quotaMode      String                       @default("FIXED") @map("quota_mode")
+  /**
+   * DAILY_RATE only: Sunday nights in Asia/Baku count toward the multiplier.
+   */
+  countSunday    Boolean                      @default(false) @map("count_sunday")
+  /**
+   * Monotonic version per code; new composition save bumps.
+   */
+  version        Int                          @default(1)
+  /**
+   * Only one current row per code — used for new check-ins.
+   */
+  isCurrent      Boolean                      @default(true) @map("is_current")
+  /**
+   * Sales window (product level, admin-editable, never bumps version).
+   * `effectiveTo` null = open-ended; delete of a pinned package closes it instead of erasing.
+   * Distinct from `retiredAt`, which is the technical version-supersession stamp.
+   */
+  effectiveFrom  DateTime?                    @map("effective_from") @db.Date
+  effectiveTo    DateTime?                    @map("effective_to") @db.Date
+  retiredAt      DateTime?                    @map("retired_at")
+  /**
+   * Previous version id when this row was created by a composition bump.
+   */
+  supersedesId   String?                      @map("supersedes_id")
+  procedures     ProgramTemplateProcedure[]
+  quotaKnots     ProgramTemplateQuotaKnot[]
+  blockMembers   ProgramTemplateBlockMember[]
+  instances      ProgramInstance[]
+
+  @@unique([organizationId, code, version])
+  @@index([organizationId])
+  @@index([organizationId, code, isCurrent])
+}
+
+/**
+ * Explicit SKUs that may burn a package entitlement block (PHYSIO_POOL, custom, …).
+ */
+model ProgramTemplateBlockMember {
+  id             String          @id @default(cuid())
+  organizationId String
+  templateId     String          @map("template_id")
+  /**
+   * Matches ProgramTemplateProcedure.procedureCode / ProgramProcedureBalance.procedureCode.
+   */
+  blockCode      String          @map("block_code")
+  procedureCode  String          @map("procedure_code")
+  template       ProgramTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@unique([templateId, blockCode, procedureCode])
+  @@index([templateId, blockCode])
+  @@index([organizationId])
+  @@map("program_template_block_member")
+}
+
+model ProgramTemplateQuotaKnot {
+  id             String          @id @default(cuid())
+  organizationId String
+  templateId     String
+  nights         Int
+  procedureCode  String
+  qty            Int
+  template       ProgramTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@unique([templateId, nights, procedureCode])
+  @@index([templateId])
+  @@index([organizationId])
+}
+
+model ProgramTemplateProcedure {
+  id             String          @id @default(cuid())
+  organizationId String
+  templateId     String
+  procedureCode  String
+  procedureName  String
+  /**
+   * Legacy flat qty — Wave B live SoT is ProgramTemplateQuotaKnot.
+   */
+  quotaTotal     Int
+  minGapMinutes  Int?
+  avoidAfterHour Int?
+  /**
+   * Admin UI block kind: PHYSIO | BATH | PARAFFIN | LAB | EXAM | CUSTOM
+   */
+  kind           String?
+  sortOrder      Int             @default(0) @map("sort_order")
+  /**
+   * AUTO_ON_OPEN | AUTO_DAY1 | ON_INDICATION | MANUAL
+   */
+  assignMode     String          @default("MANUAL") @map("assign_mode")
+  /**
+   * CHECKIN | DOCTOR | CLINICAL. Empty on manual blocks (baths, treatment).
+   */
+  autoStep       String?         @map("auto_step")
+  /** False = paid auto block. Auto does not mean included. */
+  includedInPackage Boolean       @default(true) @map("included_in_package")
+  /**
+   * PROCEDURE_ORDER | LAB_ORDER | VISIT
+   */
+  fulfillment    String          @default("PROCEDURE_ORDER")
+  /// When true, fulfillment is the route. When false, LAB/EXAM kind still overrides a procedure default.
+  fulfillmentExplicit Boolean       @default(false) @map("fulfillment_explicit")
+  /**
+   * PER_NIGHTS | PER_STAY — used when template quotaMode is FIXED (knot path).
+   */
+  quotaBasis     String          @default("PER_NIGHTS") @map("quota_basis")
+  requiresDoctor Boolean         @default(false) @map("requires_doctor")
+  /**
+   * When template quotaMode is DAILY_RATE: DAILY_RATE | WEEKLY | PER_STAY.
+   * Null on FIXED templates.
+   */
+  blockQuotaMode String?         @map("block_quota_mode")
+  /** Distinct in-package SKUs per Asia/Baku day for this block. Null = family default. */
+  dailyDistinctCap Int?          @map("daily_distinct_cap")
+  /**
+   * Block DAILY_RATE: fractional units per counted stay night (ceil product).
+   * Null when not used.
+   */
+  quotaPerNight  Decimal?        @map("quota_per_night") @db.Decimal(8, 4)
+  /**
+   * Block WEEKLY: units per floor(stayNights/7) week. Null when not used.
+   */
+  quotaPerWeek   Int?            @map("quota_per_week")
+  /**
+   * DAILY_RATE block: max units of this block that may burn on one Asia/Baku day.
+   * Does not change stay total.
+   */
+  dailyUseCap    Int?            @map("daily_use_cap")
+  /** Doctor assign list. Independent of kind: any block may be shown. */
+  showInProcedures Boolean       @default(false) @map("show_in_procedures")
+  /** Package-assign Əvəz et. Off hides the button; the target list stays the procedure catalog. */
+  allowReplace     Boolean       @default(false) @map("allow_replace")
+  /** Order in the procedure assign list among blocks with the checkbox on. */
+  procedureOrder   Int           @default(0) @map("procedure_order")
+  template       ProgramTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@index([templateId])
+  @@index([organizationId])
+}
+
+model ProgramInstance {
+  id                  String                    @id @default(cuid())
+  organizationId      String
+  /**
+   * Pinned template version — night recalc must not re-point to latest.
+   */
+  templateId          String
+  episodeId           String                    @unique
+  reservationId       String?
+  programCode         String
+  startsOn            DateTime
+  endsOn              DateTime
+  /**
+   * Frozen entitlement at instantiate / package-code change:
+   * { version, procedures, knots, members: { blockCode, procedureCode }[] }
+   */
+  entitlementSnapshot Json?                     @map("entitlement_snapshot")
+  /**
+   * PENDING | APPLIED | PARTIAL | PENDING_DOCTOR
+   */
+  autoApplyState      String                    @default("PENDING") @map("auto_apply_state")
+  autoApplyAt         DateTime?                 @map("auto_apply_at")
+  autoApplyNote       String?                   @map("auto_apply_note")
+  template            ProgramTemplate           @relation(fields: [templateId], references: [id])
+  episode             ClinicalEpisode           @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  procedureLines      ProgramProcedureBalance[]
+  quotaTransfers      ProgramQuotaTransfer[]
+
+  @@unique([organizationId, episodeId])
+  @@index([reservationId])
+  @@index([organizationId])
+}
+
+model ProgramProcedureBalance {
+  id             String          @id @default(cuid())
+  organizationId String
+  instanceId     String
+  procedureCode  String
+  quotaTotal     Int
+  quotaUsed      Int             @default(0)
+  instance       ProgramInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+
+  @@unique([instanceId, procedureCode])
+  @@index([organizationId])
+}
+
+model ProgramQuotaTransfer {
+  id             String          @id @default(cuid())
+  organizationId String
+  instanceId     String
+  episodeId      String
+  fromCode       String          @map("from_code")
+  toQuotaCode    String          @map("to_quota_code")
+  qty            Int
+  reason         String
+  createdAt      DateTime        @default(now()) @map("created_at")
+  instance       ProgramInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+
+  @@index([instanceId])
+  @@index([episodeId])
+  @@index([organizationId])
+  @@map("program_quota_transfer")
+}
+
+model ProcedureOrder {
+  id                         String                   @id @default(cuid())
+  organizationId             String
+  visitId                    String?
+  patientRefId               String
+  /// Optional link to sanatorium care course (Pattern B / orphans may stay null).
+  clinicalEpisodeId          String?                  @map("clinical_episode_id")
+  procedureTypeId            String?
+  procedureCode              String
+  procedureName              String
+  scheduledAt                DateTime
+  endsAt                     DateTime?
+  /// Factual cabin window after check-in. Plan clock stays on scheduledAt/endsAt.
+  actualStartsAt             DateTime?                @map("actual_starts_at")
+  actualEndsAt               DateTime?                @map("actual_ends_at")
+  /// FIXED timed cabin vs OPEN day-bucket (copied from ProcedureType.openAttendance).
+  schedulingMode             ProcedureSchedulingMode  @default(FIXED) @map("scheduling_mode")
+  sequenceIndex              Int?
+  /// ClinicLookup BODY_PART code — derived from sites[] (first unique coarse; FULL_BODY wins)
+  bodyPart                   String?
+  /// TURN = növbəli (same slot, sites in turn). TOGETHER = simultaneous. Null when <2 sites.
+  siteApplyMode              ProcedureSiteApplyMode?  @map("site_apply_mode")
+  status                     ProcedureOrderStatus     @default(SCHEDULED)
+  /// 5-char access code (Crockford-like, case-insensitive) assigned when the order becomes SCHEDULED.
+  accessCode                 String?                  @map("access_code")
+  amountNet                  Decimal                  @default(0) @db.Decimal(12, 2)
+  /// Wave D: true when COMPLETED extra (over-quota / not-in-package / 4th same-day) — doctor bonus.
+  bonusEligible              Boolean                  @default(false) @map("bonus_eligible")
+  /// Therapist instruction / clinical note for print schedule
+  note                       String?                  @db.Text
+  /// Type-gated physio values (program, substance, work-kind, …). W3.
+  physioFields               Json?                    @map("physio_fields")
+  /// CLI-57 package modal: groups sessions created in one Save batch.
+  assignBatchId              String?                  @map("assign_batch_id")
+  /// CLI-57: true = burns package quota; false = paid extra / over-quota folio.
+  inPackage                  Boolean                  @default(false) @map("in_package")
+  /// CLI-57: package balance line burned (PHYSIO_POOL / PARAFFIN_POOL / same as procedureCode).
+  packageQuotaCode           String?                  @map("package_quota_code")
+  /// Clinic reception confirmed guest payment receipt before Pay (walk-in / extras).
+  paymentReceiptRef          String?                  @map("payment_receipt_ref")
+  /// When reception Pay or hotel confirmation stamped this extra as paid.
+  paidAt                     DateTime?                @map("paid_at")
+  /// Clinic user who punched the cheque. Null when the hotel confirmed without a clinic user.
+  paidByUserId               String?                  @map("paid_by_user_id")
+  quantity                   Int                      @default(1)
+  patientOrigin              PatientOrigin            @default(WALK_IN)
+  reservationId              String?
+  resourceId                 String?
+  /// Reception moved/assigned outside auto-planner
+  manuallyAdjusted           Boolean                  @default(false) @map("manually_adjusted")
+  /// Doctor confirmed PROPOSED → place on resources
+  confirmedAt                DateTime?                @map("confirmed_at")
+  confirmedByUserId          String?                  @map("confirmed_by_user_id")
+  /// Practitioner who prescribed/confirmed the procedure (doctor attribution for reports/bonuses).
+  prescribedByPractitionerId String?                  @map("prescribed_by_practitioner_id")
+  /// Guest asked for this masseur. Null = any free skilled person.
+  preferredPractitionerId    String?                  @map("preferred_practitioner_id")
+  checkedInAt                DateTime?                @map("checked_in_at")
+  checkedInByUserId          String?                  @map("checked_in_by_user_id")
+  checkInChannel             ProcedureCheckInChannel? @map("check_in_channel")
+  checkInOverrideReason      String?                  @map("check_in_override_reason")
+  completedAt                DateTime?                @map("completed_at")
+  completedByUserId          String?                  @map("completed_by_user_id")
+  /// Cutover import: historical COMPLETED rows skip folio posting and nurse bonus.
+  importedHistorical         Boolean                  @default(false) @map("imported_historical")
+  /// Dual-run extra ticket issued (3 copies). Charge is EW SPA, not COMPLETED.
+  extraTicketIssuedAt        DateTime?                @map("extra_ticket_issued_at")
+  extraTicketId              String?                  @map("extra_ticket_id")
+  noShowAt                   DateTime?                @map("no_show_at")
+  noShowByUserId             String?                  @map("no_show_by_user_id")
+  cancelledAt                DateTime?                @map("cancelled_at")
+  cancelledByUserId          String?                  @map("cancelled_by_user_id")
+  cancelReason               String?                  @map("cancel_reason")
+  visit                      Visit?                   @relation(fields: [visitId], references: [id])
+  patientRef                 PatientRef               @relation(fields: [patientRefId], references: [id])
+  clinicalEpisode            ClinicalEpisode?         @relation(fields: [clinicalEpisodeId], references: [id])
+  procedureType              ProcedureType?           @relation(fields: [procedureTypeId], references: [id])
+  prescribedByPractitioner   Practitioner?            @relation("ProcedureOrder_prescribedByPractitioner", fields: [prescribedByPractitionerId], references: [id])
+  preferredPractitioner      Practitioner?            @relation("ProcedureOrder_preferredPractitioner", fields: [preferredPractitionerId], references: [id])
+  resource                   Resource?                @relation(fields: [resourceId], references: [id])
+  resourceBooking            ResourceBooking?
+  allocations                ProcedureAllocation[]
+  sites                      ProcedureOrderSite[]
+  createdAt                  DateTime                 @default(now())
+
+  @@unique([organizationId, accessCode])
+  @@index([scheduledAt, status])
+  @@index([actualStartsAt])
+  @@index([patientRefId])
+  @@index([clinicalEpisodeId])
+  @@index([resourceId, scheduledAt])
+  @@index([status, scheduledAt])
+  @@index([prescribedByPractitionerId, scheduledAt])
+  @@index([preferredPractitionerId])
+  @@index([organizationId])
+  @@index([extraTicketId])
+  @@index([assignBatchId])
+  @@index([inPackage])
+  @@index([packageQuotaCode])
+}
+
+model ProcedureAllocation {
+  id               String                   @id @default(cuid())
+  organizationId   String
+  procedureOrderId String                   @map("procedure_order_id")
+  role             ProcedureRequirementRole
+  resourceId       String?                  @map("resource_id")
+  practitionerId   String?                  @map("practitioner_id")
+  startsAt         DateTime                 @map("starts_at")
+  endsAt           DateTime                 @map("ends_at")
+  procedureOrder   ProcedureOrder           @relation(fields: [procedureOrderId], references: [id], onDelete: Cascade)
+  resource         Resource?                @relation(fields: [resourceId], references: [id])
+  practitioner     Practitioner?            @relation(fields: [practitionerId], references: [id])
+
+  @@index([procedureOrderId])
+  @@index([resourceId, startsAt, endsAt])
+  @@index([practitionerId, startsAt, endsAt])
+  @@index([organizationId])
+  @@map("procedure_allocation")
+}
+
+enum ProcedureSiteApplyMode {
+  TOGETHER
+  TURN
+}
+
+enum ProcedureSiteLaterality {
+  LEFT
+  RIGHT
+  BOTH
+}
+
+/// Ordered S chips on a procedure order. Laterality only when the site catalog allows it.
+model ProcedureOrderSite {
+  id               String                   @id @default(cuid())
+  organizationId   String
+  procedureOrderId String                   @map("procedure_order_id")
+  siteId           String                   @map("site_id")
+  sortOrder        Int                      @default(0) @map("sort_order")
+  laterality       ProcedureSiteLaterality?
+  procedureOrder   ProcedureOrder           @relation(fields: [procedureOrderId], references: [id], onDelete: Cascade)
+  site             PhysioSite               @relation(fields: [siteId], references: [id], onDelete: Restrict)
+
+  @@unique([procedureOrderId, siteId])
+  @@index([procedureOrderId, sortOrder])
+  @@index([organizationId])
+  @@map("procedure_order_site")
+}
+
+enum PhysioNahiyeQueueStatus {
+  OPEN
+  RESOLVED
+  NOT_ANATOMY
+}
+
+/// SatAdmin synonym queue for unmatched / partial WO nahiye (CLI-49 W4).
+model PhysioNahiyeQueue {
+  id                  String                  @id @default(cuid())
+  organizationId      String
+  normalizedText      String                  @map("normalized_text")
+  sampleRaw           String                  @map("sample_raw") @db.Text
+  residue             String                  @db.Text
+  bucket              String
+  sampleProcedureName String?                 @map("sample_procedure_name")
+  hitCount            Int                     @default(1) @map("hit_count")
+  status              PhysioNahiyeQueueStatus @default(OPEN)
+  suggestedSiteCode   String?                 @map("suggested_site_code")
+  lastOrderId         String?                 @map("last_order_id")
+  createdAt           DateTime                @default(now()) @map("created_at")
+  updatedAt           DateTime                @updatedAt @map("updated_at")
+
+  @@unique([organizationId, normalizedText])
+  @@index([organizationId, status, hitCount])
+  @@map("physio_nahiye_queue")
+}
+
+enum InpatientAdmissionStatus {
+  REGISTERED
+  ADMITTED
+  DISCHARGED
+  REFUSED
+}
+
+enum InpatientAdmissionKind {
+  PLANNED
+  EMERGENCY
+}
+
+enum InpatientAdmissionSource {
+  SELF
+  REFERRAL
+  AMBULANCE
+  TRANSFER
+  ITS_REFERRAL
+}
+
+enum InpatientAdmissionOutcome {
+  RECOVERED
+  IMPROVED
+  UNCHANGED
+  WORSENED
+  TRANSFERRED
+  DIED
+  SELF_DISCHARGE
+}
+
+enum BedStatus {
+  AVAILABLE
+  OCCUPIED
+  CLEANING
+  BLOCKED
+}
+
+enum VitalSignKind {
+  TEMP
+  BP_SYS
+  BP_DIA
+  PULSE
+  RESP
+  SPO2
+  WEIGHT
+  HEIGHT
+  PAIN
+  GLUCOSE
+}
+
+enum RiskAssessmentScale {
+  MORSE
+  WATERLOW
+  NEWS2
+  VAS
+}
+
+enum InpatientOrderKind {
+  MEDICATION
+  PROCEDURE
+  REGIMEN
+  DIET
+  NURSING
+}
+
+enum InpatientMedicationRoute {
+  PO
+  IV
+  IM
+  SC
+  TOP
+  INH
+  SL
+  PR
+  OTHER
+}
+
+enum InpatientOrderStatus {
+  ACTIVE
+  STOPPED
+  COMPLETED
+}
+
+enum OrderAdministrationStatus {
+  DUE
+  GIVEN
+  MISSED
+  REFUSED
+  HELD
+}
+
+model InpatientAdmission {
+  id                       String                    @id @default(cuid())
+  organizationId             String
+  patientRefId             String                    @map("patient_ref_id")
+  status                   InpatientAdmissionStatus  @default(ADMITTED)
+  admissionKind            InpatientAdmissionKind    @default(PLANNED) @map("admission_kind")
+  source                   InpatientAdmissionSource  @default(SELF)
+  referralRef              String?                   @map("referral_ref")
+  departmentId             String?                   @map("department_id")
+  attendingPractitionerId  String?                   @map("attending_practitioner_id")
+  admissionNoteId          String?                   @map("admission_note_id")
+  refusalReason            String?                   @map("refusal_reason") @db.Text
+  outcome                  InpatientAdmissionOutcome?
+  caseNumber               String?                   @map("case_number")
+  registeredAt             DateTime?                 @map("registered_at")
+  admittedAt               DateTime                  @default(now()) @map("admitted_at")
+  dischargedAt             DateTime?                 @map("discharged_at")
+  patient                  PatientRef                @relation(fields: [patientRefId], references: [id])
+  department               ServiceDepartment?        @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  attendingPractitioner    Practitioner?             @relation("InpatientAttending", fields: [attendingPractitionerId], references: [id], onDelete: SetNull)
+  assignments              BedAssignment[]
+  dailyCharges             InpatientDailyCharge[]
+  diagnoses                AdmissionDiagnosis[]
+  movements                InpatientMovement[]
+  vitals                   VitalSign[]
+  riskAssessments          RiskAssessment[]
+  orders                   InpatientOrder[]
+  clinicalNotes            ClinicalNote[]
+  dietAssignments          DietAssignment[]
+
+  @@unique([organizationId, caseNumber])
+  @@index([patientRefId, status])
+  @@index([organizationId, status])
+  @@index([attendingPractitionerId])
+  @@index([departmentId])
+}
+
+model InpatientMovement {
+  id                 String             @id @default(cuid())
+  organizationId     String
+  admissionId        String             @map("admission_id")
+  fromBedId          String?            @map("from_bed_id")
+  toBedId            String?            @map("to_bed_id")
+  fromDepartmentId   String?            @map("from_department_id")
+  toDepartmentId     String?            @map("to_department_id")
+  reason             String?            @db.Text
+  byUserId           String?            @map("by_user_id")
+  movedAt            DateTime           @default(now()) @map("moved_at")
+  admission          InpatientAdmission @relation(fields: [admissionId], references: [id], onDelete: Cascade)
+  fromBed            Bed?               @relation("MovementFromBed", fields: [fromBedId], references: [id], onDelete: SetNull)
+  toBed              Bed?               @relation("MovementToBed", fields: [toBedId], references: [id], onDelete: SetNull)
+  fromDepartment     ServiceDepartment? @relation("MovementFromDept", fields: [fromDepartmentId], references: [id], onDelete: SetNull)
+  toDepartment       ServiceDepartment? @relation("MovementToDept", fields: [toDepartmentId], references: [id], onDelete: SetNull)
+
+  @@index([admissionId, movedAt])
+  @@index([organizationId])
+  @@map("inpatient_movement")
+}
+
+model VitalSign {
+  id             String            @id @default(cuid())
+  organizationId String
+  patientRefId   String            @map("patient_ref_id")
+  admissionId    String?           @map("admission_id")
+  visitId        String?           @map("visit_id")
+  clinicalEpisodeId String?        @map("clinical_episode_id")
+  kind           VitalSignKind
+  value          Decimal           @db.Decimal(12, 3)
+  unit           String
+  measuredAt     DateTime          @map("measured_at")
+  byUserId       String?           @map("by_user_id")
+  patient        PatientRef        @relation(fields: [patientRefId], references: [id], onDelete: Cascade)
+  admission      InpatientAdmission? @relation(fields: [admissionId], references: [id], onDelete: SetNull)
+  visit          Visit?            @relation(fields: [visitId], references: [id], onDelete: SetNull)
+  episode        ClinicalEpisode?  @relation(fields: [clinicalEpisodeId], references: [id], onDelete: SetNull)
+
+  @@index([admissionId, measuredAt])
+  @@index([patientRefId, kind, measuredAt])
+  @@index([organizationId])
+  @@map("vital_sign")
+}
+
+model RiskAssessment {
+  id             String              @id @default(cuid())
+  organizationId String
+  admissionId    String              @map("admission_id")
+  scale          RiskAssessmentScale
+  score          Int
+  answersJson    String              @map("answers_json") @db.Text
+  assessedAt     DateTime            @default(now()) @map("assessed_at")
+  byUserId       String?             @map("by_user_id")
+  admission      InpatientAdmission  @relation(fields: [admissionId], references: [id], onDelete: Cascade)
+
+  @@index([admissionId, assessedAt])
+  @@index([organizationId])
+  @@map("risk_assessment")
+}
+
+model MedicationCatalog {
+  id             String           @id @default(cuid())
+  organizationId String
+  code           String
+  innName        String           @map("inn_name")
+  tradeName      String?          @map("trade_name")
+  form           String?
+  strength       String?
+  unit           String?
+  atcCode        String?          @map("atc_code")
+  financeSku     String?          @map("finance_sku")
+  active         Boolean          @default(true)
+  createdAt      DateTime         @default(now()) @map("created_at")
+  orders         InpatientOrder[]
+  prescriptionLines PrescriptionLine[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId, active])
+  @@map("medication_catalog")
+}
+
+model InpatientOrder {
+  id                     String                  @id @default(cuid())
+  organizationId         String
+  admissionId            String                  @map("admission_id")
+  kind                   InpatientOrderKind
+  medicationId           String?                 @map("medication_id")
+  procedureTypeId        String?                 @map("procedure_type_id")
+  dose                   String?
+  doseUnit               String?                 @map("dose_unit")
+  route                  InpatientMedicationRoute?
+  frequency              String?
+  startAt                DateTime                @map("start_at")
+  endAt                  DateTime?               @map("end_at")
+  prn                    Boolean                 @default(false)
+  status                 InpatientOrderStatus    @default(ACTIVE)
+  orderedByPractitionerId String?                @map("ordered_by_practitioner_id")
+  createdAt              DateTime                @default(now()) @map("created_at")
+  admission              InpatientAdmission      @relation(fields: [admissionId], references: [id], onDelete: Cascade)
+  medication             MedicationCatalog?      @relation(fields: [medicationId], references: [id], onDelete: SetNull)
+  procedureType          ProcedureType?          @relation(fields: [procedureTypeId], references: [id], onDelete: SetNull)
+  orderedByPractitioner  Practitioner?           @relation("InpatientOrderAuthor", fields: [orderedByPractitionerId], references: [id], onDelete: SetNull)
+  administrations        OrderAdministration[]
+
+  @@index([admissionId, status])
+  @@index([organizationId])
+  @@map("inpatient_order")
+}
+
+model OrderAdministration {
+  id             String                     @id @default(cuid())
+  organizationId String
+  orderId        String                     @map("order_id")
+  scheduledAt    DateTime                   @map("scheduled_at")
+  status         OrderAdministrationStatus  @default(DUE)
+  givenAt        DateTime?                  @map("given_at")
+  givenByUserId  String?                    @map("given_by_user_id")
+  note           String?                    @db.Text
+  order          InpatientOrder             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, scheduledAt])
+  @@index([scheduledAt, status])
+  @@index([organizationId])
+  @@map("order_administration")
+}
+
+model InpatientDailyCharge {
+  id             String             @id @default(cuid())
+  organizationId String
+  admissionId    String             @map("admission_id")
+  chargeDate     DateTime           @map("charge_date") @db.Date
+  emittedAt      DateTime           @default(now()) @map("emitted_at")
+  admission      InpatientAdmission @relation(fields: [admissionId], references: [id], onDelete: Cascade)
+
+  @@unique([admissionId, chargeDate])
+  @@index([organizationId])
+  @@map("inpatient_daily_charges")
+}
+
+model Ward {
+  id              String   @id @default(cuid())
+  organizationId  String
+  code            String
+  name            String
+  dailyChargeCode String?  @map("daily_charge_code")
+  beds            Bed[]
+  createdAt       DateTime @default(now())
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model Bed {
+  id             String          @id @default(cuid())
+  organizationId String
+  wardId         String
+  code           String
+  status         BedStatus       @default(AVAILABLE)
+  ward           Ward            @relation(fields: [wardId], references: [id], onDelete: Cascade)
+  assignments    BedAssignment[]
+  movementsFrom  InpatientMovement[] @relation("MovementFromBed")
+  movementsTo    InpatientMovement[] @relation("MovementToBed")
+
+  @@unique([wardId, code])
+  @@index([organizationId])
+}
+
+model BedAssignment {
+  id             String              @id @default(cuid())
+  organizationId String
+  bedId          String
+  patientRefId   String              @map("patient_ref_id")
+  admissionId    String?             @map("admission_id")
+  admittedAt     DateTime            @default(now()) @map("admitted_at")
+  dischargedAt   DateTime?           @map("discharged_at")
+  bed            Bed                 @relation(fields: [bedId], references: [id], onDelete: Cascade)
+  patient        PatientRef          @relation(fields: [patientRefId], references: [id])
+  admission      InpatientAdmission? @relation(fields: [admissionId], references: [id])
+
+  @@index([bedId, dischargedAt])
+  @@index([admissionId])
+  @@index([organizationId])
+}
+
+model CpoeEntry {
+  id             String   @id @default(cuid())
+  organizationId String
+  visitId        String
+  templateId     String?
+  payloadJson    String
+  visit          Visit    @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+
+  @@index([visitId])
+  @@index([organizationId])
+}
+
+model ClinicalNoteTemplate {
+  id             String          @id @default(cuid())
+  organizationId String
+  code           String
+  titleJson      String          @map("title_json") @db.Text
+  specialty      String?
+  sectionsJson   String          @map("sections_json") @db.Text
+  isActive       Boolean         @default(true) @map("is_active")
+  version        Int             @default(1)
+  notes          ClinicalNote[]
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@index([organizationId, isActive])
+}
+
+model ClinicalNote {
+  id                     String               @id @default(cuid())
+  organizationId         String
+  visitId                String?              @map("visit_id")
+  clinicalEpisodeId      String?              @map("clinical_episode_id")
+  admissionId            String?              @map("admission_id")
+  patientRefId           String               @map("patient_ref_id")
+  authorPractitionerId   String               @map("author_practitioner_id")
+  templateId             String               @map("template_id")
+  templateVersion        Int                  @map("template_version")
+  kind                   ClinicalNoteKind
+  payloadJson            String               @map("payload_json") @db.Text
+  status                 ClinicalNoteStatus   @default(DRAFT)
+  signedAt               DateTime?            @map("signed_at")
+  signedByUserId         String?              @map("signed_by_user_id")
+  amendsNoteId           String?              @map("amends_note_id")
+  visit                  Visit?               @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  clinicalEpisode        ClinicalEpisode?     @relation(fields: [clinicalEpisodeId], references: [id], onDelete: SetNull)
+  admission              InpatientAdmission?  @relation(fields: [admissionId], references: [id], onDelete: SetNull)
+  patientRef             PatientRef           @relation(fields: [patientRefId], references: [id])
+  authorPractitioner     Practitioner         @relation("ClinicalNoteAuthor", fields: [authorPractitionerId], references: [id])
+  template               ClinicalNoteTemplate @relation(fields: [templateId], references: [id])
+  amendsNote             ClinicalNote?        @relation("ClinicalNoteAmendment", fields: [amendsNoteId], references: [id], onDelete: SetNull)
+  amendments             ClinicalNote[]       @relation("ClinicalNoteAmendment")
+  createdAt              DateTime             @default(now()) @map("created_at")
+  updatedAt              DateTime             @updatedAt @map("updated_at")
+
+  @@index([visitId, status])
+  @@index([patientRefId, createdAt])
+  @@index([clinicalEpisodeId])
+  @@index([admissionId])
+  @@index([organizationId])
+  @@index([templateId])
+  @@index([amendsNoteId])
+}
+
+model ClinicShift {
+  id             String          @id @default(cuid())
+  organizationId String
+  code           String
+  openedAt       DateTime        @default(now())
+  closedAt       DateTime?
+  status         String          @default("OPEN")
+  openedByUserId String?         @map("opened_by_user_id")
+  closedByUserId String?         @map("closed_by_user_id")
+  fiscalDeviceId String?         @map("fiscal_device_id")
+  bankTerminalId String?         @map("bank_terminal_id")
+  /// JSON snapshot of Z-report totals at close
+  zReportJson    String?         @map("z_report_json") @db.Text
+  receipts       ClinicReceipt[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model ClinicReceipt {
+  id                  String                 @id @default(cuid())
+  organizationId      String
+  shiftId             String
+  visitId             String?
+  patientRefId        String?                @map("patient_ref_id")
+  status              ClinicReceiptStatus    @default(OPEN)
+  channel             ClinicReceiptChannel   @default(LOCAL)
+  amountGross         Decimal                @default(0) @map("amount_gross") @db.Decimal(12, 2)
+  discountAmount      Decimal                @default(0) @map("discount_amount") @db.Decimal(12, 2)
+  amountNet           Decimal                @default(0) @db.Decimal(12, 2)
+  /// @deprecated dual-write primary method; prefer ClinicReceiptPayment rows
+  paymentMethod       String?
+  fiscalReceiptId     String?
+  fiscalQrPayload     String?
+  paidAt              DateTime?
+  voidedAt            DateTime?              @map("voided_at")
+  voidReason          String?                @map("void_reason")
+  voidedByUserId      String?                @map("voided_by_user_id")
+  reprintCount        Int                    @default(0) @map("reprint_count")
+  settlementPendingId String?                @map("settlement_pending_id")
+  folioChargeRef      String?                @map("folio_charge_ref")
+  shift               ClinicShift            @relation(fields: [shiftId], references: [id])
+  visit               Visit?                 @relation(fields: [visitId], references: [id])
+  patientRef          PatientRef?            @relation(fields: [patientRefId], references: [id])
+  lines               ClinicReceiptLine[]
+  payments            ClinicReceiptPayment[]
+  createdAt           DateTime               @default(now())
+
+  @@index([shiftId, status])
+  @@index([createdAt])
+  @@index([patientRefId])
+  @@index([status, createdAt])
+  @@index([organizationId])
+}
+
+model ClinicReceiptLine {
+  id             String                  @id @default(cuid())
+  organizationId String
+  receiptId      String
+  serviceCode    String
+  description    String
+  amount         Decimal                 @db.Decimal(12, 2)
+  discountAmount Decimal                 @default(0) @map("discount_amount") @db.Decimal(12, 2)
+  sourceType     ClinicReceiptLineSource @default(VISIT_LINE) @map("source_type")
+  sourceId       String?                 @map("source_id")
+  receipt        ClinicReceipt           @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+
+  @@index([receiptId])
+  @@index([organizationId])
+}
+
+model ClinicReceiptPayment {
+  id              String        @id @default(cuid())
+  organizationId  String
+  receiptId       String
+  method          String
+  amount          Decimal       @db.Decimal(12, 2)
+  fiscalReceiptId String?       @map("fiscal_receipt_id")
+  createdAt       DateTime      @default(now())
+  receipt         ClinicReceipt @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+
+  @@index([receiptId])
+  @@index([organizationId])
+}
+
+/// Over-quota / folio charge visibility for cashier (K6)
+model ProcedureChargeLog {
+  id               String     @id @default(cuid())
+  organizationId   String
+  procedureOrderId String     @map("procedure_order_id")
+  patientRefId     String     @map("patient_ref_id")
+  reservationId    String?    @map("reservation_id")
+  procedureCode    String     @map("procedure_code")
+  procedureName    String     @map("procedure_name")
+  amountNet        Decimal    @map("amount_net") @db.Decimal(12, 2)
+  overQuota        Boolean    @default(false) @map("over_quota")
+  /// HOTEL_FOLIO | LOCAL | BLOCKED | WARN_ONLY
+  channel          String
+  externalTicketId String?    @map("external_ticket_id")
+  settledLocally   Boolean    @default(false) @map("settled_locally")
+  receiptId        String?    @map("receipt_id")
+  patientRef       PatientRef @relation(fields: [patientRefId], references: [id])
+  createdAt        DateTime   @default(now())
+
+  @@index([createdAt])
+  @@index([patientRefId])
+  @@index([settledLocally, overQuota])
+  @@index([procedureOrderId])
+  @@index([organizationId])
+}
+
+model ProcessedEvent {
+  id             String   @id @default(cuid())
+  organizationId String
+  correlationId  String
+  eventType      String
+  processedAt    DateTime @default(now())
+
+  @@unique([organizationId, correlationId])
+  @@index([eventType])
+  @@index([organizationId])
+}
+
+model Role {
+  id              String  @id @default(cuid())
+  organizationId  String
+  code            String
+  name            String
+  permissionsJson String  @default("[]")
+  /// Seeded ops roles — cannot delete; Reset restores template matrix.
+  isSystem        Boolean @default(false) @map("is_system")
+  /// Practitioner persona: DOCTOR | NURSE | LAB | NONE (not used for screen/API gates).
+  staffKind       String? @map("staff_kind")
+  /// Custom role created by cloning; Reset copies donor's effective grants.
+  cloneFromCode   String? @map("clone_from_code")
+  /// 0 = row from before the entity grid. Empty [] only bumps the version.
+  permissionCatalogVersion Int @default(0) @map("permission_catalog_version")
+  users           User[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model User {
+  id                String        @id @default(cuid())
+  organizationId    String
+  login             String
+  email             String?
+  phone             String?
+  fullName          String
+  passwordHash      String
+  roleId            String
+  role              Role          @relation(fields: [roleId], references: [id])
+  status            String        @default("ACTIVE")
+  isCrossSystem     Boolean       @default(false) @map("is_cross_system")
+  globalPersonId    String?       @map("global_person_id")
+  financeEmployeeId String?       @unique @map("finance_employee_id")
+  cpEmploymentId    String?       @unique @map("cp_employment_id")
+  practitioner      Practitioner?
+  lastLoginAt       DateTime?     @map("last_login_at")
+  createdAt         DateTime      @default(now()) @map("created_at")
+
+  logins          UserLogin[]
+
+  @@unique([organizationId, login])
+  @@unique([organizationId, phone])
+  @@index([organizationId])
+}
+
+model UserLogin {
+  id             String   @id @default(cuid())
+  organizationId String
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  login          String
+  ipAddress      String?  @map("ip_address")
+  userAgent      String?  @map("user_agent")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, createdAt])
+  @@index([userId])
+  @@map("user_logins")
+}
+
+/** Per-organization Baku-day sequence for extra-ticket receipts (yyyymmdd-xxx). */
+model ClinicReceiptSeq {
+  organizationId String
+  dayKey         String @map("day_key")
+  lastSeq        Int    @default(0) @map("last_seq")
+
+  @@id([organizationId, dayKey])
+  @@map("clinic_receipt_seqs")
+}
+
+model SatelliteAuditLog {
+  id             String   @id @default(cuid())
+  organizationId String
+  userId         String?  @map("user_id")
+  entityType     String   @map("entity_type")
+  entityId       String   @map("entity_id")
+  action         String
+  changesJson    String   @default("{}") @map("changes_json")
+  ipAddress      String?  @map("ip_address")
+  integrityHash  String?  @map("integrity_hash")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@index([organizationId])
+  @@index([organizationId, createdAt])
+  @@map("satellite_audit_logs")
+}
+
+/// Cold copy of SatelliteAuditLog after CLINIC_AUDIT_HOT_MONTHS (default 24).
+model SatelliteAuditLogArchive {
+  id             String   @id
+  organizationId String
+  userId         String?  @map("user_id")
+  entityType     String   @map("entity_type")
+  entityId       String   @map("entity_id")
+  action         String
+  changesJson    String   @default("{}") @map("changes_json")
+  ipAddress      String?  @map("ip_address")
+  integrityHash  String?  @map("integrity_hash")
+  createdAt      DateTime @map("created_at")
+  archivedAt     DateTime @default(now()) @map("archived_at")
+
+  @@index([organizationId, createdAt])
+  @@index([entityType, entityId])
+  @@map("satellite_audit_log_archives")
+}
+
+model QueueTicket {
+  id             String            @id @default(cuid())
+  organizationId String
+  visitId        String
+  queueNumber    Int
+  status         QueueTicketStatus @default(WAITING)
+  desk           String?
+  calledAt       DateTime?
+  visit          Visit             @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  createdAt      DateTime          @default(now())
+
+  @@index([status, createdAt])
+  @@index([visitId])
+  @@index([organizationId])
+}
+
+model LisConnector {
+  id                 String             @id @default(cuid())
+  organizationId     String
+  name               String
+  tokenHash          String?            @unique @map("token_hash")
+  hmacRequired       Boolean            @default(true) @map("hmac_required")
+  status             LisConnectorStatus @default(PENDING)
+  pairingCodeHash    String?            @map("pairing_code_hash")
+  pairingExpiresAt   DateTime?          @map("pairing_expires_at")
+  lastSeenAt         DateTime?          @map("last_seen_at")
+  appVersion         String?            @map("app_version")
+  machineFingerprint String?            @map("machine_fingerprint")
+  printerName        String?            @map("printer_name")
+  printerLanguage    String?            @map("printer_language")
+  /// Last agent heartbeat snapshot (configVersion + device states). Create-only.
+  lastHeartbeatJson  String?            @map("last_heartbeat_json") @db.Text
+  /// Operator update: pin a specific release version (null = follow channel).
+  pinnedVersion      String?            @map("pinned_version")
+  updateChannel      String             @default("stable") @map("update_channel")
+  /// Last update report status from agent (started|success|rolled_back|failed).
+  updateStatus       String?            @map("update_status")
+  createdByUserId    String             @map("created_by_user_id")
+  /// Self-registration (v0.3.1): stable per-install id sent by the desktop agent. Create-only column.
+  installId          String?            @map("install_id")
+  hostname           String?            @map("hostname")
+  requestedByUserId  String?            @map("requested_by_user_id")
+  approvedByUserId   String?            @map("approved_by_user_id")
+  approvedAt         DateTime?          @map("approved_at")
+  rejectedByUserId   String?            @map("rejected_by_user_id")
+  rejectedAt         DateTime?          @map("rejected_at")
+  /// Operator-facing reason for REJECTED / REVOKED.
+  statusReason       String?            @map("status_reason")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+  devices            LisDevice[]
+  printJobs          LisPrintJob[]
+  inboundResultSets  LisInboundResultSet[]
+
+  @@index([organizationId])
+  @@index([organizationId, status])
+  @@index([organizationId, installId])
+  @@map("lis_connector")
+}
+
+/// Global key/value server settings (no .env for LIS update storage/signing).
+model SystemConfig {
+  key       String   @id @db.VarChar(128)
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("system_config")
+}
+
+/// Published ERA Lab Connector Windows binaries (operator-driven update).
+model LisConnectorRelease {
+  id           String    @id @default(cuid())
+  version      String
+  channel      String    @default("stable")
+  sha256       String
+  sizeBytes    Int       @map("size_bytes")
+  signature    String
+  downloadKey  String    @map("download_key")
+  releaseNotes String    @default("{}") @map("release_notes") @db.Text
+  minVersion   String?   @map("min_version")
+  mandatory    Boolean   @default(false)
+  publishedAt  DateTime? @map("published_at")
+  revokedAt    DateTime? @map("revoked_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@unique([version, channel])
+  @@index([channel, publishedAt])
+  @@map("lis_connector_releases")
+}
+
+model LisDevice {
+  id               String                   @id @default(cuid())
+  organizationId   String
+  connectorId      String                   @map("connector_id")
+  connector        LisConnector             @relation(fields: [connectorId], references: [id], onDelete: Cascade)
+  name             String
+  vendor           String?
+  model            String?
+  protocol         String?
+  profileJson      String                   @map("profile_json") @db.Text
+  profileVersion   Int                      @default(1) @map("profile_version")
+  sendMode         LisSendMode              @default(AUTO_SEND) @map("send_mode")
+  hostQueryEnabled Boolean                  @default(false) @map("host_query_enabled")
+  /// confirm = staff confirms each result; auto = strict match only (v0.4.1).
+  resultReleaseMode String                  @default("confirm") @map("result_release_mode")
+  templateKey      String?                  @map("template_key")
+  templateVersion  String?                  @map("template_version")
+  profileStatus    LisProfileTemplateStatus @default(UNVERIFIED) @map("profile_status")
+  /// Runtime connector listener settings (transport/port/allow/ack/encoding). Create-only column.
+  config           String?                  @map("config") @db.Text
+  active           Boolean                  @default(true)
+  codeMaps         LisCodeMap[]
+  inboundResultSets LisInboundResultSet[]
+  createdAt        DateTime                 @default(now()) @map("created_at")
+  updatedAt        DateTime                 @updatedAt @map("updated_at")
+
+  @@index([organizationId])
+  @@index([connectorId])
+  @@index([templateKey, templateVersion])
+  @@map("lis_device")
+}
+
+/// Global ERA analyzer profile catalog (no organizationId).
+model LisProfileTemplate {
+  id                  String                   @id @default(cuid())
+  key                 String
+  version             String
+  driver              String
+  status              LisProfileTemplateStatus @default(UNVERIFIED)
+  vendor              String
+  model               String
+  category            String
+  bodyJson            String                   @map("body_json") @db.Text
+  sourcesJson         String                   @default("[]") @map("sources_json") @db.Text
+  minConnectorVersion String                   @default("0.1.0") @map("min_connector_version")
+  signature           String                   @default("")
+  createdAt           DateTime                 @default(now()) @map("created_at")
+  updatedAt           DateTime                 @updatedAt @map("updated_at")
+
+  @@unique([key, version])
+  @@index([category, status])
+  @@map("lis_profile_template")
+}
+
+model LisProfileSuggestion {
+  id             String                      @id @default(cuid())
+  organizationId String
+  connectorId    String                      @map("connector_id")
+  deviceId       String?                     @map("device_id")
+  status         LisProfileSuggestionStatus  @default(PENDING)
+  draftJson      String                      @map("draft_json") @db.Text
+  note           String?
+  reviewedByUserId String?                   @map("reviewed_by_user_id")
+  reviewedAt     DateTime?                   @map("reviewed_at")
+  createdAt      DateTime                    @default(now()) @map("created_at")
+  updatedAt      DateTime                    @updatedAt @map("updated_at")
+
+  @@index([organizationId, status])
+  @@index([connectorId])
+  @@map("lis_profile_suggestion")
+}
+
+model LisCodeMap {
+  id             String    @id @default(cuid())
+  organizationId String
+  deviceId       String    @map("device_id")
+  device         LisDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  deviceCode     String    @map("device_code")
+  analyteCode    String    @map("analyte_code")
+  serviceCode    String?   @map("service_code")
+  unitFactor     Decimal?  @map("unit_factor") @db.Decimal(18, 8)
+  unitOffset     Decimal?  @map("unit_offset") @db.Decimal(18, 8)
+  decimals       Int?
+  state          String    @default("CONFIRMED")
+  aliasId        String?   @map("alias_id")
+  orderable      Boolean   @default(true)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@unique([deviceId, deviceCode])
+  @@index([organizationId])
+  @@map("lis_code_map")
+}
+
+model LabSpecimen {
+  id                    String            @id @default(cuid())
+  organizationId        String
+  labOrderId            String            @map("lab_order_id")
+  labOrder              LabOrder          @relation(fields: [labOrderId], references: [id], onDelete: Cascade)
+  barcode               String
+  /// Patient-facing Code128 payload (6-digit clinic ref without P- prefix); null for guests.
+  labelCode             String?           @map("label_code")
+  containerType         String            @map("container_type")
+  status                LabSpecimenStatus @default(LABELED)
+  rejectReason          String?           @map("reject_reason")
+  collectedAt           DateTime?         @map("collected_at")
+  collectedByUserId     String?           @map("collected_by_user_id")
+  printCount            Int               @default(0) @map("print_count")
+  lastPrintedAt         DateTime?         @map("last_printed_at")
+  reservedByConnectorId String?           @map("reserved_by_connector_id")
+  orderItems            LabOrderItem[]
+  printJobs             LisPrintJob[]
+  createdAt             DateTime          @default(now()) @map("created_at")
+  updatedAt             DateTime          @updatedAt @map("updated_at")
+
+  @@unique([organizationId, barcode])
+  @@index([labOrderId])
+  @@index([organizationId, status])
+  @@map("lab_specimen")
+}
+
+model LabBarcodeSequence {
+  organizationId String   @id @map("organization_id")
+  next           BigInt   @default(1)
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@map("lab_barcode_sequence")
+}
+
+model LisLabelTemplate {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  language       String
+  widthMm        Int      @map("width_mm")
+  heightMm       Int      @map("height_mm")
+  gapMm          Int      @default(2) @map("gap_mm")
+  body           String   @db.Text
+  isDefault      Boolean  @default(false) @map("is_default")
+  printJobs      LisPrintJob[]
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@map("lis_label_template")
+}
+
+model LisPrintJob {
+  id                String            @id @default(cuid())
+  organizationId    String
+  connectorId       String            @map("connector_id")
+  connector         LisConnector      @relation(fields: [connectorId], references: [id], onDelete: Cascade)
+  specimenId        String            @map("specimen_id")
+  specimen          LabSpecimen       @relation(fields: [specimenId], references: [id], onDelete: Cascade)
+  templateId        String            @map("template_id")
+  template          LisLabelTemplate  @relation(fields: [templateId], references: [id])
+  payloadCipher     String            @map("payload_cipher") @db.Text
+  copies            Int               @default(1)
+  status            LisPrintJobStatus @default(QUEUED)
+  error             String?
+  requestedByUserId String            @map("requested_by_user_id")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  expiresAt         DateTime          @map("expires_at")
+  ackedAt           DateTime?         @map("acked_at")
+
+  @@index([connectorId, status])
+  @@index([organizationId])
+  @@map("lis_print_job")
+}
+
+model LisInboundResultSet {
+  id             String                   @id @default(cuid())
+  organizationId String
+  connectorId    String                   @map("connector_id")
+  connector      LisConnector             @relation(fields: [connectorId], references: [id], onDelete: Cascade)
+  deviceId       String                   @map("device_id")
+  device         LisDevice                @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  idempotencyKey String                   @unique @map("idempotency_key")
+  kind           String
+  barcode        String?
+  deviceSampleId String?                  @map("device_sample_id")
+  payloadJson    String                   @map("payload_json") @db.Text
+  state          LisInboundResultSetState
+  heldReason     String?                  @map("held_reason")
+  specimenId     String?                  @map("specimen_id")
+  labOrderId     String?                  @map("lab_order_id")
+  receivedAt     DateTime                 @default(now()) @map("received_at")
+
+  @@index([organizationId, state])
+  @@index([connectorId])
+  @@map("lis_inbound_result_set")
+}
+
+/// Unreleased device lines — not visible to portal/patient card (v0.3.2 storage).
+model LabDeviceResult {
+  id                      String                     @id @default(cuid())
+  organizationId          String                     @map("organization_id")
+  patientRefId            String                     @map("patient_ref_id")
+  visitId                 String?                    @map("visit_id")
+  clinicalEpisodeId       String?                    @map("clinical_episode_id")
+  sourceLabOrderId        String?                    @map("source_lab_order_id")
+  sourceSpecimenId        String?                    @map("source_specimen_id")
+  lisResultSetId          String?                    @map("lis_result_set_id")
+  lisDeviceId             String?                    @map("lis_device_id")
+  deviceName              String?                    @map("device_name")
+  connectorId             String?                    @map("connector_id")
+  deviceCode              String                     @map("device_code")
+  analyteCode             String?                    @map("analyte_code")
+  recognition             LabDeviceResultRecognition
+  release                 LabDeviceResultRelease     @default(UNRELEASED)
+  value                   String
+  unit                    String?
+  refMin                  String?                    @map("ref_min")
+  refMax                  String?                    @map("ref_max")
+  flag                    LabResultFlag              @default(NORMAL)
+  deviceFlagsJson         String?                    @map("device_flags_json") @db.Text
+  observedAt              DateTime                   @map("observed_at")
+  receivedAt              DateTime                   @default(now()) @map("received_at")
+  releasedLabOrderItemId  String?                    @map("released_lab_order_item_id")
+  releasedAt              DateTime?                  @map("released_at")
+  archivedAt              DateTime?                  @map("archived_at")
+  archiveReason           String?                    @map("archive_reason")
+  rawResultId             String?                    @map("raw_result_id")
+  dedupeKey               String                     @unique @map("dedupe_key")
+
+  @@index([organizationId, patientRefId, release])
+  @@index([organizationId, release, receivedAt])
+  @@index([organizationId, analyteCode])
+  @@map("lab_device_result")
+}
+
+/// Unified buffer for all lab values (instrument + manual) before distribution (v0.4).
+model LabRawResult {
+  id                 String    @id @default(cuid())
+  organizationId     String    @map("organization_id")
+  source             String
+  enteredByUserId    String?   @map("entered_by_user_id")
+  connectorId        String?   @map("connector_id")
+  lisDeviceId        String?   @map("lis_device_id")
+  deviceName         String?   @map("device_name")
+  vendor             String?
+  model              String?
+  firmware           String?
+  protocol           String?
+  patientIdRaw       String?   @map("patient_id_raw")
+  patientRefId       String?   @map("patient_ref_id")
+  sampleKey          String?   @map("sample_key")
+  labOrderIdHint     String?   @map("lab_order_id_hint")
+  deviceCode         String    @map("device_code")
+  deviceObxName      String?   @map("device_name_obx")
+  valueRaw           String    @map("value_raw")
+  unitRaw            String?   @map("unit_raw")
+  refRaw             String?   @map("ref_raw")
+  deviceFlagsJson    String?   @map("device_flags_json")
+  observedAt         DateTime  @map("observed_at")
+  receivedAt         DateTime  @default(now()) @map("received_at")
+  analyteCode        String?   @map("analyte_code")
+  valueNorm          String?   @map("value_norm")
+  unitNorm           String?   @map("unit_norm")
+  unitConverted      Boolean   @default(false) @map("unit_converted")
+  distState          String    @default("PENDING") @map("dist_state")
+  distReason         String?   @map("dist_reason")
+  distAttempts       Int       @default(0) @map("dist_attempts")
+  distributedAt      DateTime? @map("distributed_at")
+  labResultId        String?   @map("lab_result_id")
+  labDeviceResultId  String?   @map("lab_device_result_id")
+  conflictLabResultId String?  @map("conflict_lab_result_id")
+  supersededById     String?   @map("superseded_by_id")
+  supersedesId       String?   @map("supersedes_id")
+  originRawResultId  String?   @map("origin_raw_result_id")
+  editedByUserId     String?   @map("edited_by_user_id")
+  editedAt           DateTime? @map("edited_at")
+  editReason         String?   @map("edit_reason")
+  supersededAt       DateTime? @map("superseded_at")
+  /// Original HL7/ASTM/vendor frame (immutable once stored).
+  rawFrame           String?   @map("raw_frame") @db.Text
+  closeReason        String?   @map("close_reason")
+  closedByUserId     String?   @map("closed_by_user_id")
+  dedupeKey          String    @unique @map("dedupe_key")
+
+  @@index([organizationId, distState, receivedAt], map: "lab_raw_result_org_dist_received_idx")
+  @@index([organizationId, patientRefId, distState], map: "lab_raw_result_org_patient_dist_idx")
+  @@index([organizationId, patientIdRaw], map: "lab_raw_result_org_patient_raw_idx")
+  @@index([organizationId, connectorId, receivedAt], map: "lab_raw_result_org_connector_received_idx")
+  @@index([originRawResultId], map: "lab_raw_result_origin_raw_result_id_idx")
+  @@index([organizationId, supersededAt], map: "lab_raw_result_org_superseded_at_idx")
+  @@map("lab_raw_result")
+}
+
+model LabDistributionJob {
+  id             String    @id @default(cuid())
+  organizationId String    @map("organization_id")
+  patientRefId   String?   @map("patient_ref_id")
+  rawResultId    String?   @map("raw_result_id")
+  reason         String
+  status         String    @default("PENDING")
+  attempts       Int       @default(0)
+  lastError      String?   @map("last_error")
+  runAfter       DateTime  @default(now()) @map("run_after")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@index([organizationId, status, runAfter], map: "lab_distribution_job_org_status_run_after_idx")
+  @@map("lab_distribution_job")
+}
+
+/// ERA mirror of connector unmatched queue rows (metadata only, no result values).
+model LisUnmatchedItem {
+  id              String                 @id @default(cuid())
+  organizationId  String                 @map("organization_id")
+  connectorId     String                 @map("connector_id")
+  installId       String?                @map("install_id")
+  deviceName      String                 @map("device_name")
+  externalId      String                 @map("external_id")
+  pidRaw          String?                @map("pid_raw")
+  pidCurrent      String?                @map("pid_current")
+  reason          String
+  status          LisUnmatchedItemStatus @default(OPEN)
+  closeReason     String?                @map("close_reason")
+  closeComment    String?                @map("close_comment")
+  closedByUserId  String?                @map("closed_by_user_id")
+  autoArchived    Boolean                @default(false) @map("auto_archived")
+  firstSeenAt     DateTime               @default(now()) @map("first_seen_at")
+  lastEventAt     DateTime               @default(now()) @map("last_event_at")
+  events          LisUnmatchedEvent[]
+
+  @@unique([organizationId, connectorId, externalId])
+  @@index([organizationId, status])
+  @@index([connectorId])
+  @@map("lis_unmatched_item")
+}
+
+model LisUnmatchedEvent {
+  id             String           @id @default(cuid())
+  organizationId String           @map("organization_id")
+  itemId         String           @map("item_id")
+  item           LisUnmatchedItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  kind           String
+  old            String?
+  new            String?
+  byUserId       String?          @map("by_user_id")
+  at             DateTime         @default(now())
+  comment        String?
+
+  @@index([itemId, at])
+  @@index([organizationId])
+  @@map("lis_unmatched_event")
+}
+
+/// Queued patient departure for LIS unmatched checkout archive (grace, then cron/hook).
+model LisPatientDeparted {
+  id             String    @id @default(cuid())
+  organizationId String    @map("organization_id")
+  patientRefId   String    @map("patient_ref_id")
+  source         String
+  departedAt     DateTime  @default(now()) @map("departed_at")
+  processAfter   DateTime  @map("process_after")
+  processedAt    DateTime? @map("processed_at")
+  archivedCount  Int?      @map("archived_count")
+
+  @@index([organizationId, processAfter, processedAt], map: "lis_patient_departed_due_idx")
+  @@index([organizationId, patientRefId], map: "lis_patient_departed_patient_idx")
+  @@map("lis_patient_departed")
+}
+
+model LisFileProfile {
+  id             String        @id @default(cuid())
+  organizationId String
+  name           String
+  format         LisFileFormat @default(CSV)
+  delimiter      String        @default(",")
+  columnMapping  String        @default("{}")
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+}
+
+model CutoverImportKey {
+  id             String   @id @default(cuid())
+  organizationId String
+  entity         String
+  externalRef    String   @map("external_ref")
+  recordId       String   @map("record_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, entity, externalRef])
+  @@index([organizationId])
+  @@map("cutover_import_key")
+}
+
+/// Per-org clinic cutover (Super-Admin / Sync). Not CLINIC_ELEKTRAWEB_DUAL_RUN env.
+model ClinicCutoverPolicy {
+  organizationId      String   @id
+  elektrawebDualRun   Boolean  @default(false) @map("elektraweb_dual_run")
+  hotelOrganizationId String?  @map("hotel_organization_id")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  @@map("clinic_cutover_policy")
+}
+
+/// Department clinic consumables waiting for the hotel journal. sourceRef is unique.
+model ConsumptionOutbox {
+  id             String    @id @default(cuid())
+  organizationId String    @map("organization_id")
+  sourceRef      String    @unique @map("source_ref")
+  payloadJson    String    @map("payload_json")
+  status         String    @default("PENDING")
+  attempts       Int       @default(0)
+  lastError      String?   @map("last_error")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  sentAt         DateTime? @map("sent_at")
+
+  @@index([organizationId, status])
+  @@map("consumption_outbox")
+}
+
+model PatientInsurancePolicy {
+  id                    String       @id @default(cuid())
+  organizationId        String       @map("organization_id")
+  patientRefId          String       @map("patient_ref_id")
+  payerKind             ClinicPayerKind @map("payer_kind")
+  payerCounterpartyId   String?      @map("payer_counterparty_id")
+  policyNumber          String       @map("policy_number")
+  validFrom             DateTime?    @map("valid_from")
+  validTo               DateTime?    @map("valid_to")
+  programCode           String?      @map("program_code")
+  active                Boolean      @default(true)
+  createdAt             DateTime     @default(now()) @map("created_at")
+  patientRef            PatientRef   @relation(fields: [patientRefId], references: [id], onDelete: Cascade)
+  referrals             InsuranceReferral[]
+
+  @@index([patientRefId, active])
+  @@index([organizationId])
+  @@map("patient_insurance_policy")
+}
+
+model InsuranceReferral {
+  id                    String                   @id @default(cuid())
+  organizationId        String                   @map("organization_id")
+  policyId              String?                  @map("policy_id")
+  patientRefId          String                   @map("patient_ref_id")
+  source                InsuranceReferralSource
+  referralCode          String                   @map("referral_code")
+  issuedAt              DateTime                 @map("issued_at")
+  expiresAt             DateTime?                @map("expires_at")
+  allowedServiceCodes   String[]                 @default([]) @map("allowed_service_codes")
+  status                InsuranceReferralStatus  @default(NEW)
+  createdAt             DateTime                 @default(now()) @map("created_at")
+  policy                PatientInsurancePolicy?  @relation(fields: [policyId], references: [id], onDelete: SetNull)
+  visits                Visit[]
+
+  @@index([patientRefId, status])
+  @@index([organizationId, referralCode])
+  @@map("insurance_referral")
+}
+
+model Prescription {
+  id                    String              @id @default(cuid())
+  organizationId        String              @map("organization_id")
+  visitId               String              @map("visit_id")
+  patientRefId          String              @map("patient_ref_id")
+  status                PrescriptionStatus  @default(ISSUED)
+  prescriptionQueueId   String?             @map("prescription_queue_id")
+  issuedByUserId        String?             @map("issued_by_user_id")
+  issuedAt              DateTime            @default(now()) @map("issued_at")
+  visit                 Visit               @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  patientRef            PatientRef          @relation(fields: [patientRefId], references: [id], onDelete: Cascade)
+  lines                 PrescriptionLine[]
+
+  @@index([visitId])
+  @@index([patientRefId, issuedAt])
+  @@index([organizationId])
+  @@map("prescription")
+}
+
+model PrescriptionLine {
+  id              String            @id @default(cuid())
+  organizationId  String            @map("organization_id")
+  prescriptionId  String            @map("prescription_id")
+  medicationId    String?           @map("medication_id")
+  sku             String?
+  qty             Decimal           @db.Decimal(12, 3)
+  dose            String?
+  route           String?
+  frequency       String?
+  durationDays    Int?              @map("duration_days")
+  instructions    String?           @db.Text
+  rxRequired      Boolean           @default(true) @map("rx_required")
+  prescription    Prescription      @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  medication      MedicationCatalog? @relation(fields: [medicationId], references: [id], onDelete: SetNull)
+
+  @@index([prescriptionId])
+  @@index([organizationId])
+  @@map("prescription_line")
+}
+
+model PatientFormTemplate {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  code           String
+  titleEn        String   @map("title_en")
+  titleRu        String   @map("title_ru")
+  titleAz        String   @map("title_az")
+  sectionsJson   String   @map("sections_json") @db.Text
+  consentRequired Boolean @default(false) @map("consent_required")
+  active         Boolean  @default(true)
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, code])
+  @@index([organizationId, active])
+  @@map("patient_form_template")
+}
+
+model PatientFormResponse {
+  id             String                   @id @default(cuid())
+  organizationId String                   @map("organization_id")
+  templateCode   String                   @map("template_code")
+  patientRefId   String                   @map("patient_ref_id")
+  appointmentId  String?                  @map("appointment_id")
+  answersJson    String                   @map("answers_json") @db.Text
+  signedAt       DateTime?                @map("signed_at")
+  signatureKind  PatientFormSignatureKind @default(SIMPLE) @map("signature_kind")
+  createdAt      DateTime                 @default(now()) @map("created_at")
+  patientRef     PatientRef               @relation(fields: [patientRefId], references: [id], onDelete: Cascade)
+  appointment    Appointment?             @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+
+  @@index([patientRefId, templateCode])
+  @@index([appointmentId])
+  @@index([organizationId])
+  @@map("patient_form_response")
+}
+
+enum AmbulatoryCarePlanStatus {
+  DRAFT
+  PROPOSED
+  ACCEPTED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+/// MED-P1-06 — outpatient treatment plan (lite; not sanatorium ProgramTemplate).
+model AmbulatoryCarePlan {
+  id              String                   @id @default(cuid())
+  organizationId  String
+  visitId         String                   @unique @map("visit_id")
+  patientRefId    String                   @map("patient_ref_id")
+  title           String?
+  stagesJson      Json                     @map("stages_json")
+  status          AmbulatoryCarePlanStatus @default(DRAFT)
+  proposedAt      DateTime?                @map("proposed_at")
+  acceptedAt      DateTime?                @map("accepted_at")
+  createdByUserId String?                  @map("created_by_user_id")
+  visit           Visit                    @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  patientRef      PatientRef               @relation(fields: [patientRefId], references: [id])
+  createdAt       DateTime                 @default(now()) @map("created_at")
+  updatedAt       DateTime                 @updatedAt @map("updated_at")
+
+  @@index([patientRefId])
+  @@index([organizationId])
+  @@map("ambulatory_care_plans")
+}
+
+/// MED-P1-07 — diet table catalog (kitchen / F&B portion list).
+model DietTable {
+  id             String           @id @default(cuid())
+  organizationId String
+  code           String
+  titleAz        String           @map("title_az")
+  titleRu        String           @map("title_ru")
+  titleEn        String           @map("title_en")
+  description    String?          @db.Text
+  isActive       Boolean          @default(true) @map("is_active")
+  assignments    DietAssignment[]
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@index([organizationId, isActive])
+  @@map("diet_tables")
+}
+
+model DietAssignment {
+  id                       String              @id @default(cuid())
+  organizationId           String
+  dietTableId              String              @map("diet_table_id")
+  clinicalEpisodeId        String?             @map("clinical_episode_id")
+  admissionId              String?             @map("admission_id")
+  assignedFrom             DateTime            @map("assigned_from") @db.Date
+  assignedTo               DateTime?           @map("assigned_to") @db.Date
+  assignedByPractitionerId String?             @map("assigned_by_practitioner_id")
+  notes                    String?             @db.Text
+  dietTable                DietTable           @relation(fields: [dietTableId], references: [id])
+  clinicalEpisode          ClinicalEpisode?    @relation(fields: [clinicalEpisodeId], references: [id], onDelete: SetNull)
+  admission                InpatientAdmission? @relation(fields: [admissionId], references: [id], onDelete: SetNull)
+  assignedByPractitioner   Practitioner?       @relation("DietAssignedBy", fields: [assignedByPractitionerId], references: [id], onDelete: SetNull)
+  createdAt                DateTime            @default(now()) @map("created_at")
+  updatedAt                DateTime            @updatedAt @map("updated_at")
+
+  @@index([dietTableId, assignedFrom])
+  @@index([clinicalEpisodeId])
+  @@index([admissionId])
+  @@index([organizationId])
+  @@map("diet_assignments")
+}
+
+enum WaitlistEntryStatus {
+  OPEN
+  OFFERED
+  BOOKED
+  CANCELLED
+}
+
+/// MED-P1-09 — appointment waitlist (offer on cancel is future).
+model WaitlistEntry {
+  id             String              @id @default(cuid())
+  organizationId String
+  patientRefId   String              @map("patient_ref_id")
+  serviceCode    String?             @map("service_code")
+  practitionerId String?             @map("practitioner_id")
+  preferredFrom  DateTime?           @map("preferred_from") @db.Date
+  preferredTo    DateTime?           @map("preferred_to") @db.Date
+  status         WaitlistEntryStatus @default(OPEN)
+  notes          String?             @db.Text
+  patientRef     PatientRef          @relation(fields: [patientRefId], references: [id])
+  practitioner   Practitioner?       @relation("WaitlistPractitioner", fields: [practitionerId], references: [id], onDelete: SetNull)
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+
+  @@index([status, preferredFrom])
+  @@index([patientRefId])
+  @@index([organizationId])
+  @@map("waitlist_entries")
+}

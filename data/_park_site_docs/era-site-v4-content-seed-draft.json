@@ -1,0 +1,6192 @@
+{
+ "_meta": {
+  "status": "DRAFT — все тексты на проверку Чингизу перед публикацией",
+  "generated": "2026-12-02 (Asia/Baku)",
+  "sources": {
+   "site": "тексты уже есть в коде сайта (pricing-storefront-copy.ts, landing-ecosystem-data.ts, satellite-page-copy.ts, calc-copy.ts)",
+   "adr": "пересказ docs/MODULES_CATALOG.md и docs/adr/*",
+   "draft": "написано заново — проверить обязательно",
+   "catalog": "собрано из живого каталога/цен (цифры не придуманы)"
+  },
+  "rules": "Сид пишет только в пустые поля (fill-if-empty), правки из админки не перетирает. Цены не хранятся здесь — берутся из pricing_modules; priceLabel только образец отображения.",
+  "taxonomy": "v4.1: 7 групп / 20 отраслей / 37 пресетов — см. era-site-industry-taxonomy.md. Контент pains/solutions для новых отраслей Cursor собирает из ADR."
+ },
+ "modules": {
+  "nas": {
+   "satelliteKey": "finance_core",
+   "name_current": "General Ledger (NAS)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Главная книга по NAS/MMUS: план счетов, проводки, ОСВ и закрытие периода",
+    "az": "NAS/MMUS üzrə baş kitab: hesablar planı, yazılışlar, dövriyyə cədvəli və dövrün bağlanması",
+    "en": "General ledger under NAS/MMUS: chart of accounts, postings, trial balance and period close"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Главная книга (NAS)",
+    "az": "Baş kitab (NAS)",
+    "en": "General Ledger (NAS)"
+   },
+   "names_review": "draft"
+  },
+  "cash_bank_pro": {
+   "satelliteKey": "finance_core",
+   "name_current": "Cash & Bank Pro",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Касса, POS и банк в одном платёжном контуре: выписки, платежи, сверка",
+    "az": "Kassa, POS və bank bir ödəniş konturunda: çıxarışlar, ödənişlər, üzləşmə",
+    "en": "Cash desk, POS and bank in one payment loop: statements, payments, reconciliation"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Касса и банк",
+    "az": "Kassa və bank",
+    "en": "Cash & Bank"
+   },
+   "names_review": "draft"
+  },
+  "inventory": {
+   "satelliteKey": "finance_core",
+   "name_current": "Warehouse",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Склад: остатки в реальном времени, FIFO, себестоимость и инвентаризация",
+    "az": "Anbar: real vaxtda qalıqlar, FIFO, maya dəyəri və inventarizasiya",
+    "en": "Warehouse: real-time stock, FIFO costing and stock counts"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Склад",
+    "az": "Anbar",
+    "en": "Warehouse"
+   },
+   "names_review": "draft"
+  },
+  "manufacturing": {
+   "satelliteKey": "finance_core",
+   "name_current": "Manufacturing",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Производство: рецепты/спецификации, выпуск и учёт НЗП",
+    "az": "İstehsalat: reseptlər/spesifikasiyalar, buraxılış və NİX uçotu",
+    "en": "Manufacturing: recipes/BOM, production output and WIP accounting"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Производство",
+    "az": "İstehsalat",
+    "en": "Manufacturing"
+   },
+   "names_review": "draft"
+  },
+  "hr_full": {
+   "satelliteKey": "finance_core",
+   "name_current": "HR & Payroll",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Кадры и зарплата: штат, табель, начисления и налоги с ФОТ",
+    "az": "Kadrlar və əməkhaqqı: ştat, tabel, hesablamalar və ƏMF vergiləri",
+    "en": "HR & payroll: staffing, timesheets, accruals and payroll taxes"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Кадры и зарплата",
+    "az": "Kadrlar və əməkhaqqı",
+    "en": "HR & payroll"
+   },
+   "names_review": "draft"
+  },
+  "ifrs_mapping": {
+   "satelliteKey": "finance_core",
+   "name_current": "IFRS",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Параллельный контур МСФО (MHBS) поверх NAS и отчёты IFRS",
+    "az": "NAS üzərində paralel MHBS konturu və IFRS hesabatları",
+    "en": "Parallel IFRS (MHBS) ledger on top of NAS with IFRS reports"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "МСФО (IFRS)",
+    "az": "MHBS (IFRS)",
+    "en": "IFRS"
+   },
+   "names_review": "draft"
+  },
+  "accounting_book_extra": {
+   "satelliteKey": "finance_core",
+   "name_current": "Extra accounting book (slot)",
+   "priceModel": "per_unit",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Дополнительная учётная книга (ещё один слот учёта в той же организации)",
+    "az": "Əlavə uçot kitabı (eyni təşkilatda əlavə uçot slotu)",
+    "en": "Extra accounting book (one more ledger slot in the same organisation)"
+   },
+   "priceLabel_example": null,
+   "source": "draft",
+   "review": "draft",
+   "names": {
+    "ru": "Дополнительная учётная книга",
+    "az": "Əlavə uçot kitabı",
+    "en": "Extra accounting book"
+   },
+   "names_review": "draft"
+  },
+  "fixed_assets": {
+   "satelliteKey": "finance_core",
+   "name_current": "Fixed Assets",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Основные средства: реестр ОС, амортизация NAS, перемещение и выбытие",
+    "az": "Əsas vəsaitlər: OV reyestri, NAS amortizasiyası, köçürmə və silinmə",
+    "en": "Fixed assets: register, NAS depreciation, transfers and disposals"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Основные средства",
+    "az": "Əsas vəsaitlər",
+    "en": "Fixed assets"
+   },
+   "names_review": "draft"
+  },
+  "consolidation_pro": {
+   "satelliteKey": "finance_core",
+   "name_current": "Holding Consolidation",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Консолидация холдинга: свод нескольких юрлиц (VÖEN) с элиминациями",
+    "az": "Holdinq konsolidasiyası: bir neçə hüquqi şəxsin (VÖEN) eliminasiyalarla svodu",
+    "en": "Holding consolidation: roll-up of several legal entities (VÖEN) with eliminations"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Консолидация холдинга",
+    "az": "Holdinq konsolidasiyası",
+    "en": "Holding consolidation"
+   },
+   "names_review": "draft"
+  },
+  "tax_pro": {
+   "satelliteKey": null,
+   "name_current": "Tax Pro",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Налоги и e-Taxes без ручного копирования: декларации, контроль лимитов НДС",
+    "az": "Vergilər və e-Taxes əl ilə köçürmədən: bəyannamələr, ƏDV limitlərinə nəzarət",
+    "en": "Taxes and e-Taxes without manual copying: returns and VAT limit control"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Tax Pro",
+    "az": "Tax Pro",
+    "en": "Tax Pro"
+   },
+   "names_review": "draft"
+  },
+  "trade_pro": {
+   "satelliteKey": null,
+   "name_current": "Trade Pro",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Импорт: таможня BGD с предзаполнением, HS-коды, пошлины и входной НДС",
+    "az": "İdxal: BGD gömrüyü ilkin doldurma ilə, HS kodları, rüsumlar və giriş ƏDV",
+    "en": "Imports: pre-filled BGD customs, HS codes, duties and input VAT"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Trade Pro",
+    "az": "Trade Pro",
+    "en": "Trade Pro"
+   },
+   "names_review": "draft"
+  },
+  "compliance_pro": {
+   "satelliteKey": null,
+   "name_current": "Risk & Compliance (ERM)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 99.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Риски и compliance: ERM-дашборд, AI-аудит рисков, трудовые договоры ƏMAS",
+    "az": "Risk və compliance: ERM paneli, AI risk auditi, ƏMAS əmək müqavilələri",
+    "en": "Risk & compliance: ERM dashboard, AI risk review, ƏMAS labour contracts"
+   },
+   "priceLabel_example": {
+    "ru": "99 AZN/мес",
+    "az": "99 AZN/ay",
+    "en": "99 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Риски и compliance",
+    "az": "Risk və compliance",
+    "en": "Risk & compliance"
+   },
+   "names_review": "draft"
+  },
+  "audit_hub": {
+   "satelliteKey": "finance_core",
+   "name_current": "Audit Hub",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 99.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Рабочее место внешнего аудитора: выборки, отчёты NAS/IFRS, гостевой доступ",
+    "az": "Xarici auditorun iş yeri: seçmələr, NAS/IFRS hesabatları, qonaq girişi",
+    "en": "Workspace for the external auditor: samples, NAS/IFRS reports, guest access"
+   },
+   "priceLabel_example": {
+    "ru": "99 AZN/мес",
+    "az": "99 AZN/ay",
+    "en": "99 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Audit Hub",
+    "az": "Audit Hub",
+    "en": "Audit Hub"
+   },
+   "names_review": "draft"
+  },
+  "contract_management_pro": {
+   "satelliteKey": "finance_core",
+   "name_current": "Contract Management",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Реестр договоров: сроки, суммы, согласование и контроль исполнения",
+    "az": "Müqavilələr reyestri: müddətlər, məbləğlər, razılaşdırma və icraya nəzarət",
+    "en": "Contract register: terms, amounts, approvals and fulfilment tracking"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "draft",
+   "review": "draft",
+   "names": {
+    "ru": "Реестр договоров",
+    "az": "Müqavilələr reyestri",
+    "en": "Contract register"
+   },
+   "names_review": "draft"
+  },
+  "gov_budget_pro": {
+   "satelliteKey": "finance_core",
+   "name_current": "Gov Budget (B2G)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Бюджет для госорганизаций (B2G): план года, резерв обязательств, план-факт",
+    "az": "Dövlət təşkilatları üçün büdcə (B2G): illik plan, öhdəlik ehtiyatı, plan-fakt",
+    "en": "Budget for public bodies (B2G): annual plan, commitment reserve, plan vs actual"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Бюджет для госорганизаций",
+    "az": "Dövlət təşkilatları üçün büdcə",
+    "en": "Budget for public bodies"
+   },
+   "names_review": "draft"
+  },
+  "mgmt_budget_pro": {
+   "satelliteKey": "finance_core",
+   "name_current": "Management budget (commercial)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Управленческий бюджет для коммерческих компаний: план, резерв, план-факт",
+    "az": "Kommersiya şirkətləri üçün idarəetmə büdcəsi: plan, ehtiyat, plan-fakt",
+    "en": "Management budget for commercial companies: plan, reserve, plan vs actual"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Управленческий бюджет",
+    "az": "İdarəetmə büdcəsi",
+    "en": "Management budget"
+   },
+   "names_review": "draft"
+  },
+  "trade_credit_control": {
+   "satelliteKey": "finance_core",
+   "name_current": "Trade Credit Control",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 99.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Контроль товарного кредита: лимиты и рейтинг покупателей A–D, блокировка отгрузки",
+    "az": "Əmtəə kreditinə nəzarət: alıcı limitləri və A–D reytinqi, göndərişin bloklanması",
+    "en": "Trade credit control: buyer limits and A–D rating, shipment lock"
+   },
+   "priceLabel_example": {
+    "ru": "99 AZN/мес",
+    "az": "99 AZN/ay",
+    "en": "99 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Контроль товарного кредита",
+    "az": "Əmtəə kreditinə nəzarət",
+    "en": "Trade credit control"
+   },
+   "names_review": "draft"
+  },
+  "trade_credit_factor_lead": {
+   "satelliteKey": "finance_core",
+   "name_current": "Trade Credit Factor Lead",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 99.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Передача дебиторки партнёру-фактору: лид на финансирование из карточки покупателя",
+    "az": "Debitor borcunun faktorinq tərəfdaşına ötürülməsi: alıcı kartından maliyyə müraciəti",
+    "en": "Hand receivables to a factoring partner: financing lead from the buyer card"
+   },
+   "priceLabel_example": {
+    "ru": "99 AZN/мес",
+    "az": "99 AZN/ay",
+    "en": "99 AZN/mo"
+   },
+   "source": "draft",
+   "review": "draft",
+   "names": {
+    "ru": "Факторинг-лид",
+    "az": "Faktorinq müraciəti",
+    "en": "Factoring lead"
+   },
+   "names_review": "draft"
+  },
+  "contract_payapp_ks": {
+   "satelliteKey": "finance_core",
+   "name_current": "Construction PayApp / KS-2 KS-3 print",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Акты выполненных работ КС-2/КС-3 и PayApp: печать и учёт",
+    "az": "KS-2/KS-3 aktları və PayApp: çap və uçot",
+    "en": "KS-2/KS-3 completion certificates and PayApp: print and accounting"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Акты КС-2/КС-3",
+    "az": "KS-2/KS-3 aktları",
+    "en": "KS-2/KS-3 acts"
+   },
+   "names_review": "draft"
+  },
+  "procurement_tenders_pro": {
+   "satelliteKey": "finance_core",
+   "name_current": "Procurement tenders / award",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Закупочные тендеры: приглашение поставщиков, сравнение предложений, выбор победителя",
+    "az": "Satınalma tenderləri: təchizatçıların dəvəti, təkliflərin müqayisəsi, qalibin seçimi",
+    "en": "Procurement tenders: invite suppliers, compare bids, award"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "draft",
+   "review": "draft",
+   "names": {
+    "ru": "Закупочные тендеры",
+    "az": "Satınalma tenderləri",
+    "en": "Procurement tenders"
+   },
+   "names_review": "draft"
+  },
+  "industry_hotel_pms": {
+   "satelliteKey": null,
+   "name_current": "Hotel PMS",
+   "priceModel": "gate",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Доступ к Hotel PMS: приложение и 5 номеров, далее 4 AZN за номер",
+    "az": "Hotel PMS girişi: tətbiq və 5 otaq, sonra hər otaq 4 AZN",
+    "en": "Hotel PMS access: app and 5 rooms, then 4 AZN per room"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Доступ Hotel PMS",
+    "az": "Hotel PMS girişi",
+    "en": "Hotel PMS access"
+   },
+   "names_review": "draft"
+  },
+  "hotel_core": {
+   "satelliteKey": "industry_hotel_pms",
+   "name_current": "PMS Core (Front Office, Front Cash, Night Audit)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Ядро PMS: бронирование, заезд/выезд, фолио, касса стойки и ночной аудит",
+    "az": "PMS nüvəsi: rezervasiya, giriş/çıxış, folio, resepsiya kassası və gecə auditi",
+    "en": "PMS core: reservations, check-in/out, folio, front cash and night audit"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Ядро PMS",
+    "az": "PMS nüvəsi",
+    "en": "PMS Core"
+   },
+   "names_review": "draft"
+  },
+  "hotel_housekeeping": {
+   "satelliteKey": "industry_hotel_pms",
+   "name_current": "Housekeeping & Room Rack",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Хаускипинг: статусы номеров, шахматка, задачи горничных с мобильного",
+    "az": "Housekeeping: otaq statusları, otaq planı, mobil tapşırıqlar",
+    "en": "Housekeeping: room status, room rack, mobile tasks for maids"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Хаускипинг",
+    "az": "Housekeeping",
+    "en": "Housekeeping"
+   },
+   "names_review": "draft"
+  },
+  "hotel_distribution": {
+   "satelliteKey": "industry_hotel_pms",
+   "name_current": "Channel Manager (OTA & Direct)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Channel Manager: OTA и прямые продажи, модуль бронирования на сайте, договоры и цены",
+    "az": "Channel Manager: OTA və birbaşa satış, saytda rezervasiya, müqavilələr və qiymətlər",
+    "en": "Channel manager: OTAs and direct sales, website booking engine, contracts and rates"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Channel Manager",
+    "az": "Channel Manager",
+    "en": "Channel Manager"
+   },
+   "names_review": "draft"
+  },
+  "hotel_guest_experience": {
+   "satelliteKey": "industry_hotel_pms",
+   "name_current": "Guest Profiles & Tasks",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Профили гостей, предпочтения и задачи сервиса по гостю",
+    "az": "Qonaq profilləri, üstünlüklər və qonaq üzrə xidmət tapşırıqları",
+    "en": "Guest profiles, preferences and guest service tasks"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Профили гостей",
+    "az": "Qonaq profilləri",
+    "en": "Guest profiles"
+   },
+   "names_review": "draft"
+  },
+  "hotel_spa_scheduling": {
+   "satelliteKey": "industry_hotel_pms",
+   "name_current": "SPA & Procedures",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "SPA и процедуры: расписание специалистов и кабинетов, запись гостей",
+    "az": "SPA və prosedurlar: mütəxəssis və kabinet cədvəli, qonaq qeydiyyatı",
+    "en": "SPA & procedures: therapist and room schedule, guest bookings"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "SPA и процедуры",
+    "az": "SPA və prosedurlar",
+    "en": "SPA & procedures"
+   },
+   "names_review": "draft"
+  },
+  "hotel_transfers": {
+   "satelliteKey": "industry_hotel_pms",
+   "name_current": "Transfers",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Трансферы и экскурсии гостей: заявки, водители, начисление на фолио",
+    "az": "Qonaq transferləri və turları: sifarişlər, sürücülər, folioya yazılma",
+    "en": "Guest transfers and tours: requests, drivers, charge to folio"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Трансферы и экскурсии гостей",
+    "az": "Qonaq transferləri və turları",
+    "en": "Guest transfers and tours"
+   },
+   "names_review": "draft"
+  },
+  "hotel_banquets": {
+   "satelliteKey": "industry_hotel_pms",
+   "name_current": "Banquets & BEO",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Банкеты и мероприятия: BEO, залы, меню и расчёт с гостем",
+    "az": "Banketlər və tədbirlər: BEO, zallar, menyu və qonaqla hesablaşma",
+    "en": "Banquets & events: BEO, halls, menus and billing"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Банкеты и мероприятия",
+    "az": "Banketlər və tədbirlər",
+    "en": "Banquets & events"
+   },
+   "names_review": "draft"
+  },
+  "hotel_medical_sanatorium": {
+   "satelliteKey": "industry_hotel_pms",
+   "name_current": "Medical & Sanatorium",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Медицинский контур санатория в PMS: путёвки, лечение в проживании, связь с Clinic",
+    "az": "PMS-də sanatoriya tibbi konturu: putyovkalar, qalma ilə müalicə, Clinic ilə əlaqə",
+    "en": "Sanatorium medical layer in PMS: treatment packages linked to stay and Clinic"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Медицинский контур санатория в PMS",
+    "az": "PMS-də sanatoriya tibbi konturu",
+    "en": "Sanatorium medical layer in PMS"
+   },
+   "names_review": "draft"
+  },
+  "hotel_setup_advanced": {
+   "satelliteKey": "industry_hotel_pms",
+   "name_current": "Advanced master data",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Расширенная настройка справочников: тарифы, типы номеров, сезоны, правила",
+    "az": "Genişləndirilmiş soraqçalar: tariflər, otaq tipləri, mövsümlər, qaydalar",
+    "en": "Advanced master data: rate plans, room types, seasons, rules"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "draft",
+   "review": "draft",
+   "names": {
+    "ru": "Расширенная настройка справочников",
+    "az": "Genişləndirilmiş soraqçalar",
+    "en": "Advanced master data"
+   },
+   "names_review": "draft"
+  },
+  "hotel_service": {
+   "satelliteKey": "industry_hotel_pms",
+   "name_current": "Service & maintenance",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Сервис и техобслуживание: заявки на ремонт из хаускипинга в инженерную службу",
+    "az": "Servis və texniki xidmət: housekeeping-dən mühəndis xidmətinə təmir sifarişləri",
+    "en": "Service & maintenance: work orders from housekeeping to engineering"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Сервис и техобслуживание",
+    "az": "Servis və texniki xidmət",
+    "en": "Service & maintenance"
+   },
+   "names_review": "draft"
+  },
+  "hotel_migration_pro": {
+   "satelliteKey": "industry_hotel_pms",
+   "name_current": "Migration PRO (guest registration to migration service)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Регистрация гостей в миграционной службе без ручного ввода",
+    "az": "Qonaqların miqrasiya xidmətində əl ilə daxil etmədən qeydiyyatı",
+    "en": "Guest registration with the migration service without manual entry"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "draft",
+   "review": "draft",
+   "names": {
+    "ru": "Миграционный учёт гостей",
+    "az": "Qonaqların miqrasiya qeydiyyatı",
+    "en": "Guest migration registration"
+   },
+   "names_review": "draft"
+  },
+  "hotel_agency_portal": {
+   "satelliteKey": "industry_hotel_pms",
+   "name_current": "Agency Portal (B2B extranet)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "B2B-экстранет для турагентств: брони, договорные цены, взаиморасчёты",
+    "az": "Turagentliklər üçün B2B ekstranet: rezervlər, müqavilə qiymətləri, hesablaşmalar",
+    "en": "B2B extranet for travel agencies: bookings, contract rates, settlements"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "B2B-экстранет для турагентств",
+    "az": "Turagentliklər üçün B2B ekstranet",
+    "en": "B2B extranet for travel agencies"
+   },
+   "names_review": "draft"
+  },
+  "hotel_passport_scan": {
+   "satelliteKey": "industry_hotel_pms",
+   "name_current": "Passport MRZ scan",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Сканирование паспорта (MRZ) при заселении — данные гостя без ручного ввода",
+    "az": "Yerləşmədə pasportun (MRZ) skanı — qonaq məlumatı əl ilə yazılmadan",
+    "en": "Passport MRZ scan at check-in — guest data without typing"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "draft",
+   "review": "draft",
+   "names": {
+    "ru": "Сканирование паспорта",
+    "az": "Yerləşmədə pasportun",
+    "en": "Passport MRZ scan at check-in"
+   },
+   "names_review": "draft"
+  },
+  "industry_clinic": {
+   "satelliteKey": null,
+   "name_current": "Clinic",
+   "priceModel": "gate",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Доступ к Clinic: расписание, приёмы и касса клиники",
+    "az": "Clinic girişi: cədvəl, qəbullar və klinika kassası",
+    "en": "Clinic access: schedule, appointments and clinic cash desk"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Доступ Clinic",
+    "az": "Clinic girişi",
+    "en": "Clinic access"
+   },
+   "names_review": "draft"
+  },
+  "clinic_registry_emr": {
+   "satelliteKey": "industry_clinic",
+   "name_current": "EMR / visit protocols",
+   "priceModel": "capacity",
+   "pricePerMonth_live": 39.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Электронная карта и протоколы визита; 5 кабинетов включено, далее 19 AZN",
+    "az": "Elektron tibbi kart və vizit protokolları; 5 kabinet daxil, sonra 19 AZN",
+    "en": "Electronic record and visit protocols; 5 rooms included, then 19 AZN"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес · 5 включено, далее 19 AZN",
+    "az": "39 AZN/ay · 5 daxil, sonra 19 AZN",
+    "en": "39 AZN/mo · 5 included, then 19 AZN"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Электронная карта (EMR)",
+    "az": "Elektron kart (EMR)",
+    "en": "EMR / visit protocols"
+   },
+   "names_review": "draft"
+  },
+  "clinic_lab": {
+   "satelliteKey": "industry_clinic",
+   "name_current": "Laboratory",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Лаборатория: направления, импорт результатов LIS, критические значения",
+    "az": "Laboratoriya: göndərişlər, LIS nəticələrinin idxalı, kritik dəyərlər",
+    "en": "Laboratory: orders, LIS result import, critical value alerts"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Лаборатория",
+    "az": "Laboratoriya",
+    "en": "Laboratory"
+   },
+   "names_review": "draft"
+  },
+  "clinic_insurance": {
+   "satelliteKey": "industry_clinic",
+   "name_current": "Insurance / DMS eligibility",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Страхование/ДМС: проверка полиса и покрытия до приёма",
+    "az": "Sığorta/KTS: qəbuldan əvvəl polis və örtüyün yoxlanması",
+    "en": "Insurance: policy and coverage check before the visit"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Страхование/ДМС",
+    "az": "Sığorta/KTS",
+    "en": "Insurance"
+   },
+   "names_review": "draft"
+  },
+  "clinic_inpatient": {
+   "satelliteKey": "industry_clinic",
+   "name_current": "Inpatient / bed management",
+   "priceModel": "capacity",
+   "pricePerMonth_live": 39.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Стационар: койки, госпитализация, койко-день; 5 коек включено, далее 19 AZN",
+    "az": "Stasionar: çarpayılar, hospitalizasiya, çarpayı-gün; 5 çarpayı daxil, sonra 19 AZN",
+    "en": "Inpatient: beds, admissions, bed-days; 5 beds included, then 19 AZN"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес · 5 включено, далее 19 AZN",
+    "az": "39 AZN/ay · 5 daxil, sonra 19 AZN",
+    "en": "39 AZN/mo · 5 included, then 19 AZN"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Стационар",
+    "az": "Stasionar",
+    "en": "Inpatient"
+   },
+   "names_review": "draft"
+  },
+  "clinic_telehealth": {
+   "satelliteKey": "industry_clinic",
+   "name_current": "Telehealth",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Телемедицина: онлайн-консультации по видео из записи",
+    "az": "Telemedisina: qeydiyyatdan video ilə onlayn məsləhət",
+    "en": "Telehealth: online video consultations from the appointment"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Телемедицина",
+    "az": "Telemedisina",
+    "en": "Telehealth"
+   },
+   "names_review": "draft"
+  },
+  "clinic_nurse_roster": {
+   "satelliteKey": "industry_clinic",
+   "name_current": "Nurse roster / procedure post",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Процедурный пост: график медсестёр и выполнение назначений",
+    "az": "Prosedur postu: tibb bacılarının qrafiki və təyinatların icrası",
+    "en": "Procedure post: nurse roster and execution of prescriptions"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Процедурный пост",
+    "az": "Prosedur postu",
+    "en": "Procedure post"
+   },
+   "names_review": "draft"
+  },
+  "clinic_sanatorium": {
+   "satelliteKey": "industry_clinic",
+   "name_current": "Sanatorium chart",
+   "priceModel": "capacity",
+   "pricePerMonth_live": 99.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Санаторная карта: курс лечения, процедуры по дням, связь с проживанием; 5 кабинетов включено",
+    "az": "Sanatoriya kartı: müalicə kursu, günlər üzrə prosedurlar, qalma ilə əlaqə; 5 kabinet daxil",
+    "en": "Sanatorium chart: treatment course, daily procedures, linked to stay; 5 rooms included"
+   },
+   "priceLabel_example": {
+    "ru": "99 AZN/мес · 5 включено, далее 19 AZN",
+    "az": "99 AZN/ay · 5 daxil, sonra 19 AZN",
+    "en": "99 AZN/mo · 5 included, then 19 AZN"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Санаторная карта",
+    "az": "Sanatoriya kartı",
+    "en": "Sanatorium chart"
+   },
+   "names_review": "draft"
+  },
+  "industry_fnb_pos": {
+   "satelliteKey": null,
+   "name_current": "F&B POS",
+   "priceModel": "gate",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Доступ к F&B POS: зал, чек и 1 касса, далее 19 AZN за кассу",
+    "az": "F&B POS girişi: zal, çek və 1 kassa, sonra hər kassa 19 AZN",
+    "en": "F&B POS access: floor, checks and 1 till, then 19 AZN per till"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Доступ F&B POS",
+    "az": "F&B POS girişi",
+    "en": "F&B POS access"
+   },
+   "names_review": "draft"
+  },
+  "fnb_kitchen_kds": {
+   "satelliteKey": "industry_fnb_pos",
+   "name_current": "F&B Kitchen KDS",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Кухонный экран KDS: заказы по цехам и подача по курсам",
+    "az": "Mətbəx ekranı KDS: sexlər üzrə sifarişlər və kurslarla verilmə",
+    "en": "Kitchen display (KDS): orders by station and course timing"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Кухонный экран KDS",
+    "az": "Mətbəx ekranı KDS",
+    "en": "Kitchen display (KDS)"
+   },
+   "names_review": "draft"
+  },
+  "fnb_waiter_pin": {
+   "satelliteKey": "industry_fnb_pos",
+   "name_current": "ERA Kafe Zal (5 waiter PINs)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Зал ERA Kafe: 5 PIN-кодов официантов, заказы со столов",
+    "az": "ERA Kafe zalı: 5 ofisiant PIN-i, masalardan sifarişlər",
+    "en": "ERA Kafe floor: 5 waiter PINs, table ordering"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Зал ERA Kafe",
+    "az": "ERA Kafe zalı",
+    "en": "ERA Kafe floor"
+   },
+   "names_review": "draft"
+  },
+  "fnb_delivery_hub": {
+   "satelliteKey": "industry_fnb_pos",
+   "name_current": "F&B delivery hub",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Приём заказов агрегаторов доставки в одну ленту (вместо платформенного Delivery)",
+    "az": "Çatdırılma aqreqatorlarının sifarişləri bir lentdə (platforma Delivery əvəzinə)",
+    "en": "Delivery aggregator orders in one inbox (instead of platform Delivery)"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Хаб доставки F&B",
+    "az": "F&B çatdırılma mərkəzi",
+    "en": "F&B delivery hub"
+   },
+   "names_review": "draft"
+  },
+  "fnb_recipes_bom": {
+   "satelliteKey": "industry_fnb_pos",
+   "name_current": "F&B recipes / TTK BOM",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Техкарты (ТТК) и списание продуктов по рецептуре при закрытии чека",
+    "az": "Texnoloji kartlar və çek bağlananda reseptə görə məhsul silinməsi",
+    "en": "Recipe cards and ingredient depletion on check close"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Техкарты и списание",
+    "az": "Texnoloji kartlar və silinmə",
+    "en": "Recipes & depletion"
+   },
+   "names_review": "draft"
+  },
+  "fnb_qr_menu": {
+   "satelliteKey": "industry_fnb_pos",
+   "name_current": "ERA Kafe QR menu (same prices, no guest order)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "QR-меню для гостей с теми же ценами (без заказа со стороны гостя)",
+    "az": "Qonaqlar üçün eyni qiymətlərlə QR-menyu (qonaq sifarişi olmadan)",
+    "en": "Guest QR menu with the same prices (no guest ordering)"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "QR-меню для гостей с теми же ценами",
+    "az": "Qonaqlar üçün eyni qiymətlərlə QR-menyu",
+    "en": "Guest QR menu with the same prices"
+   },
+   "names_review": "draft"
+  },
+  "fnb_buffet_planner": {
+   "satelliteKey": "industry_fnb_pos",
+   "name_current": "F&B Buffet Planner",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "План шведского стола: гости из отеля или вручную → порции → продукты по техкартам",
+    "az": "İsveç masası planı: oteldən və ya əl ilə qonaqlar → porsiyalar → texnoloji kartlara görə məhsullar",
+    "en": "Buffet plan: covers from the hotel or manual → portions → ingredients from recipes"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "План шведского стола",
+    "az": "İsveç masası planı",
+    "en": "Buffet plan"
+   },
+   "names_review": "draft"
+  },
+  "industry_retail": {
+   "satelliteKey": null,
+   "name_current": "Retail POS",
+   "priceModel": "gate",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Доступ к Retail POS: касса магазина и 1 рабочее место, далее 19 AZN",
+    "az": "Retail POS girişi: mağaza kassası və 1 iş yeri, sonra 19 AZN",
+    "en": "Retail POS access: store checkout and 1 register, then 19 AZN"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Доступ Retail POS",
+    "az": "Retail POS girişi",
+    "en": "Retail POS access"
+   },
+   "names_review": "draft"
+  },
+  "retail_promotions": {
+   "satelliteKey": "industry_retail",
+   "name_current": "Retail promotions",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Акции и скидки в чеке до оплаты (вместо платформенной Loyalty)",
+    "az": "Ödənişdən əvvəl çekdə aksiyalar və endirimlər (platforma Loyalty əvəzinə)",
+    "en": "Promotions and discounts in the cart before payment (instead of platform Loyalty)"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Акции в чеке",
+    "az": "Çekdə aksiyalar",
+    "en": "Promotions"
+   },
+   "names_review": "draft"
+  },
+  "retail_presets_pack": {
+   "satelliteKey": "industry_retail",
+   "name_current": "Retail vertical presets",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Готовые настройки под тип магазина: продукты, аптека, одежда и др.",
+    "az": "Mağaza tipinə hazır ayarlar: ərzaq, aptek, geyim və s.",
+    "en": "Ready presets by store type: grocery, pharmacy, apparel, etc."
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "draft",
+   "review": "draft",
+   "names": {
+    "ru": "Готовые настройки под тип магазина",
+    "az": "Mağaza tipinə hazır ayarlar",
+    "en": "Ready presets by store type"
+   },
+   "names_review": "draft"
+  },
+  "retail_omni_replenish": {
+   "satelliteKey": "industry_retail",
+   "name_current": "Retail omni replenish",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Омниканал и автопополнение: заказ онлайн — самовывоз, авто-заказ поставщику",
+    "az": "Omnikanal və avto-doldurma: onlayn sifariş — götürmə, təchizatçıya avto-sifariş",
+    "en": "Omnichannel and auto-replenishment: buy online/pick up, auto supplier orders"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Омниканал и автопополнение",
+    "az": "Omnikanal və avto-doldurma",
+    "en": "Omnichannel & replenishment"
+   },
+   "names_review": "draft"
+  },
+  "industry_auto_service": {
+   "satelliteKey": null,
+   "name_current": "Auto STO",
+   "priceModel": "gate",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Доступ к Auto Service: приёмка, заказ-наряды и 1 пост, далее 19 AZN",
+    "az": "Auto Service girişi: qəbul, iş sifarişləri və 1 post, sonra 19 AZN",
+    "en": "Auto Service access: intake, work orders and 1 bay, then 19 AZN"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Доступ Auto Service",
+    "az": "Auto Service girişi",
+    "en": "Auto Service access"
+   },
+   "names_review": "draft"
+  },
+  "auto_b2b_parts": {
+   "satelliteKey": "industry_auto_service",
+   "name_current": "Auto B2B parts procurement",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Закупка запчастей у B2B-поставщиков прямо из заказ-наряда",
+    "az": "İş sifarişindən birbaşa B2B təchizatçılardan ehtiyat hissəsi alışı",
+    "en": "Order parts from B2B suppliers straight from the work order"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Запчасти B2B",
+    "az": "B2B ehtiyat hissələri",
+    "en": "B2B parts"
+   },
+   "names_review": "draft"
+  },
+  "auto_norm_tecdoc": {
+   "satelliteKey": "industry_auto_service",
+   "name_current": "Auto norms / TecDoc",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Нормо-часы и каталог TecDoc: подбор запчастей по VIN",
+    "az": "Norma-saatlar və TecDoc kataloqu: VIN üzrə hissə seçimi",
+    "en": "Labour norms and TecDoc catalogue: parts lookup by VIN"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Нормо-часы и каталог TecDoc",
+    "az": "Norma-saatlar və TecDoc kataloqu",
+    "en": "Labour norms and TecDoc catalogue"
+   },
+   "names_review": "draft"
+  },
+  "industry_logistics": {
+   "satelliteKey": null,
+   "name_current": "Logistics",
+   "priceModel": "gate",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Доступ к Logistics: рейсы, автопарк и 2 ТС, далее 5 AZN за машину",
+    "az": "Logistics girişi: reyslər, avtopark və 2 NV, sonra hər maşın 5 AZN",
+    "en": "Logistics access: trips, fleet and 2 vehicles, then 5 AZN per vehicle"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Доступ Logistics",
+    "az": "Logistics girişi",
+    "en": "Logistics access"
+   },
+   "names_review": "draft"
+  },
+  "logistics_fuel_waybills": {
+   "satelliteKey": "industry_logistics",
+   "name_current": "Logistics fuel / waybills",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Путевые листы и учёт топлива по машинам",
+    "az": "Yol vərəqələri və maşınlar üzrə yanacaq uçotu",
+    "en": "Waybills and fuel tracking per vehicle"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Путевые листы и топливо",
+    "az": "Yol vərəqələri və yanacaq",
+    "en": "Waybills & fuel"
+   },
+   "names_review": "draft"
+  },
+  "logistics_driver_mobile": {
+   "satelliteKey": "industry_logistics",
+   "name_current": "Logistics driver mobile + POD",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Мобильное приложение водителя и подтверждение доставки (фото, подпись)",
+    "az": "Sürücü mobil tətbiqi və çatdırılmanın təsdiqi (foto, imza)",
+    "en": "Driver mobile app and proof of delivery (photo, signature)"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Приложение водителя",
+    "az": "Sürücü tətbiqi",
+    "en": "Driver app & POD"
+   },
+   "names_review": "draft"
+  },
+  "logistics_tariff_matrix": {
+   "satelliteKey": "industry_logistics",
+   "name_current": "Logistics tariff matrix / COD",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Тарифная матрица и наложенный платёж (COD) со сверкой",
+    "az": "Tarif matrisi və nağd ödəniş (COD) üzləşmə ilə",
+    "en": "Rate matrix and cash-on-delivery (COD) clearing"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Тарифная матрица и наложенный платёж",
+    "az": "Tarif matrisi və nağd ödəniş",
+    "en": "Rate matrix and cash-on-delivery"
+   },
+   "names_review": "draft"
+  },
+  "industry_wholesale": {
+   "satelliteKey": null,
+   "name_current": "Wholesale",
+   "priceModel": "gate",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Доступ к Wholesale: заказы оптовых клиентов и 1 склад, далее 19 AZN",
+    "az": "Wholesale girişi: topdan müştəri sifarişləri və 1 anbar, sonra 19 AZN",
+    "en": "Wholesale access: B2B orders and 1 warehouse, then 19 AZN"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Доступ Wholesale",
+    "az": "Wholesale girişi",
+    "en": "Wholesale access"
+   },
+   "names_review": "draft"
+  },
+  "wholesale_credit_limits": {
+   "satelliteKey": "industry_wholesale",
+   "name_current": "Wholesale credit-limit display",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Кредитный лимит клиента виден менеджеру при оформлении заказа",
+    "az": "Sifariş zamanı menecer müştərinin kredit limitini görür",
+    "en": "Customer credit limit shown to the rep while ordering"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Кредитные лимиты клиентов",
+    "az": "Müştəri kredit limitləri",
+    "en": "Customer credit limits"
+   },
+   "names_review": "draft"
+  },
+  "wholesale_pick_pack": {
+   "satelliteKey": "industry_wholesale",
+   "name_current": "Wholesale pick / pack / TTN",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Сборка и упаковка волнами, печать ТТН",
+    "az": "Dalğalarla yığım və qablaşdırma, TTN çapı",
+    "en": "Wave picking and packing, waybill (TTN) printing"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Сборка и ТТН",
+    "az": "Yığım və TTN",
+    "en": "Pick, pack & waybills"
+   },
+   "names_review": "draft"
+  },
+  "industry_crm": {
+   "satelliteKey": null,
+   "name_current": "CRM Field",
+   "priceModel": "gate",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Доступ к CRM: сделки, клиенты и 1 место, далее 5 AZN за пользователя",
+    "az": "CRM girişi: sövdələşmələr, müştərilər və 1 yer, sonra hər istifadəçi 5 AZN",
+    "en": "CRM access: deals, customers and 1 seat, then 5 AZN per user"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Доступ CRM",
+    "az": "CRM girişi",
+    "en": "CRM access"
+   },
+   "names_review": "draft"
+  },
+  "crm_geo_visits": {
+   "satelliteKey": "industry_crm",
+   "name_current": "CRM geo visits",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Полевые визиты с геометкой и планом следующего контакта",
+    "az": "Geoetiketli sahə vizitləri və növbəti əlaqə planı",
+    "en": "Field visits with geo check-in and next-contact planning"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Визиты с геометкой",
+    "az": "Geoetiketli vizitlər",
+    "en": "Geo visits"
+   },
+   "names_review": "draft"
+  },
+  "crm_omni_inbox": {
+   "satelliteKey": "industry_crm",
+   "name_current": "CRM omni inbox",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Единый входящий: WhatsApp и другие каналы в карточке клиента",
+    "az": "Vahid giriş qutusu: WhatsApp və digər kanallar müştəri kartında",
+    "en": "Unified inbox: WhatsApp and other channels in the customer card"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Единый входящий",
+    "az": "Vahid giriş qutusu",
+    "en": "Unified inbox"
+   },
+   "names_review": "draft"
+  },
+  "crm_selections": {
+   "satelliteKey": "industry_crm",
+   "name_current": "CRM selections (post-sale)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Подборки и сопровождение клиента после продажи",
+    "az": "Satışdan sonra müştəri üçün seçmələr və müşayiət",
+    "en": "Post-sale selections and customer follow-up"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "draft",
+   "review": "draft",
+   "names": {
+    "ru": "Сопровождение после продажи",
+    "az": "Satışdan sonra müşayiət",
+    "en": "Post-sale follow-up"
+   },
+   "names_review": "draft"
+  },
+  "crm_warranty": {
+   "satelliteKey": "industry_crm",
+   "name_current": "CRM warranty cases",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Гарантийные обращения: приём, статус и закрытие случая",
+    "az": "Zəmanət müraciətləri: qəbul, status və bağlanma",
+    "en": "Warranty cases: intake, status and closure"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "draft",
+   "review": "draft",
+   "names": {
+    "ru": "Гарантийные обращения",
+    "az": "Zəmanət müraciətləri",
+    "en": "Warranty cases"
+   },
+   "names_review": "draft"
+  },
+  "industry_construction": {
+   "satelliteKey": null,
+   "name_current": "Construction",
+   "priceModel": "gate",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Доступ к Construction: объекты, сметы, акты и 1 площадка, далее 29 AZN",
+    "az": "Construction girişi: obyektlər, smetalar, aktlar və 1 sahə, sonra 29 AZN",
+    "en": "Construction access: sites, estimates, acts and 1 site, then 29 AZN"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Доступ Construction",
+    "az": "Construction girişi",
+    "en": "Construction access"
+   },
+   "names_review": "draft"
+  },
+  "construction_daily_logs": {
+   "satelliteKey": "industry_construction",
+   "name_current": "Construction daily logs / punch list",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Журнал работ и список замечаний (punch list) по объекту",
+    "az": "Obyekt üzrə iş jurnalı və iradlar siyahısı (punch list)",
+    "en": "Daily site log and punch list"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Журнал работ",
+    "az": "İş jurnalı",
+    "en": "Daily log & punch list"
+   },
+   "names_review": "draft"
+  },
+  "construction_machinery": {
+   "satelliteKey": "industry_construction",
+   "name_current": "Construction machinery hours",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Учёт моточасов техники на объектах",
+    "az": "Obyektlərdə texnikanın moto-saatlarının uçotu",
+    "en": "Machinery hours tracking on sites"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Моточасы техники",
+    "az": "Texnika moto-saatları",
+    "en": "Machinery hours"
+   },
+   "names_review": "draft"
+  },
+  "construction_boq": {
+   "satelliteKey": "industry_construction",
+   "name_current": "Construction BOQ (ops estimate)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Операционная смета (BOQ): объёмы и стоимость работ",
+    "az": "Əməliyyat smetası (BOQ): işlərin həcmi və dəyəri",
+    "en": "Operational estimate (BOQ): quantities and costs"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Операционная смета",
+    "az": "Əməliyyat smetası",
+    "en": "Operational estimate"
+   },
+   "names_review": "draft"
+  },
+  "construction_schedule": {
+   "satelliteKey": "industry_construction",
+   "name_current": "Construction schedule / Gantt",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "График работ (Гант) с зависимостями",
+    "az": "Asılılıqlarla iş qrafiki (Gant)",
+    "en": "Works schedule (Gantt) with dependencies"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "График работ",
+    "az": "Asılılıqlarla iş qrafiki",
+    "en": "Works schedule"
+   },
+   "names_review": "draft"
+  },
+  "construction_cde": {
+   "satelliteKey": "industry_construction",
+   "name_current": "Construction CDE / drawings",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Среда общих данных: чертежи и версии документации",
+    "az": "Ümumi məlumat mühiti: çertyojlar və sənəd versiyaları",
+    "en": "Common data environment: drawings and document versions"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Среда общих данных",
+    "az": "Ümumi məlumat mühiti",
+    "en": "Common data environment"
+   },
+   "names_review": "draft"
+  },
+  "construction_project_depth": {
+   "satelliteKey": "industry_construction",
+   "name_current": "Construction project depth (RFI / change / parties)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Запросы (RFI), изменения и участники проекта",
+    "az": "Sorğular (RFI), dəyişikliklər və layihə iştirakçıları",
+    "en": "RFIs, change orders and project parties"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Запросы",
+    "az": "Sorğular",
+    "en": "RFIs, change orders and project parties"
+   },
+   "names_review": "draft"
+  },
+  "construction_bim_lite": {
+   "satelliteKey": "industry_construction",
+   "name_current": "Construction BIM lite (element refs)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "BIM lite: привязка работ к элементам модели",
+    "az": "BIM lite: işlərin model elementlərinə bağlanması",
+    "en": "BIM lite: link works to model elements"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "BIM lite",
+    "az": "BIM lite",
+    "en": "BIM lite"
+   },
+   "names_review": "draft"
+  },
+  "construction_estimate_hierarchy": {
+   "satelliteKey": "industry_construction",
+   "name_current": "Construction estimate hierarchy (5-level smeta)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Пятиуровневая смета: объект → раздел → вид работ → позиция → ресурс",
+    "az": "Beş səviyyəli smeta: obyekt → bölmə → iş növü → mövqe → resurs",
+    "en": "Five-level estimate: site → section → work type → item → resource"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Пятиуровневая смета",
+    "az": "Beş səviyyəli smeta",
+    "en": "Five-level estimate"
+   },
+   "names_review": "draft"
+  },
+  "construction_smeta_rate_engine": {
+   "satelliteKey": "industry_construction",
+   "name_current": "Construction smeta rate engine (norms)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Расценки по нормативам: автоматический расчёт стоимости позиций сметы",
+    "az": "Normativlər üzrə qiymətlər: smeta mövqelərinin avtomatik hesablanması",
+    "en": "Norm-based rates: automatic pricing of estimate items"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Расценки по нормативам",
+    "az": "Normativlər üzrə qiymətlər",
+    "en": "Norm-based rates"
+   },
+   "names_review": "draft"
+  },
+  "industry_banking": {
+   "satelliteKey": null,
+   "name_current": "Bank CBS (Sandbox / Pilot)",
+   "priceModel": "gate",
+   "pricePerMonth_live": 99.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Доступ к Bank CBS (Sandbox / Pilot): 1 филиал, далее 39 AZN",
+    "az": "Bank CBS girişi (Sandbox / Pilot): 1 filial, sonra 39 AZN",
+    "en": "Bank CBS access (Sandbox / Pilot): 1 branch, then 39 AZN"
+   },
+   "priceLabel_example": {
+    "ru": "99 AZN/мес",
+    "az": "99 AZN/ay",
+    "en": "99 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Доступ Bank CBS",
+    "az": "Bank CBS girişi",
+    "en": "Bank CBS access"
+   },
+   "names_review": "draft"
+  },
+  "banking_core": {
+   "satelliteKey": "industry_banking",
+   "name_current": "Bank Core (kernel)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 99.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Ядро банка: главная книга ЦБА, клиенты (CIF), счета, закрытие дня",
+    "az": "Bank nüvəsi: MBA baş kitabı, müştərilər (CIF), hesablar, günün bağlanması",
+    "en": "Bank kernel: CBAR ledger, customers (CIF), accounts, end of day"
+   },
+   "priceLabel_example": {
+    "ru": "99 AZN/мес",
+    "az": "99 AZN/ay",
+    "en": "99 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Ядро банка",
+    "az": "Bank nüvəsi",
+    "en": "Bank kernel"
+   },
+   "names_review": "draft"
+  },
+  "banking_payments": {
+   "satelliteKey": "industry_banking",
+   "name_current": "Payments hub",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Платёжный хаб: переводы, постоянные поручения, виртуальные счета",
+    "az": "Ödəniş mərkəzi: köçürmələr, daimi tapşırıqlar, virtual hesablar",
+    "en": "Payments hub: transfers, standing orders, virtual accounts"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Платёжный хаб",
+    "az": "Ödəniş mərkəzi",
+    "en": "Payments hub"
+   },
+   "names_review": "draft"
+  },
+  "banking_deposits": {
+   "satelliteKey": "industry_banking",
+   "name_current": "Deposits",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Депозиты и сбережения",
+    "az": "Depozitlər və əmanətlər",
+    "en": "Deposits and savings"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Депозиты и сбережения",
+    "az": "Depozitlər və əmanətlər",
+    "en": "Deposits and savings"
+   },
+   "names_review": "draft"
+  },
+  "banking_loans": {
+   "satelliteKey": "industry_banking",
+   "name_current": "Lending",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Кредиты: заявки, графики платежей, погашения",
+    "az": "Kreditlər: müraciətlər, ödəniş qrafikləri, ödənişlər",
+    "en": "Lending: applications, schedules, repayments"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Кредиты",
+    "az": "Kreditlər",
+    "en": "Lending"
+   },
+   "names_review": "draft"
+  },
+  "banking_aml": {
+   "satelliteKey": "industry_banking",
+   "name_current": "AML / Compliance",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "AML/KYC: проверка клиентов и операций, кейсы",
+    "az": "AML/KYC: müştəri və əməliyyat yoxlaması, keyslər",
+    "en": "AML/KYC: customer and transaction screening, cases"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "AML/KYC",
+    "az": "AML/KYC",
+    "en": "AML/KYC"
+   },
+   "names_review": "draft"
+  },
+  "banking_regreporting": {
+   "satelliteKey": "industry_banking",
+   "name_current": "Regulatory reporting",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Регуляторная отчётность для ЦБА, FATCA/CRS",
+    "az": "MBA üçün tənzimləyici hesabatlar, FATCA/CRS",
+    "en": "Regulatory reporting to CBAR, FATCA/CRS"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Регуляторная отчётность",
+    "az": "Tənzimləyici hesabatlar",
+    "en": "Regulatory reporting"
+   },
+   "names_review": "draft"
+  },
+  "banking_dbo": {
+   "satelliteKey": "industry_banking",
+   "name_current": "Digital banking (DBO)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Дистанционное банковское обслуживание для клиентов банка",
+    "az": "Bank müştəriləri üçün məsafədən bank xidməti",
+    "en": "Digital banking channel for the bank's customers"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "ДБО",
+    "az": "DBO",
+    "en": "Digital banking"
+   },
+   "names_review": "draft"
+  },
+  "banking_cards": {
+   "satelliteKey": "industry_banking",
+   "name_current": "Cards",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Карты: выпуск, лимиты, подключение процессинга",
+    "az": "Kartlar: buraxılış, limitlər, prosessinqə qoşulma",
+    "en": "Cards: issuing, limits, processor gateway"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Карты",
+    "az": "Kartlar",
+    "en": "Cards"
+   },
+   "names_review": "draft"
+  },
+  "banking_treasury": {
+   "satelliteKey": "industry_banking",
+   "name_current": "Treasury / ALM",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Казначейство и ALM: ликвидность и разрывы",
+    "az": "Xəzinədarlıq və ALM: likvidlik və boşluqlar",
+    "en": "Treasury and ALM: liquidity and gaps"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Казначейство и ALM",
+    "az": "Xəzinədarlıq və ALM",
+    "en": "Treasury and ALM"
+   },
+   "names_review": "draft"
+  },
+  "banking_risk": {
+   "satelliteKey": "industry_banking",
+   "name_current": "Risk management",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Риски: ECL, RWA, нормативы капитала и ликвидности",
+    "az": "Risklər: ECL, RWA, kapital və likvidlik normativləri",
+    "en": "Risk: ECL, RWA, capital and liquidity ratios"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Риски",
+    "az": "Risklər",
+    "en": "Risk"
+   },
+   "names_review": "draft"
+  },
+  "banking_trade": {
+   "satelliteKey": "industry_banking",
+   "name_current": "Trade finance",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Торговое финансирование: аккредитивы и гарантии",
+    "az": "Ticarət maliyyələşdirməsi: akkreditivlər və zəmanətlər",
+    "en": "Trade finance: letters of credit and guarantees"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Торговое финансирование",
+    "az": "Ticarət maliyyələşdirməsi",
+    "en": "Trade finance"
+   },
+   "names_review": "draft"
+  },
+  "banking_collections": {
+   "satelliteKey": "industry_banking",
+   "name_current": "Collections / recovery",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Работа с просроченной задолженностью",
+    "az": "Gecikmiş borclarla iş",
+    "en": "Collections and recovery"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Работа с просроченной задолженностью",
+    "az": "Gecikmiş borclarla iş",
+    "en": "Collections and recovery"
+   },
+   "names_review": "draft"
+  },
+  "banking_cash": {
+   "satelliteKey": "industry_banking",
+   "name_current": "Cash / vault ops",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Кассовые операции и хранилище",
+    "az": "Kassa əməliyyatları və xəzinə",
+    "en": "Cash and vault operations"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Кассовые операции и хранилище",
+    "az": "Kassa əməliyyatları və xəzinə",
+    "en": "Cash and vault operations"
+   },
+   "names_review": "draft"
+  },
+  "banking_islamic": {
+   "satelliteKey": "industry_banking",
+   "name_current": "Islamic banking window",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Окно исламского банкинга: мурабаха, мудараба",
+    "az": "İslam bankçılığı pəncərəsi: murabaha, mudaraba",
+    "en": "Islamic banking window: murabaha, mudaraba"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Окно исламского банкинга",
+    "az": "İslam bankçılığı pəncərəsi",
+    "en": "Islamic banking window"
+   },
+   "names_review": "draft"
+  },
+  "banking_wealth": {
+   "satelliteKey": "industry_banking",
+   "name_current": "Custody / safekeeping (thin)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Ответственное хранение ценностей (упрощённо)",
+    "az": "Dəyərlərin məsuliyyətli saxlanması (sadələşdirilmiş)",
+    "en": "Safekeeping (thin)"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Ответственное хранение ценностей",
+    "az": "Dəyərlərin məsuliyyətli saxlanması",
+    "en": "Safekeeping"
+   },
+   "names_review": "draft"
+  },
+  "banking_markets": {
+   "satelliteKey": "industry_banking",
+   "name_current": "Markets front office (derivatives/bonds)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Фронт-офис рынков (облигации, деривативы): в разработке, в составе Sandbox / Pilot",
+    "az": "Bazarlar front-ofisi (istiqrazlar, törəmələr): hazırlanır, Sandbox / Pilot daxilində",
+    "en": "Markets front office (bonds, derivatives): in development, part of Sandbox / Pilot"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft; по решению Чингиза остаются в прайсе",
+   "names": {
+    "ru": "Фронт-офис рынков",
+    "az": "Bazarlar front-ofisi",
+    "en": "Markets front office"
+   },
+   "names_review": "draft",
+   "maturity": "in_development",
+   "visibleInPriceList": true
+  },
+  "banking_pension": {
+   "satelliteKey": "industry_banking",
+   "name_current": "Pension / social contributions",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Пенсионные и социальные взносы: в разработке, в составе Sandbox / Pilot",
+    "az": "Pensiya və sosial ödənişlər: hazırlanır, Sandbox / Pilot daxilində",
+    "en": "Pension and social contributions: in development, part of Sandbox / Pilot"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft; по решению Чингиза остаются в прайсе",
+   "names": {
+    "ru": "Пенсионные и социальные взносы",
+    "az": "Pensiya və sosial ödənişlər",
+    "en": "Pension and social contributions"
+   },
+   "names_review": "draft",
+   "maturity": "in_development",
+   "visibleInPriceList": true
+  },
+  "banking_psa": {
+   "satelliteKey": "industry_banking",
+   "name_current": "Public sector TSA accounts",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": true,
+   "descriptions": {
+    "ru": "Казначейские счета госсектора: в разработке, в составе Sandbox / Pilot",
+    "az": "Dövlət sektoru xəzinə hesabları: hazırlanır, Sandbox / Pilot daxilində",
+    "en": "Public sector treasury accounts: in development, part of Sandbox / Pilot"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft; по решению Чингиза остаются в прайсе",
+   "names": {
+    "ru": "Казначейские счета госсектора",
+    "az": "Dövlət sektoru xəzinə hesabları",
+    "en": "Public sector treasury accounts"
+   },
+   "names_review": "draft",
+   "maturity": "in_development",
+   "visibleInPriceList": true
+  },
+  "platform_notifications": {
+   "satelliteKey": null,
+   "name_current": "Notifications Pack",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Уведомления клиентам: WhatsApp, e-mail и SMS из всех продуктов ERA",
+    "az": "Müştəri bildirişləri: bütün ERA məhsullarından WhatsApp, e-poçt və SMS",
+    "en": "Customer notifications: WhatsApp, email and SMS from every ERA product"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Уведомления клиентам",
+    "az": "Müştəri bildirişləri",
+    "en": "Customer notifications"
+   },
+   "names_review": "draft"
+  },
+  "platform_notifications_sms": {
+   "satelliteKey": null,
+   "name_current": "Notifications Pack — SMS",
+   "priceModel": "usage",
+   "pricePerMonth_live": 0.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "SMS по факту отправки; оплата оператору отдельно",
+    "az": "SMS göndərişə görə; operator ödənişi ayrıca",
+    "en": "SMS billed per message; operator fees separate"
+   },
+   "priceLabel_example": {
+    "ru": "По факту отправки",
+    "az": "Göndərişə görə",
+    "en": "Pay per use"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "SMS",
+    "az": "SMS",
+    "en": "SMS"
+   },
+   "names_review": "draft"
+  },
+  "platform_storage": {
+   "satelliteKey": null,
+   "name_current": "Cloud Storage (S3)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Облачное хранилище файлов: 20 ГБ в пакете",
+    "az": "Bulud fayl yaddaşı: paketdə 20 GB",
+    "en": "Cloud file storage: 20 GB included"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Облачное хранилище файлов",
+    "az": "Bulud fayl yaddaşı",
+    "en": "Cloud file storage"
+   },
+   "names_review": "draft"
+  },
+  "platform_booking": {
+   "satelliteKey": null,
+   "name_current": "Universal Booking Engine",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Онлайн-запись на сайте: клиника, СТО, магазин, отель",
+    "az": "Saytda onlayn qeydiyyat: klinika, SXM, mağaza, otel",
+    "en": "Online booking widget: clinic, car service, store, hotel"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Онлайн-запись на сайте",
+    "az": "Saytda onlayn qeydiyyat",
+    "en": "Online booking widget"
+   },
+   "names_review": "draft"
+  },
+  "platform_portal": {
+   "satelliteKey": null,
+   "name_current": "Client Portal",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Личный кабинет клиента: заказы, визиты, документы",
+    "az": "Müştəri kabineti: sifarişlər, vizitlər, sənədlər",
+    "en": "Customer portal: orders, visits, documents"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Личный кабинет клиента",
+    "az": "Müştəri kabineti",
+    "en": "Customer portal"
+   },
+   "names_review": "draft"
+  },
+  "platform_domain": {
+   "satelliteKey": null,
+   "name_current": "White-Label Domain",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Свой домен для входа в один продукт",
+    "az": "Bir məhsula giriş üçün öz domeniniz",
+    "en": "Your own domain for one product login"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN/мес",
+    "az": "19 AZN/ay",
+    "en": "19 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Свой домен",
+    "az": "Öz domen",
+    "en": "Own domain"
+   },
+   "names_review": "draft"
+  },
+  "platform_domain_org": {
+   "satelliteKey": null,
+   "name_current": "White-Label Domain Org Pack",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Свой домен для входа во все продукты организации",
+    "az": "Təşkilatın bütün məhsullarına giriş üçün öz domeniniz",
+    "en": "Your own domain for all of the organisation's logins"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Свой домен (все продукты)",
+    "az": "Öz domen (bütün məhsullar)",
+    "en": "Own domain (all products)"
+   },
+   "names_review": "draft"
+  },
+  "platform_loyalty": {
+   "satelliteKey": null,
+   "name_current": "Cross-Loyalty Engine",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Программа лояльности между продуктами ERA (вместо промо Retail)",
+    "az": "ERA məhsulları arasında loyallıq proqramı (Retail promo əvəzinə)",
+    "en": "Cross-product loyalty programme (instead of Retail promotions)"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Лояльность",
+    "az": "Loyallıq",
+    "en": "Loyalty"
+   },
+   "names_review": "draft"
+  },
+  "platform_delivery": {
+   "satelliteKey": null,
+   "name_current": "Delivery Orchestrator",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Оркестратор доставки для всех продуктов (вместо F&B delivery hub)",
+    "az": "Bütün məhsullar üçün çatdırılma orkestratoru (F&B delivery hub əvəzinə)",
+    "en": "Delivery orchestrator for all products (instead of F&B delivery hub)"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Доставка",
+    "az": "Çatdırılma",
+    "en": "Delivery"
+   },
+   "names_review": "draft"
+  },
+  "platform_payments": {
+   "satelliteKey": null,
+   "name_current": "Fintech Gateway (take-rate)",
+   "priceModel": "take_rate",
+   "pricePerMonth_live": 0.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Ссылки на оплату и депозиты; комиссия 1,5% от оборота эквайринга",
+    "az": "Ödəniş linkləri və depozitlər; ekvayrinq dövriyyəsinin 1,5%-i",
+    "en": "Payment links and deposits; 1.5% of acquiring turnover"
+   },
+   "priceLabel_example": {
+    "ru": "1,5% от оборота",
+    "az": "Dövriyyənin 1,5%-i",
+    "en": "1.5% of turnover"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Платёжные ссылки",
+    "az": "Ödəniş linkləri",
+    "en": "Payment links"
+   },
+   "names_review": "draft"
+  },
+  "platform_onsite_visit": {
+   "satelliteKey": null,
+   "name_current": "On-site support visit (one-shot)",
+   "priceModel": "one_shot",
+   "pricePerMonth_live": 19.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Выезд специалиста на место — разовая оплата, не входит в месяц",
+    "az": "Mütəxəssisin yerə gəlişi — birdəfəlik ödəniş, aylığa daxil deyil",
+    "en": "On-site specialist visit — one-off, not part of the monthly fee"
+   },
+   "priceLabel_example": {
+    "ru": "19 AZN разово",
+    "az": "19 AZN birdəfəlik",
+    "en": "19 AZN one-off"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Выезд специалиста",
+    "az": "Mütəxəssis gəlişi",
+    "en": "On-site visit"
+   },
+   "names_review": "draft"
+  },
+  "platform_reference_data": {
+   "satelliteKey": "platform_datahub",
+   "name_current": "ERA Data Hub Bronze (Reference Data API)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 29.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Data HUB Bronze: справочники (курсы, HS-коды, банки) по API",
+    "az": "Data HUB Bronze: soraqçalar (məzənnələr, HS kodları, banklar) API ilə",
+    "en": "Data HUB Bronze: reference data (FX, HS codes, banks) via API"
+   },
+   "priceLabel_example": {
+    "ru": "29 AZN/мес",
+    "az": "29 AZN/ay",
+    "en": "29 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Data HUB Bronze",
+    "az": "Data HUB Bronze",
+    "en": "Data HUB Bronze"
+   },
+   "names_review": "draft"
+  },
+  "platform_datahub_silver": {
+   "satelliteKey": "platform_datahub",
+   "name_current": "ERA Data Hub Silver (VÖEN enrich)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 39.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Data HUB Silver: всё из Bronze плюс обогащение контрагента по VÖEN",
+    "az": "Data HUB Silver: Bronze + VÖEN üzrə kontragent məlumatının zənginləşdirilməsi",
+    "en": "Data HUB Silver: Bronze plus counterparty enrichment by VÖEN"
+   },
+   "priceLabel_example": {
+    "ru": "39 AZN/мес",
+    "az": "39 AZN/ay",
+    "en": "39 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Data HUB Silver",
+    "az": "Data HUB Silver",
+    "en": "Data HUB Silver"
+   },
+   "names_review": "draft"
+  },
+  "platform_datahub_gold": {
+   "satelliteKey": "platform_datahub",
+   "name_current": "ERA Data Hub Gold (real-time / BI)",
+   "priceModel": "fixed",
+   "pricePerMonth_live": 99.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Data HUB Gold: данные в реальном времени и BI",
+    "az": "Data HUB Gold: real vaxt məlumatları və BI",
+    "en": "Data HUB Gold: real-time data and BI"
+   },
+   "priceLabel_example": {
+    "ru": "99 AZN/мес",
+    "az": "99 AZN/ay",
+    "en": "99 AZN/mo"
+   },
+   "source": "adr",
+   "review": "draft",
+   "names": {
+    "ru": "Data HUB Gold",
+    "az": "Data HUB Gold",
+    "en": "Data HUB Gold"
+   },
+   "names_review": "draft"
+  },
+  "platform_workforce": {
+   "satelliteKey": "platform_workforce",
+   "name_current": "Workforce Hub (CP)",
+   "priceModel": "included",
+   "pricePerMonth_live": 0.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Workforce Hub: единый список сотрудников и доступов, без отдельной платы",
+    "az": "Workforce Hub: vahid işçi və giriş siyahısı, ayrıca ödənişsiz",
+    "en": "Workforce Hub: one list of staff and access, no separate fee"
+   },
+   "priceLabel_example": {
+    "ru": "Без доплаты",
+    "az": "Əlavə ödənişsiz",
+    "en": "No extra charge"
+   },
+   "source": "site",
+   "review": "check",
+   "names": {
+    "ru": "Workforce Hub",
+    "az": "Workforce Hub",
+    "en": "Workforce Hub"
+   },
+   "names_review": "draft"
+  },
+  "platform_workforce_base": {
+   "satelliteKey": "platform_workforce",
+   "name_current": "Workforce Essential (2 AZN / person)",
+   "priceModel": "per_person",
+   "pricePerMonth_live": 0.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Essential — 2 AZN за активного сотрудника",
+    "az": "Essential — hər aktiv işçi 2 AZN",
+    "en": "Essential — 2 AZN per active employee"
+   },
+   "priceLabel_example": {
+    "ru": "2 AZN за сотрудника/мес",
+    "az": "hər işçi 2 AZN/ay",
+    "en": "2 AZN per employee/mo"
+   },
+   "source": "draft",
+   "review": "draft",
+   "names": {
+    "ru": "Workforce Essential",
+    "az": "Workforce Essential",
+    "en": "Workforce Essential"
+   },
+   "names_review": "draft"
+  },
+  "platform_workforce_pro": {
+   "satelliteKey": "platform_workforce",
+   "name_current": "Workforce Professional (4 AZN / person)",
+   "priceModel": "per_person",
+   "pricePerMonth_live": 0.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Professional: смены и табель — 4 AZN за активного сотрудника",
+    "az": "Professional: növbələr və tabel — hər aktiv işçi 4 AZN",
+    "en": "Professional: shifts and timesheets — 4 AZN per active employee"
+   },
+   "priceLabel_example": {
+    "ru": "4 AZN за сотрудника/мес",
+    "az": "hər işçi 4 AZN/ay",
+    "en": "4 AZN per employee/mo"
+   },
+   "source": "draft",
+   "review": "draft",
+   "names": {
+    "ru": "Workforce Professional",
+    "az": "Workforce Professional",
+    "en": "Workforce Professional"
+   },
+   "names_review": "draft"
+  },
+  "platform_workforce_premium": {
+   "satelliteKey": "platform_workforce",
+   "name_current": "Workforce Premium (6 AZN / person)",
+   "priceModel": "per_person",
+   "pricePerMonth_live": 0.0,
+   "isPremium": false,
+   "descriptions": {
+    "ru": "Premium: полный набор — 6 AZN за активного сотрудника",
+    "az": "Premium: tam dəst — hər aktiv işçi 6 AZN",
+    "en": "Premium: full set — 6 AZN per active employee"
+   },
+   "priceLabel_example": {
+    "ru": "6 AZN за сотрудника/мес",
+    "az": "hər işçi 6 AZN/ay",
+    "en": "6 AZN per employee/mo"
+   },
+   "source": "draft",
+   "review": "draft",
+   "names": {
+    "ru": "Workforce Premium",
+    "az": "Workforce Premium",
+    "en": "Workforce Premium"
+   },
+   "names_review": "draft"
+  }
+ },
+ "products": {
+  "finance": {
+   "satelliteKey": "finance_core",
+   "maturity": "prod",
+   "tagline": {
+    "ru": "Учёт по NAS/MMUS и IFRS: главная книга, касса и банк, склад, производство, ОС и кадры",
+    "az": "NAS/MMUS və IFRS üzrə uçot: baş kitab, kassa və bank, anbar, istehsalat, OV və kadrlar",
+    "en": "NAS/MMUS and IFRS accounting: ledger, cash & bank, warehouse, manufacturing, fixed assets and HR"
+   },
+   "summary": {
+    "ru": "ERA Core — продукт ERA 365. Учёт по NAS/MMUS и IFRS: главная книга, касса и банк, склад, производство, ОС и кадры.",
+    "az": "ERA Core — ERA 365 məhsulu. NAS/MMUS və IFRS üzrə uçot: baş kitab, kassa və bank, anbar, istehsalat, OV və kadrlar.",
+    "en": "ERA Core is an ERA 365 product. NAS/MMUS and IFRS accounting: ledger, cash & bank, warehouse, manufacturing, fixed assets and HR."
+   },
+   "whatItDoes": {
+    "ru": [
+     "Проводки, ОСВ и закрытие периода по NAS",
+     "Касса, банк, склад и себестоимость в одной базе",
+     "e-Taxes, таможня и аудит — подключаемыми модулями"
+    ],
+    "az": [
+     "NAS üzrə yazılışlar, dövriyyə cədvəli və dövrün bağlanması",
+     "Kassa, bank, anbar və maya dəyəri bir bazada",
+     "e-Taxes, gömrük və audit — qoşulan modullarla"
+    ],
+    "en": [
+     "NAS postings, trial balance and period close",
+     "Cash, bank, stock and costing in one database",
+     "e-Taxes, customs and audit as add-on modules"
+    ]
+   },
+   "audience": {
+    "ru": "Бухгалтерии компаний любого профиля в Азербайджане",
+    "az": "Azərbaycanda istənilən profilli şirkətlərin mühasibatlığı",
+    "en": "Accounting teams of any company in Azerbaijan"
+   },
+   "faq": [
+    {
+     "q": {
+      "ru": "Сколько стоит ERA Core?",
+      "az": "ERA Core nə qədərdir?",
+      "en": "How much does ERA Core cost?"
+     },
+     "a": {
+      "ru": "ERA Core — 29 AZN в месяц: учёт NAS/MMUS, 1 ERP-логин, 1 юрлицо, 1000 документов и 50 страниц OCR в месяц.",
+      "az": "ERA Core ayda 29 AZN-dir: NAS/MMUS uçotu, 1 ERP login, 1 hüquqi şəxs, ayda 1000 sənəd və 50 OCR səhifəsi.",
+      "en": "ERA Core is 29 AZN per month: NAS/MMUS accounting, 1 ERP login, 1 legal entity, 1,000 documents and 50 OCR pages per month."
+     },
+     "source": "catalog"
+    },
+    {
+     "q": {
+      "ru": "Есть ли бесплатный период?",
+      "az": "Pulsuz dövr varmı?",
+      "en": "Is there a free period?"
+     },
+     "a": {
+      "ru": "Да: новая организация получает 3 месяца бесплатно, сегодня к оплате 0 AZN.",
+      "az": "Bəli: yeni təşkilat 3 ay pulsuz alır, bu gün ödəniş 0 AZN-dir.",
+      "en": "Yes: a new organisation gets 3 months free; 0 AZN due today."
+     },
+     "source": "site"
+    },
+    {
+     "q": {
+      "ru": "С какими продуктами ERA 365 связан ERA Core?",
+      "az": "ERA Core hansı ERA 365 məhsulları ilə bağlıdır?",
+      "en": "Which ERA 365 products does ERA Core connect to?"
+     },
+     "a": {
+      "ru": "ERA Core обменивается данными с: Hotel PMS, F&B POS, Retail POS, Clinic, Auto Service, Logistics, Wholesale, Construction, CRM, Bank CBS, Workforce, Data HUB.",
+      "az": "ERA Core bunlarla məlumat mübadiləsi aparır: Hotel PMS, F&B POS, Retail POS, Clinic, Auto Service, Logistics, Wholesale, Construction, CRM, Bank CBS, Workforce, Data HUB.",
+      "en": "ERA Core exchanges data with: Hotel PMS, F&B POS, Retail POS, Clinic, Auto Service, Logistics, Wholesale, Construction, CRM, Bank CBS, Workforce, Data HUB."
+     },
+     "source": "catalog"
+    }
+   ],
+   "seo": {
+    "title": {
+     "ru": "ERA Core — Учёт по NAS/MMUS и IFRS | ERA 365",
+     "az": "ERA Core — NAS/MMUS və IFRS üzrə uçot | ERA 365",
+     "en": "ERA Core — NAS/MMUS and IFRS accounting | ERA 365"
+    },
+    "description": {
+     "ru": "Учёт по NAS/MMUS и IFRS: главная книга, касса и банк, склад, производство, ОС и кадры",
+     "az": "NAS/MMUS və IFRS üzrə uçot: baş kitab, kassa və bank, anbar, istehsalat, OV və kadrlar",
+     "en": "NAS/MMUS and IFRS accounting: ledger, cash & bank, warehouse, manufacturing, fixed assets and HR"
+    }
+   },
+   "source": "site",
+   "review": "draft"
+  },
+  "hotel": {
+   "satelliteKey": "industry_hotel_pms",
+   "maturity": "prod",
+   "tagline": {
+    "ru": "PMS для отелей и санаториев: стойка, хаускипинг, каналы продаж, SPA и банкеты",
+    "az": "Otel və sanatoriyalar üçün PMS: resepsiya, housekeeping, satış kanalları, SPA və banketlər",
+    "en": "PMS for hotels and sanatoriums: front desk, housekeeping, channels, SPA and banquets"
+   },
+   "summary": {
+    "ru": "Hotel PMS — продукт ERA 365. PMS для отелей и санаториев: стойка, хаускипинг, каналы продаж, SPA и банкеты.",
+    "az": "Hotel PMS — ERA 365 məhsulu. Otel və sanatoriyalar üçün PMS: resepsiya, housekeeping, satış kanalları, SPA və banketlər.",
+    "en": "Hotel PMS is an ERA 365 product. PMS for hotels and sanatoriums: front desk, housekeeping, channels, SPA and banquets."
+   },
+   "whatItDoes": {
+    "ru": [
+     "Брони, заселение, фолио и ночной аудит",
+     "Номерной фонд, уборка и заявки в инженерную службу",
+     "OTA и прямые продажи, деньги — сразу в учёт ERA Core"
+    ],
+    "az": [
+     "Rezervlər, yerləşmə, folio və gecə auditi",
+     "Otaq fondu, təmizlik və mühəndis xidmətinə sifarişlər",
+     "OTA və birbaşa satış, pul — dərhal ERA Core uçotuna"
+    ],
+    "en": [
+     "Bookings, check-in, folio and night audit",
+     "Room inventory, housekeeping and maintenance requests",
+     "OTA and direct sales, money flows straight into ERA Core"
+    ]
+   },
+   "audience": {
+    "ru": "Городские и курортные отели, санатории, апарт-отели",
+    "az": "Şəhər və kurort otelləri, sanatoriyalar, apart-otellər",
+    "en": "City and resort hotels, sanatoriums, aparthotels"
+   },
+   "faq": [
+    {
+     "q": {
+      "ru": "Сколько стоит Hotel PMS?",
+      "az": "Hotel PMS nə qədərdir?",
+      "en": "How much does Hotel PMS cost?"
+     },
+     "a": {
+      "ru": "Доступ к Hotel PMS — 29 AZN в месяц, в доступ входит 5 номер, далее 4 AZN за каждый. Модули добавляются отдельно по своей цене.",
+      "az": "Hotel PMS girişi ayda 29 AZN-dir, girişə 5 otaq daxildir, sonra hər biri 4 AZN. Modullar ayrıca öz qiyməti ilə əlavə olunur.",
+      "en": "Hotel PMS access is 29 AZN per month; access includes 5 room(s), then 4 AZN each. Modules are added separately at their own price."
+     },
+     "source": "catalog"
+    },
+    {
+     "q": {
+      "ru": "Есть ли бесплатный период?",
+      "az": "Pulsuz dövr varmı?",
+      "en": "Is there a free period?"
+     },
+     "a": {
+      "ru": "Да: новая организация получает 3 месяца бесплатно, сегодня к оплате 0 AZN.",
+      "az": "Bəli: yeni təşkilat 3 ay pulsuz alır, bu gün ödəniş 0 AZN-dir.",
+      "en": "Yes: a new organisation gets 3 months free; 0 AZN due today."
+     },
+     "source": "site"
+    },
+    {
+     "q": {
+      "ru": "С какими продуктами ERA 365 связан Hotel PMS?",
+      "az": "Hotel PMS hansı ERA 365 məhsulları ilə bağlıdır?",
+      "en": "Which ERA 365 products does Hotel PMS connect to?"
+     },
+     "a": {
+      "ru": "Hotel PMS обменивается данными с: ERA Core, F&B POS, Clinic, Retail POS, Workforce, CRM, Auto Service.",
+      "az": "Hotel PMS bunlarla məlumat mübadiləsi aparır: ERA Core, F&B POS, Clinic, Retail POS, Workforce, CRM, Auto Service.",
+      "en": "Hotel PMS exchanges data with: ERA Core, F&B POS, Clinic, Retail POS, Workforce, CRM, Auto Service."
+     },
+     "source": "catalog"
+    }
+   ],
+   "seo": {
+    "title": {
+     "ru": "Hotel PMS — PMS для отелей и санаториев | ERA 365",
+     "az": "Hotel PMS — Otel və sanatoriyalar üçün PMS | ERA 365",
+     "en": "Hotel PMS — PMS for hotels and sanatoriums | ERA 365"
+    },
+    "description": {
+     "ru": "PMS для отелей и санаториев: стойка, хаускипинг, каналы продаж, SPA и банкеты",
+     "az": "Otel və sanatoriyalar üçün PMS: resepsiya, housekeeping, satış kanalları, SPA və banketlər",
+     "en": "PMS for hotels and sanatoriums: front desk, housekeeping, channels, SPA and banquets"
+    }
+   },
+   "source": "site+adr",
+   "review": "draft"
+  },
+  "clinic": {
+   "satelliteKey": "industry_clinic",
+   "maturity": "pilot",
+   "tagline": {
+    "ru": "Расписание, приёмы и касса клиники; электронная карта, лаборатория, стационар и санаторий — модулями",
+    "az": "Klinika cədvəli, qəbullar və kassa; elektron kart, laboratoriya, stasionar və sanatoriya — modullarla",
+    "en": "Clinic schedule, visits and cash desk; EMR, lab, inpatient and sanatorium as modules"
+   },
+   "summary": {
+    "ru": "Clinic — продукт ERA 365. Расписание, приёмы и касса клиники; электронная карта, лаборатория, стационар и санаторий — модулями.",
+    "az": "Clinic — ERA 365 məhsulu. Klinika cədvəli, qəbullar və kassa; elektron kart, laboratoriya, stasionar və sanatoriya — modullarla.",
+    "en": "Clinic is an ERA 365 product. Clinic schedule, visits and cash desk; EMR, lab, inpatient and sanatorium as modules."
+   },
+   "whatItDoes": {
+    "ru": [
+     "Запись пациентов по врачам и кабинетам",
+     "Протоколы визита, направления и результаты анализов",
+     "Оплата и страховка — в учёт ERA Core без перепечатки"
+    ],
+    "az": [
+     "Pasiyentlərin həkim və kabinetlər üzrə qeydiyyatı",
+     "Vizit protokolları, göndərişlər və analiz nəticələri",
+     "Ödəniş və sığorta — ERA Core uçotuna təkrar yazmadan"
+    ],
+    "en": [
+     "Patient booking by doctor and room",
+     "Visit notes, referrals and lab results",
+     "Payments and insurance flow into ERA Core without re-typing"
+    ]
+   },
+   "audience": {
+    "ru": "Амбулаторные клиники, медцентры, больницы, санатории",
+    "az": "Ambulator klinikalar, tibb mərkəzləri, xəstəxanalar, sanatoriyalar",
+    "en": "Outpatient clinics, medical centres, hospitals, sanatoriums"
+   },
+   "faq": [
+    {
+     "q": {
+      "ru": "Сколько стоит Clinic?",
+      "az": "Clinic nə qədərdir?",
+      "en": "How much does Clinic cost?"
+     },
+     "a": {
+      "ru": "Доступ к Clinic — 29 AZN в месяц. Модули добавляются отдельно по своей цене.",
+      "az": "Clinic girişi ayda 29 AZN-dir. Modullar ayrıca öz qiyməti ilə əlavə olunur.",
+      "en": "Clinic access is 29 AZN per month. Modules are added separately at their own price."
+     },
+     "source": "catalog"
+    },
+    {
+     "q": {
+      "ru": "Есть ли бесплатный период?",
+      "az": "Pulsuz dövr varmı?",
+      "en": "Is there a free period?"
+     },
+     "a": {
+      "ru": "Да: новая организация получает 3 месяца бесплатно, сегодня к оплате 0 AZN.",
+      "az": "Bəli: yeni təşkilat 3 ay pulsuz alır, bu gün ödəniş 0 AZN-dir.",
+      "en": "Yes: a new organisation gets 3 months free; 0 AZN due today."
+     },
+     "source": "site"
+    },
+    {
+     "q": {
+      "ru": "С какими продуктами ERA 365 связан Clinic?",
+      "az": "Clinic hansı ERA 365 məhsulları ilə bağlıdır?",
+      "en": "Which ERA 365 products does Clinic connect to?"
+     },
+     "a": {
+      "ru": "Clinic обменивается данными с: ERA Core, Hotel PMS, Workforce, CRM, Data HUB.",
+      "az": "Clinic bunlarla məlumat mübadiləsi aparır: ERA Core, Hotel PMS, Workforce, CRM, Data HUB.",
+      "en": "Clinic exchanges data with: ERA Core, Hotel PMS, Workforce, CRM, Data HUB."
+     },
+     "source": "catalog"
+    }
+   ],
+   "seo": {
+    "title": {
+     "ru": "Clinic — Расписание, приёмы и касса клиники; электронная карта, лабора",
+     "az": "Clinic — Klinika cədvəli, qəbullar və kassa; elektron kart, laboratori",
+     "en": "Clinic — Clinic schedule, visits and cash desk; EMR, lab, inpatient an"
+    },
+    "description": {
+     "ru": "Расписание, приёмы и касса клиники; электронная карта, лаборатория, стационар и санаторий — модулями",
+     "az": "Klinika cədvəli, qəbullar və kassa; elektron kart, laboratoriya, stasionar və sanatoriya — modullarla",
+     "en": "Clinic schedule, visits and cash desk; EMR, lab, inpatient and sanatorium as modules"
+    }
+   },
+   "source": "site+adr",
+   "review": "draft"
+  },
+  "fnb": {
+   "satelliteKey": "industry_fnb_pos",
+   "maturity": "prod",
+   "tagline": {
+    "ru": "Касса для кафе и ресторанов: зал, кухонный экран, PIN официантов, техкарты и доставка",
+    "az": "Kafe və restoranlar üçün kassa: zal, mətbəx ekranı, ofisiant PIN-ləri, texnoloji kartlar və çatdırılma",
+    "en": "POS for cafés and restaurants: floor, kitchen display, waiter PINs, recipes and delivery"
+   },
+   "summary": {
+    "ru": "F&B POS — продукт ERA 365. Касса для кафе и ресторанов: зал, кухонный экран, PIN официантов, техкарты и доставка.",
+    "az": "F&B POS — ERA 365 məhsulu. Kafe və restoranlar üçün kassa: zal, mətbəx ekranı, ofisiant PIN-ləri, texnoloji kartlar və çatdırılma.",
+    "en": "F&B POS is an ERA 365 product. POS for cafés and restaurants: floor, kitchen display, waiter PINs, recipes and delivery."
+   },
+   "whatItDoes": {
+    "ru": [
+     "Заказы со столов и разделение счёта",
+     "Кухня видит заказы по цехам и курсам",
+     "Списание продуктов по техкартам — в склад ERA Core"
+    ],
+    "az": [
+     "Masalardan sifarişlər və hesabın bölünməsi",
+     "Mətbəx sifarişləri sexlər və kurslar üzrə görür",
+     "Texnoloji kartlara görə məhsul silinməsi — ERA Core anbarına"
+    ],
+    "en": [
+     "Table orders and split bills",
+     "Kitchen sees orders by station and course",
+     "Ingredient depletion by recipe into ERA Core stock"
+    ]
+   },
+   "audience": {
+    "ru": "Кафе, рестораны, столовые, рестораны при отелях",
+    "az": "Kafelər, restoranlar, yeməkxanalar, otel restoranları",
+    "en": "Cafés, restaurants, canteens, hotel restaurants"
+   },
+   "faq": [
+    {
+     "q": {
+      "ru": "Сколько стоит F&B POS?",
+      "az": "F&B POS nə qədərdir?",
+      "en": "How much does F&B POS cost?"
+     },
+     "a": {
+      "ru": "Доступ к F&B POS — 29 AZN в месяц, в доступ входит 1 касса, далее 19 AZN за каждый. Модули добавляются отдельно по своей цене.",
+      "az": "F&B POS girişi ayda 29 AZN-dir, girişə 1 kassa daxildir, sonra hər biri 19 AZN. Modullar ayrıca öz qiyməti ilə əlavə olunur.",
+      "en": "F&B POS access is 29 AZN per month; access includes 1 till(s), then 19 AZN each. Modules are added separately at their own price."
+     },
+     "source": "catalog"
+    },
+    {
+     "q": {
+      "ru": "Есть ли бесплатный период?",
+      "az": "Pulsuz dövr varmı?",
+      "en": "Is there a free period?"
+     },
+     "a": {
+      "ru": "Да: новая организация получает 3 месяца бесплатно, сегодня к оплате 0 AZN.",
+      "az": "Bəli: yeni təşkilat 3 ay pulsuz alır, bu gün ödəniş 0 AZN-dir.",
+      "en": "Yes: a new organisation gets 3 months free; 0 AZN due today."
+     },
+     "source": "site"
+    },
+    {
+     "q": {
+      "ru": "С какими продуктами ERA 365 связан F&B POS?",
+      "az": "F&B POS hansı ERA 365 məhsulları ilə bağlıdır?",
+      "en": "Which ERA 365 products does F&B POS connect to?"
+     },
+     "a": {
+      "ru": "F&B POS обменивается данными с: ERA Core, Hotel PMS, Workforce, CRM.",
+      "az": "F&B POS bunlarla məlumat mübadiləsi aparır: ERA Core, Hotel PMS, Workforce, CRM.",
+      "en": "F&B POS exchanges data with: ERA Core, Hotel PMS, Workforce, CRM."
+     },
+     "source": "catalog"
+    }
+   ],
+   "seo": {
+    "title": {
+     "ru": "F&B POS — Касса для кафе и ресторанов | ERA 365",
+     "az": "F&B POS — Kafe və restoranlar üçün kassa | ERA 365",
+     "en": "F&B POS — POS for cafés and restaurants | ERA 365"
+    },
+    "description": {
+     "ru": "Касса для кафе и ресторанов: зал, кухонный экран, PIN официантов, техкарты и доставка",
+     "az": "Kafe və restoranlar üçün kassa: zal, mətbəx ekranı, ofisiant PIN-ləri, texnoloji kartlar və çatdırılma",
+     "en": "POS for cafés and restaurants: floor, kitchen display, waiter PINs, recipes and delivery"
+    }
+   },
+   "source": "site",
+   "review": "draft"
+  },
+  "retail": {
+   "satelliteKey": "industry_retail",
+   "maturity": "pilot",
+   "tagline": {
+    "ru": "Касса магазина с акциями, омниканалом и автопополнением склада",
+    "az": "Aksiyalar, omnikanal və anbarın avto-doldurulması ilə mağaza kassası",
+    "en": "Store checkout with promotions, omnichannel and auto-replenishment"
+   },
+   "summary": {
+    "ru": "Retail POS — продукт ERA 365. Касса магазина с акциями, омниканалом и автопополнением склада.",
+    "az": "Retail POS — ERA 365 məhsulu. Aksiyalar, omnikanal və anbarın avto-doldurulması ilə mağaza kassası.",
+    "en": "Retail POS is an ERA 365 product. Store checkout with promotions, omnichannel and auto-replenishment."
+   },
+   "whatItDoes": {
+    "ru": [
+     "Продажа, смены, X/Z-отчёты и фискализация",
+     "Акции и клиент в чеке",
+     "Остатки и заказ поставщику — через ERA Core"
+    ],
+    "az": [
+     "Satış, növbələr, X/Z hesabatları və fiskallaşma",
+     "Aksiyalar və müştəri çekdə",
+     "Qalıqlar və təchizatçıya sifariş — ERA Core vasitəsilə"
+    ],
+    "en": [
+     "Sales, shifts, X/Z reports and fiscal receipts",
+     "Promotions and customer at checkout",
+     "Stock and supplier orders via ERA Core"
+    ]
+   },
+   "audience": {
+    "ru": "Магазины у дома, сети, аптеки, бутики",
+    "az": "Məhəllə mağazaları, şəbəkələr, apteklər, butiklər",
+    "en": "Convenience stores, chains, pharmacies, boutiques"
+   },
+   "faq": [
+    {
+     "q": {
+      "ru": "Сколько стоит Retail POS?",
+      "az": "Retail POS nə qədərdir?",
+      "en": "How much does Retail POS cost?"
+     },
+     "a": {
+      "ru": "Доступ к Retail POS — 29 AZN в месяц, в доступ входит 1 касса, далее 19 AZN за каждый. Модули добавляются отдельно по своей цене.",
+      "az": "Retail POS girişi ayda 29 AZN-dir, girişə 1 kassa daxildir, sonra hər biri 19 AZN. Modullar ayrıca öz qiyməti ilə əlavə olunur.",
+      "en": "Retail POS access is 29 AZN per month; access includes 1 register(s), then 19 AZN each. Modules are added separately at their own price."
+     },
+     "source": "catalog"
+    },
+    {
+     "q": {
+      "ru": "Есть ли бесплатный период?",
+      "az": "Pulsuz dövr varmı?",
+      "en": "Is there a free period?"
+     },
+     "a": {
+      "ru": "Да: новая организация получает 3 месяца бесплатно, сегодня к оплате 0 AZN.",
+      "az": "Bəli: yeni təşkilat 3 ay pulsuz alır, bu gün ödəniş 0 AZN-dir.",
+      "en": "Yes: a new organisation gets 3 months free; 0 AZN due today."
+     },
+     "source": "site"
+    },
+    {
+     "q": {
+      "ru": "С какими продуктами ERA 365 связан Retail POS?",
+      "az": "Retail POS hansı ERA 365 məhsulları ilə bağlıdır?",
+      "en": "Which ERA 365 products does Retail POS connect to?"
+     },
+     "a": {
+      "ru": "Retail POS обменивается данными с: ERA Core, Hotel PMS, Workforce, Wholesale, CRM, Logistics, Auto Service.",
+      "az": "Retail POS bunlarla məlumat mübadiləsi aparır: ERA Core, Hotel PMS, Workforce, Wholesale, CRM, Logistics, Auto Service.",
+      "en": "Retail POS exchanges data with: ERA Core, Hotel PMS, Workforce, Wholesale, CRM, Logistics, Auto Service."
+     },
+     "source": "catalog"
+    }
+   ],
+   "seo": {
+    "title": {
+     "ru": "Retail POS — Касса магазина с акциями, омниканалом и автопополнением с",
+     "az": "Retail POS — Aksiyalar, omnikanal və anbarın avto-doldurulması ilə mağ",
+     "en": "Retail POS — Store checkout with promotions, omnichannel and auto-repl"
+    },
+    "description": {
+     "ru": "Касса магазина с акциями, омниканалом и автопополнением склада",
+     "az": "Aksiyalar, omnikanal və anbarın avto-doldurulması ilə mağaza kassası",
+     "en": "Store checkout with promotions, omnichannel and auto-replenishment"
+    }
+   },
+   "source": "site+adr",
+   "review": "draft"
+  },
+  "auto": {
+   "satelliteKey": "industry_auto_service",
+   "maturity": "prod",
+   "tagline": {
+    "ru": "СТО: приёмка, заказ-наряды, посты, запчасти B2B и история автомобиля",
+    "az": "SXM: qəbul, iş sifarişləri, postlar, B2B ehtiyat hissələri və avtomobil tarixi",
+    "en": "Car service: intake, work orders, bays, B2B parts and vehicle history"
+   },
+   "summary": {
+    "ru": "Auto Service — продукт ERA 365. СТО: приёмка, заказ-наряды, посты, запчасти B2B и история автомобиля.",
+    "az": "Auto Service — ERA 365 məhsulu. SXM: qəbul, iş sifarişləri, postlar, B2B ehtiyat hissələri və avtomobil tarixi.",
+    "en": "Auto Service is an ERA 365 product. Car service: intake, work orders, bays, B2B parts and vehicle history."
+   },
+   "whatItDoes": {
+    "ru": [
+     "Приёмка авто и заказ-наряд",
+     "Загрузка постов по календарю",
+     "Запчасти от поставщиков и нормо-часы"
+    ],
+    "az": [
+     "Avtomobilin qəbulu və iş sifarişi",
+     "Postların təqvim üzrə yüklənməsi",
+     "Təchizatçılardan hissələr və norma-saatlar"
+    ],
+    "en": [
+     "Vehicle intake and work order",
+     "Bay calendar and load",
+     "Parts from suppliers and labour norms"
+    ]
+   },
+   "audience": {
+    "ru": "СТО, дилерские сервисы, шиномонтаж",
+    "az": "SXM-lər, diler servisləri, şinomontaj",
+    "en": "Independent garages, dealer service centres, tyre shops"
+   },
+   "faq": [
+    {
+     "q": {
+      "ru": "Сколько стоит Auto Service?",
+      "az": "Auto Service nə qədərdir?",
+      "en": "How much does Auto Service cost?"
+     },
+     "a": {
+      "ru": "Доступ к Auto Service — 29 AZN в месяц, в доступ входит 1 пост, далее 19 AZN за каждый. Модули добавляются отдельно по своей цене.",
+      "az": "Auto Service girişi ayda 29 AZN-dir, girişə 1 post daxildir, sonra hər biri 19 AZN. Modullar ayrıca öz qiyməti ilə əlavə olunur.",
+      "en": "Auto Service access is 29 AZN per month; access includes 1 bay(s), then 19 AZN each. Modules are added separately at their own price."
+     },
+     "source": "catalog"
+    },
+    {
+     "q": {
+      "ru": "Есть ли бесплатный период?",
+      "az": "Pulsuz dövr varmı?",
+      "en": "Is there a free period?"
+     },
+     "a": {
+      "ru": "Да: новая организация получает 3 месяца бесплатно, сегодня к оплате 0 AZN.",
+      "az": "Bəli: yeni təşkilat 3 ay pulsuz alır, bu gün ödəniş 0 AZN-dir.",
+      "en": "Yes: a new organisation gets 3 months free; 0 AZN due today."
+     },
+     "source": "site"
+    },
+    {
+     "q": {
+      "ru": "С какими продуктами ERA 365 связан Auto Service?",
+      "az": "Auto Service hansı ERA 365 məhsulları ilə bağlıdır?",
+      "en": "Which ERA 365 products does Auto Service connect to?"
+     },
+     "a": {
+      "ru": "Auto Service обменивается данными с: ERA Core, CRM, Retail POS, Hotel PMS.",
+      "az": "Auto Service bunlarla məlumat mübadiləsi aparır: ERA Core, CRM, Retail POS, Hotel PMS.",
+      "en": "Auto Service exchanges data with: ERA Core, CRM, Retail POS, Hotel PMS."
+     },
+     "source": "catalog"
+    }
+   ],
+   "seo": {
+    "title": {
+     "ru": "Auto Service — СТО | ERA 365",
+     "az": "Auto Service — SXM | ERA 365",
+     "en": "Auto Service — Car service | ERA 365"
+    },
+    "description": {
+     "ru": "СТО: приёмка, заказ-наряды, посты, запчасти B2B и история автомобиля",
+     "az": "SXM: qəbul, iş sifarişləri, postlar, B2B ehtiyat hissələri və avtomobil tarixi",
+     "en": "Car service: intake, work orders, bays, B2B parts and vehicle history"
+    }
+   },
+   "source": "site+adr",
+   "review": "draft"
+  },
+  "logistics": {
+   "satelliteKey": "industry_logistics",
+   "maturity": "prod",
+   "tagline": {
+    "ru": "Рейсы, автопарк, путевые листы, топливо и подтверждение доставки водителем",
+    "az": "Reyslər, avtopark, yol vərəqələri, yanacaq və sürücü tərəfindən çatdırılmanın təsdiqi",
+    "en": "Trips, fleet, waybills, fuel and driver proof of delivery"
+   },
+   "summary": {
+    "ru": "Logistics — продукт ERA 365. Рейсы, автопарк, путевые листы, топливо и подтверждение доставки водителем.",
+    "az": "Logistics — ERA 365 məhsulu. Reyslər, avtopark, yol vərəqələri, yanacaq və sürücü tərəfindən çatdırılmanın təsdiqi.",
+    "en": "Logistics is an ERA 365 product. Trips, fleet, waybills, fuel and driver proof of delivery."
+   },
+   "whatItDoes": {
+    "ru": [
+     "Рейсы с несколькими точками",
+     "Путевые листы и расход топлива",
+     "Фото и подпись получателя в приложении водителя"
+    ],
+    "az": [
+     "Bir neçə nöqtəli reyslər",
+     "Yol vərəqələri və yanacaq sərfi",
+     "Sürücü tətbiqində foto və alıcı imzası"
+    ],
+    "en": [
+     "Multi-stop trips",
+     "Waybills and fuel use",
+     "Photo and signature in the driver app"
+    ]
+   },
+   "audience": {
+    "ru": "Перевозчики, службы доставки, дистрибьюторы со своим парком",
+    "az": "Daşıyıcılar, çatdırılma xidmətləri, öz parkı olan distribyutorlar",
+    "en": "Carriers, delivery services, distributors with own fleet"
+   },
+   "faq": [
+    {
+     "q": {
+      "ru": "Сколько стоит Logistics?",
+      "az": "Logistics nə qədərdir?",
+      "en": "How much does Logistics cost?"
+     },
+     "a": {
+      "ru": "Доступ к Logistics — 29 AZN в месяц, в доступ входит 2 ТС, далее 5 AZN за каждый. Модули добавляются отдельно по своей цене.",
+      "az": "Logistics girişi ayda 29 AZN-dir, girişə 2 NV daxildir, sonra hər biri 5 AZN. Modullar ayrıca öz qiyməti ilə əlavə olunur.",
+      "en": "Logistics access is 29 AZN per month; access includes 2 vehicle(s), then 5 AZN each. Modules are added separately at their own price."
+     },
+     "source": "catalog"
+    },
+    {
+     "q": {
+      "ru": "Есть ли бесплатный период?",
+      "az": "Pulsuz dövr varmı?",
+      "en": "Is there a free period?"
+     },
+     "a": {
+      "ru": "Да: новая организация получает 3 месяца бесплатно, сегодня к оплате 0 AZN.",
+      "az": "Bəli: yeni təşkilat 3 ay pulsuz alır, bu gün ödəniş 0 AZN-dir.",
+      "en": "Yes: a new organisation gets 3 months free; 0 AZN due today."
+     },
+     "source": "site"
+    },
+    {
+     "q": {
+      "ru": "С какими продуктами ERA 365 связан Logistics?",
+      "az": "Logistics hansı ERA 365 məhsulları ilə bağlıdır?",
+      "en": "Which ERA 365 products does Logistics connect to?"
+     },
+     "a": {
+      "ru": "Logistics обменивается данными с: ERA Core, CRM, Wholesale, Retail POS.",
+      "az": "Logistics bunlarla məlumat mübadiləsi aparır: ERA Core, CRM, Wholesale, Retail POS.",
+      "en": "Logistics exchanges data with: ERA Core, CRM, Wholesale, Retail POS."
+     },
+     "source": "catalog"
+    }
+   ],
+   "seo": {
+    "title": {
+     "ru": "Logistics — Рейсы, автопарк, путевые листы, топливо и подтверждение до",
+     "az": "Logistics — Reyslər, avtopark, yol vərəqələri, yanacaq və sürücü tərəf",
+     "en": "Logistics — Trips, fleet, waybills, fuel and driver proof of delivery "
+    },
+    "description": {
+     "ru": "Рейсы, автопарк, путевые листы, топливо и подтверждение доставки водителем",
+     "az": "Reyslər, avtopark, yol vərəqələri, yanacaq və sürücü tərəfindən çatdırılmanın təsdiqi",
+     "en": "Trips, fleet, waybills, fuel and driver proof of delivery"
+    }
+   },
+   "source": "site+adr",
+   "review": "draft"
+  },
+  "wholesale": {
+   "satelliteKey": "industry_wholesale",
+   "maturity": "prod",
+   "tagline": {
+    "ru": "Оптовые заказы, кредитные лимиты клиентов, сборка и ТТН",
+    "az": "Topdan sifarişlər, müştəri kredit limitləri, yığım və TTN",
+    "en": "Wholesale orders, customer credit limits, picking and waybills"
+   },
+   "summary": {
+    "ru": "Wholesale — продукт ERA 365. Оптовые заказы, кредитные лимиты клиентов, сборка и ТТН.",
+    "az": "Wholesale — ERA 365 məhsulu. Topdan sifarişlər, müştəri kredit limitləri, yığım və TTN.",
+    "en": "Wholesale is an ERA 365 product. Wholesale orders, customer credit limits, picking and waybills."
+   },
+   "whatItDoes": {
+    "ru": [
+     "Заказы оптовых клиентов",
+     "Сборка волнами и печать ТТН",
+     "Обмен с покупателями по EDI/API"
+    ],
+    "az": [
+     "Topdan müştərilərin sifarişləri",
+     "Dalğalarla yığım və TTN çapı",
+     "Alıcılarla EDI/API mübadiləsi"
+    ],
+    "en": [
+     "B2B customer orders",
+     "Wave picking and waybill printing",
+     "EDI / buyer API exchange"
+    ]
+   },
+   "audience": {
+    "ru": "Дистрибьюторы и оптовые склады",
+    "az": "Distribyutorlar və topdan anbarlar",
+    "en": "Distributors and wholesale warehouses"
+   },
+   "faq": [
+    {
+     "q": {
+      "ru": "Сколько стоит Wholesale?",
+      "az": "Wholesale nə qədərdir?",
+      "en": "How much does Wholesale cost?"
+     },
+     "a": {
+      "ru": "Доступ к Wholesale — 29 AZN в месяц, в доступ входит 1 склад, далее 19 AZN за каждый. Модули добавляются отдельно по своей цене.",
+      "az": "Wholesale girişi ayda 29 AZN-dir, girişə 1 anbar daxildir, sonra hər biri 19 AZN. Modullar ayrıca öz qiyməti ilə əlavə olunur.",
+      "en": "Wholesale access is 29 AZN per month; access includes 1 warehouse(s), then 19 AZN each. Modules are added separately at their own price."
+     },
+     "source": "catalog"
+    },
+    {
+     "q": {
+      "ru": "Есть ли бесплатный период?",
+      "az": "Pulsuz dövr varmı?",
+      "en": "Is there a free period?"
+     },
+     "a": {
+      "ru": "Да: новая организация получает 3 месяца бесплатно, сегодня к оплате 0 AZN.",
+      "az": "Bəli: yeni təşkilat 3 ay pulsuz alır, bu gün ödəniş 0 AZN-dir.",
+      "en": "Yes: a new organisation gets 3 months free; 0 AZN due today."
+     },
+     "source": "site"
+    },
+    {
+     "q": {
+      "ru": "С какими продуктами ERA 365 связан Wholesale?",
+      "az": "Wholesale hansı ERA 365 məhsulları ilə bağlıdır?",
+      "en": "Which ERA 365 products does Wholesale connect to?"
+     },
+     "a": {
+      "ru": "Wholesale обменивается данными с: ERA Core, Retail POS, CRM, Logistics.",
+      "az": "Wholesale bunlarla məlumat mübadiləsi aparır: ERA Core, Retail POS, CRM, Logistics.",
+      "en": "Wholesale exchanges data with: ERA Core, Retail POS, CRM, Logistics."
+     },
+     "source": "catalog"
+    }
+   ],
+   "seo": {
+    "title": {
+     "ru": "Wholesale — Оптовые заказы, кредитные лимиты клиентов, сборка и ТТН | ",
+     "az": "Wholesale — Topdan sifarişlər, müştəri kredit limitləri, yığım və TTN ",
+     "en": "Wholesale — Wholesale orders, customer credit limits, picking and wayb"
+    },
+    "description": {
+     "ru": "Оптовые заказы, кредитные лимиты клиентов, сборка и ТТН",
+     "az": "Topdan sifarişlər, müştəri kredit limitləri, yığım və TTN",
+     "en": "Wholesale orders, customer credit limits, picking and waybills"
+    }
+   },
+   "source": "site+adr",
+   "review": "draft"
+  },
+  "crm": {
+   "satelliteKey": "industry_crm",
+   "maturity": "prod",
+   "tagline": {
+    "ru": "CRM для полевых продаж: клиенты, сделки, визиты с геометкой и единый входящий",
+    "az": "Sahə satışları üçün CRM: müştərilər, sövdələşmələr, geoetiketli vizitlər və vahid giriş qutusu",
+    "en": "Field sales CRM: customers, deals, geo-tagged visits and unified inbox"
+   },
+   "summary": {
+    "ru": "CRM — продукт ERA 365. CRM для полевых продаж: клиенты, сделки, визиты с геометкой и единый входящий.",
+    "az": "CRM — ERA 365 məhsulu. Sahə satışları üçün CRM: müştərilər, sövdələşmələr, geoetiketli vizitlər və vahid giriş qutusu.",
+    "en": "CRM is an ERA 365 product. Field sales CRM: customers, deals, geo-tagged visits and unified inbox."
+   },
+   "whatItDoes": {
+    "ru": [
+     "Лиды, сделки и воронка",
+     "Визиты торговых представителей с геометкой",
+     "WhatsApp-переписка в карточке клиента"
+    ],
+    "az": [
+     "Lidlər, sövdələşmələr və satış qıfı",
+     "Nümayəndələrin geoetiketli vizitləri",
+     "Müştəri kartında WhatsApp yazışması"
+    ],
+    "en": [
+     "Leads, deals and pipeline",
+     "Geo-tagged sales rep visits",
+     "WhatsApp conversations in the customer card"
+    ]
+   },
+   "audience": {
+    "ru": "Отделы продаж и торговые представители",
+    "az": "Satış şöbələri və ticarət nümayəndələri",
+    "en": "Sales teams and field reps"
+   },
+   "faq": [
+    {
+     "q": {
+      "ru": "Сколько стоит CRM?",
+      "az": "CRM nə qədərdir?",
+      "en": "How much does CRM cost?"
+     },
+     "a": {
+      "ru": "Доступ к CRM — 29 AZN в месяц, в доступ входит 1 место, далее 5 AZN за каждый. Модули добавляются отдельно по своей цене.",
+      "az": "CRM girişi ayda 29 AZN-dir, girişə 1 yer daxildir, sonra hər biri 5 AZN. Modullar ayrıca öz qiyməti ilə əlavə olunur.",
+      "en": "CRM access is 29 AZN per month; access includes 1 seat(s), then 5 AZN each. Modules are added separately at their own price."
+     },
+     "source": "catalog"
+    },
+    {
+     "q": {
+      "ru": "Есть ли бесплатный период?",
+      "az": "Pulsuz dövr varmı?",
+      "en": "Is there a free period?"
+     },
+     "a": {
+      "ru": "Да: новая организация получает 3 месяца бесплатно, сегодня к оплате 0 AZN.",
+      "az": "Bəli: yeni təşkilat 3 ay pulsuz alır, bu gün ödəniş 0 AZN-dir.",
+      "en": "Yes: a new organisation gets 3 months free; 0 AZN due today."
+     },
+     "source": "site"
+    },
+    {
+     "q": {
+      "ru": "С какими продуктами ERA 365 связан CRM?",
+      "az": "CRM hansı ERA 365 məhsulları ilə bağlıdır?",
+      "en": "Which ERA 365 products does CRM connect to?"
+     },
+     "a": {
+      "ru": "CRM обменивается данными с: ERA Core, Clinic, Hotel PMS, Construction, Auto Service, Retail POS, Wholesale, Logistics, F&B POS, Bank CBS.",
+      "az": "CRM bunlarla məlumat mübadiləsi aparır: ERA Core, Clinic, Hotel PMS, Construction, Auto Service, Retail POS, Wholesale, Logistics, F&B POS, Bank CBS.",
+      "en": "CRM exchanges data with: ERA Core, Clinic, Hotel PMS, Construction, Auto Service, Retail POS, Wholesale, Logistics, F&B POS, Bank CBS."
+     },
+     "source": "catalog"
+    }
+   ],
+   "seo": {
+    "title": {
+     "ru": "CRM — CRM для полевых продаж | ERA 365",
+     "az": "CRM — Sahə satışları üçün CRM | ERA 365",
+     "en": "CRM — Field sales CRM | ERA 365"
+    },
+    "description": {
+     "ru": "CRM для полевых продаж: клиенты, сделки, визиты с геометкой и единый входящий",
+     "az": "Sahə satışları üçün CRM: müştərilər, sövdələşmələr, geoetiketli vizitlər və vahid giriş qutusu",
+     "en": "Field sales CRM: customers, deals, geo-tagged visits and unified inbox"
+    }
+   },
+   "source": "site+adr",
+   "review": "draft"
+  },
+  "workforce": {
+   "satelliteKey": "platform_workforce",
+   "maturity": "prod",
+   "tagline": {
+    "ru": "Единый список сотрудников и доступов ко всем продуктам ERA",
+    "az": "Bütün ERA məhsullarına işçilərin və girişlərin vahid siyahısı",
+    "en": "One list of staff and their access across all ERA products"
+   },
+   "summary": {
+    "ru": "Workforce — продукт ERA 365. Единый список сотрудников и доступов ко всем продуктам ERA.",
+    "az": "Workforce — ERA 365 məhsulu. Bütün ERA məhsullarına işçilərin və girişlərin vahid siyahısı.",
+    "en": "Workforce is an ERA 365 product. One list of staff and their access across all ERA products."
+   },
+   "whatItDoes": {
+    "ru": [
+     "Приём сотрудника один раз — доступ во все нужные продукты",
+     "Одно место на человека, без двойной оплаты",
+     "Тарифы 2 / 4 / 6 AZN за активного сотрудника"
+    ],
+    "az": [
+     "İşçini bir dəfə qəbul — lazım olan bütün məhsullara giriş",
+     "Bir nəfərə bir yer, ikiqat ödənişsiz",
+     "Hər aktiv işçi üçün 2 / 4 / 6 AZN"
+    ],
+    "en": [
+     "Hire once — access to every product needed",
+     "One seat per person, no double charge",
+     "2 / 4 / 6 AZN per active employee"
+    ]
+   },
+   "audience": {
+    "ru": "Компании с несколькими продуктами ERA",
+    "az": "Bir neçə ERA məhsulu olan şirkətlər",
+    "en": "Companies running several ERA products"
+   },
+   "faq": [
+    {
+     "q": {
+      "ru": "Сколько стоит Workforce?",
+      "az": "Workforce nə qədərdir?",
+      "en": "How much does Workforce cost?"
+     },
+     "a": {
+      "ru": "Workforce Hub без доплаты; тарифы 2, 4 или 6 AZN за активного сотрудника в месяц.",
+      "az": "Workforce Hub əlavə ödənişsizdir; hər aktiv işçi üçün ayda 2, 4 və ya 6 AZN.",
+      "en": "Workforce Hub has no extra charge; tiers are 2, 4 or 6 AZN per active employee per month."
+     },
+     "source": "catalog"
+    },
+    {
+     "q": {
+      "ru": "Есть ли бесплатный период?",
+      "az": "Pulsuz dövr varmı?",
+      "en": "Is there a free period?"
+     },
+     "a": {
+      "ru": "Да: новая организация получает 3 месяца бесплатно, сегодня к оплате 0 AZN.",
+      "az": "Bəli: yeni təşkilat 3 ay pulsuz alır, bu gün ödəniş 0 AZN-dir.",
+      "en": "Yes: a new organisation gets 3 months free; 0 AZN due today."
+     },
+     "source": "site"
+    },
+    {
+     "q": {
+      "ru": "С какими продуктами ERA 365 связан Workforce?",
+      "az": "Workforce hansı ERA 365 məhsulları ilə bağlıdır?",
+      "en": "Which ERA 365 products does Workforce connect to?"
+     },
+     "a": {
+      "ru": "Workforce обменивается данными с: ERA Core, Hotel PMS, F&B POS, Retail POS, Clinic, Construction, Bank CBS.",
+      "az": "Workforce bunlarla məlumat mübadiləsi aparır: ERA Core, Hotel PMS, F&B POS, Retail POS, Clinic, Construction, Bank CBS.",
+      "en": "Workforce exchanges data with: ERA Core, Hotel PMS, F&B POS, Retail POS, Clinic, Construction, Bank CBS."
+     },
+     "source": "catalog"
+    }
+   ],
+   "seo": {
+    "title": {
+     "ru": "Workforce — Единый список сотрудников и доступов ко всем продуктам ERA",
+     "az": "Workforce — Bütün ERA məhsullarına işçilərin və girişlərin vahid siyah",
+     "en": "Workforce — One list of staff and their access across all ERA products"
+    },
+    "description": {
+     "ru": "Единый список сотрудников и доступов ко всем продуктам ERA",
+     "az": "Bütün ERA məhsullarına işçilərin və girişlərin vahid siyahısı",
+     "en": "One list of staff and their access across all ERA products"
+    }
+   },
+   "source": "draft",
+   "review": "draft"
+  },
+  "construction": {
+   "satelliteKey": "industry_construction",
+   "maturity": "pilot",
+   "tagline": {
+    "ru": "Стройка: объекты, сметы, акты КС-2/КС-3, субподряд, техника и график",
+    "az": "Tikinti: obyektlər, smetalar, KS-2/KS-3 aktları, subpodrat, texnika və qrafik",
+    "en": "Construction: sites, estimates, KS-2/KS-3 acts, subcontractors, machinery and schedule"
+   },
+   "summary": {
+    "ru": "Construction — продукт ERA 365. Стройка: объекты, сметы, акты КС-2/КС-3, субподряд, техника и график.",
+    "az": "Construction — ERA 365 məhsulu. Tikinti: obyektlər, smetalar, KS-2/KS-3 aktları, subpodrat, texnika və qrafik.",
+    "en": "Construction is an ERA 365 product. Construction: sites, estimates, KS-2/KS-3 acts, subcontractors, machinery and schedule."
+   },
+   "whatItDoes": {
+    "ru": [
+     "Сметы по нормативам и операционные BOQ",
+     "Журнал работ, замечания и моточасы",
+     "Акты и расчёты с субподрядчиками — в учёт"
+    ],
+    "az": [
+     "Normativlər üzrə smetalar və əməliyyat BOQ",
+     "İş jurnalı, iradlar və moto-saatlar",
+     "Aktlar və subpodratçılarla hesablaşmalar — uçota"
+    ],
+    "en": [
+     "Norm-based estimates and operational BOQ",
+     "Daily logs, punch lists and machine hours",
+     "Acts and subcontractor settlements into accounting"
+    ]
+   },
+   "audience": {
+    "ru": "Генподрядчики, субподрядчики, девелоперы",
+    "az": "Baş podratçılar, subpodratçılar, developerlər",
+    "en": "General contractors, subcontractors, developers"
+   },
+   "faq": [
+    {
+     "q": {
+      "ru": "Сколько стоит Construction?",
+      "az": "Construction nə qədərdir?",
+      "en": "How much does Construction cost?"
+     },
+     "a": {
+      "ru": "Доступ к Construction — 29 AZN в месяц, в доступ входит 1 объект, далее 29 AZN за каждый. Модули добавляются отдельно по своей цене.",
+      "az": "Construction girişi ayda 29 AZN-dir, girişə 1 obyekt daxildir, sonra hər biri 29 AZN. Modullar ayrıca öz qiyməti ilə əlavə olunur.",
+      "en": "Construction access is 29 AZN per month; access includes 1 site(s), then 29 AZN each. Modules are added separately at their own price."
+     },
+     "source": "catalog"
+    },
+    {
+     "q": {
+      "ru": "Есть ли бесплатный период?",
+      "az": "Pulsuz dövr varmı?",
+      "en": "Is there a free period?"
+     },
+     "a": {
+      "ru": "Да: новая организация получает 3 месяца бесплатно, сегодня к оплате 0 AZN.",
+      "az": "Bəli: yeni təşkilat 3 ay pulsuz alır, bu gün ödəniş 0 AZN-dir.",
+      "en": "Yes: a new organisation gets 3 months free; 0 AZN due today."
+     },
+     "source": "site"
+    },
+    {
+     "q": {
+      "ru": "С какими продуктами ERA 365 связан Construction?",
+      "az": "Construction hansı ERA 365 məhsulları ilə bağlıdır?",
+      "en": "Which ERA 365 products does Construction connect to?"
+     },
+     "a": {
+      "ru": "Construction обменивается данными с: ERA Core, Workforce, Data HUB, CRM.",
+      "az": "Construction bunlarla məlumat mübadiləsi aparır: ERA Core, Workforce, Data HUB, CRM.",
+      "en": "Construction exchanges data with: ERA Core, Workforce, Data HUB, CRM."
+     },
+     "source": "catalog"
+    }
+   ],
+   "seo": {
+    "title": {
+     "ru": "Construction — Стройка | ERA 365",
+     "az": "Construction — Tikinti | ERA 365",
+     "en": "Construction — Construction | ERA 365"
+    },
+    "description": {
+     "ru": "Стройка: объекты, сметы, акты КС-2/КС-3, субподряд, техника и график",
+     "az": "Tikinti: obyektlər, smetalar, KS-2/KS-3 aktları, subpodrat, texnika və qrafik",
+     "en": "Construction: sites, estimates, KS-2/KS-3 acts, subcontractors, machinery and schedule"
+    }
+   },
+   "source": "site+adr",
+   "review": "draft"
+  },
+  "banking": {
+   "satelliteKey": "industry_banking",
+   "maturity": "pilot",
+   "tagline": {
+    "ru": "Ядро банка и операционный контур — Sandbox / Pilot, не коммерческая АБС",
+    "az": "Bank nüvəsi və əməliyyat konturu — Sandbox / Pilot, kommersiya ABS deyil",
+    "en": "Core banking and operations — Sandbox / Pilot, not a commercial CBS"
+   },
+   "summary": {
+    "ru": "Bank CBS — продукт ERA 365. Ядро банка и операционный контур — Sandbox / Pilot, не коммерческая АБС.",
+    "az": "Bank CBS — ERA 365 məhsulu. Bank nüvəsi və əməliyyat konturu — Sandbox / Pilot, kommersiya ABS deyil.",
+    "en": "Bank CBS is an ERA 365 product. Core banking and operations — Sandbox / Pilot, not a commercial CBS."
+   },
+   "whatItDoes": {
+    "ru": [
+     "Клиенты, счета, проводки и закрытие дня",
+     "Депозиты, кредиты, платежи, AML",
+     "Дистанционное обслуживание клиентов банка"
+    ],
+    "az": [
+     "Müştərilər, hesablar, yazılışlar və günün bağlanması",
+     "Depozitlər, kreditlər, ödənişlər, AML",
+     "Bank müştərilərinə məsafədən xidmət"
+    ],
+    "en": [
+     "Customers, accounts, postings and end of day",
+     "Deposits, loans, payments, AML",
+     "Digital channel for the bank's customers"
+    ]
+   },
+   "audience": {
+    "ru": "Банки и НБКО для пилота и песочницы",
+    "az": "Pilot və sandbox üçün banklar və BOKT-lar",
+    "en": "Banks and non-bank lenders for pilots and sandbox"
+   },
+   "faq": [
+    {
+     "q": {
+      "ru": "Сколько стоит Bank CBS?",
+      "az": "Bank CBS nə qədərdir?",
+      "en": "How much does Bank CBS cost?"
+     },
+     "a": {
+      "ru": "Доступ к Bank CBS — 99 AZN в месяц, в доступ входит 1 филиал, далее 39 AZN за каждый. Модули добавляются отдельно по своей цене.",
+      "az": "Bank CBS girişi ayda 99 AZN-dir, girişə 1 filial daxildir, sonra hər biri 39 AZN. Modullar ayrıca öz qiyməti ilə əlavə olunur.",
+      "en": "Bank CBS access is 99 AZN per month; access includes 1 branch(s), then 39 AZN each. Modules are added separately at their own price."
+     },
+     "source": "catalog"
+    },
+    {
+     "q": {
+      "ru": "Есть ли бесплатный период?",
+      "az": "Pulsuz dövr varmı?",
+      "en": "Is there a free period?"
+     },
+     "a": {
+      "ru": "Да: новая организация получает 3 месяца бесплатно, сегодня к оплате 0 AZN.",
+      "az": "Bəli: yeni təşkilat 3 ay pulsuz alır, bu gün ödəniş 0 AZN-dir.",
+      "en": "Yes: a new organisation gets 3 months free; 0 AZN due today."
+     },
+     "source": "site"
+    },
+    {
+     "q": {
+      "ru": "С какими продуктами ERA 365 связан Bank CBS?",
+      "az": "Bank CBS hansı ERA 365 məhsulları ilə bağlıdır?",
+      "en": "Which ERA 365 products does Bank CBS connect to?"
+     },
+     "a": {
+      "ru": "Bank CBS обменивается данными с: ERA Core, Workforce, CRM.",
+      "az": "Bank CBS bunlarla məlumat mübadiləsi aparır: ERA Core, Workforce, CRM.",
+      "en": "Bank CBS exchanges data with: ERA Core, Workforce, CRM."
+     },
+     "source": "catalog"
+    }
+   ],
+   "seo": {
+    "title": {
+     "ru": "Bank CBS — Ядро банка и операционный контур — Sandbox / Pilot, не комм",
+     "az": "Bank CBS — Bank nüvəsi və əməliyyat konturu — Sandbox / Pilot, kommers",
+     "en": "Bank CBS — Core banking and operations — Sandbox / Pilot, not a commer"
+    },
+    "description": {
+     "ru": "Ядро банка и операционный контур — Sandbox / Pilot, не коммерческая АБС",
+     "az": "Bank nüvəsi və əməliyyat konturu — Sandbox / Pilot, kommersiya ABS deyil",
+     "en": "Core banking and operations — Sandbox / Pilot, not a commercial CBS"
+    }
+   },
+   "source": "site+adr",
+   "review": "draft"
+  },
+  "data-hub": {
+   "satelliteKey": "platform_datahub",
+   "maturity": "pilot",
+   "tagline": {
+    "ru": "Справочники и данные по API: курсы, HS-коды, банки, обогащение по VÖEN",
+    "az": "API ilə soraqçalar və məlumatlar: məzənnələr, HS kodları, banklar, VÖEN üzrə zənginləşdirmə",
+    "en": "Reference data by API: FX, HS codes, banks, VÖEN enrichment"
+   },
+   "summary": {
+    "ru": "Data HUB — продукт ERA 365. Справочники и данные по API: курсы, HS-коды, банки, обогащение по VÖEN.",
+    "az": "Data HUB — ERA 365 məhsulu. API ilə soraqçalar və məlumatlar: məzənnələr, HS kodları, banklar, VÖEN üzrə zənginləşdirmə.",
+    "en": "Data HUB is an ERA 365 product. Reference data by API: FX, HS codes, banks, VÖEN enrichment."
+   },
+   "whatItDoes": {
+    "ru": [
+     "Курсы валют и тарифы ТН ВЭД",
+     "Данные контрагента по VÖEN",
+     "Один из трёх тарифов: Bronze, Silver или Gold"
+    ],
+    "az": [
+     "Valyuta məzənnələri və XİF MN tarifləri",
+     "VÖEN üzrə kontragent məlumatı",
+     "Üç tarifdən biri: Bronze, Silver və ya Gold"
+    ],
+    "en": [
+     "FX rates and HS tariffs",
+     "Counterparty data by VÖEN",
+     "One of three tiers: Bronze, Silver or Gold"
+    ]
+   },
+   "audience": {
+    "ru": "Все продукты ERA и внешние системы клиента",
+    "az": "Bütün ERA məhsulları və müştərinin xarici sistemləri",
+    "en": "All ERA products and the customer's external systems"
+   },
+   "faq": [
+    {
+     "q": {
+      "ru": "Сколько стоит Data HUB?",
+      "az": "Data HUB nə qədərdir?",
+      "en": "How much does Data HUB cost?"
+     },
+     "a": {
+      "ru": "Один тариф на выбор: Bronze 29, Silver 39 или Gold 99 AZN в месяц.",
+      "az": "Bir tarif seçilir: Bronze 29, Silver 39 və ya Gold 99 AZN/ay.",
+      "en": "Pick one tier: Bronze 29, Silver 39 or Gold 99 AZN per month."
+     },
+     "source": "catalog"
+    },
+    {
+     "q": {
+      "ru": "Есть ли бесплатный период?",
+      "az": "Pulsuz dövr varmı?",
+      "en": "Is there a free period?"
+     },
+     "a": {
+      "ru": "Да: новая организация получает 3 месяца бесплатно, сегодня к оплате 0 AZN.",
+      "az": "Bəli: yeni təşkilat 3 ay pulsuz alır, bu gün ödəniş 0 AZN-dir.",
+      "en": "Yes: a new organisation gets 3 months free; 0 AZN due today."
+     },
+     "source": "site"
+    },
+    {
+     "q": {
+      "ru": "С какими продуктами ERA 365 связан Data HUB?",
+      "az": "Data HUB hansı ERA 365 məhsulları ilə bağlıdır?",
+      "en": "Which ERA 365 products does Data HUB connect to?"
+     },
+     "a": {
+      "ru": "Data HUB обменивается данными с: ERA Core, Construction, Clinic.",
+      "az": "Data HUB bunlarla məlumat mübadiləsi aparır: ERA Core, Construction, Clinic.",
+      "en": "Data HUB exchanges data with: ERA Core, Construction, Clinic."
+     },
+     "source": "catalog"
+    }
+   ],
+   "seo": {
+    "title": {
+     "ru": "Data HUB — Справочники и данные по API | ERA 365",
+     "az": "Data HUB — API ilə soraqçalar və məlumatlar | ERA 365",
+     "en": "Data HUB — Reference data by API | ERA 365"
+    },
+    "description": {
+     "ru": "Справочники и данные по API: курсы, HS-коды, банки, обогащение по VÖEN",
+     "az": "API ilə soraqçalar və məlumatlar: məzənnələr, HS kodları, banklar, VÖEN üzrə zənginləşdirmə",
+     "en": "Reference data by API: FX, HS codes, banks, VÖEN enrichment"
+    }
+   },
+   "source": "site+adr",
+   "review": "draft"
+  }
+ },
+ "industries": {
+  "hotels": {
+   "names": {
+    "ru": "Отели",
+    "az": "Otellər",
+    "en": "Hotels"
+   },
+   "descriptions": {
+    "ru": "Отель на одной платформе: бронирования, номера, уборка и деньги сразу в учёте",
+    "az": "Otel bir platformada: rezervlər, otaqlar, təmizlik və pul dərhal uçotda",
+    "en": "A hotel on one platform: bookings, rooms, housekeeping and money straight into accounting"
+   },
+   "pains": [
+    {
+     "ru": "Брони из OTA и с сайта вносят вручную",
+     "az": "OTA və saytdan rezervlər əl ilə daxil edilir",
+     "en": "OTA and website bookings are keyed in by hand"
+    },
+    {
+     "ru": "Статус номеров знает только хаускипинг",
+     "az": "Otaqların statusunu yalnız housekeeping bilir",
+     "en": "Only housekeeping knows the room status"
+    },
+    {
+     "ru": "Выручку переносят в бухгалтерию в конце месяца",
+     "az": "Gəlir ay sonunda mühasibatlığa köçürülür",
+     "en": "Revenue is moved to accounting at month end"
+    }
+   ],
+   "solutions": [
+    {
+     "ru": "Channel Manager собирает брони в одну шахматку",
+     "az": "Channel Manager rezervləri bir otaq planında toplayır",
+     "en": "Channel manager puts all bookings on one rack"
+    },
+    {
+     "ru": "Хаускипинг с мобильного меняет статус сразу",
+     "az": "Housekeeping mobil ilə statusu dərhal dəyişir",
+     "en": "Housekeeping updates status from mobile instantly"
+    },
+    {
+     "ru": "Ночной аудит отправляет выручку в ERA Core",
+     "az": "Gecə auditi gəliri ERA Core-a göndərir",
+     "en": "Night audit posts revenue into ERA Core"
+    }
+   ],
+   "productSlugs": [
+    "hotel",
+    "finance",
+    "fnb",
+    "workforce"
+   ],
+   "seo": {
+    "title": {
+     "ru": "ERA 365 для отели",
+     "az": "ERA 365: otellər üçün",
+     "en": "ERA 365 for hotels"
+    },
+    "description": {
+     "ru": "Отель на одной платформе: бронирования, номера, уборка и деньги сразу в учёте",
+     "az": "Otel bir platformada: rezervlər, otaqlar, təmizlik və pul dərhal uçotda",
+     "en": "A hotel on one platform: bookings, rooms, housekeeping and money straight into accounting"
+    }
+   },
+   "source": "draft",
+   "review": "draft"
+  },
+  "sanatoriums": {
+   "names": {
+    "ru": "Санатории",
+    "az": "Sanatoriyalar",
+    "en": "Sanatoriums"
+   },
+   "descriptions": {
+    "ru": "Проживание и лечение в одной карте гостя: путёвка, процедуры, питание",
+    "az": "Qalma və müalicə bir qonaq kartında: putyovka, prosedurlar, qidalanma",
+    "en": "Stay and treatment on one guest record: package, procedures, meals"
+   },
+   "pains": [
+    {
+     "ru": "Отель и медицина ведутся в разных программах",
+     "az": "Otel və tibb ayrı proqramlarda aparılır",
+     "en": "Hotel and medical run in separate systems"
+    },
+    {
+     "ru": "График процедур собирают в таблицах",
+     "az": "Prosedur qrafiki cədvəllərdə yığılır",
+     "en": "Procedure schedules live in spreadsheets"
+    },
+    {
+     "ru": "Питание планируют «на глаз»",
+     "az": "Qidalanma «gözəyarı» planlanır",
+     "en": "Meals are planned by guesswork"
+    }
+   ],
+   "solutions": [
+    {
+     "ru": "Hotel PMS и Clinic связаны одним гостем",
+     "az": "Hotel PMS və Clinic bir qonaqla bağlıdır",
+     "en": "Hotel PMS and Clinic share one guest"
+    },
+    {
+     "ru": "Санаторная карта раскладывает курс по дням и кабинетам",
+     "az": "Sanatoriya kartı kursu günlər və kabinetlər üzrə bölür",
+     "en": "Sanatorium chart spreads the course over days and rooms"
+    },
+    {
+     "ru": "Планировщик шведского стола берёт число гостей из отеля",
+     "az": "İsveç masası planlayıcısı qonaq sayını oteldən alır",
+     "en": "Buffet planner takes guest numbers from the hotel"
+    }
+   ],
+   "productSlugs": [
+    "hotel",
+    "clinic",
+    "fnb",
+    "finance"
+   ],
+   "seo": {
+    "title": {
+     "ru": "ERA 365 для санатории",
+     "az": "ERA 365: sanatoriyalar üçün",
+     "en": "ERA 365 for sanatoriums"
+    },
+    "description": {
+     "ru": "Проживание и лечение в одной карте гостя: путёвка, процедуры, питание",
+     "az": "Qalma və müalicə bir qonaq kartında: putyovka, prosedurlar, qidalanma",
+     "en": "Stay and treatment on one guest record: package, procedures, meals"
+    }
+   },
+   "source": "draft",
+   "review": "draft"
+  },
+  "clinics": {
+   "names": {
+    "ru": "Клиники",
+    "az": "Klinikalar",
+    "en": "Clinics"
+   },
+   "descriptions": {
+    "ru": "Запись, приём, анализы и оплата пациента в одной системе",
+    "az": "Qeydiyyat, qəbul, analizlər və pasiyent ödənişi bir sistemdə",
+    "en": "Booking, visit, lab and patient payment in one system"
+   },
+   "pains": [
+    {
+     "ru": "Запись по телефону и в тетради",
+     "az": "Telefonla və dəftərdə qeydiyyat",
+     "en": "Bookings by phone and on paper"
+    },
+    {
+     "ru": "Результаты анализов теряются между отделами",
+     "az": "Analiz nəticələri şöbələr arasında itir",
+     "en": "Lab results get lost between departments"
+    },
+    {
+     "ru": "Касса клиники не сходится с бухгалтерией",
+     "az": "Klinika kassası mühasibatlıqla üst-üstə düşmür",
+     "en": "Clinic cash desk does not match accounting"
+    }
+   ],
+   "solutions": [
+    {
+     "ru": "Онлайн-запись и расписание врачей",
+     "az": "Onlayn qeydiyyat və həkim cədvəli",
+     "en": "Online booking and doctor schedules"
+    },
+    {
+     "ru": "Электронная карта и импорт результатов лаборатории",
+     "az": "Elektron kart və laboratoriya nəticələrinin idxalı",
+     "en": "EMR and lab result import"
+    },
+    {
+     "ru": "Оплаты и страховка сразу в ERA Core",
+     "az": "Ödənişlər və sığorta dərhal ERA Core-da",
+     "en": "Payments and insurance straight into ERA Core"
+    }
+   ],
+   "productSlugs": [
+    "clinic",
+    "finance",
+    "crm",
+    "workforce"
+   ],
+   "seo": {
+    "title": {
+     "ru": "ERA 365 для клиники",
+     "az": "ERA 365: klinikalar üçün",
+     "en": "ERA 365 for clinics"
+    },
+    "description": {
+     "ru": "Запись, приём, анализы и оплата пациента в одной системе",
+     "az": "Qeydiyyat, qəbul, analizlər və pasiyent ödənişi bir sistemdə",
+     "en": "Booking, visit, lab and patient payment in one system"
+    }
+   },
+   "source": "draft",
+   "review": "draft"
+  },
+  "hospitals": {
+   "names": {
+    "ru": "Больницы",
+    "az": "Xəstəxanalar",
+    "en": "Hospitals"
+   },
+   "descriptions": {
+    "ru": "Стационар: койки, назначения и посты медсестёр поверх клиники",
+    "az": "Stasionar: klinika üzərində çarpayılar, təyinatlar və tibb bacısı postları",
+    "en": "Inpatient care: beds, prescriptions and nurse posts on top of the clinic"
+   },
+   "pains": [
+    {
+     "ru": "Свободные койки считают вручную",
+     "az": "Boş çarpayılar əl ilə sayılır",
+     "en": "Free beds are counted by hand"
+    },
+    {
+     "ru": "Назначения передают на бумаге",
+     "az": "Təyinatlar kağızla ötürülür",
+     "en": "Prescriptions are passed on paper"
+    },
+    {
+     "ru": "Нет единой картины по пациенту",
+     "az": "Pasiyent üzrə vahid mənzərə yoxdur",
+     "en": "No single view of the patient"
+    }
+   ],
+   "solutions": [
+    {
+     "ru": "Модуль стационара: койки и госпитализация",
+     "az": "Stasionar modulu: çarpayılar və hospitalizasiya",
+     "en": "Inpatient module: beds and admissions"
+    },
+    {
+     "ru": "Процедурный пост и график медсестёр",
+     "az": "Prosedur postu və tibb bacılarının qrafiki",
+     "en": "Procedure post and nurse roster"
+    },
+    {
+     "ru": "Одна карта пациента от записи до выписки",
+     "az": "Qeydiyyatdan çıxışa qədər bir pasiyent kartı",
+     "en": "One patient record from booking to discharge"
+    }
+   ],
+   "productSlugs": [
+    "clinic",
+    "finance",
+    "workforce"
+   ],
+   "seo": {
+    "title": {
+     "ru": "ERA 365 для больницы",
+     "az": "ERA 365: xəstəxanalar üçün",
+     "en": "ERA 365 for hospitals"
+    },
+    "description": {
+     "ru": "Стационар: койки, назначения и посты медсестёр поверх клиники",
+     "az": "Stasionar: klinika üzərində çarpayılar, təyinatlar və tibb bacısı postları",
+     "en": "Inpatient care: beds, prescriptions and nurse posts on top of the clinic"
+    }
+   },
+   "source": "draft",
+   "review": "draft"
+  },
+  "restaurants": {
+   "names": {
+    "ru": "Рестораны и кафе",
+    "az": "Restoranlar və kafelər",
+    "en": "Restaurants & cafés"
+   },
+   "descriptions": {
+    "ru": "Зал, кухня и склад в одной кассе",
+    "az": "Zal, mətbəx və anbar bir kassada",
+    "en": "Floor, kitchen and stock in one POS"
+   },
+   "pains": [
+    {
+     "ru": "Официанты носят заказы на кухню на бумаге",
+     "az": "Ofisiantlar sifarişləri kağızla mətbəxə aparır",
+     "en": "Waiters carry paper tickets to the kitchen"
+    },
+    {
+     "ru": "Продукты списывают «на глаз»",
+     "az": "Məhsullar «gözəyarı» silinir",
+     "en": "Ingredients are written off by guesswork"
+    },
+    {
+     "ru": "Заказы агрегаторов в разных планшетах",
+     "az": "Aqreqator sifarişləri müxtəlif planşetlərdə",
+     "en": "Aggregator orders on separate tablets"
+    }
+   ],
+   "solutions": [
+    {
+     "ru": "Кухонный экран и PIN официантов",
+     "az": "Mətbəx ekranı və ofisiant PIN-ləri",
+     "en": "Kitchen display and waiter PINs"
+    },
+    {
+     "ru": "Техкарты списывают продукты при закрытии чека",
+     "az": "Texnoloji kartlar çek bağlananda məhsulları silir",
+     "en": "Recipes deplete stock when the check closes"
+    },
+    {
+     "ru": "Доставка в одной ленте",
+     "az": "Çatdırılma bir lentdə",
+     "en": "Delivery in one inbox"
+    }
+   ],
+   "productSlugs": [
+    "fnb",
+    "finance",
+    "workforce"
+   ],
+   "seo": {
+    "title": {
+     "ru": "ERA 365 для рестораны и кафе",
+     "az": "ERA 365: restoranlar və kafelər üçün",
+     "en": "ERA 365 for restaurants & cafés"
+    },
+    "description": {
+     "ru": "Зал, кухня и склад в одной кассе",
+     "az": "Zal, mətbəx və anbar bir kassada",
+     "en": "Floor, kitchen and stock in one POS"
+    }
+   },
+   "source": "draft",
+   "review": "draft"
+  },
+  "banks": {
+   "names": {
+    "ru": "Банки",
+    "az": "Banklar",
+    "en": "Banks"
+   },
+   "descriptions": {
+    "ru": "Песочница и пилот банковского ядра с ДБО — без обещаний промышленной АБС",
+    "az": "Bank nüvəsinin DBO ilə sandbox və pilotu — sənaye ABS vədi olmadan",
+    "en": "Sandbox and pilot of a core banking engine with digital channel — not a production CBS promise"
+   },
+   "pains": [
+    {
+     "ru": "Дорогой и долгий запуск новых продуктов",
+     "az": "Yeni məhsulların bahalı və uzun işə salınması",
+     "en": "New products are slow and costly to launch"
+    },
+    {
+     "ru": "Тестовые контуры не похожи на боевые",
+     "az": "Test konturları real olanlara bənzəmir",
+     "en": "Test environments do not resemble production"
+    },
+    {
+     "ru": "Отчётность ЦБА собирают вручную",
+     "az": "MBA hesabatları əl ilə yığılır",
+     "en": "CBAR reporting is assembled by hand"
+    }
+   ],
+   "solutions": [
+    {
+     "ru": "Ядро, депозиты, кредиты и платежи в песочнице",
+     "az": "Sandbox-da nüvə, depozitlər, kreditlər və ödənişlər",
+     "en": "Core, deposits, loans and payments in a sandbox"
+    },
+    {
+     "ru": "ДБО для клиентов банка",
+     "az": "Bank müştəriləri üçün DBO",
+     "en": "Digital banking for the bank's customers"
+    },
+    {
+     "ru": "Шаблоны регуляторной отчётности",
+     "az": "Tənzimləyici hesabat şablonları",
+     "en": "Regulatory reporting templates"
+    }
+   ],
+   "productSlugs": [
+    "banking",
+    "finance",
+    "data-hub"
+   ],
+   "seo": {
+    "title": {
+     "ru": "ERA 365 для банки",
+     "az": "ERA 365: banklar üçün",
+     "en": "ERA 365 for banks"
+    },
+    "description": {
+     "ru": "Песочница и пилот банковского ядра с ДБО — без обещаний промышленной АБС",
+     "az": "Bank nüvəsinin DBO ilə sandbox və pilotu — sənaye ABS vədi olmadan",
+     "en": "Sandbox and pilot of a core banking engine with digital channel — not a production CBS promise"
+    }
+   },
+   "source": "draft",
+   "review": "draft"
+  },
+  "leasing-nbco": {
+   "names": {
+    "ru": "Лизинг и НБКО",
+    "az": "Lizinq və BOKT",
+    "en": "Leasing & non-bank lenders"
+   },
+   "descriptions": {
+    "ru": "Кредиты, взыскание и кабинет клиента для небанковских кредитных организаций",
+    "az": "Qeyri-bank kredit təşkilatları üçün kreditlər, borcların alınması və müştəri kabineti",
+    "en": "Loans, collections and client channel for non-bank lenders"
+   },
+   "pains": [
+    {
+     "ru": "Графики платежей в Excel",
+     "az": "Ödəniş qrafikləri Excel-də",
+     "en": "Repayment schedules in Excel"
+    },
+    {
+     "ru": "Просрочку отслеживают вручную",
+     "az": "Gecikmələr əl ilə izlənir",
+     "en": "Overdues tracked by hand"
+    },
+    {
+     "ru": "Клиент не видит свой долг онлайн",
+     "az": "Müştəri borcunu onlayn görmür",
+     "en": "Clients cannot see their balance online"
+    }
+   ],
+   "solutions": [
+    {
+     "ru": "Кредиты с графиками и погашениями",
+     "az": "Qrafik və ödənişlərlə kreditlər",
+     "en": "Loans with schedules and repayments"
+    },
+    {
+     "ru": "Модуль взыскания",
+     "az": "Borcların alınması modulu",
+     "en": "Collections module"
+    },
+    {
+     "ru": "ДБО для клиентов",
+     "az": "Müştərilər üçün DBO",
+     "en": "Digital channel for clients"
+    }
+   ],
+   "productSlugs": [
+    "banking",
+    "finance",
+    "crm"
+   ],
+   "seo": {
+    "title": {
+     "ru": "ERA 365 для лизинг и нбко",
+     "az": "ERA 365: lizinq və bokt üçün",
+     "en": "ERA 365 for leasing & non-bank lenders"
+    },
+    "description": {
+     "ru": "Кредиты, взыскание и кабинет клиента для небанковских кредитных организаций",
+     "az": "Qeyri-bank kredit təşkilatları üçün kreditlər, borcların alınması və müştəri kabineti",
+     "en": "Loans, collections and client channel for non-bank lenders"
+    }
+   },
+   "source": "draft",
+   "review": "draft"
+  },
+  "retail": {
+   "names": {
+    "ru": "Розница",
+    "az": "Pərakəndə",
+    "en": "Retail"
+   },
+   "descriptions": {
+    "ru": "Касса магазина, акции и склад без ручных сверок",
+    "az": "Mağaza kassası, aksiyalar və anbar əl ilə üzləşmə olmadan",
+    "en": "Store checkout, promotions and stock without manual reconciliation"
+   },
+   "pains": [
+    {
+     "ru": "Остатки в кассе и на складе не совпадают",
+     "az": "Kassa və anbardakı qalıqlar üst-üstə düşmür",
+     "en": "Stock at the till and in the warehouse differ"
+    },
+    {
+     "ru": "Акции настраивают вручную на каждой кассе",
+     "az": "Aksiyalar hər kassada əl ilə qurulur",
+     "en": "Promotions are set up on each till by hand"
+    },
+    {
+     "ru": "Дефицит замечают, когда полка пустая",
+     "az": "Çatışmazlıq rəf boşalanda görünür",
+     "en": "Shortages are noticed when the shelf is empty"
+    }
+   ],
+   "solutions": [
+    {
+     "ru": "Retail POS пишет продажи сразу в склад ERA Core",
+     "az": "Retail POS satışları dərhal ERA Core anbarına yazır",
+     "en": "Retail POS posts sales straight to ERA Core stock"
+    },
+    {
+     "ru": "Акции и клиент в чеке",
+     "az": "Aksiyalar və müştəri çekdə",
+     "en": "Promotions and customer at checkout"
+    },
+    {
+     "ru": "Автопополнение и заказ поставщику",
+     "az": "Avto-doldurma və təchizatçıya sifariş",
+     "en": "Auto-replenishment and supplier orders"
+    }
+   ],
+   "productSlugs": [
+    "retail",
+    "finance",
+    "crm",
+    "workforce",
+    "wholesale",
+    "data-hub"
+   ],
+   "seo": {
+    "title": {
+     "ru": "ERA 365 для розница",
+     "az": "ERA 365: pərakəndə üçün",
+     "en": "ERA 365 for retail"
+    },
+    "description": {
+     "ru": "Касса магазина, акции и склад без ручных сверок",
+     "az": "Mağaza kassası, aksiyalar və anbar əl ilə üzləşmə olmadan",
+     "en": "Store checkout, promotions and stock without manual reconciliation"
+    }
+   },
+   "source": "draft",
+   "review": "draft"
+  },
+  "wholesale": {
+   "names": {
+    "ru": "Опт и дистрибуция",
+    "az": "Topdan satış və distribusiya",
+    "en": "Wholesale & distribution"
+   },
+   "descriptions": {
+    "ru": "Заказы, лимиты и отгрузки оптовых клиентов",
+    "az": "Topdan müştərilərin sifarişləri, limitləri və göndərişləri",
+    "en": "Orders, limits and shipments for B2B customers"
+   },
+   "pains": [
+    {
+     "ru": "Отгружают клиентам сверх кредитного лимита",
+     "az": "Müştərilərə kredit limitindən artıq göndərilir",
+     "en": "Goods ship beyond customer credit limits"
+    },
+    {
+     "ru": "Сборка заказов на бумаге",
+     "az": "Sifarişlərin yığımı kağızda",
+     "en": "Picking on paper"
+    },
+    {
+     "ru": "ТТН выписывают вручную",
+     "az": "TTN əl ilə yazılır",
+     "en": "Waybills written by hand"
+    }
+   ],
+   "solutions": [
+    {
+     "ru": "Лимит клиента виден при заказе",
+     "az": "Müştəri limiti sifarişdə görünür",
+     "en": "Customer limit visible when ordering"
+    },
+    {
+     "ru": "Сборка волнами и печать ТТН",
+     "az": "Dalğalarla yığım və TTN çapı",
+     "en": "Wave picking and waybill printing"
+    },
+    {
+     "ru": "Контроль товарного кредита в ERA Core",
+     "az": "ERA Core-da əmtəə kreditinə nəzarət",
+     "en": "Trade credit control in ERA Core"
+    }
+   ],
+   "productSlugs": [
+    "wholesale",
+    "finance",
+    "logistics",
+    "crm"
+   ],
+   "seo": {
+    "title": {
+     "ru": "ERA 365 для опт и дистрибуция",
+     "az": "ERA 365: topdan satış və distribusiya üçün",
+     "en": "ERA 365 for wholesale & distribution"
+    },
+    "description": {
+     "ru": "Заказы, лимиты и отгрузки оптовых клиентов",
+     "az": "Topdan müştərilərin sifarişləri, limitləri və göndərişləri",
+     "en": "Orders, limits and shipments for B2B customers"
+    }
+   },
+   "source": "draft",
+   "review": "draft"
+  },
+  "auto-service": {
+   "names": {
+    "ru": "Автосервис",
+    "az": "Avtoservis",
+    "en": "Auto service"
+   },
+   "descriptions": {
+    "ru": "Приёмка, посты и запчасти СТО в одной системе",
+    "az": "SXM-in qəbulu, postları və hissələri bir sistemdə",
+    "en": "Intake, bays and parts for a garage in one system"
+   },
+   "pains": [
+    {
+     "ru": "Заказ-наряды в тетради",
+     "az": "İş sifarişləri dəftərdə",
+     "en": "Work orders on paper"
+    },
+    {
+     "ru": "Запчасти заказывают по телефону",
+     "az": "Hissələr telefonla sifariş edilir",
+     "en": "Parts ordered by phone"
+    },
+    {
+     "ru": "Нет истории ремонтов по машине",
+     "az": "Maşın üzrə təmir tarixi yoxdur",
+     "en": "No repair history per vehicle"
+    }
+   ],
+   "solutions": [
+    {
+     "ru": "Заказ-наряд и календарь постов",
+     "az": "İş sifarişi və post təqvimi",
+     "en": "Work order and bay calendar"
+    },
+    {
+     "ru": "Закупка запчастей B2B из наряда",
+     "az": "Sifarişdən B2B hissə alışı",
+     "en": "B2B parts ordering from the work order"
+    },
+    {
+     "ru": "История автомобиля по VIN",
+     "az": "VIN üzrə avtomobil tarixi",
+     "en": "Vehicle history by VIN"
+    }
+   ],
+   "productSlugs": [
+    "auto",
+    "finance",
+    "crm"
+   ],
+   "seo": {
+    "title": {
+     "ru": "ERA 365 для автосервис",
+     "az": "ERA 365: avtoservis üçün",
+     "en": "ERA 365 for auto service"
+    },
+    "description": {
+     "ru": "Приёмка, посты и запчасти СТО в одной системе",
+     "az": "SXM-in qəbulu, postları və hissələri bir sistemdə",
+     "en": "Intake, bays and parts for a garage in one system"
+    }
+   },
+   "source": "draft",
+   "review": "draft"
+  },
+  "logistics": {
+   "names": {
+    "ru": "Логистика",
+    "az": "Logistika",
+    "en": "Logistics"
+   },
+   "descriptions": {
+    "ru": "Рейсы, водители и топливо под контролем",
+    "az": "Reyslər, sürücülər və yanacaq nəzarət altında",
+    "en": "Trips, drivers and fuel under control"
+   },
+   "pains": [
+    {
+     "ru": "Путевые листы заполняют от руки",
+     "az": "Yol vərəqələri əllə doldurulur",
+     "en": "Waybills filled in by hand"
+    },
+    {
+     "ru": "Нет подтверждения доставки",
+     "az": "Çatdırılma təsdiqi yoxdur",
+     "en": "No proof of delivery"
+    },
+    {
+     "ru": "Расход топлива не сверяется",
+     "az": "Yanacaq sərfi üzləşdirilmir",
+     "en": "Fuel use is not reconciled"
+    }
+   ],
+   "solutions": [
+    {
+     "ru": "Путевые листы и учёт топлива",
+     "az": "Yol vərəqələri və yanacaq uçotu",
+     "en": "Waybills and fuel tracking"
+    },
+    {
+     "ru": "Приложение водителя с фото и подписью",
+     "az": "Foto və imza ilə sürücü tətbiqi",
+     "en": "Driver app with photo and signature"
+    },
+    {
+     "ru": "Тарифы и наложенный платёж",
+     "az": "Tariflər və nağd ödəniş",
+     "en": "Rates and cash on delivery"
+    }
+   ],
+   "productSlugs": [
+    "logistics",
+    "finance",
+    "wholesale"
+   ],
+   "seo": {
+    "title": {
+     "ru": "ERA 365 для логистика",
+     "az": "ERA 365: logistika üçün",
+     "en": "ERA 365 for logistics"
+    },
+    "description": {
+     "ru": "Рейсы, водители и топливо под контролем",
+     "az": "Reyslər, sürücülər və yanacaq nəzarət altında",
+     "en": "Trips, drivers and fuel under control"
+    }
+   },
+   "source": "draft",
+   "review": "draft"
+  },
+  "construction": {
+   "names": {
+    "ru": "Строительство",
+    "az": "Tikinti",
+    "en": "Construction"
+   },
+   "descriptions": {
+    "ru": "Сметы, работы на объекте и акты в одной цепочке",
+    "az": "Smetalar, obyektdə işlər və aktlar bir zəncirdə",
+    "en": "Estimates, site work and acts in one chain"
+   },
+   "pains": [
+    {
+     "ru": "Смета и факт живут в разных файлах",
+     "az": "Smeta və fakt ayrı fayllarda",
+     "en": "Estimate and actuals in separate files"
+    },
+    {
+     "ru": "Акты КС-2/КС-3 собирают вручную",
+     "az": "KS-2/KS-3 aktları əl ilə yığılır",
+     "en": "KS-2/KS-3 acts assembled by hand"
+    },
+    {
+     "ru": "Не видно, где простаивает техника",
+     "az": "Texnikanın harada boş dayandığı görünmür",
+     "en": "No view of idle machinery"
+    }
+   ],
+   "solutions": [
+    {
+     "ru": "Смета по нормативам и BOQ",
+     "az": "Normativlər üzrə smeta və BOQ",
+     "en": "Norm-based estimate and BOQ"
+    },
+    {
+     "ru": "Журнал работ и моточасы",
+     "az": "İş jurnalı və moto-saatlar",
+     "en": "Daily log and machine hours"
+    },
+    {
+     "ru": "Акты КС-2/КС-3 в учёт ERA Core",
+     "az": "KS-2/KS-3 aktları ERA Core uçotuna",
+     "en": "KS-2/KS-3 acts into ERA Core"
+    }
+   ],
+   "productSlugs": [
+    "construction",
+    "finance",
+    "workforce"
+   ],
+   "seo": {
+    "title": {
+     "ru": "ERA 365 для строительство",
+     "az": "ERA 365: tikinti üçün",
+     "en": "ERA 365 for construction"
+    },
+    "description": {
+     "ru": "Сметы, работы на объекте и акты в одной цепочке",
+     "az": "Smetalar, obyektdə işlər və aktlar bir zəncirdə",
+     "en": "Estimates, site work and acts in one chain"
+    }
+   },
+   "source": "draft",
+   "review": "draft"
+  }
+ },
+ "taxonomy": {
+  "groups": [
+   {
+    "slug": "hospitality",
+    "names": {
+     "ru": "Гостеприимство и питание",
+     "az": "Qonaqpərvərlik və iaşə",
+     "en": "Hospitality & food"
+    },
+    "sortOrder": 10
+   },
+   {
+    "slug": "health",
+    "names": {
+     "ru": "Здоровье и wellness",
+     "az": "Sağlamlıq və wellness",
+     "en": "Healthcare & wellness"
+    },
+    "sortOrder": 20
+   },
+   {
+    "slug": "trade",
+    "names": {
+     "ru": "Торговля и дистрибуция",
+     "az": "Ticarət və distribusiya",
+     "en": "Retail & distribution"
+    },
+    "sortOrder": 30
+   },
+   {
+    "slug": "transport",
+    "names": {
+     "ru": "Транспорт и авто",
+     "az": "Nəqliyyat və avto",
+     "en": "Transport & automotive"
+    },
+    "sortOrder": 40
+   },
+   {
+    "slug": "construction",
+    "names": {
+     "ru": "Строительство и недвижимость",
+     "az": "Tikinti və daşınmaz əmlak",
+     "en": "Construction & real estate"
+    },
+    "sortOrder": 50
+   },
+   {
+    "slug": "finance",
+    "names": {
+     "ru": "Финансы и кредит",
+     "az": "Maliyyə və kredit",
+     "en": "Finance & lending"
+    },
+    "sortOrder": 60
+   },
+   {
+    "slug": "business",
+    "names": {
+     "ru": "Бизнес, производство и услуги",
+     "az": "Biznes, istehsalat və xidmətlər",
+     "en": "Business, manufacturing & services"
+    },
+    "sortOrder": 70
+   }
+  ],
+  "industries": [
+   {
+    "slug": "hotels",
+    "groupSlug": "hospitality",
+    "alsoGroupSlugs": [],
+    "maturity": "prod",
+    "names": {
+     "ru": "Отели",
+     "az": "Otellər",
+     "en": "Hotels"
+    },
+    "descriptions": {
+     "ru": "Городские, курортные и мини-отели: брони, номера, уборка, каналы продаж",
+     "az": "Şəhər, kurort və mini-otellər: rezervlər, otaqlar, təmizlik, satış kanalları",
+     "en": "City, resort and small hotels: bookings, rooms, housekeeping, channels"
+    },
+    "coreProductSlugs": [
+     "hotel"
+    ],
+    "integrationProductSlugs": [
+     "fnb",
+     "finance",
+     "workforce",
+     "crm",
+     "retail"
+    ],
+    "bundles": [
+     "Hotel City",
+     "Hotel Resort"
+    ],
+    "replacesLegacySlug": "hotels",
+    "servedNow": null,
+    "sources": [
+     "docs/adr/hotel-module-taxonomy.md",
+     "docs/adr/hotel-channel-manager-pack.md",
+     "docs/MODULES_CATALOG.md#era-hotel-pms",
+     "docs/editions/hotel.yaml"
+    ],
+    "sortOrder": 10,
+    "presets": [
+     {
+      "slug": "hotel_city",
+      "names": {
+       "ru": "Городской отель",
+       "az": "Şəhər oteli",
+       "en": "City hotel"
+      },
+      "maturity": "prod",
+      "calcModuleKeys": [
+       "industry_hotel_pms",
+       "hotel_core",
+       "hotel_housekeeping",
+       "hotel_migration_pro",
+       "hotel_distribution"
+      ],
+      "basis": "существует в БД"
+     },
+     {
+      "slug": "hotel_resort",
+      "names": {
+       "ru": "Курортный отель",
+       "az": "Kurort oteli",
+       "en": "Resort hotel"
+      },
+      "maturity": "prod",
+      "calcModuleKeys": [
+       "bundle:Hotel Resort"
+      ],
+      "basis": "существует в БД; пакет Hotel Resort"
+     },
+     {
+      "slug": "hotel_mini",
+      "names": {
+       "ru": "Мини-отель / апарт-отель",
+       "az": "Mini-otel / apart-otel",
+       "en": "Small hotel / aparthotel"
+      },
+      "maturity": "prod",
+      "calcModuleKeys": [
+       "industry_hotel_pms",
+       "hotel_core",
+       "hotel_housekeeping"
+      ],
+      "basis": "НОВЫЙ: масштаб 10 номеров, без каналов; проверить с Чингизом"
+     },
+     {
+      "slug": "hostel_beds",
+      "names": {
+       "ru": "Хостел (по койко-местам)",
+       "az": "Hostel (çarpayı-yer üzrə)",
+       "en": "Hostel (bed-based)"
+      },
+      "maturity": "in_development",
+      "calcModuleKeys": [],
+      "basis": "учёт койко-мест в PMS в docs не описан"
+     }
+    ],
+    "review": "draft"
+   },
+   {
+    "slug": "restaurants",
+    "groupSlug": "hospitality",
+    "alsoGroupSlugs": [],
+    "maturity": "prod",
+    "names": {
+     "ru": "Рестораны и кафе",
+     "az": "Restoranlar və kafelər",
+     "en": "Restaurants & cafés"
+    },
+    "descriptions": {
+     "ru": "Зал, кухня, доставка и склад в одной кассе",
+     "az": "Zal, mətbəx, çatdırılma və anbar bir kassada",
+     "en": "Floor, kitchen, delivery and stock in one POS"
+    },
+    "coreProductSlugs": [
+     "fnb"
+    ],
+    "integrationProductSlugs": [
+     "finance",
+     "workforce",
+     "crm",
+     "retail"
+    ],
+    "bundles": [],
+    "replacesLegacySlug": "restaurants",
+    "servedNow": null,
+    "sources": [
+     "docs/MODULES_CATALOG.md#era-fnb-pos",
+     "docs/adr/fnb-buffet-planner.md",
+     "docs/adr/fnb-outlet-capabilities-and-gate.md",
+     "docs/editions/fnb.yaml"
+    ],
+    "sortOrder": 20,
+    "presets": [
+     {
+      "slug": "restaurant_cafe",
+      "names": {
+       "ru": "Кафе / ресторан",
+       "az": "Kafe / restoran",
+       "en": "Café / restaurant"
+      },
+      "maturity": "prod",
+      "calcModuleKeys": [
+       "industry_fnb_pos"
+      ],
+      "basis": "существует в БД"
+     },
+     {
+      "slug": "restaurant_delivery",
+      "names": {
+       "ru": "Ресторан с доставкой",
+       "az": "Çatdırılma ilə restoran",
+       "en": "Restaurant with delivery"
+      },
+      "maturity": "prod",
+      "calcModuleKeys": [
+       "industry_fnb_pos",
+       "fnb_kitchen_kds",
+       "fnb_delivery_hub"
+      ],
+      "basis": "НОВЫЙ: KDS + хаб доставки (M11, M13 DONE)"
+     },
+     {
+      "slug": "canteen_buffet",
+      "names": {
+       "ru": "Столовая / шведский стол",
+       "az": "Yeməkxana / isveç masası",
+       "en": "Canteen / buffet"
+      },
+      "maturity": "pilot",
+      "calcModuleKeys": [
+       "industry_fnb_pos",
+       "fnb_buffet_planner",
+       "fnb_recipes_bom"
+      ],
+      "basis": "НОВЫЙ: ADR fnb-buffet-planner; Pilot UAT открыт"
+     }
+    ],
+    "review": "draft"
+   },
+   {
+    "slug": "sanatoriums",
+    "groupSlug": "health",
+    "alsoGroupSlugs": [
+     "hospitality"
+    ],
+    "maturity": "pilot",
+    "names": {
+     "ru": "Санатории",
+     "az": "Sanatoriyalar",
+     "en": "Sanatoriums"
+    },
+    "descriptions": {
+     "ru": "Проживание и лечение на одной карте гостя: путёвка, процедуры, питание",
+     "az": "Qalma və müalicə bir qonaq kartında: putyovka, prosedurlar, qidalanma",
+     "en": "Stay and treatment on one guest record: package, procedures, meals"
+    },
+    "coreProductSlugs": [
+     "hotel",
+     "clinic"
+    ],
+    "integrationProductSlugs": [
+     "fnb",
+     "retail",
+     "finance",
+     "workforce",
+     "crm"
+    ],
+    "bundles": [
+     "Hotel Sanatorium"
+    ],
+    "replacesLegacySlug": "sanatoriums",
+    "servedNow": null,
+    "sources": [
+     "docs/adr/clinic/sanatorium-vnext.md",
+     "docs/adr/clinic/clinic-product-lines-and-presets.md",
+     "docs/adr/hotel-sanatorium-sellable-packages.md",
+     "docs/NAFTA_SANATORIUM_UAT.md"
+    ],
+    "sortOrder": 30,
+    "presets": [
+     {
+      "slug": "sanatorium_full",
+      "names": {
+       "ru": "Санаторий (проживание + лечение)",
+       "az": "Sanatoriya (qalma + müalicə)",
+       "en": "Sanatorium (stay + treatment)"
+      },
+      "maturity": "pilot",
+      "calcModuleKeys": [
+       "bundle:Hotel Sanatorium",
+       "industry_clinic",
+       "clinic_sanatorium"
+      ],
+      "basis": "из calcPrefill отрасли; ADR sanatorium-vnext"
+     },
+     {
+      "slug": "spa_wellness",
+      "names": {
+       "ru": "SPA / wellness-центр",
+       "az": "SPA / wellness mərkəzi",
+       "en": "SPA / wellness centre"
+      },
+      "maturity": "in_development",
+      "calcModuleKeys": [],
+      "basis": "preset `wellness` решён в ADR SV8, готовность в коде проверить"
+     }
+    ],
+    "review": "draft"
+   },
+   {
+    "slug": "clinics",
+    "groupSlug": "health",
+    "alsoGroupSlugs": [],
+    "maturity": "pilot",
+    "names": {
+     "ru": "Клиники и медцентры",
+     "az": "Klinikalar və tibb mərkəzləri",
+     "en": "Clinics & medical centres"
+    },
+    "descriptions": {
+     "ru": "Запись, приём, электронная карта, анализы и касса клиники",
+     "az": "Qeydiyyat, qəbul, elektron kart, analizlər və klinika kassası",
+     "en": "Booking, visit, EMR, lab and clinic cash desk"
+    },
+    "coreProductSlugs": [
+     "clinic"
+    ],
+    "integrationProductSlugs": [
+     "finance",
+     "workforce",
+     "crm",
+     "retail"
+    ],
+    "bundles": [],
+    "replacesLegacySlug": "clinics",
+    "servedNow": null,
+    "sources": [
+     "docs/adr/clinic/clinic-product-lines-and-presets.md",
+     "docs/CLINIC_DOC_API_UI_AUDIT.md",
+     "docs/adr/clinic-physio-site-catalog.md",
+     "docs/editions/clinic.yaml"
+    ],
+    "sortOrder": 40,
+    "presets": [
+     {
+      "slug": "clinic_outpatient",
+      "names": {
+       "ru": "Амбулаторная клиника",
+       "az": "Ambulator klinika",
+       "en": "Outpatient clinic"
+      },
+      "maturity": "pilot",
+      "calcModuleKeys": [
+       "industry_clinic",
+       "clinic_registry_emr"
+      ],
+      "basis": "существует в БД"
+     },
+     {
+      "slug": "clinic_polyclinic",
+      "names": {
+       "ru": "Поликлиника с лабораторией и страховкой",
+       "az": "Laboratoriya və sığortalı poliklinika",
+       "en": "Polyclinic with lab and insurance"
+      },
+      "maturity": "pilot",
+      "calcModuleKeys": [
+       "industry_clinic",
+       "clinic_registry_emr",
+       "clinic_lab",
+       "clinic_insurance"
+      ],
+      "basis": "НОВЫЙ из модулей Clinic"
+     },
+     {
+      "slug": "physio_rehab",
+      "names": {
+       "ru": "Физиотерапия и реабилитация",
+       "az": "Fizioterapiya və reabilitasiya",
+       "en": "Physio & rehabilitation"
+      },
+      "maturity": "pilot",
+      "calcModuleKeys": [
+       "industry_clinic",
+       "clinic_nurse_roster"
+      ],
+      "basis": "ADR clinic-physio-site-catalog; проверить"
+     },
+     {
+      "slug": "dental",
+      "names": {
+       "ru": "Стоматология",
+       "az": "Stomatologiya",
+       "en": "Dental clinic"
+      },
+      "maturity": "in_development",
+      "calcModuleKeys": [],
+      "basis": "отдельной логики (зубная формула) в docs нет"
+     }
+    ],
+    "review": "draft"
+   },
+   {
+    "slug": "laboratories",
+    "groupSlug": "health",
+    "alsoGroupSlugs": [],
+    "maturity": "pilot",
+    "names": {
+     "ru": "Лаборатории и диагностика",
+     "az": "Laboratoriyalar və diaqnostika",
+     "en": "Laboratories & diagnostics"
+    },
+    "descriptions": {
+     "ru": "Направления, штрихкоды проб, результаты с анализаторов и выдача пациенту",
+     "az": "Göndərişlər, nümunə barkodları, analizatorlardan nəticələr və pasiyentə təqdimat",
+     "en": "Orders, specimen barcodes, analyzer results and patient delivery"
+    },
+    "coreProductSlugs": [
+     "clinic"
+    ],
+    "integrationProductSlugs": [
+     "finance",
+     "workforce",
+     "crm"
+    ],
+    "bundles": [],
+    "replacesLegacySlug": null,
+    "servedNow": null,
+    "sources": [
+     "docs/adr/clinic/lis-connector.md",
+     "docs/adr/clinic/clinic-diagnostic-catalog-db.md",
+     "docs/adr/clinic/clinic-product-lines-and-presets.md"
+    ],
+    "sortOrder": 50,
+    "presets": [
+     {
+      "slug": "diagnostic_center",
+      "names": {
+       "ru": "Диагностический центр / лаборатория",
+       "az": "Diaqnostika mərkəzi / laboratoriya",
+       "en": "Diagnostic centre / lab"
+      },
+      "maturity": "pilot",
+      "calcModuleKeys": [
+       "industry_clinic",
+       "clinic_lab"
+      ],
+      "basis": "ADR lis-connector (MVP API 01.12.2026), UAT на живых анализаторах открыт"
+     }
+    ],
+    "review": "draft"
+   },
+   {
+    "slug": "hospitals",
+    "groupSlug": "health",
+    "alsoGroupSlugs": [],
+    "maturity": "pilot",
+    "names": {
+     "ru": "Больницы и стационары",
+     "az": "Xəstəxanalar və stasionarlar",
+     "en": "Hospitals & inpatient care"
+    },
+    "descriptions": {
+     "ru": "Койки, госпитализация, посты медсестёр и назначения поверх клиники",
+     "az": "Çarpayılar, hospitalizasiya, tibb bacısı postları və təyinatlar klinikanın üzərində",
+     "en": "Beds, admissions, nurse posts and prescriptions on top of the clinic"
+    },
+    "coreProductSlugs": [
+     "clinic"
+    ],
+    "integrationProductSlugs": [
+     "finance",
+     "workforce",
+     "fnb",
+     "retail",
+     "crm"
+    ],
+    "bundles": [],
+    "replacesLegacySlug": "hospitals",
+    "servedNow": null,
+    "sources": [
+     "docs/adr/clinic/clinic-product-lines-and-presets.md",
+     "docs/adr/clinic/clinic-inpatient-mvp.md",
+     "docs/adr/clinic/clinic-inpatient-deferred-waves.md"
+    ],
+    "sortOrder": 60,
+    "presets": [
+     {
+      "slug": "day_hospital",
+      "names": {
+       "ru": "Дневной стационар",
+       "az": "Gündüz stasionarı",
+       "en": "Day hospital"
+      },
+      "maturity": "pilot",
+      "calcModuleKeys": [
+       "industry_clinic",
+       "clinic_inpatient",
+       "clinic_nurse_roster"
+      ],
+      "basis": "ADR clinic-product-lines D2 `inpatient_day`; существует как prefill отрасли"
+     },
+     {
+      "slug": "hospital_full",
+      "names": {
+       "ru": "Многопрофильная больница (полная HIS)",
+       "az": "Çoxprofilli xəstəxana (tam HIS)",
+       "en": "Full hospital (HIS)"
+      },
+      "maturity": "in_development",
+      "calcModuleKeys": [],
+      "basis": "ADR D3: операционные, MAR, DRG — отдельный appendix, не заявлять"
+     }
+    ],
+    "review": "draft"
+   },
+   {
+    "slug": "retail",
+    "groupSlug": "trade",
+    "alsoGroupSlugs": [],
+    "maturity": "pilot",
+    "names": {
+     "ru": "Розница",
+     "az": "Pərakəndə",
+     "en": "Retail"
+    },
+    "descriptions": {
+     "ru": "Касса магазина, акции, склад и пополнение без ручных сверок",
+     "az": "Mağaza kassası, aksiyalar, anbar və doldurma əl ilə üzləşmə olmadan",
+     "en": "Store checkout, promotions, stock and replenishment without manual reconciliation"
+    },
+    "coreProductSlugs": [
+     "retail"
+    ],
+    "integrationProductSlugs": [
+     "finance",
+     "crm",
+     "workforce",
+     "wholesale",
+     "data-hub"
+    ],
+    "bundles": [
+     "Cash & warehouse"
+    ],
+    "replacesLegacySlug": "retail",
+    "servedNow": null,
+    "sources": [
+     "docs/MODULES_CATALOG.md#era-retail-pos",
+     "docs/adr/clinic/clinic-product-lines-and-presets.md",
+     "docs/editions/retail.yaml"
+    ],
+    "sortOrder": 70,
+    "presets": [
+     {
+      "slug": "retail_store",
+      "names": {
+       "ru": "Розничный магазин",
+       "az": "Pərakəndə mağaza",
+       "en": "Retail store"
+      },
+      "maturity": "pilot",
+      "calcModuleKeys": [
+       "industry_retail"
+      ],
+      "basis": "существует в БД"
+     },
+     {
+      "slug": "retail_chain",
+      "names": {
+       "ru": "Сеть магазинов",
+       "az": "Mağazalar şəbəkəsi",
+       "en": "Store chain"
+      },
+      "maturity": "pilot",
+      "calcModuleKeys": [
+       "industry_retail",
+       "retail_promotions",
+       "retail_omni_replenish"
+      ],
+      "basis": "НОВЫЙ: масштаб кассы, промо, автопополнение"
+     },
+     {
+      "slug": "pharmacy",
+      "names": {
+       "ru": "Аптека",
+       "az": "Aptek",
+       "en": "Pharmacy"
+      },
+      "maturity": "in_development",
+      "calcModuleKeys": [],
+      "basis": "preset `pharmacy` упомянут в ADR (Outlet.preset); требования к лекарственному учёту в docs не описаны"
+     },
+     {
+      "slug": "marketplace_seller",
+      "names": {
+       "ru": "Онлайн-продавец / маркетплейсы",
+       "az": "Onlayn satıcı / marketplace",
+       "en": "Online seller / marketplaces"
+      },
+      "maturity": "in_development",
+      "calcModuleKeys": [],
+      "basis": "M10 Umico/Kaspi — webhook stub"
+     }
+    ],
+    "review": "draft"
+   },
+   {
+    "slug": "wholesale",
+    "groupSlug": "trade",
+    "alsoGroupSlugs": [],
+    "maturity": "prod",
+    "names": {
+     "ru": "Опт и дистрибуция",
+     "az": "Topdan satış və distribusiya",
+     "en": "Wholesale & distribution"
+    },
+    "descriptions": {
+     "ru": "Заказы оптовых клиентов, кредитные лимиты, сборка и ТТН",
+     "az": "Topdan müştəri sifarişləri, kredit limitləri, yığım və TTN",
+     "en": "B2B orders, credit limits, picking and waybills"
+    },
+    "coreProductSlugs": [
+     "wholesale"
+    ],
+    "integrationProductSlugs": [
+     "finance",
+     "logistics",
+     "crm",
+     "workforce",
+     "retail"
+    ],
+    "bundles": [
+     "Trade & operations"
+    ],
+    "replacesLegacySlug": "wholesale",
+    "servedNow": null,
+    "sources": [
+     "docs/MODULES_CATALOG.md#era-wholesale",
+     "docs/adr/wholesale-domain-permissions-and-rbac.md",
+     "docs/adr/trade-context-daxili-xarici.md"
+    ],
+    "sortOrder": 80,
+    "presets": [
+     {
+      "slug": "distributor",
+      "names": {
+       "ru": "Дистрибьютор / оптовый склад",
+       "az": "Distribyutor / topdan anbar",
+       "en": "Distributor / wholesale warehouse"
+      },
+      "maturity": "prod",
+      "calcModuleKeys": [
+       "industry_wholesale",
+       "wholesale_credit_limits",
+       "wholesale_pick_pack"
+      ],
+      "basis": "НОВЫЙ из модулей"
+     }
+    ],
+    "review": "draft"
+   },
+   {
+    "slug": "logistics",
+    "groupSlug": "transport",
+    "alsoGroupSlugs": [],
+    "maturity": "prod",
+    "names": {
+     "ru": "Логистика и перевозки",
+     "az": "Logistika və daşımalar",
+     "en": "Logistics & freight"
+    },
+    "descriptions": {
+     "ru": "Рейсы, автопарк, путевые листы, топливо и подтверждение доставки",
+     "az": "Reyslər, avtopark, yol vərəqələri, yanacaq və çatdırılmanın təsdiqi",
+     "en": "Trips, fleet, waybills, fuel and proof of delivery"
+    },
+    "coreProductSlugs": [
+     "logistics"
+    ],
+    "integrationProductSlugs": [
+     "finance",
+     "workforce",
+     "crm",
+     "wholesale",
+     "auto"
+    ],
+    "bundles": [],
+    "replacesLegacySlug": "logistics",
+    "servedNow": null,
+    "sources": [
+     "docs/MODULES_CATALOG.md#era-logistics",
+     "docs/editions/logistics.yaml"
+    ],
+    "sortOrder": 90,
+    "presets": [
+     {
+      "slug": "carrier_fleet",
+      "names": {
+       "ru": "Перевозчик / автопарк",
+       "az": "Daşıyıcı / avtopark",
+       "en": "Carrier / fleet"
+      },
+      "maturity": "prod",
+      "calcModuleKeys": [
+       "industry_logistics",
+       "logistics_fuel_waybills",
+       "logistics_driver_mobile"
+      ],
+      "basis": "НОВЫЙ из модулей"
+     },
+     {
+      "slug": "courier_lastmile",
+      "names": {
+       "ru": "Курьерская доставка",
+       "az": "Kuryer çatdırılması",
+       "en": "Courier / last mile"
+      },
+      "maturity": "in_development",
+      "calcModuleKeys": [],
+      "basis": "отдельной логики маршрутизации курьеров в docs нет"
+     }
+    ],
+    "review": "draft"
+   },
+   {
+    "slug": "auto-service",
+    "groupSlug": "transport",
+    "alsoGroupSlugs": [],
+    "maturity": "prod",
+    "names": {
+     "ru": "Автосервис",
+     "az": "Avtoservis",
+     "en": "Auto service"
+    },
+    "descriptions": {
+     "ru": "Приёмка, заказ-наряды, посты, запчасти B2B и история автомобиля",
+     "az": "Qəbul, iş sifarişləri, postlar, B2B hissələr və avtomobil tarixi",
+     "en": "Intake, work orders, bays, B2B parts and vehicle history"
+    },
+    "coreProductSlugs": [
+     "auto"
+    ],
+    "integrationProductSlugs": [
+     "finance",
+     "crm",
+     "workforce",
+     "retail"
+    ],
+    "bundles": [],
+    "replacesLegacySlug": "auto-service",
+    "servedNow": null,
+    "sources": [
+     "docs/MODULES_CATALOG.md#era-auto-service",
+     "docs/adr/auto-domain-permissions-and-rbac.md",
+     "docs/editions/auto.yaml"
+    ],
+    "sortOrder": 100,
+    "presets": [
+     {
+      "slug": "sto_garage",
+      "names": {
+       "ru": "СТО / автосервис",
+       "az": "SXM / avtoservis",
+       "en": "Garage / car service"
+      },
+      "maturity": "prod",
+      "calcModuleKeys": [
+       "industry_auto_service"
+      ],
+      "basis": "НОВЫЙ"
+     },
+     {
+      "slug": "sto_parts",
+      "names": {
+       "ru": "СТО с закупкой запчастей",
+       "az": "Hissə alışı ilə SXM",
+       "en": "Garage with parts sourcing"
+      },
+      "maturity": "prod",
+      "calcModuleKeys": [
+       "industry_auto_service",
+       "auto_b2b_parts",
+       "auto_norm_tecdoc"
+      ],
+      "basis": "НОВЫЙ из модулей"
+     }
+    ],
+    "review": "draft"
+   },
+   {
+    "slug": "construction",
+    "groupSlug": "construction",
+    "alsoGroupSlugs": [],
+    "maturity": "pilot",
+    "names": {
+     "ru": "Строительство",
+     "az": "Tikinti",
+     "en": "Construction"
+    },
+    "descriptions": {
+     "ru": "Сметы, работы на объекте, акты КС-2/КС-3 и субподряд",
+     "az": "Smetalar, obyektdə işlər, KS-2/KS-3 aktları və subpodrat",
+     "en": "Estimates, site work, KS-2/KS-3 acts and subcontracting"
+    },
+    "coreProductSlugs": [
+     "construction"
+    ],
+    "integrationProductSlugs": [
+     "finance",
+     "crm",
+     "workforce",
+     "logistics",
+     "wholesale"
+    ],
+    "bundles": [],
+    "replacesLegacySlug": "construction",
+    "servedNow": null,
+    "sources": [
+     "docs/adr/construction-domain-boundaries.md",
+     "docs/adr/construction-estimate-hierarchy.md",
+     "docs/adr/construction-smeta-rate-engine.md",
+     "docs/products/ERA-Construction-Ecosystem-Promo.md",
+     "docs/editions/construction.yaml"
+    ],
+    "sortOrder": 110,
+    "presets": [
+     {
+      "slug": "general_contractor",
+      "names": {
+       "ru": "Генподрядчик",
+       "az": "Baş podratçı",
+       "en": "General contractor"
+      },
+      "maturity": "pilot",
+      "calcModuleKeys": [
+       "industry_construction",
+       "construction_boq",
+       "construction_daily_logs",
+       "construction_schedule"
+      ],
+      "basis": "из prefill отрасли + модули"
+     },
+     {
+      "slug": "subcontractor",
+      "names": {
+       "ru": "Субподрядчик",
+       "az": "Subpodratçı",
+       "en": "Subcontractor"
+      },
+      "maturity": "pilot",
+      "calcModuleKeys": [
+       "industry_construction",
+       "construction_daily_logs"
+      ],
+      "basis": "claim pack — construction-domain-boundaries"
+     }
+    ],
+    "review": "draft"
+   },
+   {
+    "slug": "real-estate",
+    "groupSlug": "construction",
+    "alsoGroupSlugs": [],
+    "maturity": "in_development",
+    "names": {
+     "ru": "Девелопмент и управление недвижимостью",
+     "az": "Developer və daşınmaz əmlakın idarəsi",
+     "en": "Real estate development & management"
+    },
+    "descriptions": {
+     "ru": "Продажа объектов, аренда и эксплуатация зданий — на базе строительства, учёта и CRM",
+     "az": "Obyektlərin satışı, icarə və binaların istismarı — tikinti, uçot və CRM əsasında",
+     "en": "Sales, leasing and operation of buildings — on top of construction, accounting and CRM"
+    },
+    "coreProductSlugs": [],
+    "integrationProductSlugs": [
+     "construction",
+     "finance",
+     "crm"
+    ],
+    "bundles": [],
+    "replacesLegacySlug": null,
+    "servedNow": "Строительство + Учёт ERA Core + CRM",
+    "sources": [
+     "docs/adr/construction-domain-boundaries.md"
+    ],
+    "sortOrder": 120,
+    "presets": [],
+    "review": "draft"
+   },
+   {
+    "slug": "banks",
+    "groupSlug": "finance",
+    "alsoGroupSlugs": [],
+    "maturity": "pilot",
+    "names": {
+     "ru": "Банки",
+     "az": "Banklar",
+     "en": "Banks"
+    },
+    "descriptions": {
+     "ru": "Ядро банка, депозиты, кредиты, платежи, AML и ДБО — Sandbox / Pilot",
+     "az": "Bank nüvəsi, depozitlər, kreditlər, ödənişlər, AML və DBO — Sandbox / Pilot",
+     "en": "Core banking, deposits, loans, payments, AML and digital channel — Sandbox / Pilot"
+    },
+    "coreProductSlugs": [
+     "banking"
+    ],
+    "integrationProductSlugs": [
+     "finance",
+     "workforce",
+     "crm",
+     "data-hub"
+    ],
+    "bundles": [
+     "Banking Retail",
+     "Banking Universal"
+    ],
+    "replacesLegacySlug": "banks",
+    "servedNow": null,
+    "sources": [
+     "docs/MODULES_CATALOG.md#banking",
+     "docs/acceptance/Bank-Capability-Inventory.md",
+     "docs/editions/bank.yaml",
+     "docs/adr/bank-satellite-gap-analysis.md"
+    ],
+    "sortOrder": 130,
+    "presets": [
+     {
+      "slug": "bank_retail",
+      "names": {
+       "ru": "Розничный банк",
+       "az": "Pərakəndə bank",
+       "en": "Retail bank"
+      },
+      "maturity": "pilot",
+      "calcModuleKeys": [
+       "bundle:Banking Retail"
+      ],
+      "basis": "пакет Banking Retail"
+     },
+     {
+      "slug": "bank_universal",
+      "names": {
+       "ru": "Универсальный банк",
+       "az": "Universal bank",
+       "en": "Universal bank"
+      },
+      "maturity": "pilot",
+      "calcModuleKeys": [
+       "bundle:Banking Universal"
+      ],
+      "basis": "пакет Banking Universal; включает banking_markets/pension/psa — показывать с пометкой «в разработке»"
+     }
+    ],
+    "review": "draft"
+   },
+   {
+    "slug": "leasing",
+    "groupSlug": "finance",
+    "alsoGroupSlugs": [],
+    "maturity": "pilot",
+    "names": {
+     "ru": "Лизинговые компании",
+     "az": "Lizinq şirkətləri",
+     "en": "Leasing companies"
+    },
+    "descriptions": {
+     "ru": "Предметы лизинга, договоры, графики IFRS 16, выкуп и кабинет клиента",
+     "az": "Lizinq predmetləri, müqavilələr, IFRS 16 qrafikləri, geri alış və müştəri kabineti",
+     "en": "Lease assets, contracts, IFRS 16 schedules, buyout and client portal"
+    },
+    "coreProductSlugs": [
+     "banking"
+    ],
+    "integrationProductSlugs": [
+     "finance",
+     "crm",
+     "workforce",
+     "data-hub"
+    ],
+    "bundles": [],
+    "replacesLegacySlug": "leasing-nbco (разделить)",
+    "servedNow": null,
+    "sources": [
+     "docs/adr/bank/bank-leasing-pawnshop-gaps-2026-11-26.md",
+     "docs/adr/BANK-AUDIT-2026-11-25-v3.md",
+     "docs/adr/bank/README.md"
+    ],
+    "sortOrder": 140,
+    "presets": [
+     {
+      "slug": "leasing_company",
+      "names": {
+       "ru": "Лизинговая компания",
+       "az": "Lizinq şirkəti",
+       "en": "Leasing company"
+      },
+      "maturity": "pilot",
+      "calcModuleKeys": [
+       "industry_banking",
+       "banking_loans",
+       "banking_collections",
+       "banking_dbo"
+      ],
+      "basis": "тип организации LEASING_COMPANY; пробелы: ƏDV, GL начисления, страховка, изъятие"
+     }
+    ],
+    "review": "draft"
+   },
+   {
+    "slug": "nbco-mfi",
+    "groupSlug": "finance",
+    "alsoGroupSlugs": [],
+    "maturity": "pilot",
+    "names": {
+     "ru": "БОКТ, МФО и кредитные организации",
+     "az": "BOKT, MMC və kredit təşkilatları",
+     "en": "Non-bank lenders & microfinance"
+    },
+    "descriptions": {
+     "ru": "Кредитный конвейер, групповые займы, ведомости сбора, просрочка и кабинет клиента",
+     "az": "Kredit konveyeri, qrup kreditləri, yığım cədvəlləri, gecikmə və müştəri kabineti",
+     "en": "Loan pipeline, group lending, collection sheets, arrears and client portal"
+    },
+    "coreProductSlugs": [
+     "banking"
+    ],
+    "integrationProductSlugs": [
+     "finance",
+     "crm",
+     "workforce",
+     "data-hub"
+    ],
+    "bundles": [],
+    "replacesLegacySlug": "leasing-nbco (разделить)",
+    "servedNow": null,
+    "sources": [
+     "docs/adr/bank/bank-leasing-pawnshop-gaps-2026-11-26.md",
+     "docs/adr/BANK-AUDIT-2026-11-25-v3.md",
+     "docs/adr/bank/00-gap-vs-cbs-benchmarks.md"
+    ],
+    "sortOrder": 150,
+    "presets": [
+     {
+      "slug": "bokt_mfi",
+      "names": {
+       "ru": "БОКТ / МФО",
+       "az": "BOKT / MMC",
+       "en": "Non-bank lender / MFI"
+      },
+      "maturity": "pilot",
+      "calcModuleKeys": [
+       "industry_banking",
+       "banking_loans",
+       "banking_collections",
+       "banking_cash",
+       "banking_dbo"
+      ],
+      "basis": "тип BOKT; JLG, collection sheets, PAR30"
+     },
+     {
+      "slug": "pawnshop",
+      "names": {
+       "ru": "Ломбард",
+       "az": "Lombard",
+       "en": "Pawnshop"
+      },
+      "maturity": "in_development",
+      "calcModuleKeys": [],
+      "basis": "план доработок, код не менялся (bank-leasing-pawnshop-gaps)"
+     },
+     {
+      "slug": "credit_union",
+      "names": {
+       "ru": "Кредитный союз",
+       "az": "Kredit ittifaqı",
+       "en": "Credit union"
+      },
+      "maturity": "in_development",
+      "calcModuleKeys": [],
+      "basis": "enum CREDIT_UNION есть, гейтов и продукта нет"
+     }
+    ],
+    "review": "draft"
+   },
+   {
+    "slug": "manufacturing",
+    "groupSlug": "business",
+    "alsoGroupSlugs": [],
+    "maturity": "pilot",
+    "names": {
+     "ru": "Производство",
+     "az": "İstehsalat",
+     "en": "Manufacturing"
+    },
+    "descriptions": {
+     "ru": "Спецификации, выпуск, незавершённое производство, склад и себестоимость",
+     "az": "Spesifikasiyalar, buraxılış, natamam istehsalat, anbar və maya dəyəri",
+     "en": "BOM, production output, WIP, stock and costing"
+    },
+    "coreProductSlugs": [],
+    "integrationProductSlugs": [
+     "finance",
+     "wholesale",
+     "logistics",
+     "workforce",
+     "crm"
+    ],
+    "bundles": [
+     "Trade & operations"
+    ],
+    "replacesLegacySlug": null,
+    "servedNow": null,
+    "sources": [
+     "docs/MODULES_CATALOG.md#era-finance-core",
+     "docs/editions/finance.yaml",
+     "web: landing-ecosystem-data.ts (manufacturing)"
+    ],
+    "sortOrder": 160,
+    "presets": [
+     {
+      "slug": "manufacturer",
+      "names": {
+       "ru": "Производственное предприятие",
+       "az": "İstehsalat müəssisəsi",
+       "en": "Manufacturer"
+      },
+      "maturity": "pilot",
+      "calcModuleKeys": [
+       "foundation",
+       "manufacturing",
+       "inventory",
+       "cash_bank_pro"
+      ],
+      "basis": "Finance: Manufacturing MVP Tier 2+, WIP 201→203→204"
+     }
+    ],
+    "review": "draft"
+   },
+   {
+    "slug": "business-services",
+    "groupSlug": "business",
+    "alsoGroupSlugs": [],
+    "maturity": "prod",
+    "names": {
+     "ru": "Торговые и сервисные компании",
+     "az": "Ticarət və xidmət şirkətləri",
+     "en": "Trading & service companies"
+    },
+    "descriptions": {
+     "ru": "Учёт NAS/MMUS, касса и банк, кадры, налоги и CRM для любого бизнеса",
+     "az": "NAS/MMUS uçotu, kassa və bank, kadrlar, vergilər və CRM istənilən biznes üçün",
+     "en": "NAS/MMUS accounting, cash & bank, HR, taxes and CRM for any business"
+    },
+    "coreProductSlugs": [
+     "finance"
+    ],
+    "integrationProductSlugs": [
+     "crm",
+     "workforce",
+     "data-hub"
+    ],
+    "bundles": [
+     "Cash & warehouse",
+     "HR & IFRS"
+    ],
+    "replacesLegacySlug": null,
+    "servedNow": null,
+    "sources": [
+     "docs/MODULES_CATALOG.md#era-finance-core",
+     "docs/editions/finance.yaml",
+     "web: pricing-storefront-copy.ts"
+    ],
+    "sortOrder": 170,
+    "presets": [
+     {
+      "slug": "service_company",
+      "names": {
+       "ru": "Сервисная компания / агентство",
+       "az": "Xidmət şirkəti / agentlik",
+       "en": "Service company / agency"
+      },
+      "maturity": "prod",
+      "calcModuleKeys": [
+       "foundation",
+       "hr_full",
+       "cash_bank_pro"
+      ],
+      "basis": "НОВЫЙ: ERA Core + кадры + касса/банк"
+     },
+     {
+      "slug": "trading_importer",
+      "names": {
+       "ru": "Торговая компания / импортёр",
+       "az": "Ticarət şirkəti / idxalçı",
+       "en": "Trading company / importer"
+      },
+      "maturity": "prod",
+      "calcModuleKeys": [
+       "foundation",
+       "inventory",
+       "cash_bank_pro",
+       "trade_pro"
+      ],
+      "basis": "НОВЫЙ: склад + Trade Pro (BGD, HS)"
+     },
+     {
+      "slug": "holding_group",
+      "names": {
+       "ru": "Холдинг / группа компаний",
+       "az": "Holdinq / şirkətlər qrupu",
+       "en": "Holding / group"
+      },
+      "maturity": "pilot",
+      "calcModuleKeys": [
+       "foundation",
+       "consolidation_pro",
+       "ifrs_mapping"
+      ],
+      "basis": "НОВЫЙ: консолидация, IFRS"
+     }
+    ],
+    "review": "draft"
+   },
+   {
+    "slug": "public-sector",
+    "groupSlug": "business",
+    "alsoGroupSlugs": [],
+    "maturity": "in_development",
+    "names": {
+     "ru": "Госорганизации",
+     "az": "Dövlət təşkilatları",
+     "en": "Public sector"
+    },
+    "descriptions": {
+     "ru": "Бюджет, обязательства и учёт для госструктур — в разработке",
+     "az": "Dövlət qurumları üçün büdcə, öhdəliklər və uçot — hazırlanır",
+     "en": "Budget, commitments and accounting for public bodies — in development"
+    },
+    "coreProductSlugs": [],
+    "integrationProductSlugs": [
+     "finance"
+    ],
+    "bundles": [],
+    "replacesLegacySlug": null,
+    "servedNow": "ERA Core; модуль «Бюджет B2G» — API, UAT открыт",
+    "sources": [
+     "docs/MODULES_CATALOG.md#era-finance-core (Org budget B2G)",
+     "docs/adr/asan-sima-gov-signature.md"
+    ],
+    "sortOrder": 180,
+    "presets": [],
+    "review": "draft"
+   },
+   {
+    "slug": "beauty-fitness",
+    "groupSlug": "business",
+    "alsoGroupSlugs": [],
+    "maturity": "in_development",
+    "names": {
+     "ru": "Красота и фитнес",
+     "az": "Gözəllik və fitnes",
+     "en": "Beauty & fitness"
+    },
+    "descriptions": {
+     "ru": "Онлайн-запись, абонементы и касса — на базе Retail POS, записи и CRM",
+     "az": "Onlayn qeydiyyat, abunəliklər və kassa — Retail POS, qeydiyyat və CRM əsasında",
+     "en": "Online booking, memberships and checkout — on Retail POS, booking and CRM"
+    },
+    "coreProductSlugs": [],
+    "integrationProductSlugs": [
+     "retail",
+     "crm",
+     "finance"
+    ],
+    "bundles": [],
+    "replacesLegacySlug": null,
+    "servedNow": "Retail POS + «Онлайн-запись» + CRM (без отдельных абонементов)",
+    "sources": [
+     "docs/MODULES_CATALOG.md#platform-add-ons"
+    ],
+    "sortOrder": 190,
+    "presets": [],
+    "review": "draft"
+   },
+   {
+    "slug": "education",
+    "groupSlug": "business",
+    "alsoGroupSlugs": [],
+    "maturity": "in_development",
+    "names": {
+     "ru": "Образование и курсы",
+     "az": "Təhsil və kurslar",
+     "en": "Education & training"
+    },
+    "descriptions": {
+     "ru": "Группы, оплаты и кабинет ученика — на базе учёта, CRM и портала клиента",
+     "az": "Qruplar, ödənişlər və şagird kabineti — uçot, CRM və müştəri portalı əsasında",
+     "en": "Groups, payments and learner portal — on accounting, CRM and customer portal"
+    },
+    "coreProductSlugs": [],
+    "integrationProductSlugs": [
+     "finance",
+     "crm"
+    ],
+    "bundles": [],
+    "replacesLegacySlug": null,
+    "servedNow": "ERA Core + CRM + «Кабинет клиента»",
+    "sources": [
+     "docs/MODULES_CATALOG.md#platform-add-ons"
+    ],
+    "sortOrder": 200,
+    "presets": [],
+    "review": "draft"
+   }
+  ]
+ }
+}

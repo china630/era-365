@@ -1,0 +1,134 @@
+import { prisma } from '@/lib/prisma';
+import { decimalToNumber, toDecimal } from '@/lib/decimal';
+import { postCharge } from '@/lib/services/folio.service';
+import { requireRevenueCodeByRole } from '@/lib/revenue-code-token';
+import { usesBarCalendar } from '@/lib/pricing/own-nightly-price';
+import { PricingEngineError } from '@/lib/services/pricing-engine.service';
+import { quoteReservationStay } from '@/lib/services/pricing-quote.service';
+import { getCurrentBusinessDate } from '@/lib/services/business-date.service';
+import {
+  getHotelPolicy,
+  type EarlyLatePolicy,
+} from '@/lib/services/hotel-policy.service';
+
+export type { EarlyLatePolicy };
+export { getHotelPolicy };
+
+function parseTimeToMinutes(time: string): number {
+  const [h, m] = time.split(':').map(Number);
+  return (h ?? 0) * 60 + (m ?? 0);
+}
+
+function computeFee(
+  mode: EarlyLatePolicy['earlyCheckInFeeMode'],
+  amount: number,
+  nightlyRate: number,
+  hourDelta: number,
+): number {
+  switch (mode) {
+    case 'FIXED':
+      return amount;
+    case 'PERCENT_OF_NIGHT':
+      return Math.round(nightlyRate * (amount / 100) * 100) / 100;
+    case 'HOURLY':
+      return Math.round(amount * Math.max(1, hourDelta) * 100) / 100;
+    default:
+      return 0;
+  }
+}
+
+export async function previewEarlyLateFees(reservationId: string, input?: {
+  checkInTime?: string;
+  checkOutTime?: string;
+}) {
+  const res = await prisma.reservation.findUnique({
+    where: { id: reservationId },
+    include: { ratePlan: true, room: true },
+  });
+  if (!res) throw new Error('Reservation not found');
+
+  const policy = await getHotelPolicy();
+  const roomTypeId = res.room?.roomTypeId ?? res.roomTypeId ?? res.ratePlan.roomTypeId;
+  let nightlyRate = decimalToNumber(res.ratePlan.pricePerNight);
+  if (roomTypeId && usesBarCalendar(res.ratePlan)) {
+    try {
+      const quote = await quoteReservationStay({
+        ratePlanId: res.ratePlanId,
+        roomTypeId,
+        checkInDate: res.checkInDate,
+        checkOutDate: res.checkOutDate,
+        agencyId: res.agencyId ?? undefined,
+      });
+      nightlyRate = quote.adultNightly;
+    } catch (err) {
+      if (
+        !(err instanceof PricingEngineError) ||
+        (err.code !== 'BASE_PLAN_NOT_FOUND' && err.code !== 'INVALID_DERIVATION')
+      ) {
+        throw err;
+      }
+    }
+  }
+
+  const checkInTime = input?.checkInTime ?? policy.standardCheckInTime;
+  const checkOutTime = input?.checkOutTime ?? policy.standardCheckOutTime;
+
+  const earlyMinutes = parseTimeToMinutes(policy.standardCheckInTime) - parseTimeToMinutes(checkInTime);
+  const lateMinutes = parseTimeToMinutes(checkOutTime) - parseTimeToMinutes(policy.standardCheckOutTime);
+
+  const earlyFee =
+    earlyMinutes > 0
+      ? computeFee(
+          policy.earlyCheckInFeeMode,
+          policy.earlyCheckInFeeAmount,
+          nightlyRate,
+          Math.ceil(earlyMinutes / 60),
+        )
+      : 0;
+
+  const lateFee =
+    lateMinutes > 0
+      ? computeFee(
+          policy.lateCheckOutFeeMode,
+          policy.lateCheckOutFeeAmount,
+          nightlyRate,
+          Math.ceil(lateMinutes / 60),
+        )
+      : 0;
+
+  return { earlyFee, lateFee, nightlyRate, policy };
+}
+
+export async function postEarlyCheckInFee(reservationId: string, checkInTime?: string) {
+  const preview = await previewEarlyLateFees(reservationId, { checkInTime });
+  if (preview.earlyFee <= 0) return { posted: false, amount: 0 };
+
+  const code = await requireRevenueCodeByRole('EARLY_CI');
+
+  const bizDate = await getCurrentBusinessDate();
+  await postCharge({
+    reservationId,
+    revenueCodeId: code.id,
+    amount: preview.earlyFee,
+    description: `Early check-in fee (${checkInTime ?? preview.policy.standardCheckInTime})`,
+    businessDate: bizDate,
+  });
+  return { posted: true, amount: preview.earlyFee };
+}
+
+export async function postLateCheckOutFee(reservationId: string, checkOutTime?: string) {
+  const preview = await previewEarlyLateFees(reservationId, { checkOutTime });
+  if (preview.lateFee <= 0) return { posted: false, amount: 0 };
+
+  const code = await requireRevenueCodeByRole('LATE_CO');
+
+  const bizDate = await getCurrentBusinessDate();
+  await postCharge({
+    reservationId,
+    revenueCodeId: code.id,
+    amount: preview.lateFee,
+    description: `Late check-out fee (${checkOutTime ?? preview.policy.standardCheckOutTime})`,
+    businessDate: bizDate,
+  });
+  return { posted: true, amount: preview.lateFee };
+}

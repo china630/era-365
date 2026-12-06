@@ -1,0 +1,112 @@
+import { CP_PERMISSION } from "@era/contracts";
+import { Permissions } from "../common/decorators/permissions.decorator";
+import { PermissionsGuard } from "../common/guards/permissions.guard";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
+import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
+
+import { OrganizationId } from "../common/org-id.decorator";
+import { RequiresModule } from "../subscription/requires-module.decorator";
+import { SubscriptionGuard } from "../subscription/subscription.guard";
+import { ModuleEntitlement } from "../subscription/subscription.constants";
+import { CreateIntangibleAssetDto } from "./dto/create-intangible-asset.dto";
+import {
+  AcquireIntangibleAssetDto,
+  DisposeIntangibleAssetDto,
+} from "./dto/intangible-lifecycle.dto";
+import { RunIntangibleAmortizationDto } from "./dto/run-intangible-amortization.dto";
+import { IntangibleAssetsService } from "./intangible-assets.service";
+
+@ApiTags("intangible-assets")
+@ApiBearerAuth("bearer")
+@UseGuards(SubscriptionGuard)
+@RequiresModule(ModuleEntitlement.FIXED_ASSETS)
+@Controller("intangible-assets")
+export class IntangibleAssetsController {
+  constructor(private readonly assets: IntangibleAssetsService) {}
+
+  @Get()
+  @ApiOperation({ summary: "List intangible assets" })
+  list(@OrganizationId() organizationId: string) {
+    return this.assets.list(organizationId);
+  }
+
+  @Post()
+  @UseGuards(PermissionsGuard)
+  @Permissions(CP_PERMISSION.API_LEDGER_POST)
+  @ApiOperation({ summary: "Create intangible asset register entry" })
+  create(
+    @OrganizationId() organizationId: string,
+    @Body() dto: CreateIntangibleAssetDto,
+  ) {
+    return this.assets.create(organizationId, dto);
+  }
+
+  @Post("run-amortization")
+  @UseGuards(PermissionsGuard)
+  @Permissions(CP_PERMISSION.API_LEDGER_POST)
+  @ApiOperation({ summary: "Run monthly intangible amortization for a period" })
+  runAmortization(
+    @OrganizationId() organizationId: string,
+    @Query() query: RunIntangibleAmortizationDto,
+  ) {
+    return this.assets.runAmortizationInTransaction(
+      organizationId,
+      query.year,
+      query.month,
+    );
+  }
+
+  @Get(":id")
+  @ApiOperation({ summary: "Get intangible asset by id" })
+  getOne(
+    @OrganizationId() organizationId: string,
+    @Param("id", ParseUUIDPipe) id: string,
+  ) {
+    return this.assets.getOne(organizationId, id);
+  }
+
+  @Delete(":id")
+  @UseGuards(PermissionsGuard)
+  @Permissions(CP_PERMISSION.API_LEDGER_POST)
+  @ApiOperation({ summary: "Delete intangible asset" })
+  remove(
+    @OrganizationId() organizationId: string,
+    @Param("id", ParseUUIDPipe) id: string,
+  ) {
+    return this.assets.remove(organizationId, id);
+  }
+
+  @Post(":id/acquire")
+  @UseGuards(PermissionsGuard)
+  @Permissions(CP_PERMISSION.API_LEDGER_POST)
+  @ApiOperation({ summary: "Capitalize intangible asset (Dt 131 / Cr supplier or bank)" })
+  acquire(
+    @OrganizationId() organizationId: string,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() dto: AcquireIntangibleAssetDto,
+  ) {
+    return this.assets.acquireInTransaction(organizationId, id, dto);
+  }
+
+  @Post(":id/dispose")
+  @UseGuards(PermissionsGuard)
+  @Permissions(CP_PERMISSION.API_LEDGER_POST)
+  @ApiOperation({ summary: "Dispose intangible asset" })
+  dispose(
+    @OrganizationId() organizationId: string,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() dto: DisposeIntangibleAssetDto,
+  ) {
+    return this.assets.disposeInTransaction(organizationId, id, dto);
+  }
+}

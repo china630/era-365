@@ -1,0 +1,4155 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoomStatus {
+  AVAILABLE
+  OCCUPIED
+  DIRTY
+  CLEAN
+  INSPECTED
+  OOO
+  OOS
+  MAINTENANCE
+}
+
+/** HK cleanliness axis — ADR hotel-housekeeping-nafta-ops */
+enum RoomHkCondition {
+  DIRTY
+  PICKUP
+  CLEAN
+  INSPECTED
+}
+
+/** Inventory axis — OOO leaves inventory; OOS stays in denominator */
+enum RoomInventoryStatus {
+  IN_SERVICE
+  OOS
+  OOO
+}
+
+enum HkJobType {
+  DEPARTURE
+  STAYOVER
+  ARRIVAL_PREP
+  NSR
+  OTHER
+}
+
+enum HkVisitOutcome {
+  V
+  VC
+  OK
+  REFUSED
+  DND
+  SO
+}
+
+enum HkDepartment {
+  ROOMS
+  PUBLIC_AREA
+  LAUNDRY
+}
+
+enum HkRosterCellKind {
+  E
+  L
+  N
+  OFF
+  EG
+  CUSTOM
+}
+
+enum ReservationStatus {
+  OPTION
+  CONFIRMED
+  IN_HOUSE
+  CHECKED_OUT
+  CANCELLED
+  NO_SHOW
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  COMPANY_ACCOUNT
+  LOYALTY_POINTS
+  /** Settle offset from FolioDeposit HELD → APPLIED */
+  DEPOSIT
+  BANK_TRANSFER
+  /** Pay-by-link acquiring (E-point). */
+  EPOINT
+  /** Guest folio settled onto the agency city ledger. */
+  CL_AGENCY
+  /** Guest folio settled onto the company city ledger. */
+  CL_COMPANY
+  /** Guest left with a personal debt. Not cash and not city ledger. */
+  GUEST_DEBT
+}
+
+enum FolioPaymentKind {
+  PAYMENT
+  REFUND
+}
+
+/** Corporate negotiation / hold block (above ContractAllotment quota). See docs/adr/hotel-booking-hierarchy.md */
+enum AllotmentBlockStatus {
+  TENTATIVE
+  DEFINITE
+  CANCELLED
+  RELEASED
+}
+
+/** How folios are owned across stays in a ReservationGroup (Booking). */
+enum BookingFolioMode {
+  INDIVIDUAL
+  MASTER
+  SPLIT
+}
+
+/** How party members bill within one RoomStay. */
+enum PartyBillingMode {
+  /** One folio owner (ReservationGuest.isPrimary / reservation.guestId). */
+  PRIMARY
+  /** Equal peers — each party member owns a GUEST folio. */
+  EQUAL
+}
+
+/// Who pays the stay. COMP = room nights free, extras billed. HOUSE = nothing billed to the guest.
+enum StayBillingMode {
+  NORMAL
+  COMP
+  HOUSE
+}
+
+enum FolioDepositStatus {
+  HELD
+  APPLIED
+  REFUNDED
+  FORFEITED
+  CARRIED
+}
+
+enum CardAuthorizationStatus {
+  HELD
+  CAPTURED
+  RELEASED
+  EXPIRED
+  VOIDED
+}
+
+enum FolioSettlementStatus {
+  OPEN
+  COMPLETED
+  VOID
+}
+
+/// Former Prisma enum — now String codes from HotelLookup kind=NOTE_TYPE (ADR A2).
+
+enum FolioType {
+  GUEST
+  COMPANY
+  AGENCY
+}
+
+/** Who receives ROOM / room-tax on the stay. Agency on the card alone does not pay the room. */
+enum RoomPayer {
+  GUEST
+  AGENCY
+  COMPANY
+}
+
+/** Commission basis for agency stays and sales contracts. */
+enum CommissionBasis {
+  GROSS
+  NET
+}
+
+/** Hotel → agency commission payable line (not City Ledger AR). */
+enum AgencyCommissionLineStatus {
+  ACCRUED
+  READY
+  IN_PAYMENT
+  PAID
+  ON_HOLD
+  DISPUTED
+  VOID
+  SKIPPED_NET
+}
+
+enum AgencyCommissionBatchStatus {
+  DRAFT
+  SUBMITTED
+  PAID
+  CANCELLED
+}
+
+enum FolioStatus {
+  OPEN
+  CLOSED
+  VOID
+  /** Guest checked out; company/agency balance awaiting AR handoff */
+  PENDING_AR
+  /** Handed off to Finance / invoice issued */
+  TRANSFERRED_AR
+}
+
+/** Physical check-out vs B2B City Ledger settlement (T-room parity). */
+enum CheckoutSettlementStatus {
+  NOT_APPLICABLE
+  PENDING
+  INVOICED
+  SETTLED
+}
+
+enum BusinessDayStatus {
+  OPEN
+  CLOSED
+}
+
+enum NightAuditStatus {
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum OutboundEventStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+enum CashShiftStatus {
+  OPEN
+  CLOSED
+}
+
+enum SettlementPendingStatus {
+  PENDING
+  PAID
+  VOID
+}
+
+enum SettlementSourceSystem {
+  FNB_POS
+  CLINIC
+  RETAIL
+}
+
+enum HousekeepingTaskStatus {
+  PENDING
+  IN_PROGRESS
+  DONE
+}
+
+enum ChannelErrorStatus {
+  OPEN
+  RESOLVED
+}
+
+enum MedicalOrderStatus {
+  PENDING
+  COMPLETED
+}
+
+enum LabResultFlag {
+  NORMAL
+  HIGH
+  LOW
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum FiscalDocumentStatus {
+  PENDING
+  SENT
+  ACCEPTED
+  REJECTED
+}
+
+enum TourismSubmissionStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum PosResourceType {
+  TABLE
+  SPA_CABIN
+  BANQUET_HALL
+}
+
+enum BanquetEventStatus {
+  DRAFT
+  CONFIRMED
+  DONE
+  CANCELLED
+}
+
+enum PosReservationStatus {
+  BOOKED
+  SEATED
+  CANCELLED
+  COMPLETED
+}
+
+enum ProcedureAppointmentStatus {
+  BOOKED
+  FINISHED
+  NO_SHOW
+}
+
+enum TransferDirection {
+  IN
+  OUT
+}
+
+enum TransferOrderStatus {
+  BOOKED
+  CONFIRMED
+  DONE
+  CANCELLED
+}
+
+enum TransferVehicleType {
+  SEDAN
+  SUV
+  MINIVAN
+  MINIBUS
+  BUS
+  OTHER
+}
+
+enum TourDepartureStatus {
+  DRAFT
+  OPEN
+  CLOSED
+  DEPARTED
+  CANCELLED
+}
+
+enum TourBookingStatus {
+  /// Seat hold without folio charge (CHARGE_ON_BOARDING default).
+  RESERVED
+  CHARGED
+  PAID
+  CANCELLED
+  ON_CITY_LEDGER
+}
+
+enum TourChargeMode {
+  CHARGE_ON_BOARDING
+  CHARGE_ON_ADD
+}
+
+enum TourBoardingCloseMode {
+  MANUAL
+  AUTO_CUTOFF
+}
+
+enum StockMovementType {
+  RECEIPT
+  ISSUE
+  TRANSFER
+}
+
+model HotelProfile {
+  id                       String    @id @default(uuid())
+  name                     String
+  currency                 String    @default("AZN")
+  timezone                 String    @default("Asia/Baku")
+  propertyCode             String
+  organizationId           String   
+  roomCapacity             Int       @default(78)
+  /// Sleeping places for Bed%; null = not set, reports print an em dash.
+  bedCapacity              Int?
+  /// Report letterhead. printName falls back to name; logoPath is relative to the server data dir.
+  printName                String?
+  address                  String?   @db.Text
+  phone                    String?
+  email                    String?
+  website                  String?
+  logoPath                 String?
+  integrationSettingsJson  String?   @db.Text
+  currentBusinessDate      DateTime? @db.Date
+  businessDateLocked       Boolean   @default(false)
+  defaultCreditLimitAzn    Decimal?  @db.Decimal(12, 2)
+  /// Extra doors the whole house may sell above the sum of room-type baseQuota. 0 = heads cannot exceed doors.
+  houseOverbookAllowance   Int       @default(0)
+  /**
+   * Hotel-wide feature flags / settings JSON.
+   *
+   * Shape stored in `HotelProfile.policyJson.nightAuditReportPack`:
+   * interface ReportPackConfig {
+   *   enabled: boolean;
+   *   slugs: string[]; // ordered list of enabled report slugs
+   * }
+   *
+   * Nafta default pack is 8 enabled slugs:
+   * ['daily-management','trial-balance-period','cash-report','monthly-daily-analysis','in-house','annual-occupancy','folio-transactions','department-revenues']
+   */
+  policyJson               String?   @db.Text
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+  @@unique([organizationId, propertyCode])
+  @@index([organizationId])
+}
+
+model Role {
+  id              String   @id @default(uuid())
+  organizationId String
+  code            String
+  name            String
+  permissionsJson String   @db.Text
+  /// Seeded ops roles — cannot delete; Reset restores template matrix.
+  isSystem        Boolean  @default(false)
+  /// Custom role created by cloning; Reset copies donor's effective grants.
+  cloneFromCode   String?
+  /// One-shot additive catalog bumps (Wave 1 import/bridge keys = 1).
+  permissionCatalogVersion Int @default(0)
+  users           User[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model User {
+  id                String     @id @default(uuid())
+  organizationId String
+  login             String
+  email             String?
+  phone             String?    
+  passwordHash      String
+  fullName          String
+  department        String?
+  /** Job title cached from workforce provision (`positionTitle`). Empty for local logins. */
+  positionTitle     String?
+  status            UserStatus @default(ACTIVE)
+  roleId            String
+  role              Role       @relation(fields: [roleId], references: [id])
+  isCrossSystem     Boolean    @default(false)
+  globalPersonId    String?    @map("global_person_id")
+  financeEmployeeId String?    @unique @map("finance_employee_id")
+  cpEmploymentId    String?    @unique @map("cp_employment_id")
+  lastLoginAt       DateTime?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  logins            UserLogin[]
+
+  @@index([roleId])
+  @@index([status])
+  @@unique([organizationId, login])
+  @@unique([organizationId, phone])
+  @@index([organizationId])
+}
+
+enum RatePlanType {
+  BASE
+  DERIVED
+}
+
+enum RateAdjustmentMode {
+  PERCENT
+  FIXED
+}
+
+enum AddOnPricingUnit {
+  PER_STAY
+  PER_NIGHT
+  PER_GUEST
+  PER_GUEST_NIGHT
+}
+
+enum AddOnInclusion {
+  INCLUDED
+  OPTIONAL
+}
+
+enum ProductType {
+  SELLABLE
+  STOCK
+}
+
+/// T1 SatAdmin pick-lists (market, segment, VIP, …) — ADR managed-lists-vs-enums A1
+enum HotelLookupKind {
+  MARKET
+  SEGMENT
+  VIP_TYPE
+  LOYALTY_TIER
+  VISA_TYPE
+  TITLE
+  GENDER
+  MARITAL_STATUS
+  TRIP_REASON
+  ACCOM_TYPE
+  RECORD_TYPE
+  SPECIAL_STATE
+  VERIFICATION_STATUS
+  NOTE_TYPE
+  CONCIERGE_CATEGORY
+  EVENT_LINE_KIND
+  WALKIN_PROFILE
+  NATIONALITY
+  RESERVATION_QUEUE
+}
+
+model HotelLookup {
+  id        String          @id @default(uuid())
+  organizationId String
+  kind      HotelLookupKind
+  code      String
+  name      String
+  nameAz         String?
+  nameRu         String?
+  nameEn         String?
+  active    Boolean         @default(true)
+  sortOrder Int             @default(0)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@unique([organizationId, kind, code])
+  @@index([kind, active, sortOrder])
+  @@index([organizationId])
+}
+
+model RoomView {
+  id        String   @id @default(uuid())
+  organizationId String
+  code      String
+  name      String
+  nameAz         String?
+  nameRu         String?
+  nameEn         String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model BedType {
+  id         String   @id @default(uuid())
+  organizationId String
+  code       String
+  name       String
+  nameAz         String?
+  nameRu         String?
+  nameEn         String?
+  systemType String?
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model RoomType {
+  id            String              @id @default(uuid())
+  organizationId String
+  code          String
+  name          String
+  nameAz                String?
+  nameRu                String?
+  nameEn                String?
+  /// Sellable adult ceiling. Standard is 3 because the package sheet has a third price.
+  adultCapacity Int                 @default(2)
+  /// Beds made up for this category. Standard 2, triple 3. Independent of adultCapacity.
+  standardAdults Int                @default(2)
+  childCapacity Int                 @default(0)
+  baseQuota     Int
+  /// Extra doors this type may sell above baseQuota. 0 keeps today's hard cap.
+  overbookAllowance Int             @default(0)
+  active        Boolean             @default(true)
+  rooms         Room[]
+  sellVersions  RatePlanSellVersion[]
+  reservations  Reservation[]
+  givenRoomReservations Reservation[] @relation("GivenRoomType")
+  staySlices    ReservationStaySlice[]
+  ratePlans     RatePlan[]
+  roomTypeRates RoomTypeRate[]
+  stopSells     ChannelStopSell[]
+  channelRoomMappings ChannelRoomMapping[]
+  contractAllotments ContractAllotment[]
+  allotmentBlockLines AllotmentBlockLine[]
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model ChannelStopSell {
+  id             String    @id @default(uuid())
+  organizationId String   
+  date           DateTime  @db.Date
+  roomTypeId     String?
+  roomType       RoomType? @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+  note           String?
+  createdAt      DateTime  @default(now())
+
+  @@unique([organizationId, date, roomTypeId])
+  @@index([organizationId])
+}
+
+model Room {
+  id           String             @id @default(uuid())
+  organizationId String
+  roomNumber   String
+  roomTypeId   String
+  roomType     RoomType           @relation(fields: [roomTypeId], references: [id])
+  floor        Int                @default(1)
+  status       RoomStatus         @default(AVAILABLE)
+  hkCondition  RoomHkCondition    @default(CLEAN)
+  inventoryStatus RoomInventoryStatus @default(IN_SERVICE)
+  inventoryReason String?
+  description  String?
+  viewCode     String?
+  bedTypeCode  String?
+  location     String?
+  maxBed       Int?
+  disabled     Boolean            @default(false)
+  deleted      Boolean            @default(false)
+  reservations Reservation[]
+  hkTasks      HousekeepingTask[]
+  serviceOrders MaintenanceWorkOrder[]
+  closures     RoomClosure[]
+  minibarPosts MinibarPosting[]
+  roomChangesFrom RoomChangePlan[] @relation("RoomChangeFrom")
+  roomChangesTo   RoomChangePlan[] @relation("RoomChangeTo")
+  staySlices      ReservationStaySlice[] @relation("StaySliceRoom")
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  @@unique([organizationId, roomNumber])
+  @@index([organizationId])
+}
+
+model MealPlan {
+  id           String        @id @default(uuid())
+  organizationId String
+  code         String
+  name         String
+  ratePlans    RatePlan[]
+  reservations Reservation[]
+  sellVersions RatePlanSellVersion[]
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model RatePlan {
+  id            String        @id @default(uuid())
+  organizationId String
+  code          String
+  name          String
+  nameAz         String?
+  nameRu         String?
+  nameEn         String?
+  type          RatePlanType  @default(DERIVED)
+
+  // Derivation config (NULL for BASE / BAR)
+  derivedFromId   String?
+  derivedFrom     RatePlan?           @relation("RateDerivation", fields: [derivedFromId], references: [id])
+  derivedPlans    RatePlan[]          @relation("RateDerivation")
+  adjustmentMode  RateAdjustmentMode?
+  adjustmentValue Decimal?            @db.Decimal(12, 4)
+
+  // Room revenue classification (defaults to ROOM revenue code at runtime)
+  roomRevenueCodeId String?
+  roomRevenueCode   RevenueCode?      @relation("RatePlanRoomRevenue", fields: [roomRevenueCodeId], references: [id])
+
+  isRefundable  Boolean       @default(true)
+  active        Boolean       @default(true)
+
+  // Legacy fields (kept for backward compatibility during migration)
+  medicalFlag   Boolean       @default(false)
+  pricePerNight Decimal       @db.Decimal(12, 2)
+  roomTypeId    String?
+  roomType      RoomType?     @relation(fields: [roomTypeId], references: [id])
+  mealPlanId    String?
+  mealPlan      MealPlan?     @relation(fields: [mealPlanId], references: [id])
+
+  // Occupancy supplements (used when policy.occupancyPricingEnabled)
+  baseOccupancy     Int       @default(1)
+  extraAdultAmount  Decimal?  @db.Decimal(12, 2)
+  thirdAdultAmount  Decimal?  @db.Decimal(12, 2)
+  extraBedAmount    Decimal?  @db.Decimal(12, 2)
+
+  sellVersions  RatePlanSellVersion[]
+  reservations  Reservation[]
+  staySlices    ReservationStaySlice[]
+  packageLines  RatePlanPackageLine[]
+  procedureInclusions RatePlanProcedureInclusion[]
+  contractPricingRules ContractPricingRule[]
+  channelRateMappings  ChannelRateMapping[]
+  roomTypeRates RoomTypeRate[]
+  addOns        RatePlanAddOn[]
+  salesContracts SalesContract[]
+  allotmentBlockLines AllotmentBlockLine[]
+  sellablePackages HotelSellablePackage[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+/// FO sanatorium sellable SKU snapshot (clinic ProgramTemplate sync). Gate: hotel_medical_sanatorium.
+enum HotelSellablePackageFamily {
+  MEDICAL
+  INFOTUR
+}
+
+model HotelSellablePackage {
+  id             String                      @id @default(uuid())
+  organizationId String
+  code           String
+  name           String
+  family         HotelSellablePackageFamily
+  active         Boolean                     @default(true)
+  ratePlanId     String?
+  ratePlan       RatePlan?                   @relation(fields: [ratePlanId], references: [id], onDelete: SetNull)
+  minNights      Int?
+  maxNights      Int?
+  durationDays   Int?
+  sortOrder      Int                         @default(0)
+  createdAt      DateTime                    @default(now())
+  updatedAt      DateTime                    @updatedAt
+
+  @@unique([organizationId, code])
+  @@index([organizationId, family, active])
+  @@index([ratePlanId])
+}
+
+// Absolute price calendar — only for BASE (BAR) rate plans, per room type and date
+enum RoomTypeRateSource {
+  AUTO
+  MANUAL
+}
+
+model RoomTypeRate {
+  id           String              @id @default(uuid())
+  organizationId String
+  ratePlanId   String
+  ratePlan     RatePlan            @relation(fields: [ratePlanId], references: [id], onDelete: Cascade)
+  roomTypeId   String
+  roomType     RoomType            @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+  date         DateTime            @db.Date
+  amount       Decimal             @db.Decimal(12, 2)
+  currencyCode String              @default("AZN")
+  source       RoomTypeRateSource  @default(MANUAL)
+  lockedAt     DateTime?           @map("locked_at")
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  @@unique([ratePlanId, roomTypeId, date])
+  @@index([roomTypeId, date])
+  @@index([organizationId])
+}
+
+model AddOn {
+  id            String           @id @default(uuid())
+  organizationId String
+  code          String
+  name          String
+  price         Decimal          @db.Decimal(12, 2)
+  pricingUnit   AddOnPricingUnit @default(PER_GUEST_NIGHT)
+  revenueCodeId String
+  revenueCode   RevenueCode      @relation("AddOnRevenue", fields: [revenueCodeId], references: [id])
+  taxTag        String?
+  active        Boolean          @default(true)
+  ratePlanLinks RatePlanAddOn[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model RatePlanAddOn {
+  id            String         @id @default(uuid())
+  organizationId String
+  ratePlanId    String
+  ratePlan      RatePlan       @relation(fields: [ratePlanId], references: [id], onDelete: Cascade)
+  addOnId       String
+  addOn         AddOn          @relation(fields: [addOnId], references: [id], onDelete: Cascade)
+  inclusion     AddOnInclusion @default(OPTIONAL)
+  overridePrice Decimal?       @db.Decimal(12, 2)
+  sortOrder     Int            @default(0)
+
+  @@unique([ratePlanId, addOnId])
+  @@index([ratePlanId])
+  @@index([organizationId])
+}
+
+model RatePlanPackageLine {
+  id            String      @id @default(uuid())
+  organizationId String
+  ratePlanId    String
+  ratePlan      RatePlan    @relation(fields: [ratePlanId], references: [id], onDelete: Cascade)
+  revenueCodeId String
+  revenueCode   RevenueCode @relation(fields: [revenueCodeId], references: [id])
+  amount        Decimal     @db.Decimal(12, 2)
+  sortOrder     Int         @default(0)
+
+  @@unique([ratePlanId, revenueCodeId])
+  @@index([ratePlanId])
+  @@index([organizationId])
+}
+
+model ProcedureService {
+  id            String               @id @default(uuid())
+  organizationId String
+  code          String
+  name          String
+  durationMin   Int                  @default(30)
+  defaultAmount Decimal              @db.Decimal(12, 2)
+  appointments  ProcedureAppointment[]
+  inclusions    RatePlanProcedureInclusion[]
+  createdAt     DateTime             @default(now())
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model RatePlanProcedureInclusion {
+  organizationId String
+  ratePlanId String
+  serviceId  String
+  ratePlan   RatePlan         @relation(fields: [ratePlanId], references: [id], onDelete: Cascade)
+  service    ProcedureService @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([ratePlanId, serviceId])
+  @@index([organizationId])
+}
+
+model ProcedureAppointment {
+  id            String                     @id @default(uuid())
+  organizationId String
+  reservationId String
+  reservation   Reservation                @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  serviceId     String
+  service       ProcedureService           @relation(fields: [serviceId], references: [id])
+  staffName     String?
+  placeCode     String?
+  startAt       DateTime
+  endAt         DateTime
+  status        ProcedureAppointmentStatus @default(BOOKED)
+  auditNote     String?
+  createdAt     DateTime                   @default(now())
+  updatedAt     DateTime                   @updatedAt
+
+  @@index([reservationId])
+  @@index([startAt, endAt])
+  @@index([staffName, startAt])
+  @@index([placeCode, startAt])
+  @@index([organizationId])
+}
+
+model Department {
+  id           String        @id @default(uuid())
+  organizationId String
+  code         String
+  name         String
+  /// Cash drawer this department collects. Null = revenue only (laundry, minibar).
+  /// HOTEL | FNB_POS | CLINIC | RETAIL. At most one department per point in an org.
+  cashPoint    String?
+  revenueCodes RevenueCode[]
+  charges      FolioCharge[]
+  @@unique([organizationId, code])
+  @@unique([organizationId, cashPoint])
+  @@index([organizationId])
+}
+
+model RevenueCode {
+  id           String             @id @default(uuid())
+  organizationId String
+  code         String
+  name         String
+  nameAz           String?
+  nameRu           String?
+  nameEn           String?
+  taxTag       String?
+  active       Boolean            @default(true)
+  /// Stable key services post by (ROOM, PKG, …) — see `REVENUE_CODE_ROLES`.
+  systemRole   String?
+  /// Extra charge picker (data-driven; ROOM/PKG nights stay Qiymətlər / NA).
+  allowManualCharge  Boolean @default(true)
+  /// Accept payment picker.
+  allowManualPayment Boolean @default(true)
+  /// Cashier category: LODGING | CLINIC | FB | OTHER (editable; seeded from systemRole).
+  paymentCategory String?
+  /// LODGING | EXTRA | MEDICAL | SHOP | FB | TAX | DISCOUNT
+  reportType   String?
+  departmentId String?
+  department   Department?        @relation(fields: [departmentId], references: [id])
+  charges      FolioCharge[]
+  payments     FolioPayment[]
+  routingRule  FolioRoutingRule?
+  routingOverrides ReservationFolioRoutingOverride[]
+  packageLines RatePlanPackageLine[]
+  glMapping    HotelRevenueGlMapping?
+  ratePlansRoom RatePlan[]        @relation("RatePlanRoomRevenue")
+  addOns        AddOn[]           @relation("AddOnRevenue")
+  eventOrderLines EventOrderLine[]
+  @@unique([organizationId, code])
+  @@unique([organizationId, systemRole])
+  @@index([organizationId])
+}
+
+model HotelRevenueGlMapping {
+  id            String      @id @default(uuid())
+  organizationId String
+  revenueCodeId String      @unique
+  revenueCode   RevenueCode @relation(fields: [revenueCodeId], references: [id], onDelete: Cascade)
+  glAccountCode String
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  @@index([organizationId])
+}
+
+model BookingSource {
+  id           String        @id @default(uuid())
+  organizationId String
+  code         String
+  name         String
+  reservations Reservation[]
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+/** Opera-style: Travel Agent vs Company are different profiles (commission vs direct bill). */
+enum B2bSettlementMode {
+  PREPAID
+  POSTPAID
+}
+
+model Agency {
+  id                   String              @id @default(uuid())
+  organizationId String
+  code                 String
+  name                 String
+  voen                 String?
+  /** Desk quick-create only. Commission and settlement stay on the master screen. */
+  phone                String?
+  /** Local cache for Finance counterparty (resolved by agency VÖEN). */
+  financeCounterpartyId String?
+  commissionPercent    Decimal?            @db.Decimal(5, 2)
+  /** When commission is taken: prepaid (deducted up front) vs postpaid (statement after stay). */
+  settlementMode       B2bSettlementMode   @default(POSTPAID)
+  /** Max open AR (PENDING_AR + TRANSFERRED_AR) for this agency; null = use stay/hotel default */
+  creditLimitAzn       Decimal?            @db.Decimal(12, 2)
+  /** Net days after checkout for Finance aging (display + H-BL-48) */
+  paymentTermsDays     Int?
+  active               Boolean             @default(true)
+  /** Medical package stamped from the agency name at import (PKG-*). Null = resolve from the name. */
+  medicalPackageCode   String?
+  reservations         Reservation[]
+  reservationGroups    ReservationGroup[]
+  allotmentBlocks      AllotmentBlock[]
+  contractPricingRules ContractPricingRule[]
+  salesContracts       SalesContract[]
+  banquetEvents        BanquetEvent[]       @relation("BanquetAgency")
+  commissionLines      AgencyCommissionLine[]
+  commissionBatches    AgencyCommissionBatch[]
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+/** One row per successful staff or SSO sign-in. */
+model UserLogin {
+  id             String   @id @default(uuid())
+  organizationId String
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  login          String
+  ipAddress      String?
+  userAgent      String?
+  createdAt      DateTime @default(now())
+
+  @@index([organizationId, createdAt])
+  @@index([userId])
+}
+
+/** Corporate account (Opera Company profile) — direct bill, no travel-agent commission. */
+model Company {
+  id                    String             @id @default(uuid())
+  organizationId        String
+  code                  String
+  name                  String
+  voen                  String?
+  financeCounterpartyId String?
+  creditLimitAzn        Decimal?           @db.Decimal(12, 2)
+  paymentTermsDays      Int?
+  settlementMode        B2bSettlementMode  @default(POSTPAID)
+  active                Boolean            @default(true)
+  reservations          Reservation[]
+  salesContracts        SalesContract[]
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+enum ContractPricingRuleType {
+  DISCOUNT
+  SUPPLEMENT
+}
+
+enum SalesContractStatus {
+  DRAFT
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+enum SalesContractCounterpartyType {
+  AGENCY
+  CORPORATE
+}
+
+/// Former EventOrderLineKind enum — String codes from HotelLookup kind=EVENT_LINE_KIND (ADR A2).
+
+enum EventStaffAssignmentStatus {
+  PLANNED
+  DONE
+  CANCELLED
+}
+
+model ContractPricingRule {
+  id           String                  @id @default(uuid())
+  organizationId String
+  name         String
+  agencyId     String?
+  agency       Agency?                 @relation(fields: [agencyId], references: [id], onDelete: SetNull)
+  ratePlanId   String
+  ratePlan     RatePlan                @relation(fields: [ratePlanId], references: [id], onDelete: Cascade)
+  ruleType     ContractPricingRuleType
+  valuePercent Decimal                 @db.Decimal(5, 2)
+  validFrom    DateTime                @db.Date
+  validTo      DateTime?               @db.Date
+  active       Boolean                 @default(true)
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+
+  @@index([agencyId, ratePlanId])
+  @@index([validFrom, validTo])
+  @@index([organizationId])
+}
+
+model SalesContract {
+  id                String                        @id @default(uuid())
+  organizationId String
+  code              String
+  name              String
+  counterpartyType  SalesContractCounterpartyType @default(AGENCY)
+  agencyId          String?
+  agency            Agency?                       @relation(fields: [agencyId], references: [id], onDelete: SetNull)
+  companyId         String?
+  company           Company?                      @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  companyGuestId    String?
+  companyGuest      Guest?                        @relation("SalesContractCompany", fields: [companyGuestId], references: [id], onDelete: SetNull)
+  validFrom         DateTime                      @db.Date
+  validTo           DateTime?                     @db.Date
+  status            SalesContractStatus           @default(DRAFT)
+  ratePlanId        String
+  ratePlan          RatePlan                      @relation(fields: [ratePlanId], references: [id])
+  minStay           Int?
+  cta               Boolean                       @default(false)
+  ctd               Boolean                       @default(false)
+  commissionPercent Decimal?                      @db.Decimal(5, 2)
+  /** GROSS = full room price on folio, commission accrued separately. NET = already net of commission. */
+  commissionBasis   CommissionBasis               @default(GROSS)
+  depositRequired   Boolean                       @default(false)
+  depositAmount     Decimal?                      @db.Decimal(12, 2)
+  notes             String?
+  externalRef       String?
+  legacyRuleId      String?                       @unique
+  allotments        ContractAllotment[]
+  allotmentBlocks   AllotmentBlock[]
+  reservations      Reservation[]
+  banquetEvents     BanquetEvent[]
+  createdAt         DateTime                      @default(now())
+  updatedAt         DateTime                      @updatedAt
+
+  @@index([agencyId, status])
+  @@index([companyId, status])
+  @@index([validFrom, validTo])
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model ContractAllotment {
+  id              String        @id @default(uuid())
+  organizationId String
+  salesContractId String
+  salesContract   SalesContract @relation(fields: [salesContractId], references: [id], onDelete: Cascade)
+  roomTypeId      String
+  roomType        RoomType      @relation(fields: [roomTypeId], references: [id])
+  validFrom       DateTime      @db.Date
+  validTo         DateTime      @db.Date
+  nightlyQuota    Int
+  releaseDays     Int           @default(0)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([salesContractId, roomTypeId])
+  @@index([validFrom, validTo])
+  @@index([organizationId])
+}
+
+model Guest {
+  id                 String         @id @default(uuid())
+  organizationId String
+  externalRef        String?
+  globalPersonId     String?
+  fullName           String
+  firstName          String?
+  lastName           String?
+  middleName         String?
+  title              String?
+  /** M/F ops cache — physical column `gender`. */
+  sex                String?        @map("gender")
+  nationality        String?
+  phone              String?
+  email              String?
+  loyaltyTier        String?
+  vipType            String?
+  birthDate          DateTime?
+  birthPlace         String?
+  occupation         String?
+  registrationNumber String?
+  vehiclePlate       String?
+  greyList           Boolean        @default(false)
+  problematic        Boolean        @default(false)
+  hotelName          String?
+  visitCount         Int            @default(0)
+  gdprConfirmed      Boolean        @default(false)
+  smsConsent         Boolean        @default(false)
+  whatsappConsent    Boolean        @default(false)
+  phoneConsent       Boolean        @default(false)
+  emailConsent       Boolean        @default(false)
+  callBack           Boolean        @default(false)
+  visaType           String?
+  visaNumber         String?
+  visaExpiry         DateTime?
+  maritalStatus      String?
+  /** Parent CRM fields — not patronymic (see middleName). */
+  parentFatherName   String?        @map("fatherName")
+  parentMotherName   String?        @map("motherName")
+  verificationStatus String?
+  marriageDate       DateTime?      @db.Date
+  bonusPercent       Decimal?       @db.Decimal(5, 2)
+  phoneVerified      Boolean        @default(false)
+  emailVerified      Boolean        @default(false)
+  isLocked           Boolean        @default(false)
+  reservations       Reservation[]
+  loyaltyPointEntries GuestLoyaltyPointEntry[]
+  medicalAlerts      MedicalAlert[]
+  documents          GuestDocument[]
+  contacts           GuestContact[]
+  addresses          GuestAddress[]
+  loyaltyCards       GuestLoyaltyCard[]
+  timeShareAgreements GuestTimeShareAgreement[]
+  crmExtension        GuestCrmExtension?
+  conciergeOrders     ConciergeOrder[]
+  dispatchRequests    DispatchRequest[]
+  notes              GuestNote[]
+  tasks              GuestTask[]
+  lostFoundItems     LostFoundItem[]
+  tags               GuestTag[]
+  archiveFiles       GuestArchiveFile[]
+  preferences        GuestPreference[]
+  allergens          GuestAllergen[]
+  specialDates       GuestSpecialDate[]
+  favoriteRooms      GuestFavoriteRoom[]
+  comments           GuestComment[]
+  surveys            GuestSurvey[]
+  incidents          GuestIncident[]
+  communications     GuestCommunication[]
+  contactLogs        GuestContactLog[]
+  familyMembers      GuestFamily[]       @relation("GuestFamilyOwner")
+  familyOf           GuestFamily[]       @relation("GuestFamilyRelated")
+  bookerReservations Reservation[]       @relation("ReservationBooker")
+  partyMemberships   ReservationGuest[]
+  transferPassengers TransferOrderPassenger[]
+  migrationRegistrations MigrationRegistration[]
+  salesContracts       SalesContract[]     @relation("SalesContractCompany")
+  banquetEventsAsCompany BanquetEvent[]    @relation("BanquetCompanyGuest")
+
+  @@unique([organizationId, externalRef])
+  @@index([globalPersonId])
+  @@index([organizationId])
+}
+
+enum MigrationRegistrationStatus {
+  PENDING
+  SUBMITTED
+  ACCEPTED
+  REJECTED
+}
+
+model MigrationRegistration {
+  id            String                      @id @default(uuid())
+  organizationId String
+  guestId       String
+  guest         Guest                       @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  reservationId String?
+  status        MigrationRegistrationStatus @default(PENDING)
+  payloadJson   String?
+  externalRef   String?
+  registryResponseJson String? @db.Text
+  submittedAt   DateTime?
+  responseNote  String?
+  createdAt     DateTime                    @default(now())
+  updatedAt     DateTime                    @updatedAt
+
+  @@index([guestId])
+  @@index([status])
+  @@index([organizationId])
+}
+
+model GuestTag {
+  id        String   @id @default(uuid())
+  organizationId String
+  guestId   String
+  guest     Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime @default(now())
+
+  @@unique([guestId, name])
+  @@index([guestId])
+  @@index([organizationId])
+}
+
+model GuestArchiveFile {
+  id         String   @id @default(uuid())
+  organizationId String
+  guestId    String
+  guest      Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  title      String
+  docType    String
+  mimeType   String?
+  sizeBytes  Int?
+  storageKey String
+  createdAt  DateTime @default(now())
+
+  @@index([guestId])
+  @@index([organizationId])
+}
+
+model GuestPreference {
+  id         String   @id @default(uuid())
+  organizationId String
+  guestId    String
+  guest      Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  preference String
+  note       String?
+  importance String?
+  department String?
+  createdAt  DateTime @default(now())
+
+  @@index([guestId])
+  @@index([organizationId])
+}
+
+model GuestAllergen {
+  id        String   @id @default(uuid())
+  organizationId String
+  guestId   String
+  guest     Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  allergen  String
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([guestId])
+  @@index([organizationId])
+}
+
+model GuestSpecialDate {
+  id        String   @id @default(uuid())
+  organizationId String
+  guestId   String
+  guest     Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  dateType  String
+  eventDate DateTime @db.Date
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([guestId])
+  @@index([organizationId])
+}
+
+model GuestFavoriteRoom {
+  id         String   @id @default(uuid())
+  organizationId String
+  guestId    String
+  guest      Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  roomNumber String
+  roomType   String?
+  note       String?
+  createdAt  DateTime @default(now())
+
+  @@index([guestId])
+  @@index([organizationId])
+}
+
+model GuestComment {
+  id          String   @id @default(uuid())
+  organizationId String
+  guestId     String
+  guest       Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  commentDate DateTime @default(now())
+  state       String   @default("NEW")
+  comment     String
+  answer      String?
+  source      String?
+  actionType  String?
+  createdAt   DateTime @default(now())
+
+  @@index([guestId])
+  @@index([organizationId])
+}
+
+model GuestSurvey {
+  id         String   @id @default(uuid())
+  organizationId String
+  guestId    String
+  guest      Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  surveyName String
+  filledAt   DateTime @db.Date
+  note       String?
+  createdAt  DateTime @default(now())
+
+  @@index([guestId])
+  @@index([organizationId])
+}
+
+model GuestIncident {
+  id            String   @id @default(uuid())
+  organizationId String
+  guestId       String
+  guest         Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  incidentDate  DateTime @default(now())
+  location      String
+  description   String
+  action        String?
+  createdAt     DateTime @default(now())
+
+  @@index([guestId])
+  @@index([organizationId])
+}
+
+model GuestCommunication {
+  id        String   @id @default(uuid())
+  organizationId String
+  guestId   String
+  guest     Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  channel   String
+  subject   String?
+  body      String
+  recipient String?
+  status    String   @default("STUB")
+  sentAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([guestId])
+  @@index([organizationId])
+}
+
+model GuestContactLog {
+  id          String   @id @default(uuid())
+  organizationId String
+  guestId     String
+  guest       Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  contactDate DateTime @default(now())
+  channel     String
+  operator    String?
+  result      String?
+  createdAt   DateTime @default(now())
+
+  @@index([guestId])
+  @@index([organizationId])
+}
+
+model GuestFamily {
+  id              String   @id @default(uuid())
+  organizationId String
+  guestId         String
+  guest           Guest    @relation("GuestFamilyOwner", fields: [guestId], references: [id], onDelete: Cascade)
+  relatedGuestId  String
+  relatedGuest    Guest    @relation("GuestFamilyRelated", fields: [relatedGuestId], references: [id], onDelete: Cascade)
+  relationship    String
+  createdAt       DateTime @default(now())
+
+  @@unique([guestId, relatedGuestId])
+  @@index([guestId])
+  @@index([organizationId])
+}
+
+model GuestLoyaltyCard {
+  id         String    @id @default(uuid())
+  organizationId String
+  guestId    String
+  guest      Guest     @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  cardNumber String
+  tier       String?
+  points     Decimal?  @db.Decimal(12, 2)
+  active     Boolean   @default(true)
+  issuedAt   DateTime?
+  expiresAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([guestId])
+  @@index([organizationId])
+}
+
+model GuestLoyaltyPointEntry {
+  id           String   @id @default(uuid())
+  organizationId String
+  guestId      String
+  guest        Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  entryDate    DateTime @db.Date
+  points       Decimal  @db.Decimal(12, 2)
+  description  String?
+  balanceAfter Decimal? @db.Decimal(12, 2)
+  createdAt    DateTime @default(now())
+
+  @@index([guestId])
+  @@index([entryDate])
+  @@index([organizationId])
+}
+
+model GuestTimeShareAgreement {
+  id         String    @id @default(uuid())
+  organizationId String
+  guestId    String
+  guest      Guest     @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  contractNo String
+  unitCode   String?
+  weekNo     Int?
+  status     String    @default("ACTIVE")
+  validFrom  DateTime? @db.Date
+  validTo    DateTime? @db.Date
+  createdAt  DateTime  @default(now())
+
+  @@index([guestId])
+  @@index([organizationId])
+}
+
+model GuestNote {
+  id        String   @id @default(uuid())
+  organizationId String
+  guestId   String
+  guest     Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  noteType  String   @default("GENERAL")
+  text      String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([guestId])
+  @@index([organizationId])
+}
+
+model GuestTask {
+  id        String    @id @default(uuid())
+  organizationId String
+  guestId   String
+  guest     Guest     @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  title     String
+  status    String    @default("OPEN")
+  dueAt     DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([guestId])
+  @@index([organizationId])
+}
+
+model GuestDocument {
+  id                String   @id @default(uuid())
+  organizationId String
+  guestId           String
+  guest             Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  docType           String
+  docNumber         String
+  serialNo          String?
+  issuingAuthority  String?
+  nationality       String?
+  issuePlace        String?
+  isPrimary         Boolean  @default(false)
+  issuedAt          DateTime?
+  expiresAt         DateTime?
+  /** Raw ICAO name field, e.g. ERIKSSON<<ANNA<MARIA — search key for passport scan. */
+  mrzNameField      String?
+  createdAt         DateTime @default(now())
+
+  @@index([guestId])
+  @@index([organizationId])
+}
+
+model GuestContact {
+  id        String  @id @default(uuid())
+  organizationId String
+  guestId   String
+  guest     Guest   @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  kind      String
+  value     String
+  isPrimary Boolean @default(false)
+
+  @@index([guestId])
+  @@index([organizationId])
+}
+
+model GuestAddress {
+  id        String  @id @default(uuid())
+  organizationId String
+  guestId   String
+  guest     Guest   @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  kind      String
+  line1     String
+  line2     String?
+  city      String?
+  country   String?
+
+  @@index([guestId])
+  @@index([organizationId])
+}
+
+model ReservationGroup {
+  id               String           @id @default(uuid())
+  organizationId String
+  code             String
+  name             String?
+  agencyId         String?
+  agency           Agency?          @relation(fields: [agencyId], references: [id], onDelete: SetNull)
+  /** Booking envelope = group of RoomStay (Reservation) rows. See hotel-booking-hierarchy ADR. */
+  folioMode        BookingFolioMode @default(INDIVIDUAL)
+  allotmentBlockId String?
+  allotmentBlock   AllotmentBlock?  @relation(fields: [allotmentBlockId], references: [id], onDelete: SetNull)
+  checkInDate      DateTime?
+  checkOutDate     DateTime?
+  notes            String?
+  reservations     Reservation[]
+  banquetEvents    BanquetEvent[]
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([allotmentBlockId])
+  @@index([agencyId])
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+/** Corporate negotiation block — inventory hold before / during pickup into bookings. */
+model AllotmentBlock {
+  id              String               @id @default(uuid())
+  organizationId String
+  code            String
+  name            String?
+  status          AllotmentBlockStatus @default(TENTATIVE)
+  agencyId        String?
+  agency          Agency?              @relation(fields: [agencyId], references: [id], onDelete: SetNull)
+  salesContractId String?
+  salesContract   SalesContract?       @relation(fields: [salesContractId], references: [id], onDelete: SetNull)
+  validFrom       DateTime             @db.Date
+  validTo         DateTime             @db.Date
+  /** Soft release / option cutoff for unpicked rooms. */
+  cutoffDate      DateTime?            @db.Date
+  notes           String?
+  lines           AllotmentBlockLine[]
+  bookings        ReservationGroup[]
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  @@index([agencyId, status])
+  @@index([validFrom, validTo])
+  @@index([cutoffDate])
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model AllotmentBlockLine {
+  id               String         @id @default(uuid())
+  organizationId String
+  allotmentBlockId String
+  allotmentBlock   AllotmentBlock @relation(fields: [allotmentBlockId], references: [id], onDelete: Cascade)
+  roomTypeId       String
+  roomType         RoomType       @relation(fields: [roomTypeId], references: [id])
+  /** Number of physical rooms held (variant A: each will become one Reservation stay on pickup). */
+  quantity         Int
+  ratePlanId       String?
+  ratePlan         RatePlan?      @relation(fields: [ratePlanId], references: [id], onDelete: SetNull)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([allotmentBlockId])
+  @@index([roomTypeId])
+  @@index([organizationId])
+}
+
+model Reservation {
+  id            String            @id @default(uuid())
+  organizationId String
+  externalRef   String?
+  /// Stay-guest Elektraweb `RESNAMEID` (SPA Save key). Hotel `RESID` stays on `externalRef`.
+  elektrawebResNameId String?
+  roomTypeId    String
+  roomType      RoomType          @relation(fields: [roomTypeId], references: [id])
+  roomId        String?
+  room          Room?             @relation(fields: [roomId], references: [id])
+  guestId       String
+  guest         Guest             @relation(fields: [guestId], references: [id])
+  ratePlanId    String
+  ratePlan      RatePlan          @relation(fields: [ratePlanId], references: [id])
+  mealPlanId    String?
+  mealPlan      MealPlan?         @relation(fields: [mealPlanId], references: [id])
+  sourceId      String?
+  source        BookingSource?    @relation(fields: [sourceId], references: [id])
+  agencyId      String?
+  agency        Agency?           @relation(fields: [agencyId], references: [id])
+  /// HotelLookup WALKIN_PROFILE code when the sell path is walk-in.
+  walkInProfileCode String?
+  companyId     String?
+  company       Company?          @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  groupId       String?
+  group         ReservationGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  salesContractId String?
+  salesContract SalesContract?  @relation(fields: [salesContractId], references: [id], onDelete: SetNull)
+  /** Who pays ROOM. Default GUEST; company on stay may be set to COMPANY by the desk. Agency alone stays GUEST. */
+  roomPayer     RoomPayer         @default(GUEST)
+  /** Agency commission basis for this stay. Ignored when there is no agency. */
+  commissionBasis CommissionBasis @default(GROSS)
+  checkInDate   DateTime
+  checkOutDate  DateTime
+  status        ReservationStatus @default(CONFIRMED)
+  /** B2B / City Ledger financial settlement after physical departure. */
+  checkoutSettlementStatus CheckoutSettlementStatus @default(NOT_APPLICABLE)
+  /** Unset until the desk picks a tender. Not defaulted to cash or card. Org catalog code. */
+  paymentMethod String?
+  totalAmount   Decimal           @default(0) @db.Decimal(12, 2)
+  creditLimitAzn Decimal?         @db.Decimal(12, 2)
+  voucherNo     String?
+  /** @deprecated variant A: always 1 for new stays — multi-room = N Reservation rows under ReservationGroup */
+  roomCount     Int               @default(1)
+  adults        Int               @default(1)
+  children11_6  Int               @default(0)
+  children5_2   Int               @default(0)
+  children1_0   Int               @default(0)
+  extraBeds     Int               @default(0)
+  linenEveryNights Int?
+  deepEveryNights  Int?
+  market        String?
+  segment       String?
+  rateType      String?
+  booker        String?
+  bookerGuestId String?
+  bookerGuest   Guest?            @relation("ReservationBooker", fields: [bookerGuestId], references: [id], onDelete: SetNull)
+  guestRep      String?
+  paidBy        String?
+  vipType       String?
+  accomType     String?
+  recordType    String?
+  specialStates String?
+  tripReason    String?
+  resGroup      String?
+  colorCode     String?
+  resNo         String?
+  shareNo       String?
+  /** FO opted into shared-twin assignment (union singles). Not the Elektraweb shareNo label. */
+  shareEligible Boolean           @default(false)
+  /** M | F — locked from guest gender when shareEligible; required before confirm consumes inventory. */
+  shareGender   String?
+  /** Bed slot 1|2 on assigned door after share assign. */
+  shareBedIndex Int?
+  /** PRIMARY = one folio owner; EQUAL = each party member has own GUEST folio. */
+  partyBillingMode PartyBillingMode @default(PRIMARY)
+  /** Room nights free (COMP) or the whole stay non-chargeable (HOUSE). */
+  billingMode   StayBillingMode   @default(NORMAL)
+  optionDate    DateTime?
+  optionState   String?
+  salesProject  String?
+  useManualRate Boolean           @default(false)
+  manualDailyRate Decimal?        @db.Decimal(12, 2)
+  discountPercent Decimal?        @db.Decimal(5, 2)
+  discountActive  Boolean         @default(false)
+  isLocked        Boolean         @default(false)
+  preferredLocation String?
+  preferredBed      String?
+  givenRoomTypeId   String?
+  givenRoomType     RoomType?       @relation("GivenRoomType", fields: [givenRoomTypeId], references: [id], onDelete: SetNull)
+  contractRef       String?
+  /** Resolved Nafta medical SKU (PKG-STANDART|…) when unanimous across pax; null if mix/unresolved. */
+  medicalPackageCode String?
+  /** True when FO notes/agency did not yield a single SKU for check-in programCode. */
+  medicalPackageUnresolved Boolean @default(true)
+  stay          Stay?
+  attachments   ReservationAttachment[]
+  paxGuests     ReservationGuest[]
+  notes         ReservationNote[]
+  dailyRates    ReservationDailyRate[]
+  staySlices    ReservationStaySlice[]
+  roomChanges   RoomChangePlan[]
+  tariffChanges StayTariffChange[]
+  folios        Folio[]
+  folioSettlements FolioSettlement[]
+  folioDeposits FolioDeposit[]
+  cardAuthorizations CardAuthorization[]
+  channelErrors ChannelSyncError[]
+  medicalOrders   MedicalOrder[]
+  medicalAlerts   MedicalAlert[]
+  fiscalDocuments   FiscalDocument[]
+  tourismSubmissions TourismSubmission[]
+  posReservations   PosReservation[]
+  procedureAppointments ProcedureAppointment[]
+  transferOrders    TransferOrder[]
+  paidTransferOrders TransferOrder[] @relation("TransferPayerReservation")
+  transferPassengers TransferOrderPassenger[]
+  tourBookings      TourBooking[]
+  conciergeOrders   ConciergeOrder[]
+  banquetEvents     BanquetEvent[]
+  paymentCards      ReservationPaymentCard[]
+  packageLines      ReservationPackageLine[]
+  tasks             ReservationTask[]
+  folioRoutingOverrides ReservationFolioRoutingOverride[]
+  commercialPeriods ReservationCommercialPeriod[]
+  commissionLines   AgencyCommissionLine[]
+  guestBookingRequests GuestBookingRequest[]
+  guestStayOrders   GuestStayOrder[]
+  guestFamilyGrants GuestFamilyGrant[]
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  @@index([status])
+  @@index([checkoutSettlementStatus])
+  @@index([roomId])
+  @@index([guestId])
+  @@index([bookerGuestId])
+  @@index([roomTypeId])
+  @@index([agencyId])
+  @@index([companyId])
+  @@index([groupId])
+  @@index([salesContractId])
+  @@unique([organizationId, externalRef])
+  @@index([organizationId])
+  @@index([elektrawebResNameId])
+}
+
+model ReservationPaymentCard {
+  id             String      @id @default(uuid())
+  organizationId String
+  reservationId  String
+  reservation    Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  cardBrand      String?
+  lastFour       String
+  expiryMonth    Int?
+  expiryYear     Int?
+  holderName     String?
+  createdAt      DateTime    @default(now())
+
+  @@index([reservationId])
+  @@index([organizationId])
+}
+
+model ReservationPackageLine {
+  id            String      @id @default(uuid())
+  organizationId String
+  reservationId String
+  reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  packageCode   String
+  packageName   String
+  amount        Decimal     @db.Decimal(12, 2)
+  createdAt     DateTime    @default(now())
+
+  @@index([reservationId])
+  @@index([organizationId])
+}
+
+model ReservationTask {
+  id            String      @id @default(uuid())
+  organizationId String
+  reservationId String
+  reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  title         String
+  status        String      @default("OPEN")
+  dueAt         DateTime?
+  createdAt     DateTime    @default(now())
+
+  @@index([reservationId])
+  @@index([organizationId])
+}
+
+model ReservationGuest {
+  id            String      @id @default(uuid())
+  organizationId String
+  reservationId String
+  reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  /** Linked Guest master when created/picked from FO. */
+  guestId       String?
+  guest         Guest?      @relation(fields: [guestId], references: [id], onDelete: SetNull)
+  title         String?
+  /** M/F — physical column `gender`. */
+  sex           String?     @map("gender")
+  firstName     String?
+  lastName      String?
+  middleName    String?
+  nationality   String?
+  birthDate     DateTime?
+  age           Int?
+  idCardNo      String?
+  passportNo    String?
+  memberNo      String?
+  payStatus     String?
+  externalResId String?
+  guestState    String?
+  /** Contact / PRIMARY-mode folio owner. In EQUAL mode may still mark the create guestId. */
+  isPrimary     Boolean     @default(false)
+  /** Owns a personal GUEST folio (all true in EQUAL; only primary in PRIMARY). */
+  ownsFolio     Boolean     @default(false)
+  sortOrder     Int         @default(0)
+  /** Nafta commercial medical package (PKG-STANDART|PKG-PREMIUM|PKG-DERMA|PKG-DETOKS). */
+  medicalPackageCode String?
+  /** Person-level early departure while RoomStay stays IN_HOUSE (ADR hotel-reservation-card-and-party-ops D4). */
+  departedAt    DateTime?
+  /** Sanatorium chart opened before the stay is IN_HOUSE. Cleared on hotel check-in. */
+  clinicAdmittedAt DateTime? @map("clinic_admitted_at")
+  folio         Folio?
+  deposits      FolioDeposit[]
+  guestAppChallenges GuestAppLinkChallenge[]
+  guestAppSessions   GuestAppDeviceSession[]
+  transferPassengers TransferOrderPassenger[]
+  familyGrantsGiven  GuestFamilyGrant[] @relation("FamilyGrantor")
+  familyGrantsReceived GuestFamilyGrant[] @relation("FamilyGrantee")
+  stayOrders         GuestStayOrder[]
+
+  @@index([reservationId])
+  @@index([guestId])
+  @@index([organizationId])
+}
+
+/** Desk QR / 6-digit link for the guest phone (HOT-GUEST-APP-01). */
+model GuestAppLinkChallenge {
+  id                 String   @id @default(uuid())
+  organizationId     String
+  reservationId      String
+  reservationGuestId String
+  reservationGuest   ReservationGuest @relation(fields: [reservationGuestId], references: [id], onDelete: Cascade)
+  codeHash           String
+  expiresAt          DateTime
+  consumedAt         DateTime?
+  createdAt          DateTime @default(now())
+
+  @@index([organizationId, codeHash])
+  @@index([reservationGuestId])
+  @@index([organizationId])
+}
+
+/** One primary phone session per party row. */
+model GuestAppDeviceSession {
+  id                 String    @id @default(uuid())
+  organizationId     String
+  reservationId      String
+  reservationGuestId String
+  reservationGuest   ReservationGuest @relation(fields: [reservationGuestId], references: [id], onDelete: Cascade)
+  tokenHash          String    @unique
+  revokedAt          DateTime?
+  createdAt          DateTime  @default(now())
+  lastSeenAt         DateTime  @default(now())
+
+  @@index([reservationGuestId])
+  @@index([organizationId])
+}
+
+enum GuestBookingRequestStatus {
+  REQUESTED
+  ANSWERED
+  CANCELLED
+}
+
+/** Guest phone “I want to come” request (HOT-GUEST-APP-03). Not a live room sale. */
+model GuestBookingRequest {
+  id             String                   @id @default(uuid())
+  organizationId String
+  checkInDate    DateTime
+  checkOutDate   DateTime
+  adults         Int                      @default(1)
+  children       Int                      @default(0)
+  packageNote    String?
+  contactPhone   String?
+  contactName    String?
+  status         GuestBookingRequestStatus @default(REQUESTED)
+  reservationId  String?
+  reservation    Reservation?             @relation(fields: [reservationId], references: [id], onDelete: SetNull)
+  /** Device session that created the request (optional anonymous org-scoped). */
+  createdByTokenHash String?
+  staffNote      String?
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+
+  @@index([organizationId, status])
+  @@index([reservationId])
+  @@index([organizationId])
+}
+
+enum GuestStayOrderKind {
+  HOUSEKEEPING
+  DND
+  TOWELS
+  WATER
+  MINIBAR
+  WAKEUP
+  LATE_CHECKOUT
+  ARRIVAL_TIME
+}
+
+enum GuestStayOrderStatus {
+  QUEUED
+  REQUESTED
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+/** In-stay guest service request (HOT-GUEST-APP-04). Not ConciergeOrder. */
+model GuestStayOrder {
+  id                 String              @id @default(uuid())
+  organizationId     String
+  reservationId      String
+  reservation        Reservation         @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  reservationGuestId String
+  reservationGuest   ReservationGuest    @relation(fields: [reservationGuestId], references: [id], onDelete: Cascade)
+  kind               GuestStayOrderKind
+  status             GuestStayOrderStatus @default(REQUESTED)
+  note               String?
+  scheduledAt        DateTime?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  @@index([organizationId, status])
+  @@index([reservationId])
+  @@index([reservationGuestId])
+  @@index([organizationId])
+}
+
+/** Family Care grant: shared trip + other adult timetable only (HOT-GUEST-APP-07). */
+model GuestFamilyGrant {
+  id                 String    @id @default(uuid())
+  organizationId     String
+  reservationId      String
+  reservation        Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  grantorGuestId     String
+  grantor            ReservationGuest @relation("FamilyGrantor", fields: [grantorGuestId], references: [id], onDelete: Cascade)
+  granteeGuestId     String
+  grantee            ReservationGuest @relation("FamilyGrantee", fields: [granteeGuestId], references: [id], onDelete: Cascade)
+  deskConfirmedAt    DateTime?
+  revokedAt          DateTime?
+  createdAt          DateTime  @default(now())
+
+  @@unique([reservationId, grantorGuestId, granteeGuestId])
+  @@index([organizationId])
+  @@index([reservationId])
+}
+
+enum GuestAppOtpChannel {
+  SMS
+  WHATSAPP
+  EMAIL
+}
+
+/** Phone / email OTP challenge (HOT-GUEST-APP-08). SMS/WA adapters are STUB. */
+model GuestAppOtpChallenge {
+  id             String            @id @default(uuid())
+  organizationId String
+  channel        GuestAppOtpChannel
+  destination    String
+  codeHash       String
+  expiresAt      DateTime
+  consumedAt     DateTime?
+  createdAt      DateTime          @default(now())
+
+  @@index([organizationId, destination, codeHash])
+  @@index([organizationId])
+}
+
+enum GuestAppMessageKind {
+  RECEPTION
+  CLINIC
+  MARKETING
+}
+
+/** Guest phone bell inbox (HOT-GUEST-APP-09). Marketing mute does not hide CLINIC. */
+model GuestAppMessage {
+  id                 String             @id @default(uuid())
+  organizationId     String
+  reservationGuestId String?
+  kind               GuestAppMessageKind
+  body               String
+  readAt             DateTime?
+  createdAt          DateTime           @default(now())
+
+  @@index([organizationId, reservationGuestId, createdAt])
+  @@index([organizationId, kind])
+  @@index([organizationId])
+}
+
+model ReservationAttachment {
+  id            String      @id @default(uuid())
+  organizationId String
+  reservationId String
+  reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  fileName      String
+  mimeType      String?
+  fileSize      Int?
+  /** PASSPORT_SCAN | OTHER */
+  kind          String      @default("OTHER")
+  storageKey    String?
+  createdAt     DateTime    @default(now())
+
+  @@index([reservationId])
+  @@index([kind])
+  @@index([organizationId])
+}
+
+model ReservationNote {
+  id            String      @id @default(uuid())
+  organizationId String
+  reservationId String
+  reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  /// HotelLookup NOTE_TYPE code
+  noteType      String
+  text          String      @default("")
+
+  @@unique([reservationId, noteType])
+  @@index([reservationId])
+  @@index([organizationId])
+}
+
+/**
+ * Timeline of who pays the room and gross/net for commission.
+ * A mid-stay change closes the open period and opens a new one from effectiveFrom.
+ */
+model ReservationCommercialPeriod {
+  id                 String          @id @default(uuid())
+  organizationId     String
+  reservationId      String
+  reservation        Reservation     @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  fromDate           DateTime        @db.Date
+  toDate             DateTime?       @db.Date
+  roomPayer          RoomPayer
+  commissionBasis    CommissionBasis @default(GROSS)
+  agencyId           String?
+  companyId          String?
+  salesContractId    String?
+  commissionPercent  Decimal?        @db.Decimal(5, 2)
+  movePostedNights   Boolean         @default(false)
+  reason             String?
+  note               String?
+  createdByUserId    String?
+  createdAt          DateTime        @default(now())
+  commissionLines    AgencyCommissionLine[]
+
+  @@index([reservationId, fromDate])
+  @@index([organizationId])
+}
+
+/**
+ * Hotel → agency commission payable (Opera TA commission). Not City Ledger AR.
+ * ADR hotel-agency-commission-payable.
+ */
+model AgencyCommissionLine {
+  id                   String                      @id @default(uuid())
+  organizationId       String
+  agencyId             String
+  agency               Agency                      @relation(fields: [agencyId], references: [id])
+  reservationId        String
+  reservation          Reservation                 @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  commercialPeriodId   String?
+  commercialPeriod     ReservationCommercialPeriod? @relation(fields: [commercialPeriodId], references: [id], onDelete: SetNull)
+  /** Stable key for idempotent upsert: period id or "default". */
+  periodKey            String
+  fromDate             DateTime                    @db.Date
+  toDate               DateTime                    @db.Date
+  revenueBase          Decimal                     @db.Decimal(12, 2)
+  commissionPercent    Decimal                     @db.Decimal(5, 2)
+  commissionBasis      CommissionBasis
+  amount               Decimal                     @db.Decimal(12, 2)
+  currency             String                      @default("AZN")
+  status               AgencyCommissionLineStatus  @default(ACCRUED)
+  batchId              String?
+  batch                AgencyCommissionBatch?      @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  financePayableId     String?
+  paidAt               DateTime?
+  holdReason           String?
+  disputedReason       String?
+  createdAt            DateTime                    @default(now())
+  updatedAt            DateTime                    @updatedAt
+
+  @@unique([organizationId, reservationId, periodKey])
+  @@index([organizationId, agencyId, status])
+  @@index([organizationId, status])
+  @@index([batchId])
+}
+
+model AgencyCommissionBatch {
+  id             String                       @id @default(uuid())
+  organizationId String
+  agencyId       String
+  agency         Agency                       @relation(fields: [agencyId], references: [id])
+  periodFrom     DateTime                     @db.Date
+  periodTo       DateTime                     @db.Date
+  totalAmount    Decimal                      @db.Decimal(12, 2)
+  status         AgencyCommissionBatchStatus  @default(DRAFT)
+  correlationId  String?
+  financePayableId String?
+  submittedAt    DateTime?
+  paidAt         DateTime?
+  createdAt      DateTime                     @default(now())
+  updatedAt      DateTime                     @updatedAt
+  lines          AgencyCommissionLine[]
+
+  @@index([organizationId, agencyId, status])
+  @@index([organizationId, status])
+}
+
+model ReservationDailyRate {
+  id            String      @id @default(uuid())
+  organizationId String
+  reservationId String
+  reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  stayDate      DateTime    @db.Date
+  amount        Decimal     @db.Decimal(12, 2)
+  /// Catalog price for the night. `amount` is what the stay is actually charged.
+  tariffAmount  Decimal?    @db.Decimal(12, 2)
+  currencyCode  String      @default("AZN")
+  fixPrice      Boolean     @default(false)
+  discountPct   Decimal?    @db.Decimal(5, 2)
+  manualFlag    Boolean     @default(false)
+
+  @@unique([reservationId, stayDate])
+  @@index([reservationId])
+  @@index([organizationId])
+}
+
+model ReservationStaySlice {
+  id            String       @id @default(uuid())
+  organizationId String
+  reservationId String
+  reservation   Reservation  @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  fromDate      DateTime     @db.Date
+  toDate        DateTime     @db.Date
+  roomTypeId    String
+  roomType      RoomType     @relation(fields: [roomTypeId], references: [id])
+  roomId        String?
+  room          Room?        @relation("StaySliceRoom", fields: [roomId], references: [id], onDelete: SetNull)
+  ratePlanId    String
+  ratePlan      RatePlan     @relation(fields: [ratePlanId], references: [id])
+  createdAt     DateTime     @default(now())
+
+  @@index([reservationId, fromDate])
+  @@index([roomId])
+  @@index([organizationId])
+}
+
+enum RoomChangeKind {
+  OCCURRED
+  SCHEDULED
+}
+
+model RoomChangePlan {
+  id              String           @id @default(uuid())
+  organizationId String
+  reservationId   String
+  reservation     Reservation      @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  fromRoomId      String?
+  fromRoom        Room?            @relation("RoomChangeFrom", fields: [fromRoomId], references: [id])
+  toRoomId        String?
+  toRoom          Room?            @relation("RoomChangeTo", fields: [toRoomId], references: [id])
+  effectiveAt     DateTime
+  kind            RoomChangeKind   @default(OCCURRED)
+  reasonCode      String?
+  createdByUserId String?
+  status          RoomChangeStatus @default(APPLIED)
+  notes           String?
+  createdAt       DateTime         @default(now())
+
+  @@index([reservationId])
+  @@index([effectiveAt])
+  @@index([organizationId])
+}
+
+enum RoomChangeStatus {
+  PENDING
+  APPLIED
+  CANCELLED
+}
+
+/// Append-only log when the charged rate plan changes on a stay.
+model StayTariffChange {
+  id             String      @id @default(uuid())
+  organizationId String
+  reservationId  String
+  reservation    Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  effectiveAt    DateTime
+  fromRatePlanId String?
+  toRatePlanId   String?
+  fromCode       String?
+  toCode         String?
+  createdAt      DateTime    @default(now())
+
+  @@index([reservationId, effectiveAt])
+  @@index([organizationId])
+}
+
+model PromotionCode {
+  id             String   @id @default(uuid())
+  organizationId String
+  code           String
+  discountPercent Decimal @db.Decimal(5, 2)
+  validFrom      DateTime @db.Date
+  validTo        DateTime? @db.Date
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model ChildPricingMatrix {
+  id              String   @id @default(uuid())
+  organizationId String
+  ageFrom         Int
+  ageTo           Int
+  discountPercent Decimal  @db.Decimal(5, 2)
+  /// Absolute AZN / child / night when policy.childAbsolutePricingEnabled and set
+  amountOverride  Decimal? @db.Decimal(12, 2)
+  /// First N children in this band free (e.g. 1 under-6)
+  freeCount       Int      @default(0)
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  @@index([organizationId])
+}
+
+model RoomClosure {
+  id        String   @id @default(uuid())
+  organizationId String
+  roomId    String
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  startDate DateTime @db.Date
+  endDate   DateTime? @db.Date
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([roomId])
+  @@index([organizationId])
+}
+
+model Housekeeper {
+  id        String             @id @default(uuid())
+  organizationId String
+  code      String
+  name      String
+  /// CP workforce employment person. Display name is copied at link time; identity stays in MDM.
+  globalPersonId String?
+  active    Boolean            @default(true)
+  department HkDepartment      @default(ROOMS)
+  pinShift  HkRosterCellKind?
+  egBalance Int                @default(0)
+  sortOrder Int                @default(0)
+  tasks     HousekeepingTask[]
+  rosterCells HkRosterCell[]
+  rotationDays HkRotationDay[]
+  egLedger  HkEgLedger[]
+  createdAt DateTime           @default(now())
+  @@unique([organizationId, code])
+  @@unique([organizationId, globalPersonId])
+  @@index([organizationId])
+}
+
+model HkFloorPair {
+  id             String   @id @default(uuid())
+  organizationId String
+  sortOrder      Int      @default(0)
+  floorLow       Int
+  floorHigh      Int
+  rotationDays   HkRotationDay[]
+  @@index([organizationId])
+}
+
+model HkRosterWeek {
+  id             String         @id @default(uuid())
+  organizationId String
+  weekStart      DateTime       @db.Date
+  cells          HkRosterCell[]
+  createdAt      DateTime       @default(now())
+  @@unique([organizationId, weekStart])
+  @@index([organizationId])
+}
+
+model HkRosterCell {
+  id             String            @id @default(uuid())
+  organizationId String
+  weekId         String
+  week           HkRosterWeek      @relation(fields: [weekId], references: [id], onDelete: Cascade)
+  housekeeperId  String
+  housekeeper    Housekeeper       @relation(fields: [housekeeperId], references: [id], onDelete: Cascade)
+  workDate       DateTime          @db.Date
+  kind           HkRosterCellKind
+  customStart    String?
+  customEnd      String?
+  @@unique([weekId, housekeeperId, workDate])
+  @@index([organizationId])
+}
+
+model HkRotationDay {
+  id             String      @id @default(uuid())
+  organizationId String
+  workDate       DateTime    @db.Date
+  shiftKind      HkRosterCellKind @default(E)
+  housekeeperId  String
+  housekeeper    Housekeeper @relation(fields: [housekeeperId], references: [id], onDelete: Cascade)
+  pairId         String
+  pair           HkFloorPair @relation(fields: [pairId], references: [id])
+  @@unique([organizationId, workDate, shiftKind, housekeeperId])
+  @@index([organizationId, workDate])
+}
+
+model HkEgLedger {
+  id             String      @id @default(uuid())
+  organizationId String
+  housekeeperId  String
+  housekeeper    Housekeeper @relation(fields: [housekeeperId], references: [id], onDelete: Cascade)
+  workDate       DateTime    @db.Date
+  delta          Int
+  reason         String
+  createdAt      DateTime    @default(now())
+  @@index([organizationId, housekeeperId])
+}
+
+model LaundryItem {
+  id               String   @id @default(uuid())
+  organizationId   String
+  code             String
+  /// Fallback display (synced to nameEn). Prefer nameAz / nameRu / nameEn.
+  name             String
+  nameAz           String?
+  nameRu           String?
+  nameEn           String?
+  category         String   @default("MEN")
+  /// null = service not offered (not free).
+  washPrice        Decimal? @db.Decimal(12, 2)
+  ironPrice        Decimal? @db.Decimal(12, 2)
+  expressWashPrice Decimal? @db.Decimal(12, 2)
+  expressIronPrice Decimal? @db.Decimal(12, 2)
+  active           Boolean  @default(true)
+  lines            LaundryTicketLine[]
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model LaundryTicket {
+  id             String   @id @default(uuid())
+  organizationId String
+  roomId         String
+  reservationId  String?
+  guestName      String
+  service        String   @default("REGULAR")
+  status         String   @default("IN_PLANT")
+  express        Boolean  @default(false)
+  total          Decimal  @db.Decimal(12, 2) @default(0)
+  folioChargeId  String?
+  dueAt          DateTime?
+  postedAt       DateTime?
+  postedByUserId String?
+  postedByRole   String?
+  intakeNote     String?
+  returnScanKey  String?
+  lines          LaundryTicketLine[]
+  createdAt      DateTime @default(now())
+  @@index([organizationId])
+}
+
+model LaundryTicketLine {
+  id             String        @id @default(uuid())
+  organizationId String
+  ticketId       String
+  ticket         LaundryTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  itemId         String
+  item           LaundryItem   @relation(fields: [itemId], references: [id])
+  guestQty       Int           @default(0)
+  hotelQty       Int           @default(0)
+  washQty        Int           @default(0)
+  ironQty        Int           @default(0)
+  amount         Decimal       @db.Decimal(12, 2) @default(0)
+  @@index([organizationId])
+}
+
+model HkNsrDay {
+  id             String   @id @default(uuid())
+  organizationId String
+  reservationId  String
+  roomId         String
+  workDate       DateTime @db.Date
+  @@unique([reservationId, workDate])
+  @@index([organizationId, workDate])
+}
+
+model HkDiscrepancy {
+  id             String   @id @default(uuid())
+  organizationId String
+  roomId         String
+  workDate       DateTime @db.Date
+  kind           String
+  status         String   @default("OPEN")
+  notes          String?
+  createdAt      DateTime @default(now())
+  @@index([organizationId, workDate])
+}
+
+model HkHotelPolicy {
+  id                      String    @id @default(uuid())
+  organizationId          String    @unique
+  linenEveryNights        Int       @default(3)
+  deepEveryNights         Int       @default(5)
+  laundryExpressEnabled   Boolean   @default(false)
+  /// Legacy percent surcharge; ticket math uses per-item express prices.
+  laundryExpressPercent   Int?
+  /// ANY | WINDOW — default WINDOW 09–17 preserves pre-policy Nafta hours
+  laundryIntakeMode       String    @default("WINDOW")
+  laundryIntakeStartHour  Int?      @default(9)
+  laundryIntakeEndHour    Int?      @default(17)
+  /// ALL | EXCEPT_SUNDAY | EXCEPT_CALENDAR | EXCEPT_SUNDAY_AND_CALENDAR
+  laundryClosedDays       String    @default("EXCEPT_SUNDAY_AND_CALENDAR")
+  /// NONE | BY_HOUR
+  laundryDueMode          String    @default("BY_HOUR")
+  laundryDueCutoffHour    Int       @default(10)
+  laundryDueAtHour        Int       @default(17)
+  egPressureFrom          DateTime? @db.Date
+}
+
+/// Org policy for guest tours (HOT-TOUR-01). Defaults: seat ≠ sale until boarding.
+model TourOpsPolicy {
+  id                              String                @id @default(uuid())
+  organizationId                  String                @unique
+  chargeMode                      TourChargeMode        @default(CHARGE_ON_BOARDING)
+  boardingCloseMode               TourBoardingCloseMode @default(MANUAL)
+  /// Minutes before pickupAt when AUTO_CUTOFF drops unboarded RESERVED seats.
+  autoCutoffMinutesBeforePickup   Int?
+  allowOverbook                   Boolean               @default(true)
+  dropUnboardedOnClose            Boolean               @default(true)
+  createdAt                       DateTime              @default(now())
+  updatedAt                       DateTime              @updatedAt
+}
+
+/// Housekeeping chemical or linen use for one business day. Not a guest folio charge.
+model HkConsumption {
+  id             String   @id @default(uuid())
+  organizationId String
+  businessDate   DateTime @db.Date
+  /// Finance Product.sku on the hotel organization
+  sku            String
+  qty            Decimal  @db.Decimal(14, 4)
+  /// First closed line reversed into this row. Later closed lines of the same sku are HkConsumptionReversal rows.
+  reversesId     String?  @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  reversals      HkConsumptionReversal[]
+
+  @@unique([organizationId, businessDate, sku])
+  @@index([organizationId, businessDate])
+}
+
+/// Stock the guest is not billed for: housekeeping and clinic consumables.
+model InternalConsumption {
+  id             String   @id @default(uuid())
+  organizationId String
+  businessDate   DateTime @db.Date
+  sku            String
+  qty            Decimal  @db.Decimal(14, 4)
+  warehouseCode  String?  @map("warehouse_code")
+  source         String
+  sourceRef      String   @unique @map("source_ref")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, businessDate])
+}
+
+model HkConsumptionReversal {
+  id             String   @id @default(uuid())
+  organizationId String
+  sourceId       String   @unique
+  openLineId     String
+  openLine       HkConsumption @relation(fields: [openLineId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+
+  @@index([organizationId, openLineId])
+}
+
+model MinibarItem {
+  id        String           @id @default(uuid())
+  organizationId String
+  code      String
+  name      String
+  price     Decimal          @db.Decimal(12, 2)
+  /// Sellable Finance Product.sku on this hotel org
+  financeSku String?
+  active    Boolean          @default(true)
+  postings  MinibarPosting[]
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model MinibarPosting {
+  id            String      @id @default(uuid())
+  organizationId String
+  roomId        String
+  room          Room        @relation(fields: [roomId], references: [id])
+  itemId        String
+  item          MinibarItem @relation(fields: [itemId], references: [id])
+  qty           Int         @default(1)
+  reservationId String?
+  postedAt      DateTime    @default(now())
+
+  @@index([roomId])
+  @@index([organizationId])
+}
+
+model MinibarEvent {
+  id             String   @id @default(uuid())
+  organizationId String
+  roomId         String?
+  roomNumber     String?
+  sensorId       String?
+  itemCode       String?
+  deltaQty       Int      @default(-1)
+  rawPayloadJson String?  @db.Text
+  reconciled     Boolean  @default(false)
+  postingId      String?
+  createdAt      DateTime @default(now())
+
+  @@index([roomNumber])
+  @@index([reconciled])
+  @@index([organizationId])
+}
+
+model LostFoundItem {
+  id          String            @id @default(uuid())
+  organizationId String
+  foundDate   DateTime          @db.Date
+  location    String
+  description String
+  roomNumber  String?
+  photoData   String?           @db.Text
+  status      LostFoundStatus   @default(OPEN)
+  guestId     String?
+  guest       Guest?            @relation(fields: [guestId], references: [id])
+  createdAt   DateTime          @default(now())
+  @@index([organizationId])
+}
+
+enum LostFoundStatus {
+  OPEN
+  RETURNED
+  DISPOSED
+}
+
+model SpaPlace {
+  id        String   @id @default(uuid())
+  organizationId String
+  code      String
+  name      String
+  capacity  Int      @default(1)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model Channel {
+  id           String               @id @default(uuid())
+  organizationId String
+  code         String
+  name         String
+  active       Boolean              @default(true)
+  roomMappings ChannelRoomMapping[]
+  rateMappings ChannelRateMapping[]
+  createdAt    DateTime             @default(now())
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model ChannelRoomMapping {
+  id           String   @id @default(uuid())
+  organizationId String
+  channelId    String
+  channel      Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  roomTypeId   String
+  roomType     RoomType @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+  otaRoomCode  String
+
+  @@unique([channelId, roomTypeId])
+  @@index([organizationId])
+}
+
+model ChannelRateMapping {
+  id           String   @id @default(uuid())
+  organizationId String
+  channelId    String
+  channel      Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  ratePlanId   String
+  ratePlan     RatePlan @relation(fields: [ratePlanId], references: [id], onDelete: Cascade)
+  otaRateCode  String
+
+  @@unique([channelId, ratePlanId])
+  @@index([organizationId])
+}
+
+/** Per-org Channel Manager / IBE binding — never process env (ADR hotel-channel-manager-pack). */
+model ChannelManagerBinding {
+  id                   String   @id @default(uuid())
+  organizationId       String   @unique
+  /** off | stub | webhook | channex */
+  provider             String   @default("off")
+  channexPropertyId    String?
+  /** hotel | vacation_rental */
+  propertyType         String   @default("hotel")
+  live                 Boolean  @default(false)
+  ibePublishableKey    String?
+  ibeAllowedOrigins    Json     @default("[]")
+  webhookSecretCipher  String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@unique([channexPropertyId])
+  @@unique([ibePublishableKey])
+}
+
+/** ARI push queue — drain with 10 availability + 10 restriction calls/min/property. */
+model ChannelAriJob {
+  id                   String    @id @default(uuid())
+  organizationId       String
+  kind                 String    @default("AVAILABILITY")
+  payloadHash          String
+  payloadJson          String    @db.Text
+  status               String    @default("PENDING")
+  attempts             Int       @default(0)
+  lastError            String?
+  notBefore            DateTime  @default(now())
+  processingStartedAt  DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  @@index([organizationId, status, notBefore])
+  @@index([organizationId, kind, payloadHash])
+}
+
+/** Direct IBE short hold before book. */
+model IbeHold {
+  id             String   @id @default(uuid())
+  organizationId String
+  roomTypeId     String
+  ratePlanId     String
+  checkInDate    DateTime @db.Date
+  checkOutDate   DateTime @db.Date
+  adults         Int      @default(1)
+  children       Int      @default(0)
+  expiresAt      DateTime
+  status         String   @default("OPEN")
+  createdAt      DateTime @default(now())
+
+  @@index([organizationId, status, expiresAt])
+}
+
+model Stay {
+  id                   String      @id @default(uuid())
+  organizationId       String
+  reservationId        String      @unique
+  reservation          Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  /** Wall-clock instant when FO checked the guest in. Never rewritten to the business day. */
+  actualCheckIn        DateTime
+  actualCheckOut       DateTime?
+  /** Open hotel business day at check-in (civil UTC midnight). FO realized queues / Status use this. */
+  checkInBusinessDate  DateTime
+  /** Open hotel business day at check-out; cleared on same-day undo checkout. */
+  checkOutBusinessDate DateTime?
+  createdAt            DateTime    @default(now())
+  @@index([organizationId])
+  @@index([organizationId, checkInBusinessDate])
+  @@index([organizationId, checkOutBusinessDate])
+}
+
+model Folio {
+  id            String         @id @default(uuid())
+  organizationId String
+  reservationId String
+  reservation   Reservation    @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  /** Personal party folio when partyBillingMode=EQUAL (one GUEST folio per ReservationGuest). */
+  reservationGuestId String?   @unique
+  reservationGuest   ReservationGuest? @relation(fields: [reservationGuestId], references: [id], onDelete: SetNull)
+  type          FolioType
+  status        FolioStatus    @default(OPEN)
+  charges         FolioCharge[]
+  payments        FolioPayment[]
+  settlements     FolioSettlement[]
+  deposits        FolioDeposit[]
+  fiscalDocuments FiscalDocument[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([reservationId])
+  @@index([organizationId])
+}
+
+model FiscalDocument {
+  id                     String               @id @default(uuid())
+  organizationId String
+  reservationId          String
+  reservation            Reservation          @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  folioId                String?
+  folio                  Folio?               @relation(fields: [folioId], references: [id], onDelete: SetNull)
+  invoiceNumber          String?
+  counterpartyVoen       String?
+  fiscalStatus           FiscalDocumentStatus @default(PENDING)
+  fiscalExternalId       String?
+  eqaimeId                 String?
+  eqaimeStatus             String?
+  rejectionReason          String?
+  integrateToAccounting  Boolean              @default(false)
+  glPostedAt             DateTime?            @map("gl_posted_at")
+  glReference            String?              @map("gl_reference")
+  lastEventAt            DateTime?
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
+
+  @@index([reservationId])
+  @@index([folioId])
+  @@index([fiscalStatus])
+  @@index([integrateToAccounting])
+  @@index([organizationId])
+}
+
+
+model ReservationFolioRoutingOverride {
+  id              String      @id @default(uuid())
+  organizationId String
+  reservationId   String
+  reservation     Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  revenueCodeId   String
+  revenueCode     RevenueCode @relation(fields: [revenueCodeId], references: [id], onDelete: Cascade)
+  targetFolioType FolioType
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@unique([reservationId, revenueCodeId])
+  @@index([reservationId])
+  @@index([organizationId])
+}
+
+model FolioRoutingRule {
+  id              String      @id @default(uuid())
+  organizationId String
+  revenueCodeId   String      @unique
+  revenueCode     RevenueCode @relation(fields: [revenueCodeId], references: [id])
+  targetFolioType FolioType
+  createdAt       DateTime    @default(now())
+  @@index([organizationId])
+}
+
+model FolioCharge {
+  id            String      @id @default(uuid())
+  organizationId String
+  externalRef   String?    
+  folioId       String
+  folio         Folio       @relation(fields: [folioId], references: [id], onDelete: Cascade)
+  revenueCodeId String
+  revenueCode   RevenueCode @relation(fields: [revenueCodeId], references: [id])
+  departmentId  String?
+  department    Department? @relation(fields: [departmentId], references: [id])
+  amount        Decimal     @db.Decimal(12, 2)
+  qty           Int         @default(1)
+  /// Quantity that moves stock. Money-only lines (house-use offset, discount) are 0.
+  stockQty      Int         @default(0) @map("stock_qty")
+  /// Finance warehouse code for this quantity. Empty uses the finance default warehouse.
+  warehouseCode String?     @map("warehouse_code")
+  /// Finance Product.sku. Empty for room and package lines that have no card yet.
+  sku           String?
+  description   String
+  /// Set when the clinic checks the procedure in. Void is refused after this.
+  serviceReceivedAt DateTime? @map("service_received_at")
+  businessDate  DateTime
+  /// Counter-line posted against this charge. The original row stays.
+  adjustsChargeId   String?
+  adjustmentReason  String?
+  paxNo         Int?
+  invoiceRef    String?
+  createdAt     DateTime    @default(now())
+  paymentAllocations FolioPaymentAllocation[]
+  tourBookings       TourBooking[]
+  @@index([organizationId])
+  @@index([adjustsChargeId])
+  @@unique([organizationId, externalRef])
+}
+
+model FolioPayment {
+  id              String           @id @default(uuid())
+  organizationId String
+  folioId         String
+  folio           Folio            @relation(fields: [folioId], references: [id], onDelete: Cascade)
+  settlementId    String?
+  settlement      FolioSettlement? @relation(fields: [settlementId], references: [id], onDelete: SetNull)
+  amount          Decimal          @db.Decimal(12, 2)
+  /** Org payment method catalog code (CASH, CARD, EPOINT, …). */
+  paymentMethod   String
+  kind            FolioPaymentKind @default(PAYMENT)
+  /** Original payment when kind=REFUND */
+  refundOfPaymentId String?
+  refundOfPayment   FolioPayment?  @relation("FolioPaymentRefunds", fields: [refundOfPaymentId], references: [id], onDelete: SetNull)
+  refunds           FolioPayment[] @relation("FolioPaymentRefunds")
+  refundReason      String?
+  registerRef     String?
+  bankReference   String?
+  /** Acquirer chosen at payment time. Night audit sends it beside the card amount. */
+  bankTerminalId  String?          @map("bank_terminal_id")
+  /** Staff user who posted the payment. Shown on the cash journal. */
+  createdByUserId String?          @map("created_by_user_id")
+  /** Removed from the live folio. The row stays for the Deleted tab and the voids report. */
+  voidedAt        DateTime?
+  voidReason      String?
+  /** Hotel cashier business day. Night audit reads this, not createdAt. */
+  businessDate    DateTime         @db.Date
+  fiscalReceiptId String?
+  fiscalQrPayload String?
+  /** Article this payment is for. Leftover credit stays on this article (legacy). */
+  revenueCodeId   String?
+  revenueCode     RevenueCode?     @relation(fields: [revenueCodeId], references: [id], onDelete: SetNull)
+  /** Cashier category credit/debt bucket: LODGING | CLINIC | FB | OTHER. */
+  paymentCategory String?
+  createdAt       DateTime         @default(now())
+  allocations     FolioPaymentAllocation[]
+
+  @@index([settlementId])
+  @@index([refundOfPaymentId])
+  @@index([organizationId])
+  @@index([revenueCodeId])
+  @@index([paymentCategory])
+}
+
+/// Personal debt left by a guest at check-out. Not the agency city ledger.
+model GuestDebtEntry {
+  id              String             @id @default(uuid())
+  organizationId  String
+  reservationId   String
+  guestId         String
+  amount          Decimal            @db.Decimal(12, 2)
+  note            String
+  createdByUserId String?            @map("created_by_user_id")
+  createdAt       DateTime           @default(now())
+  payments        GuestDebtPayment[]
+
+  @@index([organizationId, guestId])
+  @@index([reservationId])
+}
+
+model GuestDebtPayment {
+  id              String          @id @default(uuid())
+  organizationId  String
+  entryId         String
+  entry           GuestDebtEntry  @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  amount          Decimal         @db.Decimal(12, 2)
+  paymentMethod   String
+  bankTerminalId  String?
+  createdByUserId String?         @map("created_by_user_id")
+  /** Hotel cashier business day. The cash desk reads this, not createdAt. */
+  businessDate    DateTime        @db.Date
+  createdAt       DateTime        @default(now())
+
+  @@index([organizationId, entryId])
+  @@index([organizationId, businessDate])
+}
+
+/// Mirror of orchestrator BANK_POS / KKM rows so every hotel process can list them.
+model FiscalDeviceMirror {
+  id             String   @id
+  organizationId String
+  kind           String
+  providerId     String
+  label          String
+  outletCode     String?
+  registerCode   String?
+  serial         String?
+  endpoint       String?
+  status         String
+  isOrgDefault   Boolean  @default(false)
+  updatedAt      DateTime @updatedAt
+
+  @@index([organizationId, kind])
+}
+
+model FolioPaymentAllocation {
+  id        String       @id @default(uuid())
+  organizationId String
+  paymentId String
+  payment   FolioPayment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  chargeId  String
+  charge    FolioCharge  @relation(fields: [chargeId], references: [id], onDelete: Cascade)
+  amount    Decimal      @db.Decimal(12, 2)
+
+  @@unique([paymentId, chargeId])
+  @@index([chargeId])
+  @@index([organizationId])
+}
+
+model FolioSettlement {
+  id            String                @id @default(uuid())
+  organizationId String
+  reservationId String
+  reservation   Reservation           @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  folioId       String
+  folio         Folio                 @relation(fields: [folioId], references: [id], onDelete: Cascade)
+  status        FolioSettlementStatus @default(OPEN)
+  totalDue      Decimal               @db.Decimal(12, 2)
+  completedAt   DateTime?
+  payments      FolioPayment[]
+  createdAt     DateTime              @default(now())
+
+  @@index([reservationId])
+  @@index([folioId])
+  @@index([organizationId])
+}
+
+model FolioDeposit {
+  id            String             @id @default(uuid())
+  organizationId String
+  reservationId String
+  reservation   Reservation        @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  folioId       String?
+  folio         Folio?             @relation(fields: [folioId], references: [id], onDelete: SetNull)
+  /** Guest who paid. Party save refuses to drop that guest while status is HELD. */
+  reservationGuestId String?
+  reservationGuest   ReservationGuest? @relation(fields: [reservationGuestId], references: [id], onDelete: SetNull)
+  amount        Decimal            @db.Decimal(12, 2)
+  paymentMethod String
+  status        FolioDepositStatus @default(HELD)
+  registerRef   String?
+  externalRef   String?
+  payoutBankTerminalId String?
+  fiscalReceiptId String?
+  heldAt        DateTime           @default(now())
+  /** Hotel cashier business day the deposit was taken. */
+  businessDate  DateTime           @db.Date
+  appliedAt     DateTime?
+  refundedAt    DateTime?
+  createdAt     DateTime           @default(now())
+
+  @@index([reservationId])
+  @@index([reservationGuestId])
+  @@index([status])
+  @@index([organizationId])
+  @@index([organizationId, businessDate])
+}
+
+model CardAuthorization {
+  id             String                  @id @default(uuid())
+  organizationId String
+  reservationId  String
+  reservation    Reservation             @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  folioId        String?
+  amount         Decimal                 @db.Decimal(12, 2)
+  status         CardAuthorizationStatus @default(HELD)
+  externalAuthId String?
+  expiresAt      DateTime?
+  capturedAt     DateTime?
+  releasedAt     DateTime?
+  createdAt      DateTime                @default(now())
+
+  @@index([reservationId])
+  @@index([status])
+  @@index([organizationId])
+}
+
+/// Operational Front Cash fiscal shift (register + KKM / bank terminal).
+/// First CASH/CARD money move (folio, deposit payout, settlement pending) ensure-opens a primary row.
+/// Distinct from CashDeskClose day reconciliation rows (FIN-05).
+model CashShift {
+  id         String          @id @default(uuid())
+  organizationId String
+  cashier    String
+  registerId String
+  status     CashShiftStatus @default(OPEN)
+  isPrimary  Boolean         @default(false)
+  fiscalDeviceId String?
+  bankTerminalId String?
+  openedAt   DateTime        @default(now())
+  closedAt   DateTime?
+  pendingSettlements SettlementPendingCharge[]
+  @@index([organizationId])
+}
+
+/// Close stamp for one Front Cash row (paying department × tender) on a business date.
+/// The row itself is the day's folio postings; there is no separate "open cash" action.
+model CashDeskClose {
+  id                String   @id @default(uuid())
+  organizationId    String
+  businessDate      DateTime @db.Date
+  payingDepartment  String
+  tender            String
+  closedAt          DateTime @default(now())
+
+  @@unique([organizationId, businessDate, payingDepartment, tender])
+  @@index([organizationId])
+}
+
+model SettlementPendingCharge {
+  id               String                   @id @default(uuid())
+  organizationId String
+  status           SettlementPendingStatus  @default(PENDING)
+  sourceSystem     SettlementSourceSystem
+  sourceOrgId      String
+  sourceRef        String
+  idempotencyKey   String                  
+  amount           Decimal                  @db.Decimal(12, 2)
+  /// Finance Product.sku. Empty until the selling department sends one.
+  sku              String?
+  qty              Int                      @default(1)
+  /// FOOD, MEDICAL, or RETAIL. Used when the line has no sku.
+  revenueCode      String?
+  currency         String                   @default("AZN")
+  description      String
+  payerLabel       String?
+  /// Shared clinic walk-in party receipt. Lines stay separate; Front Cash pays the basket once.
+  basketRef        String?                  @map("basket_ref")
+  globalPersonId   String?
+  reservationId    String?
+  cashShiftId      String?
+  cashShift        CashShift?               @relation(fields: [cashShiftId], references: [id], onDelete: SetNull)
+  paymentMethod    String?
+  /// JSON array of hub payment lines (method, amount, terminal, optional RRN).
+  paymentTendersJson String?                @db.Text
+  fiscalReceiptId  String?
+  fiscalReceiptNo  String?
+  fiscalQrPayload  String?
+  /// DONE | NOT_CONFIGURED | PENDING after hub pay / fiscal attempt
+  fiscalStatus     String?
+  paidAt           DateTime?
+  voidReason       String?
+  voidedAt         DateTime?
+  businessDate     DateTime                 @db.Date
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+
+  @@index([status, businessDate])
+  @@index([sourceSystem, sourceRef])
+  @@index([organizationId, basketRef])
+  @@index([organizationId])
+  @@unique([organizationId, idempotencyKey])
+}
+
+/// Hotel operational year seal. Not the finance GL year close.
+model HotelYearBoundary {
+  id             String   @id @default(uuid())
+  organizationId String
+  year           Int
+  /// CLOSED on 31 Dec, OPENED on 1 Jan.
+  kind           String
+  businessDate   DateTime @db.Date
+  actorUserId    String?
+  createdAt      DateTime @default(now())
+
+  @@unique([organizationId, year, kind])
+  @@index([organizationId])
+}
+
+model BusinessDay {
+  id        String            @id @default(uuid())
+  organizationId String
+  date      DateTime          @db.Date
+  status    BusinessDayStatus @default(OPEN)
+  nightRuns NightAuditRun[]
+  @@unique([organizationId, date])
+  @@index([organizationId])
+}
+
+model NightAuditRun {
+  id            String           @id @default(uuid())
+  organizationId String
+  businessDayId String
+  businessDay   BusinessDay      @relation(fields: [businessDayId], references: [id])
+  status        NightAuditStatus @default(RUNNING)
+  stepsJson     String?          @db.Text
+  errorsJson    String?          @db.Text
+  completedAt   DateTime?
+  createdAt     DateTime         @default(now())
+  @@index([organizationId])
+}
+
+model HousekeepingTask {
+  id            String                 @id @default(uuid())
+  organizationId String
+  roomId        String
+  room          Room                   @relation(fields: [roomId], references: [id])
+  housekeeperId String?
+  housekeeper   Housekeeper?           @relation(fields: [housekeeperId], references: [id], onDelete: SetNull)
+  status        HousekeepingTaskStatus @default(PENDING)
+  businessDate  DateTime               @default(now()) @db.Date
+  jobType       HkJobType              @default(OTHER)
+  visitOutcome  HkVisitOutcome?
+  neededByAt    DateTime?
+  notes         String?
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+  @@index([organizationId])
+  @@index([organizationId, businessDate])
+}
+
+model ChannelSyncError {
+  id             String             @id @default(uuid())
+  organizationId String
+  reservationId  String?
+  reservation    Reservation?       @relation(fields: [reservationId], references: [id])
+  otaReference   String?
+  errorMessage   String
+  status         ChannelErrorStatus @default(OPEN)
+  createdAt      DateTime           @default(now())
+
+  @@index([organizationId])
+  @@index([organizationId, status])
+}
+
+model MedicalAlert {
+  id            String       @id @default(uuid())
+  organizationId String
+  guestId       String
+  guest         Guest        @relation(fields: [guestId], references: [id])
+  reservationId String?
+  reservation   Reservation? @relation(fields: [reservationId], references: [id])
+  temperature   Decimal?     @db.Decimal(4, 1)
+  message       String
+  resolved      Boolean      @default(false)
+  createdAt     DateTime     @default(now())
+  @@index([organizationId])
+}
+
+model MedicalOrder {
+  id            String             @id @default(uuid())
+  organizationId String
+  reservationId String
+  reservation   Reservation        @relation(fields: [reservationId], references: [id])
+  orderType     String
+  status        MedicalOrderStatus @default(PENDING)
+  labResults    LabResult[]
+  createdAt     DateTime           @default(now())
+  @@index([organizationId])
+}
+
+model LabResult {
+  id             String        @id @default(uuid())
+  organizationId String
+  medicalOrderId String
+  medicalOrder   MedicalOrder  @relation(fields: [medicalOrderId], references: [id], onDelete: Cascade)
+  testName       String
+  resultValue    String
+  flag           LabResultFlag @default(NORMAL)
+  createdAt      DateTime      @default(now())
+  @@index([organizationId])
+}
+
+model MedicalProcedure {
+  id            String   @id @default(uuid())
+  organizationId String
+  reservationId String?
+  code          String
+  name          String
+  amount        Decimal  @db.Decimal(12, 2)
+  @@index([organizationId])
+}
+
+model TourismSubmission {
+  id            String                  @id @default(uuid())
+  organizationId String
+  reservationId String
+  reservation   Reservation             @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  eventKind     String
+  status        TourismSubmissionStatus @default(PENDING)
+  payloadJson   String                  @db.Text
+  errorMessage  String?
+  sentAt        DateTime?
+  createdAt     DateTime                @default(now())
+  updatedAt     DateTime                @updatedAt
+
+  @@index([reservationId])
+  @@index([status])
+  @@index([organizationId])
+}
+
+model PosResource {
+  id            String             @id @default(uuid())
+  organizationId String
+  code          String
+  name          String
+  resourceType  PosResourceType
+  outletCode    String             @default("RESTAURANT")
+  active        Boolean            @default(true)
+  reservations  PosReservation[]
+  banquetSaloon BanquetSaloon?
+  eventResourceBookings EventResourceBooking[]
+  createdAt     DateTime           @default(now())
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model BanquetSaloon {
+  id            String         @id @default(uuid())
+  organizationId String
+  code          String
+  name          String
+  maxPax        Int            @default(100)
+  posResourceId String?        @unique
+  posResource   PosResource?   @relation(fields: [posResourceId], references: [id])
+  active        Boolean        @default(true)
+  events        BanquetEvent[]
+  resourceBookings EventResourceBooking[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model BanquetMenuPackage {
+  id          String         @id @default(uuid())
+  organizationId String
+  code        String
+  name        String
+  pricePerPax Decimal        @db.Decimal(12, 2)
+  active      Boolean        @default(true)
+  events      BanquetEvent[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model BanquetEvent {
+  id               String             @id @default(uuid())
+  organizationId String
+  referenceNo      String?
+  eventName        String
+  saloonId         String
+  saloon           BanquetSaloon      @relation(fields: [saloonId], references: [id])
+  menuPackageId    String?
+  menuPackage      BanquetMenuPackage? @relation(fields: [menuPackageId], references: [id])
+  reservationId    String?
+  reservation      Reservation?       @relation(fields: [reservationId], references: [id])
+  reservationGroupId String?
+  reservationGroup ReservationGroup?  @relation(fields: [reservationGroupId], references: [id], onDelete: SetNull)
+  salesContractId  String?
+  salesContract    SalesContract?     @relation(fields: [salesContractId], references: [id], onDelete: SetNull)
+  agencyId         String?
+  agency           Agency?            @relation("BanquetAgency", fields: [agencyId], references: [id], onDelete: SetNull)
+  companyGuestId   String?
+  companyGuest     Guest?             @relation("BanquetCompanyGuest", fields: [companyGuestId], references: [id], onDelete: SetNull)
+  masterFolioId    String?
+  eventDate        DateTime           @db.Date
+  pax              Int
+  advanceAmount    Decimal            @default(0) @db.Decimal(12, 2)
+  plannedRevenue   Decimal            @default(0) @db.Decimal(12, 2)
+  actualRevenue    Decimal            @default(0) @db.Decimal(12, 2)
+  status           BanquetEventStatus @default(DRAFT)
+  contactName      String?
+  notes            String?
+  posReservationId String?
+  orderLines       EventOrderLine[]
+  resourceBookings EventResourceBooking[]
+  staffAssignments EventStaffAssignment[]
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([saloonId, eventDate])
+  @@index([status])
+  @@index([reservationId])
+  @@index([salesContractId])
+  @@index([agencyId])
+  @@index([organizationId])
+}
+
+model EventOrderLine {
+  id             String       @id @default(uuid())
+  organizationId String
+  banquetEventId String
+  banquetEvent   BanquetEvent @relation(fields: [banquetEventId], references: [id], onDelete: Cascade)
+  /// HotelLookup EVENT_LINE_KIND code
+  kind           String       @default("OTHER")
+  description    String
+  quantity       Decimal      @db.Decimal(12, 2)
+  unitPrice      Decimal      @db.Decimal(12, 2)
+  revenueCodeId  String?
+  revenueCode    RevenueCode? @relation(fields: [revenueCodeId], references: [id], onDelete: SetNull)
+  notes          String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([banquetEventId])
+  @@index([organizationId])
+}
+
+model EventResourceBooking {
+  id             String        @id @default(uuid())
+  organizationId String
+  banquetEventId String
+  banquetEvent   BanquetEvent  @relation(fields: [banquetEventId], references: [id], onDelete: Cascade)
+  saloonId       String?
+  saloon         BanquetSaloon? @relation(fields: [saloonId], references: [id], onDelete: SetNull)
+  posResourceId  String?
+  posResource    PosResource?  @relation(fields: [posResourceId], references: [id], onDelete: SetNull)
+  label          String?
+  startAt        DateTime
+  endAt          DateTime
+  notes          String?
+  createdAt      DateTime      @default(now())
+
+  @@index([banquetEventId])
+  @@index([saloonId, startAt])
+  @@index([posResourceId, startAt])
+  @@index([organizationId])
+}
+
+model EventStaffAssignment {
+  id             String                     @id @default(uuid())
+  organizationId String
+  banquetEventId String
+  banquetEvent   BanquetEvent               @relation(fields: [banquetEventId], references: [id], onDelete: Cascade)
+  role           String
+  staffName      String
+  shiftStart     DateTime?
+  shiftEnd       DateTime?
+  status         EventStaffAssignmentStatus @default(PLANNED)
+  notes          String?
+  createdAt      DateTime                   @default(now())
+  updatedAt      DateTime                   @updatedAt
+
+  @@index([banquetEventId])
+  @@index([organizationId])
+}
+
+model PosReservation {
+  id            String               @id @default(uuid())
+  organizationId String
+  resourceId    String
+  resource      PosResource          @relation(fields: [resourceId], references: [id])
+  reservationId String?
+  reservation   Reservation?         @relation(fields: [reservationId], references: [id])
+  guestName     String?
+  startAt       DateTime
+  endAt         DateTime
+  partySize     Int                  @default(2)
+  status        PosReservationStatus @default(BOOKED)
+  notes         String?
+  createdAt     DateTime             @default(now())
+
+  @@index([resourceId, startAt])
+  @@index([organizationId])
+}
+
+/// External era-fb-pos shift (Z not closed) — blocks night audit when OPEN
+enum PosBridgeShiftStatus {
+  OPEN
+  CLOSED
+}
+
+model PosBridgeShift {
+  id              String               @id @default(uuid())
+  organizationId String
+  externalShiftId String
+  outletCode      String
+  propertyCode    String?
+  status          PosBridgeShiftStatus @default(OPEN)
+  openedAt        DateTime
+  closedAt        DateTime?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  @@unique([organizationId, outletCode, externalShiftId])
+  @@index([status])
+  @@index([organizationId])
+}
+
+/// Room charge idempotency from fb-pos (Idempotency-Key / externalTicketId)
+model PosRoomChargeIdempotency {
+  id             String   @id @default(uuid())
+  organizationId String
+  idempotencyKey String  
+  folioChargeId  String   @unique
+  reservationId  String
+  requestHash    String
+  createdAt      DateTime @default(now())
+
+  @@index([reservationId])
+  @@index([organizationId])
+  @@unique([organizationId, idempotencyKey])
+}
+
+model Warehouse {
+  id             String          @id @default(uuid())
+  organizationId String         
+  code           String
+  name           String
+  movements      StockMovement[]
+  createdAt      DateTime        @default(now())
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model ProductGroup {
+  id             String    @id @default(uuid())
+  organizationId String   
+  code           String
+  name           String
+  products       Product[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model Product {
+  id           String          @id @default(uuid())
+  organizationId String       
+  code         String
+  name         String
+  productType  ProductType     @default(STOCK)
+  groupId      String?
+  group        ProductGroup?   @relation(fields: [groupId], references: [id])
+  unit         String          @default("pcs")
+  barcode      String?
+  price        Decimal?        @db.Decimal(12, 2)
+  currency     String?
+  revenueGroup String?
+  vatRate      Decimal?        @db.Decimal(5, 2)
+  lastCost     Decimal?        @db.Decimal(12, 4)
+  lastVendor   String?
+  active       Boolean         @default(true)
+  movements    StockMovement[]
+  recipe       Recipe?
+  recipeLines  RecipeLine[]    @relation("Ingredient")
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model TransferVehicle {
+  id             String          @id @default(uuid())
+  organizationId String         
+  code           String
+  brand          String
+  licensePlate   String
+  driverName     String?
+  driverPhone    String?
+  maxSeats       Int             @default(4)
+  active         Boolean         @default(true)
+  transferOrders TransferOrder[]
+  tourDepartures TourDeparture[]
+  createdAt      DateTime        @default(now())
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model TransferOrder {
+  id            String              @id @default(uuid())
+  organizationId String
+  reservationId String
+  reservation   Reservation         @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  payerReservationId String?
+  payerReservation Reservation?     @relation("TransferPayerReservation", fields: [payerReservationId], references: [id], onDelete: SetNull)
+  direction     TransferDirection
+  flightNo      String?
+  pickupAt      DateTime
+  vehicleId     String?
+  vehicle       TransferVehicle?    @relation(fields: [vehicleId], references: [id])
+  vehicleType   TransferVehicleType?
+  status        TransferOrderStatus @default(BOOKED)
+  folioCharged  Boolean             @default(false)
+  price         Decimal             @db.Decimal(12, 2)
+  notes         String?
+  passengers    TransferOrderPassenger[]
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@index([reservationId])
+  @@index([payerReservationId])
+  @@index([pickupAt])
+  @@index([status])
+  @@index([organizationId])
+}
+
+model TransferOrderPassenger {
+  id                 String            @id @default(uuid())
+  organizationId     String
+  transferOrderId    String
+  transferOrder      TransferOrder     @relation(fields: [transferOrderId], references: [id], onDelete: Cascade)
+  reservationId      String
+  reservation        Reservation       @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  reservationGuestId String?
+  reservationGuest   ReservationGuest? @relation(fields: [reservationGuestId], references: [id], onDelete: SetNull)
+  guestId            String?
+  guest              Guest?            @relation(fields: [guestId], references: [id], onDelete: SetNull)
+  guestName          String
+  cancelledAt        DateTime?
+  cancelReason       String?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  @@index([transferOrderId])
+  @@index([reservationId])
+  @@index([reservationGuestId])
+  @@index([guestId])
+  @@index([organizationId])
+}
+
+model TourTemplate {
+  id             String          @id @default(uuid())
+  organizationId String
+  code           String
+  name           String
+  defaultAgenda  String          @default("")
+  defaultPickup  String?
+  defaultReturn  String?
+  defaultCapacity Int            @default(20)
+  defaultPrice   Decimal         @db.Decimal(12, 2)
+  active         Boolean         @default(true)
+  departures     TourDeparture[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model TourDeparture {
+  id             String              @id @default(uuid())
+  organizationId String
+  templateId     String?
+  template       TourTemplate?       @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  date           DateTime            @db.Date
+  pickupAt       DateTime
+  returnAt       DateTime
+  agenda         String              @default("")
+  meetingPoint   String              @default("")
+  guideName      String?
+  vehicleId      String?
+  vehicle        TransferVehicle?    @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  capacity       Int
+  price          Decimal             @db.Decimal(12, 2)
+  status         TourDepartureStatus @default(DRAFT)
+  bookings       TourBooking[]
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([organizationId, date])
+  @@index([vehicleId])
+  @@index([status])
+}
+
+model TourBooking {
+  id             String            @id @default(uuid())
+  organizationId String
+  departureId    String
+  departure      TourDeparture     @relation(fields: [departureId], references: [id], onDelete: Cascade)
+  reservationId  String
+  reservation    Reservation       @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  guestId        String?
+  folioChargeId  String?
+  folioCharge    FolioCharge?      @relation(fields: [folioChargeId], references: [id], onDelete: SetNull)
+  folioPaymentId String?
+  status         TourBookingStatus @default(RESERVED)
+  notes          String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@unique([departureId, reservationId])
+  @@index([reservationId])
+  @@index([status])
+  @@index([organizationId])
+}
+
+enum ConciergeOrderStatus {
+  REQUESTED
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+model ConciergeProduct {
+  id             String           @id @default(uuid())
+  organizationId String          
+  code           String
+  name           String
+  /// HotelLookup CONCIERGE_CATEGORY code
+  category       String           @default("EXCURSION")
+  supplierName   String?
+  commissionPct  Decimal?         @db.Decimal(5, 2)
+  price          Decimal          @db.Decimal(12, 2)
+  active         Boolean          @default(true)
+  orders         ConciergeOrder[]
+  createdAt      DateTime         @default(now())
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model ConciergeOrder {
+  id            String               @id @default(uuid())
+  organizationId String
+  guestId       String
+  guest         Guest                @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  reservationId String?
+  reservation   Reservation?         @relation(fields: [reservationId], references: [id], onDelete: SetNull)
+  productId     String
+  product       ConciergeProduct     @relation(fields: [productId], references: [id])
+  scheduledAt   DateTime?
+  status        ConciergeOrderStatus @default(REQUESTED)
+  folioChargeId String?
+  notes         String?
+  createdAt     DateTime             @default(now())
+
+  @@index([guestId])
+  @@index([status])
+  @@index([organizationId])
+}
+
+enum DispatchRequestStatus {
+  QUEUED
+  ASSIGNED
+  IN_PROGRESS
+  DONE
+  CANCELLED
+}
+
+model DispatchVehicle {
+  id             String            @id @default(uuid())
+  organizationId String           
+  code           String
+  name           String
+  capacity       Int               @default(4)
+  active         Boolean           @default(true)
+  requests       DispatchRequest[]
+  createdAt      DateTime          @default(now())
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model DispatchRequest {
+  id          String                @id @default(uuid())
+  organizationId String
+  guestId     String?
+  guest       Guest?                @relation(fields: [guestId], references: [id], onDelete: SetNull)
+  fromLabel   String
+  toLabel     String
+  vehicleId   String?
+  vehicle     DispatchVehicle?      @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  status      DispatchRequestStatus @default(QUEUED)
+  notes       String?
+  completedAt DateTime?
+  createdAt   DateTime              @default(now())
+
+  @@index([status])
+  @@index([guestId])
+  @@index([organizationId])
+}
+
+model GuestCrmExtension {
+  id              String   @id @default(uuid())
+  organizationId String
+  guestId         String   @unique
+  guest           Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  interestsJson   String?  @db.Text
+  socialMediaJson String?  @db.Text
+  generalCrmNotes String?  @db.Text
+  updatedAt       DateTime @updatedAt
+  @@index([organizationId])
+}
+
+/** A dedup group the desk marked as different people. Pair ids are sorted. */
+model GuestDedupDismissal {
+  id             String   @id @default(uuid())
+  organizationId String
+  guestIdLow     String
+  guestIdHigh    String
+  createdAt      DateTime @default(now())
+
+  @@unique([organizationId, guestIdLow, guestIdHigh])
+  @@index([organizationId])
+}
+
+model StockMovement {
+  id          String            @id @default(uuid())
+  organizationId String
+  productId   String
+  product     Product           @relation(fields: [productId], references: [id])
+  warehouseId String
+  warehouse   Warehouse         @relation(fields: [warehouseId], references: [id])
+  type        StockMovementType
+  qty         Decimal           @db.Decimal(12, 3)
+  reference   String?
+  createdAt   DateTime          @default(now())
+
+  @@index([productId, warehouseId])
+  @@index([organizationId])
+}
+
+model Recipe {
+  id        String       @id @default(uuid())
+  organizationId String
+  productId String       @unique
+  product   Product      @relation(fields: [productId], references: [id])
+  lines     RecipeLine[]
+  @@index([organizationId])
+}
+
+model RecipeLine {
+  id                  String  @id @default(uuid())
+  organizationId String
+  recipeId            String
+  recipe              Recipe  @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredientProductId String
+  ingredient          Product @relation("Ingredient", fields: [ingredientProductId], references: [id])
+  qty                 Decimal @db.Decimal(12, 3)
+  @@index([organizationId])
+}
+
+model OutboundEventLog {
+  id             String              @id @default(uuid())
+  organizationId String?
+  eventType      String
+  payloadJson    String              @db.Text
+  status         OutboundEventStatus @default(PENDING)
+  attempts       Int                 @default(0)
+  lastError      String?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([organizationId])
+  @@index([organizationId, eventType])
+}
+
+model YieldRule {
+  id              String   @id @default(uuid())
+  organizationId  String  
+  propertyCode    String
+  minOccupancyPct Decimal  @db.Decimal(5, 2)
+  rateAdjustment  Decimal  @db.Decimal(5, 2)
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+
+  @@index([organizationId])
+}
+
+enum ServiceWorkOrderStatus {
+  OPEN
+  IN_PROGRESS
+  DONE
+  CANCELLED
+}
+
+enum ServiceRequestSource {
+  GUEST
+  STAFF
+  RECURRING
+}
+
+enum ServicePriority {
+  LOW
+  NORMAL
+  HIGH
+}
+
+enum ServiceCadence {
+  DAILY
+  WEEKLY
+  MONTHLY
+  QUARTERLY
+  YEARLY
+  DATE
+  EVENT
+}
+
+model MaintenanceWorkOrder {
+  id             String                 @id @default(uuid())
+  organizationId String                
+  roomId         String?
+  room        Room?                  @relation(fields: [roomId], references: [id])
+  title       String
+  description String?
+  category    String?
+  priority    ServicePriority        @default(NORMAL)
+  source      ServiceRequestSource   @default(STAFF)
+  location    String?
+  status      ServiceWorkOrderStatus @default(OPEN)
+  reportedBy  String?
+  assigneeId  String?
+  completedAt DateTime?
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+
+  @@index([roomId])
+  @@index([status])
+  @@index([organizationId])
+}
+
+model RecurringServiceSchedule {
+  id             String         @id @default(uuid())
+  organizationId String        
+  title          String
+  category    String?
+  cadence     ServiceCadence
+  anchorDate  DateTime?
+  eventKey    String?
+  roomId      String?
+  location    String?
+  enabled     Boolean        @default(true)
+  nextDueAt   DateTime
+  lastRunAt   DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([nextDueAt])
+  @@index([enabled])
+  @@index([organizationId])
+}
+
+enum QuotaChangeScope {
+  ROOM_TYPE
+  HOUSE
+}
+
+enum QuotaChangeField {
+  BASE_QUOTA
+  OVERBOOK
+  HOUSE_OVERBOOK
+}
+
+/// Append-only journal of sell-cap changes. Sale reads the current numbers only.
+model QuotaChange {
+  id             String           @id @default(uuid())
+  organizationId String
+  scope          QuotaChangeScope
+  roomTypeId     String?
+  field          QuotaChangeField
+  oldValue       Int
+  newValue       Int
+  userId         String?
+  createdAt      DateTime         @default(now())
+
+  @@index([organizationId, createdAt])
+}
+
+model SatelliteAuditLog {
+  id            String   @id @default(uuid())
+  organizationId String
+  userId        String?  @map("user_id")
+  entityType    String   @map("entity_type")
+  entityId      String   @map("entity_id")
+  action        String
+  changesJson   String   @default("{}") @map("changes_json")
+  ipAddress     String?  @map("ip_address")
+  integrityHash String?  @map("integrity_hash")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@index([organizationId])
+  @@index([organizationId, createdAt])
+  @@map("satellite_audit_logs")
+}
+
+/// Versioned BAR / unit-economics building blocks (service fee, meals, COGS).
+enum PricingComponentKind {
+  SERVICE_FEE
+  MEAL
+  FOOD_COGS
+  MEDICAL_COGS
+  OTHER
+}
+
+enum PricingAmountUnit {
+  PER_PERSON_NIGHT
+  PER_PERSON_MEAL
+  PER_PERSON_DAY
+}
+
+model RatePlanSellVersion {
+  id            String    @id @default(uuid())
+  organizationId String
+  ratePlanId    String
+  ratePlan      RatePlan  @relation(fields: [ratePlanId], references: [id], onDelete: Cascade)
+  sellPrice     Decimal   @db.Decimal(12, 2)
+  costFloor     Decimal?  @db.Decimal(12, 2)
+  currencyCode  String    @default("AZN")
+  /// Adults included in this sell/floor quote (1 = single, 2 = double, up to the room type ceiling)
+  occupancy     Int       @default(1)
+  /// Charged room type. Null rows are legacy and are excluded from package quote.
+  roomTypeId    String?
+  roomType      RoomType? @relation(fields: [roomTypeId], references: [id])
+  /// Board for this cell. Package sheet is FB. Null rows are legacy and are excluded from package quote.
+  mealPlanId    String?
+  mealPlan      MealPlan? @relation(fields: [mealPlanId], references: [id])
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+  /// Price season this cell belongs to. Shifting the season rewrites these dates.
+  seasonId      String?
+  season        PriceSeason? @relation(fields: [seasonId], references: [id], onDelete: SetNull)
+  note          String?
+  createdById   String?
+  createdAt     DateTime  @default(now())
+
+  @@unique([ratePlanId, roomTypeId, mealPlanId, occupancy, effectiveFrom])
+  @@index([ratePlanId, occupancy, effectiveFrom])
+  @@index([effectiveFrom, effectiveTo])
+  @@index([organizationId])
+  @@index([roomTypeId])
+  @@index([mealPlanId])
+  @@index([seasonId])
+}
+
+/// Hotel sell seasons. Package and daily grids hang off these dates.
+model PriceSeason {
+  id             String   @id @default(uuid())
+  organizationId String
+  code           String
+  name           String
+  startsOn       DateTime @db.Date
+  endsOn         DateTime @db.Date
+  sortOrder      Int      @default(0)
+  sellVersions   RatePlanSellVersion[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+model PricingComponent {
+  id             String               @id @default(uuid())
+  organizationId String              
+  code           String
+  name           String
+  kind           PricingComponentKind
+  unit           PricingAmountUnit
+  sortOrder      Int                  @default(0)
+  active         Boolean              @default(true)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  versions       PricingComponentVersion[]
+
+  @@unique([organizationId, code])
+  @@index([kind, sortOrder])
+  @@index([organizationId])
+}
+
+model PricingComponentVersion {
+  id            String           @id @default(uuid())
+  organizationId String
+  componentId   String
+  component     PricingComponent @relation(fields: [componentId], references: [id], onDelete: Cascade)
+  sellAmount    Decimal?         @db.Decimal(12, 2)
+  cogsAmount    Decimal?         @db.Decimal(12, 2)
+  currencyCode  String           @default("AZN")
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+  note          String?
+  createdById   String?
+  createdAt     DateTime         @default(now())
+
+  @@index([componentId, effectiveFrom])
+  @@index([effectiveFrom, effectiveTo])
+  @@index([organizationId])
+}
+
+enum ElektrawebOutboxSource {
+  CLINIC
+  FNB
+}
+
+enum ElektrawebOutboxStatus {
+  PENDING
+  SENDING
+  POSTED
+  FAILED
+  CANCELLED
+}
+
+/// Per-org Elektraweb dual-run policy (Super-Admin / Sync). Not process env.
+model ElektrawebBridgePolicy {
+  organizationId      String   @id
+  inboundEnabled      Boolean  @default(false)
+  writeEnabled        Boolean  @default(false)
+  elektrawebHotelId   Int?
+  spaDepId            Int?
+  spaCurrencyId       Int?
+  walkinResId         String?
+  walkinResNameId     String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+/// Dual-run SPA extra tickets waiting for the sanatorium extension to Insert into Elektraweb.
+model ElektrawebFolioOutbox {
+  id                    String                  @id @default(cuid())
+  organizationId        String
+  source                ElektrawebOutboxSource
+  idempotencyKey        String
+  patientOrigin         String
+  reservationId         String?
+  elektrawebResNameId   String
+  elektrawebResId       String?
+  elektrawebRevId       String
+  procedureCode         String?
+  procedureName         String?
+  amount                Decimal                 @db.Decimal(12, 2)
+  description           String
+  insertPayload         Json
+  status                ElektrawebOutboxStatus  @default(PENDING)
+  elektrawebLineId      String?
+  lastError             String?
+  postedAt              DateTime?
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime                @updatedAt
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, status, createdAt])
+}
+
+/// Hotel → clinic lifecycle waiting for an ack. Retried until the clinic applies it.
+model ClinicLifecycleOutbox {
+  id               String    @id @default(uuid())
+  organizationId   String
+  dedupeKey        String
+  kind             String
+  reservationId    String
+  paxKey           String    @default("")
+  correlationId    String
+  payload          Json
+  attempts         Int       @default(0)
+  lastError        String?
+  ackedAt          DateTime?
+  nextAttemptAt    DateTime  @default(now())
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([organizationId, dedupeKey])
+  @@index([ackedAt, nextAttemptAt])
+  @@map("clinic_lifecycle_outbox")
+}
+
+/// Department duty schedules (ADR hotel-department-duty-schedules)
+enum DutyScheduleTypeCode {
+  WEEK_ZONE
+  WEEK_POST
+  WEEK_CREW
+  WEEK_PERSON
+  MONTH_DUTY
+}
+
+enum DutyScheduleDept {
+  HOUSEKEEPING
+  RECEPTION
+  SECURITY
+  ENGINEERING
+}
+
+enum DutyScheduleWeekStatus {
+  DRAFT
+  APPROVED
+}
+
+/// Shift / cell code catalog (hours live on the code, not the cell).
+model DutyShiftCode {
+  id             String   @id @default(uuid())
+  organizationId String
+  code           String
+  label          String
+  startTime      String?
+  endTime        String?
+  sortOrder      Int      @default(0)
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+}
+
+/// Which schedule type + Workforce org units / positions feed a hotel department board.
+model DutyScheduleBinding {
+  id             String               @id @default(uuid())
+  organizationId String
+  dept           DutyScheduleDept
+  typeCode       DutyScheduleTypeCode
+  orgUnitIds     String[]             @default([])
+  positionIds    String[]             @default([])
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  @@unique([organizationId, dept])
+  @@index([organizationId])
+}
+
+/// Post (WEEK_POST) or crew zone (WEEK_CREW) axis row for a department board.
+model DutyScheduleAxis {
+  id             String            @id @default(uuid())
+  organizationId String
+  dept           DutyScheduleDept
+  code           String
+  name           String
+  kind           String            @default("POST")
+  sortOrder      Int               @default(0)
+  active         Boolean           @default(true)
+  cells          DutyScheduleCell[]
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@unique([organizationId, dept, code])
+  @@index([organizationId, dept])
+}
+
+model DutyScheduleWeek {
+  id             String                  @id @default(uuid())
+  organizationId String
+  dept           DutyScheduleDept
+  weekStart      DateTime                @db.Date
+  status         DutyScheduleWeekStatus  @default(DRAFT)
+  cells          DutyScheduleCell[]
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+
+  @@unique([organizationId, dept, weekStart])
+  @@index([organizationId, dept])
+}
+
+model DutyScheduleCell {
+  id             String            @id @default(uuid())
+  organizationId String
+  weekId         String
+  week           DutyScheduleWeek  @relation(fields: [weekId], references: [id], onDelete: Cascade)
+  workDate       DateTime          @db.Date
+  axisId         String
+  axis           DutyScheduleAxis  @relation(fields: [axisId], references: [id], onDelete: Restrict)
+  globalPersonId String
+  personName     String
+  orgUnitId      String?
+  orgUnitName    String?
+  positionId     String?
+  positionName   String?
+  shiftCode      String
+  orphaned       Boolean           @default(false)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@unique([weekId, workDate, axisId, globalPersonId])
+  @@index([organizationId, weekId])
+  @@index([organizationId, workDate, globalPersonId])
+}

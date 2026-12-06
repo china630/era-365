@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DboChannel {
+  RETAIL
+  CORPORATE
+}
+
+enum ApiKeyStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+}
+
+enum SignStatus {
+  PENDING
+  SIGNED
+  REJECTED
+  EXPIRED
+}
+
+model CustomerSession {
+  id               String     @id @default(cuid())
+  organizationId   String     @map("organization_id")
+  customerId       String
+  globalPersonId   String?
+  channel          DboChannel
+  deviceId         String?
+  customerJwt      String?
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime   @default(now())
+
+  signRequestsRequested PaymentSignRequest[] @relation("RequestedBy")
+  signRequestsSigned    PaymentSignRequest[] @relation("SignedBy")
+
+  @@index([customerId])
+  @@index([expiresAt])
+  @@index([organizationId])
+}
+
+model CorporateApiKey {
+  id              String       @id @default(cuid())
+  organizationId  String       @map("organization_id")
+  customerId      String
+  keyHash         String
+  permissionsJson Json
+  ipAllowlist     String[]
+  status          ApiKeyStatus @default(ACTIVE)
+  expiresAt       DateTime?
+  createdAt       DateTime     @default(now())
+
+  @@unique([organizationId, keyHash])
+  @@index([customerId])
+  @@index([organizationId])
+}
+
+model PaymentSignRequest {
+  id                   String     @id @default(cuid())
+  organizationId       String     @map("organization_id")
+  engineOrderId        String
+  customerId           String
+  status               SignStatus @default(PENDING)
+  requestedBySessionId String
+  signedBySessionId    String?
+  asanTransactionId    String?
+  expiresAt            DateTime
+  createdAt            DateTime   @default(now())
+
+  requestedBy CustomerSession  @relation("RequestedBy", fields: [requestedBySessionId], references: [id])
+  signedBy    CustomerSession? @relation("SignedBy", fields: [signedBySessionId], references: [id])
+
+  @@unique([organizationId, engineOrderId])
+  @@index([customerId, status])
+  @@index([organizationId])
+}
+
+/// HTTP mutation belt. Same shape as the other industry satellites.
+model SatelliteAuditLog {
+  id             String   @id @default(cuid())
+  organizationId String
+  userId         String?  @map("user_id")
+  entityType     String   @map("entity_type")
+  entityId       String   @map("entity_id")
+  action         String
+  changesJson    String   @default("{}") @map("changes_json")
+  ipAddress      String?  @map("ip_address")
+  integrityHash  String?  @map("integrity_hash")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, createdAt])
+  @@index([entityType, entityId])
+  @@map("satellite_audit_logs")
+}

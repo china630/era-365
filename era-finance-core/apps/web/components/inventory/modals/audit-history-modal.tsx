@@ -1,0 +1,145 @@
+"use client";
+
+import Link from "next/link";
+import { bakuDateDisplay } from "@era/satellite-kit/time";
+import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
+import { apiFetch } from "../../../lib/api-client";
+import { parsePaginatedList } from "../../../lib/paginated-list";
+import { useRequireAuth } from "../../../lib/use-require-auth";
+import { FinanceEmptyTableRow } from "../../finance-empty-table-row";
+import { InventoryModalFooter, InventoryModalShell } from "./modal-shell";
+import { bakuDateTimeDisplay } from "@era/satellite-kit/time";
+
+type AuditRow = {
+  id: string;
+  date: string;
+  status: string;
+  createdAt: string;
+  warehouse?: { id: string; name: string } | null;
+};
+
+export function AuditHistoryModal({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const { token, ready } = useRequireAuth();
+  const [rows, setRows] = useState<AuditRow[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    if (!token) return;
+    setLoading(true);
+    setError(null);
+    const res = await apiFetch("/api/inventory/audits?page=1&pageSize=100");
+    if (!res.ok) {
+      setError(`${t("inventory.loadErr")}: ${res.status}`);
+      setRows([]);
+    } else {
+      const parsed = parsePaginatedList<AuditRow>(await res.json());
+      setRows(parsed.items);
+    }
+    setLoading(false);
+  }, [token, t]);
+
+  useEffect(() => {
+    if (!open || !ready || !token) return;
+    void load();
+  }, [open, ready, token, load]);
+
+  async function onRefreshSave() {
+    setBusy(true);
+    setError(null);
+    const res = await apiFetch("/api/inventory/audits?page=1&pageSize=100");
+    setBusy(false);
+    if (!res.ok) {
+      const msg = `${t("inventory.loadErr")}: ${res.status}`;
+      setError(msg);
+      toast.error(t("common.saveErr"), { description: msg });
+      return;
+    }
+    setRows(parsePaginatedList<AuditRow>(await res.json()).items);
+    toast.success(t("common.save"));
+    onClose();
+  }
+
+  if (!open) return null;
+
+  return (
+    <InventoryModalShell
+      open={open}
+      title={t("inventory.auditHistoryTitle")}
+      subtitle={t("inventory.auditHistoryLead")}
+      onClose={onClose}
+      maxWidthClass="max-w-5xl"
+      footer={
+        <InventoryModalFooter onCancel={onClose} onSave={() => void onRefreshSave()} busy={busy} />
+      }
+    >
+      {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
+      {loading && <p className="text-[13px] text-[#7F8C8D]">{t("common.loading")}</p>}
+
+      {!loading && !error && (
+        <div className={`overflow-x-auto rounded-2xl border border-[#D5DADF] bg-white shadow-sm`}>
+          <table className="min-w-full text-[13px]">
+            <thead>
+              <tr className="border-b border-[#EBEDF0]">
+                <th className="p-2 text-left">{t("inventory.auditThDateDoc")}</th>
+                <th className="p-2 text-left">{t("inventory.thWh")}</th>
+                <th className="p-2 text-left">{t("inventory.auditThStatus")}</th>
+                <th className="p-2 text-left">{t("inventory.auditThCreated")}</th>
+                <th className="p-2 text-right">{t("inventory.auditThOpen")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.length === 0 ? (
+                <FinanceEmptyTableRow colSpan={5} message={t("inventory.auditHistoryEmpty")} />
+              ) : null}
+              {rows.map((r) => (
+                <tr key={r.id} className="border-t border-[#EBEDF0]">
+                  <td className="whitespace-nowrap p-2">
+                    {typeof r.date === "string" ? bakuDateDisplay(r.date.slice(0, 10)) : t("common.emptyValue")}
+                  </td>
+                  <td className="whitespace-nowrap p-2 text-slate-700">
+                    {r.warehouse?.name ?? t("common.emptyValue")}
+                  </td>
+                  <td className="whitespace-nowrap p-2 text-slate-600">
+                    {r.status === "COMPLETED"
+                      ? t("inventory.auditStatusCompleted")
+                      : r.status === "DRAFT"
+                        ? t("inventory.auditStatusDraft")
+                        : r.status === "COUNTING"
+                          ? t("inventory.auditStatusCounting")
+                          : r.status === "REVIEW"
+                            ? t("inventory.auditStatusReview")
+                            : r.status === "CANCELLED"
+                              ? t("inventory.auditStatusCancelled")
+                              : r.status}
+                  </td>
+                  <td className="whitespace-nowrap p-2 text-slate-600">
+                    {r.createdAt ? bakuDateTimeDisplay(r.createdAt) : t("common.emptyValue")}
+                  </td>
+                  <td className="p-2 text-right">
+                    <Link
+                      href={`/inventory/audits/${r.id}`}
+                      className="font-medium text-[#2980B9] hover:text-[#34495E] hover:underline"
+                    >
+                      {t("inventory.auditOpen")}
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </InventoryModalShell>
+  );
+}

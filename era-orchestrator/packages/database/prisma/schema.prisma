@@ -1,0 +1,3434 @@
+// ERA 365 Control Plane — billing, identity RBAC, tenancy limits.
+// Shares PostgreSQL with era-finance-core during migration (same table names / @@map).
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TariffTier {
+  TIER_0
+  TIER_1
+  TIER_2
+  TIER_3
+}
+
+enum BillingStatus {
+  ACTIVE
+  SOFT_BLOCK
+  HARD_BLOCK
+}
+
+enum SubscriptionInvoiceStatus {
+  DRAFT
+  ISSUED
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum PricingKind {
+  FOUNDATION
+  MODULE
+  QUOTA
+}
+
+/** Commercial catalog row kind — satellite gate vs billable module vs platform add-on. */
+enum PricingCatalogKind {
+  SATELLITE
+  MODULE
+  ADDON
+}
+
+enum PaymentOrderStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+}
+
+enum ReferralCommissionStatus {
+  ACCRUED
+  PAID
+  CANCELLED
+}
+
+enum AccessRequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+enum UserRole {
+  OWNER
+  ADMIN
+  ACCOUNTANT
+  USER
+  PROCUREMENT
+  AUDITOR
+  WAREHOUSE_KEEPER
+  HR_OFFICER
+  HR_MANAGER
+  DEPARTMENT_HEAD
+  DIRECTOR
+  PARTNER
+}
+
+enum DisputeStatus {
+  EVIDENCE_REQUIRED
+  EVIDENCE_REVIEW
+  INCUMBENT_NOTIFIED
+  COOLDOWN
+  APPROVED
+  REJECTED
+  EXECUTED
+  REVERTED
+}
+
+enum DisputeSeverity {
+  SOFT
+  HARD
+}
+
+enum SecurityMode {
+  NORMAL
+  DISPUTE
+  POST_TRANSFER_LOCK
+  ROLLBACK_IN_PROGRESS
+  HARD_BLOCK_PLATFORM
+}
+
+enum NotificationMessageClass {
+  FINANCIAL
+  TRANSACTIONAL
+  LIFECYCLE
+  MARKETING
+}
+
+enum NotificationChannel {
+  EMAIL
+  WHATSAPP
+  SMS
+  /// Bell / Control Home only — no external provider.
+  IN_APP
+}
+
+enum NotificationOutboxStatus {
+  PENDING
+  SENT
+  FAILED
+  CANCELLED
+}
+
+enum PlatformPaymentLinkStatus {
+  PENDING
+  PAID
+  EXPIRED
+  CANCELLED
+}
+
+enum PlatformPortalLinkStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+}
+
+enum BookingAppointmentStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum PlatformPromotionDiscountType {
+  PERCENT
+  FIXED_AZN
+}
+
+enum PlatformPromotionStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum PlatformCustomDomainStatus {
+  PENDING_DNS
+  ACTIVE
+  DISABLED
+}
+
+enum PlatformCustomDomainKind {
+  portal
+  satellite_login
+}
+
+enum PlatformShipmentStatus {
+  CREATED
+  IN_TRANSIT
+  DELIVERED
+  CANCELLED
+}
+
+enum PermissionCategory {
+  CORE
+  BILLING
+  ACCOUNTING
+  SALES
+  PURCHASES
+  INVENTORY
+  HR
+  PSA
+  CUSTOMS
+  ADMIN
+  REPORTING
+  INTEGRATIONS
+}
+
+/// Per-tenant billing state (migrated from organizations.billing_status).
+model TenantBilling {
+  organizationId       String        @id @map("organization_id") @db.Uuid
+  billingStatus        BillingStatus @default(ACTIVE) @map("billing_status")
+  subscriptionPlan     String?       @map("subscription_plan")
+  activeModules        String[]      @default([]) @map("active_modules")
+  billingPeriodKey     String?       @map("billing_period_key") @db.VarChar(7)
+  whatsappAlertsUsed   Int           @default(0) @map("whatsapp_alerts_used")
+  ocrPagesUsed         Int           @default(0) @map("ocr_pages_used")
+  accumulatedBalance   Decimal       @default(0) @map("accumulated_balance") @db.Decimal(12, 2)
+  currentCreditTier    TariffTier?   @map("current_credit_tier")
+  updatedAt            DateTime      @updatedAt @map("updated_at")
+
+  @@map("tenant_billing")
+}
+
+model OrganizationSubscription {
+  id                      String     @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId          String     @unique @map("organization_id") @db.Uuid
+  currentTier             TariffTier @default(TIER_0) @map("current_tier")
+  isTrial                 Boolean    @default(true) @map("is_trial")
+  trialExpiresAt          DateTime?  @map("trial_expires_at") @db.Timestamptz(6)
+  activatedPremiumModules String[]   @default([]) @map("activated_premium_modules")
+  billingPeriodKey        String?    @map("billing_period_key") @db.VarChar(7)
+  expiresAt               DateTime?  @map("expires_at") @db.Timestamptz(6)
+  activeModules           String[]   @default([]) @map("active_modules")
+  quotaOverrides          Json?      @map("quota_overrides")
+  createdAt               DateTime   @default(now()) @map("created_at")
+  updatedAt               DateTime   @updatedAt @map("updated_at")
+  isBlocked               Boolean    @default(false) @map("is_blocked")
+  /// Platform-granted coverage: monthly billing skips this org (no invoice, no SOFT_BLOCK) while in the future.
+  billingCoveredUntil     DateTime?  @map("billing_covered_until") @db.Timestamptz(6)
+  customConfig            Json?      @map("custom_config")
+  organization            Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("organization_subscriptions")
+}
+
+model SubscriptionInvoice {
+  id             String                    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  userId         String                    @map("user_id") @db.Uuid
+  amount         Decimal                   @db.Decimal(12, 2)
+  status         SubscriptionInvoiceStatus
+  date           DateTime                  @db.Date
+  createdAt      DateTime                  @default(now()) @map("created_at")
+  updatedAt      DateTime                  @updatedAt @map("updated_at")
+  periodStart    DateTime?                 @map("period_start") @db.Timestamptz(6)
+  periodEnd      DateTime?                 @map("period_end") @db.Timestamptz(6)
+  billingPeriod  String?                   @map("billing_period")
+  pdfLink        String?                   @map("pdf_link")
+  paymentOrderId String?                   @unique @map("payment_order_id") @db.Uuid
+  items          BillingInvoiceItem[]
+  paymentOrder   PaymentOrder?             @relation(fields: [paymentOrderId], references: [id])
+  referralCommissions ReferralCommission[]
+
+  @@index([userId])
+  @@index([userId, date])
+  @@index([userId, billingPeriod])
+  @@map("subscription_invoices")
+}
+
+enum BillingLineRatingBasis {
+  FULL_MONTH
+  GRACE
+  COVERED
+  SUSPENDED
+  METER
+  OTHER
+}
+
+enum CommercialOutletStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum SatelliteChannelKind {
+  FOLIO_POST
+  SETTLEMENT
+  REVENUE_EVENT
+  READ_STATUS
+  OPS_HANDOFF
+}
+
+enum SatelliteChannelManagedBy {
+  PLATFORM
+  ACCEPTOR
+}
+
+model OrganizationSatelliteChannel {
+  id                String                     @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  fromOrgId         String                     @map("from_org_id") @db.Uuid
+  fromSatelliteKey  String                     @map("from_satellite_key")
+  toOrgId           String                     @map("to_org_id") @db.Uuid
+  toSatelliteKey    String                     @map("to_satellite_key")
+  kind              SatelliteChannelKind
+  enabled           Boolean                    @default(true)
+  managedBy         SatelliteChannelManagedBy  @default(PLATFORM) @map("managed_by")
+  createdAt         DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime                   @updatedAt @map("updated_at")
+  fromOrganization  Organization               @relation("ChannelFromOrg", fields: [fromOrgId], references: [id], onDelete: Cascade)
+  toOrganization    Organization               @relation("ChannelToOrg", fields: [toOrgId], references: [id], onDelete: Cascade)
+
+  @@unique([fromOrgId, fromSatelliteKey, toOrgId, toSatelliteKey, kind], map: "organization_satellite_channels_identity_key")
+  @@index([fromOrgId, fromSatelliteKey], map: "organization_satellite_channels_from_idx")
+  @@index([toOrgId, toSatelliteKey], map: "organization_satellite_channels_to_idx")
+  @@map("organization_satellite_channels")
+}
+
+model BillingInvoiceItem {
+  id                    String                 @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  subscriptionInvoiceId String                 @map("subscription_invoice_id") @db.Uuid
+  organizationId        String                 @map("organization_id") @db.Uuid
+  parentOrganizationId  String?                @map("parent_organization_id") @db.Uuid
+  satelliteKey          String?                @map("satellite_key")
+  outletCode            String?                @map("outlet_code") @db.VarChar(64)
+  catalogKind           String?                @map("catalog_kind") @db.VarChar(32)
+  moduleKey             String?                @map("module_key")
+  meterKey              String?                @map("meter_key") @db.VarChar(64)
+  period                String?                @map("period") @db.VarChar(7)
+  ratingBasis           BillingLineRatingBasis @default(OTHER) @map("rating_basis")
+  unitPrice             Decimal?               @map("unit_price") @db.Decimal(12, 4)
+  qty                   Decimal?               @db.Decimal(12, 4)
+  description           String
+  amount                Decimal                @db.Decimal(12, 2)
+  priceSnapshot         Decimal?               @map("price_snapshot") @db.Decimal(12, 2)
+  subscriptionInvoice   SubscriptionInvoice    @relation(fields: [subscriptionInvoiceId], references: [id], onDelete: Cascade)
+  organization          Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([subscriptionInvoiceId])
+  @@index([organizationId])
+  @@index([moduleKey])
+  @@map("billing_invoice_items")
+}
+
+model OrganizationModuleGrace {
+  organizationId    String       @map("organization_id") @db.Uuid
+  moduleKey         String       @map("module_key")
+  graceStartedAt    DateTime?    @map("grace_started_at") @db.Timestamptz(6)
+  graceEndsAt       DateTime?    @map("grace_ends_at") @db.Timestamptz(6)
+  graceConsumedAt   DateTime?    @map("grace_consumed_at") @db.Timestamptz(6)
+  scheduledEnableAt DateTime?    @map("scheduled_enable_at") @db.Timestamptz(6)
+  createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime     @updatedAt @map("updated_at")
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, moduleKey])
+  @@index([organizationId])
+  @@map("organization_module_graces")
+}
+
+model CommercialOutlet {
+  id             String                 @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String                 @map("organization_id") @db.Uuid
+  satelliteKey   String                 @map("satellite_key")
+  code           String                 @db.VarChar(64)
+  name           String
+  status         CommercialOutletStatus @default(ACTIVE)
+  createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime               @updatedAt @map("updated_at")
+  organization   Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, satelliteKey, code])
+  @@index([organizationId, satelliteKey])
+  @@map("commercial_outlets")
+}
+
+model UsageMeterEvent {
+  id             String       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  actionType     String       @map("action_type") @db.VarChar(64)
+  quantity       Int          @default(1)
+  unitCostAzn    Decimal      @map("unit_cost_azn") @db.Decimal(12, 4)
+  balanceAfter   Decimal      @map("balance_after") @db.Decimal(12, 2)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+  @@map("usage_meter_events")
+}
+
+model OrganizationModule {
+  organizationId      String    @map("organization_id") @db.Uuid
+  moduleKey           String    @map("module_key")
+  priceSnapshot       Decimal   @map("price_snapshot") @db.Decimal(12, 2)
+  activatedAt         DateTime  @default(now()) @map("activated_at")
+  pendingDeactivation Boolean   @default(false) @map("pending_deactivation")
+  cancelledAt         DateTime? @map("cancelled_at")
+  accessUntil         DateTime? @map("access_until") @db.Timestamptz(6)
+  trialExpiresAt      DateTime? @map("trial_expires_at") @db.Timestamptz(6)
+  trialOverridden     Boolean   @default(false) @map("trial_overridden")
+
+  @@id([organizationId, moduleKey])
+  @@map("organization_modules")
+}
+
+model OrganizationBundle {
+  organizationId      String   @map("organization_id") @db.Uuid
+  bundleId            String   @map("bundle_id") @db.Uuid
+  priceSnapshot       Decimal  @map("price_snapshot") @db.Decimal(12, 2)
+  activatedAt         DateTime @default(now()) @map("activated_at")
+  pendingDeactivation Boolean  @default(false) @map("pending_deactivation")
+  cancelledAt         DateTime? @map("cancelled_at")
+  accessUntil         DateTime? @map("access_until") @db.Timestamptz(6)
+  bundle              PricingBundle @relation(fields: [bundleId], references: [id], onDelete: Restrict)
+
+  @@id([organizationId, bundleId])
+  @@map("organization_bundles")
+}
+
+model Pricing {
+  id        String      @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  key       String      @unique
+  kind      PricingKind
+  name      String
+  amountAzn Decimal     @map("amount_azn") @db.Decimal(12, 2)
+  unitSize  Int?        @map("unit_size")
+  sortOrder Int         @default(0) @map("sort_order")
+  createdAt DateTime    @default(now()) @map("created_at")
+  updatedAt DateTime    @updatedAt @map("updated_at")
+
+  @@map("pricing")
+}
+
+model PricingModule {
+  id            String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  key           String              @unique
+  name          String
+  pricePerMonth Decimal             @map("price_per_month") @db.Decimal(12, 2)
+  isPremium     Boolean             @default(false) @map("is_premium")
+  sortOrder     Int                 @default(0) @map("sort_order")
+  catalogKind   PricingCatalogKind  @default(MODULE) @map("catalog_kind")
+  satelliteKey           String?             @map("satellite_key")
+  trialEligibleInTrial   Boolean             @default(false) @map("trial_eligible_in_trial")
+  satellite              Satellite?          @relation(fields: [satelliteKey], references: [key], onDelete: SetNull)
+  publicProfile          PricingModulePublicProfile?
+  createdAt     DateTime            @default(now()) @map("created_at")
+  updatedAt     DateTime            @updatedAt @map("updated_at")
+
+  @@index([catalogKind])
+  @@index([satelliteKey])
+  @@map("pricing_modules")
+}
+
+/** Industry satellite metadata (app gate keys `industry_*`). */
+model Satellite {
+  key         String          @id
+  name        String
+  verticalSlug String         @map("vertical_slug")
+  sortOrder   Int             @default(0) @map("sort_order")
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+  modules     PricingModule[]
+  endpoints   SatelliteEndpoint[]
+  entitlements OrganizationSatelliteEntitlement[]
+  publicProfile SatellitePublicProfile?
+  industryItems SiteIndustryItem[]
+
+  @@map("satellites")
+}
+
+/** Public marketing visibility for site catalog (not billing). */
+enum SiteCatalogVisibility {
+  VISIBLE
+  HIDDEN
+  DRAFT
+}
+
+/** Public maturity badge for site catalog. */
+enum SiteCatalogMaturity {
+  prod
+  pilot
+  in_development
+}
+
+enum SiteArchitectureEdgeKind {
+  REVENUE_EVENT
+  FOLIO_POST
+  SETTLEMENT
+  LIFECYCLE
+  OPS_HANDOFF
+  STAFF_PROVISION
+  CRM_PARTY
+  REFERENCE_DATA
+  ANALYTICS
+  READ_STATUS
+  PLATFORM_IDENTITY
+  BANK_CHANNEL
+}
+
+enum SiteArchitectureRealizationStatus {
+  live
+  partial
+  planned
+}
+
+/** Role of a product inside an industry bundle. */
+enum SiteIndustryItemRole {
+  C
+  I
+  O
+}
+
+/** Public product page / mega-menu profile (separate from billing Satellite row). */
+model SatellitePublicProfile {
+  satelliteKey String               @id @map("satellite_key")
+  satellite    Satellite            @relation(fields: [satelliteKey], references: [key], onDelete: Cascade)
+  publicSlug   String               @unique @map("public_slug")
+  visibility   SiteCatalogVisibility @default(VISIBLE)
+  maturity     SiteCatalogMaturity  @default(prod)
+  sortOrder    Int                  @default(0) @map("sort_order")
+  /// Localized display names `{az,ru,en}`.
+  names        Json                 @default("{}")
+  /// Localized short descriptions `{az,ru,en}`.
+  descriptions Json                 @default("{}")
+  /// Localized taglines `{az,ru,en}`.
+  tagline      Json                 @default("{}")
+  /// Localized long body / HTML-safe markdown `{az,ru,en}`.
+  body         Json                 @default("{}")
+  /// Fact summary 1–2 sentences `{az,ru,en}` for hero / meta / llms.
+  summary      Json                 @default("{}")
+  /// "What it does" bullets `{az:[..],ru:[..],en:[..]}`.
+  features     Json                 @default("{}")
+  /// Audience copy `{az,ru,en}` or chip maps.
+  audience     Json                 @default("{}")
+  /// Product FAQ `[{q:{az,ru,en},a:{az,ru,en}}]`.
+  faq          Json                 @default("[]")
+  /// SEO `{title:{az,ru,en},description:{az,ru,en},ogImageUrl?,noindex?}`.
+  seo          Json                 @default("{}")
+  /// draft | approved — public API emits marketing text only when approved.
+  contentStatus String              @default("draft") @map("content_status")
+  /// Provenance `[{path,heading?,note?}]`.
+  contentSources Json               @default("[]") @map("content_sources")
+  imageUrl     String?              @map("image_url")
+  showOnSite   Boolean              @default(true) @map("show_on_site")
+  /// core | industry | platform — mega-menu grouping.
+  kind         String               @default("industry")
+  createdAt    DateTime             @default(now()) @map("created_at")
+  updatedAt    DateTime             @updatedAt @map("updated_at")
+
+  @@index([visibility, sortOrder])
+  @@map("satellite_public_profiles")
+}
+
+/** Optional public override for a pricing module (texts, Pilot badge, visibility). */
+model PricingModulePublicProfile {
+  moduleKey    String               @id @map("module_key")
+  module       PricingModule        @relation(fields: [moduleKey], references: [key], onDelete: Cascade)
+  visibility   SiteCatalogVisibility @default(VISIBLE)
+  /// Null = inherit satellite maturity.
+  maturity     SiteCatalogMaturity?
+  sortOrder    Int                  @default(0) @map("sort_order")
+  names        Json                 @default("{}")
+  descriptions Json                 @default("{}")
+  tagline      Json                 @default("{}")
+  body         Json                 @default("{}")
+  /// fixed | gate | capacity | per_person | per_unit | usage | take_rate | one_shot | included
+  priceModel   String               @default("fixed") @map("price_model")
+  /// Unit label for capacity/per_unit `{az,ru,en}`.
+  priceUnit    Json                 @default("{}") @map("price_unit")
+  /// Short inclusion note `{az,ru,en}` e.g. "5 cabinets included, then 19 AZN".
+  priceNote    Json                 @default("{}") @map("price_note")
+  /// Optional 2–4 feature bullets `{az:[..],ru:[..],en:[..]}`.
+  features     Json                 @default("{}")
+  contentStatus String              @default("draft") @map("content_status")
+  contentSources Json               @default("[]") @map("content_sources")
+  imageUrl     String?              @map("image_url")
+  showAsSubsection Boolean          @default(true) @map("show_as_subsection")
+  /// Optional accordion group on product page (admin-editable).
+  groupKey     String?              @map("group_key")
+  /// Localized group titles `{az,ru,en}`.
+  groupNames   Json                 @default("{}") @map("group_names")
+  createdAt    DateTime             @default(now()) @map("created_at")
+  updatedAt    DateTime             @updatedAt @map("updated_at")
+
+  @@index([visibility, sortOrder])
+  @@map("pricing_module_public_profiles")
+}
+
+/** Industry mega-menu group (7 groups → many industries). */
+model SiteIndustryGroup {
+  slug         String        @id
+  names        Json          @default("{}")
+  descriptions Json          @default("{}")
+  sortOrder    Int           @default(0) @map("sort_order")
+  visibility   SiteCatalogVisibility @default(VISIBLE)
+  industries   SiteIndustry[]
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  @@index([visibility, sortOrder])
+  @@map("site_industry_groups")
+}
+
+/** Industry = bundle of 5–6 products for the public site (not PricingBundle). */
+model SiteIndustry {
+  slug              String               @id
+  visibility        SiteCatalogVisibility @default(VISIBLE)
+  /// Optional override; else Pilot if any role-C item product is pilot.
+  maturityOverride  SiteCatalogMaturity? @map("maturity_override")
+  sortOrder         Int                  @default(0) @map("sort_order")
+  names             Json                 @default("{}")
+  descriptions      Json                 @default("{}")
+  tagline           Json                 @default("{}")
+  body              Json                 @default("{}")
+  summary           Json                 @default("{}")
+  /// Pain cards `[{az,ru,en}]` or `{az:[],ru:[],en:[]}`.
+  pains             Json                 @default("[]")
+  solutions         Json                 @default("[]")
+  faq               Json                 @default("[]")
+  seo               Json                 @default("{}")
+  contentStatus     String               @default("draft") @map("content_status")
+  contentSources    Json                 @default("[]") @map("content_sources")
+  /// FK → site_industry_groups.slug
+  groupSlug         String?              @map("group_slug")
+  group             SiteIndustryGroup?   @relation(fields: [groupSlug], references: [slug], onDelete: SetNull)
+  /// Extra groups where this industry also appears (one canonical URL).
+  alsoGroupSlugs    Json                 @default("[]") @map("also_group_slugs")
+  /// For in_development industries: what works today `{az,ru,en}` + product links.
+  servedNow         Json                 @default("{}") @map("served_now")
+  /// Old slugs that 301 here (e.g. leasing-nbco → nbco-mfi).
+  slugAliases       Json                 @default("[]") @map("slug_aliases")
+  imageUrl          String?              @map("image_url")
+  /// Calc deep-link payload `{ moduleKeys: string[], capacity?: object }`.
+  calcPrefill       Json?                @map("calc_prefill")
+  createdAt         DateTime             @default(now()) @map("created_at")
+  updatedAt         DateTime             @updatedAt @map("updated_at")
+  items             SiteIndustryItem[]
+  presets           SiteIndustryPreset[]
+
+  @@index([visibility, sortOrder])
+  @@index([groupSlug, sortOrder])
+  @@map("site_industries")
+}
+
+model SiteIndustryItem {
+  id             String               @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  industrySlug   String               @map("industry_slug")
+  industry       SiteIndustry         @relation(fields: [industrySlug], references: [slug], onDelete: Cascade)
+  satelliteKey   String               @map("satellite_key")
+  satellite      Satellite            @relation(fields: [satelliteKey], references: [key], onDelete: Restrict)
+  /// Optional module key when the slot is a specific module (e.g. banking_dbo). Empty string = whole product.
+  moduleKey      String               @default("") @map("module_key")
+  role           SiteIndustryItemRole @default(I)
+  assumed        Boolean              @default(false)
+  sortOrder      Int                  @default(0) @map("sort_order")
+  createdAt      DateTime             @default(now()) @map("created_at")
+  updatedAt      DateTime             @updatedAt @map("updated_at")
+
+  @@unique([industrySlug, satelliteKey, moduleKey])
+  @@index([industrySlug, sortOrder])
+  @@map("site_industry_items")
+}
+
+/**
+ * Editable business-type / calc preset for industry pages and calculator wizard.
+ * Seeded from historical quote-selection presets; admin can change without redeploy.
+ */
+model SiteIndustryPreset {
+  id            String                @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  slug          String                @unique
+  industrySlug  String                @map("industry_slug")
+  industry      SiteIndustry          @relation(fields: [industrySlug], references: [slug], onDelete: Cascade)
+  visibility    SiteCatalogVisibility @default(VISIBLE)
+  sortOrder     Int                   @default(0) @map("sort_order")
+  isDefault     Boolean               @default(false) @map("is_default")
+  /// Null = inherit industry maturity.
+  maturity      SiteCatalogMaturity?
+  names         Json                  @default("{}")
+  descriptions  Json                  @default("{}")
+  contentSources Json                 @default("[]") @map("content_sources")
+  /// CalcState-shaped payload: foundation, moduleKeys, capacity, scalePresets, …
+  calcPrefill   Json                  @default("{}") @map("calc_prefill")
+  /// Optional scale chips: [{ key, names, capacity }].
+  scalePresets  Json                  @default("[]") @map("scale_presets")
+  createdAt     DateTime              @default(now()) @map("created_at")
+  updatedAt     DateTime              @updatedAt @map("updated_at")
+
+  @@index([industrySlug, visibility, sortOrder])
+  @@map("site_industry_presets")
+}
+
+/** SEO meta for static marketing pages (home, pricing, calculator, …). */
+model SitePageMeta {
+  pageKey     String   @map("page_key")
+  locale      String
+  title       String
+  description String
+  ogImageUrl  String?  @map("og_image_url")
+  noindex     Boolean  @default(false)
+  faq         Json     @default("[]")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@id([pageKey, locale])
+  @@map("site_page_meta")
+}
+
+/** Public architecture diagram edge (integration map on marketing site). */
+model SiteArchitectureEdge {
+  id                String                            @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  fromKey           String                            @map("from_key")
+  toKey             String                            @map("to_key")
+  kind              SiteArchitectureEdgeKind
+  realizationStatus SiteArchitectureRealizationStatus @map("realization_status")
+  /// Localized short edge labels `{az,ru,en}`.
+  labels            Json                              @default("{}")
+  visibility        SiteCatalogVisibility             @default(VISIBLE)
+  sortOrder         Int                               @default(0) @map("sort_order")
+  autoManaged       Boolean                           @default(false) @map("auto_managed")
+  createdAt         DateTime                          @default(now()) @map("created_at")
+  updatedAt         DateTime                          @updatedAt @map("updated_at")
+
+  @@unique([fromKey, toKey, kind])
+  @@index([visibility, sortOrder])
+  @@map("satellite_links")
+}
+
+/// Owner-connected satellite trial row (materialized on Connect).
+model OrganizationSatelliteEntitlement {
+  organizationId  String       @map("organization_id") @db.Uuid
+  satelliteKey    String       @map("satellite_key")
+  trialExpiresAt  DateTime?    @map("trial_expires_at") @db.Timestamptz(6)
+  trialOverridden Boolean      @default(false) @map("trial_overridden")
+  connectedAt     DateTime     @default(now()) @map("connected_at") @db.Timestamptz(6)
+  isTrial         Boolean      @default(true) @map("is_trial")
+  /// When set, satellite Open/SSO denied and sat SKUs not billable.
+  suspendedAt     DateTime?    @map("suspended_at") @db.Timestamptz(6)
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  satellite       Satellite    @relation(fields: [satelliteKey], references: [key], onDelete: Restrict)
+
+  @@id([organizationId, satelliteKey])
+  @@index([organizationId])
+  @@map("organization_satellite_entitlements")
+}
+
+/** Per-organization satellite instance URL + bridge secret for event fan-out. */
+model SatelliteEndpoint {
+  id             String       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  satelliteKey   String       @map("satellite_key")
+  baseUrl        String       @map("base_url")
+  secretCipher   String?      @map("secret_cipher")
+  enabled        Boolean      @default(true)
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  satellite      Satellite?   @relation(fields: [satelliteKey], references: [key], onDelete: SetNull)
+
+  @@unique([organizationId, satelliteKey])
+  @@index([organizationId])
+  @@index([satelliteKey, baseUrl])
+  @@map("satellite_endpoints")
+}
+
+/// PlacementJob state machine (API scaffold). Real DB dump / live migrate not implemented.
+/// Direct SHARED ↔ ONPREM is REJECTED — two hops via DEDICATED only.
+/// Wave 1 advance order: PENDING → PROVISION → CONFIGURE → FREEZE → EXPORT → IMPORT → CUTOVER → SMOKE → DONE.
+/// Enum member order keeps historical PG values; CONFIGURE/IMPORT/ROLLBACK appended.
+enum PlacementJobStatus {
+  PENDING
+  FREEZE
+  EXPORT
+  PROVISION
+  BIND
+  CUTOVER
+  SMOKE
+  DONE
+  FAILED
+  REJECTED
+  CONFIGURE
+  IMPORT
+  ROLLBACK
+}
+
+enum PlacementPackaging {
+  PER_SATELLITE
+  SINGLE_STACK
+}
+
+/// One platform Start for an org: many satellite PlacementJobs under one recipe.
+model PlacementBatch {
+  id             String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String              @map("organization_id") @db.Uuid
+  satelliteKeys  String[]            @map("satellite_keys")
+  fromTopology   DeploymentTopology  @map("from_topology")
+  toTopology     DeploymentTopology  @map("to_topology")
+  packaging      PlacementPackaging  @default(PER_SATELLITE)
+  targetHost     String?             @map("target_host")
+  /// Wave 2 clone recipe (services, images, compose plan). Not applied by orch itself.
+  recipeJson     Json?               @map("recipe_json")
+  status         PlacementJobStatus  @default(PENDING)
+  errorMessage   String?             @map("error_message")
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  jobs           PlacementJob[]
+  processLogs    PlacementProcessLog[]
+
+  @@index([organizationId])
+  @@index([status])
+  @@map("placement_batches")
+}
+
+model PlacementJob {
+  id             String             @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String             @map("organization_id") @db.Uuid
+  batchId        String?            @map("batch_id") @db.Uuid
+  satelliteKey   String             @map("satellite_key")
+  fromTopology   DeploymentTopology @map("from_topology")
+  toTopology     DeploymentTopology @map("to_topology")
+  status         PlacementJobStatus @default(PENDING)
+  errorMessage   String?            @map("error_message")
+  /// Metadata from exportSlice (counts + format note).
+  sliceMeta      Json?              @map("slice_meta")
+  /// Durable slice artifact path or opaque ref for host agent download.
+  artifactRef    String?            @map("artifact_ref")
+  /// Curated org-slice JSON body (lab / host restore). Prefer artifactRef for large blobs.
+  artifactJson   Json?              @map("artifact_json")
+  /// Host agent apply log (observable provision step).
+  applyLog       String?            @map("apply_log") @db.Text
+  /// Optional target URL for cutoverEndpoint.
+  targetBaseUrl  String?            @map("target_base_url")
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  batch          PlacementBatch?    @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  processLogs    PlacementProcessLog[]
+
+  @@index([organizationId])
+  @@index([batchId])
+  @@index([status])
+  @@map("placement_jobs")
+}
+
+/// Append-only process timeline for placement batches/jobs (Wave 2+).
+model PlacementProcessLog {
+  id        String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  batchId   String?        @map("batch_id") @db.Uuid
+  jobId     String?        @map("job_id") @db.Uuid
+  phase     String
+  level     String         @default("INFO")
+  message   String
+  detail    Json?
+  createdAt DateTime       @default(now()) @map("created_at")
+  batch     PlacementBatch? @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  job       PlacementJob?   @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([batchId, createdAt])
+  @@index([jobId, createdAt])
+  @@map("placement_process_logs")
+}
+
+enum WorkforceAssignmentStatus {
+  ACTIVE
+  INACTIVE
+}
+
+/// Cross-org workforce registry — no PII, only MDM person reference.
+model WorkforceAssignment {
+  id                String                    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  globalPersonId    String                    @map("global_person_id") @db.Uuid
+  organizationId    String                    @map("organization_id") @db.Uuid
+  satelliteKey      String                    @map("satellite_key")
+  satelliteUserId   String?                   @map("satellite_user_id")
+  cpEmploymentId    String?                   @map("cp_employment_id") @db.Uuid
+  financeEmployeeId String?                   @map("finance_employee_id") @db.Uuid
+  role              String
+  status            WorkforceAssignmentStatus @default(ACTIVE)
+  createdAt         DateTime                  @default(now()) @map("created_at")
+  updatedAt         DateTime                  @updatedAt @map("updated_at")
+  organization      Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, satelliteKey, cpEmploymentId])
+  @@index([globalPersonId])
+  @@index([organizationId, status])
+  @@map("workforce_assignments")
+}
+
+enum WorkforceEmploymentStatus {
+  ACTIVE
+  TERMINATED
+}
+
+enum WorkforceAbsenceKind {
+  VACATION
+  SICK
+  UNPAID
+  SOCIAL_LEAVE
+  EDUCATIONAL_LEAVE
+  BUSINESS_TRIP
+  ADMINISTRATIVE
+}
+
+enum WorkforceAbsenceStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  CANCELLED
+  SUPERSEDED
+}
+
+enum WorkforceWorkRegime {
+  FIVE_DAY
+  SIX_DAY
+  MEDICAL
+  CUSTOM
+}
+
+enum WorkforceApprovalRequestKind {
+  FULL_DAY
+  HOURLY
+  ADVANCE
+  VACATION
+}
+
+enum WorkforceApprovalStepKind {
+  REQUESTER_MANAGER
+  ORG_UNIT_HEAD
+  POSITION_IN_UNIT
+  MANAGER_CHAIN
+  POSITION_HOLDER
+  MATRIX_MANAGER
+  GRADE_AT_LEAST
+}
+
+enum OrgUnitKind {
+  COMPANY
+  DIVISION
+  DEPARTMENT
+  TEAM
+}
+
+/// Which requester positions a route step applies to. Existing steps stay ALWAYS.
+enum WorkforceApprovalStepAudience {
+  ALWAYS
+  LEADERSHIP
+  ORDINARY
+}
+
+enum WorkforceApprovalOutcome {
+  APPROVED
+  REJECTED
+  CANCELLED
+  CORRECTION
+}
+
+enum WorkforceTimesheetEntryStatus {
+  DRAFT
+  APPROVED
+}
+
+enum WorkforceTimesheetStatus {
+  DRAFT
+  APPROVED
+}
+
+enum WorkforceTimesheetEntryType {
+  WORK
+  VACATION
+  SICK
+  OFF
+  BUSINESS_TRIP
+}
+
+
+enum WorkforceAttendanceDeviceStatus {
+  ACTIVE
+  REVOKED
+}
+
+enum WorkforceAttendanceDirection {
+  IN
+  OUT
+  BREAK_START
+  BREAK_END
+}
+
+enum WorkforceAttendancePunchStatus {
+  UNMAPPED
+  MAPPED
+  OPEN
+  PAIRED
+  REJECTED
+}
+
+/// Wave 9: geofence / window-window / multi-place review before DRAFT rebuild.
+enum WorkforceAttendanceReviewStatus {
+  CLEAR
+  SUSPICIOUS
+  ACCEPTED
+}
+
+enum WorkforceAttendanceReviewReason {
+  OUTSIDE_RADIUS
+  OUTSIDE_WINDOW
+  MULTI_PLACE
+}
+
+enum WorkforceAttendanceJournalAction {
+  ACCEPT
+  NOTE
+}
+
+enum WorkforcePlaceStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum WorkforceDayOverrideKind {
+  DAY_OFF
+  EXTRA
+  SWAP
+}
+
+enum WorkforceVacationPlanStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum WorkforcePersonnelOrderType {
+  HIRE
+  TRANSFER
+  TERMINATE
+  LEAVE_ANNUAL
+}
+
+enum WorkforcePersonnelOrderStatus {
+  DRAFT
+  ISSUED
+  CANCELLED
+}
+
+enum StaffScheduleRevisionStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+enum OrgUnitStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum OrgCommercialLinkMode {
+  SCOPE_ROOT
+  SUBTREE
+}
+
+enum RoleBindingSource {
+  TEMPLATE
+  MANUAL_GRANT
+  HIRE_DEFAULT
+}
+
+enum RoleBindingStatus {
+  ACTIVE
+  REVOKED
+}
+
+enum WorkforceProvisionState {
+  PENDING
+  APPLIED
+  FAILED
+}
+
+/// Anchor for HR org tree (usually parent STANDALONE commercial org).
+model WorkforceScope {
+  id                   String                  @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  anchorOrganizationId String                  @unique @map("anchor_organization_id") @db.Uuid
+  name                 String
+  createdAt            DateTime                @default(now()) @map("created_at")
+  updatedAt            DateTime                @updatedAt @map("updated_at")
+  orgUnits             OrgUnit[]
+  employments          WorkforceEmployment[]
+  commercialLinks      OrgUnitCommercialLink[]
+  seatAllocations      WorkforceSeatAllocation[]
+  vacationPlans        WorkforceVacationPlan[]
+  personnelOrders      WorkforcePersonnelOrder[]
+  staffScheduleRevisions StaffScheduleRevision[]
+  grades               WorkforceGrade[]
+  jobs                 WorkforceJob[]
+
+  @@map("workforce_scopes")
+}
+
+model WorkforceGrade {
+  id               String        @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  workforceScopeId String        @map("workforce_scope_id") @db.Uuid
+  code             String
+  name             String
+  level            Int
+  minSalary        Decimal?      @map("min_salary") @db.Decimal(19, 4)
+  maxSalary        Decimal?      @map("max_salary") @db.Decimal(19, 4)
+  status           OrgUnitStatus @default(ACTIVE)
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+  workforceScope   WorkforceScope @relation(fields: [workforceScopeId], references: [id], onDelete: Cascade)
+  jobs             WorkforceJob[]
+
+  @@unique([workforceScopeId, code])
+  @@index([workforceScopeId, status])
+  @@map("workforce_grades")
+}
+
+model WorkforceJob {
+  id               String        @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  workforceScopeId String        @map("workforce_scope_id") @db.Uuid
+  name             String
+  code             String?
+  jobFamily        String?       @map("job_family")
+  gradeId          String?       @map("grade_id") @db.Uuid
+  status           OrgUnitStatus @default(ACTIVE)
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+  workforceScope   WorkforceScope @relation(fields: [workforceScopeId], references: [id], onDelete: Cascade)
+  grade            WorkforceGrade? @relation(fields: [gradeId], references: [id], onDelete: Restrict)
+  positions        WorkforcePosition[]
+
+  @@unique([workforceScopeId, name])
+  @@index([workforceScopeId, status])
+  @@index([gradeId])
+  @@map("workforce_jobs")
+}
+
+model OrgUnit {
+  id                    String                  @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  workforceScopeId      String                  @map("workforce_scope_id") @db.Uuid
+  parentId              String?                 @map("parent_id") @db.Uuid
+  name                  String
+  code                  String?
+  unitKind              OrgUnitKind             @default(DEPARTMENT) @map("unit_kind")
+  status                OrgUnitStatus           @default(ACTIVE)
+  sortOrder             Int                     @default(0) @map("sort_order")
+  managerEmploymentId   String?                 @map("manager_employment_id") @db.Uuid
+  managerUserId         String?                 @map("manager_user_id") @db.Uuid
+  createdAt             DateTime                @default(now()) @map("created_at")
+  updatedAt             DateTime                @updatedAt @map("updated_at")
+  workforceScope        WorkforceScope          @relation(fields: [workforceScopeId], references: [id], onDelete: Cascade)
+  parent                OrgUnit?                @relation("OrgUnitTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children              OrgUnit[]               @relation("OrgUnitTree")
+  managerEmployment     WorkforceEmployment?    @relation("OrgUnitManager", fields: [managerEmploymentId], references: [id], onDelete: SetNull)
+  positions             WorkforcePosition[]
+  employments           WorkforceEmployment[]   @relation("EmploymentOrgUnit")
+  commercialLinks       OrgUnitCommercialLink[]
+  vacationPlans         WorkforceVacationPlan[]
+  responsiblePlaces     WorkforcePlace[]
+  approvalSteps         WorkforceApprovalStep[]
+
+  @@unique([workforceScopeId, parentId, name])
+  @@index([workforceScopeId, parentId])
+  @@map("org_units")
+}
+
+model OrgUnitCommercialLink {
+  id               String                @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId   String                @unique @map("organization_id") @db.Uuid
+  workforceScopeId String                @map("workforce_scope_id") @db.Uuid
+  orgUnitId        String?               @map("org_unit_id") @db.Uuid
+  linkMode         OrgCommercialLinkMode @default(SCOPE_ROOT) @map("link_mode")
+  createdAt        DateTime              @default(now()) @map("created_at")
+  updatedAt        DateTime              @updatedAt @map("updated_at")
+  organization     Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  workforceScope   WorkforceScope        @relation(fields: [workforceScopeId], references: [id], onDelete: Cascade)
+  orgUnit          OrgUnit?              @relation(fields: [orgUnitId], references: [id], onDelete: SetNull)
+
+  @@map("org_unit_commercial_links")
+}
+
+model WorkforcePosition {
+  id          String                @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  orgUnitId   String                @map("org_unit_id") @db.Uuid
+  name        String
+  code        String?
+  totalSlots  Int                   @default(1) @map("total_slots")
+  leadership  Boolean               @default(false)
+  tariffAzn   Decimal?              @map("tariff_azn") @db.Decimal(19, 4)
+  defaultWorkRegime WorkforceWorkRegime? @map("default_work_regime")
+  weeklyHours Decimal?              @map("weekly_hours") @db.Decimal(6, 2)
+  jobId       String?               @map("job_id") @db.Uuid
+  parentPositionId String?          @map("parent_position_id") @db.Uuid
+  status      OrgUnitStatus         @default(ACTIVE)
+  createdAt   DateTime              @default(now()) @map("created_at")
+  updatedAt   DateTime              @updatedAt @map("updated_at")
+  orgUnit     OrgUnit               @relation(fields: [orgUnitId], references: [id], onDelete: Cascade)
+  job         WorkforceJob?         @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  parentPosition WorkforcePosition? @relation("PositionTree", fields: [parentPositionId], references: [id], onDelete: Restrict)
+  childPositions WorkforcePosition[] @relation("PositionTree")
+  employments WorkforceEmployment[]
+  roleTemplates SatelliteRoleTemplate[]
+  approvalSteps WorkforceApprovalStep[]
+
+  @@unique([orgUnitId, name])
+  @@index([jobId])
+  @@index([parentPositionId])
+  @@map("workforce_positions")
+}
+
+model SatelliteRoleTemplate {
+  id               String            @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  workforceScopeId String            @map("workforce_scope_id") @db.Uuid
+  positionId       String            @map("position_id") @db.Uuid
+  satelliteKey     String            @map("satellite_key")
+  satelliteRole    String            @map("satellite_role")
+  isDefault        Boolean           @default(true) @map("is_default")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+  position         WorkforcePosition @relation(fields: [positionId], references: [id], onDelete: Cascade)
+
+  @@unique([positionId, satelliteKey, satelliteRole])
+  @@index([workforceScopeId, satelliteKey])
+  @@map("satellite_role_templates")
+}
+
+/// Role codes owned by a satellite. The workforce matrix picks from this list.
+model SatelliteRoleCatalog {
+  id             String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  satelliteKey   String   @map("satellite_key")
+  code           String
+  name           String
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, satelliteKey, code])
+  @@index([organizationId, satelliteKey, active])
+  @@map("satellite_role_catalog")
+}
+
+model WorkforceRoleBinding {
+  id                 String                   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  employmentId       String                   @map("employment_id") @db.Uuid
+  satelliteKey       String                   @map("satellite_key")
+  satelliteRole      String                   @map("satellite_role")
+  source             RoleBindingSource
+  manualGrantId      String?                  @map("manual_grant_id") @db.Uuid
+  status             RoleBindingStatus        @default(ACTIVE)
+  satelliteUserId    String?                  @map("satellite_user_id")
+  provisionState     WorkforceProvisionState  @default(PENDING) @map("provision_state")
+  lastProvisionError String?                  @map("last_provision_error")
+  lastProvisionAt    DateTime?                @map("last_provision_at")
+  createdAt          DateTime                 @default(now()) @map("created_at")
+  updatedAt          DateTime                 @updatedAt @map("updated_at")
+  employment         WorkforceEmployment      @relation(fields: [employmentId], references: [id], onDelete: Cascade)
+  manualGrant        WorkforceManualGrant?    @relation(fields: [manualGrantId], references: [id], onDelete: SetNull)
+
+  @@unique([employmentId, satelliteKey, satelliteRole])
+  @@index([employmentId, status])
+  @@index([provisionState, status])
+  @@map("workforce_role_bindings")
+}
+
+/// At most one active row (revokedAt null) per employment + satellite + role.
+/// Partial unique index workforce_manual_grants_one_active lives in SQL, same as the staff-login index.
+model WorkforceManualGrant {
+  id              String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  employmentId    String    @map("employment_id") @db.Uuid
+  satelliteKey    String    @map("satellite_key")
+  satelliteRole   String    @map("satellite_role")
+  reason          String
+  grantedByUserId String    @map("granted_by_user_id") @db.Uuid
+  expiresAt       DateTime? @map("expires_at")
+  revokedAt       DateTime? @map("revoked_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  employment      WorkforceEmployment @relation(fields: [employmentId], references: [id], onDelete: Cascade)
+  roleBindings    WorkforceRoleBinding[]
+
+  @@map("workforce_manual_grants")
+}
+
+model WorkforceSeatAllocation {
+  id               String            @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  workforceScopeId String            @map("workforce_scope_id") @db.Uuid
+  globalPersonId   String            @map("global_person_id") @db.Uuid
+  employmentId     String            @unique @map("employment_id") @db.Uuid
+  status           RoleBindingStatus @default(ACTIVE)
+  createdAt        DateTime          @default(now()) @map("created_at")
+  workforceScope   WorkforceScope    @relation(fields: [workforceScopeId], references: [id], onDelete: Cascade)
+  employment       WorkforceEmployment @relation(fields: [employmentId], references: [id], onDelete: Cascade)
+
+  @@unique([workforceScopeId, globalPersonId])
+  @@map("workforce_seat_allocations")
+}
+
+/// CP workforce employment — no PII; person via MDM globalPersonId.
+model WorkforceEmployment {
+  id                         String                    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId             String                    @map("organization_id") @db.Uuid
+  workforceScopeId           String                    @map("workforce_scope_id") @db.Uuid
+  orgUnitId                  String                    @map("org_unit_id") @db.Uuid
+  positionId                 String                    @map("position_id") @db.Uuid
+  globalPersonId             String                    @map("global_person_id") @db.Uuid
+  status                     WorkforceEmploymentStatus @default(ACTIVE)
+  hireDate                   DateTime                  @map("hire_date") @db.Date
+  /// Empty = open-ended contract.
+  contractEndDate            DateTime?                 @map("contract_end_date") @db.Date
+  workRegime                 WorkforceWorkRegime?      @map("work_regime")
+  financeEmployeeId          String?                   @map("finance_employee_id") @db.Uuid
+  commercialOrganizationId   String?                   @map("commercial_organization_id") @db.Uuid
+  platformUserId             String?                   @map("platform_user_id") @db.Uuid
+  /// Local satellite login override; default emp-{employmentId hex prefix} when null at provision.
+  satelliteStaffLogin        String?                   @map("satellite_staff_login") @db.VarChar(64)
+  /// Legacy plaintext PIN (pre-hash era). Cleared after backfill; do not write new values.
+  satelliteStaffPin          String?                   @map("satellite_staff_pin") @db.VarChar(32)
+  /// scrypt staff PIN hash (`saltHex:hashHex` from satellite-kit). Prefer this over plaintext.
+  satelliteStaffPinHash      String?                   @map("satellite_staff_pin_hash") @db.VarChar(255)
+  /// Solid-line manager override; empty → OrgUnit manager walk (job-architecture ADR).
+  managerEmploymentId        String?                   @map("manager_employment_id") @db.Uuid
+  /// Dotted-line / matrix manager.
+  matrixManagerEmploymentId  String?                   @map("matrix_manager_employment_id") @db.Uuid
+  createdAt                  DateTime                  @default(now()) @map("created_at")
+  updatedAt                  DateTime                  @updatedAt @map("updated_at")
+  organization               Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  workforceScope             WorkforceScope            @relation(fields: [workforceScopeId], references: [id], onDelete: Cascade)
+  orgUnit                    OrgUnit                   @relation("EmploymentOrgUnit", fields: [orgUnitId], references: [id], onDelete: Restrict)
+  position                   WorkforcePosition         @relation(fields: [positionId], references: [id], onDelete: Restrict)
+  managerEmployment          WorkforceEmployment?      @relation("EmploymentSolidManager", fields: [managerEmploymentId], references: [id], onDelete: SetNull)
+  directReports              WorkforceEmployment[]     @relation("EmploymentSolidManager")
+  matrixManagerEmployment    WorkforceEmployment?      @relation("EmploymentMatrixManager", fields: [matrixManagerEmploymentId], references: [id], onDelete: SetNull)
+  matrixReports              WorkforceEmployment[]     @relation("EmploymentMatrixManager")
+  absences                   WorkforceAbsence[]
+  managedOrgUnits            OrgUnit[]                 @relation("OrgUnitManager")
+  roleBindings               WorkforceRoleBinding[]
+  manualGrants               WorkforceManualGrant[]
+  seatAllocation             WorkforceSeatAllocation?
+  timesheetEntries           WorkforceTimesheetEntry[]
+  vacationPlanLines          WorkforceVacationPlanLine[]
+  personnelOrders            WorkforcePersonnelOrder[]
+  brigadeMemberships         WorkforceBrigadeMember[]
+  shiftAssignments           WorkforceShiftAssignment[]
+  dayOverrides               WorkforceDayOverride[]
+  attendanceIdentities       WorkforceAttendanceIdentity[]
+  attendancePunches          WorkforceAttendancePunch[]
+  hourlyLeaveRequests        WorkforceHourlyLeaveRequest[]
+  advanceRequests            WorkforceAdvanceRequest[]
+  announcementReads          WorkforceAnnouncementRead[]
+  fitnessRecords             WorkforceFitnessRecord[]
+
+  @@index([organizationId, status])
+  @@index([workforceScopeId, orgUnitId])
+  @@index([globalPersonId])
+  @@index([platformUserId])
+  @@index([managerEmploymentId])
+  @@index([matrixManagerEmploymentId])
+  @@map("workforce_employments")
+}
+
+/// CP absence workflow (master); Finance holds payroll mirror.
+model WorkforceAbsence {
+  id                String                 @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId    String                 @map("organization_id") @db.Uuid
+  employmentId      String                 @map("employment_id") @db.Uuid
+  kind              WorkforceAbsenceKind
+  startDate         DateTime               @map("start_date") @db.Date
+  endDate           DateTime               @map("end_date") @db.Date
+  note              String                 @default("")
+  status            WorkforceAbsenceStatus   @default(DRAFT)
+  submittedAt       DateTime?              @map("submitted_at") @db.Timestamptz(6)
+  approvedAt        DateTime?              @map("approved_at") @db.Timestamptz(6)
+  rejectedAt        DateTime?              @map("rejected_at") @db.Timestamptz(6)
+  cancelledAt       DateTime?              @map("cancelled_at") @db.Timestamptz(6)
+  submittedByUserId String?                @map("submitted_by_user_id") @db.Uuid
+  approvedByUserId  String?                @map("approved_by_user_id") @db.Uuid
+  rejectedByUserId  String?                @map("rejected_by_user_id") @db.Uuid
+  cancelledByUserId String?                @map("cancelled_by_user_id") @db.Uuid
+  rejectionReason   String?                @map("rejection_reason")
+  /// Origin: manual (default) or import (migration wizard). Not a lifecycle status.
+  source            String                 @default("manual") @db.VarChar(16)
+  sourceRef         String?                @map("source_ref") @db.VarChar(191)
+  /// 0-based index into the org-structure approval route. Unused when no route is configured.
+  currentStepOrder  Int                    @default(0) @map("current_step_order")
+  /// Approved row this request corrects. The original stays until this one is approved.
+  correctionOfId    String?                @map("correction_of_id") @db.Uuid
+  cancelReason      String?                @map("cancel_reason")
+  createdAt         DateTime               @default(now()) @map("created_at")
+  updatedAt         DateTime               @updatedAt @map("updated_at")
+  employment        WorkforceEmployment    @relation(fields: [employmentId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, employmentId, startDate])
+  @@index([organizationId, status])
+  @@index([organizationId, source, sourceRef])
+  @@map("workforce_absences")
+}
+
+/// Month header for CP attendance grid (SoR). Finance mirrors approved rows when hr_full.
+model WorkforceTimesheet {
+  id             String                   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String                   @map("organization_id") @db.Uuid
+  year           Int
+  month          Int
+  status         WorkforceTimesheetStatus @default(DRAFT)
+  createdAt      DateTime                 @default(now()) @map("created_at")
+  updatedAt      DateTime                 @updatedAt @map("updated_at")
+  organization   Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  entries        WorkforceTimesheetEntry[]
+
+  @@unique([organizationId, year, month])
+  @@index([organizationId, status])
+  @@map("workforce_timesheets")
+}
+
+model WorkforceTimesheetEntry {
+  id                String                         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId    String                         @map("organization_id") @db.Uuid
+  timesheetId       String                         @map("timesheet_id") @db.Uuid
+  employmentId      String                         @map("employment_id") @db.Uuid
+  workDate          DateTime                       @map("work_date") @db.Date
+  /// Planned-window presence hours (2 dp). Overtime is not included (wave 10+).
+  hours             Decimal                        @default(8) @db.Decimal(10, 2)
+  type              WorkforceTimesheetEntryType    @default(WORK)
+  lockedFromAbsence Boolean                        @default(false) @map("locked_from_absence")
+  source            String                         @default("ops_grid")
+  sourceRef         String?                        @map("source_ref")
+  status            WorkforceTimesheetEntryStatus  @default(DRAFT)
+  /// Wave 10 minute buckets (null until faceid rebuild classifies the day).
+  normalMinutes       Int? @map("normal_minutes")
+  shortfallMinutes    Int? @map("shortfall_minutes")
+  overtimeMinutes     Int? @map("overtime_minutes")
+  nightMinutes        Int? @map("night_minutes")
+  restDayMinutes      Int? @map("rest_day_minutes")
+  holidayMinutes      Int? @map("holiday_minutes")
+  hourlyLeaveMinutes  Int? @map("hourly_leave_minutes")
+  /// Wave 12: when true, hourlyLeaveMinutes are paid and must not feed UNPAID_TIME.
+  hourlyLeavePaid     Boolean @default(false) @map("hourly_leave_paid")
+  breakMinutes        Int? @map("break_minutes")
+  createdAt         DateTime                       @default(now()) @map("created_at")
+  updatedAt         DateTime                       @updatedAt @map("updated_at")
+  timesheet         WorkforceTimesheet             @relation(fields: [timesheetId], references: [id], onDelete: Cascade)
+  employment        WorkforceEmployment            @relation(fields: [employmentId], references: [id], onDelete: Cascade)
+
+  @@unique([timesheetId, employmentId, workDate])
+  @@index([organizationId, employmentId, workDate])
+  @@index([organizationId, status])
+  @@map("workforce_timesheet_entries")
+}
+
+/// Client site / post for labor roster (≠ OrgUnit). Optional home org-unit for responsibility only.
+model WorkforcePlace {
+  id                   String               @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId       String               @map("organization_id") @db.Uuid
+  code                 String               @db.VarChar(64)
+  name                 String               @db.VarChar(255)
+  status               WorkforcePlaceStatus @default(ACTIVE)
+  responsibleOrgUnitId String?              @map("responsible_org_unit_id") @db.Uuid
+  /// Wave 9 geofence center (WGS84). Null + null radius = geofence off.
+  latitude             Decimal?             @db.Decimal(10, 7)
+  longitude            Decimal?             @db.Decimal(10, 7)
+  /// Meters; null = geofence off even when lat/lng set.
+  radiusMeters         Int?                 @map("radius_meters")
+  /// Outside radius still waits for HR accept; flag only labels the card.
+  allowOutside         Boolean              @default(false) @map("allow_outside")
+  /// Minutes of grace around shift start/end for OUTSIDE_WINDOW.
+  graceMinutes         Int                  @default(0) @map("grace_minutes")
+  createdAt            DateTime             @default(now()) @map("created_at")
+  updatedAt            DateTime             @updatedAt @map("updated_at")
+  organization         Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  responsibleOrgUnit   OrgUnit?             @relation(fields: [responsibleOrgUnitId], references: [id], onDelete: SetNull)
+  assignments          WorkforceShiftAssignment[]
+  dayOverrides         WorkforceDayOverride[]
+  attendanceDevices    WorkforceAttendanceDevice[]
+  attendancePunches    WorkforceAttendancePunch[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId, status])
+  @@map("workforce_places")
+}
+
+/// Wave 6: tablet / FaceID device bound to one org + usually one Place. Auth via att_ token (hash stored).
+model WorkforceAttendanceDevice {
+  id             String                          @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String                          @map("organization_id") @db.Uuid
+  placeId        String                          @map("place_id") @db.Uuid
+  name           String                          @db.VarChar(128)
+  code           String?                         @db.VarChar(64)
+  tokenHash      String                          @map("token_hash") @db.VarChar(128)
+  /// Optional HMAC secret hash for body signature (sha256 hex of secret).
+  hmacSecretHash String?                         @map("hmac_secret_hash") @db.VarChar(128)
+  status         WorkforceAttendanceDeviceStatus @default(ACTIVE)
+  lastSeenAt     DateTime?                       @map("last_seen_at") @db.Timestamptz(6)
+  createdAt      DateTime                        @default(now()) @map("created_at")
+  updatedAt      DateTime                        @updatedAt @map("updated_at")
+  organization   Organization                    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  place          WorkforcePlace                  @relation(fields: [placeId], references: [id], onDelete: Restrict)
+  punches        WorkforceAttendancePunch[]
+
+  @@unique([organizationId, tokenHash])
+  @@index([organizationId, status])
+  @@index([placeId])
+  @@map("workforce_attendance_devices")
+}
+
+/// Wave 6: device personRef → employment within one org (two VÖEN = two mappings).
+model WorkforceAttendanceIdentity {
+  id             String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String              @map("organization_id") @db.Uuid
+  personRef      String              @map("person_ref") @db.VarChar(128)
+  employmentId   String              @map("employment_id") @db.Uuid
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employment     WorkforceEmployment @relation(fields: [employmentId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, personRef])
+  @@index([organizationId, employmentId])
+  @@map("workforce_attendance_identities")
+}
+
+/// Wave 6: immutable raw punch. No biometric templates. Wave 9: review gate before rebuild.
+model WorkforceAttendancePunch {
+  id               String                          @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId   String                          @map("organization_id") @db.Uuid
+  deviceId         String                          @map("device_id") @db.Uuid
+  placeId          String                          @map("place_id") @db.Uuid
+  employmentId     String?                         @map("employment_id") @db.Uuid
+  personRef        String                          @map("person_ref") @db.VarChar(128)
+  direction        WorkforceAttendanceDirection
+  occurredAt       DateTime                        @map("occurred_at") @db.Timestamptz(6)
+  externalId       String?                         @map("external_id") @db.VarChar(128)
+  status           WorkforceAttendancePunchStatus  @default(UNMAPPED)
+  placeMismatch    Boolean                         @default(false) @map("place_mismatch")
+  reviewStatus     WorkforceAttendanceReviewStatus @default(CLEAR) @map("review_status")
+  /// Closed set of WorkforceAttendanceReviewReason codes (empty when CLEAR).
+  reviewReasons    String[]                        @default([]) @map("review_reasons")
+  /// Optional GPS at punch time (phone); never background track.
+  latitude         Decimal?                        @db.Decimal(10, 7)
+  longitude        Decimal?                        @db.Decimal(10, 7)
+  pairId           String?                         @map("pair_id") @db.Uuid
+  hoursAttributed  Decimal?                        @map("hours_attributed") @db.Decimal(10, 2)
+  workDate         DateTime?                       @map("work_date") @db.Date
+  createdAt        DateTime                        @default(now()) @map("created_at")
+  organization     Organization                    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  device           WorkforceAttendanceDevice       @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  place            WorkforcePlace                  @relation(fields: [placeId], references: [id], onDelete: Restrict)
+  employment       WorkforceEmployment?            @relation(fields: [employmentId], references: [id], onDelete: SetNull)
+  journal          WorkforceAttendancePunchJournal[]
+
+  @@unique([deviceId, externalId])
+  @@index([organizationId, occurredAt])
+  @@index([organizationId, status])
+  @@index([organizationId, reviewStatus])
+  @@index([organizationId, employmentId, occurredAt])
+  @@index([pairId])
+  @@map("workforce_attendance_punches")
+}
+
+/// Wave 9: correction / accept journal beside immutable punch (no mutate of raw occurredAt).
+model WorkforceAttendancePunchJournal {
+  id             String                           @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String                           @map("organization_id") @db.Uuid
+  punchId        String                           @map("punch_id") @db.Uuid
+  actorUserId    String                           @map("actor_user_id") @db.Uuid
+  action         WorkforceAttendanceJournalAction
+  reason         String                           @db.VarChar(512)
+  beforeJson     Json?                            @map("before_json")
+  afterJson      Json?                            @map("after_json")
+  createdAt      DateTime                         @default(now()) @map("created_at")
+  organization   Organization                     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  punch          WorkforceAttendancePunch         @relation(fields: [punchId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, punchId, createdAt])
+  @@map("workforce_attendance_punch_journals")
+}
+
+enum WorkforceSelfRequestStatus {
+  SUBMITTED
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum WorkforceFitnessKind {
+  HEALTH
+  NARCOLOGY
+  CRIMINAL_RECORD
+}
+
+/// Wave 12: employee hourly leave inside one shift (not a full-day absence).
+model WorkforceHourlyLeaveRequest {
+  id                String                      @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId    String                      @map("organization_id") @db.Uuid
+  employmentId      String                      @map("employment_id") @db.Uuid
+  workDate          DateTime                    @map("work_date") @db.Date
+  startMinute       Int                         @map("start_minute")
+  endMinute         Int                         @map("end_minute")
+  paid              Boolean                     @default(false)
+  note              String                      @default("")
+  status            WorkforceSelfRequestStatus  @default(SUBMITTED)
+  submittedAt       DateTime                    @default(now()) @map("submitted_at") @db.Timestamptz(6)
+  submittedByUserId String                      @map("submitted_by_user_id") @db.Uuid
+  decidedAt         DateTime?                   @map("decided_at") @db.Timestamptz(6)
+  decidedByUserId   String?                     @map("decided_by_user_id") @db.Uuid
+  rejectionReason   String?                     @map("rejection_reason")
+  currentStepOrder  Int                         @default(0) @map("current_step_order")
+  createdAt         DateTime                    @default(now()) @map("created_at")
+  updatedAt         DateTime                    @updatedAt @map("updated_at")
+  organization      Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employment        WorkforceEmployment         @relation(fields: [employmentId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status])
+  @@index([organizationId, employmentId, workDate])
+  @@map("workforce_hourly_leave_requests")
+}
+
+/// Wave 12: advance request — CP approval only; Finance ADVANCE line when hr_full (no cash).
+model WorkforceAdvanceRequest {
+  id                String                      @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId    String                      @map("organization_id") @db.Uuid
+  employmentId      String                      @map("employment_id") @db.Uuid
+  amountAzn         Decimal                     @map("amount_azn") @db.Decimal(19, 4)
+  note              String                      @default("")
+  status            WorkforceSelfRequestStatus  @default(SUBMITTED)
+  submittedAt       DateTime                    @default(now()) @map("submitted_at") @db.Timestamptz(6)
+  submittedByUserId String                      @map("submitted_by_user_id") @db.Uuid
+  decidedAt         DateTime?                   @map("decided_at") @db.Timestamptz(6)
+  decidedByUserId   String?                     @map("decided_by_user_id") @db.Uuid
+  rejectionReason   String?                     @map("rejection_reason")
+  currentStepOrder  Int                         @default(0) @map("current_step_order")
+  financeQueuedAt   DateTime?                   @map("finance_queued_at") @db.Timestamptz(6)
+  exceedsLimit      Boolean                     @default(false) @map("exceeds_limit")
+  plannedPayDate    DateTime?                   @map("planned_pay_date") @db.Date
+  createdAt         DateTime                    @default(now()) @map("created_at")
+  updatedAt         DateTime                    @updatedAt @map("updated_at")
+  organization      Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employment        WorkforceEmployment         @relation(fields: [employmentId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status])
+  @@index([organizationId, employmentId])
+  @@map("workforce_advance_requests")
+}
+
+/// Wave 12: org announcement (not a messenger).
+model WorkforceAnnouncement {
+  id               String                      @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId   String                      @map("organization_id") @db.Uuid
+  body             String                      @db.Text
+  publishedByUserId String                     @map("published_by_user_id") @db.Uuid
+  publishedAt      DateTime                    @default(now()) @map("published_at") @db.Timestamptz(6)
+  createdAt        DateTime                    @default(now()) @map("created_at")
+  organization     Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  reads            WorkforceAnnouncementRead[]
+
+  @@index([organizationId, publishedAt])
+  @@map("workforce_announcements")
+}
+
+model WorkforceAnnouncementRead {
+  id             String                @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String                @map("organization_id") @db.Uuid
+  announcementId String                @map("announcement_id") @db.Uuid
+  employmentId   String                @map("employment_id") @db.Uuid
+  readAt         DateTime              @default(now()) @map("read_at") @db.Timestamptz(6)
+  announcement   WorkforceAnnouncement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  employment     WorkforceEmployment   @relation(fields: [employmentId], references: [id], onDelete: Cascade)
+
+  @@unique([announcementId, employmentId])
+  @@index([organizationId, employmentId])
+  @@map("workforce_announcement_reads")
+}
+
+/// Wave 13: employment-scoped fitness file (health / narcology / criminal-record). Not on MDM.
+model WorkforceFitnessRecord {
+  id               String               @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId   String               @map("organization_id") @db.Uuid
+  employmentId     String               @map("employment_id") @db.Uuid
+  kind             WorkforceFitnessKind
+  issuedOn         DateTime             @map("issued_on") @db.Date
+  /// Required for HEALTH and NARCOLOGY. Unused for CRIMINAL_RECORD (org freshness days).
+  validUntil       DateTime?            @map("valid_until") @db.Date
+  storageKey       String               @map("storage_key") @db.VarChar(512)
+  contentType      String               @map("content_type") @db.VarChar(128)
+  byteSize         Int                  @map("byte_size")
+  originalName     String               @map("original_name") @db.VarChar(255)
+  attachedByUserId String               @map("attached_by_user_id") @db.Uuid
+  attachedAt       DateTime             @default(now()) @map("attached_at") @db.Timestamptz(6)
+  createdAt        DateTime             @default(now()) @map("created_at")
+  updatedAt        DateTime             @updatedAt @map("updated_at")
+  organization     Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employment       WorkforceEmployment  @relation(fields: [employmentId], references: [id], onDelete: Cascade)
+
+  @@unique([employmentId, kind])
+  @@index([organizationId, employmentId])
+  @@map("workforce_fitness_records")
+}
+
+/// Named shift window in Asia/Baku local minutes (start/end may cross midnight).
+model WorkforceShiftType {
+  id             String       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  code           String       @db.VarChar(32)
+  name           String       @db.VarChar(128)
+  /// Minutes from local midnight [0, 1440).
+  startMinute    Int          @map("start_minute")
+  endMinute      Int          @map("end_minute")
+  breakMinutes   Int          @default(0) @map("break_minutes")
+  isNight        Boolean      @default(false) @map("is_night")
+  defaultHours   Decimal      @default(8) @map("default_hours") @db.Decimal(10, 2)
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  cycleSlots     WorkforceShiftCycleSlot[]
+  dayOverrides   WorkforceDayOverride[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+  @@map("workforce_shift_types")
+}
+
+/// Repeating tape of SHIFT or OFF slots (e.g. 5/2, 2/2). Offset from cycleAnchor (Asia/Baku date).
+model WorkforceShiftCycle {
+  id             String       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  code           String       @db.VarChar(32)
+  name           String       @db.VarChar(128)
+  /// Anchor date for day-0 of the tape (calendar Asia/Baku).
+  cycleAnchor    DateTime     @map("cycle_anchor") @db.Date
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  slots          WorkforceShiftCycleSlot[]
+  assignments    WorkforceShiftAssignment[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+  @@map("workforce_shift_cycles")
+}
+
+model WorkforceShiftCycleSlot {
+  id             String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String              @map("organization_id") @db.Uuid
+  cycleId        String              @map("cycle_id") @db.Uuid
+  /// 0-based position in the repeating tape.
+  slotIndex      Int                 @map("slot_index")
+  /// OFF when shiftTypeId is null.
+  shiftTypeId    String?             @map("shift_type_id") @db.Uuid
+  cycle          WorkforceShiftCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  shiftType      WorkforceShiftType? @relation(fields: [shiftTypeId], references: [id], onDelete: Restrict)
+
+  @@unique([cycleId, slotIndex])
+  @@index([organizationId, cycleId])
+  @@map("workforce_shift_cycle_slots")
+}
+
+model WorkforceBrigade {
+  id             String                     @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String                     @map("organization_id") @db.Uuid
+  code           String                     @db.VarChar(64)
+  name           String                     @db.VarChar(255)
+  createdAt      DateTime                   @default(now()) @map("created_at")
+  updatedAt      DateTime                   @updatedAt @map("updated_at")
+  organization   Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  members        WorkforceBrigadeMember[]   @relation("BrigadeCurrentMembers")
+  memberExits    WorkforceBrigadeMember[]   @relation("BrigadeMemberLeftTo")
+  assignments    WorkforceShiftAssignment[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+  @@map("workforce_brigades")
+}
+
+/// Dated crew membership (ADR cp-workforce-brigade-membership). Open = effectiveTo null.
+model WorkforceBrigadeMember {
+  id              String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId  String              @map("organization_id") @db.Uuid
+  brigadeId       String              @map("brigade_id") @db.Uuid
+  employmentId    String              @map("employment_id") @db.Uuid
+  effectiveFrom   DateTime            @map("effective_from") @db.Date
+  effectiveTo     DateTime?           @map("effective_to") @db.Date
+  leftToBrigadeId String?             @map("left_to_brigade_id") @db.Uuid
+  createdAt       DateTime            @default(now()) @map("created_at")
+  brigade         WorkforceBrigade    @relation("BrigadeCurrentMembers", fields: [brigadeId], references: [id], onDelete: Cascade)
+  leftToBrigade   WorkforceBrigade?   @relation("BrigadeMemberLeftTo", fields: [leftToBrigadeId], references: [id], onDelete: SetNull)
+  employment      WorkforceEmployment @relation(fields: [employmentId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, employmentId, effectiveFrom])
+  @@index([organizationId, brigadeId, effectiveFrom])
+  @@map("workforce_brigade_members")
+}
+
+/// Dated roster assignment: employment XOR brigade → place + cycle.
+model WorkforceShiftAssignment {
+  id             String             @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String             @map("organization_id") @db.Uuid
+  placeId        String             @map("place_id") @db.Uuid
+  cycleId        String             @map("cycle_id") @db.Uuid
+  employmentId   String?            @map("employment_id") @db.Uuid
+  brigadeId      String?            @map("brigade_id") @db.Uuid
+  effectiveFrom  DateTime           @map("effective_from") @db.Date
+  effectiveTo    DateTime?          @map("effective_to") @db.Date
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  place          WorkforcePlace     @relation(fields: [placeId], references: [id], onDelete: Restrict)
+  cycle          WorkforceShiftCycle @relation(fields: [cycleId], references: [id], onDelete: Restrict)
+  employment     WorkforceEmployment? @relation(fields: [employmentId], references: [id], onDelete: Cascade)
+  brigade        WorkforceBrigade?  @relation(fields: [brigadeId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, placeId, effectiveFrom])
+  @@index([organizationId, employmentId, effectiveFrom])
+  @@index([organizationId, brigadeId, effectiveFrom])
+  @@map("workforce_shift_assignments")
+}
+
+/// Per-person day exception; wins over cycle; loses to lockedFromAbsence.
+model WorkforceDayOverride {
+  id             String                   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String                   @map("organization_id") @db.Uuid
+  employmentId   String                   @map("employment_id") @db.Uuid
+  workDate       DateTime                 @map("work_date") @db.Date
+  kind           WorkforceDayOverrideKind
+  placeId        String?                  @map("place_id") @db.Uuid
+  shiftTypeId    String?                  @map("shift_type_id") @db.Uuid
+  note           String?                  @db.VarChar(500)
+  createdAt      DateTime                 @default(now()) @map("created_at")
+  updatedAt      DateTime                 @updatedAt @map("updated_at")
+  organization   Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employment     WorkforceEmployment      @relation(fields: [employmentId], references: [id], onDelete: Cascade)
+  place          WorkforcePlace?          @relation(fields: [placeId], references: [id], onDelete: SetNull)
+  shiftType      WorkforceShiftType?      @relation(fields: [shiftTypeId], references: [id], onDelete: SetNull)
+
+  @@unique([employmentId, workDate])
+  @@index([organizationId, workDate])
+  @@map("workforce_day_overrides")
+}
+
+/// Department (or scope) annual vacation plan — master in CP; Finance mirror is HEADLESS (event only).
+model WorkforceVacationPlan {
+  id                String                       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  workforceScopeId  String                       @map("workforce_scope_id") @db.Uuid
+  year              Int
+  orgUnitId         String?                      @map("org_unit_id") @db.Uuid
+  status            WorkforceVacationPlanStatus  @default(DRAFT)
+  submittedByUserId String?                      @map("submitted_by_user_id") @db.Uuid
+  approvedByUserId  String?                      @map("approved_by_user_id") @db.Uuid
+  submittedAt       DateTime?                    @map("submitted_at") @db.Timestamptz(6)
+  approvedAt        DateTime?                    @map("approved_at") @db.Timestamptz(6)
+  rejectedAt        DateTime?                    @map("rejected_at") @db.Timestamptz(6)
+  rejectionReason   String?                      @map("rejection_reason")
+  currentStepOrder  Int                          @default(0) @map("current_step_order")
+  cancelledAt       DateTime?                    @map("cancelled_at") @db.Timestamptz(6)
+  cancelledByUserId String?                      @map("cancelled_by_user_id") @db.Uuid
+  cancelReason      String?                      @map("cancel_reason")
+  createdAt         DateTime                     @default(now()) @map("created_at")
+  updatedAt         DateTime                     @updatedAt @map("updated_at")
+  workforceScope    WorkforceScope               @relation(fields: [workforceScopeId], references: [id], onDelete: Cascade)
+  orgUnit           OrgUnit?                     @relation(fields: [orgUnitId], references: [id], onDelete: SetNull)
+  lines             WorkforceVacationPlanLine[]
+  revisions         WorkforceVacationPlanRevision[]
+
+  @@unique([workforceScopeId, year, orgUnitId])
+  @@index([workforceScopeId, year, status])
+  @@map("workforce_vacation_plans")
+}
+
+model WorkforceVacationPlanLine {
+  id           String                @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  planId       String                @map("plan_id") @db.Uuid
+  employmentId String                @map("employment_id") @db.Uuid
+  startDate    DateTime              @map("start_date") @db.Date
+  endDate      DateTime              @map("end_date") @db.Date
+  days         Int
+  createdAt    DateTime              @default(now()) @map("created_at")
+  updatedAt    DateTime              @updatedAt @map("updated_at")
+  plan         WorkforceVacationPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  employment   WorkforceEmployment   @relation(fields: [employmentId], references: [id], onDelete: Cascade)
+
+  @@index([planId])
+  @@index([employmentId])
+  @@map("workforce_vacation_plan_lines")
+}
+
+/// Org- or holding-default HTML template for printable personnel orders (az/ru).
+model WorkforcePersonnelOrderTemplate {
+  id             String                       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  /// Org override; null when holding-default.
+  organizationId String?                      @map("organization_id") @db.Uuid
+  /// Holding default; null when org-scoped.
+  holdingId      String?                      @map("holding_id") @db.Uuid
+  type           WorkforcePersonnelOrderType
+  locale         String                       @db.VarChar(8)
+  name           String
+  bodyHtml       String                       @map("body_html") @db.Text
+  /// Declared placeholder paths for UI help (e.g. person.fullName).
+  placeholders   Json                         @default("[]") @map("placeholders")
+  createdAt      DateTime                     @default(now()) @map("created_at")
+  updatedAt      DateTime                     @updatedAt @map("updated_at")
+
+  @@index([organizationId, type, locale])
+  @@index([holdingId, type, locale])
+  @@map("workforce_personnel_order_templates")
+}
+
+/// Printable kadr order (hire/transfer/terminate/leave) — document workflow over operational employment changes.
+model WorkforcePersonnelOrder {
+  id                 String                         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  workforceScopeId   String                         @map("workforce_scope_id") @db.Uuid
+  employmentId       String                         @map("employment_id") @db.Uuid
+  organizationId     String                         @map("organization_id") @db.Uuid
+  type               WorkforcePersonnelOrderType
+  status             WorkforcePersonnelOrderStatus  @default(DRAFT)
+  orderNumber        String                         @map("order_number")
+  /// Per legal entity + type + calendar year sequence (printed as Ə-Q-2026-00012).
+  sequenceYear       Int?                           @map("sequence_year")
+  sequenceSeq        Int?                           @map("sequence_seq")
+  effectiveDate      DateTime                       @map("effective_date") @db.Date
+  note               String                         @default("")
+  locale             String                         @default("az") @db.VarChar(8)
+  /// Frozen snapshot at ISSUED (person, org, leave.remainingDays, salary, …).
+  contextJson        Json?                          @map("context_json")
+  /// Snapshot of person display name at issue time (not vault PII — display only).
+  personDisplayName  String?                        @map("person_display_name")
+  documentStorageKey String?                        @map("document_storage_key")
+  issuedByUserId     String?                        @map("issued_by_user_id") @db.Uuid
+  issuedAt           DateTime?                      @map("issued_at") @db.Timestamptz(6)
+  cancelledByUserId  String?                        @map("cancelled_by_user_id") @db.Uuid
+  cancelledAt        DateTime?                      @map("cancelled_at") @db.Timestamptz(6)
+  /// Origin: manual (default) or import. ISSUED imported rows skip live sequence.
+  source             String                         @default("manual") @db.VarChar(16)
+  sourceRef          String?                        @map("source_ref") @db.VarChar(191)
+  createdAt          DateTime                       @default(now()) @map("created_at")
+  updatedAt          DateTime                       @updatedAt @map("updated_at")
+  workforceScope     WorkforceScope                 @relation(fields: [workforceScopeId], references: [id], onDelete: Cascade)
+  employment         WorkforceEmployment            @relation(fields: [employmentId], references: [id], onDelete: Cascade)
+
+  @@unique([workforceScopeId, orderNumber])
+  @@unique([organizationId, type, sequenceYear, sequenceSeq])
+  @@index([workforceScopeId, type, status])
+  @@index([employmentId, type, status])
+  @@index([organizationId, source, sourceRef])
+  @@map("workforce_personnel_orders")
+}
+
+/// Per-org wizard progress for CP-WF-MIG-01 (applied or skipped).
+model WorkforceMigrationStep {
+  id             String       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  stepId         String       @map("step_id") @db.VarChar(32)
+  status         String       @db.VarChar(16)
+  summaryJson    Json         @default("{}") @map("summary_json")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, stepId])
+  @@index([organizationId])
+  @@map("workforce_migration_steps")
+}
+
+/// Approved snapshot of ştat cədvəli (positions × occupied/vacant slots).
+model StaffScheduleRevision {
+  id                String                      @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  workforceScopeId  String                      @map("workforce_scope_id") @db.Uuid
+  title             String
+  status            StaffScheduleRevisionStatus @default(DRAFT)
+  /// Snapshot: [{ positionId, name, orgUnitId, totalSlots, occupied, vacant }]
+  snapshotJson      Json                        @default("[]") @map("snapshot_json")
+  submittedByUserId String?                     @map("submitted_by_user_id") @db.Uuid
+  approvedByUserId  String?                     @map("approved_by_user_id") @db.Uuid
+  submittedAt       DateTime?                   @map("submitted_at") @db.Timestamptz(6)
+  approvedAt        DateTime?                   @map("approved_at") @db.Timestamptz(6)
+  documentStorageKey String?                    @map("document_storage_key")
+  createdAt         DateTime                    @default(now()) @map("created_at")
+  updatedAt         DateTime                    @updatedAt @map("updated_at")
+  workforceScope    WorkforceScope              @relation(fields: [workforceScopeId], references: [id], onDelete: Cascade)
+
+  @@index([workforceScopeId, status])
+  @@map("staff_schedule_revisions")
+}
+
+model WorkforceAuditLog {
+  id               String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  workforceScopeId String?  @map("workforce_scope_id") @db.Uuid
+  actorUserId      String   @map("actor_user_id") @db.Uuid
+  action           String
+  entityType       String   @map("entity_type")
+  entityId         String   @map("entity_id")
+  globalPersonId   String?  @map("global_person_id") @db.Uuid
+  cpEmploymentId   String?  @map("cp_employment_id") @db.Uuid
+  payloadJson      Json     @default("{}") @map("payload_json")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, createdAt])
+  @@index([entityType, entityId])
+  @@index([globalPersonId])
+  @@index([cpEmploymentId])
+  @@map("workforce_audit_logs")
+}
+
+model PricingBundle {
+  id                  String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  slug                String?  @unique
+  name                String
+  discountPercent     Decimal  @default(0) @map("discount_percent") @db.Decimal(5, 2)
+  moduleKeys          Json     @map("module_keys")
+  isTrialDefault      Boolean  @default(false) @map("is_trial_default")
+  trialDurationDays   Int?     @map("trial_duration_days")
+  trialQuotas         Json?    @map("trial_quotas")
+  archivedAt          DateTime? @map("archived_at")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+  organizationBundles OrganizationBundle[]
+
+  @@index([isTrialDefault])
+  @@index([archivedAt])
+  @@map("pricing_bundles")
+}
+
+model LandingModuleMarketing {
+  id           String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  moduleSlug   String   @unique @map("module_slug")
+  sortOrder    Int      @default(0) @map("sort_order")
+  names        Json
+  descriptions Json
+  tasks        Json
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("landing_module_marketing")
+}
+
+model PaymentOrder {
+  id                  String               @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId      String               @map("organization_id") @db.Uuid
+  amountAzn           Decimal              @map("amount_azn") @db.Decimal(12, 2)
+  currency            String               @default("AZN")
+  status              PaymentOrderStatus   @default(PENDING)
+  provider            String               @default("pasha_bank")
+  providerTxnId       String?              @map("provider_txn_id")
+  monthsApplied       Int                  @default(1) @map("months_applied")
+  description         String               @default("")
+  idempotencyKey      String?              @unique @map("idempotency_key")
+  metadata            Json                 @default("{}")
+  createdAt           DateTime             @default(now()) @map("created_at")
+  paidAt              DateTime?            @map("paid_at")
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  subscriptionInvoice SubscriptionInvoice?
+  platformPaymentLinks PlatformPaymentLink[]
+
+  @@index([organizationId])
+  @@index([status])
+  @@map("payment_orders")
+}
+
+model SystemConfig {
+  id        String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  key       String   @unique
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("system_config")
+}
+
+model Role {
+  id             String           @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  code           String           @unique
+  legacyEnumRole UserRole?        @map("legacy_enum_role")
+  isSystem       Boolean          @default(true) @map("is_system")
+  nameAz         String           @map("name_az")
+  nameRu         String           @map("name_ru")
+  nameEn         String           @map("name_en")
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+  permissions    RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  code        String              @unique
+  category    PermissionCategory
+  description String?
+  createdAt   DateTime            @default(now()) @map("created_at")
+  updatedAt   DateTime            @updatedAt @map("updated_at")
+  roles       RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String     @map("role_id") @db.Uuid
+  permissionId String     @map("permission_id") @db.Uuid
+  createdAt    DateTime   @default(now()) @map("created_at")
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
+/// Shared organizations table (ownerId for BUSINESS_OWNER / billing).
+/// Operating mode of an organization: a standalone legal entity (own VOEN,
+/// own fiscalization + accounting) or a department billed under a parent
+/// (hotel) org. Operational data always stays owned by the org's own DB —
+/// only money routing (fiscal/revenue) may be delegated to the parent.
+enum OrgOperatingMode {
+  STANDALONE
+  DEPARTMENT
+}
+
+/// Axis B placement (not DEPARTMENT). License defaults: SHARED=system trial,
+/// DEDICATED/ONPREM=no trial + perpetual until super-admin sets a date.
+enum DeploymentTopology {
+  SHARED
+  DEDICATED
+  ONPREM
+}
+
+/// Where a given financial concern is settled: under the org itself (OWN) or
+/// routed to the parent org (PARENT, e.g. hotel folio / hotel accounting).
+enum OrgRouting {
+  OWN
+  PARENT
+}
+
+/// Holding report-access roles (distinct from OrganizationMembership UserRole).
+enum HoldingAccessRole {
+  OWNER
+  ADMIN
+  ACCOUNTANT
+  VIEWER
+}
+
+/// Org-level HR knobs. Empty hour/limit fields mean "not set" — the timesheet does not invent a norm.
+model WorkforceOrgSettings {
+  organizationId       String   @id @map("organization_id") @db.Uuid
+  fiveDayWeeklyHours   Decimal? @map("five_day_weekly_hours") @db.Decimal(6, 2)
+  sixDayWeeklyHours    Decimal? @map("six_day_weekly_hours") @db.Decimal(6, 2)
+  medicalWeeklyHours   Decimal? @map("medical_weekly_hours") @db.Decimal(6, 2)
+  customWeeklyHours    Decimal? @map("custom_weekly_hours") @db.Decimal(6, 2)
+  advanceMaxPercent    Decimal? @map("advance_max_percent") @db.Decimal(6, 2)
+  advanceMaxAmount     Decimal? @map("advance_max_amount") @db.Decimal(19, 4)
+  advanceMaxOpen       Int?     @map("advance_max_open")
+  advanceAllowHrProxy  Boolean  @default(false) @map("advance_allow_hr_proxy")
+  advancePayDay        Int?     @map("advance_pay_day")
+  allowEmployeeSubmit  Boolean  @default(true) @map("allow_employee_submit")
+  allowManagerSubmit   Boolean  @default(false) @map("allow_manager_submit")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("workforce_org_settings")
+}
+
+/// Approval chain for one request kind. Steps point at org structure, never at a person name.
+model WorkforceApprovalRoute {
+  id             String                        @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String                        @map("organization_id") @db.Uuid
+  kind           WorkforceApprovalRequestKind
+  createdAt      DateTime                      @default(now()) @map("created_at")
+  updatedAt      DateTime                      @updatedAt @map("updated_at")
+  organization   Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  steps          WorkforceApprovalStep[]
+
+  @@unique([organizationId, kind])
+  @@map("workforce_approval_routes")
+}
+
+model WorkforceApprovalStep {
+  id          String                     @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  routeId     String                     @map("route_id") @db.Uuid
+  stepOrder   Int                        @map("step_order")
+  kind        WorkforceApprovalStepKind
+  appliesTo   WorkforceApprovalStepAudience @default(ALWAYS) @map("applies_to")
+  canExceedAdvanceCap Boolean              @default(false) @map("can_exceed_advance_cap")
+  /// For MANAGER_CHAIN: how many lineManager hops (null → 2).
+  chainOffset Int?                       @map("chain_offset")
+  /// For GRADE_AT_LEAST: minimum WorkforceGrade.level.
+  minGradeLevel Int?                     @map("min_grade_level")
+  orgUnitId   String?                    @map("org_unit_id") @db.Uuid
+  positionId  String?                    @map("position_id") @db.Uuid
+  route       WorkforceApprovalRoute     @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  orgUnit     OrgUnit?                   @relation(fields: [orgUnitId], references: [id], onDelete: SetNull)
+  position    WorkforcePosition?         @relation(fields: [positionId], references: [id], onDelete: SetNull)
+
+  @@unique([routeId, stepOrder])
+  @@index([orgUnitId])
+  @@map("workforce_approval_steps")
+}
+
+model WorkforceApprovalDecision {
+  id             String                    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String                    @map("organization_id") @db.Uuid
+  entityType     String                    @map("entity_type") @db.VarChar(32)
+  entityId       String                    @map("entity_id") @db.Uuid
+  stepOrder      Int                       @map("step_order")
+  stepKind       WorkforceApprovalStepKind?
+  orgUnitId      String?                   @map("org_unit_id") @db.Uuid
+  orgUnitName    String?                   @map("org_unit_name") @db.VarChar(255)
+  outcome        WorkforceApprovalOutcome
+  actorUserId    String                    @map("actor_user_id") @db.Uuid
+  reason         String?
+  createdAt      DateTime                  @default(now()) @map("created_at")
+  organization   Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, entityType, entityId])
+  @@map("workforce_approval_decisions")
+}
+
+/// Frozen copy of an approved vacation plan before a correction is resubmitted.
+model WorkforceVacationPlanRevision {
+  id              String                @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  planId          String                @map("plan_id") @db.Uuid
+  snapshotJson    Json                  @map("snapshot_json")
+  createdByUserId String                @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime              @default(now()) @map("created_at")
+  plan            WorkforceVacationPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([planId, createdAt])
+  @@map("workforce_vacation_plan_revisions")
+}
+
+model Organization {
+  id                 String        @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  name               String
+  ownerId            String?       @map("owner_id") @db.Uuid
+  /// Human-facing ERA ID (6 digits). Canonical tenant key remains `id` (UUID).
+  publicOrgNumber    Int           @unique @map("public_org_number")
+  taxIdBlindIndex    String?       @unique @map("tax_id_blind_index")
+  taxIdCipher        String?       @map("tax_id_cipher")
+  subscriptionPlan   String?       @map("subscription_plan")
+  billingStatus      BillingStatus @default(ACTIVE) @map("billing_status")
+  operatingMode      OrgOperatingMode @default(STANDALONE) @map("operating_mode")
+  /// Placement for license defaults. Per-endpoint mix is a later PlacementJob.
+  deploymentTopology DeploymentTopology @default(SHARED) @map("deployment_topology")
+  parentOrgId        String?       @map("parent_org_id") @db.Uuid
+  /// Holding grouping for multi-entity consolidation — distinct from parentOrgId/DEPARTMENT money routing.
+  holdingId          String?       @map("holding_id") @db.Uuid
+  fiscalRouting      OrgRouting    @default(OWN) @map("fiscal_routing")
+  revenueRouting     OrgRouting    @default(OWN) @map("revenue_routing")
+  activeModules      String[]      @default([]) @map("active_modules")
+  storageUsedBytes   BigInt        @default(0) @map("storage_used_bytes")
+  currentCreditTier  TariffTier?   @map("current_credit_tier")
+  accumulatedBalance Decimal       @default(0) @map("accumulated_balance") @db.Decimal(12, 2)
+  billingPeriodKey   String?       @map("billing_period_key") @db.VarChar(7)
+  whatsappAlertsUsed Int           @default(0) @map("whatsapp_alerts_used")
+  ocrPagesUsed       Int           @default(0) @map("ocr_pages_used")
+  currency           String        @default("AZN")
+  settings           Json          @default("{}")
+  drakarisClientId   String?       @unique @map("drakaris_client_id")
+  deletedAt          DateTime?     @map("deleted_at") @db.Timestamptz(6)
+  createdAt          DateTime      @default(now()) @map("created_at")
+  updatedAt          DateTime      @updatedAt @map("updated_at")
+  usageMeterEvents   UsageMeterEvent[]
+  earlyAccessEvents  EarlyAccessEvent[]
+  earlyAccessSignups EarlyAccessSignup[]
+  auditLogs          AuditLog[]
+  subscription       OrganizationSubscription?
+  paymentOrders      PaymentOrder[]
+  memberships        OrganizationMembership[]
+  organizationRoles  OrganizationRole[]
+  billingInvoiceItems BillingInvoiceItem[]
+  notificationTemplates NotificationTemplate[]
+  notificationOutboxEntries NotificationOutbox[]
+  notificationDeliveryLogs NotificationDeliveryLog[]
+  platformPaymentLinks PlatformPaymentLink[]
+  platformPortalLinks PlatformPortalLink[]
+  bookableResources BookableResource[]
+  bookingSlots BookingSlot[]
+  bookingAppointments BookingAppointment[]
+  platformPromotions PlatformPromotion[]
+  platformCustomDomains PlatformCustomDomain[]
+  platformShipments PlatformShipment[]
+  platformAuditLogs PlatformAuditLog[]
+  platformIdempotencyRecords PlatformIdempotencyRecord[]
+  platformLoyaltyLedger PlatformLoyaltyLedger[]
+  satelliteEndpoints SatelliteEndpoint[]
+  placementJobs      PlacementJob[]
+  placementBatches   PlacementBatch[]
+  satelliteEntitlements OrganizationSatelliteEntitlement[]
+  commercialOutlets              CommercialOutlet[]
+  moduleGraces                   OrganizationModuleGrace[]
+  channelsFrom                   OrganizationSatelliteChannel[] @relation("ChannelFromOrg")
+  channelsTo                     OrganizationSatelliteChannel[] @relation("ChannelToOrg")
+  commsThreads                   CommsThread[]
+  docCases                       DocCase[]
+  docLocations                   DocLocation[]
+  docRouteTemplates              DocRouteTemplate[]
+  workforceAssignments WorkforceAssignment[]
+  workforceEmployments WorkforceEmployment[]
+  workforceTimesheets  WorkforceTimesheet[]
+  workforcePlaces       WorkforcePlace[]
+  workforceShiftTypes   WorkforceShiftType[]
+  workforceShiftCycles  WorkforceShiftCycle[]
+  workforceBrigades     WorkforceBrigade[]
+  workforceShiftAssignments WorkforceShiftAssignment[]
+  workforceDayOverrides WorkforceDayOverride[]
+  workforceAttendanceDevices WorkforceAttendanceDevice[]
+  workforceAttendanceIdentities WorkforceAttendanceIdentity[]
+  workforceAttendancePunches WorkforceAttendancePunch[]
+  workforceAttendancePunchJournals WorkforceAttendancePunchJournal[]
+  workforceHourlyLeaveRequests WorkforceHourlyLeaveRequest[]
+  workforceAdvanceRequests     WorkforceAdvanceRequest[]
+  workforceAnnouncements       WorkforceAnnouncement[]
+  workforceFitnessRecords      WorkforceFitnessRecord[]
+  workforceMigrationSteps    WorkforceMigrationStep[]
+  workforceOrgSettings       WorkforceOrgSettings?
+  workforceApprovalRoutes    WorkforceApprovalRoute[]
+  workforceApprovalDecisions WorkforceApprovalDecision[]
+  orgUnitCommercialLinks OrgUnitCommercialLink[]
+  elektrawebBridgePolicy ElektrawebBridgePolicy?
+  clinicCutoverPolicy    ClinicCutoverPolicy?
+  clinicCutoverAsHotel   ClinicCutoverPolicy[] @relation("ClinicCutoverHotelOrg")
+  fiscalHardwareDevices  FiscalHardwareDevice[]
+  paymentMethods         OrgPaymentMethod[]
+  accessCredentials  OrganizationAccessCredential[]
+  owner              User?         @relation("OrganizationOwner", fields: [ownerId], references: [id])
+  parentOrg          Organization?  @relation("OrgParent", fields: [parentOrgId], references: [id])
+  departments        Organization[] @relation("OrgParent")
+  holding            Holding?       @relation(fields: [holdingId], references: [id], onDelete: SetNull)
+  agencyPropertyGrants AgencyPropertyGrant[]
+  buyerOrgGrants       BuyerOrgGrant[]
+  profile              OrganizationProfile?
+  guestApp             OrganizationGuestApp?
+
+  @@index([ownerId])
+  @@index([parentOrgId])
+  @@index([holdingId])
+  @@map("organizations")
+}
+
+/// Org-owned connector keys. API base URLs stay in the platform catalog, not in this row.
+model OrganizationAccessCredential {
+  id             String       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  connectorCode  String       @map("connector_code") @db.VarChar(40)
+  publicFields   Json         @default("{}") @map("public_fields")
+  secretCipher   String?      @map("secret_cipher")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, connectorCode])
+  @@index([organizationId])
+  @@map("organization_access_credentials")
+}
+
+enum OrgContactKind {
+  PHONE
+  MOBILE
+  FAX
+  EMAIL
+  WEBSITE
+  WHATSAPP
+  TELEGRAM
+}
+
+enum OrgContactPurpose {
+  GENERAL
+  LEGAL
+  BILLING
+  BOOKING
+  EMERGENCY
+  PRINT
+}
+
+enum OrgAddressKind {
+  LEGAL
+  POSTAL
+  SITE
+  BRANCH
+}
+
+/// Legal/branding SoR for print, letterhead, receipts (CP-ORG-PROFILE-01).
+model OrganizationProfile {
+  organizationId         String                       @id @map("organization_id") @db.Uuid
+  tradeName              String?                      @map("trade_name")
+  nameAz                 String?                      @map("name_az")
+  nameRu                 String?                      @map("name_ru")
+  nameEn                 String?                      @map("name_en")
+  directorName           String?                      @map("director_name")
+  directorTitle          String?                      @map("director_title")
+  logoUrl                String?                      @map("logo_url")
+  stampUrl               String?                      @map("stamp_url")
+  signatureDirectorUrl   String?                      @map("signature_director_url")
+  bankLine               String?                      @map("bank_line")
+  createdAt              DateTime                     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime                     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization           Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contacts               OrganizationContactChannel[]
+  addresses              OrganizationAddress[]
+
+  @@map("organization_profiles")
+}
+
+/// White-label guest phone brand. Not letterhead (CP-GUEST-APP-01).
+model OrganizationGuestApp {
+  organizationId String   @id @map("organization_id") @db.Uuid
+  enabled        Boolean  @default(false)
+  displayName    String?  @map("display_name")
+  primaryColor   String?  @map("primary_color") @db.VarChar(7)
+  logoUrl        String?  @map("logo_url")
+  locale         String?  @db.VarChar(2)
+  deskPhone      String?  @map("desk_phone")
+  /// Hotel tab catalog blocks (packages, season, how to get there) — CP-GUEST-APP-02.
+  catalogJson    Json?    @map("catalog_json")
+  postStayMessage String? @map("post_stay_message")
+  offersJson     Json?    @map("offers_json")
+  doctorOnDutyPhone String? @map("doctor_on_duty_phone")
+  leadAlertMinutes Int?   @map("lead_alert_minutes")
+  enabledOrderKinds Json? @map("enabled_order_kinds")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("organization_guest_apps")
+}
+
+model OrganizationContactChannel {
+  id             String            @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String            @map("organization_id") @db.Uuid
+  kind           OrgContactKind
+  value          String
+  label          String?
+  purpose        OrgContactPurpose @default(GENERAL)
+  isPrimary      Boolean           @default(false) @map("is_primary")
+  sortOrder      Int               @default(0) @map("sort_order")
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  profile        OrganizationProfile @relation(fields: [organizationId], references: [organizationId], onDelete: Cascade)
+
+  @@index([organizationId, kind], map: "organization_contact_channels_org_kind_idx")
+  @@map("organization_contact_channels")
+}
+
+model OrganizationAddress {
+  id             String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String         @map("organization_id") @db.Uuid
+  kind           OrgAddressKind
+  line1          String
+  line2          String?
+  city           String?
+  region         String?
+  postalCode     String?        @map("postal_code")
+  country        String?        @default("AZ")
+  lineAz         String?        @map("line_az")
+  lineRu         String?        @map("line_ru")
+  lineEn         String?        @map("line_en")
+  isPrimary      Boolean        @default(false) @map("is_primary")
+  sortOrder      Int            @default(0) @map("sort_order")
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  profile        OrganizationProfile @relation(fields: [organizationId], references: [organizationId], onDelete: Cascade)
+
+  @@index([organizationId, kind], map: "organization_addresses_org_kind_idx")
+  @@map("organization_addresses")
+}
+
+/// Per-hotel-org Elektraweb dual-run policy (SaaS SoR). Synced to hotel satellite keyed by organizationId.
+model ElektrawebBridgePolicy {
+  organizationId    String       @id @map("organization_id") @db.Uuid
+  inboundEnabled    Boolean      @default(false) @map("inbound_enabled")
+  writeEnabled      Boolean      @default(false) @map("write_enabled")
+  elektrawebHotelId Int?         @map("elektraweb_hotel_id")
+  spaDepId          Int?         @map("spa_dep_id")
+  spaCurrencyId     Int?         @map("spa_currency_id")
+  walkinResId       String?      @map("walkin_res_id") @db.VarChar(64)
+  walkinResNameId   String?      @map("walkin_res_name_id") @db.VarChar(64)
+  createdAt         DateTime     @default(now()) @map("created_at")
+  updatedAt         DateTime     @updatedAt @map("updated_at")
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("elektraweb_bridge_policies")
+}
+
+/// Per-clinic-org cutover: extras still route to Elektraweb via linked hotel org.
+model ClinicCutoverPolicy {
+  organizationId      String        @id @map("organization_id") @db.Uuid
+  elektrawebDualRun   Boolean       @default(false) @map("elektraweb_dual_run")
+  hotelOrganizationId String?       @map("hotel_organization_id") @db.Uuid
+  createdAt           DateTime      @default(now()) @map("created_at")
+  updatedAt           DateTime      @updatedAt @map("updated_at")
+  organization        Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  hotelOrganization   Organization? @relation("ClinicCutoverHotelOrg", fields: [hotelOrganizationId], references: [id], onDelete: SetNull)
+
+  @@index([hotelOrganizationId])
+  @@map("clinic_cutover_policies")
+}
+
+/// N KKM + bank POS devices per org (SoR for @era/fiscal). Secrets encrypted at rest.
+model FiscalHardwareDevice {
+  id               String       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId   String       @map("organization_id") @db.Uuid
+  kind             String       @db.VarChar(32)
+  providerId       String       @map("provider_id") @db.VarChar(64)
+  label            String       @db.VarChar(200)
+  outletCode       String?      @map("outlet_code") @db.VarChar(64)
+  registerCode     String?      @map("register_code") @db.VarChar(64)
+  serial           String?      @db.VarChar(128)
+  externalIdsJson  Json?        @map("external_ids_json")
+  endpoint         String?      @db.VarChar(512)
+  secretsCipher    String?      @map("secrets_cipher") @db.Text
+  status           String       @default("active") @db.VarChar(16)
+  isOrgDefault     Boolean      @default(false) @map("is_org_default")
+  isOutletDefault  Boolean      @default(false) @map("is_outlet_default")
+  isRegisterDefault Boolean     @default(false) @map("is_register_default")
+  createdAt        DateTime     @default(now()) @map("created_at")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  paymentMethods   OrgPaymentMethod[]
+
+  @@index([organizationId, kind, status])
+  @@index([organizationId, outletCode])
+  @@map("fiscal_hardware_devices")
+}
+
+/// Org payment method catalog (SoR on the organization card next to KKM / BANK_POS).
+model OrgPaymentMethod {
+  id               String       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId   String       @map("organization_id") @db.Uuid
+  code             String       @db.VarChar(64)
+  nameAz           String       @map("name_az") @db.VarChar(120)
+  nameRu           String       @map("name_ru") @db.VarChar(120)
+  nameEn           String       @map("name_en") @db.VarChar(120)
+  sortOrder        Int          @default(0) @map("sort_order")
+  active           Boolean      @default(true)
+  /// System seed row — code immutable, cannot delete.
+  systemKey        String?      @map("system_key") @db.VarChar(64)
+  /// How fiscal/KKM maps this tender: CASH | CARD | NONE.
+  fiscalHint       String       @default("NONE") @map("fiscal_hint") @db.VarChar(16)
+  fiscalDeviceId   String?      @map("fiscal_device_id") @db.Uuid
+  /// Satellite keys that may show this tender: hotel, clinic, fnb, retail.
+  satellitesJson   Json         @default("[]") @map("satellites_json")
+  secretsCipher    String?      @map("secrets_cipher") @db.Text
+  createdAt        DateTime     @default(now()) @map("created_at")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  fiscalDevice     FiscalHardwareDevice? @relation(fields: [fiscalDeviceId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, code])
+  @@index([organizationId, active])
+  @@map("org_payment_methods")
+}
+
+/// Platform identity (shared `users` table during control-plane migration).
+model User {
+  id                String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  email             String   @unique
+  passwordHash      String   @map("password_hash")
+  isSuperAdmin      Boolean  @default(false) @map("is_super_admin")
+  firstNameCipher   String?  @map("first_name_cipher")
+  lastNameCipher    String?  @map("last_name_cipher")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+  memberships       OrganizationMembership[]
+  earlyAccessEvents EarlyAccessEvent[]
+  earlyAccessSignups EarlyAccessSignup[]
+  auditLogs         AuditLog[]
+  ownedOrganizations Organization[] @relation("OrganizationOwner")
+  holdings          Holding[]
+  holdingMemberships HoldingMembership[]
+  commsThreadsAuthored CommsThread[]      @relation("CommsThreadAuthor")
+  commsMessagesAuthored CommsMessage[]    @relation("CommsMessageAuthor")
+  commsParticipations CommsParticipant[]  @relation("CommsParticipantUser")
+
+  @@map("users")
+}
+
+/// Org-scoped Control Home messaging (CP-COMMS-01). Not satellite integration channels.
+model CommsThread {
+  id             String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  subject        String   @db.VarChar(256)
+  authorUserId   String   @map("author_user_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  author         User         @relation("CommsThreadAuthor", fields: [authorUserId], references: [id], onDelete: Restrict)
+  messages       CommsMessage[]
+  participants   CommsParticipant[]
+
+  @@index([organizationId, updatedAt])
+  @@index([authorUserId])
+  @@map("comms_threads")
+}
+
+model CommsMessage {
+  id           String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  threadId     String   @map("thread_id") @db.Uuid
+  authorUserId String   @map("author_user_id") @db.Uuid
+  body         String
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  thread       CommsThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  author       User        @relation("CommsMessageAuthor", fields: [authorUserId], references: [id], onDelete: Restrict)
+
+  @@index([threadId, createdAt])
+  @@index([authorUserId])
+  @@map("comms_messages")
+}
+
+model CommsParticipant {
+  id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  threadId  String    @map("thread_id") @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  readAt    DateTime? @map("read_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  thread    CommsThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  user      User        @relation("CommsParticipantUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([threadId, userId])
+  @@index([userId, readAt])
+  @@map("comms_participants")
+}
+
+/// Organization document register (CP-DOC-01). Not a satellite and not HR personnel orders.
+enum DocKind {
+  INCOMING
+  OUTGOING
+  INTERNAL
+}
+
+enum DocStatus {
+  DRAFT
+  REGISTERED
+  IN_ROUTE
+  COMPLETED
+  REJECTED
+  ARCHIVED
+}
+
+enum DocLocationKind {
+  SITE
+  ROOM
+  RACK
+  SHELF
+  BOX
+  FOLDER
+}
+
+enum DocStepAction {
+  APPROVE
+  SIGN
+  EXECUTE
+  ACKNOWLEDGE
+}
+
+enum DocRouteInstanceStatus {
+  OPEN
+  COMPLETED
+  REJECTED
+}
+
+enum DocTaskStatus {
+  OPEN
+  DONE
+  CANCELLED
+}
+
+enum DocDecisionOutcome {
+  APPROVED
+  REJECTED
+  ACKNOWLEDGED
+}
+
+/// ANY: first decision closes the step. ALL: every assignee must decide.
+enum DocStepJoin {
+  ANY
+  ALL
+}
+
+model DocLocation {
+  id             String          @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
+  parentId       String?         @map("parent_id") @db.Uuid
+  kind           DocLocationKind
+  name           String          @db.VarChar(255)
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  parent         DocLocation?    @relation("DocLocationTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children       DocLocation[]   @relation("DocLocationTree")
+  cases          DocCase[]
+
+  @@index([organizationId, parentId])
+  @@map("doc_locations")
+}
+
+model DocRouteTemplate {
+  id             String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String         @map("organization_id") @db.Uuid
+  name           String         @db.VarChar(255)
+  docKind        DocKind        @map("doc_kind")
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  steps          DocRouteStep[]
+  edges          DocRouteEdge[]
+  cases          DocCase[]
+  instances      DocRouteInstance[]
+
+  @@index([organizationId, docKind])
+  @@map("doc_route_templates")
+}
+
+/// Ordered list. Kind resolves through workforce org structure, never a surname.
+model DocRouteStep {
+  id            String                        @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  templateId    String                        @map("template_id") @db.Uuid
+  stepOrder     Int                           @map("step_order")
+  kind          WorkforceApprovalStepKind
+  action        DocStepAction
+  appliesTo     WorkforceApprovalStepAudience @default(ALWAYS) @map("applies_to")
+  dueDays       Int                           @default(3) @map("due_days")
+  join          DocStepJoin                   @default(ANY)
+  /// Run this step only for this document kind. Empty means every kind.
+  skipUnlessKind DocKind?                     @map("skip_unless_kind")
+  /// Skip the step when the card amount is empty or below this AZN threshold.
+  minAmount     Decimal?                      @map("min_amount") @db.Decimal(19, 4)
+  chainOffset   Int?                          @map("chain_offset")
+  minGradeLevel Int?                          @map("min_grade_level")
+  orgUnitId     String?                       @map("org_unit_id") @db.Uuid
+  positionId    String?                       @map("position_id") @db.Uuid
+  /// Display only. Empty means the canvas stacks the node by step order.
+  layoutX       Int?                          @map("layout_x")
+  layoutY       Int?                          @map("layout_y")
+  template      DocRouteTemplate              @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@unique([templateId, stepOrder])
+  @@map("doc_route_steps")
+}
+
+/// One chain. fromStepOrder empty is the start arrow. Not a second route definition.
+model DocRouteEdge {
+  id            String           @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  templateId    String           @map("template_id") @db.Uuid
+  fromStepOrder Int?             @map("from_step_order")
+  toStepOrder   Int              @map("to_step_order")
+  template      DocRouteTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@index([templateId])
+  @@map("doc_route_edges")
+}
+
+model DocCase {
+  id                 String     @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId     String     @map("organization_id") @db.Uuid
+  kind               DocKind
+  status             DocStatus  @default(DRAFT)
+  regNumber          String?    @map("reg_number") @db.VarChar(32)
+  registeredAt       DateTime?  @map("registered_at") @db.Timestamptz(6)
+  title              String     @db.VarChar(500)
+  correspondent      String?    @db.VarChar(500)
+  summary            String?    @db.Text
+  dueOn              DateTime?  @map("due_on") @db.Date
+  /// Contract amount in AZN. Empty means the card has no amount.
+  amount             Decimal?   @db.Decimal(19, 4)
+  orgUnitId          String?    @map("org_unit_id") @db.Uuid
+  replyToId          String?    @map("reply_to_id") @db.Uuid
+  authorEmploymentId String     @map("author_employment_id") @db.Uuid
+  locationId         String?    @map("location_id") @db.Uuid
+  templateId         String?    @map("template_id") @db.Uuid
+  createdByUserId    String     @map("created_by_user_id") @db.Uuid
+  createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  location           DocLocation? @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  template           DocRouteTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  replyTo            DocCase?   @relation("DocReply", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies            DocCase[]  @relation("DocReply")
+  files              DocFile[]
+  route              DocRouteInstance?
+
+  @@unique([organizationId, regNumber])
+  @@index([organizationId, status, kind])
+  @@map("doc_cases")
+}
+
+model DocFile {
+  id          String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  caseId      String   @map("case_id") @db.Uuid
+  fileName    String   @map("file_name") @db.VarChar(255)
+  contentType String   @default("text/plain") @map("content_type") @db.VarChar(128)
+  body        String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  case        DocCase  @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([caseId])
+  @@map("doc_files")
+}
+
+model DocRouteInstance {
+  id             String                 @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String                 @map("organization_id") @db.Uuid
+  caseId         String                 @unique @map("case_id") @db.Uuid
+  templateId     String                 @map("template_id") @db.Uuid
+  status         DocRouteInstanceStatus @default(OPEN)
+  currentStep    Int                    @map("current_step")
+  /// Current step resolved to nobody. A clerk must assign an employment.
+  awaitingAssignment Boolean             @default(false) @map("awaiting_assignment")
+  createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+  case           DocCase                @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  template       DocRouteTemplate       @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  tasks          DocRouteTask[]
+  decisions      DocRouteDecision[]
+
+  @@index([organizationId, status])
+  @@map("doc_route_instances")
+}
+
+model DocRouteTask {
+  id                   String        @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  instanceId           String        @map("instance_id") @db.Uuid
+  stepOrder            Int           @map("step_order")
+  action               DocStepAction
+  status               DocTaskStatus @default(OPEN)
+  assigneeEmploymentId String        @map("assignee_employment_id") @db.Uuid
+  assigneeUserId       String?       @map("assignee_user_id") @db.Uuid
+  dueAt                DateTime?     @map("due_at") @db.Timestamptz(6)
+  overdueNotifiedAt    DateTime?     @map("overdue_notified_at") @db.Timestamptz(6)
+  createdAt            DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  instance             DocRouteInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+
+  @@index([assigneeUserId, status])
+  @@index([instanceId, stepOrder])
+  @@map("doc_route_tasks")
+}
+
+model DocRouteDecision {
+  id          String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  instanceId  String              @map("instance_id") @db.Uuid
+  stepOrder   Int                 @map("step_order")
+  outcome     DocDecisionOutcome
+  actorUserId String              @map("actor_user_id") @db.Uuid
+  reason      String?             @db.Text
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  instance    DocRouteInstance    @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+
+  @@index([instanceId, createdAt])
+  @@map("doc_route_decisions")
+}
+
+/// Multi-entity holding group (control-plane SoT). Distinct from DEPARTMENT parentOrgId routing.
+model Holding {
+  id           String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  name         String    @unique
+  ownerId      String    @map("owner_id") @db.Uuid
+  baseCurrency String    @default("AZN") @map("base_currency") @db.VarChar(3)
+  isDeleted    Boolean   @default(false) @map("is_deleted")
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  memberships   HoldingMembership[]
+  owner         User                @relation(fields: [ownerId], references: [id])
+  organizations Organization[]
+
+  @@index([ownerId])
+  @@map("holdings")
+}
+
+model HoldingMembership {
+  userId    String            @map("user_id") @db.Uuid
+  holdingId String            @map("holding_id") @db.Uuid
+  role      HoldingAccessRole @default(VIEWER)
+  createdAt DateTime          @default(now()) @map("created_at")
+
+  holding Holding @relation(fields: [holdingId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, holdingId])
+  @@index([holdingId])
+  @@map("holding_memberships")
+}
+
+
+/// Org-scoped CP role package (Variant A). Global Role/Permission tables remain legacy unused SoT.
+model OrganizationRole {
+  id                       String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId           String   @map("organization_id") @db.Uuid
+  code                     String
+  name                     String
+  isSystem                 Boolean  @default(false) @map("is_system")
+  cloneFromCode            String?  @map("clone_from_code")
+  permissionsJson          String   @default("[]") @map("permissions_json") @db.Text
+  permissionCatalogVersion Int      @default(1) @map("permission_catalog_version")
+  createdAt                DateTime @default(now()) @map("created_at")
+  updatedAt                DateTime @updatedAt @map("updated_at")
+
+  organization Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  memberships  OrganizationMembership[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+  @@map("organization_roles")
+}
+
+model OrganizationMembership {
+  userId             String   @map("user_id") @db.Uuid
+  organizationId     String   @map("organization_id") @db.Uuid
+  /// Finance donor enum until Wave 5 — system code or cloneFrom donor.
+  role               UserRole
+  organizationRoleId String?  @map("organization_role_id") @db.Uuid
+  joinedAt           DateTime @default(now()) @map("joined_at")
+  deletedAt          DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedByUserId    String?  @map("deleted_by_user_id") @db.Uuid
+  deletedReason      String?  @map("deleted_reason")
+  /// Control Home default org for this user (at most one true among memberships).
+  isHome             Boolean  @default(false) @map("is_home")
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationRole   OrganizationRole? @relation(fields: [organizationRoleId], references: [id], onDelete: SetNull)
+
+  @@id([userId, organizationId])
+  @@index([organizationId])
+  @@index([organizationRoleId])
+  @@index([organizationId, deletedAt], map: "organization_memberships_org_deleted_at_idx")
+  @@map("organization_memberships")
+}
+
+model AccessRequest {
+  id              String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId  String              @map("organization_id") @db.Uuid
+  requesterId     String              @map("requester_id") @db.Uuid
+  status          AccessRequestStatus @default(PENDING)
+  message         String?
+  createdAt       DateTime            @default(now()) @map("created_at")
+  decidedAt       DateTime?           @map("decided_at")
+  decidedByUserId String?             @map("decided_by_user_id") @db.Uuid
+  deletedAt       DateTime?           @map("deleted_at") @db.Timestamptz(6)
+  deletedByUserId String?             @map("deleted_by_user_id") @db.Uuid
+  deletedReason   String?             @map("deleted_reason")
+
+  @@index([organizationId, status])
+  @@index([requesterId])
+  @@index([organizationId, deletedAt], map: "access_requests_org_deleted_at_idx")
+  @@map("access_requests")
+}
+
+model OrganizationInvite {
+  id                   String       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId       String       @map("organization_id") @db.Uuid
+  email                String
+  role                 UserRole
+  organizationRoleCode String?      @map("organization_role_code")
+  status               InviteStatus @default(PENDING)
+  invitedByUserId      String?      @map("invited_by_user_id") @db.Uuid
+  createdAt            DateTime     @default(now()) @map("created_at")
+  decidedAt            DateTime?    @map("decided_at")
+  deletedAt            DateTime?    @map("deleted_at") @db.Timestamptz(6)
+  deletedByUserId      String?      @map("deleted_by_user_id") @db.Uuid
+  deletedReason        String?      @map("deleted_reason")
+
+  @@index([organizationId, email])
+  @@index([organizationId, deletedAt], map: "organization_invites_org_deleted_at_idx")
+  @@map("organization_invites")
+}
+
+model Partner {
+  id               String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  code             String    @unique
+  displayName      String    @map("display_name")
+  ownerUserId      String?   @map("owner_user_id") @db.Uuid
+  isCorporate      Boolean   @default(false) @map("is_corporate")
+  fixedRatePercent Decimal?  @map("fixed_rate_percent") @db.Decimal(5, 2)
+  contactEmail     String?   @map("contact_email")
+  contactPhone     String?   @map("contact_phone")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  referrals        Referral[]
+
+  @@map("partners")
+}
+
+model Referral {
+  id             String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  partnerId      String   @map("partner_id") @db.Uuid
+  organizationId String   @unique @map("organization_id") @db.Uuid
+  signupAt       DateTime @default(now()) @map("signup_at")
+  windowEndsAt   DateTime @map("window_ends_at")
+  isActive       Boolean  @default(true) @map("is_active")
+  source         String?
+  partner        Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  commissions    ReferralCommission[]
+
+  @@index([partnerId])
+  @@index([windowEndsAt])
+  @@map("referrals")
+}
+
+model ReferralCommission {
+  id                    String                   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  referralId            String                   @map("referral_id") @db.Uuid
+  subscriptionInvoiceId String?                  @map("subscription_invoice_id") @db.Uuid
+  amountAzn             Decimal                  @map("amount_azn") @db.Decimal(19, 4)
+  ratePercent           Decimal                  @map("rate_percent") @db.Decimal(5, 2)
+  periodMonth           Int                      @map("period_month")
+  periodYear            Int                      @map("period_year")
+  status                ReferralCommissionStatus @default(ACCRUED)
+  paidAt                DateTime?                @map("paid_at")
+  createdAt             DateTime                 @default(now()) @map("created_at")
+  referral              Referral                 @relation(fields: [referralId], references: [id], onDelete: Cascade)
+  subscriptionInvoice   SubscriptionInvoice?     @relation(fields: [subscriptionInvoiceId], references: [id], onDelete: SetNull)
+
+  @@unique([referralId, periodYear, periodMonth])
+  @@index([subscriptionInvoiceId])
+  @@map("referral_commissions")
+}
+
+model OwnershipDispute {
+  id                String          @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId    String          @map("organization_id") @db.Uuid
+  claimantUserId    String          @map("claimant_user_id") @db.Uuid
+  incumbentUserId   String          @map("incumbent_user_id") @db.Uuid
+  status            DisputeStatus   @default(EVIDENCE_REQUIRED)
+  severity          DisputeSeverity @default(SOFT)
+  evidenceKeys      String[]        @default([]) @map("evidence_keys")
+  counterClaimNote  String?         @map("counter_claim_note")
+  createdAt         DateTime        @default(now()) @map("created_at")
+  executedAt        DateTime?       @map("executed_at") @db.Timestamptz(6)
+
+  @@index([organizationId, status])
+  @@map("ownership_disputes")
+}
+
+model OrganizationSecurityState {
+  organizationId  String            @id @map("organization_id") @db.Uuid
+  mode            SecurityMode      @default(NORMAL)
+  lockUntil       DateTime?         @map("lock_until") @db.Timestamptz(6)
+  activeDisputeId String?           @map("active_dispute_id") @db.Uuid
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+
+  @@map("organization_security_states")
+}
+
+enum EarlyAccessModuleKey {
+  RETAIL_ECOM
+  LOGISTICS_CUSTOMS
+  CONSTRUCTION
+  CRM_WHATSAPP
+  AUTO_STO
+  CLINIC
+  WHOLESALE
+  HOTEL_PMS
+  FB_POS
+}
+
+enum EarlyAccessEventType {
+  VIEW_CLICK
+  MODAL_OPEN
+  MODAL_CLOSE
+  CTA_CLICK
+  SURVEY_SUBMIT
+}
+
+model EarlyAccessEvent {
+  id               String               @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  moduleKey        EarlyAccessModuleKey @map("module_key")
+  eventType        EarlyAccessEventType @map("event_type")
+  userId           String?              @map("user_id") @db.Uuid
+  organizationId   String?              @map("organization_id") @db.Uuid
+  subscriptionTier String?              @map("subscription_tier") @db.VarChar(32)
+  industrySnapshot String?              @map("industry_snapshot") @db.VarChar(64)
+  sessionId        String               @map("session_id") @db.Uuid
+  durationMs       Int?                 @map("duration_ms")
+  metadata         Json?
+  createdAt        DateTime             @default(now()) @map("created_at")
+  clientIp         String?              @map("client_ip") @db.VarChar(64)
+  userAgent        String?              @map("user_agent") @db.VarChar(512)
+  organization     Organization?        @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  user             User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([moduleKey, createdAt])
+  @@index([organizationId, moduleKey])
+  @@index([sessionId])
+  @@map("early_access_events")
+}
+
+model EarlyAccessSignup {
+  id               String               @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  moduleKey        EarlyAccessModuleKey @map("module_key")
+  userId           String               @map("user_id") @db.Uuid
+  organizationId   String               @map("organization_id") @db.Uuid
+  subscriptionTier String?              @map("subscription_tier") @db.VarChar(32)
+  industry         String?              @db.VarChar(64)
+  surveyAnswer     String?              @map("survey_answer") @db.VarChar(2000)
+  createdAt        DateTime             @default(now()) @map("created_at")
+  updatedAt        DateTime             @updatedAt @map("updated_at")
+  organization     Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user             User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([moduleKey, organizationId])
+  @@index([organizationId])
+  @@index([moduleKey, createdAt])
+  @@map("early_access_signups")
+}
+
+model EarlyAccessThresholdAlert {
+  moduleKey    EarlyAccessModuleKey @map("module_key")
+  threshold    Int
+  firedAt      DateTime             @default(now()) @map("fired_at")
+  firedToCount Int                  @map("fired_to_count")
+
+  @@id([moduleKey, threshold])
+  @@map("early_access_threshold_alerts")
+}
+
+model AuditLog {
+  id             String        @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String?       @map("organization_id") @db.Uuid
+  userId         String?       @map("user_id") @db.Uuid
+  entityType     String        @map("entity_type")
+  entityId       String        @map("entity_id")
+  action         String
+  changes        Json?
+  createdAt      DateTime      @default(now()) @map("created_at")
+  oldValues      Json?         @map("old_values")
+  newValues      Json?         @map("new_values")
+  clientIp       String?       @map("client_ip")
+  userAgent      String?       @map("user_agent")
+  hash           String?       @map("hash")
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  user           User?         @relation(fields: [userId], references: [id])
+
+  @@index([organizationId, createdAt])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
+
+model NotificationTemplate {
+  id             String                   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String?                  @map("organization_id") @db.Uuid
+  templateKey    String                   @map("template_key") @db.VarChar(128)
+  messageClass   NotificationMessageClass @map("message_class")
+  channel        NotificationChannel
+  subject        String?                  @db.VarChar(512)
+  bodyTemplate   String                   @map("body_template")
+  isActive       Boolean                  @default(true) @map("is_active")
+  createdAt      DateTime                 @default(now()) @map("created_at")
+  updatedAt      DateTime                 @updatedAt @map("updated_at")
+  organization   Organization?            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  outboxEntries  NotificationOutbox[]
+
+  @@unique([organizationId, templateKey, channel])
+  @@index([templateKey])
+  @@map("notification_templates")
+}
+
+model NotificationOutbox {
+  id               String                   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId   String                   @map("organization_id") @db.Uuid
+  templateKey      String                   @map("template_key") @db.VarChar(128)
+  templateId       String?                  @map("template_id") @db.Uuid
+  messageClass     NotificationMessageClass @map("message_class")
+  channel          NotificationChannel
+  recipient        String                   @db.VarChar(256)
+  payload          Json                     @default("{}")
+  status           NotificationOutboxStatus @default(PENDING)
+  sourceEntityType String                   @map("source_entity_type") @db.VarChar(64)
+  sourceEntityId   String                   @map("source_entity_id") @db.VarChar(128)
+  errorMessage     String?                  @map("error_message")
+  sentAt           DateTime?                @map("sent_at") @db.Timestamptz(6)
+  createdAt        DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization     Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  template         NotificationTemplate?    @relation(fields: [templateId], references: [id])
+  deliveryLogs     NotificationDeliveryLog[]
+
+  @@unique([organizationId, sourceEntityType, sourceEntityId, templateKey])
+  @@index([organizationId, status, createdAt])
+  @@map("notification_outbox")
+}
+
+model NotificationDeliveryLog {
+  id              String                   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  outboxId        String                   @map("outbox_id") @db.Uuid
+  organizationId  String                   @map("organization_id") @db.Uuid
+  channel         NotificationChannel
+  status          NotificationOutboxStatus
+  providerPayload Json?                    @map("provider_payload")
+  errorMessage    String?                  @map("error_message")
+  attemptedAt     DateTime                 @default(now()) @map("attempted_at") @db.Timestamptz(6)
+  outbox          NotificationOutbox       @relation(fields: [outboxId], references: [id], onDelete: Cascade)
+  organization    Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([outboxId, attemptedAt])
+  @@index([organizationId, attemptedAt])
+  @@map("notification_delivery_logs")
+}
+
+model PlatformPaymentLink {
+  id               String                    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId   String                    @map("organization_id") @db.Uuid
+  amountAzn        Decimal                   @map("amount_azn") @db.Decimal(12, 2)
+  currency         String                    @default("AZN") @db.VarChar(3)
+  counterpartyRef  String?                   @map("counterparty_ref") @db.VarChar(128)
+  sourceEntityType String                    @map("source_entity_type") @db.VarChar(64)
+  sourceEntityId   String                    @map("source_entity_id") @db.VarChar(128)
+  paymentOrderId   String?                   @map("payment_order_id") @db.Uuid
+  token            String                    @unique @db.VarChar(64)
+  paymentUrl       String?                   @map("payment_url")
+  status           PlatformPaymentLinkStatus @default(PENDING)
+  expiresAt        DateTime?                 @map("expires_at") @db.Timestamptz(6)
+  metadata         Json                      @default("{}")
+  createdAt        DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization     Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  paymentOrder     PaymentOrder?             @relation(fields: [paymentOrderId], references: [id])
+
+  @@index([organizationId, status])
+  @@map("platform_payment_links")
+}
+
+model PlatformPortalLink {
+  id             String                   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String                   @map("organization_id") @db.Uuid
+  token          String                   @unique @db.VarChar(64)
+  entityType     String                   @map("entity_type") @db.VarChar(64)
+  entityId       String                   @map("entity_id") @db.VarChar(128)
+  status         PlatformPortalLinkStatus @default(ACTIVE)
+  expiresAt      DateTime?                @map("expires_at") @db.Timestamptz(6)
+  metadata       Json                     @default("{}")
+  createdAt      DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  organization   Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, entityType, entityId])
+  @@map("platform_portal_links")
+}
+
+model BookableResource {
+  id             String               @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String               @map("organization_id") @db.Uuid
+  resourceKey    String               @map("resource_key") @db.VarChar(64)
+  name           String               @db.VarChar(256)
+  metadata       Json                 @default("{}")
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  slots          BookingSlot[]
+  appointments   BookingAppointment[]
+
+  @@unique([organizationId, resourceKey])
+  @@map("bookable_resources")
+}
+
+model BookingSlot {
+  id             String               @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String               @map("organization_id") @db.Uuid
+  resourceId     String               @map("resource_id") @db.Uuid
+  startsAt       DateTime             @map("starts_at") @db.Timestamptz(6)
+  endsAt         DateTime             @map("ends_at") @db.Timestamptz(6)
+  capacity       Int                  @default(1)
+  bookedCount    Int                  @default(0) @map("booked_count")
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  resource       BookableResource     @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  appointments   BookingAppointment[]
+
+  @@index([organizationId, startsAt])
+  @@map("booking_slots")
+}
+
+model BookingAppointment {
+  id             String                   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String                   @map("organization_id") @db.Uuid
+  resourceId     String?                  @map("resource_id") @db.Uuid
+  slotId         String?                  @map("slot_id") @db.Uuid
+  customerRef    String                   @map("customer_ref") @db.VarChar(128)
+  customerPhone  String?                  @map("customer_phone") @db.VarChar(32)
+  customerName   String?                  @map("customer_name") @db.VarChar(256)
+  scheduledAt    DateTime                 @map("scheduled_at") @db.Timestamptz(6)
+  status         BookingAppointmentStatus @default(PENDING)
+  metadata       Json                     @default("{}")
+  createdAt      DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  organization   Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  resource       BookableResource?        @relation(fields: [resourceId], references: [id])
+  slot           BookingSlot?             @relation(fields: [slotId], references: [id])
+
+  @@index([organizationId, scheduledAt])
+  @@map("booking_appointments")
+}
+
+model PlatformPromotion {
+  id             String                        @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String                        @map("organization_id") @db.Uuid
+  code           String                        @db.VarChar(64)
+  name           String                        @db.VarChar(256)
+  discountType   PlatformPromotionDiscountType @map("discount_type")
+  discountValue  Decimal                       @map("discount_value") @db.Decimal(12, 2)
+  validFrom      DateTime?                     @map("valid_from") @db.Timestamptz(6)
+  validUntil     DateTime?                     @map("valid_until") @db.Timestamptz(6)
+  status         PlatformPromotionStatus       @default(ACTIVE)
+  metadata       Json                          @default("{}")
+  createdAt      DateTime                      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime                      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization   Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, code])
+  @@index([organizationId, status])
+  @@map("platform_promotions")
+}
+
+model PlatformCustomDomain {
+  id             String                     @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String                     @map("organization_id") @db.Uuid
+  hostname       String                     @unique @db.VarChar(253)
+  kind           PlatformCustomDomainKind   @default(portal)
+  satelliteKey   String?                    @map("satellite_key") @db.VarChar(64)
+  status         PlatformCustomDomainStatus @default(PENDING_DNS)
+  metadata       Json                       @default("{}")
+  createdAt      DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization   Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@map("platform_custom_domains")
+}
+
+model PlatformShipment {
+  id               String                 @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId   String                 @map("organization_id") @db.Uuid
+  externalRef      String?                @map("external_ref") @db.VarChar(128)
+  trackingToken    String                 @unique @map("tracking_token") @db.VarChar(64)
+  status           PlatformShipmentStatus @default(CREATED)
+  sourceEntityType String                 @map("source_entity_type") @db.VarChar(64)
+  sourceEntityId   String                 @map("source_entity_id") @db.VarChar(128)
+  recipientPhone   String?                @map("recipient_phone") @db.VarChar(32)
+  metadata         Json                   @default("{}")
+  createdAt        DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization     Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status])
+  @@index([organizationId, sourceEntityType, sourceEntityId])
+  @@map("platform_shipments")
+}
+
+model PlatformAuditLog {
+  id             String       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  addonSlug      String       @map("addon_slug") @db.VarChar(64)
+  action         String       @db.VarChar(128)
+  idempotencyKey String?      @map("idempotency_key") @db.VarChar(128)
+  payload        Json         @default("{}")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+  @@map("platform_audit_logs")
+}
+
+model PlatformIdempotencyRecord {
+  id             String       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  scope          String       @db.VarChar(128)
+  idempotencyKey String       @map("idempotency_key") @db.VarChar(256)
+  responseJson   Json?        @map("response_json")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, scope, idempotencyKey])
+  @@map("platform_idempotency_records")
+}
+
+model PlatformLoyaltyLedger {
+  id             String       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  customerRef    String       @map("customer_ref") @db.VarChar(128)
+  pointsDelta    Int          @map("points_delta")
+  reason         String       @db.VarChar(128)
+  promotionCode  String?      @map("promotion_code") @db.VarChar(64)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, customerRef])
+  @@map("platform_loyalty_ledger")
+}
+
+
+/// B2B travel-agency portal identity (not OrganizationMembership / staff User).
+model AgencyPortalAccount {
+  id           String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  fullName     String?  @map("full_name")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+  grants       AgencyPropertyGrant[]
+
+  @@map("agency_portal_accounts")
+}
+
+/// Explicit per-hotel access for an agency portal account (multi-property chain).
+model AgencyPropertyGrant {
+  id              String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  accountId       String    @map("account_id") @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
+  agencyVoen      String    @map("agency_voen") @db.VarChar(10)
+  localAgencyId   String    @map("local_agency_id")
+  localAgencyCode String?   @map("local_agency_code")
+  revokedAt       DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  account         AgencyPortalAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, organizationId, localAgencyId])
+  @@index([organizationId])
+  @@index([agencyVoen])
+  @@map("agency_property_grants")
+}
+
+/// B2B trade-credit buyer portal identity (not OrganizationMembership / staff User).
+model BuyerPortalAccount {
+  id           String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  fullName     String?  @map("full_name")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+  grants       BuyerOrgGrant[]
+
+  @@map("buyer_portal_accounts")
+}
+
+/// Explicit per-org access for a buyer portal account (VÖEN-bound counterparty).
+model BuyerOrgGrant {
+  id                    String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  accountId             String    @map("account_id") @db.Uuid
+  organizationId        String    @map("organization_id") @db.Uuid
+  voen                  String    @db.VarChar(10)
+  financeCounterpartyId String    @map("finance_counterparty_id")
+  revokedAt             DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+  account               BuyerPortalAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, organizationId, financeCounterpartyId])
+  @@index([organizationId])
+  @@index([voen])
+  @@map("buyer_org_grants")
+}

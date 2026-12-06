@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.env
+.env.local
+*.log
+prisma/seed-data/nafta/*.xlsx
+prisma/seed-data/nafta/_restore-*.tsv
+# Dated ops snapshots, not product source.
+doc/reports/

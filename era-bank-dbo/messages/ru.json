@@ -1,0 +1,148 @@
+{
+  "meta": {
+    "title": "ERA Интернет-банк",
+    "description": "Розничный и корпоративный цифровой банкинг"
+  },
+  "nav": {
+    "home": "Главная",
+    "accounts": "Счета",
+    "cards": "Карты",
+    "pay": "Платежи",
+    "transfers": "Переводы",
+    "approve": "Подпись",
+    "more": "Ещё",
+    "logout": "Выход",
+    "standingOrders": "ПО",
+    "openApi": "API",
+    "loans": "Кредиты",
+    "leasing": "Лизинг"
+  },
+  "login": {
+    "title": "Вход",
+    "retailTab": "Физлицо",
+    "corporateTab": "Юрлицо",
+    "finLabel": "FIN",
+    "voenLabel": "VÖEN",
+    "otpRequest": "Отправить OTP",
+    "otpVerify": "Подтвердить",
+    "otpCode": "Код OTP",
+    "asanLogin": "ASAN İmza",
+    "asanComplete": "Подтверждение ASAN",
+    "finPlaceholder": "7 символов",
+    "voenPlaceholder": "10 цифр",
+    "footerLegalNavAria": "Юридические ссылки и справка",
+    "footerFaq": "FAQ",
+    "footerTerms": "Условия использования",
+    "footerPrivacy": "Конфиденциальность",
+    "footerStatus": "Статус"
+  },
+  "dashboard": {
+    "title": "Главная",
+    "totalBalance": "Общий баланс",
+    "recentActivity": "Последние операции",
+    "noAccounts": "Счета не найдены"
+  },
+  "accounts": {
+    "title": "Мои счета",
+    "balance": "Баланс",
+    "iban": "IBAN",
+    "viewDetails": "Подробнее"
+  },
+  "transfers": {
+    "title": "Внутренний перевод",
+    "from": "Со счёта",
+    "to": "На счёт",
+    "amount": "Сумма (AZN)",
+    "submit": "Перевести",
+    "success": "Перевод отправлен"
+  },
+  "payments": {
+    "title": "Платежи",
+    "new": "Новый платёж",
+    "beneficiary": "IBAN получателя",
+    "beneficiaryName": "Имя",
+    "purpose": "Назначение",
+    "amount": "Сумма (AZN)",
+    "create": "Создать",
+    "submit": "Отправить",
+    "status": "Статус",
+    "empty": "Нет платёжных поручений"
+  },
+  "approve": {
+    "title": "Очередь подписи",
+    "sign": "Подписать ASAN",
+    "empty": "Нет ожидающих подписей",
+    "orderId": "Поручение"
+  },
+  "cards": {
+    "title": "Карты",
+    "expiry": "Срок",
+    "status": "Статус",
+    "viewDetails": "Подробнее",
+    "back": "К списку карт",
+    "temporaryBlock": "Временно заблокировать"
+  },
+  "common": {
+    "loading": "Загрузка…",
+    "error": "Ошибка",
+    "back": "Назад",
+    "save": "Сохранить",
+    "cancel": "Отмена"
+  },
+  "standingOrders": {
+    "title": "Постоянные поручения",
+    "fromAccount": "Со счёта",
+    "toIban": "IBAN",
+    "amount": "Сумма (AZN)",
+    "create": "Создать",
+    "pause": "Пауза"
+  },
+  "loanApply": {
+    "title": "Заявка на кредит",
+    "product": "ID продукта",
+    "amount": "Сумма (AZN)",
+    "create": "Черновик",
+    "submit": "Отправить"
+  },
+  "threeDs": {
+    "title": "3DS",
+    "subtitle": "Подтвердите 3DS challenge",
+    "approve": "Одобрить",
+    "deny": "Отклонить"
+  },
+  "islamic": {
+    "title": "Исламские продукты",
+    "subtitle": "Только просмотр (активация в ops)"
+  },
+  "openApi": {
+    "title": "Ключи Open API",
+    "subtitle": "Партнёрские ключи для /dbo/open. Секрет показывается один раз. Lab — не Open Banking GA.",
+    "permissions": "Права",
+    "create": "Создать ключ",
+    "revoke": "Отозвать",
+    "shownOnce": "Скопируйте сейчас — показывается один раз"
+  },
+  "loans": {
+    "title": "Мои кредиты",
+    "apply": "Заявка",
+    "empty": "Нет активных кредитов",
+    "apr": "ФГПС",
+    "prepay": "Досрочно",
+    "prepayTitle": "Досрочное погашение",
+    "amount": "Сумма (AZN)",
+    "reduceTerm": "Сократить срок",
+    "reduceInstallment": "Уменьшить платёж",
+    "confirmPrepay": "Подтвердить"
+  },
+  "leasing": {
+    "title": "Мои лизинги",
+    "empty": "Нет договоров лизинга",
+    "months": "мес.",
+    "residual": "Остаток",
+    "scheduleHonesty": "График IFRS 16 — только lab (не сертифицирован). Котировка выкупа — в ops.",
+    "viewSchedule": "Показать lab-график",
+    "loadingSchedule": "Загрузка…",
+    "scheduleTitle": "График платежей (lab)",
+    "labNote": "Методология: IFRS 16 lab — не сертифицирован"
+  }
+}

@@ -1,0 +1,3014 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Kernel enums ───────────────────────────────────────────────────────────
+
+enum GlAccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  INCOME
+  EXPENSE
+  OFF_BALANCE
+}
+
+enum BranchStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+enum InstitutionType {
+  BANK
+  BOKT
+  LEASING_COMPANY
+  CREDIT_UNION
+}
+
+enum CustomerType {
+  NATURAL
+  LEGAL
+}
+
+enum RiskRating {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum KycStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  REVIEW
+}
+
+enum TrustTier {
+  SELF_DECLARED
+  DOCUMENT_SCANNED
+  GOVERNMENT_VERIFIED
+}
+
+enum CustomerStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+enum AccountStatus {
+  ACTIVE
+  DORMANT
+  BLOCKED
+  CLOSED
+}
+
+enum HoldReason {
+  CARD_AUTH
+  LEGAL_ARREST
+  MANUAL
+  PAYMENT_PENDING
+}
+
+enum HoldStatus {
+  ACTIVE
+  RELEASED
+  CAPTURED
+}
+
+enum TxnType {
+  DEPOSIT
+  WITHDRAWAL
+  TRANSFER
+  INTERBRANCH
+  INTEREST
+  FEE
+  FX
+  PAYMENT
+  REVERSAL
+  OPENING
+  CONTINGENT
+}
+
+enum TxnStatus {
+  PENDING
+  POSTED
+  REJECTED
+  REVERSED
+}
+
+enum ProductKind {
+  CURRENT
+  TERM_DEPOSIT
+  SAVINGS
+  LOAN_ANNUITY
+  LOAN_DIFF
+  CARD
+  CALL_DEPOSIT
+  STRUCTURED_DEPOSIT
+  LOAN_LINE
+  LOAN_MORTGAGE
+  LOAN_LEASE
+  LOAN_FACTORING
+  LOAN_MFI
+  LOAN_TRADE
+  LOAN_SYNDICATED
+  LOAN_PROJECT
+  MURABAHA
+  MUDARABAH
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  RETIRED
+}
+
+enum EodStatus {
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+// ─── Payments enums ─────────────────────────────────────────────────────────
+
+enum PaymentRail {
+  INTERNAL
+  AZIPS
+  XOHKS
+  AOS
+  SWIFT
+}
+
+enum PaymentOrderStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  SUBMITTED
+  SETTLED
+  REJECTED
+  FAILED
+}
+
+// ─── Deposits / loans enums ─────────────────────────────────────────────────
+
+enum DepositStatus {
+  ACTIVE
+  MATURED
+  CLOSED
+  EARLY_CLOSED
+  PENDING_PRICING_APPROVAL
+}
+
+enum LoanStatus {
+  DRAFT
+  APPROVED
+  DISBURSED
+  ACTIVE
+  OVERDUE
+  CLOSED
+  WRITTEN_OFF
+  PENDING_PRICING_APPROVAL
+}
+
+enum LoanRepaymentFrequency {
+  MONTHLY
+  QUARTERLY
+  BULLET
+}
+
+enum LoanLiabilityType {
+  INDIVIDUAL
+  JLG
+  SOLIDARITY
+}
+
+enum BorrowerGroupStatus {
+  DRAFT
+  ACTIVE
+  CLOSED
+}
+
+enum GroupMemberRole {
+  LEADER
+  MEMBER
+}
+
+enum LeaseAssetStatus {
+  AVAILABLE
+  LEASED
+  RETIRED
+}
+
+enum LeaseContractStatus {
+  DRAFT
+  ACTIVE
+  MATURED
+  CLOSED
+  DEFAULTED
+}
+
+enum InstallmentStatus {
+  SCHEDULED
+  DUE
+  PAID
+  OVERDUE
+  WAIVED
+}
+
+// ─── AML / reg reporting enums ──────────────────────────────────────────────
+
+enum AmlAlertStatus {
+  OPEN
+  UNDER_REVIEW
+  CLOSED
+  ESCALATED
+}
+
+enum AmlSeverity {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum FmnReportStatus {
+  DRAFT
+  FILED
+  REJECTED
+}
+
+enum RegReportStatus {
+  GENERATED
+  VALIDATED
+  EXPORTED
+}
+
+enum RegReportOutputFormat {
+  JSON
+  CSV
+  XML
+}
+
+enum FatcaCrsClass {
+  US_PERSON
+  REPORTABLE
+  NON_REPORTABLE
+}
+
+// ─── DBO enums ──────────────────────────────────────────────────────────────
+
+enum CredentialStatus {
+  ACTIVE
+  LOCKED
+  DISABLED
+}
+
+enum SignatoryRole {
+  PRIMARY
+  SECONDARY
+}
+
+enum SignatoryStatus {
+  ACTIVE
+  REVOKED
+}
+
+// ─── Cards enums ────────────────────────────────────────────────────────────
+
+enum CardScheme {
+  VISA
+  MASTERCARD
+  LOCAL
+}
+
+enum CardType {
+  DEBIT
+  CREDIT_PREPAID
+}
+
+enum CardStatus {
+  ACTIVE
+  BLOCKED
+  EXPIRED
+  CLOSED
+}
+
+enum CardTxnType {
+  AUTH
+  CAPTURE
+  REVERSAL
+  REFUND
+}
+
+enum CardTxnStatus {
+  APPROVED
+  DECLINED
+  PENDING
+  SETTLED
+  REVERSED
+}
+
+// ─── Treasury enums ─────────────────────────────────────────────────────────
+
+enum CounterpartyType {
+  BANK
+  CBAR
+  BROKER_STUB
+}
+
+enum ActiveStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum NostroDirection {
+  NOSTRO
+  VOSTRO
+}
+
+enum FxDealType {
+  SPOT
+  FORWARD_STUB
+}
+
+enum FxDealStatus {
+  BOOKED
+  SETTLED
+  CANCELLED
+}
+
+enum PlacementStatus {
+  ACTIVE
+  MATURED
+  BROKEN
+}
+
+enum PositionStatus {
+  ACTIVE
+  MATURED
+  SOLD
+}
+
+// ─── Kernel L1 models ───────────────────────────────────────────────────────
+
+/// Regulated institution class per bank org (BANK vs BOKT vs leasing). Drives product/report gates.
+model BankInstitutionConfig {
+  id              String          @id @default(cuid())
+  organizationId  String          @map("organization_id")
+  bankOrgId       String          @unique @map("bank_org_id")
+  institutionType InstitutionType @default(BANK) @map("institution_type")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  @@index([organizationId])
+  @@map("bank_institution_configs")
+}
+
+model GlAccount {
+  id             String        @id @default(cuid())
+  organizationId String        @map("organization_id")
+  bankOrgId      String        @map("bank_org_id")
+  code           String
+  name           String
+  type           GlAccountType
+  currency       String?
+  isPostable     Boolean       @default(true) @map("is_postable")
+  parentId       String?       @map("parent_id")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, code])
+  @@index([bankOrgId])
+  @@index([organizationId])
+  @@map("gl_accounts")
+}
+
+/// Bank-wide system GL mapping (nostro, FX transit, MFR, etc.). Product GL lives in ProductTemplate.paramsJson.
+model SystemGlConfig {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  key            String
+  glCode         String   @map("gl_code")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, key])
+  @@index([bankOrgId])
+  @@index([organizationId])
+  @@map("system_gl_configs")
+}
+
+model Branch {
+  id             String       @id @default(cuid())
+  organizationId String       @map("organization_id")
+  bankOrgId      String       @map("bank_org_id")
+  code           String
+  name           String
+  parentId       String?      @map("parent_id")
+  isHeadOffice   Boolean      @default(false) @map("is_head_office")
+  status         BranchStatus @default(ACTIVE)
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, code])
+  @@index([bankOrgId])
+  @@index([organizationId])
+  @@map("branches")
+}
+
+model BranchLimit {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  branchId       String   @map("branch_id")
+  limitCode      String   @map("limit_code")
+  amountMinor    BigInt   @map("amount_minor")
+  currency       String   @default("AZN")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, branchId, limitCode])
+  @@index([bankOrgId, branchId])
+  @@index([organizationId])
+  @@map("branch_limits")
+}
+
+model BankCustomer {
+  id                 String         @id @default(cuid())
+  organizationId     String         @map("organization_id")
+  bankOrgId          String         @map("bank_org_id")
+  globalPersonId     String?        @map("global_person_id")
+  voen               String?
+  customerType       CustomerType   @map("customer_type")
+  riskRating         RiskRating     @default(LOW) @map("risk_rating")
+  pepFlag            Boolean        @default(false) @map("pep_flag")
+  /// CAP-AML-ML placeholder score (lab only).
+  mlScorePlaceholder Int?           @map("ml_score_placeholder")
+  kycStatus          KycStatus      @default(PENDING) @map("kyc_status")
+  kycTrustTier       TrustTier      @default(SELF_DECLARED) @map("kyc_trust_tier")
+  sourceOfFunds      String?        @map("source_of_funds")
+  homeBranchId       String         @map("home_branch_id")
+  status             CustomerStatus @default(ACTIVE)
+  createdAt          DateTime       @default(now()) @map("created_at")
+  updatedAt          DateTime       @updatedAt @map("updated_at")
+
+  beneficialOwners BeneficialOwner[]
+
+  @@index([bankOrgId])
+  @@index([globalPersonId])
+  @@index([voen])
+  @@index([organizationId])
+  @@map("bank_customers")
+}
+
+model BeneficialOwner {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  customerId     String   @map("customer_id")
+  globalPersonId String   @map("global_person_id")
+  sharePercent   Decimal  @map("share_percent") @db.Decimal(7, 4)
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  customer BankCustomer @relation(fields: [customerId], references: [id])
+
+  @@index([customerId])
+  @@index([organizationId])
+  @@map("beneficial_owners")
+}
+
+model Account {
+  id                    String        @id @default(cuid())
+  organizationId        String        @map("organization_id")
+  bankOrgId             String        @map("bank_org_id")
+  iban                  String
+  customerId            String        @map("customer_id")
+  branchId              String        @map("branch_id")
+  glAccountId           String        @map("gl_account_id")
+  productId             String?       @map("product_id")
+  currency              String
+  status                AccountStatus @default(ACTIVE)
+  ledgerBalanceMinor    BigInt        @default(0) @map("ledger_balance_minor")
+  availableBalanceMinor BigInt        @default(0) @map("available_balance_minor")
+  overdraftLimitMinor   BigInt        @default(0) @map("overdraft_limit_minor")
+  dailyDebitLimitMinor  BigInt        @default(0) @map("daily_debit_limit_minor")
+  createdAt             DateTime      @default(now()) @map("created_at")
+  updatedAt             DateTime      @updatedAt @map("updated_at")
+
+  holds AccountHold[]
+
+  @@unique([organizationId, iban])
+  @@index([bankOrgId])
+  @@index([customerId])
+  @@index([branchId])
+  @@index([organizationId])
+  @@map("accounts")
+}
+
+model AccountHold {
+  id             String     @id @default(cuid())
+  organizationId String     @map("organization_id")
+  bankOrgId      String     @map("bank_org_id")
+  accountId      String     @map("account_id")
+  amountMinor    BigInt     @map("amount_minor")
+  reason         HoldReason
+  status         HoldStatus @default(ACTIVE)
+  reference      String?
+  authorityCode  String?    @map("authority_code")
+  expiresAt      DateTime?  @map("expires_at")
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
+
+  account Account @relation(fields: [accountId], references: [id])
+
+  @@index([accountId, status])
+  @@index([organizationId])
+  @@map("account_holds")
+}
+
+model JournalTransaction {
+  id             String    @id @default(cuid())
+  organizationId String    @map("organization_id")
+  bankOrgId      String    @map("bank_org_id")
+  reference      String
+  idempotencyKey String    @map("idempotency_key")
+  valueDate      DateTime  @map("value_date")
+  bookingDate    DateTime  @map("booking_date")
+  branchId       String?   @map("branch_id")
+  type           TxnType
+  status         TxnStatus @default(PENDING)
+  makerUserId    String    @map("maker_user_id")
+  checkerUserId  String?   @map("checker_user_id")
+  reversesId     String?   @map("reverses_id")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  entries JournalEntry[]
+
+  @@unique([bankOrgId, reference])
+  @@unique([organizationId, idempotencyKey])
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("journal_transactions")
+}
+
+model JournalEntry {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  transactionId  String   @map("transaction_id")
+  accountId      String?  @map("account_id")
+  glAccountId    String   @map("gl_account_id")
+  branchId       String   @map("branch_id")
+  debitMinor     BigInt   @default(0) @map("debit_minor")
+  creditMinor    BigInt   @default(0) @map("credit_minor")
+  currency       String
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  transaction JournalTransaction @relation(fields: [transactionId], references: [id])
+
+  @@index([transactionId])
+  @@index([accountId])
+  @@index([organizationId])
+  @@map("journal_entries")
+}
+
+model ProductTemplate {
+  id             String        @id @default(cuid())
+  organizationId String        @map("organization_id")
+  bankOrgId      String        @map("bank_org_id")
+  moduleKey      String        @map("module_key")
+  kind           ProductKind
+  name           String
+  currency       String
+  paramsJson     Json          @map("params_json")
+  status         ProductStatus @default(DRAFT)
+  effectiveFrom  DateTime      @map("effective_from")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  @@index([bankOrgId, moduleKey, status])
+  @@index([organizationId])
+  @@map("product_templates")
+}
+
+model EodRun {
+  id             String    @id @default(cuid())
+  organizationId String    @map("organization_id")
+  bankOrgId      String    @map("bank_org_id")
+  businessDate   DateTime  @map("business_date")
+  status         EodStatus @default(RUNNING)
+  steps          Json      @default("{}")
+  balancedAt     DateTime? @map("balanced_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, businessDate])
+  @@index([organizationId])
+  @@map("eod_runs")
+}
+
+model AuditLogEntry {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  entity         String
+  entityId       String   @map("entity_id")
+  action         String
+  beforeJson     Json?    @map("before_json")
+  afterJson      Json?    @map("after_json")
+  actorUserId    String   @map("actor_user_id")
+  at             DateTime @default(now())
+
+  @@index([bankOrgId, entity, entityId])
+  @@index([organizationId])
+  @@map("audit_log_entries")
+}
+
+// ─── Payments L2 ────────────────────────────────────────────────────────────
+
+model PaymentOrder {
+  id                   String             @id @default(cuid())
+  organizationId       String             @map("organization_id")
+  bankOrgId            String             @map("bank_org_id")
+  debtorAccountId      String?            @map("debtor_account_id")
+  creditorIban         String             @map("creditor_iban")
+  creditorName         String?            @map("creditor_name")
+  amountMinor          BigInt             @map("amount_minor")
+  currency             String             @default("AZN")
+  rail                 PaymentRail        @default(INTERNAL)
+  status               PaymentOrderStatus @default(DRAFT)
+  idempotencyKey       String             @map("idempotency_key")
+  journalTransactionId String?            @map("journal_transaction_id")
+  narrative            String?
+  createdByUserId      String             @map("created_by_user_id")
+  createdAt            DateTime           @default(now()) @map("created_at")
+  updatedAt            DateTime           @updatedAt @map("updated_at")
+
+  railMessages PaymentRailMessage[]
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("payment_orders")
+}
+
+model PaymentRailMessage {
+  id             String      @id @default(cuid())
+  organizationId String      @map("organization_id")
+  bankOrgId      String      @map("bank_org_id")
+  paymentOrderId String      @map("payment_order_id")
+  direction      String
+  rail           PaymentRail
+  payloadJson    Json        @map("payload_json")
+  createdAt      DateTime    @default(now()) @map("created_at")
+
+  paymentOrder PaymentOrder @relation(fields: [paymentOrderId], references: [id])
+
+  @@index([paymentOrderId])
+  @@index([organizationId])
+  @@map("payment_rail_messages")
+}
+
+// ─── Deposits L2 ────────────────────────────────────────────────────────────
+
+model DepositContract {
+  id                        String        @id @default(cuid())
+  organizationId            String        @map("organization_id")
+  bankOrgId                 String        @map("bank_org_id")
+  accountId                 String        @map("account_id")
+  customerId                String        @map("customer_id")
+  productTemplateId         String        @map("product_template_id")
+  principalMinor            BigInt        @map("principal_minor")
+  accruedInterestMinor      BigInt        @default(0) @map("accrued_interest_minor")
+  taxAccruedMinor           BigInt        @default(0) @map("tax_accrued_minor")
+  monthInterestAccruedMinor BigInt        @default(0) @map("month_interest_accrued_minor")
+  interestAccrualMonth      String?       @map("interest_accrual_month")
+  /// Contract rate locked at open (annual fraction). EOD accrual uses this, not live product params.
+  rateAnnual                Decimal       @default(0) @map("rate_annual") @db.Decimal(9, 6)
+  dayCountConvention        String        @default("ACT_365") @map("day_count_convention")
+  rateType                  String        @default("FIXED") @map("rate_type")
+  indexKey                  String?       @map("index_key")
+  spreadBps                 Int?          @map("spread_bps")
+  nextResetDate             DateTime?     @map("next_reset_date")
+  lastAccrualDate           DateTime?     @map("last_accrual_date")
+  currency                  String        @default("AZN")
+  openedAt                  DateTime      @map("opened_at")
+  maturityDate              DateTime?     @map("maturity_date")
+  status                    DepositStatus @default(ACTIVE)
+  adifTagged                Boolean       @default(false) @map("adif_tagged")
+  indexLinkKey              String?       @map("index_link_key")
+  callNoticeDays            Int?          @map("call_notice_days")
+  makerUserId               String?       @map("maker_user_id")
+  pricingExceptionReason    String?       @map("pricing_exception_reason")
+  createdAt                 DateTime      @default(now()) @map("created_at")
+  updatedAt                 DateTime      @updatedAt @map("updated_at")
+
+  @@index([bankOrgId, customerId])
+  @@index([accountId])
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("deposit_contracts")
+}
+
+// ─── Loans L2 ───────────────────────────────────────────────────────────────
+
+model LoanContract {
+  id                     String                 @id @default(cuid())
+  organizationId         String                 @map("organization_id")
+  bankOrgId              String                 @map("bank_org_id")
+  customerId             String                 @map("customer_id")
+  accountId              String?                @map("account_id")
+  productTemplateId      String                 @map("product_template_id")
+  principalMinor         BigInt                 @map("principal_minor")
+  outstandingMinor       BigInt                 @map("outstanding_minor")
+  rateAnnual             Decimal                @default(0) @map("rate_annual") @db.Decimal(9, 6)
+  dayCountConvention     String                 @default("ACT_365") @map("day_count_convention")
+  rateType               String                 @default("FIXED") @map("rate_type")
+  indexKey               String?                @map("index_key")
+  spreadBps              Int?                   @map("spread_bps")
+  nextResetDate          DateTime?              @map("next_reset_date")
+  termMonths             Int?                   @map("term_months")
+  currency               String                 @default("AZN")
+  status                 LoanStatus             @default(DRAFT)
+  ifrs9Stage             Int                    @default(1) @map("ifrs9_stage")
+  akbScore               Int?                   @map("akb_score")
+  collateralRef          String?                @map("collateral_ref")
+  assetRef               String?                @map("asset_ref")
+  invoiceRef             String?                @map("invoice_ref")
+  tradeRef               String?                @map("trade_ref")
+  projectRef             String?                @map("project_ref")
+  participationPct       Decimal?               @map("participation_pct") @db.Decimal(7, 4)
+  leadBankName           String?                @map("lead_bank_name")
+  disbursedAt            DateTime?              @map("disbursed_at")
+  accruedInterestMinor   BigInt                 @default(0) @map("accrued_interest_minor")
+  accruedPenaltyMinor    BigInt                 @default(0) @map("accrued_penalty_minor")
+  lastAccrualDate        DateTime?              @map("last_accrual_date")
+  gracePrincipalMonths   Int                    @default(0) @map("grace_principal_months")
+  graceInterestMonths    Int                    @default(0) @map("grace_interest_months")
+  penaltyRateAnnual      Float?                 @map("penalty_rate_annual")
+  repaymentFrequency     LoanRepaymentFrequency @default(MONTHLY) @map("repayment_frequency")
+  firstDueDate           DateTime?              @map("first_due_date")
+  aprPercent             Float?                 @map("apr_percent")
+  makerUserId            String?                @map("maker_user_id")
+  pricingExceptionReason String?                @map("pricing_exception_reason")
+  groupId                String?                @map("group_id")
+  liabilityType          LoanLiabilityType?     @map("liability_type")
+  /**
+   * CBAR qualitative impairment flags (string[]) — drives prudential category with DPD.
+   */
+  qualityFlagsJson       Json                   @default("[]") @map("quality_flags_json")
+  createdAt              DateTime               @default(now()) @map("created_at")
+  updatedAt              DateTime               @updatedAt @map("updated_at")
+
+  installments    LoanScheduleInstallment[]
+  collateralLinks LoanCollateralLink[]
+  group           BorrowerGroup?            @relation(fields: [groupId], references: [id])
+  leaseContract   LeaseContract?
+
+  @@index([bankOrgId, customerId])
+  @@index([bankOrgId, status])
+  @@index([bankOrgId, groupId])
+  @@index([organizationId])
+  @@map("loan_contracts")
+}
+
+model CollateralItem {
+  id             String    @id @default(cuid())
+  organizationId String    @map("organization_id")
+  bankOrgId      String    @map("bank_org_id")
+  ownerId        String    @map("owner_id")
+  type           String
+  valuationMinor BigInt    @map("valuation_minor")
+  haircutPct     Decimal   @default(0) @map("haircut_pct") @db.Decimal(7, 4)
+  registry       String
+  encumbranceRef String?   @map("encumbrance_ref")
+  insuredUntil   DateTime? @map("insured_until")
+  currency       String    @default("AZN")
+  description    String?
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  loanLinks LoanCollateralLink[]
+
+  @@index([bankOrgId, ownerId])
+  @@index([organizationId])
+  @@map("collateral_items")
+}
+
+model LoanCollateralLink {
+  id               String   @id @default(cuid())
+  organizationId   String   @map("organization_id")
+  bankOrgId        String   @map("bank_org_id")
+  loanId           String   @map("loan_id")
+  collateralItemId String   @map("collateral_item_id")
+  sharePct         Decimal  @map("share_pct") @db.Decimal(7, 4)
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  loan           LoanContract   @relation(fields: [loanId], references: [id])
+  collateralItem CollateralItem @relation(fields: [collateralItemId], references: [id])
+
+  @@unique([loanId, collateralItemId])
+  @@index([bankOrgId, loanId])
+  @@index([organizationId])
+  @@map("loan_collateral_links")
+}
+
+model CreditDebtStatusQueueItem {
+  id             String    @id @default(cuid())
+  organizationId String    @map("organization_id")
+  bankOrgId      String    @map("bank_org_id")
+  loanId         String    @map("loan_id")
+  customerId     String    @map("customer_id")
+  previousStatus String?   @map("previous_status")
+  newStatus      String    @map("new_status")
+  changedAt      DateTime  @map("changed_at")
+  enqueuedAt     DateTime  @default(now()) @map("enqueued_at")
+  submittedAt    DateTime? @map("submitted_at")
+
+  @@index([bankOrgId, submittedAt])
+  @@index([organizationId])
+  @@map("credit_debt_status_queue")
+}
+
+/**
+ * Lab stub submit response journal — never implies live CBAR/CKR acceptance.
+ */
+model CreditRegistrySubmitJournal {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  batchId        String   @map("batch_id")
+  recordCount    Int      @map("record_count")
+  valid          Boolean
+  submittedLive  Boolean  @default(false) @map("submitted_live")
+  provider       String
+  errorsJson     Json     @default("[]") @map("errors_json")
+  responseJson   Json     @default("{}") @map("response_json")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([bankOrgId, createdAt])
+  @@index([organizationId])
+  @@map("credit_registry_submit_journal")
+}
+
+model LoanScheduleInstallment {
+  id                 String            @id @default(cuid())
+  organizationId     String            @map("organization_id")
+  bankOrgId          String            @map("bank_org_id")
+  loanId             String            @map("loan_id")
+  sequenceNo         Int               @map("sequence_no")
+  dueDate            DateTime          @map("due_date")
+  principalMinor     BigInt            @map("principal_minor")
+  interestMinor      BigInt            @map("interest_minor")
+  paidPrincipalMinor BigInt            @default(0) @map("paid_principal_minor")
+  paidInterestMinor  BigInt            @default(0) @map("paid_interest_minor")
+  status             InstallmentStatus @default(SCHEDULED)
+  paidAt             DateTime?         @map("paid_at")
+
+  loan LoanContract @relation(fields: [loanId], references: [id])
+
+  @@unique([loanId, sequenceNo])
+  @@index([organizationId])
+  @@map("loan_schedule_installments")
+}
+
+// ─── P1-1 Leasing MVP ───────────────────────────────────────────────────────
+
+model LeaseAsset {
+  id                String           @id @default(cuid())
+  organizationId    String           @map("organization_id")
+  bankOrgId         String           @map("bank_org_id")
+  description       String
+  serialRef         String?          @map("serial_ref")
+  catalogValueMinor BigInt           @map("catalog_value_minor")
+  currency          String           @default("AZN")
+  status            LeaseAssetStatus @default(AVAILABLE)
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @updatedAt @map("updated_at")
+
+  contracts LeaseContract[]
+
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("lease_assets")
+}
+
+model LeaseContract {
+  id                        String              @id @default(cuid())
+  organizationId            String              @map("organization_id")
+  bankOrgId                 String              @map("bank_org_id")
+  customerId                String              @map("customer_id")
+  assetId                   String              @map("asset_id")
+  loanContractId            String?             @unique @map("loan_contract_id")
+  advancePct                Decimal             @map("advance_pct") @db.Decimal(5, 2)
+  residualValueMinor        BigInt              @map("residual_value_minor")
+  termMonths                Int                 @map("term_months")
+  rateAnnual                Decimal             @default(0) @map("rate_annual") @db.Decimal(9, 6)
+  /**
+   * IFRS 16 lab: net investment in the lease (financed principal).
+   */
+  netInvestmentMinor        BigInt              @default(0) @map("net_investment_minor")
+  accruedFinanceIncomeMinor BigInt              @default(0) @map("accrued_finance_income_minor")
+  lastFinanceAccrualDate    DateTime?           @map("last_finance_accrual_date")
+  currency                  String              @default("AZN")
+  status                    LeaseContractStatus @default(DRAFT)
+  createdAt                 DateTime            @default(now()) @map("created_at")
+  updatedAt                 DateTime            @updatedAt @map("updated_at")
+
+  asset LeaseAsset    @relation(fields: [assetId], references: [id])
+  loan  LoanContract? @relation(fields: [loanContractId], references: [id])
+
+  @@index([bankOrgId, customerId])
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("lease_contracts")
+}
+
+// ─── P1-2 MFI group lending MVP ─────────────────────────────────────────────
+
+model BorrowerGroup {
+  id             String              @id @default(cuid())
+  organizationId String              @map("organization_id")
+  bankOrgId      String              @map("bank_org_id")
+  name           String
+  officerId      String?             @map("officer_id")
+  liabilityType  LoanLiabilityType   @default(JLG) @map("liability_type")
+  status         BorrowerGroupStatus @default(DRAFT)
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+
+  memberships      GroupMembership[]
+  loans            LoanContract[]
+  collectionSheets CollectionSheet[]
+
+  @@index([bankOrgId, status])
+  @@index([bankOrgId, officerId])
+  @@index([organizationId])
+  @@map("borrower_groups")
+}
+
+enum CollectionSheetStatus {
+  OPEN
+  COLLECTED
+  CANCELLED
+}
+
+model CollectionSheet {
+  id             String                @id @default(cuid())
+  organizationId String                @map("organization_id")
+  bankOrgId      String                @map("bank_org_id")
+  groupId        String                @map("group_id")
+  meetingDate    DateTime              @map("meeting_date")
+  status         CollectionSheetStatus @default(OPEN)
+  linesJson      Json                  @default("[]") @map("lines_json")
+  createdAt      DateTime              @default(now()) @map("created_at")
+  updatedAt      DateTime              @updatedAt @map("updated_at")
+
+  group BorrowerGroup @relation(fields: [groupId], references: [id])
+
+  @@index([bankOrgId, groupId])
+  @@index([organizationId])
+  @@map("collection_sheets")
+}
+
+model GroupMembership {
+  id             String          @id @default(cuid())
+  organizationId String          @map("organization_id")
+  bankOrgId      String          @map("bank_org_id")
+  groupId        String          @map("group_id")
+  customerId     String          @map("customer_id")
+  role           GroupMemberRole @default(MEMBER)
+  joinedAt       DateTime        @default(now()) @map("joined_at")
+
+  group BorrowerGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, customerId])
+  @@index([bankOrgId, customerId])
+  @@index([organizationId])
+  @@map("group_memberships")
+}
+
+// ─── Risk ECL L2 (stage flat-rate MVP — not certified IFRS 9) ────────────────
+
+enum EclRunStatus {
+  RUNNING
+  COMPLETED
+  FAILED
+  PENDING_PROVISION_APPROVAL
+}
+
+model EclCalculationRun {
+  id                  String       @id @default(cuid())
+  organizationId      String       @map("organization_id")
+  bankOrgId           String       @map("bank_org_id")
+  asOfDate            DateTime     @map("as_of_date")
+  status              EclRunStatus @default(RUNNING)
+  totalEadMinor       BigInt       @default(0) @map("total_ead_minor")
+  totalEclMinor       BigInt       @default(0) @map("total_ecl_minor")
+  provisionDeltaMinor BigInt       @default(0) @map("provision_delta_minor")
+  postingTxnId        String?      @map("posting_txn_id")
+  makerUserId         String?      @map("maker_user_id")
+  checkerUserId       String?      @map("checker_user_id")
+  methodology         String       @default("STAGE_FLAT") @map("methodology")
+  note                String?
+  createdAt           DateTime     @default(now()) @map("created_at")
+  completedAt         DateTime?    @map("completed_at")
+
+  results EclResult[]
+
+  @@index([bankOrgId, asOfDate])
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("ecl_calculation_runs")
+}
+
+model EclResult {
+  id              String @id @default(cuid())
+  organizationId  String @map("organization_id")
+  bankOrgId       String @map("bank_org_id")
+  runId           String @map("run_id")
+  loanId          String @map("loan_id")
+  stage           Int
+  eadMinor        BigInt @map("ead_minor")
+  eclMinor        BigInt @map("ecl_minor")
+  stageRate       Float  @map("stage_rate")
+  pd              Float? @map("pd")
+  lgd             Float? @map("lgd")
+  collateralMinor BigInt @default(0) @map("collateral_minor")
+
+  run EclCalculationRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([runId])
+  @@index([bankOrgId, loanId])
+  @@index([organizationId])
+  @@map("ecl_results")
+}
+
+// ─── CBAR prudential asset classification (parallel to IFRS 9 ECL) ─────────────
+
+enum PrudentialCategory {
+  QENAETBEXS
+  NEZARET
+  ELAVE_RISK
+  QEYRI_QENAETBEXS
+  TEHLUKELI
+  UMIDSIZ
+}
+
+enum PrudentialRunStatus {
+  RUNNING
+  COMPLETED
+  FAILED
+  PENDING_PROVISION_APPROVAL
+}
+
+model PrudentialRateTable {
+  id             String             @id @default(cuid())
+  organizationId String             @map("organization_id")
+  bankOrgId      String             @map("bank_org_id")
+  category       PrudentialCategory
+  dpdMin         Int                @default(0) @map("dpd_min")
+  dpdMax         Int?               @map("dpd_max")
+  provisionRate  Float              @map("provision_rate")
+  rateLabel      String             @map("rate_label")
+  active         Boolean            @default(true)
+  validFrom      DateTime           @default(now()) @map("valid_from")
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, category])
+  @@index([bankOrgId, active])
+  @@index([organizationId])
+  @@map("prudential_rate_tables")
+}
+
+model PrudentialClassificationRun {
+  id                    String              @id @default(cuid())
+  organizationId        String              @map("organization_id")
+  bankOrgId             String              @map("bank_org_id")
+  asOfDate              DateTime            @map("as_of_date")
+  status                PrudentialRunStatus @default(RUNNING)
+  totalOutstandingMinor BigInt              @default(0) @map("total_outstanding_minor")
+  totalProvisionMinor   BigInt              @default(0) @map("total_provision_minor")
+  provisionDeltaMinor   BigInt              @default(0) @map("provision_delta_minor")
+  postingTxnId          String?             @map("posting_txn_id")
+  makerUserId           String?             @map("maker_user_id")
+  checkerUserId         String?             @map("checker_user_id")
+  note                  String?
+  createdAt             DateTime            @default(now()) @map("created_at")
+  completedAt           DateTime?           @map("completed_at")
+
+  results PrudentialClassificationResult[]
+
+  @@index([bankOrgId, asOfDate])
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("prudential_classification_runs")
+}
+
+model PrudentialClassificationResult {
+  id             String             @id @default(cuid())
+  organizationId String             @map("organization_id")
+  bankOrgId      String             @map("bank_org_id")
+  runId          String             @map("run_id")
+  loanId         String             @map("loan_id")
+  category       PrudentialCategory
+  dpd            Int
+  qualityFlags   Json               @default("[]") @map("quality_flags")
+  rate           Float
+  provisionMinor BigInt             @map("provision_minor")
+
+  run PrudentialClassificationRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([runId])
+  @@index([bankOrgId, loanId])
+  @@index([organizationId])
+  @@map("prudential_classification_results")
+}
+
+model RateIndexQuote {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  indexKey       String   @map("index_key")
+  asOfDate       DateTime @map("as_of_date")
+  rateAnnual     Decimal  @map("rate_annual") @db.Decimal(9, 6)
+  source         String   @default("STUB")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@unique([bankOrgId, indexKey, asOfDate])
+  @@index([bankOrgId, indexKey])
+  @@index([organizationId])
+  @@map("rate_index_quotes")
+}
+
+model RwaSnapshot {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  asOfDate       DateTime @map("as_of_date")
+  totalRwaMinor  BigInt   @map("total_rwa_minor")
+  creditRwaMinor BigInt   @default(0) @map("credit_rwa_minor")
+  detailsJson    Json?    @map("details_json")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([bankOrgId, asOfDate])
+  @@index([organizationId])
+  @@map("rwa_snapshots")
+}
+
+model CapitalAdequacySnapshot {
+  id                String   @id @default(cuid())
+  organizationId    String   @map("organization_id")
+  bankOrgId         String   @map("bank_org_id")
+  asOfDate          DateTime @map("as_of_date")
+  tier1CapitalMinor BigInt   @map("tier1_capital_minor")
+  totalCapitalMinor BigInt   @map("total_capital_minor")
+  rwaMinor          BigInt   @map("rwa_minor")
+  carRatio          Float    @map("car_ratio")
+  tier1Ratio        Float    @map("tier1_ratio")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  @@index([bankOrgId, asOfDate])
+  @@index([organizationId])
+  @@map("capital_adequacy_snapshots")
+}
+
+/// Versioned PD/LGD matrices for certified-oriented ECL (lab seed).
+model EclParameterSet {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  version        String
+  asOfDate       DateTime @map("as_of_date")
+  /// JSON: { "pdByStage": { "1": 0.01, ... }, "lgdUnsecured": 0.45, "lgdSecuredFloor": 0.1 }
+  paramsJson     Json     @map("params_json")
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@unique([bankOrgId, version])
+  @@index([bankOrgId, active])
+  @@index([organizationId])
+  @@map("ecl_parameter_sets")
+}
+
+// ─── AML L2 ─────────────────────────────────────────────────────────────────
+
+model AmlRule {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  code           String
+  enabled        Boolean  @default(true)
+  paramsJson     Json     @map("params_json")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, code])
+  @@index([organizationId])
+  @@map("aml_rules")
+}
+
+model AmlAlert {
+  id               String         @id @default(cuid())
+  organizationId   String         @map("organization_id")
+  bankOrgId        String         @map("bank_org_id")
+  status           AmlAlertStatus @default(OPEN)
+  severity         AmlSeverity    @default(MEDIUM)
+  ruleCode         String         @map("rule_code")
+  transactionId    String?        @map("transaction_id")
+  customerId       String?        @map("customer_id")
+  counterpartyRef  String?        @map("counterparty_ref")
+  amountMinor      BigInt?        @map("amount_minor")
+  currency         String?
+  narrative        String
+  assignedToUserId String?        @map("assigned_to_user_id")
+  closedAt         DateTime?      @map("closed_at")
+  resolutionNote   String?        @map("resolution_note")
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+
+  screeningHits AmlScreeningHit[]
+
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("aml_alerts")
+}
+
+model AmlScreeningHit {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  alertId        String?  @map("alert_id")
+  listSource     String   @map("list_source")
+  matchedName    String   @map("matched_name")
+  matchScore     Decimal  @map("match_score") @db.Decimal(5, 2)
+  screenedAt     DateTime @default(now()) @map("screened_at")
+  cleared        Boolean  @default(false)
+
+  alert AmlAlert? @relation(fields: [alertId], references: [id])
+
+  @@index([alertId])
+  @@index([organizationId])
+  @@map("aml_screening_hits")
+}
+
+model FmnReport {
+  id             String          @id @default(cuid())
+  organizationId String          @map("organization_id")
+  bankOrgId      String          @map("bank_org_id")
+  periodFrom     DateTime        @map("period_from")
+  periodTo       DateTime        @map("period_to")
+  status         FmnReportStatus @default(DRAFT)
+  payloadJson    Json            @map("payload_json")
+  filedAt        DateTime?       @map("filed_at")
+  filedByUserId  String?         @map("filed_by_user_id")
+  createdAt      DateTime        @default(now()) @map("created_at")
+
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("fmn_reports")
+}
+
+// ─── Reg reporting L2 ───────────────────────────────────────────────────────
+
+model RegReportTemplate {
+  id              String                @id @default(cuid())
+  code            String
+  institutionType InstitutionType?      @map("institution_type")
+  version         String
+  validFrom       DateTime              @map("valid_from")
+  definitionJson  Json                  @map("definition_json")
+  outputFormat    RegReportOutputFormat @default(JSON) @map("output_format")
+  createdAt       DateTime              @default(now()) @map("created_at")
+
+  runs RegReportRun[]
+
+  @@unique([code, institutionType, version])
+  @@index([code, validFrom])
+  @@map("reg_report_templates")
+}
+
+model RegReportRun {
+  id                  String          @id @default(cuid())
+  organizationId      String          @map("organization_id")
+  bankOrgId           String          @map("bank_org_id")
+  templateCode        String          @map("template_code")
+  regReportTemplateId String?         @map("reg_report_template_id")
+  periodFrom          DateTime        @map("period_from")
+  periodTo            DateTime        @map("period_to")
+  status              RegReportStatus @default(GENERATED)
+  outputJson          Json            @map("output_json")
+  exportedAt          DateTime?       @map("exported_at")
+  createdAt           DateTime        @default(now()) @map("created_at")
+
+  template RegReportTemplate? @relation(fields: [regReportTemplateId], references: [id])
+
+  @@index([bankOrgId, templateCode])
+  @@index([regReportTemplateId])
+  @@index([organizationId])
+  @@map("reg_report_runs")
+}
+
+model FatcaCrsClassification {
+  id             String        @id @default(cuid())
+  organizationId String        @map("organization_id")
+  bankOrgId      String        @map("bank_org_id")
+  customerId     String        @map("customer_id")
+  classification FatcaCrsClass
+  tinStatus      String?       @map("tin_status")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, customerId])
+  @@index([organizationId])
+  @@map("fatca_crs_classifications")
+}
+
+// ─── DBO L2 ─────────────────────────────────────────────────────────────────
+
+model DboCustomerCredential {
+  id             String           @id @default(cuid())
+  organizationId String           @map("organization_id")
+  bankOrgId      String           @map("bank_org_id")
+  customerId     String           @map("customer_id")
+  loginHash      String           @map("login_hash")
+  passwordHash   String?          @map("password_hash")
+  status         CredentialStatus @default(ACTIVE)
+  failedAttempts Int              @default(0) @map("failed_attempts")
+  lockedUntil    DateTime?        @map("locked_until")
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, customerId])
+  @@index([organizationId])
+  @@map("dbo_customer_credentials")
+}
+
+model DboOtpChallenge {
+  id             String    @id @default(cuid())
+  organizationId String    @map("organization_id")
+  bankOrgId      String    @map("bank_org_id")
+  customerId     String    @map("customer_id")
+  /// HMAC-SHA256(BANK_DBO_OTP_PEPPER, challengeId + ":" + code). Not a plain hash of the code.
+  codeHash       String    @map("code_hash")
+  expiresAt      DateTime  @map("expires_at")
+  consumedAt     DateTime? @map("consumed_at")
+  attempts       Int       @default(0)
+  maxAttempts    Int       @default(5) @map("max_attempts")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  @@index([customerId])
+  @@index([organizationId])
+  @@map("dbo_otp_challenges")
+}
+
+model CorporateSignatory {
+  id             String          @id @default(cuid())
+  organizationId String          @map("organization_id")
+  bankOrgId      String          @map("bank_org_id")
+  customerId     String          @map("customer_id")
+  globalPersonId String          @map("global_person_id")
+  role           SignatoryRole
+  limitMinor     BigInt?         @map("limit_minor")
+  status         SignatoryStatus @default(ACTIVE)
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  @@index([customerId])
+  @@index([organizationId])
+  @@map("corporate_signatories")
+}
+
+// ─── Cards L2 ───────────────────────────────────────────────────────────────
+
+model CardProduct {
+  id                String     @id @default(cuid())
+  organizationId    String     @map("organization_id")
+  bankOrgId         String     @map("bank_org_id")
+  productTemplateId String     @map("product_template_id")
+  scheme            CardScheme
+  cardType          CardType   @map("card_type")
+  defaultLimitsJson Json       @map("default_limits_json")
+  createdAt         DateTime   @default(now()) @map("created_at")
+
+  @@unique([organizationId, productTemplateId])
+  @@index([organizationId])
+  @@map("card_products")
+}
+
+model Card {
+  id             String     @id @default(cuid())
+  organizationId String     @map("organization_id")
+  bankOrgId      String     @map("bank_org_id")
+  customerId     String     @map("customer_id")
+  accountId      String     @map("account_id")
+  branchId       String     @map("branch_id")
+  cardToken      String     @map("card_token")
+  panLast4       String     @map("pan_last4")
+  bin6           String
+  expiryMonth    Int        @map("expiry_month")
+  expiryYear     Int        @map("expiry_year")
+  status         CardStatus @default(ACTIVE)
+  blockReason    String?    @map("block_reason")
+  limitsJson     Json       @map("limits_json")
+  issuedAt       DateTime   @map("issued_at")
+  closedAt       DateTime?  @map("closed_at")
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
+
+  transactions CardTransaction[]
+
+  @@unique([organizationId, cardToken])
+  @@index([customerId])
+  @@index([accountId])
+  @@index([organizationId])
+  @@map("cards")
+}
+
+model CardTransaction {
+  id             String        @id @default(cuid())
+  organizationId String        @map("organization_id")
+  bankOrgId      String        @map("bank_org_id")
+  cardId         String        @map("card_id")
+  accountId      String        @map("account_id")
+  holdId         String?       @map("hold_id")
+  postingTxnId   String?       @map("posting_txn_id")
+  type           CardTxnType
+  status         CardTxnStatus @default(PENDING)
+  amountMinor    BigInt        @map("amount_minor")
+  currency       String        @default("AZN")
+  merchantName   String?       @map("merchant_name")
+  merchantMcc    String?       @map("merchant_mcc")
+  processorRef   String        @map("processor_ref")
+  authCode       String?       @map("auth_code")
+  declineReason  String?       @map("decline_reason")
+  authorizedAt   DateTime?     @map("authorized_at")
+  capturedAt     DateTime?     @map("captured_at")
+  createdAt      DateTime      @default(now()) @map("created_at")
+
+  card Card @relation(fields: [cardId], references: [id])
+
+  @@unique([organizationId, processorRef])
+  @@index([cardId])
+  @@index([organizationId])
+  @@map("card_transactions")
+}
+
+model CardProcessorMessage {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  direction      String
+  gateway        String
+  payloadJson    Json     @map("payload_json")
+  cardTxnId      String?  @map("card_txn_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([cardTxnId])
+  @@index([organizationId])
+  @@map("card_processor_messages")
+}
+
+// ─── Treasury L2 ────────────────────────────────────────────────────────────
+
+model TreasuryCounterparty {
+  id             String           @id @default(cuid())
+  organizationId String           @map("organization_id")
+  bankOrgId      String           @map("bank_org_id")
+  bankMfo        String           @map("bank_mfo")
+  name           String
+  nostroIban     String?          @map("nostro_iban")
+  type           CounterpartyType
+  status         ActiveStatus     @default(ACTIVE)
+  createdAt      DateTime         @default(now()) @map("created_at")
+
+  @@unique([bankOrgId, bankMfo])
+  @@index([organizationId])
+  @@map("treasury_counterparties")
+}
+
+model NostroVostroAccount {
+  id                 String          @id @default(cuid())
+  organizationId     String          @map("organization_id")
+  bankOrgId          String          @map("bank_org_id")
+  counterpartyId     String?         @map("counterparty_id")
+  direction          NostroDirection
+  iban               String
+  currency           String
+  glAccountId        String          @map("gl_account_id")
+  ledgerBalanceMinor BigInt          @default(0) @map("ledger_balance_minor")
+  status             ActiveStatus    @default(ACTIVE)
+  createdAt          DateTime        @default(now()) @map("created_at")
+
+  @@unique([organizationId, iban])
+  @@index([bankOrgId])
+  @@index([organizationId])
+  @@map("nostro_vostro_accounts")
+}
+
+model FxDeal {
+  id               String       @id @default(cuid())
+  organizationId   String       @map("organization_id")
+  bankOrgId        String       @map("bank_org_id")
+  dealType         FxDealType   @map("deal_type")
+  baseCurrency     String       @map("base_currency")
+  quoteCurrency    String       @map("quote_currency")
+  baseAmountMinor  BigInt       @map("base_amount_minor")
+  quoteAmountMinor BigInt       @map("quote_amount_minor")
+  rate             Decimal      @db.Decimal(19, 8)
+  valueDate        DateTime     @map("value_date")
+  status           FxDealStatus @default(BOOKED)
+  postingTxnId     String?      @map("posting_txn_id")
+  counterpartyId   String?      @map("counterparty_id")
+  bookedByUserId   String       @map("booked_by_user_id")
+  idempotencyKey   String       @map("idempotency_key")
+  createdAt        DateTime     @default(now()) @map("created_at")
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("fx_deals")
+}
+
+model InterbankPlacement {
+  id                String          @id @default(cuid())
+  organizationId    String          @map("organization_id")
+  bankOrgId         String          @map("bank_org_id")
+  counterpartyId    String          @map("counterparty_id")
+  nostroAccountId   String          @map("nostro_account_id")
+  principalMinor    BigInt          @map("principal_minor")
+  currency          String
+  rateAnnual        Decimal         @map("rate_annual") @db.Decimal(9, 6)
+  startDate         DateTime        @map("start_date")
+  maturityDate      DateTime        @map("maturity_date")
+  status            PlacementStatus @default(ACTIVE)
+  openPostingTxnId  String?         @map("open_posting_txn_id")
+  closePostingTxnId String?         @map("close_posting_txn_id")
+  createdAt         DateTime        @default(now()) @map("created_at")
+
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("interbank_placements")
+}
+
+model GovSecurityPosition {
+  id             String         @id @default(cuid())
+  organizationId String         @map("organization_id")
+  bankOrgId      String         @map("bank_org_id")
+  isin           String
+  faceValueMinor BigInt         @map("face_value_minor")
+  bookValueMinor BigInt         @map("book_value_minor")
+  currency       String         @default("AZN")
+  maturityDate   DateTime       @map("maturity_date")
+  status         PositionStatus @default(ACTIVE)
+  createdAt      DateTime       @default(now()) @map("created_at")
+
+  @@index([bankOrgId])
+  @@index([organizationId])
+  @@map("gov_security_positions")
+}
+
+model LiquidityGapSnapshot {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  asOfDate       DateTime @map("as_of_date")
+  bucketsJson    Json     @map("buckets_json")
+  generatedAt    DateTime @default(now()) @map("generated_at")
+
+  @@index([bankOrgId, asOfDate])
+  @@index([organizationId])
+  @@map("liquidity_gap_snapshots")
+}
+
+// ─── BE-Lite / Deep extensions (trade, collections, cash, fees, …) ──────────
+
+enum FeeTariffStatus {
+  DRAFT
+  ACTIVE
+  RETIRED
+}
+
+enum SafeDepositBoxStatus {
+  AVAILABLE
+  RENTED
+  CLOSED
+}
+
+enum CashMovementKind {
+  TILL_TO_VAULT
+  VAULT_TO_TILL
+  CIT_IN
+  CIT_OUT
+  TELLER_IN
+  TELLER_OUT
+}
+
+enum CashMovementStatus {
+  DRAFT
+  POSTED
+  CANCELLED
+}
+
+enum InventoryItemKind {
+  BLANK_FORM
+  CARD_STOCK
+  CHEQUEBOOK
+  OTHER
+}
+
+enum BranchQueueStatus {
+  WAITING
+  SERVING
+  DONE
+  CANCELLED
+}
+
+enum LoanApplicationStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  BOOKED
+}
+
+enum CreditLineStatus {
+  ACTIVE
+  FROZEN
+  CLOSED
+}
+
+enum DrawdownStatus {
+  REQUESTED
+  APPROVED
+  DISBURSED
+  REJECTED
+}
+
+enum ForbearanceStage {
+  NONE
+  WATCH
+  PAYMENT_HOLIDAY
+  TERM_EXTENSION
+  RESTRUCTURE
+}
+
+enum ScfProgramStatus {
+  DRAFT
+  ACTIVE
+  FUNDED
+  CLOSED
+}
+
+enum CollectionCaseStatus {
+  OPEN
+  ASSIGNED
+  PTP
+  LEGAL
+  CLOSED
+  WRITTEN_OFF
+}
+
+enum StandingOrderStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+  COMPLETED
+}
+
+enum DirectDebitMandateStatus {
+  ACTIVE
+  CANCELLED
+  EXPIRED
+}
+
+enum VirtualAccountStatus {
+  ACTIVE
+  CLOSED
+}
+
+enum ChequeStatus {
+  ISSUED
+  PRESENTED
+  CLEARED
+  BOUNCED
+  CANCELLED
+}
+
+enum SweepRuleStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+}
+
+enum TradeInstrumentStatus {
+  DRAFT
+  ISSUED
+  ADVISED
+  AMENDED
+  DOCUMENTS_PRESENTED
+  PAID
+  REFUSED
+  RELEASED
+  CANCELLED
+  CLAIMED
+}
+
+enum TradeSwiftMessageStatus {
+  QUEUED
+  SENT_STUB
+  ACKED_STUB
+  FAILED
+}
+
+enum CardDisputeStatus {
+  OPEN
+  UNDER_REVIEW
+  WON
+  LOST
+  WRITTEN_OFF
+}
+
+enum ThreeDsChallengeStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  EXPIRED
+}
+
+enum CustodyPositionStatus {
+  ACTIVE
+  CLOSED
+}
+
+enum IslamicContractStatus {
+  DRAFT
+  ACTIVE
+  MATURED
+  CLOSED
+}
+
+enum H2hJobStatus {
+  RECEIVED
+  PARSED
+  APPLIED
+  FAILED
+}
+
+enum ObConsentStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+}
+
+enum AmlCaseStatus {
+  OPEN
+  INVESTIGATING
+  SAR_DRAFT
+  SAR_FILED
+  CLOSED
+}
+
+enum OpRiskEventStatus {
+  OPEN
+  CLOSED
+}
+
+model FeeTariff {
+  id             String          @id @default(cuid())
+  organizationId String          @map("organization_id")
+  bankOrgId      String          @map("bank_org_id")
+  code           String
+  name           String
+  currency       String          @default("AZN")
+  amountMinor    BigInt          @map("amount_minor")
+  glIncomeKey    String          @default("FEE_INCOME") @map("gl_income_key")
+  status         FeeTariffStatus @default(DRAFT)
+  paramsJson     Json            @default("{}") @map("params_json")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, code])
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("fee_tariffs")
+}
+
+model RelationshipPackage {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  code           String
+  name           String
+  paramsJson     Json     @default("{}") @map("params_json")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  links   RelationshipPackageLink[]
+  tariffs RelationshipPackageTariff[]
+
+  @@unique([bankOrgId, code])
+  @@index([organizationId])
+  @@map("relationship_packages")
+}
+
+model RelationshipPackageTariff {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  packageId      String   @map("package_id")
+  tariffCode     String   @map("tariff_code")
+  waiverType     String   @map("waiver_type")
+  waiverValue    BigInt?  @map("waiver_value")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  package RelationshipPackage @relation(fields: [packageId], references: [id])
+
+  @@unique([packageId, tariffCode])
+  @@index([bankOrgId, packageId])
+  @@index([organizationId])
+  @@map("relationship_package_tariffs")
+}
+
+model RelationshipPackageLink {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  packageId      String   @map("package_id")
+  customerId     String   @map("customer_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  package RelationshipPackage @relation(fields: [packageId], references: [id])
+
+  @@unique([packageId, customerId])
+  @@index([bankOrgId, customerId])
+  @@index([organizationId])
+  @@map("relationship_package_links")
+}
+
+model SafeDepositBox {
+  id             String               @id @default(cuid())
+  organizationId String               @map("organization_id")
+  bankOrgId      String               @map("bank_org_id")
+  branchId       String               @map("branch_id")
+  boxNumber      String               @map("box_number")
+  customerId     String?              @map("customer_id")
+  rentMinor      BigInt               @default(0) @map("rent_minor")
+  currency       String               @default("AZN")
+  status         SafeDepositBoxStatus @default(AVAILABLE)
+  rentedAt       DateTime?            @map("rented_at")
+  nextRentDate   DateTime?            @map("next_rent_date")
+  createdAt      DateTime             @default(now()) @map("created_at")
+  updatedAt      DateTime             @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, branchId, boxNumber])
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("safe_deposit_boxes")
+}
+
+model CashMovement {
+  id             String             @id @default(cuid())
+  organizationId String             @map("organization_id")
+  bankOrgId      String             @map("bank_org_id")
+  branchId       String             @map("branch_id")
+  kind           CashMovementKind
+  amountMinor    BigInt             @map("amount_minor")
+  currency       String             @default("AZN")
+  status         CashMovementStatus @default(DRAFT)
+  reference      String?
+  idempotencyKey String             @map("idempotency_key")
+  journalTxnId   String?            @map("journal_txn_id")
+  makerUserId    String?            @map("maker_user_id")
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([bankOrgId, branchId, status])
+  @@index([organizationId])
+  @@map("cash_movements")
+}
+
+model InventoryItem {
+  id             String            @id @default(cuid())
+  organizationId String            @map("organization_id")
+  bankOrgId      String            @map("bank_org_id")
+  branchId       String            @map("branch_id")
+  kind           InventoryItemKind
+  sku            String
+  name           String
+  quantity       Int               @default(0)
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+
+  movements InventoryMovement[]
+
+  @@unique([bankOrgId, branchId, sku])
+  @@index([organizationId])
+  @@map("inventory_items")
+}
+
+model InventoryMovement {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  itemId         String   @map("item_id")
+  deltaQty       Int      @map("delta_qty")
+  reason         String
+  makerUserId    String?  @map("maker_user_id")
+  journalTxnId   String?  @map("journal_txn_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  item InventoryItem @relation(fields: [itemId], references: [id])
+
+  @@index([bankOrgId, itemId])
+  @@index([organizationId])
+  @@map("inventory_movements")
+}
+
+model BranchQueueTicket {
+  id             String            @id @default(cuid())
+  organizationId String            @map("organization_id")
+  bankOrgId      String            @map("bank_org_id")
+  branchId       String            @map("branch_id")
+  ticketNo       Int               @map("ticket_no")
+  customerId     String?           @map("customer_id")
+  serviceKey     String            @default("GENERAL") @map("service_key")
+  assigneeUserId String?           @map("assignee_user_id")
+  crmNotes       Json              @default("[]") @map("crm_notes")
+  status         BranchQueueStatus @default(WAITING)
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, branchId, ticketNo])
+  @@index([bankOrgId, branchId, status])
+  @@index([organizationId])
+  @@map("branch_queue_tickets")
+}
+
+model CollateralValuation {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  loanId         String   @map("loan_id")
+  amountMinor    BigInt   @map("amount_minor")
+  currency       String   @default("AZN")
+  valuedAt       DateTime @map("valued_at")
+  valuerNote     String?  @map("valuer_note")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([bankOrgId, loanId])
+  @@index([organizationId])
+  @@map("collateral_valuations")
+}
+
+model LienRegister {
+  id             String    @id @default(cuid())
+  organizationId String    @map("organization_id")
+  bankOrgId      String    @map("bank_org_id")
+  loanId         String    @map("loan_id")
+  lienRef        String    @map("lien_ref")
+  description    String
+  amountMinor    BigInt    @map("amount_minor")
+  currency       String    @default("AZN")
+  registeredAt   DateTime  @map("registered_at")
+  releasedAt     DateTime? @map("released_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  @@unique([bankOrgId, lienRef])
+  @@index([bankOrgId, loanId])
+  @@index([organizationId])
+  @@map("lien_registers")
+}
+
+model CreditDecisionRequest {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  customerId     String   @map("customer_id")
+  applicationId  String?  @map("application_id")
+  rulesJson      Json     @map("rules_json")
+  score          Int?
+  decision       String?
+  reasonCodes    Json     @default("[]") @map("reason_codes")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([bankOrgId, customerId])
+  @@index([organizationId])
+  @@map("credit_decision_requests")
+}
+
+model LoanApplication {
+  id                String                @id @default(cuid())
+  organizationId    String                @map("organization_id")
+  bankOrgId         String                @map("bank_org_id")
+  customerId        String                @map("customer_id")
+  productTemplateId String                @map("product_template_id")
+  requestedMinor    BigInt                @map("requested_minor")
+  currency          String                @default("AZN")
+  status            LoanApplicationStatus @default(DRAFT)
+  loanId            String?               @map("loan_id")
+  makerUserId       String?               @map("maker_user_id")
+  checkerUserId     String?               @map("checker_user_id")
+  rejectReason      String?               @map("reject_reason")
+  forbearanceReason String?               @map("forbearance_reason")
+  forbearanceStage  ForbearanceStage      @default(NONE) @map("forbearance_stage")
+  watchlist         Boolean               @default(false)
+  createdAt         DateTime              @default(now()) @map("created_at")
+  updatedAt         DateTime              @updatedAt @map("updated_at")
+
+  @@index([bankOrgId, customerId, status])
+  @@index([organizationId])
+  @@map("loan_applications")
+}
+
+model CreditPolicyRule {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  code           String
+  name           String
+  rulesJson      Json     @map("rules_json")
+  enabled        Boolean  @default(true)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, code])
+  @@index([bankOrgId, enabled])
+  @@index([organizationId])
+  @@map("credit_policy_rules")
+}
+
+model CreditLine {
+  id                String           @id @default(cuid())
+  organizationId    String           @map("organization_id")
+  bankOrgId         String           @map("bank_org_id")
+  customerId        String           @map("customer_id")
+  productTemplateId String           @map("product_template_id")
+  limitMinor        BigInt           @map("limit_minor")
+  drawnMinor        BigInt           @default(0) @map("drawn_minor")
+  currency          String           @default("AZN")
+  status            CreditLineStatus @default(ACTIVE)
+  participationPct  Decimal?         @map("participation_pct") @db.Decimal(7, 4)
+  leadBankName      String?          @map("lead_bank_name")
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @updatedAt @map("updated_at")
+
+  drawdowns CreditLineDrawdown[]
+
+  @@index([bankOrgId, customerId, status])
+  @@index([organizationId])
+  @@map("credit_lines")
+}
+
+model CreditLineDrawdown {
+  id             String         @id @default(cuid())
+  organizationId String         @map("organization_id")
+  bankOrgId      String         @map("bank_org_id")
+  creditLineId   String         @map("credit_line_id")
+  amountMinor    BigInt         @map("amount_minor")
+  accountId      String?        @map("account_id")
+  status         DrawdownStatus @default(REQUESTED)
+  loanId         String?        @map("loan_id")
+  journalTxnId   String?        @map("journal_txn_id")
+  idempotencyKey String         @map("idempotency_key")
+  makerUserId    String?        @map("maker_user_id")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  creditLine CreditLine @relation(fields: [creditLineId], references: [id])
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([bankOrgId, creditLineId])
+  @@index([organizationId])
+  @@map("credit_line_drawdowns")
+}
+
+model CollectionCase {
+  id               String               @id @default(cuid())
+  organizationId   String               @map("organization_id")
+  bankOrgId        String               @map("bank_org_id")
+  loanId           String               @map("loan_id")
+  customerId       String               @map("customer_id")
+  status           CollectionCaseStatus @default(OPEN)
+  assigneeUserId   String?              @map("assignee_user_id")
+  outstandingMinor BigInt               @map("outstanding_minor")
+  currency         String               @default("AZN")
+  createdAt        DateTime             @default(now()) @map("created_at")
+  updatedAt        DateTime             @updatedAt @map("updated_at")
+
+  promises CollectionPromiseToPay[]
+
+  @@index([bankOrgId, status])
+  @@index([bankOrgId, loanId])
+  @@index([organizationId])
+  @@map("collection_cases")
+}
+
+model CollectionPromiseToPay {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  caseId         String   @map("case_id")
+  amountMinor    BigInt   @map("amount_minor")
+  dueDate        DateTime @map("due_date")
+  kept           Boolean?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  case CollectionCase @relation(fields: [caseId], references: [id])
+
+  @@index([bankOrgId, caseId])
+  @@index([organizationId])
+  @@map("collection_promises_to_pay")
+}
+
+model StandingOrder {
+  id             String              @id @default(cuid())
+  organizationId String              @map("organization_id")
+  bankOrgId      String              @map("bank_org_id")
+  customerId     String              @map("customer_id")
+  fromAccountId  String              @map("from_account_id")
+  toIban         String              @map("to_iban")
+  amountMinor    BigInt              @map("amount_minor")
+  currency       String              @default("AZN")
+  cronExpr       String              @default("0 9 * * 1") @map("cron_expr")
+  nextRunAt      DateTime            @map("next_run_at")
+  status         StandingOrderStatus @default(ACTIVE)
+  lastRunAt      DateTime?           @map("last_run_at")
+  idempotencyKey String              @map("idempotency_key")
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([bankOrgId, status, nextRunAt])
+  @@index([organizationId])
+  @@map("standing_orders")
+}
+
+model DirectDebitMandate {
+  id             String                   @id @default(cuid())
+  organizationId String                   @map("organization_id")
+  bankOrgId      String                   @map("bank_org_id")
+  customerId     String                   @map("customer_id")
+  accountId      String                   @map("account_id")
+  creditorName   String                   @map("creditor_name")
+  creditorRef    String                   @map("creditor_ref")
+  maxAmountMinor BigInt?                  @map("max_amount_minor")
+  status         DirectDebitMandateStatus @default(ACTIVE)
+  expiresAt      DateTime?                @map("expires_at")
+  createdAt      DateTime                 @default(now()) @map("created_at")
+  updatedAt      DateTime                 @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, creditorRef])
+  @@index([bankOrgId, customerId])
+  @@index([organizationId])
+  @@map("direct_debit_mandates")
+}
+
+model VirtualAccount {
+  id              String               @id @default(cuid())
+  organizationId  String               @map("organization_id")
+  bankOrgId       String               @map("bank_org_id")
+  customerId      String               @map("customer_id")
+  parentAccountId String               @map("parent_account_id")
+  virtualIban     String               @map("virtual_iban")
+  status          VirtualAccountStatus @default(ACTIVE)
+  createdAt       DateTime             @default(now()) @map("created_at")
+  updatedAt       DateTime             @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, virtualIban])
+  @@index([bankOrgId, customerId])
+  @@index([organizationId])
+  @@map("virtual_accounts")
+}
+
+model CashPoolSweepRule {
+  id              String          @id @default(cuid())
+  organizationId  String          @map("organization_id")
+  bankOrgId       String          @map("bank_org_id")
+  masterAccountId String          @map("master_account_id")
+  childAccountId  String          @map("child_account_id")
+  targetMinor     BigInt          @default(0) @map("target_minor")
+  status          SweepRuleStatus @default(ACTIVE)
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("cash_pool_sweep_rules")
+}
+
+model ChequeInstrument {
+  id             String       @id @default(cuid())
+  organizationId String       @map("organization_id")
+  bankOrgId      String       @map("bank_org_id")
+  accountId      String       @map("account_id")
+  chequeNumber   String       @map("cheque_number")
+  amountMinor    BigInt       @map("amount_minor")
+  currency       String       @default("AZN")
+  payeeName      String       @map("payee_name")
+  status         ChequeStatus @default(ISSUED)
+  presentedAt    DateTime?    @map("presented_at")
+  clearedAt      DateTime?    @map("cleared_at")
+  journalTxnId   String?      @map("journal_txn_id")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, chequeNumber])
+  @@index([bankOrgId, accountId, status])
+  @@index([organizationId])
+  @@map("cheque_instruments")
+}
+
+model LetterOfCredit {
+  id              String                @id @default(cuid())
+  organizationId  String                @map("organization_id")
+  bankOrgId       String                @map("bank_org_id")
+  customerId      String                @map("customer_id")
+  direction       String                @default("IMPORT")
+  reference       String
+  amountMinor     BigInt                @map("amount_minor")
+  currency        String                @default("AZN")
+  status          TradeInstrumentStatus @default(DRAFT)
+  beneficiaryName String?               @map("beneficiary_name")
+  docsChecklist   Json                  @default("[]") @map("docs_checklist")
+  marginMinor     BigInt                @default(0) @map("margin_minor")
+  journalTxnId    String?               @map("journal_txn_id")
+  createdAt       DateTime              @default(now()) @map("created_at")
+  updatedAt       DateTime              @updatedAt @map("updated_at")
+
+  amendments TradeLcAmendment[]
+
+  @@unique([bankOrgId, reference])
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("letters_of_credit")
+}
+
+model TradeLcAmendment {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  lcId           String   @map("lc_id")
+  seqNo          Int      @map("seq_no")
+  note           String
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  lc LetterOfCredit @relation(fields: [lcId], references: [id])
+
+  @@unique([lcId, seqNo])
+  @@index([organizationId])
+  @@map("trade_lc_amendments")
+}
+
+model BankGuarantee {
+  id              String                @id @default(cuid())
+  organizationId  String                @map("organization_id")
+  bankOrgId       String                @map("bank_org_id")
+  customerId      String                @map("customer_id")
+  reference       String
+  amountMinor     BigInt                @map("amount_minor")
+  currency        String                @default("AZN")
+  kind            String                @default("BG")
+  status          TradeInstrumentStatus @default(DRAFT)
+  beneficiaryName String?               @map("beneficiary_name")
+  journalTxnId    String?               @map("journal_txn_id")
+  createdAt       DateTime              @default(now()) @map("created_at")
+  updatedAt       DateTime              @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, reference])
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("bank_guarantees")
+}
+
+model DocumentaryCollection {
+  id             String                @id @default(cuid())
+  organizationId String                @map("organization_id")
+  bankOrgId      String                @map("bank_org_id")
+  customerId     String                @map("customer_id")
+  reference      String
+  amountMinor    BigInt                @map("amount_minor")
+  currency       String                @default("AZN")
+  status         TradeInstrumentStatus @default(DRAFT)
+  createdAt      DateTime              @default(now()) @map("created_at")
+  updatedAt      DateTime              @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, reference])
+  @@index([organizationId])
+  @@map("documentary_collections")
+}
+
+model ScfProgram {
+  id             String           @id @default(cuid())
+  organizationId String           @map("organization_id")
+  bankOrgId      String           @map("bank_org_id")
+  code           String
+  name           String
+  anchorBuyerId  String?          @map("anchor_buyer_id")
+  status         ScfProgramStatus @default(DRAFT)
+  fundedMinor    BigInt           @default(0) @map("funded_minor")
+  paramsJson     Json             @default("{}") @map("params_json")
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, code])
+  @@index([organizationId])
+  @@map("scf_programs")
+}
+
+model MoneyMarketPlacement {
+  id                String          @id @default(cuid())
+  organizationId    String          @map("organization_id")
+  bankOrgId         String          @map("bank_org_id")
+  counterpartyId    String          @map("counterparty_id")
+  nostroAccountId   String          @map("nostro_account_id")
+  principalMinor    BigInt          @map("principal_minor")
+  currency          String          @default("AZN")
+  rateAnnual        Decimal         @map("rate_annual") @db.Decimal(9, 6)
+  startDate         DateTime        @map("start_date")
+  maturityDate      DateTime        @map("maturity_date")
+  bookGlCode        String          @map("book_gl_code")
+  status            PlacementStatus @default(ACTIVE)
+  openPostingTxnId  String?         @map("open_posting_txn_id")
+  closePostingTxnId String?         @map("close_posting_txn_id")
+  idempotencyKey    String          @map("idempotency_key")
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("money_market_placements")
+}
+
+model AcquiringMerchant {
+  id             String       @id @default(cuid())
+  organizationId String       @map("organization_id")
+  bankOrgId      String       @map("bank_org_id")
+  merchantCode   String       @map("merchant_code")
+  name           String
+  mcc            String?
+  status         ActiveStatus @default(ACTIVE)
+  authToken      String       @map("auth_token")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, merchantCode])
+  @@index([organizationId])
+  @@map("acquiring_merchants")
+}
+
+model TradeSwiftMessage {
+  id             String                  @id @default(cuid())
+  organizationId String                  @map("organization_id")
+  bankOrgId      String                  @map("bank_org_id")
+  mtType         String                  @map("mt_type")
+  body           String
+  relatedRef     String?                 @map("related_ref")
+  status         TradeSwiftMessageStatus @default(QUEUED)
+  createdAt      DateTime                @default(now()) @map("created_at")
+  updatedAt      DateTime                @updatedAt @map("updated_at")
+
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("trade_swift_messages")
+}
+
+model CardDisputeCase {
+  id                String            @id @default(cuid())
+  organizationId    String            @map("organization_id")
+  bankOrgId         String            @map("bank_org_id")
+  cardTransactionId String            @map("card_transaction_id")
+  amountMinor       BigInt            @map("amount_minor")
+  currency          String            @default("AZN")
+  reasonCode        String            @map("reason_code")
+  status            CardDisputeStatus @default(OPEN)
+  journalTxnId      String?           @map("journal_txn_id")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("card_dispute_cases")
+}
+
+model ThreeDsChallenge {
+  id             String                 @id @default(cuid())
+  organizationId String                 @map("organization_id")
+  bankOrgId      String                 @map("bank_org_id")
+  cardId         String                 @map("card_id")
+  amountMinor    BigInt                 @map("amount_minor")
+  currency       String                 @default("AZN")
+  status         ThreeDsChallengeStatus @default(PENDING)
+  completedAt    DateTime?              @map("completed_at")
+  createdAt      DateTime               @default(now()) @map("created_at")
+
+  @@index([bankOrgId, cardId, status])
+  @@index([organizationId])
+  @@map("three_ds_challenges")
+}
+
+model SafekeepingAccount {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  customerId     String   @map("customer_id")
+  accountNo      String   @map("account_no")
+  csdAccountNo   String?  @map("csd_account_no")
+  currency       String   @default("AZN")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  positions CustodyPosition[]
+
+  @@unique([bankOrgId, accountNo])
+  @@index([organizationId])
+  @@map("safekeeping_accounts")
+}
+
+model CustodyPosition {
+  id                   String                @id @default(cuid())
+  organizationId       String                @map("organization_id")
+  bankOrgId            String                @map("bank_org_id")
+  safekeepingAccountId String                @map("safekeeping_account_id")
+  isin                 String
+  quantity             Decimal               @db.Decimal(18, 6)
+  status               CustodyPositionStatus @default(ACTIVE)
+  createdAt            DateTime              @default(now()) @map("created_at")
+  updatedAt            DateTime              @updatedAt @map("updated_at")
+
+  account       SafekeepingAccount      @relation(fields: [safekeepingAccountId], references: [id])
+  ledgerEntries CustodyPositionLedger[]
+
+  @@index([bankOrgId, isin])
+  @@index([organizationId])
+  @@map("custody_positions")
+}
+
+model CustodyPositionLedger {
+  id                String   @id @default(cuid())
+  organizationId    String   @map("organization_id")
+  bankOrgId         String   @map("bank_org_id")
+  custodyPositionId String   @map("custody_position_id")
+  direction         String
+  quantity          Decimal  @db.Decimal(18, 6)
+  reference         String
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  position CustodyPosition @relation(fields: [custodyPositionId], references: [id])
+
+  @@index([bankOrgId, custodyPositionId])
+  @@index([organizationId])
+  @@map("custody_position_ledger")
+}
+
+model InsuranceProduct {
+  id             String       @id @default(cuid())
+  organizationId String       @map("organization_id")
+  bankOrgId      String       @map("bank_org_id")
+  code           String
+  name           String
+  partnerName    String       @map("partner_name")
+  commissionBps  Int          @default(0) @map("commission_bps")
+  status         ActiveStatus @default(ACTIVE)
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  policies InsurancePolicyLink[]
+
+  @@unique([bankOrgId, code])
+  @@index([organizationId])
+  @@map("insurance_products")
+}
+
+model InsurancePolicyLink {
+  id                 String   @id @default(cuid())
+  organizationId     String   @map("organization_id")
+  bankOrgId          String   @map("bank_org_id")
+  customerId         String   @map("customer_id")
+  insuranceProductId String   @map("insurance_product_id")
+  policyRef          String   @map("policy_ref")
+  premiumMinor       BigInt   @map("premium_minor")
+  currency           String   @default("AZN")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  product InsuranceProduct @relation(fields: [insuranceProductId], references: [id])
+
+  @@unique([bankOrgId, policyRef])
+  @@index([bankOrgId, customerId])
+  @@index([organizationId])
+  @@map("insurance_policy_links")
+}
+
+model IslamicContract {
+  id                String                @id @default(cuid())
+  organizationId    String                @map("organization_id")
+  bankOrgId         String                @map("bank_org_id")
+  customerId        String                @map("customer_id")
+  productTemplateId String                @map("product_template_id")
+  kind              String
+  principalMinor    BigInt                @map("principal_minor")
+  profitMinor       BigInt                @default(0) @map("profit_minor")
+  currency          String                @default("AZN")
+  status            IslamicContractStatus @default(DRAFT)
+  journalTxnId      String?               @map("journal_txn_id")
+  createdAt         DateTime              @default(now()) @map("created_at")
+  updatedAt         DateTime              @updatedAt @map("updated_at")
+
+  @@index([bankOrgId, customerId, status])
+  @@index([organizationId])
+  @@map("islamic_contracts")
+}
+
+model DboH2hFileJob {
+  id             String       @id @default(cuid())
+  organizationId String       @map("organization_id")
+  bankOrgId      String       @map("bank_org_id")
+  fileName       String       @map("file_name")
+  payload        String
+  status         H2hJobStatus @default(RECEIVED)
+  resultJson     Json?        @map("result_json")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("dbo_h2h_file_jobs")
+}
+
+model OpenBankingConsent {
+  id             String          @id @default(cuid())
+  organizationId String          @map("organization_id")
+  bankOrgId      String          @map("bank_org_id")
+  customerId     String          @map("customer_id")
+  scopes         Json            @default("[]")
+  status         ObConsentStatus @default(ACTIVE)
+  expiresAt      DateTime        @map("expires_at")
+  /**
+   * Lab SCA proof: OTP or ASAN challenge id required before ACTIVE.
+   */
+  scaChallengeId String?         @map("sca_challenge_id")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  @@index([bankOrgId, customerId])
+  @@index([organizationId])
+  @@map("open_banking_consents")
+}
+
+model AmlCase {
+  id             String        @id @default(cuid())
+  organizationId String        @map("organization_id")
+  bankOrgId      String        @map("bank_org_id")
+  alertId        String?       @map("alert_id")
+  customerId     String?       @map("customer_id")
+  status         AmlCaseStatus @default(OPEN)
+  sarDraft       String?       @map("sar_draft")
+  sarDraftFields Json          @default("{}") @map("sar_draft_fields")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("aml_cases")
+}
+
+model FraudScoreRequest {
+  id              String   @id @default(cuid())
+  organizationId  String   @map("organization_id")
+  bankOrgId       String   @map("bank_org_id")
+  reference       String
+  channel         String
+  amountMinor     BigInt   @map("amount_minor")
+  currency        String   @default("AZN")
+  deviceId        String?  @map("device_id")
+  muleSuspectFlag Boolean  @default(false) @map("mule_suspect_flag")
+  score           Int
+  reasonCodes     Json     @default("[]") @map("reason_codes")
+  holdPayment     Boolean  @default(false) @map("hold_payment")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([bankOrgId, reference])
+  @@index([organizationId])
+  @@map("fraud_score_requests")
+}
+
+model IrrbbInput {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  asOfDate       DateTime @map("as_of_date")
+  bucketKey      String   @map("bucket_key")
+  amountMinor    BigInt   @map("amount_minor")
+  rateBps        Int      @map("rate_bps")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([bankOrgId, asOfDate])
+  @@index([organizationId])
+  @@map("irrbb_inputs")
+}
+
+model OpRiskLossEvent {
+  id             String            @id @default(cuid())
+  organizationId String            @map("organization_id")
+  bankOrgId      String            @map("bank_org_id")
+  eventDate      DateTime          @map("event_date")
+  amountMinor    BigInt            @map("amount_minor")
+  currency       String            @default("AZN")
+  category       String
+  description    String
+  status         OpRiskEventStatus @default(OPEN)
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("oprisk_loss_events")
+}
+
+model InsuranceAffiliateCommission {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  customerId     String   @map("customer_id")
+  policyRef      String   @map("policy_ref")
+  amountMinor    BigInt   @map("amount_minor")
+  currency       String   @default("AZN")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([bankOrgId, customerId])
+  @@index([organizationId])
+  @@map("insurance_affiliate_commissions")
+}
+
+// ─── Full CBS XO scaffolds (Phase 2) ──────────────────────────────────────
+
+enum AtmTerminalStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+enum AtmTxnStatus {
+  PENDING
+  AUTHORIZED
+  DECLINED
+  SETTLED
+}
+
+enum SchemeOutboxStatus {
+  QUEUED
+  SENT
+  FAILED
+}
+
+enum MarketsBookStatus {
+  DRAFT
+  BOOKED
+  CANCELLED
+}
+
+enum BrokerageOrderStatus {
+  DRAFT
+  SUBMITTED
+  FILLED
+  CANCELLED
+}
+
+enum CsdAccountStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum MetalPositionStatus {
+  ACTIVE
+  CLOSED
+}
+
+enum PensionContributionStatus {
+  PENDING
+  POSTED
+}
+
+enum PsaAccountStatus {
+  ACTIVE
+  CLOSED
+}
+
+enum AgencyLinkStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum MisReportJobStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum BpmProcessStatus {
+  DRAFT
+  ACTIVE
+}
+
+enum DmsDocumentStatus {
+  DRAFT
+  ARCHIVED
+}
+
+model AtmTerminal {
+  id             String            @id @default(cuid())
+  organizationId String            @map("organization_id")
+  bankOrgId      String            @map("bank_org_id")
+  terminalId     String            @map("terminal_id")
+  branchId       String            @map("branch_id")
+  locationName   String            @map("location_name")
+  status         AtmTerminalStatus @default(ACTIVE)
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+
+  transactions AtmTxn[]
+
+  @@unique([bankOrgId, terminalId])
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("atm_terminals")
+}
+
+model AtmTxn {
+  id             String       @id @default(cuid())
+  organizationId String       @map("organization_id")
+  bankOrgId      String       @map("bank_org_id")
+  atmTerminalId  String       @map("atm_terminal_id")
+  cardId         String?      @map("card_id")
+  amountMinor    BigInt       @map("amount_minor")
+  currency       String       @default("AZN")
+  txnType        String       @map("txn_type")
+  status         AtmTxnStatus @default(PENDING)
+  authCode       String?      @map("auth_code")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  terminal AtmTerminal @relation(fields: [atmTerminalId], references: [id])
+
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("atm_txns")
+}
+
+model SchemeMessageOutbox {
+  id             String             @id @default(cuid())
+  organizationId String             @map("organization_id")
+  bankOrgId      String             @map("bank_org_id")
+  messageType    String             @map("message_type")
+  direction      String
+  payloadJson    Json               @map("payload_json")
+  status         SchemeOutboxStatus @default(QUEUED)
+  sentAt         DateTime?          @map("sent_at")
+  createdAt      DateTime           @default(now()) @map("created_at")
+
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("scheme_message_outbox")
+}
+
+model DerivativeContract {
+  id             String            @id @default(cuid())
+  organizationId String            @map("organization_id")
+  bankOrgId      String            @map("bank_org_id")
+  contractRef    String            @map("contract_ref")
+  productType    String            @map("product_type")
+  notionalMinor  BigInt            @map("notional_minor")
+  currency       String            @default("AZN")
+  status         MarketsBookStatus @default(DRAFT)
+  bookedAt       DateTime?         @map("booked_at")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, contractRef])
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("derivative_contracts")
+}
+
+model BondPosition {
+  id             String            @id @default(cuid())
+  organizationId String            @map("organization_id")
+  bankOrgId      String            @map("bank_org_id")
+  isin           String
+  faceValueMinor BigInt            @map("face_value_minor")
+  currency       String            @default("AZN")
+  status         MarketsBookStatus @default(DRAFT)
+  bookedAt       DateTime?         @map("booked_at")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+
+  @@index([bankOrgId, isin])
+  @@index([organizationId])
+  @@map("bond_positions")
+}
+
+model CsdAccount {
+  id             String           @id @default(cuid())
+  organizationId String           @map("organization_id")
+  bankOrgId      String           @map("bank_org_id")
+  customerId     String           @map("customer_id")
+  csdAccountNo   String           @map("csd_account_no")
+  status         CsdAccountStatus @default(ACTIVE)
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, csdAccountNo])
+  @@index([organizationId])
+  @@map("csd_accounts")
+}
+
+model BrokerageOrder {
+  id              String               @id @default(cuid())
+  organizationId  String               @map("organization_id")
+  bankOrgId       String               @map("bank_org_id")
+  customerId      String               @map("customer_id")
+  isin            String
+  side            String
+  quantity        Decimal              @db.Decimal(18, 6)
+  limitPriceMinor BigInt?              @map("limit_price_minor")
+  status          BrokerageOrderStatus @default(DRAFT)
+  createdAt       DateTime             @default(now()) @map("created_at")
+  updatedAt       DateTime             @updatedAt @map("updated_at")
+
+  @@index([bankOrgId, customerId, status])
+  @@index([organizationId])
+  @@map("brokerage_orders")
+}
+
+model MetalPosition {
+  id             String              @id @default(cuid())
+  organizationId String              @map("organization_id")
+  bankOrgId      String              @map("bank_org_id")
+  customerId     String              @map("customer_id")
+  metalCode      String              @map("metal_code")
+  weightGrams    Decimal             @map("weight_grams") @db.Decimal(18, 6)
+  status         MetalPositionStatus @default(ACTIVE)
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+
+  @@index([bankOrgId, customerId])
+  @@index([organizationId])
+  @@map("metal_positions")
+}
+
+model PensionContribution {
+  id             String                    @id @default(cuid())
+  organizationId String                    @map("organization_id")
+  bankOrgId      String                    @map("bank_org_id")
+  customerId     String                    @map("customer_id")
+  employerRef    String                    @map("employer_ref")
+  amountMinor    BigInt                    @map("amount_minor")
+  currency       String                    @default("AZN")
+  periodMonth    String                    @map("period_month")
+  status         PensionContributionStatus @default(PENDING)
+  createdAt      DateTime                  @default(now()) @map("created_at")
+
+  @@index([bankOrgId, periodMonth])
+  @@index([organizationId])
+  @@map("pension_contributions")
+}
+
+model PsaTsaAccount {
+  id             String           @id @default(cuid())
+  organizationId String           @map("organization_id")
+  bankOrgId      String           @map("bank_org_id")
+  agencyCode     String           @map("agency_code")
+  accountNo      String           @map("account_no")
+  treasuryCode   String           @map("treasury_code")
+  status         PsaAccountStatus @default(ACTIVE)
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, accountNo])
+  @@index([organizationId])
+  @@map("psa_tsa_accounts")
+}
+
+model AgencyLink {
+  id             String           @id @default(cuid())
+  organizationId String           @map("organization_id")
+  bankOrgId      String           @map("bank_org_id")
+  peerBankOrgId  String           @map("peer_bank_org_id")
+  agencyType     String           @map("agency_type")
+  status         AgencyLinkStatus @default(ACTIVE)
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, peerBankOrgId, agencyType])
+  @@index([organizationId])
+  @@map("agency_links")
+}
+
+model MisReportJob {
+  id             String             @id @default(cuid())
+  organizationId String             @map("organization_id")
+  bankOrgId      String             @map("bank_org_id")
+  reportCode     String             @map("report_code")
+  paramsJson     Json               @default("{}") @map("params_json")
+  status         MisReportJobStatus @default(QUEUED)
+  resultJson     Json?              @map("result_json")
+  createdAt      DateTime           @default(now()) @map("created_at")
+  completedAt    DateTime?          @map("completed_at")
+
+  @@index([bankOrgId, status])
+  @@index([organizationId])
+  @@map("mis_report_jobs")
+}
+
+model BpmProcessStub {
+  id             String           @id @default(cuid())
+  organizationId String           @map("organization_id")
+  bankOrgId      String           @map("bank_org_id")
+  processCode    String           @map("process_code")
+  name           String
+  status         BpmProcessStatus @default(DRAFT)
+  stepsJson      Json             @default("[]") @map("steps_json")
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, processCode])
+  @@index([organizationId])
+  @@map("bpm_process_stubs")
+}
+
+model DmsDocumentMeta {
+  id             String            @id @default(cuid())
+  organizationId String            @map("organization_id")
+  bankOrgId      String            @map("bank_org_id")
+  documentRef    String            @map("document_ref")
+  category       String
+  title          String
+  status         DmsDocumentStatus @default(DRAFT)
+  metadataJson   Json              @default("{}") @map("metadata_json")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+
+  @@unique([bankOrgId, documentRef])
+  @@index([organizationId])
+  @@map("dms_document_meta")
+}
+
+// ─── Integrator webhooks (P2 scaffold) ─────────────────────────────────────
+
+model WebhookSubscription {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  bankOrgId      String   @map("bank_org_id")
+  url            String
+  secretEnc      String?  @map("secret_enc")
+  eventsJson     Json     @default("[]") @map("events_json")
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  deliveries WebhookDeliveryOutbox[]
+
+  @@index([bankOrgId, active])
+  @@index([organizationId])
+  @@map("webhook_subscriptions")
+}
+
+enum WebhookOutboxStatus {
+  PENDING
+  DELIVERED
+  FAILED
+  DEAD
+}
+
+model WebhookDeliveryOutbox {
+  id             String              @id @default(cuid())
+  organizationId String              @map("organization_id")
+  bankOrgId      String              @map("bank_org_id")
+  subscriptionId String              @map("subscription_id")
+  eventType      String              @map("event_type")
+  payloadJson    Json                @map("payload_json")
+  status         WebhookOutboxStatus @default(PENDING)
+  attempts       Int                 @default(0)
+  nextAttemptAt  DateTime            @default(now()) @map("next_attempt_at")
+  lastError      String?             @map("last_error")
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+
+  subscription WebhookSubscription @relation(fields: [subscriptionId], references: [id])
+
+  @@index([bankOrgId, status, nextAttemptAt])
+  @@index([organizationId])
+  @@map("webhook_delivery_outbox")
+}

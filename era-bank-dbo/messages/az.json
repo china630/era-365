@@ -1,0 +1,149 @@
+{
+  "meta": {
+    "title": "ERA İnternet Bank",
+    "description": "Fərdi və korporativ rəqəmsal bank xidmətləri"
+  },
+  "nav": {
+    "home": "Əsas",
+    "accounts": "Hesablar",
+    "cards": "Kartlar",
+    "pay": "Ödəniş",
+    "transfers": "Köçürmə",
+    "approve": "Təsdiq",
+    "more": "Daha çox",
+    "logout": "Çıxış",
+    "standingOrders": "SO",
+    "pfm": "PFM",
+    "openApi": "API",
+    "loans": "Kreditlər",
+    "leasing": "Lizinq"
+  },
+  "login": {
+    "title": "Giriş",
+    "retailTab": "Fərdi",
+    "corporateTab": "Korporativ",
+    "finLabel": "FIN",
+    "voenLabel": "VÖEN",
+    "otpRequest": "OTP göndər",
+    "otpVerify": "Təsdiqlə",
+    "otpCode": "OTP kodu",
+    "asanLogin": "ASAN İmza",
+    "asanComplete": "ASAN təsdiqi",
+    "finPlaceholder": "7 simvol",
+    "voenPlaceholder": "10 rəqəm",
+    "footerLegalNavAria": "Hüquqi keçidlər və kömək",
+    "footerFaq": "FAQ",
+    "footerTerms": "İstifadə şərtləri",
+    "footerPrivacy": "Məxfilik",
+    "footerStatus": "Status"
+  },
+  "dashboard": {
+    "title": "Əsas",
+    "totalBalance": "Ümumi balans",
+    "recentActivity": "Son əməliyyatlar",
+    "noAccounts": "Hesab tapılmadı"
+  },
+  "accounts": {
+    "title": "Hesablarım",
+    "balance": "Balans",
+    "iban": "IBAN",
+    "viewDetails": "Detallar"
+  },
+  "transfers": {
+    "title": "Daxili köçürmə",
+    "from": "Haradan",
+    "to": "Haraya",
+    "amount": "Məbləğ (AZN)",
+    "submit": "Köçür",
+    "success": "Köçürmə göndərildi"
+  },
+  "payments": {
+    "title": "Ödənişlər",
+    "new": "Yeni ödəniş",
+    "beneficiary": "Benefisiar IBAN",
+    "beneficiaryName": "Ad",
+    "purpose": "Təyinat",
+    "amount": "Məbləğ (AZN)",
+    "create": "Yarat",
+    "submit": "Göndər",
+    "status": "Status",
+    "empty": "Ödəniş sifarişi yoxdur"
+  },
+  "approve": {
+    "title": "Təsdiq növbəsi",
+    "sign": "ASAN ilə imzala",
+    "empty": "Gözləyən imza yoxdur",
+    "orderId": "Sifariş"
+  },
+  "cards": {
+    "title": "Kartlar",
+    "expiry": "Bitmə",
+    "status": "Status",
+    "viewDetails": "Detallar",
+    "back": "Kartlara qayıt",
+    "temporaryBlock": "Müvəqqəti blok"
+  },
+  "common": {
+    "loading": "Yüklənir…",
+    "error": "Xəta",
+    "back": "Geri",
+    "save": "Saxla",
+    "cancel": "Ləğv et"
+  },
+  "standingOrders": {
+    "title": "Daimi tapşırıqlar",
+    "fromAccount": "Hesabdan",
+    "toIban": "IBAN",
+    "amount": "Məbləğ (AZN)",
+    "create": "Yarat",
+    "pause": "Dayandır"
+  },
+  "loanApply": {
+    "title": "Kredit müraciəti",
+    "product": "Məhsul ID",
+    "amount": "Məbləğ (AZN)",
+    "create": "Qaralama",
+    "submit": "Göndər"
+  },
+  "threeDs": {
+    "title": "3DS",
+    "subtitle": "Kart 3DS çağırışlarını təsdiqləyin",
+    "approve": "Təsdiq",
+    "deny": "Rədd"
+  },
+  "islamic": {
+    "title": "İslami məhsullar",
+    "subtitle": "Yalnız oxuma (aktivasiya ops-da)"
+  },
+  "openApi": {
+    "title": "Open API açarları",
+    "subtitle": "Tərəfdaş açarları /dbo/open üçün. Açar bir dəfə göstərilir. Lab — Open Banking GA deyil.",
+    "permissions": "İcazələr",
+    "create": "Açar yarat",
+    "revoke": "Ləğv et",
+    "shownOnce": "İndi kopyala — bir dəfə göstərilir"
+  },
+  "loans": {
+    "title": "Kreditlərim",
+    "apply": "Müraciət",
+    "empty": "Aktiv kredit yoxdur",
+    "apr": "FGPS",
+    "prepay": "Vaxtından əvvəl",
+    "prepayTitle": "Vaxtından əvvəl ödəniş",
+    "amount": "Məbləğ (AZN)",
+    "reduceTerm": "Müddəti azalt",
+    "reduceInstallment": "Ödənişi azalt",
+    "confirmPrepay": "Təsdiq"
+  },
+  "leasing": {
+    "title": "Lizinqlərim",
+    "empty": "Lizinq müqaviləsi yoxdur",
+    "months": "ay",
+    "residual": "Qalıq",
+    "scheduleHonesty": "IFRS 16 cədvəli yalnız labdır (sertifikatlaşdırılmayıb). Alış kotirovkası ops-dadır.",
+    "viewSchedule": "Lab cədvəlinə bax",
+    "loadingSchedule": "Yüklənir…",
+    "scheduleTitle": "Ödəniş cədvəli (lab)",
+    "labNote": "Metodologiya: IFRS 16 lab — sertifikatlaşdırılmayıb"
+  }
+}
