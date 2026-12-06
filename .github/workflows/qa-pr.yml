@@ -58,7 +58,16 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-      - run: npm ci
+          cache-dependency-path: |
+            package-lock.json
+            era-clinic/package-lock.json
+      - name: Root QA tooling
+        run: npm ci
+      - name: Build shared packages
+        run: chmod +x scripts/ci-build-packages.sh && ./scripts/ci-build-packages.sh
+      - name: Install clinic
+        working-directory: era-clinic
+        run: npm ci
       - name: Prisma generate (clinic)
         working-directory: era-clinic
         env:
@@ -112,6 +121,11 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: apps/era-lab-connector/go.mod
+      # //go:embed all:frontend/dist requires at least one file; CI does not build the Wails UI.
+      - name: Stub frontend/dist for embed
+        run: |
+          mkdir -p frontend/dist
+          printf '%s\n' '<!doctype html><title>ci</title>' > frontend/dist/index.html
       - run: test -z "$(gofmt -l .)"
       - run: go vet ./...
       - run: go test ./internal/... -p 2 -parallel 2

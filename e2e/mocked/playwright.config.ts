@@ -64,15 +64,16 @@ export default defineConfig({
       snapshotPathTemplate: '{testDir}/../snapshots/clinic/{arg}{ext}',
     },
   ],
-  webServer:
-    process.env.CI || process.env.PLAYWRIGHT_SKIP_WEBSERVER
-      ? undefined
-      : {
-          command: labWebServerCommand(),
-          cwd: frontendDir,
-          url: LAB_URL,
-          reuseExistingServer: !process.env.CI,
-          env: { ...process.env, VITE_MOCK: '1', WAILS_VITE_PORT: '9245' },
-          timeout: 120_000,
-        },
+  // Start Vite unless the caller already serves the UI (clinic job sets SKIP).
+  // Do not gate on CI=true — GitHub Actions sets CI and still needs webServer for lab-connector.
+  webServer: process.env.PLAYWRIGHT_SKIP_WEBSERVER
+    ? undefined
+    : {
+        command: labWebServerCommand(),
+        cwd: frontendDir,
+        url: LAB_URL,
+        reuseExistingServer: !process.env.CI,
+        env: { ...process.env, VITE_MOCK: '1', WAILS_VITE_PORT: '9245' },
+        timeout: 120_000,
+      },
 });
