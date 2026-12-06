@@ -21,7 +21,7 @@ const buyer = {
 };
 const PLACEHOLDERS = [
   "CHANGE_ME_generate_with_openssl_rand_hex_32",
-  "change-me-min-32-chars-for-satellites",
+  "change-me-test-fixture-session-0003",
 ];
 const REAL = "k7Qp2vXw9LmZr4TnB8cYd1HsJf6GaUe0";
 

@@ -8,7 +8,7 @@ describe("jwt-secret.util", () => {
     for (const p of [
       "",
       "CHANGE_ME_generate_with_openssl_rand_hex_32",
-      "change-me-shared-hs256-secret-min-32-chars",
+      "change-me-test-fixture-shared-secret-0002",
       "Change_Me",
     ]) {
       expect(isPlaceholderJwtSecret(p)).toBe(true);

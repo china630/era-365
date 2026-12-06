@@ -8,9 +8,9 @@ import { BankCustomerAuthGuard } from "../src/modules/dbo/bank-customer-auth.gua
 
 const PLACEHOLDERS = [
   "CHANGE_ME_generate_with_openssl_rand_hex_32",
-  "change-me-dbo-jwt-secret-min-32-chars",
+  "change-me-test-fixture-dbo-secret-0001",
   "Change_Me",
-  "  change-me-shared-hs256-secret-min-32-chars  ",
+  "  change-me-test-fixture-shared-secret-0002  ",
 ];
 const REAL = "k7Qp2vXw9LmZr4TnB8cYd1HsJf6GaUe0";
 
