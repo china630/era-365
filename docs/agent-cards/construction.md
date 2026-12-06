@@ -26,7 +26,7 @@ SSO and events through `@era/satellite-kit` and `@era/contracts`. No imports of 
 - Person PII stays in MDM (`globalPersonId` here).
 - Visible strings exist in az, ru, and en.
 ## Pitfalls
-- Paused in `scripts/ci-cd-pause.mjs` (CI stub, not deployed).
+- Paused for CI tests and droplet recreate (`scripts/ci-cd-pause.mjs`). GHCR image is still built.
 - `tsconfig.json` excludes `nest` from the Next program.
 - `app/api` route modules are gone; tests call `nest/generated`.
 ## Long map

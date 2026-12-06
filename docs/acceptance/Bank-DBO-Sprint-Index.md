@@ -20,7 +20,7 @@ Current rollup: Gate ✅ · BE 🟡 · UI ✅ · Demo ✅ · Pilot lab [x] · Pi
 | YC-C2 TE | gate[x] | ✅ | [ ] | `reports/bank-dbo-te-demo-signoff.md` |
 | YC-D2 Pilot lab | gate[x] | ✅ | [x] lab | `reports/bank-dbo-pilot-lab-signoff.md` |
 | YC-E3/E7 | gate[ ] | ✅ | [ ] | ⏸ live ASAN / field. 2026-12-06: partner complete is wired and still fail-closed; not a gate[x] |
-| DBO auth harden | [ ] | 🟡 | [ ] | SEC-AUTH-01/02/03/13. Jest negatives only — no new stage-gate signoff. AC-DBO-AUTH stays ✅. BE rollup stays 🟡 (OPEN). No Pilot / sell / `pilot_ready` flip |
+| DBO auth harden | [ ] | 🟡 | [ ] | SEC-AUTH-01/02/03/13. Jest negatives only — no new stage-gate signoff. AC-DBO-AUTH stays ✅. **2026-12-06** cookie uses `BANK_DBO_JWT_SECRET` only (`dbo-session-cookie.spec.ts`). BE rollup stays 🟡 (OPEN). No Pilot / sell / `pilot_ready` flip. Droplet recreate stays paused; GHCR image is still built |
 | Green-BE W8 | gate[x] | 🟡 | [ ] | OPEN briefly excl.; **reverted** — OPEN in rollup (Code). TENANT still out |
 | Wave 1 loans/lease | gate[x] | 🟡 | [ ] | Full `/loans` schedule+APR/prepay; `/leasing` list honesty SCREEN. Sell/`mvp`/`pilot_ready` unchanged. Parent Wave 1 Bank closeout. |
 | Waves 2–4 parent lab | gate[x] | 🟡 | [ ] | DBO lease schedule read + OB SCA on parent consent create; audit-v3 Nest BFF verified. ASAN live complete calls the partner and stays fail-closed. Sell/`mvp`/`pilot_ready` unchanged. |

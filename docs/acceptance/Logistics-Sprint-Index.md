@@ -5,7 +5,8 @@
 **AC Matrix:** [`Logistics-Implementation-Matrix.md`](./Logistics-Implementation-Matrix.md)
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
-Current rollup: Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Sell: do not claim GA — pilot open
+Current rollup: Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Sell: do not claim GA — pilot open  
+2026-12-06: logistics image is built; droplet recreate stays paused. Gate / Sell / `logistics.yaml` unchanged.
 
 ---
 
