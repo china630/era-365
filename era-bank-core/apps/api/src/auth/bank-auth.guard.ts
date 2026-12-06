@@ -22,6 +22,20 @@ const INSECURE_JWT_PLACEHOLDERS = new Set([
   "test",
 ]);
 
+/**
+ * True for empty values, the known compose/dev placeholders and any
+ * `CHANGE_ME…` / `change-me…` value (case and `_`/`-` insensitive).
+ */
+export function isPlaceholderSecret(value: string | undefined | null): boolean {
+  const folded = (value ?? "").trim().toLowerCase().replace(/_/g, "-");
+  if (!folded) return true;
+  return INSECURE_JWT_PLACEHOLDERS.has(folded) || folded.startsWith("change-me");
+}
+
+export function isProductionEnv(nodeEnv: string | undefined | null): boolean {
+  return (nodeEnv ?? "").trim().toLowerCase() === "production";
+}
+
 @Injectable()
 export class ServiceTokenGuard implements CanActivate {
   constructor(private readonly config: ConfigService) {}
@@ -30,6 +44,9 @@ export class ServiceTokenGuard implements CanActivate {
     const req = context.switchToHttp().getRequest<BankAuthRequest>();
     const expected = this.config.get<string>("BANK_CORE_SERVICE_TOKEN")?.trim();
     if (!expected) return false;
+    // A placeholder must never become a working service token in production.
+    const nodeEnv = this.config.get<string>("NODE_ENV") ?? process.env.NODE_ENV;
+    if (isProductionEnv(nodeEnv) && isPlaceholderSecret(expected)) return false;
     const token = extractBearer(req);
     if (token && token === expected) {
       req.authKind = "service";
@@ -133,9 +150,7 @@ export function verifyHs256JwtPayload(
 
   const nodeEnv = (options.nodeEnv ?? "").toLowerCase();
   const isProduction = nodeEnv === "production";
-  const folded = secret.trim().toLowerCase().replace(/_/g, "-");
-  const placeholder =
-    INSECURE_JWT_PLACEHOLDERS.has(folded) || folded.startsWith("change-me");
+  const placeholder = isPlaceholderSecret(secret);
 
   if (!signatureOk) {
     const maySkip =

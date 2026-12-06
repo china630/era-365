@@ -15,7 +15,7 @@ export const SECRET_KEY_RE =
 
 /** Values that are already safe placeholders (empty handled separately). */
 export const PLACEHOLDER_RE =
-  /^(CHANGE_ME|<.*>|\$\{|your-|replace|example|xxx|ci-only-)/i;
+  /^(CHANGE[_-]ME|<.*>|\$\{|your-|replace|example|xxx|ci-only-)/i;
 
 export const PLACEHOLDERS = {
   hex: "CHANGE_ME_generate_with_openssl_rand_hex_32",

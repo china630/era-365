@@ -136,3 +136,10 @@ test("wrapper and --env-examples scripts parse", () => {
     assert.equal(r.status, 0, r.stderr || script);
   }
 });
+
+test("isPlaceholder recognises CHANGE_ME and hyphenated change-me forms", () => {
+  for (const v of ["change-me-foo", "CHANGE_ME_x", "Change_Me", "change-me-min-32-chars-for-satellites"]) {
+    assert.equal(isPlaceholder(v), true, v);
+  }
+  assert.equal(isPlaceholder("ChangeMeNot1!xxxxxxxxxxxxxxxx"), false);
+});

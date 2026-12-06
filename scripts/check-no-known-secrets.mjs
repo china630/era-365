@@ -131,7 +131,7 @@ const GENERIC_KEY_NON_SECRET_RE =
   /(_KEY|_PATH|_PREFIX|_COOKIE_KEY|_MAPPING|MAPPING_CODE|Ymd)([_A-Z0-9]*)$/i;
 
 const PLACEHOLDER_RE =
-  /^(CHANGE_ME|<.*>|\$\{|your-|replace|example|xxx|ci-only-|dev-|generate|openssl|sso:no-password|WEBHOOK_SECRET|CONNECTION_PUBLIC_ID|erafinance_)/i;
+  /^(CHANGE[_-]ME|<.*>|\$\{|your-|replace|example|xxx|ci-only-|dev-|generate|openssl|sso:no-password|WEBHOOK_SECRET|CONNECTION_PUBLIC_ID|erafinance_)/i;
 
 /** UI labels / natural-language copy (letters + spaces/punct, no credential entropy). */
 const UI_LABEL_VALUE_RE =

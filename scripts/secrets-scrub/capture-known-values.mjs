@@ -21,7 +21,7 @@ const KIOSK_HASH_PATH = path.join(TMP_DIR, "kiosk-pin-hash.txt");
 const SECRET_KEY_RE =
   /(SECRET|PASSWORD|PASSPHRASE|TOKEN|API_KEY|PRIVATE_KEY|PIN|SALT|ENCRYPTION_KEY|HASH_KEY)/i;
 const PLACEHOLDER_RE =
-  /^(CHANGE_ME|<.*>|\$\{.*\}|your-|replace|example|xxx|ci-only-)/i;
+  /^(CHANGE[_-]ME|<.*>|\$\{.*\}|your-|replace|example|xxx|ci-only-)/i;
 
 function readText(rel) {
   const abs = path.join(ROOT, rel);

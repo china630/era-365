@@ -6,6 +6,7 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { isPlaceholderSecret, isProductionEnv } from "../../auth/bank-auth.guard";
 import {
   CredentialStatus,
   CustomerType,
@@ -43,6 +44,10 @@ export class DboAuthService {
     const secret = this.config.get<string>("BANK_DBO_JWT_SECRET")?.trim();
     if (!secret || secret.length < 16) {
       throw new BadRequestException("BANK_DBO_JWT_SECRET must be at least 16 chars");
+    }
+    const nodeEnv = this.config.get<string>("NODE_ENV") ?? process.env.NODE_ENV;
+    if (isProductionEnv(nodeEnv) && isPlaceholderSecret(secret)) {
+      throw new BadRequestException("BANK_DBO_JWT_SECRET must not be a placeholder");
     }
     return secret;
   }

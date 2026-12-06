@@ -4,6 +4,7 @@ import { JwtModule } from "@nestjs/jwt";
 import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
 import { MdmModule } from "../mdm/mdm.module";
 import { PrismaModule } from "../prisma/prisma.module";
+import { resolveJwtSecret } from "../security/jwt-secret.util";
 import { ReferralsModule } from "../referrals/referrals.module";
 import { SubscriptionTrialModule } from "../subscription/subscription-trial.module";
 import { AuthController } from "./auth.controller";
@@ -24,9 +25,7 @@ import { WellKnownController } from "./well-known.controller";
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: (config: ConfigService) => ({
-        secret:
-          config.get<string>("ERA_JWT_SECRET") ??
-          "dev-era-jwt-secret-change-me",
+        secret: resolveJwtSecret(config, "dev-era-jwt-secret-local-only"),
         signOptions: { algorithm: "HS256" },
       }),
       inject: [ConfigService],

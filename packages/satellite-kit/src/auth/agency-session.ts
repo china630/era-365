@@ -1,4 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
+import { isFolkloreS2sToken } from "../tenancy/folklore-s2s-token";
 
 export type AgencySessionPayload = {
   sub: string;
@@ -14,6 +15,9 @@ function getSessionSecret(): Uint8Array {
   const secret = process.env.AUTH_JWT_SECRET;
   if (!secret || secret.length < 16) {
     throw new Error("AUTH_JWT_SECRET must be set (min 16 chars)");
+  }
+  if (process.env.NODE_ENV === "production" && isFolkloreS2sToken(secret)) {
+    throw new Error("AUTH_JWT_SECRET must not be a placeholder");
   }
   return new TextEncoder().encode(secret);
 }
