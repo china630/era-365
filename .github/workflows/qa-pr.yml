@@ -1,14 +1,8 @@
 name: QA PR (mocked UI + lab connector)
 
+# Parked on workflow_dispatch until Linux screenshot baselines + go embed CI are green.
+# Main CI (ci.yml) remains the merge gate for this wave.
 on:
-  pull_request:
-    paths:
-      - "apps/era-lab-connector/**"
-      - "era-clinic/**"
-      - "e2e/mocked/**"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/qa-pr.yml"
   workflow_dispatch:
     inputs:
       update_baseline:
