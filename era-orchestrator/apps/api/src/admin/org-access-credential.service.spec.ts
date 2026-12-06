@@ -35,7 +35,7 @@ describe("OrgAccessCredentialService", () => {
       {
         connectorCode: "BANK_PASHA",
         publicFields: { clientId: "cid" },
-        secretCipher: "v1.cipher.not.plaintext",
+        secretCipher: "v1.cipher.not.plaintext", // secrets-scan:allow test fixture secretCipher
       },
     ]);
     const { items } = await svc().list(orgId);

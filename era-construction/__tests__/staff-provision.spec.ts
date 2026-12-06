@@ -1,6 +1,16 @@
-jest.mock("@era/satellite-kit", () => ({
-  hashPassword: jest.fn(async () => "hash"),
-}));
+jest.mock("@era/satellite-kit", () => {
+  class StaffPinRequiredError extends Error {
+    readonly code = "PIN_REQUIRED";
+    constructor(message = "Staff PIN or pinHash is required") {
+      super(message);
+      this.name = "StaffPinRequiredError";
+    }
+  }
+  return {
+    StaffPinRequiredError,
+    resolveStaffSecret: jest.fn(async () => ({ passwordHash: "hash" })),
+  };
+});
 
 import {
   SatelliteLoginTakenError,

@@ -102,6 +102,13 @@ async function authLis(
   }
 }
 
+type LisAuth = Awaited<ReturnType<typeof authenticateLisConnector>>;
+
+/** Run Prisma/domain work under the connector's organization tenant (fixes SATELLITE_ORG_UNBOUND). */
+function withLisTenant<T>(auth: Pick<LisAuth, "organizationId">, fn: () => Promise<T> | T): Promise<T> {
+  return runWithSatelliteTenant({ organizationId: auth.organizationId }, fn);
+}
+
 @Controller()
 export class LisV1Controller {
   @Post("api/lis/v1/pair")
@@ -112,12 +119,14 @@ export class LisV1Controller {
     const organizationId = await resolveOrganizationIdFromPairCode(parsed.data.orgCode);
     if (!organizationId) throw new HttpException({ error: "Unknown organization code" }, 404);
     try {
-      const result = await pairLisConnector({
-        organizationId,
-        pairingCode: parsed.data.pairingCode,
-        machineFingerprint: parsed.data.machineFingerprint,
-        appVersion: parsed.data.appVersion,
-      });
+      const result = await runWithSatelliteTenant({ organizationId }, () =>
+        pairLisConnector({
+          organizationId,
+          pairingCode: parsed.data.pairingCode,
+          machineFingerprint: parsed.data.machineFingerprint,
+          appVersion: parsed.data.appVersion,
+        }),
+      );
       return {
         connectorId: result.connectorId,
         token: result.token,
@@ -139,7 +148,9 @@ export class LisV1Controller {
     @Res({ passthrough: true }) res: Response,
   ) {
     const auth = await authLis(req, authorization, signature, timestamp);
-    const { config, etag } = await buildConnectorConfig(auth.organizationId, auth.id);
+    const { config, etag } = await withLisTenant(auth, () =>
+      buildConnectorConfig(auth.organizationId, auth.id),
+    );
     res.setHeader("ETag", etag);
     return config;
   }
@@ -156,36 +167,38 @@ export class LisV1Controller {
     const auth = await authLis(req, authorization, signature, timestamp);
     const parsed = lisHeartbeatRequestSchema.safeParse(body);
     if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
-    const appVersion = parsed.data.version || parsed.data.appVersion;
-    const snap = {
-      appVersion,
-      configVersion: parsed.data.configVersion,
-      queueDepth: parsed.data.queueDepth,
-      devices: parsed.data.devices,
-      printer: parsed.data.printer,
-      updateStatus: parsed.data.updateStatus,
-      receivedAt: new Date().toISOString(),
-    };
-    await touchConnectorHeartbeat(auth.id, {
-      appVersion,
-      printerName: parsed.data.printer?.name,
-      printerLanguage: parsed.data.printer?.language,
-      heartbeat: snap,
-    });
-    if (parsed.data.updateStatus) {
-      await prisma.lisConnector.update({
-        where: { id: auth.id },
-        data: { updateStatus: parsed.data.updateStatus } as Parameters<
-          typeof prisma.lisConnector.update
-        >[0]["data"],
+    return withLisTenant(auth, async () => {
+      const appVersion = parsed.data.version || parsed.data.appVersion;
+      const snap = {
+        appVersion,
+        configVersion: parsed.data.configVersion,
+        queueDepth: parsed.data.queueDepth,
+        devices: parsed.data.devices,
+        printer: parsed.data.printer,
+        updateStatus: parsed.data.updateStatus,
+        receivedAt: new Date().toISOString(),
+      };
+      await touchConnectorHeartbeat(auth.id, {
+        appVersion,
+        printerName: parsed.data.printer?.name,
+        printerLanguage: parsed.data.printer?.language,
+        heartbeat: snap,
       });
-    }
-    const { etag } = await buildConnectorConfig(auth.organizationId, auth.id);
-    return {
-      serverTime: new Date().toISOString(),
-      configVersion: etag,
-      commands: [],
-    };
+      if (parsed.data.updateStatus) {
+        await prisma.lisConnector.update({
+          where: { id: auth.id },
+          data: { updateStatus: parsed.data.updateStatus } as Parameters<
+            typeof prisma.lisConnector.update
+          >[0]["data"],
+        });
+      }
+      const { etag } = await buildConnectorConfig(auth.organizationId, auth.id);
+      return {
+        serverTime: new Date().toISOString(),
+        configVersion: etag,
+        commands: [],
+      };
+    });
   }
 
   @Get("api/lis/v1/worklist")
@@ -198,9 +211,7 @@ export class LisV1Controller {
     @Query("since") since?: string,
   ) {
     const auth = await authLis(req, authorization, signature, timestamp);
-    return runWithSatelliteTenant({ organizationId: auth.organizationId }, () =>
-      listWorklistDelta(auth.organizationId, since),
-    );
+    return withLisTenant(auth, () => listWorklistDelta(auth.organizationId, since));
   }
 
   @Get("api/lis/v1/worklist/by-barcode/:barcode")
@@ -213,7 +224,7 @@ export class LisV1Controller {
     @Param("barcode") barcode: string,
   ) {
     const auth = await authLis(req, authorization, signature, timestamp);
-    const item = await runWithSatelliteTenant({ organizationId: auth.organizationId }, () =>
+    const item = await withLisTenant(auth, () =>
       findWorklistByBarcode(auth.organizationId, barcode),
     );
     if (!item) throw new HttpException(null, 404);
@@ -230,9 +241,7 @@ export class LisV1Controller {
     @Query("q") q?: string,
   ) {
     const auth = await authLis(req, authorization, signature, timestamp);
-    return runWithSatelliteTenant({ organizationId: auth.organizationId }, () =>
-      searchWorklist(auth.organizationId, q ?? ""),
-    );
+    return withLisTenant(auth, () => searchWorklist(auth.organizationId, q ?? ""));
   }
 
   @Get("api/lis/v1/print-jobs/next")
@@ -247,7 +256,9 @@ export class LisV1Controller {
   ) {
     const auth = await authLis(req, authorization, signature, timestamp);
     const waitSec = Number(wait ?? "0");
-    const job = await pollNextPrintJob(auth.id, auth.organizationId, waitSec);
+    const job = await withLisTenant(auth, () =>
+      pollNextPrintJob(auth.id, auth.organizationId, waitSec),
+    );
     if (!job) {
       res.status(204);
       return;
@@ -268,7 +279,9 @@ export class LisV1Controller {
     const auth = await authLis(req, authorization, signature, timestamp);
     const parsed = lisPrintJobAckSchema.safeParse(body);
     if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
-    await ackPrintJob(auth.id, auth.organizationId, id, parsed.data.status, parsed.data.error);
+    await withLisTenant(auth, () =>
+      ackPrintJob(auth.id, auth.organizationId, id, parsed.data.status, parsed.data.error),
+    );
     return { ok: true };
   }
 
@@ -284,7 +297,7 @@ export class LisV1Controller {
     const auth = await authLis(req, authorization, signature, timestamp);
     const parsed = lisUnmatchedSyncRequestSchema.safeParse(body);
     if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
-    return runWithSatelliteTenant({ organizationId: auth.organizationId }, () =>
+    return withLisTenant(auth, () =>
       syncLisUnmatchedItems(auth.organizationId, auth.id, parsed.data),
     );
   }
@@ -301,7 +314,7 @@ export class LisV1Controller {
     const auth = await authLis(req, authorization, signature, timestamp);
     const parsed = lisRawResultsRequestSchema.safeParse(body);
     if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
-    return runWithSatelliteTenant({ organizationId: auth.organizationId }, async () => {
+    return withLisTenant(auth, async () => {
       const lines = mapRawResultsRequestToLines({
         organizationId: auth.organizationId,
         connectorId: auth.id,
@@ -326,7 +339,7 @@ export class LisV1Controller {
     const auth = await authLis(req, authorization, signature, timestamp);
     const parsed = lisResultSetRequestSchema.safeParse(body);
     if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
-    return runWithSatelliteTenant({ organizationId: auth.organizationId }, () =>
+    return withLisTenant(auth, () =>
       ingestLisResultSet(auth.organizationId, auth.id, parsed.data),
     );
   }
@@ -343,11 +356,13 @@ export class LisV1Controller {
     const auth = await authLis(req, authorization, signature, timestamp);
     const parsed = lisStaffVerifyRequestSchema.safeParse(body);
     if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
-    const result = await verifyLisStaffPin({
-      organizationId: auth.organizationId,
-      staffLogin: parsed.data.staffLogin,
-      pin: parsed.data.pin,
-    });
+    const result = await withLisTenant(auth, () =>
+      verifyLisStaffPin({
+        organizationId: auth.organizationId,
+        staffLogin: parsed.data.staffLogin,
+        pin: parsed.data.pin,
+      }),
+    );
     if (!result.ok) throw new HttpException({ error: result.error }, 401);
     return {
       userId: result.userId,
@@ -368,12 +383,14 @@ export class LisV1Controller {
     @Query("summary") summary?: string,
     @Query("category") category?: string,
   ) {
-    await authLis(req, authorization, signature, timestamp);
-    const items = await listLisProfileTemplates({
-      since,
-      category,
-      summary: summary === "1" || summary === "true",
-    });
+    const auth = await authLis(req, authorization, signature, timestamp);
+    const items = await withLisTenant(auth, () =>
+      listLisProfileTemplates({
+        since,
+        category,
+        summary: summary === "1" || summary === "true",
+      }),
+    );
     return { items, serverTime: new Date().toISOString() };
   }
 
@@ -389,13 +406,15 @@ export class LisV1Controller {
     const auth = await authLis(req, authorization, signature, timestamp);
     const parsed = lisProfileSuggestionRequestSchema.safeParse(body);
     if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
-    const row = await createProfileSuggestion({
-      organizationId: auth.organizationId,
-      connectorId: auth.id,
-      deviceId: parsed.data.deviceId,
-      draft: parsed.data.draft,
-      note: parsed.data.note,
-    });
+    const row = await withLisTenant(auth, () =>
+      createProfileSuggestion({
+        organizationId: auth.organizationId,
+        connectorId: auth.id,
+        deviceId: parsed.data.deviceId,
+        draft: parsed.data.draft,
+        note: parsed.data.note,
+      }),
+    );
     return { id: row.id, status: row.status };
   }
 
@@ -407,9 +426,12 @@ export class LisV1Controller {
     @Headers("x-era-signature") signature: string | undefined,
     @Headers("x-era-timestamp") timestamp: string | undefined,
   ) {
-    await authLis(req, authorization, signature, timestamp);
+    const auth = await authLis(req, authorization, signature, timestamp);
     // Multipart raw capture upload lands in a later wave; accept auth + acknowledge.
-    return { accepted: false, error: "Diagnostics upload storage not configured" };
+    return withLisTenant(auth, async () => ({
+      accepted: false,
+      error: "Diagnostics upload storage not configured",
+    }));
   }
 
   @Get("api/lis/v1/update/check")
@@ -425,7 +447,9 @@ export class LisV1Controller {
     const auth = await authLis(req, authorization, signature, timestampHeader);
     const ver = (version || "").trim();
     if (!ver) throw new HttpException({ error: "version required" }, 400);
-    return checkConnectorUpdate(auth.id, auth.organizationId, ver, channel);
+    return withLisTenant(auth, () =>
+      checkConnectorUpdate(auth.id, auth.organizationId, ver, channel),
+    );
   }
 
   @Get("api/lis/v1/update/download/:id")
@@ -439,7 +463,7 @@ export class LisV1Controller {
     @Param("id") id: string,
   ) {
     const auth = await authLis(req, authorization, signature, timestampHeader);
-    const opened = await openReleaseFileStream(id, auth.organizationId);
+    const opened = await withLisTenant(auth, () => openReleaseFileStream(id, auth.organizationId));
     if (!opened) throw new HttpException({ error: "Not found" }, 404);
     const { path, size, release } = opened;
     const range = req.headers.range;
@@ -480,6 +504,8 @@ export class LisV1Controller {
     const auth = await authLis(req, authorization, signature, timestampHeader);
     const parsed = lisUpdateReportSchema.safeParse(body);
     if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
-    return reportConnectorUpdate(auth.id, auth.organizationId, parsed.data);
+    return withLisTenant(auth, () =>
+      reportConnectorUpdate(auth.id, auth.organizationId, parsed.data),
+    );
   }
 }

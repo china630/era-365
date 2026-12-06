@@ -387,7 +387,8 @@ func (s *ConnectorService) ListSpecimensJSON(orderID string) json.RawMessage {
 }
 
 // PatientsBoardJSON lists patients with buffer activity for dateYmd (Asia/Baku YYYY-MM-DD).
-func (s *ConnectorService) PatientsBoardJSON(dateYmd string) json.RawMessage {
+// includeOpen keeps patients with open panel work past the calendar day (S7).
+func (s *ConnectorService) PatientsBoardJSON(dateYmd string, includeOpen bool) json.RawMessage {
 	tok := s.sessionJWT()
 	if tok == "" {
 		return json.RawMessage(`{"error":"unauthorized"}`)
@@ -395,7 +396,7 @@ func (s *ConnectorService) PatientsBoardJSON(dateYmd string) json.RawMessage {
 	client := eraapi.NewStaffClient(s.apiBase(), tok)
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	raw, err := client.ListPatientsBoard(ctx, strings.TrimSpace(dateYmd))
+	raw, err := client.ListPatientsBoard(ctx, strings.TrimSpace(dateYmd), includeOpen)
 	if err != nil {
 		b, _ := json.Marshal(map[string]string{"error": err.Error()})
 		return b

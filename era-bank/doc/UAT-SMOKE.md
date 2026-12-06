@@ -25,7 +25,7 @@ Set `ERA_BANK_CORE_URL=http://localhost:4300` and a real `ERA_BANK_ORGANIZATION_
 ## Platform
 
 - [ ] `GET /api/health` → 200 `{ status: "ok", service: "era-bank" }`
-- [ ] `/login` loads; `teller-a` / `demo1234` plus the 6-digit org code, or a host that already carries it (`{orgNo}.bank.era-365.online`), → `/dashboard`. Login without that org is rejected.
+- [ ] `/login` loads; `teller-a` / `<ECOSYSTEM_DEMO_PASSWORD>` plus the 6-digit org code, or a host that already carries it (`{orgNo}.bank.era-365.online`), → `/dashboard`. Login without that org is rejected.
 - [ ] EOD lock banner hidden when no RUNNING EOD
 - [ ] **Clock (Asia/Baku):** `/admin/eod` default business date and EOD lock poll use `todayBakuYmd()` — not UTC `toISOString().slice(0,10)`. Between 00:00–04:00 Baku the picker already shows the new Baku day when Node `TZ=UTC`.
 - [ ] Logout → `/login`
@@ -100,11 +100,11 @@ node era-bank-core/tools/audit/replay-day.mjs $(date +%F)
 
 | User | Password | Role |
 |------|----------|------|
-| `teller-a` | `demo1234` | Maker — postings, payments, accounts |
-| `manager-b` | `demo1234` | Checker — approve/reject queue |
-| `compliance` | `demo1234` | AML / reg reporting |
-| `cards-officer` | `demo1234` | Cards |
-| `treasury` | `demo1234` | Treasury |
+| `teller-a` | `<ECOSYSTEM_DEMO_PASSWORD>` | Maker — postings, payments, accounts |
+| `manager-b` | `<ECOSYSTEM_DEMO_PASSWORD>` | Checker — approve/reject queue |
+| `compliance` | `<ECOSYSTEM_DEMO_PASSWORD>` | AML / reg reporting |
+| `cards-officer` | `<ECOSYSTEM_DEMO_PASSWORD>` | Cards |
+| `treasury` | `<ECOSYSTEM_DEMO_PASSWORD>` | Treasury |
 
 ## RBAC Variant A (BANK-RBAC-01)
 

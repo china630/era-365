@@ -1631,7 +1631,7 @@
     "copyOrganizationId": "Copy ERA ID",
     "organizationIdSharedHint": "On the shared cloud pool (hotel/clinic/F&B) enter the 6-digit ERA ID on /login, or use Open login below.",
     "openSatelliteLogin": "Open login (with org)",
-    "defaultPinHint": "Default PIN is 0000 when granting access; you can change it.",
+    "defaultPinHint": "The administrator sets the staff PIN when granting access; you can change it.",
     "fieldStaffLogin": "Satellite login",
     "fieldStaffLoginAutoPlaceholder": "Auto: emp-xxxxxxxx",
     "fieldStaffLoginHint": "Lowercase letters, digits, dot, hyphen. Empty = auto emp-{employment id prefix}.",

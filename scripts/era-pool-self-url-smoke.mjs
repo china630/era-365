@@ -17,8 +17,8 @@ const folklore = (t) => {
   const lower = s.toLowerCase();
   return (
     lower.startsWith("change-me") ||
-    lower === "dev-satellite-event-token" ||
-    lower === "dev-control-plane-token"
+    lower === "CHANGE_ME_generate_with_openssl_rand_hex_32" ||
+    lower === "CHANGE_ME_generate_with_openssl_rand_hex_32"
   );
 };
 

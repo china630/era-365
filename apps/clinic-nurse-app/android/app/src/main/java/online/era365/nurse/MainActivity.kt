@@ -27,6 +27,10 @@ import expo.modules.ReactActivityDelegateWrapper
 import expo.modules.kiosk.KioskBootstrap
 import expo.modules.kiosk.KioskChrome
 
+import java.security.MessageDigest
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
+
 class MainActivity : ReactActivity() {
   private val mainHandler = Handler(Looper.getMainLooper())
   private var bootWatchdog: Runnable? = null
@@ -35,6 +39,8 @@ class MainActivity : ReactActivity() {
   private var adminBar: LinearLayout? = null
   private var adminTapCount = 0
   private var adminTapWindowStart = 0L
+  private var pinFailCount = 0
+  private var pinLockedUntil = 0L
 
   override fun onCreate(savedInstanceState: Bundle?) {
     setTheme(R.style.AppTheme)
@@ -133,6 +139,10 @@ class MainActivity : ReactActivity() {
   }
 
   private fun promptAdminPin() {
+    if (System.currentTimeMillis() < pinLockedUntil) {
+      Toast.makeText(this, "Wrong PIN", Toast.LENGTH_SHORT).show()
+      return
+    }
     val input = EditText(this).apply {
       inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
       hint = "PIN"
@@ -142,7 +152,8 @@ class MainActivity : ReactActivity() {
       .setView(input)
       .setPositiveButton("OK") { _, _ ->
         val pin = input.text?.toString()?.trim().orEmpty()
-        if (pin == ADMIN_PIN) {
+        if (verifyAdminPinHash(pin, BuildConfig.ADMIN_PIN_HASH)) {
+          pinFailCount = 0
           Log.i("Kiosk", "native PIN ok — leaveKiosk / adminMode")
           KioskBootstrap.leaveKiosk(this)
           KioskChrome.clear(this)
@@ -150,6 +161,11 @@ class MainActivity : ReactActivity() {
           ensureAdminBar()
           Toast.makeText(this, "Admin mode", Toast.LENGTH_SHORT).show()
         } else {
+          pinFailCount += 1
+          if (pinFailCount >= PIN_FAIL_LIMIT) {
+            pinFailCount = 0
+            pinLockedUntil = System.currentTimeMillis() + PIN_LOCK_MS
+          }
           Toast.makeText(this, "Wrong PIN", Toast.LENGTH_SHORT).show()
         }
       }
@@ -243,7 +259,7 @@ class MainActivity : ReactActivity() {
       gravity = Gravity.CENTER
     }
     val body = TextView(this).apply {
-      text = "Не удалось запустить интерфейс.\n$message\n\n5× тап справа сверху + PIN $ADMIN_PIN — выход из киоска."
+      text = "Не удалось запустить интерфейс.\n$message\n\n5× тап справа сверху + сервисный PIN — выход из киоска."
       setTextColor(Color.parseColor("#FFCDD2"))
       setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
       gravity = Gravity.CENTER
@@ -316,8 +332,40 @@ class MainActivity : ReactActivity() {
   }
 
   companion object {
-    private const val ADMIN_PIN = "0000"
+    private const val PIN_FAIL_LIMIT = 5
+    private const val PIN_LOCK_MS = 60_000L
+
     @Volatile
     var lastReactHostError: String? = null
+
+    /** Format: pbkdf2-sha256$<iter>$<saltHex>$<hashHex> */
+    fun verifyAdminPinHash(pin: String, stored: String?): Boolean {
+      if (pin.isEmpty() || stored.isNullOrBlank()) return false
+      val parts = stored.trim().split("$")
+      if (parts.size != 4 || parts[0] != "pbkdf2-sha256") return false
+      val iter = parts[1].toIntOrNull() ?: return false
+      val salt = hexToBytes(parts[2]) ?: return false
+      val expected = hexToBytes(parts[3]) ?: return false
+      if (iter < 1 || salt.isEmpty() || expected.isEmpty()) return false
+      return try {
+        val spec = PBEKeySpec(pin.toCharArray(), salt, iter, expected.size * 8)
+        val skf = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+        val derived = skf.generateSecret(spec).encoded
+        MessageDigest.isEqual(derived, expected)
+      } catch (_: Exception) {
+        false
+      }
+    }
+
+    private fun hexToBytes(hex: String): ByteArray? {
+      if (hex.length % 2 != 0) return null
+      return try {
+        ByteArray(hex.length / 2) { i ->
+          hex.substring(i * 2, i * 2 + 2).toInt(16).toByte()
+        }
+      } catch (_: Exception) {
+        null
+      }
+    }
   }
 }

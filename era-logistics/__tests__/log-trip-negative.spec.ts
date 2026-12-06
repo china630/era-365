@@ -1,3 +1,4 @@
+import { invokeRegistered } from "./nest-route";
 jest.mock("next/headers", () => ({
   cookies: jest.fn(async () => ({ get: () => undefined })),
   headers: jest.fn(async () => ({
@@ -18,6 +19,7 @@ jest.mock("@era/satellite-kit", () => {
   return {
     IndustryModuleInactiveError,
     requireSatelliteModule: jest.fn(),
+    runWithSatelliteTenant: async (_ctx: unknown, fn: () => unknown) => fn(),
     readSatelliteStaffSession: jest.fn(async () => ({
       session: { sub: "u-1", login: "staff", role: "STAFF", organizationId: "org-1" },
       user: { organizationId: "org-1", active: true },
@@ -82,7 +84,8 @@ describe("Logistics trip negative paths (AC-LOG-TRIP)", () => {
       gate.requireLogisticsSatellite.mockRejectedValueOnce(
         new gate.IndustryModuleInactiveError("industry_logistics"),
       );
-      const { GET } = await import("../app/api/trips/route");
+      const { register: __reg_GET_trips } = await import("../nest/generated/trips");
+      const GET = (req?: Request, _params?: unknown) => invokeRegistered(__reg_GET_trips, req ?? new Request("http://localhost/api/trips"));
       const res = await GET();
       expect(res.status).toBe(403);
       const body = await res.json();
@@ -100,7 +103,8 @@ describe("Logistics trip negative paths (AC-LOG-TRIP)", () => {
         status: "PLANNED",
         startedAt: null,
       });
-      const { PATCH } = await import("../app/api/trips/[id]/route");
+      const { register: __reg_PATCH_trips__id } = await import("../nest/generated/trips__id");
+      const PATCH = (req?: Request, _params?: unknown) => invokeRegistered(__reg_PATCH_trips__id, req ?? new Request("http://localhost/api/trips/x"));
       const res = await PATCH(
         new Request("http://localhost/api/trips/t1", {
           method: "PATCH",
@@ -123,7 +127,8 @@ describe("Logistics trip negative paths (AC-LOG-TRIP)", () => {
         status: "COMPLETED",
         startedAt: new Date(),
       });
-      const { PATCH } = await import("../app/api/trips/[id]/route");
+      const { register: __reg_PATCH_trips__id } = await import("../nest/generated/trips__id");
+      const PATCH = (req?: Request, _params?: unknown) => invokeRegistered(__reg_PATCH_trips__id, req ?? new Request("http://localhost/api/trips/x"));
       const res = await PATCH(
         new Request("http://localhost/api/trips/t1", {
           method: "PATCH",
@@ -144,7 +149,8 @@ describe("Logistics trip negative paths (AC-LOG-TRIP)", () => {
         prisma: { trip: { findUnique: jest.Mock } };
       };
       prisma.trip.findUnique.mockResolvedValue(null);
-      const { POST } = await import("../app/api/trips/[id]/complete/route");
+      const { register: __reg_POST_trips__id_complete } = await import("../nest/generated/trips__id_complete");
+      const POST = (req?: Request, _params?: unknown) => invokeRegistered(__reg_POST_trips__id_complete, req ?? new Request("http://localhost/api/trips/x/complete"));
       const res = await POST(
         new Request("http://localhost/api/trips/missing/complete", {
           method: "POST",

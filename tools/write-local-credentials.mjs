@@ -1,30 +1,173 @@
 #!/usr/bin/env node
-/** Regenerate tmp/era-local-credentials.md (DEV ONLY — gitignored). */
+/**
+ * Regenerate tmp/era-local-credentials.md and ensure root .env placeholders
+ * for local secrets (DEV ONLY — gitignored). Never prints secret values.
+ */
+import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outPath = path.join(root, "tmp/era-local-credentials.md");
+const envPath = path.join(root, ".env");
+
+const SECRET_KEYS = [
+  "PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD",
+  "ECOSYSTEM_DEMO_PASSWORD",
+  "ERA_JWT_SECRET",
+  "ERA_SSO_SHARED_SECRET",
+  "CONTROL_PLANE_SERVICE_TOKEN",
+  "SATELLITE_EVENT_SERVICE_TOKEN",
+  "PII_ENCRYPTION_KEY",
+  "PII_BLIND_INDEX_KEY",
+  "LAB_DEMO_OWNER_PASSWORD",
+];
+
+function loadEnvFile(filePath) {
+  const map = new Map();
+  if (!fs.existsSync(filePath)) return map;
+  for (const line of fs.readFileSync(filePath, "utf8").split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const eq = trimmed.indexOf("=");
+    if (eq <= 0) continue;
+    const key = trimmed.slice(0, eq).trim();
+    let val = trimmed.slice(eq + 1).trim();
+    if (
+      (val.startsWith('"') && val.endsWith('"')) ||
+      (val.startsWith("'") && val.endsWith("'"))
+    ) {
+      val = val.slice(1, -1);
+    }
+    map.set(key, val);
+  }
+  return map;
+}
+
+function readCredFile(filePath) {
+  const map = new Map();
+  if (!fs.existsSync(filePath)) return map;
+  for (const line of fs.readFileSync(filePath, "utf8").split(/\r?\n/)) {
+    const m = /^([A-Z0-9_]+)=(.*)$/.exec(line);
+    if (m) map.set(m[1], m[2]);
+  }
+  return map;
+}
+
+function genSecret(bytes = 24) {
+  return randomBytes(bytes).toString("base64url");
+}
+
+function resolveSecret(key, envMap, credMap, generate) {
+  const fromProcess = process.env[key]?.trim();
+  if (fromProcess) return fromProcess;
+  const fromEnv = envMap.get(key)?.trim();
+  if (fromEnv) return fromEnv;
+  const fromCred = credMap.get(key)?.trim();
+  if (fromCred) return fromCred;
+  return generate();
+}
+
+function upsertEnvFile(filePath, updates) {
+  let text = fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf8") : "";
+  const lines = text ? text.split(/\r?\n/) : [];
+  const seen = new Set();
+  const next = lines.map((line) => {
+    const m = /^([A-Z0-9_]+)=(.*)$/.exec(line);
+    if (!m) return line;
+    const key = m[1];
+    if (!(key in updates)) return line;
+    seen.add(key);
+    const existing = m[2].trim();
+    // Keep existing non-empty values; only fill blanks / missing.
+    if (existing && existing !== '""' && existing !== "''") return line;
+    return `${key}=${updates[key]}`;
+  });
+  for (const [key, value] of Object.entries(updates)) {
+    if (seen.has(key)) continue;
+    next.push(`${key}=${value}`);
+  }
+  const out = `${next.join("\n").replace(/\n*$/, "\n")}`;
+  fs.writeFileSync(filePath, out, { encoding: "utf8", mode: 0o600 });
+}
+
+const envMap = loadEnvFile(envPath);
+const credMap = readCredFile(outPath);
 
 const emails =
   process.env.PLATFORM_SUPER_ADMIN_EMAILS?.trim() ||
+  envMap.get("PLATFORM_SUPER_ADMIN_EMAILS")?.trim() ||
   "shirinov.chingiz@gmail.com";
-const password =
-  process.env.PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD?.trim() || "12345678";
-const pgUser = process.env.POSTGRES_USER?.trim() || "era";
+
+const password = resolveSecret(
+  "PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD",
+  envMap,
+  credMap,
+  () => genSecret(18),
+);
+const ecosystemPassword = resolveSecret(
+  "ECOSYSTEM_DEMO_PASSWORD",
+  envMap,
+  credMap,
+  () => password,
+);
+const jwtSecret = resolveSecret("ERA_JWT_SECRET", envMap, credMap, () =>
+  genSecret(32),
+);
+const ssoSecret = resolveSecret("ERA_SSO_SHARED_SECRET", envMap, credMap, () =>
+  genSecret(24),
+);
+const cpToken = resolveSecret(
+  "CONTROL_PLANE_SERVICE_TOKEN",
+  envMap,
+  credMap,
+  () => genSecret(24),
+);
+const eventToken = resolveSecret(
+  "SATELLITE_EVENT_SERVICE_TOKEN",
+  envMap,
+  credMap,
+  () => genSecret(24),
+);
+const piiKey = resolveSecret("PII_ENCRYPTION_KEY", envMap, credMap, () =>
+  randomBytes(32).toString("base64"),
+);
+const blindKey = resolveSecret("PII_BLIND_INDEX_KEY", envMap, credMap, () =>
+  randomBytes(32).toString("base64"),
+);
+const labOwnerPassword = resolveSecret(
+  "LAB_DEMO_OWNER_PASSWORD",
+  envMap,
+  credMap,
+  () => password,
+);
+
+const pgUser =
+  process.env.POSTGRES_USER?.trim() ||
+  envMap.get("POSTGRES_USER")?.trim() ||
+  "era";
 const pgPass =
-  process.env.POSTGRES_PASSWORD?.trim() || "era_dev_password";
+  process.env.POSTGRES_PASSWORD?.trim() ||
+  envMap.get("POSTGRES_PASSWORD")?.trim() ||
+  "(see docker-compose / .env)";
+
+const emailRows = emails
+  .split(/[,;\s]+/)
+  .filter((e) => e.includes("@"))
+  .map((e) => `| ${e.trim()} | (see PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD below) |`)
+  .join("\n");
 
 const content = `# ERA Ecosystem — local credentials (DEV ONLY)
 
 > Auto-generated by \`tools/write-local-credentials.mjs\`. Do not commit.
+> Secret values are listed as KEY=value lines at the bottom — never paste into chat/logs.
 
 ## Infrastructure
 
 | Service | Host | Login | Password |
 |---------|------|-------|----------|
-| PostgreSQL | localhost:5432 | ${pgUser} | ${pgPass} |
+| PostgreSQL | localhost:5432 | ${pgUser} | (see POSTGRES_PASSWORD in .env) |
 | Redis | localhost:6379 | — | — |
 
 Databases: \`era_orchestrator\`, \`era_finance\`, \`era_hotel_pms\`, \`era_fnb_pos\`, \`era_retail_pos\`, \`era_logistics\`, \`era_construction\`, \`era_crm\`, \`era_auto_service\`, \`era_wholesale\`, \`era_clinic\`
@@ -47,11 +190,7 @@ node tools/bootstrap-local.mjs --reset-password --demo --migrate-satellites
 
 | Email | Password |
 |-------|----------|
-${emails
-  .split(/[,;\s]+/)
-  .filter((e) => e.includes("@"))
-  .map((e) => `| ${e.trim()} | ${password} |`)
-  .join("\n")}
+${emailRows}
 
 API login: \`POST http://localhost:4000/auth/login\` body \`{"email","password"}\`
 
@@ -62,47 +201,17 @@ API login: \`POST http://localhost:4000/auth/login\` body \`{"email","password"}
 | http://localhost:3100/login | ERP session (legacy auth) |
 | http://localhost:3100/admin/data | Finance data hub (NAS, i18n, customs) |
 
-### Demo owner (after \`--demo\` bootstrap)
-
-| Email | Password |
-|-------|----------|
-| demo.owner@erafinance.local | DemoLocal#2026 |
-
 Super-admin emails above also work in Finance DB after bootstrap.
-
-### Platform super-admin (Orchestrator + Finance + every satellite local login)
-
-After \`bootstrap-local\` / satellite upsert, these emails log in locally on each satellite with max admin role:
-
-| Email | Password |
-|-------|----------|
-${emails
-  .split(/[,;\s]+/)
-  .filter((e) => e.includes("@"))
-  .map((e) => `| ${e.trim()} | ${password} |`)
-  .join("\n")}
-
-Password source: \`PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD\` in root \`.env\` (default \`12345678\`).
-
-Legacy hotel-only logins (seed): \`admin\` / \`admin123\`, etc.
+Password source: \`PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD\` (generated locally; no default literal).
 
 ## Hotel PMS — :3201
 
-| Login | Password | Role |
-|-------|----------|------|
-| shirinov.chingiz@gmail.com | ${password} | Hotel_Admin (platform) |
-| admin | admin123 | Hotel_Admin |
-| reception | reception123 | Receptionist |
-| manager | manager123 | Manager |
-
-Seed (if empty): \`docker exec era-hotel-pms npm run db:seed\` or local \`npm run db:seed\`
+Platform emails above get Hotel_Admin after bootstrap / upsert.
+Role smoke logins (hotel seed): see hotel seed docs — passwords are seed-local, not platform bootstrap.
 
 ## F&B POS — :3202
 
-| Login | Password |
-|-------|----------|
-| waiter | waiter |
-| manager | manager |
+Lab owner / waiter PIN: see \`LAB_DEMO_*\` keys below (generated via \`@era/contracts/lab-demo-server\`).
 
 ## Industry satellites (:3203–:3209)
 
@@ -113,18 +222,50 @@ Seed (if empty): \`docker exec era-hotel-pms npm run db:seed\` or local \`npm ru
 ## SSO smoke
 
 \`\`\`powershell
-$env:ERA_SSO_SHARED_SECRET="change-me-sso-hmac-secret"
+# ERA_SSO_SHARED_SECRET is in this file / .env (generated; do not hardcode)
 node scripts/sso-launch-smoke.mjs
 \`\`\`
 
-## Service tokens (dev defaults)
+## Secret values (git-ignored — do not commit)
 
-- \`CONTROL_PLANE_SERVICE_TOKEN=dev-control-plane-token\`
-- \`SATELLITE_EVENT_SERVICE_TOKEN=dev-satellite-event-token\`
-- \`ERA_JWT_SECRET=change-me-shared-hs256-secret-min-32-chars\`
-- \`ERA_SSO_SHARED_SECRET=change-me-sso-hmac-secret\`
+PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD=${password}
+ECOSYSTEM_DEMO_PASSWORD=${ecosystemPassword}
+LAB_DEMO_OWNER_PASSWORD=${labOwnerPassword}
+ERA_JWT_SECRET=${jwtSecret}
+ERA_SSO_SHARED_SECRET=${ssoSecret}
+CONTROL_PLANE_SERVICE_TOKEN=${cpToken}
+SATELLITE_EVENT_SERVICE_TOKEN=${eventToken}
+PII_ENCRYPTION_KEY=${piiKey}
+PII_BLIND_INDEX_KEY=${blindKey}
 `;
 
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
-fs.writeFileSync(outPath, content, "utf8");
+fs.writeFileSync(outPath, content, { encoding: "utf8", mode: 0o600 });
+try {
+  fs.chmodSync(outPath, 0o600);
+} catch {
+  /* windows */
+}
+
+const envUpdates = {
+  PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD: password,
+  ECOSYSTEM_DEMO_PASSWORD: ecosystemPassword,
+  LAB_DEMO_OWNER_PASSWORD: labOwnerPassword,
+  ERA_JWT_SECRET: jwtSecret,
+  ERA_SSO_SHARED_SECRET: ssoSecret,
+  CONTROL_PLANE_SERVICE_TOKEN: cpToken,
+  SATELLITE_EVENT_SERVICE_TOKEN: eventToken,
+  PII_ENCRYPTION_KEY: piiKey,
+  PII_BLIND_INDEX_KEY: blindKey,
+};
+upsertEnvFile(envPath, envUpdates);
+
+// Propagate into current process for callers that spawn this then continue.
+for (const key of SECRET_KEYS) {
+  if (!process.env[key]?.trim() && envUpdates[key]) {
+    process.env[key] = envUpdates[key];
+  }
+}
+
 process.stdout.write(`[credentials] wrote ${outPath}\n`);
+process.stdout.write(`[credentials] ensured placeholders in ${envPath}\n`);

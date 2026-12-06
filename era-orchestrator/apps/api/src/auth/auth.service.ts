@@ -26,6 +26,10 @@ import {
   jwksPublicKeys,
 } from "./jwt-signing.util";
 
+/** Valid bcrypt hash used only to equalize login timing when the user is missing. */
+const DUMMY_BCRYPT_HASH =
+  "$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy";
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -41,11 +45,10 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email.toLowerCase() },
     });
-    if (!user) {
-      throw new UnauthorizedException("Invalid credentials");
-    }
-    const ok = await bcrypt.compare(dto.password, user.passwordHash);
-    if (!ok) {
+    // Dummy compare equalizes timing for unknown email vs bad password (no enumeration).
+    const hash = user?.passwordHash ?? DUMMY_BCRYPT_HASH;
+    const ok = await bcrypt.compare(dto.password, hash);
+    if (!user || !ok) {
       throw new UnauthorizedException("Invalid credentials");
     }
 

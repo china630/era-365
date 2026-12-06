@@ -9,7 +9,7 @@
  * Force refresh week: SEED_BUFFET_FORCE=1
  */
 import { Prisma, PrismaClient } from "@prisma/client";
-import { ERA_LAB_DEMO } from "@era/contracts";
+import { ERA_LAB_DEMO } from "@era/contracts/lab-demo";
 import {
   enterSatelliteTenant,
   isSentinelOrganizationId,

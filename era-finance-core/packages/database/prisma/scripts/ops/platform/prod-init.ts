@@ -2,6 +2,7 @@ import { closePrismaPool, createPrismaClient } from "../../../prisma-client";
 import { executePlatformRawUnsafe } from "./platform-raw-sql";
 import { loadTemplateIfrsMappingPackage } from "../../../lib/chart/template-ifrs";
 import {
+  resolveUpsertModeFromArgv,
   upsertPlatformSuperAdmins,
 } from "../../../lib/platform/upsert-platform-super-admins";
 
@@ -116,8 +117,11 @@ async function ensureMdmGlobalCounterpartiesSchema() {
 }
 
 async function upsertSuperAdmins() {
-  await upsertPlatformSuperAdmins(prisma, "reset_password");
-  process.stdout.write(`[prod-init] users: upserted platform super-admins\n`);
+  const mode = resolveUpsertModeFromArgv();
+  await upsertPlatformSuperAdmins(prisma, mode);
+  process.stdout.write(
+    `[prod-init] users: upserted platform super-admins (mode=${mode})\n`,
+  );
 }
 
 async function ensureCriticalSchemaFixups() {

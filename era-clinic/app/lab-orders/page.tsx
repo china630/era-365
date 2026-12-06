@@ -189,6 +189,7 @@ function chargeAmount(order: Pick<LabOrder, "amountNet" | "items">): number {
 }
 
 const CLOSED_LAB = new Set(["RESULT_READY", "PUBLISHED", "COMPLETED"]);
+const PUBLISHABLE_LAB = new Set(["RESULT_READY", "IN_PROGRESS"]);
 const CLOSED_ROW = "border-b border-[#D5DADF] bg-amber-50 hover:bg-amber-100";
 const OPEN_ROW = "border-b border-[#D5DADF] bg-white hover:bg-[#F1F5F9]";
 
@@ -209,6 +210,8 @@ export default function LabOrdersPage() {
   const { auth } = useClinicAuth();
   const canUnmatchedOverview =
     auth?.permissions.includes(CLINIC_PERMISSION.LIS_UNMATCHED_OVERVIEW) ?? false;
+  const canPublish =
+    auth?.permissions.includes(CLINIC_PERMISSION.API_LAB_ORDERS_PUBLISH) ?? false;
   const [unmatchedOpen, setUnmatchedOpen] = useState<number | null>(null);
   const t = useTranslations("labOrders");
   const tc = useTranslations("common");
@@ -524,6 +527,22 @@ export default function LabOrdersPage() {
     setStatusById((prev) => ({ ...prev, [id]: "COMPLETED" }));
   }
 
+  async function publishOrder(id: string, partial: boolean) {
+    if (partial && !window.confirm(t("publishPartialConfirm"))) return;
+    const res = await fetch(`/api/lab-orders/${id}/publish`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ partial }),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      showApiError(data, tc("failed"));
+      return;
+    }
+    setStatusById((prev) => ({ ...prev, [id]: "PUBLISHED" }));
+    await loadOrders();
+  }
+
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const groups = useMemo(() => {
     const map = new Map<
@@ -809,6 +828,17 @@ export default function LabOrdersPage() {
                                         onClick={() => void cancelOrder(order.id)}
                                       >
                                         <Trash2 className="h-4 w-4 text-[#E74C3C]" aria-hidden />
+                                      </button>
+                                    ) : null}
+                                    {canPublish && PUBLISHABLE_LAB.has(status) ? (
+                                      <button
+                                        type="button"
+                                        className="rounded border border-[#2980B9] px-1.5 py-0.5 text-[11px] font-medium text-[#2980B9] whitespace-nowrap"
+                                        onClick={() =>
+                                          void publishOrder(order.id, status === "IN_PROGRESS")
+                                        }
+                                      >
+                                        {status === "IN_PROGRESS" ? t("publishPartial") : t("publish")}
                                       </button>
                                     ) : null}
                                     {status === "PUBLISHED" ? (

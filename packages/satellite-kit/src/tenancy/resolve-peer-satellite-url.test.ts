@@ -22,7 +22,7 @@ describe("resolvePeerSatelliteBaseUrl", () => {
       prev[k] = process.env[k];
     }
     process.env.NODE_ENV = "test";
-    process.env.SATELLITE_EVENT_SERVICE_TOKEN = "test-sat-token-16chars";
+    process.env.SATELLITE_EVENT_SERVICE_TOKEN = "test-sat-token-16chars"; // secrets-scan:allow test fixture SATELLITE_EVENT_SERVICE_TOKEN
     process.env.CONTROL_PLANE_URL = "http://127.0.0.1:4000";
     delete process.env.ERA_PEER_URL_ENV_FALLBACK;
     delete process.env.HOTEL_PMS_URL;

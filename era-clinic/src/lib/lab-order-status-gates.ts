@@ -4,7 +4,16 @@ const PUBLISHABLE = new Set(["RESULT_READY"]);
 const RESULT_ENTRY = new Set(["COLLECTED", "IN_PROGRESS", "RESULT_READY"]);
 const RESULT_CORRECTION = new Set(["COMPLETED", "PUBLISHED"]);
 
-export function labPublishDenied(status: string, hasResults: boolean): string | null {
+export function labPublishDenied(
+  status: string,
+  hasResults: boolean,
+  options?: { partial?: boolean },
+): string | null {
+  if (options?.partial) {
+    if (status === "IN_PROGRESS" && hasResults) return null;
+    if (PUBLISHABLE.has(status) && hasResults) return null;
+    return `Cannot partially publish from status ${status}`;
+  }
   if (!PUBLISHABLE.has(status)) {
     return `Cannot publish from status ${status}`;
   }

@@ -1,8 +1,11 @@
+import { generateStaffPin } from "@era/satellite-kit";
 import { SATELLITE_STAFF_DEACTIVATED, SATELLITE_STAFF_PROVISIONED } from "@era/contracts";
 import { WorkforceProvisionService } from "./workforce-provision.service";
 
 const ORG = "44444444-4444-4444-8444-444444444444";
 const EMP = "08e0a901-1234-4678-9abc-def012345678";
+/** Per-run PIN — not a product default. */
+const REPROVISION_PIN = generateStaffPin(6);
 
 describe("WorkforceProvisionService.reprovision", () => {
   const employment = {
@@ -10,7 +13,10 @@ describe("WorkforceProvisionService.reprovision", () => {
     globalPersonId: "11111111-1111-4111-8111-111111111111",
     financeEmployeeId: null,
     satelliteStaffLogin: "emp-08e0a901",
-    satelliteStaffPin: "0000",
+    satelliteStaffPin: null,
+    // secrets-scan:allow synthetic scrypt-shaped hash vector (not a real secret)
+    satelliteStaffPinHash:
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
     positionId: "33333333-3333-4333-8333-333333333333",
     workforceScopeId: "scope1",
     orgUnit: { name: "Front office" },
@@ -122,18 +128,28 @@ describe("WorkforceProvisionService.reprovision", () => {
 
     const result = await svc.reprovision(ORG, EMP, "actor", {
       login: "new.login",
-      pin: "4321",
+      pin: REPROVISION_PIN,
     });
 
     expect(result).toEqual({ reprovisioned: 1, cpSaved: true });
     expect(prisma.workforceEmployment.update).toHaveBeenCalledWith({
       where: { id: EMP },
-      data: {
+      data: expect.objectContaining({
         satelliteStaffLogin: "new.login",
-        satelliteStaffPin: "4321",
-      },
+        satelliteStaffPin: null,
+        satelliteStaffPinHash: expect.stringMatching(
+          /^[a-f0-9]{32}:[a-f0-9]{128}$/i,
+        ),
+      }),
     });
     expect(satelliteEvents.enqueue).toHaveBeenCalled();
+    const provisioned = satelliteEvents.enqueue.mock.calls.find(
+      (c: [{ type: string }]) => c[0].type === SATELLITE_STAFF_PROVISIONED,
+    );
+    expect(provisioned?.[0]?.payload?.pinHash).toMatch(
+      /^[a-f0-9]{32}:[a-f0-9]{128}$/i,
+    );
+    expect(provisioned?.[0]?.payload?.pin).toBeUndefined();
   });
 
   it("reprovisions without cpSaved when no login/pin override", async () => {

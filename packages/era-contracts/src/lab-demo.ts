@@ -1,16 +1,14 @@
 /**
- * Single ERA lab demo firm — SoT for all satellite/finance demo overlays.
- * Not a sentinel (`demo-org`). Real CP Organization + VÖEN + ERA ID.
+ * Single ERA lab demo firm — public SoT for satellite/finance demo overlays.
+ * Secrets (owner password, cashier/waiter PINs) live in env / local credentials
+ * and are resolved only via `@era/contracts/lab-demo-server` (server-side).
  */
 export const ERA_LAB_DEMO = {
   taxId: "0123456789",
   publicOrgNumber: 100_000,
   ownerEmail: "owner@demo.com",
   ownerLogin: "owner",
-  ownerPassword: "12345678",
   cafeName: "ERA Lab Kafe",
-  cashierPin: "1111",
-  waiterPin: "2222",
 } as const;
 
 export type EraLabDemo = typeof ERA_LAB_DEMO;

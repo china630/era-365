@@ -53,8 +53,32 @@ const migrateSatellites =
 const workforceSeed = args.has("--workforce-seed");
 const skipWorkforce = args.has("--skip-workforce");
 
+/** Ensure local secrets exist before any upsert (never prints secret values). */
+function ensureLocalCredentials() {
+  run(
+    "ensure local credentials",
+    "node tools/write-local-credentials.mjs",
+    root,
+  );
+  // Re-load so PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD etc. are in process.env.
+  loadRootEnv();
+  const credPath = path.join(root, "tmp/era-local-credentials.md");
+  if (fs.existsSync(credPath)) {
+    for (const line of fs.readFileSync(credPath, "utf8").split(/\r?\n/)) {
+      const m = /^(PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD|ECOSYSTEM_DEMO_PASSWORD|LAB_DEMO_OWNER_PASSWORD)=(.*)$/.exec(
+        line,
+      );
+      if (!m) continue;
+      if (process.env[m[1]] === undefined || process.env[m[1]] === "") {
+        process.env[m[1]] = m[2];
+      }
+    }
+  }
+}
+
 const pgUser = process.env.POSTGRES_USER ?? "era";
-const pgPass = process.env.POSTGRES_PASSWORD ?? "era_dev_password";
+// Matches docker-compose local Postgres; not a product/bootstrap login secret.
+const pgPass = process.env.POSTGRES_PASSWORD ?? "CHANGE_ME_generate_password_16";
 const pgHost = process.env.POSTGRES_HOST ?? "localhost";
 const pgPort = process.env.POSTGRES_PUBLISH_PORT ?? "5432";
 
@@ -189,6 +213,8 @@ const satelliteDirs = skipHeavy
   : allSatelliteDirs;
 
 async function main() {
+  ensureLocalCredentials();
+
   if (!skipOrch) {
     if (dockerContainerRunning("era-orchestrator")) {
       runDockerExec(
@@ -258,9 +284,8 @@ async function main() {
         "\n[bootstrap] SKIP_HEAVY=1 — migrating only era-hotel-pms + era-clinic\n",
       );
     }
-    const demoPassword =
-      process.env.PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD ?? "12345678";
     const demoUserScript = "prisma/scripts/upsert-ecosystem-demo-user.ts";
+    const resetFlag = resetPassword ? " --reset-password" : "";
     for (const { dir, db, mode, adminRole } of satelliteDirs) {
       const satRoot = path.join(root, dir);
       if (!fs.existsSync(path.join(satRoot, "prisma/schema.prisma"))) continue;
@@ -293,14 +318,23 @@ async function main() {
         runOptional(`${dir} db push`, prismaCli(satRoot, "db push"), satRoot, env);
       }
       if (adminRole) {
+        // Password resolved inside upsert via ecosystemDemoPassword() — no literals here.
         const demoEnv = {
           ...env,
           ECOSYSTEM_DEMO_LOGIN: "shirinov.chingiz@gmail.com",
-          ECOSYSTEM_DEMO_PASSWORD: demoPassword,
           ECOSYSTEM_DEMO_ADMIN_ROLE: adminRole,
+          ...(process.env.PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD
+            ? {
+                PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD:
+                  process.env.PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD,
+              }
+            : {}),
+          ...(process.env.ECOSYSTEM_DEMO_PASSWORD
+            ? { ECOSYSTEM_DEMO_PASSWORD: process.env.ECOSYSTEM_DEMO_PASSWORD }
+            : {}),
         };
         const demoLabel = `${dir} ecosystem demo user`;
-        const demoCmd = `npx tsx ${demoUserScript}`;
+        const demoCmd = `npx tsx ${demoUserScript}${resetFlag}`;
         // Design (SKIP_HEAVY) must have login users; other sats stay best-effort.
         if (skipHeavy || dir === "era-hotel-pms" || dir === "era-clinic") {
           run(demoLabel, demoCmd, satRoot, demoEnv);
@@ -323,24 +357,28 @@ async function main() {
     );
     runOptional(
       "era-fnb-pos chingiz demo user",
-      `npx tsx "${demoUserScript}"`,
+      `npx tsx "${demoUserScript}"${resetFlag}`,
       path.join(root, "era-fnb-pos"),
       {
         DATABASE_URL: dbUrl("era_fnb_pos"),
         ...satelliteOrgEnv("era-fnb-pos"),
         ECOSYSTEM_DEMO_LOGIN: "shirinov.chingiz@gmail.com",
-        ECOSYSTEM_DEMO_PASSWORD:
-          process.env.PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD ?? "12345678",
         ECOSYSTEM_DEMO_ADMIN_ROLE: "FB_MANAGER",
+        ...(process.env.PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD
+          ? {
+              PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD:
+                process.env.PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD,
+            }
+          : {}),
+        ...(process.env.ECOSYSTEM_DEMO_PASSWORD
+          ? { ECOSYSTEM_DEMO_PASSWORD: process.env.ECOSYSTEM_DEMO_PASSWORD }
+          : {}),
       },
     );
   }
 
-  run(
-    "write credentials file",
-    "node tools/write-local-credentials.mjs",
-    root,
-  );
+  // Refresh credentials doc after bootstrap (idempotent; keeps existing secrets).
+  ensureLocalCredentials();
 
   if (workforceSeed && !skipWorkforce) {
     runOptional(

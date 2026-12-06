@@ -1,3 +1,4 @@
+import { invokeRegistered } from "./nest-route";
 jest.mock("next/headers", () => ({
   cookies: jest.fn(async () => ({ get: () => undefined })),
   headers: jest.fn(async () => ({
@@ -18,6 +19,7 @@ jest.mock("@era/satellite-kit", () => {
   return {
     IndustryModuleInactiveError,
     requireSatelliteModule: jest.fn(),
+    runWithSatelliteTenant: async (_ctx: unknown, fn: () => unknown) => fn(),
     readSatelliteStaffSession: jest.fn(async () => ({
       session: { sub: "u-1", login: "staff", role: "STAFF", organizationId: "org-1" },
       user: { organizationId: "org-1", active: true },
@@ -147,7 +149,8 @@ describe("Wholesale credit negative paths (AC-WS-CREDIT)", () => {
 
   describe("GET /api/credit-limit stub shape", () => {
     it("requires counterpartyId", async () => {
-      const { GET } = await import("../app/api/credit-limit/route");
+      const { register: __reg_GET_credit_limit } = await import("../nest/generated/credit-limit");
+      const GET = (req?: Request, _params?: unknown) => invokeRegistered(__reg_GET_credit_limit, req ?? new Request("http://localhost/api/credit-limit"));
       const res = await GET(new Request("http://localhost/api/credit-limit"));
       expect(res.status).toBe(400);
       const body = await res.json();
@@ -158,7 +161,8 @@ describe("Wholesale credit negative paths (AC-WS-CREDIT)", () => {
       process.env.FINANCE_API_URL = "http://finance.test";
       process.env.WHOLESALE_CREDIT_LIMIT_STUB = "7500";
       global.fetch = jest.fn().mockRejectedValue(new Error("down")) as typeof fetch;
-      const { GET } = await import("../app/api/credit-limit/route");
+      const { register: __reg_GET_credit_limit } = await import("../nest/generated/credit-limit");
+      const GET = (req?: Request, _params?: unknown) => invokeRegistered(__reg_GET_credit_limit, req ?? new Request("http://localhost/api/credit-limit"));
       const res = await GET(
         new Request("http://localhost/api/credit-limit?counterpartyId=cp-42"),
       );
@@ -177,7 +181,8 @@ describe("Wholesale credit negative paths (AC-WS-CREDIT)", () => {
 
     it("returns explicit env_stub when Finance URL unset", async () => {
       process.env.WHOLESALE_CREDIT_LIMIT_STUB = "10000";
-      const { GET } = await import("../app/api/credit-limit/route");
+      const { register: __reg_GET_credit_limit } = await import("../nest/generated/credit-limit");
+      const GET = (req?: Request, _params?: unknown) => invokeRegistered(__reg_GET_credit_limit, req ?? new Request("http://localhost/api/credit-limit"));
       const res = await GET(
         new Request("http://localhost/api/credit-limit?counterpartyId=cp-7"),
       );
@@ -204,7 +209,8 @@ describe("Wholesale credit negative paths (AC-WS-CREDIT)", () => {
           stopList: true,
         }),
       }) as unknown as typeof fetch;
-      const { GET } = await import("../app/api/credit-limit/route");
+      const { register: __reg_GET_credit_limit } = await import("../nest/generated/credit-limit");
+      const GET = (req?: Request, _params?: unknown) => invokeRegistered(__reg_GET_credit_limit, req ?? new Request("http://localhost/api/credit-limit"));
       const res = await GET(
         new Request("http://localhost/api/credit-limit?counterpartyId=cp-sku"),
       );
@@ -237,7 +243,8 @@ describe("Wholesale credit negative paths (AC-WS-CREDIT)", () => {
           limitBeforeBlock: 5000,
         }),
       }) as unknown as typeof fetch;
-      const { GET } = await import("../app/api/credit-limit/route");
+      const { register: __reg_GET_credit_limit } = await import("../nest/generated/credit-limit");
+      const GET = (req?: Request, _params?: unknown) => invokeRegistered(__reg_GET_credit_limit, req ?? new Request("http://localhost/api/credit-limit"));
       const res = await GET(
         new Request(
           "http://localhost/api/credit-limit?counterpartyId=cp-policy-leak",
@@ -313,7 +320,8 @@ describe("Wholesale credit negative paths (AC-WS-CREDIT)", () => {
         tradeCreditGrantId: null,
       });
 
-      const { POST } = await import("../app/api/orders/[id]/confirm/route");
+      const { register: __reg_POST_orders__id_confirm } = await import("../nest/generated/orders__id_confirm");
+      const POST = (req?: Request, _params?: unknown) => invokeRegistered(__reg_POST_orders__id_confirm, req ?? new Request("http://localhost/api/orders/x/confirm"));
       const res = await POST(
         new Request("http://localhost/api/orders/ord-1/confirm", {
           method: "POST",
@@ -357,7 +365,8 @@ describe("Wholesale credit negative paths (AC-WS-CREDIT)", () => {
         tradeCreditGrantId: null,
       });
 
-      const { POST } = await import("../app/api/orders/[id]/confirm/route");
+      const { register: __reg_POST_orders__id_confirm } = await import("../nest/generated/orders__id_confirm");
+      const POST = (req?: Request, _params?: unknown) => invokeRegistered(__reg_POST_orders__id_confirm, req ?? new Request("http://localhost/api/orders/x/confirm"));
       const res = await POST(
         new Request("http://localhost/api/orders/ord-2/confirm", {
           method: "POST",
@@ -389,7 +398,8 @@ describe("Wholesale credit negative paths (AC-WS-CREDIT)", () => {
         tradeCreditGrantId: null,
       });
 
-      const { POST } = await import("../app/api/orders/[id]/confirm/route");
+      const { register: __reg_POST_orders__id_confirm } = await import("../nest/generated/orders__id_confirm");
+      const POST = (req?: Request, _params?: unknown) => invokeRegistered(__reg_POST_orders__id_confirm, req ?? new Request("http://localhost/api/orders/x/confirm"));
       const res = await POST(
         new Request("http://localhost/api/orders/ord-unk/confirm", {
           method: "POST",
@@ -429,7 +439,8 @@ describe("Wholesale credit negative paths (AC-WS-CREDIT)", () => {
         confirmedAt: new Date(),
       });
 
-      const { POST } = await import("../app/api/orders/[id]/confirm/route");
+      const { register: __reg_POST_orders__id_confirm } = await import("../nest/generated/orders__id_confirm");
+      const POST = (req?: Request, _params?: unknown) => invokeRegistered(__reg_POST_orders__id_confirm, req ?? new Request("http://localhost/api/orders/x/confirm"));
       const res = await POST(
         new Request("http://localhost/api/orders/ord-3/confirm", {
           method: "POST",

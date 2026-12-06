@@ -1,13 +1,17 @@
 /**
  * Upsert platform super-admins into era_orchestrator (canonical IdP).
- * Usage: DATABASE_URL=... npx tsx prisma/scripts/bootstrap-platform-admins.ts [--reset-password]
+ * Usage: DATABASE_URL=... npx tsx prisma/scripts/bootstrap-platform-admins.ts
+ *   [--reset-password] [--i-know-this-resets-prod]
+ * Default: create-only / preserve existing passwordHash.
  */
 import { createPrismaClient, closePrismaPool } from "../prisma-client";
-import { upsertPlatformSuperAdmins } from "../lib/platform/upsert-platform-super-admins";
+import {
+  resolveUpsertModeFromArgv,
+  upsertPlatformSuperAdmins,
+} from "../lib/platform/upsert-platform-super-admins";
 
 async function main() {
-  const reset = process.argv.includes("--reset-password");
-  const mode = reset ? "reset_password" : "preserve_password";
+  const mode = resolveUpsertModeFromArgv();
   const prisma = createPrismaClient();
   try {
     await upsertPlatformSuperAdmins(prisma, mode);

@@ -1,3 +1,4 @@
+import { invokeRegistered } from "./nest-route";
 jest.mock("next/server", () => ({
   NextResponse: {
     json: (data: unknown, init?: { status?: number }) => ({
@@ -21,6 +22,7 @@ jest.mock("@era/satellite-kit", () => {
   return {
     IndustryModuleInactiveError,
     requireSatelliteModule: jest.fn(async () => undefined),
+    runWithSatelliteTenant: async (_ctx: unknown, fn: () => unknown) => fn(),
     readSatelliteStaffSession: jest.fn(async () => null),
   };
 });
@@ -70,7 +72,8 @@ describe("Wholesale doors (WS-RBAC-01)", () => {
 
   it("sales rep import orders → 403 from the handler; manager passes", async () => {
     headerValues["x-era-pathname"] = "/api/import-orders";
-    const { GET } = await import("../app/api/import-orders/route");
+    const { register: __reg_GET_import_orders } = await import("../nest/generated/import-orders");
+      const GET = (req?: Request, _params?: unknown) => invokeRegistered(__reg_GET_import_orders, req ?? new Request("http://localhost/api/import-orders"));
     staffAs(ROLE_CODES.SALES_REP);
     expect((await GET()).status).toBe(403);
     expect(findMany).not.toHaveBeenCalled();

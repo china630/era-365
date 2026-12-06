@@ -4,13 +4,13 @@
  * Requires ERA_SSO_SHARED_SECRET and running satellite + seed user email.
  *
  * Usage:
- *   ERA_SSO_SHARED_SECRET=dev-sso-shared-secret \
+ *   ERA_SSO_SHARED_SECRET=CHANGE_ME_generate_with_openssl_rand_hex_32 \
  *   SSO_EMAIL=owner@demo.local SSO_ORG_ID=<uuid> \
  *   node scripts/sso-launch-smoke.mjs
  */
 import { createHmac } from "crypto";
 
-const secret = process.env.ERA_SSO_SHARED_SECRET ?? "dev-sso-shared-secret";
+const secret = process.env.ERA_SSO_SHARED_SECRET ?? "CHANGE_ME_generate_with_openssl_rand_hex_32";
 const email = process.env.SSO_EMAIL ?? "owner@demo.local";
 const organizationId =
   process.env.SSO_ORG_ID ?? process.env.ERA_SATELLITE_ORGANIZATION_ID ?? "";

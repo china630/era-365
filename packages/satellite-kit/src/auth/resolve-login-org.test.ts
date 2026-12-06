@@ -37,7 +37,7 @@ describe("resolveLoginOrganizationId", () => {
   beforeEach(() => {
     fetchCalls = 0;
     clearLoginOrgNoCacheForTests();
-    process.env.SATELLITE_EVENT_SERVICE_TOKEN = "test-s2s-token";
+    process.env.SATELLITE_EVENT_SERVICE_TOKEN = "test-s2s-token"; // secrets-scan:allow test fixture SATELLITE_EVENT_SERVICE_TOKEN
     process.env.ORCHESTRATOR_EVENT_URL = "http://127.0.0.1:4000";
   });
 

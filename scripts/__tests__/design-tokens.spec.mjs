@@ -5,18 +5,23 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const lintScript = path.join(root, "scripts/lint-design-tokens.mjs");
-const baselinePath = path.join(root, "scripts/baselines/design-token-baseline.json");
+const trackedBaseline = path.join(root, "scripts/baselines/design-token-baseline.json");
+const baselineDir = fs.mkdtempSync(path.join(os.tmpdir(), "era-design-tokens-"));
+const baselinePath = path.join(baselineDir, "design-token-baseline.json");
+fs.copyFileSync(trackedBaseline, baselinePath);
 
 function runLint(args = []) {
   return spawnSync(process.execPath, [lintScript, ...args], {
     cwd: root,
     encoding: "utf8",
+    env: { ...process.env, DESIGN_TOKEN_BASELINE_PATH: baselinePath },
   });
 }
 

@@ -44,7 +44,7 @@ describe("DataMaskingService", () => {
   });
 
   it("maskForLogSnippet applies deep mask then truncates", () => {
-    const big = { pin: "1111", data: "x".repeat(500) };
+    const big = { pin: "4242", data: "x".repeat(500) }; // secrets-scan:allow synthetic mask probe PIN
     const s = svc.maskForLogSnippet(big, 80);
     expect(s).toContain(MASKED);
     expect(s.endsWith("…")).toBe(true);

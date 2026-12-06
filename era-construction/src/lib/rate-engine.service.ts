@@ -50,7 +50,7 @@ export async function requireRateEngineSkuOrError(): Promise<
 
 export async function listRateBases() {
   const gate = await requireRateEngineSkuOrError();
-  if (!gate.ok) return gate;
+  if (!("ok" in gate)) return gate;
   const items = await prisma.rateBase.findMany({
     where: { organizationId: orgId(), deletedAt: null },
     orderBy: [{ code: "asc" }, { version: "desc" }],
@@ -63,7 +63,7 @@ export async function listRateBases() {
 
 export async function getRateBase(rateBaseId: string) {
   const gate = await requireRateEngineSkuOrError();
-  if (!gate.ok) return gate;
+  if (!("ok" in gate)) return gate;
   const base = await prisma.rateBase.findFirst({
     where: { id: rateBaseId, organizationId: orgId(), deletedAt: null },
     include: {
@@ -81,7 +81,7 @@ export async function createRateBase(input: {
   notes?: string;
 }) {
   const gate = await requireRateEngineSkuOrError();
-  if (!gate.ok) return gate;
+  if (!("ok" in gate)) return gate;
   const code = input.code.trim();
   const title = input.title.trim();
   if (!code || !title) {
@@ -121,7 +121,7 @@ export async function upsertRateItem(
   },
 ) {
   const gate = await requireRateEngineSkuOrError();
-  if (!gate.ok) return gate;
+  if (!("ok" in gate)) return gate;
   const base = await prisma.rateBase.findFirst({
     where: { id: rateBaseId, organizationId: orgId(), deletedAt: null },
   });
@@ -183,7 +183,7 @@ export async function calcRate(input: {
   | { error: string; status: 400 | 403 | 404 }
 > {
   const gate = await requireRateEngineSkuOrError();
-  if (!gate.ok) return gate;
+  if (!("ok" in gate)) return gate;
   const qty = Number(input.qty);
   if (!(qty > 0) || Number.isNaN(qty)) {
     return { error: "qty must be positive" as const, status: 400 as const };

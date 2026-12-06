@@ -3,7 +3,7 @@ import type { MsgKey } from '../i18n';
 import { Button } from '../ui/Button';
 import '../shell/shell.css';
 
-export type DialogVariant = 'settings' | 'info' | 'tool' | 'default';
+export type DialogVariant = 'settings' | 'info' | 'tool' | 'default' | 'compact';
 
 export type DialogFrameProps = {
   tr: (k: MsgKey) => string;

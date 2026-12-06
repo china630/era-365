@@ -1,9 +1,9 @@
-import type { LabOrderStatus, LabResultFlag, Prisma } from "@prisma/client";
+import type { LabOrderStatus, Prisma } from "@prisma/client";
 import { assertTenantRawOrganizationId } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { bakuDayBounds, bakuDateKey } from "@/lib/baku-day";
 import { labAwaitingPaymentDenied } from "@/domain/lab/lab-order-pay-gate";
-import { labCollectDenied, labPublishDenied, labResultsDenied } from "@/lib/lab-order-status-gates";
+import { labCollectDenied, labPublishDenied } from "@/lib/lab-order-status-gates";
 import {
   decideRelease,
   effectiveAutoPublish,
@@ -16,10 +16,16 @@ import { fulfillOrderFromStorage } from "@/domain/lab/lab-order-fulfill-from-sto
 import { publishLabOrder } from "@/domain/lab/lab-order-write.service";
 import { getDefaultTenant } from "@/domain/settings/settings.service";
 import { recordClinicAudit } from "@/lib/satellite-audit";
-import { enrichResultLines } from "@/lib/lab-result-flags";
 import { enqueueDistribution } from "@/domain/lab/lab-distribution-enqueue.service";
+import { resolveSendPolicy } from "@/domain/lab/lab-send-policy";
+import {
+  applyRawToItem,
+  syncOrderStatusAfterResults,
+  type LabApplyTx,
+} from "@/domain/lab/lab-apply-raw.service";
+import { findOrderItemForAnalyte } from "@/domain/lab/lab-panel-instance";
 
-const OPEN_STATUSES: LabOrderStatus[] = ["ORDERED", "COLLECTED", "RESULT_READY"];
+const OPEN_STATUSES: LabOrderStatus[] = ["ORDERED", "COLLECTED", "IN_PROGRESS", "RESULT_READY"];
 const OPEN_STATUS_SET = new Set<LabOrderStatus>(OPEN_STATUSES);
 
 function applyUnit(value: string, factor: number | null, offset: number | null, alreadyConverted: boolean): string {
@@ -85,7 +91,7 @@ async function listCandidateOrders(
         orderBy: { sortOrder: "asc" },
       },
     },
-    orderBy: { createdAt: "desc" },
+    orderBy: { createdAt: "asc" },
   });
   return orders.filter((order) => {
     if (order.status === "PUBLISHED" || order.status === "COMPLETED" || order.status === "CANCELLED") {
@@ -102,11 +108,21 @@ async function listCandidateOrders(
 function pickOrder(candidates: CandidateOrder[]): { order: CandidateOrder | null; ambiguous: boolean } {
   if (candidates.length === 0) return { order: null, ambiguous: false };
   if (candidates.length === 1) return { order: candidates[0]!, ambiguous: false };
-  const sorted = [...candidates].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-  const latest = sorted[0]!;
-  const alsoOpen = sorted.filter((o) => o.id !== latest.id);
-  const ambiguous = alsoOpen.some((o) => OPEN_STATUS_SET.has(o.status));
-  return { order: ambiguous ? null : latest, ambiguous };
+  // Oldest-first open instance (v0.4.6); same-minute ties → ambiguous.
+  const sorted = [...candidates].sort((a, b) => {
+    const dt = a.createdAt.getTime() - b.createdAt.getTime();
+    if (dt !== 0) return dt;
+    return a.id.localeCompare(b.id);
+  });
+  const oldest = sorted[0]!;
+  const oldestMin = Math.floor(oldest.createdAt.getTime() / 60_000);
+  const sameMinute = sorted.filter(
+    (o) => Math.floor(o.createdAt.getTime() / 60_000) === oldestMin,
+  );
+  if (sameMinute.length > 1) {
+    return { order: null, ambiguous: true };
+  }
+  return { order: oldest, ambiguous: false };
 }
 
 async function resolveDecimals(
@@ -321,43 +337,47 @@ export async function distributeForPatient(organizationId: string, patientRefId:
       continue;
     }
 
-    const item = order.items.find((it) =>
-      it.diagnosticService?.analytes.some((a) => a.code === resolved.analyteCode),
-    );
+    const { item, ambiguous: itemAmbiguous } = findOrderItemForAnalyte(order, resolved.analyteCode);
+    if (itemAmbiguous) {
+      await prisma.labRawResult.update({
+        where: { id: raw.id },
+        data: {
+          analyteCode: resolved.analyteCode,
+          valueNorm,
+          unitNorm: raw.unitRaw,
+          distState: "AMBIGUOUS",
+        },
+      });
+      continue;
+    }
     if (!item) {
       await prisma.labRawResult.update({
-          where: { id: raw.id },
-          data: { distState: "UNRECOGNIZED", distReason: "NO_ITEM" },
+        where: { id: raw.id },
+        data: { distState: "UNRECOGNIZED", distReason: "NO_ITEM" },
       });
       continue;
     }
 
-    const existing = item.results.find((r) => r.code === resolved.analyteCode);
-    if (existing && existing.value !== valueNorm) {
-      await prisma.labRawResult.update({
+    // Stage-1: instrument rows in manual mode wait for explicit send (no LabResult yet).
+    if (raw.source !== "MANUAL") {
+      const policy = await resolveSendPolicy({
+        organizationId,
+        lisDeviceId: raw.lisDeviceId,
+        serviceCode: item.diagnosticService?.code ?? item.serviceCode,
+      });
+      if (policy.mode === "MANUAL") {
+        await prisma.labRawResult.update({
           where: { id: raw.id },
           data: {
             analyteCode: resolved.analyteCode,
             valueNorm,
-            distState: "CONFLICT",
-            conflictLabResultId: existing.id,
+            unitNorm: raw.unitRaw,
+            distState: "AWAITING_SEND",
+            labOrderIdHint: order.id,
           },
-      });
-      continue;
-    }
-
-    if (existing && existing.value === valueNorm) {
-      await prisma.labRawResult.update({
-          where: { id: raw.id },
-          data: {
-            analyteCode: resolved.analyteCode,
-            valueNorm,
-            distState: "DISTRIBUTED",
-            labResultId: existing.id,
-            distributedAt: new Date(),
-          },
-      });
-      continue;
+        });
+        continue;
+      }
     }
 
     if (order.status === "ORDERED" && !labCollectDenied(order.status)) {
@@ -367,51 +387,37 @@ export async function distributeForPatient(organizationId: string, patientRefId:
       });
     }
 
-    const flag: LabResultFlag = "NORMAL";
-    const created = await prisma.labResult.create({
-        data: {
-          organizationId,
-          labOrderItemId: item.id,
-          code: resolved.analyteCode,
-          value: valueNorm,
+    const applied = await prisma.$transaction(async (tx) =>
+      applyRawToItem(tx as LabApplyTx, {
+        organizationId,
+        raw: {
+          id: raw.id,
           valueRaw: raw.valueRaw,
-          rawResultId: raw.id,
-          unit: raw.unitRaw,
-          flag,
-          entrySource: raw.source === "MANUAL" ? "MANUAL" : "LIS",
+          valueNorm,
+          unitRaw: raw.unitRaw,
+          source: raw.source,
           lisDeviceId: raw.lisDeviceId,
           enteredByUserId: raw.enteredByUserId,
+          observedAt: raw.observedAt,
         },
-    });
-
-    await prisma.labRawResult.update({
-      where: { id: raw.id },
-      data: {
+        labOrderItemId: item.id,
         analyteCode: resolved.analyteCode,
-        valueNorm,
-        distState: "DISTRIBUTED",
-        labResultId: created.id,
-        distributedAt: new Date(),
-      },
-    });
+      }),
+    );
+    if (applied.outcome === "conflict" || applied.outcome === "noop") {
+      continue;
+    }
+
+    await syncOrderStatusAfterResults(order.id);
 
     const refreshed = await prisma.labOrder.findFirst({
-        where: { id: order.id },
-        include: {
-          items: {
-            include: { diagnosticService: { include: { analytes: true } }, results: true },
-          },
+      where: { id: order.id },
+      include: {
+        items: {
+          include: { diagnosticService: { include: { analytes: true } }, results: true },
         },
-      });
-    if (refreshed && !labResultsDenied(refreshed.status)) {
-      const lines = refreshed.items.flatMap((it) =>
-        it.results.map((r) => ({ code: r.code, value: r.value, flag: r.flag })),
-      );
-      await prisma.labOrder.update({
-        where: { id: order.id },
-        data: { status: "RESULT_READY", resultJson: JSON.stringify(enrichResultLines(lines)) },
-      });
-    }
+      },
+    });
 
     const tenant = await getDefaultTenant();
     const policyItems: ReleasePolicyItem[] = (refreshed?.items ?? order.items).map((it) => {
@@ -467,6 +473,7 @@ export async function resolveConflict(
   organizationId: string,
   choice: "keep_existing" | "take_raw",
   actorUserId: string | null,
+  reason?: string | null,
 ): Promise<void> {
   const raw = await prisma.labRawResult.findFirst({ where: { id: rawId, organizationId } });
   if (!raw || raw.distState !== "CONFLICT" || !raw.conflictLabResultId) return;
@@ -476,6 +483,9 @@ export async function resolveConflict(
       data: { distState: "CLOSED", closeReason: "conflict_keep_existing", closedByUserId: actorUserId },
     });
     return;
+  }
+  if (!reason || reason.trim().length < 3) {
+    throw new Error("reason required (min 3 characters) for take_raw");
   }
   const existing = await prisma.labResult.findFirst({ where: { id: raw.conflictLabResultId } });
   if (!existing || !raw.valueNorm) return;
@@ -490,6 +500,8 @@ export async function resolveConflict(
         distState: "DISTRIBUTED",
         labResultId: existing.id,
         distributedAt: new Date(),
+        editReason: reason.trim(),
+        editedByUserId: actorUserId,
       },
     }),
   ]);
@@ -498,7 +510,7 @@ export async function resolveConflict(
     "LabRawResult",
     rawId,
     "conflict_take_raw",
-    { labResultId: existing.id },
+    { labResultId: existing.id, reason: reason.trim() },
   );
 }
 

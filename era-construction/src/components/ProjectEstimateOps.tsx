@@ -497,11 +497,13 @@ export function ProjectEstimateOps({
                 />
                 <FieldRow>
                   <Field
+                  preset="code"
                     label={t("cipher")}
                     value={docCipher}
                     onChange={(e) => setDocCipher(e.target.value)}
                   />
                   <Field
+                  preset="shortText"
                     label={t("docTitle")}
                     value={docTitle}
                     onChange={(e) => setDocTitle(e.target.value)}
@@ -562,11 +564,13 @@ export function ProjectEstimateOps({
                     />
                     <FieldRow>
                       <Field
+                  preset="code"
                         label={t("itemCode")}
                         value={lineCode}
                         onChange={(e) => setLineCode(e.target.value)}
                       />
                       <Field
+                  preset="shortText"
                         label={t("description")}
                         value={lineDesc}
                         onChange={(e) => setLineDesc(e.target.value)}
@@ -574,11 +578,13 @@ export function ProjectEstimateOps({
                     </FieldRow>
                     <FieldRow>
                       <Field
+                  preset="amount"
                         label={t("qty")}
                         value={lineQty}
                         onChange={(e) => setLineQty(e.target.value)}
                       />
                       <Field
+                  preset="shortText"
                         label={t("unitRate")}
                         value={lineRate}
                         onChange={(e) => setLineRate(e.target.value)}
@@ -674,6 +680,7 @@ export function ProjectEstimateOps({
                           options={rateOptions}
                         />
                         <Field
+                  preset="amount"
                           label={t("qty")}
                           value={rateQty}
                           onChange={(e) => setRateQty(e.target.value)}

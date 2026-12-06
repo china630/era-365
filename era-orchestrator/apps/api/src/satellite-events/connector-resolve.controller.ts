@@ -7,9 +7,10 @@ import {
   NotFoundException,
   Query,
   Req,
+  UseGuards,
 } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
-import { Throttle } from "@nestjs/throttler";
+import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import type { Request } from "express";
 import { Public } from "../auth/decorators/public.decorator";
 import { parsePublicOrgNumberParam } from "../organization/public-org-number";
@@ -48,6 +49,7 @@ function connectorResolveThrottleKey(
  */
 @ApiTags("connector")
 @Public()
+@UseGuards(ThrottlerGuard)
 @Throttle({
   default: {
     limit: 30,

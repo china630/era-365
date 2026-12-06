@@ -120,6 +120,9 @@ jobs:
         run: |
           mkdir -p frontend/dist
           printf '%s\n' '<!doctype html><title>ci</title>' > frontend/dist/index.html
+      # internal/app links Wails v3, which needs GTK4/WebKit headers at vet/test time.
+      - name: Install Wails GTK/WebKit build deps
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libgtk-4-dev libwebkitgtk-6.0-dev
       - run: test -z "$(gofmt -l .)"
       - run: go vet ./...
       - run: go test ./internal/... -p 2 -parallel 2

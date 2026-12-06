@@ -39,7 +39,7 @@ node era-hotel-pms/scripts/test-pos-bridge.mjs
 Orchestrator / Industry launcher opens `{satellite}/sso/callback?...` (HMAC `ERA_SSO_SHARED_SECRET`).
 
 ```bash
-export ERA_SSO_SHARED_SECRET=dev-sso-shared-secret
+export ERA_SSO_SHARED_SECRET=CHANGE_ME_generate_with_openssl_rand_hex_32
 export SSO_EMAIL=owner@demo.local
 export SSO_ORG_ID=<your-org-uuid>
 

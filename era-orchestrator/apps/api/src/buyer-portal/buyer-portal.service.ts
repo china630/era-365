@@ -18,6 +18,10 @@ import type {
 
 const MODULE_KEY = "trade_credit_control";
 
+/** Valid bcrypt hash used only to equalize login timing when the account is missing. */
+const DUMMY_BCRYPT_HASH =
+  "$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy";
+
 function isTradeCreditModuleActive(activeModules: string[] | null | undefined): boolean {
   const set = new Set((activeModules ?? []).map((m) => m.trim()).filter(Boolean));
   return set.has(MODULE_KEY);
@@ -35,11 +39,9 @@ export class BuyerPortalService {
     const account = await this.prisma.buyerPortalAccount.findUnique({
       where: { email },
     });
-    if (!account?.active) {
-      throw new UnauthorizedException("Invalid credentials");
-    }
-    const ok = await bcrypt.compare(dto.password, account.passwordHash);
-    if (!ok) {
+    const hash = account?.active ? account.passwordHash : DUMMY_BCRYPT_HASH;
+    const ok = await bcrypt.compare(dto.password, hash);
+    if (!account?.active || !ok) {
       throw new UnauthorizedException("Invalid credentials");
     }
     const orgs = await this.listActiveOrgs(account.id);
@@ -242,11 +244,9 @@ export class BuyerPortalService {
   async setPassword(dto: BuyerPortalSetPasswordDto) {
     const email = dto.email.trim().toLowerCase();
     const account = await this.prisma.buyerPortalAccount.findUnique({ where: { email } });
-    if (!account?.active) {
-      throw new UnauthorizedException("Invalid credentials");
-    }
-    const ok = await bcrypt.compare(dto.currentPassword, account.passwordHash);
-    if (!ok) {
+    const hash = account?.active ? account.passwordHash : DUMMY_BCRYPT_HASH;
+    const ok = await bcrypt.compare(dto.currentPassword, hash);
+    if (!account?.active || !ok) {
       throw new UnauthorizedException("Invalid credentials");
     }
     const passwordHash = await bcrypt.hash(dto.newPassword, 10);

@@ -95,6 +95,19 @@ func ManualIdempotencyKey(labOrderID, userID, sortedCodeValues string) string {
 	return hex.EncodeToString(h.Sum(nil))
 }
 
+// PanelSendIdempotencyKey is stable when raw id order changes (sorted id:valueNorm).
+func PanelSendIdempotencyKey(installID, labOrderItemID string, rawPairs []string) string {
+	parts := append([]string(nil), rawPairs...)
+	sort.Strings(parts)
+	h := sha256.New()
+	h.Write([]byte(installID))
+	h.Write([]byte{0})
+	h.Write([]byte(labOrderItemID))
+	h.Write([]byte{0})
+	h.Write([]byte(strings.Join(parts, "|")))
+	return hex.EncodeToString(h.Sum(nil))
+}
+
 // SortedCodeValues builds "code=value" pairs sorted for idempotency.
 func SortedCodeValues(lines []map[string]any) string {
 	parts := make([]string, 0, len(lines))

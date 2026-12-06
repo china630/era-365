@@ -13,7 +13,7 @@ const FIN = (process.env.FINANCE_API_URL ?? "http://127.0.0.1:3001").replace(
   "",
 );
 const EMAIL = process.env.ERA_SMOKE_EMAIL ?? "owner@demo.local";
-const PASS = process.env.ERA_SMOKE_PASSWORD ?? "demo1234";
+const PASS = process.env.ERA_SMOKE_PASSWORD ?? "<ECOSYSTEM_DEMO_PASSWORD>";
 
 async function main() {
   const loginRes = await fetch(`${ORCH}/auth/login`, {

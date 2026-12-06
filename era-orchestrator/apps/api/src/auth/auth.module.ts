@@ -7,6 +7,9 @@ import { PrismaModule } from "../prisma/prisma.module";
 import { ReferralsModule } from "../referrals/referrals.module";
 import { SubscriptionTrialModule } from "../subscription/subscription-trial.module";
 import { AuthController } from "./auth.controller";
+import { AuthRateLimitGuard } from "./auth-rate-limit.guard";
+import { AuthRateLimitInterceptor } from "./auth-rate-limit.interceptor";
+import { AuthRateLimitService } from "./auth-rate-limit.service";
 import { AuthService } from "./auth.service";
 import { HandoffTicketStore } from "./handoff-ticket.store";
 import { WellKnownController } from "./well-known.controller";
@@ -30,7 +33,21 @@ import { WellKnownController } from "./well-known.controller";
     }),
   ],
   controllers: [AuthController, WellKnownController],
-  providers: [AuthService, HandoffTicketStore, JwtAuthGuard],
-  exports: [AuthService, JwtModule, JwtAuthGuard],
+  providers: [
+    AuthService,
+    HandoffTicketStore,
+    JwtAuthGuard,
+    AuthRateLimitService,
+    AuthRateLimitGuard,
+    AuthRateLimitInterceptor,
+  ],
+  exports: [
+    AuthService,
+    JwtModule,
+    JwtAuthGuard,
+    AuthRateLimitService,
+    AuthRateLimitGuard,
+    AuthRateLimitInterceptor,
+  ],
 })
 export class AuthModule {}

@@ -613,7 +613,16 @@ export class WorkforceEmploymentsService {
   }
 }
 
-function omitStaffPin<T extends { satelliteStaffPin?: string | null }>(row: T) {
-  const { satelliteStaffPin: _pin, ...rest } = row;
+function omitStaffPin<
+  T extends {
+    satelliteStaffPin?: string | null;
+    satelliteStaffPinHash?: string | null;
+  },
+>(row: T) {
+  const {
+    satelliteStaffPin: _pin,
+    satelliteStaffPinHash: _pinHash,
+    ...rest
+  } = row;
   return rest;
 }

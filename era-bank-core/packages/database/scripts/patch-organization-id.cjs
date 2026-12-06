@@ -178,7 +178,7 @@ function main() {
   // Fix unique index column names: Prisma @map uses snake for mapped fields
   const FIELD_COL = {
     idempotencyKey: "idempotency_key",
-    cardToken: "card_token",
+    cardToken: "card_token", // secrets-scan:allow tooling fixture cardToken
     processorRef: "processor_ref",
     productTemplateId: "product_template_id",
     iban: "iban",

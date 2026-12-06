@@ -86,7 +86,7 @@ describe("satellite nest http", () => {
   let base: string;
 
   before(async () => {
-    process.env.AUTH_JWT_SECRET = "test-secret-at-least-16-chars";
+    process.env.AUTH_JWT_SECRET = "test-secret-at-least-16-chars"; // secrets-scan:allow test fixture AUTH_JWT_SECRET
     process.env.NODE_ENV = "production";
     process.env.SATELLITE_EVENT_SERVICE_TOKEN = "svc-token-value";
     app = await NestFactory.create(ProbeModule, { logger: false });

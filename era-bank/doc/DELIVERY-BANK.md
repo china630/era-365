@@ -58,12 +58,12 @@ Ops UX **ops-mvp / lab-pilot** — teller back-office over `era-bank-core`. Kit 
 
 - [x] `/cards` — issue + detail modals (block, limits, close)
 - [x] `/card-txns` — list + ops modals + acquiring inbound stub
-- [x] Demo user `cards-officer` / `demo1234`
+- [x] Demo user `cards-officer` / `<ECOSYSTEM_DEMO_PASSWORD>`
 
 ## P7 — Treasury
 
 - [x] `/treasury` dashboard + lifecycle modals (FX settle/cancel, interbank/gov mature, nostro reconcile, GAP history)
-- [x] Demo user `treasury` / `demo1234`
+- [x] Demo user `treasury` / `<ECOSYSTEM_DEMO_PASSWORD>`
 
 ## Ops platform (GA)
 

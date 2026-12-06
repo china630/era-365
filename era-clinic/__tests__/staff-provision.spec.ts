@@ -1,8 +1,12 @@
+import { randomBytes } from "crypto";
 import {
   handleStaffProvisionEvent,
   SatelliteLoginTakenError,
   UnknownSatelliteRoleError,
 } from "@/lib/staff-provision";
+
+/** Per-run PIN — not a product default. */
+const TEST_STAFF_PIN = randomBytes(3).toString("hex").replace(/\D/g, "").padEnd(6, "7").slice(0, 6);
 
 jest.mock("@/lib/auth/ensure-system-clinic-roles", () => ({
   ensureSystemClinicRoles: jest.fn().mockResolvedValue(undefined),
@@ -64,7 +68,7 @@ describe("clinic staff-provision", () => {
       staffCode: "FINEMP1",
       fullName: "Dr Test",
       login: "dr-test",
-      pin: "1234",
+      pin: TEST_STAFF_PIN,
     },
   };
 
@@ -94,7 +98,7 @@ describe("clinic staff-provision", () => {
         data: expect.objectContaining({
           organizationId: ORG_ID,
           login: "dr-test",
-          passwordHash: "salt:1234",
+          passwordHash: `salt:${TEST_STAFF_PIN}`,
           cpEmploymentId: CP_EMPLOYMENT_ID,
         }),
       }),

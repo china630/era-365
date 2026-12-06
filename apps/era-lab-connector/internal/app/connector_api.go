@@ -22,7 +22,7 @@ import (
 	"era/lab-connector/internal/core/unmatched"
 )
 
-func (s *ConnectorService) Version() string { return "0.4.5" }
+func (s *ConnectorService) Version() string { return "0.4.6" }
 
 func (s *ConnectorService) GetStatusSummary() capture.StatusSummary {
 	if e := s.eng(); e != nil {
@@ -422,11 +422,32 @@ func (s *ConnectorService) ListUnmatched() capture.UnmatchedPage {
 				page.Items[i].Reviewed = true
 			}
 		}
+		seenPacket := map[string]bool{}
+		for _, row := range page.Items {
+			if row.PacketID != "" {
+				seenPacket[row.PacketID] = true
+			}
+		}
 		rows, _ := s.db.ListOutbox(context.Background(), 200)
 		for _, r := range rows {
 			if r.Status != "HELD" && r.Channel != "held" {
 				continue
 			}
+			packetID := r.ID
+			if len(r.PayloadCipher) > 0 {
+				if plain, err := s.db.DecryptOutboxPayload(r.PayloadCipher); err == nil {
+					var pl map[string]any
+					if json.Unmarshal(plain, &pl) == nil {
+						if pid, ok := pl["packetId"].(string); ok && strings.TrimSpace(pid) != "" {
+							packetID = strings.TrimSpace(pid)
+						}
+					}
+				}
+			}
+			if seenPacket[packetID] {
+				continue
+			}
+			seenPacket[packetID] = true
 			reason := r.ServerHeldReason
 			if reason == "" {
 				reason = r.LastError
@@ -441,10 +462,12 @@ func (s *ConnectorService) ListUnmatched() capture.UnmatchedPage {
 			}
 			patientDisp := r.PatientID
 			if patientDisp != "" {
-				patientDisp = patientid.DisplayP(patientDisp)
+				if canon, st := patientid.Normalize(patientDisp); st == patientid.OK {
+					patientDisp = patientid.DisplayP(canon)
+				}
 			}
 			page.Items = append(page.Items, capture.UnmatchedRow{
-				PacketID: r.ID, ReceivedAt: r.CreatedAt, Device: deviceName,
+				ItemID: packetID, PacketID: packetID, ReceivedAt: r.CreatedAt, Device: deviceName,
 				Reason: reason, PatientRaw: patientDisp, Count: 1, Reviewed: reviewed,
 				ItemKind: "outbox",
 			})
@@ -458,6 +481,9 @@ func (s *ConnectorService) ListUnmatched() capture.UnmatchedPage {
 		if err == nil {
 			seen := map[string]bool{}
 			for _, row := range page.Items {
+				if row.PacketID != "" {
+					seen[row.PacketID] = true
+				}
 				key := row.ItemID
 				if key == "" {
 					key = row.PacketID
@@ -468,7 +494,14 @@ func (s *ConnectorService) ListUnmatched() capture.UnmatchedPage {
 				if seen[it.ID] {
 					continue
 				}
-				page.Items = append(page.Items, itemToRow(it, pol, now))
+				if it.PacketID != "" && seen[it.PacketID] {
+					continue
+				}
+				row := itemToRow(it, pol, now)
+				if row.PacketID != "" {
+					seen[row.PacketID] = true
+				}
+				page.Items = append(page.Items, row)
 			}
 			page.Total = len(page.Items)
 		}

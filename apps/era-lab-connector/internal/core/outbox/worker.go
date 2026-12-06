@@ -125,9 +125,44 @@ func (w *Worker) sendOne(ctx context.Context, r store.OutboxFull) error {
 		// Local hold / unmatched — never transmit.
 		_ = w.DB.MarkOutboxHeld(ctx, r.ID, r.ServerState, r.ServerHeldReason)
 		return nil
+	case "send_panel":
+		return w.sendPanel(ctx, r, payload)
 	default:
 		return w.sendStaff(ctx, r, payload)
 	}
+}
+
+func (w *Worker) sendPanel(ctx context.Context, r store.OutboxFull, payload []byte) error {
+	tok := ""
+	if w.Deps.StaffJWT != nil {
+		tok = w.Deps.StaffJWT()
+	}
+	if tok == "" {
+		_ = w.DB.MarkOutboxWaiting(ctx, r.ID, "WAITING_SESSION", "awaiting_login", time.Now().UTC().Add(30*time.Second))
+		return nil
+	}
+	var envelope struct {
+		Schema     string         `json:"schema"`
+		PatientRef string         `json:"patientRef"`
+		Body       map[string]any `json:"body"`
+	}
+	if err := json.Unmarshal(payload, &envelope); err != nil {
+		_ = w.DB.MarkOutboxFailed(ctx, r.ID, "bad_payload", err.Error())
+		return err
+	}
+	client := eraapi.NewStaffClient(w.Deps.APIBase(), tok)
+	if envelope.Schema == "correct_panel" {
+		_, err := client.PostCorrectPanelResult(ctx, envelope.PatientRef, envelope.Body)
+		if err != nil {
+			return w.handleErr(ctx, r, err)
+		}
+		return w.DB.MarkOutboxDelivered(ctx, r.ID, "BUFFERED", "")
+	}
+	_, err := client.PostSendPanels(ctx, envelope.PatientRef, envelope.Body)
+	if err != nil {
+		return w.handleErr(ctx, r, err)
+	}
+	return w.DB.MarkOutboxDelivered(ctx, r.ID, "BUFFERED", "")
 }
 
 func payloadIsRawResults(payload []byte) bool {

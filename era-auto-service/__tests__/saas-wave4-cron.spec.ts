@@ -3,6 +3,7 @@
  */
 jest.mock("@era/satellite-kit", () => ({
   runCronForEachTenant: jest.fn(),
+  runWithSatelliteTenant: async (_ctx: unknown, fn: () => unknown) => fn(),
 }));
 
 jest.mock("@/lib/prisma", () => ({
@@ -27,7 +28,9 @@ jest.mock("@/integration/control-plane-platform.client", () => ({
 }));
 
 import { runCronForEachTenant } from "@era/satellite-kit";
-import { POST } from "../app/api/cron/service-due/route";
+import { register as __reg_POST_cron_service_due } from "../nest/generated/cron_service-due";
+import { invokeRegistered } from "./nest-route";
+const POST = (req?: Request, _params?: unknown) => invokeRegistered(__reg_POST_cron_service_due, req ?? new Request("http://localhost/api/cron/service-due"));
 
 describe("saas wave 4 auto service-due cron", () => {
   beforeEach(() => {

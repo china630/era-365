@@ -19,6 +19,10 @@ const REASON_KEYS: Record<string, MsgKey> = {
   held: 'reason_held',
 };
 
+export function isKnownUnmatchedReason(reason: string): boolean {
+  return Boolean(REASON_KEYS[(reason || '').trim()]);
+}
+
 export function formatUnmatchedReason(
   reason: string,
   rawName: string | undefined,

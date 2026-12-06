@@ -26,7 +26,7 @@ describe("Data Hub REG negative paths (AC-DH-REG)", () => {
     const config = mockConfig({
       DATA_HUB_SERVICE_TOKEN: "svc-token",
       PLATFORM_REFERENCE_DATA_MODE: "mvp",
-      DATA_HUB_DEV_API_KEYS: "dev-data-hub-key",
+      DATA_HUB_DEV_API_KEYS: "CHANGE_ME_generate_with_openssl_rand_hex_32",
     });
     const guard = new RegistryAuthGuard(
       new ApiKeyGuard(config),
@@ -51,7 +51,7 @@ describe("Data Hub REG negative paths (AC-DH-REG)", () => {
     const config = mockConfig({
       DATA_HUB_SERVICE_TOKEN: "svc-token",
       PLATFORM_REFERENCE_DATA_MODE: "mvp",
-      DATA_HUB_DEV_API_KEYS: "dev-data-hub-key",
+      DATA_HUB_DEV_API_KEYS: "CHANGE_ME_generate_with_openssl_rand_hex_32",
     });
     const apiKey = new ApiKeyGuard(config);
     await expect(

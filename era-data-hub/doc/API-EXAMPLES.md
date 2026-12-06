@@ -4,8 +4,8 @@ Replace `BASE` and `KEY` / `TOKEN` for your environment.
 
 ```bash
 BASE=http://127.0.0.1:4200/registry/v1
-KEY=dev-data-hub-key
-TOKEN=dev-data-hub-service-token
+KEY=CHANGE_ME_generate_with_openssl_rand_hex_32
+TOKEN=CHANGE_ME_generate_with_openssl_rand_hex_32
 ```
 
 ## Auth

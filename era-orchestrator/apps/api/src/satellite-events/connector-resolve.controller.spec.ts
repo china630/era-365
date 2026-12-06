@@ -1,4 +1,7 @@
 import { ForbiddenException, NotFoundException } from "@nestjs/common";
+import { GUARDS_METADATA } from "@nestjs/common/constants";
+import { Reflector } from "@nestjs/core";
+import { ThrottlerGuard } from "@nestjs/throttler";
 import {
   THROTTLER_LIMIT,
   THROTTLER_TTL,
@@ -95,5 +98,60 @@ describe("ConnectorResolveController", () => {
     );
     expect(limit).toBe(30);
     expect(ttl).toBe(60_000);
+  });
+
+  it("mounts ThrottlerGuard on the controller (not a global APP_GUARD)", () => {
+    const guards = Reflect.getMetadata(
+      GUARDS_METADATA,
+      ConnectorResolveController,
+    ) as unknown[];
+    expect(guards).toContain(ThrottlerGuard);
+  });
+
+  it("returns 429 on the 31st call for one IP+orgCode, and isolates other codes and IPs", async () => {
+    const hits = new Map<string, number>();
+    const storage = {
+      async increment(key: string, ttl: number, limit: number) {
+        const totalHits = (hits.get(key) ?? 0) + 1;
+        hits.set(key, totalHits);
+        return {
+          totalHits,
+          timeToExpire: ttl,
+          isBlocked: totalHits > limit,
+          timeToBlockExpire: ttl,
+        };
+      },
+    };
+    const guard = new ThrottlerGuard(
+      { throttlers: [{ name: "default", ttl: 60_000, limit: 600 }] },
+      storage,
+      new Reflector(),
+    );
+    await guard.onModuleInit();
+    const headers: string[] = [];
+    const res = { header: (k: string) => headers.push(k) };
+    const context = (ip: string, orgCode: string) =>
+      ({
+        getClass: () => ConnectorResolveController,
+        getHandler: () => ConnectorResolveController.prototype.resolve,
+        getType: () => "http",
+        getArgs: () => [],
+        getArgByIndex: () => undefined,
+        switchToHttp: () => ({
+          getRequest: () => ({ ip, headers: {}, query: { orgCode } }),
+          getResponse: () => res,
+        }),
+      }) as never;
+
+    for (let i = 0; i < 30; i++) {
+      await expect(guard.canActivate(context("203.0.113.10", "111111"))).resolves.toBe(
+        true,
+      );
+    }
+    await expect(guard.canActivate(context("203.0.113.10", "111111"))).rejects.toMatchObject({
+      status: 429,
+    });
+    await expect(guard.canActivate(context("203.0.113.10", "222222"))).resolves.toBe(true);
+    await expect(guard.canActivate(context("203.0.113.11", "111111"))).resolves.toBe(true);
   });
 });

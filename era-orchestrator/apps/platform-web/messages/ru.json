@@ -1630,7 +1630,7 @@
     "copyOrganizationId": "Копировать ERA ID",
     "organizationIdSharedHint": "На облачном shared pool (hotel/clinic/F&B) введите 6-значный ERA ID на /login или откройте ссылку ниже.",
     "openSatelliteLogin": "Открыть логин (с org)",
-    "defaultPinHint": "При выдаче доступа PIN по умолчанию 0000; можно изменить.",
+    "defaultPinHint": "При выдаче доступа PIN задаёт администратор; можно изменить.",
     "fieldStaffLogin": "Логин в сателлите",
     "fieldStaffLoginAutoPlaceholder": "Авто: emp-xxxxxxxx",
     "fieldStaffLoginHint": "Строчные латиница, цифры, точка, дефис. Пусто = авто emp-{префикс employment id}.",

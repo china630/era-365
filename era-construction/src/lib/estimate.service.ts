@@ -393,12 +393,20 @@ export async function replaceEstimateLines(
   return { document: updated };
 }
 
+type RollupDoc = {
+  id: string;
+  kind: string;
+  amountNet: unknown;
+  parentDocumentId: string | null;
+  lines: { amountNet: unknown }[];
+};
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function rollupPackageAmounts(tx: any, packageId: string) {
-  const docs = await tx.estimateDocument.findMany({
+  const docs = (await tx.estimateDocument.findMany({
     where: { packageId, deletedAt: null },
     include: { lines: { where: { deletedAt: null } } },
-  });
+  })) as RollupDoc[];
 
   const byId = new Map(docs.map((d) => [d.id, d]));
 

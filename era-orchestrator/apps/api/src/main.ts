@@ -16,10 +16,21 @@ if (typeof (BigInt.prototype as { toJSON?: () => string }).toJSON !== "function"
 }
 import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
+import type { NestExpressApplication } from "@nestjs/platform-express";
 import { AppModule } from "./app.module";
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { rawBody: true });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    rawBody: true,
+  });
+  // Traefik sits one hop in front of the API (docker-compose traefik → orchestrator).
+  const trustProxyHops = Number(process.env.TRUST_PROXY_HOPS ?? 1);
+  app.set(
+    "trust proxy",
+    Number.isFinite(trustProxyHops) && trustProxyHops >= 0
+      ? trustProxyHops
+      : 1,
+  );
   app.enableCors({ origin: true, credentials: true });
   app.useGlobalPipes(
     new ValidationPipe({

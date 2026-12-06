@@ -4,7 +4,10 @@ import {
   satelliteStaffDeactivatedSchema,
   satelliteStaffProvisionedSchema,
 } from "@era/contracts";
-import { hashPassword } from "@era/satellite-kit";
+import {
+  resolveStaffSecret,
+  StaffPinRequiredError,
+} from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { ensureSystemRoles } from "@/lib/auth/ensure-system-construction-roles";
@@ -110,7 +113,6 @@ export async function handleStaffProvisionEvent(event: unknown) {
     const role = await resolveProvisionRole(organizationId, p.satelliteRole);
 
     const login = p.login ?? `emp-${p.staffCode.toLowerCase()}`;
-    const passwordHash = await hashPassword(p.pin ?? "0000");
     const globalPersonId = parsed.globalPersonId ?? null;
     const cpEmploymentId = p.cpEmploymentId;
 
@@ -119,6 +121,14 @@ export async function handleStaffProvisionEvent(event: unknown) {
       login,
       organizationId,
     });
+    let passwordHash: string | undefined;
+    try {
+      ({ passwordHash } = await resolveStaffSecret(p));
+    } catch (err) {
+      if (!(err instanceof StaffPinRequiredError) || resolved.mode === "create") {
+        throw err;
+      }
+    }
 
     if (resolved.mode === "update" && resolved.existing) {
       await prisma.user.update({
@@ -127,7 +137,7 @@ export async function handleStaffProvisionEvent(event: unknown) {
           login,
           fullName: p.fullName,
           status: "ACTIVE",
-          passwordHash,
+          ...(passwordHash ? { passwordHash } : {}),
           globalPersonId,
           cpEmploymentId,
           roleId: role.id,
@@ -142,6 +152,7 @@ export async function handleStaffProvisionEvent(event: unknown) {
       return { satelliteUserId: resolved.existing.id };
     }
 
+    if (!passwordHash) throw new StaffPinRequiredError();
     const user = await prisma.user.create({
       data: {
         organizationId,

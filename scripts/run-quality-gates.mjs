@@ -37,5 +37,6 @@ run("baku clock", "node", [
   ...(strict ? ["--strict"] : []),
 ]);
 run("cursor rules lint", "node", ["scripts/lint-cursor-rules.mjs"]);
+run("agent cards lint", "node", ["scripts/lint-agent-cards.mjs"]);
 
 console.log("\nPASS — quality gates");

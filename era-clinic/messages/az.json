@@ -307,7 +307,7 @@
   },
   "account": {
     "title": "Şifrəni dəyiş",
-    "subtitle": "Kadr hesabları PIN 0000 ilə başlayır. Öz şifrənizi burada qoyun.",
+    "subtitle": "Kadr hesabları administratorun təyin etdiyi PIN ilə başlayır. Öz şifrənizi burada qoyun.",
     "current": "Cari şifrə",
     "newPassword": "Yeni şifrə (ən azı 8 simvol)",
     "confirm": "Yeni şifrəni təsdiqlə",
@@ -584,6 +584,9 @@
     },
     "colCreated": "Tarix",
     "openOrder": "Aç",
+    "publish": "Yayımla",
+    "publishPartial": "Qismən yayımla",
+    "publishPartialConfirm": "Panel tam deyil. Qismən nəticəni yenə də yayımlansın?",
     "patientSearchPlaceholder": "Xəstə adı və ya P-kodu…",
     "cancelOrder": "Sifarişi ləğv et",
     "cancelConfirm": "Bu lab sifarişi ləğv edilsin?",

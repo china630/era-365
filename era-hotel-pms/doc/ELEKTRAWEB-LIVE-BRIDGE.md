@@ -44,7 +44,7 @@ While that policy has `inboundEnabled`, night audit still closes the ERA busines
 
 Yes — Options page: ERA Hotel URL + **ERA ID (orgNo, six digits)** + staff login/password → bridge JWT (12h). Roles: Hotel_Admin, Manager, Receptionist, NightAuditor (+ OWNER/DIRECTOR). Shared process Bearer was removed (unsafe on multi-org pool).
 
-**Workforce grant (Nafta desk):** Orchestrator Workforce → employments **⋯ → Login & access** (login + **org code**) or Security → Grants. After fan-out, local login is `emp-{staffCode}` / PIN `0000` (staffCode = first 8 hex of employment id). On the **SHARED** cloud pool (`hotel-pms.era-365.online/login`) you must also send **orgNo** — the login form, `?org=104221`, or extension Settings. CP `RECEPTION` maps to hotel role `Receptionist` (bridge-allowed). Do not hire a second employment for someone already in cadre.
+**Workforce grant (desk):** Orchestrator Workforce → employments **⋯ → Login & access** (login + **org code**) or Security → Grants. After fan-out, local login is `emp-{staffCode}` / the staff PIN set by the administrator (use Generate PIN) (staffCode = first 8 hex of employment id). On the **SHARED** cloud pool (`hotel-pms.era-365.online/login`) you must also send **orgNo** — the login form, `?org=104221`, or extension Settings. CP `RECEPTION` maps to hotel role `Receptionist` (bridge-allowed). Do not hire a second employment for someone already in cadre.
 
 Docs: [extensions/elektraweb-bridge/README.md](../extensions/elektraweb-bridge/README.md)
 

@@ -1,8 +1,12 @@
+import { randomBytes } from "crypto";
 import {
   handleStaffProvisionEvent,
   SatelliteLoginTakenError,
   UnknownSatelliteRoleError,
 } from "@/lib/staff-provision";
+
+/** Per-run PIN — not a product default. */
+const TEST_STAFF_PIN = randomBytes(3).toString("hex").replace(/\D/g, "").padEnd(6, "7").slice(0, 6);
 
 jest.mock("@/lib/prisma", () => ({
   prisma: {
@@ -43,7 +47,7 @@ describe("hotel staff-provision", () => {
       staffCode: "FINEMP1",
       fullName: "Front Desk",
       login: "emp-front",
-      pin: "1234",
+      pin: TEST_STAFF_PIN,
     },
   };
 
@@ -65,7 +69,7 @@ describe("hotel staff-provision", () => {
         data: expect.objectContaining({
           organizationId: ORG_ID,
           login: "emp-front",
-          passwordHash: "salt:1234",
+          passwordHash: `salt:${TEST_STAFF_PIN}`,
           cpEmploymentId: CP_EMPLOYMENT_ID,
           roleId: "role-1",
         }),

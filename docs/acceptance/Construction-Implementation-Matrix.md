@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-06 typecheck):** No new Scaffold ✅. `npx tsc --noEmit -p era-construction` clean after `Field` presets, estimate rollup types, rate-engine `"ok" in gate`, and audit `HeaderBag`. Negative-path suites unchanged. AC-CON-* stay as they were; Pilot-ready stays `[ ]`. `construction.yaml` untouched. `era-readiness-matrix` N/A.
+
 **BE deepen (2026-08-17):** Negative-path suites landed — `__tests__/con-prj-negative.spec.ts`, `con-mat-negative.spec.ts`, `con-plat-negative.spec.ts`.
 
 **Civil date controls (2026-10-31):** Field-ops work date and daily-log date are kit `DatePicker`. Form values stay `YYYY-MM-DD`. Does not reopen AC-CON-PRJ Scaffold ✅. Pilot-ready stays `[ ]`.

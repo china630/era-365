@@ -27,7 +27,7 @@ gh repo view china630/era-ecosystem
 Для API-команд (`gh run watch`, `gh pr create`) достаточно переменной `GH_TOKEN` с правами `repo` — её можно взять из Git Credential Manager, если `git push` уже работает:
 
 ```powershell
-$env:GH_TOKEN = (echo "protocol=https`nhost=github.com" | git credential fill | Select-String '^password=').ToString().Replace('password=','')
+$env:GH_TOKEN = (echo "protocol=https`nhost=github.com" | git credential fill | Select-String '^password=').ToString().Replace('password=','') <!-- secrets-scan:allow docs non-credential password -->
 gh run list --repo china630/era-ecosystem
 ```
 

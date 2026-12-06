@@ -4,6 +4,8 @@
 **Not readiness:** for sell/show/UI use [`Clinic-Product-Readiness-Matrix.md`](./Clinic-Product-Readiness-Matrix.md)  
 **Coverage facts:** [`COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md)
 
+**Closeout (2026-12-06 CLI-23 resolve throttle enforced):** No new Scaffold ✅. `GET /v1/connector/resolve` now runs `ThrottlerGuard` (30/min per IP+orgCode → 429; other orgCode and other IP stay independent). Negative path covered by `connector-resolve.controller.spec.ts`. AC-CLI-LAB stays ✅ ops-only; CLI-23 stays **API**/SCREEN/External residual. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-06 CLI-23 LIS v0.4.5 second-pass):** No new Scaffold ✅. Agent deepen: `PickDirectory` + settings dirty/URL; About/Audit group/Port table/event-log caption; toolbar Tarix/Bu gün; `frames_dir_test` RawCode fix. AC-CLI-LAB stays ✅ ops-only; CLI-23 stays **API**/SCREEN/External residual (`UAT-APP-V0.4.5.md` field open). Live Mindray LYMPH#/MXD#/NEUT# value proof still open. Gate/Pilot/`clinic.yaml` untouched. Needs clinic image + agent rebuild together (verify-exe 0.4.5 OK). `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-06 CLI-23 LIS v0.4.5 UI polish):** No new Scaffold ✅. Agent **`0.4.5`**: shell-frame 100vh; 3 settings windows; tabs/Ctrl+Tab; MenuBar Alt/hover; DialogFrame Esc; login quit policy; logout vs quit labels; board value/range display; clinic board unique `testCount` + device fallback + `decimals`. AC-CLI-LAB stays ✅ ops-only; CLI-23 stays **API**/SCREEN/External residual (`UAT-APP-V0.4.5.md` field open). Gate/Pilot/`clinic.yaml` untouched. Needs clinic image + agent rebuild (local verify-exe 0.4.5 OK). `era-readiness-matrix` N/A.
@@ -264,7 +266,7 @@
 
 **Closeout (2026-11-13 lab result correction):** No new Scaffold ✅. AC-CLI-LAB stays ✅. `POST /api/lab-orders/:id/results` accepts `COMPLETED` and `PUBLISHED` and keeps that status (`preservePublication`). `COLLECTED` still advances to `RESULT_READY`. `ORDERED` and `CANCELLED` stay 400. Negative path in `cli-lab-negative.spec.ts`. Gate/Pilot unchanged. `clinic.yaml` untouched. Needs image deploy.
 
-**Closeout (2026-11-13 nurse tablet UI/PIN):** No new Scaffold ✅. Card guest name moves to the last full-width line; header shows battery % left of Çıxış; service PIN defaults to `0000`; APK `versionCode` 4. No device negative suite. AC-CLI-OPS stays ✅ for the web board only. Gate/Pilot unchanged. `clinic.yaml` untouched.
+**Closeout (2026-11-13 nurse tablet UI/PIN):** No new Scaffold ✅. Card guest name moves to the last full-width line; header shows battery % left of Çıxış; service PIN is set by the administrator (no hardcoded default); APK `versionCode` 4. No device negative suite. AC-CLI-OPS stays ✅ for the web board only. Gate/Pilot unchanged. `clinic.yaml` untouched.
 
 **Closeout (2026-11-13 nurse tablet kiosk/OTA):** No new Scaffold ✅. Device-owner lock task hides status/navigation/caption bars (HyperOS three-dot caption), re-applies on resume/focus, sets `resizeableActivity=false` / no PiP / back-invoked off, and publishes APK `versionCode` 3 at `https://app.era-365.online/tablet-apps/nurse/`. Secret 5-tap + PIN exit unchanged. No device negative suite and no field UAT — tablet stays out of Scaffold ✅. AC-CLI-OPS stays ✅ for the web board only. Gate/Pilot unchanged. `clinic.yaml` untouched.
 

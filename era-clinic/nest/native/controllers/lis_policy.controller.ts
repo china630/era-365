@@ -7,6 +7,7 @@ import { requireClinicPermission } from "@/lib/api-utils";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { getLisUnmatchedPolicy } from "@/domain/lis/lis-unmatched.service";
 import { getDefaultTenant } from "@/domain/settings/settings.service";
+import { buildOrgSendPolicySnapshot } from "@/domain/lab/lab-send-policy";
 
 @Controller()
 export class LisPolicyController {
@@ -20,6 +21,7 @@ export class LisPolicyController {
       if (denied) return clinicBody(denied);
       const tenant = await getDefaultTenant();
       const unmatched = await getLisUnmatchedPolicy(session.organizationId);
+      const sendPolicy = await buildOrgSendPolicySnapshot(session.organizationId);
       return lisPolicySchema.parse({
         unmatchedAutoArchiveDays: unmatched.unmatchedAutoArchiveDays,
         unmatchedRetentionDays: unmatched.unmatchedRetentionDays,
@@ -31,6 +33,7 @@ export class LisPolicyController {
         labStabilityDefaultHours: tenant.labStabilityDefaultHours,
         labAutoPublishDefault: tenant.labAutoPublishDefault,
         labUnreleasedArchiveDays: tenant.labUnreleasedArchiveDays,
+        sendPolicy,
       });
     });
   }

@@ -38,7 +38,7 @@ const pairs = {
   ERA_SSO_SHARED_SECRET: sso,
   AUTH_COOKIE_NAME: pick(rootEnv, "CLINIC_AUTH_COOKIE_NAME") || "era_clinic_session",
   CONTROL_PLANE_SERVICE_TOKEN: cp,
-  SATELLITE_EVENT_SERVICE_TOKEN: sat || "dev-satellite-event-token",
+  SATELLITE_EVENT_SERVICE_TOKEN: sat || "CHANGE_ME_generate_with_openssl_rand_hex_32",
   MDM_INTERNAL_SERVICE_TOKEN: mdm,
   CONTROL_PLANE_URL: "http://127.0.0.1:4000",
   ORCHESTRATOR_URL: "http://127.0.0.1:4000",
@@ -46,7 +46,7 @@ const pairs = {
 };
 for (const [k, v] of Object.entries(pairs)) env = upsert(env, k, v);
 const pgUser = pick(rootEnv, "POSTGRES_USER") || "era";
-const pgPw = pick(rootEnv, "POSTGRES_PASSWORD") || "era_dev_password";
+const pgPw = pick(rootEnv, "POSTGRES_PASSWORD") || "CHANGE_ME_generate_password_16";
 const clinicDb = pick(rootEnv, "CLINIC_DB") || "era_clinic";
 const databaseUrl = `postgresql://${pgUser}:${encodeURIComponent(pgPw)}@127.0.0.1:5432/${clinicDb}?schema=public`;
 env = upsert(env, "DATABASE_URL", databaseUrl);

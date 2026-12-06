@@ -8,10 +8,10 @@ const writeAudit: SatelliteAuditWriter = async (row) => {
   });
 };
 
-export function clientIp(
-  source: { get(name: string): string | null } | { headers: { get(name: string): string | null } },
-): string | null {
-  const headers = "get" in source && !("headers" in source) ? source : source.headers;
+type HeaderBag = { get(name: string): string | null };
+
+export function clientIp(source: HeaderBag | { headers: HeaderBag }): string | null {
+  const headers: HeaderBag = "headers" in source ? source.headers : source;
   const forwarded = headers.get("x-forwarded-for");
   if (forwarded) return forwarded.split(",")[0]?.trim() ?? null;
   return headers.get("x-real-ip");

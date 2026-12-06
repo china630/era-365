@@ -18,7 +18,7 @@ Expect `{"status":"ok","service":"era-data-hub"}`.
 
 ```http
 GET http://127.0.0.1:4200/registry/v1/fx/rates?symbols=USD,EUR
-X-Api-Key: dev-data-hub-key
+X-Api-Key: CHANGE_ME_generate_with_openssl_rand_hex_32
 ```
 
 Expect `rates` array with `meta.asOf`.
@@ -27,7 +27,7 @@ Expect `rates` array with `meta.asOf`.
 
 ```http
 GET http://data-hub:4200/registry/v1/companies/1234567890
-Authorization: Bearer dev-data-hub-service-token
+Authorization: Bearer CHANGE_ME_generate_with_openssl_rand_hex_32
 ```
 
 (Use a real VÖEN from finance seeds if available.)
@@ -36,7 +36,7 @@ Authorization: Bearer dev-data-hub-service-token
 
 ```http
 GET http://127.0.0.1:4200/registry/v1/calendar/az/is-working-day?date=2026-01-01
-X-Api-Key: dev-data-hub-key
+X-Api-Key: CHANGE_ME_generate_with_openssl_rand_hex_32
 ```
 
 Expect non-working day for 2026-01-01 (AZ holiday seed).
@@ -67,7 +67,7 @@ With the FX row of hub settings turned on (super-admin `/super-admin/reference`)
 
 ```bash
 ERA_DATA_HUB_URL=http://data-hub:4200
-DATA_HUB_SERVICE_TOKEN=dev-data-hub-service-token
+DATA_HUB_SERVICE_TOKEN=CHANGE_ME_generate_with_openssl_rand_hex_32
 ```
 
 - FX revaluation uses hub rates when available.
@@ -77,16 +77,16 @@ DATA_HUB_SERVICE_TOKEN=dev-data-hub-service-token
 
 ```bash
 PLATFORM_REFERENCE_DATA_MODE=live
-REFERENCE_DATA_VALID_API_KEYS=dev-data-hub-key:<org-uuid>
+REFERENCE_DATA_VALID_API_KEYS=CHANGE_ME_generate_with_openssl_rand_hex_32:<org-uuid>
 REFERENCE_DATA_SKIP_ENTITLEMENT=1   # dev only if org lacks module
 ```
 
 ```http
 POST http://127.0.0.1:4000/platform/reference-data/v1/validate-key
-Authorization: Bearer dev-control-plane-token
+Authorization: Bearer CHANGE_ME_generate_with_openssl_rand_hex_32
 Content-Type: application/json
 
-{ "apiKey": "dev-data-hub-key" }
+{ "apiKey": "CHANGE_ME_generate_with_openssl_rand_hex_32" }
 ```
 
 Expect `{ "valid": true, "organizationId": "...", "metered": true }`.
@@ -123,7 +123,7 @@ After `db:migrate` + `db:seed` (includes construction materials slice):
 
 ```http
 GET http://127.0.0.1:4200/registry/v1/construction/materials
-X-Api-Key: dev-data-hub-key
+X-Api-Key: CHANGE_ME_generate_with_openssl_rand_hex_32
 ```
 
 Expect `materials` array (e.g. `CEM-42.5`). Industry path: `GET /platform/v1/catalog/construction-materials` via orch satellite token + `X-Organization-Id` (not direct hub from satellite).

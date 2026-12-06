@@ -1,3 +1,4 @@
+import { invokeRegistered } from "./nest-route";
 jest.mock("next/server", () => ({
   NextResponse: {
     json: (data: unknown, init?: { status?: number }) => ({
@@ -21,6 +22,7 @@ jest.mock("@era/satellite-kit", () => {
   return {
     IndustryModuleInactiveError,
     requireSatelliteModule: jest.fn(async () => undefined),
+    runWithSatelliteTenant: async (_ctx: unknown, fn: () => unknown) => fn(),
     readSatelliteStaffSession: jest.fn(async () => null),
   };
 });
@@ -70,7 +72,8 @@ describe("Auto doors (AS-RBAC-01)", () => {
 
   it("a technician whose package lost api:work_orders gets 403 from the handler", async () => {
     headerValues["x-era-pathname"] = "/api/work-orders";
-    const { GET } = await import("../app/api/work-orders/route");
+    const { register: __reg_GET_work_orders } = await import("../nest/generated/work-orders");
+      const GET = (req?: Request, _params?: unknown) => invokeRegistered(__reg_GET_work_orders, req ?? new Request("http://localhost/api/work-orders"));
     staffAs(
       ROLE_CODES.TECHNICIAN,
       ROLE_TEMPLATES[ROLE_CODES.TECHNICIAN].filter((p) => p !== PERMISSIONS.WORK_ORDERS),

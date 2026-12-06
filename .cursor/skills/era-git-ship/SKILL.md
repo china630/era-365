@@ -57,7 +57,11 @@ Always read [quality-gates](../quality-gates/SKILL.md) before any `git push`.
 
 `packages/`, a lockfile, `.github/workflows/`, or `docker/` forces the full CI matrix even without `ci-full`. A second CI on `push` to `dev` uses the same stubs. The comment in `ci.yml` says why that push run exists when more than one person commits.
 
-**CI/CD pause** (`scripts/ci-cd-pause.mjs`): lists are **empty** (2026-12-01) — **шип + пуш** builds/tests/deploys the full matrix again. If lists are refilled later, those dirs stay commit-only (prepush/CI/GHCR/droplet skip; `ci-full` does not override).
+**CI/CD pause** (`scripts/ci-cd-pause.mjs`): the paused directory and service lists are whatever that file exports (`CI_CD_PAUSED_DIRS` / `CI_CD_PAUSED_SERVICES`). Those dirs stay commit-only (prepush/CI/GHCR/droplet skip; `ci-full` does not override). When both lists are empty, **шип + пуш** builds/tests/deploys the full matrix.
+
+## Linux ship host
+
+Ship from the Linux box with Node 22. `scripts/ci-build-packages.sh` is invoked as `bash scripts/ci-build-packages.sh` (the script is not required to be executable; CI runs `chmod +x` before executing it). `apps/era-lab-connector` vet/test needs `pkg-config`, `libgtk-4-dev`, and `libwebkitgtk-6.0-dev` (Wails v3). `scripts/era-ship.ps1` runs under PowerShell 7 on Linux (`-ListScopes` and `-PublishDev -DryRun` parse and execute).
 
 ## Local ship gates (before push)
 
@@ -73,9 +77,11 @@ npm run ship:prepush:strict
 
 This runs:
 
-1. `npm run run:quality-gates` (acceptance, satellite raw SQL, integration audit, design tokens, **baku clock**).
-2. Rebuild dirty `packages/*` in CI order if the diff touches them.
-3. **Scoped** checks from `git diff origin/dev...HEAD` (+ working tree):
+1. Satellite-kit export gate (`.github/scripts/check-satellite-kit-exports.mjs`).
+2. **Secrets gates:** `node scripts/check-no-known-secrets.mjs` (fingerprint + generic; plus `--local` exact when `tmp/secrets-scrub/known-values.json` exists); then `gitleaks detect --no-git --config .gitleaks.toml --redact` if `gitleaks` is on PATH (warn if missing; fail when `ERA_REQUIRE_GITLEAKS=1`). See `.cursor/rules/05-no-secrets.mdc` and `npm run secrets:scan`.
+3. `npm run run:quality-gates` (acceptance, satellite raw SQL, integration audit, design tokens, **baku clock**).
+4. Rebuild dirty `packages/*` in CI order if the diff touches them.
+5. **Scoped** checks from `git diff origin/dev...HEAD` (+ working tree):
    - each touched `era-hotel-pms` / clinic / fnb / retail: `prisma generate` (if schema), `npm test`, `npm run build`
    - dirs listed in `scripts/ci-cd-pause.mjs` (if any) are logged and skipped (commit only)
    - `era-finance-core`: `validate:no-nas-literals` + `test:integration -w @erafinance/api -- --ci`

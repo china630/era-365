@@ -106,8 +106,9 @@ test.describe('Reservation card FO parity', () => {
 
 test.describe('Reservation full API', () => {
   test('PATCH schema fields via authenticated API', async ({ request }) => {
+    const { DEFAULT_LOGIN, requirePlaywrightPassword } = await import('./auth');
     const loginRes = await request.post('/api/auth/login', {
-      data: { login: 'admin', password: 'admin123' },
+      data: { login: DEFAULT_LOGIN, password: requirePlaywrightPassword() },
     });
     expect(loginRes.ok()).toBeTruthy();
 

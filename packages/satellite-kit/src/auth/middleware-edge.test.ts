@@ -6,7 +6,7 @@ import {
 } from "./middleware-edge";
 import { signSatelliteSession } from "./session";
 
-const ORG_TOKEN = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const ORG_TOKEN = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"; // secrets-scan:allow test fixture ORG_TOKEN
 const ORG_FORGED = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
 const COOKIE = "era_test_session";
 
@@ -37,7 +37,7 @@ describe("createSatelliteStaffMiddleware", () => {
   let middleware: ReturnType<typeof createSatelliteStaffMiddleware>;
 
   before(() => {
-    process.env.AUTH_JWT_SECRET = "test-secret-at-least-16-chars";
+    process.env.AUTH_JWT_SECRET = "test-secret-at-least-16-chars"; // secrets-scan:allow test fixture AUTH_JWT_SECRET
     process.env.AUTH_COOKIE_NAME = COOKIE;
     middleware = createSatelliteStaffMiddleware({
       passthroughApiPrefixes: ["/api/import"],

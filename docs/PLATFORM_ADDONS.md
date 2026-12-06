@@ -243,7 +243,7 @@ Track in [era-orchestrator/doc/DELIVERY-ORCHESTRATOR.md](../era-orchestrator/doc
 | Idempotency / audit | (Prisma) | on in live | `PlatformIdempotencyRecord`, `PlatformAuditLog` |
 | Reference Data (Data Hub) | `PLATFORM_REFERENCE_DATA_MODE` | `mvp` on hub | `live` → orchestrator `POST /platform/reference-data/v1/validate-key` |
 | Reference Data keys | `REFERENCE_DATA_VALID_API_KEYS` | — | `key:orgUuid` comma list on orchestrator |
-| Hub dev keys | `DATA_HUB_DEV_API_KEYS` | `dev-data-hub-key` | MVP mode on `era-data-hub` |
+| Hub dev keys | `DATA_HUB_DEV_API_KEYS` | `CHANGE_ME_generate_with_openssl_rand_hex_32` | MVP mode on `era-data-hub` |
 
 Consumer integration: [era-data-hub/doc/DATA-HUB-CONSUMER.md](../era-data-hub/doc/DATA-HUB-CONSUMER.md).
 

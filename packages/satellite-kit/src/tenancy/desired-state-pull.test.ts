@@ -218,7 +218,7 @@ describe("desired-state-pull", () => {
 
   it("reports 401 without throwing", async () => {
     setRuntimeOrganizationId("00000000-0000-4000-8000-000000000066");
-    process.env.SATELLITE_EVENT_SERVICE_TOKEN = "real-token-401-case-here";
+    process.env.SATELLITE_EVENT_SERVICE_TOKEN = "real-token-401-case-here"; // secrets-scan:allow test fixture SATELLITE_EVENT_SERVICE_TOKEN
     process.env.ERA_SATELLITE_KEY = "industry_fnb_pos";
     process.env.ORCHESTRATOR_URL = "http://orch.test:4000";
 

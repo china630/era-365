@@ -34,7 +34,7 @@ export class ReferenceDataService {
     const raw =
       this.config.get<string>("REFERENCE_DATA_VALID_API_KEYS") ??
       this.config.get<string>("DATA_HUB_DEV_API_KEYS") ??
-      "dev-data-hub-key";
+      "CHANGE_ME_generate_with_openssl_rand_hex_32";
     for (const entry of raw.split(",").map((s) => s.trim()).filter(Boolean)) {
       const sep = entry.indexOf(":");
       if (sep > 0) {

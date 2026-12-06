@@ -2,6 +2,13 @@ import type { LabOrderStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { normalizePatientRefLookup } from "@/domain/patient/patient-ref-code";
 import { bakuDayBounds } from "@era/satellite-kit/time";
+import {
+  assignRawsToPanelSlots,
+  instanceNumberForItem,
+  type PanelInstanceSlot,
+  type RawAssignRow,
+} from "@/domain/lab/lab-panel-instance";
+import { computePanelItemStatus } from "@/domain/lab/lab-apply-raw.service";
 
 const OPEN_ORDER_STATUSES: LabOrderStatus[] = [
   "ORDERED",
@@ -10,6 +17,13 @@ const OPEN_ORDER_STATUSES: LabOrderStatus[] = [
   "RESULT_READY",
   "PUBLISHED",
 ];
+
+export type PanelStatusCounts = {
+  waiting: number;
+  partial: number;
+  ready: number;
+  sent: number;
+};
 
 export type PatientBoardIndexRow = {
   patientRefId: string;
@@ -21,6 +35,7 @@ export type PatientBoardIndexRow = {
   panelsSummary: string[];
   deviceNames: string[];
   testCount: number;
+  panelsStatus: PanelStatusCounts;
 };
 
 export type PatientBoardVersionRow = {
@@ -60,7 +75,13 @@ export type PatientBoardAnalyteRow = {
   enteredBy: string | null;
   deviceDisplayName: string | null;
   valueRaw: string | null;
-  conflict: boolean;
+  ambiguous?: boolean;
+  conflict:
+    | false
+    | {
+        existing: { value: string; unit: string | null; at: string | null };
+        incoming: { value: string; unit: string | null; at: string; rawResultId: string };
+      };
   versions: PatientBoardVersionRow[];
 };
 
@@ -77,12 +98,20 @@ export type PatientBoardPanel = {
   orderId: string | null;
   orderStatus: string | null;
   orderItemId: string | null;
+  orderCreatedAt?: string | null;
+  instanceNo?: number;
+  isRepeat?: boolean;
+  itemStatus?: string;
+  sendable?: boolean;
+  missingCodes?: string[];
+  ambiguous?: boolean;
   analytes: PatientBoardAnalyteRow[];
 };
 
 export type PatientBoardDetail = {
   patient: { id: string; refCode: string; fullName: string } | null;
   panels: PatientBoardPanel[];
+  unordered: PatientBoardPanel[];
   orders: Array<{
     id: string;
     status: string;
@@ -136,6 +165,7 @@ export const UNKNOWN_LIS_DEVICE_DISPLAY_NAME = "Naməlum cihaz";
 const DIST_STATE_EFFECTIVE_RANK: Record<string, number> = {
   DISTRIBUTED: 100,
   STORED: 50,
+  AWAITING_SEND: 45,
   PENDING: 40,
   WAITING_PAYMENT: 35,
   CONFLICT: 30,
@@ -436,12 +466,85 @@ function mergePanelsByFamily(panels: PatientBoardPanel[]): PatientBoardPanel[] {
 /**
  * Index of patients that have LabRawResult rows for the selected day (open orders enrich only listed patients).
  */
+async function batchPanelsStatus(
+  organizationId: string,
+  patientIds: string[],
+): Promise<Map<string, PanelStatusCounts>> {
+  const out = new Map<string, PanelStatusCounts>();
+  if (patientIds.length === 0) return out;
+  const orders = await prisma.labOrder.findMany({
+    where: {
+      organizationId,
+      patientRefId: { in: patientIds },
+      status: { in: ["ORDERED", "COLLECTED", "IN_PROGRESS", "RESULT_READY"] },
+    },
+    include: {
+      items: {
+        include: {
+          results: true,
+          diagnosticService: { include: { analytes: true } },
+        },
+      },
+    },
+  });
+  const raws = await prisma.labRawResult.findMany({
+    where: {
+      organizationId,
+      patientRefId: { in: patientIds },
+      supersededAt: null,
+      distState: { in: ["AWAITING_SEND", "PENDING", "AMBIGUOUS", "CONFLICT"] },
+    },
+    select: {
+      patientRefId: true,
+      analyteCode: true,
+      distState: true,
+      receivedAt: true,
+      labOrderIdHint: true,
+    },
+  });
+  const rawsByPatient = new Map<string, typeof raws>();
+  for (const r of raws) {
+    if (!r.patientRefId) continue;
+    const list = rawsByPatient.get(r.patientRefId) ?? [];
+    list.push(r);
+    rawsByPatient.set(r.patientRefId, list);
+  }
+
+  for (const patientId of patientIds) {
+    const counts: PanelStatusCounts = { waiting: 0, partial: 0, ready: 0, sent: 0 };
+    const patientOrders = orders.filter((o) => o.patientRefId === patientId);
+    const patientRaws = rawsByPatient.get(patientId) ?? [];
+    for (const order of patientOrders) {
+      for (const item of order.items) {
+        const required = item.diagnosticService?.analytes.map((a) => a.code) ?? [];
+        const resultCodes = item.results.map((r) => r.code);
+        const pending = patientRaws
+          .filter((raw) => {
+            const code = raw.analyteCode?.toUpperCase();
+            if (!code) return false;
+            return required.some((c) => c.toUpperCase() === code);
+          })
+          .map((raw) => raw.analyteCode!)
+          .filter(Boolean);
+        const itemStatus = computePanelItemStatus(required, resultCodes, pending);
+        if (itemStatus === "WAITING") counts.waiting += 1;
+        else if (itemStatus === "PARTIAL" || itemStatus === "SENT_PARTIAL") counts.partial += 1;
+        else if (itemStatus === "READY") counts.ready += 1;
+        else if (itemStatus === "SENT") counts.sent += 1;
+      }
+    }
+    out.set(patientId, counts);
+  }
+  return out;
+}
+
 export async function listPatientBoardIndex(params: {
   organizationId: string;
   q?: string;
   limit?: number;
   /** Asia/Baku calendar day YYYY-MM-DD */
   date?: string;
+  includeOpen?: boolean;
 }): Promise<PatientBoardIndexRow[]> {
   const take = Math.min(Math.max(params.limit ?? 100, 1), 500);
   const organizationId = params.organizationId;
@@ -518,7 +621,7 @@ export async function listPatientBoardIndex(params: {
       organizationId,
       patientRefId: { not: null },
       supersededAt: null,
-      distState: { in: ["PENDING", "CONFLICT", "AMBIGUOUS", "UNRECOGNIZED"] },
+      distState: { in: ["PENDING", "AWAITING_SEND", "CONFLICT", "AMBIGUOUS", "UNRECOGNIZED"] },
       ...(receivedAtFilter ? { receivedAt: receivedAtFilter } : {}),
     },
     _count: { _all: true },
@@ -530,6 +633,33 @@ export async function listPatientBoardIndex(params: {
     if (!g.patientRefId) continue;
     patientIds.add(g.patientRefId);
     if (g._max.receivedAt) lastReceived.set(g.patientRefId, g._max.receivedAt);
+  }
+
+  if (params.includeOpen) {
+    const [openOrderPatients, hotRawPatients] = await Promise.all([
+      prisma.labOrder.findMany({
+        where: {
+          organizationId,
+          status: { in: ["ORDERED", "COLLECTED", "IN_PROGRESS", "RESULT_READY"] },
+        },
+        select: { patientRefId: true },
+        distinct: ["patientRefId"],
+        take: 2000,
+      }),
+      prisma.labRawResult.groupBy({
+        by: ["patientRefId"],
+        where: {
+          organizationId,
+          patientRefId: { not: null },
+          supersededAt: null,
+          distState: { in: ["AWAITING_SEND", "CONFLICT", "AMBIGUOUS"] },
+        },
+      }),
+    ]);
+    for (const row of openOrderPatients) patientIds.add(row.patientRefId);
+    for (const row of hotRawPatients) {
+      if (row.patientRefId) patientIds.add(row.patientRefId);
+    }
   }
 
   const pendingCount = new Map<string, number>();
@@ -599,6 +729,8 @@ export async function listPatientBoardIndex(params: {
     select: { id: true, refCode: true, fullName: true },
   });
 
+  const panelsStatusMap = await batchPanelsStatus(organizationId, patients.map((p) => p.id));
+
   const rows: PatientBoardIndexRow[] = patients.map((p) => ({
     patientRefId: p.id,
     refCode: p.refCode,
@@ -609,6 +741,7 @@ export async function listPatientBoardIndex(params: {
     panelsSummary: [...(panelsByPatient.get(p.id) ?? [])].slice(0, 6),
     deviceNames: [...(devicesByPatient.get(p.id) ?? [])].slice(0, 8),
     testCount: testKeysByPatient.get(p.id)?.size ?? 0,
+    panelsStatus: panelsStatusMap.get(p.id) ?? { waiting: 0, partial: 0, ready: 0, sent: 0 },
   }));
 
   rows.sort((a, b) => {
@@ -634,7 +767,7 @@ export async function getPatientBoardDetail(params: {
     select: { id: true, refCode: true, fullName: true },
   });
   if (!patient) {
-    return { patient: null, panels: [], orders: [], rawResults: [] };
+    return { patient: null, panels: [], unordered: [], orders: [], rawResults: [] };
   }
 
   const orders = await prisma.labOrder.findMany({
@@ -700,32 +833,110 @@ export async function getPatientBoardDetail(params: {
     ),
   ]);
   const versionChains = buildVersionChains(rawLite, userNames);
-  const rawByCode = pickLatestRawByCode(rawLite);
+  const conflictRows =
+    rawLite.some((r) => r.conflictLabResultId) ?
+      await prisma.labResult.findMany({
+        where: {
+          id: {
+            in: [
+              ...new Set(
+                rawLite.map((r) => r.conflictLabResultId).filter((id): id is string => Boolean(id)),
+              ),
+            ],
+          },
+        },
+        select: { id: true, value: true, unit: true, enteredAt: true },
+      })
+    : [];
+  const conflictById = new Map(conflictRows.map((r) => [r.id, r]));
+
+  const openOrders = orders
+    .filter((o) => OPEN_ORDER_STATUSES.includes(o.status))
+    .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+
+  const instanceMeta = openOrders.flatMap((o) =>
+    o.items.map((it) => ({
+      itemId: it.id,
+      serviceCode: it.diagnosticService?.code ?? it.serviceCode,
+      orderCreatedAt: o.createdAt,
+      sortOrder: it.sortOrder,
+    })),
+  );
+
+  const slots: PanelInstanceSlot[] = [];
+  const slotByItemId = new Map<string, PanelInstanceSlot>();
+  const slotOrder: PanelInstanceSlot[] = [];
+
+  for (const order of openOrders) {
+    for (const item of order.items) {
+      const svc = item.diagnosticService;
+      const requiredCodes = svc?.analytes?.map((a) => a.code) ?? item.results.map((r) => r.code);
+      const slot: PanelInstanceSlot = {
+        orderItemId: item.id,
+        serviceCode: svc?.code ?? item.serviceCode,
+        requiredCodes,
+        resultByCode: new Map(
+          item.results.map((r) => [
+            r.code.toUpperCase(),
+            { id: r.id, value: r.value, unit: r.unit },
+          ]),
+        ),
+        assignedRawByCode: new Map(),
+      };
+      slots.push(slot);
+      slotByItemId.set(item.id, slot);
+      slotOrder.push(slot);
+    }
+  }
+
+  const rawAssign: RawAssignRow[] = rawLite.map((r) => ({
+    id: r.id,
+    analyteCode: r.analyteCode,
+    deviceCode: r.deviceCode,
+    distState: r.distState,
+    supersededAt: r.supersededAt,
+    valueRaw: r.valueRaw,
+    valueNorm: null,
+    unitRaw: r.unitRaw,
+    labResultId: r.labResultId,
+    observedAt: r.observedAt,
+    receivedAt: r.receivedAt,
+  }));
+  assignRawsToPanelSlots(rawAssign, slots, slotOrder);
 
   const enrichAnalyte = (
     upper: string,
     raw: RawLite | undefined,
     labRes:
-      | {
-          id: string;
-          value: string;
-          unit: string | null;
-          flag: string;
-          enteredAt: Date | null;
-        }
+      | { id: string; value: string; unit: string | null; flag: string; enteredAt: Date | null }
       | undefined,
     deviceCode: string,
+    ambiguous?: boolean,
   ): Pick<
     PatientBoardAnalyteRow,
-  | "flag"
-  | "enteredBy"
-  | "deviceDisplayName"
-  | "valueRaw"
-  | "conflict"
-  | "versions"
-  | "deviceCode"
+    "flag" | "enteredBy" | "deviceDisplayName" | "valueRaw" | "conflict" | "versions" | "deviceCode" | "ambiguous"
   > => {
     const actorId = raw?.editedByUserId ?? raw?.enteredByUserId ?? null;
+    const existingConflict =
+      raw?.distState === "CONFLICT" && raw.conflictLabResultId
+        ? conflictById.get(raw.conflictLabResultId)
+        : undefined;
+    const conflict: PatientBoardAnalyteRow["conflict"] =
+      raw?.distState === "CONFLICT" && existingConflict
+        ? {
+            existing: {
+              value: existingConflict.value,
+              unit: existingConflict.unit,
+              at: existingConflict.enteredAt?.toISOString() ?? null,
+            },
+            incoming: {
+              value: raw.valueRaw,
+              unit: raw.unitRaw,
+              at: raw.observedAt.toISOString(),
+              rawResultId: raw.id,
+            },
+          }
+        : false;
     return {
       deviceCode: raw?.deviceCode ?? deviceCode,
       valueRaw: raw?.valueRaw ?? labRes?.value ?? null,
@@ -734,46 +945,54 @@ export async function getPatientBoardDetail(params: {
       deviceDisplayName: raw
         ? resolveDeviceDisplayName(raw.deviceName, raw.lisDeviceId, lisDeviceNames)
         : null,
-      conflict: raw?.distState === "CONFLICT" || Boolean(raw?.conflictLabResultId),
+      conflict,
+      ambiguous,
       versions: versionChains.get(upper) ?? [],
     };
   };
 
   const panels: PatientBoardPanel[] = [];
-  const seenPanelKeys = new Set<string>();
-
-  for (const order of orders) {
-    if (!OPEN_ORDER_STATUSES.includes(order.status) && order.status !== "COMPLETED") {
-      continue;
-    }
+  for (const order of openOrders) {
     for (const item of order.items) {
       const svc = item.diagnosticService;
       const serviceCode = svc?.code ?? item.serviceCode;
       const panelKey = `${order.id}:${item.id}`;
-      if (seenPanelKeys.has(panelKey)) continue;
-      seenPanelKeys.add(panelKey);
-
-      const resultByCode = new Map(
-        item.results.map((r) => [r.code.toUpperCase(), r] as const),
-      );
+      const slot = slotByItemId.get(item.id)!;
       const analytesSrc =
-        svc?.analytes?.length
-          ? svc.analytes
-          : item.results.map((r) => ({
-              code: r.code,
-              labelEn: r.code,
-              labelRu: r.code,
-              labelAz: r.code,
-              unit: r.unit,
-              sortOrder: 0,
-              section: null as string | null,
-            }));
+        svc?.analytes?.length ?
+          svc.analytes
+        : item.results.map((r) => ({
+            code: r.code,
+            labelEn: r.code,
+            labelRu: r.code,
+            labelAz: r.code,
+            unit: r.unit,
+            sortOrder: 0,
+            section: null as string | null,
+            decimals: null as number | null,
+          }));
+
+      const pendingCodes = [...slot.assignedRawByCode.keys()];
+      const resultCodes = item.results.map((r) => r.code);
+      const required = analytesSrc.map((a) => a.code);
+      const itemStatus = computePanelItemStatus(required, resultCodes, pendingCodes);
+      const missingCodes = required.filter((code) => {
+        const up = code.toUpperCase();
+        if (slot.resultByCode.has(up)) return false;
+        if (slot.assignedRawByCode.has(up)) return false;
+        return true;
+      });
+      const sendable = itemStatus === "READY" || itemStatus === "PARTIAL" || itemStatus === "SENT_PARTIAL";
+      const instanceNo = instanceNumberForItem(item.id, serviceCode, instanceMeta);
 
       const analytes: PatientBoardAnalyteRow[] = analytesSrc.map((a) => {
         const upper = a.code.toUpperCase();
-        const raw = rawByCode.get(upper);
-        const labRes = resultByCode.get(upper);
-        const value = raw?.valueRaw ?? labRes?.value ?? null;
+        const labRes = item.results.find((r) => r.code.toUpperCase() === upper);
+        const assigned = slot.assignedRawByCode.get(upper);
+        const raw = assigned ?
+          rawLite.find((r) => r.id === assigned.id)
+        : undefined;
+        const value = labRes?.value ?? raw?.valueRaw ?? null;
         return {
           code: a.code,
           labelEn: a.labelEn,
@@ -782,16 +1001,15 @@ export async function getPatientBoardDetail(params: {
           unit: a.unit ?? null,
           sortOrder: a.sortOrder ?? 0,
           section: a.section ?? null,
-          decimals:
-            "decimals" in a && typeof a.decimals === "number" ? a.decimals : null,
+          decimals: "decimals" in a && typeof a.decimals === "number" ? a.decimals : null,
           value,
           unitDisplay: raw?.unitRaw ?? a.unit ?? labRes?.unit ?? null,
           source: raw?.source ?? (labRes ? "ORDER" : null),
           distState: raw?.distState ?? null,
           rawResultId: raw?.id ?? null,
           observedAt: raw?.observedAt?.toISOString() ?? labRes?.enteredAt?.toISOString() ?? null,
-          labResultId: raw?.labResultId ?? labRes?.id ?? null,
-          ...enrichAnalyte(upper, raw, labRes, a.code),
+          labResultId: labRes?.id ?? raw?.labResultId ?? null,
+          ...enrichAnalyte(upper, raw, labRes, a.code, assigned?.ambiguous),
         };
       });
 
@@ -808,29 +1026,31 @@ export async function getPatientBoardDetail(params: {
         orderId: order.id,
         orderStatus: order.status,
         orderItemId: item.id,
+        orderCreatedAt: order.createdAt.toISOString(),
+        instanceNo,
+        isRepeat: instanceNo > 1,
+        itemStatus,
+        sendable,
+        missingCodes,
         analytes,
       });
     }
   }
 
-  // Orphan raw results not covered by an ordered panel analyte — bucket as "Other".
-  const coveredCodes = new Set(
+  const orderAnalyteCodes = new Set(
     panels.flatMap((p) => p.analytes.map((a) => a.code.toUpperCase())),
   );
   const orphanRaws = rawLite.filter((r) => {
-    const keys = [r.analyteCode, r.deviceCode].filter(Boolean).map((c) => String(c).toUpperCase());
-    return keys.length > 0 && !keys.some((k) => coveredCodes.has(k));
+    if (r.supersededAt) return false;
+    const code = (r.analyteCode ?? r.deviceCode).toUpperCase();
+    return code && !orderAnalyteCodes.has(code);
   });
+  const unordered: PatientBoardPanel[] = [];
   if (orphanRaws.length > 0) {
-    const latestOrphans = pickLatestRawByCode(orphanRaws);
-    const seen = new Set<string>();
-    const orphanAnalytes: PatientBoardAnalyteRow[] = [];
-    for (const raw of latestOrphans.values()) {
+    const orphanAnalytes: PatientBoardAnalyteRow[] = orphanRaws.map((raw) => {
       const code = raw.analyteCode ?? raw.deviceCode;
       const upper = code.toUpperCase();
-      if (seen.has(upper)) continue;
-      seen.add(upper);
-      orphanAnalytes.push({
+      return {
         code,
         labelEn: code,
         labelRu: code,
@@ -847,14 +1067,14 @@ export async function getPatientBoardDetail(params: {
         observedAt: raw.observedAt.toISOString(),
         labResultId: raw.labResultId,
         ...enrichAnalyte(upper, raw, undefined, raw.deviceCode),
-      });
-    }
-    panels.push({
-      key: "orphan-raw",
-      serviceCode: "OTHER",
-      titleEn: "Other / unmatched",
-      titleRu: "Прочее / несопоставленное",
-      titleAz: "Digər / uyğunsuz",
+      };
+    });
+    unordered.push({
+      key: "unordered",
+      serviceCode: "UNORDERED",
+      titleEn: "No order match",
+      titleRu: "Без заказа",
+      titleAz: "Sifarişsiz",
       modalityCode: null,
       modalityTitleEn: null,
       modalityTitleRu: null,
@@ -862,13 +1082,22 @@ export async function getPatientBoardDetail(params: {
       orderId: null,
       orderStatus: null,
       orderItemId: null,
+      sendable: false,
       analytes: orphanAnalytes,
     });
   }
 
+  panels.sort(
+    (a, b) =>
+      (a.orderCreatedAt ? Date.parse(a.orderCreatedAt) : 0) -
+        (b.orderCreatedAt ? Date.parse(b.orderCreatedAt) : 0) ||
+      (a.instanceNo ?? 0) - (b.instanceNo ?? 0),
+  );
+
   return {
     patient: { id: patient.id, refCode: patient.refCode, fullName: patient.fullName },
-    panels: mergePanelsByFamily(panels),
+    panels,
+    unordered,
     orders: orders.map((o) => ({
       id: o.id,
       status: o.status,

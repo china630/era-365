@@ -220,9 +220,28 @@ export {
 } from "./auth/password";
 export {
   platformSuperAdminEmails,
-  platformSuperAdminBootstrapPassword,
   isPlatformSuperAdminUser,
 } from "./auth/platform-super-admin";
+export {
+  platformSuperAdminBootstrapPassword,
+  ecosystemDemoPassword,
+} from "./auth/platform-super-admin-bootstrap";
+export {
+  StaffPinRequiredError,
+  isStaffPinHash,
+  hashStaffPin,
+  verifyStaffPin,
+  resolveStaffSecret,
+  validateNewStaffPin,
+  generateStaffPin,
+} from "./auth/staff-pin";
+export {
+  writeLocalCredential,
+  readLocalCredential,
+  generateLocalPassword,
+  localCredentialsPath,
+  isProductionRuntime,
+} from "./auth/local-credentials-file";
 export {
   findUserByCredential,
   isSatelliteUserLoginAllowed,

@@ -52,8 +52,9 @@ test.describe('Demo FO dataset UI', () => {
 
 test.describe('Demo FO dataset API', () => {
   test('seed counts via authenticated APIs', async ({ request }) => {
+    const { DEFAULT_LOGIN, requirePlaywrightPassword } = await import('./auth');
     const loginRes = await request.post('/api/auth/login', {
-      data: { login: 'admin', password: 'admin123' },
+      data: { login: DEFAULT_LOGIN, password: requirePlaywrightPassword() },
     });
     expect(loginRes.ok()).toBeTruthy();
     const guests = await request.get('/api/guests?limit=50');

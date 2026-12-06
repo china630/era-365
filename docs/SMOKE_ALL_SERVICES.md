@@ -87,7 +87,7 @@ Full bank stack UAT: [era-bank-core/doc/UAT-SMOKE-FULL.md](./era-bank-core/doc/U
 | URL | Expected |
 |-----|----------|
 | https://data.era-365.online/healthz | 200 JSON `service: era-data-hub` |
-| https://data.era-365.online/registry/v1/fx/rates?symbols=USD,EUR | 200 with `X-Api-Key: dev-data-hub-key` |
+| https://data.era-365.online/registry/v1/fx/rates?symbols=USD,EUR | 200 with `X-Api-Key: CHANGE_ME_generate_with_openssl_rand_hex_32` |
 
 See [era-data-hub/doc/UAT-SMOKE.md](../era-data-hub/doc/UAT-SMOKE.md).
 
@@ -119,7 +119,7 @@ Repeat for each new app under `era-*`.
 # Login (lab demo owner)
 TOKEN=$(curl -s -X POST http://localhost:4000/auth/login \
   -H "Content-Type: application/json" \
-  -d "{\"email\":\"owner@demo.com\",\"password\":\"12345678\"}" \
+  -d "{\"email\":\"owner@demo.com\",\"password\":\"${PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD}\"}" \
   | jq -r .accessToken)
 
 # List memberships
@@ -632,12 +632,12 @@ curl -s -X POST http://localhost:4000/platform/loyalty/v1/earn \
 ```bash
 # Finance register must 409/redirect when ERA_MDM_REGISTRATION_CUTOVER=true
 curl -s -X POST http://localhost:4000/auth/register -H "Content-Type: application/json" \
-  -d '{"email":"new@example.com","password":"x","voen":"1234567890"}'
+  -d "{\"email\":\"new@example.com\",\"password\":\"${SMOKE_REGISTER_PASSWORD:-change-me}\",\"voen\":\"1234567890\"}"
 
 # Canonical path
 curl -s -X POST http://localhost:4000/auth/register-organization \
   -H "Content-Type: application/json" \
-  -d '{"email":"new@example.com","password":"x","voen":"1234567890","legalName":"Demo LLC"}'
+  -d "{\"email\":\"new@example.com\",\"password\":\"${SMOKE_REGISTER_PASSWORD:-change-me}\",\"voen\":\"1234567890\",\"legalName\":\"Demo LLC\"}"
 ```
 
 ### Retail — offline, KKM, marketplace

@@ -10,11 +10,13 @@ import { requireClinicPermission } from "@/lib/api-utils";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { assertLabOrderDataScope } from "@/lib/auth/clinic-data-scope";
 import { findLabOrderWithPatientVisit, publishLabOrder } from "@/domain/lab/lab-order-write.service";
+import { recordClinicAudit } from "@/lib/satellite-audit";
 
 
 const bodySchema = z.object({
   homeDelivery: z.boolean().optional(),
   customHostname: z.string().optional(),
+  partial: z.boolean().optional(),
 });
 
 @Controller()
@@ -43,7 +45,17 @@ export class LabOrdersIdPublishController {
         homeDelivery: body.homeDelivery,
         customHostname: body.customHostname,
         actorUserId: session.userId,
+        partial: body.partial,
       });
+      if (body.partial) {
+        await recordClinicAudit(
+          { userId: session.userId },
+          "LabOrder",
+          id,
+          "lab_published_partial",
+          { partial: true },
+        );
+      }
       return published;
     } catch (err) {
       if (err instanceof Error) {

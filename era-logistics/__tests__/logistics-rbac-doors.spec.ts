@@ -1,3 +1,4 @@
+import { invokeRegistered } from "./nest-route";
 jest.mock("next/server", () => ({
   NextResponse: {
     json: (data: unknown, init?: { status?: number }) => ({
@@ -21,6 +22,7 @@ jest.mock("@era/satellite-kit", () => {
   return {
     IndustryModuleInactiveError,
     requireSatelliteModule: jest.fn(async () => undefined),
+    runWithSatelliteTenant: async (_ctx: unknown, fn: () => unknown) => fn(),
     readSatelliteStaffSession: jest.fn(async () => null),
   };
 });
@@ -66,7 +68,8 @@ describe("Logistics doors (LOG-RBAC-01)", () => {
 
   it("a driver whose package lost driver.trips gets 403 from the handler; the seed package passes", async () => {
     headerValues["x-era-pathname"] = "/api/driver/trips";
-    const { GET } = await import("../app/api/driver/trips/route");
+    const { register: __reg_GET_driver_trips } = await import("../nest/generated/driver_trips");
+      const GET = (req?: Request, _params?: unknown) => invokeRegistered(__reg_GET_driver_trips, req ?? new Request("http://localhost/api/driver/trips"));
     staffAs(ROLE_CODES.DRIVER, ROLE_TEMPLATES[ROLE_CODES.DRIVER].filter((p) => p !== PERMISSIONS.DRIVER_TRIPS));
     expect((await GET()).status).toBe(403);
     expect(findMany).not.toHaveBeenCalled();

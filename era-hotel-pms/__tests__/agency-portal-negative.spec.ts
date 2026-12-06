@@ -9,7 +9,7 @@ import {
 import { DEFAULT_HOTEL_POLICY } from '@/lib/services/hotel-policy.service';
 
 describe('agency portal SSO HMAC', () => {
-  const secret = 'test-agency-sso-secret-32chars!!';
+  const secret = 'test-agency-sso-secret-32chars!!'; // secrets-scan:allow test fixture secret
 
   it('accepts valid agency payload with jti', () => {
     const expiresAt = Math.floor(Date.now() / 1000) + 300;

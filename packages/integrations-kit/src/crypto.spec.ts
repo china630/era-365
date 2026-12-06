@@ -32,8 +32,8 @@ describe("integrations-kit crypto", () => {
 
   it("masks and redacts secrets in logs", () => {
     expect(maskSecret("supersecret")).toBe("••••cret");
-    expect(redactForLog({ botToken: "abcd1234", ok: true })).toEqual({
-      botToken: "••••1234",
+    expect(redactForLog({ botToken: "abcd1234", ok: true })).toEqual({ // secrets-scan:allow test fixture botToken
+      botToken: "••••1234", // secrets-scan:allow test fixture botToken
       ok: true,
     });
   });

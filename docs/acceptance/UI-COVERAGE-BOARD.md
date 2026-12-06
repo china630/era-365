@@ -239,7 +239,7 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 | CRM-BOT-01 | CRM | Bot lite auto-reply | Y PipelineRule `autoReply` + outbox | — (rule JSON) | **NONE** | AC-CRM-BOT 🟡; API only | No visual builder |
 | CRM-PWA-01 | CRM | Field PWA shell | Y manifest + SW | installable shell | **SCREEN** | AC-CRM-PWA 🟡; UAT open → not SHOW | Minimal offline |
 | LOG-RBAC-01 | Logistics | Role×permission matrix + custom roles | Y trip/fleet/hub/customs catalog; system seed; clone; assign | `/admin/access` | **SCREEN** | AC-LOG-RBAC 🟡; UAT open → not SHOW | Variant A |
-| CLI-WF-PWD-01 | Clinic | Local staff change own password | Y `PATCH /api/auth/password` | `/account/password` | **SHIPPED** | UAT first login 0000 then change; SSO 403 | not CP password UI |
+| CLI-WF-PWD-01 | Clinic | Local staff change own password | Y `PATCH /api/auth/password` | `/account/password` | **SHIPPED** | UAT first login with the staff PIN set by the administrator then change; SSO 403 | not CP password UI |
 | HOT-PKG-02 | Hotel | Medical SKU resolve + notes | Y resolve + notes import (agency-name SoR retired) | import wizard / notes tab | **SCREEN** | UAT §38 open; AC-HOT-PKG-NAFTA 🟡 | Wave A; live FO list → HOT-PKG-05 |
 | HOT-PKG-03 | Hotel | Composed nightly sell from per-pax SKUs | Y compose + dailyRates + night audit | `/folio/[id]` packageCompose | **SCREEN** | UAT §40 open; AC-HOT-PKG-COMPOSE 🟡 | Wave D; COVERAGE API until UAT signed |
 | HOT-PKG-04 | Hotel | Per-pax check-in lifecycle events | Y fan-out + `paxKey`; companion MDM id is not the primary's | FO Guests tab SKU Select | **SCREEN** | UAT §41 / punch open | Wave E + polish FO SKU |
@@ -587,7 +587,7 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 | 2026-11-07 | CLI-62 matrix queue label larger; full counts on the first cabin only. Still **SCREEN** / not SHOW. Gate/Pilot/edition unchanged. |
 | 2026-11-06 | CLI-62/34 second-pass: OPEN-first on episode summary + card `mergeDays`; ADR print forms synced. CLI-62 **SCREEN**; CLI-34 SHIPPED deepen. Gate/Pilot/edition unchanged. |
 | 2026-11-06 | CLI-34 lab blank omits empty/dash/echo rows + renumbers. SHIPPED deepen. Gate/Pilot/edition unchanged. |
-| 2026-11-13 | Nurse tablet: guest name last line, header battery, PIN `0000`, OTA `versionCode` 4. Still not SHOW. Gate/Pilot/edition unchanged. |
+| 2026-11-13 | Nurse tablet: guest name last line, header battery, kiosk PIN via `EXPO_PUBLIC_KIOSK_PIN_HASH` (no plaintext in repo), OTA `versionCode` 4. Still not SHOW. Gate/Pilot/edition unchanged. |
 | 2026-11-13 | Nurse tablet kiosk harden (HyperOS caption hide, lock-task chrome) + OTA `versionCode` 3 on `tablet-apps/nurse`. Still not SHOW. Gate/Pilot/edition unchanged. |
 | 2026-11-12 | Nurse tablet update files are served from the orchestrator. Not a new SHOW class. Gate/Pilot/edition unchanged. |
 | 2026-11-11 | Nurse tablet `apps/clinic-nurse-app` is the same CLI-26 board on Android. Not a new SHOW class until a device UAT. Gate/Pilot/edition unchanged. |

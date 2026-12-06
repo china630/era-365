@@ -63,14 +63,40 @@ func TestMatchAmbiguous(t *testing.T) {
 	}
 }
 
-func TestMatchUsesCollectedAtBeforeUpdatedAt(t *testing.T) {
+func TestMatchUsesOldestItemCreatedAt(t *testing.T) {
+	col := time.Unix(1700000100, 0).UTC()
+	oldItem := time.Unix(1700000000, 0).UTC()
+	newItem := time.Unix(1700000300, 0).UTC()
+	d := ordermatch.MatchPatientID("002683", []ordermatch.CandidateOrder{
+		{
+			ID: "newer", RefCode: "P-002683", Status: "COLLECTED", CollectedAt: col,
+			ServiceCodes: []string{"LAB-CBC"},
+			Items: []ordermatch.CandidateOrderItem{{
+				ID: "i-new", CreatedAt: newItem, ServiceCodes: []string{"LAB-CBC"},
+			}},
+		},
+		{
+			ID: "older", RefCode: "P-002683", Status: "COLLECTED", CollectedAt: col,
+			ServiceCodes: []string{"LAB-CBC"},
+			Items: []ordermatch.CandidateOrderItem{{
+				ID: "i-old", CreatedAt: oldItem, ServiceCodes: []string{"LAB-CBC"},
+			}},
+		},
+	}, []string{"WBC"}, mythicMap())
+	if d.OrderID != "older" {
+		t.Fatalf("%+v", d)
+	}
+}
+
+func TestMatchUsesOldestCollectedAtFirst(t *testing.T) {
 	col := time.Unix(1700000100, 0).UTC()
 	upd := time.Unix(1700000200, 0).UTC()
 	d := ordermatch.MatchPatientID("002683", []ordermatch.CandidateOrder{
 		{ID: "older", RefCode: "P-002683", Status: "COLLECTED", UpdatedAt: upd, CollectedAt: col.Add(-time.Hour), ServiceCodes: []string{"LAB-CBC"}},
 		{ID: "newer", RefCode: "P-002683", Status: "COLLECTED", UpdatedAt: upd.Add(-time.Hour), CollectedAt: col, ServiceCodes: []string{"LAB-CBC"}},
 	}, []string{"WBC"}, mythicMap())
-	if d.OrderID != "newer" {
+	// v0.4.6: oldest open instance first.
+	if d.OrderID != "older" {
 		t.Fatalf("%+v", d)
 	}
 }

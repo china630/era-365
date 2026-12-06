@@ -122,7 +122,7 @@ Construction defaults to **SHARED** (many orgs, one deployment). Kit Prisma tena
 
 Prerequisite: org has `industry_construction`; orch `CONSTRUCTION_API_URL` + `SATELLITE_BRIDGE_SECRET` aligned; construction Nest up.
 
-1. Workspace → Workforce → Employments → Hire (or Login & access): tick **Construction**, set login/`0000` PIN → Save.
+1. Workspace → Workforce → Employments → Hire (or Login & access): tick **Construction**, set login and the staff PIN set by the administrator (use Generate PIN) → Save.
 2. Fan-out applies `STAFF_PROVISIONED` → construction `POST /api/integration/staff-provision` returns `satelliteUserId`.
 3. Open construction `/login` with that `emp-*` login + PIN → staff session works.
 4. Untick Construction / deactivate employment → `STAFF_DEACTIVATED` disables the User (idempotent re-run OK).

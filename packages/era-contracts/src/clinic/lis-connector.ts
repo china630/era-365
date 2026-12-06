@@ -202,6 +202,26 @@ export const lisDeviceConfigSchema = z.object({
 });
 export type LisDeviceConfig = z.infer<typeof lisDeviceConfigSchema>;
 
+export const lisSendPolicyModeSchema = z.enum(["MANUAL", "AUTO"]);
+export const lisSendPolicySourceSchema = z.enum(["global", "device", "panel"]);
+
+export const lisSendPolicySnapshotSchema = z.object({
+  mode: lisSendPolicyModeSchema,
+  source: lisSendPolicySourceSchema,
+  autoSendEnabled: z.boolean(),
+  devices: z
+    .array(
+      z.object({
+        lisDeviceId: z.string(),
+        name: z.string(),
+        mode: lisSendPolicyModeSchema,
+        source: lisSendPolicySourceSchema,
+      }),
+    )
+    .default([]),
+});
+export type LisSendPolicySnapshot = z.infer<typeof lisSendPolicySnapshotSchema>;
+
 export const lisConfigSchema = z.object({
   configVersion: z.string(),
   retentionDays: z
@@ -221,6 +241,8 @@ export const lisConfigSchema = z.object({
       name: z.string(),
     })
     .optional(),
+  /** v0.4.6 stage-1 instrument send policy snapshot for machine config readers. */
+  sendPolicy: lisSendPolicySnapshotSchema.optional(),
   policy: z
     .object({
       /** Legacy v0.3.2 — ignore when unmatchedAutoArchiveHours is set. */
@@ -447,6 +469,43 @@ export const lisRawResultsResponseSchema = z.object({
 });
 export type LisRawResultsResponse = z.infer<typeof lisRawResultsResponseSchema>;
 
+export const lisPanelSendItemSchema = z.object({
+  labOrderItemId: z.string().min(1),
+  rawResultIds: z.array(z.string().min(1)).min(1).max(200),
+});
+
+export const lisPanelSendRequestSchema = z.object({
+  idempotencyKey: z.string().min(8).max(128),
+  allowPartial: z.boolean().default(false),
+  items: z.array(lisPanelSendItemSchema).min(1).max(100),
+});
+export type LisPanelSendRequest = z.infer<typeof lisPanelSendRequestSchema>;
+
+export const lisPanelSendResponseSchema = z.object({
+  sent: z.array(z.object({ labOrderItemId: z.string(), codes: z.array(z.string()) })).default([]),
+  alreadySent: z
+    .array(z.object({ labOrderItemId: z.string(), codes: z.array(z.string()) }))
+    .default([]),
+  rejected: z
+    .array(
+      z.object({
+        rawResultId: z.string(),
+        code: z.string(),
+        reason: z.string(),
+      }),
+    )
+    .default([]),
+});
+export type LisPanelSendResponse = z.infer<typeof lisPanelSendResponseSchema>;
+
+export const lisPanelCorrectRequestSchema = z.object({
+  rawResultId: z.string().min(1),
+  labResultId: z.string().min(1),
+  reason: z.string().trim().min(3).max(500),
+  idempotencyKey: z.string().min(8).max(128),
+});
+export type LisPanelCorrectRequest = z.infer<typeof lisPanelCorrectRequestSchema>;
+
 export const lisUnmatchedSyncEventSchema = z.object({
   kind: z.string().min(1),
   old: z.string().optional(),
@@ -512,6 +571,7 @@ export const lisPolicySchema = z.object({
   labStabilityDefaultHours: z.number().int().min(0).max(720),
   labAutoPublishDefault: z.boolean(),
   labUnreleasedArchiveDays: z.number().int().min(1).max(365),
+  sendPolicy: lisSendPolicySnapshotSchema,
 });
 export type LisPolicy = z.infer<typeof lisPolicySchema>;
 

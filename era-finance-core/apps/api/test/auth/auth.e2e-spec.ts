@@ -30,7 +30,7 @@ describe("AuthService (JWT: login + switch-org)", () => {
               JWT_REFRESH_SECRET: "test-refresh-secret-for-auth-spec",
               PII_ENCRYPTION_KEY: "test-pii-encryption-key-32chars!!",
               PII_BLIND_INDEX_KEY: "test-pii-blind-index-key-32chars!",
-              AUDIT_HASH_SECRET: "test-audit-hash-secret-min-32-chars",
+              AUDIT_HASH_SECRET: "test-audit-hash-secret-min-32-chars", // secrets-scan:allow reviewed non-secret AUDIT_HASH_SECRET
             }),
           ],
         }),
@@ -109,7 +109,7 @@ describe("AuthService (JWT: login + switch-org)", () => {
 
     const out = await auth.login({
       email: "u@test.local",
-      password: "pass123",
+      password: "pass123", // secrets-scan:allow reviewed non-secret password
     });
 
     const payload = jwt.decode(out.accessToken) as {

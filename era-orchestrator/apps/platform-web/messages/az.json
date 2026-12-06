@@ -1630,7 +1630,7 @@
     "copyOrganizationId": "ERA ID kopyala",
     "organizationIdSharedHint": "Bulud shared pool (hotel/clinic/F&B) üçün 6 rəqəmli ERA ID — /login sahəsinə yazın və ya aşağıdakı Open login istifadə edin.",
     "openSatelliteLogin": "Login aç (org ilə)",
-    "defaultPinHint": "Giriş verəndə PIN defolt 0000-dur; dəyişmək olar.",
+    "defaultPinHint": "Giriş verəndə PIN-i administrator təyin edir; dəyişmək olar.",
     "fieldStaffLogin": "Peyk girişi",
     "fieldStaffLoginAutoPlaceholder": "Avto: emp-xxxxxxxx",
     "fieldStaffLoginHint": "Kiçik hərf, rəqəm, nöqtə, defis. Boş = avto emp-{employment id prefiksi}.",

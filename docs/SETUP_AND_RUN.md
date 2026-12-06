@@ -258,16 +258,16 @@ cp .env.example .env
 Пример `.env`:
 
 ```env
-DATABASE_URL=postgresql://era:era_dev_password@localhost:5432/era_orchestrator
+DATABASE_URL=postgresql://era:CHANGE_ME_generate_password_16@localhost:5432/era_orchestrator
 PORT=4000
 REDIS_URL=redis://127.0.0.1:6379/0
-ERA_JWT_SECRET=change-me-shared-hs256-secret-min-32-chars
+ERA_JWT_SECRET=CHANGE_ME_generate_with_openssl_rand_hex_32
 ERA_JWT_ISSUER=era-orchestrator
 ERA_JWT_AUDIENCE_FINANCE=era-finance-core
-ERA_SSO_SHARED_SECRET=change-me-sso-hmac-secret
-SATELLITE_EVENT_SERVICE_TOKEN=dev-satellite-event-token
+ERA_SSO_SHARED_SECRET=CHANGE_ME_generate_with_openssl_rand_hex_32
+SATELLITE_EVENT_SERVICE_TOKEN=CHANGE_ME_generate_with_openssl_rand_hex_32
 SATELLITE_EVENT_REDIS_URL=redis://127.0.0.1:6379/0
-CONTROL_PLANE_SERVICE_TOKEN=dev-control-plane-token
+CONTROL_PLANE_SERVICE_TOKEN=CHANGE_ME_generate_with_openssl_rand_hex_32
 ```
 
 > Для login через orchestrator таблица `users` должна существовать в БД orchestrator (общая с finance на этапе миграции или отдельная после переноса User).
@@ -322,7 +322,7 @@ cp .env.example .env
 Дополните `.env` (минимум для dev):
 
 ```env
-DATABASE_URL=postgresql://era:era_dev_password@localhost:5432/era_finance
+DATABASE_URL=postgresql://era:CHANGE_ME_generate_password_16@localhost:5432/era_finance
 REDIS_URL=redis://127.0.0.1:6379/1
 JWT_SECRET=dev-jwt-secret-min-32-chars
 JWT_REFRESH_SECRET=dev-refresh-secret-min-32-chars
@@ -331,10 +331,10 @@ WEB_PORT=3100
 NEXT_PUBLIC_API_URL=http://127.0.0.1:4100
 CONTROL_PLANE_URL=http://127.0.0.1:4000
 NEXT_PUBLIC_CONTROL_PLANE_URL=http://127.0.0.1:4000
-CONTROL_PLANE_SERVICE_TOKEN=dev-control-plane-token
+CONTROL_PLANE_SERVICE_TOKEN=CHANGE_ME_generate_with_openssl_rand_hex_32
 
 # Control-plane SSO (когда включите ERA_AUTH_MODE=control-plane)
-ERA_JWT_SECRET=change-me-shared-hs256-secret-min-32-chars
+ERA_JWT_SECRET=CHANGE_ME_generate_with_openssl_rand_hex_32
 ERA_JWT_ISSUER=era-orchestrator
 ERA_JWT_AUDIENCE_FINANCE=era-finance-core
 ERA_AUTH_MODE=legacy
@@ -362,7 +362,7 @@ npm run db:bootstrap-local   # первый раз: migrate + seed
 npm run dev                  # API :4100 + Web :3100
 ```
 
-**Lab café org (not sentinel `demo-org`):** VÖEN `0123456789`, ERA ID `100000`, CP `owner@demo.com` / `12345678`. Seed: `cd era-orchestrator && npm run seed:lab-demo` (subscription + F&B bind/runtime-config), then `cd era-fnb-pos && npm run db:seed:demo` (outlet `KAFE`, tables, owner login).
+**Lab café org (not sentinel `demo-org`):** VÖEN `0123456789`, ERA ID `100000`, CP `owner@demo.com` / the management password set via `PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD` (or `tmp/era-local-credentials.md` after local bootstrap). Seed: `cd era-orchestrator && npm run seed:lab-demo` (subscription + F&B bind/runtime-config), then `cd era-fnb-pos && npm run db:seed:demo` (outlet `KAFE`, tables, owner login).
 
 **Control-plane auth cutover (dev):**
 
@@ -387,7 +387,7 @@ Finance reads the hub when the service token is set. Per-org Excel is chosen in 
 
 ```env
 ERA_DATA_HUB_URL=http://127.0.0.1:4200
-DATA_HUB_SERVICE_TOKEN=dev-data-hub-service-token
+DATA_HUB_SERVICE_TOKEN=CHANGE_ME_generate_with_openssl_rand_hex_32
 ```
 
 See [era-data-hub/doc/DATA-HUB-CONSUMER.md](../era-data-hub/doc/DATA-HUB-CONSUMER.md).
@@ -419,12 +419,12 @@ cp .env.example .env
 ```
 
 ```env
-DATABASE_URL=postgresql://era:era_dev_password@127.0.0.1:5432/era_data_hub?schema=public
+DATABASE_URL=postgresql://era:CHANGE_ME_generate_password_16@127.0.0.1:5432/era_data_hub?schema=public
 REDIS_URL=redis://127.0.0.1:6379/4
-DATA_HUB_SERVICE_TOKEN=dev-data-hub-service-token
-DATA_HUB_DEV_API_KEYS=dev-data-hub-key
+DATA_HUB_SERVICE_TOKEN=CHANGE_ME_generate_with_openssl_rand_hex_32
+DATA_HUB_DEV_API_KEYS=CHANGE_ME_generate_with_openssl_rand_hex_32
 CONTROL_PLANE_URL=http://127.0.0.1:4000
-CONTROL_PLANE_SERVICE_TOKEN=dev-control-plane-token
+CONTROL_PLANE_SERVICE_TOKEN=CHANGE_ME_generate_with_openssl_rand_hex_32
 ```
 
 `FINANCE_RO_DATABASE_URL` is only for the one-time copy below. Registry reads `era_data_hub`.
@@ -470,17 +470,17 @@ cp .env.example .env.local
 Ключевые переменные — см. `.env.example`. Для интеграции с umbrella:
 
 ```env
-DATABASE_URL=postgresql://era:era_dev_password@localhost:5432/era_hotel_pms
+DATABASE_URL=postgresql://era:CHANGE_ME_generate_password_16@localhost:5432/era_hotel_pms
 REDIS_URL=redis://127.0.0.1:6379/2
 AUTH_JWT_SECRET=change-me-min-32-chars
-POS_BRIDGE_SECRET=dev-pos-bridge-secret
+POS_BRIDGE_SECRET=CHANGE_ME_generate_with_openssl_rand_hex_32
 NEXT_PUBLIC_FNB_POS_URL=http://localhost:3200
 FNB_POS_WEBHOOK_URL=http://localhost:3200/api/webhooks/pms/reservation-lifecycle
 
 # Event bus через orchestrator (дефолт отеля)
 ERA_EVENT_GATEWAY_MODE=orchestrator
 ORCHESTRATOR_EVENT_URL=http://127.0.0.1:4000
-SATELLITE_EVENT_SERVICE_TOKEN=dev-satellite-event-token
+SATELLITE_EVENT_SERVICE_TOKEN=CHANGE_ME_generate_with_openssl_rand_hex_32
 ERA_SATELLITE_ORGANIZATION_ID=<uuid-организации-в-finance>
 ```
 
@@ -527,10 +527,10 @@ cp .env.example .env
 ```
 
 ```env
-DATABASE_URL=postgresql://era:era_dev_password@localhost:5432/era_fnb_pos
+DATABASE_URL=postgresql://era:CHANGE_ME_generate_password_16@localhost:5432/era_fnb_pos
 PMS_BRIDGE_URL=http://127.0.0.1:3000
-POS_BRIDGE_SECRET=dev-pos-bridge-secret
-FB_POS_WEBHOOK_SECRET=dev-fb-pos-webhook-secret
+POS_BRIDGE_SECRET=CHANGE_ME_generate_with_openssl_rand_hex_32
+FB_POS_WEBHOOK_SECRET=CHANGE_ME_generate_with_openssl_rand_hex_32
 ```
 
 `POS_BRIDGE_SECRET` **должен совпадать** с hotel PMS.

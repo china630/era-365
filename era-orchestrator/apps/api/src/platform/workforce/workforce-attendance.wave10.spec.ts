@@ -72,7 +72,7 @@ describe("WorkforceAttendanceService wave 10 minutes", () => {
     fitness as never,
   );
 
-  const rawToken = "att_test_token_wave10_abc";
+  const rawToken = "att_test_token_wave10_abc"; // secrets-scan:allow test fixture rawToken
   const tokenHash = sha256Hex(rawToken);
 
   beforeEach(() => {

@@ -1025,6 +1025,8 @@ export type PublishLabOrderOptions = {
   reasonsChecked?: string[];
   /** Skip control-plane portal/notify side effects (auto-ingest / tests). */
   skipPortalSideEffects?: boolean;
+  /** Allow publish from IN_PROGRESS when not all panel analytes are sent yet. */
+  partial?: boolean;
 };
 
 export async function publishLabOrder(orderId: string, options?: PublishLabOrderOptions) {
@@ -1041,7 +1043,9 @@ export async function publishLabOrder(orderId: string, options?: PublishLabOrder
     throw err;
   }
   const { labPublishDenied } = await import("@/lib/lab-order-status-gates");
-  const publishBlock = labPublishDenied(order.status, Boolean(order.resultJson));
+  const publishBlock = labPublishDenied(order.status, Boolean(order.resultJson), {
+    partial: options?.partial,
+  });
   if (publishBlock) {
     throw new Error(publishBlock);
   }

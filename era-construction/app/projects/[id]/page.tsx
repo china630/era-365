@@ -37,6 +37,7 @@ type Requisition = {
   description: string;
   qty: string | number;
   status: string;
+  project?: { id: string };
 };
 
 export default function ProjectDetailPage() {
@@ -67,10 +68,8 @@ export default function ProjectDetailPage() {
     }
     if (reqRes.ok) {
       const raw = reqRes.data;
-      const allReqs = Array.isArray(raw) ? raw : raw.data ?? [];
-      setRequisitions(
-        allReqs.filter((r: { project?: { id: string } }) => (r as { project?: { id: string } }).project?.id === id),
-      );
+      const allReqs: Requisition[] = Array.isArray(raw) ? raw : raw.data ?? [];
+      setRequisitions(allReqs.filter((r) => r.project?.id === id));
     }
     setLoading(false);
   }, [id, t]);

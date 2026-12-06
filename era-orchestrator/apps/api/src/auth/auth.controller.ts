@@ -1,6 +1,7 @@
 import { Body, Controller, Post, UseGuards } from "@nestjs/common";
 import { CurrentUser } from "../common/decorators/current-user.decorator";
 import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
+import { AuthRateLimited } from "./decorators/auth-rate-limited.decorator";
 import { Public } from "./decorators/public.decorator";
 import type { EraJwtPayload } from "./jwt-payload.type";
 import { AuthService } from "./auth.service";
@@ -14,6 +15,7 @@ export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Public()
+  @AuthRateLimited("login")
   @Post("login")
   login(@Body() body: LoginDto) {
     return this.auth.login(body);
@@ -35,6 +37,7 @@ export class AuthController {
   }
 
   @Public()
+  @AuthRateLimited("refresh")
   @Post("token/refresh")
   refresh(@Body() body: { refreshToken: string }) {
     return this.auth.refresh(body.refreshToken);

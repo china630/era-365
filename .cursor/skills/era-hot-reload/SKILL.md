@@ -90,7 +90,7 @@ Russian aliases: клиника→clinic, отель→hotel, оркестрат
    **Required:** Docker injects `AUTH_JWT_SECRET` / `ERA_SSO_SHARED_SECRET` / `AUTH_COOKIE_NAME` / service tokens via compose; host `npm run dev` does **not**. Before first reload of a satellite, upsert from **repo root `.env`** into `<dir>/.env` (do not print secret values):
 
    - `AUTH_JWT_SECRET`, `ERA_SSO_SHARED_SECRET`, `AUTH_COOKIE_NAME` (clinic default `era_clinic_session`)
-   - `CONTROL_PLANE_SERVICE_TOKEN` **or** `SATELLITE_EVENT_SERVICE_TOKEN` (snapshot accepts both; do not leave folklore `dev-control-plane-token` on ORCHESTRATOR_INTERNAL while a real event token exists)
+   - `CONTROL_PLANE_SERVICE_TOKEN` **or** `SATELLITE_EVENT_SERVICE_TOKEN` (snapshot accepts both; do not leave folklore `CHANGE_ME_generate_with_openssl_rand_hex_32` on ORCHESTRATOR_INTERNAL while a real event token exists)
    - `SATELLITE_EVENT_SERVICE_TOKEN`, `MDM_INTERNAL_SERVICE_TOKEN`
    - `CONTROL_PLANE_URL` / `ORCHESTRATOR_URL` / `ORCHESTRATOR_EVENT_URL` → `http://127.0.0.1:4000`
 

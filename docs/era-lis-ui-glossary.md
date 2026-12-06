@@ -125,8 +125,29 @@ i18n keys: `orderStatus.ORDERED`, … `orderStatus.CANCELLED`.
 | UNRECOGNIZED | Test tanınmadı | Тест не распознан | Test not recognized |
 | IGNORED | Nəzərə alınmır | Не учитывается | Ignored |
 | CLOSED | Arxivləndi | В архиве | Archived |
+| AWAITING_SEND | Göndərmə gözləyir | Ждёт отправки | Awaiting send |
 
-i18n keys: `distState.PENDING`, … `distState.CLOSED`.
+i18n keys: `distState.PENDING`, … `distState.CLOSED`, `distState.AWAITING_SEND`.
+
+## Panel send UI (v0.4.6)
+
+| Key / term | az | ru | en |
+|---|---|---|---|
+| item WAITING | Gözləyir | Ожидает | Waiting |
+| item PARTIAL | Qismən | Частично | Partial |
+| item READY | Hazır | Готово | Ready |
+| item SENT | Göndərildi | Отправлено | Sent |
+| item SENT_PARTIAL | Qismən göndərildi | Частично отправлено | Partially sent |
+| `act.sendPanel` | Göndər | Отправить | Send |
+| `act.sendReady` | Hazır olanları göndər | Отправить готовые | Send ready panels |
+| `act.correct` | Düzəliş | Исправление | Correction |
+| `term.unordered` | Sifarişsiz | Без заказа | Unordered |
+| `term.repeat` | təkrar | повтор | repeat |
+| `term.serverPolicy` | Server siyasəti | Политика сервера | Server policy |
+| mode MANUAL | Əl ilə | Вручную | Manual |
+| mode AUTO | Avtomatik | Автоматически | Automatic |
+| policy unknown | Məlum deyil (server cavab vermir) | Неизвестно (нет ответа сервера) | Unknown (server not responding) |
+| doctor wait | Göndərildi · həkim təsdiqi gözlənilir | Отправлено · ждёт подтверждения врача | Sent · awaiting doctor validation |
 
 ## Storage policy (§3.H)
 

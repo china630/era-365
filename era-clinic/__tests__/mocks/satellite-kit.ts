@@ -102,6 +102,30 @@ export async function verifyPassword(password: string, stored: string): Promise<
   return stored === `salt:${password}`;
 }
 
+export class StaffPinRequiredError extends Error {
+  readonly statusCode = 400;
+  readonly code = "PIN_REQUIRED";
+  constructor(message = "Staff PIN or pinHash is required") {
+    super(message);
+    this.name = "StaffPinRequiredError";
+  }
+}
+
+export async function resolveStaffSecret(input: {
+  pin?: string | null;
+  pinHash?: string | null;
+}): Promise<{ passwordHash: string }> {
+  const pinHash = input.pinHash?.trim();
+  if (pinHash && /^[a-f0-9]{32}:[a-f0-9]{128}$/i.test(pinHash)) {
+    return { passwordHash: pinHash };
+  }
+  const pin = input.pin?.trim();
+  if (pin) {
+    return { passwordHash: await hashPassword(pin) };
+  }
+  throw new StaffPinRequiredError();
+}
+
 export const resolveOperatingMode = jest.fn().mockReturnValue("STANDALONE");
 export const resolveSettlementPolicy = jest.fn();
 export const shouldDeferWalkInToHub = jest.fn().mockReturnValue(false);

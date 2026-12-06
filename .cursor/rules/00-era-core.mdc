@@ -30,3 +30,4 @@ If something could not be run on this machine, write `NOT RUN: <reason>`. Never 
 
 ## Where things are
 Ports and URLs: `docs/ECOSYSTEM_URLS.md`. Module maps: `docs/module-maps/<satellite>.md`. Full laws: `docs/ECOSYSTEM_LAWS.md`. Doc upkeep map: `docs/DOC_UPKEEP_MAP.md`.
+Agent cards: `docs/agent-cards/<satellite>.md` (start here, short).

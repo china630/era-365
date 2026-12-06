@@ -1,23 +1,58 @@
 import { createHash, timingSafeEqual } from "crypto";
+import {
+  hashStaffPin as hashStaffPinScrypt,
+  isStaffPinHash,
+  verifyStaffPin,
+} from "@era/satellite-kit/auth/staff-pin";
 import { prisma } from "@/lib/prisma";
 
-/** SHA-256 PIN hash used by `/api/labor/clock` (AC-FNB-LABOR). */
-export function hashStaffPin(pin: string): string {
+const LEGACY_SHA256_RE = /^[a-f0-9]{64}$/i;
+const DUMMY_LEGACY = createHash("sha256").update("timing-pad").digest("hex");
+const DUMMY_SCRYPT =
+  "0123456789abcdef0123456789abcdef:707ebfa6d16e2552e246bf9ff39fbc430c5273fb53bfc09981924061550daf365beb7ae026ab4a456fb5b585c624960e937cbfb1666bc7be7db82119f045f165";
+
+/** Prefer kit scrypt; export name kept for F&B call sites. */
+export async function hashStaffPin(pin: string): Promise<string> {
+  return hashStaffPinScrypt(pin);
+}
+
+function legacySha256Hex(pin: string): string {
   return createHash("sha256").update(pin).digest("hex");
 }
 
-const DUMMY_PIN_HASH = hashStaffPin("timing-pad");
-
-export function pinMatches(storedHash: string | null | undefined, pin: string): boolean {
-  const derived = Buffer.from(hashStaffPin(pin), "hex");
+function legacyPinMatches(storedHash: string, pin: string): boolean {
+  const derived = Buffer.from(legacySha256Hex(pin), "hex");
   const stored = Buffer.from(
-    storedHash && storedHash.length === DUMMY_PIN_HASH.length
-      ? storedHash
-      : DUMMY_PIN_HASH,
+    storedHash.length === DUMMY_LEGACY.length ? storedHash : DUMMY_LEGACY,
     "hex",
   );
   if (stored.length !== derived.length) return false;
-  return timingSafeEqual(stored, derived) && Boolean(storedHash);
+  return timingSafeEqual(stored, derived) && LEGACY_SHA256_RE.test(storedHash);
+}
+
+/**
+ * Accepts scrypt (`salt:hex`) and legacy SHA-256 hex64.
+ * Returns whether the PIN matched and, when legacy matched, the upgraded scrypt hash.
+ */
+export async function pinMatches(
+  storedHash: string | null | undefined,
+  pin: string,
+): Promise<{ ok: boolean; upgradedHash?: string }> {
+  if (!storedHash) {
+    await verifyStaffPin(pin || "timing-pad", DUMMY_SCRYPT);
+    return { ok: false };
+  }
+  if (isStaffPinHash(storedHash)) {
+    const ok = await verifyStaffPin(pin, storedHash);
+    return { ok };
+  }
+  if (LEGACY_SHA256_RE.test(storedHash)) {
+    const ok = legacyPinMatches(storedHash, pin);
+    if (!ok) return { ok: false };
+    return { ok: true, upgradedHash: await hashStaffPin(pin) };
+  }
+  await verifyStaffPin(pin || "timing-pad", DUMMY_SCRYPT);
+  return { ok: false };
 }
 
 export function listActiveStaffRoster() {
@@ -108,6 +143,13 @@ export function clearStaffPinFailures(staffId: string) {
   return prisma.staffRoster.update({
     where: { id: staffId },
     data: { pinFailCount: 0, pinLockedUntil: null },
+  });
+}
+
+export function upgradeStaffPinHash(staffId: string, pinHash: string) {
+  return prisma.staffRoster.update({
+    where: { id: staffId },
+    data: { pinHash },
   });
 }
 

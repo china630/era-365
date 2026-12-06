@@ -52,7 +52,9 @@ jest.mock("@/lib/prisma", () => ({
 }));
 
 jest.mock("@/lib/labor-pin", () => ({
-  pinMatches: (_hash: string, pin: string) => pin === "1234",
+  pinMatches: async (_hash: string, pin: string) => ({
+    ok: pin === "1234",
+  }),
 }));
 
 jest.mock("@/lib/fnb-settings", () => ({
@@ -198,7 +200,7 @@ describe("closed-check payment actions", () => {
     ticket.update.mockResolvedValue({});
 
     const row = await refundTicketPayment("t-1", "pay-card", {
-      managerPin: "1234",
+      managerPin: "1234", // secrets-scan:allow test fixture managerPin
       refundMethod: "CASH",
     });
 
@@ -226,7 +228,7 @@ describe("closed-check payment actions", () => {
     ticketPayment.update.mockResolvedValue({});
     ticket.update.mockResolvedValue({});
 
-    const result = await transferPaidTicketToRoom("t-1", { managerPin: "1234" });
+    const result = await transferPaidTicketToRoom("t-1", { managerPin: "1234" }); // secrets-scan:allow test fixture managerPin
 
     expect(result.fiscalStatus).toBe(TicketFiscalStatus.NOT_REQUIRED);
     expect(ticket.update).toHaveBeenCalledWith(

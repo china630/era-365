@@ -2,6 +2,7 @@
  * Bank ops lab demo — teller/manager/compliance users + demo branch id.
  * Never entrypoint / RUN_SEED. Use: npm run db:seed:demo
  */
+import { randomBytes } from "crypto";
 import { createSatelliteTenantExtension, hashPassword } from "@era/satellite-kit";
 import { Prisma, PrismaClient } from "@prisma/client";
 import {
@@ -16,7 +17,13 @@ const prisma = new PrismaClient().$extends(
 ) as unknown as PrismaClient;
 
 const DEMO_BRANCH_ID = "demo-branch-hq";
-const DEMO_PASSWORD = "demo1234";
+
+function resolveDemoPassword(): string {
+  const fromEnv = process.env.BANK_DEMO_PASSWORD?.trim();
+  if (fromEnv && fromEnv.length >= 8) return fromEnv;
+  // Non-production lab only: generate once per seed run (never a fixed literal).
+  return randomBytes(18).toString("base64url");
+}
 
 function requireBankOrgId(): string {
   const id =
@@ -91,7 +98,8 @@ async function main() {
   const organizationId = requireBankOrgId();
   process.env.ERA_BANK_ORGANIZATION_ID = organizationId;
   process.env.ERA_SATELLITE_ORGANIZATION_ID = organizationId;
-  const passwordHash = await hashPassword(DEMO_PASSWORD);
+  const demoPassword = resolveDemoPassword();
+  const passwordHash = await hashPassword(demoPassword);
 
   for (const role of roles) {
     const existing = await prisma.opsRole.findUnique({
@@ -171,6 +179,11 @@ async function main() {
   }
 
   console.log(`Seeded bank ops demo roles/users for org ${organizationId}`);
+  console.log(
+    process.env.BANK_DEMO_PASSWORD?.trim()
+      ? "  demo password: from BANK_DEMO_PASSWORD"
+      : "  demo password: generated for this run (set BANK_DEMO_PASSWORD to pin it; value not printed)",
+  );
 }
 
 main()

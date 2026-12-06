@@ -29,6 +29,7 @@ export const Window = {
 
 export const Call = {
   ByID: async () => undefined,
+  ByName: async () => undefined,
 };
 
 export const Create = {

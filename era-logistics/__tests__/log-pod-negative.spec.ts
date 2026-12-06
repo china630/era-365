@@ -1,3 +1,4 @@
+import { invokeRegistered } from "./nest-route";
 jest.mock("next/headers", () => ({
   cookies: jest.fn(async () => ({ get: () => undefined })),
   headers: jest.fn(async () => ({
@@ -18,6 +19,7 @@ jest.mock("@era/satellite-kit", () => {
   return {
     IndustryModuleInactiveError,
     requireSatelliteModule: jest.fn(),
+    runWithSatelliteTenant: async (_ctx: unknown, fn: () => unknown) => fn(),
     readSatelliteStaffSession: jest.fn(async () => ({
       session: { sub: "u-1", login: "staff", role: "STAFF", organizationId: "org-1" },
       user: { organizationId: "org-1", active: true },
@@ -41,7 +43,8 @@ describe("Logistics POD / fuel negative paths (AC-LOG-POD)", () => {
 
   describe("POD capture", () => {
     it("rejects POD without recipient", async () => {
-      const { POST } = await import("../app/api/trips/[id]/pod/route");
+      const { register: __reg_POST_trips__id_pod } = await import("../nest/generated/trips__id_pod");
+      const POST = (req?: Request, _params?: unknown) => invokeRegistered(__reg_POST_trips__id_pod, req ?? new Request("http://localhost/api/trips/x/pod"));
       const res = await POST(
         new Request("http://localhost/api/trips/t1/pod", {
           method: "POST",
@@ -60,7 +63,8 @@ describe("Logistics POD / fuel negative paths (AC-LOG-POD)", () => {
         prisma: { trip: { findUnique: jest.Mock } };
       };
       prisma.trip.findUnique.mockResolvedValue(null);
-      const { POST } = await import("../app/api/trips/[id]/pod/route");
+      const { register: __reg_POST_trips__id_pod } = await import("../nest/generated/trips__id_pod");
+      const POST = (req?: Request, _params?: unknown) => invokeRegistered(__reg_POST_trips__id_pod, req ?? new Request("http://localhost/api/trips/x/pod"));
       const res = await POST(
         new Request("http://localhost/api/trips/missing/pod", {
           method: "POST",
@@ -77,7 +81,8 @@ describe("Logistics POD / fuel negative paths (AC-LOG-POD)", () => {
 
   describe("fuel report", () => {
     it("rejects non-positive liters", async () => {
-      const { POST } = await import("../app/api/trips/[id]/fuel-report/route");
+      const { register: __reg_POST_trips__id_fuel_report } = await import("../nest/generated/trips__id_fuel-report");
+      const POST = (req?: Request, _params?: unknown) => invokeRegistered(__reg_POST_trips__id_fuel_report, req ?? new Request("http://localhost/api/trips/x/fuel-report"));
       const res = await POST(
         new Request("http://localhost/api/trips/t1/fuel-report", {
           method: "POST",
@@ -96,7 +101,8 @@ describe("Logistics POD / fuel negative paths (AC-LOG-POD)", () => {
         prisma: { trip: { findUnique: jest.Mock } };
       };
       prisma.trip.findUnique.mockResolvedValue(null);
-      const { POST } = await import("../app/api/trips/[id]/fuel-report/route");
+      const { register: __reg_POST_trips__id_fuel_report } = await import("../nest/generated/trips__id_fuel-report");
+      const POST = (req?: Request, _params?: unknown) => invokeRegistered(__reg_POST_trips__id_fuel_report, req ?? new Request("http://localhost/api/trips/x/fuel-report"));
       const res = await POST(
         new Request("http://localhost/api/trips/missing/fuel-report", {
           method: "POST",

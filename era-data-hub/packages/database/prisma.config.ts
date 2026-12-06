@@ -13,6 +13,6 @@ export default defineConfig({
   datasource: {
     url:
       process.env.DATABASE_URL ??
-      "postgresql://era:era_dev_password@127.0.0.1:5432/era_data_hub?schema=public",
+      "postgresql://era:CHANGE_ME_generate_password_16@127.0.0.1:5432/era_data_hub?schema=public",
   },
 });

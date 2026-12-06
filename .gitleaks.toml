@@ -1,0 +1,49 @@
+# ERA gitleaks config.
+#
+# Exact known secret values (default management password, staff PINs, lab demo
+# creds, env-example fingerprints, compose defaults, etc.) are caught by
+# scripts/check-no-known-secrets.mjs (fingerprints / local known-values), NOT by
+# gitleaks. Do not put secret values in this file — rules are class patterns only.
+
+title = "ERA ecosystem"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Build artifacts, locks, generated code, i18n catalogs, VOEN/tax fixtures"
+paths = [
+  '''(?i)node_modules''',
+  '''(?i)npm-cache''',
+  '''(?i)package-lock\.json$''',
+  '''(?i)\.next(/|$)''',
+  '''(?i)(^|/)dist(/|$)''',
+  '''(?i)(^|/)build(/|$)''',
+  '''(?i)coverage(/|$)''',
+  '''(?i)playwright-report(/|$)''',
+  '''(?i)test-results(/|$)''',
+  '''(?i)(^|/)generated(/|$)''',
+  '''(?i)i18n-default-catalog-data\.json$''',
+  '''(?i)/messages/(az|en|ru)\.json$''',
+  '''(?i)data/government-procurement/.*voen.*\.json$''',
+  '''(?i)data/legal-entities/''',
+  '''(?i)\.gitleaks\.toml$''',
+]
+
+[[rules]]
+id = "era-hardcoded-credential-literal"
+description = "Hardcoded credential literal assigned to a secret-like key name"
+regex = '''(?i)(?:^|[^\w])(?:[A-Za-z0-9_]*_)?(?:pass(?:word|wd)?|pwd|passphrase|pin|secret|api[_-]?key|private[_-]?key|token)(?:_[A-Za-z0-9]+)?\s*[:=]\s*['"](?!(?:CHANGE_ME|<|\$\{|your-|replace|example|xxx|ci-only-|process\.env|secrets\.))[^'"]{4,}['"]'''
+keywords = ["password", "passwd", "pwd", "passphrase", "pin", "secret", "token", "api_key", "apikey", "private_key"]
+
+[[rules]]
+id = "era-private-key-pem"
+description = "PEM private key header in tracked content"
+regex = '''-----BEGIN [A-Z ]*PRIVATE KEY-----'''
+keywords = ["PRIVATE KEY"]
+
+[[rules]]
+id = "era-credentials-in-url"
+description = "Credentials embedded in a connection URL"
+regex = '''(?i)(?:postgres(?:ql)?|mysql|redis|amqp|mongodb)://[^/@\s:]+:(?!(?:CHANGE_ME|<|\$\{|your-|example|xxx|build|erafinance|password|pass)[@\s])[^@\s$\{\\<]{3,}@'''
+keywords = ["postgres://", "postgresql://", "mysql://", "redis://", "amqp://", "mongodb://"]

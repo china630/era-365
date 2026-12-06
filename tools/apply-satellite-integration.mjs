@@ -338,10 +338,10 @@ export default function Page() {
   const envPath = path.join(base, ".env.example");
   let env = fs.existsSync(envPath) ? fs.readFileSync(envPath, "utf8") : "";
   for (const line of [
-    "AUTH_JWT_SECRET=change-me-min-16-chars",
-    "ERA_SSO_SHARED_SECRET=dev-sso-shared-secret",
+    "AUTH_JWT_SECRET=CHANGE_ME_generate_with_openssl_rand_hex_32",
+    "ERA_SSO_SHARED_SECRET=CHANGE_ME_generate_with_openssl_rand_hex_32",
     "ORCHESTRATOR_URL=http://127.0.0.1:4000",
-    "SATELLITE_EVENT_SERVICE_TOKEN=dev-satellite-event-token",
+    "SATELLITE_EVENT_SERVICE_TOKEN=CHANGE_ME_generate_with_openssl_rand_hex_32",
     // Leave unset — Sync/bind supplies org. Never invent demo-org.
     "# ERA_SATELLITE_ORGANIZATION_ID=",
   ]) {

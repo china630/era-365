@@ -64,6 +64,23 @@ import {
 } from "../../../../lib/workforce-satellites";
 import { WorkforceConfirmDialog } from "../../../../components/workspace/workforce-confirm-dialog";
 
+/** Cryptographically random 6-digit PIN (browser). Avoids sequential/repeated digits. */
+function generateBrowserStaffPin(length = 6): string {
+  const weak = /(?:0123|1234|2345|3456|4567|5678|6789|9876|8765|7654|6543|5432|4321|3210)/;
+  for (let attempt = 0; attempt < 32; attempt++) {
+    const bytes = new Uint32Array(length);
+    crypto.getRandomValues(bytes);
+    let out = "";
+    for (let i = 0; i < length; i++) out += String(bytes[i]! % 10);
+    if (/^(.)\1+$/.test(out)) continue;
+    if (weak.test(out)) continue;
+    return out;
+  }
+  const fallback = new Uint32Array(length);
+  crypto.getRandomValues(fallback);
+  return Array.from(fallback, (n) => String(n % 10)).join("");
+}
+
 type OrgUnitOpt = { id: string; name: string; status: string };
 type PositionOpt = {
   id: string;
@@ -2375,8 +2392,6 @@ export default function WorkforceEmploymentsPage() {
                     setHirePin("");
                     setHireLogin("");
                     setHireLoginDirty(false);
-                  } else {
-                    setHirePin((prev) => prev || "0000");
                   }
                 }}
               />
@@ -2399,13 +2414,25 @@ export default function WorkforceEmploymentsPage() {
                   </label>
                   <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
                     {t("fieldStaffPin")}
-                    <input
-                      className={`${FIELD_INPUT_CLASS} font-mono`}
-                      value={hirePin}
-                      onChange={(e) => setHirePin(e.target.value)}
-                      required={satelliteKeys.length > 0}
-                      aria-required={satelliteKeys.length > 0}
-                    />
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <input
+                        className={`${FIELD_INPUT_CLASS} font-mono`}
+                        value={hirePin}
+                        onChange={(e) => setHirePin(e.target.value)}
+                        placeholder={t("staffPinPlaceholder")}
+                        required={satelliteKeys.length > 0}
+                        aria-required={satelliteKeys.length > 0}
+                        autoComplete="new-password"
+                      />
+                      <button
+                        type="button"
+                        className={SECONDARY_BUTTON_CLASS}
+                        onClick={() => setHirePin(generateBrowserStaffPin(6))}
+                      >
+                        {t("staffPinGenerate")}
+                      </button>
+                    </div>
+                    <p className="mt-1 text-[12px] text-[#7F8C8D]">{t("staffPinHint")}</p>
                   </label>
                 </div>
                 <div>
@@ -3050,8 +3077,6 @@ export default function WorkforceEmploymentsPage() {
                   if (!e.target.checked) {
                     setCardSatelliteKeys([]);
                     setCardPin("");
-                  } else if ((actionEmp?.roleBindings?.length ?? 0) === 0) {
-                    setCardPin((prev) => prev || "0000");
                   }
                 }}
               />
@@ -3073,16 +3098,27 @@ export default function WorkforceEmploymentsPage() {
                   </label>
                   <label className="block min-w-0 text-[13px] font-medium text-[#34495E]">
                     {t("fieldStaffPin")}
-                    <input
-                      className={`${FIELD_INPUT_CLASS} font-mono`}
-                      value={cardPin}
-                      onChange={(e) => setCardPin(e.target.value)}
-                      placeholder={
-                        (actionEmp?.roleBindings?.length ?? 0) > 0
-                          ? t("pinKeepHint")
-                          : "0000"
-                      }
-                    />
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <input
+                        className={`${FIELD_INPUT_CLASS} font-mono`}
+                        value={cardPin}
+                        onChange={(e) => setCardPin(e.target.value)}
+                        placeholder={
+                          (actionEmp?.roleBindings?.length ?? 0) > 0
+                            ? t("pinKeepHint")
+                            : t("staffPinPlaceholder")
+                        }
+                        autoComplete="new-password"
+                      />
+                      <button
+                        type="button"
+                        className={SECONDARY_BUTTON_CLASS}
+                        onClick={() => setCardPin(generateBrowserStaffPin(6))}
+                      >
+                        {t("staffPinGenerate")}
+                      </button>
+                    </div>
+                    <p className="mt-1 text-[12px] text-[#7F8C8D]">{t("staffPinHint")}</p>
                   </label>
                 </div>
                 <div>
@@ -3666,19 +3702,35 @@ export default function WorkforceEmploymentsPage() {
               <span className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-[#7F8C8D]">
                 {t("fieldStaffPin")}
               </span>
-              <input
-                className="block w-full max-w-[10rem] rounded-lg border border-[#D5DADF] px-2 py-1.5 font-mono text-[14px]"
-                value={loginEditPin}
-                onChange={(e) => setLoginEditPin(e.target.value)}
-                required={
-                  loginEditSatelliteKeys.length > 0 &&
-                  (loginEmp.roleBindings?.length ?? 0) === 0
-                }
-                disabled={loginEditSatelliteKeys.length === 0}
-                readOnly={loginEditSatelliteKeys.length === 0}
-              />
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  className="block w-full max-w-[10rem] rounded-lg border border-[#D5DADF] px-2 py-1.5 font-mono text-[14px]"
+                  value={loginEditPin}
+                  onChange={(e) => setLoginEditPin(e.target.value)}
+                  placeholder={
+                    (loginEmp.roleBindings?.length ?? 0) > 0
+                      ? t("pinKeepHint")
+                      : t("staffPinPlaceholder")
+                  }
+                  required={
+                    loginEditSatelliteKeys.length > 0 &&
+                    (loginEmp.roleBindings?.length ?? 0) === 0
+                  }
+                  disabled={loginEditSatelliteKeys.length === 0}
+                  readOnly={loginEditSatelliteKeys.length === 0}
+                  autoComplete="new-password"
+                />
+                <button
+                  type="button"
+                  className={SECONDARY_BUTTON_CLASS}
+                  disabled={loginEditSatelliteKeys.length === 0}
+                  onClick={() => setLoginEditPin(generateBrowserStaffPin(6))}
+                >
+                  {t("staffPinGenerate")}
+                </button>
+              </div>
               {loginEditSatelliteKeys.length > 0 ? (
-                <p className="mt-1 text-[12px] text-[#7F8C8D]">{t("pinKeepHint")}</p>
+                <p className="mt-1 text-[12px] text-[#7F8C8D]">{t("staffPinHint")}</p>
               ) : null}
             </label>
             {workspaceOrgNo ? (

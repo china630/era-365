@@ -7,7 +7,7 @@
  *   node tools/card-acquiring-stub.mjs reverse --ref auth-001
  */
 const BASE = (process.env.ERA_BANK_CORE_URL ?? "http://127.0.0.1:4300").replace(/\/$/, "");
-const SERVICE_TOKEN = process.env.BANK_CORE_SERVICE_TOKEN ?? "dev-bank-core-service-token";
+const SERVICE_TOKEN = process.env.BANK_CORE_SERVICE_TOKEN ?? "CHANGE_ME_generate_with_openssl_rand_hex_32";
 
 function parseArgs(argv) {
   const out = { _: [] };

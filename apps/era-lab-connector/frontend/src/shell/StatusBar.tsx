@@ -16,6 +16,8 @@ type Props = {
   sessionLeft?: string;
   version: string;
   updateDot?: boolean;
+  sendPolicyBand?: 'manual' | 'auto' | 'mixed' | 'unknown';
+  sendPolicyTooltip?: string;
   onClickZone: (z: string) => void;
 };
 
@@ -69,6 +71,8 @@ export function StatusBar({
   sessionLeft,
   version,
   updateDot,
+  sendPolicyBand = 'unknown',
+  sendPolicyTooltip,
   onClickZone,
 }: Props) {
   const receiveLabel =
@@ -119,6 +123,19 @@ export function StatusBar({
             ))}
           </span>
         ) : null}
+      </button>
+      <button
+        type="button"
+        className="shell-statusbar__zone"
+        title={
+          sendPolicyTooltip ||
+          (sendPolicyBand === 'unknown'
+            ? tr('sendPolicy.unknownDetail' as MsgKey)
+            : tr(`sendPolicy.${sendPolicyBand}` as MsgKey))
+        }
+        onClick={() => onClickZone('sendPolicy')}
+      >
+        {tr('sendPolicy.bar' as MsgKey)}: {tr(`sendPolicy.${sendPolicyBand}` as MsgKey)}
       </button>
       <button
         type="button"

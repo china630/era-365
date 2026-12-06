@@ -1,3 +1,4 @@
+import { generateStaffPin } from "@era/satellite-kit";
 import { SATELLITE_STAFF_PROVISIONED, WORKFORCE_EMPLOYMENT_HIRED } from "@era/contracts";
 import { WorkforceProvisionService } from "./workforce-provision.service";
 
@@ -5,6 +6,8 @@ const PERSON = "11111111-1111-4111-8111-111111111111";
 const UNIT = "22222222-2222-4222-8222-222222222222";
 const POSITION = "33333333-3333-4333-8333-333333333333";
 const ORG = "44444444-4444-4444-8444-444444444444";
+/** Per-run PIN — not a product default. */
+const HIRE_PIN = generateStaffPin(4);
 
 describe("WorkforceProvisionService.hire seats", () => {
   const prisma = {
@@ -122,7 +125,7 @@ describe("WorkforceProvisionService.hire seats", () => {
       orgUnitId: UNIT,
       positionId: POSITION,
       satelliteKeys: ["industry_hotel_pms"],
-      pin: "4821",
+      pin: HIRE_PIN,
     });
 
     expect(seats.assertSeatAvailable).not.toHaveBeenCalled();
@@ -145,7 +148,7 @@ describe("WorkforceProvisionService.hire seats", () => {
       orgUnitId: UNIT,
       positionId: POSITION,
       satelliteKeys: ["industry_clinic"],
-      pin: "4821",
+      pin: HIRE_PIN,
     });
 
     expect(seats.assertSeatAvailable).toHaveBeenCalled();

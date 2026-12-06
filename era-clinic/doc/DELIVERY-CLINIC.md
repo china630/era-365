@@ -232,7 +232,7 @@ Docs only (2026-08-21): [clinic-procedure-consumable-ttk.md](../../docs/adr/clin
 
 ### CLI-WF-PWD-01 local password
 
-- [x] Profile → `/account/password`; first workforce PIN `0000`; `PATCH /api/auth/password`; SSO accounts 403
+- [x] Profile → `/account/password`; first workforce PIN = the staff PIN set by the administrator (use Generate PIN); `PATCH /api/auth/password`; SSO accounts 403
 
 ### MED-P1-06…11 foundations (2026-11-25) — SCREEN
 

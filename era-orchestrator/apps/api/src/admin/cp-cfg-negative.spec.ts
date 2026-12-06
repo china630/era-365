@@ -138,7 +138,7 @@ describe("Platform CFG negative paths (AC-CP-CFG)", () => {
     };
     const config = {
       get: (key: string) => {
-        if (key === "ERA_SSO_SHARED_SECRET") return "change-me-sso-hmac-secret";
+        if (key === "ERA_SSO_SHARED_SECRET") return "CHANGE_ME_generate_with_openssl_rand_hex_32";
         if (key === "SATELLITE_EVENT_SERVICE_TOKEN") {
           return "change-me-satellite-event-token_!@";
         }
@@ -248,9 +248,9 @@ describe("Platform CFG negative paths (AC-CP-CFG)", () => {
     };
     const config = {
       get: (key: string) => {
-        if (key === "ERA_SSO_SHARED_SECRET") return "change-me-sso-hmac-secret";
+        if (key === "ERA_SSO_SHARED_SECRET") return "CHANGE_ME_generate_with_openssl_rand_hex_32";
         if (key === "SATELLITE_EVENT_SERVICE_TOKEN") {
-          return "dev-satellite-event-token";
+          return "CHANGE_ME_generate_with_openssl_rand_hex_32";
         }
         if (key === "ERA_ORCHESTRATOR_INTERNAL_URL") return "http://orchestrator:4000";
         return undefined;

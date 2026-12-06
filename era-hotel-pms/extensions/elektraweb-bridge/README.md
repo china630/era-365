@@ -47,7 +47,7 @@ Write must **not** run on FO: extras need the three-copy SPA ticket on the sanat
    POS_BRIDGE_SECRET=<same as clinic>
    ```
 2. Chrome → `chrome://extensions` → Developer mode → **Load unpacked** → this folder. On update to **0.3.13+**: **Reload** the card (on-page floating lamp is removed — use toolbar popup).
-3. Extension **Settings** → URL + **ERA organization ID (hotel UUID)** + ERA reception login (`emp-…` / `0000` after Workforce grant, or seed `reception` / `reception123`) → **Log in & save**.
+3. Extension **Settings** → URL + **ERA organization ID (hotel UUID)** + ERA reception login (`emp-…` / the staff PIN set by the administrator after Workforce grant, or hotel seed demo users from local seed docs) → **Log in & save**.
 4. Pick **This desk**. Hotel FO: open Elektraweb grids (reservations / in-house / checkout / guests / folio). Sanatorium: keep SPA open (guest folio and Tibbi Ambulator).
 5. Toolbar icon → popup → **Capture & sync** ON. Lamp should turn **green**. Sanatorium: **Write** ON and keep SPA open so `LoginToken` exists.
 

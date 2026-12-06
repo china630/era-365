@@ -274,6 +274,52 @@ run(
   root,
 );
 
+run("known-secrets scan", "node", ["scripts/check-no-known-secrets.mjs"], root);
+const knownValuesPath = path.join(root, "tmp", "secrets-scrub", "known-values.json");
+if (fs.existsSync(knownValuesPath)) {
+  run(
+    "known-secrets exact (local)",
+    "node",
+    ["scripts/check-no-known-secrets.mjs", "--local"],
+    root,
+  );
+}
+
+{
+  const gl = spawnSync("gitleaks", ["version"], {
+    cwd: root,
+    encoding: "utf8",
+    shell: true,
+  });
+  const gitleaksOk = (gl.status ?? 1) === 0;
+  if (!gitleaksOk) {
+    const requireGl = process.env.ERA_REQUIRE_GITLEAKS === "1";
+    const msg =
+      "gitleaks not found in PATH — skipping (install optional; set ERA_REQUIRE_GITLEAKS=1 to fail)";
+    if (requireGl) {
+      console.error(`\nFAIL: gitleaks required but missing — ${msg}`);
+      process.exit(1);
+    }
+    console.warn(`\nWARN: ${msg}`);
+  } else {
+    run(
+      "gitleaks detect",
+      "gitleaks",
+      [
+        "detect",
+        "--no-git",
+        "--config",
+        ".gitleaks.toml",
+        "--redact",
+        "--no-banner",
+        "--source",
+        ".",
+      ],
+      root,
+    );
+  }
+}
+
 run(
   "quality-gates",
   "npm",

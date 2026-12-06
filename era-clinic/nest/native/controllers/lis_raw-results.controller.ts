@@ -26,6 +26,7 @@ const patchSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("resolveConflict"),
     choice: z.enum(["keep_existing", "take_raw"]),
+    reason: z.string().trim().min(3).max(500).optional(),
   }),
   z.object({
     action: z.literal("close"),
@@ -119,7 +120,20 @@ export class LisRawResultsController {
         return { ok: true };
       }
       if (parsed.data.action === "resolveConflict") {
-        await resolveConflict(id, session.organizationId, parsed.data.choice, session.userId ?? null);
+        try {
+          await resolveConflict(
+            id,
+            session.organizationId,
+            parsed.data.choice,
+            session.userId ?? null,
+            parsed.data.reason ?? null,
+          );
+        } catch (err) {
+          if (err instanceof Error && err.message.includes("reason required")) {
+            throw new HttpException({ error: err.message }, 400);
+          }
+          throw err;
+        }
         return { ok: true };
       }
       if (parsed.data.action === "restore") {

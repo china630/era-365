@@ -6,8 +6,8 @@ Wipe + Nafta FO lab profile. Requires a real `ERA_SATELLITE_ORGANIZATION_ID` (ne
 
 ```powershell
 cd era-hotel-pms
-# Password: see tmp/era-local-credentials.md (often change-me-strong-password, not era_dev_password)
-$env:DATABASE_URL="postgresql://era:change-me-strong-password@localhost:5432/era_hotel_pms?schema=public"
+# Password: see tmp/era-local-credentials.md (often CHANGE_ME_generate_password_16, not CHANGE_ME_generate_password_16)
+$env:DATABASE_URL="postgresql://era:CHANGE_ME_generate_password_16@localhost:5432/era_hotel_pms?schema=public"
 $env:ERA_SATELLITE_ORGANIZATION_ID="<bound-org-uuid>"
 npm run db:seed:demo
 ```
@@ -15,7 +15,7 @@ npm run db:seed:demo
 Docker (lab only — not droplet entrypoint):
 
 ```powershell
-docker exec -e DATABASE_URL="postgresql://era:era_dev_password@postgres:5432/era_hotel_pms?schema=public" -e ERA_SATELLITE_ORGANIZATION_ID="<bound-org-uuid>" era-hotel-pms npm run db:seed:demo
+docker exec -e DATABASE_URL="postgresql://era:CHANGE_ME_generate_password_16@postgres:5432/era_hotel_pms?schema=public" -e ERA_SATELLITE_ORGANIZATION_ID="<bound-org-uuid>" era-hotel-pms npm run db:seed:demo
 ```
 
 ## Stay time policy
@@ -54,7 +54,7 @@ Notes in DB: `203 chain N/6`, `403 chain N/5`, `105 share A/B/C`.
 Optional denser dataset for UAT volume (wipes guests/reservations/folios first). Uses the same 14:00/12:00 Baku policy and **skips** placements that would double-book a room.
 
 ```powershell
-docker exec -e DATABASE_URL="postgresql://era:era_dev_password@postgres:5432/era_hotel_pms?schema=public" era-hotel-pms node prisma/load-nafta-transactions.cjs
+docker exec -e DATABASE_URL="postgresql://era:CHANGE_ME_generate_password_16@postgres:5432/era_hotel_pms?schema=public" era-hotel-pms node prisma/load-nafta-transactions.cjs
 ```
 
 For clean arrow/turnover demos prefer `npm run db:seed:demo` (FO demo chains). Use the volume loader only when you need headcount, not when validating room-plan shapes.

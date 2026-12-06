@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ConnectorService } from '../../bindings/era/lab-connector/internal/app';
 import type { MsgKey } from '../i18n';
+import { DialogFrame } from '../dialogs/DialogFrame';
 import { humanDeviceLabel } from '../lib/deviceLabels';
 import { formatUnmatchedReason } from '../lib/unmatchedReason';
 import { useAction } from '../lib/useAction';
@@ -9,6 +10,7 @@ import type { CsvTable } from '../lib/exportVisibleCsv';
 import { Button } from '../ui/Button';
 import { Checkbox } from '../ui/Checkbox';
 import { patientidPreview } from '../lib/patientIdPreview';
+import { UnmatchedActionsCell } from './UnmatchedActionsCell';
 
 function unmatchedDeviceLabel(raw: string | undefined | null, tr: (k: MsgKey) => string): string {
   const s = String(raw || '').trim();
@@ -119,7 +121,7 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
               <th>{tr('col_id')}</th>
               <th>{tr('col_tests')}</th>
               <th>{tr('reviewed')}</th>
-              <th>{tr('col_actions')}</th>
+              <th className="unmatched-actions-col">{tr('col_actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -162,32 +164,24 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
                     }}
                   />
                 </td>
-                <td className="row">
-                  {!u.patientRaw || u.reason === 'no_id' || u.reason === 'bad_id' || u.reason === 'bad_format' ? (
-                    <Button size="sm" disabled={!!u.deliveredEra} title={u.deliveredEra ? tr('unmatched.deliveredHint') : undefined} onClick={() => showAssign(u)}>
-                      {tr('btn.enterId')}
-                    </Button>
-                  ) : (
-                    <Button size="sm" disabled={!!u.deliveredEra} onClick={() => showAssign(u)}>{tr('btn.rebind')}</Button>
-                  )}
-                  {(u.pidCurrent || u.patientRaw) && !u.deliveredEra ? (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      disabled={busy}
-                      onClick={() => void run(async () => {
-                        const res = await ConnectorService.Unbind(u.itemId || u.packetId);
-                        if (!res?.ok) throw new Error(res?.message || res?.code || tr('toast.error'));
-                        await onRefresh();
-                      }, { success: tr('toast.recalled') })}
-                    >
-                      {tr('act.recall')}
-                    </Button>
-                  ) : null}
-                  <Button size="sm" variant="danger" onClick={() => { setCloseModal(u); setCloseReason('wrong_sample'); setCloseComment(''); }}>{tr('btn.close')}</Button>
-                  {u.patientRaw && onLinkOrder ? (
-                    <Button size="sm" variant="ghost" onClick={() => onLinkOrder(u.patientRaw, u.packetId)}>{tr('linkToOrder')}</Button>
-                  ) : null}
+                <td className="unmatched-actions-col">
+                  <UnmatchedActionsCell
+                    u={u}
+                    tr={tr}
+                    busy={busy}
+                    onAssign={() => showAssign(u)}
+                    onRecall={() => void run(async () => {
+                      const res = await ConnectorService.Unbind(u.itemId || u.packetId);
+                      if (!res?.ok) throw new Error(res?.message || res?.code || tr('toast.error'));
+                      await onRefresh();
+                    }, { success: tr('toast.recalled') })}
+                    onClose={() => { setCloseModal(u); setCloseReason('wrong_sample'); setCloseComment(''); }}
+                    onLinkOrder={
+                      onLinkOrder && u.patientRaw
+                        ? () => onLinkOrder(u.patientRaw, u.packetId)
+                        : undefined
+                    }
+                  />
                 </td>
               </tr>
             ))}
@@ -249,67 +243,74 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
       )}
 
       {assignModal ? (
-        <div className="modal-backdrop" onClick={() => setAssignModal(null)}>
-          <div className="modal confirm" onClick={(e) => e.stopPropagation()}>
-            <h3>{tr('unmatched.assignTitle')}</h3>
-            <label>
-              {tr('unmatched.idPh')}
-              <input value={assignPid} onChange={(e) => setAssignPid(e.target.value)} />
-            </label>
-            {pidPreview ? <p className="muted">{tr('idDisplay')}: {pidPreview.display} · {tr('idCanon')}: {pidPreview.canon}</p> : null}
-            <div className="row">
-              <Button onClick={() => setAssignModal(null)}>{tr('cancel')}</Button>
-              <Button
-                variant="primary"
-                disabled={!pidPreview?.ok || busy}
-                onClick={() => void run(async () => {
-                  const res = await ConnectorService.AssignID(assignModal.itemId, assignPid);
-                  if (!res?.ok) throw new Error(res?.message || res?.code || tr('toast.error'));
-                  if (res.code === 'sent') toast.success(tr('toast.sent'));
-                  else if (res.code === 'stored') toast.success(tr('toast.stored'));
-                  setAssignModal(null);
-                  await onRefresh();
-                }, { success: tr('toast.sent') })}
-              >
-                {tr('unmatched.continue')}
-              </Button>
-            </div>
-          </div>
-        </div>
+        <DialogFrame
+          tr={tr}
+          variant="compact"
+          title={tr('unmatched.assignTitle')}
+          open
+          onCancel={() => setAssignModal(null)}
+          onOk={() => void run(async () => {
+            const res = await ConnectorService.AssignID(assignModal.itemId, assignPid);
+            if (!res?.ok) throw new Error(res?.message || res?.code || tr('toast.error'));
+            if (res.code === 'sent') toast.success(tr('toast.sent'));
+            else if (res.code === 'stored') toast.success(tr('toast.stored'));
+            setAssignModal(null);
+            await onRefresh();
+          }, { success: tr('toast.sent') })}
+          okDisabled={!pidPreview?.ok || busy}
+          okLabel={tr('unmatched.continue')}
+        >
+          <label>
+            {tr('unmatched.idPh')}
+            <input value={assignPid} onChange={(e) => setAssignPid(e.target.value)} autoFocus />
+          </label>
+          {pidPreview ? (
+            <p className="muted">
+              {tr('idDisplay')}: {pidPreview.display} · {tr('idCanon')}: {pidPreview.canon}
+            </p>
+          ) : null}
+        </DialogFrame>
       ) : null}
 
       {closeModal ? (
-        <div className="modal-backdrop" onClick={() => setCloseModal(null)}>
-          <div className="modal confirm" onClick={(e) => e.stopPropagation()}>
-            <h3>{tr('unmatched.closeTitle')}</h3>
-            <select value={closeReason} onChange={(e) => setCloseReason(e.target.value as (typeof CLOSE_REASONS)[number])}>
+        <DialogFrame
+          tr={tr}
+          variant="compact"
+          title={tr('unmatched.closeTitle')}
+          open
+          onCancel={() => setCloseModal(null)}
+          onOk={() => void run(async () => {
+            const id = closeModal.itemId || closeModal.packetId;
+            const res = await ConnectorService.CloseUnmatched(id, closeReason, closeComment);
+            if (!res?.ok) throw new Error(res?.message || res?.code || tr('toast.error'));
+            setCloseModal(null);
+            await onRefresh();
+          }, { success: tr('toast.closed') })}
+          okDisabled={busy || closeOtherNeedsComment}
+          okLabel={tr('btn.close')}
+        >
+          <label>
+            {tr('unmatched.reasonLabel' as MsgKey)}
+            <select
+              value={closeReason}
+              onChange={(e) => setCloseReason(e.target.value as (typeof CLOSE_REASONS)[number])}
+            >
               {CLOSE_REASONS.map((r) => {
                 const k = (r === 'wrong_sample' ? 'closeReason.wrongSample' : `closeReason.${r}`) as MsgKey;
-                return <option key={r} value={r}>{tr(k)}</option>;
+                return (
+                  <option key={r} value={r}>
+                    {tr(k)}
+                  </option>
+                );
               })}
             </select>
+          </label>
+          <label>
+            {tr('unmatched.commentLabel' as MsgKey)}
             <textarea value={closeComment} onChange={(e) => setCloseComment(e.target.value)} rows={3} />
-            {closeOtherNeedsComment ? (
-              <p className="muted">{tr('closeReason.otherRequired')}</p>
-            ) : null}
-            <div className="row">
-              <Button onClick={() => setCloseModal(null)}>{tr('cancel')}</Button>
-              <Button
-                variant="primary"
-                disabled={busy || closeOtherNeedsComment}
-                onClick={() => void run(async () => {
-                  const id = closeModal.itemId || closeModal.packetId;
-                  const res = await ConnectorService.CloseUnmatched(id, closeReason, closeComment);
-                  if (!res?.ok) throw new Error(res?.message || res?.code || tr('toast.error'));
-                  setCloseModal(null);
-                  await onRefresh();
-                }, { success: tr('toast.closed') })}
-              >
-                {tr('btn.close')}
-              </Button>
-            </div>
-          </div>
-        </div>
+          </label>
+          {closeOtherNeedsComment ? <p className="muted">{tr('closeReason.otherRequired')}</p> : null}
+        </DialogFrame>
       ) : null}
     </section>
   );

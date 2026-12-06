@@ -1,14 +1,18 @@
+import { generateStaffPin } from "@era/satellite-kit";
 import {
   defaultSatelliteStaffLogin,
   normalizeSatelliteStaffLogin,
   resolveSatelliteStaffLogin,
-  resolveSatelliteStaffPin,
-  requireSatelliteStaffPin,
+  normalizeNewSatelliteStaffPin,
+  requireSatelliteStaffPinHash,
+  verifyStoredStaffPin,
   assertSatelliteLoginAvailable,
 } from "./workforce-staff-login";
 
 describe("workforce-staff-login", () => {
   const empId = "08e0a901-1234-4678-9abc-def012345678";
+  /** Per-run PIN — not a product default. */
+  const LEGACY_PLAIN_PIN = generateStaffPin(6);
 
   it("defaultSatelliteStaffLogin uses employment id hex prefix", () => {
     expect(defaultSatelliteStaffLogin(empId)).toBe("emp-08e0a901");
@@ -30,19 +34,39 @@ describe("workforce-staff-login", () => {
     );
   });
 
-  it("resolveSatelliteStaffPin returns null without inventing 0000", () => {
-    expect(resolveSatelliteStaffPin(null, undefined)).toBeNull();
-    expect(resolveSatelliteStaffPin("1234", undefined)).toBe("1234");
-    expect(resolveSatelliteStaffPin("1234", "9999")).toBe("9999");
-  });
-
-  it("requireSatelliteStaffPin throws PIN_REQUIRED when empty", () => {
-    expect(() => requireSatelliteStaffPin(null, undefined)).toThrow(
+  it("normalizeNewSatelliteStaffPin rejects weak PIN and invents nothing", () => {
+    expect(normalizeNewSatelliteStaffPin(undefined)).toBeUndefined();
+    // secrets-scan:allow weak-PIN policy vector (blocklist probe, not a credential)
+    expect(() => normalizeNewSatelliteStaffPin("0000")).toThrow(
       expect.objectContaining({
-        response: expect.objectContaining({ code: "PIN_REQUIRED" }),
+        response: expect.objectContaining({ code: "PIN_WEAK" }),
       }),
     );
-    expect(requireSatelliteStaffPin("1234", undefined)).toBe("1234");
+  });
+
+  it("requireSatelliteStaffPinHash throws PIN_REQUIRED when empty", async () => {
+    await expect(requireSatelliteStaffPinHash({})).rejects.toMatchObject({
+      response: expect.objectContaining({ code: "PIN_REQUIRED" }),
+    });
+  });
+
+  it("requireSatelliteStaffPinHash reuses stored hash", async () => {
+    const salt = "a".repeat(32);
+    const hash = "b".repeat(128);
+    // secrets-scan:allow synthetic scrypt-shaped hash vector (not a real secret)
+    const pinHash = `${salt}:${hash}`;
+    await expect(
+      requireSatelliteStaffPinHash({ satelliteStaffPinHash: pinHash }),
+    ).resolves.toBe(pinHash);
+  });
+
+  it("verifyStoredStaffPin accepts legacy plaintext with TODO(contract) path", async () => {
+    await expect(
+      verifyStoredStaffPin(LEGACY_PLAIN_PIN, { satelliteStaffPin: LEGACY_PLAIN_PIN }),
+    ).resolves.toBe(true);
+    await expect(
+      verifyStoredStaffPin("wrong", { satelliteStaffPin: LEGACY_PLAIN_PIN }),
+    ).resolves.toBe(false);
   });
 
   describe("assertSatelliteLoginAvailable", () => {

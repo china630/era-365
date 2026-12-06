@@ -6,7 +6,7 @@ import {
   SATELLITE_KEY_RETAIL,
   WORKFORCE_OPERATIONAL_SATELLITE_KEYS,
   operationalRolesForSatellite,
-} from "@era/contracts";
+} from "@era/contracts/workforce";
 
 export type WorkforceUiSatelliteKey = (typeof WORKFORCE_UI_SATELLITES)[number]["key"];
 

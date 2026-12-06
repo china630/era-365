@@ -5,12 +5,14 @@ globs: ["era-clinic/**"]
 
 # clinic
 
+- Read `docs/agent-cards/clinic.md` first; open the long module map only for the sections it lists.
 - Port: **3203** (`docs/ECOSYSTEM_URLS.md`).
 - Env names: `DATABASE_URL`, `CONTROL_PLANE_URL`, `CONTROL_PLANE_SERVICE_TOKEN`, `SATELLITE_EVENT_SERVICE_TOKEN`, `ERA_SSO_SHARED_SECRET`.
 - Before editing matched paths, read `docs/module-maps/clinic.md`.
 - i18n: az / ru / en. Auth: local staff + SSO owner where applicable.
 
 ## Never
+- Stay inside the paths in the card's `agent-scope` block; changes outside go in the PR description as a flagged exception.
 - Do not set ERA_SATELLITE_ORGANIZATION_ID=demo-org at import.
 - Do not duplicate FIN/passport when MDM-linked.
 - Do not run next build/dev for clinic on 16GB PC during QA; typecheck + qa:ui:list only.

@@ -24,13 +24,17 @@ type Props = {
   setMsg: (v: string) => void;
 };
 
-function formatAuditDetails(metaJson?: string): string {
+function formatAuditDetails(metaJson: string | undefined, tr: (k: MsgKey) => string): string {
   if (!metaJson?.trim()) return '—';
   try {
     const j = JSON.parse(metaJson) as Record<string, string>;
     const parts = Object.entries(j)
       .filter(([, v]) => v != null && String(v).trim())
-      .map(([k, v]) => `${k}=${v}`);
+      .map(([k, v]) => {
+        const mk = `audit.meta.${k}` as MsgKey;
+        const label = tr(mk);
+        return `${label !== mk ? label : k}=${v}`;
+      });
     return parts.length ? parts.join(' · ') : '—';
   } catch {
     return metaJson.length > 120 ? `${metaJson.slice(0, 117)}…` : metaJson;
@@ -151,7 +155,7 @@ export function AuditScreen({ tr, tz, fmtLocal, items, setItems, filter, setFilt
                   <td>{timeCell}</td>
                   <td>{a.actor || '—'}</td>
                   <td>{localizeAction(tr, a.action)}</td>
-                  <td className="muted">{formatAuditDetails(a.metaJson)}</td>
+                  <td className="muted">{formatAuditDetails(a.metaJson, tr)}</td>
                 </tr>
               );
             })

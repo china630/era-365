@@ -31,7 +31,7 @@ describe("satellite nest edge", () => {
   };
 
   before(() => {
-    process.env.AUTH_JWT_SECRET = "test-secret-at-least-16-chars";
+    process.env.AUTH_JWT_SECRET = "test-secret-at-least-16-chars"; // secrets-scan:allow test fixture AUTH_JWT_SECRET
   });
 
   afterEach(() => {

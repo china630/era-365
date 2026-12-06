@@ -63,8 +63,8 @@ export function resolveSatelliteEventServiceToken(): string {
 
 /**
  * Bearer for CP internal snapshot / platform S2S.
- * Prefer a non-folklore secret so `ORCHESTRATOR_INTERNAL_SERVICE_TOKEN=dev-control-plane-token`
- * (clinic compose default) cannot hide `SATELLITE_EVENT_SERVICE_TOKEN` from droplet `.env`.
+ * Prefer a non-folklore secret so a compose-default internal token
+ * cannot hide `SATELLITE_EVENT_SERVICE_TOKEN` from droplet `.env`.
  */
 export function resolveControlPlaneBearerToken(explicit?: string): string {
   return firstNonFolkloreToken([

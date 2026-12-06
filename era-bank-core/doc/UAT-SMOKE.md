@@ -23,7 +23,7 @@ curl -sf http://127.0.0.1:4300/api/health
 
 ## P0–P1 Kernel (curl)
 
-Set `TOKEN=dev-bank-core-service-token`, `BASE=http://127.0.0.1:4300/api/v1`.
+Set `TOKEN` from env (`BANK_CORE_SERVICE_TOKEN`), `BASE=http://127.0.0.1:4300/api/v1`.
 
 | Step | Command / check |
 |------|-----------------|
@@ -79,7 +79,7 @@ Set `BASE=http://127.0.0.1:4300/api/v1`, retail FIN `1234567`, corporate VOEN `1
 | Internal transfer | `POST $BASE/dbo/transfers/internal` 10000 minor between demo retail accounts |
 | Payment create/sign/submit | `POST $BASE/dbo/payments/orders` → sign → submit |
 | ASAN callback | `POST $BASE/dbo/auth/asan/callback` → `kycTrustTier=GOVERNMENT_VERIFIED` |
-| Open API | `POST $BASE/dbo/open/payments/orders` header `X-Api-Key: dbo-demo-api-key-change-in-prod` |
+| Open API | `POST $BASE/dbo/open/payments/orders` header `X-Api-Key: CHANGE_ME_generate_with_openssl_rand_hex_32` |
 | AML preflight | `POST $BASE/dbo/payments/orders/:id/preflight` |
 
 ## P6 Cards

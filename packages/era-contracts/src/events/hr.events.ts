@@ -15,7 +15,16 @@ export const staffProvisionedPayloadSchema = z.object({
     .string()
     .min(1)
     .describe("T3 ops cache stamp from MDM at provision time; not authoritative identity"),
+  /**
+   * @deprecated plaintext; accepted only for already-queued events.
+   * Prefer `pinHash` (scrypt `salt:hex` from satellite-kit).
+   */
   pin: z.string().optional(),
+  /** scrypt staff PIN hash (`saltHex:hashHex`). */
+  pinHash: z
+    .string()
+    .regex(/^[a-f0-9]{32}:[a-f0-9]{128}$/i)
+    .optional(),
   login: z.string().optional(),
   email: z.string().optional(),
   phone: z.string().optional(),

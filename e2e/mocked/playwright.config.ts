@@ -23,6 +23,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   workers: 1,
+  updateSnapshots: process.env.UPDATE_BASELINE === '1' ? 'all' : 'missing',
   expect: {
     toHaveScreenshot: {
       maxDiffPixelRatio: 0.01,
@@ -42,7 +43,7 @@ export default defineConfig({
         baseURL: LAB_URL,
         viewport: { width: 1440, height: 900 },
       },
-      snapshotPathTemplate: '{testDir}/../snapshots/lab-connector/{arg}{ext}',
+      snapshotPathTemplate: '{testDir}/../snapshots/lab-connector/{platform}/{arg}{ext}',
     },
     {
       name: 'lab-connector-1024',
@@ -52,6 +53,7 @@ export default defineConfig({
         baseURL: LAB_URL,
         viewport: { width: 1024, height: 600 },
       },
+      snapshotPathTemplate: '{testDir}/../snapshots/lab-connector/{platform}/{arg}{ext}',
     },
     {
       name: 'clinic',
@@ -61,7 +63,7 @@ export default defineConfig({
         baseURL: CLINIC_URL,
         viewport: { width: 1440, height: 900 },
       },
-      snapshotPathTemplate: '{testDir}/../snapshots/clinic/{arg}{ext}',
+      snapshotPathTemplate: '{testDir}/../snapshots/clinic/{platform}/{arg}{ext}',
     },
   ],
   // Start Vite unless the caller already serves the UI (clinic job sets SKIP).
