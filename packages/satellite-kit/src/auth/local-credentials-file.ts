@@ -1,6 +1,6 @@
-import { randomBytes } from "crypto";
-import fs from "fs";
-import path from "path";
+import { randomBytes } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 
 const REL = path.join("tmp", "era-local-credentials.md");
 

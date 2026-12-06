@@ -133,7 +133,9 @@ export function verifyHs256JwtPayload(
 
   const nodeEnv = (options.nodeEnv ?? "").toLowerCase();
   const isProduction = nodeEnv === "production";
-  const placeholder = INSECURE_JWT_PLACEHOLDERS.has(secret.toLowerCase());
+  const folded = secret.trim().toLowerCase().replace(/_/g, "-");
+  const placeholder =
+    INSECURE_JWT_PLACEHOLDERS.has(folded) || folded.startsWith("change-me");
 
   if (!signatureOk) {
     const maySkip =

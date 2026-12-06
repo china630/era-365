@@ -82,6 +82,8 @@ function scanGeneric(file, content, hits) {
     if (!SECRET_KEY_TOKEN.test(key)) continue;
     // skip obvious non-secret constant names
     if (/_PREFIX$|_TYPE$|_KIND$|_STATUS$|_ROLE$/i.test(key)) continue;
+    // namespaced permission / i18n ids such as "admin:staff_pin" are identifiers, not secrets
+    if (/^[a-z0-9_-]+(?::[a-z0-9_.*-]+)+$/.test(m[2])) continue;
     const { line, col } = lineCol(content, m.index);
     hits.push({
       file,

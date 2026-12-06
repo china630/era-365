@@ -36,7 +36,7 @@ import {
   normalizeName,
   normalizeVoen,
 } from "../security/pii-crypto.util";
-import { platformSuperAdminBootstrapPassword } from "../../../packages/database/prisma/lib/platform/upsert-platform-super-admins";
+import { platformSuperAdminBootstrapPassword } from "@era/satellite-kit";
 
 const Decimal = Prisma.Decimal;
 
