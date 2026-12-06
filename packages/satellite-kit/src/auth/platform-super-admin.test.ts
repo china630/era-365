@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -52,8 +53,9 @@ describe("platformSuperAdminBootstrapPassword", () => {
   });
 
   it("uses env when set (≥12 chars)", () => {
-    process.env.PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD = "local-test-pw-12";
-    assert.equal(platformSuperAdminBootstrapPassword(), "local-test-pw-12");
+    const pw = randomBytes(9).toString("hex");
+    process.env.PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD = pw;
+    assert.equal(platformSuperAdminBootstrapPassword(), pw);
   });
 
   it("rejects short env passwords", () => {
@@ -82,8 +84,9 @@ describe("platformSuperAdminBootstrapPassword", () => {
   });
 
   it("ecosystemDemoPassword falls back to bootstrap helper", () => {
-    process.env.PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD = "eco-fallback-pw1";
-    assert.equal(ecosystemDemoPassword(), "eco-fallback-pw1");
+    const pw = randomBytes(9).toString("hex");
+    process.env.PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD = pw;
+    assert.equal(ecosystemDemoPassword(), pw);
   });
 
   it("returns empty emails allowlist in production when unset", () => {

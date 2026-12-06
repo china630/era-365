@@ -93,6 +93,7 @@ data/legal-entities/.token-seeds-*.json
 
 # WebOnly clinic cutover dumps (patient PII — never commit; keep under D:\ERA-BACKUP)
 data/nafta-webonly-dumps/
+data/_park_lab_docs/
 
 
 # Kiosk APK binaries (served from data/tablet-apps on the droplet)

@@ -53,7 +53,7 @@
 
 | id | где брать |
 |---|---|
-| `mgmt-default` | the default management password: `packages/satellite-kit/src/platform-super-admin.ts:3` (экспорт дефолта) |
+| `mgmt-default` | default management credential exported from satellite-kit platform super admin module, source line 3 |
 | `staff-pin-default-4` | the default staff PIN: fallback в `era-clinic/src/lib/staff-provision.ts:210` (`p.pin ?? <literal>`) |
 | `staff-pin-default-6` | 6-значный fallback в `era-fnb-pos/src/lib/staff-provision.ts:79` |
 | `lab-demo-owner-password`, `lab-demo-cashier-pin`, `lab-demo-waiter-pin` | `packages/era-contracts/src/lab-demo.ts:10-13` |

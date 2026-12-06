@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomInt } from "node:crypto";
 import { describe, it } from "node:test";
 import {
   StaffPinRequiredError,
@@ -31,7 +32,8 @@ describe("staff-pin", () => {
   it("resolveStaffSecret prefers pinHash over pin", async () => {
     const pin = generateStaffPin(6);
     const pinHash = await hashStaffPin(pin);
-    const fromHash = await resolveStaffSecret({ pin: "9999", pinHash });
+    const otherPin = String(randomInt(0, 10000)).padStart(4, "0");
+    const fromHash = await resolveStaffSecret({ pin: otherPin, pinHash });
     assert.equal(fromHash.passwordHash, pinHash);
 
     const fromPin = await resolveStaffSecret({ pin });
