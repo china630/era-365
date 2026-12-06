@@ -98,6 +98,6 @@ export function isFolkloreS2sToken(token: string | undefined | null): boolean {
   const t = typeof token === "string" ? token.trim() : "";
   if (!t) return true;
   if (FOLKLORE_DIGESTS.has(sha256Hex(t))) return true;
-  if (t.toLowerCase().startsWith("change-me")) return true;
+  if (t.toLowerCase().replace(/_/g, "-").startsWith("change-me")) return true;
   return false;
 }
