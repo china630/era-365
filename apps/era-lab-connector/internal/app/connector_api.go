@@ -22,7 +22,7 @@ import (
 	"era/lab-connector/internal/core/unmatched"
 )
 
-func (s *ConnectorService) Version() string { return "0.4.4" }
+func (s *ConnectorService) Version() string { return "0.4.5" }
 
 func (s *ConnectorService) GetStatusSummary() capture.StatusSummary {
 	if e := s.eng(); e != nil {
@@ -37,6 +37,7 @@ func (s *ConnectorService) EraLinkStatusJSON() json.RawMessage {
 	s.mu.RLock()
 	okAt := s.lastHeartbeatOKAt
 	hbErr := s.lastHeartbeatErr
+	hbErrAt := s.lastHeartbeatErrAt
 	connStatus := s.connectorStatus
 	s.mu.RUnlock()
 
@@ -58,10 +59,14 @@ func (s *ConnectorService) EraLinkStatusJSON() json.RawMessage {
 		"state":           state,
 		"lastOkAt":        nil,
 		"lastError":       hbErr,
+		"lastErrorAt":     nil,
 		"connectorStatus": connStatus,
 	}
 	if !okAt.IsZero() {
 		out["lastOkAt"] = okAt.Format(time.RFC3339)
+	}
+	if !hbErrAt.IsZero() {
+		out["lastErrorAt"] = hbErrAt.Format(time.RFC3339Nano)
 	}
 	b, _ := json.Marshal(out)
 	return b

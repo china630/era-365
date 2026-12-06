@@ -46,6 +46,8 @@ export type PatientBoardAnalyteRow = {
   unit: string | null;
   sortOrder: number;
   section: string | null;
+  /** Catalog rounding hint for numeric display (from DiagnosticAnalyte.decimals). */
+  decimals: number | null;
   value: string | null;
   unitDisplay: string | null;
   source: string | null;
@@ -128,6 +130,9 @@ type RawLite = {
   originRawResultId: string | null;
 };
 
+/** Fallback when ingest left no listener name and LIS device row is missing (Az ops default). */
+export const UNKNOWN_LIS_DEVICE_DISPLAY_NAME = "Naməlum cihaz";
+
 const DIST_STATE_EFFECTIVE_RANK: Record<string, number> = {
   DISTRIBUTED: 100,
   STORED: 50,
@@ -175,14 +180,14 @@ function resolveDeviceDisplayName(
   deviceName: string | null | undefined,
   lisDeviceId: string | null | undefined,
   lisNames: Map<string, string>,
-): string | null {
+): string {
   const fromRow = deviceName?.trim();
   if (fromRow) return fromRow;
   if (lisDeviceId) {
     const fromLis = lisNames.get(lisDeviceId)?.trim();
     if (fromLis) return fromLis;
   }
-  return null;
+  return UNKNOWN_LIS_DEVICE_DISPLAY_NAME;
 }
 
 function buildDedupedRawResults(
@@ -498,6 +503,8 @@ export async function listPatientBoardIndex(params: {
       },
       select: {
         patientRefId: true,
+        deviceCode: true,
+        analyteCode: true,
         deviceName: true,
         lisDeviceId: true,
       },
@@ -536,20 +543,22 @@ export async function listPatientBoardIndex(params: {
     deviceRows.map((r) => r.lisDeviceId),
   );
 
-  const testCountByPatient = new Map<string, number>();
+  const testKeysByPatient = new Map<string, Set<string>>();
   const devicesByPatient = new Map<string, Set<string>>();
   for (const row of deviceRows) {
     if (!row.patientRefId) continue;
-    testCountByPatient.set(
-      row.patientRefId,
-      (testCountByPatient.get(row.patientRefId) ?? 0) + 1,
-    );
+    const dedupeKey = rawResultDedupeKey({
+      analyteCode: row.analyteCode,
+      deviceCode: row.deviceCode,
+    });
+    const keySet = testKeysByPatient.get(row.patientRefId) ?? new Set<string>();
+    keySet.add(dedupeKey);
+    testKeysByPatient.set(row.patientRefId, keySet);
+
     const label = resolveDeviceDisplayName(row.deviceName, row.lisDeviceId, lisDeviceNames);
-    if (label) {
-      const set = devicesByPatient.get(row.patientRefId) ?? new Set<string>();
-      set.add(label);
-      devicesByPatient.set(row.patientRefId, set);
-    }
+    const set = devicesByPatient.get(row.patientRefId) ?? new Set<string>();
+    set.add(label);
+    devicesByPatient.set(row.patientRefId, set);
   }
 
   const openOrderCount = new Map<string, number>();
@@ -599,7 +608,7 @@ export async function listPatientBoardIndex(params: {
     openOrderCount: openOrderCount.get(p.id) ?? 0,
     panelsSummary: [...(panelsByPatient.get(p.id) ?? [])].slice(0, 6),
     deviceNames: [...(devicesByPatient.get(p.id) ?? [])].slice(0, 8),
-    testCount: testCountByPatient.get(p.id) ?? 0,
+    testCount: testKeysByPatient.get(p.id)?.size ?? 0,
   }));
 
   rows.sort((a, b) => {
@@ -773,6 +782,8 @@ export async function getPatientBoardDetail(params: {
           unit: a.unit ?? null,
           sortOrder: a.sortOrder ?? 0,
           section: a.section ?? null,
+          decimals:
+            "decimals" in a && typeof a.decimals === "number" ? a.decimals : null,
           value,
           unitDisplay: raw?.unitRaw ?? a.unit ?? labRes?.unit ?? null,
           source: raw?.source ?? (labRes ? "ORDER" : null),
@@ -827,6 +838,7 @@ export async function getPatientBoardDetail(params: {
         unit: raw.unitRaw,
         sortOrder: 0,
         section: null,
+        decimals: null,
         value: raw.valueRaw,
         unitDisplay: raw.unitRaw,
         source: raw.source,

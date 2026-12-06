@@ -9,8 +9,8 @@ import (
 )
 
 func TestMindrayAbsCountsShiftedOBX(t *testing.T) {
-	root := filepath.Join("..", "..", "..", "testdata", "mindray")
-	raw, err := os.ReadFile(filepath.Join(root, "bc6000_abs_counts_shifted.hl7"))
+	root := filepath.Join("..", "..", "..", "testdata", "frames", "mindray")
+	raw, err := os.ReadFile(filepath.Join(root, "mindray_bc6000_abs_counts_shifted.hl7"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,10 +1,8 @@
 /** Dialog ids that must have DialogFrame content in App.tsx. */
 export const OPEN_DIALOG_IDS = [
-  'settings.general',
-  'settings.era',
-  'settings.pin',
-  'settings.archive',
-  'settings.idRule',
+  'settings.program',
+  'settings.connection',
+  'settings.export',
   'devices.portStatus',
   'devices.testConnection',
   'devices.restart',
@@ -16,7 +14,6 @@ export const OPEN_DIALOG_IDS = [
   'audit',
   'eventLog',
   'packets',
-  'pin',
 ] as const;
 
 export type OpenDialogId = (typeof OPEN_DIALOG_IDS)[number];

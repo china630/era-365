@@ -169,8 +169,9 @@ Legacy keys (`btn.close`, `btn.rebind`, `linkToOrder`, `unmatched.closeTitle`, `
 | `menu.file.exportCsv` | İxrac CSV… **[ревью]** | Экспорт CSV… | Export CSV… | visible table export |
 | `menu.file.print` | Çap… **[ревью]** | Печать… | Print… | Ctrl+P |
 | `menu.file.diagnostics` | Diaqnostika paketini saxla… **[ревью]** | Сохранить пакет диагностики… | Save diagnostics package… | also under Kömək |
-| `menu.file.logout` | Növbəni dəyiş / Çıxış et **[ревью]** | Сменить смену / Выйти | Switch user / Sign out | session, not quit |
-| `menu.file.quit` | Proqramdan çıx **[ревью]** | Выход из программы | Quit application | Alt+F4; was «Çıxış» |
+| `menu.file.logout` | Növbəni bitir | Завершить смену | End shift | ends session only; confirm `logoutConfirm` |
+| `menu.file.quit` | Proqramdan çıx | Выход из программы | Quit application | Alt+F4; stops app |
+| `logoutConfirm` | Növbəni bitirmək istəyirsiniz? | Завершить смену? | End your shift? | not `quitConfirm` |
 | `menu.view.board` / `unmatched` / `incoming` | Lövhə / Uyğunsuz / Gələnlər **[ревью]** | Доска / … | Board / … | Ctrl+1/2/3 |
 | `menu.view.language` | Dil **[ревью]** | Язык | Language | submenu az/ru/en |
 | `menu.view.scale` | Miqyas **[ревью]** | Масштаб | Zoom | 100 / 125 / 150 % |
@@ -181,7 +182,7 @@ Legacy keys (`btn.close`, `btn.rebind`, `linkToOrder`, `unmatched.closeTitle`, `
 | `menu.devices.releaseMode` | Göndərmə rejimi **[ревью]** | Режим отправки | Release mode | per device |
 | `menu.tools.techMode` | Texnik rejimi **[ревью]** | Режим техника | Technician mode | toggle |
 | `menu.tools.resync` | Yenidən göndər **[ревью]** | Отправить снова | Resend queue | from queue window |
-| `menu.settings.era` / `idRule` / `general` / `pin` / `archive` | ERA bağlantısı / … **[ревью]** | Подключение ERA / … | ERA connection / … | modals only; no Dinləyicilər/Test xəritəsi here |
+| `menu.settings.program` / `connection` / `export` | Proqram parametrləri / Bağlantı / İxrac və arxiv | Параметры программы / … | Program / Connection / Export | 3 consolidated settings dialogs |
 | `menu.help.shortcuts` | Qısayollar **[ревью]** | Горячие клавиши | Keyboard shortcuts | |
 | `menu.disabled.*` | Texnik rejim / sessiya / boş cədvəl **[ревью]** | … | … | disabled tooltips |
 | `boardApiStale` | Server API köhnədir… **[ревью]** | API сервера устарел… | Server API is outdated… | handshake banner |

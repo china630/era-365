@@ -1,6 +1,7 @@
 /**
  * Menu i18n contract: every menu label key must exist in az and not render as the raw key.
  */
+import { describe, expect, it } from 'vitest';
 import az from '../i18n/az';
 import { MENUS } from './menuConfig';
 
@@ -19,24 +20,22 @@ function walkLabelKeys(): string[] {
   return keys;
 }
 
-function assertMenuI18nContract(): void {
-  const missing: string[] = [];
-  const raw: string[] = [];
-  for (const key of walkLabelKeys()) {
-    const azKey = key as keyof typeof az;
-    if (!(azKey in az)) {
-      missing.push(key);
-      continue;
+describe('menu i18n contract', () => {
+  it('every menu label key exists in az with a real value', () => {
+    const missing: string[] = [];
+    const raw: string[] = [];
+    for (const key of walkLabelKeys()) {
+      const azKey = key as keyof typeof az;
+      if (!(azKey in az)) {
+        missing.push(key);
+        continue;
+      }
+      const value = az[azKey];
+      if (typeof value !== 'string' || value === key || /^menu\.[a-z]/.test(value)) {
+        raw.push(`${key} => ${String(value)}`);
+      }
     }
-    const value = az[azKey];
-    if (typeof value !== 'string' || value === key || /^menu\.[a-z]/.test(value)) {
-      raw.push(`${key} => ${String(value)}`);
-    }
-  }
-  const parts: string[] = [];
-  if (missing.length) parts.push(`missing az keys:\n${missing.join('\n')}`);
-  if (raw.length) parts.push(`raw or invalid az values:\n${raw.join('\n')}`);
-  if (parts.length) throw new Error(`menu i18n contract failed:\n${parts.join('\n\n')}`);
-}
-
-assertMenuI18nContract();
+    expect(missing).toEqual([]);
+    expect(raw).toEqual([]);
+  });
+});

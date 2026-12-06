@@ -1,4 +1,4 @@
-# ERA Lab Connector 0.4.4
+# ERA Lab Connector 0.4.5
 
 Portable Windows app (Go + Wails v3): receive lab analyzers, pair with ERA Clinic, unmatched handling, tray.
 
@@ -22,7 +22,7 @@ After staff login the connector calls `POST /api/lis/connectors/register` (insta
 
 `CONNECT` / `STARTUP` single-line frames are stored as **control** packets (not unmatched, no patient ID). Result frames end at `END_RESULT;<decimal_crc>\r` with `ACK_RESULT;OK;\r` (15 bytes in fixtures). **TODO(verify):** whether Mythic expects ACK on control frames (`PDW` unit and ACK length on site hardware).
 
-## UI (0.4.4)
+## UI (0.4.5)
 
 - Shell: **MenuBar** / tabs / toolbar / statusbar (lucide); language under **Görünüş → Dil**.
 - Tabs: **Pasiyent lövhəsi**, **Uyğunsuz**, **Gələnlər** (Ctrl+1/2/3). Lab-order list stays in ERA web `/lab-orders`.
@@ -44,4 +44,4 @@ go vet ./internal/core/... ./internal/app/...
 
 ## UAT
 
-See `UAT-APP-V0.4.4.md` (Russian checklist). Priors: `UAT-APP-V0.4.3.md` … `UAT-APP-V0.4.md`.
+See `UAT-APP-V0.4.5.md` (Russian checklist). Priors: `UAT-APP-V0.4.3.md` … `UAT-APP-V0.4.md`.

@@ -16,7 +16,10 @@ jest.mock("@era/satellite-kit/time", () => ({
   }),
 }));
 
-import { listPatientBoardIndex } from "@/domain/lab/lab-patient-board.service";
+import {
+  listPatientBoardIndex,
+  UNKNOWN_LIS_DEVICE_DISPLAY_NAME,
+} from "@/domain/lab/lab-patient-board.service";
 
 describe("listPatientBoardIndex", () => {
   beforeEach(() => {
@@ -50,7 +53,13 @@ describe("listPatientBoardIndex", () => {
       },
     ]);
     prismaMock.labRawResult.findMany.mockResolvedValue([
-      { patientRefId: "patient-with-raw", deviceName: "Hematology", lisDeviceId: null },
+      {
+        patientRefId: "patient-with-raw",
+        deviceCode: "WBC",
+        analyteCode: "WBC",
+        deviceName: "Hematology",
+        lisDeviceId: null,
+      },
     ]);
     prismaMock.patientRef.findMany.mockResolvedValue([
       { id: "patient-with-raw", refCode: "P-000042", fullName: "Test Patient" },
@@ -71,6 +80,52 @@ describe("listPatientBoardIndex", () => {
           id: { in: ["patient-with-raw"] },
         }),
       }),
+    );
+  });
+
+  it("dedupes testCount by analyte+device and uses unknown device label when unnamed", async () => {
+    const receivedAt = new Date("2026-12-04T12:00:00Z");
+    prismaMock.labRawResult.groupBy
+      .mockResolvedValueOnce([
+        { patientRefId: "p1", _max: { receivedAt }, _count: { _all: 4 } },
+      ])
+      .mockResolvedValueOnce([]);
+    prismaMock.labOrder.findMany.mockResolvedValue([]);
+    prismaMock.labRawResult.findMany.mockResolvedValue([
+      {
+        patientRefId: "p1",
+        deviceCode: "DEV1",
+        analyteCode: "GLU",
+        deviceName: null,
+        lisDeviceId: null,
+      },
+      {
+        patientRefId: "p1",
+        deviceCode: "DEV1",
+        analyteCode: "GLU",
+        deviceName: null,
+        lisDeviceId: null,
+      },
+      {
+        patientRefId: "p1",
+        deviceCode: "DEV1",
+        analyteCode: "CRP",
+        deviceName: "Mindray",
+        lisDeviceId: null,
+      },
+    ]);
+    prismaMock.patientRef.findMany.mockResolvedValue([
+      { id: "p1", refCode: "P-1", fullName: "Patient One" },
+    ]);
+
+    const rows = await listPatientBoardIndex({
+      organizationId: "org-1",
+      date: "2026-12-04",
+    });
+
+    expect(rows[0]?.testCount).toBe(2);
+    expect(rows[0]?.deviceNames).toEqual(
+      expect.arrayContaining([UNKNOWN_LIS_DEVICE_DISPLAY_NAME, "Mindray"]),
     );
   });
 });

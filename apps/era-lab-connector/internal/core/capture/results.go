@@ -372,8 +372,35 @@ func looksHL7DateTime(s string) bool {
 
 var reRange = regexp.MustCompile(`^\s*([0-9]+(?:[.,][0-9]+)?)\s*[-–—]\s*([0-9]+(?:[.,][0-9]+)?)\s*$`)
 
+// stripTrailingUnitForRange drops a trailing unit token (e.g. "#", "g/L") so
+// values like "0.9-5.0 #" still count as a numeric range (Mindray OBX-5+units).
+func stripTrailingUnitForRange(s string) string {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return s
+	}
+	// Cut at first whitespace or standalone # after the range body.
+	for i, r := range s {
+		if r == '#' && i > 0 {
+			return strings.TrimSpace(s[:i])
+		}
+	}
+	parts := strings.Fields(s)
+	if len(parts) >= 2 && reRange.MatchString(parts[0]) {
+		return parts[0]
+	}
+	// "0.9-5.0#" without space
+	if i := strings.IndexByte(s, '#'); i > 0 {
+		cand := strings.TrimSpace(s[:i])
+		if reRange.MatchString(cand) {
+			return cand
+		}
+	}
+	return s
+}
+
 func looksNumericRange(s string) bool {
-	return reRange.MatchString(strings.TrimSpace(s))
+	return reRange.MatchString(stripTrailingUnitForRange(s))
 }
 
 func splitRange(s string) (string, string) {

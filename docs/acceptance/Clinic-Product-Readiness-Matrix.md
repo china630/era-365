@@ -5,6 +5,10 @@
 **Not the same as** [`Clinic-Implementation-Matrix.md`](./Clinic-Implementation-Matrix.md) (= Scaffold BE / AC only).  
 **Not** [`READINESS_MATRIX.md`](../READINESS_MATRIX.md) (engineering API/DELIVERY %).
 
+**Closeout (2026-12-06 CLI-23 LIS v0.4.5 second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Path picker/dirty + About/Audit/Port/event-log + toolbar — **do not** lift Demo/Pilot/sell; CLI-23 stays API/SCREEN not SHOW (`UAT-APP-V0.4.5.md` field open; live Mindray value proof open). Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image + agent rebuild together. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-06 CLI-23 LIS v0.4.5 UI polish):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Agent `0.4.5` shell/settings/tabs/quit + clinic board M5/M8 — **do not** lift Demo/Pilot/sell; CLI-23 stays API/SCREEN not SHOW (`UAT-APP-V0.4.5.md` field open). Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image + agent rebuild. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-05 CLI-23 agent send-mode SoR):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Göndərmə rejimi server SoR + tighten-only local + CAPTURE in Texnik — **do not** lift Demo/Pilot/sell; CLI-23 stays API/SCREEN not SHOW (`UAT-APP-V0.4.4.md` field open). Rollup stays 🟡. `clinic.yaml` untouched. Needs agent rebuild. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-05 CLI-26 matrix cabin-rest + name sort + CLI-23 LIS list-shell + second-pass):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Matrix cabin-rest + name sort (CLI-26 SHIPPED deepen) + LIS list-shell + second-pass polish (CLI-23 SCREEN) — **do not** lift Demo/Pilot/sell; CLI-23 stays API/SCREEN not SHOW. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. UAT-SMOKE §4. `era-readiness-matrix` N/A.
@@ -435,7 +439,7 @@
 
 | Edition | Gate | Scaffold BE | UI | Demo / TE | Pilot lab | Pilot field | Edition | Sell / show |
 |---------|------|-------------|----|-----------|-----------|-------------|---------|-------------|
-| **Clinic** | ✅ | ✅ | 🟡 | 🟡 | [ ] | [ ] | `mvp` | do not claim GA — fiscal STUB; CLI-23 LIS **API**/`/lis/*` SCREEN + agent `0.4.4` (live analyzer External; `UAT-APP-V0.4.4.md`); pilot open. DatePicker on package start, shifts, and same-day-until does not move this rollup |
+| **Clinic** | ✅ | ✅ | 🟡 | 🟡 | [ ] | [ ] | `mvp` | do not claim GA — fiscal STUB; CLI-23 LIS **API**/`/lis/*` SCREEN + agent `0.4.5` (live analyzer External; `UAT-APP-V0.4.5.md`); pilot open. DatePicker on package start, shifts, and same-day-until does not move this rollup |
 
 ---
 
@@ -468,7 +472,7 @@
 | Пациенты по странам | `/reports/patients-by-country` + walk-in | 🟡 SCREEN (CLI-56; hotel stay nights when reservation linked; ISO→Baku YMD harden 2026-12-02; UAT open) |
 | ICD favorites admin | `/admin/icd-favorites` | 🟡 |
 | SatAdmin catalogs | `/admin/*` | 🟡 (**2026-12-04** Settings Cron / night jobs `noShowNightSweepEnabled` + hour picker; **2026-12-02** CLI-27 capacity thresholds + guest-eq mode; deepen only — not SHOW) |
-| LIS connectors + labels (CLI-23) | **`/lis/*`** + unmatched LabRawResult tabs + connectors status tabs + devices connector Select; agent **`0.4.4`** shell MenuBar/tabs/dialogs + CSV + diagnostics + quit/URL/checkout-grace + Göndərmə server SoR | 🟡 SCREEN (LIS v0.4.4; `UAT-APP-V0.4.4.md` field open — not SHOW / not Demo lift) |
+| LIS connectors + labels (CLI-23) | **`/lis/*`** + unmatched LabRawResult tabs + connectors/devices; agent **`0.4.5`** shell-frame + 3 settings (path/dirty) + tabs + Esc + login quit + About/Audit/Port polish + board value + Göndərmə SoR | 🟡 SCREEN (LIS v0.4.5; `UAT-APP-V0.4.5.md` field open — not SHOW / not Demo lift; live Mindray OBX proof open) |
 | Working hours (CLI-59) | `/admin/working-hours` Schedule / Day calendar / Peaks | 🟡 SCREEN (settings permission loads schedule/calendar/peaks with load-error banners; SA-only bulk recalc/reseat; calendar + peaks do not reseat; a clinic day is the week template plus a manual override, not the country calendar; UAT open; not SHOW) |
 | Cashier | `/cashier` | 🟡 |
 | Print | `/print/*` | 🟡 — procedure, episode, and checkup dates render `дд.мм.гггг`. Guest procedure sheet can repeat name and note in `procedurePrintExtraLang` (lighter line; off by default); **2026-12-02** Qeyd omits physio `dayBlock` («N gün»). Lab/USM blanks: modality signer, then result author; one **Tarix** (issue date; draw date is not printed); a dash result has no norm on the blank or the order screen; **lab** blank omits empty/dash/echo rows and renumbers 1…N (not USM). Assigned studies list is `/print/studies`. Plan print and + sit on the day-chip row. Package start, practitioner dates, and same-day-until are `DatePicker` |

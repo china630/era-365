@@ -123,15 +123,7 @@ func (s *ConnectorService) ListArchive(query string, autoOnly bool) UnmatchedArc
 }
 
 func (s *ConnectorService) ListDiagnosticJournalJSON() json.RawMessage {
-	if err := s.ensureStore(); err != nil || s.db == nil {
-		return json.RawMessage(`[]`)
-	}
-	list, err := unmatched.ListDiagnosticJournal(context.Background(), s.db.SQL(), 200)
-	if err != nil {
-		return json.RawMessage(`[]`)
-	}
-	b, _ := json.Marshal(list)
-	return b
+	return s.listDiagnosticJournalPayload()
 }
 
 func itemToRow(it unmatched.Item, pol unmatched.Policy, now time.Time) capture.UnmatchedRow {
