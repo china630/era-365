@@ -9,7 +9,7 @@ import (
 )
 
 func TestMindrayOBX_LymphAbsoluteCounts(t *testing.T) {
-	raw, err := os.ReadFile(filepath.Join("..", "..", "..", "testdata", "mindray_lymph_obx.hl7"))
+	raw, err := os.ReadFile(filepath.Join("..", "..", "..", "testdata", "frames", "mindray", "mindray_lymph_obx.hl7"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -55,6 +55,9 @@ func TestMindrayOBX_LymphAbsoluteCounts(t *testing.T) {
 func TestLooksNumericRange_MythicStyleLimitsNotPoint(t *testing.T) {
 	if !looksNumericRange("0.9-5.0") {
 		t.Fatal("expected range")
+	}
+	if !looksNumericRange("0.9-5.0 #") {
+		t.Fatal("expected range with trailing unit")
 	}
 	if looksNumericRange("2.0") {
 		t.Fatal("point value must not look like range")

@@ -28,6 +28,7 @@ import (
 // Business logic lives in internal/core; this layer stays thin.
 type ConnectorService struct {
 	mu            sync.RWMutex
+	uiCaptureOnly bool // frontend "receive only without ERA" — treat as working for tray policy
 	dataRoot      string
 	exeDir        string
 	paired        bool
@@ -61,8 +62,10 @@ type ConnectorService struct {
 	connectorStatusReason string
 	attentionPulse        time.Time // last HELD/FAILED pulse for tray badge
 
-	lastHeartbeatOKAt time.Time
-	lastHeartbeatErr  string
+	lastHeartbeatOKAt  time.Time
+	lastHeartbeatErr   string
+	lastHeartbeatErrAt time.Time
+	networkOfflineInit bool
 
 	// quitting is set before wailsApp.Quit so WindowClosing does not Hide+Cancel.
 	quitting atomic.Bool
@@ -172,10 +175,27 @@ func (s *ConnectorService) SetLanguage(lang string) bool {
 	switch lang {
 	case "az", "ru", "en":
 		s.lang = lang
+		s.settings.Language = lang
+		path := filepath.Join(s.exeDir, "settings.yaml")
+		_ = appconfig.Save(path, s.settings)
 		return true
 	default:
 		return false
 	}
+}
+
+// SetUiCaptureOnly marks the UI receive-only (no ERA login) mode for tray/quit policy.
+func (s *ConnectorService) SetUiCaptureOnly(on bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.uiCaptureOnly = on
+}
+
+// IsUiCaptureOnly reports whether the UI is in capture-only (no staff session) mode.
+func (s *ConnectorService) IsUiCaptureOnly() bool {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.uiCaptureOnly
 }
 
 func (s *ConnectorService) IsPaired() bool {
@@ -277,6 +297,7 @@ func (s *ConnectorService) StartCapture() error {
 	eng.SetOnControl(func(meta capture.PacketMeta) {
 		s.recordControlJournal(meta)
 	})
+	eng.SetOnDeviceEvent(s.onCaptureDeviceEvent)
 	ctx, cancel := context.WithCancel(context.Background())
 	if err := eng.Start(ctx); err != nil {
 		cancel()

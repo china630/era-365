@@ -1,9 +1,10 @@
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ConnectorService } from '../../bindings/era/lab-connector/internal/app';
 import type { Lang, MsgKey } from '../i18n';
 import type { CsvTable } from '../lib/exportVisibleCsv';
+import { humanDeviceLabel } from '../lib/deviceLabels';
+import { formatLabDisplay } from '../lib/labValueDisplay';
 import { parseBinding } from '../lib/parseBinding';
-import { roundLabValue } from '../lib/roundLabValue';
 import { Button } from '../ui/Button';
 
 type Props = {
@@ -37,6 +38,7 @@ type BoardVersionRow = {
   id?: string;
   valueRaw?: string;
   unitRaw?: string | null;
+  decimals?: number | null;
   source?: string;
   distState?: string;
   observedAt?: string;
@@ -53,6 +55,7 @@ type BoardRawRow = {
   valueRaw?: string;
   valueNorm?: string;
   unitRaw?: string | null;
+  decimals?: number | null;
   source?: string;
   distState?: string;
   observedAt?: string;
@@ -106,13 +109,29 @@ function analyteLabel(row: BoardRawRow): string {
   return row.analyteCode?.trim() || row.deviceCode || '—';
 }
 
-function deviceLabel(row: BoardRawRow): string {
-  return (
+function boardDeviceLabel(row: BoardRawRow, tr: (k: MsgKey) => string): string {
+  const raw =
     row.deviceDisplayName?.trim() ||
     row.deviceName?.trim() ||
     row.vendor?.trim() ||
-    '—'
-  );
+    row.deviceCode?.trim() ||
+    '';
+  if (!raw) return tr('unknownDevice');
+  const human = humanDeviceLabel(raw);
+  return human === '—' ? tr('unknownDevice') : human;
+}
+
+function listDeviceNames(names: string[] | undefined, tr: (k: MsgKey) => string): string {
+  if (names === undefined) return '—';
+  if (!names.length) return '—';
+  return names
+    .map((n) => {
+      const raw = String(n || '').trim();
+      if (!raw) return tr('unknownDevice');
+      const human = humanDeviceLabel(raw);
+      return human === '—' ? tr('unknownDevice') : human;
+    })
+    .join(', ');
 }
 
 export function PatientBoardScreen({
@@ -138,6 +157,30 @@ export function PatientBoardScreen({
   const [board, setBoard] = useState<BoardPayload | null>(null);
   const [detailMsg, setDetailMsg] = useState('');
   const [expandedVersions, setExpandedVersions] = useState<Set<string>>(() => new Set());
+  const [splitPct, setSplitPct] = useState(48);
+  const splitDrag = useRef(false);
+  const onRefreshRef = useRef(onRefresh);
+  onRefreshRef.current = onRefresh;
+
+  useEffect(() => {
+    const onMove = (e: MouseEvent) => {
+      if (!splitDrag.current) return;
+      const host = document.querySelector('.patient-board-split') as HTMLElement | null;
+      if (!host) return;
+      const rect = host.getBoundingClientRect();
+      const pct = Math.min(72, Math.max(28, ((e.clientX - rect.left) / rect.width) * 100));
+      setSplitPct(pct);
+    };
+    const onUp = () => {
+      splitDrag.current = false;
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+  }, []);
 
   const dateInputLang = useMemo(() => {
     if (lang === 'az') return 'az';
@@ -155,6 +198,20 @@ export function PatientBoardScreen({
     });
   }, [list, searchQ]);
 
+  const selectedIndex = useMemo(() => {
+    if (!selectedRef) return -1;
+    return filteredList.findIndex((r) => r.refCode === selectedRef);
+  }, [filteredList, selectedRef]);
+
+  useEffect(() => {
+    if (!selectedRef) return;
+    if (!filteredList.some((r) => r.refCode === selectedRef)) {
+      setSelectedRef(null);
+      setBoard(null);
+      setDetailMsg('');
+    }
+  }, [filteredList, selectedRef]);
+
   useEffect(() => {
     if (!onCsvProvider) return;
     onCsvProvider(() => {
@@ -162,13 +219,16 @@ export function PatientBoardScreen({
       return {
         filename: `lis-board-${dateYmd}.csv`,
         headers: [tr('col_id'), tr('col_patient'), tr('col_testCount'), tr('col_devices'), tr('col_received')],
-        rows: filteredList.map((row) => [
-          row.refCode ? displayId(row.refCode) : '',
-          row.fullName || '',
-          String(row.testCount ?? ''),
-          (row.deviceNames || []).join('; '),
-          row.lastReceivedAt ? fmtLocal(row.lastReceivedAt, tz) : '',
-        ]),
+        rows: filteredList.map((row) => {
+          const devices = listDeviceNames(row.deviceNames, tr);
+          return [
+            row.refCode ? displayId(row.refCode) : '',
+            row.fullName || '',
+            String(row.testCount ?? ''),
+            devices === '—' ? '' : devices,
+            row.lastReceivedAt ? fmtLocal(row.lastReceivedAt, tz) : '',
+          ];
+        }),
       };
     });
     return () => onCsvProvider(null);
@@ -191,12 +251,12 @@ export function PatientBoardScreen({
         return;
       }
       setList(parsed.items || []);
-      onRefresh?.();
+      onRefreshRef.current?.();
     } catch (e: any) {
       setListMsg(e?.message || tr('loadFail'));
       setList([]);
     }
-  }, [dateYmd, isLoggedIn, onRefresh, tr]);
+  }, [dateYmd, isLoggedIn, tr]);
 
   const loadDetail = useCallback(
     async (patientRef: string) => {
@@ -231,13 +291,28 @@ export function PatientBoardScreen({
     [loadDetail],
   );
 
+  const selectByIndex = useCallback(
+    (index: number) => {
+      const row = filteredList[index];
+      if (row) selectPatient(row);
+    },
+    [filteredList, selectPatient],
+  );
+
   useEffect(() => {
+    if (!isLoggedIn) {
+      setBoard(null);
+      setDetailMsg('');
+      setSelectedRef(null);
+      setList([]);
+      return;
+    }
     setBoard(null);
     setDetailMsg('');
     setSelectedRef(null);
     setList([]);
-    if (isLoggedIn) void loadList();
-  }, [isLoggedIn, paired, awaitingApproval, loadList]);
+    void loadList();
+  }, [isLoggedIn, paired, awaitingApproval, dateYmd]);
 
   useEffect(() => {
     if (dateYmdProp == null) setInternalDateYmd(todayYmd);
@@ -259,6 +334,22 @@ export function PatientBoardScreen({
     };
   }, [isLoggedIn, loadList]);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      const target = e.target as HTMLElement | null;
+      if (target && /^(input|textarea|select)$/i.test(target.tagName)) return;
+      if (!filteredList.length) return;
+      e.preventDefault();
+      let next = selectedIndex;
+      if (e.key === 'ArrowDown') next = selectedIndex < 0 ? 0 : Math.min(selectedIndex + 1, filteredList.length - 1);
+      else next = selectedIndex < 0 ? filteredList.length - 1 : Math.max(selectedIndex - 1, 0);
+      if (next !== selectedIndex) selectByIndex(next);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [filteredList.length, selectedIndex, selectByIndex]);
+
   const toggleVersions = (rowId: string) => {
     setExpandedVersions((prev) => {
       const next = new Set(prev);
@@ -267,6 +358,14 @@ export function PatientBoardScreen({
       return next;
     });
   };
+
+  const listEmptyMessage = useMemo(() => {
+    if (listMsg) return null;
+    const q = searchQ?.trim();
+    if (list.length === 0) return tr('emptyBoardDay');
+    if (q && filteredList.length === 0) return tr('searchNoMatch');
+    return null;
+  }, [list.length, filteredList.length, searchQ, listMsg, tr]);
 
   if (!isLoggedIn) {
     return <p className="muted">{tr('reason_waiting_session')}</p>;
@@ -306,18 +405,18 @@ export function PatientBoardScreen({
 
       <div
         className="patient-board-split"
-        style={{ display: 'flex', gap: 16, alignItems: 'stretch', marginTop: 8, minHeight: 320 }}
+        style={{ display: 'flex', alignItems: 'stretch', marginTop: 8, ['--board-split-w' as string]: `${splitPct}%` }}
       >
-        <div style={{ flex: '0 0 48%', minWidth: 0, overflow: 'auto' }}>
-          {filteredList.length === 0 && !listMsg ? (
-            <p className="muted">{tr('emptyBoardDay')}</p>
+        <div className="patient-board-split__pane-left">
+          {filteredList.length === 0 && listEmptyMessage ? (
+            <p className="muted">{listEmptyMessage}</p>
           ) : (
-            <table className="grid fixed-cols">
+            <table className="data-table fixed-cols board-list-table">
               <thead>
                 <tr>
                   <th>{tr('col_patient')}</th>
                   <th>{tr('patientId')}</th>
-                  <th>{tr('col_testCount')}</th>
+                  <th title={tr('uniqueTests')}>{tr('col_testCount')}</th>
                   <th>{tr('col_devices')}</th>
                   <th>{tr('col_lastTime')}</th>
                 </tr>
@@ -330,19 +429,14 @@ export function PatientBoardScreen({
                   return (
                     <tr
                       key={key}
-                      className={`patient${active ? ' row-active' : ''}`}
-                      style={active ? { background: 'var(--surface-2, rgba(127,127,127,0.12))' } : undefined}
+                      className={`patient row-selectable${active ? ' row-active' : ''}`}
                       onClick={() => selectPatient(row)}
                     >
                       <td title={row.fullName || ''}>{row.fullName || '—'}</td>
                       <td>{id}</td>
                       <td>{row.testCount === undefined ? '—' : row.testCount}</td>
-                      <td title={(row.deviceNames || []).join(', ')}>
-                        {row.deviceNames === undefined
-                          ? '—'
-                          : row.deviceNames.length
-                            ? row.deviceNames.join(', ')
-                            : '—'}
+                      <td title={listDeviceNames(row.deviceNames, tr)}>
+                        {listDeviceNames(row.deviceNames, tr)}
                       </td>
                       <td>{row.lastReceivedAt ? fmtLocal(row.lastReceivedAt, tz) : '—'}</td>
                     </tr>
@@ -353,16 +447,29 @@ export function PatientBoardScreen({
           )}
         </div>
 
-        <div style={{ flex: '1 1 52%', minWidth: 0, overflow: 'auto', borderLeft: '1px solid var(--border, #333)', paddingLeft: 12 }}>
+        <div
+          className="patient-board-split__divider"
+          role="separator"
+          aria-orientation="vertical"
+          title="—"
+          onMouseDown={() => {
+            splitDrag.current = true;
+          }}
+        />
+
+        <div className="patient-board-split__pane-right">
           {!selectedRef ? (
             <p className="muted" style={{ marginTop: 8 }}>
               {tr('boardSelectPatient' as MsgKey)}
             </p>
           ) : null}
           {board?.patient ? (
-            <h2 style={{ marginTop: 0 }}>
+            <div
+              className="patient-board-detail-header"
+              style={{ marginTop: 0, marginBottom: 8, fontSize: 14, fontWeight: 600, lineHeight: 1.35 }}
+            >
               {board.patient.fullName || '—'} · {board.patient.refCode ? displayId(board.patient.refCode) : '—'}
-            </h2>
+            </div>
           ) : null}
           {detailMsg ? <p className="warn">{detailMsg}</p> : null}
           {selectedRef && board && !detailMsg && detailRows.length === 0 ? (
@@ -385,16 +492,22 @@ export function PatientBoardScreen({
                   const versions = row.versions?.length ? row.versions : [];
                   const showHistory = versions.length > 1;
                   const expanded = expandedVersions.has(rowId);
+                  const labDisp = formatLabDisplay(row, lang, tr);
                   return (
                     <Fragment key={rowId}>
                       <tr>
                         <td>{analyteLabel(row)}</td>
                         <td title={row.valueRaw}>
-                          {row.valueNorm || roundLabValue(row.valueRaw || '', 1)}
-                          {row.unitRaw ? ` ${row.unitRaw}` : ''}
+                          {labDisp.displayValue}
+                          {labDisp.unit ? ` ${labDisp.unit}` : ''}
+                          {labDisp.warn ? (
+                            <span className="warn" style={{ display: 'block', fontSize: '0.85em', marginTop: 2 }}>
+                              {labDisp.warn}
+                            </span>
+                          ) : null}
                         </td>
                         <td>{distStateLabel(tr, row.distState)}</td>
-                        <td>{deviceLabel(row)}</td>
+                        <td>{boardDeviceLabel(row, tr)}</td>
                         <td>
                           {showHistory ? (
                             <Button
@@ -411,18 +524,25 @@ export function PatientBoardScreen({
                         </td>
                       </tr>
                       {showHistory && expanded
-                        ? versions.map((v, vi) => (
-                            <tr key={`${rowId}-v-${v.id ?? vi}`} className="muted">
-                              <td colSpan={5} style={{ fontSize: '0.9em', paddingLeft: 16 }}>
-                                {v.isCurrent ? '● ' : '○ '}
-                                {v.valueRaw}
-                                {v.unitRaw ? ` ${v.unitRaw}` : ''} · {distStateLabel(tr, v.distState)} ·{' '}
-                                {v.editedByDisplay || v.source || '—'} ·{' '}
-                                {v.receivedAt ? fmtLocal(v.receivedAt, tz) : '—'}
-                                {v.editReason ? ` — ${v.editReason}` : ''}
-                              </td>
-                            </tr>
-                          ))
+                        ? versions.map((v, vi) => {
+                            const vDisp = formatLabDisplay(
+                              { valueRaw: v.valueRaw, unitRaw: v.unitRaw, decimals: v.decimals ?? row.decimals },
+                              lang,
+                              tr,
+                            );
+                            return (
+                              <tr key={`${rowId}-v-${v.id ?? vi}`} className="muted">
+                                <td colSpan={5} style={{ fontSize: '0.9em', paddingLeft: 16 }}>
+                                  {v.isCurrent ? '● ' : '○ '}
+                                  {vDisp.displayValue}
+                                  {vDisp.unit ? ` ${vDisp.unit}` : ''} · {distStateLabel(tr, v.distState)} ·{' '}
+                                  {v.editedByDisplay || v.source || '—'} ·{' '}
+                                  {v.receivedAt ? fmtLocal(v.receivedAt, tz) : '—'}
+                                  {v.editReason ? ` — ${v.editReason}` : ''}
+                                </td>
+                              </tr>
+                            );
+                          })
                         : null}
                     </Fragment>
                   );

@@ -149,12 +149,18 @@ func (s *ConnectorService) Login(login, password, orgNo string) ActionResult {
 	go s.registerAfterLogin()
 	s.SetPaired(s.ConnectorCanSend())
 	s.auditEvent("login", map[string]string{"userId": uid, "login": res.User.Login})
+	s.appendDiag(time.Now().UTC(), "session", "shift_login", res.User.Login, "")
 	return ActionResult{OK: true}
 }
 
 func (s *ConnectorService) Logout() ActionResult {
+	login := ""
+	if sess, err := s.secretsStore().LoadSession(); err == nil {
+		login = sess.Login
+	}
 	s.auditEvent("logout", nil)
 	_ = s.secretsStore().ClearSession()
+	s.appendDiag(time.Now().UTC(), "session", "shift_logout", login, "")
 	return ActionResult{OK: true}
 }
 
@@ -535,9 +541,26 @@ func (s *ConnectorService) RefreshNetworkFlag() {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	err := client.PingLoginEndpoint(ctx)
+	nowOffline := err != nil
 	s.mu.Lock()
-	s.offline = err != nil
+	prevOffline := s.offline
+	inited := s.networkOfflineInit
+	s.offline = nowOffline
+	s.networkOfflineInit = true
 	s.mu.Unlock()
+	if !inited {
+		return
+	}
+	if !prevOffline && nowOffline {
+		msg := "network_offline"
+		if err != nil {
+			msg = err.Error()
+		}
+		s.appendDiag(time.Now().UTC(), "ERA", "era_unavailable", msg, "")
+	}
+	if prevOffline && !nowOffline {
+		s.appendDiag(time.Now().UTC(), "ERA", "era_restored", "", "")
+	}
 }
 
 func (s *ConnectorService) HasMachinePair() bool {

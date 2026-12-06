@@ -246,6 +246,13 @@ export function IsQuitting(): $CancellablePromise<boolean> {
     return $Call.ByID(1566429196);
 }
 
+/**
+ * IsUiCaptureOnly reports whether the UI is in capture-only (no staff session) mode.
+ */
+export function IsUiCaptureOnly(): $CancellablePromise<boolean> {
+    return $Call.ByID(3937188195);
+}
+
 export function ListArchive(query: string, autoOnly: boolean): $CancellablePromise<$models.UnmatchedArchivePage> {
     return $Call.ByID(138804275, query, autoOnly);
 }
@@ -381,6 +388,13 @@ export function PauseConfirmPending(): $CancellablePromise<boolean> {
 
 export function PauseReceiving(): $CancellablePromise<void> {
     return $Call.ByID(2087856531);
+}
+
+/**
+ * PickDirectory opens a native folder picker (empty string when cancelled).
+ */
+export function PickDirectory(title: string): $CancellablePromise<string> {
+    return $Call.ByID(2460374493, title);
 }
 
 export function Ping(): $CancellablePromise<string> {
@@ -548,6 +562,13 @@ export function SetLocalSendMode(listenerName: string, mode: string): $Cancellab
 
 export function SetPaired(paired: boolean): $CancellablePromise<void> {
     return $Call.ByID(3151057060, paired);
+}
+
+/**
+ * SetUiCaptureOnly marks the UI receive-only (no ERA login) mode for tray/quit policy.
+ */
+export function SetUiCaptureOnly(on: boolean): $CancellablePromise<void> {
+    return $Call.ByID(254815785, on);
 }
 
 export function SetWindowHooks(show: any, quit: any): $CancellablePromise<void> {

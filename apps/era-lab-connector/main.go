@@ -93,8 +93,16 @@ func main() {
 
 	attachWindow := func(w *application.WebviewWindow) {
 		w.RegisterHook(events.Common.WindowClosing, func(ev *application.WindowEvent) {
-			if app.ShouldHideToTray(svc.IsQuitting()) {
+			quitting := svc.IsQuitting()
+			working := svc.Session().LoggedIn || svc.IsUiCaptureOnly()
+			if app.ShouldHideToTray(quitting, working) {
 				w.Hide()
+				ev.Cancel()
+				return
+			}
+			if !quitting && !working {
+				// Login screen: confirm quit instead of hiding to tray.
+				svc.RequestQuitConfirm()
 				ev.Cancel()
 				return
 			}
@@ -166,7 +174,7 @@ func main() {
 	wailsApp = application.New(appOpts)
 
 	if tray := wailsApp.SystemTray.New(); tray != nil {
-		tray.SetTooltip("ERA Lab Connector 0.4.4")
+		tray.SetTooltip("ERA Lab Connector 0.4.5")
 		tray.OnClick(func() {
 			slog.Info("tray", "action", "icon-click")
 			openWindow()

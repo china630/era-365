@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { WML } from '@wailsio/runtime';
 import { ConnectorService } from '../bindings/era/lab-connector/internal/app';
 import { OrderWorkflowModal } from './components/OrderWorkflowModal';
@@ -19,10 +19,15 @@ import { UnmatchedScreen } from './screens/UnmatchedScreen';
 import { PatientBoardScreen } from './screens/PatientBoardScreen';
 import { IncomingScreen } from './screens/IncomingScreen';
 import { MenuBar } from './shell/MenuBar';
+import { ShellTabs } from './shell/ShellTabs';
 import { Toolbar } from './shell/Toolbar';
-import { StatusBar } from './shell/StatusBar';
+import { StatusBar, humanizeEraHint } from './shell/StatusBar';
 import { DialogFrame } from './dialogs/DialogFrame';
+import { SettingsLabeled } from './dialogs/settingsControls';
 import { Button } from './ui/Button';
+import { Checkbox } from './ui/Checkbox';
+import { humanProtocolLabel, portFromAddr } from './lib/humanProtocol';
+import { settingsFieldsValid, stableSettingsJSON } from './lib/settingsValidation';
 import { isOpenDialogId } from './lib/dialogIds';
 import { downloadCsv, type CsvTable } from './lib/exportVisibleCsv';
 import { humanDeviceLabel } from './lib/deviceLabels';
@@ -35,6 +40,11 @@ import {
 } from './lib/sendMode';
 
 type Screen = 'patients' | 'unmatched' | 'incoming';
+const SCREEN_ORDER: Screen[] = ['patients', 'unmatched', 'incoming'];
+const TZ_PRESET = ['Asia/Baku', 'Europe/Moscow', 'UTC', 'Europe/Istanbul', 'Asia/Tbilisi'];
+type ProgramTab = 'lang' | 'tz' | 'pin' | 'idRule';
+type ConnectionTab = 'era' | 'listeners' | 'sendMode';
+type ExportTab = 'archive' | 'paths';
 
 /** Transitional analyte hints until ListDiagnosticCatalogJSON is in Wails bindings. */
 const CBC_ANALYTE_CODES = [
@@ -69,10 +79,18 @@ function fmtLocal(iso: string, tz: string): string {
 }
 
 function App() {
-  const [lang, setLang] = useState<Lang>('az');
+  const [lang, setLang] = useState<Lang>(() => {
+    try {
+      const v = localStorage.getItem('era.lis.lang');
+      if (v === 'az' || v === 'ru' || v === 'en') return v;
+    } catch {
+      /* ignore */
+    }
+    return 'az';
+  });
   const [tz, setTz] = useState('Asia/Baku');
   const [screen, setScreen] = useState<Screen>('patients');
-  const [version, setVersion] = useState('0.4.4');
+  const [version, setVersion] = useState('0.4.5');
   const [updateBanner, setUpdateBanner] = useState<any>({ visible: false });
   const [updateModal, setUpdateModal] = useState(false);
   const [updateToast, setUpdateToast] = useState('');
@@ -116,7 +134,8 @@ function App() {
   const [pinForm, setPinForm] = useState({ open: false as false | 'change' | 'remove', current: '', next: '', repeat: '' });
   const [unmatched, setUnmatched] = useState<any[]>([]);
   const [unmatchedOpenCount, setUnmatchedOpenCount] = useState(0);
-  const [diagJournal, setDiagJournal] = useState<Array<Record<string, string>>>([]);
+  const [diagJournal, setDiagJournal] = useState<Array<Record<string, string | number>>>([]);
+  const [diagCurrentStatus, setDiagCurrentStatus] = useState<Array<Record<string, string>>>([]);
   const [devices, setDevices] = useState<any[]>([]);
   const [settings, setSettings] = useState<any>(null);
   const [captureCfg, setCaptureCfg] = useState<any>(null);
@@ -154,9 +173,35 @@ function App() {
   const [analyteCatalogOptions, setAnalyteCatalogOptions] = useState<string[]>(CBC_ANALYTE_CODES);
   const [serviceCatalogOptions, setServiceCatalogOptions] = useState<string[]>(['LAB-CBC']);
   const [analyteCatalogBinding, setAnalyteCatalogBinding] = useState(false);
+  const [logoutConfirm, setLogoutConfirm] = useState(false);
+  const [programTab, setProgramTab] = useState<ProgramTab>('lang');
+  const [connectionTab, setConnectionTab] = useState<ConnectionTab>('era');
+  const [exportTab, setExportTab] = useState<ExportTab>('archive');
+  const [settingsBaseline, setSettingsBaseline] = useState('');
+  const [dataRootPath, setDataRootPath] = useState('');
+  const [archivePolicy, setArchivePolicy] = useState<{
+    unmatchedAutoArchiveHours?: number;
+    unmatchedLocalRetentionDays?: number;
+    highlightHours?: number;
+  } | null>(null);
+  const langRef = useRef<Lang>(lang);
 
   const tr = useCallback((k: MsgKey) => t(lang, k), [lang]);
   const isLoggedIn = !!(session && (session.loggedIn === true || (session as any).LoggedIn === true));
+  const showLogin = !isLoggedIn && !captureOnly;
+
+  useEffect(() => {
+    langRef.current = lang;
+    try {
+      document.documentElement.lang = lang;
+    } catch {
+      /* ignore */
+    }
+  }, [lang]);
+
+  useEffect(() => {
+    void ConnectorService.SetUiCaptureOnly(captureOnly);
+  }, [captureOnly]);
 
   useEffect(() => {
     const d = todayYmd(tz);
@@ -258,7 +303,7 @@ function App() {
       if (pausePend) setPauseDialog(true);
       if (st) {
         setSettings(st);
-        if (st.language) setLang(st.language as Lang);
+        if (st.language && st.language !== langRef.current) setLang(st.language as Lang);
         if (st.timezone) setTz(st.timezone);
         if (st.listPageSize) setPage((p) => ({ ...p, pageSize: st.listPageSize }));
         if ((st as any)?.era?.login || (st as any)?.era?.orgNo) {
@@ -349,7 +394,7 @@ function App() {
   }, [refresh, isLoggedIn, tr]);
 
   useEffect(() => {
-    if (dialog !== 'settings.era' || !session?.paired) return;
+    if (dialog !== 'settings.connection' || !session?.paired) return;
     void ConnectorService.RefreshEraConfig()
       .then(() => ConnectorService.GetEraConfigCachedJSON())
       .then((cfgRaw) => {
@@ -375,6 +420,15 @@ function App() {
       if ((e.ctrlKey || e.metaKey) && e.key === '1') { e.preventDefault(); setScreen('patients'); return; }
       if ((e.ctrlKey || e.metaKey) && e.key === '2') { e.preventDefault(); setScreen('unmatched'); return; }
       if ((e.ctrlKey || e.metaKey) && e.key === '3') { e.preventDefault(); setScreen('incoming'); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Tab') {
+        e.preventDefault();
+        const idx = SCREEN_ORDER.indexOf(screen);
+        const next = e.shiftKey
+          ? SCREEN_ORDER[(idx - 1 + SCREEN_ORDER.length) % SCREEN_ORDER.length]
+          : SCREEN_ORDER[(idx + 1) % SCREEN_ORDER.length];
+        setScreen(next);
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
         e.preventDefault();
         const el = document.querySelector('.shell-toolbar .search, .shell-toolbar__search') as HTMLInputElement | null;
@@ -385,12 +439,13 @@ function App() {
         setModal(null);
         if (pauseDialog) resolvePause(false);
         if (quitDialog) resolveQuit(false);
+        if (logoutConfirm) setLogoutConfirm(false);
         setPinForm({ open: false, current: '', next: '', repeat: '' });
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [pauseDialog, quitDialog]);
+  }, [pauseDialog, quitDialog, logoutConfirm, screen, refresh]);
 
 
   useEffect(() => {
@@ -455,69 +510,112 @@ function App() {
     }
   };
 
-  const showLogin = !isLoggedIn && !captureOnly;
-  if (showLogin) {
-    return (
-      <LoginScreen
-        tr={tr}
-        version={version}
-        loading={!sessionReady}
-        loginForm={loginForm}
-        setLoginForm={setLoginForm}
-        msg={msg}
-        resolveHint={resolveHint}
-        onResolveOrg={async (orgNo) => {
-          try {
-            const res = await ConnectorService.ResolveClinicURLForOrgCode(orgNo);
-            if (res?.ok) {
-              setResolveHint(tr('urlResolved' as MsgKey));
-              setMsg('');
-            } else {
-              setResolveHint('');
-              setMsg(res?.message || res?.code || tr('urlResolveFail' as MsgKey));
-            }
-          } catch (e: any) {
-            setResolveHint('');
-            setMsg(String(e?.message || e || tr('urlResolveFail' as MsgKey)));
-          }
-        }}
-        onLogin={async () => {
-          try {
-            if (loginForm.orgNo.length === 6) {
-              try {
-                await ConnectorService.ResolveClinicURLForOrgCode(loginForm.orgNo);
-              } catch { /* login still attempted; tech mode can set URL */ }
-            }
-            const res = await ConnectorService.Login(loginForm.login, loginForm.password, loginForm.orgNo);
-            setLoginForm({ ...loginForm, password: '' });
-            if (res?.ok) {
-              setCaptureOnly(false);
-              await refresh();
-              try {
-                const umSum = await ConnectorService.UnmatchedSummary();
-                const open = Number(umSum?.open ?? 0);
-                if (open > 0) setMsg(tr('unmatchedOpenToast').replace('{count}', String(open)));
-              } catch { /* ignore */ }
-            } else {
-              setMsg(res?.message || res?.code || 'error');
-            }
-          } catch (e: any) {
-            setMsg(String(e?.message || e || 'login failed'));
-          }
-        }}
-        onClearOrg={() => {
-          void ConnectorService.ClearOrgPref();
-          setLoginForm({ ...loginForm, orgNo: '' });
-          setResolveHint('');
-        }}
-        onCaptureOnly={() => setCaptureOnly(true)}
-      />
-    );
-  }
+  const saveSettingsNow = async () => {
+    if (settings) {
+      await ConnectorService.SaveSettings(settings, captureCfg ?? { listeners: [] });
+      setSettingsBaseline(stableSettingsJSON(settings));
+    }
+  };
+
+  const settingsDialogOpen =
+    dialog === 'settings.program' || dialog === 'settings.connection' || dialog === 'settings.export';
+  const settingsDirty = settingsDialogOpen && !!settingsBaseline && stableSettingsJSON(settings) !== settingsBaseline;
+  const settingsValid = settingsFieldsValid(settings);
+
+  useEffect(() => {
+    if (!settingsDialogOpen || !settings) return;
+    setSettingsBaseline(stableSettingsJSON(settings));
+    // snapshot once per dialog open
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dialog]);
+
+  useEffect(() => {
+    if (dialog !== 'help.about') return;
+    void ConnectorService.DataRoot()
+      .then((p) => setDataRootPath(typeof p === 'string' ? p : ''))
+      .catch(() => setDataRootPath(''));
+  }, [dialog]);
+
+  useEffect(() => {
+    if (dialog !== 'settings.export') return;
+    void ConnectorService.UnmatchedPolicyJSON()
+      .then((raw) => {
+        const p = parseBinding<Record<string, number>>(raw);
+        setArchivePolicy(p ?? null);
+      })
+      .catch(() => setArchivePolicy(null));
+  }, [dialog]);
+
+  const deviceStatusLabel = useCallback(
+    (d: { status?: string; lastError?: string }) => {
+      if (d.lastError) return tr('device.status.error' as MsgKey);
+      const st = String(d.status || '').toLowerCase();
+      const key = `device.status.${st}` as MsgKey;
+      const label = tr(key);
+      return label !== key ? label : st || '—';
+    },
+    [tr],
+  );
+
+  const eraLinkStateLabel = useCallback(
+    (state?: string) => {
+      const key =
+        state === 'connected'
+          ? ('era.connected' as MsgKey)
+          : state === 'pending'
+            ? ('era.pending' as MsgKey)
+            : state === 'unpaired'
+              ? ('era.unpaired' as MsgKey)
+              : state === 'serverError'
+                ? ('era.serverError' as MsgKey)
+                : ('era.offline' as MsgKey);
+      return tr(key);
+    },
+    [tr],
+  );
+
+  const boardTodayYmd = useMemo(() => todayYmd(tz), [tz]);
+
+  const journalKindLabel = useCallback(
+    (kind: string) => {
+      const key = `journal.kind.${kind}` as MsgKey;
+      const label = tr(key);
+      return label !== key ? label : kind;
+    },
+    [tr],
+  );
+
+  const mapSettingsMenu = (id: string): boolean => {
+    if (id === 'settings.program' || id === 'settings.general' || id === 'settings.pin' || id === 'settings.idRule') {
+      if (id === 'settings.pin') setProgramTab('pin');
+      else if (id === 'settings.idRule') setProgramTab('idRule');
+      else if (id === 'settings.general') setProgramTab('tz');
+      else setProgramTab('lang');
+      setDialog('settings.program');
+      return true;
+    }
+    if (id === 'settings.connection' || id === 'settings.era') {
+      setConnectionTab('era');
+      setDialog('settings.connection');
+      return true;
+    }
+    if (id === 'settings.export' || id === 'settings.archive') {
+      setExportTab('archive');
+      setDialog('settings.export');
+      return true;
+    }
+    return false;
+  };
+
+  const sectionTabBtn = (active: boolean, label: string, onClick: () => void) => (
+    <Button type="button" variant={active ? 'primary' : 'ghost'} className={active ? 'is-active' : ''} onClick={onClick}>
+      {label}
+    </Button>
+  );
 
   return (
     <ToastProvider copyLabel={tr('btn.copy')}>
-    <div className="shell-root desk-shell" lang={lang} style={{ zoom: uiScale / 100 } as CSSProperties}>
+    <div className="shell-frame desk-shell" lang={lang} style={{ zoom: uiScale / 100 } as CSSProperties}>
       <MenuBar
         tr={tr}
         techMode={!!service}
@@ -527,8 +625,13 @@ function App() {
         unmatchedBadge={attentionN}
         fullscreen={fullscreen}
         hasSession={isLoggedIn}
-        itemDisabled={(id) => id === 'file.exportCsv' && csvEmpty}
-        itemDisabledReason={(id) => (id === 'file.exportCsv' && csvEmpty ? tr('menu.disabled.emptyTable' as MsgKey) : undefined)}
+        loginMode={showLogin}
+        itemDisabled={(id) => (id === 'file.exportCsv' && csvEmpty) || (id === 'tools.resync' && queuePending === 0)}
+        itemDisabledReason={(id) => {
+          if (id === 'file.exportCsv' && csvEmpty) return tr('menu.disabled.emptyTable' as MsgKey);
+          if (id === 'tools.resync' && queuePending === 0) return tr('menu.tools.resyncDisabled' as MsgKey);
+          return undefined;
+        }}
         onAction={(id) => {
           if (id === 'file.quit') {
             void ConnectorService.RequestQuitConfirm();
@@ -551,12 +654,13 @@ function App() {
                 return;
               }
               setPinForm({ open: false, current: '', next: '', repeat: '' });
-              setDialog('settings.pin');
+              setProgramTab('pin');
+              setDialog('settings.program');
             })();
             return;
           }
           if (id === 'file.logout') {
-            void ConnectorService.Logout().then(() => refresh()).catch(() => undefined);
+            setLogoutConfirm(true);
             return;
           }
           if (id === 'file.print') {
@@ -582,6 +686,11 @@ function App() {
           if (id === 'view.lang.az' || id === 'view.lang.ru' || id === 'view.lang.en') {
             const l = id.slice(-2) as Lang;
             setLang(l);
+            try {
+              localStorage.setItem('era.lis.lang', l);
+            } catch {
+              /* ignore */
+            }
             void ConnectorService.SetLanguage(l);
             return;
           }
@@ -629,9 +738,21 @@ function App() {
           if (id === 'tools.eventLog') {
             setDialog('eventLog');
             void ConnectorService.ListDiagnosticJournalJSON().then((raw) => {
-              const parsed = parseBinding<unknown>(raw);
-              setDiagJournal(Array.isArray(parsed) ? parsed as Array<Record<string, string>> : []);
-            }).catch(() => setDiagJournal([]));
+              const parsed = parseBinding<{ journal?: unknown[]; currentStatus?: unknown[] } | unknown[]>(raw);
+              if (Array.isArray(parsed)) {
+                setDiagJournal(parsed as Array<Record<string, string | number>>);
+                setDiagCurrentStatus([]);
+                return;
+              }
+              const body = parsed as { journal?: unknown[]; currentStatus?: unknown[] } | null;
+              setDiagJournal(Array.isArray(body?.journal) ? (body!.journal as Array<Record<string, string | number>>) : []);
+              setDiagCurrentStatus(
+                Array.isArray(body?.currentStatus) ? (body!.currentStatus as Array<Record<string, string>>) : [],
+              );
+            }).catch(() => {
+              setDiagJournal([]);
+              setDiagCurrentStatus([]);
+            });
             return;
           }
           if (id === 'tools.packets') {
@@ -643,7 +764,11 @@ function App() {
             void ConnectorService.CheckForUpdates().then((r) => setMsg(r?.ok ? tr('updateChecking') : (r?.message || r?.code || ''))).catch(() => undefined);
             return;
           }
-          if (id.startsWith('settings.') || id.startsWith('devices.') || id.startsWith('help.')) {
+          if (id.startsWith('settings.')) {
+            if (mapSettingsMenu(id) || isOpenDialogId(id)) setDialog(id);
+            return;
+          }
+          if (id.startsWith('devices.') || id.startsWith('help.')) {
             if (isOpenDialogId(id)) setDialog(id);
             return;
           }
@@ -651,6 +776,64 @@ function App() {
           if (id === 'file.openLogs') { void ConnectorService.OpenFolder('logs'); return; }
         }}
       />
+      <div className="shell-frame__main">
+      {showLogin ? (
+        <LoginScreen
+          tr={tr}
+          version={version}
+          loading={!sessionReady}
+          loginForm={loginForm}
+          setLoginForm={setLoginForm}
+          msg={msg}
+          resolveHint={resolveHint}
+          onResolveOrg={async (orgNo) => {
+            try {
+              const res = await ConnectorService.ResolveClinicURLForOrgCode(orgNo);
+              if (res?.ok) {
+                setResolveHint(tr('urlResolved' as MsgKey));
+                setMsg('');
+              } else {
+                setResolveHint('');
+                setMsg(res?.message || res?.code || tr('urlResolveFail' as MsgKey));
+              }
+            } catch (e: any) {
+              setResolveHint('');
+              setMsg(String(e?.message || e || tr('urlResolveFail' as MsgKey)));
+            }
+          }}
+          onLogin={async () => {
+            try {
+              if (loginForm.orgNo.length === 6) {
+                try {
+                  await ConnectorService.ResolveClinicURLForOrgCode(loginForm.orgNo);
+                } catch { /* login still attempted; tech mode can set URL */ }
+              }
+              const res = await ConnectorService.Login(loginForm.login, loginForm.password, loginForm.orgNo);
+              setLoginForm({ ...loginForm, password: '' });
+              if (res?.ok) {
+                setCaptureOnly(false);
+                await refresh();
+                try {
+                  const umSum = await ConnectorService.UnmatchedSummary();
+                  const open = Number(umSum?.open ?? 0);
+                  if (open > 0) setMsg(tr('unmatchedOpenToast').replace('{count}', String(open)));
+                } catch { /* ignore */ }
+              } else {
+                setMsg(res?.message || res?.code || 'error');
+              }
+            } catch (e: any) {
+              setMsg(String(e?.message || e || 'login failed'));
+            }
+          }}
+          onClearOrg={() => {
+            void ConnectorService.ClearOrgPref();
+            setLoginForm({ ...loginForm, orgNo: '' });
+            setResolveHint('');
+          }}
+          onCaptureOnly={() => setCaptureOnly(true)}
+        />
+      ) : (
+        <>
       <Toolbar
         tr={tr}
         lang={lang}
@@ -658,24 +841,24 @@ function App() {
         setSearch={setBoardSearch}
         dateYmd={boardDate}
         setDateYmd={setBoardDate}
+        todayYmd={boardTodayYmd}
         onRefresh={() => { void refresh(); setBoardRefreshKey((k) => k + 1); }}
       />
-      <div className="shell-tabs" role="tablist">
-        <Button type="button" variant="ghost" role="tab" className={`shell-tabs__tab${screen === 'patients' ? ' is-active' : ''}`} onClick={() => setScreen('patients')}>
-          {tr('tab.board' as MsgKey)}
-        </Button>
-        <Button type="button" variant="ghost" role="tab" className={`shell-tabs__tab${screen === 'unmatched' ? ' is-active' : ''}`} onClick={() => setScreen('unmatched')}>
-          {tr('tab.unmatched' as MsgKey)}
-          {attentionN ? <span className="shell-tabs__badge">{attentionN}</span> : null}
-        </Button>
-        <Button type="button" variant="ghost" role="tab" className={`shell-tabs__tab${screen === 'incoming' ? ' is-active' : ''}`} onClick={() => setScreen('incoming')}>
-          {tr('tab.incoming' as MsgKey)}
-        </Button>
-      </div>
+      <ShellTabs
+        aria-label={tr('appTitle')}
+        panelId="shell-main-panel"
+        activeId={screen}
+        onChange={(id) => setScreen(id as Screen)}
+        tabs={[
+          { id: 'patients', label: tr('tab.board' as MsgKey) },
+          { id: 'unmatched', label: tr('tab.unmatched' as MsgKey), badge: attentionN || undefined },
+          { id: 'incoming', label: tr('tab.incoming' as MsgKey) },
+        ]}
+      />
       {eraLink.state === 'serverError' && queuePending > 0 ? (
         <div className="critical-banner" role="alert">{tr('criticalEraQueue' as MsgKey)}</div>
       ) : null}
-      <main className="desk-main">
+      <main id="shell-main-panel" className="desk-main" role="tabpanel">
         <UpdateConfirmModal
           tr={tr}
           version={updateBanner.version || ''}
@@ -708,6 +891,11 @@ function App() {
             fmtLocal={fmtLocal}
             search={boardSearch}
             dateYmd={boardDate}
+            captureListeners={(captureCfg?.listeners || [])
+              .map((l: { device?: string; driver?: string; name?: string }) =>
+                String(l.device || l.driver || l.name || '').trim(),
+              )
+              .filter(Boolean)}
             onRefresh={() => void refresh()}
             onCsvProvider={setCsvProvider}
           />
@@ -734,19 +922,6 @@ function App() {
             <div className="row">
               <Button type="button" variant="primary" onClick={() => resolvePause(true)}>{tr('pauseConfirmOk')}</Button>
               <Button type="button" onClick={() => resolvePause(false)}>{tr('cancel')}</Button>
-            </div>
-          </div>
-        </div>
-      ) : null}
-
-      {quitDialog ? (
-        <div className="modal-backdrop" onClick={() => resolveQuit(false)}>
-          <div className="modal confirm" onClick={(e) => e.stopPropagation()}>
-            <p>{tr('quitConfirm')}</p>
-            <p className="muted">{tr('quitGraceHint' as MsgKey)}</p>
-            <div className="row">
-              <Button type="button" variant="primary" onClick={() => resolveQuit(true)}>{tr('quitConfirmOk')}</Button>
-              <Button type="button" onClick={() => resolveQuit(false)}>{tr('cancel')}</Button>
             </div>
           </div>
         </div>
@@ -1016,6 +1191,10 @@ function App() {
       ) : null}
 
       </main>
+        </>
+      )}
+      </div>
+      {!showLogin ? (
       <StatusBar
         tr={tr}
         receiveState={summary.paused ? 'paused' : summary.state === 'stopped' ? 'offline' : 'active'}
@@ -1025,7 +1204,7 @@ function App() {
           lastAt: d.lastPacketAt || d.LastPacketAt,
         }))}
         eraState={(eraLink.state as any) || (eraOffline ? 'offline' : session?.paired ? 'connected' : session?.awaitingApproval ? 'pending' : 'offline')}
-        eraHint={eraLink.lastError || (eraOffline && eraCachedAt ? eraCachedAt : undefined)}
+        eraHint={humanizeEraHint(eraLink.lastError) || (eraOffline && eraCachedAt ? eraCachedAt : undefined)}
         queueN={queuePending}
         queueError={queueHasError}
         attentionN={attentionN}
@@ -1036,175 +1215,484 @@ function App() {
         onClickZone={(z) => {
           if (z === 'attention') setScreen('unmatched');
           if (z === 'queue') setDialog('queue');
-          if (z === 'era') setDialog('settings.era');
+          if (z === 'era') { setConnectionTab('era'); setDialog('settings.connection'); }
           if (z === 'devices') setDialog('devices.portStatus');
           if (z === 'receive') askPause();
           if (z === 'version') setDialog('help.about');
         }}
       />
-      <DialogFrame tr={tr} title={tr('dlg.general.title' as MsgKey)} open={dialog === 'settings.general'} onCancel={() => setDialog(null)} onOk={() => setDialog(null)}>
-        <label>{tr('timezone' as MsgKey) || 'Timezone'}
-          <input
-            value={settings?.timezone || tz}
-            onChange={(e) => settings && setSettings({ ...settings, timezone: e.target.value })}
-          />
-        </label>
-        <p className="muted">{tr('dlg.general.noLang' as MsgKey)}</p>
-      </DialogFrame>
+      ) : null}
+      {logoutConfirm ? (
+        <DialogFrame
+          tr={tr}
+          title={tr('menu.file.logout' as MsgKey)}
+          open
+          variant="default"
+          onCancel={() => setLogoutConfirm(false)}
+          onOk={() => {
+            setLogoutConfirm(false);
+            void ConnectorService.Logout().then(() => refresh()).catch(() => undefined);
+          }}
+          okLabel={tr('logoutConfirmOk' as MsgKey)}
+        >
+          <p>{tr('logoutConfirm' as MsgKey)}</p>
+        </DialogFrame>
+      ) : null}
+      {quitDialog ? (
+        <DialogFrame
+          tr={tr}
+          title={tr('menu.file.quit' as MsgKey)}
+          open
+          variant="default"
+          onCancel={() => resolveQuit(false)}
+          onOk={() => resolveQuit(true)}
+          okLabel={tr('quitConfirmOk')}
+        >
+          <p>{tr('quitConfirm')}</p>
+          <p className="muted">{tr('quitGraceHint' as MsgKey)}</p>
+        </DialogFrame>
+      ) : null}
       <DialogFrame
         tr={tr}
-        title={tr('menu.settings.era' as MsgKey)}
-        open={dialog === 'settings.era'}
+        variant="settings"
+        title={tr('dlg.program.title' as MsgKey)}
+        open={dialog === 'settings.program'}
+        dirty={settingsDirty}
+        okDisabled={!settingsValid}
+        applyDisabled={!settingsValid}
         onCancel={() => setDialog(null)}
-        onOk={async () => {
-          if (settings && service) {
-            await ConnectorService.SaveSettings(settings, captureCfg ?? { listeners: [] });
-          }
-          setDialog(null);
-        }}
+        onOk={async () => { await saveSettingsNow(); setDialog(null); }}
+        onApply={() => void saveSettingsNow()}
       >
-        <label>{tr('eraApi')}
-          <input
-            value={settings?.era?.apiUrl || ''}
-            disabled={!service}
-            onChange={(e) => settings && setSettings({ ...settings, era: { ...settings.era, apiUrl: e.target.value } })}
-          />
-        </label>
-        {service ? (
-          <label>{tr('controlPlaneUrl' as MsgKey)}
-            <input
-              value={settings?.era?.controlPlaneUrl || ''}
-              onChange={(e) => settings && setSettings({ ...settings, era: { ...settings.era, controlPlaneUrl: e.target.value } })}
-            />
+        <div className="dialog-section-tabs" role="tablist">
+          {sectionTabBtn(programTab === 'lang', tr('settings.tab.lang' as MsgKey), () => setProgramTab('lang'))}
+          {sectionTabBtn(programTab === 'tz', tr('settings.tab.tz' as MsgKey), () => setProgramTab('tz'))}
+          {sectionTabBtn(programTab === 'pin', tr('settings.tab.pin' as MsgKey), () => setProgramTab('pin'))}
+          {sectionTabBtn(programTab === 'idRule', tr('settings.tab.idRule' as MsgKey), () => setProgramTab('idRule'))}
+        </div>
+        {programTab === 'lang' ? (
+          <>
+            <p className="muted">{tr('menu.view.language' as MsgKey)}: {tr(`menu.lang.${lang}` as MsgKey)} — Görünüş → Dil</p>
+            <SettingsLabeled label={tr('autostart')}>
+              <Checkbox
+                checked={!!settings?.autostart}
+                onCheckedChange={(checked) => settings && setSettings({ ...settings, autostart: checked })}
+              />
+            </SettingsLabeled>
+            <SettingsLabeled label={tr('startMinimized' as MsgKey)}>
+              <Checkbox
+                checked={!!settings?.startMinimized}
+                onCheckedChange={(checked) => settings && setSettings({ ...settings, startMinimized: checked })}
+              />
+            </SettingsLabeled>
+          </>
+        ) : null}
+        {programTab === 'tz' ? (
+          <label>{tr('timezone' as MsgKey)}
+            <select
+              value={settings?.timezone || tz}
+              onChange={(e) => settings && setSettings({ ...settings, timezone: e.target.value })}
+            >
+              {TZ_PRESET.map((z) => (
+                <option key={z} value={z}>{z}</option>
+              ))}
+              {settings?.timezone && !TZ_PRESET.includes(settings.timezone) ? (
+                <option value={settings.timezone}>{settings.timezone}</option>
+              ) : null}
+            </select>
           </label>
-        ) : (
-          <p className="muted">{tr('urlResolveFail' as MsgKey)}</p>
-        )}
-        <p className="muted">{session?.organizationName || session?.orgNo || '—'}</p>
+        ) : null}
+        {programTab === 'pin' ? (
+          <>
+            {hasPin || pinForm.open === 'remove' ? (
+              <label>{tr('pinCurrent')}
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={pinForm.current}
+                  onChange={(e) => setPinForm({ ...pinForm, open: pinForm.open || 'change', current: e.target.value.replace(/\D/g, '').slice(0, 8) })}
+                />
+              </label>
+            ) : (
+              <p className="muted">{tr('pinSet' as MsgKey)}</p>
+            )}
+            <label>{tr('pinNew')}
+              <input
+                type="password"
+                inputMode="numeric"
+                autoComplete="new-password"
+                value={pinForm.next}
+                onChange={(e) => setPinForm({ ...pinForm, open: 'change', next: e.target.value.replace(/\D/g, '').slice(0, 8) })}
+              />
+            </label>
+            <label>{tr('pinRepeat')}
+              <input
+                type="password"
+                inputMode="numeric"
+                autoComplete="new-password"
+                value={pinForm.repeat}
+                onChange={(e) => setPinForm({ ...pinForm, open: 'change', repeat: e.target.value.replace(/\D/g, '').slice(0, 8) })}
+              />
+            </label>
+            <div className="row">
+              <Button
+                type="button"
+                variant="primary"
+                onClick={async () => {
+                  const res = await ConnectorService.ChangeServicePIN(pinForm.current, pinForm.next, pinForm.repeat);
+                  if (res?.ok) {
+                    setPinForm({ open: false, current: '', next: '', repeat: '' });
+                    setMsg(tr('save'));
+                    await refresh();
+                  } else {
+                    setMsg(pinMsg(res?.code));
+                  }
+                }}
+              >
+                {tr('save')}
+              </Button>
+            </div>
+          </>
+        ) : null}
+        {programTab === 'idRule' ? (
+          <>
+            <label>{tr('patientId')}
+              <input
+                type="number"
+                min={4}
+                max={12}
+                value={String(settings?.idRule?.digits ?? 6)}
+                onChange={(e) =>
+                  settings &&
+                  setSettings({
+                    ...settings,
+                    idRule: { ...settings.idRule, digits: Number(e.target.value) || 6 },
+                  })
+                }
+              />
+            </label>
+            {idTrial.raw || idTrial.display ? (
+              <p className="muted">{idTrial.display || idTrial.canon || idTrial.raw}</p>
+            ) : (
+              <p className="muted">P-######</p>
+            )}
+          </>
+        ) : null}
       </DialogFrame>
       <DialogFrame
         tr={tr}
-        title={tr('menu.settings.pin' as MsgKey)}
-        open={dialog === 'settings.pin' || dialog === 'pin'}
-        onCancel={() => { setDialog(null); setPinForm({ open: false, current: '', next: '', repeat: '' }); }}
-        onOk={async () => {
-          if (!service && hasPin) {
-            const res = await ConnectorService.ServiceUnlock(pinForm.current);
-            if (res?.ok) setService(true);
-            else setMsg(pinMsg(res?.code));
-          }
-          setDialog(null);
-        }}
+        variant="settings"
+        title={tr('dlg.connection.title' as MsgKey)}
+        open={dialog === 'settings.connection'}
+        dirty={settingsDirty}
+        okDisabled={!settingsValid}
+        applyDisabled={!settingsValid}
+        onCancel={() => setDialog(null)}
+        onOk={async () => { await saveSettingsNow(); setDialog(null); }}
+        onApply={() => void saveSettingsNow()}
       >
-        {hasPin ? (
-          <label>{tr('pinCurrent')}
-            <input
-              type="password"
-              inputMode="numeric"
-              value={pinForm.current}
-              onChange={(e) => setPinForm({ ...pinForm, open: pinForm.open || 'change', current: e.target.value.replace(/\D/g, '').slice(0, 8) })}
-            />
-          </label>
-        ) : (
-          <p className="muted">{tr('pinSet' as MsgKey)}</p>
-        )}
+        <div className="dialog-section-tabs" role="tablist">
+          {sectionTabBtn(connectionTab === 'era', tr('settings.tab.era' as MsgKey), () => setConnectionTab('era'))}
+          {sectionTabBtn(connectionTab === 'listeners', tr('settings.tab.listeners' as MsgKey), () => setConnectionTab('listeners'))}
+          {sectionTabBtn(connectionTab === 'sendMode', tr('settings.tab.sendMode' as MsgKey), () => setConnectionTab('sendMode'))}
+        </div>
+        {connectionTab === 'era' ? (
+          <>
+            <SettingsLabeled label={tr('eraApi')}>
+              <input
+                type="url"
+                value={settings?.era?.apiUrl || ''}
+                disabled={!service}
+                onChange={(e) => settings && setSettings({ ...settings, era: { ...settings.era, apiUrl: e.target.value } })}
+              />
+            </SettingsLabeled>
+            {String(settings?.era?.apiUrl || '').trim() ? (
+              <p className="muted" role="status">
+                {settings?.era?.apiUrl}
+                {' · '}
+                {eraLinkStateLabel(eraLink.state)}
+                {eraLink.lastOkAt ? ` · ${fmtLocal(eraLink.lastOkAt, tz)}` : ''}
+                {eraLink.lastError ? ` · ${humanizeEraHint(eraLink.lastError)}` : ''}
+              </p>
+            ) : null}
+            {service ? (
+              <SettingsLabeled label={tr('controlPlaneUrl' as MsgKey)}>
+                <input
+                  type="url"
+                  value={settings?.era?.controlPlaneUrl || ''}
+                  onChange={(e) => settings && setSettings({ ...settings, era: { ...settings.era, controlPlaneUrl: e.target.value } })}
+                />
+              </SettingsLabeled>
+            ) : !String(settings?.era?.apiUrl || '').trim() ? (
+              <p className="muted">{tr('urlResolveFail' as MsgKey)}</p>
+            ) : null}
+            <p className="muted">{session?.organizationName || session?.orgNo || '—'}</p>
+          </>
+        ) : null}
+        {connectionTab === 'listeners' ? (
+          (devices || []).length === 0 ? (
+            <p className="muted">—</p>
+          ) : (
+            <ul className="device-dialog-list">
+              {(devices || []).map((d: any) => (
+                <li key={d.name || d.device}>
+                  <span className={'dot ' + (d.status === 'error' || d.lastError ? 'red' : d.status === 'paused' ? 'yellow' : 'green')} />
+                  {humanDeviceLabel(d.device || d.driver || d.name)} · {d.name}
+                  {d.addr ? ' · ' + d.addr : ''}
+                  {' · ' + (d.status || '—')}
+                  {d.lastPacketAt ? ' · ' + fmtLocal(d.lastPacketAt, tz) : ''}
+                  {d.lastError ? ' · ' + d.lastError : ''}
+                </li>
+              ))}
+            </ul>
+          )
+        ) : null}
+        {connectionTab === 'sendMode' ? (
+          (captureCfg?.listeners || []).length === 0 ? (
+            <p className="muted">—</p>
+          ) : (
+            <ul className="device-dialog-list">
+              {(captureCfg?.listeners || []).map((l: any) => {
+                const serverRaw = String(l.serverSendMode || '');
+                const localRaw = String(l.localSendMode || '');
+                const serverMode = serverRaw ? normalizeSendMode(serverRaw) : null;
+                const eff = effectiveSendMode(serverRaw, localRaw);
+                const allowed = allowedLocalModes(serverRaw, !!service);
+                const selectValue: SendModeCode = localRaw ? normalizeSendMode(localRaw) : eff;
+                const selectOpts = allowed.includes(selectValue) ? allowed : ([selectValue, ...allowed] as SendModeCode[]);
+                const labelFor = (m: SendModeCode) =>
+                  m === 'AUTO_SEND'
+                    ? tr('sendModeAuto')
+                    : m === 'CAPTURE_ONLY'
+                      ? tr('sendModeCaptureOnly')
+                      : tr('sendModeConfirm' as MsgKey);
+                const mismatch = sendModesMismatch(serverRaw, localRaw);
+                return (
+                  <li key={l.name}>
+                    <div>{humanDeviceLabel(l.device || l.driver || l.name)} · {l.name}</div>
+                    <div className="muted">
+                      {tr('sendModeServer' as MsgKey)}:{' '}
+                      {serverMode ? labelFor(serverMode) + ' ' + tr('sendModeFromServer') : '—'}
+                      {' · '}
+                      {tr('sendModeEffective' as MsgKey)}: {labelFor(eff)}
+                    </div>
+                    {mismatch ? (
+                      <div style={{ color: 'var(--era-warn)' }}>
+                        {tr('sendModeMismatchWarn' as MsgKey).replace('{server}', labelFor(serverMode!))}
+                      </div>
+                    ) : null}
+                    <select
+                      disabled={!service || selectOpts.length === 0}
+                      value={selectValue}
+                      onChange={(e) => {
+                        void ConnectorService.SetLocalSendMode(l.name, e.target.value).then((res: any) => {
+                          if (res && res.ok === false) setMsg(tr('sendModeServerReject' as MsgKey));
+                          void refresh();
+                        });
+                      }}
+                    >
+                      {selectOpts.map((m) => (
+                        <option key={m} value={m}>{labelFor(m)}</option>
+                      ))}
+                    </select>
+                  </li>
+                );
+              })}
+            </ul>
+          )
+        ) : null}
       </DialogFrame>
-      <DialogFrame tr={tr} title={tr('menu.help.shortcuts' as MsgKey)} open={dialog === 'help.shortcuts'} onCancel={() => setDialog(null)} onOk={() => setDialog(null)}>
+      <DialogFrame
+        tr={tr}
+        variant="settings"
+        title={tr('dlg.export.title' as MsgKey)}
+        open={dialog === 'settings.export'}
+        dirty={settingsDirty}
+        okDisabled={!settingsValid}
+        applyDisabled={!settingsValid}
+        onCancel={() => setDialog(null)}
+        onOk={async () => { await saveSettingsNow(); setDialog(null); }}
+        onApply={() => void saveSettingsNow()}
+      >
+        <div className="dialog-section-tabs" role="tablist">
+          {sectionTabBtn(exportTab === 'archive', tr('settings.tab.archive' as MsgKey), () => setExportTab('archive'))}
+          {sectionTabBtn(exportTab === 'paths', tr('settings.tab.paths' as MsgKey), () => setExportTab('paths'))}
+        </div>
+        {exportTab === 'archive' ? (
+          <>
+            <p>{tr('archive.openCount' as MsgKey).replace('{n}', String(unmatchedOpenCount))}</p>
+            <p className="muted">
+              {tr('archive.activePolicy' as MsgKey)
+                .replace('{h}', String(archivePolicy?.unmatchedAutoArchiveHours ?? 72))
+                .replace('{d}', String(archivePolicy?.unmatchedLocalRetentionDays ?? 30))
+                .replace(
+                  '{checkout}',
+                  archivePolicy?.highlightHours != null
+                    ? ` · ${tr('archive.checkoutOn' as MsgKey)}`
+                    : tr('archive.checkoutOn' as MsgKey),
+                )}
+            </p>
+            <SettingsLabeled label={tr('archive.hoursAuto' as MsgKey)}>
+              <input
+                type="number"
+                disabled
+                title={tr('archive.policyReadOnly' as MsgKey)}
+                value={String(archivePolicy?.unmatchedAutoArchiveHours ?? 72)}
+                readOnly
+              />
+            </SettingsLabeled>
+            <SettingsLabeled label={tr('archive.daysLocal' as MsgKey)}>
+              <input
+                type="number"
+                disabled
+                title={tr('archive.policyReadOnly' as MsgKey)}
+                value={String(archivePolicy?.unmatchedLocalRetentionDays ?? 30)}
+                readOnly
+              />
+            </SettingsLabeled>
+            <SettingsLabeled label={tr('archive.hoursGrace' as MsgKey)}>
+              <input
+                type="number"
+                disabled
+                title={tr('archive.policyReadOnly' as MsgKey)}
+                value={String(archivePolicy?.highlightHours ?? 24)}
+                readOnly
+              />
+            </SettingsLabeled>
+          </>
+        ) : null}
+        {exportTab === 'paths' ? (
+          <>
+            <SettingsLabeled label={tr('settings.path.exportDir' as MsgKey)}>
+              <span className="path-field-row">
+                <input
+                  type="text"
+                  value={settings?.paths?.exportDir || ''}
+                  onChange={(e) =>
+                    settings &&
+                    setSettings({ ...settings, paths: { ...(settings.paths || {}), exportDir: e.target.value } })
+                  }
+                />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  title={tr('settings.browse' as MsgKey)}
+                  onClick={() =>
+                    void ConnectorService.PickDirectory(tr('settings.path.exportDir' as MsgKey)).then((dir) => {
+                      if (!dir || !settings) return;
+                      setSettings({ ...settings, paths: { ...(settings.paths || {}), exportDir: dir } });
+                    })
+                  }
+                >
+                  {tr('settings.browse' as MsgKey)}
+                </Button>
+              </span>
+            </SettingsLabeled>
+            <SettingsLabeled label={tr('settings.path.logDir' as MsgKey)}>
+              <span className="path-field-row">
+                <input
+                  type="text"
+                  value={settings?.paths?.logDir || ''}
+                  onChange={(e) =>
+                    settings &&
+                    setSettings({ ...settings, paths: { ...(settings.paths || {}), logDir: e.target.value } })
+                  }
+                />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  title={tr('settings.browse' as MsgKey)}
+                  onClick={() =>
+                    void ConnectorService.PickDirectory(tr('settings.path.logDir' as MsgKey)).then((dir) => {
+                      if (!dir || !settings) return;
+                      setSettings({ ...settings, paths: { ...(settings.paths || {}), logDir: dir } });
+                    })
+                  }
+                >
+                  {tr('settings.browse' as MsgKey)}
+                </Button>
+              </span>
+            </SettingsLabeled>
+            <div className="row">
+              <Button type="button" onClick={() => void ConnectorService.OpenFolder('data')}>{tr('menu.file.openData' as MsgKey)}</Button>
+              <Button type="button" onClick={() => void ConnectorService.OpenFolder('logs')}>{tr('menu.file.openLogs' as MsgKey)}</Button>
+              <Button
+                type="button"
+                onClick={() =>
+                  void ConnectorService.ExportCapture()
+                    .then((dir) => setMsg(tr('menu.file.diagnostics' as MsgKey) + ': ' + dir))
+                    .catch((e: any) => setMsg(String(e?.message || e)))
+                }
+              >
+                {tr('menu.file.diagnostics' as MsgKey)}
+              </Button>
+            </div>
+          </>
+        ) : null}
+      </DialogFrame>
+      <DialogFrame
+        tr={tr}
+        variant="info"
+        title={tr('menu.help.shortcuts' as MsgKey)}
+        open={dialog === 'help.shortcuts'}
+        onOk={() => setDialog(null)}
+        okLabel={tr('dlg.close' as MsgKey)}
+      >
         <ul className="shortcuts-list">
           <li>F5 — {tr('menu.view.refresh' as MsgKey)}</li>
           <li>F11 — {tr('menu.view.fullscreen' as MsgKey)}</li>
           <li>Ctrl+1 / 2 / 3 — {tr('tab.board' as MsgKey)} / {tr('tab.unmatched' as MsgKey)} / {tr('tab.incoming' as MsgKey)}</li>
+          <li>Ctrl+Tab / Ctrl+Shift+Tab — {tr('tab.board' as MsgKey)} / …</li>
           <li>Ctrl+F — {tr('searchPh')}</li>
-          <li>Esc — {tr('cancel')}</li>
+          <li>Esc — {tr('dlg.close' as MsgKey)}</li>
           <li>Alt+F4 — {tr('menu.file.quit' as MsgKey)}</li>
         </ul>
       </DialogFrame>
       <DialogFrame
         tr={tr}
-        title={tr('menu.settings.archive' as MsgKey)}
-        open={dialog === 'settings.archive'}
-        onCancel={() => setDialog(null)}
-        onOk={() => setDialog(null)}
-      >
-        <p className="muted">{tr('dlg.archive.title' as MsgKey)}</p>
-        <p>{tr('archive.openCount' as MsgKey).replace('{n}', String(unmatchedOpenCount))}</p>
-        <p className="muted">{tr('archive.activePolicy' as MsgKey).replace('{h}', '72').replace('{d}', '30').replace('{checkout}', tr('archive.checkoutOn' as MsgKey))}</p>
-        <ul>
-          <li>{tr('archive.policy72h' as MsgKey)}</li>
-          <li>{tr('archive.policy30d' as MsgKey)}</li>
-          <li>{tr('archive.policyGrace' as MsgKey)}</li>
-        </ul>
-        <div className="row">
-          <Button type="button" disabled title={tr('menu.later.v045' as MsgKey)}>
-            {tr('archive.editLater' as MsgKey)}
-          </Button>
-        </div>
-      </DialogFrame>
-      <DialogFrame
-        tr={tr}
-        title={tr('menu.settings.idRule' as MsgKey)}
-        open={dialog === 'settings.idRule'}
-        onCancel={() => setDialog(null)}
-        onOk={async () => {
-          if (settings) {
-            await ConnectorService.SaveSettings(settings, captureCfg ?? { listeners: [] });
-          }
-          setDialog(null);
-        }}
-      >
-        <label>{tr('patientId')}
-          <input
-            value={String(settings?.idRule?.digits ?? 6)}
-            onChange={(e) =>
-              settings &&
-              setSettings({
-                ...settings,
-                idRule: { ...settings.idRule, digits: Number(e.target.value) || 6 },
-              })
-            }
-          />
-        </label>
-        {idTrial.raw || idTrial.display ? (
-          <p className="muted">{idTrial.display || idTrial.canon || idTrial.raw}</p>
-        ) : (
-          <p className="muted">P-######</p>
-        )}
-      </DialogFrame>
-      <DialogFrame
-        tr={tr}
+        variant="tool"
         title={tr('menu.devices.portStatus' as MsgKey)}
         open={dialog === 'devices.portStatus'}
-        onCancel={() => setDialog(null)}
         onOk={() => setDialog(null)}
+        okLabel={tr('dlg.close' as MsgKey)}
       >
         {(devices || []).length === 0 ? (
           <p className="muted">—</p>
         ) : (
-          <ul className="device-dialog-list">
-            {(devices || []).map((d: any) => (
-              <li key={d.name || d.device}>
-                <span className={'dot ' + (d.status === 'error' || d.lastError ? 'red' : d.status === 'paused' ? 'yellow' : 'green')} />
-                {humanDeviceLabel(d.device || d.driver || d.name)} · {d.name}
-                {d.addr ? ' · ' + d.addr : ''}
-                {' · ' + (d.status || '—')}
-                {d.lastPacketAt ? ' · ' + fmtLocal(d.lastPacketAt, tz) : ''}
-                {d.lastError ? ' · ' + d.lastError : ''}
-              </li>
-            ))}
-          </ul>
+          <table className="grid">
+            <thead>
+              <tr>
+                <th>{tr('col_device')}</th>
+                <th>{tr('col.protocol' as MsgKey)}</th>
+                <th>{tr('col_port' as MsgKey)}</th>
+                <th>{tr('col_status')}</th>
+                <th>{tr('journalAt')}</th>
+                <th>{tr('chip_error')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(devices || []).map((d: any) => (
+                <tr key={d.name || d.device}>
+                  <td>{humanDeviceLabel(d.device || d.driver || d.name)}</td>
+                  <td>{humanProtocolLabel(d.device, d.driver, d.transport)}</td>
+                  <td>{portFromAddr(d.addr)}</td>
+                  <td>{deviceStatusLabel(d)}</td>
+                  <td>{d.lastPacketAt ? fmtLocal(d.lastPacketAt, tz) : '—'}</td>
+                  <td className="muted">{d.lastError || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
-        <div className="row">
-          <Button type="button" onClick={askPause}>
-            {summary.paused ? tr('resume') : tr('pause')}
-          </Button>
-        </div>
       </DialogFrame>
       <DialogFrame
         tr={tr}
+        variant="tool"
         title={tr('menu.devices.testConnection' as MsgKey)}
         open={dialog === 'devices.testConnection'}
-        onCancel={() => setDialog(null)}
         onOk={() => setDialog(null)}
+        okLabel={tr('dlg.close' as MsgKey)}
       >
         {!service ? <p className="muted">{tr('menu.disabled.techMode' as MsgKey)}</p> : null}
         {(captureCfg?.listeners || []).length === 0 ? (
@@ -1250,10 +1738,11 @@ function App() {
       </DialogFrame>
       <DialogFrame
         tr={tr}
+        variant="tool"
         title={tr('menu.devices.restart' as MsgKey)}
         open={dialog === 'devices.restart'}
-        onCancel={() => setDialog(null)}
         onOk={() => setDialog(null)}
+        okLabel={tr('dlg.close' as MsgKey)}
       >
         {!service ? <p className="muted">{tr('menu.disabled.techMode' as MsgKey)}</p> : null}
         <p className="muted">{restartMsg || '—'}</p>
@@ -1277,10 +1766,11 @@ function App() {
       </DialogFrame>
       <DialogFrame
         tr={tr}
+        variant="tool"
         title={tr('menu.devices.releaseMode' as MsgKey)}
         open={dialog === 'devices.releaseMode'}
-        onCancel={() => setDialog(null)}
         onOk={() => setDialog(null)}
+        okLabel={tr('dlg.close' as MsgKey)}
       >
         {!service ? <p className="muted">{tr('menu.disabled.techMode' as MsgKey)}</p> : null}
         {(captureCfg?.listeners || []).length === 0 ? (
@@ -1346,10 +1836,11 @@ function App() {
       </DialogFrame>
       <DialogFrame
         tr={tr}
+        variant="tool"
         title={tr('menu.devices.testmap' as MsgKey)}
         open={dialog === 'devices.testmap'}
-        onCancel={() => setDialog(null)}
         onOk={() => setDialog(null)}
+        okLabel={tr('dlg.close' as MsgKey)}
       >
         {!service ? <p className="muted">{tr('menu.disabled.techMode' as MsgKey)}</p> : null}
         <h4>{tr('testMapUnmapped')}</h4>
@@ -1396,7 +1887,7 @@ function App() {
           ))}
         </ul>
       </DialogFrame>
-      <DialogFrame tr={tr} title={tr('dlg.queue.title' as MsgKey)} open={dialog === 'queue'} onCancel={() => setDialog(null)} onOk={() => setDialog(null)}>
+      <DialogFrame tr={tr} variant="tool" title={tr('dlg.queue.title' as MsgKey)} open={dialog === 'queue'} onOk={() => setDialog(null)} okLabel={tr('dlg.close' as MsgKey)}>
         <QueueScreen
           tr={tr}
           items={queueItems}
@@ -1407,10 +1898,12 @@ function App() {
           setMsg={setMsg}
         />
       </DialogFrame>
-      <DialogFrame tr={tr} title={tr('dlg.audit.title' as MsgKey)} open={dialog === 'audit'} onCancel={() => setDialog(null)} onOk={() => setDialog(null)}>
+      <DialogFrame tr={tr} variant="tool" title={tr('dlg.audit.title' as MsgKey)} open={dialog === 'audit'} onOk={() => setDialog(null)} okLabel={tr('dlg.close' as MsgKey)}>
         <div lang={lang}>
           <AuditScreen
             tr={tr}
+            tz={tz}
+            fmtLocal={fmtLocal}
             items={auditItems}
             setItems={setAuditItems}
             filter={auditFilter}
@@ -1419,7 +1912,23 @@ function App() {
           />
         </div>
       </DialogFrame>
-      <DialogFrame tr={tr} title={tr('dlg.eventLog.title' as MsgKey)} open={dialog === 'eventLog'} onCancel={() => setDialog(null)} onOk={() => setDialog(null)}>
+      <DialogFrame tr={tr} variant="tool" title={tr('dlg.eventLog.title' as MsgKey)} open={dialog === 'eventLog'} onOk={() => setDialog(null)} okLabel={tr('dlg.close' as MsgKey)}>
+        {diagCurrentStatus.length > 0 ? (
+          <div className="flat-panel" style={{ marginBottom: 12 }}>
+            <p style={{ margin: '0 0 6px', fontWeight: 600 }}>{tr('journal.currentStatus' as MsgKey)}</p>
+            <ul style={{ margin: 0, paddingLeft: 18 }}>
+              {diagCurrentStatus.map((row, i) => (
+                <li key={`cur-${row.device ?? ''}-${row.kind ?? ''}-${i}`}>
+                  <strong>{row.device === 'ERA' ? tr('connection.eraLine' as MsgKey) : humanDeviceLabel(row.device) || row.device || '—'}</strong>
+                  {' · '}
+                  {journalKindLabel(String(row.kind || ''))}
+                  {row.summary ? ` — ${row.kind === 'era_unavailable' ? humanizeEraHint(row.summary) || row.summary : row.summary}` : ''}
+                  {row.at ? ` · ${fmtLocal(row.at, tz)}` : ''}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         {diagJournal.length === 0 ? (
           <p className="muted">{tr('journalEmpty')}</p>
         ) : (
@@ -1432,18 +1941,41 @@ function App() {
               </tr>
             </thead>
             <tbody>
-              {diagJournal.map((row, i) => (
-                <tr key={`${row.at ?? ''}-${row.packetId ?? i}`}>
-                  <td>{row.at ? fmtLocal(row.at, tz) : '—'}</td>
-                  <td>{row.device || '—'}</td>
-                  <td>{row.kind || row.summary || '—'}</td>
-                </tr>
-              ))}
+              {diagJournal.map((row, i) => {
+                const count = Number(row.count ?? 1) || 1;
+                const at = String(row.at || '');
+                const atEnd = String(row.atEnd || '');
+                let timeCell = at ? fmtLocal(at, tz) : '—';
+                if (count > 1 && atEnd && atEnd !== at) {
+                  timeCell = `${fmtLocal(at, tz)} – ${fmtLocal(atEnd, tz)} ×${count}`;
+                } else if (count > 1) {
+                  timeCell = `${at ? fmtLocal(at, tz) : '—'} ×${count}`;
+                }
+                const deviceRaw = String(row.device || '');
+                const deviceLabel =
+                  deviceRaw === 'ERA' || deviceRaw === 'session'
+                    ? deviceRaw === 'ERA'
+                      ? tr('connection.eraLine' as MsgKey)
+                      : tr('journal.device.session' as MsgKey)
+                    : humanDeviceLabel(deviceRaw) || deviceRaw || '—';
+                const kind = String(row.kind || '');
+                const summary = String(row.summary || '');
+                return (
+                  <tr key={`${at}-${deviceRaw}-${kind}-${i}`}>
+                    <td>{timeCell}</td>
+                    <td>{deviceLabel}</td>
+                    <td>
+                      {journalKindLabel(kind)}
+                      {summary ? ` — ${summary}` : ''}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         )}
       </DialogFrame>
-      <DialogFrame tr={tr} title={tr('dlg.packets.title' as MsgKey)} open={dialog === 'packets'} onCancel={() => setDialog(null)} onOk={() => setDialog(null)}>
+      <DialogFrame tr={tr} variant="tool" title={tr('dlg.packets.title' as MsgKey)} open={dialog === 'packets'} onOk={() => setDialog(null)} okLabel={tr('dlg.close' as MsgKey)}>
         <p>{tr('rawPacketsCount').replace('{count}', String(packets.length))}</p>
         <div className="row">
           <Button type="button" onClick={() => void ConnectorService.ListPackets().then((p) => setPackets(p ?? []))}>{tr('refresh')}</Button>
@@ -1465,9 +1997,19 @@ function App() {
           {(packets || []).slice(0, 40).map((p: any) => `${p.receivedAt || ''} ${p.device || p.listener || ''} ${p.id || ''}`).join('\n') || '—'}
         </pre>
       </DialogFrame>
-      <DialogFrame tr={tr} title={tr('dlg.about.title' as MsgKey)} open={dialog === 'help.about'} onCancel={() => setDialog(null)} onOk={() => setDialog(null)}>
-        <p><strong>ERA Lab Connector</strong> v{version}</p>
-        <p className="muted">{tr('appTitle')}</p>
+      <DialogFrame tr={tr} variant="info" title={tr('dlg.about.title' as MsgKey)} open={dialog === 'help.about'} onOk={() => setDialog(null)} okLabel={tr('dlg.close' as MsgKey)}>
+        <dl className="about-dl">
+          <dt>{tr('appTitle')}</dt>
+          <dd>v{version}</dd>
+          <dt>{tr('about.org' as MsgKey)}</dt>
+          <dd>{session?.organizationName || session?.orgNo || '—'}</dd>
+          <dt>{tr('about.connectorId' as MsgKey)}</dt>
+          <dd>{session?.connectorId || '—'}</dd>
+          <dt>{tr('about.apiUrl' as MsgKey)}</dt>
+          <dd>{settings?.era?.apiUrl || session?.apiUrl || settings?.era?.cachedApiUrl || '—'}</dd>
+          <dt>{tr('about.dataRoot' as MsgKey)}</dt>
+          <dd className="mono-inline">{dataRootPath || '—'}</dd>
+        </dl>
         <div className="row">
           <Button type="button" onClick={() => void ConnectorService.OpenFolder('data')}>{tr('menu.file.openData' as MsgKey)}</Button>
           <Button type="button" onClick={() => void ConnectorService.OpenFolder('logs')}>{tr('menu.file.openLogs' as MsgKey)}</Button>
@@ -1516,10 +2058,12 @@ function App() {
         .filters input,.filters select,label input{height:36px;border:1px solid var(--era-border);border-radius:8px;padding:0 8px;}
         button{height:32px;border-radius:8px;border:1px solid var(--era-border);background:#fff;padding:0 12px;cursor:pointer;}
         button.primary{background:var(--era-primary);color:#fff;border-color:var(--era-primary);}
-        .grid{width:100%;border-collapse:collapse;}
-        .grid th{position:sticky;top:0;background:var(--era-thead-bg);color:var(--era-thead-text);font-size:12px;text-align:left;padding:8px;border-bottom:1px solid var(--era-border);}
-        .grid td{padding:8px;border-bottom:1px solid var(--era-border);background:#fff;}
-        .grid tr.patient:hover td,.grid tr.panel-row:hover td{background:var(--era-row-hover);}
+        .grid,.data-table{width:100%;border-collapse:collapse;}
+        .grid th,.data-table th{position:sticky;top:0;z-index:1;background:var(--era-thead-bg);color:var(--era-thead-text);font-size:12px;text-align:left;padding:8px;border-bottom:1px solid var(--era-border);}
+        .grid td,.data-table td{padding:8px;border-bottom:1px solid var(--era-border);background:#fff;}
+        .grid tr.patient:hover td,.grid tr.panel-row:hover td,.data-table tr.patient:hover td{background:var(--era-row-hover);}
+        .data-table tr.row-selectable{cursor:pointer;}
+        .data-table tr.row-active td{background:var(--era-row-hover,#eef2ff);box-shadow:inset 3px 0 0 var(--era-primary,#2563eb);}
         .panel-row td{background:var(--era-closed-row);}
         .panel-row:hover td{background:var(--era-closed-hover)!important;}
         .muted{color:var(--era-muted);font-size:12px;}

@@ -3,7 +3,8 @@
 .shell-frame {
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  height: 100vh;
+  overflow: hidden;
   background: var(--era-bg);
 }
 
@@ -13,6 +14,12 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+.desk-main {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
 }
 
 /* —— Menubar —— */
@@ -39,12 +46,19 @@
   font: inherit;
   color: var(--era-text);
   cursor: default;
-  border-radius: 2px;
+  border-radius: 0;
+  outline: none;
 }
 
 .shell-menubar__trigger:hover,
-.shell-menubar__trigger.is-open {
+.shell-menubar__trigger.is-open,
+.shell-menubar__trigger.is-menubar-focus {
   background: #e2e8f0;
+}
+
+.shell-menubar__trigger:focus-visible {
+  outline: 2px solid var(--era-primary);
+  outline-offset: -2px;
 }
 
 .shell-menubar__u {
@@ -56,12 +70,13 @@
   top: 100%;
   left: 0;
   z-index: 200;
-  min-width: 220px;
+  min-width: 240px;
   margin: 0;
-  padding: 4px 0;
+  padding: 2px 0;
   list-style: none;
   background: #fff;
   border: 1px solid #a0a8b0;
+  border-radius: 0;
   box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
 }
 
@@ -78,15 +93,23 @@
   border: none;
   background: transparent;
   text-align: left;
-  padding: 6px 12px 6px 8px;
+  padding: 5px 10px 5px 6px;
   font: inherit;
   cursor: default;
   color: var(--era-text);
+  border-radius: 0;
+  outline: none;
 }
 
-.shell-menubar__item:hover:not(:disabled) {
+.shell-menubar__item:hover:not(:disabled),
+.shell-menubar__item.is-keyboard-focus {
   background: var(--era-primary);
   color: #fff;
+}
+
+.shell-menubar__item:focus-visible {
+  outline: 2px solid var(--era-primary);
+  outline-offset: -2px;
 }
 
 .shell-menubar__item:disabled {
@@ -123,8 +146,16 @@
 .shell-menubar__subarrow {
   margin-left: auto;
   padding-left: 8px;
-  font-size: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   color: var(--era-muted);
+}
+
+.shell-menubar__item:hover:not(:disabled) .shell-menubar__subarrow,
+.shell-menubar__item.is-keyboard-focus .shell-menubar__subarrow {
+  color: rgb(255 255 255 / 0.9);
 }
 
 .shell-menubar__submenu-wrap {
@@ -132,16 +163,19 @@
 }
 
 .shell-menubar__popup--sub {
-  top: -4px;
+  top: -2px;
   left: 100%;
-  margin-left: -2px;
+  margin-left: -1px;
+  min-width: 240px;
 }
 
 .shell-menubar__check {
-  width: 14px;
+  width: 16px;
   flex-shrink: 0;
   font-size: 11px;
+  line-height: 1;
   text-align: center;
+  font-weight: 700;
 }
 
 .shell-menubar__u {
@@ -203,8 +237,19 @@
   width: 140px;
 }
 
-.shell-toolbar__refresh {
+.shell-toolbar__group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin-left: auto;
+}
+
+.shell-toolbar__group--date {
+  flex-wrap: nowrap;
+}
+
+.shell-toolbar__refresh {
+  margin-left: 0;
 }
 
 /* —— Status bar —— */
@@ -212,12 +257,12 @@
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
-  gap: 2px;
+  gap: 0;
   padding: 0 6px;
-  min-height: 24px;
+  min-height: 26px;
   border-top: 1px solid var(--era-border);
   background: #f0f2f5;
-  font-size: 11px;
+  font-size: 12px;
   flex-shrink: 0;
 }
 
@@ -226,13 +271,19 @@
   align-items: center;
   gap: 4px;
   border: 1px solid transparent;
+  border-right: 1px solid var(--era-border);
   background: transparent;
-  padding: 2px 8px;
+  padding: 3px 10px;
   font: inherit;
+  font-size: 12px;
   color: var(--era-text);
   cursor: default;
-  border-radius: 2px;
-  max-width: 220px;
+  border-radius: 0;
+  max-width: 240px;
+}
+
+.shell-statusbar__zone:last-child {
+  border-right: none;
 }
 
 .shell-statusbar__zone:hover {
@@ -265,6 +316,7 @@
 }
 
 .shell-statusbar__dot {
+  display: inline-block;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -333,36 +385,168 @@
   margin-left: 2px;
 }
 
-/* —— Tab strip —— */
+.settings-field {
+  display: grid;
+  grid-template-columns: minmax(120px, 38%) 1fr;
+  gap: 8px 12px;
+  align-items: center;
+  margin: 8px 0;
+}
+
+.settings-field__label {
+  font-size: 12px;
+  color: var(--era-muted);
+}
+
+.settings-field__control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.settings-field__control input[type='text'],
+.settings-field__control input:not([type]) {
+  flex: 1;
+  min-width: 0;
+}
+
+.path-field-row {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+
+.flat-panel {
+  background: var(--era-thead-bg, #f7f8fa);
+  border: 1px solid var(--era-border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  box-shadow: none;
+}
+
+.shell-incoming.flat-panel,
+.shell-incoming:not(.card) {
+  box-shadow: none;
+}
+
+.patient-board-split {
+  --board-split-w: 48%;
+}
+
+.patient-board-split__pane-left {
+  flex: 0 0 var(--board-split-w);
+  min-width: 180px;
+  overflow: auto;
+}
+
+.patient-board-split__divider {
+  flex: 0 0 6px;
+  cursor: col-resize;
+  background: var(--era-border);
+  margin: 0 4px;
+  border-radius: 2px;
+}
+
+.patient-board-split__pane-right {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: auto;
+  padding-left: 8px;
+}
+
+.board-list-table th:nth-child(2),
+.board-list-table td:nth-child(2) {
+  width: 90px;
+}
+
+.board-list-table th:nth-child(3),
+.board-list-table td:nth-child(3) {
+  width: 80px;
+}
+
+.board-list-table th:nth-child(5),
+.board-list-table td:nth-child(5) {
+  width: 140px;
+}
+
+.board-list-table td:nth-child(1) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.about-dl {
+  display: grid;
+  grid-template-columns: minmax(120px, 36%) 1fr;
+  gap: 6px 12px;
+  margin: 0 0 12px;
+  font-size: 13px;
+}
+
+.about-dl dt {
+  margin: 0;
+  color: var(--era-muted);
+}
+
+.about-dl dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+/* —— Tab strip (Windows-style) —— */
 .shell-tabs {
   display: flex;
-  gap: 0;
-  padding: 0 8px;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 4px 8px 0;
   border-bottom: 1px solid var(--era-border);
-  background: #fafbfc;
+  background: #e8ecf0;
   flex-shrink: 0;
+  outline: none;
+}
+
+.shell-tabs:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--era-primary);
 }
 
 .shell-tabs__tab {
-  border: none;
-  background: transparent;
-  padding: 8px 14px;
-  font: inherit;
-  color: var(--era-muted);
-  cursor: pointer;
-  border-bottom: 2px solid transparent;
+  position: relative;
+  border: 1px solid #b8c2ca;
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  background: #dce2e8;
+  padding: 6px 16px 7px;
   margin-bottom: -1px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--era-muted);
+  cursor: default;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.65);
 }
 
-.shell-tabs__tab:hover {
+.shell-tabs__tab:hover:not(.is-active) {
   color: var(--era-text);
-  background: var(--era-row-hover);
+  background: #d4dce4;
 }
 
 .shell-tabs__tab.is-active {
-  color: var(--era-primary);
-  border-bottom-color: var(--era-primary);
+  z-index: 1;
+  color: var(--era-text);
   font-weight: 600;
+  background: var(--era-bg);
+  border-color: var(--era-border);
+  border-bottom: 1px solid var(--era-bg);
+  box-shadow: none;
+}
+
+.shell-tabs__tab:focus {
+  outline: none;
+}
+
+.shell-tabs__tab:focus-visible {
+  outline: 2px solid var(--era-primary);
+  outline-offset: -2px;
 }
 
 .shell-tabs__badge {
@@ -645,4 +829,77 @@
   padding: 10px 16px;
   border-top: 1px solid var(--era-border);
   background: #fafbfc;
+}
+
+.shell-dialog__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 0;
+  border-bottom: 1px solid var(--era-border);
+}
+
+.shell-dialog__header .shell-dialog__title {
+  flex: 1;
+  border-bottom: none;
+}
+
+.shell-dialog__close {
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  line-height: 1;
+  width: 32px;
+  height: 32px;
+  cursor: default;
+  color: var(--era-muted);
+  border-radius: 4px;
+}
+
+.shell-dialog__close:hover {
+  background: #e8ecf0;
+  color: var(--era-text);
+}
+
+.shell-dialog--tool {
+  width: min(1000px, 96vw);
+  max-height: min(640px, 92vh);
+}
+
+.shell-dialog__body label,
+.shell-dialog__body .shell-form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 12px;
+}
+
+.shell-dialog__body .dialog-section-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.shell-dialog__body .dialog-section-tabs button {
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 10px;
+  border: 1px solid var(--era-border);
+  border-radius: 4px;
+  background: #f8fafc;
+  cursor: default;
+}
+
+.shell-dialog__body .dialog-section-tabs button.is-active {
+  background: var(--era-primary);
+  color: #fff;
+  border-color: var(--era-primary);
+}
+
+.data-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ConnectorService } from '../../bindings/era/lab-connector/internal/app';
 import type { PacketMeta, UnmatchedRow } from '../../bindings/era/lab-connector/internal/core/capture';
 import type { MsgKey } from '../i18n';
+import { humanDeviceLabel } from '../lib/deviceLabels';
 import { parseBinding } from '../lib/parseBinding';
 import type { CsvTable } from '../lib/exportVisibleCsv';
 import { Button } from '../ui/Button';
@@ -44,6 +45,8 @@ type Props = {
   rows?: IncomingRow[];
   search?: string;
   dateYmd?: string;
+  /** Configured capture listener ids/names (shell toolbar); merged into device filter. */
+  captureListeners?: string[];
   onRefresh?: () => void;
   onCsvProvider?: (fn: (() => CsvTable | null) | null) => void;
 };
@@ -75,6 +78,23 @@ function ymdInTz(iso: string, tz: string): string {
   } catch {
     return iso.slice(0, 10);
   }
+}
+
+function incomingDeviceLabel(
+  row: { device?: string; deviceDisplayName?: string },
+  tr: (k: MsgKey) => string,
+): string {
+  const raw = (row.deviceDisplayName || row.device || '').trim();
+  if (!raw) return tr('unknownDevice');
+  const human = humanDeviceLabel(raw);
+  return human === '—' ? tr('unknownDevice') : human;
+}
+
+function listenerDeviceLabel(raw: string, tr: (k: MsgKey) => string): string {
+  const s = raw.trim();
+  if (!s) return tr('unknownDevice');
+  const human = humanDeviceLabel(s);
+  return human === '—' ? tr('unknownDevice') : human;
 }
 
 function inferStatusFromUnmatched(u: UnmatchedRow): IncomingStatus {
@@ -239,7 +259,17 @@ function ParsedBlock({ detail }: { detail: Record<string, unknown> | null }) {
   );
 }
 
-export function IncomingScreen({ tr, tz, fmtLocal, rows: rowsProp, search = '', dateYmd, onRefresh, onCsvProvider }: Props) {
+export function IncomingScreen({
+  tr,
+  tz,
+  fmtLocal,
+  rows: rowsProp,
+  search = '',
+  dateYmd,
+  captureListeners,
+  onRefresh,
+  onCsvProvider,
+}: Props) {
   const [localRows, setLocalRows] = useState<IncomingRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [deviceFilter, setDeviceFilter] = useState('');
@@ -275,9 +305,10 @@ export function IncomingScreen({ tr, tz, fmtLocal, rows: rowsProp, search = '', 
 
   const devices = useMemo(() => {
     const s = new Set<string>();
+    for (const d of captureListeners ?? []) if (d) s.add(d);
     for (const r of sourceRows) if (r.device) s.add(r.device);
     return [...s].sort();
-  }, [sourceRows]);
+  }, [sourceRows, captureListeners]);
 
   const effectiveDate = dateYmd || localDateYmd;
 
@@ -306,7 +337,7 @@ export function IncomingScreen({ tr, tz, fmtLocal, rows: rowsProp, search = '', 
         headers: [tr('col_date'), tr('col_device'), tr('col_id'), tr('col_status' as MsgKey), tr('preview.tests' as MsgKey)],
         rows: filtered.map((r) => [
           r.receivedAt ? fmtLocal(r.receivedAt, tz) : '',
-          r.deviceDisplayName || r.device || '',
+          incomingDeviceLabel(r, tr),
           r.patientId || r.patientRaw || '',
           tr(STATUS_KEYS[r.status]),
           r.preview || '',
@@ -347,23 +378,31 @@ export function IncomingScreen({ tr, tz, fmtLocal, rows: rowsProp, search = '', 
     return 'shell-incoming__chip';
   };
 
+  const shellToolbarDate = dateYmd != null && dateYmd !== '';
+
   return (
-    <section className="shell-incoming card">
-      <header className="row" style={{ padding: '8px 10px', alignItems: 'center' }}>
-        <h2 style={{ margin: 0, fontSize: '14px' }}>{tr('term.incoming')}</h2>
-        {loading ? <span className="shell-statusbar__muted">{tr('refresh')}…</span> : null}
-        <Button
-          type="button"
-          variant="secondary"
-          style={{ marginLeft: 'auto' }}
-          onClick={() => {
-            void load();
-            void onRefresh?.();
-          }}
-        >
-          {tr('refresh')}
-        </Button>
-      </header>
+    <section className="shell-incoming flat-panel">
+      {!shellToolbarDate ? (
+        <header className="row" style={{ padding: '8px 10px', alignItems: 'center' }}>
+          <h2 style={{ margin: 0, fontSize: '14px' }}>{tr('term.incoming')}</h2>
+          {loading ? <span className="shell-statusbar__muted">{tr('refresh')}…</span> : null}
+          <Button
+            type="button"
+            variant="secondary"
+            style={{ marginLeft: 'auto' }}
+            onClick={() => {
+              void load();
+              void onRefresh?.();
+            }}
+          >
+            {tr('refresh')}
+          </Button>
+        </header>
+      ) : loading ? (
+        <p className="shell-statusbar__muted" style={{ padding: '4px 10px', margin: 0 }}>
+          {tr('refresh')}…
+        </p>
+      ) : null}
 
       <div className="shell-incoming__filters">
         <label>
@@ -372,20 +411,21 @@ export function IncomingScreen({ tr, tz, fmtLocal, rows: rowsProp, search = '', 
             <option value="">{tr('deviceAll')}</option>
             {devices.map((d) => (
               <option key={d} value={d}>
-                {d}
+                {listenerDeviceLabel(d, tr)}
               </option>
             ))}
           </select>
         </label>
-        <label>
-          {tr('dateFrom')}
-          <input
-            type="date"
-            value={effectiveDate}
-            disabled={!!dateYmd}
-            onChange={(e) => setLocalDateYmd(e.target.value)}
-          />
-        </label>
+        {!shellToolbarDate ? (
+          <label>
+            {tr('dateFrom')}
+            <input
+              type="date"
+              value={effectiveDate}
+              onChange={(e) => setLocalDateYmd(e.target.value)}
+            />
+          </label>
+        ) : null}
         <label>
           {tr('col_id')}
           <input type="text" value={idFilter} onChange={(e) => setIdFilter(e.target.value)} placeholder="P-…" />
@@ -433,7 +473,7 @@ export function IncomingScreen({ tr, tz, fmtLocal, rows: rowsProp, search = '', 
                   onClick={() => void openRow(row)}
                 >
                   <td>{fmtLocal(row.receivedAt, tz)}</td>
-                  <td>{row.deviceDisplayName || row.device}</td>
+                  <td>{incomingDeviceLabel(row, tr)}</td>
                   <td>{row.patientId || row.patientRaw || tr('noId')}</td>
                   <td>
                     <span className={chipClass(row.status)}>{tr(STATUS_KEYS[row.status])}</span>
@@ -460,7 +500,7 @@ export function IncomingScreen({ tr, tz, fmtLocal, rows: rowsProp, search = '', 
           <aside className="shell-incoming__drawer" aria-label={tr('term.incoming')}>
             <div className="shell-incoming__drawer-head">
               <div>
-                <strong>{selected.deviceDisplayName || selected.device}</strong>
+                <strong>{incomingDeviceLabel(selected, tr)}</strong>
                 <div className="shell-statusbar__muted">{fmtLocal(selected.receivedAt, tz)}</div>
               </div>
               <Button type="button" variant="ghost" onClick={() => setSelected(null)}>

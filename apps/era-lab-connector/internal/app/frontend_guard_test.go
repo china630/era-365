@@ -17,6 +17,9 @@ func TestFrontendNoNakedButtonsOrCheckboxes(t *testing.T) {
 		// Shell chrome uses native <button> to avoid era-btn label gap on accelerators.
 		"shell/MenuBar.tsx":   true,
 		"shell/StatusBar.tsx": true,
+		"shell/ShellTabs.tsx": true,
+		// Dialog chrome: × close + focus trap targets.
+		"dialogs/DialogFrame.tsx": true,
 	}
 	_ = filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
 		if err != nil || info.IsDir() {

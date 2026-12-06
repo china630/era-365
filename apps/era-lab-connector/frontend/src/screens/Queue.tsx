@@ -15,8 +15,7 @@ type Props = {
 
 export function QueueScreen({ tr, items, setItems, deletePin, setDeletePin, onRefresh, setMsg }: Props) {
   return (
-    <section className="card">
-      <h3>{tr('queueTitle')}</h3>
+    <div className="flat-panel queue-panel">
       <div className="row">
         <Button
           type="button"
@@ -49,36 +48,44 @@ export function QueueScreen({ tr, items, setItems, deletePin, setDeletePin, onRe
           </tr>
         </thead>
         <tbody>
-          {items.map((q) => (
-            <tr key={q.id}>
-              <td>
-                {q.status}
-                {q.status === 'HELD' ? ` · ${tr('badgeHeld')}` : ''}
-              </td>
-              <td>{q.labOrderId || '—'}</td>
-              <td className="muted">{q.lastError || q.heldReason || ''}</td>
-              <td>
-                <Button type="button" onClick={() => void ConnectorService.RetryQueue(q.id).then(() => onRefresh())}>
-                  {tr('retryNow')}
-                </Button>
-                {q.status === 'FAILED_PERMANENT' ? (
-                  <Button
-                    type="button"
-                    onClick={() =>
-                      void ConnectorService.DeleteQueueItemWithPIN(q.id, deletePin).then((r) => {
-                        setMsg(r?.ok ? tr('save') : (r?.message || r?.code || ''));
-                        return onRefresh();
-                      })
-                    }
-                  >
-                    {tr('deleteFailed')}
-                  </Button>
-                ) : null}
+          {items.length === 0 ? (
+            <tr>
+              <td colSpan={4} className="muted">
+                —
               </td>
             </tr>
-          ))}
+          ) : (
+            items.map((q) => (
+              <tr key={q.id}>
+                <td>
+                  {q.status}
+                  {q.status === 'HELD' ? ` · ${tr('badgeHeld')}` : ''}
+                </td>
+                <td>{q.labOrderId || '—'}</td>
+                <td className="muted">{q.lastError || q.heldReason || ''}</td>
+                <td>
+                  <Button type="button" onClick={() => void ConnectorService.RetryQueue(q.id).then(() => onRefresh())}>
+                    {tr('retryNow')}
+                  </Button>
+                  {q.status === 'FAILED_PERMANENT' ? (
+                    <Button
+                      type="button"
+                      onClick={() =>
+                        void ConnectorService.DeleteQueueItemWithPIN(q.id, deletePin).then((r) => {
+                          setMsg(r?.ok ? tr('save') : (r?.message || r?.code || ''));
+                          return onRefresh();
+                        })
+                      }
+                    >
+                      {tr('deleteFailed')}
+                    </Button>
+                  ) : null}
+                </td>
+              </tr>
+            ))
+          )}
         </tbody>
       </table>
-    </section>
+    </div>
   );
 }

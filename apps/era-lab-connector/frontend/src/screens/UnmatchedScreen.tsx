@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ConnectorService } from '../../bindings/era/lab-connector/internal/app';
 import type { MsgKey } from '../i18n';
+import { humanDeviceLabel } from '../lib/deviceLabels';
 import { formatUnmatchedReason } from '../lib/unmatchedReason';
 import { useAction } from '../lib/useAction';
 import { useToast } from '../ui/Toast';
@@ -8,6 +9,13 @@ import type { CsvTable } from '../lib/exportVisibleCsv';
 import { Button } from '../ui/Button';
 import { Checkbox } from '../ui/Checkbox';
 import { patientidPreview } from '../lib/patientIdPreview';
+
+function unmatchedDeviceLabel(raw: string | undefined | null, tr: (k: MsgKey) => string): string {
+  const s = String(raw || '').trim();
+  if (!s) return tr('unknownDevice');
+  const human = humanDeviceLabel(s);
+  return human === '—' ? tr('unknownDevice') : human;
+}
 
 type Props = {
   rows: any[];
@@ -76,7 +84,7 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
         headers: [tr('col_date'), tr('col_device'), tr('col_reason'), tr('col_id'), tr('col_tests')],
         rows: src.map((u) => [
           u.receivedAt ? fmtLocal(u.receivedAt, tz) : '',
-          u.device || '',
+          unmatchedDeviceLabel(u.device, tr),
           formatUnmatchedReason(u.reason, u.rawName, tr),
           u.pidCurrent || u.patientRaw || '',
           String(u.count ?? ''),
@@ -95,7 +103,7 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
   };
 
   return (
-    <section className="card">
+    <section className="flat-panel">
       <div className="row">
         <Button variant={tab === 'open' ? 'primary' : 'secondary'} onClick={() => setTab('open')}>{tr('unmatched.tabOpen')}</Button>
         <Button variant={tab === 'archive' ? 'primary' : 'secondary'} onClick={() => setTab('archive')}>{tr('archive.title')}</Button>
@@ -115,10 +123,17 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
             </tr>
           </thead>
           <tbody>
+            {visibleOpen.length === 0 ? (
+              <tr>
+                <td colSpan={7} style={{ textAlign: 'center', padding: '24px', color: 'var(--era-muted)' }}>
+                  {tr('unmatched.emptyOpen' as MsgKey)}
+                </td>
+              </tr>
+            ) : null}
             {visibleOpen.map((u) => (
               <tr key={`${u.itemId || u.packetId}-${u.rawName || ''}`} className={u.highlighted ? 'row-highlight' : ''}>
                 <td>{fmtLocal(u.receivedAt, tz)}</td>
-                <td>{u.device || '—'}</td>
+                <td>{unmatchedDeviceLabel(u.device, tr)}</td>
                 <td>
                   {formatUnmatchedReason(u.reason, u.rawName, tr)}
                   {u.autoArchived ? <span className="tag-auto-archived">{tr('unmatched.autoClosed')}</span> : null}
@@ -201,7 +216,7 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
               ) : visibleArchive.map((u) => (
                 <tr key={u.itemId || u.packetId}>
                   <td>{fmtLocal(u.receivedAt, tz)}</td>
-                  <td>{u.device || '—'}</td>
+                  <td>{unmatchedDeviceLabel(u.device, tr)}</td>
                   <td>
                     {(() => {
                       const raw = String(u.closeReason || u.reason || '');
