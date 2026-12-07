@@ -343,6 +343,8 @@ services:
       CLINIC_URL: http://clinic:3203
       NEXT_PUBLIC_FNB_POS_URL: ${ERA_FNB_POS_ORIGIN:-https://fnb-pos.era-365.online}
       AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-change-me-min-32-chars-for-hotel-pms}
+      # Channel-manager secret box. Production refuses AUTH_JWT_SECRET as the key.
+      HOTEL_SECRET_BOX_KEY: ${HOTEL_SECRET_BOX_KEY:-}
       AUTH_COOKIE_NAME: ${HOTEL_AUTH_COOKIE_NAME:-era_hotel_session}
       SATELLITE_BRIDGE_SECRET: ${SATELLITE_BRIDGE_SECRET:-${CLINIC_BRIDGE_SECRET:-dev-satellite-bridge-secret}}
       ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:-change-me-sso-hmac-secret}
