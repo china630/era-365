@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { normalizePatientRefLookup } from "@/domain/patient/patient-ref-code";
 import { bakuDayBounds } from "@era/satellite-kit/time";
 import { isLabBoardItem } from "@/domain/lab/lab-order-lane";
+import { groupOrphansBySample } from "@/domain/lab/lab-sample-card";
 import {
   instanceNumberForItem,
   type RawAssignRow,
@@ -167,6 +168,7 @@ type RawLite = {
   id: string;
   deviceCode: string;
   analyteCode: string | null;
+  sampleKey: string | null;
   valueRaw: string;
   unitRaw: string | null;
   source: string;
@@ -702,6 +704,7 @@ export async function getPatientBoardDetail(params: {
     id: r.id,
     deviceCode: r.deviceCode,
     analyteCode: r.analyteCode,
+    sampleKey: r.sampleKey,
     valueRaw: r.valueRaw,
     unitRaw: r.unitRaw,
     source: r.source,
@@ -932,8 +935,11 @@ export async function getPatientBoardDetail(params: {
     return code && !orderAnalyteCodes.has(code);
   });
   const unordered: PatientBoardPanel[] = [];
-  if (orphanRaws.length > 0) {
-    const orphanAnalytes: PatientBoardAnalyteRow[] = orphanRaws.map((raw) => {
+  const orphanGroups = groupOrphansBySample(orphanRaws);
+  for (const [sampleKey, group] of orphanGroups) {
+    const orphanAnalytes: PatientBoardAnalyteRow[] = [...group]
+      .sort((a, b) => (a.analyteCode ?? a.deviceCode).localeCompare(b.analyteCode ?? b.deviceCode))
+      .map((raw) => {
       const code = raw.analyteCode ?? raw.deviceCode;
       const upper = code.toUpperCase();
       return {
@@ -955,12 +961,13 @@ export async function getPatientBoardDetail(params: {
         ...enrichAnalyte(upper, raw, undefined, raw.deviceCode),
       };
     });
+    const title = sampleKey === "none" ? "No order" : sampleKey;
     unordered.push({
-      key: "unordered",
+      key: `unordered:${sampleKey}`,
       serviceCode: "UNORDERED",
-      titleEn: "No order match",
-      titleRu: "Без заказа",
-      titleAz: "Sifarişsiz",
+      titleEn: title,
+      titleRu: sampleKey === "none" ? "Без заказа" : title,
+      titleAz: sampleKey === "none" ? "Sifarişsiz" : title,
       modalityCode: null,
       modalityTitleEn: null,
       modalityTitleRu: null,

@@ -18,6 +18,7 @@ import { getDefaultTenant } from "@/domain/settings/settings.service";
 import { recordClinicAudit } from "@/lib/satellite-audit";
 import { enqueueDistribution } from "@/domain/lab/lab-distribution-enqueue.service";
 import { rawResultWaitsForExplicitSend, resolveSendPolicy } from "@/domain/lab/lab-send-policy";
+import { preferOrderForSample } from "@/domain/lab/lab-sample-card";
 import {
   applyRawToItem,
   syncOrderStatusAfterResults,
@@ -103,6 +104,26 @@ async function listCandidateOrders(
         !it.results.some((r) => r.code === analyteCode),
     );
   });
+}
+
+async function orderIdAlreadyUsedForSample(
+  organizationId: string,
+  patientRefId: string,
+  sampleKey: string | null,
+): Promise<string | null> {
+  const key = sampleKey?.trim();
+  if (!key) return null;
+  const prev = await prisma.labRawResult.findFirst({
+    where: {
+      organizationId,
+      patientRefId,
+      sampleKey: key,
+      labOrderIdHint: { not: null },
+    },
+    orderBy: { receivedAt: "asc" },
+    select: { labOrderIdHint: true },
+  });
+  return prev?.labOrderIdHint ?? null;
 }
 
 function pickOrder(candidates: CandidateOrder[]): { order: CandidateOrder | null; ambiguous: boolean } {
@@ -276,7 +297,15 @@ export async function distributeForPatient(organizationId: string, patientRefId:
         visitId,
         episodeId,
       );
-    const { order, ambiguous } = pickOrder(candidates);
+    const sampleOrderId = await orderIdAlreadyUsedForSample(
+      organizationId,
+      patientRefId,
+      raw.sampleKey,
+    );
+    const pinned = preferOrderForSample(candidates, sampleOrderId);
+    const picked = pickOrder(candidates);
+    const order = pinned.pinned ? pinned.order : picked.order;
+    const ambiguous = pinned.pinned ? false : picked.ambiguous;
 
     if (ambiguous) {
       await prisma.labRawResult.update({

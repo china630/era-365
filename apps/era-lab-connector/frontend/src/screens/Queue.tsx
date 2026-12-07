@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { MsgKey } from '../i18n';
 import { ConnectorService } from '../api';
 import { parseBinding } from '../lib/parseBinding';
 import { localizeCode } from '../lib/localizeCode';
+import { SortHeader } from '../lib/SortHeader';
+import { cycleSort, loadSort, saveSort, sortRows, type SortState } from '../lib/tableSort';
 import { Button } from '../ui/Button';
 import { ChangeIdDialog } from './ChangeIdDialog';
 
@@ -18,6 +20,16 @@ type Props = {
 
 export function QueueScreen({ tr, items, setItems, deletePin, setDeletePin, onRefresh, setMsg }: Props) {
   const [relinkId, setRelinkId] = useState<string | null>(null);
+  const [sort, setSort] = useState<SortState>(() => loadSort('queue', { key: 'status', dir: 'asc' }));
+  const onSort = (col: string) => {
+    const next = cycleSort(sort, col) ?? { key: 'status', dir: 'asc' };
+    setSort(next);
+    saveSort('queue', next);
+  };
+  const sorted = useMemo(
+    () => sortRows(items, sort, (q, key) => String(q[key === 'order' ? 'labOrderId' : key] || '')),
+    [items, sort],
+  );
   return (
     <div className="flat-panel queue-panel">
       <div className="row">
@@ -35,9 +47,9 @@ export function QueueScreen({ tr, items, setItems, deletePin, setDeletePin, onRe
       <table className="grid queue-table">
         <thead>
           <tr>
-            <th>{tr('col_queue_status')}</th>
-            <th>{tr('col_queue_order')}</th>
-            <th>{tr('col_queue_error')}</th>
+            <SortHeader label={tr('col_queue_status')} col="status" sort={sort} onSort={onSort} />
+            <SortHeader label={tr('col_queue_order')} col="order" sort={sort} onSort={onSort} />
+            <SortHeader label={tr('col_queue_error')} col="lastError" sort={sort} onSort={onSort} />
             <th>{tr('col_queue_actions')}</th>
           </tr>
         </thead>
@@ -49,7 +61,7 @@ export function QueueScreen({ tr, items, setItems, deletePin, setDeletePin, onRe
               </td>
             </tr>
           ) : (
-            items.map((q) => (
+            sorted.map((q) => (
               <tr key={q.id}>
                 <td>{localizeCode('queue', String(q.status || ''), tr) || '—'}</td>
                 <td>{q.labOrderId || '—'}</td>
