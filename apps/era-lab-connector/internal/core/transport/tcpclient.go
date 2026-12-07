@@ -48,6 +48,7 @@ func (c *TCPClient) Run(ctx context.Context) error {
 			continue
 		}
 		backoff = min
+		_ = EnableKeepAlive(conn)
 		if c.OnConn != nil {
 			c.OnConn(conn)
 		} else {

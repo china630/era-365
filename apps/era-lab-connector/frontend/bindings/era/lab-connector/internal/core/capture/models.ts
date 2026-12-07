@@ -27,6 +27,9 @@ export interface DeviceStatus {
     "lastControlKind"?: string;
     "lastError": string;
     "secondsAgo": number;
+    "link"?: string;
+    "connectedAt"?: string;
+    "disconnectedAt"?: string;
     "clockOffsetSec"?: number | null;
     "clockSuspect"?: boolean;
 }

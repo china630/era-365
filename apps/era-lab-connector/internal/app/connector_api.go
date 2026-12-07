@@ -22,7 +22,7 @@ import (
 	"era/lab-connector/internal/core/unmatched"
 )
 
-func (s *ConnectorService) Version() string { return "0.4.7" }
+func (s *ConnectorService) Version() string { return "0.4.8" }
 
 func (s *ConnectorService) GetStatusSummary() capture.StatusSummary {
 	if e := s.eng(); e != nil {
@@ -350,6 +350,31 @@ func (s *ConnectorService) SaveSettings(settings appconfig.Settings, cfg capture
 		_ = s.auto.Set(settings.Autostart)
 	}
 	return SaveSettingsResult{OK: true}
+}
+
+// RestartListeners rebinds every enabled listener. Config that did not change
+// is restarted too, so a wedged accept loop can be cleared from the UI.
+func (s *ConnectorService) RestartListeners() []string {
+	if e := s.eng(); e != nil {
+		return e.RestartEnabled()
+	}
+	return nil
+}
+
+// PollDeviceAlerts reports analyzers that have been disconnected longer than
+// the configured threshold, and analyzers that came back after that alert.
+func (s *ConnectorService) PollDeviceAlerts(now time.Time) []capture.LinkNotice {
+	e := s.eng()
+	if e == nil {
+		return nil
+	}
+	s.mu.RLock()
+	min := s.settings.DeviceOfflineNotifyMin
+	s.mu.RUnlock()
+	if min <= 0 {
+		min = 10
+	}
+	return s.linkWatch.Observe(e.ListDevices(), now, time.Duration(min)*time.Minute)
 }
 
 func (s *ConnectorService) ApplyListeners() capture.ApplyResult {

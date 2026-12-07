@@ -1,5 +1,5 @@
 # Build ERA Lab Connector (Wails v3) — GUI subsystem only (no console re-link).
-# Usage: .\build.ps1 [-Version 0.4.7]
+# Usage: .\build.ps1 [-Version 0.4.8]
 # -Capture is accepted as a no-op alias.
 #
 # Developer PCs that keep Go under D:\tools\go still use that toolchain.

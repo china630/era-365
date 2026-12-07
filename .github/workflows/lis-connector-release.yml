@@ -1,15 +1,15 @@
 # Windows portable exe for the laboratory PC.
 # Not part of pull_request or push to dev/master — those stays on ci.yml.
-# Dispatch, or push a tag lis-connector-v* (for example lis-connector-v0.4.7).
+# Dispatch, or push a tag lis-connector-v* (for example lis-connector-v0.4.8).
 name: LIS connector release
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version. Must match ConnectorService.Version() and release-notes/<version>.md. Default 0.4.7."
+        description: "Release version. Must match ConnectorService.Version() and release-notes/<version>.md. Default 0.4.8."
         required: false
-        default: "0.4.7"
+        default: "0.4.8"
         type: string
   push:
     tags:
@@ -49,7 +49,7 @@ jobs:
           } else {
             $v = $env:INPUT_VERSION
           }
-          if ([string]::IsNullOrWhiteSpace($v)) { $v = "0.4.7" }
+          if ([string]::IsNullOrWhiteSpace($v)) { $v = "0.4.8" }
           $v = $v.Trim()
           if ($v -notmatch '^[0-9]+\.[0-9]+\.[0-9]+([\.-][0-9A-Za-z]+)?$') {
             throw "invalid version '$v'"
