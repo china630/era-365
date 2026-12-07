@@ -50,17 +50,20 @@ type Service struct {
 }
 
 type Settings struct {
-	Version        int            `yaml:"version" json:"version"`
-	Language       string         `yaml:"language" json:"language"`
-	Timezone       string         `yaml:"timezone" json:"timezone"`
-	Autostart      bool           `yaml:"autostart" json:"autostart"`
-	StartMinimized bool           `yaml:"startMinimized" json:"startMinimized"`
-	ERA            ERASettings    `yaml:"era" json:"era"`
-	IDRule         IDRule         `yaml:"idRule" json:"idRule"`
-	Paths          Paths          `yaml:"paths" json:"paths"`
-	Service        Service        `yaml:"service" json:"service"`
-	ListPageSize   int            `yaml:"listPageSize" json:"listPageSize"`
-	Extra          map[string]any `yaml:"-" json:"-"`
+	Version        int         `yaml:"version" json:"version"`
+	Language       string      `yaml:"language" json:"language"`
+	Timezone       string      `yaml:"timezone" json:"timezone"`
+	Autostart      bool        `yaml:"autostart" json:"autostart"`
+	StartMinimized bool        `yaml:"startMinimized" json:"startMinimized"`
+	ERA            ERASettings `yaml:"era" json:"era"`
+	IDRule         IDRule      `yaml:"idRule" json:"idRule"`
+	Paths          Paths       `yaml:"paths" json:"paths"`
+	Service        Service     `yaml:"service" json:"service"`
+	ListPageSize   int         `yaml:"listPageSize" json:"listPageSize"`
+	// DeviceOfflineNotifyMin is how long a previously connected analyzer may
+	// stay down before a tray notice. Default 10. Coming back notifies too.
+	DeviceOfflineNotifyMin int            `yaml:"deviceOfflineNotifyMin" json:"deviceOfflineNotifyMin"`
+	Extra                  map[string]any `yaml:"-" json:"-"`
 }
 
 type FieldError struct {
@@ -80,8 +83,9 @@ func DefaultSettings() Settings {
 			ExactMatchOnly:  true,
 			ControlPlaneURL: "https://api.era-365.online",
 		},
-		IDRule:       IDRule{Digits: 6, AcceptPrefix: true},
-		ListPageSize: 25,
+		IDRule:                 IDRule{Digits: 6, AcceptPrefix: true},
+		ListPageSize:           25,
+		DeviceOfflineNotifyMin: 10,
 	}
 }
 
@@ -119,6 +123,12 @@ func normalizeSettings(s *Settings) {
 	if s.IDRule.Digits == 0 {
 		s.IDRule.Digits = 6
 		s.IDRule.AcceptPrefix = true
+	}
+	if s.DeviceOfflineNotifyMin <= 0 {
+		s.DeviceOfflineNotifyMin = 10
+	}
+	if s.DeviceOfflineNotifyMin > 24*60 {
+		s.DeviceOfflineNotifyMin = 24 * 60
 	}
 	if s.ListPageSize == 0 {
 		s.ListPageSize = 25

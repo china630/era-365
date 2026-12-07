@@ -63,4 +63,5 @@ export interface Settings {
     "paths": Paths;
     "service": Service;
     "listPageSize": number;
+    "deviceOfflineNotifyMin": number;
 }

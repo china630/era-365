@@ -51,6 +51,7 @@ type ConnectorService struct {
 	pauseGate     *pausectrl.Gate
 	quitGate      *pausectrl.Gate
 	db            *store.DB
+	linkWatch     capture.LinkWatch
 	audit         *audit.Chain
 	worker        *outbox.Worker
 	workerCancel  context.CancelFunc
@@ -285,11 +286,24 @@ func (s *ConnectorService) StartCapture() error {
 	}
 	mapper := labmap.New(filepath.Join(s.exeDir, "testmap.yaml"))
 	results := capture.NewResultsStore(filepath.Join(packetDir, "results"), mapper)
-	eng.SetOnResult(func(meta capture.PacketMeta, wire []byte) {
+	eng.SetOnResult(func(meta capture.PacketMeta, wire []byte) error {
+		if meta.Dup || !meta.Complete || meta.IsControl() {
+			return nil
+		}
 		enc := capture.Encoding(meta.Encoding)
 		lines := capture.ExtractResults(meta, wire, enc, mapper)
-		_ = results.Save(meta.ID, lines)
+		if len(lines) == 0 {
+			return nil
+		}
+		if err := results.Save(meta.ID, lines); err != nil {
+			return err
+		}
+		// Queue row is durable before this returns. The engine ACKs only then.
+		if err := s.persistInbound(meta, wire, lines); err != nil {
+			return err
+		}
 		go s.handleCapturedResults(meta, wire, lines)
+		return nil
 	})
 	eng.SetOnPacket(func() {
 		s.reindexLatest()
@@ -318,6 +332,7 @@ func (s *ConnectorService) StartCapture() error {
 	// Unlock before ensureStore — it also takes s.mu (avoid self-deadlock).
 	s.mu.Unlock()
 	_ = s.ensureStore()
+	s.recoverInbox()
 	s.StartRuntimeLoops()
 	return nil
 }

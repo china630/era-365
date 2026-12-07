@@ -28,7 +28,7 @@ import { SettingsLabeled } from './dialogs/settingsControls';
 import { Button } from './ui/Button';
 import { Checkbox } from './ui/Checkbox';
 import { humanProtocolLabel, portFromAddr } from './lib/humanProtocol';
-import { statusBarDeviceFraction } from './lib/listenerVisualState';
+import { deviceLinkPhrase, statusBarDeviceFraction } from './lib/listenerVisualState';
 import { settingsFieldsValid, stableSettingsJSON } from './lib/settingsValidation';
 import { isOpenDialogId } from './lib/dialogIds';
 import { downloadCsv, type CsvTable } from './lib/exportVisibleCsv';
@@ -59,6 +59,20 @@ function todayYmd(tz: string): string {
     return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   } catch {
     return new Date().toISOString().slice(0, 10);
+  }
+}
+
+function fmtClock(iso: string, tz: string): string {
+  try {
+    const d = new Date(iso);
+    return new Intl.DateTimeFormat('ru-RU', {
+      timeZone: tz,
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(d);
+  } catch {
+    return iso;
   }
 }
 
@@ -147,6 +161,7 @@ function App() {
   const [idTrial, setIdTrial] = useState({ raw: '', canon: '', status: '', display: '' });
   const [probeResults, setProbeResults] = useState<Record<string, string>>({});
   const [restartMsg, setRestartMsg] = useState('');
+  const [portRestartMsg, setPortRestartMsg] = useState('');
   const csvProviderRef = useRef<(() => CsvTable | null) | null>(null);
   const [csvEmpty, setCsvEmpty] = useState(true);
   const setCsvProvider = useCallback((fn: (() => CsvTable | null) | null) => {
@@ -413,9 +428,13 @@ function App() {
     const orders = window.setInterval(() => {
       if (isLoggedIn) void refresh();
     }, 30000);
+    const devicesPoll = window.setInterval(() => {
+      void ConnectorService.ListDevices().then((rows) => setDevices(rows ?? [])).catch(() => undefined);
+    }, 10000);
     return () => {
       window.clearInterval(fast);
       window.clearInterval(orders);
+      window.clearInterval(devicesPoll);
     };
   }, [refresh, isLoggedIn, tr]);
 
@@ -1238,7 +1257,20 @@ function App() {
           enabled: d.enabled,
           lastError: d.lastError,
           lastPacketAt: d.lastPacketAt || d.LastPacketAt,
-        }))).devices}
+          connectedAt: d.connectedAt,
+          disconnectedAt: d.disconnectedAt,
+          link: d.link,
+        }))).devices.map((dot) => {
+          const src = (devices || []).find((d: any) => (d.name || d.device || '?') === dot.name);
+          const detail = src
+            ? deviceLinkPhrase(src, {
+              connectedSince: tr('device.link.connectedSince' as MsgKey),
+              disconnectedSince: tr('device.link.disconnectedSince' as MsgKey),
+              listening: tr('device.status.listening' as MsgKey),
+            }, (iso) => fmtClock(iso, tz))
+            : undefined;
+          return { ...dot, detail };
+        })}
         eraState={(eraLink.state as any) || (eraOffline ? 'offline' : session?.paired ? 'connected' : session?.awaitingApproval ? 'pending' : 'offline')}
         eraHint={humanizeEraHint(eraLink.lastError) || (eraOffline && eraCachedAt ? eraCachedAt : undefined)}
         queueN={queuePending}
@@ -1743,7 +1775,11 @@ function App() {
                   <td>{humanDeviceLabel(d.device || d.driver || d.name)}</td>
                   <td>{humanProtocolLabel(d.device, d.driver, d.transport)}</td>
                   <td>{portFromAddr(d.addr)}</td>
-                  <td>{deviceStatusLabel(d)}</td>
+                  <td>{deviceLinkPhrase(d, {
+                    connectedSince: tr('device.link.connectedSince' as MsgKey),
+                    disconnectedSince: tr('device.link.disconnectedSince' as MsgKey),
+                    listening: deviceStatusLabel(d),
+                  }, (iso) => fmtClock(iso, tz))}</td>
                   <td>{d.lastPacketAt ? fmtLocal(d.lastPacketAt, tz) : '—'}</td>
                   <td className="muted">{d.lastError || '—'}</td>
                 </tr>
@@ -1751,6 +1787,34 @@ function App() {
             </tbody>
           </table>
         )}
+        <p className="muted">{portRestartMsg || tr('device.notifyHint' as MsgKey)}</p>
+        <div className="row">
+          <Button
+            type="button"
+            onClick={() => {
+              void ConnectorService.RestartListeners().then((names) => {
+                const list = Array.isArray(names) ? names.filter(Boolean).join(', ') : '';
+                setPortRestartMsg(list ? tr('listeners.restartDone' as MsgKey) + ': ' + list : tr('listeners.restartDone' as MsgKey));
+                void refresh();
+              }).catch((e: any) => setPortRestartMsg(String(e?.message || e)));
+            }}
+          >
+            {tr('listeners.restart' as MsgKey)}
+          </Button>
+        </div>
+        <SettingsLabeled label={tr('device.notifyAfter' as MsgKey)}>
+          <input
+            type="number"
+            min={1}
+            max={1440}
+            value={settings?.deviceOfflineNotifyMin || 10}
+            onChange={(e) => settings && setSettings({ ...settings, deviceOfflineNotifyMin: Number(e.target.value) || 10 })}
+            onBlur={() => {
+              if (!settings) return;
+              void ConnectorService.SaveSettings(settings, captureCfg ?? { listeners: [] });
+            }}
+          />
+        </SettingsLabeled>
       </DialogFrame>
       <DialogFrame
         tr={tr}
