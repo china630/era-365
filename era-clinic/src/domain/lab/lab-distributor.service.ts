@@ -17,7 +17,7 @@ import { publishLabOrder } from "@/domain/lab/lab-order-write.service";
 import { getDefaultTenant } from "@/domain/settings/settings.service";
 import { recordClinicAudit } from "@/lib/satellite-audit";
 import { enqueueDistribution } from "@/domain/lab/lab-distribution-enqueue.service";
-import { resolveSendPolicy } from "@/domain/lab/lab-send-policy";
+import { rawResultWaitsForExplicitSend, resolveSendPolicy } from "@/domain/lab/lab-send-policy";
 import {
   applyRawToItem,
   syncOrderStatusAfterResults,
@@ -358,26 +358,29 @@ export async function distributeForPatient(organizationId: string, patientRefId:
       continue;
     }
 
-    // Stage-1: instrument rows in manual mode wait for explicit send (no LabResult yet).
-    if (raw.source !== "MANUAL") {
-      const policy = await resolveSendPolicy({
-        organizationId,
-        lisDeviceId: raw.lisDeviceId,
-        serviceCode: item.diagnosticService?.code ?? item.serviceCode,
+    // Manual send mode waits for Göndər. Connector hand entry (protocol MANUAL) uses the same gate.
+    const policy = await resolveSendPolicy({
+      organizationId,
+      lisDeviceId: raw.lisDeviceId,
+      serviceCode: item.diagnosticService?.code ?? item.serviceCode,
+    });
+    if (
+      rawResultWaitsForExplicitSend(
+        { source: raw.source, protocol: raw.protocol },
+        policy.mode,
+      )
+    ) {
+      await prisma.labRawResult.update({
+        where: { id: raw.id },
+        data: {
+          analyteCode: resolved.analyteCode,
+          valueNorm,
+          unitNorm: raw.unitRaw,
+          distState: "AWAITING_SEND",
+          labOrderIdHint: order.id,
+        },
       });
-      if (policy.mode === "MANUAL") {
-        await prisma.labRawResult.update({
-          where: { id: raw.id },
-          data: {
-            analyteCode: resolved.analyteCode,
-            valueNorm,
-            unitNorm: raw.unitRaw,
-            distState: "AWAITING_SEND",
-            labOrderIdHint: order.id,
-          },
-        });
-        continue;
-      }
+      continue;
     }
 
     if (order.status === "ORDERED" && !labCollectDenied(order.status)) {

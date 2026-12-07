@@ -6,6 +6,7 @@ import { mergeRows } from '../lib/incomingMerge';
 import { parseBinding } from '../lib/parseBinding';
 import type { CsvTable } from '../lib/exportVisibleCsv';
 import { Button } from '../ui/Button';
+import { ChangeIdDialog } from './ChangeIdDialog';
 import '../shell/shell.css';
 
 export type IncomingStatus =
@@ -35,6 +36,7 @@ export type IncomingRow = {
   patientRaw?: string;
   status: IncomingStatus;
   preview?: string;
+  patientName?: string;
   pipeline?: IncomingPipeline;
 };
 
@@ -302,6 +304,9 @@ export function IncomingScreen({
   const [selected, setSelected] = useState<IncomingRow | null>(null);
   const [detail, setDetail] = useState<Record<string, unknown> | null>(null);
   const [detailRaw, setDetailRaw] = useState('');
+  const [names, setNames] = useState<Record<string, string>>({});
+  const [changeRow, setChangeRow] = useState<IncomingRow | null>(null);
+  const [changeMsg, setChangeMsg] = useState('');
 
   const load = useCallback(async () => {
     if (rowsProp !== undefined) return;
@@ -325,6 +330,26 @@ export function IncomingScreen({
   }, [load]);
 
   const sourceRows = rowsProp ?? localRows;
+
+  useEffect(() => {
+    const ids = [...new Set(sourceRows.map((r) => (r.patientId || r.patientRaw || '').trim()).filter(Boolean))];
+    if (!ids.length) return;
+    let cancelled = false;
+    void ConnectorService.ResolvePatientNamesJSON(JSON.stringify(ids)).then((raw) => {
+      if (cancelled) return;
+      const parsed = parseBinding<{ items?: Array<{ ref?: string; fullName?: string }> }>(raw);
+      const next: Record<string, string> = {};
+      for (const item of parsed.items || []) {
+        if (!item.ref || !item.fullName) continue;
+        next[item.ref] = item.fullName;
+        next[item.ref.replace(/^P-?/i, '')] = item.fullName;
+      }
+      setNames(next);
+    }).catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [sourceRows]);
 
   const devices = useMemo(() => {
     const s = new Set<string>();
@@ -476,6 +501,7 @@ export function IncomingScreen({
               <th>{tr('col_lastTime')}</th>
               <th>{tr('col_device')}</th>
               <th>{tr('patientId')}</th>
+              <th>{tr('col_actions')}</th>
               <th>{tr('col_status')}</th>
               <th>{tr('results')}</th>
               <th>{tr('pipeline.received' as MsgKey)}</th>
@@ -484,7 +510,7 @@ export function IncomingScreen({
           <tbody>
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', padding: '24px', color: 'var(--era-muted)' }}>
+                <td colSpan={7} style={{ textAlign: 'center', padding: '24px', color: 'var(--era-muted)' }}>
                   {tr('journalEmpty')}
                 </td>
               </tr>
@@ -497,7 +523,24 @@ export function IncomingScreen({
                 >
                   <td>{fmtLocal(row.receivedAt, tz)}</td>
                   <td>{incomingDeviceLabel(row, tr)}</td>
-                  <td>{row.patientId || row.patientRaw || tr('noId')}</td>
+                  <td>
+                    {row.patientId || row.patientRaw || tr('noId')}
+                    {names[row.patientId] || names[row.patientRaw || ''] || row.patientName
+                      ? ` · ${names[row.patientId] || names[row.patientRaw || ''] || row.patientName}`
+                      : ''}
+                  </td>
+                  <td onClick={(e) => e.stopPropagation()}>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        setChangeMsg('');
+                        setChangeRow(row);
+                      }}
+                    >
+                      {tr('act.changeId')}
+                    </Button>
+                  </td>
                   <td>
                     <span className={chipClass(row.status)}>{tr(STATUS_KEYS[row.status])}</span>
                   </td>
@@ -512,6 +555,31 @@ export function IncomingScreen({
         </table>
       </div>
 
+      {changeMsg ? <p className="toast ok">{changeMsg}</p> : null}
+      <ChangeIdDialog
+        tr={tr}
+        open={!!changeRow}
+        title={tr('incoming.changeIdTitle')}
+        oldId={changeRow?.patientId || changeRow?.patientRaw}
+        oldName={changeRow ? names[changeRow.patientId] || names[changeRow.patientRaw || ''] || changeRow.patientName : ''}
+        onClose={() => setChangeRow(null)}
+        onConfirm={async (input) => {
+          if (!changeRow) return { ok: false };
+          const res = await ConnectorService.RelinkIncomingJSON(
+            changeRow.packetId,
+            input.newId,
+            input.labOrderId,
+            input.reason,
+            input.pin,
+          );
+          if (res?.ok) {
+            setChangeMsg(tr('incoming.relinked'));
+            void load();
+            void onRefresh?.();
+          }
+          return res;
+        }}
+      />
       {selected ? (
         <div className="shell-incoming__drawer-backdrop" role="presentation">
           <aside className="shell-incoming__drawer" aria-label={tr('term.incoming')}>

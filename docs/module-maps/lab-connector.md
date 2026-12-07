@@ -13,6 +13,12 @@ Portable Windows agent: `apps/era-lab-connector` (Go + Wails v3 + React/Vite). P
 | Dialogs only | Parametrlər / Cihazlar / Alətlər — no in-body settings page |
 | Alətlər → Hadisə jurnalı | `ListDiagnosticJournalJSON` → `{ journal[], currentStatus[] }`; live errors in **Cari vəziyyət**, history below with dedup `count` / `at` / `atEnd` (×N) |
 
+## Manual entry and wrong ID (0.4.8)
+
+- Patient board: **Əl ilə əlavə et** → `LookupManualEntryJSON` → `GET /api/lis/v1/manual-entry` (HMAC). Panels and qualitative options are tenant catalog rows, not a hardcoded blank. Save is `EnqueueManualResultsJSON` (`source=MANUAL`) into the local outbox before send.
+- Incoming: matched id plus ERA name (`GET /api/lis/v1/patients/labels`). **Изменить ID** rewrites an unsent outbox row and keeps the raw frame (`RelinkIncomingJSON`). Already-sent rows are recalled from the board (`POST /api/lis/raw-results/:id/move`, permission `lis.results.match`). **Не тот образец** calls `POST .../unmatch`.
+- Service PIN is required when one is configured, same as deleting a failed queue item.
+
 ## Capture / fixtures
 
 - Config: `capture.yaml` (+ example). Engine: `internal/core/capture`.

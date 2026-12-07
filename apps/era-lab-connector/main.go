@@ -177,7 +177,7 @@ func main() {
 	wailsApp = application.New(appOpts)
 
 	if tray := wailsApp.SystemTray.New(); tray != nil {
-		tray.SetTooltip("ERA Lab Connector 0.4.7")
+		tray.SetTooltip("ERA Lab Connector 0.4.8")
 		tray.OnClick(func() {
 			slog.Info("tray", "action", "icon-click")
 			openWindow()

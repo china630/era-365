@@ -264,6 +264,30 @@ func (d *DB) DecryptOutboxPayload(cipher []byte) ([]byte, error) {
 	return d.cipher.Decrypt(cipher)
 }
 
+// ReplaceOutboxPayload rewrites an unsent row. Delivered rows are left untouched.
+func (d *DB) ReplaceOutboxPayload(ctx context.Context, id string, payload any, labOrderID, patientID string) (bool, error) {
+	b, err := json.Marshal(payload)
+	if err != nil {
+		return false, err
+	}
+	blob, err := d.cipher.Encrypt(b)
+	if err != nil {
+		return false, err
+	}
+	res, err := d.sql.ExecContext(ctx, `
+UPDATE outbox
+SET payload_cipher=?,
+    lab_order_id=CASE WHEN ?<>'' THEN ? ELSE lab_order_id END,
+    patient_id=CASE WHEN ?<>'' THEN ? ELSE patient_id END
+WHERE id=? AND status NOT IN ('DELIVERED','DELIVERED_PARTIAL')`,
+		blob, labOrderID, labOrderID, patientID, patientID, id)
+	if err != nil {
+		return false, err
+	}
+	n, _ := res.RowsAffected()
+	return n > 0, nil
+}
+
 type AuditRow struct {
 	At       string `json:"at"`
 	Actor    string `json:"actor"`

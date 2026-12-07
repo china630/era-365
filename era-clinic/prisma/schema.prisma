@@ -1328,6 +1328,10 @@ model LabResult {
   lisResultSetId  String?              @map("lis_result_set_id")
   enteredByUserId String?       @map("entered_by_user_id")
   enteredAt       DateTime      @default(now()) @map("entered_at")
+  /// Set when the value was recalled off this patient. The row stays for audit.
+  recalledAt        DateTime? @map("recalled_at")
+  recallReason      String?   @map("recall_reason")
+  recalledByUserId  String?   @map("recalled_by_user_id")
 
   @@unique([labOrderItemId, code])
   @@index([lisResultSetId])

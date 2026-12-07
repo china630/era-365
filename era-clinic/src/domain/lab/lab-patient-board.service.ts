@@ -863,7 +863,9 @@ export async function getPatientBoardDetail(params: {
 
       const analytes: PatientBoardAnalyteRow[] = analytesSrc.map((a) => {
         const upper = a.code.toUpperCase();
-        const labRes = item.results.find((r) => r.code.toUpperCase() === upper);
+        const labRes = item.results.find(
+          (r) => r.code.toUpperCase() === upper && r.recalledAt == null,
+        );
         const assigned = slot.assignedRawByCode.get(upper);
         const raw = assigned ?
           rawLite.find((r) => r.id === assigned.id)

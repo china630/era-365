@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -167,6 +168,31 @@ func (c *MachineClient) Worklist(ctx context.Context, since string) (json.RawMes
 func (c *MachineClient) WorklistByBarcode(ctx context.Context, barcode string) (json.RawMessage, error) {
 	var raw json.RawMessage
 	_, err := c.signedDo(ctx, http.MethodGet, "/api/lis/v1/worklist/by-barcode/"+url.PathEscape(barcode), nil, "", &raw)
+	return raw, err
+}
+
+func (c *MachineClient) ManualEntryLookup(ctx context.Context, barcode, q string) (json.RawMessage, error) {
+	v := url.Values{}
+	if barcode != "" {
+		v.Set("barcode", barcode)
+	}
+	if q != "" {
+		v.Set("q", q)
+	}
+	path := "/api/lis/v1/manual-entry"
+	if enc := v.Encode(); enc != "" {
+		path += "?" + enc
+	}
+	var raw json.RawMessage
+	_, err := c.signedDo(ctx, http.MethodGet, path, nil, "", &raw)
+	return raw, err
+}
+
+func (c *MachineClient) PatientLabels(ctx context.Context, refs []string) (json.RawMessage, error) {
+	v := url.Values{}
+	v.Set("refs", strings.Join(refs, ","))
+	var raw json.RawMessage
+	_, err := c.signedDo(ctx, http.MethodGet, "/api/lis/v1/patients/labels?"+v.Encode(), nil, "", &raw)
 	return raw, err
 }
 
