@@ -5,6 +5,8 @@
 **Not the same as** [`Clinic-Implementation-Matrix.md`](./Clinic-Implementation-Matrix.md) (= Scaffold BE / AC only).  
 **Not** [`READINESS_MATRIX.md`](../READINESS_MATRIX.md) (engineering API/DELIVERY %).
 
+**Closeout (2026-12-07 CLI-23 saved lab-result correction):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Saved-result write is an API+SCREEN deepen of the existing lab modal and patient board — **do not** lift Demo/Pilot/sell. CLI-23 stays API/SCREEN not SHOW (`UAT-APP-V0.4.7.md` field open). Rollup stays 🟡 (worst of UI/Demo). `clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-06 CLI-23 resolve throttle enforced):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Throttle is an API guard, not a new show screen. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-06 CLI-23 LIS v0.4.7 UAT):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Ordered panels, send-all, scroll, PIN tech mode, and Uyğunsuz operator flow are SCREEN deepen only — **do not** lift Demo/Pilot/sell. CLI-23 stays API/SCREEN not SHOW (`UAT-APP-V0.4.7.md` field open). Rollup stays 🟡 (worst of UI/Demo). `clinic.yaml` untouched. Windows exe not built here. `era-readiness-matrix` N/A.

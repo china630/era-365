@@ -6,7 +6,10 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — fiscal/HL7 STUB; pilot open  
+2026-12-07: CLI-23 saved lab-result correction (Düzəlt / board MANUAL write `LabResult`, flag recomputed). Rollup, Gate, Pilot, and `clinic.yaml` unchanged.  
 2026-12-06: CLI-23 resolve throttle enforced (`ThrottlerGuard`). Rollup, Gate, Pilot, and `clinic.yaml` unchanged.
+
+**CLI-23 saved lab-result correction (2026-12-07):** API/SCREEN deepen. COMPLETED/PUBLISHED edit and board MANUAL save persist `LabResult` (publication kept; CRITICAL recomputed from catalog norms) plus a DISTRIBUTED raw audit version. Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched (sell claim unchanged). Field UAT open. `era-readiness-matrix` N/A.
 
 **CLI-23 LIS v0.4.7 (2026-12-06):** Ordered lab panels, server panel counts, Hamısını göndər, independent scroll, PIN tech mode, Uyğunsuz operator-only (`UAT-APP-V0.4.7.md`). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched (sell claim unchanged). Field UAT open. Windows exe not built here. `era-readiness-matrix` N/A.
 
