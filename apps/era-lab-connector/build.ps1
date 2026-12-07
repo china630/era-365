@@ -1,4 +1,4 @@
-﻿# Build ERA Lab Connector (Wails v3) — GUI subsystem only (no console re-link).
+# Build ERA Lab Connector (Wails v3) — GUI subsystem only (no console re-link).
 # Usage: .\build.ps1 [-Version 0.4.7]
 # -Capture is accepted as a no-op alias.
 #
