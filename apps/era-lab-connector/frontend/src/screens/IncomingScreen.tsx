@@ -37,6 +37,7 @@ export type IncomingRow = {
   status: IncomingStatus;
   preview?: string;
   patientName?: string;
+  idReason?: string;
   pipeline?: IncomingPipeline;
 };
 
@@ -524,7 +525,9 @@ export function IncomingScreen({
                   <td>{fmtLocal(row.receivedAt, tz)}</td>
                   <td>{incomingDeviceLabel(row, tr)}</td>
                   <td>
-                    {row.patientId || row.patientRaw || tr('noId')}
+                    {row.idReason === 'suspicious_short_id'
+                      ? tr('incoming.shortId')
+                      : (row.patientId || row.patientRaw || tr('noId'))}
                     {names[row.patientId] || names[row.patientRaw || ''] || row.patientName
                       ? ` · ${names[row.patientId] || names[row.patientRaw || ''] || row.patientName}`
                       : ''}

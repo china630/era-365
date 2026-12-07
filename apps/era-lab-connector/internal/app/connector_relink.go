@@ -92,6 +92,9 @@ func (s *ConnectorService) RelinkIncomingJSON(packetID, newID, labOrderID, reaso
 		if !match {
 			continue
 		}
+		if row.Channel == "inbox" || row.Channel == "defer_match" || row.Channel == "held" {
+			continue
+		}
 		if row.Status == "DELIVERED" || row.Status == "DELIVERED_PARTIAL" {
 			delivered++
 			continue

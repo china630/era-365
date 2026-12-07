@@ -1075,6 +1075,7 @@ const v047 = {
   "device.link.disconnectedSince": "Ayrılıb · {time}",
   "device.notifyAfter": "Ayrılma bildirişi (dəq)",
   "device.notifyHint": "Sakit rejim xəta deyil. Cihaz ayrılıbsa, bildiriş bu müddətdən sonra gəlir.",
+  "incoming.shortId": "ID yoxdur — pasiyenti seçin",
 };
 const v048 = {
   "settings.tab.general": "Ümumi",
@@ -2051,6 +2052,7 @@ const v047ru = {
   "device.link.disconnectedSince": "Отключён с {time}",
   "device.notifyAfter": "Уведомление об отключении (мин)",
   "device.notifyHint": "Тишина без проб — не ошибка. Если прибор отключён, уведомление приходит после этого срока.",
+  "incoming.shortId": "Нет ID — выберите пациента",
 };
 const v048ru = {
   "settings.tab.general": "Общие",
@@ -2254,6 +2256,7 @@ const v047en = {
   "device.link.disconnectedSince": "Disconnected since {time}",
   "device.notifyAfter": "Disconnect notice (min)",
   "device.notifyHint": "Quiet time with no samples is not an error. A notice is sent after a device has been down this long.",
+  "incoming.shortId": "No ID — pick the patient",
 };
 const v048en = {
   "settings.tab.general": "General",

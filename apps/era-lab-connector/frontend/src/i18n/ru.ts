@@ -725,14 +725,9 @@ const dict = {
   "code.PARTIAL_REQUIRES_CONFIRM": "Панель неполная. Подтвердите отправку.",
   "code.RESULT_CONFLICT": "Конфликт с уже записанным результатом. Отправьте исправление.",
   "listeners.localHint": "Слушатели показывают локальное состояние на этом компьютере. Настройка приходит с сервера ERA и здесь только отображается.",
-  "listeners.restart": "Перезапустить слушатель",
-  "listeners.restartDone": "Слушатель перезапущен",
-  "device.link.connectedSince": "Подключён с {time}",
-  "device.link.disconnectedSince": "Отключён с {time}",
-  "device.notifyAfter": "Уведомление об отключении (мин)",
-  "device.notifyHint": "Тишина без проб — не ошибка. Если прибор отключён, уведомление приходит после этого срока.",
   "tech.pinTitle": "PIN-код",
   "tech.pinFirst": "Задайте PIN для технического режима",
-  "tech.modeOn": "Технический режим"
+  "tech.modeOn": "Технический режим",
+  "incoming.shortId": "Нет ID — выберите пациента"
 } as const;
 export default dict;
