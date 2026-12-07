@@ -1,0 +1,200 @@
+# Windows portable exe for the laboratory PC.
+# Not part of pull_request or push to dev/master — those stays on ci.yml.
+# Dispatch, or push a tag lis-connector-v* (for example lis-connector-v0.4.7).
+name: LIS connector release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version. Must match ConnectorService.Version() and release-notes/<version>.md. Default 0.4.7."
+        required: false
+        default: "0.4.7"
+        type: string
+  push:
+    tags:
+      - "lis-connector-v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lis-connector-release-${{ github.event_name }}-${{ github.event.inputs.version || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  windows-exe:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: ver
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $v = ""
+          if ($env:EVENT_NAME -eq "push") {
+            if ($env:REF_NAME -notmatch '^lis-connector-v(.+)$') {
+              throw "tag $($env:REF_NAME) does not match lis-connector-v*"
+            }
+            $v = $Matches[1]
+          } else {
+            $v = $env:INPUT_VERSION
+          }
+          if ([string]::IsNullOrWhiteSpace($v)) { $v = "0.4.7" }
+          $v = $v.Trim()
+          if ($v -notmatch '^[0-9]+\.[0-9]+\.[0-9]+([\.-][0-9A-Za-z]+)?$') {
+            throw "invalid version '$v'"
+          }
+          $notes = Join-Path $env:GITHUB_WORKSPACE "apps\era-lab-connector\release-notes\$v.md"
+          if (-not (Test-Path -LiteralPath $notes)) {
+            throw "missing release notes $notes"
+          }
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "version=$v" -Encoding utf8NoBOM
+          Write-Host "version=$v"
+
+      - name: Setup Go (version from apps/era-lab-connector/go.mod)
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/era-lab-connector/go.mod
+          cache-dependency-path: apps/era-lab-connector/go.sum
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/era-lab-connector/frontend/package-lock.json
+
+      - name: Install frontend (embedded UI)
+        working-directory: apps/era-lab-connector/frontend
+        run: npm ci
+
+      # wails3's own go.mod asks for toolchain go1.26.10. setup-go sets
+      # GOTOOLCHAIN=local from the connector go.mod (go 1.26.0, no toolchain
+      # line), which would refuse that install. auto applies only to this step.
+      - name: Install wails3 CLI
+        working-directory: apps/era-lab-connector
+        env:
+          GOTOOLCHAIN: auto
+          CGO_ENABLED: "0"
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $false
+          go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
+          if ($LASTEXITCODE -ne 0) { throw "go install wails3 failed" }
+          wails3 version
+          if ($LASTEXITCODE -ne 0) { throw "wails3 not on PATH after install" }
+
+      - name: Build portable exe
+        working-directory: apps/era-lab-connector
+        env:
+          RELEASE_VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          ./build.ps1 -Version $env:RELEASE_VERSION
+
+      - name: Package exe, zip, and SHA256SUMS
+        env:
+          RELEASE_VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $false
+          $version = $env:RELEASE_VERSION
+          if ($version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+([\.-][0-9A-Za-z]+)?$') {
+            throw "refusing unsafe version"
+          }
+          $root = Join-Path $env:GITHUB_WORKSPACE "apps\era-lab-connector"
+          $exe = Get-ChildItem -Path (Join-Path $root "bin"), (Join-Path $root "build\bin") -Filter "era-lab-connector.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { throw "era-lab-connector.exe not found after build.ps1" }
+          $stage = Join-Path $env:RUNNER_TEMP "lis-connector-stage"
+          if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
+          New-Item -ItemType Directory -Path $stage | Out-Null
+          $exeName = "era-lab-connector-$version-windows-amd64.exe"
+          Copy-Item -LiteralPath $exe.FullName -Destination (Join-Path $stage $exeName)
+          foreach ($name in @("portable.flag", "capture.yaml.example", "settings.yaml.example", "capture.yaml", "settings.yaml")) {
+            $src = Join-Path $exe.DirectoryName $name
+            if (Test-Path -LiteralPath $src) {
+              Copy-Item -LiteralPath $src -Destination (Join-Path $stage $name)
+            }
+          }
+          $dist = Join-Path $env:GITHUB_WORKSPACE "dist\lis-connector"
+          New-Item -ItemType Directory -Force -Path $dist | Out-Null
+          $zipName = "era-lab-connector-$version-windows-amd64.zip"
+          $zipPath = Join-Path $dist $zipName
+          & tar.exe -a -c -f $zipPath -C $stage .
+          if ($LASTEXITCODE -ne 0) { throw "zip failed" }
+          $exeOut = Join-Path $dist $exeName
+          Copy-Item -LiteralPath (Join-Path $stage $exeName) -Destination $exeOut
+          $sums = New-Object System.Collections.Generic.List[string]
+          $summary = New-Object System.Collections.Generic.List[string]
+          $summary.Add("### LIS connector $version")
+          $summary.Add("")
+          $summary.Add("| File | Bytes | SHA256 |")
+          $summary.Add("|---|---:|---|")
+          foreach ($file in @($exeOut, $zipPath)) {
+            $item = Get-Item -LiteralPath $file
+            $hash = (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash.ToLower()
+            $sums.Add(("{0}  {1}" -f $hash, $item.Name))
+            $summary.Add(("| ``{0}`` | {1} | ``{2}`` |" -f $item.Name, $item.Length, $hash))
+            Write-Host ("{0}  {1}  {2} bytes" -f $hash, $item.Name, $item.Length)
+          }
+          $sumsPath = Join-Path $dist "SHA256SUMS.txt"
+          [System.IO.File]::WriteAllText($sumsPath, (($sums -join "`n") + "`n"))
+          $summary.Add("")
+          $summary.Add("Prerelease. Not Authenticode-signed. Windows SmartScreen may warn.")
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value ($summary -join "`n") -Encoding utf8NoBOM
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: era-lab-connector-${{ steps.ver.outputs.version }}-windows-amd64
+          path: dist/lis-connector/*
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ steps.ver.outputs.version }}
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $false
+          $version = $env:RELEASE_VERSION
+          if ($version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+([\.-][0-9A-Za-z]+)?$') {
+            throw "refusing unsafe version"
+          }
+          $tag = "lis-connector-v$version"
+          $title = "ERA Lab Connector $version"
+          $notes = Join-Path $env:GITHUB_WORKSPACE "apps\era-lab-connector\release-notes\$version.md"
+          $dist = Join-Path $env:GITHUB_WORKSPACE "dist\lis-connector"
+          $assets = @(
+            (Join-Path $dist "era-lab-connector-$version-windows-amd64.exe"),
+            (Join-Path $dist "era-lab-connector-$version-windows-amd64.zip"),
+            (Join-Path $dist "SHA256SUMS.txt")
+          )
+          foreach ($asset in $assets) {
+            if (-not (Test-Path -LiteralPath $asset)) { throw "missing asset $asset" }
+          }
+          # --target is the commit that was built. Without it, gh creates the
+          # tag from the default branch. --latest=false keeps a prerelease off
+          # the repository Latest badge. Field UAT is still open.
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release edit $tag --repo $env:GITHUB_REPOSITORY --title $title --notes-file $notes --prerelease --target $env:RELEASE_SHA --latest=false
+            if ($LASTEXITCODE -ne 0) { throw "gh release edit failed" }
+            gh release upload $tag --repo $env:GITHUB_REPOSITORY --clobber @assets
+            if ($LASTEXITCODE -ne 0) { throw "gh release upload failed" }
+          } else {
+            gh release create $tag --repo $env:GITHUB_REPOSITORY --title $title --notes-file $notes --prerelease --target $env:RELEASE_SHA --latest=false @assets
+            if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
+          }
+          gh release view $tag --repo $env:GITHUB_REPOSITORY

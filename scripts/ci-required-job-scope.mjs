@@ -29,11 +29,19 @@ export const JOB_PREFIXES = {
   "era-bank-dbo": ["era-bank-dbo/"],
 };
 
+// These workflows do not change how CI jobs run. A change that only adds
+// or edits one of them must not pull the full satellite matrix.
+const RELEASE_ONLY_WORKFLOWS = new Set([
+  ".github/workflows/lis-connector-release.yml",
+]);
+
 export function forcesFullCi(file) {
   const n = String(file || "").replace(/\\/g, "/").replace(/^\.\//, "");
   if (!n) return false;
   if (n.startsWith("packages/")) return true;
-  if (n.startsWith(".github/workflows/")) return true;
+  if (n.startsWith(".github/workflows/")) {
+    return !RELEASE_ONLY_WORKFLOWS.has(n);
+  }
   if (n.startsWith("docker/")) return true;
   if (n === "package-lock.json" || n === "package.json") return true;
   if (n.endsWith("/package-lock.json")) return true;

@@ -21,4 +21,6 @@ Portable Windows agent: `apps/era-lab-connector` (Go + Wails v3 + React/Vite). P
 
 ## Build
 
-`.\build.ps1` → bindings + frontend build + `wails3 build` + `verify-exe` → `bin/era-lab-connector.exe` (+ portable.flag, examples, `.sha256`).
+`.\build.ps1` → bindings + frontend build + `wails3 build` + `verify-exe` → `bin/era-lab-connector.exe` (+ portable.flag, examples, `.sha256`). When `D:\tools\go` is absent the script uses Go, Node, and `wails3` already on PATH.
+
+GitHub Release workflow `.github/workflows/lis-connector-release.yml` runs that script on `windows-latest` (tag `lis-connector-v*`, or `workflow_dispatch` with version default `0.4.7`). It publishes prerelease `lis-connector-v<version>` assets `era-lab-connector-<version>-windows-amd64.exe`, a zip of the portable files, and `SHA256SUMS.txt`. It does not run on pull requests or on push to `dev`/`master`. Field UAT stays open. The exe is not Authenticode-signed.

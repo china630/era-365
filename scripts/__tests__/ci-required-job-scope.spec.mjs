@@ -24,6 +24,17 @@ describe("jobShouldRun", () => {
     assert.equal(jobShouldRun("era-bank", files), false);
   });
 
+  it("does not force the full matrix for the LIS connector release workflow", () => {
+    const file = ".github/workflows/lis-connector-release.yml";
+    const files = [file, "apps/era-lab-connector/build.ps1", "docs/module-maps/lab-connector.md"];
+    assert.equal(forcesFullCi(file), false);
+    assert.equal(jobShouldRun("finance", files), false);
+    assert.equal(jobShouldRun("era-clinic", files), false);
+    assert.equal(jobShouldRun("orchestrator", files), true);
+    assert.equal(forcesFullCi(".github/workflows/ci.yml"), true);
+    assert.equal(forcesFullCi(".github/workflows/deploy-staging.yml"), true);
+  });
+
   it("runs every job when packages, workflows, docker, or a lockfile change", () => {
     for (const file of [
       "packages/satellite-kit/src/index.ts",
