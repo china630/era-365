@@ -4,6 +4,7 @@ Manual checklist for the laboratory PC after the connector build **0.4.7** is in
 
 ## Precondition
 
+- Install prerelease `lis-connector-v0.4.7` from GitHub Releases: `era-lab-connector-0.4.7-windows-amd64.exe` or the zip of the same name. Do not build on the laboratory PC. The exe is not Authenticode-signed; Windows SmartScreen may warn.
 - Clinic server includes the 0.4.6 board plus this 0.4.7 board (`board.panelStatus`, `send-panels`).
 - On an older server the board must show the banner «ERA serveri hələ panel göndərişi olan versiyaya yenilənməyib» and no «Gözləyir» badge. Screenshot that case too.
 - 0.4.6 → 0.4.7 uses the same update key as 0.4.6. Confirm a test build 0.4.7.1 updates automatically. 0.4.4/0.4.5 still need a manual install.

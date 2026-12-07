@@ -10,6 +10,8 @@ Portable Windows app (Go + Wails v3): receive lab analyzers, pair with ERA Clini
 
 Generates bindings, frontend (`check-i18n` + `tsc`), `wails3 build`, `verify-exe`.
 
+The portable Windows exe is also published by `.github/workflows/lis-connector-release.yml` (tag `lis-connector-v*`, or a manual dispatch). That release is a prerelease while field UAT is open, and it is not code-signed.
+
 ## PC package
 
 From `bin\`: `era-lab-connector.exe`, `portable.flag`, `capture.yaml.example`, `settings.yaml.example`, `.sha256`.
