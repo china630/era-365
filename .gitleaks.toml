@@ -26,6 +26,8 @@ paths = [
   '''(?i)playwright-report(/|$)''',
   '''(?i)test-results(/|$)''',
   '''(?i)(^|/)generated(/|$)''',
+  '''era-clinic/prisma/seed-data/lis-code-map-templates/''',
+  '''era-clinic/src/domain/lis/__tests__/lis-code-map-templates\.spec\.ts$''',
   '''(?i)i18n-default-catalog-data\.json$''',
   '''(?i)/messages/(az|en|ru)\.json$''',
   '''(?i)data/government-procurement/.*voen.*\.json$''',

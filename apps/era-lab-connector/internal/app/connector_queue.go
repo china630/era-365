@@ -325,9 +325,11 @@ func (s *ConnectorService) RefreshEraConfig() ActionResult {
 	_ = s.umPolicyStore.Save(unmatched.ParsePolicyFromConfig(cfg.Raw))
 	s.applyServerDevices(cfg.Devices)
 	s.applyCachedConfigToEngine()
+	s.applyServerCatalog(cfg.Raw)
 	s.mu.Lock()
 	s.appliedCfgVer = cfg.ConfigVersion
 	s.mu.Unlock()
+	go s.RematchAfterCodeMap()
 	return ActionResult{OK: true, Message: cfg.ConfigVersion}
 }
 

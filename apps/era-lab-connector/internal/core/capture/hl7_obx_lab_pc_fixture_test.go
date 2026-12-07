@@ -25,7 +25,7 @@ func TestMindrayLabPCFixtureRequired(t *testing.T) {
 		PatientIDCanon: "002699", IDStatus: "ok", Complete: true,
 		ReceivedAt: "2026-12-05T08:00:00Z",
 	}
-	lines := ExtractResults(meta, raw, EncUTF8, labmap.New(""))
+	lines := ExtractResults(meta, raw, EncUTF8, labmap.New(""), cbcMindrayTable())
 	var sawAbs bool
 	for _, ln := range lines {
 		code := ln.ERACode

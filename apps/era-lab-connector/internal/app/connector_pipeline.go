@@ -338,7 +338,7 @@ func (s *ConnectorService) ReprocessDeferredMatches() {
 		}
 		lines, ok := rs.Get(payload.PacketID)
 		if !ok && mapper != nil {
-			lines = capture.ExtractResults(meta, raw, capture.Encoding(meta.Encoding), mapper)
+			lines = s.extractResults(meta, raw, capture.Encoding(meta.Encoding), mapper)
 		}
 		s.handleCapturedResults(meta, raw, lines)
 		_ = s.db.MarkOutboxDone(context.Background(), r.ID)
@@ -427,7 +427,7 @@ func (s *ConnectorService) recoverInbox() {
 			lines, _ = rs.Get(payload.PacketID)
 		}
 		if len(lines) == 0 && mapper != nil {
-			lines = capture.ExtractResults(meta, raw, capture.Encoding(meta.Encoding), mapper)
+			lines = s.extractResults(meta, raw, capture.Encoding(meta.Encoding), mapper)
 		}
 		s.handleCapturedResults(meta, raw, lines)
 		_ = db.MarkOutboxDone(context.Background(), r.ID)

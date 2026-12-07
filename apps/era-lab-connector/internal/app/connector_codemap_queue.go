@@ -144,7 +144,7 @@ func (s *ConnectorService) RematchAfterCodeMap() {
 			enc = capture.EncUTF8
 		}
 		var mapperUse *labmap.Mapper = mapper
-		lines := capture.ExtractResults(meta, raw, enc, mapperUse)
+		lines := s.extractResults(meta, raw, enc, mapperUse)
 		_ = rs.Save(meta.ID, lines)
 		if len(lines) > 0 {
 			s.handleCapturedResults(meta, raw, lines)

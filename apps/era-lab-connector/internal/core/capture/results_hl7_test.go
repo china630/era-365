@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"era/lab-connector/internal/core/codemap"
 	"era/lab-connector/internal/core/labmap"
 )
 
@@ -19,7 +20,12 @@ func TestMindrayAbsCountsShiftedOBX(t *testing.T) {
 		PatientIDCanon: "002699", IDStatus: "ok", Complete: true,
 		ReceivedAt: "2026-12-05T08:00:00Z",
 	}
-	lines := ExtractResults(meta, raw, EncUTF8, labmap.New(""))
+	cbc := codemap.NewTable("mindray", []codemap.Entry{
+		{DeviceCode: "LYMPH#", AnalyteCode: "LYMPH#"},
+		{DeviceCode: "MXD#", AnalyteCode: "MXD#"},
+		{DeviceCode: "NEUT#", AnalyteCode: "NEUT#"},
+	}, labmap.New(""))
+	lines := ExtractResults(meta, raw, EncUTF8, labmap.New(""), cbc)
 	want := map[string]struct {
 		value string
 		units string
@@ -73,7 +79,7 @@ func TestMythicDiffAbsRegression(t *testing.T) {
 		IDStatus: "ok", Complete: false, Truncated: true,
 		ReceivedAt: "2026-12-02T06:00:00Z",
 	}
-	lines := ExtractResults(meta, raw, EncUTF8, labmap.New(""))
+	lines := ExtractResults(meta, raw, EncUTF8, labmap.New(""), mythicTable(t))
 	want := map[string]string{
 		"LYMPH#": "2.0",
 		"MXD#":   "0.4",
@@ -96,5 +102,61 @@ func TestMythicDiffAbsRegression(t *testing.T) {
 		if !found {
 			t.Fatalf("missing %s", code)
 		}
+	}
+}
+
+func TestMindrayCholTrigHL7ConvertedToMmol(t *testing.T) {
+	raw := []byte(
+		"MSH|^~\\&|BS240|MINDRAY|ERA|CONN|20261207120000||ORU^R01|CHOL1|P|2.3.1||||0\r" +
+			"OBR|1|002731|S1||||20261207120000\r" +
+			"OBX|1|NM|CHOL^Total Cholesterol||176|mg/dL|0-200|N|||F\r" +
+			"OBX|2|NM|^Triglycerides||150|mg/dL|0-200|N|||F\r" +
+			"OBX|3|NM|GLU^Glucose||5.8|mmol/L|3.9-6.1|N|||F\r",
+	)
+	meta := PacketMeta{
+		ID: "mindray-lipids", Listener: "mindray-hl7", Device: "mindray",
+		PatientIDCanon: "002731", IDStatus: "ok", Complete: true,
+		ReceivedAt: "2026-12-07T12:00:00Z",
+	}
+	lines := ExtractResults(meta, raw, EncUTF8, labmap.New(""), mindrayTable(t))
+	got := map[string]ResultLine{}
+	for _, ln := range lines {
+		if ln.ERACode != "" {
+			got[ln.ERACode] = ln
+		}
+	}
+	chol, ok := got["CHOL"]
+	if !ok {
+		t.Fatalf("missing CHOL in %+v", lines)
+	}
+	if chol.Value != "4.5513" || chol.Units != "mmol/L" {
+		t.Fatalf("CHOL value/units %q %q want 4.5513 mmol/L (device %q %q unknown=%v)", chol.Value, chol.Units, chol.DeviceValue, chol.DeviceUnits, chol.UnknownTest)
+	}
+	if chol.DeviceValue != "176" || chol.DeviceUnits != "mg/dL" {
+		t.Fatalf("CHOL device %q %q", chol.DeviceValue, chol.DeviceUnits)
+	}
+	trig, ok := got["TRIG"]
+	if !ok {
+		t.Fatalf("missing TRIG in %+v", lines)
+	}
+	if trig.Value != "1.6936" || trig.Units != "mmol/L" {
+		t.Fatalf("TRIG value/units %q %q want 1.6936 mmol/L unknown=%v", trig.Value, trig.Units, trig.UnknownTest)
+	}
+	glu, ok := got["GLU"]
+	if !ok {
+		t.Fatalf("missing GLU in %+v", lines)
+	}
+	if glu.Value != "5.8" {
+		t.Fatalf("GLU must stay 5.8 mmol/L, got %q", glu.Value)
+	}
+
+	already := []byte(
+		"MSH|^~\\&|BS240|MINDRAY|ERA|CONN|20261207120000||ORU^R01|CHOL2|P|2.3.1||||0\r" +
+			"OBR|1|002731|S1||||20261207120000\r" +
+			"OBX|1|NM|^Total Cholesterol||4.55|mmol/L|3.8-6.4|N|||F\r",
+	)
+	lines = ExtractResults(meta, already, EncUTF8, labmap.New(""), mindrayTable(t))
+	if len(lines) != 1 || lines[0].ERACode != "CHOL" || lines[0].Value != "4.55" || lines[0].Units != "mmol/L" {
+		t.Fatalf("already mmol/L must not reconvert: %+v", lines)
 	}
 }

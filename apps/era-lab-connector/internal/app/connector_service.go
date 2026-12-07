@@ -293,7 +293,7 @@ func (s *ConnectorService) StartCapture() error {
 			return nil
 		}
 		enc := capture.Encoding(meta.Encoding)
-		lines := capture.ExtractResults(meta, wire, enc, mapper)
+		lines := s.extractResults(meta, wire, enc, mapper)
 		if len(lines) == 0 {
 			return nil
 		}
@@ -362,7 +362,7 @@ func (s *ConnectorService) reindexLatest() {
 		if err != nil {
 			continue
 		}
-		_ = rs.Save(m.ID, capture.ExtractResults(m, raw, capture.Encoding(m.Encoding), mapper))
+		_ = rs.Save(m.ID, s.extractResults(m, raw, capture.Encoding(m.Encoding), mapper))
 	}
 }
 

@@ -1,0 +1,41 @@
+{
+  "version": "1.0.0",
+  "templates": [
+    {
+      "key": "mindray.bs-series",
+      "version": "1.0.0",
+      "vendor": "Mindray",
+      "model": "BS-240 / BS-240Pro / BS-480",
+      "driver": "mindray",
+      "codes": 194,
+      "mapped": 193,
+      "needsReview": 171,
+      "ignored": 1,
+      "file": "mindray.bs-series.json"
+    },
+    {
+      "key": "wondfo.finecare-fs114",
+      "version": "1.0.0",
+      "vendor": "Wondfo",
+      "model": "Finecare FIA Meter II Plus (FS-114)",
+      "driver": "finecare",
+      "codes": 95,
+      "mapped": 92,
+      "needsReview": 86,
+      "ignored": 3,
+      "file": "wondfo.finecare-fs114.json"
+    },
+    {
+      "key": "orphee.mythic18",
+      "version": "1.0.0",
+      "vendor": "Orphee",
+      "model": "Mythic 18",
+      "driver": "mythic",
+      "codes": 22,
+      "mapped": 22,
+      "needsReview": 8,
+      "ignored": 0,
+      "file": "orphee.mythic18.json"
+    }
+  ]
+}

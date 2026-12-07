@@ -8,10 +8,39 @@ import (
 	"net/url"
 )
 
+// RawResultOutcome is the per-result answer of the server (additive field; older servers omit it).
+type RawResultOutcome struct {
+	ID          string `json:"id"`
+	DistState   string `json:"distState"`
+	Status      string `json:"status"`
+	OrderClosed bool   `json:"orderClosed"`
+	OrderStatus string `json:"orderStatus"`
+}
+
 type RawResultsResponse struct {
-	Accepted   int      `json:"accepted"`
-	Duplicates int      `json:"duplicates"`
-	IDs        []string `json:"ids"`
+	Accepted   int                `json:"accepted"`
+	Duplicates int                `json:"duplicates"`
+	IDs        []string           `json:"ids"`
+	Results    []RawResultOutcome `json:"results"`
+}
+
+// ClosedOrder reports whether the server says the order is closed for every result of the batch
+// and returns the order status (PUBLISHED, COMPLETED or CANCELLED). Mixed or missing outcomes
+// (old server, partially closed batch) return false so the row is never dropped by mistake.
+func (r *RawResultsResponse) ClosedOrder() (bool, string) {
+	if r == nil || len(r.Results) == 0 {
+		return false, ""
+	}
+	status := ""
+	for _, res := range r.Results {
+		if !res.OrderClosed && res.Status != "CLOSED" {
+			return false, ""
+		}
+		if status == "" {
+			status = res.OrderStatus
+		}
+	}
+	return true, status
 }
 
 func (c *StaffClient) PostRawResults(ctx context.Context, body map[string]any) (*RawResultsResponse, error) {

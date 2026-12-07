@@ -395,7 +395,7 @@ func (s *ConnectorService) loadUnmatchedPayload(it unmatched.Item, packetID stri
 					lines, have = rs.Get(packetID)
 				}
 				if !have && mapper != nil {
-					lines = capture.ExtractResults(meta, raw, capture.Encoding(meta.Encoding), mapper)
+					lines = s.extractResults(meta, raw, capture.Encoding(meta.Encoding), mapper)
 				}
 				return meta, raw, lines, true
 			}

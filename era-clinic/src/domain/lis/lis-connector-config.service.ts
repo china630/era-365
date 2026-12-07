@@ -62,14 +62,25 @@ export async function buildConnectorConfig(
       templateVersion: d.templateVersion ?? undefined,
       profileStatus: d.profileStatus,
       config: runtimeConfig,
-      codeMap: d.codeMaps.map((m) => ({
-        deviceCode: m.deviceCode,
-        analyteCode: m.analyteCode,
-        serviceCode: m.serviceCode ?? undefined,
-        unitFactor: m.unitFactor != null ? Number(m.unitFactor) : undefined,
-        unitOffset: m.unitOffset != null ? Number(m.unitOffset) : undefined,
-        orderable: m.orderable,
-      })),
+      codeMap: d.codeMaps.map((m) => {
+        const rec = m as typeof m & {
+          deviceUnit?: string | null;
+          deviceName?: string | null;
+          needsReview?: boolean;
+        };
+        return {
+          deviceCode: m.deviceCode,
+          analyteCode: m.analyteCode,
+          serviceCode: m.serviceCode ?? undefined,
+          unitFactor: m.unitFactor != null ? Number(m.unitFactor) : undefined,
+          unitOffset: m.unitOffset != null ? Number(m.unitOffset) : undefined,
+          deviceUnit: rec.deviceUnit ?? undefined,
+          deviceName: rec.deviceName ?? undefined,
+          needsReview: rec.needsReview ?? undefined,
+          ignored: m.analyteCode === "IGNORE" || m.state === "IGNORED",
+          orderable: m.orderable,
+        };
+      }),
     });
   }
 
@@ -82,9 +93,40 @@ export async function buildConnectorConfig(
   const policy = await getLisUnmatchedPolicy(organizationId);
   const sendPolicy = await buildOrgSendPolicySnapshot(organizationId);
 
+  const dictRows = await prisma.analyteDictionary.findMany({
+    where: { active: true },
+    select: {
+      code: true,
+      unit: true,
+      labelAz: true,
+      labelRu: true,
+      labelEn: true,
+      refMin: true,
+      refMax: true,
+      boundKind: true,
+      normTextAz: true,
+      normTextRu: true,
+      normTextEn: true,
+    },
+  });
+  const analytes = dictRows.map((a) => ({
+    code: a.code,
+    unit: a.unit ?? undefined,
+    label: { az: a.labelAz, ru: a.labelRu, en: a.labelEn },
+    refMin: a.refMin ?? undefined,
+    refMax: a.refMax ?? undefined,
+    boundKind: a.boundKind ?? undefined,
+    normText: {
+      az: a.normTextAz ?? undefined,
+      ru: a.normTextRu ?? undefined,
+      en: a.normTextEn ?? undefined,
+    },
+  }));
+
   const config: LisConfig = {
     configVersion: "",
     devices: mapped,
+    analytes,
     capabilities: ["match.labOrderId", "raw-results", "board.panelStatus", "send-panels"],
     connector: connector ? { id: connector.id, name: connector.name } : undefined,
     sendPolicy,

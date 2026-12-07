@@ -17,6 +17,7 @@ import {
 } from "@/domain/lab/lab-raw-results.service";
 import { prisma } from "@/lib/prisma";
 import { resolveConflict } from "@/domain/lab/lab-distributor.service";
+import { loadRawResultOutcomes } from "@/domain/lab/lab-closed-order";
 import { lisRawResultMoveRequestSchema, lisRawResultUnmatchRequestSchema, lisRawResultsRequestSchema } from "@era/contracts";
 import { mapRawResultsRequestToLines } from "@/domain/lab/lab-raw-results-mapper";
 import {
@@ -90,7 +91,10 @@ export class LisRawResultsController {
         enteredByUserId: session.sub,
       });
       // Instrument rows still enqueue + processDueDistributionJobs (sync distribute).
-      return storeRawResults(lines);
+      const outcome = await storeRawResults(lines);
+      // Additive per-result status (`orderClosed`) so the connector can stop resending closed orders.
+      const results = await loadRawResultOutcomes(session.organizationId, outcome.ids);
+      return { ...outcome, results };
     });
   }
 

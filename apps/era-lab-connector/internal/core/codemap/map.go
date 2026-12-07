@@ -11,73 +11,88 @@ import (
 // Entry matches LisCodeMap / device config codeMap rows.
 type Entry struct {
 	DeviceCode  string   `json:"deviceCode"`
+	DeviceName  string   `json:"deviceName,omitempty"`
+	DeviceUnit  string   `json:"deviceUnit,omitempty"`
 	AnalyteCode string   `json:"analyteCode"`
 	ServiceCode string   `json:"serviceCode,omitempty"`
 	UnitFactor  *float64 `json:"unitFactor,omitempty"`
 	UnitOffset  *float64 `json:"unitOffset,omitempty"`
 	ManualOnly  bool     `json:"manualOnly,omitempty"`
 	Orderable   bool     `json:"orderable,omitempty"`
+	NeedsReview bool     `json:"needsReview,omitempty"`
+	Ignored     bool     `json:"ignored,omitempty"`
 }
 
-// Table resolves device codes to ERA analyte/service codes and unit transforms.
+// Table resolves device codes/names to ERA analyte/service codes and unit transforms.
+// Rows come from the server config cache; there are no built-in analyte rules.
 type Table struct {
 	device string
 	byDev  map[string]Entry
+	byName map[string]Entry
 	mapper *labmap.Mapper
 }
 
-// NewTable builds a resolver for a device driver name (e.g. mythic).
-// Server rows override built-in mythic defaults when present.
 func NewTable(device string, rows []Entry, mapper *labmap.Mapper) *Table {
 	t := &Table{
 		device: strings.ToLower(strings.TrimSpace(device)),
 		byDev:  map[string]Entry{},
+		byName: map[string]Entry{},
 		mapper: mapper,
 	}
 	for _, e := range rows {
-		dc := strings.ToUpper(strings.TrimSpace(e.DeviceCode))
-		if dc == "" {
-			continue
-		}
-		t.byDev[dc] = e
-	}
-	for _, e := range builtinMythicDefaults() {
-		dc := strings.ToUpper(e.DeviceCode)
-		if _, ok := t.byDev[dc]; !ok {
-			t.byDev[dc] = e
-		}
+		t.index(e)
 	}
 	return t
 }
 
+func (t *Table) index(e Entry) {
+	if dc := strings.ToUpper(strings.TrimSpace(e.DeviceCode)); dc != "" {
+		t.byDev[dc] = e
+		t.byName[labmap.NormalizeName(e.DeviceCode)] = e
+	}
+	if n := labmap.NormalizeName(e.DeviceName); n != "" {
+		t.byName[n] = e
+	}
+}
+
+// Lookup finds a server (or test) row by device code or human test name.
+func (t *Table) Lookup(code, name string) (Entry, bool) {
+	if t == nil {
+		return Entry{}, false
+	}
+	if e, ok := t.byDev[strings.ToUpper(strings.TrimSpace(code))]; ok {
+		return e, true
+	}
+	if e, ok := t.byName[labmap.NormalizeName(code)]; ok {
+		return e, true
+	}
+	if e, ok := t.byName[labmap.NormalizeName(name)]; ok {
+		return e, true
+	}
+	return Entry{}, false
+}
+
 // Resolve maps a device test code to ERA analyte + service codes.
 func (t *Table) Resolve(deviceCode string) (analyte, service string, ok bool) {
-	dc := strings.ToUpper(strings.TrimSpace(deviceCode))
-	if dc == "" {
-		return "", "", false
-	}
-	if e, hit := t.byDev[dc]; hit && e.AnalyteCode != "" {
+	e, hit := t.Lookup(deviceCode, deviceCode)
+	if hit && !e.Ignored && e.AnalyteCode != "" && !strings.EqualFold(e.AnalyteCode, "IGNORE") {
 		svc := strings.TrimSpace(e.ServiceCode)
-		if svc == "" {
-			svc = "LAB-CBC"
-		}
 		return strings.TrimSpace(e.AnalyteCode), svc, true
 	}
-	if t.mapper != nil {
-		out := t.mapper.Map(t.device, dc, dc)
+	if t != nil && t.mapper != nil {
+		out := t.mapper.Map(t.device, deviceCode, deviceCode)
 		if !out.Unknown && !out.Ignored && out.ERA != "" {
-			return out.ERA, panelForAnalyte(out.ERA), true
+			return out.ERA, "", true
 		}
 	}
 	return "", "", false
 }
 
-// UnitTransform applies unitFactor/unitOffset for a device code (or known analyte fallback).
+// UnitTransform applies unitFactor/unitOffset from the server row.
 func (t *Table) UnitTransform(deviceCode, analyteCode, rawValue string) (value string, manualOnly bool) {
-	dc := strings.ToUpper(strings.TrimSpace(deviceCode))
-	e, ok := t.byDev[dc]
+	e, ok := t.Lookup(deviceCode, deviceCode)
 	if !ok {
-		e = fallbackByAnalyte(analyteCode)
+		return rawValue, false
 	}
 	if e.ManualOnly {
 		return rawValue, true
@@ -101,11 +116,8 @@ func (t *Table) UnitTransform(deviceCode, analyteCode, rawValue string) (value s
 }
 
 func (t *Table) ManualOnly(deviceCode string) bool {
-	dc := strings.ToUpper(strings.TrimSpace(deviceCode))
-	if e, ok := t.byDev[dc]; ok {
-		return e.ManualOnly
-	}
-	return false
+	e, ok := t.Lookup(deviceCode, deviceCode)
+	return ok && e.ManualOnly
 }
 
 // MatchKeys returns upper-case tokens used to intersect with order item codes.
@@ -127,70 +139,6 @@ func (t *Table) MatchKeys(deviceCodes []string) map[string]struct{} {
 		keys[strings.ToUpper(dc)] = struct{}{}
 	}
 	return keys
-}
-
-func panelForAnalyte(era string) string {
-	era = strings.TrimSpace(era)
-	switch strings.ToUpper(era) {
-	case "WBC", "RBC", "HGB", "HCT", "PLT", "LYMPH#", "MXD#", "NEUT#", "LYMPH%", "MXD%", "NEUT%",
-		"MCV", "MCH", "MCHC", "RDW-CV", "MPV", "PLT-PCT", "PDW":
-		return "LAB-CBC"
-	default:
-		return ""
-	}
-}
-
-func builtinMythicDefaults() []Entry {
-	f10 := 10.0
-	zero := 0.0
-	codes := []struct {
-		dc, analyte string
-		factor      *float64
-		manual      bool
-	}{
-		{"WBC", "WBC", nil, false},
-		{"RBC", "RBC", nil, false},
-		{"HGB", "HGB", &f10, false},
-		{"HCT", "HCT", nil, false},
-		{"PLT", "PLT", nil, false},
-		{"LYM", "LYMPH#", nil, false},
-		{"MON", "MXD#", nil, false},
-		{"GRA", "NEUT#", nil, false},
-		{"LYM%", "LYMPH%", nil, false},
-		{"MON%", "MXD%", nil, false},
-		{"GRA%", "NEUT%", nil, false},
-		{"MCV", "MCV", nil, false},
-		{"MCH", "MCH", nil, false},
-		{"MCHC", "MCHC", &f10, false},
-		{"RDW", "RDW-CV", nil, false},
-		{"MPV", "MPV", nil, false},
-		{"PCT", "PLT-PCT", nil, false},
-		{"THT", "PLT-PCT", nil, false},
-		{"PDW", "PDW", nil, true}, // TODO(verify): Mythic PDW unit (% vs fL) — manual until confirmed
-	}
-	out := make([]Entry, 0, len(codes))
-	for _, c := range codes {
-		out = append(out, Entry{
-			DeviceCode:  c.dc,
-			AnalyteCode: c.analyte,
-			ServiceCode: "LAB-CBC",
-			UnitFactor:  c.factor,
-			UnitOffset:  &zero,
-			ManualOnly:  c.manual,
-		})
-	}
-	return out
-}
-
-func fallbackByAnalyte(analyte string) Entry {
-	a := strings.ToUpper(strings.TrimSpace(analyte))
-	f10 := 10.0
-	switch a {
-	case "HGB", "MCHC":
-		return Entry{AnalyteCode: a, UnitFactor: &f10}
-	default:
-		return Entry{}
-	}
 }
 
 func parseFloat(v string) (float64, bool) {
