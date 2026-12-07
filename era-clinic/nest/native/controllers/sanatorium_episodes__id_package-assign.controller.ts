@@ -59,9 +59,30 @@ const assignSchema = z
 
 function mapAssignError(err: unknown) {
   if (err instanceof PackageAssignError) {
-    return clinicBody(jsonError(err.message, err.status, { code: err.code, misses: err.misses }));
+    return jsonError(err.message, err.status, { code: err.code, misses: err.misses });
   }
   return null;
+}
+
+function assignLineCodes(body: unknown): Array<{ procedureCode: string; qty: number | null }> {
+  if (!body || typeof body !== "object" || !("lines" in body)) return [];
+  const lines = (body as { lines?: unknown }).lines;
+  if (!Array.isArray(lines)) return [];
+  const out: Array<{ procedureCode: string; qty: number | null }> = [];
+  for (const row of lines) {
+    if (!row || typeof row !== "object" || !("procedureCode" in row)) continue;
+    const procedureCode = (row as { procedureCode?: unknown }).procedureCode;
+    if (typeof procedureCode !== "string" || !procedureCode) continue;
+    const qty = (row as { qty?: unknown }).qty;
+    out.push({ procedureCode, qty: typeof qty === "number" ? qty : null });
+  }
+  return out;
+}
+
+function safeAssignReason(err: unknown, code: string): string {
+  const message = err instanceof Error ? err.message : "Package seating failed";
+  if (message.length > 180 || /prisma|invocation/i.test(message)) return code;
+  return message;
 }
 
 @Controller()
@@ -169,6 +190,11 @@ export class SanatoriumEpisodesIdPackageAssignController {
             ...(row.hitAttemptCap ? { hitAttemptCap: true } : {}),
           })),
           seatMisses: result.seatMisses ?? [],
+          unplaced: ("unplaced" in result && Array.isArray(result.unplaced) ? result.unplaced : []).map((row) => ({
+            procedureCode: row.procedureCode,
+            qty: row.qty,
+            reason: row.reason,
+          })),
         },
       );
     }
@@ -176,26 +202,33 @@ export class SanatoriumEpisodesIdPackageAssignController {
   } catch (err) {
     if (err instanceof HttpException) throw err;
     const mapped = mapAssignError(err);
-    const message = err instanceof Error ? err.message : "Package seating failed";
     const code =
-      err && typeof err === "object" && "code" in err && typeof (err as { code?: string }).code === "string"
-        ? (err as { code: string }).code
+      err instanceof PackageAssignError
+        ? err.code
         : "PLACE_FAILED";
+    const reason = safeAssignReason(err, code);
+    const lines = assignLineCodes(httpReq.body);
+    const { id } = httpReq.params;
+    console.error("[clinic] package_assign_failed", {
+      episodeId: id,
+      code,
+      reason,
+      lines,
+    });
     try {
-      const { id } = httpReq.params;
       if (session) {
         await recordClinicAudit(
           { userId: session.sub, request: expressKitHeaders(httpReq) },
           "ClinicalEpisode",
           id,
           "package_assign_failed",
-          { code, message },
+          { code, reason, lines },
         );
       }
     } catch {
       /* the seating error is the response; audit must not replace it */
     }
-    if (mapped) return mapped;
+    if (mapped) return clinicBody(mapped);
     return clinicBody(handleRouteError(err));
   }
 

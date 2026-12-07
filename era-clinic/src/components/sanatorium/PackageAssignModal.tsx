@@ -58,6 +58,10 @@ import {
   bathTransferSku,
   parseTransferQuota,
 } from "@/domain/sanatorium/package-assign-quota";
+import {
+  linesForPackageSave,
+  retainUnplacedDraft,
+} from "@/domain/sanatorium/package-assign-save-lines";
 import { StayDayGrid } from "@/components/sanatorium/StayDayGrid";
 import { isCheckoutMorningSoftEligible } from "@/domain/sanatorium/checkout-morning";
 import { stayWindowDays } from "@/domain/sanatorium/stay-day-axis";
@@ -1118,12 +1122,13 @@ export function PackageAssignModal({
           : code;
     if (refuseNoStayRoom(skuForCap)) return;
     const qtyCap = Math.max(0, freeStayAddsForCode(skuForCap));
-    setFormLane("package");
     const fillQty = Math.min(rem, qtyCap);
     const defaultQty = Math.min(1, Math.max(1, fillQty));
     if (bal?.isTransfer || isBathTransferQuota(code)) {
       const sku = bathTransferSku(code);
       if (refuseWrongSex(sku)) return;
+      holdFormIfSwitching(code);
+      setFormLane("package");
       setFormBurnPool(code);
       setFormCode(sku);
       setFormQty(fillAllQty ? Math.max(1, fillQty) : defaultQty);
@@ -1131,6 +1136,8 @@ export function PackageAssignModal({
       return;
     }
     if (refuseWrongSex(code)) return;
+    holdFormIfSwitching(code);
+    setFormLane("package");
     if (needsPicker(bal)) {
       setFormBurnPool(code);
       // Auto-select when only one eligible SKU (sex-filtered alias or single-member block).
@@ -1265,6 +1272,82 @@ export function PackageAssignModal({
     };
   }
 
+  /** Package portion of the open form, plus any paid overflow. One form slot only. */
+  function readOpenFormContribution(): {
+    packageLine: DraftLine | null;
+    paidExtra: ExtraDraftLine | null;
+  } {
+    if (!formCode) return { packageLine: null, paidExtra: null };
+    if (formLane === "extra") {
+      const unit = unitOf(formCode);
+      return {
+        packageLine: null,
+        paidExtra: {
+          key: `${formCode}-flush`,
+          procedureCode: formCode,
+          procedureName: formName,
+          qty: Math.max(1, formQty),
+          amountNet: unit,
+          note: formPhysio.note ?? "",
+          physioFields: formPhysio.physioFields ?? null,
+          siteIds: formPhysio.siteIds,
+          siteApplyMode: formPhysio.siteApplyMode,
+          siteLaterality: formPhysio.siteLaterality,
+          paramsLabel: paramsLabelFromPhysio(formPhysio, catalog, locale, { programs, substances }),
+        },
+      };
+    }
+    const flushed = formDraftLine();
+    const quota = formBurnPool
+      ? { rem: draftRemaining.get(formBurnPool) ?? 0 }
+      : quotaForCode(formCode);
+    const inPackageQty = Math.min(
+      formQty,
+      quota.rem,
+      formFulfillment === "LAB_ORDER" ? 1 : formQty,
+    );
+    const paid = Math.max(0, formQty - inPackageQty);
+    const detail = formDetail();
+    return {
+      packageLine: flushed ? { ...flushed, key: `${formCode}-flush` } : null,
+      paidExtra:
+        paid > 0
+          ? {
+              key: `${formCode}-paid-flush`,
+              procedureCode: formCode,
+              procedureName: formName,
+              qty: paid,
+              amountNet: unitOf(formCode),
+              ...detail,
+            }
+          : null,
+    };
+  }
+
+  /**
+   * The form is a single slot. Switching to another procedure must commit the
+   * current line into the draft, or Saxla posts only what was already committed.
+   */
+  function holdFormIfSwitching(nextCode: string) {
+    if (!formCode && !formBurnPool) return;
+    if (formCode === nextCode || formBurnPool === nextCode) return;
+    const openForm = readOpenFormContribution();
+    if (openForm.packageLine) {
+      const line = {
+        ...openForm.packageLine,
+        key: `${openForm.packageLine.procedureCode}-${openForm.packageLine.qty}-${draft.length}`,
+      };
+      setDraft((prev) => linesForPackageSave(prev, line, regimeOf));
+    }
+    if (openForm.paidExtra) {
+      const extra = {
+        ...openForm.paidExtra,
+        key: `${openForm.paidExtra.procedureCode}-paid-${extraDraft.length}`,
+      };
+      setExtraDraft((prev) => [...prev, extra]);
+    }
+  }
+
   function addExtraFromForm() {
     if (!formCode) return;
     if (refuseNoStayRoom(formCode)) return;
@@ -1353,6 +1436,7 @@ export function PackageAssignModal({
       return;
     }
     if (refuseNoStayRoom(code)) return;
+    holdFormIfSwitching(code);
     setFormLane("package");
     setFormBurnPool(null);
     setFormCode(code);
@@ -1647,52 +1731,18 @@ export function PackageAssignModal({
     if (saveLockRef.current || busy) return;
     let extras = extraDraft;
     let lines = draft;
-    if (formLane === "extra" && formCode) {
-      const unit = unitOf(formCode);
-      extras = [
-        ...extras,
-        {
-          key: `${formCode}-flush`,
-          procedureCode: formCode,
-          procedureName: formName,
-          qty: Math.max(1, formQty),
-          amountNet: unit,
-          note: formPhysio.note ?? "",
-          physioFields: formPhysio.physioFields ?? null,
-          siteIds: formPhysio.siteIds,
-          siteApplyMode: formPhysio.siteApplyMode,
-          siteLaterality: formPhysio.siteLaterality,
-          paramsLabel: paramsLabelFromPhysio(formPhysio, catalog, locale, { programs, substances }),
-        },
-      ];
-    } else {
-      const flushed = formDraftLine();
-      lines = flushed ? mergeDraft(draft, flushed) : draft;
-      const quota = formCode
-        ? formBurnPool
-          ? { rem: draftRemaining.get(formBurnPool) ?? 0 }
-          : quotaForCode(formCode)
-        : { rem: 0 };
-      const inPackageQty = formCode
-        ? Math.min(formQty, quota.rem, formFulfillment === "LAB_ORDER" ? 1 : formQty)
-        : 0;
-      const paid = formCode ? Math.max(0, formQty - inPackageQty) : 0;
-      if (paid > 0 && formCode) {
-        const detail = formDetail();
-        const unit = unitOf(formCode);
-        extras = [
-          ...extras,
-          {
-            key: `${formCode}-paid-flush`,
-            procedureCode: formCode,
-            procedureName: formName,
-            qty: paid,
-            amountNet: unit,
-            ...detail,
-          },
-        ];
-      }
+    let packageUnplaced: Array<{
+      procedureCode: string;
+      procedureName?: string;
+      qty: number;
+      reason?: string;
+      burnPoolCode?: string | null;
+    }> = [];
+    const openForm = readOpenFormContribution();
+    if (openForm.packageLine) {
+      lines = linesForPackageSave(lines, openForm.packageLine, regimeOf);
     }
+    if (openForm.paidExtra) extras = [...extras, openForm.paidExtra];
     const cancelKeys = pendingCancel;
     const cuts = pendingCut;
     const hasAdjust =
@@ -1811,6 +1861,26 @@ export function PackageAssignModal({
         packageOk = true;
         const payload = d.data ?? d;
         const missRows: AssignToastMiss[] = Array.isArray(payload.misses) ? payload.misses : [];
+        packageUnplaced = (Array.isArray(payload.unplaced) ? payload.unplaced : [])
+          .filter(
+            (row: { procedureCode?: unknown; qty?: unknown }) =>
+              typeof row?.procedureCode === "string" && typeof row?.qty === "number" && row.qty > 0,
+          )
+          .map(
+            (row: {
+              procedureCode: string;
+              procedureName?: string;
+              qty: number;
+              reason?: string;
+              burnPoolCode?: string | null;
+            }) => ({
+              procedureCode: row.procedureCode,
+              procedureName: row.procedureName,
+              qty: row.qty,
+              reason: row.reason,
+              burnPoolCode: row.burnPoolCode ?? null,
+            }),
+          );
         outcomeRequested.push(
           ...lines.map((row) => ({
             procedureCode: row.procedureCode,
@@ -1818,7 +1888,18 @@ export function PackageAssignModal({
             qty: row.qty,
           })),
         );
-        outcomeMisses.push(...missRows);
+        if (packageUnplaced.length > 0) {
+          outcomeMisses.push(
+            ...packageUnplaced.map((row) => ({
+              procedureCode: row.procedureCode,
+              procedureName: row.procedureName,
+              reason: row.reason,
+              qty: row.qty,
+            })),
+          );
+        } else {
+          outcomeMisses.push(...missRows);
+        }
         const noonNames = noonMissNames(missRows);
         if (noonNames.length > 0) {
           if (checkoutMorningAskAllowed()) {
@@ -1888,9 +1969,10 @@ export function PackageAssignModal({
           }
           setStartOpen(false);
           if (packageOk) {
-            setDraft([]);
+            const kept = retainUnplacedDraft(lines, packageUnplaced);
+            setDraft(kept);
             setLaneTarget({});
-            clearPackageAssignDraft(episodeId);
+            if (kept.length === 0) clearPackageAssignDraft(episodeId);
           }
           await refreshBoard();
           onSaved();
@@ -1945,11 +2027,11 @@ export function PackageAssignModal({
           body: JSON.stringify({ releaseHeld: true, lines: [] }),
         });
       }
-      // After Saxla: board only — do not re-inflate goals/draft for unseated misses.
+      // Saved lines leave the form. Unplaced lines stay so the next Saxla retries them.
       // Refresh package + paid/pending extras BEFORE parent onSaved (avoids empty
       // paid rows / stepper drop until modal close-reopen).
       setStartOpen(false);
-      setDraft([]);
+      setDraft(retainUnplacedDraft(lines, packageUnplaced));
       setExtraDraft([]);
       setExtraPendingCut({});
       setPendingCancel(new Set());

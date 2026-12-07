@@ -69,6 +69,21 @@ describe("toastPackageAssignOutcome", () => {
     });
   });
 
+  it("counts an aggregated unplaced qty instead of one session", () => {
+    toastPackageAssignOutcome(
+      [
+        { procedureCode: "SVC-BATH", procedureName: "Bath", qty: 10 },
+        { procedureCode: "SVC-IR", procedureName: "Infrared", qty: 12 },
+      ],
+      [{ procedureCode: "SVC-IR", procedureName: "Infrared", reason: "PLACE_FAILED", qty: 12 }],
+      t,
+    );
+    expect(showSuccess).toHaveBeenCalledWith("10 x Bath");
+    expect(showApiError).toHaveBeenCalledWith({
+      error: "12 x Infrared — packageAssignPlaceFailed:0",
+    });
+  });
+
   it("skips red toast when everything placed", () => {
     toastPackageAssignOutcome(
       [{ procedureCode: "A", procedureName: "Alpha", qty: 3 }],
