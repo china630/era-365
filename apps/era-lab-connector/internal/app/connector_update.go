@@ -148,7 +148,7 @@ func (s *ConnectorService) GetUpdateConfirmStatus() UpdateConfirmDTO {
 	busy := false
 	if e := s.eng(); e != nil {
 		for _, d := range e.ListDevices() {
-			b := d.Status == "connected" || (d.SecondsAgo > 0 && d.SecondsAgo < 120)
+			b := d.Status == "connected"
 			if b {
 				busy = true
 			}

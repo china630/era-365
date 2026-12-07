@@ -20,6 +20,8 @@ func NewBareHL7(idleMs, maxBytes int) Stream {
 
 func (b *bareHL7) Name() string { return "bare-hl7" }
 
+func (b *bareHL7) Buffered() int { return len(b.buf) }
+
 func (b *bareHL7) Feed(chunk []byte) []Frame {
 	b.buf = append(b.buf, chunk...)
 	var out []Frame

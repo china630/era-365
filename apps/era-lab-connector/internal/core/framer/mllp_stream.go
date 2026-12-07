@@ -16,6 +16,8 @@ func NewMLLPStream(maxBytes int) Stream {
 
 func (m *mllpStream) Name() string { return "mllp" }
 
+func (m *mllpStream) Buffered() int { return len(m.buf) }
+
 func (m *mllpStream) Feed(chunk []byte) []Frame {
 	m.buf = append(m.buf, chunk...)
 	var out []Frame

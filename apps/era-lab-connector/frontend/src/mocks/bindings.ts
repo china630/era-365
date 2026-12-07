@@ -385,6 +385,7 @@ const impl: Record<string, AnyFn> = {
   SetLocalSendMode: async () => ok,
   ProbeListenerPort: async () => "",
   ApplyListeners: async () => ({ ok: true }),
+  RestartListeners: async () => ["mindray-hl7"],
   AssignID: async () => ok,
   CloseUnmatched: async () => ok,
   RestoreUnmatched: async () => ok,

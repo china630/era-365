@@ -340,6 +340,95 @@ func (s *ConnectorService) ReprocessDeferredMatches() {
 	}
 }
 
+// persistInbound writes the local queue row before the engine sends ACK.
+// Status INBOX is not claimed by the sender. A resend with the same control id
+// or sample+test+timestamp hits the idempotency key and does not add a second row.
+func (s *ConnectorService) persistInbound(meta capture.PacketMeta, wire []byte, lines []capture.ResultLine) error {
+	if meta.Dup || !meta.Complete || meta.IsControl() || len(lines) == 0 {
+		return nil
+	}
+	if err := s.ensureStore(); err != nil {
+		return err
+	}
+	s.mu.RLock()
+	db := s.db
+	s.mu.RUnlock()
+	if db == nil {
+		return errors.New("store unavailable")
+	}
+	keys := capture.ResultIdentityKeys(meta.Device, wire)
+	sum := sha256.Sum256([]byte(strings.Join(keys, "|")))
+	key := hex.EncodeToString(sum[:])
+	id := key
+	if len(id) > 32 {
+		id = id[:32]
+	}
+	payload := map[string]any{
+		"kind":     "inbox",
+		"packetId": meta.ID,
+		"device":   meta.Device,
+		"listener": meta.Listener,
+		"identity": keys,
+	}
+	return db.EnqueueOutboxV2(context.Background(), store.EnqueueArgs{
+		ID: id, IdempotencyKey: "inbox:" + key, Channel: "inbox",
+		DeviceID: meta.Device, PatientID: meta.PatientIDCanon,
+		Payload: payload, Status: "INBOX",
+	})
+}
+
+// recoverInbox replays results that were ACKed (or about to be) but not yet
+// matched into the ERA send queue. The inbox key makes a second pass a no-op.
+func (s *ConnectorService) recoverInbox() {
+	s.mu.RLock()
+	db := s.db
+	s.mu.RUnlock()
+	if db == nil {
+		return
+	}
+	e := s.eng()
+	if e == nil {
+		return
+	}
+	rows, err := db.ListOutboxByStatus(context.Background(), "INBOX", 100)
+	if err != nil {
+		return
+	}
+	for _, r := range rows {
+		plain, err := db.DecryptOutboxPayload(r.PayloadCipher)
+		if err != nil {
+			continue
+		}
+		var payload struct {
+			PacketID string `json:"packetId"`
+		}
+		if json.Unmarshal(plain, &payload) != nil || payload.PacketID == "" {
+			continue
+		}
+		meta, ok := e.Packets().GetMeta(payload.PacketID)
+		if !ok {
+			continue
+		}
+		raw, err := e.Packets().ReadRaw(payload.PacketID)
+		if err != nil {
+			continue
+		}
+		s.mu.RLock()
+		rs := s.results
+		mapper := s.mapper
+		s.mu.RUnlock()
+		var lines []capture.ResultLine
+		if rs != nil {
+			lines, _ = rs.Get(payload.PacketID)
+		}
+		if len(lines) == 0 && mapper != nil {
+			lines = capture.ExtractResults(meta, raw, capture.Encoding(meta.Encoding), mapper)
+		}
+		s.handleCapturedResults(meta, raw, lines)
+		_ = db.MarkOutboxDone(context.Background(), r.ID)
+	}
+}
+
 func (s *ConnectorService) enqueueRawResults(meta capture.PacketMeta, wire []byte, lines []capture.ResultLine, labOrderID, canon, waitStatus string) {
 	if err := s.ensureStore(); err != nil || s.db == nil {
 		return

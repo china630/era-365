@@ -90,6 +90,23 @@ ORDER BY created_at LIMIT ?`, now, limit)
 	return scanOutbox(rows)
 }
 
+func (d *DB) ListOutboxByStatus(ctx context.Context, status string, limit int) ([]OutboxFull, error) {
+	if limit <= 0 {
+		limit = 50
+	}
+	rows, err := d.sql.QueryContext(ctx, `
+SELECT id, idempotency_key, COALESCE(channel,''), COALESCE(lab_order_id,''), COALESCE(device_id,''),
+       COALESCE(patient_id,''), payload_cipher, status, attempts, COALESCE(next_attempt_at,''),
+       COALESCE(last_error,''), COALESCE(server_state,''), COALESCE(server_held_reason,''),
+       COALESCE(created_at,''), COALESCE(delivered_at,''), COALESCE(actor_user_id,''), COALESCE(actor_login,'')
+FROM outbox WHERE status=? ORDER BY created_at LIMIT ?`, status, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	return scanOutbox(rows)
+}
+
 func (d *DB) ListOutbox(ctx context.Context, limit int) ([]OutboxFull, error) {
 	if limit <= 0 {
 		limit = 100
