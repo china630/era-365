@@ -3138,6 +3138,22 @@ model AuditLog {
   @@map("audit_logs")
 }
 
+/// One row per organization chain (organizationId null = platform chain) when AUDIT_HASH_SECRET rotates.
+/// History is not rewritten. New audit_logs rows hash with the current secret.
+model AuditChainEpoch {
+  id             String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  epoch          Int
+  keyId          String   @map("key_id") @db.VarChar(64)
+  organizationId String?  @map("organization_id") @db.Uuid
+  anchorHash     String?  @map("anchor_hash")
+  startedAt      DateTime @map("started_at") @db.Timestamptz(6)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([organizationId, startedAt])
+  @@index([epoch])
+  @@map("audit_chain_epochs")
+}
+
 model NotificationTemplate {
   id             String                   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
   organizationId String?                  @map("organization_id") @db.Uuid

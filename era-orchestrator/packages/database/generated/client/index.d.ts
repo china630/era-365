@@ -597,6 +597,12 @@ export type EarlyAccessThresholdAlert = $Result.DefaultSelection<Prisma.$EarlyAc
  */
 export type AuditLog = $Result.DefaultSelection<Prisma.$AuditLogPayload>
 /**
+ * Model AuditChainEpoch
+ * One row per organization chain (organizationId null = platform chain) when AUDIT_HASH_SECRET rotates.
+ * History is not rewritten. New audit_logs rows hash with the current secret.
+ */
+export type AuditChainEpoch = $Result.DefaultSelection<Prisma.$AuditChainEpochPayload>
+/**
  * Model NotificationTemplate
  * 
  */
@@ -3167,6 +3173,16 @@ export class PrismaClient<
   get auditLog(): Prisma.AuditLogDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.auditChainEpoch`: Exposes CRUD operations for the **AuditChainEpoch** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AuditChainEpoches
+    * const auditChainEpoches = await prisma.auditChainEpoch.findMany()
+    * ```
+    */
+  get auditChainEpoch(): Prisma.AuditChainEpochDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.notificationTemplate`: Exposes CRUD operations for the **NotificationTemplate** model.
     * Example usage:
     * ```ts
@@ -3895,6 +3911,7 @@ export namespace Prisma {
     EarlyAccessSignup: 'EarlyAccessSignup',
     EarlyAccessThresholdAlert: 'EarlyAccessThresholdAlert',
     AuditLog: 'AuditLog',
+    AuditChainEpoch: 'AuditChainEpoch',
     NotificationTemplate: 'NotificationTemplate',
     NotificationOutbox: 'NotificationOutbox',
     NotificationDeliveryLog: 'NotificationDeliveryLog',
@@ -3928,7 +3945,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "tenantBilling" | "organizationSubscription" | "subscriptionInvoice" | "organizationSatelliteChannel" | "billingInvoiceItem" | "organizationModuleGrace" | "commercialOutlet" | "usageMeterEvent" | "organizationModule" | "organizationBundle" | "pricing" | "pricingModule" | "satellite" | "satellitePublicProfile" | "pricingModulePublicProfile" | "siteIndustryGroup" | "siteIndustry" | "siteIndustryItem" | "siteIndustryPreset" | "sitePageMeta" | "siteArchitectureEdge" | "organizationSatelliteEntitlement" | "satelliteEndpoint" | "placementBatch" | "placementJob" | "placementProcessLog" | "workforceAssignment" | "workforceScope" | "workforceGrade" | "workforceJob" | "orgUnit" | "orgUnitCommercialLink" | "workforcePosition" | "satelliteRoleTemplate" | "satelliteRoleCatalog" | "workforceRoleBinding" | "workforceManualGrant" | "workforceSeatAllocation" | "workforceEmployment" | "workforceAbsence" | "workforceTimesheet" | "workforceTimesheetEntry" | "workforcePlace" | "workforceAttendanceDevice" | "workforceAttendanceIdentity" | "workforceAttendancePunch" | "workforceAttendancePunchJournal" | "workforceHourlyLeaveRequest" | "workforceAdvanceRequest" | "workforceAnnouncement" | "workforceAnnouncementRead" | "workforceFitnessRecord" | "workforceShiftType" | "workforceShiftCycle" | "workforceShiftCycleSlot" | "workforceBrigade" | "workforceBrigadeMember" | "workforceShiftAssignment" | "workforceDayOverride" | "workforceVacationPlan" | "workforceVacationPlanLine" | "workforcePersonnelOrderTemplate" | "workforcePersonnelOrder" | "workforceMigrationStep" | "staffScheduleRevision" | "workforceAuditLog" | "pricingBundle" | "landingModuleMarketing" | "paymentOrder" | "systemConfig" | "role" | "permission" | "rolePermission" | "workforceOrgSettings" | "workforceApprovalRoute" | "workforceApprovalStep" | "workforceApprovalDecision" | "workforceVacationPlanRevision" | "organization" | "organizationAccessCredential" | "organizationProfile" | "organizationGuestApp" | "organizationContactChannel" | "organizationAddress" | "elektrawebBridgePolicy" | "clinicCutoverPolicy" | "fiscalHardwareDevice" | "orgPaymentMethod" | "user" | "commsThread" | "commsMessage" | "commsParticipant" | "docLocation" | "docRouteTemplate" | "docRouteStep" | "docRouteEdge" | "docCase" | "docFile" | "docRouteInstance" | "docRouteTask" | "docRouteDecision" | "holding" | "holdingMembership" | "organizationRole" | "organizationMembership" | "accessRequest" | "organizationInvite" | "partner" | "referral" | "referralCommission" | "ownershipDispute" | "organizationSecurityState" | "earlyAccessEvent" | "earlyAccessSignup" | "earlyAccessThresholdAlert" | "auditLog" | "notificationTemplate" | "notificationOutbox" | "notificationDeliveryLog" | "platformPaymentLink" | "platformPortalLink" | "bookableResource" | "bookingSlot" | "bookingAppointment" | "platformPromotion" | "platformCustomDomain" | "platformShipment" | "platformAuditLog" | "platformIdempotencyRecord" | "platformLoyaltyLedger" | "agencyPortalAccount" | "agencyPropertyGrant" | "buyerPortalAccount" | "buyerOrgGrant"
+      modelProps: "tenantBilling" | "organizationSubscription" | "subscriptionInvoice" | "organizationSatelliteChannel" | "billingInvoiceItem" | "organizationModuleGrace" | "commercialOutlet" | "usageMeterEvent" | "organizationModule" | "organizationBundle" | "pricing" | "pricingModule" | "satellite" | "satellitePublicProfile" | "pricingModulePublicProfile" | "siteIndustryGroup" | "siteIndustry" | "siteIndustryItem" | "siteIndustryPreset" | "sitePageMeta" | "siteArchitectureEdge" | "organizationSatelliteEntitlement" | "satelliteEndpoint" | "placementBatch" | "placementJob" | "placementProcessLog" | "workforceAssignment" | "workforceScope" | "workforceGrade" | "workforceJob" | "orgUnit" | "orgUnitCommercialLink" | "workforcePosition" | "satelliteRoleTemplate" | "satelliteRoleCatalog" | "workforceRoleBinding" | "workforceManualGrant" | "workforceSeatAllocation" | "workforceEmployment" | "workforceAbsence" | "workforceTimesheet" | "workforceTimesheetEntry" | "workforcePlace" | "workforceAttendanceDevice" | "workforceAttendanceIdentity" | "workforceAttendancePunch" | "workforceAttendancePunchJournal" | "workforceHourlyLeaveRequest" | "workforceAdvanceRequest" | "workforceAnnouncement" | "workforceAnnouncementRead" | "workforceFitnessRecord" | "workforceShiftType" | "workforceShiftCycle" | "workforceShiftCycleSlot" | "workforceBrigade" | "workforceBrigadeMember" | "workforceShiftAssignment" | "workforceDayOverride" | "workforceVacationPlan" | "workforceVacationPlanLine" | "workforcePersonnelOrderTemplate" | "workforcePersonnelOrder" | "workforceMigrationStep" | "staffScheduleRevision" | "workforceAuditLog" | "pricingBundle" | "landingModuleMarketing" | "paymentOrder" | "systemConfig" | "role" | "permission" | "rolePermission" | "workforceOrgSettings" | "workforceApprovalRoute" | "workforceApprovalStep" | "workforceApprovalDecision" | "workforceVacationPlanRevision" | "organization" | "organizationAccessCredential" | "organizationProfile" | "organizationGuestApp" | "organizationContactChannel" | "organizationAddress" | "elektrawebBridgePolicy" | "clinicCutoverPolicy" | "fiscalHardwareDevice" | "orgPaymentMethod" | "user" | "commsThread" | "commsMessage" | "commsParticipant" | "docLocation" | "docRouteTemplate" | "docRouteStep" | "docRouteEdge" | "docCase" | "docFile" | "docRouteInstance" | "docRouteTask" | "docRouteDecision" | "holding" | "holdingMembership" | "organizationRole" | "organizationMembership" | "accessRequest" | "organizationInvite" | "partner" | "referral" | "referralCommission" | "ownershipDispute" | "organizationSecurityState" | "earlyAccessEvent" | "earlyAccessSignup" | "earlyAccessThresholdAlert" | "auditLog" | "auditChainEpoch" | "notificationTemplate" | "notificationOutbox" | "notificationDeliveryLog" | "platformPaymentLink" | "platformPortalLink" | "bookableResource" | "bookingSlot" | "bookingAppointment" | "platformPromotion" | "platformCustomDomain" | "platformShipment" | "platformAuditLog" | "platformIdempotencyRecord" | "platformLoyaltyLedger" | "agencyPortalAccount" | "agencyPropertyGrant" | "buyerPortalAccount" | "buyerOrgGrant"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -12516,6 +12533,80 @@ export namespace Prisma {
           }
         }
       }
+      AuditChainEpoch: {
+        payload: Prisma.$AuditChainEpochPayload<ExtArgs>
+        fields: Prisma.AuditChainEpochFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AuditChainEpochFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuditChainEpochPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AuditChainEpochFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuditChainEpochPayload>
+          }
+          findFirst: {
+            args: Prisma.AuditChainEpochFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuditChainEpochPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AuditChainEpochFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuditChainEpochPayload>
+          }
+          findMany: {
+            args: Prisma.AuditChainEpochFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuditChainEpochPayload>[]
+          }
+          create: {
+            args: Prisma.AuditChainEpochCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuditChainEpochPayload>
+          }
+          createMany: {
+            args: Prisma.AuditChainEpochCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AuditChainEpochCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuditChainEpochPayload>[]
+          }
+          delete: {
+            args: Prisma.AuditChainEpochDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuditChainEpochPayload>
+          }
+          update: {
+            args: Prisma.AuditChainEpochUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuditChainEpochPayload>
+          }
+          deleteMany: {
+            args: Prisma.AuditChainEpochDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AuditChainEpochUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AuditChainEpochUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuditChainEpochPayload>[]
+          }
+          upsert: {
+            args: Prisma.AuditChainEpochUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AuditChainEpochPayload>
+          }
+          aggregate: {
+            args: Prisma.AuditChainEpochAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAuditChainEpoch>
+          }
+          groupBy: {
+            args: Prisma.AuditChainEpochGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AuditChainEpochGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AuditChainEpochCountArgs<ExtArgs>
+            result: $Utils.Optional<AuditChainEpochCountAggregateOutputType> | number
+          }
+        }
+      }
       NotificationTemplate: {
         payload: Prisma.$NotificationTemplatePayload<ExtArgs>
         fields: Prisma.NotificationTemplateFieldRefs
@@ -14072,6 +14163,7 @@ export namespace Prisma {
     earlyAccessSignup?: EarlyAccessSignupOmit
     earlyAccessThresholdAlert?: EarlyAccessThresholdAlertOmit
     auditLog?: AuditLogOmit
+    auditChainEpoch?: AuditChainEpochOmit
     notificationTemplate?: NotificationTemplateOmit
     notificationOutbox?: NotificationOutboxOmit
     notificationDeliveryLog?: NotificationDeliveryLogOmit
@@ -155623,6 +155715,1066 @@ export namespace Prisma {
 
 
   /**
+   * Model AuditChainEpoch
+   */
+
+  export type AggregateAuditChainEpoch = {
+    _count: AuditChainEpochCountAggregateOutputType | null
+    _avg: AuditChainEpochAvgAggregateOutputType | null
+    _sum: AuditChainEpochSumAggregateOutputType | null
+    _min: AuditChainEpochMinAggregateOutputType | null
+    _max: AuditChainEpochMaxAggregateOutputType | null
+  }
+
+  export type AuditChainEpochAvgAggregateOutputType = {
+    epoch: number | null
+  }
+
+  export type AuditChainEpochSumAggregateOutputType = {
+    epoch: number | null
+  }
+
+  export type AuditChainEpochMinAggregateOutputType = {
+    id: string | null
+    epoch: number | null
+    keyId: string | null
+    organizationId: string | null
+    anchorHash: string | null
+    startedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type AuditChainEpochMaxAggregateOutputType = {
+    id: string | null
+    epoch: number | null
+    keyId: string | null
+    organizationId: string | null
+    anchorHash: string | null
+    startedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type AuditChainEpochCountAggregateOutputType = {
+    id: number
+    epoch: number
+    keyId: number
+    organizationId: number
+    anchorHash: number
+    startedAt: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type AuditChainEpochAvgAggregateInputType = {
+    epoch?: true
+  }
+
+  export type AuditChainEpochSumAggregateInputType = {
+    epoch?: true
+  }
+
+  export type AuditChainEpochMinAggregateInputType = {
+    id?: true
+    epoch?: true
+    keyId?: true
+    organizationId?: true
+    anchorHash?: true
+    startedAt?: true
+    createdAt?: true
+  }
+
+  export type AuditChainEpochMaxAggregateInputType = {
+    id?: true
+    epoch?: true
+    keyId?: true
+    organizationId?: true
+    anchorHash?: true
+    startedAt?: true
+    createdAt?: true
+  }
+
+  export type AuditChainEpochCountAggregateInputType = {
+    id?: true
+    epoch?: true
+    keyId?: true
+    organizationId?: true
+    anchorHash?: true
+    startedAt?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type AuditChainEpochAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AuditChainEpoch to aggregate.
+     */
+    where?: AuditChainEpochWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AuditChainEpoches to fetch.
+     */
+    orderBy?: AuditChainEpochOrderByWithRelationInput | AuditChainEpochOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AuditChainEpochWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AuditChainEpoches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AuditChainEpoches.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AuditChainEpoches
+    **/
+    _count?: true | AuditChainEpochCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: AuditChainEpochAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AuditChainEpochSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AuditChainEpochMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AuditChainEpochMaxAggregateInputType
+  }
+
+  export type GetAuditChainEpochAggregateType<T extends AuditChainEpochAggregateArgs> = {
+        [P in keyof T & keyof AggregateAuditChainEpoch]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAuditChainEpoch[P]>
+      : GetScalarType<T[P], AggregateAuditChainEpoch[P]>
+  }
+
+
+
+
+  export type AuditChainEpochGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AuditChainEpochWhereInput
+    orderBy?: AuditChainEpochOrderByWithAggregationInput | AuditChainEpochOrderByWithAggregationInput[]
+    by: AuditChainEpochScalarFieldEnum[] | AuditChainEpochScalarFieldEnum
+    having?: AuditChainEpochScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AuditChainEpochCountAggregateInputType | true
+    _avg?: AuditChainEpochAvgAggregateInputType
+    _sum?: AuditChainEpochSumAggregateInputType
+    _min?: AuditChainEpochMinAggregateInputType
+    _max?: AuditChainEpochMaxAggregateInputType
+  }
+
+  export type AuditChainEpochGroupByOutputType = {
+    id: string
+    epoch: number
+    keyId: string
+    organizationId: string | null
+    anchorHash: string | null
+    startedAt: Date
+    createdAt: Date
+    _count: AuditChainEpochCountAggregateOutputType | null
+    _avg: AuditChainEpochAvgAggregateOutputType | null
+    _sum: AuditChainEpochSumAggregateOutputType | null
+    _min: AuditChainEpochMinAggregateOutputType | null
+    _max: AuditChainEpochMaxAggregateOutputType | null
+  }
+
+  type GetAuditChainEpochGroupByPayload<T extends AuditChainEpochGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AuditChainEpochGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AuditChainEpochGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AuditChainEpochGroupByOutputType[P]>
+            : GetScalarType<T[P], AuditChainEpochGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AuditChainEpochSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    epoch?: boolean
+    keyId?: boolean
+    organizationId?: boolean
+    anchorHash?: boolean
+    startedAt?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["auditChainEpoch"]>
+
+  export type AuditChainEpochSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    epoch?: boolean
+    keyId?: boolean
+    organizationId?: boolean
+    anchorHash?: boolean
+    startedAt?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["auditChainEpoch"]>
+
+  export type AuditChainEpochSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    epoch?: boolean
+    keyId?: boolean
+    organizationId?: boolean
+    anchorHash?: boolean
+    startedAt?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["auditChainEpoch"]>
+
+  export type AuditChainEpochSelectScalar = {
+    id?: boolean
+    epoch?: boolean
+    keyId?: boolean
+    organizationId?: boolean
+    anchorHash?: boolean
+    startedAt?: boolean
+    createdAt?: boolean
+  }
+
+  export type AuditChainEpochOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "epoch" | "keyId" | "organizationId" | "anchorHash" | "startedAt" | "createdAt", ExtArgs["result"]["auditChainEpoch"]>
+
+  export type $AuditChainEpochPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AuditChainEpoch"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      epoch: number
+      keyId: string
+      organizationId: string | null
+      anchorHash: string | null
+      startedAt: Date
+      createdAt: Date
+    }, ExtArgs["result"]["auditChainEpoch"]>
+    composites: {}
+  }
+
+  type AuditChainEpochGetPayload<S extends boolean | null | undefined | AuditChainEpochDefaultArgs> = $Result.GetResult<Prisma.$AuditChainEpochPayload, S>
+
+  type AuditChainEpochCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AuditChainEpochFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AuditChainEpochCountAggregateInputType | true
+    }
+
+  export interface AuditChainEpochDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AuditChainEpoch'], meta: { name: 'AuditChainEpoch' } }
+    /**
+     * Find zero or one AuditChainEpoch that matches the filter.
+     * @param {AuditChainEpochFindUniqueArgs} args - Arguments to find a AuditChainEpoch
+     * @example
+     * // Get one AuditChainEpoch
+     * const auditChainEpoch = await prisma.auditChainEpoch.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AuditChainEpochFindUniqueArgs>(args: SelectSubset<T, AuditChainEpochFindUniqueArgs<ExtArgs>>): Prisma__AuditChainEpochClient<$Result.GetResult<Prisma.$AuditChainEpochPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AuditChainEpoch that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AuditChainEpochFindUniqueOrThrowArgs} args - Arguments to find a AuditChainEpoch
+     * @example
+     * // Get one AuditChainEpoch
+     * const auditChainEpoch = await prisma.auditChainEpoch.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AuditChainEpochFindUniqueOrThrowArgs>(args: SelectSubset<T, AuditChainEpochFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AuditChainEpochClient<$Result.GetResult<Prisma.$AuditChainEpochPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AuditChainEpoch that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuditChainEpochFindFirstArgs} args - Arguments to find a AuditChainEpoch
+     * @example
+     * // Get one AuditChainEpoch
+     * const auditChainEpoch = await prisma.auditChainEpoch.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AuditChainEpochFindFirstArgs>(args?: SelectSubset<T, AuditChainEpochFindFirstArgs<ExtArgs>>): Prisma__AuditChainEpochClient<$Result.GetResult<Prisma.$AuditChainEpochPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AuditChainEpoch that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuditChainEpochFindFirstOrThrowArgs} args - Arguments to find a AuditChainEpoch
+     * @example
+     * // Get one AuditChainEpoch
+     * const auditChainEpoch = await prisma.auditChainEpoch.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AuditChainEpochFindFirstOrThrowArgs>(args?: SelectSubset<T, AuditChainEpochFindFirstOrThrowArgs<ExtArgs>>): Prisma__AuditChainEpochClient<$Result.GetResult<Prisma.$AuditChainEpochPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AuditChainEpoches that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuditChainEpochFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AuditChainEpoches
+     * const auditChainEpoches = await prisma.auditChainEpoch.findMany()
+     * 
+     * // Get first 10 AuditChainEpoches
+     * const auditChainEpoches = await prisma.auditChainEpoch.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const auditChainEpochWithIdOnly = await prisma.auditChainEpoch.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AuditChainEpochFindManyArgs>(args?: SelectSubset<T, AuditChainEpochFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AuditChainEpochPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AuditChainEpoch.
+     * @param {AuditChainEpochCreateArgs} args - Arguments to create a AuditChainEpoch.
+     * @example
+     * // Create one AuditChainEpoch
+     * const AuditChainEpoch = await prisma.auditChainEpoch.create({
+     *   data: {
+     *     // ... data to create a AuditChainEpoch
+     *   }
+     * })
+     * 
+     */
+    create<T extends AuditChainEpochCreateArgs>(args: SelectSubset<T, AuditChainEpochCreateArgs<ExtArgs>>): Prisma__AuditChainEpochClient<$Result.GetResult<Prisma.$AuditChainEpochPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AuditChainEpoches.
+     * @param {AuditChainEpochCreateManyArgs} args - Arguments to create many AuditChainEpoches.
+     * @example
+     * // Create many AuditChainEpoches
+     * const auditChainEpoch = await prisma.auditChainEpoch.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AuditChainEpochCreateManyArgs>(args?: SelectSubset<T, AuditChainEpochCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AuditChainEpoches and returns the data saved in the database.
+     * @param {AuditChainEpochCreateManyAndReturnArgs} args - Arguments to create many AuditChainEpoches.
+     * @example
+     * // Create many AuditChainEpoches
+     * const auditChainEpoch = await prisma.auditChainEpoch.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AuditChainEpoches and only return the `id`
+     * const auditChainEpochWithIdOnly = await prisma.auditChainEpoch.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AuditChainEpochCreateManyAndReturnArgs>(args?: SelectSubset<T, AuditChainEpochCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AuditChainEpochPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AuditChainEpoch.
+     * @param {AuditChainEpochDeleteArgs} args - Arguments to delete one AuditChainEpoch.
+     * @example
+     * // Delete one AuditChainEpoch
+     * const AuditChainEpoch = await prisma.auditChainEpoch.delete({
+     *   where: {
+     *     // ... filter to delete one AuditChainEpoch
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AuditChainEpochDeleteArgs>(args: SelectSubset<T, AuditChainEpochDeleteArgs<ExtArgs>>): Prisma__AuditChainEpochClient<$Result.GetResult<Prisma.$AuditChainEpochPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AuditChainEpoch.
+     * @param {AuditChainEpochUpdateArgs} args - Arguments to update one AuditChainEpoch.
+     * @example
+     * // Update one AuditChainEpoch
+     * const auditChainEpoch = await prisma.auditChainEpoch.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AuditChainEpochUpdateArgs>(args: SelectSubset<T, AuditChainEpochUpdateArgs<ExtArgs>>): Prisma__AuditChainEpochClient<$Result.GetResult<Prisma.$AuditChainEpochPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AuditChainEpoches.
+     * @param {AuditChainEpochDeleteManyArgs} args - Arguments to filter AuditChainEpoches to delete.
+     * @example
+     * // Delete a few AuditChainEpoches
+     * const { count } = await prisma.auditChainEpoch.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AuditChainEpochDeleteManyArgs>(args?: SelectSubset<T, AuditChainEpochDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AuditChainEpoches.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuditChainEpochUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AuditChainEpoches
+     * const auditChainEpoch = await prisma.auditChainEpoch.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AuditChainEpochUpdateManyArgs>(args: SelectSubset<T, AuditChainEpochUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AuditChainEpoches and returns the data updated in the database.
+     * @param {AuditChainEpochUpdateManyAndReturnArgs} args - Arguments to update many AuditChainEpoches.
+     * @example
+     * // Update many AuditChainEpoches
+     * const auditChainEpoch = await prisma.auditChainEpoch.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AuditChainEpoches and only return the `id`
+     * const auditChainEpochWithIdOnly = await prisma.auditChainEpoch.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AuditChainEpochUpdateManyAndReturnArgs>(args: SelectSubset<T, AuditChainEpochUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AuditChainEpochPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AuditChainEpoch.
+     * @param {AuditChainEpochUpsertArgs} args - Arguments to update or create a AuditChainEpoch.
+     * @example
+     * // Update or create a AuditChainEpoch
+     * const auditChainEpoch = await prisma.auditChainEpoch.upsert({
+     *   create: {
+     *     // ... data to create a AuditChainEpoch
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AuditChainEpoch we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AuditChainEpochUpsertArgs>(args: SelectSubset<T, AuditChainEpochUpsertArgs<ExtArgs>>): Prisma__AuditChainEpochClient<$Result.GetResult<Prisma.$AuditChainEpochPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AuditChainEpoches.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuditChainEpochCountArgs} args - Arguments to filter AuditChainEpoches to count.
+     * @example
+     * // Count the number of AuditChainEpoches
+     * const count = await prisma.auditChainEpoch.count({
+     *   where: {
+     *     // ... the filter for the AuditChainEpoches we want to count
+     *   }
+     * })
+    **/
+    count<T extends AuditChainEpochCountArgs>(
+      args?: Subset<T, AuditChainEpochCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AuditChainEpochCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AuditChainEpoch.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuditChainEpochAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AuditChainEpochAggregateArgs>(args: Subset<T, AuditChainEpochAggregateArgs>): Prisma.PrismaPromise<GetAuditChainEpochAggregateType<T>>
+
+    /**
+     * Group by AuditChainEpoch.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AuditChainEpochGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AuditChainEpochGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AuditChainEpochGroupByArgs['orderBy'] }
+        : { orderBy?: AuditChainEpochGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AuditChainEpochGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAuditChainEpochGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AuditChainEpoch model
+   */
+  readonly fields: AuditChainEpochFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AuditChainEpoch.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AuditChainEpochClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AuditChainEpoch model
+   */
+  interface AuditChainEpochFieldRefs {
+    readonly id: FieldRef<"AuditChainEpoch", 'String'>
+    readonly epoch: FieldRef<"AuditChainEpoch", 'Int'>
+    readonly keyId: FieldRef<"AuditChainEpoch", 'String'>
+    readonly organizationId: FieldRef<"AuditChainEpoch", 'String'>
+    readonly anchorHash: FieldRef<"AuditChainEpoch", 'String'>
+    readonly startedAt: FieldRef<"AuditChainEpoch", 'DateTime'>
+    readonly createdAt: FieldRef<"AuditChainEpoch", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AuditChainEpoch findUnique
+   */
+  export type AuditChainEpochFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuditChainEpoch
+     */
+    select?: AuditChainEpochSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuditChainEpoch
+     */
+    omit?: AuditChainEpochOmit<ExtArgs> | null
+    /**
+     * Filter, which AuditChainEpoch to fetch.
+     */
+    where: AuditChainEpochWhereUniqueInput
+  }
+
+  /**
+   * AuditChainEpoch findUniqueOrThrow
+   */
+  export type AuditChainEpochFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuditChainEpoch
+     */
+    select?: AuditChainEpochSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuditChainEpoch
+     */
+    omit?: AuditChainEpochOmit<ExtArgs> | null
+    /**
+     * Filter, which AuditChainEpoch to fetch.
+     */
+    where: AuditChainEpochWhereUniqueInput
+  }
+
+  /**
+   * AuditChainEpoch findFirst
+   */
+  export type AuditChainEpochFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuditChainEpoch
+     */
+    select?: AuditChainEpochSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuditChainEpoch
+     */
+    omit?: AuditChainEpochOmit<ExtArgs> | null
+    /**
+     * Filter, which AuditChainEpoch to fetch.
+     */
+    where?: AuditChainEpochWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AuditChainEpoches to fetch.
+     */
+    orderBy?: AuditChainEpochOrderByWithRelationInput | AuditChainEpochOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AuditChainEpoches.
+     */
+    cursor?: AuditChainEpochWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AuditChainEpoches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AuditChainEpoches.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AuditChainEpoches.
+     */
+    distinct?: AuditChainEpochScalarFieldEnum | AuditChainEpochScalarFieldEnum[]
+  }
+
+  /**
+   * AuditChainEpoch findFirstOrThrow
+   */
+  export type AuditChainEpochFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuditChainEpoch
+     */
+    select?: AuditChainEpochSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuditChainEpoch
+     */
+    omit?: AuditChainEpochOmit<ExtArgs> | null
+    /**
+     * Filter, which AuditChainEpoch to fetch.
+     */
+    where?: AuditChainEpochWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AuditChainEpoches to fetch.
+     */
+    orderBy?: AuditChainEpochOrderByWithRelationInput | AuditChainEpochOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AuditChainEpoches.
+     */
+    cursor?: AuditChainEpochWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AuditChainEpoches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AuditChainEpoches.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AuditChainEpoches.
+     */
+    distinct?: AuditChainEpochScalarFieldEnum | AuditChainEpochScalarFieldEnum[]
+  }
+
+  /**
+   * AuditChainEpoch findMany
+   */
+  export type AuditChainEpochFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuditChainEpoch
+     */
+    select?: AuditChainEpochSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuditChainEpoch
+     */
+    omit?: AuditChainEpochOmit<ExtArgs> | null
+    /**
+     * Filter, which AuditChainEpoches to fetch.
+     */
+    where?: AuditChainEpochWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AuditChainEpoches to fetch.
+     */
+    orderBy?: AuditChainEpochOrderByWithRelationInput | AuditChainEpochOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AuditChainEpoches.
+     */
+    cursor?: AuditChainEpochWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AuditChainEpoches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AuditChainEpoches.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AuditChainEpoches.
+     */
+    distinct?: AuditChainEpochScalarFieldEnum | AuditChainEpochScalarFieldEnum[]
+  }
+
+  /**
+   * AuditChainEpoch create
+   */
+  export type AuditChainEpochCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuditChainEpoch
+     */
+    select?: AuditChainEpochSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuditChainEpoch
+     */
+    omit?: AuditChainEpochOmit<ExtArgs> | null
+    /**
+     * The data needed to create a AuditChainEpoch.
+     */
+    data: XOR<AuditChainEpochCreateInput, AuditChainEpochUncheckedCreateInput>
+  }
+
+  /**
+   * AuditChainEpoch createMany
+   */
+  export type AuditChainEpochCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AuditChainEpoches.
+     */
+    data: AuditChainEpochCreateManyInput | AuditChainEpochCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AuditChainEpoch createManyAndReturn
+   */
+  export type AuditChainEpochCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuditChainEpoch
+     */
+    select?: AuditChainEpochSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuditChainEpoch
+     */
+    omit?: AuditChainEpochOmit<ExtArgs> | null
+    /**
+     * The data used to create many AuditChainEpoches.
+     */
+    data: AuditChainEpochCreateManyInput | AuditChainEpochCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AuditChainEpoch update
+   */
+  export type AuditChainEpochUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuditChainEpoch
+     */
+    select?: AuditChainEpochSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuditChainEpoch
+     */
+    omit?: AuditChainEpochOmit<ExtArgs> | null
+    /**
+     * The data needed to update a AuditChainEpoch.
+     */
+    data: XOR<AuditChainEpochUpdateInput, AuditChainEpochUncheckedUpdateInput>
+    /**
+     * Choose, which AuditChainEpoch to update.
+     */
+    where: AuditChainEpochWhereUniqueInput
+  }
+
+  /**
+   * AuditChainEpoch updateMany
+   */
+  export type AuditChainEpochUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AuditChainEpoches.
+     */
+    data: XOR<AuditChainEpochUpdateManyMutationInput, AuditChainEpochUncheckedUpdateManyInput>
+    /**
+     * Filter which AuditChainEpoches to update
+     */
+    where?: AuditChainEpochWhereInput
+    /**
+     * Limit how many AuditChainEpoches to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AuditChainEpoch updateManyAndReturn
+   */
+  export type AuditChainEpochUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuditChainEpoch
+     */
+    select?: AuditChainEpochSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuditChainEpoch
+     */
+    omit?: AuditChainEpochOmit<ExtArgs> | null
+    /**
+     * The data used to update AuditChainEpoches.
+     */
+    data: XOR<AuditChainEpochUpdateManyMutationInput, AuditChainEpochUncheckedUpdateManyInput>
+    /**
+     * Filter which AuditChainEpoches to update
+     */
+    where?: AuditChainEpochWhereInput
+    /**
+     * Limit how many AuditChainEpoches to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AuditChainEpoch upsert
+   */
+  export type AuditChainEpochUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuditChainEpoch
+     */
+    select?: AuditChainEpochSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuditChainEpoch
+     */
+    omit?: AuditChainEpochOmit<ExtArgs> | null
+    /**
+     * The filter to search for the AuditChainEpoch to update in case it exists.
+     */
+    where: AuditChainEpochWhereUniqueInput
+    /**
+     * In case the AuditChainEpoch found by the `where` argument doesn't exist, create a new AuditChainEpoch with this data.
+     */
+    create: XOR<AuditChainEpochCreateInput, AuditChainEpochUncheckedCreateInput>
+    /**
+     * In case the AuditChainEpoch was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AuditChainEpochUpdateInput, AuditChainEpochUncheckedUpdateInput>
+  }
+
+  /**
+   * AuditChainEpoch delete
+   */
+  export type AuditChainEpochDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuditChainEpoch
+     */
+    select?: AuditChainEpochSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuditChainEpoch
+     */
+    omit?: AuditChainEpochOmit<ExtArgs> | null
+    /**
+     * Filter which AuditChainEpoch to delete.
+     */
+    where: AuditChainEpochWhereUniqueInput
+  }
+
+  /**
+   * AuditChainEpoch deleteMany
+   */
+  export type AuditChainEpochDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AuditChainEpoches to delete
+     */
+    where?: AuditChainEpochWhereInput
+    /**
+     * Limit how many AuditChainEpoches to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AuditChainEpoch without action
+   */
+  export type AuditChainEpochDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AuditChainEpoch
+     */
+    select?: AuditChainEpochSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AuditChainEpoch
+     */
+    omit?: AuditChainEpochOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Model NotificationTemplate
    */
 
@@ -178095,6 +179247,19 @@ export namespace Prisma {
   export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
 
 
+  export const AuditChainEpochScalarFieldEnum: {
+    id: 'id',
+    epoch: 'epoch',
+    keyId: 'keyId',
+    organizationId: 'organizationId',
+    anchorHash: 'anchorHash',
+    startedAt: 'startedAt',
+    createdAt: 'createdAt'
+  };
+
+  export type AuditChainEpochScalarFieldEnum = (typeof AuditChainEpochScalarFieldEnum)[keyof typeof AuditChainEpochScalarFieldEnum]
+
+
   export const NotificationTemplateScalarFieldEnum: {
     id: 'id',
     organizationId: 'organizationId',
@@ -190083,6 +191248,70 @@ export namespace Prisma {
     clientIp?: StringNullableWithAggregatesFilter<"AuditLog"> | string | null
     userAgent?: StringNullableWithAggregatesFilter<"AuditLog"> | string | null
     hash?: StringNullableWithAggregatesFilter<"AuditLog"> | string | null
+  }
+
+  export type AuditChainEpochWhereInput = {
+    AND?: AuditChainEpochWhereInput | AuditChainEpochWhereInput[]
+    OR?: AuditChainEpochWhereInput[]
+    NOT?: AuditChainEpochWhereInput | AuditChainEpochWhereInput[]
+    id?: UuidFilter<"AuditChainEpoch"> | string
+    epoch?: IntFilter<"AuditChainEpoch"> | number
+    keyId?: StringFilter<"AuditChainEpoch"> | string
+    organizationId?: UuidNullableFilter<"AuditChainEpoch"> | string | null
+    anchorHash?: StringNullableFilter<"AuditChainEpoch"> | string | null
+    startedAt?: DateTimeFilter<"AuditChainEpoch"> | Date | string
+    createdAt?: DateTimeFilter<"AuditChainEpoch"> | Date | string
+  }
+
+  export type AuditChainEpochOrderByWithRelationInput = {
+    id?: SortOrder
+    epoch?: SortOrder
+    keyId?: SortOrder
+    organizationId?: SortOrderInput | SortOrder
+    anchorHash?: SortOrderInput | SortOrder
+    startedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AuditChainEpochWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: AuditChainEpochWhereInput | AuditChainEpochWhereInput[]
+    OR?: AuditChainEpochWhereInput[]
+    NOT?: AuditChainEpochWhereInput | AuditChainEpochWhereInput[]
+    epoch?: IntFilter<"AuditChainEpoch"> | number
+    keyId?: StringFilter<"AuditChainEpoch"> | string
+    organizationId?: UuidNullableFilter<"AuditChainEpoch"> | string | null
+    anchorHash?: StringNullableFilter<"AuditChainEpoch"> | string | null
+    startedAt?: DateTimeFilter<"AuditChainEpoch"> | Date | string
+    createdAt?: DateTimeFilter<"AuditChainEpoch"> | Date | string
+  }, "id">
+
+  export type AuditChainEpochOrderByWithAggregationInput = {
+    id?: SortOrder
+    epoch?: SortOrder
+    keyId?: SortOrder
+    organizationId?: SortOrderInput | SortOrder
+    anchorHash?: SortOrderInput | SortOrder
+    startedAt?: SortOrder
+    createdAt?: SortOrder
+    _count?: AuditChainEpochCountOrderByAggregateInput
+    _avg?: AuditChainEpochAvgOrderByAggregateInput
+    _max?: AuditChainEpochMaxOrderByAggregateInput
+    _min?: AuditChainEpochMinOrderByAggregateInput
+    _sum?: AuditChainEpochSumOrderByAggregateInput
+  }
+
+  export type AuditChainEpochScalarWhereWithAggregatesInput = {
+    AND?: AuditChainEpochScalarWhereWithAggregatesInput | AuditChainEpochScalarWhereWithAggregatesInput[]
+    OR?: AuditChainEpochScalarWhereWithAggregatesInput[]
+    NOT?: AuditChainEpochScalarWhereWithAggregatesInput | AuditChainEpochScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"AuditChainEpoch"> | string
+    epoch?: IntWithAggregatesFilter<"AuditChainEpoch"> | number
+    keyId?: StringWithAggregatesFilter<"AuditChainEpoch"> | string
+    organizationId?: UuidNullableWithAggregatesFilter<"AuditChainEpoch"> | string | null
+    anchorHash?: StringNullableWithAggregatesFilter<"AuditChainEpoch"> | string | null
+    startedAt?: DateTimeWithAggregatesFilter<"AuditChainEpoch"> | Date | string
+    createdAt?: DateTimeWithAggregatesFilter<"AuditChainEpoch"> | Date | string
   }
 
   export type NotificationTemplateWhereInput = {
@@ -202994,6 +204223,76 @@ export namespace Prisma {
     hash?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
+  export type AuditChainEpochCreateInput = {
+    id?: string
+    epoch: number
+    keyId: string
+    organizationId?: string | null
+    anchorHash?: string | null
+    startedAt: Date | string
+    createdAt?: Date | string
+  }
+
+  export type AuditChainEpochUncheckedCreateInput = {
+    id?: string
+    epoch: number
+    keyId: string
+    organizationId?: string | null
+    anchorHash?: string | null
+    startedAt: Date | string
+    createdAt?: Date | string
+  }
+
+  export type AuditChainEpochUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    epoch?: IntFieldUpdateOperationsInput | number
+    keyId?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    anchorHash?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AuditChainEpochUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    epoch?: IntFieldUpdateOperationsInput | number
+    keyId?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    anchorHash?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AuditChainEpochCreateManyInput = {
+    id?: string
+    epoch: number
+    keyId: string
+    organizationId?: string | null
+    anchorHash?: string | null
+    startedAt: Date | string
+    createdAt?: Date | string
+  }
+
+  export type AuditChainEpochUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    epoch?: IntFieldUpdateOperationsInput | number
+    keyId?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    anchorHash?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AuditChainEpochUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    epoch?: IntFieldUpdateOperationsInput | number
+    keyId?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    anchorHash?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type NotificationTemplateCreateInput = {
     id?: string
     templateKey: string
@@ -212975,6 +214274,44 @@ export namespace Prisma {
     clientIp?: SortOrder
     userAgent?: SortOrder
     hash?: SortOrder
+  }
+
+  export type AuditChainEpochCountOrderByAggregateInput = {
+    id?: SortOrder
+    epoch?: SortOrder
+    keyId?: SortOrder
+    organizationId?: SortOrder
+    anchorHash?: SortOrder
+    startedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AuditChainEpochAvgOrderByAggregateInput = {
+    epoch?: SortOrder
+  }
+
+  export type AuditChainEpochMaxOrderByAggregateInput = {
+    id?: SortOrder
+    epoch?: SortOrder
+    keyId?: SortOrder
+    organizationId?: SortOrder
+    anchorHash?: SortOrder
+    startedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AuditChainEpochMinOrderByAggregateInput = {
+    id?: SortOrder
+    epoch?: SortOrder
+    keyId?: SortOrder
+    organizationId?: SortOrder
+    anchorHash?: SortOrder
+    startedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AuditChainEpochSumOrderByAggregateInput = {
+    epoch?: SortOrder
   }
 
   export type EnumNotificationMessageClassFilter<$PrismaModel = never> = {

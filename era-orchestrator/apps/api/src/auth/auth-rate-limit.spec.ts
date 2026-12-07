@@ -13,6 +13,7 @@ function mockPrisma() {
   return {
     auditLog: {
       create: jest.fn().mockResolvedValue({ id: "audit-1" }),
+      findFirst: jest.fn().mockResolvedValue(null),
     },
   };
 }

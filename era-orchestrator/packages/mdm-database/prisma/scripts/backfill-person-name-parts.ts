@@ -8,60 +8,45 @@
  * Dry-run: DRY_RUN=1 npx tsx ...
  * Re-split rows that already have parts (AZ surname-first repair): FORCE=1
  */
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import { createHash } from "node:crypto";
 import { config as loadEnv } from "dotenv";
 import { resolve } from "node:path";
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../../generated/client";
+import {
+  decryptWithRing,
+  encryptWithRing,
+  loadKeyRing,
+} from "../../../../../packages/satellite-kit/src/security/pii-keyring";
 
 loadEnv({ path: resolve(__dirname, "../../../../.env") });
 
-const ALG = "aes-256-gcm";
-const VERSION = "v1";
 const dryRun = process.env.DRY_RUN === "1" || process.env.DRY_RUN === "true";
 const force = process.env.FORCE === "1" || process.env.FORCE === "true";
 
-function resolveKey(primaryName: string): Buffer {
-  const raw = process.env[primaryName]?.trim();
+function encryptionRing() {
+  const raw = process.env.PII_ENCRYPTION_KEY?.trim();
   if (raw) {
-    const asB64 = Buffer.from(raw, "base64");
-    if (asB64.length >= 32) return createHash("sha256").update(asB64).digest();
-    return createHash("sha256").update(raw).digest();
+    return loadKeyRing({
+      currentMaterial: raw,
+      currentId: process.env.PII_ENCRYPTION_KEY_ID,
+      previousList: process.env.PII_ENCRYPTION_KEY_PREVIOUS,
+    });
   }
-  return createHash("sha256")
-    .update(`${primaryName}:erafinance-dev-fallback`)
-    .digest();
+  return loadKeyRing({
+    fallbackKey: createHash("sha256").update("PII_ENCRYPTION_KEY:erafinance-dev-fallback").digest(),
+    currentId: process.env.PII_ENCRYPTION_KEY_ID,
+    previousList: process.env.PII_ENCRYPTION_KEY_PREVIOUS,
+  });
 }
 
 function encryptText(value: string): string {
-  const key = resolveKey("PII_ENCRYPTION_KEY");
-  const iv = randomBytes(12);
-  const cipher = createCipheriv(ALG, key, iv);
-  const ciphertext = Buffer.concat([cipher.update(value, "utf8"), cipher.final()]);
-  const tag = cipher.getAuthTag();
-  return [
-    VERSION,
-    iv.toString("base64url"),
-    ciphertext.toString("base64url"),
-    tag.toString("base64url"),
-  ].join(".");
+  return encryptWithRing(value, encryptionRing());
 }
 
 function decryptText(cipherPayload: string): string | null {
-  try {
-    const [version, ivB64, bodyB64, tagB64] = cipherPayload.split(".");
-    if (version !== VERSION || !ivB64 || !bodyB64 || !tagB64) return null;
-    const key = resolveKey("PII_ENCRYPTION_KEY");
-    const iv = Buffer.from(ivB64, "base64url");
-    const body = Buffer.from(bodyB64, "base64url");
-    const tag = Buffer.from(tagB64, "base64url");
-    const decipher = createDecipheriv(ALG, key, iv);
-    decipher.setAuthTag(tag);
-    return Buffer.concat([decipher.update(body), decipher.final()]).toString("utf8");
-  } catch {
-    return null;
-  }
+  return decryptWithRing(cipherPayload, encryptionRing());
 }
 
 function composePersonFullName(

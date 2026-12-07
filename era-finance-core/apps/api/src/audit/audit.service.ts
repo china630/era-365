@@ -8,8 +8,8 @@ import {
   computeAuditHash,
   type AuditHashPayload,
   verifyAuditHash,
-  verifyAuditHashLegacy,
 } from "./audit-hash";
+import { loadAuditHashRing, verifyAuditChainSegment } from "@era/satellite-kit/security/audit-epoch";
 import { serializeForAudit } from "./audit-serialize";
 import {
   loadEntitySnapshotForAudit,
@@ -44,8 +44,6 @@ type RequestLike = {
 @Injectable()
 export class AuditService {
   private readonly logger = new Logger(AuditService.name);
-  private readonly auditHashSecret: string;
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
@@ -53,8 +51,7 @@ export class AuditService {
     private readonly activityEmitter: ActivityStreamEmitterService,
   ) {
     const explicit = this.config.get<string>("AUDIT_HASH_SECRET") ?? null;
-    this.auditHashSecret = explicit ?? "audit-hash-dev-only";
-    if (!explicit && !auditHashSecretFallbackWarned) {
+    if (!explicit?.trim() && !auditHashSecretFallbackWarned) {
       auditHashSecretFallbackWarned = true;
       console.warn(
         "[AuditService] AUDIT_HASH_SECRET is not set; using audit-hash-dev-only. Set AUDIT_HASH_SECRET in production to harden audit log integrity.",
@@ -63,7 +60,17 @@ export class AuditService {
   }
 
   private get hashSecret(): string {
-    return this.auditHashSecret;
+    const explicit = this.config.get<string>("AUDIT_HASH_SECRET")?.trim();
+    return explicit || "audit-hash-dev-only";
+  }
+
+  private auditRing() {
+    return loadAuditHashRing({
+      currentSecret: this.hashSecret,
+      currentId: process.env.AUDIT_HASH_SECRET_ID,
+      previousList: process.env.AUDIT_HASH_SECRET_PREVIOUS,
+      devFallback: "audit-hash-dev-only",
+    });
   }
 
   normalizeApiPath(path: string): string {
@@ -487,7 +494,10 @@ export class AuditService {
       userAgent: log.userAgent,
       createdAt: log.createdAt,
     };
-    return verifyAuditHash(payload, this.hashSecret, log.hash);
+    const { secrets } = this.auditRing();
+    const secret =
+      secrets.get(process.env.AUDIT_HASH_SECRET_ID?.trim() || "legacy") ?? this.hashSecret;
+    return verifyAuditHash(payload, secret, log.hash);
   }
 
   async verifyOrganizationLogs(organizationId: string): Promise<{
@@ -533,6 +543,24 @@ export class AuditService {
     };
   }
 
+  private async loadEpochs(organizationId: string) {
+    const delegate = this.prisma.auditChainEpoch;
+    if (!delegate) return [];
+    try {
+      return await delegate.findMany({
+        where: { organizationId },
+        orderBy: { epoch: "asc" },
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      if (message.includes("audit_chain_epochs") || message.includes("P2021")) {
+        this.logger.warn("audit_chain_epochs is missing; verifying with the legacy secret only");
+        return [];
+      }
+      throw error;
+    }
+  }
+
   async verifyOrganizationChain(organizationId: string): Promise<{
     total: number;
     compromisedCount: number;
@@ -557,37 +585,38 @@ export class AuditService {
         createdAt: true,
       },
     });
-    const compromisedIds: string[] = [];
-    let prevHash: string | null = null;
-    for (const log of logs) {
-      if (!log.hash) {
-        compromisedIds.push(log.id);
-        continue;
-      }
-      const basePayload = {
-        organizationId: log.organizationId,
-        userId: log.userId,
-        entityType: log.entityType,
-        entityId: log.entityId,
-        action: log.action,
-        oldValues: log.oldValues,
-        newValues: log.newValues,
-        changes: log.changes,
-        clientIp: log.clientIp,
-        userAgent: log.userAgent,
+    const epochs = await this.loadEpochs(organizationId);
+    const { secrets } = this.auditRing();
+    const verified = verifyAuditChainSegment({
+      rows: logs.map((log) => ({
+        id: log.id,
         createdAt: log.createdAt,
-      };
-      const chainOk = verifyAuditHash(
-        { ...basePayload, prevHash },
-        this.hashSecret,
-        log.hash,
-      );
-      const legacyOk = verifyAuditHashLegacy(basePayload, this.hashSecret, log.hash);
-      if (!chainOk && !legacyOk) {
-        compromisedIds.push(log.id);
-      }
-      prevHash = log.hash;
-    }
+        hash: log.hash,
+        payload: {
+          organizationId: log.organizationId,
+          userId: log.userId,
+          entityType: log.entityType,
+          entityId: log.entityId,
+          action: log.action,
+          oldValues: log.oldValues,
+          newValues: log.newValues,
+          changes: log.changes,
+          clientIp: log.clientIp,
+          userAgent: log.userAgent,
+          createdAt: log.createdAt,
+        },
+      })),
+      epochs: epochs.map((epoch) => ({
+        epoch: epoch.epoch,
+        keyId: epoch.keyId,
+        organizationId: epoch.organizationId,
+        anchorHash: epoch.anchorHash,
+        startedAt: epoch.startedAt,
+      })),
+      secrets,
+      nullHash: "compromised",
+    });
+    const compromisedIds = [...verified.compromisedIds, ...verified.anchorMismatches];
     return {
       total: logs.length,
       compromisedCount: compromisedIds.length,

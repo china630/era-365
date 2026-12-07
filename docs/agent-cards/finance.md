@@ -16,7 +16,7 @@ allow_with_note:
 ## Never touch
 Other satellites, `packages/*` unless this card owns them or the task says so, `.github/`, `docker*`, `.cursor/hooks*`, deploy scripts, any `.env*`.
 ## Entry points
-Nest API `apps/api`. Web `apps/web`. Prisma `packages/database/prisma`. Prisma names: Organization, TemplateAccount, TemplatePostingRole, OrganizationPostingRole, AccountBalance.
+Nest API `apps/api`. Web `apps/web`. Prisma `packages/database/prisma`. Prisma names: Organization, TemplateAccount, TemplatePostingRole, OrganizationPostingRole, AccountBalance, AuditChainEpoch. Audit epoch open: `scripts/audit-epoch-open.ts --target finance`.
 ## Contracts
 Control-plane token and SSO from orchestrator. ADR `docs/adr/finance-trade-credit-control.md`.
 ## Commands

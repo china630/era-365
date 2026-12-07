@@ -9,6 +9,45 @@ import { PrismaService } from "../../prisma/prisma.service";
 import { BankOrgConfig } from "../../common/bank-org.config";
 
 import { AuditService } from "../audit/audit.service";
+import {
+  blindIndexCandidatesWithRing,
+  blindIndexWithRing,
+  encryptWithRing,
+  loadKeyRing,
+} from "@era/satellite-kit/security/pii-keyring";
+import { voenBlindLabel } from "@era/satellite-kit/security/pii-labels";
+
+function voenAtRest(voen?: string | null): { voenCipher?: string; voenBlindIndex?: string } {
+  const plain = voen?.trim();
+  const enc = process.env.PII_ENCRYPTION_KEY?.trim();
+  const blind = process.env.PII_BLIND_INDEX_KEY?.trim();
+  if (!plain || !enc || !blind) return {};
+  const encRing = loadKeyRing({
+    currentMaterial: enc,
+    currentId: process.env.PII_ENCRYPTION_KEY_ID,
+    previousList: process.env.PII_ENCRYPTION_KEY_PREVIOUS,
+  });
+  const blindRing = loadKeyRing({
+    currentMaterial: blind,
+    currentId: process.env.PII_BLIND_INDEX_KEY_ID,
+    previousList: process.env.PII_BLIND_INDEX_KEY_PREVIOUS,
+  });
+  return {
+    voenCipher: encryptWithRing(plain, encRing),
+    voenBlindIndex: blindIndexWithRing(voenBlindLabel(plain), blindRing),
+  };
+}
+
+function voenBlindCandidates(voen: string): string[] {
+  const blind = process.env.PII_BLIND_INDEX_KEY?.trim();
+  if (!blind) return [];
+  const ring = loadKeyRing({
+    currentMaterial: blind,
+    currentId: process.env.PII_BLIND_INDEX_KEY_ID,
+    previousList: process.env.PII_BLIND_INDEX_KEY_PREVIOUS,
+  });
+  return blindIndexCandidatesWithRing(voenBlindLabel(voen), ring);
+}
 
 
 
@@ -41,6 +80,9 @@ export class CifService {
               OR: [
                 { id: { contains: q, mode: "insensitive" } },
                 { voen: { contains: q } },
+                ...(voenBlindCandidates(q).length
+                  ? [{ voenBlindIndex: { in: voenBlindCandidates(q) } }]
+                  : []),
                 { globalPersonId: { contains: q, mode: "insensitive" } },
               ],
             }
@@ -126,6 +168,7 @@ export class CifService {
         globalPersonId,
 
         voen: input.voen,
+        ...voenAtRest(input.voen),
 
         customerType: input.customerType,
 

@@ -7,6 +7,8 @@ module.exports = {
   rootDir: ".",
   testMatch: ["**/__tests__/**/*.spec.ts"],
   moduleNameMapper: {
+    "^@era/satellite-kit/security/(.*)$":
+      "<rootDir>/../../../packages/satellite-kit/dist/security/$1.js",
     "^@era/satellite-kit/tenancy$":
       "<rootDir>/../../../packages/satellite-kit/src/tenancy/satellite-tenant-extension.ts",
     "^@era/satellite-kit/tenancy/boot$":

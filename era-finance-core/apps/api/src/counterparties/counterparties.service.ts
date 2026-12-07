@@ -19,19 +19,24 @@ import { TaxpayerIntegrationService } from "../tax/taxpayer-integration.service"
 import { CreateCounterpartyBankAccountDto } from "./dto/create-counterparty-bank-account.dto";
 import {
   blindIndex,
+  blindIndexCandidates,
   decryptText,
   encryptText,
   normalizeName,
   normalizeVoen,
 } from "../security/pii-crypto.util";
 
+function blindFilter(value: string | readonly string[]): string | { in: string[] } {
+  return typeof value === "string" ? value : { in: [...value] };
+}
+
 async function closeCardRequest(
   prisma: PrismaService,
   organizationId: string,
-  taxIdBlindIndex: string,
+  taxIdBlindIndex: string | readonly string[],
 ) {
   await prisma.counterpartyCardRequest.updateMany({
-    where: { organizationId, taxIdBlindIndex, status: "PENDING" },
+    where: { organizationId, taxIdBlindIndex: blindFilter(taxIdBlindIndex), status: "PENDING" },
     data: { status: "DONE" },
   });
 }
@@ -62,6 +67,7 @@ export class CounterpartiesService {
   }) {
     const taxId = params.taxId.trim();
     const taxIdBlindIndex = blindIndex("voen", normalizeVoen(taxId));
+    const taxIdBlindCandidates = blindIndexCandidates("voen", normalizeVoen(taxId));
     if (!/^\d{10}$/.test(taxId)) {
       throw new ConflictException("VÖEN must be 10 digits");
     }
@@ -96,11 +102,11 @@ export class CounterpartiesService {
     const existingLocal = await this.prisma.counterparty.findFirst({
       where: {
         organizationId: params.organizationId,
-        taxIdBlindIndex,
+        taxIdBlindIndex: { in: taxIdBlindCandidates },
       },
     });
     if (existingLocal) {
-      await closeCardRequest(this.prisma, params.organizationId, taxIdBlindIndex);
+      await closeCardRequest(this.prisma, params.organizationId, taxIdBlindCandidates);
       if (!existingLocal.globalId) {
         return this.prisma.counterparty.update({
           where: { id: existingLocal.id },
@@ -131,7 +137,7 @@ export class CounterpartiesService {
         isVatPayer: global.vatStatus ?? false,
       },
     });
-    await closeCardRequest(this.prisma, params.organizationId, taxIdBlindIndex);
+    await closeCardRequest(this.prisma, params.organizationId, taxIdBlindCandidates);
     return created;
   }
 
@@ -518,21 +524,24 @@ export class CounterpartiesService {
     });
   }
 
-  async findCounterpartyByTaxIdBlindIndex(organizationId: string, taxIdBlindIndex: string) {
+  async findCounterpartyByTaxIdBlindIndex(
+    organizationId: string,
+    taxIdBlindIndex: string | readonly string[],
+  ) {
     return this.prisma.counterparty.findFirst({
-      where: { organizationId, taxIdBlindIndex },
+      where: { organizationId, taxIdBlindIndex: blindFilter(taxIdBlindIndex) },
     });
   }
 
   async findCounterpartyByTaxIdBlindIndexExcluding(
     organizationId: string,
-    taxIdBlindIndex: string,
+    taxIdBlindIndex: string | readonly string[],
     excludeId: string,
   ) {
     return this.prisma.counterparty.findFirst({
       where: {
         organizationId,
-        taxIdBlindIndex,
+        taxIdBlindIndex: blindFilter(taxIdBlindIndex),
         NOT: { id: excludeId },
       },
     });
@@ -540,10 +549,10 @@ export class CounterpartiesService {
 
   async findCounterpartyIdByTaxIdBlindIndex(
     organizationId: string,
-    taxIdBlindIndex: string,
+    taxIdBlindIndex: string | readonly string[],
   ): Promise<{ id: string } | null> {
     return this.prisma.counterparty.findFirst({
-      where: { organizationId, taxIdBlindIndex, deletedAt: null },
+      where: { organizationId, taxIdBlindIndex: blindFilter(taxIdBlindIndex), deletedAt: null },
       select: { id: true },
     });
   }
@@ -602,21 +611,43 @@ export class CounterpartiesService {
   async queueCardRequestIfAbsent(params: {
     organizationId: string;
     taxIdBlindIndex: string;
+    taxIdBlindCandidates?: readonly string[];
     taxIdCipher: string;
     nameCipher: string;
     partyKind: "COMPANY" | "AGENCY";
     legalForm: CounterpartyLegalForm;
   }): Promise<{ queued: false; counterpartyId: string } | { queued: true }> {
+    const indexes = params.taxIdBlindCandidates ?? [params.taxIdBlindIndex];
     const existing = await this.prisma.counterparty.findFirst({
       where: {
         organizationId: params.organizationId,
-        taxIdBlindIndex: params.taxIdBlindIndex,
+        taxIdBlindIndex: { in: [...indexes] },
         deletedAt: null,
       },
       select: { id: true },
     });
     if (existing) {
       return { queued: false, counterpartyId: existing.id };
+    }
+    const pending = await this.prisma.counterpartyCardRequest.findFirst({
+      where: {
+        organizationId: params.organizationId,
+        taxIdBlindIndex: { in: [...indexes] },
+        status: "PENDING",
+      },
+    });
+    if (pending) {
+      await this.prisma.counterpartyCardRequest.update({
+        where: { id: pending.id },
+        data: {
+          taxIdBlindIndex: params.taxIdBlindIndex,
+          taxIdCipher: params.taxIdCipher,
+          nameCipher: params.nameCipher,
+          partyKind: params.partyKind,
+          legalForm: params.legalForm,
+        },
+      });
+      return { queued: true };
     }
     await this.prisma.counterpartyCardRequest.upsert({
       where: {

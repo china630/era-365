@@ -13,6 +13,9 @@
     "paths": {
       "@era/satellite-kit/time": [
         "../../../packages/satellite-kit/dist/time/baku"
+      ],
+      "@era/satellite-kit/security/*": [
+        "../../../packages/satellite-kit/dist/security/*"
       ]
     },
     "strictNullChecks": true,

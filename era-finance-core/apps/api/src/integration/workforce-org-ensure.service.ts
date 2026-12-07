@@ -58,7 +58,11 @@ export class WorkforceOrgEnsureService {
 
     if (taxIdBlindIndex) {
       const byVoen = await this.prisma.organization.findFirst({
-        where: { taxIdBlindIndex },
+        where: {
+          taxIdBlindIndex: {
+            in: this.piiCrypto.blindIndexCandidatesForVoen(normalizedTaxId ?? ""),
+          },
+        },
         select: { id: true },
       });
       if (byVoen && byVoen.id !== organizationId) {

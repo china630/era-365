@@ -152,7 +152,11 @@ services:
       ERA_JWT_SIGNING_MODE: ${ERA_JWT_SIGNING_MODE:-dual}
       ERA_JWT_RS256_JWK_FILE: /run/era/rs256.jwk.json
       ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:-change-me-sso-hmac-secret}
+      ERA_GUEST_IDENTITY_SECRET: ${ERA_GUEST_IDENTITY_SECRET:-}
+      ERA_GUEST_IDENTITY_ACCEPT_SSO: ${ERA_GUEST_IDENTITY_ACCEPT_SSO:-}
       SATELLITE_EVENT_SERVICE_TOKEN: ${SATELLITE_EVENT_SERVICE_TOKEN:-dev-satellite-event-token}
+      ERA_DATA_HUB_URL: http://data-hub:4200
+      DATA_HUB_SERVICE_TOKEN: ${DATA_HUB_SERVICE_TOKEN:-dev-data-hub-service-token}
       PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:-dev-era-pii-encryption-key-32chars!!}
       PII_BLIND_INDEX_KEY: ${PII_BLIND_INDEX_KEY:-dev-era-pii-blind-index-key-32chars!}
       SATELLITE_EVENT_REDIS_URL: ${SATELLITE_EVENT_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
@@ -646,6 +650,7 @@ services:
       SATELLITE_EVENT_SERVICE_TOKEN: ${SATELLITE_EVENT_SERVICE_TOKEN:-dev-satellite-event-token}
       CONTROL_PLANE_URL: http://orchestrator:4000
       ERA_DATA_HUB_URL: http://data-hub:4200/registry/v1
+      DATA_HUB_SERVICE_TOKEN: ${DATA_HUB_SERVICE_TOKEN:-dev-data-hub-service-token}
       ERA_DATA_HUB_ONPREM: ${ERA_DATA_HUB_ONPREM:-false}
       PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:-dev-era-pii-encryption-key-32chars!!}
       PII_BLIND_INDEX_KEY: ${PII_BLIND_INDEX_KEY:-dev-era-pii-blind-index-key-32chars!}

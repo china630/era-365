@@ -9,6 +9,7 @@ import {
 import { ConfigService } from "@nestjs/config";
 import { createHash } from "node:crypto";
 import Redis from "ioredis";
+import { createChainedAuditLog } from "../audit/audit-chain";
 import { PrismaService } from "../prisma/prisma.service";
 import {
   AUTH_RATE_LIMIT,
@@ -283,18 +284,15 @@ export class AuthRateLimitService implements OnModuleInit, OnModuleDestroy {
           .slice(0, 16);
 
     try {
-      await this.prisma.auditLog.create({
-        data: {
-          organizationId: null,
-          userId: null,
-          entityType: "Auth",
-          entityId,
-          action: "AUTH_LOGIN_THROTTLED",
-          clientIp: identity.ip || null,
-          newValues: {
-            kind: identity.kind,
-            // Never store email or password — only hashed entity id above.
-          },
+      await createChainedAuditLog(this.prisma, {
+        organizationId: null,
+        userId: null,
+        entityType: "Auth",
+        entityId,
+        action: "AUTH_LOGIN_THROTTLED",
+        clientIp: identity.ip || null,
+        newValues: {
+          kind: identity.kind,
         },
       });
     } catch (err) {

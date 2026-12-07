@@ -8,6 +8,7 @@ import {
 import { Prisma, isKafeEdition } from "@era365/database";
 import { AccessControlService } from "../access/access-control.service";
 import { SatelliteOrgBindSyncService } from "../admin/satellite-org-bind-sync.service";
+import { createChainedAuditLog } from "../audit/audit-chain";
 import { ControlPlanePrismaService } from "../prisma/control-plane-prisma.service";
 
 const FNB_KEY = "industry_fnb_pos";
@@ -98,16 +99,14 @@ export class FnbEditionService {
           settings: settings as Prisma.InputJsonValue,
         },
       });
-      await tx.auditLog.create({
-        data: {
-          organizationId,
-          userId,
-          entityType: "organization.fnb_edition",
-          entityId: organizationId,
-          action: "upgrade",
-          oldValues: oldValues as Prisma.InputJsonValue,
-          newValues: { edition: "fnb", subscriptionPlan: "fnb" },
-        },
+      await createChainedAuditLog(tx, {
+        organizationId,
+        userId,
+        entityType: "organization.fnb_edition",
+        entityId: organizationId,
+        action: "upgrade",
+        oldValues: oldValues as Prisma.InputJsonValue,
+        newValues: { edition: "fnb", subscriptionPlan: "fnb" },
       });
     });
 

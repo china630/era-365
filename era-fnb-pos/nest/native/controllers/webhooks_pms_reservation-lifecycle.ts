@@ -3,6 +3,7 @@ import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@
 import type { Request, Response } from "express";
 import { z } from "zod";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { reservationWebhookAuthorized } from "../fnb-webhook-secret";
 
 const payloadSchema = z.object({
   event: z.enum(["checked_out", "cancelled"]),
@@ -24,10 +25,7 @@ export class WebhooksPmsReservationLifecycleController {
       
 
   const secret = nestHeader(httpReq, "x-fb-pos-webhook-secret");
-  if (
-    process.env.FB_POS_WEBHOOK_SECRET &&
-    secret !== process.env.FB_POS_WEBHOOK_SECRET
-  ) {
+  if (!reservationWebhookAuthorized(secret)) {
     return sendJson(httpRes, { error: "Unauthorized" }, 401);
   }
 

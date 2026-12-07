@@ -24,7 +24,11 @@ import {
 import { normalizePersonPhone, personPhoneDedupDigits } from "@era/satellite-kit/phone";
 import {
   blindIndexFin,
+  blindIndexFinCandidates,
   blindIndexIdentifier,
+  blindIndexIdentifierCandidates,
+  blindIndexPhone,
+  blindIndexPhoneCandidates,
   encryptText,
   normalizeCountryCode,
   type PersonIdentifierTypeKey,
@@ -49,7 +53,10 @@ import {
   splitFullNameToParts,
   type PersonNameParts,
 } from "./mdm-person-name";
-import { blindIndexForVoen } from "../common/utils/voen-blind-index";
+import {
+  blindIndexCandidatesForVoen,
+  blindIndexForVoen,
+} from "../common/utils/voen-blind-index";
 import { buildMdmDedupGroups, dedupPairKey, type MdmDedupPerson } from "./mdm-person-dedup";
 import {
   defaultGuestIdentityExpiresAt,
@@ -149,14 +156,13 @@ export class MdmService {
     issuingCountry: string,
     value: string,
   ) {
-    const blindIndex = blindIndexIdentifier(type, issuingCountry, value);
     const country = normalizeCountryCode(issuingCountry);
-    const ident = await this.mdm.personIdentifier.findUnique({
+    const ident = await this.mdm.personIdentifier.findFirst({
       where: {
-        type_issuingCountry_blindIndex: {
-          type: type as PersonIdentifierType,
-          issuingCountry: country,
-          blindIndex,
+        type: type as PersonIdentifierType,
+        issuingCountry: country,
+        blindIndex: {
+          in: blindIndexIdentifierCandidates(type, issuingCountry, value),
         },
       },
       include: { person: true },
@@ -173,12 +179,12 @@ export class MdmService {
   ) {
     const country = normalizeCountryCode(issuingCountry);
     const blindIndex = blindIndexIdentifier(type, country, value);
-    const existing = await this.mdm.personIdentifier.findUnique({
+    const existing = await this.mdm.personIdentifier.findFirst({
       where: {
-        type_issuingCountry_blindIndex: {
-          type: type as PersonIdentifierType,
-          issuingCountry: country,
-          blindIndex,
+        type: type as PersonIdentifierType,
+        issuingCountry: country,
+        blindIndex: {
+          in: blindIndexIdentifierCandidates(type, country, value),
         },
       },
     });
@@ -218,16 +224,20 @@ export class MdmService {
       taxId,
       process.env.PII_BLIND_INDEX_KEY,
     );
+    const taxIdBlindCandidates = blindIndexCandidatesForVoen(
+      taxId,
+      process.env.PII_BLIND_INDEX_KEY,
+    );
 
     const existingOrg = await this.controlPlane.organization.findFirst({
-      where: { taxIdBlindIndex },
+      where: { taxIdBlindIndex: { in: taxIdBlindCandidates } },
     });
     if (existingOrg) {
       throw new ConflictException("VÖEN already registered");
     }
 
-    const existingMdm = await this.mdm.globalLegalEntity.findUnique({
-      where: { taxIdBlindIndex },
+    const existingMdm = await this.mdm.globalLegalEntity.findFirst({
+      where: { taxIdBlindIndex: { in: taxIdBlindCandidates } },
     });
     if (existingMdm) {
       throw new ConflictException("VÖEN already in MDM");
@@ -281,8 +291,8 @@ export class MdmService {
   async findPersonIdByFin(finRaw: string): Promise<string | null> {
     const fin = finRaw.trim().toUpperCase();
     if (!FIN_PATTERN.test(fin)) return null;
-    const person = await this.mdm.globalNaturalPerson.findUnique({
-      where: { finBlindIndex: blindIndexFin(fin) },
+    const person = await this.mdm.globalNaturalPerson.findFirst({
+      where: { finBlindIndex: { in: blindIndexFinCandidates(fin) } },
       select: { id: true },
     });
     return person?.id ?? null;
@@ -297,9 +307,8 @@ export class MdmService {
     if (!FIN_PATTERN.test(fin)) {
       throw new BadRequestException("Invalid FIN format");
     }
-    const finBlindIndex = blindIndexFin(fin);
-    const person = await this.mdm.globalNaturalPerson.findUnique({
-      where: { finBlindIndex },
+    const person = await this.mdm.globalNaturalPerson.findFirst({
+      where: { finBlindIndex: { in: blindIndexFinCandidates(fin) } },
     });
     if (!person) {
       return { found: false as const };
@@ -484,8 +493,8 @@ export class MdmService {
 
     const finIdent = identifiers.find((i) => i.type === "AZ_FIN");
     if (finIdent) {
-      const legacy = await this.mdm.globalNaturalPerson.findUnique({
-        where: { finBlindIndex: blindIndexFin(finIdent.value) },
+      const legacy = await this.mdm.globalNaturalPerson.findFirst({
+        where: { finBlindIndex: { in: blindIndexFinCandidates(finIdent.value) } },
       });
       if (legacy) {
         const canonicalId = await this.resolveCanonicalPersonId(legacy.id);
@@ -528,14 +537,14 @@ export class MdmService {
       birthDate: input.birthDate,
     });
 
-    const phoneCipher = this.phoneCipherForWrite(input.phone, nationalityIso, "create");
+    const phoneFields = this.phoneFieldsForWrite(input.phone, nationalityIso, "create");
     const emailNorm = normalizeContactEmail(input.email);
     const created = await this.mdm.globalNaturalPerson.create({
       data: {
         finBlindIndex,
         finCipher: finIdent ? encryptText(finIdent.value.trim()) : null,
         ...this.nameCipherWriteData(nameParts),
-        phoneCipher,
+        ...phoneFields,
         emailCipher: emailNorm ? encryptText(emailNorm) : null,
         nationality: nationalityIso,
         personSegment: segment as PersonSegment,
@@ -601,7 +610,7 @@ export class MdmService {
       identifiers,
     );
     const finIdent = identifiers.find((i) => i.type === "AZ_FIN");
-    const phoneCipher = this.phoneCipherForWrite(
+    const phoneFields = this.phoneFieldsForWrite(
       input.phone,
       nationalityIso ?? existing.nationality,
       "update",
@@ -611,7 +620,7 @@ export class MdmService {
       where: { id: personId },
       data: {
         ...this.nameCipherWriteData(nameParts),
-        ...(phoneCipher !== undefined ? { phoneCipher } : {}),
+        ...phoneFields,
         emailCipher: emailNorm ? encryptText(emailNorm) : undefined,
         ...(nationalityIso ? { nationality: nationalityIso } : {}),
         personSegment: segment as PersonSegment,
@@ -928,19 +937,31 @@ export class MdmService {
       taxId,
       process.env.PII_BLIND_INDEX_KEY,
     );
-    const legalEntity = await this.mdm.globalLegalEntity.upsert({
-      where: { taxIdBlindIndex },
-      create: {
-        taxIdBlindIndex,
-        taxIdCipher: encryptText(taxId),
-        nameCipher: encryptText(name),
-        organizationId: input.organizationId,
-      },
-      update: {
-        nameCipher: encryptText(name),
-        organizationId: input.organizationId,
-      },
+    const taxIdBlindCandidates = blindIndexCandidatesForVoen(
+      taxId,
+      process.env.PII_BLIND_INDEX_KEY,
+    );
+    const existingLegal = await this.mdm.globalLegalEntity.findFirst({
+      where: { taxIdBlindIndex: { in: taxIdBlindCandidates } },
     });
+    const legalEntity = existingLegal
+      ? await this.mdm.globalLegalEntity.update({
+          where: { id: existingLegal.id },
+          data: {
+            taxIdBlindIndex,
+            taxIdCipher: encryptText(taxId),
+            nameCipher: encryptText(name),
+            organizationId: input.organizationId,
+          },
+        })
+      : await this.mdm.globalLegalEntity.create({
+          data: {
+            taxIdBlindIndex,
+            taxIdCipher: encryptText(taxId),
+            nameCipher: encryptText(name),
+            organizationId: input.organizationId,
+          },
+        });
     return {
       organizationId: input.organizationId,
       globalLegalEntityId: legalEntity.id,
@@ -952,12 +973,15 @@ export class MdmService {
     if (!normalized) {
       throw new BadRequestException("taxId required");
     }
-    const taxIdBlindIndex = blindIndexForVoen(
-      normalized,
-      process.env.PII_BLIND_INDEX_KEY,
-    );
-    const legalEntity = await this.mdm.globalLegalEntity.findUnique({
-      where: { taxIdBlindIndex },
+    const legalEntity = await this.mdm.globalLegalEntity.findFirst({
+      where: {
+        taxIdBlindIndex: {
+          in: blindIndexCandidatesForVoen(
+            normalized,
+            process.env.PII_BLIND_INDEX_KEY,
+          ),
+        },
+      },
       select: { id: true, organizationId: true },
     });
     if (!legalEntity) {
@@ -1070,8 +1094,9 @@ export class MdmService {
 
     const where: {
       mergedIntoPersonId?: null;
-      finBlindIndex?: string;
+      finBlindIndex?: { in: string[] };
       birthDate?: Date;
+      AND?: Array<Record<string, unknown>>;
     } = {};
     if (!input.includeMerged) {
       where.mergedIntoPersonId = null;
@@ -1081,7 +1106,7 @@ export class MdmService {
       if (!FIN_PATTERN.test(fin)) {
         throw new BadRequestException("Invalid FIN format");
       }
-      where.finBlindIndex = blindIndexFin(fin);
+      where.finBlindIndex = { in: blindIndexFinCandidates(fin) };
     }
     if (input.birthDate?.trim()) {
       const raw = input.birthDate.trim().slice(0, 10);
@@ -1093,6 +1118,16 @@ export class MdmService {
 
     const nameQ = input.fullName?.trim().toLowerCase() ?? "";
     const phoneDigits = (input.phone ?? "").replace(/\D/g, "");
+    if (phoneDigits) {
+      where.AND = [
+        {
+          OR: [
+            { phoneBlindIndex: { in: blindIndexPhoneCandidates(input.phone ?? "") } },
+            { phoneBlindIndex: null },
+          ],
+        },
+      ];
+    }
     const needsDecryptFilter = Boolean(nameQ || phoneDigits);
 
     type PersonRow = {
@@ -1203,13 +1238,17 @@ export class MdmService {
     return { total, page, pageSize, items };
   }
 
-  private phoneCipherForWrite(
+  private phoneFieldsForWrite(
     raw: string | null | undefined,
     nationality: string | null | undefined,
     mode: "create" | "update",
-  ): string | null | undefined {
+  ): { phoneCipher?: string | null; phoneBlindIndex?: string | null } {
     const trimmed = String(raw ?? "").trim();
-    if (!trimmed) return mode === "create" ? null : undefined;
+    if (!trimmed) {
+      return mode === "create"
+        ? { phoneCipher: null, phoneBlindIndex: null }
+        : {};
+    }
     const result = normalizePersonPhone({ raw: trimmed, nationalityIso: nationality });
     if (result.status === "conflict" || result.status === "invalid") {
       throw new BadRequestException({
@@ -1218,7 +1257,10 @@ export class MdmService {
         detectedRegion: result.detectedRegion ?? null,
       });
     }
-    return encryptText(result.display);
+    return {
+      phoneCipher: encryptText(result.display),
+      phoneBlindIndex: blindIndexPhone(result.display, nationality),
+    };
   }
 
   async listPersonDedupGroups(limit = 50) {
