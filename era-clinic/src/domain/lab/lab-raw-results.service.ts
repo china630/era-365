@@ -6,6 +6,8 @@ import { normalizeBarcodeCandidate, isValidSpecimenBarcode } from "@/domain/lis/
 import { recordClinicAudit } from "@/lib/satellite-audit";
 import { enqueueDistribution as enqueueDistributionJob } from "@/domain/lab/lab-distribution-enqueue.service";
 import { processDueDistributionJobs, distributeForPatient } from "@/domain/lab/lab-distributor.service";
+import { writeLabResultsForOrder } from "@/domain/lab/lab-order-write.service";
+import type { ResultLineInput } from "@/lib/lab-result-flags";
 
 export type RawResultSource = "INSTRUMENT" | "MANUAL";
 
@@ -309,6 +311,11 @@ export type AppendRawResultVersionInput = {
   deviceName?: string | null;
   observedAt?: Date;
   idempotencyKey?: string | null;
+  /**
+   * LabResult this version already updated. The row is audit-only (DISTRIBUTED)
+   * and is not handed to the distributor.
+   */
+  appliedLabResultId?: string | null;
 };
 
 export type AppendRawResultVersionResult = {
@@ -317,7 +324,30 @@ export type AppendRawResultVersionResult = {
   duplicate: boolean;
 };
 
-/** Append-only amendment: supersedes the current head for patient+deviceCode (§3.I). */
+/** Mark a raw version as already applied to a LabResult (no distributor pass). */
+export async function markDistributedTo(
+  rawResultId: string,
+  labResultId: string,
+  meta?: { editReason?: string | null; editedByUserId?: string | null },
+): Promise<void> {
+  await prisma.labRawResult.update({
+    where: { id: rawResultId },
+    data: {
+      distState: "DISTRIBUTED",
+      labResultId,
+      distributedAt: new Date(),
+      ...(meta?.editReason != null ? { editReason: meta.editReason } : {}),
+      ...(meta?.editedByUserId != null
+        ? { editedByUserId: meta.editedByUserId, editedAt: new Date() }
+        : {}),
+    },
+  });
+}
+
+/**
+ * Append-only amendment. Head is the current row for this patient, device code,
+ * and order when `labOrderIdHint` is set — a same value on another order is not a duplicate.
+ */
 export async function appendRawResultVersion(
   input: AppendRawResultVersionInput,
 ): Promise<AppendRawResultVersionResult> {
@@ -328,6 +358,7 @@ export async function appendRawResultVersion(
       patientRefId: input.patientRefId,
       deviceCode: input.deviceCode,
       supersededAt: null,
+      ...(input.labOrderIdHint ? { labOrderIdHint: input.labOrderIdHint } : {}),
     },
     orderBy: { receivedAt: "desc" },
   });
@@ -373,7 +404,9 @@ export async function appendRawResultVersion(
         valueRaw: input.valueRaw,
         unitRaw: input.unitRaw ?? current?.unitRaw ?? null,
         observedAt,
-        distState: "PENDING",
+        distState: input.appliedLabResultId ? "DISTRIBUTED" : "PENDING",
+        labResultId: input.appliedLabResultId ?? null,
+        distributedAt: input.appliedLabResultId ? new Date() : null,
         distAttempts: 0,
         supersedesId: current?.id ?? null,
         originRawResultId,
@@ -396,12 +429,14 @@ export async function appendRawResultVersion(
     return { ...row, originRawResultId: resolvedOrigin };
   });
 
-  await enqueueDistributionJob(input.organizationId, {
-    patientRefId: input.patientRefId,
-    rawResultId: created.id,
-    reason: "amend",
-  });
-  await processDueDistributionJobs(input.organizationId);
+  if (!input.appliedLabResultId) {
+    await enqueueDistributionJob(input.organizationId, {
+      patientRefId: input.patientRefId,
+      rawResultId: created.id,
+      reason: "amend",
+    });
+    await processDueDistributionJobs(input.organizationId);
+  }
 
   await recordClinicAudit(
     { userId: input.editedByUserId },
@@ -423,23 +458,124 @@ export async function appendRawResultVersion(
   };
 }
 
+export class LabOrderNotFoundError extends Error {
+  readonly code = "LAB_ORDER_NOT_FOUND";
+  constructor(message = "Lab order not found") {
+    super(message);
+    this.name = "LabOrderNotFoundError";
+  }
+}
+
+/** Saved LabResult rows did not take the submitted values. */
+export class LabResultNotUpdatedError extends Error {
+  readonly code = "LAB_RESULT_NOT_UPDATED";
+  constructor(message = "Lab result was not updated") {
+    super(message);
+    this.name = "LabResultNotUpdatedError";
+  }
+}
+
+type CorrectionLine = { code: string; value: string; unit?: string; editReason?: string };
+
+function storedValue(value: string | null | undefined): string {
+  return (value ?? "").trim();
+}
+
+async function loadOrderResults(orderId: string) {
+  return prisma.labResult.findMany({
+    where: { labOrderItem: { labOrderId: orderId } },
+    select: {
+      id: true,
+      code: true,
+      value: true,
+      unit: true,
+      refMin: true,
+      refMax: true,
+      normTextEn: true,
+      normTextRu: true,
+      normTextAz: true,
+      flag: true,
+    },
+  });
+}
+
+/**
+ * Correction of a saved order: write LabResult in place (status unchanged), then
+ * append a DISTRIBUTED raw version for the audit trail. Does not rely on the distributor.
+ */
 export async function correctLabOrderResultsViaBuffer(params: {
   organizationId: string;
   orderId: string;
   patientRefId: string;
   editedByUserId: string;
-  lines: Array<{ code: string; value: string; unit?: string; editReason?: string }>;
+  lines: CorrectionLine[];
   lisDeviceId?: string | null;
   deviceName?: string | null;
   idempotencyKey?: string | null;
-}): Promise<{ amendments: AppendRawResultVersionResult[]; duplicates: number }> {
-  const amendments: AppendRawResultVersionResult[] = [];
-  let duplicates = 0;
-  for (const [idx, line] of params.lines.entries()) {
+}): Promise<{
+  written: NonNullable<Awaited<ReturnType<typeof writeLabResultsForOrder>>>;
+  rawIds: string[];
+}> {
+  const beforeRows = await loadOrderResults(params.orderId);
+  const beforeByCode = new Map(beforeRows.map((row) => [row.code, row]));
+  const requested = new Set<string>();
+  // Do not copy LabResult.flag. enrichOne keeps an explicit CRITICAL and would
+  // leave a corrected in-range value flagged critical.
+  const writeLines: ResultLineInput[] = [];
+  for (const line of params.lines) {
+    requested.add(line.code);
+    const prev = beforeByCode.get(line.code);
+    writeLines.push({
+      code: line.code,
+      value: line.value,
+      unit: line.unit ?? prev?.unit ?? undefined,
+      refMin: prev?.refMin ?? undefined,
+      refMax: prev?.refMax ?? undefined,
+      normTextEn: prev?.normTextEn ?? undefined,
+      normTextRu: prev?.normTextRu ?? undefined,
+      normTextAz: prev?.normTextAz ?? undefined,
+    });
+  }
+  for (const row of beforeRows) {
+    if (requested.has(row.code)) continue;
+    writeLines.push({
+      code: row.code,
+      value: row.value,
+      unit: row.unit ?? undefined,
+      refMin: row.refMin ?? undefined,
+      refMax: row.refMax ?? undefined,
+      normTextEn: row.normTextEn ?? undefined,
+      normTextRu: row.normTextRu ?? undefined,
+      normTextAz: row.normTextAz ?? undefined,
+    });
+  }
+
+  const written = await writeLabResultsForOrder(params.orderId, writeLines, {
+    preservePublication: true,
+    entrySource: "MANUAL",
+    enteredByUserId: params.editedByUserId,
+  });
+  if (!written) throw new LabOrderNotFoundError();
+
+  const afterRows = await loadOrderResults(params.orderId);
+  const afterByCode = new Map(afterRows.map((row) => [row.code, row]));
+  const changed = params.lines.filter((line) => {
+    const next = afterByCode.get(line.code);
+    const prev = beforeByCode.get(line.code);
+    return Boolean(next) && storedValue(next?.value) !== storedValue(prev?.value);
+  });
+  if (changed.length === 0) throw new LabResultNotUpdatedError();
+
+  const changedCodes = new Set(changed.map((line) => line.code));
+  const rawIds: string[] = [];
+  for (const [idx, line] of changed.entries()) {
+    const saved = afterByCode.get(line.code);
+    if (!saved) continue;
+    const reason = line.editReason ?? "order_correction";
     const lineKey = params.idempotencyKey
       ? `${params.idempotencyKey}:${line.code}:${idx}`
       : undefined;
-    const result = await appendRawResultVersion({
+    const appended = await appendRawResultVersion({
       organizationId: params.organizationId,
       patientRefId: params.patientRefId,
       labOrderIdHint: params.orderId,
@@ -448,14 +584,80 @@ export async function correctLabOrderResultsViaBuffer(params: {
       valueRaw: line.value,
       unitRaw: line.unit ?? null,
       editedByUserId: params.editedByUserId,
-      editReason: line.editReason ?? "order_correction",
+      editReason: reason,
       lisDeviceId: params.lisDeviceId ?? null,
       deviceName: params.deviceName ?? null,
       idempotencyKey: lineKey,
+      appliedLabResultId: saved.id,
     });
-    amendments.push(result);
-    if (result.duplicate) duplicates += 1;
+    await markDistributedTo(appended.id, saved.id, {
+      editReason: reason,
+      editedByUserId: params.editedByUserId,
+    });
+    rawIds.push(appended.id);
+    await recordClinicAudit(
+      { userId: params.editedByUserId },
+      "LabResult",
+      saved.id,
+      "lab_result_corrected",
+      {
+        old: prevValue(beforeByCode.get(line.code)?.value),
+        new: saved.value,
+        reason,
+        editedByUserId: params.editedByUserId,
+        at: new Date().toISOString(),
+        rawResultId: appended.id,
+        correctedAfterPublication: true,
+        orderId: params.orderId,
+      },
+    );
   }
-  await distributeForPatient(params.organizationId, params.patientRefId);
-  return { amendments, duplicates };
+
+  return {
+    written: {
+      ...written,
+      savedCodes: changed.map((line) => line.code),
+      skippedCodes: params.lines.filter((line) => !changedCodes.has(line.code)).map((line) => line.code),
+    },
+    rawIds,
+  };
+}
+
+function prevValue(value: string | null | undefined): string | null {
+  const trimmed = storedValue(value);
+  return trimmed ? trimmed : null;
+}
+
+/**
+ * Patient-board MANUAL save. Applies onto the order's LabResult immediately.
+ * Device ingest stays on the buffer and may CONFLICT.
+ */
+export async function applyManualBoardResults(params: {
+  organizationId: string;
+  labOrderId: string;
+  editedByUserId: string;
+  lines: CorrectionLine[];
+  idempotencyKey?: string | null;
+}): Promise<{ accepted: number; duplicates: number; ids: string[] }> {
+  const order = await prisma.labOrder.findFirst({
+    where: { id: params.labOrderId, organizationId: params.organizationId },
+    select: { id: true, patientRefId: true },
+  });
+  if (!order) throw new LabOrderNotFoundError();
+  const corrected = await correctLabOrderResultsViaBuffer({
+    organizationId: params.organizationId,
+    orderId: order.id,
+    patientRefId: order.patientRefId,
+    editedByUserId: params.editedByUserId,
+    lines: params.lines.map((line) => ({
+      ...line,
+      editReason: line.editReason ?? "manual_board",
+    })),
+    idempotencyKey: params.idempotencyKey,
+  });
+  return {
+    accepted: corrected.written.savedCodes.length,
+    duplicates: corrected.written.skippedCodes.length,
+    ids: corrected.rawIds,
+  };
 }

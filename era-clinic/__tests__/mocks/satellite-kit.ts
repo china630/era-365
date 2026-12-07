@@ -5,6 +5,15 @@ export function satelliteOrganizationId(): string {
   return process.env.ERA_SATELLITE_ORGANIZATION_ID || "test-org";
 }
 
+/** Jest stand-in for the kit guard used by tenant-scoped raw SQL. */
+export function assertTenantRawOrganizationId(organizationId: string): string {
+  const id = organizationId?.trim() ?? "";
+  if (!id || id === "unbound" || id === "demo-org" || id === "demo-clinic-org" || id === "demo-bank-org-001") {
+    throw new Error("organizationId is required for tenant-scoped raw SQL");
+  }
+  return id;
+}
+
 export function resolveSatelliteOrganizationId(opts?: {
   allowFallback?: boolean;
 }): { organizationId: string; source: string } {
