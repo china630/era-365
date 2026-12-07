@@ -4,7 +4,9 @@
 **Not readiness:** for sell/show/UI use [`Clinic-Product-Readiness-Matrix.md`](./Clinic-Product-Readiness-Matrix.md)  
 **Coverage facts:** [`COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md)
 
-**Closeout (2026-12-07 CLI-23 agent 0.4.8):** No new Scaffold ✅. Manual entry, change-ID, short analyzer id, Finecare ACK mirror, and Uyğunsuz Enter ID for packet and outbox rows are field fixes. Negative paths exist in unit tests (short id rejected; bare vs MLLP ACK; unknown unmatched id is `not_found`). Live analyzer UAT is still open, so this stays External, not Scaffold ✅. AC-CLI-LAB stays ✅ ops-only. CLI-23 stays **API**/SCREEN. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
+**Closeout (2026-12-07 CLI-23 agent 0.4.8 sleep/wake):** No new Scaffold ✅. Live analyzer reconnect is field-intent (External residual), not an AC-CLI-LAB ops row. Go negatives exist (`TestSilentDropSameIPReconnect`, `TestPersistErrorSkipsACKAndAllowsResend`, `TestAcceptErrorThenConnection`, `TestResultIdentityDedupe`) but there is no PRD AC sentence for sleep/wake, so Scaffold stays off ✅. AC-CLI-LAB stays ✅ ops-only (not live HL7). CLI-23 stays **API**/SCREEN/🟡 External residual (`UAT-APP-V0.4.7.md` field open). Gate/Pilot/`clinic.yaml` untouched. Windows exe not built here. `era-readiness-matrix` N/A (no API level or DELIVERY %).
+
+**Closeout (2026-12-07 CLI-23 agent 0.4.8 manual / ACK / assign):** No new Scaffold ✅. Manual entry, change-ID, short analyzer id, Finecare ACK mirror, and Uyğunsuz Enter ID for packet and outbox rows are field fixes. Negative paths exist in unit tests (short id rejected; bare vs MLLP ACK; unknown unmatched id is `not_found`). Live analyzer UAT is still open, so this stays External, not Scaffold ✅. AC-CLI-LAB stays ✅ ops-only. CLI-23 stays **API**/SCREEN. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-06 CLI-23 LIS v0.4.7 UAT):** No new Scaffold ✅. Board keeps one ordered lab line per item (`isLabBoardItem`; imaging/ECG off the board — negative `lab-patient-board-lanes.spec.ts`); status `NO_DEFINITION` when the catalog has no analytes; overlapping analyte copies to each other panel, a repeat of the same service does not. Agent `0.4.7`: old server without `board.panelStatus` is view-only (no default Gözləyir); partial send needs confirm including HTTP 409. AC-CLI-LAB stays ✅ ops-only; CLI-23 stays **API**/SCREEN/External residual (`UAT-APP-V0.4.7.md` field open — not Scaffold ✅). Gate/Pilot/`clinic.yaml` untouched. Windows exe not built here. `era-readiness-matrix` N/A.
 
@@ -506,7 +508,7 @@ Do not call this table «product readiness».
 
 | AC | Residual | Severity | Status |
 |----|----------|----------|--------|
-| AC-CLI-LAB / CLI-23 | HL7 / LIS connector (live analyzers) | External ⏸ | Scope-cut (like Hotel HOT-02) — not AC-CLI-LAB ops. **2026-12-07:** agent **0.4.8** manual entry, change-ID, short id, Finecare ACK mirror, unmatched assign (`release-notes/0.4.8.md`) — field analyzer UAT still open — External, not Scaffold ✅ |
+| AC-CLI-LAB / CLI-23 | HL7 / LIS connector (live analyzers) | External ⏸ | Scope-cut (like Hotel HOT-02) — not AC-CLI-LAB ops. **2026-12-07:** agent **0.4.8** sleep/wake TCP (same-IP replace, keepalive, ACK after queue, resend dedupe) plus manual entry, change-ID, short id, Finecare ACK mirror, unmatched assign (`release-notes/0.4.8.md`) — field analyzer UAT still open — External, not Scaffold ✅ |
 | AC-CLI-CASH / CLI-24 | Live fiscal KKM | External ⏸ | Scope-cut — not AC-CLI-CASH settle/ops |
 | Pilot lab / field | UAT signoff / customer | Out of BE plan | Owned by UI/lab plan |
 | AC-CLI-TENANT | Live SHARED pool + field isolation UAT | Out of BE rollup | Wave 5 lab + Wave 9 live-smoke + Wave 10 cron discover; Scaffold ✅ still needs field pass |
