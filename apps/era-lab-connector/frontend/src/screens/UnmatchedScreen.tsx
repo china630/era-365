@@ -3,6 +3,7 @@ import { ConnectorService } from '../../bindings/era/lab-connector/internal/app'
 import type { MsgKey } from '../i18n';
 import { DialogFrame } from '../dialogs/DialogFrame';
 import { humanDeviceLabel } from '../lib/deviceLabels';
+import { unmatchedActionError } from '../lib/unmatchedAction';
 import { formatUnmatchedReason } from '../lib/unmatchedReason';
 import { useAction } from '../lib/useAction';
 import { useToast } from '../ui/Toast';
@@ -162,7 +163,8 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
                     onOpenBoard={onOpenBoard}
                     onRecall={() => void run(async () => {
                       const res = await ConnectorService.Unbind(u.itemId || u.packetId);
-                      if (!res?.ok) throw new Error(res?.message || res?.code || tr('toast.error'));
+                      const errText = unmatchedActionError(res, tr);
+                      if (errText) throw new Error(errText);
                       await onRefresh();
                     }, { success: tr('toast.recalled') })}
                     onClose={() => { setCloseModal(u); setCloseReason('wrong_sample'); setCloseComment(''); }}
@@ -222,7 +224,8 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
                   <td>
                     <Button size="sm" onClick={() => void run(async () => {
                       const res = await ConnectorService.RestoreUnmatched(u.itemId || u.packetId);
-                      if (!res?.ok) throw new Error(res?.message || res?.code || tr('toast.error'));
+                      const errText = unmatchedActionError(res, tr);
+                      if (errText) throw new Error(errText);
                       await loadArchive();
                       await onRefresh();
                     }, { success: tr('toast.restored') })} disabled={busy}>{tr('btn.restore')}</Button>
@@ -243,7 +246,8 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
           onCancel={() => setAssignModal(null)}
           onOk={() => void run(async () => {
             const res = await ConnectorService.AssignID(assignModal.itemId, assignPid);
-            if (!res?.ok) throw new Error(res?.message || res?.code || tr('toast.error'));
+            const errText = unmatchedActionError(res, tr);
+            if (errText) throw new Error(errText);
             if (res.code === 'sent') toast.success(tr('toast.sent'));
             else if (res.code === 'stored') toast.success(tr('toast.stored'));
             setAssignModal(null);
@@ -274,7 +278,8 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
           onOk={() => void run(async () => {
             const id = closeModal.itemId || closeModal.packetId;
             const res = await ConnectorService.CloseUnmatched(id, closeReason, closeComment);
-            if (!res?.ok) throw new Error(res?.message || res?.code || tr('toast.error'));
+            const errText = unmatchedActionError(res, tr);
+            if (errText) throw new Error(errText);
             setCloseModal(null);
             await onRefresh();
           }, { success: tr('toast.closed') })}

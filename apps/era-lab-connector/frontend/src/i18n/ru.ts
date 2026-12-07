@@ -296,6 +296,7 @@ const dict = {
   "unmatched.tabOpen": "Открытые",
   "unmatched.closeTitle": "Закрыть строку",
   "unmatched.assignTitle": "Ввести ID",
+  "unmatched.notFound": "Строка не найдена",
   "unmatched.idPh": "ID пациента",
   "unmatched.deliveredHint": "Уже отправлено в ERA — правьте в ERA",
   "unmatched.continue": "Далее",

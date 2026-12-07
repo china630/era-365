@@ -24,8 +24,15 @@ func TestACKR01TrailingCRAndMSH18(t *testing.T) {
 	if !strings.HasSuffix(body, "\r") {
 		t.Fatalf("missing trailing CR: %q", body)
 	}
-	if !strings.Contains(body, "|Unicode") {
-		t.Fatalf("charset should be MSH-18: %s", body)
+	ackMsg, err := parser.ParseHL7(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ackMsg.Get("MSH-9") != "ACK^R01" {
+		t.Fatalf("MSH-9 %q", ackMsg.Get("MSH-9"))
+	}
+	if ackMsg.Get("MSH-12") != "2.4" || ackMsg.Get("MSH-16") != "0" || ackMsg.Get("MSH-17") != "CHN" || ackMsg.Get("MSH-18") != "Unicode" {
+		t.Fatalf("fields 12=%q 16=%q 17=%q 18=%q body=%s", ackMsg.Get("MSH-12"), ackMsg.Get("MSH-16"), ackMsg.Get("MSH-17"), ackMsg.Get("MSH-18"), body)
 	}
 	if strings.Contains(body, "荧光") {
 		t.Fatalf("ACK must be ASCII only: %s", body)

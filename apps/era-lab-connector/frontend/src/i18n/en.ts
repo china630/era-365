@@ -296,6 +296,7 @@ const dict = {
   "unmatched.tabOpen": "Open",
   "unmatched.closeTitle": "Close row",
   "unmatched.assignTitle": "Enter ID",
+  "unmatched.notFound": "Row not found",
   "unmatched.idPh": "Patient ID",
   "unmatched.deliveredHint": "Already sent to ERA — edit in ERA",
   "unmatched.continue": "Continue",

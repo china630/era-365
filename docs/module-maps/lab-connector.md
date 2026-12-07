@@ -6,7 +6,7 @@ Portable Windows agent: `apps/era-lab-connector` (Go + Wails v3 + React/Vite). P
 
 ## Shell (0.4.8)
 
-Analyzers are TCP clients. The connector listens (`tcp-server` on 7118 / 8001 / 8002). Sleep or power-off drops the session without FIN/RST. The accept loop survives errors and rebinds with backoff if `Listen` itself fails. A new connection from the same device IP closes the previous socket. TCP keepalive (15s / 5s / 3) ends a dead session; `connIdleSec: 0` (default) does not treat a quiet live session as a fault and does not cut an MLLP frame. A complete result is stored in the local outbox (`INBOX`, then the ERA send row) before ACK. Resends match on MSH-10 or sample+test+timestamp. Status bar and Port / listener status show connected or disconnected since Asia/Baku time and refresh about every 10s. Tray notice after `deviceOfflineNotifyMin` (default 10). `tcp-client` dials forever with backoff 5s–60s.
+Analyzers are TCP clients. The connector listens (`tcp-server` on 7118 / 8001 / 8002). Sleep or power-off drops the session without FIN/RST. The accept loop survives errors and rebinds with backoff if `Listen` itself fails. A new connection from the same device IP closes the previous socket. TCP keepalive (15s / 5s / 3) ends a dead session; `connIdleSec: 0` (default) does not treat a quiet live session as a fault and does not cut an MLLP frame. A complete result is stored in the local outbox (`INBOX`, then the ERA send row) before ACK. Resends match on MSH-10 or sample+test+timestamp (Finecare sample is OBR-2). A duplicate is ACKed again and is omitted from Incoming, and it is not posted to ERA twice. Finecare ACK framing mirrors the inbound frame (`mirror`; explicit `mllp` or `bare` overrides; the old `none` default is upgraded). The ACK is `ACK^R01` with echoed MSH-12/16/17/18 and `MSA|AA|<MSH-10>`. Status bar and Port / listener status show connected or disconnected since Asia/Baku time and refresh about every 10s. Tray notice after `deviceOfflineNotifyMin` (default 10). `tcp-client` dials forever with backoff 5s–60s.
 
 ## Shell (0.4.7)
 
@@ -22,6 +22,7 @@ Analyzers are TCP clients. The connector listens (`tcp-server` on 7118 / 8001 / 
 - Patient board: **Əl ilə əlavə et** → `LookupManualEntryJSON` → `GET /api/lis/v1/manual-entry` (HMAC). Panels and qualitative options are tenant catalog rows, not a hardcoded blank. Save is `EnqueueManualResultsJSON` (`source=MANUAL`) into the local outbox before send.
 - Incoming: matched id plus ERA name (`GET /api/lis/v1/patients/labels`). **Изменить ID** rewrites an unsent outbox row and keeps the raw frame (`RelinkIncomingJSON`). Already-sent rows are recalled from the board (`POST /api/lis/raw-results/:id/move`, permission `lis.results.match`). **Не тот образец** calls `POST .../unmatch`.
 - Service PIN is required when one is configured, same as deleting a failed queue item.
+- Uyğunsuzlar **ID daxil et** accepts a packet row or a held outbox row that has no unmatched-table item yet (0.4.7 disks included). A missing id returns `not_found`, shown as `unmatched.notFound` in az/ru/en.
 
 ## Capture / fixtures
 

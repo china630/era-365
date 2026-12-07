@@ -51,6 +51,9 @@ function mapUnmatched(u: UnmatchedRow, testsLabel: string): IncomingRow {
 }
 
 function mapPacket(p: PacketMeta): IncomingRow | null {
+  // A Finecare resend is stored for the journal and ACKed again, but it is
+  // the same result. Gələnlər keeps the first row.
+  if (p.dup) return null;
   if (p.kind && p.kind !== 'result' && p.kind !== '') return null;
   const pid = p.patientId || p.patientRaw || p.notes?.patientId || '';
   let status: IncomingStatus = 'buffer';

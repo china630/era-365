@@ -23,7 +23,10 @@ func isASCII(s string) bool {
 	return true
 }
 
-// ACKR01 builds ACK^R01 with trailing CR. MSH-18 holds charset; time is local PC clock.
+// ACKR01 builds ACK^R01 with a trailing CR. Time is the local PC clock.
+// Finecare FS-114 (HL7 2.4): MSH-9 is ACK^R01, MSH-12 echoes the inbound
+// version, MSH-16/17/18 echo processing id, country, and charset
+// (0|CHN|Unicode on FS-114), MSA is AA plus the inbound MSH-10.
 func (b *Builder) ACKR01(in *parser.Message, code string) (string, error) {
 	if in == nil {
 		return "", fmt.Errorf("nil message")
@@ -47,17 +50,23 @@ func (b *Builder) ACKR01(in *parser.Message, code string) (string, error) {
 	if !isASCII(msh4) {
 		msh4 = ""
 	}
-	chard := in.Get("MSH-18")
+	msh16 := in.Get("MSH-16")
 	country := in.Get("MSH-17")
+	chard := in.Get("MSH-18")
+	if !isASCII(msh16) {
+		msh16 = ""
+	}
 	if !isASCII(chard) {
 		chard = ""
 	}
 	if !isASCII(country) {
 		country = ""
 	}
-	// MSH fields: 3 ERA 4 CONN 5 recvApp 6 recvFac 7 ts 9 ACK^R01 10 ctrl 11 P 12 ver 17 country 18 charset
-	msh := fmt.Sprintf("MSH|^~\\&|ERA|CONN|%s|%s|%s||ACK^R01|%s|P|%s||||%s|%s",
-		msh3, msh4, ts, ctrl, ver, country, chard)
+	// MSH-9 stays ACK^R01 (repo LIS spec), even when the analyzer sends
+	// ORU^R01^ORU_R01. Fields after MSH-12: 13-15 empty, 16 processing id,
+	// 17 country, 18 charset.
+	msh := fmt.Sprintf("MSH|^~\\&|ERA|CONN|%s|%s|%s||ACK^R01|%s|P|%s||||%s|%s|%s",
+		msh3, msh4, ts, ctrl, ver, msh16, country, chard)
 	msa := fmt.Sprintf("MSA|%s|%s", code, ctrl)
 	return msh + "\r" + msa + "\r", nil
 }

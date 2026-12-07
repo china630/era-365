@@ -344,8 +344,8 @@ func Validate(s Settings, cfg capture.Config) []FieldError {
 		if ack == "mythic" && l.Framer != "" && l.Framer != "mythic-c2" && l.Framer != "autodetect" {
 			errs = append(errs, FieldError{Path: base + ".ack", Code: "ack_framer_mismatch"})
 		}
-		switch l.AckFraming {
-		case "", "mllp", "none":
+		switch strings.ToLower(strings.TrimSpace(l.AckFraming)) {
+		case "", "mllp", "none", "bare", "mirror", "auto":
 		default:
 			errs = append(errs, FieldError{Path: base + ".ackFraming", Code: "invalid_ack_framing"})
 		}

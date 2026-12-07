@@ -296,6 +296,7 @@ const dict = {
   "unmatched.tabOpen": "Açıq",
   "unmatched.closeTitle": "Sətri bağla",
   "unmatched.assignTitle": "ID daxil et",
+  "unmatched.notFound": "Sətir tapılmadı",
   "unmatched.idPh": "Pasiyent ID",
   "unmatched.deliveredHint": "Artıq ERA-ya göndərilib — ERA-da düzəliş edin",
   "unmatched.continue": "Davam",

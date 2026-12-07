@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"strings"
 	"time"
 )
 
@@ -196,6 +197,19 @@ ORDER BY created_at LIMIT ?`, now, limit)
 	}
 	defer rows.Close()
 	return scanOutbox(rows)
+}
+
+// SettleHeldOutbox takes a held row off Uyğunsuzlar after the operator assigns an ID.
+// The new send is a separate outbox row. Status DELIVERED is not listed as held.
+func (d *DB) SettleHeldOutbox(ctx context.Context, id string) error {
+	if d == nil || strings.TrimSpace(id) == "" {
+		return nil
+	}
+	_, err := d.sql.ExecContext(ctx, `
+UPDATE outbox
+SET status='DELIVERED', channel='staff', server_held_reason='', last_error=''
+WHERE id=? AND (status='HELD' OR channel='held')`, id)
+	return err
 }
 
 func (d *DB) MarkOutboxDone(ctx context.Context, id string) error {
