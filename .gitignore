@@ -105,6 +105,8 @@ graphify-out/
 
 # Android Gradle build output (local paths; do not track)
 apps/clinic-nurse-cover/app/build/
+apps/clinic-nurse-cover/.gradle/
+apps/clinic-nurse-cover/build/
 
 # Mocked Playwright output (baselines stay under e2e/mocked/snapshots/)
 e2e/mocked/artifacts/
