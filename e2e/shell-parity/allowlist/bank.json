@@ -35,15 +35,6 @@
     "actual": 16,
     "reason": "Recorded on dev before shell unification."
   },
-  "body.fontFamily|1440|/|az": {
-    "assertionId": "body.fontFamily",
-    "route": "/",
-    "viewport": 1440,
-    "locale": "az",
-    "expected": "\"Segoe UI\"",
-    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
-    "reason": "Recorded on dev before shell unification."
-  },
   "header.order|1440|/|az": {
     "assertionId": "header.order",
     "route": "/",
@@ -71,15 +62,6 @@
     "actual": 16,
     "reason": "Recorded on dev before shell unification."
   },
-  "body.fontFamily|1440|/dashboard|az": {
-    "assertionId": "body.fontFamily",
-    "route": "/dashboard",
-    "viewport": 1440,
-    "locale": "az",
-    "expected": "\"Segoe UI\"",
-    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
-    "reason": "Recorded on dev before shell unification."
-  },
   "header.order|1440|/dashboard|az": {
     "assertionId": "header.order",
     "route": "/dashboard",
@@ -105,15 +87,6 @@
     "locale": "az",
     "expected": 13,
     "actual": 16,
-    "reason": "Recorded on dev before shell unification."
-  },
-  "body.fontFamily|1440|/accounts|az": {
-    "assertionId": "body.fontFamily",
-    "route": "/accounts",
-    "viewport": 1440,
-    "locale": "az",
-    "expected": "\"Segoe UI\"",
-    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
     "reason": "Recorded on dev before shell unification."
   },
   "header.order|1440|/accounts|az": {
@@ -179,15 +152,6 @@
     "actual": 16,
     "reason": "Recorded on dev before shell unification."
   },
-  "body.fontFamily|1024|/|az": {
-    "assertionId": "body.fontFamily",
-    "route": "/",
-    "viewport": 1024,
-    "locale": "az",
-    "expected": "\"Segoe UI\"",
-    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
-    "reason": "Recorded on dev before shell unification."
-  },
   "header.order|1024|/|az": {
     "assertionId": "header.order",
     "route": "/",
@@ -215,15 +179,6 @@
     "actual": 16,
     "reason": "Recorded on dev before shell unification."
   },
-  "body.fontFamily|1024|/dashboard|az": {
-    "assertionId": "body.fontFamily",
-    "route": "/dashboard",
-    "viewport": 1024,
-    "locale": "az",
-    "expected": "\"Segoe UI\"",
-    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
-    "reason": "Recorded on dev before shell unification."
-  },
   "header.order|1024|/dashboard|az": {
     "assertionId": "header.order",
     "route": "/dashboard",
@@ -249,15 +204,6 @@
     "locale": "az",
     "expected": 13,
     "actual": 16,
-    "reason": "Recorded on dev before shell unification."
-  },
-  "body.fontFamily|1024|/accounts|az": {
-    "assertionId": "body.fontFamily",
-    "route": "/accounts",
-    "viewport": 1024,
-    "locale": "az",
-    "expected": "\"Segoe UI\"",
-    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
     "reason": "Recorded on dev before shell unification."
   },
   "header.order|1024|/accounts|az": {
@@ -341,15 +287,6 @@
     "actual": 16,
     "reason": "Recorded on dev before shell unification."
   },
-  "body.fontFamily|1440|/|ru": {
-    "assertionId": "body.fontFamily",
-    "route": "/",
-    "viewport": 1440,
-    "locale": "ru",
-    "expected": "\"Segoe UI\"",
-    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
-    "reason": "Recorded on dev before shell unification."
-  },
   "header.order|1440|/|ru": {
     "assertionId": "header.order",
     "route": "/",
@@ -386,15 +323,6 @@
     "actual": 16,
     "reason": "Recorded on dev before shell unification."
   },
-  "body.fontFamily|1440|/dashboard|ru": {
-    "assertionId": "body.fontFamily",
-    "route": "/dashboard",
-    "viewport": 1440,
-    "locale": "ru",
-    "expected": "\"Segoe UI\"",
-    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
-    "reason": "Recorded on dev before shell unification."
-  },
   "header.order|1440|/dashboard|ru": {
     "assertionId": "header.order",
     "route": "/dashboard",
@@ -429,15 +357,6 @@
     "locale": "ru",
     "expected": 13,
     "actual": 16,
-    "reason": "Recorded on dev before shell unification."
-  },
-  "body.fontFamily|1440|/accounts|ru": {
-    "assertionId": "body.fontFamily",
-    "route": "/accounts",
-    "viewport": 1440,
-    "locale": "ru",
-    "expected": "\"Segoe UI\"",
-    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
     "reason": "Recorded on dev before shell unification."
   },
   "header.order|1440|/accounts|ru": {
@@ -512,15 +431,6 @@
     "actual": 16,
     "reason": "Recorded on dev before shell unification."
   },
-  "body.fontFamily|1024|/|ru": {
-    "assertionId": "body.fontFamily",
-    "route": "/",
-    "viewport": 1024,
-    "locale": "ru",
-    "expected": "\"Segoe UI\"",
-    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
-    "reason": "Recorded on dev before shell unification."
-  },
   "header.order|1024|/|ru": {
     "assertionId": "header.order",
     "route": "/",
@@ -557,15 +467,6 @@
     "actual": 16,
     "reason": "Recorded on dev before shell unification."
   },
-  "body.fontFamily|1024|/dashboard|ru": {
-    "assertionId": "body.fontFamily",
-    "route": "/dashboard",
-    "viewport": 1024,
-    "locale": "ru",
-    "expected": "\"Segoe UI\"",
-    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
-    "reason": "Recorded on dev before shell unification."
-  },
   "header.order|1024|/dashboard|ru": {
     "assertionId": "header.order",
     "route": "/dashboard",
@@ -600,15 +501,6 @@
     "locale": "ru",
     "expected": 13,
     "actual": 16,
-    "reason": "Recorded on dev before shell unification."
-  },
-  "body.fontFamily|1024|/accounts|ru": {
-    "assertionId": "body.fontFamily",
-    "route": "/accounts",
-    "viewport": 1024,
-    "locale": "ru",
-    "expected": "\"Segoe UI\"",
-    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
     "reason": "Recorded on dev before shell unification."
   },
   "header.order|1024|/accounts|ru": {

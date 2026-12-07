@@ -17,15 +17,6 @@
     "actual": 16,
     "reason": "Recorded on dev before shell unification."
   },
-  "body.fontFamily|1440|/|az": {
-    "assertionId": "body.fontFamily",
-    "route": "/",
-    "viewport": 1440,
-    "locale": "az",
-    "expected": "\"Segoe UI\"",
-    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
-    "reason": "Recorded on dev before shell unification."
-  },
   "header.order|1440|/|az": {
     "assertionId": "header.order",
     "route": "/",
@@ -60,15 +51,6 @@
     "locale": "az",
     "expected": 13,
     "actual": 16,
-    "reason": "Recorded on dev before shell unification."
-  },
-  "body.fontFamily|1440|/trips|az": {
-    "assertionId": "body.fontFamily",
-    "route": "/trips",
-    "viewport": 1440,
-    "locale": "az",
-    "expected": "\"Segoe UI\"",
-    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
     "reason": "Recorded on dev before shell unification."
   },
   "header.order|1440|/trips|az": {
@@ -116,15 +98,6 @@
     "actual": 16,
     "reason": "Recorded on dev before shell unification."
   },
-  "body.fontFamily|1024|/|az": {
-    "assertionId": "body.fontFamily",
-    "route": "/",
-    "viewport": 1024,
-    "locale": "az",
-    "expected": "\"Segoe UI\"",
-    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
-    "reason": "Recorded on dev before shell unification."
-  },
   "header.order|1024|/|az": {
     "assertionId": "header.order",
     "route": "/",
@@ -159,15 +132,6 @@
     "locale": "az",
     "expected": 13,
     "actual": 16,
-    "reason": "Recorded on dev before shell unification."
-  },
-  "body.fontFamily|1024|/trips|az": {
-    "assertionId": "body.fontFamily",
-    "route": "/trips",
-    "viewport": 1024,
-    "locale": "az",
-    "expected": "\"Segoe UI\"",
-    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
     "reason": "Recorded on dev before shell unification."
   },
   "header.order|1024|/trips|az": {
@@ -215,15 +179,6 @@
     "actual": 16,
     "reason": "Recorded on dev before shell unification."
   },
-  "body.fontFamily|1440|/|ru": {
-    "assertionId": "body.fontFamily",
-    "route": "/",
-    "viewport": 1440,
-    "locale": "ru",
-    "expected": "\"Segoe UI\"",
-    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
-    "reason": "Recorded on dev before shell unification."
-  },
   "header.order|1440|/|ru": {
     "assertionId": "header.order",
     "route": "/",
@@ -258,15 +213,6 @@
     "locale": "ru",
     "expected": 13,
     "actual": 16,
-    "reason": "Recorded on dev before shell unification."
-  },
-  "body.fontFamily|1440|/trips|ru": {
-    "assertionId": "body.fontFamily",
-    "route": "/trips",
-    "viewport": 1440,
-    "locale": "ru",
-    "expected": "\"Segoe UI\"",
-    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
     "reason": "Recorded on dev before shell unification."
   },
   "header.order|1440|/trips|ru": {
@@ -314,15 +260,6 @@
     "actual": 16,
     "reason": "Recorded on dev before shell unification."
   },
-  "body.fontFamily|1024|/|ru": {
-    "assertionId": "body.fontFamily",
-    "route": "/",
-    "viewport": 1024,
-    "locale": "ru",
-    "expected": "\"Segoe UI\"",
-    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
-    "reason": "Recorded on dev before shell unification."
-  },
   "header.order|1024|/|ru": {
     "assertionId": "header.order",
     "route": "/",
@@ -357,15 +294,6 @@
     "locale": "ru",
     "expected": 13,
     "actual": 16,
-    "reason": "Recorded on dev before shell unification."
-  },
-  "body.fontFamily|1024|/trips|ru": {
-    "assertionId": "body.fontFamily",
-    "route": "/trips",
-    "viewport": 1024,
-    "locale": "ru",
-    "expected": "\"Segoe UI\"",
-    "actual": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
     "reason": "Recorded on dev before shell unification."
   },
   "header.order|1024|/trips|ru": {
