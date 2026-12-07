@@ -5,7 +5,8 @@
 **AC Matrix:** [`Wholesale-Implementation-Matrix.md`](./Wholesale-Implementation-Matrix.md)
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
-Current rollup: Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Sell: do not claim GA — pilot open
+Current rollup: Gate ✅ · BE ✅ · UI 🟡 · Demo 🟡 · Sell: do not claim GA — pilot open  
+2026-12-06: wholesale image is built; droplet recreate stays paused. Gate / Sell / `wholesale.yaml` unchanged.
 
 ---
 

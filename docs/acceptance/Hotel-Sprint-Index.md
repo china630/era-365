@@ -12,6 +12,7 @@ Current rollup: Gate ✅ · BE ✅ · UI ✅ · Demo ✅ · Sell: mvp showable �
 **Baku stay nights (2026-11-26):** card, group booking, tariff, guest total, contract consumption, booking report, analysis length of stay, plan daily split, legacy quote, and the commission fallback count Baku civil nights. Does not change the rollup. `hotel.yaml` untouched.
 **Nest query URL (2026-11-26):** reservation list and the other hotel handlers that read `requestUrl` build it from the Express URL. HOT-UI-01 stays SHIPPED. AC-HOT-FO stays ✅. Does not change the rollup. `hotel.yaml` untouched. Not on the droplet until the next hotel image.
 **FO business-day CI/CO (2026-11-14):** Stay stamps + realized queues / FO Status align (same status sets); Giriş/Çıxış on reservations + in-house + Status prefer stamps; FO Status + reservation-times default to open business day. HOT-UI-01 / HOT-NA-01 SHIPPED deepen. AC-HOT-FO stays ✅. Does not change the rollup. `hotel.yaml` untouched.
+**Channel secret box (2026-12-06):** production requires `HOTEL_SECRET_BOX_KEY`. AC-HOT-CM stays 🟡. HOT-CH-01 stays SHIPPED. Does not change the rollup. `hotel.yaml` untouched. `era-readiness-matrix` N/A.  
 **Stage1 F6.H (2026-12-03):** HOT-CASH-02 pending multi-tender + EXTERNAL card + PAID closed-actions PIN+audit shell. SHIPPED deepen / Cash SHOW rollup unchanged. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` skipped.
 
 ---

@@ -6,7 +6,8 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Pilot lab [~] · Sell: do not claim GA — field/`ga` closed  
-2026-12-06: typecheck-only closeout. Rollup, Gate, Pilot, and `construction.yaml` unchanged.
+2026-12-06: typecheck-only closeout. Rollup, Gate, Pilot, and `construction.yaml` unchanged.  
+2026-12-06: construction image is built; droplet recreate stays paused. Gate / Sell unchanged.
 
 ---
 
