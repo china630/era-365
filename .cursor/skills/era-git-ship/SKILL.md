@@ -57,7 +57,7 @@ Always read [quality-gates](../quality-gates/SKILL.md) before any `git push`.
 
 `packages/`, a lockfile, `.github/workflows/`, or `docker/` forces the full CI matrix even without `ci-full`. A second CI on `push` to `dev` uses the same stubs. The comment in `ci.yml` says why that push run exists when more than one person commits.
 
-**CI/CD pause** (`scripts/ci-cd-pause.mjs`): the paused directory and service lists are whatever that file exports (`CI_CD_PAUSED_DIRS` / `CI_CD_PAUSED_SERVICES`). Those dirs stay commit-only (prepush/CI/GHCR/droplet skip; `ci-full` does not override). When both lists are empty, **шип + пуш** builds/tests/deploys the full matrix.
+**CI/CD pause** (`scripts/ci-cd-pause.mjs`): test jobs follow `CI_CD_PAUSED_DIRS` (prepush/CI stub; `ci-full` does not override). Image builds follow `CI_CD_BUILD_PAUSED_SERVICES` (empty: deploy-paused apps still push to `ghcr.io/<owner>/<repo>/<svc>`). Droplet recreate follows `CI_CD_DEPLOY_PAUSED_SERVICES` / `CI_CD_PAUSED_SERVICES`. When the build and deploy lists are both empty, **шип + пуш** builds and deploys the full matrix.
 
 ## Linux ship host
 
@@ -86,7 +86,7 @@ This runs:
 4. Rebuild dirty `packages/*` in CI order if the diff touches them.
 5. **Scoped** checks from `git diff origin/dev...HEAD` (+ working tree):
    - each touched `era-hotel-pms` / clinic / fnb / retail: `prisma generate` (if schema), `npm test`, `npm run build`
-   - dirs listed in `scripts/ci-cd-pause.mjs` (if any) are logged and skipped (commit only)
+   - dirs listed in `CI_CD_PAUSED_DIRS` (`scripts/ci-cd-pause.mjs`) are logged and skipped (commit only; image build is a separate list)
    - `era-finance-core`: `validate:no-nas-literals` + `test:integration -w @erafinance/api -- --ci`
    - `era-orchestrator`: `db:generate` + `test:api`
    - `era-data-hub`: `test -w @era/data-hub-api`
