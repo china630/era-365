@@ -61,7 +61,13 @@ type OrderItem = {
   diagnosticService: {
     id: string;
     code: string;
-    analytes: Array<{ code: string; valueOptions: Array<{ code: string; sortOrder: number }> }>;
+    analytes: Array<{
+      code: string;
+      valueOptions: Array<{ code: string; sortOrder: number }>;
+      refMin?: string | null;
+      refMax?: string | null;
+      boundKind?: string | null;
+    }>;
     modality: null;
   } | null;
 };
@@ -421,6 +427,38 @@ describe("saved lab result correction", () => {
       "lab_result_corrected",
       expect.anything(),
     );
+  });
+
+  it("recomputes CRITICAL to NORMAL when a published value moves into range", async () => {
+    const analyte = memPrisma.__state.orders[0]?.items[0]?.diagnosticService?.analytes.find(
+      (row) => row.code === "HGB",
+    );
+    if (!analyte) throw new Error("HGB analyte missing");
+    analyte.refMin = "12";
+    analyte.refMax = "16";
+    analyte.boundKind = "INTERVAL";
+    const before = memPrisma.__state.results.find((row) => row.code === "HGB");
+    if (!before) throw new Error("HGB result missing");
+    before.value = "4";
+    before.flag = "CRITICAL";
+
+    await correctLabOrderResultsViaBuffer({
+      organizationId: "test-org",
+      orderId: "lo-1",
+      patientRefId: "p-1",
+      editedByUserId: "user-1",
+      lines: [{ code: "HGB", value: "14", unit: "g/dL", editReason: "typo" }],
+    });
+
+    const saved = memPrisma.__state.results.find((row) => row.code === "HGB");
+    expect(saved?.value).toBe("14");
+    expect(saved?.flag).toBe("NORMAL");
+    const storedJson = JSON.parse(memPrisma.__state.orders[0]?.resultJson ?? "[]") as Array<{
+      code: string;
+      flag?: string;
+    }>;
+    expect(storedJson.find((line) => line.code === "HGB")?.flag).toBe("NORMAL");
+    expect(memPrisma.__state.orders[0]?.status).toBe("PUBLISHED");
   });
 
   it("applies a patient-board MANUAL edit onto LabResult", async () => {

@@ -519,6 +519,8 @@ export async function correctLabOrderResultsViaBuffer(params: {
   const beforeRows = await loadOrderResults(params.orderId);
   const beforeByCode = new Map(beforeRows.map((row) => [row.code, row]));
   const requested = new Set<string>();
+  // Do not copy LabResult.flag. enrichOne keeps an explicit CRITICAL and would
+  // leave a corrected in-range value flagged critical.
   const writeLines: ResultLineInput[] = [];
   for (const line of params.lines) {
     requested.add(line.code);
@@ -532,10 +534,6 @@ export async function correctLabOrderResultsViaBuffer(params: {
       normTextEn: prev?.normTextEn ?? undefined,
       normTextRu: prev?.normTextRu ?? undefined,
       normTextAz: prev?.normTextAz ?? undefined,
-      flag:
-        prev?.flag === "HIGH" || prev?.flag === "LOW" || prev?.flag === "CRITICAL" || prev?.flag === "NORMAL"
-          ? prev.flag
-          : undefined,
     });
   }
   for (const row of beforeRows) {
@@ -549,10 +547,6 @@ export async function correctLabOrderResultsViaBuffer(params: {
       normTextEn: row.normTextEn ?? undefined,
       normTextRu: row.normTextRu ?? undefined,
       normTextAz: row.normTextAz ?? undefined,
-      flag:
-        row.flag === "HIGH" || row.flag === "LOW" || row.flag === "CRITICAL" || row.flag === "NORMAL"
-          ? row.flag
-          : undefined,
     });
   }
 
