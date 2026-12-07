@@ -58,7 +58,11 @@ import {
   openReleaseFileStream,
   reportConnectorUpdate,
 } from "@/domain/lis/lis-update.service";
-import { runWithSatelliteTenant } from "@era/satellite-kit";
+import {
+  CronOrganizationListError,
+  SatelliteOrganizationUnboundError,
+  runWithSatelliteTenant,
+} from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { toLisHttpException } from "@/domain/lis/lis-http-error";
 
@@ -116,10 +120,18 @@ export class LisV1Controller {
   async pair(@Body() body: unknown) {
     const parsed = lisPairRequestSchema.safeParse(body);
     if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
-    const organizationId = await resolveOrganizationIdFromPairCode(parsed.data.orgCode);
+    let organizationId: string | null;
+    try {
+      organizationId = await resolveOrganizationIdFromPairCode(parsed.data.orgCode);
+    } catch (err) {
+      if (err instanceof CronOrganizationListError || err instanceof SatelliteOrganizationUnboundError) {
+        throw new HttpException({ error: "Organization directory unavailable" }, 503);
+      }
+      throw err;
+    }
     if (!organizationId) throw new HttpException({ error: "Unknown organization code" }, 404);
     try {
-      const result = await runWithSatelliteTenant({ organizationId }, () =>
+      const result = await runWithSatelliteTenant({ organizationId }, async () =>
         pairLisConnector({
           organizationId,
           pairingCode: parsed.data.pairingCode,

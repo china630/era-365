@@ -80,8 +80,61 @@ export function satelliteRuntimeConfig(): { deploymentTopology?: string } {
   return { deploymentTopology: process.env.ERA_DEPLOYMENT_TOPOLOGY };
 }
 
-export function fetchPoolOrganizationIdsFromOrch(): Promise<string[]> {
-  return Promise.resolve([]);
+export const fetchPoolOrganizationIdsFromOrch = jest.fn(async () => [] as string[]);
+
+export class SatelliteOrganizationUnboundError extends Error {
+  readonly code = "SATELLITE_ORG_UNBOUND";
+
+  constructor(message = "Satellite organizationId is not bound") {
+    super(message);
+    this.name = "SatelliteOrganizationUnboundError";
+  }
+}
+
+export class CronOrganizationListError extends Error {
+  readonly code = "CRON_ORG_LIST";
+  readonly reason: string;
+
+  constructor(reason: string, message: string) {
+    super(message);
+    this.name = "CronOrganizationListError";
+    this.reason = reason;
+  }
+}
+
+/** Jest stand-in for the kit directory. SHARED reads the fetch callback; otherwise the process org. */
+export async function listCronOrganizationIds(
+  fetchPoolOrganizationIds?: () => Promise<string[]>,
+): Promise<string[]> {
+  if (process.env.ERA_DEPLOYMENT_TOPOLOGY !== "SHARED") {
+    const id = process.env.ERA_SATELLITE_ORGANIZATION_ID?.trim();
+    if (!id) throw new SatelliteOrganizationUnboundError();
+    return [id];
+  }
+  if (!fetchPoolOrganizationIds) {
+    throw new CronOrganizationListError(
+      "pool_registry_not_configured",
+      "SHARED cron requires fetchPoolOrganizationIds",
+    );
+  }
+  const ids = [
+    ...new Set(
+      (await fetchPoolOrganizationIds())
+        .map((item) => item.trim())
+        .filter(Boolean),
+    ),
+  ];
+  if (!ids.length) {
+    throw new CronOrganizationListError(
+      "pool_registry_empty",
+      "Pool registry returned no enabled organizations",
+    );
+  }
+  return ids;
+}
+
+export async function resolveLoginOrganizationId(): Promise<{ miss: true }> {
+  return { miss: true };
 }
 
 export async function trySendPlatformNotification(): Promise<void> {}

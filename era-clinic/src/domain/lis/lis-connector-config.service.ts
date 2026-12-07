@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import type { LisConfig } from "@era/contracts";
-import { resolveLoginOrganizationId } from "@era/satellite-kit";
+import { listCronOrganizationIds, resolveLoginOrganizationId, runWithSatelliteTenant } from "@era/satellite-kit";
+import { fetchClinicPoolOrganizationIds } from "@/lib/cron-organization-ids";
 import { effectiveSendMode, parseProfileBody } from "@/domain/lis/lis-profile-merge";
 import { resolveMergedProfile } from "@/domain/lis/lis-profile-template.service";
 import { buildOrgSendPolicySnapshot } from "@/domain/lab/lab-send-policy";
@@ -105,22 +106,31 @@ export async function buildConnectorConfig(
 
 export async function resolveOrganizationIdFromPairCode(orgCode: string): Promise<string | null> {
   const trimmed = orgCode.trim();
-  // Prefer real orgNo (6 digits) resolution used by staff login.
+  // Prefer real orgNo (6 digits) resolution used by staff login. No local Prisma.
   try {
     const resolved = await resolveLoginOrganizationId(trimmed);
     if ("organizationId" in resolved && typeof resolved.organizationId === "string") {
-      return resolved.organizationId;
+      const organizationId = resolved.organizationId.trim();
+      if (organizationId) return organizationId;
     }
   } catch {
-    /* fall through to UUID/suffix */
+    /* fall through to the pool directory */
   }
-  const tenants = await prisma.tenant.findMany({
-    select: { organizationId: true },
-    distinct: ["organizationId"],
+  // SHARED has no process org. Listing Tenant on the extended client throws
+  // SATELLITE_ORG_UNBOUND. Match the registry, then read that one org with the filter on.
+  const organizationIds = await listCronOrganizationIds(fetchClinicPoolOrganizationIds);
+  const exact = organizationIds.filter((id) => id === trimmed);
+  const suffix = organizationIds.filter((id) => id !== trimmed && id.endsWith(trimmed));
+  const matches = exact.length > 0 ? exact : suffix;
+  if (matches.length !== 1) return null;
+  const organizationId = matches[0]!;
+  const row = await runWithSatelliteTenant({ organizationId }, async () => {
+    // Await inside the ALS callback. A bare PrismaPromise loses the store
+    // when the caller awaits it after runWithSatelliteTenant returns.
+    return prisma.tenant.findFirst({
+      where: { organizationId },
+      select: { organizationId: true },
+    });
   });
-  const exact = tenants.find((t) => t.organizationId === trimmed);
-  if (exact) return exact.organizationId;
-  const suffix = tenants.filter((t) => t.organizationId.endsWith(trimmed));
-  if (suffix.length === 1) return suffix[0]!.organizationId;
-  return null;
+  return row?.organizationId ?? null;
 }

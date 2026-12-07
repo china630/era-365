@@ -1,5 +1,5 @@
 import type { LisConnector, LisConnectorStatus } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { findLisConnectorByTokenHash, prisma } from "@/lib/prisma";
 import {
   assertTimestampWindow,
   parseBearerToken,
@@ -37,9 +37,8 @@ export async function authenticateLisConnector(
   const token = parseBearerToken(authorization);
   if (!token) throw new LisConnectorAuthError("Missing or invalid Bearer token");
   const tokenHash = sha256Hex(token);
-  const connector = await prisma.lisConnector.findFirst({
-    where: { tokenHash },
-  });
+  // Before withLisTenant: the bearer token is the only tenant hint.
+  const connector = await findLisConnectorByTokenHash(tokenHash);
   if (!connector?.tokenHash) throw new LisConnectorAuthError("Invalid connector token");
   if (connector.status === "REVOKED" || connector.status === "REJECTED") {
     throw new LisConnectorAuthError(
