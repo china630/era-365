@@ -22,6 +22,10 @@ Short scope for a pinned cloud agent. The long module map stays the source for p
 | lab-connector | apps/era-lab-connector | 9245 | [lab-connector.md](lab-connector.md) | docs/module-maps/lab-connector.md |
 | shared-packages | packages | n/a | [shared-packages.md](shared-packages.md) | docs/ECOSYSTEM_LAWS.md |
 
+## How to launch a pinned agent for a satellite
+
+At most four pinned agents run at the same time. Copy the message below, fill `<id>` and `<task>`, and send it as the first cloud-agent message. The same text is in the root `README.md`.
+
 ## First message (copy, fill `<id>` and `<task>`)
 
 ERA · `<id>`

@@ -39,7 +39,9 @@ Screenshot baselines are per platform (`snapshots/<app>/linux/`). Generate or re
 - Work on a branch `cursor/<satellite>-<topic>`, commit with Conventional Commits using the prefixes in `.cursor/skills/era-git-ship/manifests.yaml`, push the branch, and open a PR **into `dev`** (never `master`).
 - Never push to `dev`/`master`, never force-push, never merge, never run `era-ship.ps1 -Publish*`, never touch GitHub settings, workflows' secrets, or deployments. A human reviews and merges.
 - One satellite per agent: stay inside the paths on its card (`docs/agent-cards/<id>.md`). Shared code (`packages/*`, `era-orchestrator`) only when the task says so, and say so in the PR.
+- At most **four** pinned cloud agents run at the same time. Do not start a fifth. Jest and Go stay at `--maxWorkers=2` / `-p 2` inside one agent; that cap is not the agent count.
 - PR description = the report required by `.cursor/rules/01-era-dod.mdc` with real command output; anything not run is `NOT RUN: <reason>`.
+- How to start one agent: root `README.md` section "How to launch a pinned agent for a satellite", and the copy-paste message in `docs/agent-cards/README.md`.
 
 ### Never (cloud)
 - No secrets: do not read or create `.env*`, deploy keys, tokens, droplet/server addresses, prod database URLs, `ENV_FILE`.
@@ -50,3 +52,5 @@ Screenshot baselines are per platform (`snapshots/<app>/linux/`). Generate or re
 - `prisma generate` rewrites tracked `generated/client/runtime/*.d.ts` with CRLF on Linux. Prepush restores them; do not commit them.
 - Windows-only items are out of scope here: `npm run backup:legal-entities`, `*.bat`, PC-side `.ps1` helpers, the Android apps under `apps/clinic-*`.
 - Cold `next build` of one satellite takes 1-2 minutes and ~3-4 GB RAM; run builds one at a time.
+- TODO (phase 2): do not install Docker in `.cursor/Dockerfile`. `design-regression` and `ecosystem-smoke` that need `docker compose` stay outside phase 1.
+- If `pwsh` is missing or cannot load its modules, quality gates still run with `node scripts/era-ship-prepush.mjs --quality-only`. Cloud agents never run `era-ship.ps1 -Publish*`. `era-cloud-verify.sh` treats `pwsh` as non-fatal (`WARN`).

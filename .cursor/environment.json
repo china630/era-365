@@ -1,9 +1,9 @@
 {
-  // ERA ecosystem - Cursor cloud agent environment (managed Cloud Agents only).
+  // ERA 365 - Cursor cloud agent environment (managed Cloud Agents only).
   // Schema: https://cursor.com/schemas/environment.schema.json
   // NOTE: Builds read this file from the repo's DEFAULT branch (master). Until it is promoted
   // dev -> master, create the environment in the Cloud Agents dashboard pointing at this file.
-  "name": "era-ecosystem",
+  "name": "era-365",
   "user": "ubuntu",
 
   // Paths in `build` are relative to .cursor/; context omitted = .cursor (so the Dockerfile can COPY cloud/*).

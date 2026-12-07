@@ -4,8 +4,10 @@ import { matchShellCommand, pushTouchesProtectedRef } from "../../.cursor/hooks/
 import { isDeniedEnvPath } from "../../.cursor/hooks/before-read.mjs";
 
 test("ask on git commit unless era-ship", () => {
-  assert.equal(matchShellCommand("git commit -m x").permission, "ask");
-  assert.equal(matchShellCommand("era-ship.ps1; git commit -m x").permission, "allow");
+  // Pin PC mode. Cloud agents export ERA_CLOUD_AGENT=1, and the default would follow it.
+  const pc = { cloud: false };
+  assert.equal(matchShellCommand("git commit -m x", pc).permission, "ask");
+  assert.equal(matchShellCommand("era-ship.ps1; git commit -m x", pc).permission, "allow");
 });
 
 test("deny prisma reset and db push; deny migrate dev without create-only", () => {
@@ -19,13 +21,15 @@ test("deny prisma reset and db push; deny migrate dev without create-only", () =
 });
 
 test("ask docker compose up/build/run and docker run", () => {
-  assert.equal(matchShellCommand("docker compose up -d").permission, "ask");
-  assert.equal(matchShellCommand("docker run nginx").permission, "ask");
+  const pc = { cloud: false };
+  assert.equal(matchShellCommand("docker compose up -d", pc).permission, "ask");
+  assert.equal(matchShellCommand("docker run nginx", pc).permission, "ask");
 });
 
 test("ask when maxWorkers > 2", () => {
-  assert.equal(matchShellCommand("npx jest --maxWorkers=4").permission, "ask");
-  assert.equal(matchShellCommand("npx jest --maxWorkers=2").permission, "allow");
+  const pc = { cloud: false };
+  assert.equal(matchShellCommand("npx jest --maxWorkers=4", pc).permission, "ask");
+  assert.equal(matchShellCommand("npx jest --maxWorkers=2", pc).permission, "allow");
 });
 
 test("default (PC) behaviour is unchanged when cloud is off", () => {
