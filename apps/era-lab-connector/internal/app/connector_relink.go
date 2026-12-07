@@ -132,6 +132,18 @@ func (s *ConnectorService) RelinkIncomingJSON(packetID, newID, labOrderID, reaso
 		meta.IDReason = ""
 		meta.Notes.PatientID = display
 		_ = e.Packets().UpdateMeta(meta)
+		s.mu.RLock()
+		rs := s.results
+		s.mu.RUnlock()
+		if rs != nil {
+			if lines, ok := rs.Get(meta.ID); ok {
+				for i := range lines {
+					lines[i].PatientID = canon
+					lines[i].PatientRaw = display
+				}
+				_ = rs.Save(meta.ID, lines)
+			}
+		}
 	}
 	if rewritten == 0 && delivered > 0 {
 		return ActionResult{OK: false, Code: "already_sent", Message: oldID}
@@ -146,7 +158,7 @@ func (s *ConnectorService) RelinkIncomingJSON(packetID, newID, labOrderID, reaso
 			lines, ok = rs.Get(meta.ID)
 		}
 		if !ok && mapper != nil {
-			lines = capture.ExtractResults(meta, raw, capture.Encoding(meta.Encoding), mapper)
+			lines = s.extractResults(meta, raw, capture.Encoding(meta.Encoding), mapper)
 		}
 		for i := range lines {
 			lines[i].PatientID = canon

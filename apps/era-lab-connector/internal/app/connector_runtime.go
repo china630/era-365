@@ -221,6 +221,7 @@ func (s *ConnectorService) applyCachedConfigToEngine() {
 	if err != nil || len(snap.Raw) == 0 {
 		return
 	}
+	s.applyServerCatalog(snap.Raw)
 	var parsed struct {
 		Devices []struct {
 			ID       string          `json:"id"`

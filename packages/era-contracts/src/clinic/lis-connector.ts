@@ -195,6 +195,10 @@ export const lisDeviceConfigSchema = z.object({
         serviceCode: z.string().optional(),
         unitFactor: z.number().optional(),
         unitOffset: z.number().optional(),
+        deviceUnit: z.string().optional(),
+        deviceName: z.string().optional(),
+        needsReview: z.boolean().optional(),
+        ignored: z.boolean().optional(),
         orderable: z.boolean().default(true),
       }),
     )
@@ -233,6 +237,32 @@ export const lisConfigSchema = z.object({
     .partial()
     .optional(),
   devices: z.array(lisDeviceConfigSchema).default([]),
+  /** Full analyte dictionary for the connector offline cache. */
+  analytes: z
+    .array(
+      z.object({
+        code: z.string(),
+        unit: z.string().optional(),
+        label: z
+          .object({
+            az: z.string().optional(),
+            ru: z.string().optional(),
+            en: z.string().optional(),
+          })
+          .optional(),
+        refMin: z.string().optional(),
+        refMax: z.string().optional(),
+        boundKind: z.string().optional(),
+        normText: z
+          .object({
+            az: z.string().optional(),
+            ru: z.string().optional(),
+            en: z.string().optional(),
+          })
+          .optional(),
+      }),
+    )
+    .optional(),
   /** Connector capabilities advertised to agents (e.g. match.labOrderId). */
   capabilities: z.array(z.string()).default([]),
   connector: z

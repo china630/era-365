@@ -277,6 +277,9 @@ export type UpsertLisCodeMapInput = {
   serviceCode?: string | null;
   unitFactor?: number | null;
   unitOffset?: number | null;
+  deviceUnit?: string | null;
+  deviceName?: string | null;
+  needsReview?: boolean;
   orderable?: boolean;
 };
 
@@ -335,6 +338,10 @@ export async function upsertLisCodeMap(input: UpsertLisCodeMapInput) {
     serviceCode: input.serviceCode?.trim() || null,
     unitFactor: input.unitFactor ?? null,
     unitOffset: input.unitOffset ?? null,
+    deviceUnit: input.deviceUnit?.trim() || null,
+    deviceName: input.deviceName?.trim() || null,
+    ...(input.needsReview != null ? { needsReview: input.needsReview } : {}),
+    ...(input.needsReview ? { state: "DRAFT" } : {}),
     ...(input.orderable != null ? { orderable: input.orderable } : {}),
   };
 
@@ -374,7 +381,35 @@ export async function upsertLisCodeMap(input: UpsertLisCodeMapInput) {
     serviceCode: row.serviceCode,
     unitFactor: row.unitFactor != null ? Number(row.unitFactor) : null,
     unitOffset: row.unitOffset != null ? Number(row.unitOffset) : null,
+    deviceUnit: (row as { deviceUnit?: string | null }).deviceUnit ?? null,
+    deviceName: (row as { deviceName?: string | null }).deviceName ?? null,
+    needsReview: Boolean((row as { needsReview?: boolean }).needsReview),
     orderable: row.orderable,
     rematchedCount,
   };
 }
+
+export async function deleteLisCodeMap(params: {
+  organizationId: string;
+  actorUserId: string;
+  id: string;
+}) {
+  const row = await prisma.lisCodeMap.findFirst({
+    where: { id: params.id, organizationId: params.organizationId },
+    select: { id: true, deviceId: true, deviceCode: true, device: { select: { profileVersion: true } } },
+  });
+  if (!row) throw new LisConnectorServiceError("map_not_found", 404, "Code map row not found");
+  await prisma.$transaction(async (tx) => {
+    await tx.lisCodeMap.delete({ where: { id: row.id } });
+    await tx.lisDevice.update({
+      where: { id: row.deviceId },
+      data: { profileVersion: row.device.profileVersion + 1 },
+    });
+  });
+  await recordClinicAudit({ userId: params.actorUserId }, "LisCodeMap", row.id, "code_map_deleted", {
+    deviceId: row.deviceId,
+    deviceCode: row.deviceCode,
+  });
+  return { ok: true, id: row.id };
+}
+

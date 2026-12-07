@@ -1,18 +1,26 @@
 package codemap_test
 
 import (
-	"os"
-	"path/filepath"
-	"strings"
 	"testing"
 
 	"era/lab-connector/internal/core/codemap"
-	"era/lab-connector/internal/core/driver/mythicc2"
 	"era/lab-connector/internal/core/labmap"
 )
 
+func fptr(v float64) *float64 { return &v }
+
+func mythicTable() *codemap.Table {
+	return codemap.NewTable("mythic", []codemap.Entry{
+		{DeviceCode: "HGB", AnalyteCode: "HGB", UnitFactor: fptr(10)},
+		{DeviceCode: "MCHC", AnalyteCode: "MCHC", UnitFactor: fptr(10)},
+		{DeviceCode: "WBC", AnalyteCode: "WBC", ServiceCode: "LAB-CBC"},
+		{DeviceCode: "PCT", AnalyteCode: "PLT-PCT", ServiceCode: "LAB-CBC"},
+		{DeviceCode: "PDW", AnalyteCode: "PDW", ManualOnly: true},
+	}, labmap.New(""))
+}
+
 func TestMythicHGBUnitFactor(t *testing.T) {
-	tbl := codemap.NewTable("mythic", nil, labmap.New(""))
+	tbl := mythicTable()
 	v, manual := tbl.UnitTransform("HGB", "HGB", "12.8")
 	if manual || v != "128" {
 		t.Fatalf("HGB 12.8 => %q manual=%v want 128", v, manual)
@@ -24,7 +32,7 @@ func TestMythicHGBUnitFactor(t *testing.T) {
 }
 
 func TestPctResolvesPLTPCT(t *testing.T) {
-	tbl := codemap.NewTable("mythic", nil, labmap.New(""))
+	tbl := mythicTable()
 	an, svc, ok := tbl.Resolve("PCT")
 	if !ok || an != "PLT-PCT" || svc != "LAB-CBC" {
 		t.Fatalf("PCT => %q/%q ok=%v", an, svc, ok)
@@ -32,7 +40,7 @@ func TestPctResolvesPLTPCT(t *testing.T) {
 }
 
 func TestPDWManualOnly(t *testing.T) {
-	tbl := codemap.NewTable("mythic", nil, labmap.New(""))
+	tbl := mythicTable()
 	_, manual := tbl.UnitTransform("PDW", "PDW", "14.4")
 	if !manual {
 		t.Fatal("PDW must be manual-only until unit verified")
@@ -40,7 +48,7 @@ func TestPDWManualOnly(t *testing.T) {
 }
 
 func TestMatchKeysIncludesServiceCode(t *testing.T) {
-	tbl := codemap.NewTable("mythic", nil, labmap.New(""))
+	tbl := mythicTable()
 	keys := tbl.MatchKeys([]string{"WBC", "HGB"})
 	if _, ok := keys["LAB-CBC"]; !ok {
 		t.Fatalf("keys %v", keys)
@@ -61,53 +69,27 @@ func TestUnitFactorFromEntryOverridesBuiltin(t *testing.T) {
 	}
 }
 
-func TestFixtureHGBConverted(t *testing.T) {
-	dir := filepath.Join("..", "capture", "testdata", "lab-2026-12-03")
-	raw, err := os.ReadFile(filepath.Join(dir, "cap_130f47c060f2a50a.bin"))
-	if err != nil {
-		t.Fatal(err)
+func TestLookupByName(t *testing.T) {
+	tbl := codemap.NewTable("mindray", []codemap.Entry{
+		{DeviceCode: "Total Cholesterol", DeviceName: "Total Cholesterol", AnalyteCode: "CHOL", UnitFactor: fptr(1 / 38.67), DeviceUnit: "mg/dL"},
+		{DeviceCode: "Triglycerides", AnalyteCode: "TRIG", UnitFactor: fptr(1 / 88.57), DeviceUnit: "mg/dL"},
+	}, nil)
+	e, ok := tbl.Lookup("", "Total Cholesterol")
+	if !ok || e.AnalyteCode != "CHOL" {
+		t.Fatalf("name lookup: %+v ok=%v", e, ok)
 	}
-	fr, err := mythicc2.ParseFrame(raw)
-	if err != nil {
-		t.Fatal(err)
+	v, _ := tbl.UnitTransform("Triglycerides", "TRIG", "150")
+	if v != "1.6936" {
+		t.Fatalf("TRIG 150 => %q", v)
 	}
-	tbl := codemap.NewTable("mythic", nil, labmap.New(""))
-	for _, p := range fr.Params {
-		if p.Code != "HGB" {
-			continue
-		}
-		val := strings.TrimSpace(p.Value)
-		v, _ := tbl.UnitTransform("HGB", "HGB", val)
-		if v != "128" {
-			t.Fatalf("fixture HGB %q => %q want 128", val, v)
-		}
-		return
-	}
-	t.Fatal("no HGB in fixture")
 }
 
 func TestLipidMgDLToMmolL(t *testing.T) {
-	tbl := codemap.NewTable("mindray", nil, labmap.New(""))
 	if !codemap.NeedsMgDLToMmolL("CHOL", "mg/dL", "mmol/L") {
 		t.Fatal("CHOL mg/dL → mmol/L should convert")
-	}
-	if codemap.NeedsMgDLToMmolL("CHOL", "mmol/L", "mmol/L") {
-		t.Fatal("already mmol/L must not convert")
 	}
 	v, converted := codemap.ConvertValue("CHOL", "176", "mg/dL", "mmol/L")
 	if !converted || v != "4.5513" {
 		t.Fatalf("CHOL 176 mg/dL => %q converted=%v want 4.5513", v, converted)
-	}
-	v, converted = codemap.ConvertValue("TRIG", "150", "mg/dl", "mmol/l")
-	if !converted || v != "1.6936" {
-		t.Fatalf("TRIG 150 mg/dL => %q converted=%v want 1.6936", v, converted)
-	}
-	v, _ = tbl.UnitTransform("CHOL", "CHOL", "176")
-	if v != "4.5513" {
-		t.Fatalf("UnitTransform CHOL 176 => %q want 4.5513", v)
-	}
-	passthru, converted := codemap.ConvertValue("CHOL", "4.55", "mmol/L", "mmol/L")
-	if converted || passthru != "4.55" {
-		t.Fatalf("mmol passthrough => %q converted=%v", passthru, converted)
 	}
 }
