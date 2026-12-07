@@ -666,6 +666,8 @@ const dict = {
   "queue.status.WAITING_APPROVAL": "Waiting for approval",
   "queue.status.FAILED_PERMANENT": "Failed (permanent)",
   "queue.status.DUPLICATE": "Duplicate",
+  "queue.status.CLOSED_ORDER": "Closed",
+  "queue.closedHint": "Order already closed — result is not resent",
   "manual.title": "Manual result",
   "manual.barcode": "Barcode",
   "manual.patient": "Patient",

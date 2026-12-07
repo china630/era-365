@@ -225,9 +225,9 @@
       "refMax": "5.2",
       "boundKind": "UPPER_ONLY",
       "normText": {
-        "az": "200mg/dl",
-        "ru": "200mg/dl",
-        "en": "200mg/dl"
+        "az": "≤5.2 mmol/L",
+        "ru": "≤5.2 ммоль/л",
+        "en": "≤5.2 mmol/L"
       },
       "zones": null,
       "catalogMissing": false
@@ -240,13 +240,13 @@
         "en": "Triglycerides"
       },
       "unit": "mmol/L",
-      "refMin": "",
-      "refMax": "200",
+      "refMin": "0",
+      "refMax": "1.7",
       "boundKind": "UPPER_ONLY",
       "normText": {
-        "az": "≤200 mg/dl",
-        "ru": "≤200 mg/dl",
-        "en": "≤200 mg/dl"
+        "az": "≤1.7 mmol/L",
+        "ru": "≤1.7 ммоль/л",
+        "en": "≤1.7 mmol/L"
       },
       "zones": null,
       "catalogMissing": false

@@ -1,4 +1,4 @@
-import type { LisConnector, LisConnectorStatus } from "@prisma/client";
+import { Prisma, type LisConnector, type LisConnectorStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
   assertTimestampWindow,
@@ -27,6 +27,40 @@ export class LisConnectorAuthError extends Error {
   }
 }
 
+type LisConnectorAuthRow = {
+  id: string;
+  organizationId: string;
+  tokenHash: string | null;
+  hmacRequired: boolean;
+  status: LisConnectorStatus;
+  statusReason: string | null;
+};
+
+/**
+ * Lookup by globally unique token_hash, bypassing the satellite tenant Prisma
+ * extension. Agent auth runs before runWithSatelliteTenant, so a model
+ * findFirst would throw SATELLITE_ORG_UNBOUND when the process org bind is
+ * cleared (SHARED topology). $queryRaw is a client operation and is not
+ * intercepted by $allModels.
+ */
+async function findLisConnectorByTokenHash(
+  tokenHash: string,
+): Promise<LisConnectorAuthRow | null> {
+  const rows = await prisma.$queryRaw<LisConnectorAuthRow[]>(Prisma.sql`
+    SELECT
+      id,
+      "organizationId",
+      token_hash AS "tokenHash",
+      hmac_required AS "hmacRequired",
+      status,
+      status_reason AS "statusReason"
+    FROM lis_connector
+    WHERE token_hash = ${tokenHash}
+    LIMIT 1
+  `);
+  return rows[0] ?? null;
+}
+
 export async function authenticateLisConnector(
   authorization: string | undefined,
   rawBody: string,
@@ -37,9 +71,7 @@ export async function authenticateLisConnector(
   const token = parseBearerToken(authorization);
   if (!token) throw new LisConnectorAuthError("Missing or invalid Bearer token");
   const tokenHash = sha256Hex(token);
-  const connector = await prisma.lisConnector.findFirst({
-    where: { tokenHash },
-  });
+  const connector = await findLisConnectorByTokenHash(tokenHash);
   if (!connector?.tokenHash) throw new LisConnectorAuthError("Invalid connector token");
   if (connector.status === "REVOKED" || connector.status === "REJECTED") {
     throw new LisConnectorAuthError(

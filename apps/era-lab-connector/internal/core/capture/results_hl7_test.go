@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"era/lab-connector/internal/core/codemap"
 	"era/lab-connector/internal/core/labmap"
 )
 
@@ -19,7 +20,12 @@ func TestMindrayAbsCountsShiftedOBX(t *testing.T) {
 		PatientIDCanon: "002699", IDStatus: "ok", Complete: true,
 		ReceivedAt: "2026-12-05T08:00:00Z",
 	}
-	lines := ExtractResults(meta, raw, EncUTF8, labmap.New(""))
+	cbc := codemap.NewTable("mindray", []codemap.Entry{
+		{DeviceCode: "LYMPH#", AnalyteCode: "LYMPH#"},
+		{DeviceCode: "MXD#", AnalyteCode: "MXD#"},
+		{DeviceCode: "NEUT#", AnalyteCode: "NEUT#"},
+	}, labmap.New(""))
+	lines := ExtractResults(meta, raw, EncUTF8, labmap.New(""), cbc)
 	want := map[string]struct {
 		value string
 		units string
@@ -73,7 +79,7 @@ func TestMythicDiffAbsRegression(t *testing.T) {
 		IDStatus: "ok", Complete: false, Truncated: true,
 		ReceivedAt: "2026-12-02T06:00:00Z",
 	}
-	lines := ExtractResults(meta, raw, EncUTF8, labmap.New(""))
+	lines := ExtractResults(meta, raw, EncUTF8, labmap.New(""), mythicTable(t))
 	want := map[string]string{
 		"LYMPH#": "2.0",
 		"MXD#":   "0.4",
@@ -112,7 +118,7 @@ func TestMindrayCholTrigHL7ConvertedToMmol(t *testing.T) {
 		PatientIDCanon: "002731", IDStatus: "ok", Complete: true,
 		ReceivedAt: "2026-12-07T12:00:00Z",
 	}
-	lines := ExtractResults(meta, raw, EncUTF8, labmap.New(""))
+	lines := ExtractResults(meta, raw, EncUTF8, labmap.New(""), mindrayTable(t))
 	got := map[string]ResultLine{}
 	for _, ln := range lines {
 		if ln.ERACode != "" {
@@ -149,7 +155,7 @@ func TestMindrayCholTrigHL7ConvertedToMmol(t *testing.T) {
 			"OBR|1|002731|S1||||20261207120000\r" +
 			"OBX|1|NM|^Total Cholesterol||4.55|mmol/L|3.8-6.4|N|||F\r",
 	)
-	lines = ExtractResults(meta, already, EncUTF8, labmap.New(""))
+	lines = ExtractResults(meta, already, EncUTF8, labmap.New(""), mindrayTable(t))
 	if len(lines) != 1 || lines[0].ERACode != "CHOL" || lines[0].Value != "4.55" || lines[0].Units != "mmol/L" {
 		t.Fatalf("already mmol/L must not reconvert: %+v", lines)
 	}

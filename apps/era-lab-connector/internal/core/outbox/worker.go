@@ -207,6 +207,9 @@ func (w *Worker) sendStaff(ctx context.Context, r store.OutboxFull, payload []by
 		if err != nil {
 			return w.handleErr(ctx, r, err)
 		}
+		if closed, orderStatus := out.ClosedOrder(); closed {
+			return w.DB.MarkOutboxClosedOrder(ctx, r.ID, orderStatus)
+		}
 		state := "BUFFERED"
 		if out != nil && out.Accepted == 0 && out.Duplicates > 0 {
 			state = "DUPLICATE"
@@ -274,11 +277,11 @@ func (w *Worker) sendMachine(ctx context.Context, r store.OutboxFull, payload []
 		if err != nil {
 			return w.handleErr(ctx, r, err)
 		}
-		var resp struct {
-			Accepted   int `json:"accepted"`
-			Duplicates int `json:"duplicates"`
-		}
+		var resp eraapi.RawResultsResponse
 		_ = json.Unmarshal(raw, &resp)
+		if closed, orderStatus := resp.ClosedOrder(); closed {
+			return w.DB.MarkOutboxClosedOrder(ctx, r.ID, orderStatus)
+		}
 		state := "BUFFERED"
 		if resp.Duplicates > 0 && resp.Accepted == 0 {
 			state = "DUPLICATE"

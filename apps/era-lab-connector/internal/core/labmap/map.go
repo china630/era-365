@@ -5,8 +5,6 @@ import (
 	"strings"
 	"sync"
 
-	"era/lab-connector/internal/core/labcatalog"
-
 	"gopkg.in/yaml.v3"
 )
 
@@ -138,7 +136,7 @@ func (m *Mapper) Map(device, name, code string) Outcome {
 	user := m.user
 	m.mu.RUnlock()
 
-	for _, ig := range append(user.Ignore, builtinIgnore...) {
+	for _, ig := range user.Ignore {
 		if deviceMatch(ig.Device, device) && NormalizeName(ig.Match) == norm {
 			return Outcome{Ignored: true}
 		}
@@ -154,83 +152,11 @@ func (m *Mapper) Map(device, name, code string) Outcome {
 			return Outcome{ERA: r.ERA}
 		}
 	}
-	for _, r := range builtinRules {
-		if !deviceMatch(r.Device, device) {
-			continue
-		}
-		if r.Code != "" && r.Code == code {
-			return Outcome{ERA: r.ERA}
-		}
-		if r.Match != "" && NormalizeName(r.Match) == norm {
-			return Outcome{ERA: r.ERA}
-		}
-	}
-	// Mythic parameter codes (before identity — LYM% etc. are not final ERA codes)
-	if device == "mythic" && code != "" {
-		up := strings.ToUpper(code)
-		if era, ok := mythicDirect[up]; ok {
-			return Outcome{ERA: era}
-		}
-		if era, ok := mythicDirect[code]; ok {
-			return Outcome{ERA: era}
-		}
-	}
-	// identity: name or code equals a known catalog ERA code
-	// (not an arbitrary English word that happens to look like a code).
-	cand := strings.ToUpper(strings.TrimSpace(code))
-	if cand == "" {
-		cand = strings.ToUpper(strings.TrimSpace(name))
-	}
-	if cand != "" && looksLikeERACode(cand) {
-		if cat, err := labcatalog.Load(); err == nil && cat != nil {
-			if a, ok := cat.Analyte(cand); ok && strings.TrimSpace(a.Code) != "" {
-				return Outcome{ERA: a.Code}
-			}
-		}
-	}
+	// Mapping lives on the server (LisCodeMap, cached in the connector).
+	// No builtin analyte rules and no identity fallback.
 	return Outcome{Unknown: true}
 }
 
 func deviceMatch(ruleDevice, device string) bool {
 	return ruleDevice == "" || strings.EqualFold(ruleDevice, device)
-}
-
-func looksLikeERACode(s string) bool {
-	if len(s) < 2 || len(s) > 16 {
-		return false
-	}
-	for _, r := range s {
-		if (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || r == '-' || r == '%' || r == '#' {
-			continue
-		}
-		return false
-	}
-	return true
-}
-
-var builtinIgnore = []IgnoreRule{
-	{Device: "mindray", Match: "AST/ALT"},
-}
-
-var builtinRules = []Rule{
-	{Device: "mindray", Match: "Glucose", ERA: "GLU"},
-	{Device: "mindray", Match: "Alanine Aminotransferase", ERA: "ALT"},
-	{Device: "mindray", Match: "Aspartate Aminotransferase", ERA: "AST"},
-	{Device: "mindray", Match: "Creatinine", ERA: "CREA"},
-	{Device: "mindray", Match: "Total Cholesterol", ERA: "CHOL"},
-	{Device: "mindray", Match: "Cholesterol", ERA: "CHOL"},
-	{Device: "mindray", Match: "Triglycerides", ERA: "TRIG"},
-	{Device: "finecare", Code: "27", ERA: "TT3"},
-	{Device: "finecare", Match: "T3", ERA: "TT3"},
-	{Device: "finecare", Code: "30", ERA: "VITD"},
-	{Device: "finecare", Match: "Vitamin D", ERA: "VITD"},
-}
-
-// TODO(verify): MON→MXD, GRA→NEUT, RDW→RDW-CV mapping for Mythic 3-part diff.
-var mythicDirect = map[string]string{
-	"WBC": "WBC", "RBC": "RBC", "HGB": "HGB", "HCT": "HCT", "PLT": "PLT",
-	"MCV": "MCV", "MCH": "MCH", "MCHC": "MCHC", "MPV": "MPV", "PCT": "PLT-PCT", "THT": "PLT-PCT", "PDW": "PDW",
-	"LYM%": "LYMPH%", "MON%": "MXD%", "GRA%": "NEUT%",
-	"LYM": "LYMPH#", "MON": "MXD#", "GRA": "NEUT#",
-	"RDW": "RDW-CV",
 }

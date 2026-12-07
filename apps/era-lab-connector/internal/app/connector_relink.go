@@ -14,6 +14,7 @@ import (
 	"era/lab-connector/internal/core/patientid"
 	"era/lab-connector/internal/core/relink"
 	"era/lab-connector/internal/core/servicepin"
+	"era/lab-connector/internal/core/store"
 )
 
 func (s *ConnectorService) requireMovePIN(pin string) ActionResult {
@@ -95,7 +96,7 @@ func (s *ConnectorService) RelinkIncomingJSON(packetID, newID, labOrderID, reaso
 		if row.Channel == "inbox" || row.Channel == "defer_match" || row.Channel == "held" {
 			continue
 		}
-		if row.Status == "DELIVERED" || row.Status == "DELIVERED_PARTIAL" {
+		if store.IsOutboxSent(row.Status) {
 			delivered++
 			continue
 		}
@@ -132,6 +133,18 @@ func (s *ConnectorService) RelinkIncomingJSON(packetID, newID, labOrderID, reaso
 		meta.IDReason = ""
 		meta.Notes.PatientID = display
 		_ = e.Packets().UpdateMeta(meta)
+		s.mu.RLock()
+		rs := s.results
+		s.mu.RUnlock()
+		if rs != nil {
+			if lines, ok := rs.Get(meta.ID); ok {
+				for i := range lines {
+					lines[i].PatientID = canon
+					lines[i].PatientRaw = display
+				}
+				_ = rs.Save(meta.ID, lines)
+			}
+		}
 	}
 	if rewritten == 0 && delivered > 0 {
 		return ActionResult{OK: false, Code: "already_sent", Message: oldID}
@@ -146,7 +159,7 @@ func (s *ConnectorService) RelinkIncomingJSON(packetID, newID, labOrderID, reaso
 			lines, ok = rs.Get(meta.ID)
 		}
 		if !ok && mapper != nil {
-			lines = capture.ExtractResults(meta, raw, capture.Encoding(meta.Encoding), mapper)
+			lines = s.extractResults(meta, raw, capture.Encoding(meta.Encoding), mapper)
 		}
 		for i := range lines {
 			lines[i].PatientID = canon
@@ -192,7 +205,7 @@ func (s *ConnectorService) RelinkOutboxJSON(outboxID, newID, labOrderID, reason,
 		if row.ID != outboxID {
 			continue
 		}
-		if row.Status == "DELIVERED" || row.Status == "DELIVERED_PARTIAL" {
+		if store.IsOutboxSent(row.Status) {
 			return ActionResult{OK: false, Code: "already_sent"}
 		}
 		plain, err := s.db.DecryptOutboxPayload(row.PayloadCipher)

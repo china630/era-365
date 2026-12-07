@@ -5,6 +5,7 @@
 **Not the same as** [`Clinic-Implementation-Matrix.md`](./Clinic-Implementation-Matrix.md) (= Scaffold BE / AC only).  
 **Not** [`READINESS_MATRIX.md`](../READINESS_MATRIX.md) (engineering API/DELIVERY %).
 
+**Closeout (2026-12-07 CLI-23 saved lab-result correction):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Saved-result write is an API+SCREEN deepen of the existing lab modal and patient board — **do not** lift Demo/Pilot/sell. CLI-23 stays API/SCREEN not SHOW (`UAT-APP-V0.4.7.md` field open). Rollup stays 🟡 (worst of UI/Demo). `clinic.yaml` untouched. `era-readiness-matrix` N/A.
 **Closeout (2026-12-07 CLI-57 Saxla partial seat + form slot guard, PR #18 `cc5aeab`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Form-slot block and partial-seat honesty are SCREEN deepen only — **do not** lift Demo/Pilot/sell. CLI-57 stays SCREEN not SHOW. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-07 CLI-23 sample card + column sort):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Column sort and one card per sample id are SCREEN deepen on existing connector tables and the lab board — **do not** lift Demo/Pilot/sell. CLI-23 stays API/SCREEN not SHOW. Rollup stays 🟡 (worst of UI/Demo/Pilot). `clinic.yaml` untouched. `era-readiness-matrix` N/A.

@@ -63,24 +63,29 @@ export function QueueScreen({ tr, items, setItems, deletePin, setDeletePin, onRe
           ) : (
             sorted.map((q) => (
               <tr key={q.id}>
-                <td>{localizeCode('queue', String(q.status || ''), tr) || '—'}</td>
+                <td title={q.status === 'CLOSED_ORDER' ? tr('queue.closedHint') : undefined}>
+                  {localizeCode('queue', String(q.status || ''), tr) || '—'}
+                </td>
                 <td>{q.labOrderId || '—'}</td>
                 <td className="muted">
                   {(() => {
+                    if (q.status === 'CLOSED_ORDER') return tr('queue.closedHint');
                     const raw = String(q.lastError || q.heldReason || '');
                     if (!raw) return '';
                     return localizeCode('queue', raw, tr);
                   })()}
                 </td>
                 <td className="queue-actions">
-                  <Button
-                    type="button"
-                    title={tr('retryNow')}
-                    onClick={() => void ConnectorService.RetryQueue(q.id).then(() => onRefresh())}
-                  >
-                    {tr('act.retry')}
-                  </Button>
-                  {q.status !== 'DELIVERED' && q.status !== 'DELIVERED_PARTIAL' ? (
+                  {q.status !== 'CLOSED_ORDER' ? (
+                    <Button
+                      type="button"
+                      title={tr('retryNow')}
+                      onClick={() => void ConnectorService.RetryQueue(q.id).then(() => onRefresh())}
+                    >
+                      {tr('act.retry')}
+                    </Button>
+                  ) : null}
+                  {q.status !== 'DELIVERED' && q.status !== 'DELIVERED_PARTIAL' && q.status !== 'CLOSED_ORDER' ? (
                     <Button type="button" onClick={() => setRelinkId(String(q.id))}>
                       {tr('act.changeId')}
                     </Button>

@@ -6,10 +6,13 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — fiscal/HL7 STUB; pilot open  
-2026-12-07: CLI-57 Saxla partial seat + form slot guard (PR #18). Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
+2026-12-07: CLI-23 saved lab-result correction (Düzəlt / board MANUAL write `LabResult`, flag recomputed). Rollup, Gate, Pilot, and `clinic.yaml` unchanged.  
+2026-12-07: CLI-23 agent `0.4.8` sleep/wake TCP. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
 2026-12-07: CLI-23 agent `0.4.8` sleep/wake TCP, plus manual entry, change-ID, short id, Finecare MLLP ACK, and unmatched assign. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
 2026-12-06: CLI-23 resolve throttle enforced (`ThrottlerGuard`). Rollup, Gate, Pilot, and `clinic.yaml` unchanged.
 
+**CLI-23 saved lab-result correction (2026-12-07):** API/SCREEN deepen. COMPLETED/PUBLISHED edit and board MANUAL save persist `LabResult` (publication kept; CRITICAL recomputed from catalog norms) plus a DISTRIBUTED raw audit version. Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched (sell claim unchanged). Field UAT open. `era-readiness-matrix` N/A.
+2026-12-07: CLI-57 Saxla partial seat + form slot guard (PR #18). Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
 **CLI-57 Saxla partial seat + form slot guard (2026-12-07, PR #18 `cc5aeab`):** SCREEN deepen. Open parameters form blocks +, Hamısı, Əvəz et, and catalog +; form cancel clears only that slot. Seated rows stay on a later seating error (`unplaced`, 200); 409 only when nothing seated; failure audit before the 409 body. Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
 
 **CLI-23 sample card + column sort (2026-12-07):** Later analytes of one sample stay on the order that already has `labOrderIdHint`; unordered board cards are one per sample key; Incoming / Uyğunsuz / Queue sort persists locally. Stays 🟡 External residual — not Scaffold ✅ (no PRD AC sentence). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. `era-readiness-matrix` N/A.

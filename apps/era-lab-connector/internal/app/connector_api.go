@@ -840,7 +840,7 @@ func (s *ConnectorService) reindexResults() {
 			continue
 		}
 		enc := capture.Encoding(m.Encoding)
-		lines := capture.ExtractResults(m, raw, enc, mapper)
+		lines := s.extractResults(m, raw, enc, mapper)
 		_ = rs.Save(m.ID, lines)
 	}
 }

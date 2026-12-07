@@ -1,5 +1,5 @@
-import { Controller, Get, HttpCode, Param, Req, UseGuards } from "@nestjs/common";
-import type { Request } from "express";
+import { Controller, Get, HttpCode, Param, Req, Res, UseGuards } from "@nestjs/common";
+import type { Request, Response } from "express";
 import { ClinicApiGuard, readClinicSession } from "../clinic-api.guard";
 import { withClinicStaff, clinicBody } from "../../bridge";
 import { requireClinicPermission } from "@/lib/api-utils";
@@ -9,6 +9,7 @@ import {
   listOpenLabOrdersForPatient,
   listPatientBoardIndex,
 } from "@/domain/lab/lab-patient-board.service";
+import { bypassLabOrderHttpCache } from "@/lib/lab-order-http-cache";
 
 @Controller()
 export class LisPatientsRefBoardController {
@@ -65,7 +66,12 @@ export class LisPatientsRefBoardController {
   @UseGuards(ClinicApiGuard)
   @Get("api/lis/patients/:ref/board")
   @HttpCode(200)
-  async getBoard(@Req() httpReq: Request, @Param("ref") ref: string) {
+  async getBoard(
+    @Req() httpReq: Request,
+    @Param("ref") ref: string,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    bypassLabOrderHttpCache(httpReq, res);
     const session = readClinicSession(httpReq);
     return withClinicStaff(httpReq, session, async () => {
       const denied = await requireClinicPermission(session, CLINIC_PERMISSION.API_LAB_ORDERS);

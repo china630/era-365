@@ -666,6 +666,8 @@ const dict = {
   "queue.status.WAITING_APPROVAL": "Ждёт подтверждения",
   "queue.status.FAILED_PERMANENT": "Сбой (постоянный)",
   "queue.status.DUPLICATE": "Дубликат",
+  "queue.status.CLOSED_ORDER": "Закрыт",
+  "queue.closedHint": "Заказ уже закрыт — результат повторно не отправляется",
   "manual.title": "Результат вручную",
   "manual.barcode": "Штрихкод",
   "manual.patient": "Пациент",
