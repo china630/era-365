@@ -19,6 +19,9 @@ func TestBuiltinMindrayFinecareMythic(t *testing.T) {
 		{"mindray", "Alanine Aminotransferase", "", "ALT", false},
 		{"mindray", "Aspartate Aminotransferase", "", "AST", false},
 		{"mindray", "Creatinine (Sarcosine Oxidase Method)", "", "CREA", false},
+		{"mindray", "Total Cholesterol", "", "CHOL", false},
+		{"mindray", "Cholesterol", "", "CHOL", false},
+		{"mindray", "Triglycerides", "", "TRIG", false},
 		{"mindray", "AST/ALT", "", "", true},
 		{"finecare", "T3", "27", "TT3", false},
 		{"finecare", "Vitamin D", "30", "VITD", false},
@@ -98,5 +101,21 @@ func TestFixturesExtract(t *testing.T) {
 		if !l.PacketIncomplete {
 			t.Fatal("expected incomplete")
 		}
+	}
+}
+
+func TestIdentityOnlyKnownCatalogCodes(t *testing.T) {
+	m := labmap.New("")
+	o := m.Map("other", "Triglycerides", "TRIGLYCERIDES")
+	if !o.Unknown || o.ERA != "" {
+		t.Fatalf("identity must not accept TRIGLYCERIDES: %+v", o)
+	}
+	o = m.Map("other", "Total Cholesterol", "TOTAL CHOLESTEROL")
+	if !o.Unknown || o.ERA != "" {
+		t.Fatalf("identity must not accept TOTAL CHOLESTEROL: %+v", o)
+	}
+	o = m.Map("x", "GLU", "GLU")
+	if o.Unknown || o.ERA != "GLU" {
+		t.Fatalf("known catalog code GLU => %+v", o)
 	}
 }

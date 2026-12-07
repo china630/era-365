@@ -85,3 +85,29 @@ func TestFixtureHGBConverted(t *testing.T) {
 	}
 	t.Fatal("no HGB in fixture")
 }
+
+func TestLipidMgDLToMmolL(t *testing.T) {
+	tbl := codemap.NewTable("mindray", nil, labmap.New(""))
+	if !codemap.NeedsMgDLToMmolL("CHOL", "mg/dL", "mmol/L") {
+		t.Fatal("CHOL mg/dL → mmol/L should convert")
+	}
+	if codemap.NeedsMgDLToMmolL("CHOL", "mmol/L", "mmol/L") {
+		t.Fatal("already mmol/L must not convert")
+	}
+	v, converted := codemap.ConvertValue("CHOL", "176", "mg/dL", "mmol/L")
+	if !converted || v != "4.5513" {
+		t.Fatalf("CHOL 176 mg/dL => %q converted=%v want 4.5513", v, converted)
+	}
+	v, converted = codemap.ConvertValue("TRIG", "150", "mg/dl", "mmol/l")
+	if !converted || v != "1.6936" {
+		t.Fatalf("TRIG 150 mg/dL => %q converted=%v want 1.6936", v, converted)
+	}
+	v, _ = tbl.UnitTransform("CHOL", "CHOL", "176")
+	if v != "4.5513" {
+		t.Fatalf("UnitTransform CHOL 176 => %q want 4.5513", v)
+	}
+	passthru, converted := codemap.ConvertValue("CHOL", "4.55", "mmol/L", "mmol/L")
+	if converted || passthru != "4.55" {
+		t.Fatalf("mmol passthrough => %q converted=%v", passthru, converted)
+	}
+}

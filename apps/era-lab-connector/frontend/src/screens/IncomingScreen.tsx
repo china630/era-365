@@ -354,10 +354,14 @@ export function IncomingScreen({
 
   const devices = useMemo(() => {
     const s = new Set<string>();
-    for (const d of captureListeners ?? []) if (d) s.add(d);
-    for (const r of sourceRows) if (r.device) s.add(r.device);
+    for (const d of captureListeners ?? []) {
+      if (d) s.add(listenerDeviceLabel(d, tr));
+    }
+    for (const r of sourceRows) {
+      if (r.device || r.deviceDisplayName) s.add(incomingDeviceLabel(r, tr));
+    }
     return [...s].sort();
-  }, [sourceRows, captureListeners]);
+  }, [sourceRows, captureListeners, tr]);
 
   const effectiveDate = dateYmd || localDateYmd;
 
@@ -366,7 +370,7 @@ export function IncomingScreen({
     const idQ = idFilter.trim().toLowerCase();
     return sourceRows.filter((r) => {
       if (effectiveDate && ymdInTz(r.receivedAt, tz) !== effectiveDate) return false;
-      if (deviceFilter && r.device !== deviceFilter) return false;
+      if (deviceFilter && incomingDeviceLabel(r, tr) !== deviceFilter) return false;
       if (statusFilter && r.status !== statusFilter) return false;
       if (idQ && !(r.patientId || r.patientRaw || '').toLowerCase().includes(idQ)) return false;
       if (q) {
@@ -375,7 +379,7 @@ export function IncomingScreen({
       }
       return true;
     });
-  }, [sourceRows, search, effectiveDate, tz, deviceFilter, statusFilter, idFilter]);
+  }, [sourceRows, search, effectiveDate, tz, deviceFilter, statusFilter, idFilter, tr]);
 
   useEffect(() => {
     if (!onCsvProvider) return;

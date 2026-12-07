@@ -5,6 +5,8 @@ import (
 	"strings"
 	"sync"
 
+	"era/lab-connector/internal/core/labcatalog"
+
 	"gopkg.in/yaml.v3"
 )
 
@@ -173,13 +175,18 @@ func (m *Mapper) Map(device, name, code string) Outcome {
 			return Outcome{ERA: era}
 		}
 	}
-	// identity: name or code equals ERA code
+	// identity: name or code equals a known catalog ERA code
+	// (not an arbitrary English word that happens to look like a code).
 	cand := strings.ToUpper(strings.TrimSpace(code))
 	if cand == "" {
 		cand = strings.ToUpper(strings.TrimSpace(name))
 	}
 	if cand != "" && looksLikeERACode(cand) {
-		return Outcome{ERA: cand}
+		if cat, err := labcatalog.Load(); err == nil && cat != nil {
+			if a, ok := cat.Analyte(cand); ok && strings.TrimSpace(a.Code) != "" {
+				return Outcome{ERA: a.Code}
+			}
+		}
 	}
 	return Outcome{Unknown: true}
 }
@@ -210,6 +217,9 @@ var builtinRules = []Rule{
 	{Device: "mindray", Match: "Alanine Aminotransferase", ERA: "ALT"},
 	{Device: "mindray", Match: "Aspartate Aminotransferase", ERA: "AST"},
 	{Device: "mindray", Match: "Creatinine", ERA: "CREA"},
+	{Device: "mindray", Match: "Total Cholesterol", ERA: "CHOL"},
+	{Device: "mindray", Match: "Cholesterol", ERA: "CHOL"},
+	{Device: "mindray", Match: "Triglycerides", ERA: "TRIG"},
 	{Device: "finecare", Code: "27", ERA: "TT3"},
 	{Device: "finecare", Match: "T3", ERA: "TT3"},
 	{Device: "finecare", Code: "30", ERA: "VITD"},

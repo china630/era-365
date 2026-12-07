@@ -189,6 +189,9 @@ func fallbackByAnalyte(analyte string) Entry {
 	case "HGB", "MCHC":
 		return Entry{AnalyteCode: a, UnitFactor: &f10}
 	default:
+		if f, ok := lipidMgDLToMmolFactor(a); ok {
+			return Entry{AnalyteCode: a, UnitFactor: &f}
+		}
 		return Entry{}
 	}
 }

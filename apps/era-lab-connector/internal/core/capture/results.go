@@ -223,6 +223,7 @@ func ExtractResults(meta PacketMeta, wireOrPayload []byte, enc Encoding, mapper 
 	if err != nil {
 		return lines
 	}
+	unitMap := codemap.NewTable(dev, nil, mapper)
 	obx := msg.SegmentsOf("OBX")
 	for i := range obx {
 		testName, testCode, val, units, ref := hl7ObxFields(msg, i)
@@ -254,6 +255,21 @@ func ExtractResults(meta PacketMeta, wireOrPayload []byte, enc Encoding, mapper 
 		refMin, refMax := "", ""
 		if looksNumericRange(ref) {
 			refMin, refMax = splitRange(ref)
+		}
+		// UnitTransform is used on the Mythic path above; wire it here too
+		// when Mindray (or any HL7 source) reports lipids in mg/dL and the
+		// catalog expects mmol/L. Values already in mmol/L are left as-is.
+		if okA && codemap.NeedsMgDLToMmolL(rl.ERACode, units, an.Unit) {
+			rl.DeviceValue = val
+			rl.DeviceUnits = units
+			rl.Value, rl.ManualOnly = unitMap.UnitTransform(mapCode, rl.ERACode, val)
+			rl.Units = an.Unit
+			if v, ok := codemap.ConvertValue(rl.ERACode, refMin, units, an.Unit); ok {
+				refMin = v
+			}
+			if v, ok := codemap.ConvertValue(rl.ERACode, refMax, units, an.Unit); ok {
+				refMax = v
+			}
 		}
 		nr := labnorms.Evaluate(labnorms.Input{
 			Code: rl.ERACode, Value: rl.Value, Unit: rl.Units,
