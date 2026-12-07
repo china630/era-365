@@ -510,6 +510,22 @@ func (s *ConnectorService) ListUnmatched() capture.UnmatchedPage {
 		now := time.Now().UTC()
 		stored, err := repo.ListByStatus(context.Background(), unmatched.StatusOpen, 200)
 		if err == nil {
+			byPacket := map[string]unmatched.Item{}
+			for _, it := range stored {
+				if it.PacketID != "" && it.PidCurrent != "" {
+					byPacket[it.PacketID] = it
+				}
+			}
+			for i := range page.Items {
+				it, ok := byPacket[page.Items[i].PacketID]
+				if !ok {
+					continue
+				}
+				page.Items[i].PatientRaw = patientid.DisplayP(it.PidCurrent)
+				if it.ID != "" {
+					page.Items[i].ItemID = it.ID
+				}
+			}
 			seen := map[string]bool{}
 			for _, row := range page.Items {
 				if row.PacketID != "" {

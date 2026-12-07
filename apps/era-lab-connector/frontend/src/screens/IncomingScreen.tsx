@@ -3,6 +3,8 @@ import { ConnectorService } from '../../bindings/era/lab-connector/internal/app'
 import type { MsgKey } from '../i18n';
 import { humanDeviceLabel } from '../lib/deviceLabels';
 import { mergeRows } from '../lib/incomingMerge';
+import { SortHeader } from '../lib/SortHeader';
+import { cycleSort, loadSort, saveSort, sortRows, type SortState } from '../lib/tableSort';
 import { parseBinding } from '../lib/parseBinding';
 import type { CsvTable } from '../lib/exportVisibleCsv';
 import { Button } from '../ui/Button';
@@ -365,10 +367,17 @@ export function IncomingScreen({
 
   const effectiveDate = dateYmd || localDateYmd;
 
+  const [sort, setSort] = useState<SortState>(() => loadSort('incoming', { key: 'receivedAt', dir: 'desc' }));
+  const onSort = (col: string) => {
+    const next = cycleSort(sort, col);
+    setSort(next);
+    saveSort('incoming', next ?? { key: 'receivedAt', dir: 'desc' });
+  };
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const idQ = idFilter.trim().toLowerCase();
-    return sourceRows.filter((r) => {
+    const rows = sourceRows.filter((r) => {
       if (effectiveDate && ymdInTz(r.receivedAt, tz) !== effectiveDate) return false;
       if (deviceFilter && incomingDeviceLabel(r, tr) !== deviceFilter) return false;
       if (statusFilter && r.status !== statusFilter) return false;
@@ -379,7 +388,14 @@ export function IncomingScreen({
       }
       return true;
     });
-  }, [sourceRows, search, effectiveDate, tz, deviceFilter, statusFilter, idFilter, tr]);
+    return sortRows(rows, sort ?? { key: 'receivedAt', dir: 'desc' }, (r, key) => {
+      if (key === 'device') return incomingDeviceLabel(r, tr);
+      if (key === 'patient') return r.patientId || r.patientRaw || '';
+      if (key === 'status') return r.status;
+      if (key === 'test') return r.preview || '';
+      return r.receivedAt || '';
+    });
+  }, [sourceRows, search, effectiveDate, tz, deviceFilter, statusFilter, idFilter, tr, sort]);
 
   useEffect(() => {
     if (!onCsvProvider) return;
@@ -503,12 +519,12 @@ export function IncomingScreen({
         <table className="shell-incoming__grid">
           <thead>
             <tr>
-              <th>{tr('col_lastTime')}</th>
-              <th>{tr('col_device')}</th>
-              <th>{tr('patientId')}</th>
+              <SortHeader label={tr('col_lastTime')} col="receivedAt" sort={sort} onSort={onSort} />
+              <SortHeader label={tr('col_device')} col="device" sort={sort} onSort={onSort} />
+              <SortHeader label={tr('patientId')} col="patient" sort={sort} onSort={onSort} />
               <th>{tr('col_actions')}</th>
-              <th>{tr('col_status')}</th>
-              <th>{tr('results')}</th>
+              <SortHeader label={tr('col_status')} col="status" sort={sort} onSort={onSort} />
+              <SortHeader label={tr('results')} col="test" sort={sort} onSort={onSort} />
               <th>{tr('pipeline.received' as MsgKey)}</th>
             </tr>
           </thead>

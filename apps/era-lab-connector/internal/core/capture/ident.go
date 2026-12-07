@@ -43,8 +43,15 @@ func extractHL7ID(device string, payload []byte) Identity {
 	}
 	var raw, sample string
 	if device == "finecare" {
-		raw = msg.Get("OBR-3")
-		sample = msg.Get("OBR-1")
+		// Finecare puts the sample key in OBR-3, often "id^rack" or with spaces.
+		raw = firstHL7Component(msg.Get("OBR-3"))
+		if raw == "" {
+			raw = firstHL7Component(msg.Get("OBR-2"))
+		}
+		sample = firstHL7Component(msg.Get("OBR-3"))
+		if sample == "" {
+			sample = msg.Get("OBR-1")
+		}
 	} else {
 		// mindray and default HL7: PID-2 before ^
 		raw = msg.Get("PID-2")
@@ -81,5 +88,19 @@ func extractMythicID(payload []byte) Identity {
 		// Service frame: not a sample, so the ID is not "absent".
 		return Identity{Reason: ReasonControl, Kind: kind}
 	}
-	return finishIdentity(fr.PID, fr.SID, kind)
+	pid := strings.TrimSpace(fr.PID)
+	if _, st := patientid.Normalize(pid); st != patientid.OK {
+		if sid := strings.TrimSpace(fr.SID); sid != "" {
+			pid = sid
+		}
+	}
+	return finishIdentity(pid, fr.SID, kind)
+}
+
+func firstHL7Component(field string) string {
+	s := strings.TrimSpace(field)
+	if i := strings.IndexByte(s, '^'); i >= 0 {
+		s = s[:i]
+	}
+	return strings.Join(strings.Fields(s), "")
 }

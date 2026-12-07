@@ -15,6 +15,8 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 2026-12-07: CLI-57 Saxla partial seat + form slot guard (PR #18). Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
 **CLI-57 Saxla partial seat + form slot guard (2026-12-07, PR #18 `cc5aeab`):** SCREEN deepen. Open parameters form blocks +, Hamısı, Əvəz et, and catalog +; form cancel clears only that slot. Seated rows stay on a later seating error (`unplaced`, 200); 409 only when nothing seated; failure audit before the 409 body. Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
 
+**CLI-23 sample card + column sort (2026-12-07):** Later analytes of one sample stay on the order that already has `labOrderIdHint`; unordered board cards are one per sample key; Incoming / Uyğunsuz / Queue sort persists locally. Stays 🟡 External residual — not Scaffold ✅ (no PRD AC sentence). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
 **CLI-23 agent 0.4.8 sleep/wake (2026-12-07):** Same-IP session replace, keepalive, ACK only after the local queue, resend dedupe. Stays 🟡 External residual — not Scaffold ✅ (no PRD AC sentence; field UAT open). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Windows exe not built here. `era-readiness-matrix` N/A.
 
 **CLI-23 agent 0.4.8 manual / ACK / assign (2026-12-07):** Manual result entry, change-ID, short analyzer id, Finecare ACK mirror, Uyğunsuz Enter ID for packet and outbox (`release-notes/0.4.8.md`). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched (sell claim unchanged). Field UAT open. Windows exe not built here. `era-readiness-matrix` N/A.

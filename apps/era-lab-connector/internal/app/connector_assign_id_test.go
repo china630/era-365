@@ -14,6 +14,53 @@ import (
 	"era/lab-connector/internal/core/unmatched"
 )
 
+func TestAssignIDKeepsManualIDWhenServerOrdersFail(t *testing.T) {
+	patientid.SetMinSignificant(3)
+	dir := t.TempDir()
+	key := make([]byte, 32)
+	_, _ = rand.Read(key)
+	db, err := store.Open(filepath.Join(dir, "connector.db"), key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	cipher, err := store.NewCipher(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	eng, err := capture.NewEngine(capture.Config{}, filepath.Join(dir, "packets"), filepath.Join(dir, "export"), cipher)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw := []byte("MSH|^~\\&|Finecare|FS||^^|20261207120000||ORU^R01|1|P|2.4\rOBR|1||1\r")
+	meta := capture.PacketMeta{
+		ID: "pkt-keep", Device: "finecare", Listener: "finecare-tcp",
+		ReceivedAt: time.Now().UTC().Format(time.RFC3339Nano),
+		IDStatus:   "bad", PatientRaw: "1", Complete: true,
+	}
+	if err := eng.Packets().Save(meta, raw); err != nil {
+		t.Fatal(err)
+	}
+	s := &ConnectorService{dataRoot: dir, exeDir: dir, db: db, engine: eng}
+	res := s.AssignID("pkt-keep", "2721")
+	if res.OK {
+		t.Fatalf("expected server/order failure, got %+v", res)
+	}
+	stored, err := unmatched.NewRepo(db.SQL()).Get(context.Background(), "pkt-keep")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stored.PidCurrent != "002721" {
+		t.Fatalf("manual id overwritten or missing: %s", stored.PidCurrent)
+	}
+	page := s.ListUnmatched()
+	for _, row := range page.Items {
+		if row.PacketID == "pkt-keep" && row.PatientRaw != "P-002721" {
+			t.Fatalf("list showed %q", row.PatientRaw)
+		}
+	}
+}
+
 func TestAssignIDPacketOutboxAndMissing(t *testing.T) {
 	patientid.SetMinSignificant(3)
 	dir := t.TempDir()
