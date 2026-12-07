@@ -457,6 +457,8 @@ export const lisRawResultsRequestSchema = z.object({
   sampleKey: z.string().max(128).optional(),
   labOrderId: z.string().optional(),
   idempotencyKey: z.string().min(8).max(128).optional(),
+  /** Staff user who typed a manual row in the connector. */
+  enteredByUserId: z.string().min(1).max(64).optional(),
   receivedAt: z.string().datetime().optional(),
   lines: z.array(lisRawResultLineSchema).min(1).max(500),
 });
@@ -468,6 +470,20 @@ export const lisRawResultsResponseSchema = z.object({
   ids: z.array(z.string()).default([]),
 });
 export type LisRawResultsResponse = z.infer<typeof lisRawResultsResponseSchema>;
+
+export const lisRawResultMoveRequestSchema = z.object({
+  patientRefCode: z.string().trim().min(1).max(32),
+  labOrderId: z.string().max(64).optional(),
+  reason: z.string().trim().min(3).max(500),
+  idempotencyKey: z.string().min(8).max(128),
+});
+export type LisRawResultMoveRequest = z.infer<typeof lisRawResultMoveRequestSchema>;
+
+export const lisRawResultUnmatchRequestSchema = z.object({
+  reason: z.string().trim().min(3).max(500),
+  code: z.literal("wrong_sample").default("wrong_sample"),
+});
+export type LisRawResultUnmatchRequest = z.infer<typeof lisRawResultUnmatchRequestSchema>;
 
 export const lisPanelSendItemSchema = z.object({
   labOrderItemId: z.string().min(1),

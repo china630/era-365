@@ -17,8 +17,13 @@ import {
 } from "@/domain/lab/lab-raw-results.service";
 import { prisma } from "@/lib/prisma";
 import { resolveConflict } from "@/domain/lab/lab-distributor.service";
-import { lisRawResultsRequestSchema } from "@era/contracts";
+import { lisRawResultMoveRequestSchema, lisRawResultUnmatchRequestSchema, lisRawResultsRequestSchema } from "@era/contracts";
 import { mapRawResultsRequestToLines } from "@/domain/lab/lab-raw-results-mapper";
+import {
+  LabMoveError,
+  recallAndMoveRawResult,
+  releaseRawResultToUnmatched,
+} from "@/domain/lab/lab-move-result.service";
 
 const patchSchema = z.discriminatedUnion("action", [
   z.object({
@@ -86,6 +91,65 @@ export class LisRawResultsController {
       });
       // Instrument rows still enqueue + processDueDistributionJobs (sync distribute).
       return storeRawResults(lines);
+    });
+  }
+
+  @UseGuards(ClinicApiGuard)
+  @Post("api/lis/raw-results/:id/move")
+  @HttpCode(200)
+  async moveRaw(
+    @Req() httpReq: Request,
+    @Param("id") id: string,
+    @Body() body: unknown,
+  ) {
+    const session = readClinicSession(httpReq);
+    return withClinicStaff(httpReq, session, async () => {
+      const denied = await requireClinicPermission(session, CLINIC_PERMISSION.LIS_RESULTS_MATCH);
+      if (denied) return clinicBody(denied);
+      const parsed = lisRawResultMoveRequestSchema.safeParse(body ?? {});
+      if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
+      try {
+        return await recallAndMoveRawResult({
+          organizationId: session.organizationId,
+          rawResultId: id,
+          patientRefCode: parsed.data.patientRefCode,
+          labOrderId: parsed.data.labOrderId,
+          reason: parsed.data.reason,
+          actorUserId: session.userId ?? null,
+          idempotencyKey: parsed.data.idempotencyKey,
+        });
+      } catch (err) {
+        if (err instanceof LabMoveError) throw new HttpException({ error: err.code }, err.status);
+        throw err;
+      }
+    });
+  }
+
+  @UseGuards(ClinicApiGuard)
+  @Post("api/lis/raw-results/:id/unmatch")
+  @HttpCode(200)
+  async unmatchRaw(
+    @Req() httpReq: Request,
+    @Param("id") id: string,
+    @Body() body: unknown,
+  ) {
+    const session = readClinicSession(httpReq);
+    return withClinicStaff(httpReq, session, async () => {
+      const denied = await requireClinicPermission(session, CLINIC_PERMISSION.LIS_RESULTS_MATCH);
+      if (denied) return clinicBody(denied);
+      const parsed = lisRawResultUnmatchRequestSchema.safeParse(body ?? {});
+      if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
+      try {
+        return await releaseRawResultToUnmatched({
+          organizationId: session.organizationId,
+          rawResultId: id,
+          reason: parsed.data.reason,
+          actorUserId: session.userId ?? null,
+        });
+      } catch (err) {
+        if (err instanceof LabMoveError) throw new HttpException({ error: err.code }, err.status);
+        throw err;
+      }
     });
   }
 

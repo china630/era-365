@@ -9,6 +9,8 @@
 
 **Closeout (2026-12-07 CLI-23 agent 0.4.8 sleep/wake):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Same-IP reconnect, keepalive, and ACK-after-queue are SCREEN deepen on the existing port dialog — **do not** lift Demo/Pilot/sell. CLI-23 stays API/SCREEN not SHOW. Rollup stays 🟡 (worst of UI/Demo/Pilot). `clinic.yaml` untouched. Windows exe not built here. `era-readiness-matrix` N/A.
 
+**Closeout (2026-12-07 CLI-23 agent 0.4.8 manual / ACK / assign):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Manual entry, change-ID, Finecare MLLP ACK, and Uyğunsuz Enter ID are SCREEN deepen only — **do not** lift Demo/Pilot/sell. CLI-23 stays API/SCREEN not SHOW (field UAT open). Rollup stays 🟡 (worst of UI and Demo). `clinic.yaml` untouched. Windows exe not built here. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-06 CLI-23 resolve throttle enforced):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Throttle is an API guard, not a new show screen. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-06 CLI-23 LIS v0.4.7 UAT):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Ordered panels, send-all, scroll, PIN tech mode, and Uyğunsuz operator flow are SCREEN deepen only — **do not** lift Demo/Pilot/sell. CLI-23 stays API/SCREEN not SHOW (`UAT-APP-V0.4.7.md` field open). Rollup stays 🟡 (worst of UI/Demo). `clinic.yaml` untouched. Windows exe not built here. `era-readiness-matrix` N/A.

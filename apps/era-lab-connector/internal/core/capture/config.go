@@ -116,10 +116,18 @@ func ApplyDeviceDefaults(l ListenerConfig) ListenerConfig {
 	l.Ack = ack
 	if l.AckFraming == "" && l.Ack == "hl7" {
 		if dev == "finecare" {
-			l.AckFraming = "none"
+			// Follow the inbound frame. FS-114 sends MLLP (0x0B … 0x1C) and
+			// ignores a bare ACK^R01, then resends the same result.
+			l.AckFraming = "mirror"
 		} else {
 			l.AckFraming = "mllp"
 		}
+	}
+	// 0.4.7 wrote this default into capture.yaml as ackFraming: none.
+	// That token forced a bare ACK. Upgrade it so an existing lab PC
+	// mirrors the frame without a hand edit. Force a bare ACK with bare.
+	if dev == "finecare" && strings.EqualFold(strings.TrimSpace(l.AckFraming), "none") {
+		l.AckFraming = "mirror"
 	}
 	if l.Encoding == "" {
 		if dev == "mindray" {
@@ -139,6 +147,24 @@ func ApplyDeviceDefaults(l ListenerConfig) ListenerConfig {
 		}
 	}
 	return l
+}
+
+// ResolveAckFraming chooses the bytes on the wire for an HL7 ACK.
+// mllp always wraps. bare always stays bare.
+// mirror, auto, and empty follow the inbound frame.
+// none is accepted as bare for listeners that are not migrated to mirror.
+func ResolveAckFraming(setting string, inboundWrapped bool) string {
+	switch strings.ToLower(strings.TrimSpace(setting)) {
+	case "mllp":
+		return "mllp"
+	case "bare", "none":
+		return "none"
+	default:
+		if inboundWrapped {
+			return "mllp"
+		}
+		return "none"
+	}
 }
 
 func ListenerEnabled(l ListenerConfig) bool {

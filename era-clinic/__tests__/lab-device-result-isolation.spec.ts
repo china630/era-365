@@ -15,6 +15,8 @@ const WHITELIST = new Set([
   "domain/lab/lab-apply-raw.service.ts",
   "domain/lab/lab-correct-result.service.ts",
   "domain/lab/lab-send-panel.service.ts",
+  // Connector move/recall copies and marks LabRawResult; it does not delete it.
+  "domain/lab/lab-move-result.service.ts",
 ]);
 
 describe("labRawResult import isolation", () => {

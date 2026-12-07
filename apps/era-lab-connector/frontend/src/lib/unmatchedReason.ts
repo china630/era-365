@@ -2,6 +2,7 @@ import type { MsgKey } from '../i18n';
 
 const REASON_KEYS: Record<string, MsgKey> = {
   no_id: 'reason_no_id',
+  suspicious_short_id: 'incoming.shortId',
   bad_format: 'reason_bad_format',
   bad_id: 'reason_bad_id',
   no_patient_orders: 'reason_no_patient_orders',

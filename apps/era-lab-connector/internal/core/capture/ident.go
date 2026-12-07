@@ -53,6 +53,13 @@ func extractHL7ID(device string, payload []byte) Identity {
 		}
 		sample = msg.Get("OBR-3")
 	}
+	return finishIdentity(raw, sample, "")
+}
+
+func finishIdentity(raw, sample, kind string) Identity {
+	if patientid.TooShort(raw) {
+		return Identity{Raw: raw, Status: patientid.Absent, Reason: "suspicious_short_id", SampleRef: sample, Kind: kind}
+	}
 	canon, st := patientid.Normalize(raw)
 	reason := "ok"
 	switch st {
@@ -61,7 +68,7 @@ func extractHL7ID(device string, payload []byte) Identity {
 	case patientid.Invalid:
 		reason = "bad_format"
 	}
-	return Identity{Raw: raw, Canon: canon, Status: st, Reason: reason, SampleRef: sample}
+	return Identity{Raw: raw, Canon: canon, Status: st, Reason: reason, SampleRef: sample, Kind: kind}
 }
 
 func extractMythicID(payload []byte) Identity {
@@ -74,14 +81,5 @@ func extractMythicID(payload []byte) Identity {
 		// Service frame: not a sample, so the ID is not "absent".
 		return Identity{Reason: ReasonControl, Kind: kind}
 	}
-	raw := fr.PID
-	canon, st := patientid.Normalize(raw)
-	reason := "ok"
-	switch st {
-	case patientid.Absent:
-		reason = "no_id"
-	case patientid.Invalid:
-		reason = "bad_format"
-	}
-	return Identity{Raw: raw, Canon: canon, Status: st, Reason: reason, SampleRef: fr.SID, Kind: kind}
+	return finishIdentity(fr.PID, fr.SID, kind)
 }

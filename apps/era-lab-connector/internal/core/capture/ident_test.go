@@ -27,7 +27,7 @@ func TestExtractIdentityFixtures(t *testing.T) {
 		{"cap_94719f59c5eb8056.bin", "mindray", "002684", patientid.OK, "ok"},
 		{"cap_2257b9c0a9c17c5e.bin", "mindray", "002683", patientid.OK, "ok"},
 		{"cap_d7193ccb5f8238fe.bin", "finecare", "002684", patientid.OK, "ok"},
-		{"cap_4fa47ff6b98807d5.bin", "finecare", "", patientid.Invalid, "bad_format"},
+		{"cap_4fa47ff6b98807d5.bin", "finecare", "", patientid.Absent, "suspicious_short_id"},
 		{"cap_6aeeff61423af136.bin", "mythic", "002683", patientid.OK, "ok"},
 		{"cap_aa5369a53cf90668.bin", "mythic", "002684", patientid.OK, "ok"},
 	}
