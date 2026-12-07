@@ -460,36 +460,97 @@ export const lisDeviceResultsResponseSchema = z.object({
 });
 export type LisDeviceResultsResponse = z.infer<typeof lisDeviceResultsResponseSchema>;
 
+/**
+ * Lenient date-time for connector payloads. Devices report their own formats: HL7 `MSH-7`
+ * (`20261207153012`, optionally `.123` and `+0400`), Mythic `2026-12-07 15:30:12`, `07.12.2026 15:30`,
+ * or ISO with an offset. Values without an offset are read as Asia/Baku (UTC+4). Anything that does
+ * not parse becomes `undefined`, so the line falls back to the packet `receivedAt` instead of the
+ * whole batch being rejected with 400.
+ */
+export function normalizeLooseDateTime(input: unknown): string | undefined {
+  if (typeof input !== "string") return undefined;
+  const v = input.trim();
+  if (!v) return undefined;
+  const BAKU = "+04:00";
+  const pad = (n: string | undefined, len = 2) => (n ?? "").padStart(len, "0");
+  const offset = (raw: string | undefined): string => {
+    if (!raw) return BAKU;
+    if (raw === "Z" || raw === "z") return "Z";
+    const m = /^([+-])(\d{2}):?(\d{2})?$/.exec(raw);
+    return m ? `${m[1]}${m[2]}:${m[3] ?? "00"}` : BAKU;
+  };
+  const build = (
+    y: string, mo: string, d: string, h = "00", mi = "00", sec = "00", ms = "", off?: string,
+  ): string | undefined => {
+    const iso = `${y}-${pad(mo)}-${pad(d)}T${pad(h)}:${pad(mi)}:${pad(sec)}${ms ? `.${ms.padEnd(3, "0").slice(0, 3)}` : ""}${offset(off)}`;
+    const t = new Date(iso);
+    return Number.isNaN(t.getTime()) ? undefined : t.toISOString();
+  };
+  let m: RegExpExecArray | null;
+  // ISO-like: 2026-12-07T15:30:12(.123)(Z|+04:00) or with a space instead of T.
+  m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](\d{1,2}):(\d{2})(?::(\d{2})(?:[.,](\d+))?)?)?\s*(Z|[+-]\d{2}:?\d{2})?$/i.exec(v);
+  if (m) return build(m[1]!, m[2]!, m[3]!, m[4], m[5], m[6], m[7], m[8]);
+  // HL7 TS: YYYYMMDD[HHMM[SS[.S+]]][+/-ZZZZ]
+  m = /^(\d{4})(\d{2})(\d{2})(?:(\d{2})(\d{2})(?:(\d{2})(?:[.,](\d+))?)?)?\s*(Z|[+-]\d{2}:?\d{2})?$/i.exec(v);
+  if (m) return build(m[1]!, m[2]!, m[3]!, m[4], m[5], m[6], m[7], m[8]);
+  // European: DD.MM.YYYY[ HH:MM[:SS]]
+  m = /^(\d{1,2})[./](\d{1,2})[./](\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/.exec(v);
+  if (m) return build(m[3]!, m[2]!, m[1]!, m[4], m[5], m[6]);
+  const t = new Date(v);
+  return Number.isNaN(t.getTime()) ? undefined : t.toISOString();
+}
+
+/** Optional string that tolerates `null`/empty and truncates instead of rejecting a long device value. */
+const looseOptionalString = (max: number) =>
+  z.preprocess(
+    (v) => {
+      if (v === null || v === undefined) return undefined;
+      if (typeof v === "number" || typeof v === "boolean") return String(v);
+      if (typeof v !== "string") return v;
+      const t = v.trim();
+      return t === "" ? undefined : t.slice(0, max);
+    },
+    z.string().optional(),
+  );
+
+const looseOptionalDateTime = z.preprocess(normalizeLooseDateTime, z.string().datetime().optional());
+
 /** v0.4 buffer ingest — all instrument/manual lines land in LabRawResult first. */
 export const lisRawResultLineSchema = z.object({
-  deviceCode: z.string().min(1).max(64),
-  deviceName: z.string().max(120).optional(),
-  valueRaw: z.string().min(1).max(500),
-  unitRaw: z.string().max(32).optional(),
-  refRaw: z.string().max(120).optional(),
-  deviceFlags: z.array(z.string()).optional(),
-  observedAt: z.string().datetime().optional(),
-  unitConverted: z.boolean().optional(),
-  analyteCode: z.string().max(64).optional(),
+  deviceCode: z.preprocess((v) => (typeof v === "string" ? v.trim().slice(0, 64) : v), z.string().min(1)),
+  deviceName: looseOptionalString(120),
+  valueRaw: z.preprocess(
+    (v) => (typeof v === "number" ? String(v) : typeof v === "string" ? v.trim().slice(0, 500) : v),
+    z.string().min(1),
+  ),
+  unitRaw: looseOptionalString(32),
+  refRaw: looseOptionalString(120),
+  deviceFlags: z.preprocess((v) => (v === null ? undefined : v), z.array(z.string()).optional()),
+  observedAt: looseOptionalDateTime,
+  unitConverted: z.preprocess((v) => (v === null ? undefined : v), z.boolean().optional()),
+  analyteCode: looseOptionalString(64),
 });
 
 export const lisRawResultsRequestSchema = z.object({
   source: z.enum(["INSTRUMENT", "MANUAL"]).default("INSTRUMENT"),
-  connectorId: z.string().optional(),
-  lisDeviceId: z.string().optional(),
-  deviceName: z.string().max(120).optional(),
-  vendor: z.string().max(64).optional(),
-  model: z.string().max(64).optional(),
-  firmware: z.string().max(64).optional(),
-  protocol: z.string().max(64).optional(),
-  patientIdRaw: z.string().max(128).optional(),
-  patientRefCode: z.string().max(64).optional(),
-  sampleKey: z.string().max(128).optional(),
-  labOrderId: z.string().optional(),
-  idempotencyKey: z.string().min(8).max(128).optional(),
+  connectorId: looseOptionalString(128),
+  lisDeviceId: looseOptionalString(128),
+  deviceName: looseOptionalString(120),
+  vendor: looseOptionalString(64),
+  model: looseOptionalString(64),
+  firmware: looseOptionalString(64),
+  protocol: looseOptionalString(64),
+  patientIdRaw: looseOptionalString(128),
+  patientRefCode: looseOptionalString(64),
+  sampleKey: looseOptionalString(128),
+  labOrderId: looseOptionalString(128),
+  idempotencyKey: z.preprocess(
+    (v) => (typeof v === "string" && v.trim().length >= 8 ? v.trim().slice(0, 128) : undefined),
+    z.string().optional(),
+  ),
   /** Staff user who typed a manual row in the connector. */
-  enteredByUserId: z.string().min(1).max(64).optional(),
-  receivedAt: z.string().datetime().optional(),
+  enteredByUserId: looseOptionalString(64),
+  receivedAt: looseOptionalDateTime,
   lines: z.array(lisRawResultLineSchema).min(1).max(500),
 });
 export type LisRawResultsRequest = z.infer<typeof lisRawResultsRequestSchema>;
