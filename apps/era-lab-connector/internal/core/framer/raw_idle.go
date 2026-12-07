@@ -18,6 +18,8 @@ func NewRawIdle(name string, maxBytes int) Stream {
 
 func (r *rawIdle) Name() string { return r.name }
 
+func (r *rawIdle) Buffered() int { return len(r.buf) }
+
 func (r *rawIdle) Feed(chunk []byte) []Frame {
 	r.buf = append(r.buf, chunk...)
 	if len(r.buf) > r.maxBytes {

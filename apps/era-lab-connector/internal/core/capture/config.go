@@ -68,9 +68,9 @@ func ApplyDeviceDefaults(l ListenerConfig) ListenerConfig {
 	if l.MaxFrameBytes <= 0 {
 		l.MaxFrameBytes = 262144
 	}
-	if l.ConnIdleSec <= 0 {
-		l.ConnIdleSec = 60
-	}
+	// ConnIdleSec 0 keeps a quiet but alive session (sleep with no samples is
+	// not a fault). A positive value is an optional silence backstop and never
+	// cuts a frame that is still being read. Dead peers are closed by TCP keepalive.
 	if l.IdleMs <= 0 {
 		if (dev == "finecare" && tr == "tcp-server") || l.Framer == "bare-hl7" {
 			l.IdleMs = 1500

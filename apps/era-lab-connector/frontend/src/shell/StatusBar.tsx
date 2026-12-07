@@ -1,6 +1,6 @@
 import type { MsgKey } from '../i18n';
 
-export type DeviceDot = { name: string; ok: 'ok' | 'stale' | 'error'; lastAt?: string };
+export type DeviceDot = { name: string; ok: 'ok' | 'stale' | 'error'; lastAt?: string; detail?: string };
 
 type Props = {
   tr: (k: MsgKey) => string;
@@ -25,6 +25,7 @@ function deviceTooltip(devices: DeviceDot[], tr: (k: MsgKey) => string): string 
   if (!devices.length) return tr('sb.devices' as MsgKey);
   return devices
     .map((d) => {
+      if (d.detail) return `${d.name} · ${d.detail}`;
       const st =
         d.ok === 'ok'
           ? 'OK'

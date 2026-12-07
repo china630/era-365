@@ -19,6 +19,8 @@ func NewMythic(maxBytes int) Stream {
 
 func (m *mythicStream) Name() string { return "mythic-c2" }
 
+func (m *mythicStream) Buffered() int { return len(m.buf) }
+
 func (m *mythicStream) Feed(chunk []byte) []Frame {
 	m.buf = append(m.buf, chunk...)
 	var out []Frame
