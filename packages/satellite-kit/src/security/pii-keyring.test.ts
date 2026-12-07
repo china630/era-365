@@ -15,7 +15,7 @@ import { finBlindLabel, phoneBlindLabel, voenBlindLabel } from "./pii-labels";
 import { planRowReencrypt } from "./pii-reencrypt";
 
 const OLD = "test-pii-encryption-key-32chars!!";
-const NEXT = "test-pii-encryption-key-rotated-32b";
+const NEXT = "test-pii-encryption-key-rotated-32b"; // secrets-scan:allow test fixture PII_ENCRYPTION_KEY
 const OLD_BLIND = "test-pii-blind-index-key-32chars!";
 const NEXT_BLIND = "test-pii-blind-index-key-rotated!!";
 

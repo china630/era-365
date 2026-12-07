@@ -9,8 +9,8 @@ import {
   type AuditChainRecord,
 } from "./audit-epoch";
 
-const OLD = "test-audit-hash-secret-min-32-chars";
-const NEXT = "test-audit-hash-secret-rotated-32ch";
+const OLD = "test-audit-hash-secret-min-32-chars"; // secrets-scan:allow test fixture AUDIT_HASH_SECRET
+const NEXT = "test-audit-hash-secret-rotated-32ch"; // secrets-scan:allow test fixture AUDIT_HASH_SECRET
 
 function payload(entityId: string, createdAt: Date): Omit<AuditHashPayload, "prevHash"> {
   return {

@@ -11,10 +11,10 @@ describe("finance pii keyring wiring", () => {
 
   beforeEach(() => {
     jest.resetModules();
-    process.env.PII_ENCRYPTION_KEY = "test-pii-encryption-key-rotated-32b";
+    process.env.PII_ENCRYPTION_KEY = "test-pii-encryption-key-rotated-32b"; // secrets-scan:allow test fixture PII_ENCRYPTION_KEY
     process.env.PII_ENCRYPTION_KEY_ID = "k2026";
     process.env.PII_ENCRYPTION_KEY_PREVIOUS = "legacy:test-pii-encryption-key-32chars!!"; // secrets-scan:allow test fixture PII_ENCRYPTION_KEY
-    process.env.PII_BLIND_INDEX_KEY = "test-pii-blind-index-key-rotated!!";
+    process.env.PII_BLIND_INDEX_KEY = "test-pii-blind-index-key-rotated!!"; // secrets-scan:allow test fixture PII_BLIND_INDEX_KEY
     process.env.PII_BLIND_INDEX_KEY_ID = "b2";
     process.env.PII_BLIND_INDEX_KEY_PREVIOUS = "legacy:test-pii-blind-index-key-32chars!"; // secrets-scan:allow test fixture PII_BLIND_INDEX_KEY
   });

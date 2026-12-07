@@ -6,8 +6,8 @@ import {
   verifyGuestIdentityToken,
 } from "./guest-identity-token";
 
-const DEDICATED = "guest-identity-test-secret-32chars!!";
-const SSO = "sso-shared-test-secret-32chars!!!!";
+const DEDICATED = "guest-identity-test-secret-32chars!!"; // secrets-scan:allow test fixture ERA_GUEST_IDENTITY_SECRET
+const SSO = "sso-shared-test-secret-32chars!!!!"; // secrets-scan:allow test fixture ERA_SSO_SHARED_SECRET
 
 const envKeys = [
   "ERA_GUEST_IDENTITY_SECRET",

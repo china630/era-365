@@ -13,7 +13,7 @@ describe("reservation webhook secret", () => {
 
   it("accepts FNB_POS_WEBHOOK_SECRET and rejects a mismatch", () => {
     process.env.NODE_ENV = "production";
-    process.env.FNB_POS_WEBHOOK_SECRET = "fnb-webhook-test-secret";
+    process.env.FNB_POS_WEBHOOK_SECRET = "fnb-webhook-test-secret"; // secrets-scan:allow test fixture FNB_POS_WEBHOOK_SECRET
     delete process.env.FB_POS_WEBHOOK_SECRET;
     expect(reservationWebhookAuthorized("fnb-webhook-test-secret")).toBe(true);
     expect(reservationWebhookAuthorized("other")).toBe(false);
@@ -23,7 +23,7 @@ describe("reservation webhook secret", () => {
   it("reads FB_POS_WEBHOOK_SECRET only when the current name is empty", () => {
     process.env.NODE_ENV = "production";
     delete process.env.FNB_POS_WEBHOOK_SECRET;
-    process.env.FB_POS_WEBHOOK_SECRET = "legacy-webhook-test-secret";
+    process.env.FB_POS_WEBHOOK_SECRET = "legacy-webhook-test-secret"; // secrets-scan:allow test fixture FB_POS_WEBHOOK_SECRET
     expect(reservationWebhookAuthorized("legacy-webhook-test-secret")).toBe(true);
     expect(reservationWebhookAuthorized("fnb-webhook-test-secret")).toBe(false);
   });
