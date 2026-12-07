@@ -514,7 +514,7 @@ describe("LIS v1 shared pool auth", () => {
     try {
       await controller.pair({
         orgCode: "100001",
-        pairingCode: "12345678",
+        pairingCode: "90817263",
         machineFingerprint: "fingerprint-value",
         appVersion: "0.4.7",
       });
