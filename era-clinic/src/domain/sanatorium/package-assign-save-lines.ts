@@ -1,9 +1,8 @@
 /**
  * Saxla payload for the package modal.
  * The editor holds one open form. Lines already committed live in `draft`.
- * Opening the next procedure used to replace that form without writing it
- * into `draft`, so one Saxla posted only the committed lines (prod: a single
- * darsonval row while later procedures were still only in the form slot).
+ * Saxla posts that draft plus the form only when it is still open.
+ * While the form is open, another procedure must not replace the slot.
  */
 
 export type PackageSaveIdentity = {
@@ -56,4 +55,51 @@ export function retainUnplacedDraft<
     if (qty > 0) kept.push({ ...line, qty });
   }
   return kept;
+}
+
+export type AssignFormSlot = {
+  formCode: string | null;
+  formBurnPool: string | null;
+  formQty: number;
+  paramsKey: string;
+};
+
+export const EMPTY_ASSIGN_FORM_SLOT: AssignFormSlot = {
+  formCode: null,
+  formBurnPool: null,
+  formQty: 1,
+  paramsKey: "",
+};
+
+/** True while the parameters overlay is showing a procedure. */
+export function assignFormSlotOpen(slot: {
+  formCode: string | null;
+  formBurnPool: string | null;
+}): boolean {
+  return Boolean(slot.formCode || slot.formBurnPool);
+}
+
+/**
+ * openForm / openCatalogLine: a second code is ignored until the open form
+ * is added or cancelled. The current slot is returned unchanged.
+ */
+export function openAssignFormSlot<T extends { formCode: string | null; formBurnPool: string | null }>(
+  current: T,
+  next: T,
+): T {
+  if (assignFormSlotOpen(current)) return current;
+  return next;
+}
+
+/** Form Ləğv et: clear the slot only. Draft lines stay. */
+export function cancelAssignFormSlot<TDraft, TExtra>(state: {
+  form: AssignFormSlot;
+  draft: TDraft;
+  extraDraft: TExtra;
+}): { form: AssignFormSlot; draft: TDraft; extraDraft: TExtra } {
+  return {
+    form: { ...EMPTY_ASSIGN_FORM_SLOT },
+    draft: state.draft,
+    extraDraft: state.extraDraft,
+  };
 }

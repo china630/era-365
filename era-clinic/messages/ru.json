@@ -2923,6 +2923,7 @@
     "extrasDraftTotal": "Сумма дополнительных",
     "packageAssignLoadFailed": "Не удалось загрузить назначение пакета",
     "packageAssignPlaceFailed": "Не удалось поставить сеансы в расписание (ресурсы/персонал). Повторите или проверьте настройку процедур.",
+    "packageAssignFinishFormFirst": "Сначала нажмите «Добавить» или «Отмена»",
     "packageAssignMiss": "{date}: {reason}",
     "packageAssignMissNoStaff": "на эту процедуру нет дежурного или квалифицированного персонала",
     "packageAssignMissNoCabin": "в этот день нет свободной кабины",

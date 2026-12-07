@@ -1,5 +1,7 @@
 import {
+  cancelAssignFormSlot,
   linesForPackageSave,
+  openAssignFormSlot,
   retainUnplacedDraft,
 } from "@/domain/sanatorium/package-assign-save-lines";
 
@@ -50,18 +52,45 @@ describe("package Saxla lines", () => {
     expect(posted).toHaveLength(1);
   });
 
-  it("stashing the open form before the next + sends every selected line in one Saxla", () => {
-    let draft = linesForPackageSave([darsonval], bath, regime);
-    draft = linesForPackageSave(draft, ultra, regime);
-    draft = linesForPackageSave(draft, magnet, regime);
-    const posted = linesForPackageSave(draft, infrared, regime);
-    expect(posted.map((row) => ({ code: row.procedureCode, qty: row.qty }))).toEqual([
-      { code: "SVC-DARSONVAL", qty: 12 },
-      { code: "SVC-BATH-4", qty: 10 },
-      { code: "SVC-ULTRA", qty: 11 },
-      { code: "SVC-MAGNET", qty: 10 },
-      { code: "SVC-IR", qty: 12 },
-    ]);
+  it("openForm and openCatalogLine ignore another code while a form is open", () => {
+    const open = {
+      formCode: "SVC-BATH-4",
+      formBurnPool: "BATH_POOL",
+      formQty: 10,
+      paramsKey: "oturaq",
+    };
+    const other = {
+      formCode: "SVC-ULTRA",
+      formBurnPool: null,
+      formQty: 11,
+      paramsKey: "plain",
+    };
+    const next = openAssignFormSlot(open, other);
+    expect(next).toBe(open);
+    expect(next.formCode).toBe("SVC-BATH-4");
+    expect(next.formQty).toBe(10);
+    expect(next.paramsKey).toBe("oturaq");
+  });
+
+  it("form cancel clears only the open form and keeps two bath lines", () => {
+    const draft = [
+      { procedureCode: "SVC-BATH-4", qty: 4, paramsKey: "oturaq" },
+      { procedureCode: "SVC-BATH-4", qty: 6, paramsKey: "tam" },
+    ];
+    const extraDraft = [{ procedureCode: "SVC-EXTRA", qty: 1 }];
+    const next = cancelAssignFormSlot({
+      form: { formCode: "SVC-IR", formBurnPool: null, formQty: 3, paramsKey: "zone" },
+      draft,
+      extraDraft,
+    });
+    expect(next.form).toEqual({
+      formCode: null,
+      formBurnPool: null,
+      formQty: 1,
+      paramsKey: "",
+    });
+    expect(next.draft).toBe(draft);
+    expect(next.extraDraft).toBe(extraDraft);
   });
 
   it("keeps unplaced lines in the form and drops lines that were saved", () => {
