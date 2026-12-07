@@ -5,6 +5,7 @@ import {
   Prisma,
 } from "@erafinance/database";
 import { PrismaService } from "../prisma/prisma.service";
+import { runWithTenantContextAsync } from "../prisma/tenant-context";
 import { NetworkDocumentPostingService } from "./network-document-posting.service";
 import { NetworkTenantMatchService } from "./network-tenant-match.service";
 import {
@@ -64,6 +65,16 @@ export class NetworkDocumentService {
   }
 
   async emitFromInvoice(issuerOrgId: string, invoiceId: string): Promise<void> {
+    await runWithTenantContextAsync(
+      { organizationId: issuerOrgId, skipTenantFilter: false },
+      () => this.emitFromInvoiceForIssuer(issuerOrgId, invoiceId),
+    );
+  }
+
+  private async emitFromInvoiceForIssuer(
+    issuerOrgId: string,
+    invoiceId: string,
+  ): Promise<void> {
     const invoice = await this.prisma.invoice.findFirst({
       where: { id: invoiceId, organizationId: issuerOrgId },
       include: {
@@ -142,10 +153,14 @@ export class NetworkDocumentService {
       });
       if (doc) {
         try {
-          await this.posting.acceptAndPost(matched.recipientOrgId, doc.id, {
-            debitRole: autoRole,
-            claimsVat: true,
-          });
+          await runWithTenantContextAsync(
+            { organizationId: matched.recipientOrgId, skipTenantFilter: false },
+            () =>
+              this.posting.acceptAndPost(matched.recipientOrgId, doc.id, {
+                debitRole: autoRole,
+                claimsVat: true,
+              }),
+          );
         } catch (e) {
           this.logger.warn(
             `NetworkDocument autoPost failed doc=${doc.id}: ${
