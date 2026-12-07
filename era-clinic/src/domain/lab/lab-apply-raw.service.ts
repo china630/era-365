@@ -21,6 +21,7 @@ export type ApplyRawInput = {
 
 export type ApplyRawResult =
   | { outcome: "created"; labResultId: string }
+  | { outcome: "updated"; labResultId: string }
   | { outcome: "noop"; labResultId: string }
   | { outcome: "conflict"; labResultId: string };
 
@@ -39,29 +40,44 @@ export async function applyRawToItem(
     },
   });
   if (existing) {
-    if (existing.value === input.raw.valueNorm) {
+    const same = existing.value === input.raw.valueNorm;
+    // Device rows never overwrite a different saved value. Manual entry does.
+    if (!same && input.raw.source !== "MANUAL") {
       await tx.labRawResult.update({
         where: { id: input.raw.id },
         data: {
           analyteCode: input.analyteCode,
           valueNorm: input.raw.valueNorm,
-          distState: "DISTRIBUTED",
-          labResultId: existing.id,
-          distributedAt: new Date(),
+          distState: "CONFLICT",
+          conflictLabResultId: existing.id,
         },
       });
-      return { outcome: "noop", labResultId: existing.id };
+      return { outcome: "conflict", labResultId: existing.id };
+    }
+    if (!same) {
+      await tx.labResult.update({
+        where: { id: existing.id },
+        data: {
+          value: input.raw.valueNorm,
+          valueRaw: input.raw.valueRaw,
+          rawResultId: input.raw.id,
+          unit: input.raw.unitRaw,
+          entrySource: "MANUAL",
+          enteredByUserId: input.raw.enteredByUserId,
+        },
+      });
     }
     await tx.labRawResult.update({
       where: { id: input.raw.id },
       data: {
         analyteCode: input.analyteCode,
         valueNorm: input.raw.valueNorm,
-        distState: "CONFLICT",
-        conflictLabResultId: existing.id,
+        distState: "DISTRIBUTED",
+        labResultId: existing.id,
+        distributedAt: new Date(),
       },
     });
-    return { outcome: "conflict", labResultId: existing.id };
+    return { outcome: same ? "noop" : "updated", labResultId: existing.id };
   }
 
   const flag: LabResultFlag = "NORMAL";

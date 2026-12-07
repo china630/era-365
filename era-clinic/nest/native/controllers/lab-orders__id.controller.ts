@@ -1,6 +1,6 @@
-import { Controller, Delete, Get, HttpCode, Req, UseGuards, HttpException } from "@nestjs/common";
+import { Controller, Delete, Get, HttpCode, Req, Res, UseGuards, HttpException } from "@nestjs/common";
 import { ClinicApiGuard, readClinicSession } from "../clinic-api.guard";
-import type { Request } from "express";
+import type { Request, Response } from "express";
 import {
   withClinicStaff,
   clinicBody,
@@ -11,6 +11,7 @@ import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { assertLabOrderDataScope } from "@/lib/auth/clinic-data-scope";
 import { cancelLabOrder } from "@/domain/lab/lab-order-cancel.service";
 import { findLabOrderDetail } from "@/domain/lab/lab-order-write.service";
+import { bypassLabOrderHttpCache } from "@/lib/lab-order-http-cache";
 
 
 const cancelSchema = z.object({
@@ -30,7 +31,9 @@ export class LabOrdersIdController {
   @HttpCode(200)
   async get_0(
     @Req() httpReq: Request,
+    @Res({ passthrough: true }) res: Response,
   ) {
+    bypassLabOrderHttpCache(httpReq, res);
     const session = readClinicSession(httpReq);
     return withClinicStaff(httpReq, session, async () => {
 

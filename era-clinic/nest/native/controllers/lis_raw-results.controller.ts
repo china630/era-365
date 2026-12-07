@@ -6,7 +6,10 @@ import { withClinicStaff, clinicBody } from "../../bridge";
 import { requireClinicPermission } from "@/lib/api-utils";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import {
+  applyManualBoardResults,
   closeRawResult,
+  LabOrderNotFoundError,
+  LabResultNotUpdatedError,
   listRawResults,
   reassignRawResult,
   restoreRawResult,
@@ -55,12 +58,38 @@ export class LisRawResultsController {
       const denied = await requireClinicPermission(session, CLINIC_PERMISSION.API_LAB_ORDERS_WRITE);
       if (denied) return clinicBody(denied);
       const parsed = lisRawResultsRequestSchema.parse(body ?? {});
+      if (parsed.source === "MANUAL" && parsed.labOrderId) {
+        if (!session.sub) {
+          throw new HttpException({ error: "Authenticated user id required" }, 401);
+        }
+        try {
+          return await applyManualBoardResults({
+            organizationId: session.organizationId,
+            labOrderId: parsed.labOrderId,
+            editedByUserId: session.sub,
+            idempotencyKey: parsed.idempotencyKey ?? null,
+            lines: parsed.lines.map((line) => ({
+              code: (line.analyteCode || line.deviceCode).trim(),
+              value: line.valueRaw,
+              unit: line.unitRaw,
+            })),
+          });
+        } catch (err) {
+          if (err instanceof LabOrderNotFoundError) {
+            throw new HttpException({ error: err.message }, 404);
+          }
+          if (err instanceof LabResultNotUpdatedError) {
+            throw new HttpException({ error: err.message, code: err.code }, 409);
+          }
+          throw err;
+        }
+      }
       const lines = mapRawResultsRequestToLines({
         organizationId: session.organizationId,
         body: parsed,
-        enteredByUserId: session.userId,
+        enteredByUserId: session.sub,
       });
-      // storeRawResults enqueues + processDueDistributionJobs (sync distribute).
+      // Instrument rows still enqueue + processDueDistributionJobs (sync distribute).
       return storeRawResults(lines);
     });
   }

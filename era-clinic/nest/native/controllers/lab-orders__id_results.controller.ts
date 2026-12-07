@@ -1,6 +1,6 @@
 import { Controller, HttpCode, Post, Req, Res, UseGuards, HttpException } from "@nestjs/common";
 import { ClinicApiGuard, readClinicSession } from "../clinic-api.guard";
-import type { Request } from "express";
+import type { Request, Response } from "express";
 import {
   withClinicStaff,
   clinicBody,
@@ -20,10 +20,13 @@ import { labResultsDenied, labResultsPreservePublication } from "@/lib/lab-order
 import { lisResultLineSchema } from "@era/contracts";
 import {
   correctLabOrderResultsViaBuffer,
+  LabOrderNotFoundError,
+  LabResultNotUpdatedError,
   storeRawResults,
   type StoreRawResultLineInput,
 } from "@/domain/lab/lab-raw-results.service";
 import { distributeForPatient } from "@/domain/lab/lab-distributor.service";
+import { bypassLabOrderHttpCache } from "@/lib/lab-order-http-cache";
 
 const extraLineSchema = lisResultLineSchema;
 
@@ -79,7 +82,9 @@ export class LabOrdersIdResultsController {
   @HttpCode(200)
   async post_0(
     @Req() httpReq: Request,
+    @Res({ passthrough: true }) res: Response,
   ) {
+    bypassLabOrderHttpCache(httpReq, res);
     const session = readClinicSession(httpReq);
     return withClinicStaff(httpReq, session, async () => {
       if (!session) throw new HttpException({ error: "Unauthorized" }, 401);
@@ -128,34 +133,34 @@ export class LabOrdersIdResultsController {
     let written: Awaited<ReturnType<typeof writeLabResultsForOrder>> | null = null;
 
     if (preservePublication) {
-      const amended = await correctLabOrderResultsViaBuffer({
-        organizationId: session.organizationId,
-        orderId: id,
-        patientRefId: order.patientRefId,
-        editedByUserId: session.sub,
-        lines: body.lines.map((line) => ({
-          code: line.code,
-          value: line.value,
-          unit: line.unit,
-          editReason: body.editReason,
-        })),
-        lisDeviceId: body.deviceMeta?.deviceId ?? null,
-        deviceName: body.deviceMeta?.deviceName ?? body.source?.deviceName ?? null,
-        idempotencyKey: body.idempotencyKey,
-      });
-      bufferIds = amended.amendments.map((a) => a.id);
-      bufferAccepted = amended.amendments.length - amended.duplicates;
-      const refreshed = await findLabOrderById(id);
-      if (!refreshed) throw new HttpException({ error: "Lab order not found" }, 404);
-      written = {
-        order: refreshed,
-        enrichedLines: body.lines,
-        hasCritical: body.lines.some((l) => l.flag === "CRITICAL"),
-        savedCodes: body.lines
-          .filter((_, i) => !amended.amendments[i]?.duplicate)
-          .map((line) => line.code),
-        skippedCodes: [],
-      };
+      try {
+        const corrected = await correctLabOrderResultsViaBuffer({
+          organizationId: session.organizationId,
+          orderId: id,
+          patientRefId: order.patientRefId,
+          editedByUserId: session.sub,
+          lines: body.lines.map((line) => ({
+            code: line.code,
+            value: line.value,
+            unit: line.unit,
+            editReason: body.editReason,
+          })),
+          lisDeviceId: body.deviceMeta?.deviceId ?? null,
+          deviceName: body.deviceMeta?.deviceName ?? body.source?.deviceName ?? null,
+          idempotencyKey: body.idempotencyKey,
+        });
+        written = corrected.written;
+        bufferIds = corrected.rawIds;
+        bufferAccepted = corrected.rawIds.length;
+      } catch (err) {
+        if (err instanceof LabOrderNotFoundError) {
+          throw new HttpException({ error: err.message }, 404);
+        }
+        if (err instanceof LabResultNotUpdatedError) {
+          throw new HttpException({ error: err.message, code: err.code }, 409);
+        }
+        throw err;
+      }
     } else {
       written = await writeLabResultsForOrder(
         id,
@@ -180,6 +185,7 @@ export class LabOrdersIdResultsController {
       );
       if (!written) throw new HttpException({ error: "Lab order not found" }, 404);
     }
+    if (!written) throw new HttpException({ error: "Lab order not found" }, 404);
     const bufferLines: StoreRawResultLineInput[] = [];
     // LIS staff channel still mirrors primary lines into the raw buffer for unmatched/rematch.
     if (isLis) {
@@ -241,7 +247,8 @@ export class LabOrdersIdResultsController {
         skippedCodes: written.skippedCodes,
         bufferAccepted,
         preservePublication,
-        viaBufferCorrection: preservePublication,
+        directLabResultWrite: preservePublication,
+        viaBufferCorrection: false,
       },
     );
 
