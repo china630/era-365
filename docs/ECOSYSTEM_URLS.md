@@ -258,6 +258,7 @@ Inside a container that has `nest/main.ts`, the public port stays **3201–3211*
 | Issuer / audience | `ERA_JWT_ISSUER`, `ERA_JWT_AUDIENCE_FINANCE` | Defaults `era-orchestrator` / `era-finance-core` |
 | PII at-rest | `PII_ENCRYPTION_KEY`, `PII_BLIND_INDEX_KEY` | Required; independent of auth rotation |
 | Audit chain | `AUDIT_HASH_SECRET` | Required in production |
+| Billing webhook HMAC | `PAYMENT_WEBHOOK_SECRET` | Passed to `orchestrator` and `finance-core` only. Production refuses to verify Pasha (and the same provider) webhooks when it is unset; non-production may fall back to `ERA_JWT_SECRET` inside the process. |
 
 See [ADR control-plane-jwt-keys](./adr/control-plane-jwt-keys.md).
 
