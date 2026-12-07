@@ -2923,6 +2923,7 @@
     "extrasDraftTotal": "Əlavələrin cəmi",
     "packageAssignLoadFailed": "Paket təyini yüklənmədi",
     "packageAssignPlaceFailed": "Seansları cədvələ yerləşdirmək mümkün olmadı (resurs/personal). Yenidən cəhd edin və ya prosedur quraşdırmasını yoxlayın.",
+    "packageAssignFinishFormFirst": "Əvvəlcə «Əlavə et» və ya «Ləğv et» düyməsini basın",
     "packageAssignMiss": "{date}: {reason}",
     "packageAssignMissNoStaff": "bu prosedur üçün növbədə və ya ixtisaslı personal yoxdur",
     "packageAssignMissNoCabin": "həmin gün boş kabinə yoxdur",

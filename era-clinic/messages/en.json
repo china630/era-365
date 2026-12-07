@@ -2978,6 +2978,7 @@
     "extrasDraftTotal": "Additional total",
     "packageAssignLoadFailed": "Failed to load package assign",
     "packageAssignPlaceFailed": "Could not place sessions on the schedule (resources/staff). Try again or check procedure setup.",
+    "packageAssignFinishFormFirst": "Press Add or Cancel on the open procedure first",
     "packageAssignMiss": "{date}: {reason}",
     "packageAssignMissNoStaff": "no posted or skilled staff for this procedure",
     "packageAssignMissNoCabin": "no free cabin that day",
