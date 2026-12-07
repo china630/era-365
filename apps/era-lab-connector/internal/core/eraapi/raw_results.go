@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"net/url"
 )
 
 type RawResultsResponse struct {
@@ -40,6 +41,18 @@ func (c *StaffClient) PostRawResults(ctx context.Context, body map[string]any) (
 	}
 	var out RawResultsResponse
 	return &out, decodeJSON(resp, &out)
+}
+
+func (c *StaffClient) MoveRawResult(ctx context.Context, id string, body map[string]any) (json.RawMessage, error) {
+	var raw json.RawMessage
+	err := doJSON(ctx, c.HTTP, http.MethodPost, c.BaseURL+"/api/lis/raw-results/"+url.PathEscape(id)+"/move", c.authHeaders(), body, &raw)
+	return raw, err
+}
+
+func (c *StaffClient) UnmatchRawResult(ctx context.Context, id string, body map[string]any) (json.RawMessage, error) {
+	var raw json.RawMessage
+	err := doJSON(ctx, c.HTTP, http.MethodPost, c.BaseURL+"/api/lis/raw-results/"+url.PathEscape(id)+"/unmatch", c.authHeaders(), body, &raw)
+	return raw, err
 }
 
 func (c *MachineClient) PostRawResults(ctx context.Context, payload any) (json.RawMessage, error) {

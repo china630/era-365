@@ -18,6 +18,7 @@ import {
   type BoardPanel,
 } from '../lib/boardPanels';
 import { localizeCode } from '../lib/localizeCode';
+import { ChangeIdDialog } from './ChangeIdDialog';
 
 type BoardDetail = {
   patient?: { refCode?: string; fullName?: string };
@@ -141,6 +142,8 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
   const [correctReason, setCorrectReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [moveRawId, setMoveRawId] = useState<string | null>(null);
+  const [moveMsg, setMoveMsg] = useState('');
 
   const sendOne = async (panel: BoardPanel, allowPartial: boolean) => {
     const ids = collectSendableRawIds(panel);
@@ -297,7 +300,10 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
                   const correction = hasConflict(a);
                   return (
                     <tr key={a.code} className="board-panel-row">
-                      <td>{analyteLabel(a, lang)}</td>
+                      <td>
+                        {analyteLabel(a, lang)}
+                        {a.source === 'MANUAL' ? <span className="badge"> {tr('manual.marker')}</span> : null}
+                      </td>
                       <td className="board-panel-row__value" title={cell.hint || cell.warn || cell.text}>
                         {cell.text}
                         {cell.warn ? (
@@ -312,6 +318,32 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
                           <Button type="button" size="sm" onClick={() => setCorrectTarget({ analyte: a, panel })}>
                             {tr('board.sendCorrection' as MsgKey)}
                           </Button>
+                        ) : null}
+                        {a.rawResultId ? (
+                          <>
+                            <Button type="button" size="sm" onClick={() => setMoveRawId(a.rawResultId || null)}>
+                              {tr('act.changeId')}
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              onClick={() => {
+                                const reason = window.prompt(tr('incoming.reason')) || '';
+                                const pin = window.prompt(tr('relink.pin')) || '';
+                                if (reason.trim().length < 3 || !a.rawResultId) return;
+                                void ConnectorService.MoveResultToUnmatchedJSON(a.rawResultId, reason.trim(), pin).then((res) => {
+                                  if (!res?.ok) {
+                                    setErr(res?.message || res?.code || tr('toast.error'));
+                                    return;
+                                  }
+                                  setMoveMsg(tr('board.moveUnmatchedDone'));
+                                  onSent();
+                                });
+                              }}
+                            >
+                              {tr('closeReason.wrongSample')}
+                            </Button>
+                          </>
                         ) : null}
                       </td>
                     </tr>
@@ -402,6 +434,28 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
         </DialogFrame>
       ) : null}
 
+      {moveMsg ? <p className="toast ok">{moveMsg}</p> : null}
+      <ChangeIdDialog
+        tr={tr}
+        open={!!moveRawId}
+        title={tr('act.changeId')}
+        onClose={() => setMoveRawId(null)}
+        onConfirm={async (input) => {
+          if (!moveRawId) return { ok: false };
+          const res = await ConnectorService.MoveSentResultJSON(
+            moveRawId,
+            input.newId,
+            input.labOrderId,
+            input.reason,
+            input.pin,
+          );
+          if (res?.ok) {
+            setMoveMsg(tr('incoming.relinked'));
+            onSent();
+          }
+          return res;
+        }}
+      />
       {correctTarget ? (
         <DialogFrame
           tr={tr}

@@ -27,7 +27,7 @@ export type PanelStatusCounts = {
   sent: number;
 };
 
-const DEAD_VALUE_STATES = new Set(["IGNORED", "CLOSED", "UNMATCHED"]);
+const DEAD_VALUE_STATES = new Set(["IGNORED", "CLOSED", "UNMATCHED", "RECALLED"]);
 
 export function rawCountsAsPanelValue(distState: string): boolean {
   return !DEAD_VALUE_STATES.has(distState);

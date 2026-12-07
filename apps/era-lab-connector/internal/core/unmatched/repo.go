@@ -62,6 +62,22 @@ func nullStr(s string) any {
 	return s
 }
 
+// Find returns the row whose id, packet id, or outbox id equals ref.
+func (r *Repo) Find(ctx context.Context, ref string) (Item, error) {
+	if r == nil || r.db == nil {
+		return Item{}, errors.New("no db")
+	}
+	var id string
+	err := r.db.QueryRowContext(ctx, `
+		SELECT id FROM unmatched_items
+		WHERE id=? OR packet_id=? OR outbox_id=?
+		LIMIT 1`, ref, ref, ref).Scan(&id)
+	if err != nil {
+		return Item{}, err
+	}
+	return r.Get(ctx, id)
+}
+
 func (r *Repo) Get(ctx context.Context, id string) (Item, error) {
 	var it Item
 	var received, lastAction string

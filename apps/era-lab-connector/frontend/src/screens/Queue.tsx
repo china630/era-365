@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import type { MsgKey } from '../i18n';
 import { ConnectorService } from '../api';
 import { parseBinding } from '../lib/parseBinding';
 import { localizeCode } from '../lib/localizeCode';
 import { Button } from '../ui/Button';
+import { ChangeIdDialog } from './ChangeIdDialog';
 
 type Props = {
   tr: (k: MsgKey) => string;
@@ -15,6 +17,7 @@ type Props = {
 };
 
 export function QueueScreen({ tr, items, setItems, deletePin, setDeletePin, onRefresh, setMsg }: Props) {
+  const [relinkId, setRelinkId] = useState<string | null>(null);
   return (
     <div className="flat-panel queue-panel">
       <div className="row">
@@ -65,6 +68,11 @@ export function QueueScreen({ tr, items, setItems, deletePin, setDeletePin, onRe
                   >
                     {tr('act.retry')}
                   </Button>
+                  {q.status !== 'DELIVERED' && q.status !== 'DELIVERED_PARTIAL' ? (
+                    <Button type="button" onClick={() => setRelinkId(String(q.id))}>
+                      {tr('act.changeId')}
+                    </Button>
+                  ) : null}
                   {q.status === 'FAILED_PERMANENT' ? (
                     <Button
                       type="button"
@@ -94,6 +102,26 @@ export function QueueScreen({ tr, items, setItems, deletePin, setDeletePin, onRe
           onChange={(e) => setDeletePin(e.target.value.replace(/\D/g, '').slice(0, 8))}
         />
       </label>
+      <ChangeIdDialog
+        tr={tr}
+        open={!!relinkId}
+        title={tr('incoming.changeIdTitle')}
+        oldId={String(items.find((q) => q.id === relinkId)?.labOrderId || '')}
+        onClose={() => setRelinkId(null)}
+        onConfirm={async (input) => {
+          if (!relinkId) return { ok: false };
+          const res = await ConnectorService.RelinkOutboxJSON(
+            relinkId,
+            input.newId,
+            input.labOrderId,
+            input.reason,
+            input.pin,
+          );
+          setMsg(res?.ok ? tr('incoming.relinked') : (res?.message || res?.code || tr('toast.error')));
+          if (res?.ok) onRefresh();
+          return res;
+        }}
+      />
     </div>
   );
 }

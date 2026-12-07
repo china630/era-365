@@ -32,6 +32,7 @@ export interface FieldError {
 export interface IDRule {
     "digits": number;
     "acceptPrefix": boolean;
+    "minSignificant": number;
 }
 
 export interface Paths {

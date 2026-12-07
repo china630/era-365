@@ -6,6 +6,7 @@ export const BOARD_PANEL_STATUS_CAP = 'board.panelStatus';
 
 export type BoardAnalyteRow = {
   code?: string;
+  source?: string | null;
   labelAz?: string;
   labelRu?: string;
   labelEn?: string;

@@ -34,6 +34,9 @@ type ERASettings struct {
 type IDRule struct {
 	Digits       int  `yaml:"digits" json:"digits"`
 	AcceptPrefix bool `yaml:"acceptPrefix" json:"acceptPrefix"`
+	// MinSignificant is the shortest real patient id after dropping leading zeros.
+	// Default 3, so Finecare OBR-3 values "1" and "12" are not P-codes.
+	MinSignificant int `yaml:"minSignificant" json:"minSignificant"`
 }
 
 type Paths struct {
@@ -83,7 +86,7 @@ func DefaultSettings() Settings {
 			ExactMatchOnly:  true,
 			ControlPlaneURL: "https://api.era-365.online",
 		},
-		IDRule:                 IDRule{Digits: 6, AcceptPrefix: true},
+		IDRule:                 IDRule{Digits: 6, AcceptPrefix: true, MinSignificant: 3},
 		ListPageSize:           25,
 		DeviceOfflineNotifyMin: 10,
 	}
@@ -123,6 +126,12 @@ func normalizeSettings(s *Settings) {
 	if s.IDRule.Digits == 0 {
 		s.IDRule.Digits = 6
 		s.IDRule.AcceptPrefix = true
+	}
+	if s.IDRule.MinSignificant <= 0 {
+		s.IDRule.MinSignificant = 3
+	}
+	if s.IDRule.MinSignificant > s.IDRule.Digits {
+		s.IDRule.MinSignificant = s.IDRule.Digits
 	}
 	if s.DeviceOfflineNotifyMin <= 0 {
 		s.DeviceOfflineNotifyMin = 10
@@ -250,6 +259,9 @@ func Validate(s Settings, cfg capture.Config) []FieldError {
 	if s.IDRule.Digits < 4 || s.IDRule.Digits > 12 {
 		errs = append(errs, FieldError{Path: "idRule.digits", Code: "digits_range"})
 	}
+	if s.IDRule.MinSignificant < 1 || s.IDRule.MinSignificant > s.IDRule.Digits {
+		errs = append(errs, FieldError{Path: "idRule.minSignificant", Code: "digits_range"})
+	}
 	if s.ListPageSize != 25 && s.ListPageSize != 50 && s.ListPageSize != 100 {
 		errs = append(errs, FieldError{Path: "listPageSize", Code: "page_size"})
 	}
@@ -332,8 +344,8 @@ func Validate(s Settings, cfg capture.Config) []FieldError {
 		if ack == "mythic" && l.Framer != "" && l.Framer != "mythic-c2" && l.Framer != "autodetect" {
 			errs = append(errs, FieldError{Path: base + ".ack", Code: "ack_framer_mismatch"})
 		}
-		switch l.AckFraming {
-		case "", "mllp", "none":
+		switch strings.ToLower(strings.TrimSpace(l.AckFraming)) {
+		case "", "mllp", "none", "bare", "mirror", "auto":
 		default:
 			errs = append(errs, FieldError{Path: base + ".ackFraming", Code: "invalid_ack_framing"})
 		}

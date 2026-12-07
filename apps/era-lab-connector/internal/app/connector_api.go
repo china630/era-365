@@ -346,6 +346,7 @@ func (s *ConnectorService) SaveSettings(settings appconfig.Settings, cfg capture
 	s.settings = settings
 	s.captureCfg = cfg
 	s.lang = settings.Language
+	patientid.SetMinSignificant(settings.IDRule.MinSignificant)
 	if s.auto != nil {
 		_ = s.auto.Set(settings.Autostart)
 	}
@@ -401,7 +402,12 @@ func (s *ConnectorService) NormalizeIDTrial(raw string) map[string]string {
 	if rule.Digits == 0 {
 		rule = appconfig.DefaultSettings().IDRule
 	}
-	canon, st := patientid.NormalizeWith(patientid.Rule{Digits: rule.Digits, AcceptPrefix: rule.AcceptPrefix}, raw)
+	canon, st := patientid.NormalizeWith(patientid.Rule{
+		Digits: rule.Digits, AcceptPrefix: rule.AcceptPrefix, MinSignificant: rule.MinSignificant,
+	}, raw)
+	if st == patientid.Absent && patientid.TooShort(raw) {
+		return map[string]string{"canon": "", "status": string(patientid.Absent), "display": "", "reason": "suspicious_short_id"}
+	}
 	return map[string]string{"canon": canon, "status": string(st), "display": patientid.DisplayP(canon)}
 }
 

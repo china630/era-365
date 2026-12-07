@@ -28,6 +28,28 @@ func TestResultIdentityDedupe(t *testing.T) {
 	}
 }
 
+func TestFinecareResendUsesCartridgeNotSlot(t *testing.T) {
+	a := []byte("MSH|^~\\&|QIAnalyzer|FS114||^^|20261207104658||ORU^R01|1041|P|2.4\rOBR|1|F20918308|1||||20261207104658\rOBX|1|NM|PSA|PSA|1.9||||||F|||20261207104658\r")
+	resend := []byte("MSH|^~\\&|QIAnalyzer|FS114||^^|20261207104658||ORU^R01|9999|P|2.4\rOBR|1|F20918308|1||||20261207104658\rOBX|1|NM|PSA|PSA|1.9||||||F|||20261207104658\r")
+	otherSlot := []byte("MSH|^~\\&|QIAnalyzer|FS114||^^|20261207104658||ORU^R01|1001|P|2.4\rOBR|1|F20000001|1||||20261207104658\rOBX|1|NM|PSA|PSA|1.9||||||F|||20261207104658\r")
+	keys := ResultIdentityKeys("finecare", a)
+	joined := joinDupKeys(keys)
+	if !strings.Contains(joined, "msh10|1041") || !strings.Contains(joined, "obs|F20918308|PSA|20261207104658") {
+		t.Fatalf("keys %v", keys)
+	}
+	if strings.Contains(joined, "obs|1|") {
+		t.Fatalf("slot must not be the sample key: %v", keys)
+	}
+	d := newDupIndex(nil)
+	d.Remember(keys, "cap1", time.Now().UTC())
+	if seen, of := d.Seen(ResultIdentityKeys("finecare", resend)); !seen || of != "cap1" {
+		t.Fatalf("resend seen=%v of=%s", seen, of)
+	}
+	if seen, _ := d.Seen(ResultIdentityKeys("finecare", otherSlot)); seen {
+		t.Fatal("different cartridge")
+	}
+}
+
 func TestLinkWatchThreshold(t *testing.T) {
 	var w LinkWatch
 	now := time.Date(2026, 12, 7, 10, 0, 0, 0, time.UTC)

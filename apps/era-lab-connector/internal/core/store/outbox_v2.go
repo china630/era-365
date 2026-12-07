@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"strings"
 	"time"
 )
 
@@ -198,6 +199,19 @@ ORDER BY created_at LIMIT ?`, now, limit)
 	return scanOutbox(rows)
 }
 
+// SettleHeldOutbox takes a held row off Uyğunsuzlar after the operator assigns an ID.
+// The new send is a separate outbox row. Status DELIVERED is not listed as held.
+func (d *DB) SettleHeldOutbox(ctx context.Context, id string) error {
+	if d == nil || strings.TrimSpace(id) == "" {
+		return nil
+	}
+	_, err := d.sql.ExecContext(ctx, `
+UPDATE outbox
+SET status='DELIVERED', channel='staff', server_held_reason='', last_error=''
+WHERE id=? AND (status='HELD' OR channel='held')`, id)
+	return err
+}
+
 func (d *DB) MarkOutboxDone(ctx context.Context, id string) error {
 	_, err := d.sql.ExecContext(ctx, `DELETE FROM outbox WHERE id=? AND channel='defer_match'`, id)
 	return err
@@ -279,6 +293,30 @@ func (d *DB) DeleteOutboxPermanent(ctx context.Context, id string) error {
 
 func (d *DB) DecryptOutboxPayload(cipher []byte) ([]byte, error) {
 	return d.cipher.Decrypt(cipher)
+}
+
+// ReplaceOutboxPayload rewrites an unsent row. Delivered rows are left untouched.
+func (d *DB) ReplaceOutboxPayload(ctx context.Context, id string, payload any, labOrderID, patientID string) (bool, error) {
+	b, err := json.Marshal(payload)
+	if err != nil {
+		return false, err
+	}
+	blob, err := d.cipher.Encrypt(b)
+	if err != nil {
+		return false, err
+	}
+	res, err := d.sql.ExecContext(ctx, `
+UPDATE outbox
+SET payload_cipher=?,
+    lab_order_id=CASE WHEN ?<>'' THEN ? ELSE lab_order_id END,
+    patient_id=CASE WHEN ?<>'' THEN ? ELSE patient_id END
+WHERE id=? AND status NOT IN ('DELIVERED','DELIVERED_PARTIAL')`,
+		blob, labOrderID, labOrderID, patientID, patientID, id)
+	if err != nil {
+		return false, err
+	}
+	n, _ := res.RowsAffected()
+	return n > 0, nil
 }
 
 type AuditRow struct {

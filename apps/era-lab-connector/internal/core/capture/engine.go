@@ -354,6 +354,7 @@ func (e *Engine) onFrame(l ListenerConfig, remote, remotePort, connID string, re
 	meta.AckBytes = len(ackBytes)
 	_ = e.packets.SaveAck(id, ackBytes)
 	_ = e.packets.UpdateMeta(meta)
+	e.logger.Debug("ack bytes", "listener", l.Name, "remote", remote, "framing", ackFraming, "inboundWrapped", fr.Wrapped, "hex", hex.EncodeToString(ackBytes))
 	e.logger.Info("ack sent", "listener", l.Name, "remote", remote, "kind", ackKind, "framing", ackFraming, "bytes", len(ackBytes))
 }
 
@@ -383,10 +384,7 @@ func (e *Engine) buildAck(l ListenerConfig, fr framer.Frame, payload []byte) (ac
 		if err != nil {
 			return nil, "none", ""
 		}
-		framing = l.AckFraming
-		if framing == "" {
-			framing = "mllp"
-		}
+		framing = ResolveAckFraming(l.AckFraming, fr.Wrapped)
 		return e.ack.FrameACK(body, framing), "hl7-aa", framing
 	default:
 		return nil, "none", ""

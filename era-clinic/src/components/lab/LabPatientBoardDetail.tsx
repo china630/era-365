@@ -292,7 +292,15 @@ export function LabPatientBoardDetail({ refCode, onOpenWorkflow, onChanged }: Pr
                           )}
                         </td>
                         <td className={DATA_TABLE_TD_CLASS}>{a.unitDisplay || a.unit || "—"}</td>
-                        <td className={DATA_TABLE_TD_CLASS}>{a.source || "—"}</td>
+                        <td className={DATA_TABLE_TD_CLASS}>
+                          {a.source === "MANUAL"
+                            ? t("sourceManual")
+                            : a.source === "INSTRUMENT"
+                              ? t("sourceInstrument")
+                              : a.source === "RECALLED" || a.distState === "RECALLED"
+                                ? t("sourceRecalled")
+                                : a.source || "—"}
+                        </td>
                         <td className={DATA_TABLE_TD_CLASS}>{a.distState || "—"}</td>
                       </tr>
                     );

@@ -91,4 +91,36 @@ describe('mergeRows packetId dedupe', () => {
     const rows = mergeRows([], packets, 'tests');
     expect(rows[0]?.status).toBe('buffer');
   });
+
+  it('hides a duplicate resend so Incoming keeps one row', () => {
+    const packets: PacketMeta[] = [
+      {
+        id: 'first',
+        listener: 'finecare-tcp',
+        device: 'finecare',
+        transport: 'tcp',
+        remoteIp: '127.0.0.1',
+        size: 10,
+        protocol: 'hl7',
+        receivedAt: '2026-12-07T06:42:00.000Z',
+        notes: {},
+        complete: true,
+      },
+      {
+        id: 'resend',
+        listener: 'finecare-tcp',
+        device: 'finecare',
+        transport: 'tcp',
+        remoteIp: '127.0.0.1',
+        size: 10,
+        protocol: 'hl7',
+        receivedAt: '2026-12-07T06:47:00.000Z',
+        notes: {},
+        complete: true,
+        dup: true,
+      },
+    ];
+    const rows = mergeRows([], packets, 'tests');
+    expect(rows.map((r) => r.packetId)).toEqual(['first']);
+  });
 });

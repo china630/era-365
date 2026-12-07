@@ -55,7 +55,7 @@ func TestOldYAMLEmptyAckGetsDeviceDefaults(t *testing.T) {
 	for _, l := range cfg.Listeners {
 		switch l.Name {
 		case "finecare-tcp":
-			if l.Ack != "hl7" || l.AckFraming != "none" || l.Encoding != "utf-8" {
+			if l.Ack != "hl7" || l.AckFraming != "mirror" || l.Encoding != "utf-8" {
 				t.Fatalf("finecare defaults: %+v", l)
 			}
 		case "mythic-18-tcp":
@@ -63,6 +63,34 @@ func TestOldYAMLEmptyAckGetsDeviceDefaults(t *testing.T) {
 				t.Fatalf("mythic defaults: %+v", l)
 			}
 		}
+	}
+}
+
+func TestFinecareAckFramingOverride(t *testing.T) {
+	base := capture.ListenerConfig{Device: "finecare", Transport: "tcp-server", Ack: "hl7"}
+	legacy := capture.ApplyDeviceDefaults(base)
+	legacy.AckFraming = "none"
+	legacy = capture.ApplyDeviceDefaults(legacy)
+	if legacy.AckFraming != "mirror" {
+		t.Fatalf("legacy none: %+v", legacy.AckFraming)
+	}
+	bare := base
+	bare.AckFraming = "bare"
+	bare = capture.ApplyDeviceDefaults(bare)
+	if bare.AckFraming != "bare" {
+		t.Fatalf("bare override: %s", bare.AckFraming)
+	}
+	forced := base
+	forced.AckFraming = "mllp"
+	forced = capture.ApplyDeviceDefaults(forced)
+	if forced.AckFraming != "mllp" {
+		t.Fatalf("mllp override: %s", forced.AckFraming)
+	}
+	if capture.ResolveAckFraming("mirror", true) != "mllp" || capture.ResolveAckFraming("mirror", false) != "none" {
+		t.Fatal("mirror")
+	}
+	if capture.ResolveAckFraming("bare", true) != "none" || capture.ResolveAckFraming("mllp", false) != "mllp" {
+		t.Fatal("explicit")
 	}
 }
 
