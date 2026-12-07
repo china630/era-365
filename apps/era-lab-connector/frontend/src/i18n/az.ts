@@ -725,6 +725,12 @@ const dict = {
   "code.PARTIAL_REQUIRES_CONFIRM": "Panel tam deyil. Göndərməni təsdiqləyin.",
   "code.RESULT_CONFLICT": "Mövcud nəticə ilə ziddiyyət var. Düzəliş göndərin.",
   "listeners.localHint": "Dinləyicilər bu kompüterdəki lokal vəziyyəti göstərir. Konfiqurasiya ERA serverindən gəlir və burada yalnız göstərilir.",
+  "listeners.restart": "Dinləyicini yenidən başlat",
+  "listeners.restartDone": "Dinləyici yenidən başladıldı",
+  "device.link.connectedSince": "Qoşulub · {time}",
+  "device.link.disconnectedSince": "Ayrılıb · {time}",
+  "device.notifyAfter": "Ayrılma bildirişi (dəq)",
+  "device.notifyHint": "Sakit rejim xəta deyil. Cihaz ayrılıbsa, bildiriş bu müddətdən sonra gəlir.",
   "tech.pinTitle": "PIN-kod",
   "tech.pinFirst": "Texnik rejimi üçün PIN təyin edin",
   "tech.modeOn": "Texnik rejim"

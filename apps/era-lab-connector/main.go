@@ -21,6 +21,7 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
+	"github.com/wailsapp/wails/v3/pkg/services/notifications"
 	"gopkg.in/yaml.v3"
 )
 
@@ -152,10 +153,11 @@ func main() {
 		}
 	})
 
+	notifier := notifications.New()
 	appOpts := application.Options{
 		Name:        "ERA Lab Connector",
 		Description: "ERA Clinic laboratory connector",
-		Services:    []application.Service{application.NewService(svc)},
+		Services:    []application.Service{application.NewService(svc), application.NewService(notifier)},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
 		},
@@ -177,7 +179,7 @@ func main() {
 	wailsApp = application.New(appOpts)
 
 	if tray := wailsApp.SystemTray.New(); tray != nil {
-		tray.SetTooltip("ERA Lab Connector 0.4.8")
+		tray.SetTooltip("ERA Lab Connector " + svc.Version())
 		tray.OnClick(func() {
 			slog.Info("tray", "action", "icon-click")
 			openWindow()
@@ -197,8 +199,7 @@ func main() {
 			})
 			st := menu.AddSubmenu(trayLabel(lang, "devices"))
 			for _, d := range svc.ListDevices() {
-				label := fmt.Sprintf("● %s — %s (%s)", d.Name, d.Status, d.Addr)
-				st.Add(label).SetEnabled(false)
+				st.Add(deviceTrayLine(lang, d)).SetEnabled(false)
 			}
 			pauseLabel := trayLabel(lang, "pause")
 			if svc.IsPaused() {
@@ -267,6 +268,22 @@ func main() {
 				rebuildTray()
 			}
 		}()
+		go func() {
+			t := time.NewTicker(10 * time.Second)
+			defer t.Stop()
+			for range t.C {
+				for _, n := range svc.PollDeviceAlerts(time.Now()) {
+					title, body := deviceNoticeText(svc.GetLanguage(), n)
+					if err := notifier.SendNotification(notifications.NotificationOptions{
+						ID:    fmt.Sprintf("%s-%s-%d", n.Name, n.Kind, n.At.UnixNano()),
+						Title: title,
+						Body:  body,
+					}); err != nil {
+						slog.Warn("device notice", "err", err, "device", n.Name, "kind", n.Kind)
+					}
+				}
+			}
+		}()
 	}
 
 	if !*minimized {
@@ -309,6 +326,76 @@ func trayLabel(lang, key string) string {
 		return v
 	}
 	return key
+}
+
+func bakuLoc() *time.Location {
+	loc, err := time.LoadLocation("Asia/Baku")
+	if err != nil {
+		return time.FixedZone("Asia/Baku", 4*3600)
+	}
+	return loc
+}
+
+func hhmm(iso string) string {
+	t, err := time.Parse(time.RFC3339Nano, iso)
+	if err != nil {
+		return ""
+	}
+	return t.In(bakuLoc()).Format("15:04")
+}
+
+func deviceTrayLine(lang string, d capture.DeviceStatus) string {
+	if d.Status == "connected" {
+		if hm := hhmm(d.ConnectedAt); hm != "" {
+			return fmt.Sprintf("%s — %s %s", d.Name, trayLinkWord(lang, true), hm)
+		}
+		return fmt.Sprintf("%s — %s", d.Name, trayLinkWord(lang, true))
+	}
+	if hm := hhmm(d.DisconnectedAt); hm != "" {
+		return fmt.Sprintf("%s — %s %s", d.Name, trayLinkWord(lang, false), hm)
+	}
+	return fmt.Sprintf("%s — %s (%s)", d.Name, d.Status, d.Addr)
+}
+
+func trayLinkWord(lang string, up bool) string {
+	switch lang {
+	case "ru":
+		if up {
+			return "подключён с"
+		}
+		return "отключён с"
+	case "en":
+		if up {
+			return "connected since"
+		}
+		return "disconnected since"
+	default:
+		if up {
+			return "qoşulub"
+		}
+		return "ayrılıb"
+	}
+}
+
+func deviceNoticeText(lang string, n capture.LinkNotice) (title, body string) {
+	hm := n.At.In(bakuLoc()).Format("15:04")
+	switch lang {
+	case "ru":
+		if n.Kind == "online" {
+			return "Прибор снова на связи", n.Name + " · " + hm
+		}
+		return "Прибор отключён", n.Name + " с " + hm
+	case "en":
+		if n.Kind == "online" {
+			return "Analyzer connected", n.Name + " · " + hm
+		}
+		return "Analyzer disconnected", n.Name + " since " + hm
+	default:
+		if n.Kind == "online" {
+			return "Cihaz qoşuldu", n.Name + " · " + hm
+		}
+		return "Cihaz ayrılıb", n.Name + " · " + hm
+	}
 }
 
 func trayPausedTip(lang string) string {

@@ -554,6 +554,10 @@ export function ResolveQuitConfirm(confirmed: boolean): $CancellablePromise<void
 /**
  * RestartApp launches a new process with the same args then quits (after listeners stop).
  */
+export function RestartListeners(): $CancellablePromise<string[] | null> {
+    return $Call.ByID(3789890927);
+}
+
 export function RestartApp(): $CancellablePromise<void> {
     return $Call.ByID(1950003417);
 }

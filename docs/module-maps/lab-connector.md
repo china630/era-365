@@ -4,6 +4,10 @@
 
 Portable Windows agent: `apps/era-lab-connector` (Go + Wails v3 + React/Vite). Pairs with clinic LIS (`era-clinic` `/lis/*`). Specs: `docs/era-lis-v0.4-spec.md`, `docs/era-lab-connector-v0.4.6-send-and-ui-cursor-prompt.md`, glossary `docs/era-lis-ui-glossary.md`, UAT `docs/UAT-APP-V0.4.6.md` and `docs/UAT-APP-V0.4.7.md`. Local mock UI: `VITE_MOCK=1` on Vite **9245**; `npm run qa:ui -- --project=lab-connector`.
 
+## Shell (0.4.8)
+
+Analyzers are TCP clients. The connector listens (`tcp-server` on 7118 / 8001 / 8002). Sleep or power-off drops the session without FIN/RST. The accept loop survives errors and rebinds with backoff if `Listen` itself fails. A new connection from the same device IP closes the previous socket. TCP keepalive (15s / 5s / 3) ends a dead session; `connIdleSec: 0` (default) does not treat a quiet live session as a fault and does not cut an MLLP frame. A complete result is stored in the local outbox (`INBOX`, then the ERA send row) before ACK. Resends match on MSH-10 or sample+test+timestamp. Status bar and Port / listener status show connected or disconnected since Asia/Baku time and refresh about every 10s. Tray notice after `deviceOfflineNotifyMin` (default 10). `tcp-client` dials forever with backoff 5s–60s.
+
 ## Shell (0.4.7)
 
 | Surface | Notes |
@@ -29,4 +33,4 @@ Portable Windows agent: `apps/era-lab-connector` (Go + Wails v3 + React/Vite). P
 
 `.\build.ps1` → bindings + frontend build + `wails3 build` + `verify-exe` → `bin/era-lab-connector.exe` (+ portable.flag, examples, `.sha256`). When `D:\tools\go` is absent the script uses Go, Node, and `wails3` already on PATH.
 
-GitHub Release workflow `.github/workflows/lis-connector-release.yml` runs that script on `windows-latest` (tag `lis-connector-v*`, or `workflow_dispatch` with version default `0.4.7`). It publishes prerelease `lis-connector-v<version>` assets `era-lab-connector-<version>-windows-amd64.exe`, a zip of the portable files, and `SHA256SUMS.txt`. It does not run on pull requests or on push to `dev`/`master`. Field UAT stays open. The exe is not Authenticode-signed.
+GitHub Release workflow `.github/workflows/lis-connector-release.yml` runs that script on `windows-latest` (tag `lis-connector-v*`, or `workflow_dispatch` with version default `0.4.8`). It publishes prerelease `lis-connector-v<version>` assets `era-lab-connector-<version>-windows-amd64.exe`, a zip of the portable files, and `SHA256SUMS.txt`. It does not run on pull requests or on push to `dev`/`master`. Field UAT stays open. The exe is not Authenticode-signed.

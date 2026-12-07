@@ -725,6 +725,12 @@ const dict = {
   "code.PARTIAL_REQUIRES_CONFIRM": "The panel is incomplete. Confirm the send.",
   "code.RESULT_CONFLICT": "The value conflicts with a stored result. Send a correction.",
   "listeners.localHint": "Listeners show the local state on this computer. Their configuration comes from the ERA server and is only displayed here.",
+  "listeners.restart": "Restart listener",
+  "listeners.restartDone": "Listener restarted",
+  "device.link.connectedSince": "Connected since {time}",
+  "device.link.disconnectedSince": "Disconnected since {time}",
+  "device.notifyAfter": "Disconnect notice (min)",
+  "device.notifyHint": "Quiet time with no samples is not an error. A notice is sent after a device has been down this long.",
   "tech.pinTitle": "PIN",
   "tech.pinFirst": "Set a PIN for technical mode",
   "tech.modeOn": "Technical mode"
