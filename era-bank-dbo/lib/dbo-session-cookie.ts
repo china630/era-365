@@ -21,6 +21,7 @@ export function isPlaceholderSecret(value: string | undefined | null): boolean {
 }
 
 function jwtSecret(): string {
+  // BANK_DBO_JWT_SECRET only. DBO_JWT_SECRET is not a fallback.
   const secret = process.env.BANK_DBO_JWT_SECRET;
   if (!secret || secret.length < 16) {
     throw new Error("BANK_DBO_JWT_SECRET must be at least 16 characters");
