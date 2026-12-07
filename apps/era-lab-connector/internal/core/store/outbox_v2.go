@@ -264,6 +264,28 @@ func (d *DB) MarkOutboxDelivered(ctx context.Context, id, state, held string) er
 	return err
 }
 
+// OutboxStatusClosedOrder marks a row whose lab order is already closed (published, completed or
+// cancelled) on the server. The result is kept there; the connector never resends it («Bağlanıb»).
+const OutboxStatusClosedOrder = "CLOSED_ORDER"
+
+// MarkOutboxClosedOrder is a final state: not claimed for sending, not retried, not counted as pending or attention.
+func (d *DB) MarkOutboxClosedOrder(ctx context.Context, id, orderStatus string) error {
+	now := time.Now().UTC().Format(time.RFC3339Nano)
+	_, err := d.sql.ExecContext(ctx,
+		`UPDATE outbox SET status=?, server_state='CLOSED', server_held_reason=?, delivered_at=?, last_error='' WHERE id=?`,
+		OutboxStatusClosedOrder, orderStatus, now, id)
+	return err
+}
+
+// IsOutboxSent reports statuses after which the row must not be rewritten or resent.
+func IsOutboxSent(status string) bool {
+	switch status {
+	case "DELIVERED", "DELIVERED_PARTIAL", OutboxStatusClosedOrder:
+		return true
+	}
+	return false
+}
+
 func (d *DB) MarkOutboxHeld(ctx context.Context, id, state, reason string) error {
 	_, err := d.sql.ExecContext(ctx,
 		`UPDATE outbox SET status='HELD', server_state=?, server_held_reason=?, last_error=? WHERE id=?`,
@@ -310,7 +332,7 @@ UPDATE outbox
 SET payload_cipher=?,
     lab_order_id=CASE WHEN ?<>'' THEN ? ELSE lab_order_id END,
     patient_id=CASE WHEN ?<>'' THEN ? ELSE patient_id END
-WHERE id=? AND status NOT IN ('DELIVERED','DELIVERED_PARTIAL')`,
+WHERE id=? AND status NOT IN ('DELIVERED','DELIVERED_PARTIAL','CLOSED_ORDER')`,
 		blob, labOrderID, labOrderID, patientID, patientID, id)
 	if err != nil {
 		return false, err

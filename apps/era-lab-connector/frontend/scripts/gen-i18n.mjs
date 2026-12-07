@@ -693,6 +693,8 @@ const v046 = {
   "queue.status.WAITING_APPROVAL": "Təsdiq gözlənilir",
   "queue.status.FAILED_PERMANENT": "Uğursuz (daimi)",
   "queue.status.DUPLICATE": "Dublikat",
+  "queue.status.CLOSED_ORDER": "Bağlanıb",
+  "queue.closedHint": "Sifariş artıq bağlanıb — nəticə təkrar göndərilmir",
 };
 const v046ru = {
   "board.itemStatus.waiting": "Ожидает",
@@ -778,6 +780,8 @@ const v046ru = {
   "queue.status.WAITING_APPROVAL": "Ждёт подтверждения",
   "queue.status.FAILED_PERMANENT": "Сбой (постоянный)",
   "queue.status.DUPLICATE": "Дубликат",
+  "queue.status.CLOSED_ORDER": "Закрыт",
+  "queue.closedHint": "Заказ уже закрыт — результат повторно не отправляется",
 };
 const v046en = {
   "board.itemStatus.waiting": "Waiting",
@@ -863,6 +867,8 @@ const v046en = {
   "queue.status.WAITING_APPROVAL": "Waiting for approval",
   "queue.status.FAILED_PERMANENT": "Failed (permanent)",
   "queue.status.DUPLICATE": "Duplicate",
+  "queue.status.CLOSED_ORDER": "Closed",
+  "queue.closedHint": "Order already closed — result is not resent",
 };
 const v045ru = {
   "menu.file.logout": "Завершить смену",

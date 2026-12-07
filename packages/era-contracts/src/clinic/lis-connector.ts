@@ -494,10 +494,21 @@ export const lisRawResultsRequestSchema = z.object({
 });
 export type LisRawResultsRequest = z.infer<typeof lisRawResultsRequestSchema>;
 
+/** Per-result outcome (machine channel). `status: "CLOSED"` means the order is already closed. */
+export const lisRawResultOutcomeSchema = z.object({
+  id: z.string(),
+  distState: z.string(),
+  status: z.string(),
+  orderClosed: z.boolean(),
+  orderStatus: z.enum(["PUBLISHED", "COMPLETED", "CANCELLED"]).nullable(),
+});
+export type LisRawResultOutcome = z.infer<typeof lisRawResultOutcomeSchema>;
+
 export const lisRawResultsResponseSchema = z.object({
   accepted: z.number().int().nonnegative(),
   duplicates: z.number().int().nonnegative(),
   ids: z.array(z.string()).default([]),
+  results: z.array(lisRawResultOutcomeSchema).optional(),
 });
 export type LisRawResultsResponse = z.infer<typeof lisRawResultsResponseSchema>;
 

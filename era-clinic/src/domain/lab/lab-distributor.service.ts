@@ -24,6 +24,7 @@ import {
   type LabApplyTx,
 } from "@/domain/lab/lab-apply-raw.service";
 import { findOrderItemForAnalyte } from "@/domain/lab/lab-panel-instance";
+import { closedOrderReason, findClosedOrderForAnalyte } from "@/domain/lab/lab-closed-order";
 
 const OPEN_STATUSES: LabOrderStatus[] = ["ORDERED", "COLLECTED", "IN_PROGRESS", "RESULT_READY"];
 const OPEN_STATUS_SET = new Set<LabOrderStatus>(OPEN_STATUSES);
@@ -310,6 +311,16 @@ export async function distributeForPatient(organizationId: string, patientRefId:
         };
         const stored = await storeDeviceLines([storageLine]);
         const deviceResultId = stored.storedIds[0] ?? null;
+      // The result is kept in storage and never overwrites a closed order. Mark the reason so the
+      // connector can show «Bağlanıb» and stop resending the row.
+      const closedOrder = await findClosedOrderForAnalyte({
+        organizationId,
+        patientRefId,
+        analyteCode: resolved.analyteCode,
+        anchor: raw.observedAt,
+        visitId,
+        clinicalEpisodeId: episodeId,
+      });
       await prisma.labRawResult.update({
         where: { id: raw.id },
         data: {
@@ -317,6 +328,7 @@ export async function distributeForPatient(organizationId: string, patientRefId:
           valueNorm,
           unitNorm: raw.unitRaw,
           distState: "STORED",
+          distReason: closedOrder ? closedOrderReason(closedOrder.status) : null,
           labDeviceResultId: deviceResultId,
           distributedAt: new Date(),
         },

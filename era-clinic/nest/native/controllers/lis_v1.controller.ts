@@ -40,6 +40,7 @@ import { ingestLisResultSet } from "@/domain/lis/lis-ingest.service";
 import { mapRawResultsRequestToLines } from "@/domain/lab/lab-raw-results-mapper";
 import { storeRawResults } from "@/domain/lab/lab-raw-results.service";
 import { distributeForPatient } from "@/domain/lab/lab-distributor.service";
+import { loadRawResultOutcomes } from "@/domain/lab/lab-closed-order";
 import { syncLisUnmatchedItems } from "@/domain/lis/lis-unmatched.service";
 import {
   ackPrintJob,
@@ -422,7 +423,9 @@ export class LisV1Controller {
       const outcome = await storeRawResults(lines);
       const patientRef = lines.find((l) => l.patientRefId)?.patientRefId;
       if (patientRef) await distributeForPatient(auth.organizationId, patientRef);
-      return outcome;
+      // Additive: per-result status (`orderClosed`, `status: "CLOSED"`) so the connector stops resending.
+      const results = await loadRawResultOutcomes(auth.organizationId, outcome.ids);
+      return { ...outcome, results };
     });
   }
 

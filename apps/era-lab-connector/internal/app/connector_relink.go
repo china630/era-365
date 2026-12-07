@@ -14,6 +14,7 @@ import (
 	"era/lab-connector/internal/core/patientid"
 	"era/lab-connector/internal/core/relink"
 	"era/lab-connector/internal/core/servicepin"
+	"era/lab-connector/internal/core/store"
 )
 
 func (s *ConnectorService) requireMovePIN(pin string) ActionResult {
@@ -95,7 +96,7 @@ func (s *ConnectorService) RelinkIncomingJSON(packetID, newID, labOrderID, reaso
 		if row.Channel == "inbox" || row.Channel == "defer_match" || row.Channel == "held" {
 			continue
 		}
-		if row.Status == "DELIVERED" || row.Status == "DELIVERED_PARTIAL" {
+		if store.IsOutboxSent(row.Status) {
 			delivered++
 			continue
 		}
@@ -204,7 +205,7 @@ func (s *ConnectorService) RelinkOutboxJSON(outboxID, newID, labOrderID, reason,
 		if row.ID != outboxID {
 			continue
 		}
-		if row.Status == "DELIVERED" || row.Status == "DELIVERED_PARTIAL" {
+		if store.IsOutboxSent(row.Status) {
 			return ActionResult{OK: false, Code: "already_sent"}
 		}
 		plain, err := s.db.DecryptOutboxPayload(row.PayloadCipher)

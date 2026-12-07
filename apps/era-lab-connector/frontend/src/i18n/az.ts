@@ -666,6 +666,8 @@ const dict = {
   "queue.status.WAITING_APPROVAL": "Təsdiq gözlənilir",
   "queue.status.FAILED_PERMANENT": "Uğursuz (daimi)",
   "queue.status.DUPLICATE": "Dublikat",
+  "queue.status.CLOSED_ORDER": "Bağlanıb",
+  "queue.closedHint": "Sifariş artıq bağlanıb — nəticə təkrar göndərilmir",
   "manual.title": "Əl ilə nəticə",
   "manual.barcode": "Barkod",
   "manual.patient": "Pasiyent",
