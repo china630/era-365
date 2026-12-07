@@ -21,7 +21,7 @@ const ORG_ENV_KEYS = [
   "ORGANIZATION_ID",
 ] as const;
 
-const TOKEN = "lisc_unit_test_connector_token";
+const TOKEN = "lisc_unit_test_connector_token"; // secrets-scan:allow (unit-test fixture, not a real token)
 
 function activeRow(organizationId = "org-nafta") {
   return {
