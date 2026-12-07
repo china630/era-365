@@ -1,4 +1,5 @@
 import type { SortState } from './tableSort';
+import { Button } from '../ui/Button';
 
 export function SortHeader({
   label,
@@ -14,10 +15,10 @@ export function SortHeader({
   const mark = sort?.key === col ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : '';
   return (
     <th>
-      <button type="button" className="sort-header" onClick={() => onSort(col)}>
+      <Button type="button" variant="ghost" size="sm" className="sort-header" onClick={() => onSort(col)}>
         {label}
         {mark}
-      </button>
+      </Button>
     </th>
   );
 }
