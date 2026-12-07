@@ -28,6 +28,8 @@ Any change that adds or alters a **feature**, **behavior**, **API/event contract
 | New route, Nest module, or Prisma model | Update `docs/agent-cards/<id>.md` Entry points; a port change also updates that card, `.cursor/rules/satellites/<id>.mdc`, and `docs/ECOSYSTEM_URLS.md` |
 | Dev ports / env vars | `docs/ECOSYSTEM_URLS.md` and app `*-local-dev.mdc` |
 | Cloud agent environment (`.cursor/Dockerfile`, `scripts/cloud/*`) | Run `scripts/cloud/era-cloud-verify.sh` in a cloud agent and update `AGENTS.md` |
+| Pinned-agent cap or Docker-in-cloud phase | `AGENTS.md`, `.cursor/rules/02-era-cloud-agent.mdc`, root `README.md` |
+| Playwright screenshot platform | `{platform}` in the Playwright config; baselines under `snapshots/<app>/<platform>/`. Add `linux/` from Ubuntu 24.04. Do not delete `win32/` |
 | Calendar day / “today” / wall-clock display | `@era/satellite-kit/time` + [asia-baku-clock.md](../../docs/adr/asia-baku-clock.md); gate `npm run lint:baku-clock` (strict in `run:quality-gates:strict`) |
 | Schema / integration boundary (MDM, hub, workforce) | `npm run audit:integration:strict`; shrink baseline if wave complete — [INTEGRATION_AUDIT_CI.md](../docs/INTEGRATION_AUDIT_CI.md) |
 

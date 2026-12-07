@@ -58,3 +58,27 @@ docker compose up -d --build
 ## Integration
 
 - SSO & events: [`docs/INTEGRATION_SSO_EVENTS.md`](./docs/INTEGRATION_SSO_EVENTS.md)
+
+## How to launch a pinned agent for a satellite
+
+One cloud thread per satellite. The card `docs/agent-cards/<id>.md` is the scope; the long module map is only for the sections that card lists. Index: [`docs/agent-cards/README.md`](./docs/agent-cards/README.md). At most four pinned agents run at the same time.
+
+First message (fill `<id>` and `<task>`):
+
+```
+ERA · <id>
+
+You are the pinned agent for `<id>`. Read `AGENTS.md` (Cursor Cloud section), `.cursor/rules/00-era-core.mdc`, then `docs/agent-cards/<id>.md`. Do not read other satellites. Open the long module map only for sections the card lists.
+
+Branch `cursor/<id>-<topic>` from `origin/dev`; PR into `dev`. Before the PR run `node scripts/cloud/era-scope-check.mjs --card <id>` and the commands from the card's Commands section. Report per `01-era-dod` with real output; `NOT RUN: <reason>` for the rest.
+
+Task: `<task>`.
+```
+
+Reply in that same thread. After 7 idle days the subscription ends; start a new agent with the same template. The card replaces re-reading the tree.
+
+Cloud setup for that agent: `.cursor/environment.json`, image `.cursor/Dockerfile`, install `scripts/cloud/era-cloud-install.sh`, start `scripts/cloud/era-cloud-start.sh`. Smoke: `bash scripts/cloud/era-cloud-verify.sh`.
+
+## TODO: Docker in the cloud agent (phase 2)
+
+Phase 1 does not install Docker in `.cursor/Dockerfile`. Do not add it until phase 2. `design-regression` and `ecosystem-smoke` that need `docker compose` stay on a machine that already has Docker. Developer-PC Docker is unchanged.
