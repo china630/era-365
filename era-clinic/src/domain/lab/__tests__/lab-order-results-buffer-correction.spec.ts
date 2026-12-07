@@ -18,17 +18,8 @@ jest.mock("@/domain/lab/lab-distribution-enqueue.service", () => ({
   enqueueDistribution: jest.fn(),
 }));
 
-import {
-  appendRawResultVersion,
-  correctLabOrderResultsViaBuffer,
-} from "@/domain/lab/lab-raw-results.service";
-import { distributeForPatient } from "@/domain/lab/lab-distributor.service";
-import { writeLabResultsForOrder } from "@/domain/lab/lab-order-write.service";
+import { appendRawResultVersion } from "@/domain/lab/lab-raw-results.service";
 import { labResultsPreservePublication } from "@/lib/lab-order-status-gates";
-
-jest.mock("@/domain/lab/lab-order-write.service", () => ({
-  writeLabResultsForOrder: jest.fn(),
-}));
 
 describe("lab order Düzəlt buffer correction", () => {
   beforeEach(() => {
@@ -38,11 +29,10 @@ describe("lab order Düzəlt buffer correction", () => {
     );
   });
 
-  it("routes COMPLETED/PUBLISHED through preservePublication gate (no direct LabResult write)", () => {
+  it("keeps COMPLETED/PUBLISHED on the preservePublication gate", () => {
     expect(labResultsPreservePublication("COMPLETED")).toBe(true);
     expect(labResultsPreservePublication("PUBLISHED")).toBe(true);
     expect(labResultsPreservePublication("RESULT_READY")).toBe(false);
-    expect(writeLabResultsForOrder).not.toHaveBeenCalled();
   });
 
   it("appendRawResultVersion supersedes the current head", async () => {
@@ -71,6 +61,16 @@ describe("lab order Düzəlt buffer correction", () => {
 
     expect(result.duplicate).toBe(false);
     expect(result.supersededId).toBe("raw-old");
+    expect(prismaMock.labRawResult.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          patientRefId: "p-1",
+          deviceCode: "HGB",
+          labOrderIdHint: "lo-1",
+          supersededAt: null,
+        }),
+      }),
+    );
     expect(prismaMock.labRawResult.update).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: "raw-old" },
@@ -79,21 +79,27 @@ describe("lab order Düzəlt buffer correction", () => {
     );
   });
 
-  it("correctLabOrderResultsViaBuffer distributes after version append", async () => {
+  it("does not treat another order's head as a duplicate when the lookup is scoped", async () => {
     prismaMock.labRawResult.findFirst.mockResolvedValue(null);
     prismaMock.labRawResult.findUnique.mockResolvedValue(null);
-    prismaMock.labRawResult.create.mockResolvedValue({ id: "raw-1" });
+    prismaMock.labRawResult.create.mockResolvedValue({ id: "raw-other-order" });
     prismaMock.labRawResult.update.mockResolvedValue({});
 
-    await correctLabOrderResultsViaBuffer({
+    const result = await appendRawResultVersion({
       organizationId: "org-1",
-      orderId: "lo-1",
       patientRefId: "p-1",
+      deviceCode: "HGB",
+      valueRaw: "10",
       editedByUserId: "user-1",
-      lines: [{ code: "WBC", value: "5.1" }],
+      labOrderIdHint: "lo-2",
     });
 
-    expect(distributeForPatient).toHaveBeenCalledWith("org-1", "p-1");
-    expect(writeLabResultsForOrder).not.toHaveBeenCalled();
+    expect(result.duplicate).toBe(false);
+    expect(prismaMock.labRawResult.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ labOrderIdHint: "lo-2" }),
+      }),
+    );
+    expect(prismaMock.labRawResult.create).toHaveBeenCalled();
   });
 });

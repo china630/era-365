@@ -89,7 +89,10 @@ export function LabPatientBoardDetail({ refCode, onOpenWorkflow, onChanged }: Pr
       return;
     }
     setLoading(true);
-    const res = await fetch(`/api/lis/patients/${encodeURIComponent(refCode.trim())}/board`);
+    const res = await fetch(`/api/lis/patients/${encodeURIComponent(refCode.trim())}/board`, {
+      cache: "no-store",
+      headers: { "Cache-Control": "no-cache", Pragma: "no-cache" },
+    });
     const body = (await res.json().catch(() => ({}))) as BoardDetail & { error?: string };
     setLoading(false);
     if (!res.ok) {
