@@ -29,6 +29,15 @@
     "title": "ERA Logistics",
     "description": "Retail POS — ERA industry satellite"
   },
+  "header": {
+    "statusClock": "Current time",
+    "planTier": "Plan",
+    "bellAria": "Bildirişlər",
+    "bellTitle": "Notifications",
+    "bellEmpty": "No notifications",
+    "bellMarkAll": "Mark all read",
+    "bellClose": "Close"
+  },
   "nav": {
     "home": "Home",
     "trips": "Trips",
