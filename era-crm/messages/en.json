@@ -29,6 +29,10 @@
     "title": "ERA CRM Field",
     "description": "Retail POS — ERA industry satellite"
   },
+  "header": {
+    "statusClock": "Current time",
+    "planTier": "Plan"
+  },
   "nav": {
     "home": "Home",
     "leads": "Pipeline",
@@ -668,7 +672,7 @@
     "dismiss": "Dismiss"
   },
   "notifications": {
-    "bellAria": "Notifications",
+    "bellAria": "Bildirişlər",
     "title": "Notifications",
     "empty": "No notifications",
     "markAll": "Mark all read",

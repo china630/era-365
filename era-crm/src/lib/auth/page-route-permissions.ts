@@ -8,6 +8,11 @@ export const PUBLIC_STAFF_PAGES: readonly string[] = [
   "/help",
   "/help/**",
   "/access-denied",
+  // PWA assets. A staff redirect on /sw.js is a script-behind-redirect console error.
+  "/sw.js",
+  "/manifest.webmanifest",
+  "/widget.js",
+  "/icon-192.png",
 ];
 
 /** Any signed-in session; the page enforces its own owner / platform check. */
