@@ -27,7 +27,7 @@
     "linked": "Linked"
   },
   "notifications": {
-    "bellAria": "Notifications",
+    "bellAria": "Bildirişlər",
     "title": "Notifications",
     "empty": "No notifications",
     "markAll": "Mark all read",
@@ -38,7 +38,9 @@
     "help": "Help",
     "profileMenu": "Account menu",
     "invoicesQuota": "Invoices",
-    "employeesQuota": "Staff"
+    "employeesQuota": "Staff",
+    "statusClock": "Current time",
+    "planTier": "Plan"
   },
   "nav": {
     "chessboard": "Room rack",
@@ -4142,9 +4144,11 @@
     "busy": "…"
   },
   "home": {
-    "subtitle": "ERA industry satellite",
+    "title": "Home",
+    "subtitle": "Today's operations summary",
     "intro": "MVP operational shell per DESIGN.md.",
-    "healthLink": "Health API"
+    "healthLink": "Health API",
+    "linksLabel": "Operations pages"
   },
   "help": {
     "title": "Frequently asked questions",

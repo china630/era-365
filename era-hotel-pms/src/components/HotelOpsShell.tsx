@@ -52,7 +52,7 @@ import {
   type OpsNavCondition,
   type OpsNavProfile,
 } from '@era/satellite-kit/ui';
-import { HotelHeaderTierBar } from '@/components/HotelHeaderTierBar';
+import { HotelHeaderPlan, HotelHeaderStatus } from '@/components/HotelHeaderTierBar';
 import ReservationCardModal from '@/components/ReservationCardModal';
 import GroupBookingModal from '@/components/GroupBookingModal';
 import { FolioPaymentModal } from '@/components/folio/FolioPaymentModal';
@@ -211,6 +211,22 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
   const navSections: HotelNavSection[] = useMemo(
     () =>
       [
+        {
+          id: 'hotel_summary',
+          title: t('esas'),
+          icon: Home,
+          flat: true,
+          items: [
+            {
+              id: 'summary-home',
+              href: '/',
+              label: t('esas'),
+              icon: Home,
+              active: pathname === '/',
+              permission: PERMISSIONS.SCREEN_HOME,
+            },
+          ],
+        },
         {
           id: 'hotel_esas',
           title: t('esas'),
@@ -1356,6 +1372,18 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
       organization={
         <HeaderOrganization variant="label" organizationName={organizationName} />
       }
+      tierBar={
+        <>
+          <HotelHeaderStatus />
+          <HotelHeaderPlan edition={profile?.edition ?? null} />
+        </>
+      }
+      locale={
+        <SatelliteHeaderLocale
+          locale={locale}
+          labels={{ groupAria: 'AZ / RU / EN' }}
+        />
+      }
       notifications={
         <SatelliteNotificationBell
           labels={{
@@ -1367,13 +1395,6 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
           }}
         />
       }
-      locale={
-        <SatelliteHeaderLocale
-          locale={locale}
-          labels={{ groupAria: 'AZ / RU / EN' }}
-        />
-      }
-      tierBar={<HotelHeaderTierBar />}
       >
         {children}
       </EraAppRouteShell>
