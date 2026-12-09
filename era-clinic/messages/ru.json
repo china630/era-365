@@ -34,6 +34,15 @@
     "title": "ERA Clinic",
     "description": "Спутник клиники и медицинских операций"
   },
+  "header": {
+    "statusClock": "Текущее время",
+    "planTier": "Тариф",
+    "bellAria": "Bildirişlər",
+    "bellTitle": "Уведомления",
+    "bellEmpty": "Нет уведомлений",
+    "bellMarkAll": "Прочитать все",
+    "bellClose": "Закрыть"
+  },
   "nav": {
     "sectionFrontdesk": "Ресепшен",
     "sectionClinical": "Клиника",

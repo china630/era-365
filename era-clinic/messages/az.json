@@ -34,6 +34,15 @@
     "title": "ERA Clinic",
     "description": "Klinika və tibbi əməliyyatlar peyk modulu"
   },
+  "header": {
+    "statusClock": "Cari vaxt",
+    "planTier": "Tarif",
+    "bellAria": "Bildirişlər",
+    "bellTitle": "Bildirişlər",
+    "bellEmpty": "Bildiriş yoxdur",
+    "bellMarkAll": "Hamısını oxunmuş et",
+    "bellClose": "Bağla"
+  },
   "nav": {
     "sectionFrontdesk": "Qəbul",
     "sectionClinical": "Klinika",
