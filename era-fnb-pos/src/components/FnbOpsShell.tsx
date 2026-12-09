@@ -25,7 +25,6 @@ import {
   HeaderProfileMenu,
   SatelliteHeaderLocale,
   SatelliteNotificationBell,
-  SATELLITE_NOTIFICATION_LABELS_EN,
   useOpsNavProfile,
   visibleOpsNavItems,
   type EraOpsNavItem,
@@ -37,8 +36,9 @@ import OfflineReplayBridge from "@/components/OfflineReplayBridge";
 import PwaRegister from "@/components/PwaRegister";
 import OfflineStatusChip from "@/components/OfflineStatusChip";
 import FiscalRouteBadge from "@/components/FiscalRouteBadge";
-import { bakuDateTimeDisplay } from "@era/satellite-kit/time";
+import { bakuTimeLabel } from "@era/satellite-kit/time";
 import { PERMISSIONS, type Permission } from "@/lib/auth/permissions";
+import { isFnbPreset } from "@/lib/fnb-edition";
 import { sessionHasFnbPermission } from "@/lib/auth/permission-check";
 
 const LINK_SCREENS: Record<string, Permission> = {
@@ -224,23 +224,69 @@ function buildShellLinks(caps: CapFlags): ShellLink[] {
   ];
 }
 
-function OpsTierBar() {
+/**
+ * Hall presets filter the menu once the org has synced cafe / restaurant / banquet.
+ * A profile with none of those (the shell gate's generic `/api/auth/me`, or a payload
+ * before presets exist) keeps the hall union so `/` is not an empty shell.
+ * Real `/api/auth/me` always clamps presets, so a configured venue is unchanged.
+ */
+function profileGatesHallPreset(profile: OpsNavProfile | null): boolean {
+  return (profile?.presets ?? []).some((code) => isFnbPreset(code));
+}
+
+function withoutHallPreset(link: ShellLink): ShellLink {
+  const next: ShellLink = { ...link };
+  delete next.preset;
+  if (next.children) next.children = next.children.map(withoutHallPreset);
+  return next;
+}
+
+function shellLinksForProfile(caps: CapFlags, profile: OpsNavProfile | null): ShellLink[] {
+  const links = buildShellLinks(caps);
+  if (profileGatesHallPreset(profile)) return links;
+  return links.map(withoutHallPreset);
+}
+
+/** Operational clock plus offline/fiscal chips. Slot name is the shell contract (`status`). */
+function FnbHeaderStatus() {
+  const t = useTranslations("header");
   const [label, setLabel] = useState("");
+
   useEffect(() => {
-    const tick = () => setLabel(bakuDateTimeDisplay(new Date()));
+    const tick = () => setLabel(bakuTimeLabel(new Date()));
     tick();
     const id = window.setInterval(tick, 30_000);
     return () => window.clearInterval(id);
   }, []);
+
   return (
-    <div className="flex items-center gap-3">
-      {label ? (
-        <p className="m-0 whitespace-nowrap text-sm font-semibold tabular-nums text-[#2C3E50]">
-          {label}
-        </p>
-      ) : null}
+    <div data-era-slot="status" className="hidden h-9 shrink-0 items-center gap-2 sm:flex">
+      <time
+        dateTime={label || undefined}
+        aria-label={t("statusClock")}
+        className="px-1 text-[13px] font-medium tabular-nums text-[#34495E]"
+      >
+        {label}
+      </time>
       <OfflineStatusChip />
       <FiscalRouteBadge />
+    </div>
+  );
+}
+
+/** Tier slot. Edition comes from `/api/auth/me`, never a hardcoded venue. */
+function FnbHeaderPlan({ edition }: { edition: string | null }) {
+  const t = useTranslations("header");
+  const label = edition?.trim() || t("planTier");
+  return (
+    <div
+      data-era-slot="plan"
+      className="hidden h-9 shrink-0 items-center sm:flex"
+      title={t("planTier")}
+    >
+      <span className="inline-flex items-center rounded-md border border-[#2980B9]/15 bg-[#EBEDF0] px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#34495E]">
+        {label}
+      </span>
     </div>
   );
 }
@@ -261,6 +307,7 @@ function allowLink(permission: string, profile: OpsNavProfile): boolean {
 
 export default function FnbOpsShell({ children }: { children: React.ReactNode }) {
   const t = useTranslations("nav");
+  const tHeader = useTranslations("header");
   const locale = useLocale() as Locale;
   const pathname = usePathname();
   const { profile, status: navStatus } = useOpsNavProfile();
@@ -360,7 +407,7 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
   const shellCaps: CapFlags = onBuffetRoutes
     ? { till: false, tables: false, buffetPlanner: caps.buffetPlanner }
     : caps;
-  const catalog = buildShellLinks(shellCaps).map(mapShellLink);
+  const catalog = shellLinksForProfile(shellCaps, profile).map(mapShellLink);
   const navItems: EraOpsNavItem[] = visibleOpsNavItems(catalog, navStatus, profile, allowLink);
 
   const personName =
@@ -414,9 +461,25 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
       organization={
         <HeaderOrganization variant="label" organizationName={profile?.organizationName} />
       }
-      notifications={<SatelliteNotificationBell labels={SATELLITE_NOTIFICATION_LABELS_EN} />}
+      tierBar={
+        <>
+          <FnbHeaderStatus />
+          <FnbHeaderPlan edition={profile?.edition ?? null} />
+        </>
+      }
       locale={<SatelliteHeaderLocale locale={locale} />}
-      tierBar={<OpsTierBar />}
+      notifications={
+        <SatelliteNotificationBell
+          labels={{
+            // Contract: the bell accessible name is the Azerbaijani string in every locale.
+            bellAria: tHeader("bellAria"),
+            title: tHeader("bellTitle"),
+            empty: tHeader("bellEmpty"),
+            markAll: tHeader("bellMarkAll"),
+            close: tHeader("bellClose"),
+          }}
+        />
+      }
     >
       <OfflineReplayBridge />
       <PwaRegister />
