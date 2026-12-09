@@ -3,6 +3,10 @@
     "title": "ERA CRM Field",
     "description": "Спутник полевых продаж и CRM"
   },
+  "header": {
+    "statusClock": "Текущее время",
+    "planTier": "Тариф"
+  },
   "login": {
     "title": "Вход",
     "subtitle": "",
@@ -649,7 +653,7 @@
     "dismiss": "Закрыть"
   },
   "notifications": {
-    "bellAria": "Уведомления",
+    "bellAria": "Bildirişlər",
     "title": "Уведомления",
     "empty": "Нет уведомлений",
     "markAll": "Отметить все прочитанными",
