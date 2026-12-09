@@ -45,6 +45,11 @@ export function SuperAdminDataHubNav() {
 
   return (
     <nav className="w-full lg:w-56 shrink-0 space-y-5 border-b lg:border-b-0 lg:border-r border-[#E5E9EC] pb-4 lg:pb-0 lg:pr-4">
+      {pathname !== "/admin/data" ? (
+        <Link href="/admin/data" className="block px-1 text-[13px] text-[#2980B9] underline">
+          {t("superAdmin.dataHubBack")}
+        </Link>
+      ) : null}
       <Link
         href="/admin/data"
         className={[

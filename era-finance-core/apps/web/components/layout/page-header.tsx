@@ -20,8 +20,8 @@ export function PageHeader({
 }) {
   return (
     <header className="mb-8 space-y-3">
-      <div>
-        <h1 className="m-0 text-left text-2xl font-semibold text-[#34495E]">{title}</h1>
+      <div className="min-w-0">
+        <h1 className="m-0 text-left text-[20px] font-semibold text-[#34495E]">{title}</h1>
         {subtitle != null && subtitle !== "" ? (
           <div className="mt-2 space-y-2 text-left text-sm text-[#7F8C8D]">{subtitle}</div>
         ) : null}
