@@ -32,6 +32,7 @@
     "subtitle": ""
   },
   "nav": {
+    "home": "Əsas",
     "dashboard": "İdarə paneli",
     "cif": "Müştərilər (CIF)",
     "accounts": "Hesablar",
@@ -111,7 +112,7 @@
     "eodLockBanner": "EOD {status} — paket bitənə qədər mutasiyalar bloklanıb.",
     "filterReset": "Sıfırla",
     "rowsPerPage": "Sətir / səhifə",
-    "pageOf": "Səhifə '{'page'}' / '{'pages'}' ({'{'total'}'})",
+    "pageOf": "Səhifə {page} / {pages} ({total})",
     "prev": "Əvvəl",
     "next": "Sonra",
     "actions": "Əməliyyatlar",
@@ -1092,6 +1093,9 @@
     }
   },
   "header": {
+    "statusClock": "Cari vaxt",
+    "planTier": "Tarif",
+    "bellAria": "Bildirişlər",
     "branchesQuota": "Filiallar",
     "staffQuota": "İşçilər"
   },
