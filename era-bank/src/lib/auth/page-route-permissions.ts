@@ -120,6 +120,10 @@ export const PUBLIC_STAFF_PAGE_PREFIXES = [
   "/login",
   "/sso/callback",
   "/help",
+  // PWA assets. A staff redirect on /sw.js is a script-behind-redirect console error.
+  "/sw.js",
+  "/manifest.webmanifest",
+  "/icons",
 ] as const;
 
 export function isPublicStaffPage(pathname: string): boolean {

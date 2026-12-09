@@ -32,6 +32,7 @@
     "subtitle": ""
   },
   "nav": {
+    "home": "Главная",
     "dashboard": "Панель",
     "cif": "Клиенты (CIF)",
     "accounts": "Счета",
@@ -111,7 +112,7 @@
     "eodLockBanner": "EOD {status} — мутации заблокированы до завершения пакета.",
     "filterReset": "Сброс",
     "rowsPerPage": "Строк на странице",
-    "pageOf": "Стр. '{'page'}' из '{'pages'}' ({'{'total'}'})",
+    "pageOf": "Стр. {page} из {pages} ({total})",
     "prev": "Назад",
     "next": "Вперёд",
     "actions": "Действия",
@@ -1092,11 +1093,14 @@
     }
   },
   "header": {
+    "statusClock": "Текущее время",
+    "planTier": "Тариф",
+    "bellAria": "Bildirişlər",
     "branchesQuota": "Филиалы",
     "staffQuota": "Сотрудники"
   },
   "notifications": {
-    "bellAria": "Уведомления",
+    "bellAria": "Bildirişlər",
     "title": "Уведомления",
     "empty": "Нет уведомлений",
     "markAll": "Прочитать все",
