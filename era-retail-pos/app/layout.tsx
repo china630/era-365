@@ -18,7 +18,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang={locale}>
-      <body className={APP_SHELL_CLASS}>
+      <body className={`${APP_SHELL_CLASS} text-[13px]`}>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <SatelliteAppProviders>
             <SatelliteRootChrome>

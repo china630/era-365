@@ -132,9 +132,17 @@ func ResultIdentityKeys(device string, payload []byte) []string {
 		sample := ""
 		obrTime := ""
 		if obrs := msg.SegmentsOf("OBR"); len(obrs) > 0 {
-			sample = strings.TrimSpace(parser.GetFrom(obrs[0], "OBR-3"))
-			if sample == "" {
-				sample = strings.TrimSpace(parser.GetFrom(obrs[0], "OBR-2"))
+			obr2 := strings.TrimSpace(parser.GetFrom(obrs[0], "OBR-2"))
+			obr3 := strings.TrimSpace(parser.GetFrom(obrs[0], "OBR-3"))
+			// Finecare OBR-3 is the on-screen slot (often "1"). The cartridge
+			// id in OBR-2 is the sample a resend must match.
+			if dev == "finecare" && obr2 != "" {
+				sample = obr2
+			} else {
+				sample = obr3
+				if sample == "" {
+					sample = obr2
+				}
 			}
 			obrTime = strings.TrimSpace(parser.GetFrom(obrs[0], "OBR-7"))
 		}

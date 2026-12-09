@@ -155,3 +155,46 @@ func FormatNameAndCode(name, code string) string {
 	}
 	return name + " (" + code + ")"
 }
+
+// ServerAnalyte is one row of the dictionary included in machine config.
+type ServerAnalyte struct {
+	Code      string            `json:"code"`
+	Unit      string            `json:"unit"`
+	Label     Label             `json:"label"`
+	RefMin    string            `json:"refMin"`
+	RefMax    string            `json:"refMax"`
+	BoundKind string            `json:"boundKind"`
+	NormText  map[string]string `json:"normText"`
+}
+
+var serverMu sync.Mutex
+
+// ApplyServerAnalytes replaces the in-memory analyte dictionary with the
+// server payload (offline cache). The embedded file is not used as authority
+// after a successful apply.
+func ApplyServerAnalytes(rows []ServerAnalyte) {
+	if len(rows) == 0 {
+		return
+	}
+	c, err := Load()
+	if err != nil || c == nil {
+		return
+	}
+	serverMu.Lock()
+	defer serverMu.Unlock()
+	next := make(map[string]Analyte, len(rows))
+	for _, r := range rows {
+		code := strings.TrimSpace(r.Code)
+		if code == "" {
+			continue
+		}
+		next[code] = Analyte{
+			Code: code, Unit: r.Unit, Label: r.Label,
+			RefMin: r.RefMin, RefMax: r.RefMax, BoundKind: r.BoundKind, NormText: r.NormText,
+		}
+	}
+	if len(next) == 0 {
+		return
+	}
+	c.Analytes = next
+}

@@ -3,6 +3,15 @@
     "title": "ERA Wholesale",
     "description": "Topdan satış və B2B peyk modulu"
   },
+  "header": {
+    "statusClock": "Cari vaxt",
+    "planTier": "Tarif",
+    "bellAria": "Bildirişlər",
+    "bellTitle": "Bildirişlər",
+    "bellEmpty": "Bildiriş yoxdur",
+    "bellMarkAll": "Hamısını oxunmuş et",
+    "bellClose": "Bağla"
+  },
   "login": {
     "title": "Giriş",
     "subtitle": "",
@@ -56,6 +65,26 @@
     "showResidual": "Kredit qalığını göstər",
     "available": "Mövcud",
     "limit": "Limit"
+  },
+  "importOrders": {
+    "title": "İdxal satınalma sifarişləri",
+    "subtitle": "Xarici valyutada sifariş, Finance məzənnə önbaxışı və ödəniş şərtləri",
+    "externalRef": "Xarici istinad",
+    "supplierVoen": "Təchizatçı VÖEN",
+    "currency": "Valyuta",
+    "amount": "Məbləğ (xarici)",
+    "paymentTerms": "Ödəniş müddəti (iş günü)",
+    "dueDate": "Son tarix",
+    "create": "İdxal sifarişi yarat",
+    "confirmFinance": "Təsdiq → Finance",
+    "created": "İdxal sifarişi yaradıldı",
+    "confirmed": "Finance-ə göndərildi",
+    "list": "İdxal sifarişləri",
+    "backOrders": "Sifarişlərə qayıt",
+    "openAdmin": "İdxal sifarişi adminini aç",
+    "voenFound": "Şirkət tapıldı",
+    "voenNotFound": "VÖEN tapılmadı",
+    "voenInvalid": "VÖEN 10 rəqəm olmalıdır"
   },
   "pickLists": {
     "title": "Yığım siyahıları",

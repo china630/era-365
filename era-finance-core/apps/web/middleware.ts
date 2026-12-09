@@ -21,7 +21,12 @@ function isSkippableAssetPath(pathname: string): boolean {
     pathname.startsWith("/_next/") ||
     pathname === "/favicon.ico" ||
     pathname === "/robots.txt" ||
-    pathname === "/sitemap.xml"
+    pathname === "/sitemap.xml" ||
+    pathname === "/sw.js" ||
+    pathname === "/buyer-sw.js" ||
+    pathname === "/manifest.webmanifest" ||
+    pathname === "/buyer-manifest.webmanifest" ||
+    pathname.startsWith("/icons/")
   );
 }
 

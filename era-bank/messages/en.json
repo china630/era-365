@@ -32,6 +32,7 @@
     "subtitle": ""
   },
   "nav": {
+    "home": "Home",
     "dashboard": "Dashboard",
     "cif": "Customers (CIF)",
     "accounts": "Accounts",
@@ -111,7 +112,7 @@
     "eodLockBanner": "EOD is {status} — mutations blocked until batch completes.",
     "filterReset": "Reset",
     "rowsPerPage": "Rows per page",
-    "pageOf": "Page '{'page'}' of '{'pages'}' ({'{'total'}'})",
+    "pageOf": "Page {page} of {pages} ({total})",
     "prev": "Previous",
     "next": "Next",
     "actions": "Actions",
@@ -1128,11 +1129,14 @@
     }
   },
   "header": {
+    "statusClock": "Current time",
+    "planTier": "Plan",
+    "bellAria": "Bildirişlər",
     "branchesQuota": "Branches",
     "staffQuota": "Staff"
   },
   "notifications": {
-    "bellAria": "Notifications",
+    "bellAria": "Bildirişlər",
     "title": "Notifications",
     "empty": "No notifications",
     "markAll": "Mark all read",

@@ -1328,6 +1328,10 @@ model LabResult {
   lisResultSetId  String?              @map("lis_result_set_id")
   enteredByUserId String?       @map("entered_by_user_id")
   enteredAt       DateTime      @default(now()) @map("entered_at")
+  /// Set when the value was recalled off this patient. The row stays for audit.
+  recalledAt        DateTime? @map("recalled_at")
+  recallReason      String?   @map("recall_reason")
+  recalledByUserId  String?   @map("recalled_by_user_id")
 
   @@unique([labOrderItemId, code])
   @@index([lisResultSetId])
@@ -3425,11 +3429,14 @@ model LisCodeMap {
   deviceId       String    @map("device_id")
   device         LisDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
   deviceCode     String    @map("device_code")
+  deviceName     String?   @map("device_name")
+  deviceUnit     String?   @map("device_unit")
   analyteCode    String    @map("analyte_code")
   serviceCode    String?   @map("service_code")
   unitFactor     Decimal?  @map("unit_factor") @db.Decimal(18, 8)
   unitOffset     Decimal?  @map("unit_offset") @db.Decimal(18, 8)
   decimals       Int?
+  needsReview    Boolean   @default(false) @map("needs_review")
   state          String    @default("CONFIRMED")
   aliasId        String?   @map("alias_id")
   orderable      Boolean   @default(true)

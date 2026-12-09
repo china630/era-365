@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"strings"
@@ -13,6 +14,7 @@ import (
 	"era/lab-connector/internal/core/ordermatch"
 	"era/lab-connector/internal/core/outbox"
 	"era/lab-connector/internal/core/patientid"
+	"era/lab-connector/internal/core/store"
 	"era/lab-connector/internal/core/unmatched"
 )
 
@@ -147,18 +149,155 @@ func itemToRow(it unmatched.Item, pol unmatched.Policy, now time.Time) capture.U
 	}
 }
 
+// unmatchedFail hides driver text such as "sql: no rows in result set".
+// The UI maps code not_found to az/ru/en.
+func unmatchedFail(code string, err error) ActionResult {
+	if err == nil {
+		return ActionResult{OK: false, Code: code, Message: code}
+	}
+	if errors.Is(err, sql.ErrNoRows) || strings.Contains(strings.ToLower(err.Error()), "no rows") {
+		return ActionResult{OK: false, Code: "not_found", Message: "not_found"}
+	}
+	msg := err.Error()
+	if strings.Contains(strings.ToLower(msg), "sql:") {
+		return ActionResult{OK: false, Code: code, Message: code}
+	}
+	return ActionResult{OK: false, Code: code, Message: msg}
+}
+
+func reasonFromPacket(meta capture.PacketMeta) string {
+	if strings.EqualFold(meta.CRC, "crc_bad") {
+		return "crc_bad"
+	}
+	if meta.IDReason != "" {
+		return meta.IDReason
+	}
+	switch meta.IDStatus {
+	case "absent":
+		return "no_id"
+	case "", "ok":
+		return "held"
+	default:
+		return "bad_format"
+	}
+}
+
+// ensureUnmatchedItem loads a store row or creates one from a packet or held
+// outbox row already on disk. 0.4.7 listed those rows without inserting them.
+func (s *ConnectorService) ensureUnmatchedItem(ref string) (unmatched.Item, error) {
+	repo := s.umRepo()
+	if repo == nil {
+		return unmatched.Item{}, errors.New("store unavailable")
+	}
+	ref = strings.TrimSpace(ref)
+	if ref == "" {
+		return unmatched.Item{}, sql.ErrNoRows
+	}
+	ctx := context.Background()
+	if it, err := repo.Find(ctx, ref); err == nil {
+		return it, nil
+	} else if !errors.Is(err, sql.ErrNoRows) {
+		return unmatched.Item{}, err
+	}
+	if meta, ok := s.packetByID(ref); ok {
+		outboxID := ""
+		if row, ok := s.outboxByRef(ref); ok {
+			outboxID = row.ID
+		}
+		s.recordUnmatchedHold(meta, outboxID, reasonFromPacket(meta))
+		id := outboxID
+		if id == "" {
+			id = meta.ID
+		}
+		return repo.Get(ctx, id)
+	}
+	if row, ok := s.outboxByRef(ref); ok {
+		meta := metaFromOutbox(row, nil)
+		s.recordUnmatchedHold(meta, row.ID, heldReason(row))
+		return repo.Get(ctx, row.ID)
+	}
+	return unmatched.Item{}, sql.ErrNoRows
+}
+
+func (s *ConnectorService) packetByID(id string) (capture.PacketMeta, bool) {
+	e := s.eng()
+	if e == nil || id == "" {
+		return capture.PacketMeta{}, false
+	}
+	return e.Packets().GetMeta(id)
+}
+
+func (s *ConnectorService) outboxByRef(ref string) (store.OutboxFull, bool) {
+	if s.db == nil || strings.TrimSpace(ref) == "" {
+		return store.OutboxFull{}, false
+	}
+	rows, err := s.db.ListOutbox(context.Background(), 500)
+	if err != nil {
+		return store.OutboxFull{}, false
+	}
+	for _, row := range rows {
+		if row.ID == ref {
+			return row, true
+		}
+		plain, err := s.db.DecryptOutboxPayload(row.PayloadCipher)
+		if err != nil || len(plain) == 0 {
+			continue
+		}
+		var pl map[string]any
+		if json.Unmarshal(plain, &pl) != nil {
+			continue
+		}
+		if pid, _ := pl["packetId"].(string); strings.TrimSpace(pid) == ref {
+			return row, true
+		}
+	}
+	return store.OutboxFull{}, false
+}
+
+func heldReason(row store.OutboxFull) string {
+	if strings.TrimSpace(row.ServerHeldReason) != "" {
+		return row.ServerHeldReason
+	}
+	if strings.TrimSpace(row.LastError) != "" {
+		return row.LastError
+	}
+	return "held"
+}
+
+func metaFromOutbox(row store.OutboxFull, pl map[string]any) capture.PacketMeta {
+	pkt := row.ID
+	dev := row.DeviceID
+	if pl != nil {
+		if p, _ := pl["packetId"].(string); strings.TrimSpace(p) != "" {
+			pkt = strings.TrimSpace(p)
+		}
+		if d, _ := pl["device"].(string); strings.TrimSpace(d) != "" && dev == "" {
+			dev = strings.TrimSpace(d)
+		}
+	}
+	rx := row.CreatedAt
+	if rx == "" {
+		rx = time.Now().UTC().Format(time.RFC3339Nano)
+	}
+	return capture.PacketMeta{
+		ID: pkt, Device: dev, Listener: dev,
+		PatientRaw: row.PatientID, PatientIDCanon: row.PatientID,
+		ReceivedAt: rx, IDStatus: "bad", IDReason: heldReason(row),
+	}
+}
+
 func (s *ConnectorService) AssignID(itemID, rawPID string) ActionResult {
 	repo := s.umRepo()
 	if repo == nil {
-		return ActionResult{OK: false, Code: "store", Message: "store unavailable"}
+		return ActionResult{OK: false, Code: "store", Message: "store"}
 	}
 	ctx := context.Background()
-	it, err := repo.Get(ctx, itemID)
+	it, err := s.ensureUnmatchedItem(itemID)
 	if err != nil {
-		return ActionResult{OK: false, Code: "not_found", Message: err.Error()}
+		return unmatchedFail("not_found", err)
 	}
 	if it.DeliveredERA {
-		return ActionResult{OK: false, Code: "delivered", Message: "already delivered to ERA"}
+		return ActionResult{OK: false, Code: "delivered", Message: "delivered"}
 	}
 	canon, st := patientid.Normalize(rawPID)
 	if st != patientid.OK {
@@ -168,10 +307,11 @@ func (s *ConnectorService) AssignID(itemID, rawPID string) ActionResult {
 	if old == "" {
 		old = it.PidRaw
 	}
-	if err := repo.SetPid(ctx, itemID, reviewActor(s), old, canon); err != nil {
-		return ActionResult{OK: false, Code: "save_failed", Message: err.Error()}
+	if err := repo.SetPid(ctx, it.ID, reviewActor(s), old, canon); err != nil {
+		return unmatchedFail("save_failed", err)
 	}
-	res := s.sendUnmatchedItem(it, canon)
+	it.PidCurrent = canon
+	res := s.finishUnmatchedSend(it, s.sendUnmatchedItem(it, canon))
 	s.scheduleUnmatchedSync()
 	return res
 }
@@ -179,10 +319,14 @@ func (s *ConnectorService) AssignID(itemID, rawPID string) ActionResult {
 func (s *ConnectorService) Unbind(itemID string) ActionResult {
 	repo := s.umRepo()
 	if repo == nil {
-		return ActionResult{OK: false, Code: "store"}
+		return ActionResult{OK: false, Code: "store", Message: "store"}
 	}
-	if err := repo.Unbind(context.Background(), itemID, reviewActor(s)); err != nil {
-		return ActionResult{OK: false, Code: "unbind", Message: err.Error()}
+	it, err := s.ensureUnmatchedItem(itemID)
+	if err != nil {
+		return unmatchedFail("not_found", err)
+	}
+	if err := repo.Unbind(context.Background(), it.ID, reviewActor(s)); err != nil {
+		return unmatchedFail("unbind", err)
 	}
 	s.scheduleUnmatchedSync()
 	return ActionResult{OK: true}
@@ -190,14 +334,18 @@ func (s *ConnectorService) Unbind(itemID string) ActionResult {
 
 func (s *ConnectorService) CloseUnmatched(itemID, reason, comment string) ActionResult {
 	if err := unmatched.ValidateClose(reason, comment); err != nil {
-		return ActionResult{OK: false, Code: "invalid", Message: err.Error()}
+		return ActionResult{OK: false, Code: "invalid", Message: "invalid"}
 	}
 	repo := s.umRepo()
 	if repo == nil {
-		return ActionResult{OK: false, Code: "store"}
+		return ActionResult{OK: false, Code: "store", Message: "store"}
 	}
-	if err := repo.Close(context.Background(), itemID, reviewActor(s), reason, strings.TrimSpace(comment)); err != nil {
-		return ActionResult{OK: false, Code: "close", Message: err.Error()}
+	it, err := s.ensureUnmatchedItem(itemID)
+	if err != nil {
+		return unmatchedFail("not_found", err)
+	}
+	if err := repo.Close(context.Background(), it.ID, reviewActor(s), reason, strings.TrimSpace(comment)); err != nil {
+		return unmatchedFail("close", err)
 	}
 	s.scheduleUnmatchedSync()
 	return ActionResult{OK: true, Message: "closed"}
@@ -206,45 +354,92 @@ func (s *ConnectorService) CloseUnmatched(itemID, reason, comment string) Action
 func (s *ConnectorService) RestoreUnmatched(itemID string) ActionResult {
 	repo := s.umRepo()
 	if repo == nil {
-		return ActionResult{OK: false, Code: "store"}
+		return ActionResult{OK: false, Code: "store", Message: "store"}
 	}
-	if err := repo.Restore(context.Background(), itemID, reviewActor(s)); err != nil {
-		return ActionResult{OK: false, Code: "restore", Message: err.Error()}
+	it, err := s.ensureUnmatchedItem(itemID)
+	if err != nil {
+		return unmatchedFail("not_found", err)
+	}
+	if err := repo.Restore(context.Background(), it.ID, reviewActor(s)); err != nil {
+		return unmatchedFail("restore", err)
 	}
 	s.scheduleUnmatchedSync()
 	return ActionResult{OK: true, Message: "restored"}
 }
 
-func (s *ConnectorService) sendUnmatchedItem(it unmatched.Item, canon string) ActionResult {
-	e := s.eng()
-	if e == nil {
-		return ActionResult{OK: false, Code: "engine", Message: "receive engine not started"}
+func (s *ConnectorService) finishUnmatchedSend(it unmatched.Item, res ActionResult) ActionResult {
+	if !res.OK || s.db == nil {
+		return res
 	}
+	seen := map[string]bool{}
+	for _, id := range []string{it.OutboxID, it.ID} {
+		if id == "" || seen[id] {
+			continue
+		}
+		seen[id] = true
+		_ = s.db.SettleHeldOutbox(context.Background(), id)
+	}
+	return res
+}
+
+func (s *ConnectorService) loadUnmatchedPayload(it unmatched.Item, packetID string) (capture.PacketMeta, []byte, []capture.ResultLine, bool) {
+	if e := s.eng(); e != nil && packetID != "" {
+		if meta, ok := e.Packets().GetMeta(packetID); ok {
+			raw, err := e.Packets().ReadRaw(packetID)
+			if err == nil {
+				s.mu.RLock()
+				rs, mapper := s.results, s.mapper
+				s.mu.RUnlock()
+				lines, have := []capture.ResultLine(nil), false
+				if rs != nil {
+					lines, have = rs.Get(packetID)
+				}
+				if !have && mapper != nil {
+					lines = s.extractResults(meta, raw, capture.Encoding(meta.Encoding), mapper)
+				}
+				return meta, raw, lines, true
+			}
+		}
+	}
+	row, ok := s.outboxByRef(it.OutboxID)
+	if !ok {
+		row, ok = s.outboxByRef(it.ID)
+	}
+	if !ok {
+		row, ok = s.outboxByRef(packetID)
+	}
+	if !ok || s.db == nil {
+		return capture.PacketMeta{}, nil, nil, false
+	}
+	plain, err := s.db.DecryptOutboxPayload(row.PayloadCipher)
+	if err != nil {
+		return capture.PacketMeta{}, nil, nil, false
+	}
+	var pl map[string]any
+	_ = json.Unmarshal(plain, &pl)
+	return metaFromOutbox(row, pl), plain, nil, true
+}
+
+func (s *ConnectorService) sendUnmatchedItem(it unmatched.Item, canon string) ActionResult {
 	packetID := it.PacketID
 	if packetID == "" {
 		packetID = it.OutboxID
 	}
-	meta, ok := e.Packets().GetMeta(packetID)
+	if packetID == "" {
+		packetID = it.ID
+	}
+	meta, raw, lines, ok := s.loadUnmatchedPayload(it, packetID)
 	if !ok {
-		return ActionResult{OK: false, Code: "not_found", Message: "packet missing"}
+		return ActionResult{OK: false, Code: "not_found", Message: "not_found"}
 	}
 	meta.PatientIDCanon = canon
 	meta.PatientRaw = patientid.DisplayP(canon)
 	meta.IDStatus = "ok"
-	_ = e.Packets().UpdateMeta(meta)
-	raw, err := e.Packets().ReadRaw(packetID)
-	if err != nil {
-		return ActionResult{OK: false, Code: "read_failed", Message: err.Error()}
-	}
-	s.mu.RLock()
-	rs, mapper := s.results, s.mapper
-	s.mu.RUnlock()
-	var lines []capture.ResultLine
-	if rs != nil {
-		lines, ok = rs.Get(packetID)
-	}
-	if !ok && mapper != nil {
-		lines = capture.ExtractResults(meta, raw, capture.Encoding(meta.Encoding), mapper)
+	meta.IDReason = "ok"
+	if e := s.eng(); e != nil {
+		if _, has := e.Packets().GetMeta(meta.ID); has {
+			_ = e.Packets().UpdateMeta(meta)
+		}
 	}
 	for i := range lines {
 		lines[i].PatientID = canon

@@ -6,6 +6,7 @@ import { humanDeviceLabel } from '../lib/deviceLabels';
 import { parseBinding } from '../lib/parseBinding';
 import { Button } from '../ui/Button';
 import { BoardPanelDetail } from './BoardPanelDetail';
+import { ManualEntryDialog } from './ManualEntryDialog';
 import type { BoardPanel } from '../lib/boardPanels';
 import { addShiftWorkRef, readShiftWorkRefs } from '../lib/boardShiftWork';
 
@@ -89,6 +90,8 @@ export function PatientBoardScreen({
   const [selectedRef, setSelectedRef] = useState<string | null>(null);
   const [board, setBoard] = useState<BoardPayload | null>(null);
   const [detailMsg, setDetailMsg] = useState('');
+  const [manualOpen, setManualOpen] = useState(false);
+  const [manualMsg, setManualMsg] = useState('');
   const [splitPct, setSplitPct] = useState(48);
   const splitDrag = useRef(false);
   const onRefreshRef = useRef(onRefresh);
@@ -345,6 +348,23 @@ export function PatientBoardScreen({
       ) : null}
 
       {listMsg ? <p className="warn">{listMsg}</p> : null}
+      {manualMsg ? <p className="toast ok">{manualMsg}</p> : null}
+      <div className="filters-row">
+        <Button type="button" variant="primary" onClick={() => setManualOpen(true)}>
+          {tr('act.addManual')}
+        </Button>
+      </div>
+      <ManualEntryDialog
+        tr={tr}
+        lang={lang}
+        open={manualOpen}
+        initialQuery={selectedRef ? displayId(selectedRef) : ''}
+        onClose={() => setManualOpen(false)}
+        onQueued={() => {
+          setManualMsg(tr('manual.queued'));
+          if (selectedRef) void loadDetail(displayId(selectedRef));
+        }}
+      />
 
       <div className="patient-board-split" style={{ ['--board-split-w' as string]: `${splitPct}%` }}>
         <div className="patient-board-split__pane-left">

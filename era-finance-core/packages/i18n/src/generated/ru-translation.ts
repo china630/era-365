@@ -187,7 +187,7 @@ export const ruTranslation = {
     "register": "Регистрация",
     "logout": "Выход",
     "quickActionsAria": "Быстрые действия",
-    "notificationsBellAria": "Уведомления",
+    "notificationsBellAria": "Bildirişlər",
     "notificationsTitle": "Уведомления",
     "notificationsEmpty": "Нет уведомлений",
     "notificationsMarkAll": "Прочитать все",
@@ -1879,6 +1879,9 @@ export const ruTranslation = {
     "execSalariesTaxesPayables": "Salaries & taxes (521/523)",
     "execSalariesTaxesPayablesHint": "Сальдо счетов 521 и 523.",
     "execNetProfitMtd": "Net Profit (MTD)"
+  },
+  "header": {
+    "statusClock": "Текущее время"
   },
   "headerStrip": {
     "trialUntil": "демо до {{date}}",

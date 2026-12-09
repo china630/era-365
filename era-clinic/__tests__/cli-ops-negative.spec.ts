@@ -69,6 +69,15 @@ describe("Clinic OPS negative paths (AC-CLI-OPS)", () => {
       expect(body.error).toMatch(/industry_clinic/);
     });
 
+    it("handleRouteError maps a guest-window refusal to 409", async () => {
+      const { handleRouteError } = await import("@/lib/api-utils");
+      const { SlotDecisionError } = await import("@/domain/planning/slot-decision");
+      const res = handleRouteError(new SlotDecisionError("patient_rest"));
+      expect(res.status).toBe(409);
+      const body = await res.json();
+      expect(body.code).toBe("PATIENT_REST");
+    });
+
     it("handleRouteError keeps Nest HttpException status/body (no Http Exception mask)", async () => {
       const { handleRouteError } = await import("@/lib/api-utils");
       const nestLike = {

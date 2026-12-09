@@ -17,6 +17,7 @@ import (
 	"era/lab-connector/internal/core/crypto"
 	"era/lab-connector/internal/core/labmap"
 	"era/lab-connector/internal/core/outbox"
+	"era/lab-connector/internal/core/patientid"
 	"era/lab-connector/internal/core/pausectrl"
 	"era/lab-connector/internal/core/rules"
 	"era/lab-connector/internal/core/servicepin"
@@ -102,6 +103,7 @@ func NewConnectorServiceOpts(opts Options) *ConnectorService {
 			s.settings = st
 			s.lang = st.Language
 		}
+		patientid.SetMinSignificant(s.settings.IDRule.MinSignificant)
 		if _, err := os.Stat(settingsPath); os.IsNotExist(err) {
 			_ = appconfig.Save(settingsPath, s.settings)
 		}
@@ -291,7 +293,7 @@ func (s *ConnectorService) StartCapture() error {
 			return nil
 		}
 		enc := capture.Encoding(meta.Encoding)
-		lines := capture.ExtractResults(meta, wire, enc, mapper)
+		lines := s.extractResults(meta, wire, enc, mapper)
 		if len(lines) == 0 {
 			return nil
 		}
@@ -360,7 +362,7 @@ func (s *ConnectorService) reindexLatest() {
 		if err != nil {
 			continue
 		}
-		_ = rs.Save(m.ID, capture.ExtractResults(m, raw, capture.Encoding(m.Encoding), mapper))
+		_ = rs.Save(m.ID, s.extractResults(m, raw, capture.Encoding(m.Encoding), mapper))
 	}
 }
 

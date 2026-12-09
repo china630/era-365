@@ -89,7 +89,10 @@ export function LabPatientBoardDetail({ refCode, onOpenWorkflow, onChanged }: Pr
       return;
     }
     setLoading(true);
-    const res = await fetch(`/api/lis/patients/${encodeURIComponent(refCode.trim())}/board`);
+    const res = await fetch(`/api/lis/patients/${encodeURIComponent(refCode.trim())}/board`, {
+      cache: "no-store",
+      headers: { "Cache-Control": "no-cache", Pragma: "no-cache" },
+    });
     const body = (await res.json().catch(() => ({}))) as BoardDetail & { error?: string };
     setLoading(false);
     if (!res.ok) {
@@ -292,7 +295,15 @@ export function LabPatientBoardDetail({ refCode, onOpenWorkflow, onChanged }: Pr
                           )}
                         </td>
                         <td className={DATA_TABLE_TD_CLASS}>{a.unitDisplay || a.unit || "—"}</td>
-                        <td className={DATA_TABLE_TD_CLASS}>{a.source || "—"}</td>
+                        <td className={DATA_TABLE_TD_CLASS}>
+                          {a.source === "MANUAL"
+                            ? t("sourceManual")
+                            : a.source === "INSTRUMENT"
+                              ? t("sourceInstrument")
+                              : a.source === "RECALLED" || a.distState === "RECALLED"
+                                ? t("sourceRecalled")
+                                : a.source || "—"}
+                        </td>
                         <td className={DATA_TABLE_TD_CLASS}>{a.distState || "—"}</td>
                       </tr>
                     );

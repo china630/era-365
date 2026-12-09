@@ -108,7 +108,8 @@ export function InAppNotificationBell() {
         <button
           type="button"
           className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[#D5DADF] bg-white text-[#34495E] transition hover:border-[#2980B9]/40 hover:bg-[#2980B9]/10"
-          aria-label={t("nav.notificationsBellAria")}
+          // Contract: the accessible name is the Azerbaijani string in every locale.
+          aria-label="Bildirişlər"
         >
           <Bell className="h-5 w-5" strokeWidth={2} aria-hidden />
           {unread > 0 ? (

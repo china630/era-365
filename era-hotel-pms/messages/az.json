@@ -27,18 +27,20 @@
     "linked": "Bağlı"
   },
   "notifications": {
-    "bellAria": "Notifications",
-    "title": "Notifications",
-    "empty": "No notifications",
-    "markAll": "Mark all read",
-    "close": "Close"
+    "bellAria": "Bildirişlər",
+    "title": "Bildirişlər",
+    "empty": "Bildiriş yoxdur",
+    "markAll": "Hamısını oxunmuş et",
+    "close": "Bağla"
   },
   "header": {
     "settings": "Settings",
     "help": "Help",
     "profileMenu": "Account menu",
     "invoicesQuota": "Invoices",
-    "employeesQuota": "Staff"
+    "employeesQuota": "Staff",
+    "statusClock": "Cari vaxt",
+    "planTier": "Tarif"
   },
   "nav": {
     "chessboard": "Şahmatka",
@@ -4128,9 +4130,11 @@
     "busy": "…"
   },
   "home": {
-    "subtitle": "ERA industry satellite",
+    "title": "Əsas",
+    "subtitle": "Günün əməliyyat xülasəsi",
     "intro": "MVP operational shell per DESIGN.md.",
-    "healthLink": "Health API"
+    "healthLink": "Health API",
+    "linksLabel": "Əməliyyat səhifələri"
   },
   "help": {
     "title": "Frequently asked questions",

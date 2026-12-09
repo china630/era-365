@@ -3,6 +3,15 @@
     "title": "ERA Auto STO",
     "description": "Спутник автосервиса и СТО"
   },
+  "header": {
+    "statusClock": "Текущее время",
+    "planTier": "Тариф",
+    "bellAria": "Bildirişlər",
+    "bellTitle": "Уведомления",
+    "bellEmpty": "Нет уведомлений",
+    "bellMarkAll": "Прочитать все",
+    "bellClose": "Закрыть"
+  },
   "login": {
     "title": "Вход",
     "subtitle": "",
@@ -41,7 +50,9 @@
     "value": "Значение",
     "actions": "Действия",
     "lookup": "Поиск",
-    "create": "Создать"
+    "create": "Создать",
+    "cancel": "Отмена",
+    "close": "Закрыть"
   },
   "appointments": {
     "title": "Записи",
@@ -77,6 +88,8 @@
     "vehicleSaved": "Карточка ТС сохранена",
     "counterpartyLinked": "Контрагент: {id}…",
     "voenNotFound": "VÖEN не найден в Finance MDM",
+    "voenFound": "Компания: {name}",
+    "voenInvalid": "VÖEN должен содержать 10 цифр",
     "workOrderCreated": "Заказ {code} создан",
     "laborAdded": "Работа добавлена",
     "partAdded": "Запчасть добавлена",
@@ -116,8 +129,13 @@
     "forbidden": "У вас нет доступа к этой странице"
   },
   "nav": {
+    "home": "Главная",
+    "workOrders": "Заказы на работу",
+    "appointments": "Записи",
+    "settings": "Настройки",
     "access": "Доступ",
-    "links": "Связи"
+    "links": "Связи",
+    "logout": "Выйти"
   },
   "settingsAccess": {
     "entityColumn": "Сущность",

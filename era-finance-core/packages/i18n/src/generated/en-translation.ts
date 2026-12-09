@@ -834,7 +834,7 @@ export const enTranslation = {
     "manufacturingRelease": "Production output",
     "networkInbox": "Network documents (ERA)",
     "newInvoice": "Yeni hesab",
-    "notificationsBellAria": "Notifications",
+    "notificationsBellAria": "Bildirişlər",
     "notificationsEmpty": "No notifications",
     "notificationsMarkAll": "Mark all read",
     "notificationsPopoverClose": "Close",
@@ -4250,6 +4250,9 @@ export const enTranslation = {
       "cta": "Install extension",
       "title": "Install ERA Finance Assistant"
     }
+  },
+  "header": {
+    "statusClock": "Current time"
   },
   "headerStrip": {
     "employees": "Employees",

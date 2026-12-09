@@ -346,6 +346,7 @@ func (s *ConnectorService) SaveSettings(settings appconfig.Settings, cfg capture
 	s.settings = settings
 	s.captureCfg = cfg
 	s.lang = settings.Language
+	patientid.SetMinSignificant(settings.IDRule.MinSignificant)
 	if s.auto != nil {
 		_ = s.auto.Set(settings.Autostart)
 	}
@@ -401,7 +402,12 @@ func (s *ConnectorService) NormalizeIDTrial(raw string) map[string]string {
 	if rule.Digits == 0 {
 		rule = appconfig.DefaultSettings().IDRule
 	}
-	canon, st := patientid.NormalizeWith(patientid.Rule{Digits: rule.Digits, AcceptPrefix: rule.AcceptPrefix}, raw)
+	canon, st := patientid.NormalizeWith(patientid.Rule{
+		Digits: rule.Digits, AcceptPrefix: rule.AcceptPrefix, MinSignificant: rule.MinSignificant,
+	}, raw)
+	if st == patientid.Absent && patientid.TooShort(raw) {
+		return map[string]string{"canon": "", "status": string(patientid.Absent), "display": "", "reason": "suspicious_short_id"}
+	}
 	return map[string]string{"canon": canon, "status": string(st), "display": patientid.DisplayP(canon)}
 }
 
@@ -504,6 +510,22 @@ func (s *ConnectorService) ListUnmatched() capture.UnmatchedPage {
 		now := time.Now().UTC()
 		stored, err := repo.ListByStatus(context.Background(), unmatched.StatusOpen, 200)
 		if err == nil {
+			byPacket := map[string]unmatched.Item{}
+			for _, it := range stored {
+				if it.PacketID != "" && it.PidCurrent != "" {
+					byPacket[it.PacketID] = it
+				}
+			}
+			for i := range page.Items {
+				it, ok := byPacket[page.Items[i].PacketID]
+				if !ok {
+					continue
+				}
+				page.Items[i].PatientRaw = patientid.DisplayP(it.PidCurrent)
+				if it.ID != "" {
+					page.Items[i].ItemID = it.ID
+				}
+			}
 			seen := map[string]bool{}
 			for _, row := range page.Items {
 				if row.PacketID != "" {
@@ -818,7 +840,7 @@ func (s *ConnectorService) reindexResults() {
 			continue
 		}
 		enc := capture.Encoding(m.Encoding)
-		lines := capture.ExtractResults(m, raw, enc, mapper)
+		lines := s.extractResults(m, raw, enc, mapper)
 		_ = rs.Save(m.ID, lines)
 	}
 }

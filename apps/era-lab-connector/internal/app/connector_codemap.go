@@ -7,13 +7,15 @@ import (
 	"strings"
 	"time"
 
+	"era/lab-connector/internal/core/capture"
 	"era/lab-connector/internal/core/codemap"
 	"era/lab-connector/internal/core/configcache"
 	"era/lab-connector/internal/core/eraapi"
+	"era/lab-connector/internal/core/labcatalog"
 	"era/lab-connector/internal/core/labmap"
 )
 
-// codeMapForDevice merges server config codeMap (when ACTIVE) with local labmap fallback.
+// codeMapForDevice builds a table from the cached server config (offline).
 func (s *ConnectorService) codeMapForDevice(device string) *codemap.Table {
 	s.mu.RLock()
 	mapper := s.mapper
@@ -41,11 +43,15 @@ func codeMapEntriesFromCache(dataRoot, eraDeviceID, listenerDevice string) []cod
 			Name    string `json:"name"`
 			CodeMap []struct {
 				DeviceCode  string   `json:"deviceCode"`
+				DeviceName  string   `json:"deviceName"`
+				DeviceUnit  string   `json:"deviceUnit"`
 				AnalyteCode string   `json:"analyteCode"`
 				ServiceCode string   `json:"serviceCode"`
 				UnitFactor  *float64 `json:"unitFactor"`
 				UnitOffset  *float64 `json:"unitOffset"`
 				Orderable   bool     `json:"orderable"`
+				NeedsReview bool     `json:"needsReview"`
+				Ignored     bool     `json:"ignored"`
 			} `json:"codeMap"`
 		} `json:"devices"`
 	}
@@ -66,11 +72,15 @@ func codeMapEntriesFromCache(dataRoot, eraDeviceID, listenerDevice string) []cod
 		for _, m := range d.CodeMap {
 			out = append(out, codemap.Entry{
 				DeviceCode:  m.DeviceCode,
+				DeviceName:  m.DeviceName,
+				DeviceUnit:  m.DeviceUnit,
 				AnalyteCode: m.AnalyteCode,
 				ServiceCode: m.ServiceCode,
 				UnitFactor:  m.UnitFactor,
 				UnitOffset:  m.UnitOffset,
 				Orderable:   m.Orderable,
+				NeedsReview: m.NeedsReview,
+				Ignored:     m.Ignored || strings.EqualFold(m.AnalyteCode, "IGNORE"),
 			})
 		}
 		return out
@@ -131,4 +141,26 @@ func (s *ConnectorService) UpsertCodeMapRule(deviceName, deviceCode, analyteCode
 		s.RematchAfterCodeMap()
 	}()
 	return ActionResult{OK: true}
+}
+
+func (s *ConnectorService) extractResults(meta capture.PacketMeta, raw []byte, enc capture.Encoding, mapper *labmap.Mapper) []capture.ResultLine {
+	if mapper == nil {
+		s.mu.RLock()
+		mapper = s.mapper
+		s.mu.RUnlock()
+	}
+	return capture.ExtractResults(meta, raw, enc, mapper, s.codeMapForDevice(meta.Device))
+}
+
+func (s *ConnectorService) applyServerCatalog(raw json.RawMessage) {
+	if len(raw) == 0 {
+		return
+	}
+	var root struct {
+		Analytes []labcatalog.ServerAnalyte `json:"analytes"`
+	}
+	if json.Unmarshal(raw, &root) != nil || len(root.Analytes) == 0 {
+		return
+	}
+	labcatalog.ApplyServerAnalytes(root.Analytes)
 }

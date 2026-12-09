@@ -32,6 +32,11 @@ func (s *ConnectorService) handleCapturedResults(meta capture.PacketMeta, wire [
 	if len(sendLines) == 0 {
 		return
 	}
+	// A one- or two-digit analyzer slot (Finecare OBR-3=1) is not a patient.
+	// Keep the packet on Incoming; do not enqueue it for ERA and do not park it in Unmatched.
+	if meta.IDReason == "suspicious_short_id" {
+		return
+	}
 
 	pid := meta.PatientIDCanon
 	if pid == "" && len(sendLines) > 0 {
@@ -333,7 +338,7 @@ func (s *ConnectorService) ReprocessDeferredMatches() {
 		}
 		lines, ok := rs.Get(payload.PacketID)
 		if !ok && mapper != nil {
-			lines = capture.ExtractResults(meta, raw, capture.Encoding(meta.Encoding), mapper)
+			lines = s.extractResults(meta, raw, capture.Encoding(meta.Encoding), mapper)
 		}
 		s.handleCapturedResults(meta, raw, lines)
 		_ = s.db.MarkOutboxDone(context.Background(), r.ID)
@@ -422,7 +427,7 @@ func (s *ConnectorService) recoverInbox() {
 			lines, _ = rs.Get(payload.PacketID)
 		}
 		if len(lines) == 0 && mapper != nil {
-			lines = capture.ExtractResults(meta, raw, capture.Encoding(meta.Encoding), mapper)
+			lines = s.extractResults(meta, raw, capture.Encoding(meta.Encoding), mapper)
 		}
 		s.handleCapturedResults(meta, raw, lines)
 		_ = db.MarkOutboxDone(context.Background(), r.ID)

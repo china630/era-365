@@ -3,6 +3,14 @@
     "title": "ERA 365 Orchestrator",
     "description": "Платформа ERA 365 — учёт, подписки и запуск отраслевых продуктов"
   },
+  "header": {
+    "statusClock": "Текущее время",
+    "planTier": "Тариф",
+    "orgFallback": "Организация",
+    "bellAria": "Bildirişlər",
+    "bellTitle": "Уведомления",
+    "bellEmpty": "Пока нет уведомлений"
+  },
   "site": {
     "nav": {
       "brand": "ERA 365"
@@ -730,7 +738,7 @@
     "sidebarExpandAria": "Развернуть меню",
     "sidebarCollapseAria": "Свернуть меню",
     "logout": "Выйти",
-    "notificationsBellAria": "Уведомления",
+    "notificationsBellAria": "Bildirişlər",
     "notificationsTitle": "Уведомления",
     "notificationsEmpty": "Пока нет уведомлений",
     "notificationsSettings": "Настройки",
@@ -761,7 +769,8 @@
     "documents": "Документы",
     "homeOrg": "Организация по умолчанию",
     "setHomeOrg": "Сделать основной",
-    "openPlatformConsole": "Открыть platform console"
+    "openPlatformConsole": "Открыть platform console",
+    "access": "Доступ"
   },
   "headerStrip": {
     "trialUntil": "Пробный период до {date}",

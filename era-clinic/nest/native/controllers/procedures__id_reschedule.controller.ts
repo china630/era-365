@@ -6,7 +6,7 @@ import {
   clinicBody,
 } from "../../bridge";
 import { z } from "zod";
-import { requireClinicPermission } from "@/lib/api-utils";
+import { handleRouteError, requireClinicPermission } from "@/lib/api-utils";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { receptionRescheduleProcedure } from "@/domain/procedure/procedure-attendance.service";
 import { evaluateAndPublishCapacity } from "@/lib/capacity.service";
@@ -29,6 +29,7 @@ export class ProceduresIdRescheduleController {
   ) {
     const session = readClinicSession(httpReq);
     return withClinicStaff(httpReq, session, async () => {
+      try {
       const denied = await requireClinicPermission(session, CLINIC_PERMISSION.API_PROCEDURES_RECEPTION);
     if (denied) return clinicBody(denied);
 
@@ -42,7 +43,9 @@ export class ProceduresIdRescheduleController {
     );
     void evaluateAndPublishCapacity().catch(() => null);
     return updated;
-  
+      } catch (err) {
+        return clinicBody(handleRouteError(err));
+      }
         });
   }
 }

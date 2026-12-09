@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { EmptyState } from "../empty-state";
 import { useAuth } from "../../lib/auth-context";
@@ -21,14 +20,5 @@ export function SuperAdminDataGate({ children }: { children: React.ReactNode }) 
     );
   }
 
-  return (
-    <>
-      <p className="text-[13px] mb-4">
-        <Link href="/admin/data" className="text-[#2980B9] underline">
-          {t("superAdmin.dataHubBack")}
-        </Link>
-      </p>
-      {children}
-    </>
-  );
+  return children;
 }

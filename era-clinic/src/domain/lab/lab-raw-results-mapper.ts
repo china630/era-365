@@ -68,7 +68,7 @@ export function mapRawResultsRequestToLines(params: {
     return {
       organizationId: params.organizationId,
       source: params.body.source === "MANUAL" ? "MANUAL" : "INSTRUMENT",
-      enteredByUserId: params.enteredByUserId,
+      enteredByUserId: params.enteredByUserId ?? params.body.enteredByUserId ?? null,
       connectorId: params.connectorId ?? params.body.connectorId ?? null,
       lisDeviceId: params.body.lisDeviceId ?? null,
       deviceName: params.body.deviceName ?? line.deviceName ?? null,

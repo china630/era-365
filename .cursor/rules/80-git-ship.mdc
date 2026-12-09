@@ -13,6 +13,7 @@ When the user asks for **git commit + PR workflow**, read and follow:
 
 | Phrase | Skill action |
 |--------|----------------|
+| **пуш**, **быстрый пуш**, **push** (default for daily work) | Commit only this task's scope on a feature branch (never dev/master) → `git push -u origin <branch>` (hook = secrets scan only, seconds) → `gh pr create --base dev` → print the PR URL and **stop**. Do not run `ship:prepush`, do not wait for CI, images or staging, do not merge, do not promote master. Mika (Grok Bot) watches CI and merges. |
 | **полный коммит**, **коммит всех сателлит**, **full commit**, **сделай шип**, **шип и пуш**, **шип + пуш**, **пуш на гит** | Full wave: orchestrator → data-hub → mdm → rest; **`-PublishDev -Full`** (scoped test/build + label `ci-full`); PR → merge → **Build images + Deploy staging** (default) → return folder to `origin/dev` → master (same staging wait) → return to `origin/dev`. **Merge ≠ ship done.** |
 | **шип оркестратор**, **шип hotel**, **шип clinic**, **шип finance**, … | Scoped commit + **`-PublishDev` without `-Full`** (quality-gates only) → **dev only**; wait path-filtered images + deploy (staging wait is default). **Do not** promote master unless asked. |
 | **собери образы …** / **задеплой …** | `era-ship.ps1 -PublishImages` / `-PublishDeploy` (manual GHCR dispatch) |
@@ -30,7 +31,8 @@ When the user asks for **git commit + PR workflow**, read and follow:
 - Never push directly to `dev` or `master` — branch protection requires PR.
 - Require `gh auth` before PR/merge. If `gh auth status` fails, bootstrap `GH_TOKEN` from git credential (see `docs/GH_CLI_SETUP.md`) — same token as `git push`, not a new login.
 - PowerShell: use `era-ship.ps1` from `.cursor/skills/era-git-ship/scripts/`.
-- **Before `git push` / `-PublishDev`:** `npm run ship:prepush` (quality-gates + scoped `test`/`build`). Not before each commit. Docker/Prisma health is not a substitute. On FAIL: fix, new commit, do not push. **PASS + dirty tree inside the ship scope:** commit generate/build output, clear `ERA_SHIP_GATES_DONE`, re-run gates. Porcelain in other satellites is protected — do not commit it into this ship and do not restore it. Never `-SkipGates` unless the user said so.
+- **«пуш» (fast path) skips local gates by owner decision 2026-12-09:** GitHub CI is the gate; at most run the one spec file you changed. Never poll `gh run`/`gh pr checks` in the agent chat.
+- **Before `-PublishDev` (шип):** `npm run ship:prepush` (quality-gates + scoped `test`/`build`). Not before each commit. Docker/Prisma health is not a substitute. On FAIL: fix, new commit, do not push. **PASS + dirty tree inside the ship scope:** commit generate/build output, clear `ERA_SHIP_GATES_DONE`, re-run gates. Porcelain in other satellites is protected — do not commit it into this ship and do not restore it. Never `-SkipGates` unless the user said so.
 - **After merge:** wait **Build and push images** + **Deploy staging** (default). Merge CI green is not ship done. `-SkipStaging` only when the user explicitly asked for git-only.
 - Merge PRs by **number** from `gh pr create` URL. Do not `gh pr view` with no args. `dev`→`master`: retry `gh pr merge <n>` if protection still has queued checks; do not treat stale `checks --watch` green as mergeable.
 - **Before any commit:** this folder must contain `origin/dev` (`git fetch origin dev`; `git merge-base --is-ancestor origin/dev HEAD`). If not: do not commit and do not open a second clone or worktree. Reconcile uncommitted work against `origin/dev` here first.

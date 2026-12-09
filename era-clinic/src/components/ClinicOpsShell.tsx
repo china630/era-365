@@ -1,16 +1,16 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import type { Locale } from "@era/i18n-common";
+import { bakuTimeLabel } from "@era/satellite-kit/time";
 import {
   EraAppRouteShell,
   HeaderOrganization,
   HeaderProfileMenu,
   SatelliteHeaderLocale,
   SatelliteNotificationBell,
-  SATELLITE_NOTIFICATION_LABELS_EN,
   useOpsNavProfile,
   visibleOpsNavItems,
   visibleOpsNavSections,
@@ -25,6 +25,43 @@ const REFRESH_EVENTS = [CLINIC_AUTH_REFRESH_EVENT] as const;
 
 const ALL_NAV_HREFS = collectClinicNavHrefs();
 
+/** Operational clock. Slot name is the shell contract (`status`), left of plan. */
+function ClinicHeaderStatus() {
+  const t = useTranslations("header");
+  const [label, setLabel] = useState("");
+
+  useEffect(() => {
+    const tick = () => setLabel(bakuTimeLabel(new Date()));
+    tick();
+    const id = window.setInterval(tick, 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <time
+      data-era-slot="status"
+      dateTime={label || undefined}
+      aria-label={t("statusClock")}
+      className="hidden h-9 shrink-0 items-center px-1 text-[13px] font-medium tabular-nums text-[#34495E] sm:flex"
+    >
+      {label}
+    </time>
+  );
+}
+
+/** Tier slot. Edition from `/api/auth/me` until a billing snapshot is wired. */
+function ClinicHeaderPlan({ edition }: { edition: string | null }) {
+  const t = useTranslations("header");
+  const label = edition?.trim() || t("planTier");
+  return (
+    <div data-era-slot="plan" className="hidden h-9 shrink-0 items-center sm:flex" title={t("planTier")}>
+      <span className="inline-flex items-center rounded-md border border-[#2980B9]/15 bg-[#EBEDF0] px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#34495E]">
+        {label}
+      </span>
+    </div>
+  );
+}
+
 export default function ClinicOpsShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "";
   const searchParams = useSearchParams();
@@ -32,6 +69,7 @@ export default function ClinicOpsShell({ children }: { children: React.ReactNode
   const masterTab = searchParams.get("tab");
   const t = useTranslations("nav");
   const tMeta = useTranslations("meta");
+  const tHeader = useTranslations("header");
   const locale = useLocale() as Locale;
   const { profile, status } = useOpsNavProfile({ refreshEvents: REFRESH_EVENTS });
   const navReady = status === "ready" && profile != null;
@@ -95,6 +133,31 @@ export default function ClinicOpsShell({ children }: { children: React.ReactNode
       resolveActive={(path, href) =>
         resolveClinicActiveWithLane(path, href, lane, masterTab, ALL_NAV_HREFS)
       }
+      tierBar={
+        <>
+          <ClinicHeaderStatus />
+          <ClinicHeaderPlan edition={profile?.edition ?? null} />
+        </>
+      }
+      locale={<SatelliteHeaderLocale locale={locale} />}
+      notifications={
+        <SatelliteNotificationBell
+          labels={{
+            // Contract: the bell accessible name is the Azerbaijani string in every locale.
+            bellAria: tHeader("bellAria"),
+            title: tHeader("bellTitle"),
+            empty: tHeader("bellEmpty"),
+            markAll: tHeader("bellMarkAll"),
+            close: tHeader("bellClose"),
+          }}
+        />
+      }
+      organization={
+        <HeaderOrganization
+          variant="label"
+          organizationName={profile?.organizationName}
+        />
+      }
       profile={
         <HeaderProfileMenu
           displayName={navReady ? profile.displayName : ""}
@@ -104,16 +167,6 @@ export default function ClinicOpsShell({ children }: { children: React.ReactNode
           logoutLabel={t("logout", { defaultValue: "Logout" })}
         />
       }
-      organization={
-        <HeaderOrganization
-          variant="label"
-          organizationName={profile?.organizationName}
-        />
-      }
-      notifications={
-        <SatelliteNotificationBell labels={SATELLITE_NOTIFICATION_LABELS_EN} />
-      }
-      locale={<SatelliteHeaderLocale locale={locale} />}
     >
       {children}
     </EraAppRouteShell>

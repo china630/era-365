@@ -32,7 +32,7 @@ export default async function RootLayout({
 
   return (
     <html lang={locale}>
-      <body className={APP_SHELL_CLASS}>
+      <body className={`${APP_SHELL_CLASS} text-[13px]`}>
         <HotelIntlProvider locale={locale} messages={messages}>
           <SatelliteAppProviders>
             <SatelliteRootChrome barePublicPrefixes={barePrint}>

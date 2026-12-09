@@ -15,7 +15,10 @@ const SLOT_I18N: Record<string, string> = {
   LUNCH: "slotLunch",
   NO_CABIN: "slotNoCabin",
   RULE: "slotRule",
+  PATIENT_REST: "slotPatientRest",
   NO_SLOT: "slotNoSlot",
+  PAST: "reschedulePast",
+  NOT_SCHEDULED: "slotNotScheduled",
 };
 
 export function localizeSlotDecision<T extends { error?: string; code?: string }>(

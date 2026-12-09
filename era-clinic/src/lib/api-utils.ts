@@ -150,7 +150,10 @@ export function handleRouteError(err: unknown) {
       "SAME_DAY",
       "LUNCH",
       "RULE",
+      "PATIENT_REST",
       "NO_SLOT",
+      "PAST",
+      "NOT_SCHEDULED",
     ]);
     if (conflictCodes.has(code)) {
       const testCode =

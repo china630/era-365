@@ -29,6 +29,15 @@
     "title": "ERA Construction",
     "description": "Retail POS — ERA industry satellite"
   },
+  "header": {
+    "statusClock": "Current time",
+    "planTier": "Plan",
+    "bellAria": "Bildirişlər",
+    "bellTitle": "Notifications",
+    "bellEmpty": "No notifications",
+    "bellMarkAll": "Mark all read",
+    "bellClose": "Close"
+  },
   "nav": {
     "home": "Home",
     "projects": "Projects",
@@ -37,7 +46,8 @@
     "settings": "Settings",
     "access": "Access",
     "links": "Links",
-    "rateBases": "Rate bases"
+    "rateBases": "Rate bases",
+    "logout": "Logout"
   },
   "login": {
     "title": "Sign in",

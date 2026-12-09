@@ -3,6 +3,16 @@
     "title": "ERA Platform Console",
     "description": "Vendor operator console — billing, MDM, orgs"
   },
+  "header": {
+    "statusClock": "Current time",
+    "planTier": "Plan",
+    "orgFallback": "Platform",
+    "bellAria": "Bildirişlər",
+    "bellTitle": "Notifications",
+    "bellEmpty": "No notifications",
+    "bellMarkAll": "Mark all read",
+    "bellClose": "Close"
+  },
   "login": {
     "title": "Sign in",
     "subtitle": "",

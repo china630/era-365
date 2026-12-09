@@ -3,6 +3,15 @@
     "title": "ERA F&B POS",
     "description": "Restaurant floor, orders, and kitchen display"
   },
+  "header": {
+    "statusClock": "Current time",
+    "planTier": "Plan",
+    "bellAria": "Bildirişlər",
+    "bellTitle": "Notifications",
+    "bellEmpty": "No notifications",
+    "bellMarkAll": "Mark all read",
+    "bellClose": "Close"
+  },
   "nav": {
     "dashboard": "Dashboard",
     "floor": "Floor",
