@@ -353,12 +353,14 @@ console.log(`Changed files in ship scope: ${files.length}`);
 rebuildDirtyPackages(files);
 
 if (hasPrefix(files, "era-finance-core")) {
+  // Finance integration tests spike RAM; capped separately (ERA_FINANCE_MAX_WORKERS, default 2).
+  const financeWorkers = Math.max(1, Math.min(8, Number.parseInt(process.env.ERA_FINANCE_MAX_WORKERS ?? "2", 10) || 2));
   const cwd = path.join(root, "era-finance-core");
   run("finance NAS literals", "npm", ["run", "validate:no-nas-literals"], cwd);
   run(
     "finance integration tests",
     "npm",
-    ["run", "test:integration", "-w", "@erafinance/api", "--", "--ci", "--maxWorkers=2"],
+    ["run", "test:integration", "-w", "@erafinance/api", "--", "--ci", `--maxWorkers=${financeWorkers}`],
     cwd,
   );
 }

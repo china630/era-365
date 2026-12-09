@@ -38,6 +38,7 @@ export function matchShellCommand(command, opts = {}) {
   // Cloud agents (ERA_CLOUD_AGENT=1 baked into the image) run unattended: an "ask" has nobody to answer it.
   const cloud = opts.cloud ?? process.env.ERA_CLOUD_AGENT === "1";
   const maxWorkers = Number(opts.maxWorkers ?? process.env.ERA_CLOUD_MAX_WORKERS ?? 2) || 2;
+  const localMax = Math.min(8, Number(opts.localMaxWorkers ?? process.env.ERA_MAX_WORKERS ?? 2) || 2);
   const lower = cmd.toLowerCase();
 
   /** @type {{ re: RegExp, permission: "deny" | "ask", reason: string, test?: (c: string) => boolean, cloud?: "allow" | "deny" }[]} */
@@ -146,10 +147,10 @@ export function matchShellCommand(command, opts = {}) {
     {
       re: /\b(jest|npm\s+test|npm\s+run\s+test)\b/i,
       permission: "ask",
-      reason: "Test runners must keep maxWorkers <= 2 (or omit the flag; jest.base.cjs sets 2).",
+      reason: "Test runners must keep maxWorkers <= 2 locally unless ERA_MAX_WORKERS is set (jest.base.cjs reads it).",
       test: (c) => {
         const m = /--maxWorkers(?:=|\s+)(\d+)/i.exec(c);
-        if (m && Number(m[1]) > (cloud ? maxWorkers : 2)) return true;
+        if (m && Number(m[1]) > (cloud ? maxWorkers : localMax)) return true;
         if (/--runInBand\s*=\s*false/i.test(c)) return true;
         return false;
       },
