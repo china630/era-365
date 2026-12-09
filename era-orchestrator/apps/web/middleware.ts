@@ -38,6 +38,16 @@ function isCabinetPath(pathname: string): boolean {
   return CABINET_PREFIXES.some((p) => bare === p || bare.startsWith(`${p}/`));
 }
 
+/** PWA assets. A redirect here is a script-behind-redirect console error. */
+function isPublicAsset(pathname: string): boolean {
+  return (
+    pathname === "/sw.js" ||
+    pathname === "/manifest.webmanifest" ||
+    pathname === "/icons" ||
+    pathname.startsWith("/icons/")
+  );
+}
+
 function requestHost(request: NextRequest): string {
   return (
     request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() ||
@@ -47,6 +57,9 @@ function requestHost(request: NextRequest): string {
 }
 
 export function middleware(request: NextRequest) {
+  if (isPublicAsset(request.nextUrl.pathname)) {
+    return NextResponse.next();
+  }
   const referralRedirect = redirectReferralToOrchestratorRegister(request);
   if (referralRedirect) return referralRedirect;
   const path = request.nextUrl.pathname;
@@ -137,5 +150,7 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons/).*)",
+  ],
 };
