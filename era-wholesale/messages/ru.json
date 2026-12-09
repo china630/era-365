@@ -3,6 +3,15 @@
     "title": "ERA Wholesale",
     "description": "Спутник оптовых B2B операций"
   },
+  "header": {
+    "statusClock": "Текущее время",
+    "planTier": "Тариф",
+    "bellAria": "Bildirişlər",
+    "bellTitle": "Уведомления",
+    "bellEmpty": "Нет уведомлений",
+    "bellMarkAll": "Прочитать все",
+    "bellClose": "Закрыть"
+  },
   "login": {
     "title": "Вход",
     "subtitle": "",
@@ -56,6 +65,26 @@
     "showResidual": "Показать остаток лимита",
     "available": "Доступно",
     "limit": "Лимит"
+  },
+  "importOrders": {
+    "title": "Импортные закупочные заказы",
+    "subtitle": "Заказ в иностранной валюте с предпросмотром курса Finance и условиями оплаты",
+    "externalRef": "Внешняя ссылка",
+    "supplierVoen": "VÖEN поставщика",
+    "currency": "Валюта",
+    "amount": "Сумма (иностранная)",
+    "paymentTerms": "Срок оплаты (рабочие дни)",
+    "dueDate": "Срок",
+    "create": "Создать импортный заказ",
+    "confirmFinance": "Подтвердить → Finance",
+    "created": "Импортный заказ создан",
+    "confirmed": "Отправлено в Finance",
+    "list": "Импортные заказы",
+    "backOrders": "К заказам",
+    "openAdmin": "Открыть админку импортных заказов",
+    "voenFound": "Компания найдена",
+    "voenNotFound": "VÖEN не найден",
+    "voenInvalid": "VÖEN должен содержать 10 цифр"
   },
   "pickLists": {
     "title": "Списки комплектации",
