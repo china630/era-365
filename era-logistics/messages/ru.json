@@ -3,6 +3,15 @@
     "title": "ERA Logistics",
     "description": "Спутник логистики и транспорта"
   },
+  "header": {
+    "statusClock": "Текущее время",
+    "planTier": "Тариф",
+    "bellAria": "Bildirişlər",
+    "bellTitle": "Уведомления",
+    "bellEmpty": "Нет уведомлений",
+    "bellMarkAll": "Прочитать все",
+    "bellClose": "Закрыть"
+  },
   "login": {
     "title": "Вход",
     "subtitle": "",
@@ -39,7 +48,8 @@
     "edit": "Изменить",
     "field": "Поле",
     "value": "Значение",
-    "actions": "Действия"
+    "actions": "Действия",
+    "cancel": "Отмена"
   },
   "trips": {
     "title": "ERA Logistics",
