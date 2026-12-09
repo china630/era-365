@@ -33,6 +33,7 @@ export const JOB_PREFIXES = {
 // or edits one of them must not pull the full satellite matrix.
 const RELEASE_ONLY_WORKFLOWS = new Set([
   ".github/workflows/lis-connector-release.yml",
+  ".github/workflows/deploy-one-button.yml",
 ]);
 
 export function forcesFullCi(file) {
