@@ -58,6 +58,7 @@ export function packageAssignMissReasonText(
   if (reason === "day_full") return t("packageAssignMissDayFull");
   if (reason === "same_day") return t("packageAssignMissSameDay");
   if (reason === "rule") return t("packageAssignMissRule");
+  if (reason === "patient_rest") return t("packageAssignMissPatientRest");
   if (reason === "no_slot") return t("packageAssignMissNoSlot");
   if (reason === "anamnesis") return t("packageAssignMissAnamnesis");
   if (reason === "no_mode") return t("packageAssignMissNoBathMode");

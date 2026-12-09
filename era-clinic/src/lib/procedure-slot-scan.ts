@@ -36,7 +36,10 @@ export type PlacementFailureReason =
   | "past_checkout"
   | "checkout_noon"
   | "rule"
+  | "patient_rest"
   | "no_slot"
+  | "past"
+  | "not_scheduled"
   | "anamnesis";
 
 /** First pin day uses Saxla `now`; later pin days open at the type/clinic hour. */
@@ -730,8 +733,11 @@ export function evaluateCandidateSlot(
     })),
     rules: input.compatibilityRules,
   });
-  if (!ruleOk || compat.length > 0 || restGap(input.patientSlots, slotStart, slotEnd, order.patientRestMinutes)) {
+  if (!ruleOk || compat.length > 0) {
     return fail("rule", true);
+  }
+  if (restGap(input.patientSlots, slotStart, slotEnd, order.patientRestMinutes)) {
+    return fail("patient_rest", true);
   }
 
   const candidates = input.requiredResourceId
@@ -804,7 +810,7 @@ function bumpBlockCount(blocks: PlacementBlockCounts, reason: PlacementFailureRe
   else if (reason === "closed") blocks.closed += 1;
   else if (reason === "staff_busy") blocks.staff_busy += 1;
   else if (reason === "cabin_busy") blocks.cabin_busy += 1;
-  else if (reason === "rule" || reason === "lunch") blocks.rule += 1;
+  else if (reason === "rule" || reason === "patient_rest" || reason === "lunch") blocks.rule += 1;
 }
 
 function emptyBlockCounts(): PlacementBlockCounts {
