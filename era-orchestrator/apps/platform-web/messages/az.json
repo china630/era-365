@@ -3,6 +3,16 @@
     "title": "ERA Platform Console",
     "description": "ERA operator konsolu — billing, MDM, təşkilatlar"
   },
+  "header": {
+    "statusClock": "Cari vaxt",
+    "planTier": "Tarif",
+    "orgFallback": "Platforma",
+    "bellAria": "Bildirişlər",
+    "bellTitle": "Bildirişlər",
+    "bellEmpty": "Bildiriş yoxdur",
+    "bellMarkAll": "Hamısını oxunmuş et",
+    "bellClose": "Bağla"
+  },
   "login": {
     "title": "Giriş",
     "subtitle": "",

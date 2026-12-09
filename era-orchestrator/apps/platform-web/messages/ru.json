@@ -3,6 +3,16 @@
     "title": "ERA Platform Console",
     "description": "Консоль оператора ERA — биллинг, MDM, организации"
   },
+  "header": {
+    "statusClock": "Текущее время",
+    "planTier": "Тариф",
+    "orgFallback": "Платформа",
+    "bellAria": "Bildirişlər",
+    "bellTitle": "Уведомления",
+    "bellEmpty": "Нет уведомлений",
+    "bellMarkAll": "Прочитать все",
+    "bellClose": "Закрыть"
+  },
   "login": {
     "title": "Вход",
     "subtitle": "",

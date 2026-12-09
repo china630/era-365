@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev -p 3001",
     "build": "next build",
-    "start": "next start -p 3001"
+    "start": "next start -p 3001",
+    "test": "jest --ci --maxWorkers=2"
   },
   "dependencies": {
     "@era/i18n-common": "file:../../../packages/i18n-common",
