@@ -261,6 +261,24 @@ describe("evaluateCandidateSlot", () => {
     allocations: [],
   };
 
+  it("reports a guest overlap as patient_rest, not a procedure rule", () => {
+    const verdict = evaluateCandidateSlot({
+      ...slot,
+      patientSlots: [
+        {
+          code: "SVC-OTHER",
+          start: parseBakuDateTime("2026-10-16", "09:45"),
+          end: parseBakuDateTime("2026-10-16", "10:15"),
+          patientRestMinutes: 0,
+          inPackage: true,
+          countsForRest: true,
+        },
+      ],
+    });
+    expect(verdict.ok).toBe(false);
+    if (!verdict.ok) expect(verdict.reason).toBe("patient_rest");
+  });
+
   it("accepts a free open-day minute", () => {
     const verdict = evaluateCandidateSlot(slot);
     expect(verdict.ok).toBe(true);

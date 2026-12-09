@@ -1,5 +1,7 @@
 # Clinic — Implementation Matrix (AC / Scaffold BE)
 
+**Closeout (2026-12-07 CLI-26 matrix drag reasons):** No new Scaffold ✅. AC-CLI-OPS stays ✅ (SHIPPED deepen). `PATCH …/reschedule` returns 409 with the slot code (`PATIENT_REST` separate from `RULE`; `PAST`; `NOT_SCHEDULED`) instead of an uncaught 500. Units `procedure-slot-scan` (overlap → `patient_rest`) and `cli-ops-negative` (`handleRouteError` 409). No new PRD sentence and no field UAT of the drag → does not reopen Scaffold. Gate/Pilot/`clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
+
 **Canon:** [`ERA-Acceptance-Standard.md`](../products/ERA-Acceptance-Standard.md) §3.2  
 **Not readiness:** for sell/show/UI use [`Clinic-Product-Readiness-Matrix.md`](./Clinic-Product-Readiness-Matrix.md)  
 **Coverage facts:** [`COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md)

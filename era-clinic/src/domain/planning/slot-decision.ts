@@ -65,8 +65,11 @@ export const SLOT_REASON_MESSAGE: Record<PlacementFailureReason, string> = {
   week_full: "The weekly naftalan limit is used up",
   past_checkout: "That day is after checkout",
   checkout_noon: "On checkout day the procedure must finish by 12:00",
-  rule: "Procedure rule or rest gap conflict",
+  rule: "Procedure rule conflict",
+  patient_rest: "The guest has no free window: the procedure overlaps or the rest gap is too short",
   no_slot: "Selected time is outside working hours",
+  past: "Cannot reschedule into the past",
+  not_scheduled: "Only a scheduled procedure can be moved",
   anamnesis: "Anamnesis is required before assigning or confirming procedures",
 };
 
@@ -106,7 +109,7 @@ export async function placeManualProcedureSlot(input: {
   });
   if (!order) throw new Error("Procedure not found");
   if (order.status !== "SCHEDULED") {
-    throw new Error("Only SCHEDULED procedures can be rescheduled");
+    throw new SlotDecisionError("not_scheduled");
   }
   // OPEN day-bucket without a cabin: nurse check-in seats; matrix DnD is refused (CLI-62).
   if (order.schedulingMode === "OPEN" && !order.resourceId) {
@@ -116,7 +119,7 @@ export async function placeManualProcedureSlot(input: {
     );
   }
   if (input.scheduledAt.getTime() < Date.now()) {
-    throw new Error("Cannot reschedule into the past");
+    throw new SlotDecisionError("past");
   }
 
   const originYmd = bakuDateKey(order.scheduledAt);
