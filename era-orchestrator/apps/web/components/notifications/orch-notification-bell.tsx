@@ -18,6 +18,7 @@ type OutboxRow = {
 /** Finance-aligned bell — lists platform notification outbox for the active org. */
 export function OrchNotificationBell() {
   const t = useTranslations("nav");
+  const tHeader = useTranslations("header");
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<OutboxRow[]>([]);
   const [loading, setLoading] = useState(false);
@@ -66,7 +67,7 @@ export function OrchNotificationBell() {
       <button
         type="button"
         className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[#D5DADF] bg-white text-[#34495E] transition hover:border-[#2980B9]/40 hover:bg-[#2980B9]/10"
-        aria-label={t("notificationsBellAria")}
+        aria-label={tHeader("bellAria")}
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((v) => !v)}
@@ -85,7 +86,7 @@ export function OrchNotificationBell() {
         >
           <div className="flex items-center justify-between border-b border-[#EBEDF0] px-3 py-2">
             <span className="text-sm font-semibold text-[#34495E]">
-              {t("notificationsTitle")}
+              {tHeader("bellTitle")}
             </span>
             <Link
               href="/settings"
@@ -100,7 +101,7 @@ export function OrchNotificationBell() {
               <div className="px-3 py-6 text-center text-sm text-[#7F8C8D]">…</div>
             ) : items.length === 0 ? (
               <div className="px-3 py-6 text-center text-sm text-[#7F8C8D]">
-                {t("notificationsEmpty")}
+                {tHeader("bellEmpty")}
               </div>
             ) : (
               <ul className="divide-y divide-[#EBEDF0]">

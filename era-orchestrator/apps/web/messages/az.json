@@ -3,6 +3,14 @@
     "title": "ERA 365 Orchestrator",
     "description": "İdarəetmə planı — identiklik, billing, sənaye launcher"
   },
+  "header": {
+    "statusClock": "Cari vaxt",
+    "planTier": "Tarif",
+    "orgFallback": "Təşkilat",
+    "bellAria": "Bildirişlər",
+    "bellTitle": "Bildirişlər",
+    "bellEmpty": "Hələ bildiriş yoxdur"
+  },
   "site": {
     "nav": {
       "brand": "ERA 365"
@@ -761,7 +769,8 @@
     "documents": "Sənədlər",
     "homeOrg": "Əsas təşkilat",
     "setHomeOrg": "Əsas et",
-    "openPlatformConsole": "Platform konsolu"
+    "openPlatformConsole": "Platform konsolu",
+    "access": "İcazələr"
   },
   "headerStrip": {
     "trialUntil": "Sınaq dövrü {date}-dək",

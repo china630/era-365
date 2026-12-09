@@ -48,7 +48,11 @@ function groupMemberships(memberships: MembershipRow[]): MembershipRow[] {
   return ordered;
 }
 
-export function HeaderOrganizationSwitcher() {
+export function HeaderOrganizationSwitcher({
+  fallbackName = null,
+}: {
+  fallbackName?: string | null;
+}) {
   const { user, memberships, switchOrganization, setHomeOrganization, ready, token } =
     useAuth();
   const t = useTranslations("nav");
@@ -76,14 +80,13 @@ export function HeaderOrganizationSwitcher() {
   const badge = modeBadge(current?.operatingMode);
 
   if (memberships.length <= 1) {
+    const fromMembership = current
+      ? `${current.organizationName ?? current.organizationId} · ${badge}`
+      : null;
     return (
       <HeaderOrganization
         variant="label"
-        organizationName={
-          current
-            ? `${current.organizationName ?? current.organizationId} · ${badge}`
-            : null
-        }
+        organizationName={fromMembership ?? fallbackName}
       />
     );
   }
