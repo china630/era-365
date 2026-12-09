@@ -239,13 +239,6 @@ export function readPlatformLinks() {
   return { status: 200, body: { links: [] } };
 }
 
-export function describeLoginHostBinding(source: {
-  get?: (name: string) => string | null;
-}): { hostBound: boolean; orgNo?: string } {
-  const host = source?.get?.("x-forwarded-host") || source?.get?.("host") || "";
-  return host ? { hostBound: true, orgNo: "from-header" } : { hostBound: false };
-}
-
 export async function fetchVoenPreviewFromRequest(req: { url: string }): Promise<{ voen: string }> {
   return { voen: new URL(req.url).searchParams.get("voen") ?? "" };
 }

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev -p 3201",
     "nest": "tsx --tsconfig tsconfig.nest.json nest/main.ts",
+    "nest:guests": "tsx --tsconfig tsconfig.nest.json nest/main.ts",
     "typecheck:nest": "node scripts/typecheck-nest.mjs",
     "build": "npm run verify:i18n && prisma generate && next build",
     "start": "next start -p 3201",
