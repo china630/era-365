@@ -30,7 +30,7 @@ export default async function RootLayout({
 
   return (
     <html lang="az" suppressHydrationWarning>
-      <body style={{ fontFamily: "system-ui", margin: 0 }}>
+      <body className="m-0 text-[13px]">
         <ExtensionBridge />
         <Providers>
           {barePublicLayout || chromeless || (publicPath && !token) ? (

@@ -556,36 +556,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   }, [pathname]);
 
-  const superAdminRoute = pathname.startsWith("/admin/data");
-
   if (hideShell) {
     return <div className="min-h-screen">{children}</div>;
-  }
-
-  if (superAdminRoute) {
-    return (
-      <div className="min-h-screen bg-secondary">
-        <header className="border-b border-[#D5DADF] bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
-          <Link
-            href="/home"
-            className="text-sm font-semibold text-action hover:opacity-90"
-          >
-            ← {t("nav.home")}
-          </Link>
-          <span className="text-xs font-bold uppercase tracking-wide text-[#34495E] bg-[#EBEDF0] px-2 py-1 rounded-lg border border-[#D5DADF]">
-            Super Admin
-          </span>
-          <button
-            type="button"
-            onClick={() => void logout()}
-            className="text-sm text-[#7F8C8D] hover:text-[#34495E]"
-          >
-            {t("superAdmin.logout")}
-          </button>
-        </header>
-        <main className="p-4 md:p-6 max-w-7xl mx-auto text-[13px]">{children}</main>
-      </div>
-    );
   }
 
   return (
