@@ -27,18 +27,20 @@
     "linked": "Привязано"
   },
   "notifications": {
-    "bellAria": "Notifications",
-    "title": "Notifications",
-    "empty": "No notifications",
-    "markAll": "Mark all read",
-    "close": "Close"
+    "bellAria": "Bildirişlər",
+    "title": "Уведомления",
+    "empty": "Нет уведомлений",
+    "markAll": "Прочитать все",
+    "close": "Закрыть"
   },
   "header": {
     "settings": "Settings",
     "help": "Help",
     "profileMenu": "Account menu",
     "invoicesQuota": "Invoices",
-    "employeesQuota": "Staff"
+    "employeesQuota": "Staff",
+    "statusClock": "Текущее время",
+    "planTier": "Тариф"
   },
   "nav": {
     "chessboard": "Шахматка",
@@ -4128,9 +4130,11 @@
     "busy": "…"
   },
   "home": {
-    "subtitle": "ERA industry satellite",
+    "title": "Главная",
+    "subtitle": "Сводка операций на сегодня",
     "intro": "MVP operational shell per DESIGN.md.",
-    "healthLink": "Health API"
+    "healthLink": "Health API",
+    "linksLabel": "Операционные страницы"
   },
   "help": {
     "title": "Frequently asked questions",
