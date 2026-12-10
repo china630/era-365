@@ -20,10 +20,8 @@ const auth = pick(rootEnv, "AUTH_JWT_SECRET");
 const sso = pick(rootEnv, "ERA_SSO_SHARED_SECRET");
 const cp = pick(rootEnv, "CONTROL_PLANE_SERVICE_TOKEN");
 const sat = pick(rootEnv, "SATELLITE_EVENT_SERVICE_TOKEN");
-const mdm =
-  pick(rootEnv, "MDM_INTERNAL_SERVICE_TOKEN") ||
-  pick(rootEnv, "ORCHESTRATOR_INTERNAL_SERVICE_TOKEN") ||
-  cp;
+const mdm = pick(rootEnv, "MDM_INTERNAL_SERVICE_TOKEN");
+if (!mdm) throw new Error("MDM_INTERNAL_SERVICE_TOKEN missing");
 if (!auth || auth.length < 16) throw new Error("AUTH_JWT_SECRET missing");
 if (!sso || sso.length < 16) throw new Error("ERA_SSO_SHARED_SECRET missing");
 if (!cp) throw new Error("CONTROL_PLANE_SERVICE_TOKEN missing");

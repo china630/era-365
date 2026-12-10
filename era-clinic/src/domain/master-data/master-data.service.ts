@@ -770,8 +770,10 @@ export async function pushClinicSkusToFinance(organizationId: string): Promise<n
     process.env.FINANCE_API_URL ??
     "http://127.0.0.1:3001"
   ).replace(/\/$/, "");
-  const token =
-    process.env.FINANCE_SERVICE_TOKEN ?? process.env.SATELLITE_EVENT_SERVICE_TOKEN;
+  const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? "";
+  if (!token && (process.env.NODE_ENV ?? "").toLowerCase() === "production") {
+    throw new Error("SATELLITE_EVENT_SERVICE_TOKEN is required in production");
+  }
   const procedures = await prisma.procedureType.findMany({
     select: { id: true, code: true, name: true, financeSku: true },
   });
@@ -814,8 +816,10 @@ export async function fetchFinanceServiceCatalog(organizationId: string): Promis
     process.env.FINANCE_API_URL ??
     "http://127.0.0.1:3001"
   ).replace(/\/$/, "");
-  const token =
-    process.env.FINANCE_SERVICE_TOKEN ?? process.env.SATELLITE_EVENT_SERVICE_TOKEN;
+  const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? "";
+  if (!token && (process.env.NODE_ENV ?? "").toLowerCase() === "production") {
+    throw new Error("SATELLITE_EVENT_SERVICE_TOKEN is required in production");
+  }
   const res = await fetch(`${base}/api/industry-handoffs/clinic-service-catalog`, {
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),

@@ -13,6 +13,18 @@ import {
 export function resolveControlPlaneServiceToken(
   config?: ConfigService | null,
 ): string {
+  const nodeEnv = (process.env.NODE_ENV ?? "").trim().toLowerCase();
+  if (nodeEnv === "production") {
+    const token = (
+      config?.get<string>("CONTROL_PLANE_SERVICE_TOKEN") ??
+      process.env.CONTROL_PLANE_SERVICE_TOKEN ??
+      ""
+    ).trim();
+    if (!token) {
+      throw new Error("CONTROL_PLANE_SERVICE_TOKEN is required in production");
+    }
+    return token;
+  }
   const fromKit = resolveSatelliteEventServiceToken();
   if (fromKit) return fromKit;
 

@@ -80,6 +80,17 @@ describe("resolveControlPlaneBearerToken", () => {
     recaptureInstallSatelliteEventToken();
     assert.equal(resolveControlPlaneBearerToken(), "dev-control-plane-token");
   });
+
+  it("production requires CONTROL_PLANE_SERVICE_TOKEN and ignores the event token", () => {
+    process.env.NODE_ENV = "production";
+    delete process.env.CONTROL_PLANE_SERVICE_TOKEN;
+    process.env.SATELLITE_EVENT_SERVICE_TOKEN = "prod-event-secret";
+    recaptureInstallSatelliteEventToken();
+    assert.throws(
+      () => resolveControlPlaneBearerToken(),
+      /CONTROL_PLANE_SERVICE_TOKEN is required in production/,
+    );
+  });
 });
 
 describe("resolveSatelliteEventServiceToken", () => {
@@ -96,5 +107,16 @@ describe("resolveSatelliteEventServiceToken", () => {
       satelliteEventServiceToken: "change-me-satellite-event-token",
     });
     assert.equal(resolveSatelliteEventServiceToken(), "install-real-token");
+  });
+
+  it("production does not borrow CONTROL_PLANE_SERVICE_TOKEN", () => {
+    process.env.NODE_ENV = "production";
+    delete process.env.SATELLITE_EVENT_SERVICE_TOKEN;
+    process.env.CONTROL_PLANE_SERVICE_TOKEN = "prod-cp-secret";
+    recaptureInstallSatelliteEventToken();
+    assert.throws(
+      () => resolveSatelliteEventServiceToken(),
+      /SATELLITE_EVENT_SERVICE_TOKEN is required in production/,
+    );
   });
 });

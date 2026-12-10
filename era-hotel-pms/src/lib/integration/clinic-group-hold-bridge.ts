@@ -35,8 +35,9 @@ export async function notifyClinicGroupPlacement(input: {
   fetchImpl?: typeof fetch;
 }): Promise<ClinicGroupPlaceResult> {
   const base = clinicBaseUrl();
+  if (!base) return { skipped: true };
   const secret = process.env.CLINIC_BRIDGE_SECRET?.trim();
-  if (!base || !secret) return { skipped: true };
+  if (!secret) throw new Error("CLINIC_BRIDGE_SECRET is required");
   let organizationId = input.organizationId;
   if (!organizationId) {
     try {

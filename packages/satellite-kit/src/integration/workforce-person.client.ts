@@ -1,8 +1,8 @@
 import type { PersonIdentityInput, MdmClientOptions } from "./person-identity.client";
 import { linkPersonIdentity } from "./person-identity.client";
 import {
+  resolveMdmInternalServiceToken,
   resolveOrchestratorBaseUrl,
-  resolveSatelliteEventServiceToken,
 } from "../tenancy/resolve-orchestrator-url";
 
 export type WorkforceDisplayRow = {
@@ -26,12 +26,7 @@ function baseUrl(opts?: MdmClientOptions): string {
 }
 
 function serviceToken(opts?: MdmClientOptions): string | undefined {
-  return (
-    opts?.serviceToken?.trim() ||
-    process.env.MDM_INTERNAL_SERVICE_TOKEN?.trim() ||
-    resolveSatelliteEventServiceToken() ||
-    undefined
-  );
+  return opts?.serviceToken?.trim() || resolveMdmInternalServiceToken() || undefined;
 }
 
 function authHeaders(token: string): Record<string, string> {

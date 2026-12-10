@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-10 finance token):** Gate / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). No new screen. `wholesale.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-06 GHCR vs deploy):** Gate / BE / UI / Demo / Pilot / Sell unchanged. The wholesale image is built and pushed; droplet recreate stays paused. Not SHOW/SHIPPED. `wholesale.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-01 az/ru nav keys):** Gate / BE / UI / Demo / Pilot / Sell unchanged. Filled `nav.home/orders/pickLists/settings/logout` (+ siblings) — MISSING_MESSAGE fix only; not SHOW/SHIPPED. `wholesale.yaml` untouched. CI/CD pause cleared 2026-12-01 — next шип + пуш rebuilds/deploys wholesale. `era-readiness-matrix` N/A.

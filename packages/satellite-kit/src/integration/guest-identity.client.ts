@@ -5,8 +5,8 @@ import {
   type GuestIdentityTokenPayload,
 } from "../auth/guest-identity-token";
 import {
+  resolveMdmInternalServiceToken,
   resolveOrchestratorBaseUrl,
-  resolveSatelliteEventServiceToken,
 } from "../tenancy/resolve-orchestrator-url";
 
 export type GuestIdentityClientOptions = {
@@ -22,12 +22,7 @@ function baseUrl(opts?: GuestIdentityClientOptions): string {
 }
 
 function serviceToken(opts?: GuestIdentityClientOptions): string | undefined {
-  return (
-    opts?.serviceToken?.trim() ||
-    process.env.MDM_INTERNAL_SERVICE_TOKEN?.trim() ||
-    resolveSatelliteEventServiceToken() ||
-    undefined
-  );
+  return opts?.serviceToken?.trim() || resolveMdmInternalServiceToken() || undefined;
 }
 
 export async function resolveGlobalPerson(

@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-10 event token):** No new Scaffold ✅. Production outlet sync reads only `SATELLITE_EVENT_SERVICE_TOKEN`. No PRD AC sentence for that split. Gate/Pilot/`fnb.yaml` untouched. `era-readiness-matrix` N/A.
+
 **BE deepen (2026-08-17):** Negative-path suites landed — `__tests__/fnb-pos-negative.spec.ts`, `fnb-inv-negative.spec.ts`, `fnb-labor-negative.spec.ts`.
 
 **Closeout (2026-12-03 Stage1 residual close):** split modes + undo/long-press move, modifier CSV + portions, Garson/PrintJob, PWA+catalog cache, CRM phone shell, password `clock-session`, X print + e-Qaimə stub; hotel PAID closed-actions. Still **AC-FNB-STAGE1 🟡** (UAT unsigned). Prior deepen closeout stands. No Scaffold ✅ / Pilot. Gate/edition unchanged. `fnb.yaml` untouched. `era-readiness-matrix` N/A.

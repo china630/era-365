@@ -69,10 +69,15 @@ export class ShiftsOpenController {
         process.env.ORCHESTRATOR_URL?.trim() ||
         process.env.CONTROL_PLANE_URL?.trim() ||
         "";
+      const ownToken = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? "";
+      if (!ownToken && (process.env.NODE_ENV ?? "").toLowerCase() === "production") {
+        throw new Error("SATELLITE_EVENT_SERVICE_TOKEN is required in production");
+      }
       const token =
-        process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ||
-        process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ||
-        "";
+        ownToken ||
+        ((process.env.NODE_ENV ?? "").toLowerCase() === "production"
+          ? ""
+          : process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() || "");
       if (base && token && organizationId) {
         await fetch(
           `${base.replace(/\/$/, "")}/v1/internal/structure/outlets/upsert`,

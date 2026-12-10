@@ -107,14 +107,20 @@ export function middleware(request: NextRequest) {
     if (!callerAuth.startsWith("Bearer ")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    const ownMdm = process.env.MDM_INTERNAL_SERVICE_TOKEN?.trim() ?? "";
     const serviceToken =
-      process.env.MDM_INTERNAL_SERVICE_TOKEN ??
-      process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN ??
-      process.env.CONTROL_PLANE_SERVICE_TOKEN ??
-      process.env.SATELLITE_EVENT_SERVICE_TOKEN ??
-      "";
+      process.env.NODE_ENV === "production"
+        ? ownMdm
+        : ownMdm ||
+          process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN?.trim() ||
+          process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ||
+          process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ||
+          "";
     if (!serviceToken && process.env.NODE_ENV === "production") {
-      return NextResponse.json({ error: "MDM service token not configured" }, { status: 503 });
+      return NextResponse.json(
+        { error: "MDM_INTERNAL_SERVICE_TOKEN is required in production" },
+        { status: 503 },
+      );
     }
     const api = (
       process.env.ORCH_API_INTERNAL_URL ||

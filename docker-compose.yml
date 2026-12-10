@@ -1,5 +1,5 @@
 # ERA Ecosystem — single-server stack (Traefik file provider).
-# Usage: cp .env.example .env && docker compose up -d --build
+# Usage: copy .env.example to .env, set every required secret (no public default), then docker compose up -d --build
 # Spec: docs/ECOSYSTEM_URLS.md
 
 name: era-ecosystem
@@ -9,7 +9,7 @@ x-satellite-control-plane-env: &satellite-control-plane-env
   ERA_IN_DOCKER: "1"
   ORCHESTRATOR_EVENT_URL: http://orchestrator:4000
   CONTROL_PLANE_URL: http://orchestrator:4000
-  SATELLITE_EVENT_SERVICE_TOKEN: ${SATELLITE_EVENT_SERVICE_TOKEN:-dev-satellite-event-token}
+  SATELLITE_EVENT_SERVICE_TOKEN: ${SATELLITE_EVENT_SERVICE_TOKEN:?SATELLITE_EVENT_SERVICE_TOKEN is required}
   # Bootstrap until Sync pushes orchestratorPublicBaseUrl (browser app, not API).
   ERA_APP_ORIGIN: ${ERA_APP_ORIGIN:-http://127.0.0.1:3000}
 
@@ -20,7 +20,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-era}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-era_dev_password}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
       POSTGRES_DB: ${POSTGRES_DB:-era}
     volumes:
       - ./docker-data/postgres:/var/lib/postgresql/data
@@ -135,26 +135,27 @@ services:
     environment:
       NODE_ENV: production
       ERA_IN_DOCKER: "1"
-      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${ORCHESTRATOR_DB:-era_orchestrator}?schema=public
-      MDM_DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${MDM_DB:-era_mdm}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${ORCHESTRATOR_DB:-era_orchestrator}?schema=public
+      MDM_DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${MDM_DB:-era_mdm}?schema=public
       REDIS_URL: ${ORCHESTRATOR_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
       API_PORT: "4000"
       WEB_PORT: "3000"
       PLATFORM_WEB_PORT: "3001"
       FINANCE_CORE_URL: http://finance-core:4100
-      CONTROL_PLANE_SERVICE_TOKEN: ${CONTROL_PLANE_SERVICE_TOKEN:-dev-control-plane-token}
-      ORCHESTRATOR_INTERNAL_SERVICE_TOKEN: ${ORCHESTRATOR_INTERNAL_SERVICE_TOKEN:-${CONTROL_PLANE_SERVICE_TOKEN:-dev-control-plane-token}}
-      ERA_JWT_SECRET: ${ERA_JWT_SECRET:-change-me-shared-hs256-secret-min-32-chars}
+      CONTROL_PLANE_SERVICE_TOKEN: ${CONTROL_PLANE_SERVICE_TOKEN:?CONTROL_PLANE_SERVICE_TOKEN is required}
+      ORCHESTRATOR_INTERNAL_SERVICE_TOKEN: ${ORCHESTRATOR_INTERNAL_SERVICE_TOKEN:?ORCHESTRATOR_INTERNAL_SERVICE_TOKEN is required}
+      ERA_JWT_SECRET: ${ERA_JWT_SECRET:?ERA_JWT_SECRET is required}
       # Billing webhook HMAC (Pasha Bank). Empty stays fail-closed in production.
       PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
       ERA_JWT_ISSUER: ${ERA_JWT_ISSUER:-era-orchestrator}
       ERA_JWT_AUDIENCE_FINANCE: ${ERA_JWT_AUDIENCE_FINANCE:-era-finance-core}
       ERA_JWT_SIGNING_MODE: ${ERA_JWT_SIGNING_MODE:-dual}
       ERA_JWT_RS256_JWK_FILE: /run/era/rs256.jwk.json
-      ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:-change-me-sso-hmac-secret}
-      SATELLITE_EVENT_SERVICE_TOKEN: ${SATELLITE_EVENT_SERVICE_TOKEN:-dev-satellite-event-token}
-      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:-dev-era-pii-encryption-key-32chars!!}
-      PII_BLIND_INDEX_KEY: ${PII_BLIND_INDEX_KEY:-dev-era-pii-blind-index-key-32chars!}
+      ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:?ERA_SSO_SHARED_SECRET is required}
+      ERA_GUEST_QR_SECRET: ${ERA_GUEST_QR_SECRET:?ERA_GUEST_QR_SECRET is required}
+      SATELLITE_EVENT_SERVICE_TOKEN: ${SATELLITE_EVENT_SERVICE_TOKEN:?SATELLITE_EVENT_SERVICE_TOKEN is required}
+      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?PII_ENCRYPTION_KEY is required}
+      PII_BLIND_INDEX_KEY: ${PII_BLIND_INDEX_KEY:?PII_BLIND_INDEX_KEY is required}
       SATELLITE_EVENT_REDIS_URL: ${SATELLITE_EVENT_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
       # Staff fan-out: docker-internal (do not use public https://*.era-365.online — Traefik loop).
       CLINIC_API_URL: http://clinic:3203
@@ -168,8 +169,8 @@ services:
       WHOLESALE_API_URL: http://wholesale:3209
       BANK_API_URL: http://bank-core:3210
       FINANCE_API_URL: http://finance-core:4100
-      SATELLITE_BRIDGE_SECRET: ${SATELLITE_BRIDGE_SECRET:-${CLINIC_BRIDGE_SECRET:-dev-satellite-bridge-secret}}
-      CLINIC_BRIDGE_SECRET: ${CLINIC_BRIDGE_SECRET:-${SATELLITE_BRIDGE_SECRET:-dev-satellite-bridge-secret}}
+      SATELLITE_BRIDGE_SECRET: ${SATELLITE_BRIDGE_SECRET:?SATELLITE_BRIDGE_SECRET is required}
+      CLINIC_BRIDGE_SECRET: ${CLINIC_BRIDGE_SECRET:?CLINIC_BRIDGE_SECRET is required}
       ERA_APP_ORIGIN: ${ERA_APP_ORIGIN:-http://127.0.0.1:3000}
       ERA_API_ORIGIN: ${ERA_API_ORIGIN:-http://127.0.0.1:4000}
       ERA_FINANCE_ORIGIN: ${ERA_FINANCE_ORIGIN:-http://127.0.0.1:3100}
@@ -224,14 +225,14 @@ services:
       NODE_ENV: production
       ERA_IN_DOCKER: "1"
       API_PORT: "4200"
-      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${DATA_HUB_DB:-era_data_hub}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${DATA_HUB_DB:-era_data_hub}?schema=public
       REDIS_URL: ${DATA_HUB_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/4}
-      DATA_HUB_SERVICE_TOKEN: ${DATA_HUB_SERVICE_TOKEN:-dev-data-hub-service-token}
-      DATA_HUB_DEV_API_KEYS: ${DATA_HUB_DEV_API_KEYS:-dev-data-hub-key}
+      DATA_HUB_SERVICE_TOKEN: ${DATA_HUB_SERVICE_TOKEN:?DATA_HUB_SERVICE_TOKEN is required}
+      DATA_HUB_DEV_API_KEYS: ${DATA_HUB_DEV_API_KEYS:-}
       PLATFORM_REFERENCE_DATA_MODE: ${PLATFORM_REFERENCE_DATA_MODE:-mvp}
       DATA_HUB_FINANCE_CATALOG_ROOT: /catalog/finance
       CONTROL_PLANE_URL: http://orchestrator:4000
-      CONTROL_PLANE_SERVICE_TOKEN: ${CONTROL_PLANE_SERVICE_TOKEN:-dev-control-plane-token}
+      CONTROL_PLANE_SERVICE_TOKEN: ${CONTROL_PLANE_SERVICE_TOKEN:?CONTROL_PLANE_SERVICE_TOKEN is required}
     depends_on:
       postgres:
         condition: service_healthy
@@ -255,15 +256,15 @@ services:
     environment:
       NODE_ENV: production
       ERA_IN_DOCKER: "1"
-      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${FINANCE_DB:-era_finance}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${FINANCE_DB:-era_finance}?schema=public
       ERA_DATA_HUB_URL: http://data-hub:4200
-      DATA_HUB_SERVICE_TOKEN: ${DATA_HUB_SERVICE_TOKEN:-dev-data-hub-service-token}
+      DATA_HUB_SERVICE_TOKEN: ${DATA_HUB_SERVICE_TOKEN:?DATA_HUB_SERVICE_TOKEN is required}
       REDIS_URL: ${FINANCE_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/1}
       API_PORT: "4100"
       CONTROL_PLANE_URL: http://orchestrator:4000
-      CONTROL_PLANE_SERVICE_TOKEN: ${CONTROL_PLANE_SERVICE_TOKEN:-dev-control-plane-token}
-      ORCHESTRATOR_INTERNAL_SERVICE_TOKEN: ${ORCHESTRATOR_INTERNAL_SERVICE_TOKEN:-${CONTROL_PLANE_SERVICE_TOKEN:-dev-control-plane-token}}
-      ERA_JWT_SECRET: ${ERA_JWT_SECRET:-change-me-shared-hs256-secret-min-32-chars}
+      CONTROL_PLANE_SERVICE_TOKEN: ${CONTROL_PLANE_SERVICE_TOKEN:?CONTROL_PLANE_SERVICE_TOKEN is required}
+      ORCHESTRATOR_INTERNAL_SERVICE_TOKEN: ${ORCHESTRATOR_INTERNAL_SERVICE_TOKEN:?ORCHESTRATOR_INTERNAL_SERVICE_TOKEN is required}
+      ERA_JWT_SECRET: ${ERA_JWT_SECRET:?ERA_JWT_SECRET is required}
       # Same verifier as orchestrator billing webhooks. Do not fall back to ERA_JWT_SECRET here.
       PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
       ERA_JWT_ISSUER: ${ERA_JWT_ISSUER:-era-orchestrator}
@@ -271,12 +272,13 @@ services:
       ERA_JWT_VERIFY_MODE: ${ERA_JWT_VERIFY_MODE:-dual}
       ERA_JWT_JWKS_URL: ${ERA_JWT_JWKS_URL:-http://orchestrator:4000/.well-known/jwks.json}
       ERA_AUTH_MODE: ${ERA_AUTH_MODE:-legacy}
-      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:-dev-era-pii-encryption-key-32chars!!}
-      PII_BLIND_INDEX_KEY: ${PII_BLIND_INDEX_KEY:-dev-era-pii-blind-index-key-32chars!}
-      AUDIT_HASH_SECRET: ${AUDIT_HASH_SECRET:-dev-era-audit-hash-secret-min-32-chars}
+      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?PII_ENCRYPTION_KEY is required}
+      PII_BLIND_INDEX_KEY: ${PII_BLIND_INDEX_KEY:?PII_BLIND_INDEX_KEY is required}
+      AUDIT_HASH_SECRET: ${AUDIT_HASH_SECRET:?AUDIT_HASH_SECRET is required}
+      PAYROLL_EXPORT_SIGN_SECRET: ${PAYROLL_EXPORT_SIGN_SECRET:?PAYROLL_EXPORT_SIGN_SECRET is required}
       STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
       SATELLITE_EVENT_WORKER_DISABLED: ${SATELLITE_EVENT_WORKER_DISABLED:-0}
-      SATELLITE_EVENT_SERVICE_TOKEN: ${SATELLITE_EVENT_SERVICE_TOKEN:-dev-satellite-event-token}
+      SATELLITE_EVENT_SERVICE_TOKEN: ${SATELLITE_EVENT_SERVICE_TOKEN:?SATELLITE_EVENT_SERVICE_TOKEN is required}
       SATELLITE_EVENT_REDIS_URL: ${SATELLITE_EVENT_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
       # Peer hotel URL SoR = SatelliteEndpoint; env fallback until Sync rows always present (ADR satellite-peer-url-resolution)
       ERA_PEER_URL_ENV_FALLBACK: ${ERA_PEER_URL_ENV_FALLBACK:-1}
@@ -333,24 +335,24 @@ services:
     environment:
       <<: *satellite-control-plane-env
       NODE_ENV: production
-      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${HOTEL_DB:-era_hotel_pms}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${HOTEL_DB:-era_hotel_pms}?schema=public
       REDIS_URL: ${HOTEL_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/2}
       PORT: "3201"
       HOSTNAME: 0.0.0.0
-      POS_BRIDGE_SECRET: ${POS_BRIDGE_SECRET:-dev-pos-bridge-secret}
+      POS_BRIDGE_SECRET: ${POS_BRIDGE_SECRET:?POS_BRIDGE_SECRET is required}
       FNB_POS_WEBHOOK_URL: http://fnb-pos:3202/api/webhooks/pms/reservation-lifecycle
       FNB_POS_URL: http://fnb-pos:3202
       CLINIC_URL: http://clinic:3203
       NEXT_PUBLIC_FNB_POS_URL: ${ERA_FNB_POS_ORIGIN:-https://fnb-pos.era-365.online}
-      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-change-me-min-32-chars-for-hotel-pms}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET is required}
       # Channel-manager secret box. Production refuses AUTH_JWT_SECRET as the key.
-      HOTEL_SECRET_BOX_KEY: ${HOTEL_SECRET_BOX_KEY:-}
+      HOTEL_SECRET_BOX_KEY: ${HOTEL_SECRET_BOX_KEY:?HOTEL_SECRET_BOX_KEY is required}
       AUTH_COOKIE_NAME: ${HOTEL_AUTH_COOKIE_NAME:-era_hotel_session}
-      SATELLITE_BRIDGE_SECRET: ${SATELLITE_BRIDGE_SECRET:-${CLINIC_BRIDGE_SECRET:-dev-satellite-bridge-secret}}
-      ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:-change-me-sso-hmac-secret}
-      CONTROL_PLANE_SERVICE_TOKEN: ${CONTROL_PLANE_SERVICE_TOKEN:-${SATELLITE_EVENT_SERVICE_TOKEN:-dev-satellite-event-token}}
-      MDM_INTERNAL_SERVICE_TOKEN: ${MDM_INTERNAL_SERVICE_TOKEN:-${ORCHESTRATOR_INTERNAL_SERVICE_TOKEN:-${CONTROL_PLANE_SERVICE_TOKEN:-${SATELLITE_EVENT_SERVICE_TOKEN:-}}}}
-      ORCHESTRATOR_INTERNAL_SERVICE_TOKEN: ${ORCHESTRATOR_INTERNAL_SERVICE_TOKEN:-${CONTROL_PLANE_SERVICE_TOKEN:-${SATELLITE_EVENT_SERVICE_TOKEN:-}}}
+      SATELLITE_BRIDGE_SECRET: ${SATELLITE_BRIDGE_SECRET:?SATELLITE_BRIDGE_SECRET is required}
+      ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:?ERA_SSO_SHARED_SECRET is required}
+      CONTROL_PLANE_SERVICE_TOKEN: ${CONTROL_PLANE_SERVICE_TOKEN:?CONTROL_PLANE_SERVICE_TOKEN is required}
+      MDM_INTERNAL_SERVICE_TOKEN: ${MDM_INTERNAL_SERVICE_TOKEN:?MDM_INTERNAL_SERVICE_TOKEN is required}
+      ORCHESTRATOR_INTERNAL_SERVICE_TOKEN: ${ORCHESTRATOR_INTERNAL_SERVICE_TOKEN:?ORCHESTRATOR_INTERNAL_SERVICE_TOKEN is required}
       ERA_EVENT_GATEWAY_MODE: ${ERA_EVENT_GATEWAY_MODE:-orchestrator}
       ERA_FINANCE_API_URL: http://finance-core:4100
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_HOTEL_ORGANIZATION_ID:-${ERA_SATELLITE_ORGANIZATION_ID:-}}
@@ -382,7 +384,7 @@ services:
     environment:
       <<: *satellite-control-plane-env
       NODE_ENV: production
-      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${FNB_POS_DB:-era_fnb_pos}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${FNB_POS_DB:-era_fnb_pos}?schema=public
       REDIS_URL: ${FNB_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/3}
       PORT: "3202"
       HOSTNAME: 0.0.0.0
@@ -390,13 +392,13 @@ services:
       HOTEL_PMS_URL: http://hotel-pms:3201
       PMS_BRIDGE_URL: http://hotel-pms:3201
       ERA_PEER_URL_ENV_FALLBACK: ${ERA_PEER_URL_ENV_FALLBACK:-1}
-      POS_BRIDGE_SECRET: ${POS_BRIDGE_SECRET:-dev-pos-bridge-secret}
-      FNB_POS_WEBHOOK_SECRET: ${FNB_POS_WEBHOOK_SECRET:-dev-fnb-pos-webhook-secret}
-      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-change-me-min-32-chars-for-satellites}
+      POS_BRIDGE_SECRET: ${POS_BRIDGE_SECRET:?POS_BRIDGE_SECRET is required}
+      FNB_POS_WEBHOOK_SECRET: ${FNB_POS_WEBHOOK_SECRET:?FNB_POS_WEBHOOK_SECRET is required}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET is required}
       AUTH_COOKIE_NAME: ${FNB_AUTH_COOKIE_NAME:-era_fnb_session}
-      SATELLITE_BRIDGE_SECRET: ${SATELLITE_BRIDGE_SECRET:-${CLINIC_BRIDGE_SECRET:-dev-satellite-bridge-secret}}
+      SATELLITE_BRIDGE_SECRET: ${SATELLITE_BRIDGE_SECRET:?SATELLITE_BRIDGE_SECRET is required}
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_FB_ORGANIZATION_ID:-${ERA_SATELLITE_ORGANIZATION_ID:-}}
-      ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:-change-me-sso-hmac-secret}
+      ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:?ERA_SSO_SHARED_SECRET is required}
       PLATFORM_SUPER_ADMIN_EMAILS: ${PLATFORM_SUPER_ADMIN_EMAILS:-shirinov.chingiz@gmail.com}
       PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD: ${PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD:-}
       # First empty lab: FNB_RUN_SEED=true once (db:seed = reference; wipe only via db:seed:demo)
@@ -427,12 +429,12 @@ services:
     environment:
       <<: *satellite-control-plane-env
       NODE_ENV: production
-      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${RETAIL_POS_DB:-era_retail_pos}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${RETAIL_POS_DB:-era_retail_pos}?schema=public
       PORT: "3204"
       HOSTNAME: 0.0.0.0
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_RETAIL_ORGANIZATION_ID:-${ERA_SATELLITE_ORGANIZATION_ID:-}}
-      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-change-me-min-32-chars-for-satellites}
-      ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:-change-me-sso-hmac-secret}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET is required}
+      ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:?ERA_SSO_SHARED_SECRET is required}
       HOTEL_PMS_URL: http://hotel-pms:3201
       ERA_PEER_URL_ENV_FALLBACK: ${ERA_PEER_URL_ENV_FALLBACK:-1}
     ports:
@@ -457,12 +459,12 @@ services:
     environment:
       <<: *satellite-control-plane-env
       NODE_ENV: production
-      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${LOGISTICS_DB:-era_logistics}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${LOGISTICS_DB:-era_logistics}?schema=public
       PORT: "3205"
       HOSTNAME: 0.0.0.0
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_SATELLITE_ORGANIZATION_ID:-}
-      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-change-me-min-32-chars-for-satellites}
-      ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:-change-me-sso-hmac-secret}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET is required}
+      ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:?ERA_SSO_SHARED_SECRET is required}
     ports:
       - "3205:3205"
     depends_on:
@@ -485,12 +487,12 @@ services:
     environment:
       <<: *satellite-control-plane-env
       NODE_ENV: production
-      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${CONSTRUCTION_DB:-era_construction}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${CONSTRUCTION_DB:-era_construction}?schema=public
       PORT: "3206"
       HOSTNAME: 0.0.0.0
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_SATELLITE_ORGANIZATION_ID:-}
-      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-change-me-min-32-chars-for-satellites}
-      ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:-change-me-sso-hmac-secret}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET is required}
+      ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:?ERA_SSO_SHARED_SECRET is required}
     ports:
       - "3206:3206"
     depends_on:
@@ -513,12 +515,12 @@ services:
     environment:
       <<: *satellite-control-plane-env
       NODE_ENV: production
-      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${CRM_DB:-era_crm}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${CRM_DB:-era_crm}?schema=public
       PORT: "3207"
       HOSTNAME: 0.0.0.0
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_SATELLITE_ORGANIZATION_ID:-}
-      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-change-me-min-32-chars-for-satellites}
-      ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:-change-me-sso-hmac-secret}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET is required}
+      ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:?ERA_SSO_SHARED_SECRET is required}
     ports:
       - "3207:3207"
     depends_on:
@@ -541,12 +543,12 @@ services:
     environment:
       <<: *satellite-control-plane-env
       NODE_ENV: production
-      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${AUTO_SERVICE_DB:-era_auto_service}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${AUTO_SERVICE_DB:-era_auto_service}?schema=public
       PORT: "3208"
       HOSTNAME: 0.0.0.0
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_SATELLITE_ORGANIZATION_ID:-}
-      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-change-me-min-32-chars-for-satellites}
-      ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:-change-me-sso-hmac-secret}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET is required}
+      ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:?ERA_SSO_SHARED_SECRET is required}
     ports:
       - "3208:3208"
     depends_on:
@@ -569,12 +571,13 @@ services:
     environment:
       <<: *satellite-control-plane-env
       NODE_ENV: production
-      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${WHOLESALE_DB:-era_wholesale}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${WHOLESALE_DB:-era_wholesale}?schema=public
       PORT: "3209"
       HOSTNAME: 0.0.0.0
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_SATELLITE_ORGANIZATION_ID:-}
-      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-change-me-min-32-chars-for-satellites}
-      ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:-change-me-sso-hmac-secret}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET is required}
+      ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:?ERA_SSO_SHARED_SECRET is required}
+      FINANCE_INTERNAL_SERVICE_TOKEN: ${FINANCE_INTERNAL_SERVICE_TOKEN:?FINANCE_INTERNAL_SERVICE_TOKEN is required}
     ports:
       - "3209:3209"
     depends_on:
@@ -597,23 +600,23 @@ services:
     environment:
       <<: *satellite-control-plane-env
       NODE_ENV: production
-      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${CLINIC_DB:-era_clinic}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${CLINIC_DB:-era_clinic}?schema=public
       PORT: "3203"
       HOSTNAME: 0.0.0.0
       # DEPRECATED SoR — prefer SatelliteEndpoint; kept as peer URL bootstrap
       HOTEL_PMS_URL: http://hotel-pms:3201
       ERA_PEER_URL_ENV_FALLBACK: ${ERA_PEER_URL_ENV_FALLBACK:-1}
-      POS_BRIDGE_SECRET: ${POS_BRIDGE_SECRET:-dev-pos-bridge-secret}
-      SATELLITE_BRIDGE_SECRET: ${SATELLITE_BRIDGE_SECRET:-${CLINIC_BRIDGE_SECRET:-dev-satellite-bridge-secret}}
-      CLINIC_BRIDGE_SECRET: ${CLINIC_BRIDGE_SECRET:-${SATELLITE_BRIDGE_SECRET:-dev-satellite-bridge-secret}}
+      POS_BRIDGE_SECRET: ${POS_BRIDGE_SECRET:?POS_BRIDGE_SECRET is required}
+      SATELLITE_BRIDGE_SECRET: ${SATELLITE_BRIDGE_SECRET:?SATELLITE_BRIDGE_SECRET is required}
+      CLINIC_BRIDGE_SECRET: ${CLINIC_BRIDGE_SECRET:?CLINIC_BRIDGE_SECRET is required}
       CONTROL_PLANE_URL: http://orchestrator:4000
-      CONTROL_PLANE_SERVICE_TOKEN: ${CONTROL_PLANE_SERVICE_TOKEN:-${SATELLITE_EVENT_SERVICE_TOKEN:-dev-satellite-event-token}}
-      MDM_INTERNAL_SERVICE_TOKEN: ${MDM_INTERNAL_SERVICE_TOKEN:-${ORCHESTRATOR_INTERNAL_SERVICE_TOKEN:-${CONTROL_PLANE_SERVICE_TOKEN:-${SATELLITE_EVENT_SERVICE_TOKEN:-}}}}
-      ORCHESTRATOR_INTERNAL_SERVICE_TOKEN: ${ORCHESTRATOR_INTERNAL_SERVICE_TOKEN:-${CONTROL_PLANE_SERVICE_TOKEN:-${SATELLITE_EVENT_SERVICE_TOKEN:-dev-satellite-event-token}}}
+      CONTROL_PLANE_SERVICE_TOKEN: ${CONTROL_PLANE_SERVICE_TOKEN:?CONTROL_PLANE_SERVICE_TOKEN is required}
+      MDM_INTERNAL_SERVICE_TOKEN: ${MDM_INTERNAL_SERVICE_TOKEN:?MDM_INTERNAL_SERVICE_TOKEN is required}
+      ORCHESTRATOR_INTERNAL_SERVICE_TOKEN: ${ORCHESTRATOR_INTERNAL_SERVICE_TOKEN:?ORCHESTRATOR_INTERNAL_SERVICE_TOKEN is required}
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_CLINIC_ORGANIZATION_ID:-${ERA_SATELLITE_ORGANIZATION_ID:-}}
-      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-change-me-min-32-chars-for-satellites}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET is required}
       AUTH_COOKIE_NAME: ${CLINIC_AUTH_COOKIE_NAME:-era_clinic_session}
-      ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:-change-me-sso-hmac-secret}
+      ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:?ERA_SSO_SHARED_SECRET is required}
       # Do not re-seed on every recreate (wipes / fights Nafta bind). First install: CLINIC_RUN_SEED=true
       RUN_SEED: ${CLINIC_RUN_SEED:-false}
       PLATFORM_SUPER_ADMIN_EMAILS: ${PLATFORM_SUPER_ADMIN_EMAILS:-shirinov.chingiz@gmail.com}
@@ -638,22 +641,22 @@ services:
       NODE_ENV: production
       ERA_IN_DOCKER: "1"
       API_PORT: "4300"
-      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${BANK_CORE_DB:-era_bank_core}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${BANK_CORE_DB:-era_bank_core}?schema=public
       REDIS_URL: ${BANK_CORE_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/5}
       # Set after orch bind — never default demo-bank-org-001 (ghost tenant)
       ERA_BANK_ORGANIZATION_ID: ${ERA_BANK_ORGANIZATION_ID:-}
-      BANK_CORE_SERVICE_TOKEN: ${BANK_CORE_SERVICE_TOKEN:-dev-bank-core-service-token}
-      SATELLITE_EVENT_SERVICE_TOKEN: ${SATELLITE_EVENT_SERVICE_TOKEN:-dev-satellite-event-token}
+      BANK_CORE_SERVICE_TOKEN: ${BANK_CORE_SERVICE_TOKEN:?BANK_CORE_SERVICE_TOKEN is required}
+      SATELLITE_EVENT_SERVICE_TOKEN: ${SATELLITE_EVENT_SERVICE_TOKEN:?SATELLITE_EVENT_SERVICE_TOKEN is required}
       CONTROL_PLANE_URL: http://orchestrator:4000
       ERA_DATA_HUB_URL: http://data-hub:4200/registry/v1
       ERA_DATA_HUB_ONPREM: ${ERA_DATA_HUB_ONPREM:-false}
-      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:-dev-era-pii-encryption-key-32chars!!}
-      PII_BLIND_INDEX_KEY: ${PII_BLIND_INDEX_KEY:-dev-era-pii-blind-index-key-32chars!}
+      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?PII_ENCRYPTION_KEY is required}
+      PII_BLIND_INDEX_KEY: ${PII_BLIND_INDEX_KEY:?PII_BLIND_INDEX_KEY is required}
       # Shared with era-bank-dbo for customer JWT + channel session signing
-      BANK_DBO_JWT_SECRET: ${BANK_DBO_JWT_SECRET:-change-me-dbo-jwt-secret-min-32-chars}
+      BANK_DBO_JWT_SECRET: ${BANK_DBO_JWT_SECRET:?BANK_DBO_JWT_SECRET is required}
       # Production OTP stays closed until a live provider and pepper are supplied.
       BANK_OTP_MODE: ${BANK_OTP_MODE:-}
-      BANK_DBO_OTP_PEPPER: ${BANK_DBO_OTP_PEPPER:-}
+      BANK_DBO_OTP_PEPPER: ${BANK_DBO_OTP_PEPPER:?BANK_DBO_OTP_PEPPER is required}
       BANK_OTP_PROVIDER: ${BANK_OTP_PROVIDER:-}
       BANK_OTP_API_URL: ${BANK_OTP_API_URL:-}
       BANK_OTP_API_KEY: ${BANK_OTP_API_KEY:-}
@@ -682,17 +685,17 @@ services:
     environment:
       <<: *satellite-control-plane-env
       NODE_ENV: production
-      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${BANK_SATELLITE_DB:-era_bank}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${BANK_SATELLITE_DB:-era_bank}?schema=public
       PORT: "3210"
       HOSTNAME: 0.0.0.0
       ERA_BANK_CORE_URL: http://bank-core:4300
-      BANK_CORE_SERVICE_TOKEN: ${BANK_CORE_SERVICE_TOKEN:-dev-bank-core-service-token}
+      BANK_CORE_SERVICE_TOKEN: ${BANK_CORE_SERVICE_TOKEN:?BANK_CORE_SERVICE_TOKEN is required}
       ERA_BANK_ORGANIZATION_ID: ${ERA_BANK_ORGANIZATION_ID:-}
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_BANK_ORGANIZATION_ID:-${ERA_SATELLITE_ORGANIZATION_ID:-}}
-      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-change-me-min-32-chars-for-satellites}
-      ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:-change-me-sso-hmac-secret}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET is required}
+      ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:?ERA_SSO_SHARED_SECRET is required}
       CONTROL_PLANE_URL: http://orchestrator:4000
-      CONTROL_PLANE_SERVICE_TOKEN: ${CONTROL_PLANE_SERVICE_TOKEN:-dev-control-plane-token}
+      CONTROL_PLANE_SERVICE_TOKEN: ${CONTROL_PLANE_SERVICE_TOKEN:?CONTROL_PLANE_SERVICE_TOKEN is required}
       ERA_SATELLITE_KEY: industry_banking
       ERA_LOGIN_POOL_HOSTS: bank.era-365.online
       # First empty lab: BANK_RUN_SEED=true once after bind
@@ -721,13 +724,13 @@ services:
     environment:
       NODE_ENV: production
       ERA_IN_DOCKER: "1"
-      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:-era_dev_password}@postgres:5432/${BANK_DBO_DB:-era_bank_dbo}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${BANK_DBO_DB:-era_bank_dbo}?schema=public
       PORT: "3211"
       HOSTNAME: 0.0.0.0
       ERA_BANK_CORE_URL: http://bank-core:4300
-      BANK_CORE_SERVICE_TOKEN: ${BANK_CORE_SERVICE_TOKEN:-dev-bank-core-service-token}
+      BANK_CORE_SERVICE_TOKEN: ${BANK_CORE_SERVICE_TOKEN:?BANK_CORE_SERVICE_TOKEN is required}
       ERA_BANK_ORGANIZATION_ID: ${ERA_BANK_ORGANIZATION_ID:-}
-      BANK_DBO_JWT_SECRET: ${BANK_DBO_JWT_SECRET:-change-me-dbo-jwt-secret-min-32-chars}
+      BANK_DBO_JWT_SECRET: ${BANK_DBO_JWT_SECRET:?BANK_DBO_JWT_SECRET is required}
       BANK_TRUSTED_PROXY_HOPS: ${BANK_TRUSTED_PROXY_HOPS:-0}
       ERA_SATELLITE_KEY: banking_dbo
       ERA_LOGIN_POOL_HOSTS: dbo.era-365.online

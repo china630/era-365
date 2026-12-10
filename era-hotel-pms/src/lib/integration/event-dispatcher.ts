@@ -350,7 +350,10 @@ function financeApiBase(): string {
 /** Ask Finance to post now. A refusal is a warning; the queued event remains the backup. */
 async function submitHotelDayDocument(event: object): Promise<string | undefined> {
   const base = financeApiBase();
-  const token = process.env.FINANCE_SERVICE_TOKEN ?? process.env.SATELLITE_EVENT_SERVICE_TOKEN;
+  const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? "";
+  if (!token && (process.env.NODE_ENV ?? "").toLowerCase() === "production") {
+    throw new Error("SATELLITE_EVENT_SERVICE_TOKEN is required in production");
+  }
   const organizationId = requestOrganizationId();
   try {
     const res = await fetch(`${base}/api/internal/v1/hotel-day-document`, {

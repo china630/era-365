@@ -12,6 +12,10 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-10 MRZ status route):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup unchanged (Pilot field open). HOT-MRZ-01 stays API/SCREEN, not SHOW. No new screen. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 loyalty control-plane token):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup unchanged (Pilot field open). No new screen. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-06 channel secret box):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup unchanged (Pilot field open). No new screen. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-06 Nest API safety net):** No new screen. Hotel line rollup stays Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. Nest fixes (login host probe, import and ops-wipe session, agency token, folio/tour pay audit, IBE CORS, empty checkout, S2S 401, default-deny, placement 423) do not lift Demo, Pilot, or sell. HOT-06 stays HEADLESS — do not lift SHIPPED. `hotel.yaml` untouched. `era-readiness-matrix` N/A.

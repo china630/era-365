@@ -1,3 +1,5 @@
+import { readPosBridgeSecret } from "@/lib/pos-bridge-secret";
+
 export async function postHotelElektrawebOutbox(input: {
   hotelOrganizationId: string;
   idempotencyKey: string;
@@ -9,7 +11,7 @@ export async function postHotelElektrawebOutbox(input: {
   description: string;
 }): Promise<{ id: string; status: string }> {
   // Pool URL is one host for all hotels (SatelliteEndpoint / peer resolve).
-  const secret = process.env.POS_BRIDGE_SECRET ?? process.env.CLINIC_BRIDGE_SECRET;
+  const secret = readPosBridgeSecret();
   if (!secret) throw new Error("POS_BRIDGE_SECRET not configured");
   if (!input.hotelOrganizationId) {
     throw new Error("hotelOrganizationId required for Elektraweb outbox enqueue");

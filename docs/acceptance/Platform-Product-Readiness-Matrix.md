@@ -9,6 +9,7 @@
 
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.  
+**Closeout (2026-12-10 production token isolation):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup stays 🟡 (TOPO). No new screen. Production does not borrow another service token. `platform.yaml` untouched. `era-readiness-matrix` N/A.
 **Closeout (2026-12-06 billing webhook secret):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup stays 🟡 (TOPO). No new screen. `PAYMENT_WEBHOOK_SECRET` is wiring only. `platform.yaml` untouched. `era-readiness-matrix` N/A.
 **Closeout (2026-12-06 folklore SSO filter):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Placeholder SSO and event token stay out of the payload; real values still sync. No new show screen. Rollup stays 🟡. `platform.yaml` untouched. `era-readiness-matrix` N/A.
 **Closeout (2026-11-30 Platform org shell UI unify + second-pass):** SA `platform…/orgs/[id]/*` channels-style chrome; sat-label helper; payments Field modals; tab message auto-dismiss. CP-SA-CONSOLE / PAY-METHODS / ACCESS / CHANNELS stay API/SCREEN. Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. `platform.yaml` untouched. `era-readiness-matrix` N/A.

@@ -23,10 +23,7 @@ const bodySchema = z.object({
 
 function assertBridgeSecret(req: Request) {
   const expected = process.env.CLINIC_BRIDGE_SECRET?.trim();
-  if (!expected) {
-    if (process.env.NODE_ENV === "production") throw new Error("Invalid bridge secret");
-    return;
-  }
+  if (!expected) throw new Error("CLINIC_BRIDGE_SECRET is required");
   const got = nestHeader(req, "x-clinic-bridge-secret");
   if (got !== expected) throw new Error("Invalid bridge secret");
 }

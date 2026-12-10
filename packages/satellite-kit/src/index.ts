@@ -85,6 +85,7 @@ export { isFolkloreS2sToken } from "./tenancy/folklore-s2s-token";
 export {
   resolveOrchestratorBaseUrl,
   resolveSatelliteEventServiceToken,
+  resolveMdmInternalServiceToken,
   resolveControlPlaneBearerToken,
   rewriteComposeHostnameForHost,
   preferInClusterOrchestratorUrl,

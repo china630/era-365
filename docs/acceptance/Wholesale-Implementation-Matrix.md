@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-10 finance token):** No new Scaffold ✅. Production credit-limit calls require `FINANCE_INTERNAL_SERVICE_TOKEN` and do not borrow another token. No PRD AC sentence for that split. Gate/Pilot/`wholesale.yaml` untouched. `era-readiness-matrix` N/A.
+
 **BE deepen (2026-08-17):** Negative-path suites landed — `__tests__/ws-ord-negative.spec.ts`, `ws-pick-negative.spec.ts`, `ws-credit-negative.spec.ts`, `ws-plat-negative.spec.ts`. TENANT stays out of BE rollup.
 
 **Civil date labels (2026-10-30):** Import-order due dates render `дд.мм.гггг` via `bakuDateDisplay`. No Scaffold ✅ / Pilot change.
