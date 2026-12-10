@@ -1,5 +1,9 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME === "edge") return;
+  const { bootManagedSecrets } = await import(
+    /* webpackIgnore: true */ "@era/satellite-kit/secrets/store"
+  );
+  await bootManagedSecrets();
   const { prisma } = await import("@/lib/prisma");
   const { upsertFnbOrgSnapshot } = await import("@/lib/fnb-org-snapshot");
   const { onSatelliteBoot } = await import(
@@ -24,5 +28,6 @@ export async function register() {
     }
   } catch (err) {
     console.error("[fnb-pos] onSatelliteBoot failed", err);
+    if (err instanceof Error && err.message.includes("[managed-secrets]")) throw err;
   }
 }

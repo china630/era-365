@@ -3,6 +3,7 @@ import { NestFactory } from "@nestjs/core";
 import { Module } from "@nestjs/common";
 import express from "express";
 import { SatelliteMutationAuditInterceptor } from "@era/satellite-kit/nest";
+import { bootManagedSecrets } from "@era/satellite-kit/secrets/store";
 import { onSatelliteBoot } from "@era/satellite-kit/tenancy/boot";
 import { prisma } from "@/lib/prisma";
 // Nest serves /api via ClinicNativeModule instead of createSatelliteApiController.
@@ -18,6 +19,7 @@ import { AuditExemptController, loadClinicAuditExemptCache } from "./audit-exemp
 class ClinicNestModule {}
 
 async function main() {
+  await bootManagedSecrets();
   const app = await NestFactory.create(ClinicNestModule, {
     logger: ["error", "warn"],
     bodyParser: false,
@@ -47,6 +49,7 @@ async function main() {
     }
   } catch (err) {
     console.error("[clinic] nest onSatelliteBoot failed", err);
+    if (err instanceof Error && err.message.includes("[managed-secrets]")) throw err;
   }
   try {
     await loadClinicAuditExemptCache();

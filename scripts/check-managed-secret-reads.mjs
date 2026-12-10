@@ -54,6 +54,72 @@ const SKIP_DIR = new Set([
 
 const CODE_EXT = new Set([".ts", ".tsx", ".js", ".mjs", ".cjs"]);
 
+/** Startup files that must load the encrypted store before catalog checks. */
+export const CUTOVER_BOOT_FILES = {
+  orchestrator: ["era-orchestrator/apps/api/src/main.ts"],
+  "data-hub": ["era-data-hub/apps/api/src/main.ts"],
+  "finance-core": ["era-finance-core/apps/api/src/main.ts"],
+  "hotel-pms": ["era-hotel-pms/instrumentation-node.ts", "era-hotel-pms/nest/main.ts"],
+  "fnb-pos": ["era-fnb-pos/instrumentation.ts"],
+  clinic: ["era-clinic/instrumentation-node.ts", "era-clinic/nest/main.ts"],
+  "retail-pos": ["era-retail-pos/instrumentation.ts"],
+  logistics: ["era-logistics/instrumentation.ts"],
+  construction: ["era-construction/instrumentation.ts"],
+  crm: ["era-crm/instrumentation.ts"],
+  "auto-service": ["era-auto-service/instrumentation.ts"],
+  wholesale: ["era-wholesale/instrumentation.ts"],
+  "bank-core": ["era-bank-core/apps/api/src/main.ts"],
+  bank: ["era-bank/instrumentation.ts"],
+  "bank-dbo": ["era-bank-dbo/instrumentation.ts"],
+};
+
+/**
+ * @param {string} text
+ */
+export function bootCallOrderOk(text) {
+  const boot = text.indexOf("bootManagedSecrets");
+  const satellite = text.indexOf("onSatelliteBoot");
+  if (boot < 0) return false;
+  if (satellite < 0) return true;
+  return boot < satellite;
+}
+
+/**
+ * @param {string} root
+ * @returns {string[]}
+ */
+export function missingBootCalls(root) {
+  /** @type {string[]} */
+  const gaps = [];
+  const coreRel = "packages/satellite-kit/src/tenancy/organization-bind-core.ts";
+  const coreAbs = path.join(root, coreRel);
+  if (!fs.existsSync(coreAbs)) {
+    gaps.push(`${coreRel} missing`);
+  } else {
+    const coreText = fs.readFileSync(coreAbs, "utf8");
+    if (coreText.includes("new Function")) gaps.push(`${coreRel} uses new Function`);
+    if (!coreText.includes("bootManagedSecrets")) {
+      gaps.push(`${coreRel} does not call bootManagedSecrets`);
+    }
+    if (!coreText.includes("createRequire")) {
+      gaps.push(`${coreRel} does not load the store with createRequire`);
+    }
+  }
+  for (const [service, files] of Object.entries(CUTOVER_BOOT_FILES)) {
+    for (const rel of files) {
+      const abs = path.join(root, rel);
+      if (!fs.existsSync(abs)) {
+        gaps.push(`${service} missing boot file ${rel}`);
+        continue;
+      }
+      if (!bootCallOrderOk(fs.readFileSync(abs, "utf8"))) {
+        gaps.push(`${service} ${rel} must call bootManagedSecrets before onSatelliteBoot`);
+      }
+    }
+  }
+  return gaps;
+}
+
 const IMPORT_READS = [
   "@era/satellite-kit/auth/middleware-edge",
   "@era/satellite-kit/secrets/store",
@@ -335,6 +401,16 @@ function main() {
     for (const hit of envHits) console.error(`  ${hit.file}:${hit.line} ${hit.name}`);
   } else {
     console.log("managed-secret-reads: no process.env catalog reads outside the store");
+  }
+  const bootGaps = missingBootCalls(ROOT);
+  if (bootGaps.length) {
+    failed = 1;
+    console.error("managed-secret-reads: boot does not load the store");
+    for (const gap of bootGaps) console.error(`  ${gap}`);
+  } else {
+    console.log(
+      `managed-secret-reads: boot calls ok (${Object.keys(CUTOVER_BOOT_FILES).length} services)`,
+    );
   }
   if (failed) process.exit(1);
 }

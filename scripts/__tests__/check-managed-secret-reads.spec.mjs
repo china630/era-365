@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
+  bootCallOrderOk,
   catalogEnvReadsOnLine,
   fileReadsCatalog,
+  missingBootCalls,
   scanTextForEnvReads,
 } from "../check-managed-secret-reads.mjs";
 
@@ -41,4 +45,22 @@ test("staff middleware counts as a catalog read and a referral redirect does not
     false,
   );
   assert.equal(fileReadsCatalog('getSecret("DATA_HUB_SERVICE_TOKEN")\n'), true);
+});
+
+test("bootManagedSecrets must be called before onSatelliteBoot", () => {
+  assert.equal(
+    bootCallOrderOk("await bootManagedSecrets();\nawait onSatelliteBoot();"),
+    true,
+  );
+  assert.equal(
+    bootCallOrderOk("await onSatelliteBoot();\nawait bootManagedSecrets();"),
+    false,
+  );
+  assert.equal(bootCallOrderOk("await bootManagedSecrets();"), true);
+  assert.equal(bootCallOrderOk("await onSatelliteBoot();"), false);
+});
+
+test("every cutover service loads managed secrets at startup", () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+  assert.deepEqual(missingBootCalls(root), []);
 });
