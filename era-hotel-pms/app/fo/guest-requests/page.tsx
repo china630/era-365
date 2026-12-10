@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, showApiError } from "@era/satellite-kit/ui";
+import { PageHeader, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, showApiError } from "@era/satellite-kit/ui";
 
 type Row = {
   id: string;
@@ -54,9 +54,8 @@ export default function GuestRequestsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4 p-4">
-      <h1 className="text-xl font-semibold">{t("title")}</h1>
-      <p className="text-sm text-[#7F8C8D]">{t("hint")}</p>
+    <div className="space-y-4">
+      <PageHeader title={t("title")} subtitle={t("hint")} />
       <ul className="space-y-3">
         {items.map((row) => (
           <li key={row.id} className="rounded border bg-white p-3 text-sm">

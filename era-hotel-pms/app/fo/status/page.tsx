@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { addBakuDays, bakuDateTimeDisplay } from '@era/satellite-kit/time';
-import { DatePicker, MODAL_CHECKBOX_CLASS, showApiError } from '@era/satellite-kit/ui';
+import { DatePicker, MODAL_CHECKBOX_CLASS, PageHeader, showApiError } from '@era/satellite-kit/ui';
 import ReservationCardModal from '@/components/ReservationCardModal';
 import { AgeBoardChart, BoardDayChart, chartColor, ColumnChart, LineChart, PieChart, RoomTypeChart } from '@/components/FoStatusCharts';
 import type { FlowCard, FoStatusSnapshot, StatusListRow, TypeMatrix } from '@/lib/services/fo-status-dashboard.math';
@@ -258,23 +258,24 @@ export default function FoStatusPage() {
     : [];
 
   return (
-    <main className="min-w-0 p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[12px] text-slate-500">
-          {data ? t('reportedAt', { at: bakuDateTimeDisplay(data.reportedAt) }) : t('title')}
-        </p>
-        <div className="flex flex-wrap items-end gap-2">
-          <button type="button" className="rounded border border-slate-300 px-2 py-1 text-sm" onClick={() => day && setDay(addBakuDays(day, -1))} aria-label={t('prevDay')}>‹</button>
-          <DatePicker
-            label={tc('date')}
-            value={day}
-            onChange={(iso) => iso && setDay(iso)}
-            placeholder={tc('datePlaceholder')}
-            openCalendarLabel={tc('openCalendar')}
-          />
-          <button type="button" className="rounded border border-slate-300 px-2 py-1 text-sm" onClick={() => day && setDay(addBakuDays(day, 1))} aria-label={t('nextDay')}>›</button>
-        </div>
-      </div>
+    <div className="min-w-0">
+      <PageHeader
+        title={t('title')}
+        subtitle={data ? t('reportedAt', { at: bakuDateTimeDisplay(data.reportedAt) }) : undefined}
+        leading={
+          <div className="flex flex-wrap items-end gap-2">
+            <button type="button" className="rounded border border-slate-300 px-2 py-1 text-sm" onClick={() => day && setDay(addBakuDays(day, -1))} aria-label={t('prevDay')}>‹</button>
+            <DatePicker
+              label={tc('date')}
+              value={day}
+              onChange={(iso) => iso && setDay(iso)}
+              placeholder={tc('datePlaceholder')}
+              openCalendarLabel={tc('openCalendar')}
+            />
+            <button type="button" className="rounded border border-slate-300 px-2 py-1 text-sm" onClick={() => day && setDay(addBakuDays(day, 1))} aria-label={t('nextDay')}>›</button>
+          </div>
+        }
+      />
 
       <div className="mb-3 flex flex-wrap gap-1 border-b border-slate-200">
         {tabs.map((item) => (
@@ -549,7 +550,7 @@ export default function FoStatusPage() {
       {data && tab !== 'home' ? <StayTable rows={data.lists[tab]} onOpen={setOpenId} /> : null}
 
       <ReservationCardModal open={openId != null} reservationId={openId} onClose={() => setOpenId(null)} />
-    </main>
+    </div>
   );
 }
 

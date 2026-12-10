@@ -1,5 +1,5 @@
 import type { EraOpsContentProps } from "./era-ops-types";
-import { APP_MAIN_CONTENT_PADDED_CLASS } from "./design-system";
+import { APP_MAIN_CONTENT_PADDED_CLASS, PAGE_CONTAINER_CLASS } from "./design-system";
 
 /**
  * Satellite / ops main content region under `EraAppShellLayout` (fixed header).
@@ -21,7 +21,7 @@ export function EraOpsContent({
         .filter(Boolean)
         .join(" ")}
     >
-      {children}
+      <div className={PAGE_CONTAINER_CLASS}>{children}</div>
     </main>
   );
 }

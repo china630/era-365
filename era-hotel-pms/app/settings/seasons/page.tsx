@@ -92,7 +92,7 @@ export default function PriceSeasonsPage() {
   }
 
   return (
-    <div className="p-4">
+    <div>
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
       <section className={`${CARD_CONTAINER_CLASS} p-4`}>
         <div className={DATA_TABLE_VIEWPORT_CLASS}>

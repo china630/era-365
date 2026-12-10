@@ -109,7 +109,7 @@ export default function SanatoriumPackagesPage() {
 
   if (!canPrice) {
     return (
-      <div className="p-4">
+      <div>
         <PageHeader title={t('title')} />
         <p className="text-sm text-[#7F8C8D]">{tc('noPermission')}</p>
       </div>
@@ -117,7 +117,7 @@ export default function SanatoriumPackagesPage() {
   }
 
   return (
-    <div className="space-y-4 p-4">
+    <div className="space-y-4">
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
       {forbidden ? (
         <p className={`${CARD_CONTAINER_CLASS} p-4 text-sm text-[#7F8C8D]`}>{t('moduleOff')}</p>

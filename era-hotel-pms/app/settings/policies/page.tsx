@@ -301,7 +301,7 @@ export default function PoliciesPage() {
   return (
     <>
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
-      <div className="flex max-w-3xl flex-col gap-4">
+      <div className="flex w-full min-w-0 flex-col gap-4">
         {!canHk && !canPrice && !canPack && !canTours ? (
           <p className="text-[13px] text-[#7F8C8D]">{tc('noPermission')}</p>
         ) : null}
