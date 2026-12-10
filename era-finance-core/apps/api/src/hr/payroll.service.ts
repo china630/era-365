@@ -1303,7 +1303,7 @@ export class PayrollService {
   }
 
   private signPayload(payload: string): string {
-    const configured = getSecret("PAYROLL_EXPORT_SIGN_SECRET");
+    const configured = getSecret("PAYROLL_EXPORT_SIGN_SECRET", process.env, this.config);
     const nodeEnv = (this.config.get<string>("NODE_ENV") ?? process.env.NODE_ENV ?? "")
       .trim()
       .toLowerCase();

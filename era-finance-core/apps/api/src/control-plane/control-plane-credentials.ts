@@ -32,7 +32,7 @@ export function resolveControlPlaneServiceToken(
   if (config) {
     return (
       config.get<string>("CONTROL_PLANE_SERVICE_TOKEN")?.trim() ||
-      getSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN") ||
+      getSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN", process.env, config) ||
       config.get<string>("ORCHESTRATOR_SERVICE_TOKEN")?.trim() ||
       ""
     );

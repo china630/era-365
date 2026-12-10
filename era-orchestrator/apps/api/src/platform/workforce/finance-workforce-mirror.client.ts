@@ -34,7 +34,7 @@ export class FinanceWorkforceMirrorClient {
     try {
       const base = await this.resolveFinanceBaseUrl(organizationId);
       const token =
-        getSecret("FINANCE_INTERNAL_SERVICE_TOKEN");
+        getSecret("FINANCE_INTERNAL_SERVICE_TOKEN", process.env, this.config);
       const url = new URL(`${base}/internal/v1/workforce/employees/by-cp-employment`);
       url.searchParams.set("organizationId", organizationId);
       url.searchParams.set("cpEmploymentId", cpEmploymentId);
@@ -94,7 +94,7 @@ export class FinanceWorkforceMirrorClient {
     vacationDaysBalance: number | null;
   }> {
     const base = await this.resolveFinanceBaseUrl(organizationId);
-      const token = getSecret("FINANCE_INTERNAL_SERVICE_TOKEN");
+      const token = getSecret("FINANCE_INTERNAL_SERVICE_TOKEN", process.env, this.config);
     const res = await fetch(`${base}/internal/v1/workforce/employees/opening`, {
       method: "POST",
       headers: {
@@ -173,7 +173,7 @@ export class FinanceWorkforceMirrorClient {
     try {
       const base = await this.resolveFinanceBaseUrl(input.organizationId);
       const token =
-        getSecret("FINANCE_INTERNAL_SERVICE_TOKEN");
+        getSecret("FINANCE_INTERNAL_SERVICE_TOKEN", process.env, this.config);
       const res = await fetch(
         `${base}/internal/v1/workforce/payroll/advance-line`,
         {
@@ -218,7 +218,7 @@ export class FinanceWorkforceMirrorClient {
     try {
       const base = await this.resolveFinanceBaseUrl(input.organizationId);
       const token =
-        getSecret("FINANCE_INTERNAL_SERVICE_TOKEN");
+        getSecret("FINANCE_INTERNAL_SERVICE_TOKEN", process.env, this.config);
       const url = new URL(`${base}/internal/v1/workforce/payroll/payslip`);
       url.searchParams.set("organizationId", input.organizationId);
       url.searchParams.set("financeEmployeeId", input.financeEmployeeId);

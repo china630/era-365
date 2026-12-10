@@ -14,6 +14,7 @@ import {
 } from "./envelope";
 import {
   acceptedSecretValues,
+  dropManagedEnvInProduction,
   getSecret,
   invalidateManagedSecretsSnapshot,
   managedSecretsSnapshotAgeMs,
@@ -157,6 +158,7 @@ async function refreshOnce(): Promise<void> {
   try {
     key = loadMasterKey();
   } catch {
+    dropManagedEnvInProduction();
     return;
   }
   let rows: SecretRow[];
@@ -164,9 +166,12 @@ async function refreshOnce(): Promise<void> {
     rows = await (await activeStore()).list();
   } catch (err) {
     if (isMissingTable(err)) {
+      dropManagedEnvInProduction();
       if (!missingTableWarned) {
         missingTableWarned = true;
-        console.warn("[managed-secrets] table era_managed_secrets is missing; using env");
+        console.warn(
+          "[managed-secrets] table era_managed_secrets is missing; production fails closed, other environments use env",
+        );
       }
       return;
     }

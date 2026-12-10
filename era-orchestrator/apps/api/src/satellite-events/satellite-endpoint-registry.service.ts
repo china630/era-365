@@ -260,7 +260,7 @@ export class SatelliteEndpointRegistryService {
 
   private fanoutBridgeSecret(): string {
     try {
-      const managed = getSecret("SATELLITE_BRIDGE_SECRET");
+      const managed = getSecret("SATELLITE_BRIDGE_SECRET", process.env, this.config);
       if (managed) return managed;
     } catch {
       /* production miss falls through to the clinic alias */

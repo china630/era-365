@@ -15,7 +15,7 @@ export class PiiCryptoService {
   constructor(private readonly config: ConfigService) {}
 
   private resolveKey(primaryName: string): Buffer {
-    const raw = getSecret(primaryName);
+    const raw = getSecret(primaryName, process.env, this.config);
     if (raw) {
       // Accept either base64 / base64url or plain text secret.
       const asB64 = Buffer.from(raw, "base64");

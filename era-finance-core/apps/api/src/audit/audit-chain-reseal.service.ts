@@ -23,7 +23,7 @@ export class AuditChainResealService {
     private readonly diagnostics: AuditChainDiagnosticsService,
     config: ConfigService,
   ) {
-    const configured = getSecret("AUDIT_HASH_SECRET");
+    const configured = getSecret("AUDIT_HASH_SECRET", process.env, config);
     const nodeEnv = (config.get<string>("NODE_ENV") ?? process.env.NODE_ENV ?? "")
       .trim()
       .toLowerCase();

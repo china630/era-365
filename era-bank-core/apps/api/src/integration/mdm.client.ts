@@ -23,20 +23,21 @@ export class MdmClient {
   private readonly baseUrl: string;
   private readonly mdmRequired: boolean;
 
-  constructor(config: ConfigService) {
+  constructor(private readonly config: ConfigService) {
     this.baseUrl =
       config.get<string>("CONTROL_PLANE_URL")?.replace(/\/$/, "") ?? "http://127.0.0.1:4000";
     this.mdmRequired = config.get<string>("MDM_REQUIRED") === "true";
   }
 
   private serviceToken(): string {
-    const internal = getSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN");
+    let internal = "";
+    try {
+      internal = getSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN", process.env, this.config);
+    } catch {
+      internal = "";
+    }
     if (internal) return internal;
-    return this.configGet("CONTROL_PLANE_SERVICE_TOKEN");
-  }
-
-  private configGet(name: string): string {
-    return process.env[name]?.trim() ?? "";
+    return this.config.get<string>("CONTROL_PLANE_SERVICE_TOKEN")?.trim() ?? "";
   }
 
   /** Resolve person in MDM; stub only when MDM_REQUIRED=false. */

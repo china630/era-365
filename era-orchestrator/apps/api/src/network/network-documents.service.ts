@@ -40,7 +40,7 @@ export class NetworkDocumentsService {
       "http://127.0.0.1:4100"
     ).replace(/\/$/, "");
 
-    const token = getSecret("FINANCE_INTERNAL_SERVICE_TOKEN");
+    const token = getSecret("FINANCE_INTERNAL_SERVICE_TOKEN", process.env, this.config);
     const res = await fetch(`${baseUrl}/internal/v1/network-documents/receive`, {
       method: "POST",
       headers: {

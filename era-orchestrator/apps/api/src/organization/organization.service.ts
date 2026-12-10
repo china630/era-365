@@ -25,7 +25,7 @@ export class OrganizationService {
   private blindIndex(taxId: string): string {
     return blindIndexForVoen(
       taxId,
-      getSecret("PII_BLIND_INDEX_KEY") || undefined,
+      getSecret("PII_BLIND_INDEX_KEY", process.env, this.config) || undefined,
     );
   }
 

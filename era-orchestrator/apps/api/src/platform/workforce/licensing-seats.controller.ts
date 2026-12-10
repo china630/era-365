@@ -33,8 +33,14 @@ export class LicensingSeatsController {
   private async assertToken(auth?: string) {
     await ensureManagedSecretsFresh();
     const token = auth?.startsWith("Bearer ") ? auth.slice(7).trim() : auth?.trim();
-    if (acceptedSecretValues("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN").length > 0) {
-      if (!token || !secretMatches("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN", token)) {
+    if (
+      acceptedSecretValues("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN", Date.now(), process.env, this.config)
+        .length > 0
+    ) {
+      if (
+        !token ||
+        !secretMatches("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN", token, Date.now(), process.env, this.config)
+      ) {
         throw new UnauthorizedException("Invalid service token");
       }
       return;

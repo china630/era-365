@@ -100,7 +100,7 @@ export class DboAuthService {
   private otpPepper(): string {
     let pepper = "";
     try {
-      pepper = getSecret("BANK_DBO_OTP_PEPPER");
+      pepper = getSecret("BANK_DBO_OTP_PEPPER", process.env, this.config);
     } catch {
       pepper = "";
     }

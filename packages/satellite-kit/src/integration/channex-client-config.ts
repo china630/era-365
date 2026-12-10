@@ -3,8 +3,8 @@
  * Satellites must never store this in compose env.
  */
 
-import { getSecret } from "../secrets/read";
 import {
+  readManagedEnvSecret,
   resolveOrchestratorBaseUrl,
   resolveSatelliteEventServiceToken,
 } from "../tenancy/resolve-orchestrator-url";
@@ -29,7 +29,7 @@ function baseUrl(): string {
 function serviceToken(): string | undefined {
   return (
     resolveSatelliteEventServiceToken() ||
-    getSecret("MDM_INTERNAL_SERVICE_TOKEN") ||
+    readManagedEnvSecret("MDM_INTERNAL_SERVICE_TOKEN") ||
     undefined
   );
 }

@@ -3,7 +3,6 @@ import {
   createDecipheriv,
   hkdfSync,
   randomBytes,
-  timingSafeEqual,
 } from "node:crypto";
 import { readFileSync } from "node:fs";
 
@@ -92,9 +91,4 @@ export function decryptManagedSecret(payload: string, name: string, key: Buffer)
   }
 }
 
-export function timingSafeSecretEqual(left: string, right: string): boolean {
-  const a = Buffer.from(left, "utf8");
-  const b = Buffer.from(right, "utf8");
-  if (a.length !== b.length) return false;
-  return timingSafeEqual(a, b);
-}
+export { timingSafeSecretEqual } from "./compare";

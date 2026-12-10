@@ -257,9 +257,9 @@ Inside a container that has `nest/main.ts`, the public port stays **3201–3211*
 | Finance verify mode | `ERA_JWT_VERIFY_MODE` | `dual` (default) then `rs256` after cutover |
 | Finance JWKS | `ERA_JWT_JWKS_URL` | `http://orchestrator:4000/.well-known/jwks.json` |
 | Issuer / audience | `ERA_JWT_ISSUER`, `ERA_JWT_AUDIENCE_FINANCE` | Defaults `era-orchestrator` / `era-finance-core` |
-| PII at-rest | `PII_ENCRYPTION_KEY`, `PII_BLIND_INDEX_KEY` | Required. Current value may live in `era_managed_secrets` (ADR managed-secrets-store). Key ids and previous keys stay on the keyring, not in that table. |
-| Audit chain | `AUDIT_HASH_SECRET` | Required in production. Same store; manual UI rotation is refused. |
-| Managed secret store | `ERA_SECRETS_MASTER_KEY` or `ERA_SECRETS_MASTER_KEY_FILE` | One new key. AES-256-GCM for the nine names in the orchestrator database. |
+| PII at-rest | `PII_ENCRYPTION_KEY`, `PII_BLIND_INDEX_KEY` | Production reads the current value only from `era_managed_secrets`. Key ids and previous keys stay on the keyring, not in that table. Not in prod `.env` or compose. |
+| Audit chain | `AUDIT_HASH_SECRET` | Production reads it only from the same store. Manual UI rotation is refused. |
+| Managed secret store | `ERA_SECRETS_MASTER_KEY` or `ERA_SECRETS_MASTER_KEY_FILE` | The only new prod env key. AES-256-GCM for the nine names. Production does not fall back to env for those names. |
 | Billing webhook HMAC | `PAYMENT_WEBHOOK_SECRET` | Passed to `orchestrator` and `finance-core` only. Production refuses to verify Pasha (and the same provider) webhooks when it is unset; non-production may fall back to `ERA_JWT_SECRET` inside the process. |
 
 See [ADR control-plane-jwt-keys](./adr/control-plane-jwt-keys.md).

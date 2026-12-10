@@ -1,9 +1,15 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { afterEach, describe, it } from "node:test";
-import { ROTATION_WINDOW_MS } from "./catalog";
+import { MANAGED_SECRET_NAMES, ROTATION_WINDOW_MS } from "./catalog";
 import { encryptManagedSecret, masterKeyBytes } from "./envelope";
-import { getSecret, resetManagedSecretsForTests, secretMatches, secretSource } from "./read";
+import {
+  getSecret,
+  replaceManagedSecretsSnapshot,
+  resetManagedSecretsForTests,
+  secretMatches,
+  secretSource,
+} from "./read";
 import {
   listManagedSecretStatus,
   rotateManagedSecret,
@@ -81,6 +87,39 @@ describe("getSecret", () => {
       () => getSecret("FINANCE_INTERNAL_SERVICE_TOKEN"),
       /FINANCE_INTERNAL_SERVICE_TOKEN is required in production/,
     );
+  });
+
+  it("uses ConfigService when the database and process env have no value", () => {
+    delete process.env.FINANCE_INTERNAL_SERVICE_TOKEN;
+    const fromConfig = `cfg-${randomBytes(4).toString("hex")}`;
+    const config = { get: (name: string) => (name === "FINANCE_INTERNAL_SERVICE_TOKEN" ? fromConfig : undefined) };
+    assert.equal(getSecret("FINANCE_INTERNAL_SERVICE_TOKEN", process.env, config), fromConfig);
+    assert.equal(secretSource("FINANCE_INTERNAL_SERVICE_TOKEN", process.env, config), "env");
+  });
+
+  it("ignores env and ConfigService in production when the database has no row", () => {
+    process.env.NODE_ENV = "production";
+    const fromEnv = `env-${randomBytes(4).toString("hex")}`;
+    process.env.FINANCE_INTERNAL_SERVICE_TOKEN = fromEnv;
+    const config = { get: (name: string) => (name === "FINANCE_INTERNAL_SERVICE_TOKEN" ? fromEnv : undefined) };
+    assert.equal(secretSource("FINANCE_INTERNAL_SERVICE_TOKEN", process.env, config), "missing");
+    assert.equal(secretMatches("FINANCE_INTERNAL_SERVICE_TOKEN", fromEnv), false);
+    assert.throws(
+      () => getSecret("FINANCE_INTERNAL_SERVICE_TOKEN", process.env, config),
+      (err: unknown) => {
+        assert.ok(err instanceof Error);
+        assert.match(err.message, /FINANCE_INTERNAL_SERVICE_TOKEN is required in production/);
+        assert.equal(err.message.includes(fromEnv), false);
+        return true;
+      },
+    );
+    const saved = MANAGED_SECRET_NAMES.map((name) => [name, process.env[name]] as const);
+    replaceManagedSecretsSnapshot(new Map(), Date.parse("2026-12-10T09:00:00.000Z"));
+    assert.equal(process.env.FINANCE_INTERNAL_SERVICE_TOKEN, undefined);
+    for (const [name, value] of saved) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
   });
 
   it("accepts the previous value only inside the rotation window", async () => {

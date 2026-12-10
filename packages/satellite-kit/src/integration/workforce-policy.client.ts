@@ -2,9 +2,9 @@
  * Orchestrator workforce policy — hire mode for industry satellites (v3 Plan C).
  */
 
-import { getSecret } from "../secrets/read";
 import { resolveSatelliteOrganizationId } from "../tenancy/organization-bind-core";
 import {
+  readManagedEnvSecret,
   resolveOrchestratorBaseUrl,
   resolveSatelliteEventServiceToken,
 } from "../tenancy/resolve-orchestrator-url";
@@ -48,7 +48,7 @@ function serviceToken(opts?: WorkforcePolicyClientOptions): string | undefined {
   return (
     opts?.serviceToken?.trim() ||
     resolveSatelliteEventServiceToken() ||
-    getSecret("MDM_INTERNAL_SERVICE_TOKEN") ||
+    readManagedEnvSecret("MDM_INTERNAL_SERVICE_TOKEN") ||
     undefined
   );
 }

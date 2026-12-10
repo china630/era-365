@@ -54,7 +54,7 @@ export class AuditService {
   ) {}
 
   private get hashSecret(): string {
-    const explicit = getSecret("AUDIT_HASH_SECRET");
+    const explicit = getSecret("AUDIT_HASH_SECRET", process.env, this.config);
     if (explicit) return explicit;
     if (!auditHashSecretFallbackWarned) {
       auditHashSecretFallbackWarned = true;
