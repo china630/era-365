@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code residual ≠ field hop / Scaffold ✅) · UI 🟡 · Sell: do not claim GA or SHARED pool  
+2026-12-10: nine managed secrets. Production reads them only from `era_managed_secrets`. AC-CP-SECRETS stays 🟡 out of BE rollup (not Scaffold ✅). SuperAdmin `/settings/secrets` is SCREEN, not SHOW. Rollup stays Gate ✅ · BE 🟡 · UI 🟡 · Demo 🟡 · Pilot [ ]. `platform.yaml` untouched.  
 2026-12-10: production reads only its own service token and guest QR secret. AC-CP-CFG stays Scaffold ✅. Rollup, Gate, Pilot, and `platform.yaml` unchanged.  
 2026-12-06: `PAYMENT_WEBHOOK_SECRET` is passed to orchestrator and finance-core. AC-CP-BILL stays Scaffold ✅. Rollup, Gate, Pilot, and `platform.yaml` unchanged.  
 2026-12-06: folklore `CHANGE_ME` (`_` or `-`) omitted from Sync/desired-state; real SSO and event token still copy. Rollup, Gate, Pilot, and `platform.yaml` unchanged. job id strips `:`, including clinic and staff fan-out. FIN-02 stays HEADLESS. Does not change the rollup.  
@@ -54,5 +55,6 @@ Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code
 | S-COMMS-HUB | Messaging Comms Hub (CP-COMMS-01) | [~] | 2026-11-06 — `comms_*` + `IN_APP` migrated on stand; Nest `/v1/comms/*` + Control Home inbox (create/reply/recipients); IN_APP outbox scoped to JWT user; orch image next ship; orch-only; COVERAGE SCREEN not SHIPPED (UAT open, not wave goal) |
 | S-GUEST-APP | Guest phone brand + catalog + live preview + Expo shell (CP-GUEST-APP-01/02/03) | [~] | 2026-11-11 — OrgOwner Guest app + catalog + form-state phone preview; AC-CP-GUEST-APP + AC-CP-GUEST-APP-CATALOG + AC-CP-GUEST-APP-PREVIEW 🟡; COVERAGE API/SCREEN; not SHIPPED; gate/sell/`platform.yaml` unchanged; readiness-matrix N/A. 2026-11-12 — Hotel phone chrome/exchange deepen only; Platform AC/gate/sell unchanged |
 | S-SITE | Public marketing site (CP-SITE-01/02 / AC-CP-SITE) | [~] | 2026-12-03 — **v4.1 local + second-pass**: taxonomy 7×20×37; site_content_v4 + draft seed; templates/calc/brand/SEO; `/calc`→locale calculator; XOR copy; `doc/UAT-SITE-V4.md`. AC 🟡 out of BE rollup; COVERAGE API; UI SCREEN; UAT open; **not** gate/sell/`ga`; migrate+approve+ship pending; `era-readiness-matrix` N/A |
+| S-SECRETS | Encrypted store for nine platform secrets (CP-SECRETS-01) | [~] | 2026-12-10 — table + SuperAdmin `/settings/secrets` (name, source, date; no value). Production ignores env. AC-CP-SECRETS 🟡 out of BE rollup. Not Scaffold ✅, not SHIPPED, not Pilot. Gate/sell/`platform.yaml` unchanged |
 
 Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
