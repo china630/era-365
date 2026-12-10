@@ -1,30 +1,26 @@
-/** Lifted from era-hotel-pms/nest/generated/import__entity.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpException, HttpCode, Post, Req } from "@nestjs/common";
+import type { Request } from "express";
+import { hotelNestSession, runWithStaffTenantIfPresent, nestHeader, readNestForm } from "../../bridge";
 import { getImportAdapter } from '@/lib/import/adapters';
 import { assertHotelImportAccess } from '@/lib/import/auth';
 import { runImport, runImportBuffers, runFilelessImport } from '@/lib/import/run-import';
 import { recordHotelAudit } from '@/lib/satellite-audit';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
-
 
 
 @Controller()
 export class ImportEntityController {
   @Post("api/import/:entity")
   @HttpCode(200)
-  async post_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
-    try {
-      const web = await (async () => {
-        return runWithStaffTenantIfPresent(httpReq, async () => {
+  async post_0(@Req() httpReq: Request) {
+    return runWithStaffTenantIfPresent(httpReq, async () => {
+const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
+
 
   
     const { entity } = httpReq.params;
     const adapter = getImportAdapter(entity);
     if (!adapter) {
-      return sendJson(httpRes, { error: `Unknown import entity: ${entity}` }, 404);
+      throw new HttpException({ error: `Unknown import entity: ${entity}` }, 404);
     }
 
     const access = await assertHotelImportAccess(await hotelNestSession(httpReq));
@@ -43,7 +39,7 @@ export class ImportEntityController {
           { via: access.via, ...result },
         );
       }
-      return sendJson(httpRes, result);
+      return result;
     }
 
     const contentType = nestHeader(httpReq, 'content-type') ?? '';
@@ -52,7 +48,7 @@ export class ImportEntityController {
       const form = await readNestForm(httpReq);
       const files = form.getAll('file').filter((f): f is File => f instanceof File);
       if (!files.length) {
-        return sendJson(httpRes, { error: 'Missing file field' }, 400);
+        throw new HttpException({ error: 'Missing file field' }, 400);
       }
       const buffers = await Promise.all(files.map(async (f) => Buffer.from(await f.arrayBuffer())));
       const result = await runImportBuffers(adapter, buffers, dryRun);
@@ -65,11 +61,11 @@ export class ImportEntityController {
           { via: access.via, files: files.map((f) => f.name), ...result },
         );
       }
-      return sendJson(httpRes, result);
+      return result;
     } else {
-      const body = (httpReq.body) as { fileBase64?: string };
+      const body = ((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body)) as { fileBase64?: string };
       if (!body.fileBase64) {
-        return sendJson(httpRes, { error: 'Missing fileBase64' }, 400);
+        throw new HttpException({ error: 'Missing fileBase64' }, 400);
       }
       const result = await runImport(adapter, Buffer.from(body.fileBase64, 'base64'), dryRun);
       if (!dryRun) {
@@ -81,13 +77,8 @@ export class ImportEntityController {
           { via: access.via, ...result },
         );
       }
-      return sendJson(httpRes, result);
+      return result;
     }
-  
-        });
-      })();
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    });
+  }
 }

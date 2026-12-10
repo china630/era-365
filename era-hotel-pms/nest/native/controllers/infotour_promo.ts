@@ -1,5 +1,9 @@
-import { Controller, Get, HttpCode, Post, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpCode, Get, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from "zod";
 import { assertPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
@@ -15,14 +19,6 @@ import { parseRoomingCsv, parseRoomingSheet, type RoomingRow } from "@/lib/servi
 import { createReservation } from "@/lib/services/reservation.service";
 import { prisma } from "@/lib/prisma";
 import { requestOrganizationId } from "@/lib/request-organization";
-import {
-  enterHotelStaff,
-  hotelNestSession,
-  runWithHotelTenant,
-  sendJson,
-  sendRouteError,
-} from "../../bridge";
-
 const variantSchema = z.object({
   code: z.string().trim().min(1).max(64),
   name: z.string().trim().min(1).max(200),
@@ -82,50 +78,39 @@ const releaseSchema = z.object({
 });
 
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class InfotourPromoController {
   @Post("api/infotour/variants")
   @HttpCode(200)
-  async saveVariant(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      await runWithHotelTenant(session, async () => {
+  saveVariant(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
         assertPermission(session, PERMISSIONS.INFOTOUR_PROMO);
-        const body = variantSchema.parse(httpReq.body);
+        const body = variantSchema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
         const row = await upsertInfotourVariant(body);
-        return sendJson(httpRes, serialize(row));
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+        return serialize(row);
+    });
   }
 
   @Post("api/infotour/groups")
   @HttpCode(200)
-  async saveGroup(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      await runWithHotelTenant(session, async () => {
+  saveGroup(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
         assertPermission(session, PERMISSIONS.INFOTOUR_PROMO);
-        const body = groupSchema.parse(httpReq.body);
+        const body = groupSchema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
         const row = await ensurePromoGroup(body);
-        return sendJson(httpRes, row);
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+        return row;
+    });
   }
 
   @Post("api/infotour/rooming-list")
   @HttpCode(200)
-  async rooming(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      await runWithHotelTenant(session, async () => {
+  rooming(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
         assertPermission(session, PERMISSIONS.INFOTOUR_PROMO);
-        const body = roomingSchema.parse(httpReq.body);
+        const body = roomingSchema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
         const rows: RoomingRow[] = body.rows
           ? body.rows.map((row) => ({
               name: row.name,
@@ -175,51 +160,38 @@ export class InfotourPromoController {
             return { reservationId, guestKey: guest.id };
           },
         });
-        return sendJson(httpRes, result);
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+        return result;
+    });
   }
 
   @Get("api/infotour/post-tour")
   @HttpCode(200)
-  async report(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      await runWithHotelTenant(session, async () => {
+  report(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
         assertPermission(session, PERMISSIONS.INFOTOUR_PROMO);
         const url = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
         const groupCode = url.searchParams.get("groupCode")?.trim() ?? "";
         if (!groupCode) throw new Error("GROUP_CODE_REQUIRED");
         const report = await promoPostTour(groupCode);
-        return sendJson(httpRes, report);
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+        return report;
+    });
   }
 
   @Post("api/infotour/auto-release")
   @HttpCode(200)
-  async autoRelease(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      await runWithHotelTenant(session, async () => {
+  autoRelease(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
         assertPermission(session, PERMISSIONS.INFOTOUR_PROMO);
-        const body = releaseSchema.parse(httpReq.body);
+        const body = releaseSchema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
         const result = await releaseUnusedPromoRooms({
           allotmentBlockId: body.allotmentBlockId,
           arrivalAt: new Date(body.arrivalAt),
           autoReleaseHours: body.autoReleaseHours,
           pickedByRoomType: body.pickedByRoomType,
         });
-        return sendJson(httpRes, result);
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+        return result;
+    });
   }
 }

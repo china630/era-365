@@ -1,13 +1,14 @@
-/** Lifted from era-hotel-pms/nest/generated/mdm_person-lookup.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpException, HttpCode, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
 import { lookupGlobalPersonByFin, resolvePersonIdentity } from '@era/satellite-kit';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { buildMdmPersonLookupBody } from '@/lib/mdm-person-lookup-body';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
 const schema = z
   .object({
     fin: z.string().trim().optional(),
@@ -27,40 +28,32 @@ const schema = z
     { message: 'fullName or firstName+lastName required' },
   );
 
-/** Resolve MDM global person id from FIN / passport (SP7 guest linkage). */
-
-
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class MdmPersonLookupController {
   @Post("api/mdm/person-lookup")
   @HttpCode(200)
-  async post_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  post_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertPermission(session, PERMISSIONS.GUESTS_WRITE);
-    const parsed = schema.safeParse(httpReq.body);
+    const parsed = schema.safeParse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
     if (!parsed.success) {
-      return sendJson(httpRes, { error: parsed.error.issues[0]?.message ?? 'Invalid body' }, 400);
+      throw new HttpException({ error: parsed.error.issues[0]?.message ?? 'Invalid body' }, 400);
     }
     const body = parsed.data;
     if (body.fin) {
       const result = await lookupGlobalPersonByFin(body.fin);
-      if (result.globalPersonId) return sendJson(httpRes, result);
+      if (result.globalPersonId) return result;
     }
     const resolveBody = buildMdmPersonLookupBody(body);
     const resolved = await resolvePersonIdentity(resolveBody);
-    return sendJson(httpRes, {
+    return {
       globalPersonId: resolved.globalPersonId,
       masked: false,
+    };
     });
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+  }
 }
