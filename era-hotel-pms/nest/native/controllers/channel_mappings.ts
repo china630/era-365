@@ -1,6 +1,9 @@
-/** Lifted from era-hotel-pms/nest/generated/channel_mappings.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpCode, Get, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { assertPermission } from '@/lib/auth/require';
@@ -8,8 +11,6 @@ import { PERMISSIONS } from '@/lib/auth/permissions';
 import { requireHotelModule } from '@/lib/hotel-module-gate';
 import { createChannel, listChannels } from '@/lib/services/wave-b-master.service';
 import { createChannelRateMapping, createChannelRoomMapping } from '@/lib/services/channel.service';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
 const channelSchema = z.object({ code: z.string().min(1), name: z.string().min(1) });
 
 const roomMappingSchema = z.object({
@@ -24,40 +25,32 @@ const rateMappingSchema = z.object({
   otaRateCode: z.string().min(1).optional(),
 });
 
-
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class ChannelMappingsController {
   @Get("api/channel/mappings")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  get_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertPermission(session, PERMISSIONS.CHANNEL_MANAGE);
     await requireHotelModule('hotel_distribution', session.organizationId);
-    return sendJson(httpRes, serialize(await listChannels()));
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return serialize(await listChannels());
+    });
+  }
 
   @Post("api/channel/mappings")
   @HttpCode(200)
-  async post_1(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  post_1(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertPermission(session, PERMISSIONS.CHANNEL_MANAGE);
     await requireHotelModule('hotel_distribution', session.organizationId);
-    const body = httpReq.body;
+    const body = (httpReq.body == null || httpReq.body === "" ? {} : httpReq.body);
     if (body.channelId && body.ratePlanId) {
       const parsed = rateMappingSchema.parse(body);
       const row = await createChannelRateMapping({
@@ -65,7 +58,7 @@ export class ChannelMappingsController {
         ratePlanId: parsed.ratePlanId,
         otaRateCode: parsed.otaRateCode,
       });
-      return sendJson(httpRes, serialize(row));
+      return serialize(row);
     }
     if (body.channelId && body.roomTypeId) {
       const parsed = roomMappingSchema.parse(body);
@@ -74,14 +67,10 @@ export class ChannelMappingsController {
         roomTypeId: parsed.roomTypeId,
         otaRoomCode: parsed.otaRoomCode,
       });
-      return sendJson(httpRes, serialize(row));
+      return serialize(row);
     }
     const parsed = channelSchema.parse(body);
-    return sendJson(httpRes, serialize(await createChannel(parsed)));
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return serialize(await createChannel(parsed));
+    });
+  }
 }

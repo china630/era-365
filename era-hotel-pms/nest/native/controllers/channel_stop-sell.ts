@@ -1,6 +1,9 @@
-/** Lifted from era-hotel-pms/nest/generated/channel_stop-sell.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpCode, Delete, Get, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { assertPermission } from '@/lib/auth/require';
@@ -8,25 +11,21 @@ import { PERMISSIONS } from '@/lib/auth/permissions';
 import { createStopSell, listStopSells, removeStopSell } from '@/lib/services/channel.service';
 import { maybeAutoPushAfterStopSell } from '@/lib/channel/ota-push.service';
 import { requireHotelModule } from '@/lib/hotel-module-gate';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
 const createSchema = z.object({
   date: z.string().min(1),
   roomTypeId: z.string().uuid().optional(),
   note: z.string().optional(),
 });
 
-
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class ChannelStopSellController {
   @Get("api/channel/stop-sell")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  get_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
+
 
   
     assertPermission(session, PERMISSIONS.CHANNEL_MANAGE);
@@ -38,48 +37,36 @@ export class ChannelStopSellController {
       from ? new Date(from) : undefined,
       to ? new Date(to) : undefined,
     );
-    return sendJson(httpRes, serialize(list));
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return serialize(list);
+    });
+  }
 
   @Post("api/channel/stop-sell")
-  @HttpCode(200)
-  async post_1(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  @HttpCode(201)
+  post_1(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertPermission(session, PERMISSIONS.CHANNEL_MANAGE);
     await requireHotelModule('hotel_distribution', session.organizationId);
-    const body = createSchema.parse(httpReq.body);
+    const body = createSchema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
     const row = await createStopSell({
       date: new Date(body.date),
       roomTypeId: body.roomTypeId,
       note: body.note,
     });
     await maybeAutoPushAfterStopSell();
-    return sendJson(httpRes, serialize(row), 201);
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return serialize(row);
+    });
+  }
 
   @Delete("api/channel/stop-sell")
   @HttpCode(200)
-  async delete_2(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  delete_2(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
+
 
   
     assertPermission(session, PERMISSIONS.CHANNEL_MANAGE);
@@ -88,11 +75,7 @@ export class ChannelStopSellController {
     if (!id) throw new Error('id query param required');
     await removeStopSell(id);
     await maybeAutoPushAfterStopSell();
-    return sendJson(httpRes, { deleted: true });
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return { deleted: true };
+    });
+  }
 }
