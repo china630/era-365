@@ -31,6 +31,7 @@ import { OrgAccessCredentialController } from "./org-access-credential.controlle
 import { OrgAccessCredentialService } from "./org-access-credential.service";
 import { PermissionsGuard } from "../common/guards/permissions.guard";
 import { AdminReferenceController } from "./admin-reference.controller";
+import { ManagedSecretsController } from "./managed-secrets.controller";
 import { DataHubAdminClient } from "./data-hub-admin.client";
 import { ChannelsModule } from "../channels/channels.module";
 
@@ -62,6 +63,7 @@ import { ChannelsModule } from "../channels/channels.module";
     OrgPaymentMethodController,
     OrgAccessCredentialController,
     AdminReferenceController,
+    ManagedSecretsController,
   ],
   providers: [
     AdminBillingService,

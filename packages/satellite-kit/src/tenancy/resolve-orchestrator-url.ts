@@ -3,6 +3,7 @@ import { preferInClusterOrchestratorUrl } from "./compose-hostname";
 import { isFolkloreS2sToken } from "./folklore-s2s-token";
 import { getInstallSatelliteEventToken } from "./install-s2s-env";
 import { isProductionNodeEnv } from "./organization-id-guard";
+import { getSecret } from "../secrets/read";
 
 export {
   isRunningInsideDocker,
@@ -79,7 +80,7 @@ export function resolveSatelliteEventServiceToken(): string {
     memory,
     install,
     own,
-    process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN,
+    getSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN"),
     process.env.CONTROL_PLANE_SERVICE_TOKEN,
   ]);
 }
@@ -89,13 +90,13 @@ export function resolveSatelliteEventServiceToken(): string {
  * Dev may still chain the older control-plane aliases.
  */
 export function resolveMdmInternalServiceToken(): string {
-  const own = process.env.MDM_INTERNAL_SERVICE_TOKEN?.trim() ?? "";
+  const own = getSecret("MDM_INTERNAL_SERVICE_TOKEN");
   if (isProductionNodeEnv()) {
     return assertProductionToken("MDM_INTERNAL_SERVICE_TOKEN", own);
   }
   if (own && !isFolkloreS2sToken(own)) return own;
   return (
-    process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN?.trim() ||
+    getSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN") ||
     process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ||
     resolveSatelliteEventServiceToken() ||
     own
@@ -115,7 +116,7 @@ export function resolveControlPlaneBearerToken(explicit?: string): string {
   return firstNonFolkloreToken([
     explicit,
     process.env.CONTROL_PLANE_SERVICE_TOKEN,
-    process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN,
+    getSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN"),
     resolveSatelliteEventServiceToken(),
   ]);
 }

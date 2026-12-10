@@ -1,4 +1,5 @@
 import type { FxConvertResult } from "@era/contracts";
+import { getSecret } from "../secrets/read";
 import { resolveSatelliteOrganizationId } from "../tenancy/organization-bind-core";
 import {
   resolveOrchestratorBaseUrl,
@@ -35,7 +36,7 @@ function serviceToken(opts?: PlatformCatalogClientOptions): string | undefined {
   return (
     opts?.serviceToken?.trim() ||
     resolveSatelliteEventServiceToken() ||
-    process.env.MDM_INTERNAL_SERVICE_TOKEN?.trim() ||
+    getSecret("MDM_INTERNAL_SERVICE_TOKEN") ||
     undefined
   );
 }

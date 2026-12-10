@@ -8,6 +8,8 @@ module.exports = {
   modulePathIgnorePatterns: ["<rootDir>/.next/"],
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/src/$1",
+    "^@era/satellite-kit/secrets$":
+      "<rootDir>/../packages/satellite-kit/src/secrets/index.ts",
   },
   transform: {
     "^.+\\.tsx?$": [
@@ -18,6 +20,10 @@ module.exports = {
           moduleResolution: "node",
           esModuleInterop: true,
           jsx: "react-jsx",
+          baseUrl: ".",
+          paths: {
+            "@era/satellite-kit/secrets": ["../packages/satellite-kit/dist/secrets/index"],
+          },
         },
       },
     ],

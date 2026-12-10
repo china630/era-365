@@ -2,10 +2,7 @@ import { NextResponse } from "next/server";
 import { enterRequestTenant } from "@/lib/request-organization";
 import { listWorkforceRoleCodes } from "@/lib/wholesale-workforce.service";
 import { enterWholesaleStaff, wholesaleNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithWholesaleTenant, runWithNestHttp, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError, sendWebResponse } from "../bridge";
-
-function bridgeSecret(): string {
-  return process.env.SATELLITE_BRIDGE_SECRET?.trim() || "";
-}
+import { ensureManagedSecretsFresh, secretMatches, secretSource } from "@era/satellite-kit/secrets";
 
 /** Control plane reads role codes. Permissions stay on this satellite. */
 
@@ -14,6 +11,7 @@ export function register(http: { get: Function; post: Function; put: Function; p
     try {
       const web = await runWithNestHttp(httpReq, async () => {
         return runWithStaffTenantIfPresent(httpReq, async () => {
+      await ensureManagedSecretsFresh();
       const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
       const request = {
         url: requestUrl.toString(),
@@ -24,9 +22,8 @@ export function register(http: { get: Function; post: Function; put: Function; p
         text: async () => (typeof httpReq.body === "string" ? httpReq.body : JSON.stringify(httpReq.body ?? "")),
       };
 
-  const secret = bridgeSecret();
   const header = request.headers.get("x-satellite-bridge-secret")?.trim() ?? "";
-  if (!secret || header !== secret) {
+  if (secretSource("SATELLITE_BRIDGE_SECRET") === "missing" || !secretMatches("SATELLITE_BRIDGE_SECRET", header)) {
     return sendJson(httpRes, { error: "Unauthorized" }, 401);
   }
   const organizationId =

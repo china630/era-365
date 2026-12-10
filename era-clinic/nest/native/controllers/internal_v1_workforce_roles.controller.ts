@@ -6,11 +6,7 @@ import {
 } from "../../bridge";
 import { enterRequestTenant } from "@/lib/request-organization";
 import { listWorkforceOrgRoles } from "@/domain/auth/clinic-rbac.service";
-
-
-function bridgeSecret(): string {
-  return process.env.SATELLITE_BRIDGE_SECRET?.trim() || "";
-}
+import { ensureManagedSecretsFresh, satelliteBridgeHeaderOk, secretSource } from "@era/satellite-kit/secrets";
 
 /** Control plane reads role codes. Permissions stay on this satellite. */
 
@@ -23,11 +19,15 @@ export class InternalV1WorkforceRolesController {
     @Req() httpReq: Request,
   ) {
     return withClinicHttp(httpReq, async () => {
-      const secret = bridgeSecret();
-  const header = nestHeader(httpReq, "x-satellite-bridge-secret")?.trim() ?? "";
-  if (!secret || header !== secret) {
-    throw new HttpException({ error: "Unauthorized" }, 401);
-  }
+      await ensureManagedSecretsFresh();
+      const header = nestHeader(httpReq, "x-satellite-bridge-secret")?.trim() ?? "";
+      const clinicAlias = process.env.CLINIC_BRIDGE_SECRET?.trim() ?? "";
+      if (secretSource("SATELLITE_BRIDGE_SECRET") === "missing" && !clinicAlias) {
+        throw new HttpException({ error: "Unauthorized" }, 401);
+      }
+      if (!satelliteBridgeHeaderOk(header)) {
+        throw new HttpException({ error: "Unauthorized" }, 401);
+      }
   const organizationId =
     new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1").searchParams.get("organizationId")?.trim() ?? "";
   if (!organizationId) {

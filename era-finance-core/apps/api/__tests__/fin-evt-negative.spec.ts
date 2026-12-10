@@ -2,7 +2,7 @@ import {
   ExecutionContext,
   UnauthorizedException,
 } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
+import { resetManagedSecretsForTests } from "@era/satellite-kit/secrets";
 import { InternalServiceTokenGuard } from "../src/common/guards/internal-service-token.guard";
 
 function mockCtx(authorization?: string): ExecutionContext {
@@ -15,44 +15,40 @@ function mockCtx(authorization?: string): ExecutionContext {
   } as unknown as ExecutionContext;
 }
 
-function mockConfig(token: string | undefined): ConfigService {
-  return {
-    get: (key: string) =>
-      key === "FINANCE_INTERNAL_SERVICE_TOKEN" ? token : undefined,
-  } as unknown as ConfigService;
-}
-
 describe("Finance event/internal ingress negative paths (AC-FIN-EVT)", () => {
   const savedNodeEnv = process.env.NODE_ENV;
+  const savedToken = process.env.FINANCE_INTERNAL_SERVICE_TOKEN;
 
   afterEach(() => {
     if (savedNodeEnv === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = savedNodeEnv;
+    if (savedToken === undefined) delete process.env.FINANCE_INTERNAL_SERVICE_TOKEN;
+    else process.env.FINANCE_INTERNAL_SERVICE_TOKEN = savedToken;
+    resetManagedSecretsForTests();
   });
 
-  it("InternalServiceTokenGuard returns 401 without Bearer when token configured", () => {
+  it("InternalServiceTokenGuard returns 401 without Bearer when token configured", async () => {
     process.env.NODE_ENV = "test";
-    const guard = new InternalServiceTokenGuard(mockConfig("expected-event-token"));
-    expect(() => guard.canActivate(mockCtx())).toThrow(UnauthorizedException);
-    try {
-      guard.canActivate(mockCtx());
-    } catch (err) {
-      expect((err as UnauthorizedException).message).toMatch(/Invalid internal service token/i);
-    }
+    process.env.FINANCE_INTERNAL_SERVICE_TOKEN = "expected-event-token";
+    const guard = new InternalServiceTokenGuard();
+    await expect(guard.canActivate(mockCtx())).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(guard.canActivate(mockCtx())).rejects.toThrow(/Invalid internal service token/i);
   });
 
-  it("InternalServiceTokenGuard returns 401 when Bearer does not match", () => {
+  it("InternalServiceTokenGuard returns 401 when Bearer does not match", async () => {
     process.env.NODE_ENV = "test";
-    const guard = new InternalServiceTokenGuard(mockConfig("expected-event-token"));
-    expect(() =>
-      guard.canActivate(mockCtx("Bearer wrong-token")),
-    ).toThrow(UnauthorizedException);
+    process.env.FINANCE_INTERNAL_SERVICE_TOKEN = "expected-event-token";
+    const guard = new InternalServiceTokenGuard();
+    await expect(guard.canActivate(mockCtx("Bearer wrong-token"))).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
   });
 
-  it("InternalServiceTokenGuard fails closed in production when token unset", () => {
+  it("InternalServiceTokenGuard fails closed in production when token unset", async () => {
     process.env.NODE_ENV = "production";
-    const guard = new InternalServiceTokenGuard(mockConfig(undefined));
-    expect(() => guard.canActivate(mockCtx("Bearer anything"))).toThrow(
+    delete process.env.FINANCE_INTERNAL_SERVICE_TOKEN;
+    const guard = new InternalServiceTokenGuard();
+    await expect(guard.canActivate(mockCtx("Bearer anything"))).rejects.toBeInstanceOf(
       UnauthorizedException,
     );
   });

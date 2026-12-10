@@ -125,6 +125,14 @@ export async function onSatelliteBoot(opts: {
 }): Promise<{ organizationId: string | null; source: OrganizationBindSource | "none" }> {
   await onSatelliteRuntimeBoot({ prisma: opts.prisma ?? null });
 
+  try {
+    const { ensureManagedSecretsFresh, startManagedSecretsRefresh } = await import("../secrets/store");
+    await ensureManagedSecretsFresh();
+    startManagedSecretsRefresh();
+  } catch {
+    console.warn("[managed-secrets] boot refresh failed");
+  }
+
   // A4: restore mergeable orgNo → UUID map before first login.
   const { hydrateLoginOrgNoMapFromDisk } = await import("./login-org-no-persist");
   hydrateLoginOrgNoMapFromDisk();

@@ -4,6 +4,7 @@ import type { Request, Response } from "express";
 import { handleStaffProvisionEvent, SatelliteLoginTakenError, SatelliteTargetAmbiguousError } from "@/lib/staff-provision";
 import { enterRequestTenant } from "@/lib/request-organization";
 import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { ensureManagedSecretsFresh, secretMatches, secretSource } from "@era/satellite-kit/secrets";
 
 /** Orchestrator fan-out: CP STAFF_PROVISIONED / STAFF_DEACTIVATED. */
 
@@ -17,14 +18,13 @@ export class IntegrationStaffProvisionController {
       const web = await (async () => {
         return runWithStaffTenantIfPresent(httpReq, async () => {
 
-  // SEC-HOT-01: fail closed in production when bridge secret unset
-  const secret = process.env.SATELLITE_BRIDGE_SECRET?.trim() ?? "";
+  await ensureManagedSecretsFresh();
   const header = nestHeader(httpReq, "x-satellite-bridge-secret")?.trim() ?? "";
-  if (!secret) {
+  if (secretSource("SATELLITE_BRIDGE_SECRET") === "missing") {
     if (process.env.NODE_ENV === "production") {
       return sendJson(httpRes, { error: "Unauthorized" }, 401);
     }
-  } else if (header !== secret) {
+  } else if (!secretMatches("SATELLITE_BRIDGE_SECRET", header)) {
     return sendJson(httpRes, { error: "Unauthorized" }, 401);
   }
 

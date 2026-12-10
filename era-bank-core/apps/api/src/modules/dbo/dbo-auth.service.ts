@@ -8,6 +8,7 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { getSecret } from "@era/satellite-kit/secrets";
 import { isPlaceholderSecret, isProductionEnv } from "../../auth/bank-auth.guard";
 import {
   CredentialStatus,
@@ -97,9 +98,12 @@ export class DboAuthService {
   }
 
   private otpPepper(): string {
-    const pepper = this.config.get<string>("BANK_DBO_OTP_PEPPER")?.trim()
-      ?? process.env.BANK_DBO_OTP_PEPPER?.trim()
-      ?? "";
+    let pepper = "";
+    try {
+      pepper = getSecret("BANK_DBO_OTP_PEPPER");
+    } catch {
+      pepper = "";
+    }
     if (pepper.length < 16 || isPlaceholderSecret(pepper)) {
       throw otpUnavailable();
     }

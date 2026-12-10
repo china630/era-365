@@ -4,6 +4,8 @@
  */
 import { isFolkloreS2sToken } from "../tenancy/folklore-s2s-token";
 import { getInstallSatelliteEventToken } from "../tenancy/install-s2s-env";
+import { isManagedSecretName } from "../secrets/catalog";
+import { acceptedSecretValues, secretMatches } from "../secrets/read";
 
 export type ServiceTokenAssertResult =
   | { ok: true }
@@ -29,9 +31,13 @@ export function assertEnvServiceToken(opts: {
   allowOpenInNonProduction?: boolean;
 }): ServiceTokenAssertResult {
   const allowOpen = opts.allowOpenInNonProduction !== false;
-  const fromEnv = opts.expectedEnvKeys
-    .map((key) => process.env[key]?.trim() || "")
-    .filter(Boolean);
+  const fromEnv = opts.expectedEnvKeys.flatMap((key) =>
+    isManagedSecretName(key)
+      ? acceptedSecretValues(key)
+      : process.env[key]?.trim()
+        ? [process.env[key]!.trim()]
+        : [],
+  );
   const install = getInstallSatelliteEventToken();
   const candidates = install ? [...fromEnv, install] : fromEnv;
   const real = candidates.filter((v) => !isFolkloreS2sToken(v));
@@ -59,8 +65,22 @@ export function assertBridgeSecret(opts: {
   expectedEnvKey: string;
   headerValue?: string | null;
 }): ServiceTokenAssertResult {
-  const expected = process.env[opts.expectedEnvKey]?.trim() ?? "";
+  const expectedKey = opts.expectedEnvKey;
   const got = opts.headerValue?.trim() ?? "";
+  if (isManagedSecretName(expectedKey)) {
+    const values = acceptedSecretValues(expectedKey);
+    if (values.length === 0) {
+      if (process.env.NODE_ENV === "production") {
+        return { ok: false, status: 401, error: "Bridge secret not configured" };
+      }
+      return { ok: true };
+    }
+    if (!secretMatches(expectedKey, got)) {
+      return { ok: false, status: 401, error: "Unauthorized" };
+    }
+    return { ok: true };
+  }
+  const expected = process.env[expectedKey]?.trim() ?? "";
   if (!expected) {
     if (process.env.NODE_ENV === "production") {
       return { ok: false, status: 401, error: "Bridge secret not configured" };

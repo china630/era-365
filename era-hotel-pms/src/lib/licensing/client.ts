@@ -1,4 +1,5 @@
 import axios from "axios";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 export interface SeatCheckInput {
   organizationId: string;
@@ -21,7 +22,7 @@ export async function checkSeatQuota(input: SeatCheckInput): Promise<SeatCheckRe
     process.env.ORCHESTRATOR_INTERNAL_URL ??
     process.env.ERA_CORE_LICENSING_URL;
   const token =
-    process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN ??
+    getSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN") ||
     process.env.ERA_CORE_API_KEY;
   const limit = parseInt(process.env.LICENSING_SEAT_LIMIT ?? "10", 10);
 

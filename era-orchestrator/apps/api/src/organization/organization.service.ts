@@ -13,6 +13,7 @@ import {
 } from "@era365/database";
 import { ControlPlanePrismaService } from "../prisma/control-plane-prisma.service";
 import { blindIndexForVoen } from "../common/utils/voen-blind-index";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 @Injectable()
 export class OrganizationService {
@@ -24,7 +25,7 @@ export class OrganizationService {
   private blindIndex(taxId: string): string {
     return blindIndexForVoen(
       taxId,
-      this.config.get<string>("PII_BLIND_INDEX_KEY"),
+      getSecret("PII_BLIND_INDEX_KEY") || undefined,
     );
   }
 

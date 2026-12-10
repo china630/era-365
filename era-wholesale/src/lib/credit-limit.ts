@@ -26,13 +26,15 @@ export function createTradeCreditRequestCache(): RequestCache {
   return { skuByCounterparty: new Map() };
 }
 
+import { getSecret } from "@era/satellite-kit/secrets";
+
 function financeBaseUrl(): string | null {
   const base = process.env.FINANCE_API_URL?.replace(/\/$/, "");
   return base || null;
 }
 
 function serviceAuthHeader(userAuthHeader: string | null): string | null {
-  const own = process.env.FINANCE_INTERNAL_SERVICE_TOKEN?.trim() ?? "";
+  const own = getSecret("FINANCE_INTERNAL_SERVICE_TOKEN");
   if ((process.env.NODE_ENV ?? "").toLowerCase() === "production") {
     if (!own) throw new Error("FINANCE_INTERNAL_SERVICE_TOKEN is required in production");
   }

@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { createCipheriv, createHash, createHmac, randomBytes } from "node:crypto";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 const ALG = "aes-256-gcm";
 const VERSION = "v1";
@@ -14,7 +15,7 @@ export class PiiCryptoService {
   constructor(private readonly config: ConfigService) {}
 
   private resolveKey(primaryName: string): Buffer {
-    const raw = this.config.get<string>(primaryName)?.trim();
+    const raw = getSecret(primaryName);
     if (raw) {
       // Accept either base64 / base64url or plain text secret.
       const asB64 = Buffer.from(raw, "base64");

@@ -5,6 +5,7 @@ import {
   ServiceUnavailableException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { getSecret } from "@era/satellite-kit/secrets";
 import { ControlPlanePrismaService } from "../prisma/control-plane-prisma.service";
 
 export type NetworkDocumentDeliverPayload = {
@@ -39,8 +40,7 @@ export class NetworkDocumentsService {
       "http://127.0.0.1:4100"
     ).replace(/\/$/, "");
 
-    const token =
-      this.config.get<string>("FINANCE_INTERNAL_SERVICE_TOKEN")?.trim() ?? "";
+    const token = getSecret("FINANCE_INTERNAL_SERVICE_TOKEN");
     const res = await fetch(`${baseUrl}/internal/v1/network-documents/receive`, {
       method: "POST",
       headers: {

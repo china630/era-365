@@ -10,6 +10,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { computeAuditHash } from "./audit-hash";
 import { AuditService } from "./audit.service";
 import { AuditChainDiagnosticsService } from "./audit-chain-diagnostics.service";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 @Injectable()
 export class AuditChainResealService {
@@ -22,7 +23,7 @@ export class AuditChainResealService {
     private readonly diagnostics: AuditChainDiagnosticsService,
     config: ConfigService,
   ) {
-    const configured = config.get<string>("AUDIT_HASH_SECRET")?.trim() ?? "";
+    const configured = getSecret("AUDIT_HASH_SECRET");
     const nodeEnv = (config.get<string>("NODE_ENV") ?? process.env.NODE_ENV ?? "")
       .trim()
       .toLowerCase();
