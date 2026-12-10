@@ -1,14 +1,16 @@
-/** Lifted from era-hotel-pms/nest/generated/reservation-groups__id.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpCode, Get, Patch, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
+import { nestHeader } from "../../bridge";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { reservationPaymentMethodSchema } from '@/lib/reservation-full-patch.schema';
 import { addStayToBooking, listBookingStays, updateBookingEnvelope } from '@/lib/services/booking-stays.service';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
 type Ctx = { params: Promise<{ id: string }> };
 
 const patchSchema = z.object({
@@ -36,71 +38,53 @@ const addStaySchema = z.object({
   adults: z.number().int().positive().optional(),
 });
 
-
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class ReservationGroupsIdController {
   @Get("api/reservation-groups/:id")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  get_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertPermission(session, PERMISSIONS.RESERVATIONS_READ);
     const { id } = httpReq.params;
-    return sendJson(httpRes, serialize(await listBookingStays(id)));
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return serialize(await listBookingStays(id));
+    });
+  }
 
   @Patch("api/reservation-groups/:id")
   @HttpCode(200)
-  async patch_1(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  patch_1(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertPermission(session, PERMISSIONS.RESERVATIONS_WRITE);
     const { id } = httpReq.params;
-    const body = patchSchema.parse(httpReq.body);
-    return sendJson(httpRes, serialize(await updateBookingEnvelope(id, body)));
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    const body = patchSchema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
+    return serialize(await updateBookingEnvelope(id, body));
+    });
+  }
 
   @Post("api/reservation-groups/:id")
-  @HttpCode(200)
-  async post_2(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  @HttpCode(201)
+  post_2(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertPermission(session, PERMISSIONS.RESERVATIONS_WRITE);
     const { id } = httpReq.params;
-    const body = addStaySchema.parse(httpReq.body);
+    const body = addStaySchema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
     const stay = await addStayToBooking({
       groupId: id,
       ...body,
       paymentMethod: body.paymentMethod ?? null,
       audit: { userId: session?.sub, request: { headers: { get: (name: string) => nestHeader(httpReq, name) } } },
     });
-    return sendJson(httpRes, serialize(stay), 201);
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return serialize(stay);
+    });
+  }
 }
