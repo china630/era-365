@@ -5193,6 +5193,7 @@
     "perm_admin_allotment": "Allotment",
     "perm_admin_contracts": "Contracts",
     "perm_admin_promo": "Promo",
+    "perm_api_infotour_promo": "Infotour promo",
     "perm_admin_agency_commission": "Commission",
     "perm_admin_integration": "Integration",
     "perm_admin_revenue": "Revenue",

@@ -40,6 +40,7 @@ import { AdminYieldRulesController } from "./controllers/admin_yield-rules";
 import { AdminYieldRulesIdController } from "./controllers/admin_yield-rules__id";
 import { AdminSanatoriumPackagesController } from "./controllers/admin_sanatorium-packages";
 import { FoSellablePackagesController } from "./controllers/fo_sellable-packages";
+import { InfotourPromoController } from "./controllers/infotour_promo";
 import { AgenciesController } from "./controllers/agencies";
 import { AgenciesIdCityLedgerSnapshotController } from "./controllers/agencies__id_city-ledger-snapshot";
 import { AgenciesIdLedgerController } from "./controllers/agencies__id_ledger";
@@ -441,6 +442,7 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     AdminYieldRulesIdController,
     AdminSanatoriumPackagesController,
     FoSellablePackagesController,
+    InfotourPromoController,
     AgenciesController,
     AgenciesIdCityLedgerSnapshotController,
     AgenciesIdLedgerController,

@@ -706,6 +706,18 @@ enum HotelSellablePackageFamily {
   INFOTUR
 }
 
+/// TARIFF posts the sell amount. COMPLIMENTARY posts zero with a reason; list cost stays reportable.
+enum SellableChargeMode {
+  TARIFF
+  COMPLIMENTARY
+}
+
+/// Where charges outside the package (bar, minibar, F&B, extras) land.
+enum StayExtrasPayer {
+  STAY
+  GUEST
+}
+
 model HotelSellablePackage {
   id             String                      @id @default(uuid())
   organizationId String
@@ -718,6 +730,14 @@ model HotelSellablePackage {
   minNights      Int?
   maxNights      Int?
   durationDays   Int?
+  /// Procedures included in this variant. Promo copies the standard count.
+  includedProcedureCount Int?                @map("included_procedure_count")
+  chargeMode     SellableChargeMode          @default(TARIFF) @map("charge_mode")
+  compReason     String?                     @map("comp_reason")
+  extrasPayer    StayExtrasPayer             @default(STAY) @map("extras_payer")
+  autoReleaseHours Int?                      @map("auto_release_hours")
+  /// Catalog code whose procedure content this variant repeats (promo → standard).
+  contentSourceCode String?                  @map("content_source_code")
   sortOrder      Int                         @default(0)
   createdAt      DateTime                    @default(now())
   updatedAt      DateTime                    @updatedAt
