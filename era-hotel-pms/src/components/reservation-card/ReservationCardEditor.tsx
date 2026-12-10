@@ -35,6 +35,8 @@ import {
 import GuestCardModal from '@/components/GuestCardModal';
 import { PassportScanModal } from '@/components/guest-card/PassportScanModal';
 import { useAuth } from '@/hooks/useAuth';
+import { useMrzScanAccess } from '@/hooks/useMrzScanAccess';
+import { mrzScanTitleKey } from '@/lib/mrz/scan-access';
 import {
   ReservationCardActions,
   ReservationCardBottomBar,
@@ -320,7 +322,8 @@ export function ReservationCardEditor({
   const tc = useTranslations('common');
   const locale = useLocale();
   const tRes = useTranslations('reservationStatus');
-  const { can, isPlatformSuperAdmin } = useAuth();
+  const { can } = useAuth();
+  const passportScan = useMrzScanAccess();
 
   const [tab, setTab] = useState<TabId>(initialTab);
   useEffect(() => {
@@ -556,7 +559,7 @@ export function ReservationCardEditor({
   const [guestCardId, setGuestCardId] = useState<string | null>(null);
   const [guestCardOpenIdReader, setGuestCardOpenIdReader] = useState(false);
   const [passportScanOpen, setPassportScanOpen] = useState(false);
-  const canScanPassport = isPlatformSuperAdmin || can(PERMISSIONS.GUESTS_MRZ);
+  const passportScanTitleKey = mrzScanTitleKey(passportScan);
   const [notesAlertOpen, setNotesAlertOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
@@ -3660,13 +3663,16 @@ export function ReservationCardEditor({
                     setGuestCardOpen(true);
                   }}
                   onScanId={
-                    canScanPassport
+                    passportScan.state === 'enabled'
                       ? (id, index) => {
                           rememberScanPaxIndex(index ?? null);
                           setGuestCardId(id);
                           setPassportScanOpen(true);
                         }
                       : undefined
+                  }
+                  scanDisabledTitle={
+                    passportScanTitleKey ? t(passportScanTitleKey) : undefined
                   }
                   onNewGuest={(index) => {
                     rememberScanPaxIndex(index);

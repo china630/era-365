@@ -23,6 +23,8 @@ export function GuestCardActions({
   onToggleLock,
   onPrint,
   onIdReader,
+  idReaderDisabled,
+  idReaderTitle,
 }: {
   mode: 'header' | 'footer';
   busy?: boolean;
@@ -34,6 +36,8 @@ export function GuestCardActions({
   onToggleLock?: () => void;
   onPrint?: () => void;
   onIdReader?: () => void;
+  idReaderDisabled?: boolean;
+  idReaderTitle?: string;
 }) {
   const t = useTranslations('guestCard');
   const tc = useTranslations('common');
@@ -56,14 +60,14 @@ export function GuestCardActions({
 
   return (
     <div className="flex flex-wrap items-center justify-end gap-1.5">
-      {onIdReader ? (
+      {onIdReader || idReaderDisabled ? (
         <button
           type="button"
           className={ICON_BTN}
-          title={t('idReader')}
+          title={idReaderTitle ?? t('idReader')}
           aria-label={t('idReader')}
-          disabled={busy}
-          onClick={onIdReader}
+          disabled={busy || idReaderDisabled}
+          onClick={idReaderDisabled ? undefined : onIdReader}
         >
           <ScanLine className="h-4 w-4" />
         </button>

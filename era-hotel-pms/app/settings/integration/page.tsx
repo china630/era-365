@@ -288,6 +288,8 @@ export default function IntegrationAdminPage() {
   const t = useTranslations('integration');
   const tc = useTranslations('common');
   const [settings, setSettings] = useState<OutboundSettings | null>(null);
+  const [mrzEnabled, setMrzEnabled] = useState(false);
+  const [mrzModuleOn, setMrzModuleOn] = useState<boolean | null>(null);
   const [logs, setLogs] = useState<OutboundLog[]>([]);
   const locale = useLocale();
   const [glMappings, setGlMappings] = useState<GlMapping[]>([]);
@@ -329,7 +331,22 @@ export default function IntegrationAdminPage() {
       fetch('/api/integration/outbound-log?limit=50'),
       fetch('/api/master/revenue-gl-mappings'),
     ]);
-    if (sRes.ok) setSettings(await sRes.json());
+    if (sRes.ok) {
+      const data = await sRes.json();
+      setSettings(data);
+      setMrzEnabled(data?.mrz?.enabled === true);
+      const hotelMods = data?.platformSubscription?.hotelModules as
+        | Record<string, boolean>
+        | undefined;
+      const activeModules = data?.platformSubscription?.activeModules;
+      if (hotelMods && 'hotel_passport_scan' in hotelMods) {
+        setMrzModuleOn(Boolean(hotelMods.hotel_passport_scan));
+      } else if (Array.isArray(activeModules)) {
+        setMrzModuleOn(activeModules.includes('hotel_passport_scan'));
+      } else {
+        setMrzModuleOn(null);
+      }
+    }
     if (lRes.ok) setLogs(await lRes.json());
     if (glRes.ok) setGlMappings(await glRes.json());
   }, []);
@@ -345,11 +362,12 @@ export default function IntegrationAdminPage() {
       const res = await fetch('/api/hotel/integration-settings', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(settings),
+        body: JSON.stringify({ ...settings, mrz: { enabled: mrzEnabled } }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? t('saveFailed'));
       setSettings(data);
+      setMrzEnabled(data?.mrz?.enabled === true);
       showSuccess(t('settingsSaved'));
     } catch (e) {
       showApiError({ error: e instanceof Error ? e.message : tc('error') });
@@ -527,6 +545,25 @@ export default function IntegrationAdminPage() {
           </pre>
         </section>
       )}
+
+      {view === 'events' && settings ? (
+      <section className={`${CARD_CONTAINER_CLASS} mb-6 space-y-3 p-4 text-[13px] text-[#34495E]`}>
+        <p className="m-0 text-xs font-semibold uppercase tracking-wide text-[#7F8C8D]">{t('mrzTitle')}</p>
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            className={MODAL_CHECKBOX_CLASS}
+            checked={mrzEnabled}
+            onChange={(e) => setMrzEnabled(e.target.checked)}
+          />
+          {t('mrzEnabled')}
+        </label>
+        <p className="m-0 text-[13px] text-[#7F8C8D]">{t('mrzHint')}</p>
+        {mrzModuleOn === false ? (
+          <p className="m-0 text-[13px] text-amber-900">{t('mrzModuleOff')}</p>
+        ) : null}
+      </section>
+      ) : null}
 
       {view === 'events' && settings ? (
       <section className={`${CARD_CONTAINER_CLASS} mb-6 space-y-3 p-4 text-[13px] text-[#34495E]`}>

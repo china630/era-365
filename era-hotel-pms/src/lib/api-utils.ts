@@ -12,6 +12,7 @@ import { RoomTypeSettlementRequiredError } from '@/lib/services/room-move-reques
 import { LaundryOpenError } from '@/lib/services/hk-nafta.service';
 import { TourConflictError } from '@/lib/services/tour.service';
 import { BusinessDateLagError } from '@/lib/business-date-lag';
+import { MrzScanDisabledError } from '@/lib/mrz/scan-access';
 export function jsonOk<T>(data: T, status = 200) {
   return NextResponse.json(data, { status });
 }
@@ -50,6 +51,9 @@ export function describeRouteError(err: unknown): RouteErrorResult {
   }
   if (err instanceof ZodError) {
     return { status: 400, body: { error: err.errors.map((e) => e.message).join('; ') } };
+  }
+  if (err instanceof MrzScanDisabledError) {
+    return { status: 403, body: { error: err.message, code: err.code } };
   }
   if (err instanceof IndustryModuleInactiveError) {
     return { status: 403, body: { error: err.message } };
