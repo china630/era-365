@@ -1,39 +1,35 @@
-/** Lifted from era-hotel-pms/nest/generated/integrations_elektraweb-bridge_login.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpException, HttpCode, Post, Req } from "@nestjs/common";
+import type { Request } from "express";
+import { runWithStaffTenantIfPresent, nestHeader } from "../../bridge";
 import { signBridgeToken } from "@/lib/integration/elektraweb-bridge/auth";
 import { authenticateElektrawebBridgeStaff, loadActiveUserWithRole } from "@/lib/integration/elektraweb-bridge/login.service";
 import { enterBridgeTenant, getElektrawebBridgePolicy, isElektrawebBridgeEnabled, isPolicyInboundEnabled, requirePolicyHotelId } from "@/lib/integration/elektraweb-bridge/config";
 import { sessionMayUseBridge } from "@/lib/integration/elektraweb-bridge/grants";
 import { effectiveRolePermissions } from "@/lib/auth/permissions";
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
 /**
  * Extension login → bridge JWT bound to the chosen ERA hotel org + policy hotel id.
  */
-
 
 @Controller()
 export class IntegrationsElektrawebBridgeLoginController {
   @Post("api/integrations/elektraweb-bridge/login")
   @HttpCode(200)
-  async post_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    try {
-      const web = await (async () => {
-        return runWithStaffTenantIfPresent(httpReq, async () => {
+  async post_0(@Req() httpReq: Request) {
+    return runWithStaffTenantIfPresent(httpReq, async () => {
+
 
   
     if (!isElektrawebBridgeEnabled()) {
-      return sendJson(httpRes, { error: "Elektraweb bridge is disabled" }, 503);
+      throw new HttpException({ error: "Elektraweb bridge is disabled" }, 503);
     }
 
-    const auth = await authenticateElektrawebBridgeStaff({ headers: { get: (name: string) => nestHeader(httpReq, name) }, body: httpReq.body });
+    const auth = await authenticateElektrawebBridgeStaff({ headers: { get: (name: string) => nestHeader(httpReq, name) }, body: (httpReq.body == null || httpReq.body === "" ? {} : httpReq.body) });
     if (!auth.ok) {
-      return sendJson(httpRes, { error: auth.error }, auth.status);
+      throw new HttpException({ error: auth.error }, auth.status);
     }
     const user = await loadActiveUserWithRole(auth.user.id);
     if (!user || user.status !== "ACTIVE") {
-      return sendJson(httpRes, { error: "Invalid credentials" }, 401);
+      throw new HttpException({ error: "Invalid credentials" }, 401);
     }
 
     const role = user.role.code;
@@ -50,13 +46,13 @@ export class IntegrationsElektrawebBridgeLoginController {
         isOwner: role === "BUSINESS_OWNER",
       })
     ) {
-      return sendJson(httpRes, { error: "Forbidden: missing api:integration.elektraweb_bridge" }, 403);
+      throw new HttpException({ error: "Forbidden: missing api:integration.elektraweb_bridge" }, 403);
     }
 
     const organizationId = user.organizationId;
     const policy = await getElektrawebBridgePolicy(organizationId);
     if (!isPolicyInboundEnabled(policy) || !policy) {
-      return sendJson(httpRes, { error: "Elektraweb bridge inbound is off for this organization" }, 403);
+      throw new HttpException({ error: "Elektraweb bridge inbound is off for this organization" }, 403);
     }
     const elektrawebHotelId = requirePolicyHotelId(policy);
     enterBridgeTenant(organizationId);
@@ -70,7 +66,7 @@ export class IntegrationsElektrawebBridgeLoginController {
       elektrawebHotelId,
     });
 
-    return sendJson(httpRes, {
+    return {
       token,
       organizationId,
       elektrawebHotelId,
@@ -80,12 +76,7 @@ export class IntegrationsElektrawebBridgeLoginController {
         role,
       },
       expiresInHours: 12,
+    };
     });
-  
-        });
-      })();
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+  }
 }

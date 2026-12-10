@@ -68,16 +68,54 @@ export async function invokeMethod(
   method: (req: unknown, res: unknown) => Promise<unknown>,
   init?: { headers?: Record<string, string>; body?: unknown; params?: Record<string, string> },
 ) {
-  return invokeNest(
-    (http) => {
-      http.post("/method", method);
-      http.get("/method", method);
-      http.put("/method", method);
-      http.patch("/method", method);
-      http.delete("/method", method);
+  const { HttpException } = await import("@nestjs/common");
+  const headers = init?.headers ?? {};
+  let statusCode = 200;
+  let payload: unknown;
+  const res = {
+    status(code: number) {
+      statusCode = code;
+      return this;
     },
-    "post",
-    "/method",
-    init,
-  );
+    json(data: unknown) {
+      payload = data;
+      return this;
+    },
+    send(data: unknown) {
+      payload = data;
+      return this;
+    },
+    setHeader() {
+      return this;
+    },
+  };
+  const req = {
+    method: "POST",
+    url: "/method",
+    originalUrl: "/method",
+    body: init?.body,
+    params: init?.params ?? {},
+    headers,
+    get(name: string) {
+      const key = name.toLowerCase();
+      const found = Object.entries(headers).find(([k]) => k.toLowerCase() === key);
+      return found?.[1];
+    },
+  };
+  let returned: unknown;
+  try {
+    returned = await method(req, res);
+  } catch (err) {
+    if (err instanceof HttpException) {
+      statusCode = err.getStatus();
+      payload = err.getResponse();
+    } else {
+      throw err;
+    }
+  }
+  if (payload === undefined && returned !== undefined) payload = returned;
+  return {
+    status: statusCode,
+    json: async () => payload,
+  };
 }
