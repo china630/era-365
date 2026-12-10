@@ -41,7 +41,7 @@ describe("pii-crypto resolveKey fail-closed", () => {
     delete process.env.PII_ENCRYPTION_KEY;
     process.env.NODE_ENV = "production";
     const mod = await import("./pii-crypto.util");
-    expect(mod.encryptText("Ada").startsWith("v2:")).toBe(true);
+    expect(mod.encryptText("Ada").startsWith("v1.")).toBe(true);
     process.env.NODE_ENV = "test";
     secrets.resetManagedSecretsForTests();
   });

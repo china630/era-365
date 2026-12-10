@@ -10,7 +10,7 @@ Production still used the shared dev literals for `PII_ENCRYPTION_KEY`, `PII_BLI
 
 ## Decision
 
-1. New ciphertext is `v2:<key id>:<iv>:<ct>:<tag>`. `v1` rows decrypt with key id `legacy`.
+1. While the active key id is `legacy`, encrypt writes the historical `v1.<iv>.<ct>.<tag>` so the previous image can still decrypt. After a deliberate rotation (id other than `legacy`), encrypt writes `v2:<key id>:<iv>:<ct>:<tag>`. Readers accept both. `v1` rows decrypt with key id `legacy`.
 2. The process holds a ring: current material (`PII_ENCRYPTION_KEY`, `PII_BLIND_INDEX_KEY`, `AUDIT_HASH_SECRET`) plus comma-separated `id:material` previous values. Encrypt and new HMACs use the current key. Decrypt and lookups accept every key in the ring.
 3. `scripts/pii-reencrypt.ts` rewrites ciphertext and blind indexes in batches. It is idempotent, supports `--dry-run`, `--batch-size`, and `--resume`.
 4. `audit_chain_epochs` records epoch, key id, anchor hash (last hash of that chain), and `started_at`. New rows use the current secret. Verify selects the secret by epoch. Opening an epoch does not update `audit_logs`.
