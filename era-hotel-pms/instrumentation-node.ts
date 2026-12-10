@@ -15,10 +15,8 @@ export async function registerNode() {
   } catch (err) {
     console.error("[hotel-pms] onSatelliteBoot failed", err);
   }
-  const { startClinicLifecycleOutbox } = await import("@/lib/integration/clinic-lifecycle-outbox");
-  startClinicLifecycleOutbox();
-  const { startInfotourAutoReleaseSchedule } = await import("@/lib/infotour-auto-release-schedule");
-  startInfotourAutoReleaseSchedule();
+  // Clinic lifecycle and infotour auto-release run in nest/main.ts.
+  // Next only hydrates the UI bind so the timers are not started twice.
 }
 
 void registerNode();

@@ -7,6 +7,8 @@ import { serialize } from '@/lib/serialize';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { getOutboundSettings, saveIntegrationSettings, DEFAULT_OUTBOUND_SETTINGS, type OutboundSettings } from '@/lib/integration/integration-settings';
+import { getMrzScanSettings, grantDefaultMrzScanRoles, saveMrzScanSettings } from '@/lib/integration/mrz-settings';
+import { isPassportScanModuleActive } from '@/lib/mrz/module-active';
 import { getSubscriptionMe, createCustomDomain } from '@/integration/control-plane-platform.client';
 import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
@@ -33,6 +35,7 @@ const patchSchema = z.object({
     .optional(),
   requireZeroBalanceOnCheckout: z.boolean().optional(),
   customHostname: z.string().max(253).optional(),
+  mrz: z.object({ enabled: z.boolean() }).optional(),
 });
 
 
@@ -58,7 +61,8 @@ export class HotelIntegrationSettingsController {
         platformSubscription = null;
       }
     }
-    return sendJson(httpRes, serialize({ ...settings, platformSubscription }));
+    const mrz = await getMrzScanSettings();
+    return sendJson(httpRes, serialize({ ...settings, platformSubscription, mrz }));
   
       });
     } catch (err) {
@@ -77,20 +81,29 @@ export class HotelIntegrationSettingsController {
   
     assertPermission(session, PERMISSIONS.INTEGRATION_ADMIN);
     const partial = patchSchema.parse(httpReq.body);
+    const { mrz: mrzPatch, customHostname, ...outboundPartial } = partial;
     const current = await getOutboundSettings();
     const merged: OutboundSettings = {
       ...current,
-      ...partial,
-      realtime: { ...current.realtime, ...partial.realtime },
-      urls: { ...current.urls, ...partial.urls },
+      ...outboundPartial,
+      realtime: { ...current.realtime, ...outboundPartial.realtime },
+      urls: { ...current.urls, ...outboundPartial.urls },
     };
     await saveIntegrationSettings(merged);
+    if (mrzPatch) {
+      const before = await getMrzScanSettings();
+      await saveMrzScanSettings({ enabled: mrzPatch.enabled });
+      if (!before.enabled && mrzPatch.enabled) {
+        const organizationIdForGrant = requestOrganizationId();
+        await grantDefaultMrzScanRoles(organizationIdForGrant);
+      }
+    }
     const organizationId = requestOrganizationId();
-    if (organizationId && partial.customHostname?.trim()) {
+    if (organizationId && customHostname?.trim()) {
       try {
         await createCustomDomain(
           {
-            hostname: partial.customHostname.trim(),
+            hostname: customHostname.trim(),
             metadata: { source: 'hotel_integration_settings' },
           },
           { organizationId },
@@ -99,7 +112,8 @@ export class HotelIntegrationSettingsController {
         // optional custom domain
       }
     }
-    return sendJson(httpRes, serialize(merged));
+    const mrz = await getMrzScanSettings();
+    return sendJson(httpRes, serialize({ ...merged, mrz }));
   
       });
     } catch (err) {
@@ -117,7 +131,9 @@ export class HotelIntegrationSettingsController {
 
   
     assertPermission(session, PERMISSIONS.INTEGRATION_ADMIN);
-    const body = patchSchema.parse(httpReq.body) as Partial<OutboundSettings>;
+    const parsed = patchSchema.parse(httpReq.body);
+    const { mrz: mrzPatch, customHostname: _hostname, ...body } = parsed;
+    void _hostname;
     const merged: OutboundSettings = {
       ...DEFAULT_OUTBOUND_SETTINGS,
       ...(await getOutboundSettings()),
@@ -134,11 +150,35 @@ export class HotelIntegrationSettingsController {
       },
     };
     await saveIntegrationSettings(merged);
-    return sendJson(httpRes, serialize(merged));
+    if (mrzPatch) {
+      const before = await getMrzScanSettings();
+      await saveMrzScanSettings({ enabled: mrzPatch.enabled });
+      if (!before.enabled && mrzPatch.enabled) {
+        await grantDefaultMrzScanRoles(requestOrganizationId());
+      }
+    }
+    const mrz = await getMrzScanSettings();
+    return sendJson(httpRes, serialize({ ...merged, mrz }));
   
       });
     } catch (err) {
       await sendRouteError(httpRes, err);
     }
     }
+
+  @Get("api/hotel/mrz-scan-status")
+  @HttpCode(200)
+  async get_mrz_status(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
+    if (!(await enterHotelStaff(httpReq, httpRes))) return;
+    try {
+      const session = await hotelNestSession(httpReq);
+      await runWithHotelTenant(session, async () => {
+        const mrz = await getMrzScanSettings();
+        const moduleActive = await isPassportScanModuleActive(session.organizationId);
+        return sendJson(httpRes, { enabled: mrz.enabled, moduleActive });
+      });
+    } catch (err) {
+      await sendRouteError(httpRes, err);
+    }
+  }
 }
