@@ -8,12 +8,22 @@ import {
   type Locale,
 } from "./locale";
 import { mergeAppMessages } from "./merge-app-messages";
-import { eraIntlMessageFallback, eraIntlOnError } from "./intl-error-handlers";
+import {
+  buildEraIntlRequestConfig,
+  type NextIntlTimeZoneSource,
+} from "./intl-time-zone";
 
 export { mergeAppMessages } from "./merge-app-messages";
+export type { NextIntlTimeZoneSource } from "./intl-time-zone";
 
+/**
+ * `resolveTimeZone` is optional. When the caller already has an org/property
+ * zone (hotel profile), it wins. Anything else — missing org, DB down, invalid
+ * IANA name — stays on `ERA_INTL_TIME_ZONE`.
+ */
 export function createNextIntlRequest(
   loadAppMessages: (locale: Locale) => Promise<Record<string, unknown>>,
+  options?: { resolveTimeZone?: NextIntlTimeZoneSource },
 ) {
   return getRequestConfig(async ({ requestLocale }) => {
     let locale: Locale = defaultLocale;
@@ -29,11 +39,10 @@ export function createNextIntlRequest(
     }
     const appMessages = await loadAppMessages(locale);
     const messages = mergeAppMessages(locale, appMessages);
-    return {
+    return buildEraIntlRequestConfig({
       locale,
       messages,
-      onError: eraIntlOnError,
-      getMessageFallback: eraIntlMessageFallback,
-    };
+      resolveTimeZone: options?.resolveTimeZone,
+    });
   });
 }

@@ -15,6 +15,11 @@ export function resolveSatelliteTenantOrgId(): string | null {
   return bind || null;
 }
 
+/** ALS / request store only — matches kit `peekSatelliteRequestOrganizationId`. */
+export function peekSatelliteRequestOrganizationId(): string | undefined {
+  return als.organizationId;
+}
+
 export function getSatelliteTenantContext(): { organizationId?: string } | undefined {
   return als.organizationId ? { organizationId: als.organizationId } : undefined;
 }

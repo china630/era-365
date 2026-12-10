@@ -1,6 +1,6 @@
 "use client";
 
-import { eraIntlMessageFallback, eraIntlOnError } from "@era/i18n-common";
+import { ERA_INTL_TIME_ZONE, eraIntlMessageFallback, eraIntlOnError } from "@era/i18n-common";
 import {
   NextIntlClientProvider,
   type AbstractIntlMessages,
@@ -11,16 +11,20 @@ import type { ReactNode } from "react";
 export function IntlClientProvider({
   locale,
   messages,
+  timeZone = ERA_INTL_TIME_ZONE,
   children,
 }: {
   locale: string;
   messages: AbstractIntlMessages;
+  /** Defaults to Asia/Baku. Pass a property zone when the server already resolved one. */
+  timeZone?: string;
   children: ReactNode;
 }) {
   return (
     <NextIntlClientProvider
       locale={locale}
       messages={messages}
+      timeZone={timeZone}
       onError={eraIntlOnError}
       getMessageFallback={eraIntlMessageFallback}
     >

@@ -68,7 +68,7 @@ era-{name}/
 | **era-orchestrator** web | `next-intl` + `@era/i18n-common` | az, ru, en | **az** | `era_i18n_lang` | same |
 | **Industry satellites** (retail, logistics, clinic, auto, wholesale, construction, crm) | `next-intl` + `@era/i18n-common` | az, ru, en | **az** | `era_i18n_lang` | same |
 
-Shared package: [`packages/i18n-common`](../packages/i18n-common) (`resolveLocale`, `mergeMessages`, `createNextIntlRequest`, `common.{az,ru,en}.json`). Public UI: `@era/satellite-kit/ui` — `LocaleToggle`, `FaqSection`, `PublicLegalFooter`, `resolveLegalUrls`.
+Shared package: [`packages/i18n-common`](../packages/i18n-common) (`resolveLocale`, `mergeMessages`, `createNextIntlRequest`, `common.{az,ru,en}.json`). next-intl `timeZone` is the constant `ERA_INTL_TIME_ZONE` (`Asia/Baku`), not the host clock and not an env var. A satellite passes `resolveTimeZone` only when the request already has a property zone (hotel: `HotelProfile.timezone`). Public UI: `@era/satellite-kit/ui` — `LocaleToggle`, `FaqSection`, `PublicLegalFooter`, `resolveLegalUrls`.
 
 Hotel detail: [era-hotel-pms/doc/i18n.md](../era-hotel-pms/doc/i18n.md). Switcher posts to `POST /api/locale`.
 
