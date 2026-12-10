@@ -12,6 +12,10 @@ const { createRuntimeConfigHandlers } = require(path.resolve(
   __dirname,
   "../../../../../packages/satellite-kit/dist/tenancy/runtime-config.js",
 ));
+const { replaceManagedSecretsSnapshot, resetManagedSecretsForTests } = require(path.resolve(
+  __dirname,
+  "../../../../../packages/satellite-kit/dist/secrets/index.js",
+));
 
 describe("Platform CFG negative paths (AC-CP-CFG)", () => {
   const prev = {
@@ -20,11 +24,25 @@ describe("Platform CFG negative paths (AC-CP-CFG)", () => {
   };
 
   beforeEach(() => {
+    process.env.NODE_ENV = "test";
+    replaceManagedSecretsSnapshot(
+      new Map([
+        [
+          "SATELLITE_EVENT_SERVICE_TOKEN",
+          {
+            value: "cfg-svc-token",
+            previous: null,
+            previousValidUntilMs: null,
+            rotatedAt: null,
+          },
+        ],
+      ]),
+    );
     process.env.NODE_ENV = "production";
-    process.env.SATELLITE_EVENT_SERVICE_TOKEN = "cfg-svc-token";
   });
 
   afterEach(() => {
+    resetManagedSecretsForTests();
     if (prev.token === undefined) delete process.env.SATELLITE_EVENT_SERVICE_TOKEN;
     else process.env.SATELLITE_EVENT_SERVICE_TOKEN = prev.token;
     if (prev.nodeEnv === undefined) delete process.env.NODE_ENV;

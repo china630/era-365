@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { replaceManagedSecretsSnapshot, resetManagedSecretsForTests } from "@era/satellite-kit/secrets";
 import { signDboSessionCookie, verifyDboSessionCookie } from "../lib/dbo-session-cookie";
 
 const REAL = "unit-test-bank-dbo-jwt-secret-value"; // secrets-scan:allow test fixture
@@ -15,6 +16,7 @@ describe("BANK_DBO_JWT_SECRET", () => {
   const prevLegacy = process.env.DBO_JWT_SECRET;
 
   afterEach(() => {
+    resetManagedSecretsForTests();
     restore("NODE_ENV", prevNode);
     restore("BANK_DBO_JWT_SECRET", prevBank);
     restore("DBO_JWT_SECRET", prevLegacy);
@@ -36,7 +38,20 @@ describe("BANK_DBO_JWT_SECRET", () => {
 
   it("rejects a placeholder in production", async () => {
     process.env.NODE_ENV = "production";
-    process.env.BANK_DBO_JWT_SECRET = "change-me-not-a-real-secret";
+    delete process.env.BANK_DBO_JWT_SECRET;
+    replaceManagedSecretsSnapshot(
+      new Map([
+        [
+          "BANK_DBO_JWT_SECRET",
+          {
+            value: "change-me-not-a-real-secret",
+            previous: null,
+            previousValidUntilMs: null,
+            rotatedAt: null,
+          },
+        ],
+      ]),
+    );
     await expect(
       signDboSessionCookie({
         sessionId: "s1",
@@ -49,7 +64,20 @@ describe("BANK_DBO_JWT_SECRET", () => {
 
   it("signs and verifies with BANK_DBO_JWT_SECRET", async () => {
     process.env.NODE_ENV = "production";
-    process.env.BANK_DBO_JWT_SECRET = REAL;
+    delete process.env.BANK_DBO_JWT_SECRET;
+    replaceManagedSecretsSnapshot(
+      new Map([
+        [
+          "BANK_DBO_JWT_SECRET",
+          {
+            value: REAL,
+            previous: null,
+            previousValidUntilMs: null,
+            rotatedAt: null,
+          },
+        ],
+      ]),
+    );
     delete process.env.DBO_JWT_SECRET;
     const exp = Math.floor(Date.now() / 1000) + 60;
     const token = await signDboSessionCookie({
@@ -77,6 +105,6 @@ describe("compose JWT wiring", () => {
       expect(text).not.toMatch(/^\s*DBO_JWT_SECRET\s*:/m);
     }
     const prod = fs.readFileSync(path.join(root, "docker-compose.prod.yml"), "utf8");
-    expect(prod).toContain("${BANK_DBO_JWT_SECRET:?BANK_DBO_JWT_SECRET is required}");
+    expect(prod).not.toContain("BANK_DBO_JWT_SECRET:");
   });
 });

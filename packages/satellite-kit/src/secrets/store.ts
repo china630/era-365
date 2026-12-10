@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import {
+  DATA_AT_REST_NAMES,
   KEYRING_ROTATION_NAMES,
   MANAGED_SECRET_NAMES,
   ROTATION_WINDOW_MS,
@@ -241,24 +242,27 @@ export type ManagedSecretStatus = {
   name: ManagedSecretName;
   source: "db" | "env" | "missing";
   rotatedAt: string | null;
-  rotation: "allowed" | "keyring";
+  rotation: "allowed" | "keyring" | "data-key";
 };
 
 export async function listManagedSecretStatus(): Promise<ManagedSecretStatus[]> {
   await refreshManagedSecrets();
-  return MANAGED_SECRET_NAMES.map((name) => ({
-    name,
-    source: secretSource(name),
-    rotatedAt: secretRotatedAt(name),
-    rotation: secretRotationMode(name) === "keyring" ? "keyring" : "allowed",
-  }));
+  return MANAGED_SECRET_NAMES.map((name) => {
+    const rotation = secretRotationMode(name);
+    return {
+      name,
+      source: secretSource(name),
+      rotatedAt: secretRotatedAt(name),
+      rotation: rotation === "unknown" ? "allowed" as const : rotation,
+    };
+  });
 }
 
 export async function rotateManagedSecret(name: string, now = Date.now()): Promise<{ rotatedAt: string }> {
   if (!isManagedSecretName(name)) {
     throw new Error(`unknown managed secret: ${name}`);
   }
-  if (KEYRING_ROTATION_NAMES.has(name)) {
+  if (KEYRING_ROTATION_NAMES.has(name) || DATA_AT_REST_NAMES.has(name)) {
     throw new SecretRotationLockedError(name);
   }
   const key = loadMasterKey();

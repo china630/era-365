@@ -1,5 +1,7 @@
 # Hotel — Implementation Matrix (AC / Scaffold BE)
 
+**Closeout (2026-12-10 hotel portal invite token):** No new Scaffold ✅. `POST /api/admin/travel-agencies/:id/portal-invite` reads `SATELLITE_EVENT_SERVICE_TOKEN` from the managed snapshot. Missing value stays 503. Missing staff session stays 401. AC-CP-SECRETS stays 🟡. AC-HOT-AGP stays 🟡. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 Nest phase C batch 3 admin):** No new Scaffold ✅. Admin access and rate routes are native Nest controllers. Ops-wipe still receives the staff session. Contract pricing stays public 410. Email cron stays cron-secret. AC-HOT-RBAC and AC-HOT-PKG-CATALOG stay 🟡 (UAT open; unit negatives are not a PRD AC). AC-HOT-FO stays ✅ and is not reopened. SHIPPED rows HOT-OCC-01, HOT-PC-01, HOT-PKG-01, and HOT-BOOK-01 stay SHIPPED. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 Nest phase C batch 2 guests):** No new Scaffold ✅. Guest routes are native Nest controllers. PII stays a `globalPersonId` on the guest row. AC-HOT-FO stays ✅ and is not reopened. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
