@@ -35,6 +35,37 @@ export const STRICT_CURRENT_NAMES = new Set([
   "AUDIT_HASH_SECRET",
 ]);
 
+/**
+ * How a missing container env is resolved.
+ * container: running process env only. Empty fails the seed.
+ * container-or-generated: empty means no durable value exists (short-lived signature or a token both sides will read from this table). Generate once.
+ * container-or-derived: HOTEL_SECRET_BOX_KEY falls back to AUTH_JWT_SECRET inside era-hotel-pms (the key old hotel code uses today).
+ * container-or-derived-or-generated: ERA_GUEST_QR_SECRET, then ERA_GUEST_IDENTITY_SECRET on era-orchestrator, then a new value. Guest QR tokens are short-lived.
+ */
+export const SECRET_SOURCE_POLICY = {
+  ORCHESTRATOR_INTERNAL_SERVICE_TOKEN: "container",
+  MDM_INTERNAL_SERVICE_TOKEN: "container",
+  SATELLITE_BRIDGE_SECRET: "container",
+  PII_ENCRYPTION_KEY: "container",
+  PII_BLIND_INDEX_KEY: "container",
+  AUDIT_HASH_SECRET: "container",
+  PAYROLL_EXPORT_SIGN_SECRET: "container-or-generated",
+  BANK_DBO_OTP_PEPPER: "container",
+  FINANCE_INTERNAL_SERVICE_TOKEN: "container-or-generated",
+  ERA_JWT_SECRET: "container",
+  AUTH_JWT_SECRET: "container",
+  BANK_DBO_JWT_SECRET: "container",
+  CONTROL_PLANE_SERVICE_TOKEN: "container",
+  SATELLITE_EVENT_SERVICE_TOKEN: "container",
+  DATA_HUB_SERVICE_TOKEN: "container",
+  BANK_CORE_SERVICE_TOKEN: "container",
+  CLINIC_BRIDGE_SECRET: "container",
+  POS_BRIDGE_SECRET: "container",
+  FNB_POS_WEBHOOK_SECRET: "container",
+  ERA_GUEST_QR_SECRET: "container-or-derived-or-generated",
+  HOTEL_SECRET_BOX_KEY: "container-or-derived",
+};
+
 export const CONTAINER_BY_SECRET = {
   ORCHESTRATOR_INTERNAL_SERVICE_TOKEN: ["era-orchestrator", "era-finance-core", "era-hotel-pms", "era-clinic"],
   MDM_INTERNAL_SERVICE_TOKEN: ["era-hotel-pms", "era-clinic"],
@@ -44,7 +75,7 @@ export const CONTAINER_BY_SECRET = {
   AUDIT_HASH_SECRET: ["era-finance-core"],
   PAYROLL_EXPORT_SIGN_SECRET: ["era-finance-core"],
   BANK_DBO_OTP_PEPPER: ["era-bank-core"],
-  FINANCE_INTERNAL_SERVICE_TOKEN: ["era-wholesale"],
+  FINANCE_INTERNAL_SERVICE_TOKEN: ["era-wholesale", "era-finance-core", "era-orchestrator"],
   ERA_JWT_SECRET: ["era-orchestrator", "era-finance-core"],
   AUTH_JWT_SECRET: ["era-hotel-pms", "era-clinic", "era-fnb-pos", "era-retail-pos", "era-bank"],
   BANK_DBO_JWT_SECRET: ["era-bank-core", "era-bank-dbo"],
@@ -81,9 +112,33 @@ export function sameSecret(values) {
 }
 
 /**
+ * Pick the value the running process effectively uses. Does not print it.
+ * @param {string} name
+ * @param {{ containerValues: string[], derivedValue?: string, generate: () => string }} input
+ * @returns {{ source: "container" | "derived" | "generated" | "missing", value: string, mismatch: boolean }}
+ */
+export function resolveSecretSource(name, input) {
+  const policy = SECRET_SOURCE_POLICY[name] ?? "container";
+  const agreed = sameSecret(input.containerValues ?? []);
+  if (agreed.status === "mismatch") {
+    return { source: "container", value: "", mismatch: true };
+  }
+  if (agreed.value) return { source: "container", value: agreed.value, mismatch: false };
+  if (policy === "container-or-derived" || policy === "container-or-derived-or-generated") {
+    const derived = input.derivedValue?.trim() ?? "";
+    if (derived) return { source: "derived", value: derived, mismatch: false };
+  }
+  if (policy === "container-or-generated" || policy === "container-or-derived-or-generated") {
+    return { source: "generated", value: input.generate(), mismatch: false };
+  }
+  return { source: "missing", value: "", mismatch: false };
+}
+
+/**
  * @param {{
  *   query: (sql: string, params?: unknown[]) => Promise<{ rows: Array<Record<string, unknown>> }>,
  *   values: Record<string, string>,
+ *   sources?: Record<string, string>,
  *   dryRun: boolean,
  *   encrypt: (plain: string, name: string) => string,
  *   decrypt: (payload: string, name: string) => string,
@@ -104,28 +159,33 @@ export async function seedManagedSecrets(opts) {
   const byName = new Map(existing.rows.map((row) => [String(row.name), String(row.ciphertext)]));
   for (const name of MANAGED_SECRET_NAMES) {
     const incoming = opts.values[name]?.trim() ?? "";
-    if (!incoming) {
-      report.push({ name, status: "missing" });
+    const source = opts.sources?.[name] ?? (incoming ? "container" : "missing");
+    const current = byName.get(name);
+    if (source === "generated" && current) {
+      report.push({ name, status: "unchanged", source });
       continue;
     }
-    const current = byName.get(name);
+    if (!incoming) {
+      report.push({ name, status: "missing", source });
+      continue;
+    }
     if (current) {
       let plain = "";
       try {
         plain = opts.decrypt(current, name);
       } catch {
-        report.push({ name, status: "undecryptable" });
+        report.push({ name, status: "undecryptable", source });
         continue;
       }
       if (plain === incoming) {
-        report.push({ name, status: "unchanged" });
+        report.push({ name, status: "unchanged", source });
         continue;
       }
-      report.push({ name, status: "differs" });
+      report.push({ name, status: "differs", source });
       continue;
     }
     if (opts.dryRun) {
-      report.push({ name, status: "would-insert" });
+      report.push({ name, status: "would-insert", source });
       continue;
     }
     const ciphertext = opts.encrypt(incoming, name);
@@ -134,15 +194,21 @@ export async function seedManagedSecrets(opts) {
        VALUES ($1, $2, NOW(), NOW())`,
       [name, ciphertext],
     );
-    report.push({ name, status: "inserted" });
+    report.push({ name, status: "inserted", source });
   }
   return report;
 }
 
 export function reportLine(row) {
-  return `${row.name} ${row.status}`;
+  const source = row.source ? `${row.source} ` : "";
+  return `${row.name} ${source}${row.status}`;
 }
 
 export function newTestSecret() {
   return randomBytes(24).toString("base64url");
+}
+
+/** 32 bytes. Callers log the word "generated" and never the return value. */
+export function generateManagedSecret() {
+  return randomBytes(32).toString("base64url");
 }
