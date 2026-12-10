@@ -1,5 +1,7 @@
 # Hotel — Implementation Matrix (AC / Scaffold BE)
 
+**Closeout (2026-12-10 card and loyalty token at call time):** No new Scaffold ✅. AC-HOT-CASH stays ✅ and is not reopened. Card hold and loyalty burn read `CONTROL_PLANE_SERVICE_TOKEN` inside the function that sends the request. HOT-CASH-01 stays SHIPPED. OpsUI / SatAdmin / OrgOwner / SuperAdmin unchanged. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 Nest phase C batch 7 folios, cash, settlement):** No new Scaffold ✅. AC-HOT-CASH stays ✅ and is not reopened. Folio charge, payment, settle, and close are native Nest. Amounts, rounding, bank reference, terminal id, audit header, and cashier label are unchanged. `POST /api/settlement/pending` stays `pos-bridge`. HOT-CASH-01/02/06 and HOT-CO-03/05 stay SHIPPED. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 Nest phase C batch 6 master data):** No new Scaffold ✅. Master-data, hotel profile, and payment-method routes are native Nest controllers. Logo GET still uses `sendBytes`. HOT-01 stays SHIPPED. HOT-REV-01 and HOT-MRZ-01 stay API. HOT-CASH-01 stays SHIPPED. No new AC. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.

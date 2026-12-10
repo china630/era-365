@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ · BE ✅ · UI ✅ · Demo ✅ · Sell: mvp showable — do not claim GA; Pilot open; KKM STUB  
+**Card and loyalty token (2026-12-10):** card hold and loyalty burn read the control-plane token inside the call. AC-HOT-CASH stays ✅. HOT-CASH-01 stays SHIPPED. Does not change the rollup (Pilot still open). `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 **Nest phase C batch 7 (2026-12-10):** folio, front-cash, cash-shift, and settlement controllers are native Nest. Settlement pending stays `pos-bridge`. No new Scaffold ✅. AC-HOT-CASH stays ✅ and is not reopened. Does not change the rollup (Pilot still open). `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
 **Nest phase C batch 6 (2026-12-10):** master-data, hotel profile, and payment-method controllers are native Nest. Logo GET still uses `sendBytes`. No new Scaffold ✅. HOT-01 stays SHIPPED. Does not change the rollup (Pilot still open). `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
 **Nest phase C batch 5 (2026-12-10):** report controllers are native Nest. PDF, XLSX, and ZIP still use `sendBytes`. No new Scaffold ✅. HOT-RPT-01/02 stay 🟡. Does not change the rollup (Pilot still open). `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
