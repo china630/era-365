@@ -9,11 +9,8 @@ import { ConfigService } from "@nestjs/config";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Public } from "../../auth/decorators/public.decorator";
 import { WorkforceSeatService } from "./workforce-seat.service";
-import {
-  acceptedSecretValues,
-  ensureManagedSecretsFresh,
-  secretMatches,
-} from "@era/satellite-kit/secrets";
+import { acceptedSecretValues, secretMatches } from "@era/satellite-kit/secrets";
+import { ensureManagedSecretsFresh } from "@era/satellite-kit/secrets/store";
 
 type SeatCheckBody = {
   organizationId: string;

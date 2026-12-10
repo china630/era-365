@@ -4,7 +4,8 @@ import {
   Injectable,
   UnauthorizedException,
 } from "@nestjs/common";
-import { acceptedSecretValues, ensureManagedSecretsFresh, secretMatches } from "@era/satellite-kit/secrets";
+import { acceptedSecretValues, secretMatches } from "@era/satellite-kit/secrets";
+import { ensureManagedSecretsFresh } from "@era/satellite-kit/secrets/store";
 
 @Injectable()
 export class InternalServiceTokenGuard implements CanActivate {

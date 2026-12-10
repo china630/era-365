@@ -126,9 +126,17 @@ export async function onSatelliteBoot(opts: {
   await onSatelliteRuntimeBoot({ prisma: opts.prisma ?? null });
 
   try {
-    const { ensureManagedSecretsFresh, startManagedSecretsRefresh } = await import("../secrets/store");
-    await ensureManagedSecretsFresh();
-    startManagedSecretsRefresh();
+    // Indirect load so a client/edge compile does not follow secrets/store (pg).
+    const load = new Function(
+      "id",
+      "return require(id)",
+    ) as (id: string) => {
+      ensureManagedSecretsFresh: () => Promise<void>;
+      startManagedSecretsRefresh: () => void;
+    };
+    const store = load("../secrets/store.js");
+    await store.ensureManagedSecretsFresh();
+    store.startManagedSecretsRefresh();
   } catch {
     console.warn("[managed-secrets] boot refresh failed");
   }

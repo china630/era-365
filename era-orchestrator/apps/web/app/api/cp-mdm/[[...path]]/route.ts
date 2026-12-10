@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { proxyMdmService } from "../../../../../lib/site/mdm-service-proxy";
+import { proxyMdmService } from "../../../../lib/site/mdm-service-proxy";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

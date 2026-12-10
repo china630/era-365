@@ -4,7 +4,8 @@ import type { Request, Response } from "express";
 import { listWorkforceRoleSummaries } from "@/lib/fnb-roles";
 import { enterRequestTenant } from "@/lib/request-organization";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-import { ensureManagedSecretsFresh, secretMatches, secretSource } from "@era/satellite-kit/secrets";
+import { secretMatches, secretSource } from "@era/satellite-kit/secrets";
+import { ensureManagedSecretsFresh } from "@era/satellite-kit/secrets/store";
 
 /** Control plane reads role codes. Permissions stay on this satellite. */
 

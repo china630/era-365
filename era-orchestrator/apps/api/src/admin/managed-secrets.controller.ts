@@ -12,12 +12,12 @@ import { SuperAdminGuard } from "../common/guards/super-admin.guard";
 import { CurrentUser } from "../common/decorators/current-user.decorator";
 import type { EraJwtPayload } from "../auth/jwt-payload.type";
 import { PrismaService } from "../prisma/prisma.service";
+import { ROTATION_WINDOW_MS } from "@era/satellite-kit/secrets";
 import {
   listManagedSecretStatus,
   rotateManagedSecret,
   SecretRotationLockedError,
-  ROTATION_WINDOW_MS,
-} from "@era/satellite-kit/secrets";
+} from "@era/satellite-kit/secrets/store";
 
 @UseGuards(JwtAuthGuard, SuperAdminGuard)
 @Controller("v1/admin/managed-secrets")

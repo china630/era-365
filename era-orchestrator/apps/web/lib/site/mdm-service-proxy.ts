@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ensureManagedSecretsFresh, getSecret } from "@era/satellite-kit/secrets";
+import { getSecret } from "@era/satellite-kit/secrets";
+import { ensureManagedSecretsFresh } from "@era/satellite-kit/secrets/store";
 
 /**
  * Node route (not Edge middleware). Edge cannot open Postgres, so the MDM

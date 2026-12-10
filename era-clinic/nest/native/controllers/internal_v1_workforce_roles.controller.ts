@@ -6,7 +6,8 @@ import {
 } from "../../bridge";
 import { enterRequestTenant } from "@/lib/request-organization";
 import { listWorkforceOrgRoles } from "@/domain/auth/clinic-rbac.service";
-import { ensureManagedSecretsFresh, satelliteBridgeHeaderOk, secretSource } from "@era/satellite-kit/secrets";
+import { satelliteBridgeHeaderOk, secretSource } from "@era/satellite-kit/secrets";
+import { ensureManagedSecretsFresh } from "@era/satellite-kit/secrets/store";
 
 /** Control plane reads role codes. Permissions stay on this satellite. */
 

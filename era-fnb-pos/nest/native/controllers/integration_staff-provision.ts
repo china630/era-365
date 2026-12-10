@@ -4,7 +4,8 @@ import type { Request, Response } from "express";
 import { handleStaffProvisionEvent, SatelliteLoginTakenError, SatelliteTargetAmbiguousError } from "@/lib/staff-provision";
 import { enterRequestTenant } from "@/lib/request-organization";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-import { ensureManagedSecretsFresh, secretMatches, secretSource } from "@era/satellite-kit/secrets";
+import { secretMatches, secretSource } from "@era/satellite-kit/secrets";
+import { ensureManagedSecretsFresh } from "@era/satellite-kit/secrets/store";
 
 /** Orchestrator fan-out: CP STAFF_PROVISIONED / STAFF_DEACTIVATED. */
 

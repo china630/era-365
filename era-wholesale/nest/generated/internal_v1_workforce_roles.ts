@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { enterRequestTenant } from "@/lib/request-organization";
 import { listWorkforceRoleCodes } from "@/lib/wholesale-workforce.service";
 import { enterWholesaleStaff, wholesaleNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithWholesaleTenant, runWithNestHttp, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError, sendWebResponse } from "../bridge";
-import { ensureManagedSecretsFresh, secretMatches, secretSource } from "@era/satellite-kit/secrets";
+import { secretMatches, secretSource } from "@era/satellite-kit/secrets";
+import { ensureManagedSecretsFresh } from "@era/satellite-kit/secrets/store";
 
 /** Control plane reads role codes. Permissions stay on this satellite. */
 

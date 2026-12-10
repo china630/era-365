@@ -6,13 +6,6 @@ export {
   type ManagedSecretName,
 } from "./catalog";
 export {
-  ManagedSecretCryptoError,
-  decryptManagedSecret,
-  encryptManagedSecret,
-  loadMasterKey,
-  masterKeyBytes,
-} from "./envelope";
-export {
   acceptedSecretValues,
   getSecret,
   resetManagedSecretsForTests,
@@ -23,16 +16,3 @@ export {
   secretSource,
   type ManagedSecretSource,
 } from "./read";
-export {
-  SecretRotationLockedError,
-  ensureManagedSecretsFresh,
-  listManagedSecretStatus,
-  refreshManagedSecrets,
-  rotateManagedSecret,
-  secretsDatabaseUrl,
-  setSecretStoreForTests,
-  startManagedSecretsRefresh,
-  stopManagedSecretsRefreshForTests,
-  type ManagedSecretStatus,
-  type SecretStore,
-} from "./store";

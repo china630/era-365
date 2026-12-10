@@ -25,7 +25,7 @@ import helmet from "helmet";
 import { HEALTH_CHECK_PAYLOAD, healthCheckWithDiagnostics } from "./common/health-payload";
 import { HttpApiExceptionFilter } from "./common/http-api-exception.filter";
 import { AppModule } from "./app.module";
-import { ensureManagedSecretsFresh, startManagedSecretsRefresh } from "@era/satellite-kit/secrets";
+import { ensureManagedSecretsFresh, startManagedSecretsRefresh } from "@era/satellite-kit/secrets/store";
 
 async function bootstrap() {
   const logger = new Logger("Bootstrap");

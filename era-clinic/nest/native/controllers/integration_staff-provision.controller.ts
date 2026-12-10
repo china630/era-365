@@ -6,7 +6,8 @@ import {
 } from "../../bridge";
 import { handleStaffProvisionEvent, SatelliteLoginTakenError, SatelliteTargetAmbiguousError } from "@/lib/staff-provision";
 import { enterRequestTenant } from "@/lib/request-organization";
-import { ensureManagedSecretsFresh, satelliteBridgeHeaderOk, secretSource } from "@era/satellite-kit/secrets";
+import { satelliteBridgeHeaderOk, secretSource } from "@era/satellite-kit/secrets";
+import { ensureManagedSecretsFresh } from "@era/satellite-kit/secrets/store";
 
 /** Orchestrator fan-out: CP STAFF_PROVISIONED / STAFF_DEACTIVATED. */
 

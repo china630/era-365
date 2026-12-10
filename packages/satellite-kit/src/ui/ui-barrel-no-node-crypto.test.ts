@@ -45,4 +45,11 @@ describe("ui barrel stays browser-safe", () => {
     }
     walk(join(root, "ui/index.js"));
   });
+
+  it("keeps the secrets barrel off the database reader", () => {
+    const barrel = readFileSync(join(__dirname, "../secrets/index.js"), "utf8");
+    assert.equal(barrel.includes("./store"), false);
+    assert.equal(barrel.includes("./envelope"), false);
+    assert.equal(barrel.includes("pg"), false);
+  });
 });
