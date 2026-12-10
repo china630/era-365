@@ -1,5 +1,7 @@
 # Clinic — Implementation Matrix (AC / Scaffold BE)
 
+**Closeout (2026-12-10 CLI-70 group hold):** No new Scaffold ✅. AC-CLI-GROUP-HOLD is 🟡 and stays **out of Scaffold BE rollup**. Unit negatives exist (`group-hold.spec.ts` slot skip / RESERVE_N / auto-release; `group-hold-release.spec.ts` second pass writes no second audit) but there is no PRD AC sentence and no field UAT, so Scaffold stays off ✅. AC-CLI-OPS and AC-CLI-SAN stay ✅ (existing paths only consume the hold). Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-07 CLI-26 matrix drag reasons):** No new Scaffold ✅. AC-CLI-OPS stays ✅ (SHIPPED deepen). `PATCH …/reschedule` returns 409 with the slot code (`PATIENT_REST` separate from `RULE`; `PAST`; `NOT_SCHEDULED`) instead of an uncaught 500. Units `procedure-slot-scan` (overlap → `patient_rest`) and `cli-ops-negative` (`handleRouteError` 409). No new PRD sentence and no field UAT of the drag → does not reopen Scaffold. Gate/Pilot/`clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
 
 **Canon:** [`ERA-Acceptance-Standard.md`](../products/ERA-Acceptance-Standard.md) §3.2  
@@ -493,6 +495,7 @@
 | AC-CLI-DIET | Diet tables + portions (CLI-66) | 🟡 | [ ] | CLI-66; migration `20261125150000_diets` | **Out of BE rollup.** Kitchen export minimal — not Scaffold ✅ |
 | AC-CLI-WAITLIST | Appointment waitlist (CLI-67) | 🟡 | [ ] | CLI-67 | **Out of BE rollup.** Auto-offer deferred — not Scaffold ✅ |
 | AC-CLI-KPI | Clinic KPI / no-show deepen (CLI-68) | 🟡 | [ ] | CLI-68; CLI-29 SHIPPED deepen; `__tests__/executive-day-blocks.spec.ts` | **Out of BE rollup.** Owner 6-KPI strip on `/` (2026-12-02); **2026-12-03** status×paket on money cards; **2026-12-04** hero=`paidAt` cash + completed/pending + aggregates; LTV/XLSX/conversion still deferred — not Scaffold ✅ |
+| AC-CLI-GROUP-HOLD | Group hold on procedure capacity (CLI-70) | 🟡 | [ ] | CLI-70; `__tests__/group-hold.spec.ts`; `__tests__/group-hold-release.spec.ts`; plan `docs/plans/group-hold-infotour-promo.md` | **Out of BE rollup.** Negatives are unit-only (public slot blocked, RESERVE_N capacity, cron release is idempotent). No PRD sentence — not Scaffold ✅ |
 
 **Edition / wave rollup (BE only)** = worst(Scaffold of in-scope ACs except AC-CLI-TENANT, AC-CLI-SAN-PKG, AC-CLI-SAN-QUOTA, AC-CLI-SAN-DAY1, AC-CLI-ASSIGN, AC-CLI-BONUS, AC-CLI-REV, AC-CLI-ASSIGN-LEDGER, AC-CLI-SAN-PAX, AC-CLI-EPISODE, AC-CLI-RBAC, AC-CLI-WALKIN-PARTY, AC-CLI-OPEN-ATTEND, AC-CLI-NOTE, AC-CLI-DOCTOR-DESK, AC-CLI-BOOKING, AC-CLI-INP, AC-CLI-PORTAL, AC-CLI-TELEHEALTH, AC-CLI-INS, AC-CLI-RX, AC-CLI-FORMS, AC-CLI-CARE-PLAN, AC-CLI-DIET, AC-CLI-WAITLIST, AC-CLI-KPI) → **✅**.
 AC-CLI-TENANT is 🟡 (Nafta clinic placement is SHARED; schema+filter) and stays **out of Scaffold BE rollup** until field isolation UAT.
@@ -509,6 +512,7 @@ AC-CLI-RBAC is 🟡 (Phase A shipped; field UAT open) and stays **out of Scaffol
 AC-CLI-WALKIN-PARTY is 🟡 (list+modal SCREEN; UAT §11a open) and stays **out of Scaffold BE rollup**.
 AC-CLI-OPEN-ATTEND is 🟡 (CLI-62 SCREEN; UAT §11b open) and stays **out of Scaffold BE rollup**.
 All AC-CLI-MED-* / NOTE / DOCTOR-DESK / BOOKING / INP / PORTAL / TELEHEALTH / INS / RX / FORMS / CARE-PLAN / DIET / WAITLIST / KPI rows are 🟡 and stay **out of Scaffold BE rollup** (SCREEN foundations; field UAT open).
+AC-CLI-GROUP-HOLD is 🟡 (CLI-70 SCREEN; unit negatives only; no PRD sentence) and stays **out of Scaffold BE rollup**.
 Do not call this table «product readiness».
 
 ### Residual register

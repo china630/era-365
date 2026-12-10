@@ -77,6 +77,8 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 
 | ID | Product | Needs show/edit | API | Screen | Class | Next close | Do not confuse with |
 |----|---------|-----------------|-----|--------|-------|------------|---------------------|
+| CLI-70 | Clinic | group hold on the calendar | Y CRUD + cron + bridge | `/sanatorium/resources/load` panel; hatch on that heat map and `/sanatorium/resources` | **SCREEN** | UAT-SMOKE UI; AC-CLI-GROUP-HOLD stays 🟡 (no PRD sentence) | Not SHOW; does not lift clinic Demo |
+| HOT-INFOTOUR-01 | Hotel | infotour standard/promo variants | Y `/api/infotour/*` + cron | no page | **NONE** | A SatAdmin screen before SCREEN; stays out of FO SHOW | Existing folio SHOW is not this capability |
 | AC-DBO-OPEN | Bank DBO | API keys + Open API | Y `/dbo/open/*` | `/open-api` | **SCREEN** | UAT-SMOKE UI + `dbo-open-negative.spec.ts`; Scaffold still 🟡 | DBO retail/corp already SHOW |
 | CP-PLACE-01 | Platform | hop / freeze / slice | Y PlacementBatch | `platform…/orgs/{id}/placement` (+ legacy `app` `/super-admin/…/placement`) Start + banner + rollback + process log | **SCREEN** | code Start→DONE + OrgFullSliceV2 hotel/clinic; field UAT / blob copy / other sats open; Scaffold still 🟡 | BIND/CFG HEADLESS; not SaaS pool |
 | CP-SA-CONSOLE-01 | Platform | vendor operator console | Y same admin APIs | `platform.era-365.online/*` org shell: card…placement via shared `OrgTabFrame` / list-row | **SCREEN** | App `/super-admin` redirects to platform; UI unify 2026-11-30; UAT open → not SHOW / not SHIPPED | Cutover ADR |
@@ -291,6 +293,7 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 
 | Date | Change |
 |------|--------|
+| 2026-12-10 | Clinic CLI-70 group-hold panel is a new **SCREEN** on `/sanatorium/resources/load` (hatch also on the resource matrix). Hotel HOT-INFOTOUR-01 is **NONE** (API, no page). Not SHOW. Gate/Pilot/`clinic.yaml`/`hotel.yaml` untouched. |
 | 2026-12-07 | Clinic CLI-23 saved-result correction (Düzəlt / board MANUAL persist `LabResult`; flag recomputed). Class stays **SCREEN**/API; not SHOW. No screen appeared or vanished. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-07 | Clinic CLI-23 agent 0.4.8 sleep/wake TCP (same-IP replace, port status). Stays **SCREEN**/API; not SHOW. Field UAT open. Gate/Pilot/`clinic.yaml` untouched. Windows exe not built here. |
 | 2026-12-07 | Clinic CLI-23 agent 0.4.8 (manual entry, change-ID, short id, Finecare ACK, Uyğunsuz Enter ID). Stays **SCREEN**/API; not SHOW. Field UAT open. Gate/Pilot/`clinic.yaml` untouched. Windows exe not built here. |
