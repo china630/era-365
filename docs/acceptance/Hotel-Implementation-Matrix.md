@@ -1,5 +1,7 @@
 # Hotel — Implementation Matrix (AC / Scaffold BE)
 
+**Closeout (2026-12-10 Nest phase C batch 12 banquets, FO, groups, rooms):** No new Scaffold ✅. Banquet, front-office, group, executive, room, room-plan, room-service, and stay-mobility routes are native Nest on `HotelStaffGuard`. Banquet and group creates stay 201. HOT-BEO-01 and HOT-FO-02 stay SHIPPED. HOT-FO-03 through HOT-FO-07 stay API. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 Nest phase C batch 11 auth, public, cron, night audit):** No new Scaffold ✅. Night audit stays on `HotelStaffGuard`. Login, logout, and SSO stay public. Cron stays `cron-secret` and a rejected secret is still plain text 401. Cron windows are unchanged. IBE CORS headers stay on the response. Qaime day-close stays 409 or 503. HOT-NA-01/02/03/04 stay SHIPPED. HOT-NA-05 stays API. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 Nest phase C batch 10 tours, POS, PMS, procedures):** No new Scaffold ✅. AC-HOT-CASH stays ✅ and is not reopened. Tour pay still sends the audit header and opens the cashier shift from the session. `/api/pos/room-charge` and `/api/pms/*` stay pos-bridge (`assertPosBridgeOrPermission`). HOT-TOUR-01 and HOT-CASH-01 stay SHIPPED. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.

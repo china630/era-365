@@ -36,7 +36,7 @@ Counts are controller files on `dev` after the safety-net port. Pilots in a batc
 | 9 | Integrations and internal | 32 | Done 2026-12-10. Native Nest. `/api/internal/v1` stays service-token or bridge-secret. A staff cookie does not open it. |
 | 10 | Tours, POS, PMS, procedures | 27 | Done 2026-12-10. Native Nest. Tour pay still opens the cash shift from the session. `/api/pos/room-charge` and `/api/pms/*` stay pos-bridge. |
 | 11 | Auth, public, cron, night audit | 27 | Done 2026-12-10. Native Nest. Login, logout, and SSO stay public. Cron stays cron-secret; windows unchanged; rejected secret stays text 401. IBE CORS stays on the response. `GET /api/auth/login` keeps `describeLoginHostBinding`. Night audit stays staff. `locale`, `health`, and `loyalty_balance` were already native. |
-| 12 | Banquets, FO, groups, rooms | 29 | `banquets*` (8) + `fo*` (8) + `reservation-groups*` (4) + `executive*` (3) + `rooms*` (3, list route already native) + `room-plan` + `room-service_qr` + `stay_mobility_routes`. |
+| 12 | Banquets, FO, groups, rooms | 29 | Done 2026-12-10. Native Nest on HotelStaffGuard. `rooms` list was already native. Banquet and group creates stay 201. |
 | 13 | Remaining desks | 32 | `service*` (4) + `stock*` (4) + `mdm*` (3) + `migration*` (3) + `fleet*` (2) + `import*` (2) + `tourism*` (2) + `transfers*` (2) + one each: `bookings_quote`, `business-date`, `clinic_capacity`, `concierge`, `counterparties_voen-preview`, `dispatch`, `fiscal_devices`, `fx-preview`, `guest_app_routes`, `platform_billing-snapshot`. Import and VÖEN preview already pass the request into the session and preview helpers. |
 
 ## Done when
