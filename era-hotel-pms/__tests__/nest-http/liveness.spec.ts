@@ -10,8 +10,9 @@ const KNOWN_FAILURES: Record<string, string> = {};
 /**
  * 2xx without a credential is the real contract for these routes:
  * health, public platform links, logout (clears a cookie), placement preflight
- * when no service token is configured outside production, and the Elektraweb
- * health probe before a bearer is sent.
+ * when no service token is configured outside production, the Elektraweb
+ * health probe before a bearer is sent, and the dev mock-receiver (404 only
+ * when NODE_ENV is production).
  */
 const PUBLIC_SUCCESS = new Set([
   "GET /api/health",
@@ -21,6 +22,7 @@ const PUBLIC_SUCCESS = new Set([
   "GET /api/internal/v1/placement/preflight",
   "POST /api/internal/v1/placement/preflight",
   "GET /api/integrations/elektraweb-bridge/health",
+  "POST /api/integration/mock-receiver",
 ]);
 
 function probeUrl(baseUrl: string, route: HttpRoute): string {

@@ -1,11 +1,9 @@
-/** Lifted from era-hotel-pms/nest/generated/internal_v1_placement_import-slice.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpException, HttpCode, Post, Req } from "@nestjs/common";
+import type { Request } from "express";
+import { runWithStaffTenantIfPresent, nestHeader } from "../../bridge";
 import { z } from "zod";
 import { importHotelOrgSlice } from "@/lib/placement-slice.service";
 import { ORG_FULL_SLICE_FORMAT_VERSION } from "@era/satellite-kit";
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
 import { getSecret } from "@era/satellite-kit/secrets";
 const bodySchema = z.object({
   organizationId: z.string().uuid(),
@@ -51,19 +49,17 @@ function assertServiceToken(request: Request): boolean {
   return auth === token;
 }
 
-
 @Controller()
 export class InternalV1PlacementImportSliceController {
   @Post("api/internal/v1/placement/import-slice")
   @HttpCode(200)
-  async post_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    try {
-      const web = await (async () => {
-        return runWithStaffTenantIfPresent(httpReq, async () => {
+  async post_0(@Req() httpReq: Request) {
+    return runWithStaffTenantIfPresent(httpReq, async () => {
+
 
   
-    if (!assertServiceToken({ headers: { get: (name: string) => nestHeader(httpReq, name) }, url: new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1").toString() })) return sendJson(httpRes, { error: "Unauthorized" }, 401);
-    const body = bodySchema.parse(httpReq.body);
+    if (!assertServiceToken({ headers: { get: (name: string) => nestHeader(httpReq, name) }, url: new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1").toString() })) throw new HttpException({ error: "Unauthorized" }, 401);
+    const body = bodySchema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
     const result = await importHotelOrgSlice({
       organizationId: body.organizationId,
       slice: {
@@ -77,14 +73,9 @@ export class InternalV1PlacementImportSliceController {
       mode: body.mode,
     });
     if (!result.ok) {
-      return sendJson(httpRes, { error: result.reason }, 400);
+      throw new HttpException({ error: result.reason }, 400);
     }
-    return sendJson(httpRes, result);
-  
-        });
-      })();
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return result;
+    });
+  }
 }

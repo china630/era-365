@@ -1,5 +1,7 @@
 # Hotel — Product Readiness Matrix (one screen)
 
+**Closeout (2026-12-10 Nest phase C batch 9 integrations, internal):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Integration and internal HTTP moved to native Nest controllers. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 Nest phase C batch 8 distribution, agency, companies):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Distribution, agency, and company HTTP moved to native Nest controllers. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 Nest phase C batch 7 folios, cash, settlement):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Folio, front-cash, and settlement HTTP moved to native Nest controllers. Money behaviour is unchanged. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
