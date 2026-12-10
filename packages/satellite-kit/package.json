@@ -5,6 +5,13 @@
   "description": "Shared helpers for ERA industry satellites — orchestrator gateway, DESIGN.md UI kit",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "secrets/store": [
+        "dist/secrets/store.d.ts"
+      ]
+    }
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
