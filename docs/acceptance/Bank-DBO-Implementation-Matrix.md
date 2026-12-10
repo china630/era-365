@@ -12,6 +12,8 @@
 
 **Audit-v3 (2026-11-25):** Leasing BFF confirmed on Nest (`nest/generated/leasing_contracts*`, `/api` via `npm run front`) — not Next `app/api`. Engine customer isolation unchanged. **No Scaffold ✅** uplift.
 
+**Closeout (2026-12-10 OTP pepper seed):** No new Scaffold ✅. AC-DBO-AUTH stays Scaffold ✅ on the existing negatives (`dbo-auth.service.spec.ts` prod 503). Seed generates `BANK_DBO_OTP_PEPPER` only when the bank-core container value is empty. Login and password hashes do not use the pepper. Pending `dbo_otp_challenges` expire in 5 minutes. Pilot-ready stays [ ]. BE rollup stays 🟡 (OPEN). `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-06 channel JWT name):** No new Scaffold ✅. AC-DBO-AUTH stays Scaffold ✅. Session cookie reads only `BANK_DBO_JWT_SECRET`. Negative: `dbo-session-cookie.spec.ts` (legacy `DBO_JWT_SECRET` ignored; placeholder rejected in production). Production compose requires the name. Pilot-ready stays [ ]. BE rollup stays 🟡 (OPEN). `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-06 DBO auth):** OTP is a random HMAC code (5 attempts, progressive lock, uniform 202/401). Production without a live provider returns 503. ASAN transaction ids are single-use; live complete calls the partner and rejects without `verified`+FIN. AC-DBO-AUTH stays Scaffold ✅ — PRD is lab OTP + ASAN stub, and the negative path is `dbo-auth.service.spec.ts` (wrong code, lock, unknown=known, ASAN mismatch, prod 503). Pilot-ready stays [ ]. No new Scaffold ✅. BE rollup stays 🟡 (OPEN). `era-readiness-matrix` N/A.

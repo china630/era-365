@@ -8,6 +8,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-10 OTP pepper seed):** No new Scaffold ✅. Seed generates `BANK_DBO_OTP_PEPPER` when `era-bank-core` has none. `otpPepper()` still returns 503 before insert when the pepper is missing or shorter than 16 characters, so an empty pepper writes no `dbo_otp_challenges` row. Pending rows expire in 5 minutes. AC-BNK-CORE stays Scaffold ✅ and is not reopened. BANK-DBO-OTP-01 stays STUB. Pilot field stays [ ]. `bank.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 encrypted store):** No new Scaffold ✅. Production reads `ORCHESTRATOR_INTERNAL_SERVICE_TOKEN`, `PII_ENCRYPTION_KEY`, `PII_BLIND_INDEX_KEY`, and `BANK_DBO_OTP_PEPPER` only from `era_managed_secrets`. A missing pepper still surfaces as OTP delivery unavailable. AC-BNK-CORE stays Scaffold ✅ and is not reopened. BANK-DBO-OTP-01 stays STUB. Pilot field stays [ ]. `bank.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 orchestrator token):** No new Scaffold ✅. Production bank-core MDM calls require `ORCHESTRATOR_INTERNAL_SERVICE_TOKEN` and do not borrow another token. `BANK_CORE_SERVICE_TOKEN` is still the existing server value (not rotated here). AC-BNK-CORE stays Scaffold ✅ and is not reopened. Pilot field stays [ ]. `bank.yaml` untouched. `era-readiness-matrix` N/A.

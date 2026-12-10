@@ -9,6 +9,8 @@
 
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.  
+**Closeout (2026-12-10 OTP pepper seed):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Rollup stays 🟡 (worst of TOPO BE, UI, Demo, Pilot). No new screen. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 managed secret store):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Rollup stays 🟡 (worst of TOPO BE, UI, Demo, Pilot). SuperAdmin `/settings/secrets` is SCREEN (name, source, date; no value) and does not lift UI or Demo to ✅. The server-only pg reader does not add a show screen. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 production token isolation):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup stays 🟡 (TOPO). No new screen. Production does not borrow another service token. `platform.yaml` untouched. `era-readiness-matrix` N/A.
