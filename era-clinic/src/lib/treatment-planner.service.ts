@@ -27,6 +27,10 @@ import {
   occupancyNotInIds,
 } from "@/domain/planning/guest-day-occupancy";
 import { isAbsentOnYmd, resolveDutyCandidates } from "@/domain/staff/staff-kind";
+import {
+  listGroupHoldViews,
+  loadPlacementAllocations,
+} from "@/domain/planning/group-hold.service";
 import type { RotationContextSlot } from "@/lib/procedure-rotation.service";
 import {
   nextSearchStart,
@@ -786,8 +790,12 @@ export async function placeConfirmedProcedures(
     compatibilityRules,
     patientSlots,
     rotationContext,
-    allocations,
+    allocations: [
+      ...allocations,
+      ...(await loadPlacementAllocations(today, horizonEndYmd)),
+    ],
     deadlineMs,
+    groupHolds: await listGroupHoldViews({ fromYmd: today, toYmd: horizonEndYmd }),
   });
 
   const failures = [...untyped, ...sexFailures, ...scanned.failures];

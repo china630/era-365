@@ -12,6 +12,7 @@ import {
   SECONDARY_BUTTON_CLASS,
 } from "@era/satellite-kit/ui";
 import { ProcedureLoadMatrixView } from "@/components/sanatorium/ProcedureLoadMatrixView";
+import { GroupHoldPanel, type GroupHoldListRow } from "@/components/sanatorium/GroupHoldPanel";
 import type { ProcedureLoadMatrix } from "@/domain/planning/procedure-load-matrix";
 import { addBakuDays, todayBakuYmd } from "@/lib/baku-day";
 
@@ -24,6 +25,7 @@ export default function SanatoriumProcedureLoadPage() {
   const [toYmd, setToYmd] = useState(() => addBakuDays(todayBakuYmd(), 20));
   const [procedureFilter, setProcedureFilter] = useState("");
   const [busy, setBusy] = useState(false);
+  const [holds, setHolds] = useState<GroupHoldListRow[]>([]);
 
   const load = useCallback(async (bypassCache = false) => {
     setBusy(true);
@@ -33,11 +35,32 @@ export default function SanatoriumProcedureLoadPage() {
       if (toYmd) q.set("to", toYmd);
       q.set("locale", locale);
       if (bypassCache) q.set("bust", String(Date.now()));
-      const res = await fetch(`/api/sanatorium/procedure-load?${q.toString()}`);
+      const [res, holdRes] = await Promise.all([
+        fetch(`/api/sanatorium/procedure-load?${q.toString()}`),
+        fetch(`/api/group-holds?from=${encodeURIComponent(fromYmd)}&to=${encodeURIComponent(toYmd)}`),
+      ]);
       const body = await res.json().catch(() => ({}));
       const data = body?.data ?? body;
-      if (data?.rows && data?.days) setMatrix(data as ProcedureLoadMatrix);
-      else setMatrix(null);
+      const holdBody = await holdRes.json().catch(() => ({}));
+      const nextHolds = (holdBody.holds ?? []) as GroupHoldListRow[];
+      setHolds(nextHolds);
+      if (data?.rows && data?.days) {
+        const matrix = data as ProcedureLoadMatrix;
+        setMatrix({
+          ...matrix,
+          rows: matrix.rows.map((row) => ({
+            ...row,
+            cells: row.cells.map((cell) => ({
+              ...cell,
+              held: nextHolds.some((hold) => {
+                if (cell.ymd < hold.dateFrom || cell.ymd > hold.dateTo) return false;
+                if (hold.scope === "ALL_PROCEDURES") return true;
+                return false;
+              }),
+            })),
+          })),
+        });
+      } else setMatrix(null);
     } catch {
       setMatrix(null);
     } finally {
@@ -118,6 +141,7 @@ export default function SanatoriumProcedureLoadPage() {
           {t("procedureLoadReset")}
         </button>
       </EraListFilterBar>
+      <GroupHoldPanel holds={holds} onChanged={() => void load(true)} />
       <div className={`${CARD_CONTAINER_CLASS} space-y-4 p-4`}>
         <ProcedureLoadMatrixView
           matrix={filtered}

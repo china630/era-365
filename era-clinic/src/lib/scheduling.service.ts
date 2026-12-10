@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { bakuDateKey } from "@/lib/baku-day";
 
 import { getDefaultTenant } from "@/domain/settings/settings.service";
 import { requestOrganizationId } from "@/lib/request-organization";
@@ -38,6 +39,10 @@ export async function detectSchedulingConflict(input: {
   durationMinutes: number;
   excludeAppointmentId?: string;
   resourceId?: string | null;
+  procedureTypeId?: string | null;
+  /** Physical seats. Reception/online default to 1. */
+  capacity?: number;
+  groupCode?: string | null;
 }): Promise<string | null> {
   const start = new Date(input.scheduledAt);
   const end = new Date(start.getTime() + input.durationMinutes * 60_000);
@@ -61,6 +66,27 @@ export async function detectSchedulingConflict(input: {
     select: { scheduledAt: true, durationMinutes: true },
   });
   if (overlaps(samePractitioner)) return "Practitioner already booked at this time";
+
+  const { listGroupHoldViews } = await import("@/domain/planning/group-hold.service");
+  const { publicSlotBlocked } = await import("@/domain/planning/group-hold");
+  const holds = await listGroupHoldViews({
+    fromYmd: bakuDateKey(start),
+    toYmd: bakuDateKey(end),
+  });
+  if (
+    publicSlotBlocked({
+      holds,
+      slotStart: start,
+      slotEnd: end,
+      procedureTypeId: input.procedureTypeId,
+      resourceId: input.resourceId,
+      capacity: input.capacity ?? 1,
+      bookerGroupCode: input.groupCode,
+      now: new Date(),
+    })
+  ) {
+    return "Slot is held for a group";
+  }
 
   if (input.resourceId) {
     const sameResource = await prisma.appointment.findMany({

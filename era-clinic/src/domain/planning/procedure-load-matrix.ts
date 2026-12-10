@@ -17,6 +17,8 @@ export type ProcedureLoadCell = {
   pct: number | null;
   /** 0 = calm (blue) … 9 = hot (red). */
   level: number;
+  /** Hatched when a group hold covers this procedure-day. */
+  held?: boolean;
 };
 
 export type ProcedureLoadRow = {
