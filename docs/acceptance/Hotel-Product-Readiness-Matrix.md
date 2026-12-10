@@ -1,5 +1,7 @@
 # Hotel — Product Readiness Matrix (one screen)
 
+**Closeout (2026-12-10 Nest phase C batch 6 master data):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Master-data and hotel-profile HTTP moved to native Nest controllers. HOT-01 stays SHIPPED. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 Nest phase C batch 5 reports):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Report HTTP moved to native Nest controllers. HOT-RPT-01 and HOT-RPT-02 stay API. HOT-NA-03 stays SHIPPED. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 Nest phase C batch 4 housekeeping):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Housekeeping and duty HTTP moved to native Nest controllers. HOT-HK-01 through HOT-HK-06 and HOT-DUTY-01 stay API. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
