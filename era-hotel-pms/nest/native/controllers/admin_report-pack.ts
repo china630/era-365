@@ -1,13 +1,15 @@
-/** Lifted from era-hotel-pms/nest/generated/admin_report-pack.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, Get, HttpCode, Put, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { updateHotelProfilePolicyJson } from '@/lib/services/report-pack.service';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { REPORT_CATALOG, upgradeLegacyNightAuditPack } from '@/lib/reports/catalog';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const DEFAULT_NAFTA_SLUGS = [
   'daily-management',
@@ -46,14 +48,12 @@ const putSchema = z.object({
 
 
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class AdminReportPackController {
   @Get("api/admin/report-pack")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  get_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
 
   
     assertPermission(session, PERMISSIONS.USERS_MANAGE);
@@ -80,27 +80,21 @@ export class AdminReportPackController {
     const nextSlugs = uniquePreserveOrder(upgraded.slugs);
     const unknown = nextSlugs.find((s) => !allowed.has(s));
     if (unknown) {
-      return sendJson(httpRes, serialize({ enabled: true, slugs: [...DEFAULT_NAFTA_SLUGS], reportIds: [...DEFAULT_NAFTA_SLUGS] }));
+      return serialize({ enabled: true, slugs: [...DEFAULT_NAFTA_SLUGS], reportIds: [...DEFAULT_NAFTA_SLUGS] });
     }
 
     const enabled = rawEnabled && nextSlugs.length > 0;
     const slugs = enabled ? nextSlugs : [];
 
-    return sendJson(httpRes, serialize({ enabled, slugs, reportIds: slugs }));
+    return serialize({ enabled, slugs, reportIds: slugs });
   
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 
   @Put("api/admin/report-pack")
   @HttpCode(200)
-  async put_1(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  put_1(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
 
   
     assertPermission(session, PERMISSIONS.USERS_MANAGE);
@@ -131,11 +125,8 @@ export class AdminReportPackController {
 
     await updateHotelProfilePolicyJson(profile.id, JSON.stringify(nextPolicy));
 
-    return sendJson(httpRes, serialize({ enabled, slugs: nextSlugs, reportIds: nextSlugs }));
+    return serialize({ enabled, slugs: nextSlugs, reportIds: nextSlugs });
   
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 }

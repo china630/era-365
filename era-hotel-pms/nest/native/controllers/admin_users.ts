@@ -1,12 +1,14 @@
-/** Lifted from era-hotel-pms/nest/generated/admin_users.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, Get, HttpCode, HttpException, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { createUser, listUsers } from '@/lib/services/user.service';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const createSchema = z.object({
   login: z.string().min(2),
@@ -19,20 +21,17 @@ const createSchema = z.object({
 
 
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class AdminUsersController {
   @Get("api/admin/users")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  get_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
 
   
     assertPermission(session, PERMISSIONS.USERS_MANAGE);
     const users = await listUsers();
-    return sendJson(httpRes, 
-      serialize(
+    return serialize(
         users.map((u) => ({
           id: u.id,
           login: u.login,
@@ -47,41 +46,31 @@ export class AdminUsersController {
           roleName: u.role.name,
           lastLoginAt: u.lastLoginAt,
         })),
-      ),
-    );
+      );
   
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 
   @Post("api/admin/users")
-  @HttpCode(200)
-  async post_1(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  @HttpCode(201)
+  post_1(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
 
   try {
     assertPermission(session, PERMISSIONS.USERS_MANAGE);
     const body = createSchema.parse(httpReq.body);
     const user = await createUser(body);
-    return sendJson(httpRes, serialize(user), 201);
+    return serialize(user);
   } catch (err) {
     if (err instanceof Error && (err as Error & { code?: string }).code === 'QUOTA_EXCEEDED') {
-      return sendJson(httpRes, { error: err.message }, 403);
+      throw new HttpException({ error: err.message }, 403);
     }
     if (err instanceof Error && err.message.includes('Forbidden')) {
-      return sendJson(httpRes, { error: err.message }, 403);
+      throw new HttpException({ error: err.message }, 403);
     }
-    return sendRouteError(httpRes, err);
+    throw err;
   }
 
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 }

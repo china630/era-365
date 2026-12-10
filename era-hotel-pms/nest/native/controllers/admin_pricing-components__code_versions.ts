@@ -1,13 +1,16 @@
-/** Lifted from era-hotel-pms/nest/generated/admin_pricing-components__code_versions.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, Get, HttpCode, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
+import { nestHeader } from "../../bridge";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { assertMasterDataRead, assertMasterDataWrite } from '@/lib/auth/master-data-guard';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { addPricingComponentVersion, getPricingComponent } from '@/lib/services/pricing-components.service';
 import { recordHotelAudit } from '@/lib/satellite-audit';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const bodySchema = z.object({
   sellAmount: z.number().nonnegative().nullable().optional(),
@@ -18,33 +21,25 @@ const bodySchema = z.object({
 
 
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class AdminPricingComponentsCodeVersionsController {
   @Get("api/admin/pricing-components/:code/versions")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  get_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
 
   
     assertMasterDataRead(session, PERMISSIONS.PRICING_ADMIN);
     const { code } = httpReq.params;
-    return sendJson(httpRes, serialize(await getPricingComponent(code)));
+    return serialize(await getPricingComponent(code));
   
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 
   @Post("api/admin/pricing-components/:code/versions")
-  @HttpCode(200)
-  async post_1(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  @HttpCode(201)
+  post_1(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
 
   
     assertMasterDataWrite(session, PERMISSIONS.PRICING_ADMIN);
@@ -69,11 +64,8 @@ export class AdminPricingComponentsCodeVersionsController {
       'VERSION_CREATE',
       version as unknown as Record<string, unknown>,
     );
-    return sendJson(httpRes, serialize(version), 201);
+    return serialize(version);
   
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 }

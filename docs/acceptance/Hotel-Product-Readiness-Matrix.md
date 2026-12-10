@@ -1,5 +1,7 @@
 # Hotel — Product Readiness Matrix (one screen)
 
+**Closeout (2026-12-10 Nest phase C batch 3 admin):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Admin HTTP moved to native Nest controllers. Rollup stays 🟡 because Pilot lab and Pilot field are open. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 Nest phase C batch 2 guests):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Guest HTTP moved to native Nest controllers. Rollup stays 🟡 because Pilot lab and Pilot field are open. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 Nest phase C batch 1 reservations):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Reservation HTTP moved to native Nest controllers; the FO SHOW rollup is unchanged. Rollup stays 🟡 because Pilot lab and Pilot field are open. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
