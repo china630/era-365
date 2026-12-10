@@ -9,7 +9,6 @@ import { HotelStaffGuard } from "../guards/staff.guard";
 import { withHotelTenant } from "../tenant";
 
 const CP_URL = process.env.CONTROL_PLANE_URL?.replace(/\/$/, "");
-
 function loyaltyCpToken(): string {
   const own = process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ?? "";
   if ((process.env.NODE_ENV ?? "").toLowerCase() === "production") {
@@ -32,8 +31,8 @@ export class LoyaltyBalanceController {
       if (!customerRef) throw new Error("customerRef required");
 
       const orgId = requestOrganizationId();
-      const cpToken = loyaltyCpToken();
-      if (!CP_URL || !cpToken || !orgId || orgId === "demo-org") {
+      const CP_TOKEN = loyaltyCpToken();
+      if (!CP_URL || !CP_TOKEN || !orgId || orgId === "demo-org") {
         return { balance: 0, maxRedeemableAzn: 0, mode: "mock", pointsPerAzn: 100 };
       }
 
@@ -41,7 +40,7 @@ export class LoyaltyBalanceController {
         `${CP_URL}/api/platform/loyalty/v1/points/balance?customerRef=${encodeURIComponent(customerRef)}`,
         {
           headers: {
-            Authorization: `Bearer ${cpToken}`,
+            Authorization: `Bearer ${CP_TOKEN}`,
             "X-Organization-Id": orgId,
           },
         },
