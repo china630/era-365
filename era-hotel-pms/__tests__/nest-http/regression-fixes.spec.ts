@@ -133,20 +133,29 @@ describe("Nest cutover regressions", () => {
     expect(payload?.voen).toBe("1234567890");
   });
 
-  it("F7 treats a missing checkout body and {} the same", async () => {
+  it("F7 treats a missing checkout body, \"\", and {} the same", async () => {
     const controller = new ReservationsIdCheckOutController();
     const call = (body: unknown) =>
-      invokeMethod(controller.post_0.bind(controller), { body, params: { id: "res-1" } });
-    const empty = await call(undefined);
-    const blank = await call({});
-    expect(empty.status).toBe(200);
-    expect(blank.status).toBe(200);
-    const first = (checkoutReservation as jest.Mock).mock.calls[0][1];
-    const second = (checkoutReservation as jest.Mock).mock.calls[1][1];
-    expect(first.createdByUserId).toBe("user-1");
-    expect(second.createdByUserId).toBe("user-1");
-    expect(first.transferToCityLedger).toBeUndefined();
-    expect(second.transferToCityLedger).toBeUndefined();
+      controller.post_0(
+        {
+          body,
+          params: { id: "res-1" },
+          headers: {},
+          get() {
+            return undefined;
+          },
+        } as never,
+        session as never,
+      );
+    await call(undefined);
+    await call({});
+    await call("");
+    const calls = (checkoutReservation as jest.Mock).mock.calls;
+    expect(calls).toHaveLength(3);
+    for (const args of calls) {
+      expect(args[1].createdByUserId).toBe("user-1");
+      expect(args[1].transferToCityLedger).toBeUndefined();
+    }
   });
 
   it("F3 uses the clinic fetch body, not the inbound body", async () => {
@@ -159,12 +168,10 @@ describe("Nest cutover regressions", () => {
     const previous = global.fetch;
     global.fetch = fetchMock as unknown as typeof fetch;
     try {
-      const res = await invokeMethod(
-        new ReservationsIdClinicCheckoutController().get_0.bind(new ReservationsIdClinicCheckoutController()),
-        { params: { id: "res-1" }, body: { data: { paid: ["from-request"] } } },
-      );
-      expect(res.status).toBe(200);
-      const body = await res.json();
+      const body = (await new ReservationsIdClinicCheckoutController().get_0(
+        { params: { id: "res-1" }, body: { data: { paid: ["from-request"] } } } as never,
+        session as never,
+      )) as { paid?: string[]; medical?: boolean };
       expect(body.paid).toEqual(["proc-1"]);
       expect(body.medical).toBe(true);
     } finally {

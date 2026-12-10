@@ -1,5 +1,7 @@
 # Hotel — Implementation Matrix (AC / Scaffold BE)
 
+**Closeout (2026-12-10 Nest phase C batch 1 reservations):** No new Scaffold ✅. Reservation, check-in, check-out, pricing, and pax routes are native Nest controllers. URL, status, and JSON stay on the existing `src/lib` services. AC-HOT-FO stays ✅ and is not reopened. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 HOT-INFOTOUR-01):** No new Scaffold ✅. AC-HOT-INFOTOUR is 🟡 and stays **out of Scaffold BE rollup**. Unit negatives exist (`__tests__/infotour-promo.spec.ts`: complimentary vs guest folio, rooming list, second auto-release writes nothing) but there is no PRD AC sentence and no field UAT. Listing the six routes in `nest/route-manifest.json` is not a new AC. Does not reopen AC-HOT-FO ✅, AC-HOT-CASH ✅, or AC-HOT-PKG-CATALOG 🟡. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Canon:** [`ERA-Acceptance-Standard.md`](../products/ERA-Acceptance-Standard.md) §3.2  
