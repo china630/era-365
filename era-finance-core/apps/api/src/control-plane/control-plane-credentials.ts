@@ -18,7 +18,7 @@ export function resolveControlPlaneServiceToken(
   if (nodeEnv === "production") {
     const token = (
       config?.get<string>("CONTROL_PLANE_SERVICE_TOKEN") ??
-      process.env.CONTROL_PLANE_SERVICE_TOKEN ??
+      getSecret("CONTROL_PLANE_SERVICE_TOKEN") ??
       ""
     ).trim();
     if (!token) {
@@ -38,7 +38,7 @@ export function resolveControlPlaneServiceToken(
     );
   }
   return (
-    process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ||
+    getSecret("CONTROL_PLANE_SERVICE_TOKEN").trim() ||
     getSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN") ||
     process.env.ORCHESTRATOR_SERVICE_TOKEN?.trim() ||
     ""

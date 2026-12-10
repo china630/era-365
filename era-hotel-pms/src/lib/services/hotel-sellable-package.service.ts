@@ -1,6 +1,7 @@
 import type { HotelSellablePackageFamily, Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { requestOrganizationId } from '@/lib/request-organization';
+import { getSecret } from "@era/satellite-kit/secrets";
 
 export type SellablePackageRow = {
   id: string;
@@ -148,7 +149,7 @@ async function fetchClinicProgramTemplates(
 ): Promise<ClinicTemplate[] | null> {
   const base = (process.env.CLINIC_INTERNAL_URL ?? process.env.CLINIC_URL ?? process.env.ERA_CLINIC_URL ?? '')
     .replace(/\/$/, '');
-  const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? '';
+  const token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
   if (!base || !token) return null;
   const res = await fetch(
     `${base}/api/internal/v1/program-template-codes?organizationId=${encodeURIComponent(organizationId)}`,

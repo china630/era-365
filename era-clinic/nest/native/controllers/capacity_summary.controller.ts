@@ -7,6 +7,7 @@ import {
 import { runCronForEachTenant, runWithSatelliteTenant } from "@era/satellite-kit";
 import { fetchClinicPoolOrganizationIds } from "@/lib/cron-organization-ids";
 import { evaluateAndPublishCapacity, getCapacitySummary } from "@/lib/capacity.service";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 
 function unauthorized() {
@@ -15,7 +16,7 @@ function unauthorized() {
 
 function authorize(request: Request): boolean {
   const secret = nestHeader(request, "x-clinic-bridge-secret");
-  const expected = process.env.CLINIC_BRIDGE_SECRET;
+  const expected = getSecret("CLINIC_BRIDGE_SECRET");
   return Boolean(expected && secret === expected);
 }
 

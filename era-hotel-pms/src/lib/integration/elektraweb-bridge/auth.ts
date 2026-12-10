@@ -17,6 +17,7 @@ import {
 } from "@/lib/integration/elektraweb-bridge/grants";
 import { prisma } from "@/lib/prisma";
 import { effectiveRolePermissions } from "@/lib/auth/permissions";
+import { getSecret as readCatalogSecret } from "@era/satellite-kit/secrets";
 
 const PURPOSE = "elektraweb-bridge";
 
@@ -30,7 +31,7 @@ export type BridgeAuthContext = {
 };
 
 function getSecret() {
-  const secret = process.env.AUTH_JWT_SECRET;
+  const secret = readCatalogSecret("AUTH_JWT_SECRET");
   if (!secret || secret.length < 16) {
     throw new Error("AUTH_JWT_SECRET must be set (min 16 chars)");
   }

@@ -1,11 +1,12 @@
 import { prisma } from '@/lib/prisma';
 import { requestOrganizationId } from '@/lib/request-organization';
 import { toDecimal, decimalToNumber } from '@/lib/decimal';
+import { getSecret } from "@era/satellite-kit/secrets";
 
 const CP_URL = process.env.CONTROL_PLANE_URL?.replace(/\/$/, '');
 const CP_TOKEN =
-  process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ||
-  process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+  getSecret("CONTROL_PLANE_SERVICE_TOKEN").trim() ||
+  getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
 
 async function callPlatformAuth(
   path: string,

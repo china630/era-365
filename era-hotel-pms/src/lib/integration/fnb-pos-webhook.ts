@@ -3,6 +3,7 @@
  * No-op when FNB_POS_WEBHOOK_URL is unset.
  */
 
+import { getSecret } from "@era/satellite-kit/secrets";
 export type PmsReservationLifecycleEvent = {
   eventType: 'reservation_checked_out' | 'reservation_cancelled' | 'folio_closed';
   reservationId: string;
@@ -23,7 +24,7 @@ export async function notifyFnbPosReservationLifecycle(
   const base = fnbWebhookBaseUrl();
   if (!base) return;
 
-  const secret = process.env.POS_BRIDGE_SECRET;
+  const secret = getSecret("POS_BRIDGE_SECRET");
   const url = `${base}/api/webhooks/pms/reservation-lifecycle`;
 
   try {

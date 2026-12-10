@@ -8,6 +8,7 @@ import {
   type StayReconcileGuest,
 } from "@/lib/stay-reconcile-plan";
 import { getClinicHotelOrganizationId } from "@/domain/physio/clinic-cutover.service";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 export type ClinicSyncSnapshot = {
   inHouse: Array<
@@ -28,7 +29,7 @@ export async function fetchHotelClinicSyncSnapshot(
   openReservationIds: string[],
 ): Promise<ClinicSyncSnapshot | null> {
   const base = (process.env.HOTEL_PMS_URL ?? process.env.ERA_HOTEL_PMS_ORIGIN ?? "http://127.0.0.1:3201").replace(/\/$/, "");
-  const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? "";
+  const token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
   if (!token) return null;
   const res = await fetch(`${base}/api/internal/v1/reservations/clinic-sync`, {
     method: "POST",

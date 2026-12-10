@@ -2,6 +2,7 @@
  * Direct data-hub client for finance/bank-core only.
  * Industry satellites must use finance-handoffs.client.ts instead.
  */
+import { getSecret } from "../secrets/read";
 import type {
   HsMetaPoint,
   HsTariffPoint,
@@ -31,7 +32,7 @@ function hubBase(opts?: ReferenceCatalogClientOptions): string {
 function hubToken(opts?: ReferenceCatalogClientOptions): string {
   return (
     opts?.serviceToken ??
-    process.env.DATA_HUB_SERVICE_TOKEN ??
+    getSecret("DATA_HUB_SERVICE_TOKEN") ??
     ""
   ).trim();
 }

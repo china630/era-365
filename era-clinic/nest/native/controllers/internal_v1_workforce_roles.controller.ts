@@ -6,7 +6,7 @@ import {
 } from "../../bridge";
 import { enterRequestTenant } from "@/lib/request-organization";
 import { listWorkforceOrgRoles } from "@/domain/auth/clinic-rbac.service";
-import { satelliteBridgeHeaderOk, secretSource } from "@era/satellite-kit/secrets";
+import { satelliteBridgeHeaderOk, secretSource, getSecret } from "@era/satellite-kit/secrets";
 import { ensureManagedSecretsFresh } from "@era/satellite-kit/secrets/store";
 
 /** Control plane reads role codes. Permissions stay on this satellite. */
@@ -22,7 +22,7 @@ export class InternalV1WorkforceRolesController {
     return withClinicHttp(httpReq, async () => {
       await ensureManagedSecretsFresh();
       const header = nestHeader(httpReq, "x-satellite-bridge-secret")?.trim() ?? "";
-      const clinicAlias = process.env.CLINIC_BRIDGE_SECRET?.trim() ?? "";
+      const clinicAlias = getSecret("CLINIC_BRIDGE_SECRET").trim();
       if (secretSource("SATELLITE_BRIDGE_SECRET") === "missing" && !clinicAlias) {
         throw new HttpException({ error: "Unauthorized" }, 401);
       }

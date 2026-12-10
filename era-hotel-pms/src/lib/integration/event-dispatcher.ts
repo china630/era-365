@@ -39,6 +39,7 @@ import type {
   PaymentFiscalizedPayload,
   IntegrationEventType,
 } from './event-types';
+import { getSecret } from "@era/satellite-kit/secrets";
 
 const LOG_DIR = join(process.cwd(), 'logs');
 const LOG_FILE = join(LOG_DIR, 'failed-events.log');
@@ -350,7 +351,7 @@ function financeApiBase(): string {
 /** Ask Finance to post now. A refusal is a warning; the queued event remains the backup. */
 async function submitHotelDayDocument(event: object): Promise<string | undefined> {
   const base = financeApiBase();
-  const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? "";
+  const token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
   if (!token && (process.env.NODE_ENV ?? "").toLowerCase() === "production") {
     throw new Error("SATELLITE_EVENT_SERVICE_TOKEN is required in production");
   }

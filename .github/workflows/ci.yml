@@ -33,8 +33,10 @@ jobs:
         run: node scripts/check-no-known-secrets.mjs
       - name: Compose secrets have no public default
         run: node scripts/check-compose-secret-defaults.mjs
+      - name: Managed secret reads and prod compose master key
+        run: node scripts/check-managed-secret-reads.mjs
       - name: Secrets scanner unit tests
-        run: node --test --test-concurrency=2 scripts/__tests__/check-no-known-secrets.test.mjs scripts/__tests__/check-env-example-placeholders.test.mjs scripts/__tests__/check-client-bundle-secrets.test.mjs scripts/__tests__/check-compose-secret-defaults.spec.mjs
+        run: node --test --test-concurrency=2 scripts/__tests__/check-no-known-secrets.test.mjs scripts/__tests__/check-env-example-placeholders.test.mjs scripts/__tests__/check-client-bundle-secrets.test.mjs scripts/__tests__/check-compose-secret-defaults.spec.mjs scripts/__tests__/check-managed-secret-reads.spec.mjs
       - name: Env-example placeholders (explicit)
         run: node scripts/check-env-example-placeholders.mjs
 

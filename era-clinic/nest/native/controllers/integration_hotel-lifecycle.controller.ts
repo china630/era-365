@@ -8,6 +8,7 @@ import { isSatelliteHotelGuestCheckedIn, isSatelliteHotelGuestCheckedOut, isSate
 import { handleGuestCheckedIn, handleGuestCheckedOut, handleGuestDeparted, handleGuestMoved, handleRoomChanged, handleSanatoriumBookingCreated, handleStayProductChanged } from "@/lib/lifecycle-consumer";
 import { enterRequestTenant } from "@/lib/request-organization";
 import { claimHotelLifecycleEvent, releaseHotelLifecycleEventClaim } from "@/domain/sanatorium/stay-checkout-snapshot.service";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 @Controller()
 export class IntegrationHotelLifecycleController {
@@ -19,7 +20,7 @@ export class IntegrationHotelLifecycleController {
   ) {
     return withClinicHttp(httpReq, async () => {
       const secret = nestHeader(httpReq, "x-clinic-bridge-secret");
-  const expected = process.env.CLINIC_BRIDGE_SECRET;
+  const expected = getSecret("CLINIC_BRIDGE_SECRET");
   if (!expected || secret !== expected) {
     throw new HttpException({ error: "Unauthorized" }, 401);
   }

@@ -1,4 +1,5 @@
 import { todayBakuYmd } from '@era/satellite-kit/time';
+import { getSecret } from "@era/satellite-kit/secrets";
 
 export type ClinicCapacitySummary = {
   bookingAllowed: boolean;
@@ -25,7 +26,7 @@ export async function fetchClinicCapacitySummary(
     /\/$/,
     '',
   );
-  const secret = process.env.CLINIC_BRIDGE_SECRET;
+  const secret = getSecret("CLINIC_BRIDGE_SECRET");
   if (!base || !secret) return null;
   try {
     const qs = `date=${encodeURIComponent(todayBakuYmd(refDate))}`;

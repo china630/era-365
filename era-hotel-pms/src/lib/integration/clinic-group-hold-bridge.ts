@@ -1,4 +1,5 @@
 import { requestOrganizationId } from '@/lib/request-organization';
+import { getSecret } from "@era/satellite-kit/secrets";
 
 export type ClinicGroupGuest = {
   key: string;
@@ -36,7 +37,7 @@ export async function notifyClinicGroupPlacement(input: {
 }): Promise<ClinicGroupPlaceResult> {
   const base = clinicBaseUrl();
   if (!base) return { skipped: true };
-  const secret = process.env.CLINIC_BRIDGE_SECRET?.trim();
+  const secret = getSecret("CLINIC_BRIDGE_SECRET").trim();
   if (!secret) throw new Error("CLINIC_BRIDGE_SECRET is required");
   let organizationId = input.organizationId;
   if (!organizationId) {

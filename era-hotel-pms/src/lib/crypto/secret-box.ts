@@ -32,7 +32,7 @@ function keyMaterial(): string {
     }
     return dedicated;
   }
-  return dedicated || process.env.AUTH_JWT_SECRET?.trim() || DEV_FALLBACK;
+  return dedicated || getSecret("AUTH_JWT_SECRET").trim() || DEV_FALLBACK;
 }
 
 function keyBytes(): Buffer {

@@ -8,6 +8,7 @@ import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { getReservation } from '@/lib/services/reservation.service';
 import { requestOrganizationId } from '@/lib/request-organization';
+import { getSecret } from "@era/satellite-kit/secrets";
 
 /** Sanatorium checkout list. A non-medical rate returns medical:false and does not call the clinic. */
 
@@ -34,7 +35,7 @@ export class ReservationsIdClinicCheckoutController {
       process.env.ERA_CLINIC_URL ??
       ''
     ).replace(/\/$/, '');
-    const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? '';
+    const token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
     if (!base || !token) return { medical: true, unavailable: true, paid: [], packageSessions: [], blocksCheckout: false };
 
     const qs = new URLSearchParams({

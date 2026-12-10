@@ -5,8 +5,9 @@ import { computePrismaMigrationHash } from "@era/satellite-kit/placement";
 import { prisma } from "@/lib/prisma";
 import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
+import { getSecret } from "@era/satellite-kit/secrets";
 function assertServiceToken(headers: { get(name: string): string | null }): boolean {
-  const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+  const token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
   if (!token) return process.env.NODE_ENV !== "production";
   const auth = headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim();
   return auth === token;

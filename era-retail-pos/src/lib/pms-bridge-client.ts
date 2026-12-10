@@ -1,5 +1,6 @@
 /** HTTP client for era-hotel-pms POS bridge (room charge to guest folio). */
 
+import { getSecret } from "@era/satellite-kit/secrets";
 export type RoomChargePayload = {
   reservationId?: string;
   roomNumber?: string;
@@ -24,7 +25,7 @@ export type HotelPendingPayload = {
 };
 
 function bridgeHeaders(hotelOrganizationId?: string): Record<string, string> {
-  const secret = process.env.POS_BRIDGE_SECRET;
+  const secret = getSecret("POS_BRIDGE_SECRET");
   if (!secret) throw new Error("POS_BRIDGE_SECRET is not configured");
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -127,7 +128,7 @@ export async function postRoomCharge(
 export async function postHotelSettlementPending(
   payload: HotelPendingPayload,
 ): Promise<{ id: string }> {
-  const secret = process.env.POS_BRIDGE_SECRET;
+  const secret = getSecret("POS_BRIDGE_SECRET");
   if (!secret) throw new Error("POS_BRIDGE_SECRET is not configured");
   const { requestOrganizationId } = await import("@/lib/request-organization");
   const hotelOrg = await hotelOrganizationId();

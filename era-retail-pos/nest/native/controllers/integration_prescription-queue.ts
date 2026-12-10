@@ -6,6 +6,7 @@ import { enterRequestTenant, requestOrganizationId } from "@/lib/request-organiz
 import { createPrescriptionQueueRow } from "@/lib/prescription-queue.service";
 import { enterRetailStaff, retailNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithRetailTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
+import { getSecret } from "@era/satellite-kit/secrets";
 const lineSchema = z.object({
   sku: z.string().min(1),
   qty: z.number().positive(),
@@ -22,7 +23,7 @@ const createSchema = z.object({
 });
 
 function serviceToken(request: Request): boolean {
-  const own = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? "";
+  const own = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
   if (!own && (process.env.NODE_ENV ?? "").toLowerCase() === "production") {
     throw new Error("SATELLITE_EVENT_SERVICE_TOKEN is required in production");
   }
@@ -30,7 +31,7 @@ function serviceToken(request: Request): boolean {
     own ||
     ((process.env.NODE_ENV ?? "").toLowerCase() === "production"
       ? ""
-      : process.env.POS_BRIDGE_SECRET?.trim() || "");
+      : getSecret("POS_BRIDGE_SECRET").trim());
   if (!expected) return false;
   const auth = request.headers.get("authorization") ?? "";
   return auth === `Bearer ${expected}`;

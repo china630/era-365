@@ -7,10 +7,11 @@ import {
 import { enterRequestTenant } from "@/lib/request-organization";
 import { clearStayProceduresAtCheckout, listStayProceduresForCheckout } from "@/domain/sanatorium/stay-checkout-snapshot.service";
 import { z } from "zod";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 
 function assertServiceToken(req: Request): boolean {
-  const expected = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+  const expected = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
   if (!expected) return false;
   const auth = nestHeader(req, "authorization") ?? "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";

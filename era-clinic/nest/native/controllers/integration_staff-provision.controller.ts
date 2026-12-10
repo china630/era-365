@@ -6,7 +6,7 @@ import {
 } from "../../bridge";
 import { handleStaffProvisionEvent, SatelliteLoginTakenError, SatelliteTargetAmbiguousError } from "@/lib/staff-provision";
 import { enterRequestTenant } from "@/lib/request-organization";
-import { satelliteBridgeHeaderOk, secretSource } from "@era/satellite-kit/secrets";
+import { satelliteBridgeHeaderOk, secretSource, getSecret } from "@era/satellite-kit/secrets";
 import { ensureManagedSecretsFresh } from "@era/satellite-kit/secrets/store";
 
 /** Orchestrator fan-out: CP STAFF_PROVISIONED / STAFF_DEACTIVATED. */
@@ -22,7 +22,7 @@ export class IntegrationStaffProvisionController {
     return withClinicHttp(httpReq, async () => {
       await ensureManagedSecretsFresh();
       const header = nestHeader(httpReq, "x-satellite-bridge-secret")?.trim() ?? "";
-      const clinicAlias = process.env.CLINIC_BRIDGE_SECRET?.trim() ?? "";
+      const clinicAlias = getSecret("CLINIC_BRIDGE_SECRET").trim();
       if (secretSource("SATELLITE_BRIDGE_SECRET") === "missing" && !clinicAlias) {
         if (process.env.NODE_ENV === "production") {
           throw new HttpException({ error: "Unauthorized" }, 401);

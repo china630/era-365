@@ -74,7 +74,13 @@ async function fetchConfigKey(api: string, key: string): Promise<string> {
   } catch {
     internal = "";
   }
-  const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN || internal || "";
+  let event = "";
+  try {
+    event = getSecret("SATELLITE_EVENT_SERVICE_TOKEN");
+  } catch {
+    event = "";
+  }
+  const token = event || internal || "";
   try {
     const res = await fetch(
       `${api}/v1/internal/site-config/${encodeURIComponent(key)}`,

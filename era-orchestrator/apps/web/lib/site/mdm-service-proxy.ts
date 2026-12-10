@@ -30,8 +30,8 @@ export async function proxyMdmService(
     }
     serviceToken =
       serviceToken ||
-      process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ||
-      process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ||
+      getSecret("CONTROL_PLANE_SERVICE_TOKEN").trim() ||
+      getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim() ||
       "";
   }
   if (!serviceToken && process.env.NODE_ENV === "production") {

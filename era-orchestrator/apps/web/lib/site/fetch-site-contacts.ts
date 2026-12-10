@@ -48,7 +48,13 @@ export async function fetchSiteContacts(): Promise<SiteContacts> {
   } catch {
     internal = "";
   }
-  const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN || internal || "";
+  let event = "";
+  try {
+    event = getSecret("SATELLITE_EVENT_SERVICE_TOKEN");
+  } catch {
+    event = "";
+  }
+  const token = event || internal || "";
 
   const [phone, phoneE164, email, address, legalName, voen] = await Promise.all([
     readKey(api, "site.contact_phone", token),

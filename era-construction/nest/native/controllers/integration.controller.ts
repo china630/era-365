@@ -8,12 +8,13 @@ import {
 import { expressKitHeaders } from "@era/satellite-kit";
 import { enterRequestTenant } from "@/lib/request-organization";
 import type { ConstructionRequest } from "../session";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 @Controller("api/integration")
 export class IntegrationController {
   @Post("staff-provision")
   async provision(@Req() req: ConstructionRequest, @Body() body: unknown) {
-    const secret = process.env.SATELLITE_BRIDGE_SECRET?.trim() ?? "";
+    const secret = getSecret("SATELLITE_BRIDGE_SECRET").trim();
     const header = expressKitHeaders(req).get("x-satellite-bridge-secret")?.trim() ?? "";
       if (!secret) {
         if (process.env.NODE_ENV === "production") {

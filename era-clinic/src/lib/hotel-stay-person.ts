@@ -3,7 +3,7 @@ import { requestOrganizationId } from "@/lib/request-organization";
 import { getSecret } from "@era/satellite-kit/secrets";
 
 function serviceToken(): string | undefined {
-  const own = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? "";
+  const own = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
   if ((process.env.NODE_ENV ?? "").toLowerCase() === "production") {
     if (!own) throw new Error("SATELLITE_EVENT_SERVICE_TOKEN is required in production");
     return own;

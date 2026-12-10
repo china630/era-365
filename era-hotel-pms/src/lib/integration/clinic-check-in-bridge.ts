@@ -1,4 +1,5 @@
 import { requestOrganizationId } from '@/lib/request-organization';
+import { getSecret } from "@era/satellite-kit/secrets";
 
 type ClinicCheckInInput = {
   reservationId: string;
@@ -30,7 +31,7 @@ function clinicBaseUrl(): string | null {
 /** Direct HTTP fallback for hotel → clinic check-in (disabled by default). */
 export async function notifyClinicCheckIn(input: ClinicCheckInInput): Promise<void> {
   const base = clinicBaseUrl();
-  const secret = process.env.CLINIC_BRIDGE_SECRET?.trim();
+  const secret = getSecret("CLINIC_BRIDGE_SECRET").trim();
   if (!base || !secret) {
     console.warn('notifyClinicCheckIn skipped: CLINIC_URL or CLINIC_BRIDGE_SECRET not set');
     return;
