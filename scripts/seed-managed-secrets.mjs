@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Copy the nine live managed secrets into orchestrator Postgres.
+ * Copy the live managed secrets into orchestrator Postgres.
  *
  *   node scripts/seed-managed-secrets.mjs --dry-run
  *   node scripts/seed-managed-secrets.mjs --from-env

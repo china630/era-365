@@ -10,6 +10,7 @@ import {
   isProductionEnv,
   type BankAuthRequest,
 } from "../../auth/bank-auth.guard";
+import { cachedSecret } from "@era/satellite-kit/secrets";
 import { verifyCustomerJwt, type CustomerJwtPayload } from "./dbo-crypto.util";
 
 export type BankCustomerRequest = BankAuthRequest & {
@@ -22,7 +23,12 @@ export class BankCustomerAuthGuard implements CanActivate {
 
   canActivate(context: ExecutionContext): boolean {
     const req = context.switchToHttp().getRequest<BankCustomerRequest>();
-    const secret = this.config.get<string>("BANK_DBO_JWT_SECRET")?.trim();
+    let secret = "";
+    try {
+      secret = cachedSecret("BANK_DBO_JWT_SECRET", process.env, this.config);
+    } catch {
+      secret = "";
+    }
     if (!secret || secret.length < 16) {
       throw new UnauthorizedException("BANK_DBO_JWT_SECRET not configured");
     }

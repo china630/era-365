@@ -12,7 +12,7 @@ import { SuperAdminGuard } from "../common/guards/super-admin.guard";
 import { CurrentUser } from "../common/decorators/current-user.decorator";
 import type { EraJwtPayload } from "../auth/jwt-payload.type";
 import { PrismaService } from "../prisma/prisma.service";
-import { ROTATION_WINDOW_MS } from "@era/satellite-kit/secrets";
+import { ROTATION_WINDOW_MS, secretRotationMode } from "@era/satellite-kit/secrets";
 import {
   listManagedSecretStatus,
   rotateManagedSecret,
@@ -65,7 +65,9 @@ export class ManagedSecretsController {
       };
     } catch (err) {
       if (err instanceof SecretRotationLockedError) {
-        throw new ForbiddenException("rotation_via_keyring");
+        throw new ForbiddenException(
+          secretRotationMode(name) === "data-key" ? "rotation_requires_reencrypt" : "rotation_via_keyring",
+        );
       }
       const message = err instanceof Error ? err.message : "";
       if (message.startsWith("unknown managed secret") || message.startsWith("rotate did not publish")) {

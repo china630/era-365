@@ -2885,6 +2885,7 @@
     "colAction": "Əməliyyat",
     "rotate": "Yenisini yarat",
     "lockedHint": "Keyring rotasiyası ilə",
+    "lockedDataHint": "Əvvəlcə saxlanmış məlumatı yenidən şifrələyin",
     "never": "—",
     "loadFailed": "Sirlər yüklənmədi",
     "rotateFailed": "Yeni qiymət yaradılmadı",

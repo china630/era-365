@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "crypto";
+import { getSecret } from "../secrets/read";
 
 export type GuestIdentityTokenPayload = {
   globalPersonId: string;
@@ -24,11 +25,17 @@ function isProductionGuest(): boolean {
  * a production fallback.
  */
 export function resolveGuestQrSecret(explicit?: string): string | null {
-  const dedicated =
-    explicit?.trim() ||
-    process.env.ERA_GUEST_QR_SECRET?.trim() ||
-    process.env.ERA_GUEST_IDENTITY_SECRET?.trim() ||
-    "";
+  let dedicated = explicit?.trim() || "";
+  if (!dedicated) {
+    try {
+      dedicated = getSecret("ERA_GUEST_QR_SECRET");
+    } catch {
+      dedicated = "";
+    }
+  }
+  if (!isProductionGuest()) {
+    dedicated = dedicated || process.env.ERA_GUEST_IDENTITY_SECRET?.trim() || "";
+  }
   if (dedicated) return dedicated;
   if (isProductionGuest()) return null;
   return process.env.ERA_SSO_SHARED_SECRET?.trim() || null;

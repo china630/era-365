@@ -1,4 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
+import { cachedSecret } from "../secrets/read";
 
 export type SatelliteSessionPayload = {
   sub: string;
@@ -21,8 +22,13 @@ export type SatelliteSessionPayload = {
   outletId?: string;
 };
 
-function getSecret(): Uint8Array {
-  const secret = process.env.AUTH_JWT_SECRET;
+function sessionKey(): Uint8Array {
+  let secret = "";
+  try {
+    secret = cachedSecret("AUTH_JWT_SECRET");
+  } catch {
+    secret = "";
+  }
   if (!secret || secret.length < 16) {
     throw new Error("AUTH_JWT_SECRET must be set (min 16 chars)");
   }
@@ -58,13 +64,13 @@ export async function signSatelliteSession(
     .setSubject(payload.sub)
     .setIssuedAt()
     .setExpirationTime("8h")
-    .sign(getSecret());
+    .sign(sessionKey());
 }
 
 export async function verifySatelliteSession(
   token: string,
 ): Promise<SatelliteSessionPayload> {
-  const { payload } = await jwtVerify(token, getSecret());
+  const { payload } = await jwtVerify(token, sessionKey());
   const sub = payload.sub;
   if (!sub || typeof sub !== "string") throw new Error("Invalid token subject");
   const rolesRaw = payload.roles;

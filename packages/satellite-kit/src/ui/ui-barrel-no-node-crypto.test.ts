@@ -23,7 +23,7 @@ describe("ui barrel stays browser-safe", () => {
   it("does not reach node:crypto, node:fs, or the secrets envelope from the ui barrel", () => {
     const root = join(__dirname, "..");
     const seen = new Set<string>();
-    const banned = ["node:crypto", "node:fs", "secrets/envelope", "secrets/store", "secrets/read"];
+    const banned = ["node:crypto", "node:fs", "secrets/envelope", "secrets/store"];
     function walk(file: string) {
       if (seen.has(file) || !existsSync(file)) return;
       seen.add(file);

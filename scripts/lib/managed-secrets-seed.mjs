@@ -1,5 +1,5 @@
 /**
- * Idempotent copy of the nine managed secrets into era_managed_secrets.
+ * Idempotent copy of the managed secrets into era_managed_secrets.
  * Prints names and statuses only. Never prints values.
  */
 import { randomBytes } from "node:crypto";
@@ -14,6 +14,18 @@ export const MANAGED_SECRET_NAMES = [
   "PAYROLL_EXPORT_SIGN_SECRET",
   "BANK_DBO_OTP_PEPPER",
   "FINANCE_INTERNAL_SERVICE_TOKEN",
+  "ERA_JWT_SECRET",
+  "AUTH_JWT_SECRET",
+  "BANK_DBO_JWT_SECRET",
+  "CONTROL_PLANE_SERVICE_TOKEN",
+  "SATELLITE_EVENT_SERVICE_TOKEN",
+  "DATA_HUB_SERVICE_TOKEN",
+  "BANK_CORE_SERVICE_TOKEN",
+  "CLINIC_BRIDGE_SECRET",
+  "POS_BRIDGE_SECRET",
+  "FNB_POS_WEBHOOK_SECRET",
+  "ERA_GUEST_QR_SECRET",
+  "HOTEL_SECRET_BOX_KEY",
 ];
 
 /** These three are copied as-is. The seed never generates a replacement. */
@@ -33,6 +45,18 @@ export const CONTAINER_BY_SECRET = {
   PAYROLL_EXPORT_SIGN_SECRET: ["era-finance-core"],
   BANK_DBO_OTP_PEPPER: ["era-bank-core"],
   FINANCE_INTERNAL_SERVICE_TOKEN: ["era-wholesale"],
+  ERA_JWT_SECRET: ["era-orchestrator", "era-finance-core"],
+  AUTH_JWT_SECRET: ["era-hotel-pms", "era-clinic", "era-fnb-pos", "era-retail-pos", "era-bank"],
+  BANK_DBO_JWT_SECRET: ["era-bank-core", "era-bank-dbo"],
+  CONTROL_PLANE_SERVICE_TOKEN: ["era-orchestrator", "era-finance-core", "era-data-hub", "era-hotel-pms", "era-clinic"],
+  SATELLITE_EVENT_SERVICE_TOKEN: ["era-orchestrator", "era-finance-core", "era-hotel-pms", "era-clinic", "era-bank-core"],
+  DATA_HUB_SERVICE_TOKEN: ["era-data-hub", "era-orchestrator", "era-finance-core"],
+  BANK_CORE_SERVICE_TOKEN: ["era-bank-core", "era-bank", "era-bank-dbo"],
+  CLINIC_BRIDGE_SECRET: ["era-orchestrator", "era-clinic"],
+  POS_BRIDGE_SECRET: ["era-hotel-pms", "era-fnb-pos", "era-retail-pos"],
+  FNB_POS_WEBHOOK_SECRET: ["era-fnb-pos"],
+  ERA_GUEST_QR_SECRET: ["era-orchestrator"],
+  HOTEL_SECRET_BOX_KEY: ["era-hotel-pms"],
 };
 
 const CREATE_SQL = `

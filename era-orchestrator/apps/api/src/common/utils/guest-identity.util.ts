@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "crypto";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 export function defaultGuestIdentityExpiresAt(ttlSeconds = 86400 * 30): number {
   return Math.floor(Date.now() / 1000) + ttlSeconds;
@@ -11,10 +12,15 @@ function isProductionGuest(): boolean {
 }
 
 function guestIdentitySecret(): string | null {
-  const dedicated =
-    process.env.ERA_GUEST_QR_SECRET?.trim() ||
-    process.env.ERA_GUEST_IDENTITY_SECRET?.trim() ||
-    "";
+  let dedicated = "";
+  try {
+    dedicated = getSecret("ERA_GUEST_QR_SECRET");
+  } catch {
+    dedicated = "";
+  }
+  if (!isProductionGuest()) {
+    dedicated = dedicated || process.env.ERA_GUEST_IDENTITY_SECRET?.trim() || "";
+  }
   if (dedicated) return dedicated;
   if (isProductionGuest()) return null;
   return process.env.ERA_SSO_SHARED_SECRET?.trim() || null;

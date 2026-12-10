@@ -1,6 +1,10 @@
-# Cut over nine secrets into the encrypted store
+# Cut over managed secrets into the encrypted store
 
-The nine names are `ORCHESTRATOR_INTERNAL_SERVICE_TOKEN`, `MDM_INTERNAL_SERVICE_TOKEN`, `SATELLITE_BRIDGE_SECRET`, `PII_ENCRYPTION_KEY`, `PII_BLIND_INDEX_KEY`, `AUDIT_HASH_SECRET`, `PAYROLL_EXPORT_SIGN_SECRET`, `BANK_DBO_OTP_PEPPER`, and `FINANCE_INTERNAL_SERVICE_TOKEN`.
+Phase 1 names: `ORCHESTRATOR_INTERNAL_SERVICE_TOKEN`, `MDM_INTERNAL_SERVICE_TOKEN`, `SATELLITE_BRIDGE_SECRET`, `PII_ENCRYPTION_KEY`, `PII_BLIND_INDEX_KEY`, `AUDIT_HASH_SECRET`, `PAYROLL_EXPORT_SIGN_SECRET`, `BANK_DBO_OTP_PEPPER`, and `FINANCE_INTERNAL_SERVICE_TOKEN`.
+
+Phase 2 names: `ERA_JWT_SECRET`, `AUTH_JWT_SECRET`, `BANK_DBO_JWT_SECRET`, `CONTROL_PLANE_SERVICE_TOKEN`, `SATELLITE_EVENT_SERVICE_TOKEN`, `DATA_HUB_SERVICE_TOKEN`, `BANK_CORE_SERVICE_TOKEN`, `CLINIC_BRIDGE_SECRET`, `POS_BRIDGE_SECRET`, `FNB_POS_WEBHOOK_SECRET`, `ERA_GUEST_QR_SECRET`, and `HOTEL_SECRET_BOX_KEY`.
+
+`POSTGRES_PASSWORD`, `ERA_SSO_SHARED_SECRET`, and `ERA_SECRETS_MASTER_KEY` stay in env.
 
 `PII_ENCRYPTION_KEY`, `PII_BLIND_INDEX_KEY`, and `AUDIT_HASH_SECRET` are copied as they are. Do not generate new values for them here. Keyring rotation is a different runbook.
 
@@ -40,3 +44,18 @@ This image will not accept the nine names from env while `NODE_ENV=production`. 
 3. Leave the table in place. Deleting rows is not part of this runbook.
 
 Do not rotate PII or audit from the settings screen. That action is rejected on purpose.
+
+## Phase 2
+
+Seed the twelve new names with the same script before the restart that drops them from compose. Production reads them only from the table. Dev, test, and CI still use env.
+
+`HOTEL_SECRET_BOX_KEY` encrypts hotel channel-manager payloads (`v1.iv.ct.tag` in `secret-box`). Do not press rotate. A new key without a re-encrypt pass cannot open the old payloads. The plan, when an operator chooses to rotate later:
+
+1. Read the current key from the table (do not print it).
+2. Decrypt every stored secret-box payload with that key.
+3. Generate the next key out of band.
+4. Encrypt those payloads with the next key and write them back in one maintenance window.
+5. Insert the next key into `era_managed_secrets` only after the rewrite commits.
+6. Restart hotel-pms. The settings screen stays locked for this name (`rotation_requires_reencrypt`).
+
+JWT verify uses the in-memory snapshot. It does not query Postgres per request. Staff middleware runs on the Node.js runtime so it shares that snapshot with boot.

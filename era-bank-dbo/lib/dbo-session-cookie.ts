@@ -2,6 +2,7 @@
  * Channel session cookie — Web Crypto only (Edge middleware + Node route handlers).
  * Do not import Node `crypto` or `@prisma/client` here.
  */
+import { cachedSecret } from "@era/satellite-kit/secrets";
 
 export const DBO_SESSION_COOKIE = "era_bank_dbo_session";
 
@@ -22,7 +23,13 @@ export function isPlaceholderSecret(value: string | undefined | null): boolean {
 
 function jwtSecret(): string {
   // BANK_DBO_JWT_SECRET only. DBO_JWT_SECRET is not a fallback.
-  const secret = process.env.BANK_DBO_JWT_SECRET;
+  // cachedSecret reads the in-memory snapshot and does not query Postgres.
+  let secret = "";
+  try {
+    secret = cachedSecret("BANK_DBO_JWT_SECRET");
+  } catch {
+    secret = "";
+  }
   if (!secret || secret.length < 16) {
     throw new Error("BANK_DBO_JWT_SECRET must be at least 16 characters");
   }

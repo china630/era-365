@@ -18,7 +18,7 @@ type SecretRow = {
   name: string;
   source: "db" | "env" | "missing";
   rotatedAt: string | null;
-  rotation: "allowed" | "keyring";
+  rotation: "allowed" | "keyring" | "data-key";
 };
 
 export default function ManagedSecretsPage() {
@@ -94,8 +94,10 @@ export default function ManagedSecretsPage() {
                   {row.rotatedAt ? bakuDateTimeDisplay(row.rotatedAt) : t("never")}
                 </td>
                 <td className="py-2">
-                  {row.rotation === "keyring" ? (
-                    <span className="text-xs">{t("lockedHint")}</span>
+                  {row.rotation === "keyring" || row.rotation === "data-key" ? (
+                    <span className="text-xs">
+                      {row.rotation === "data-key" ? t("lockedDataHint") : t("lockedHint")}
+                    </span>
                   ) : (
                     <button
                       type="button"

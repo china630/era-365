@@ -2887,6 +2887,7 @@
     "colAction": "Action",
     "rotate": "Generate new",
     "lockedHint": "Via keyring rotation",
+    "lockedDataHint": "Re-encrypt stored payloads first",
     "never": "—",
     "loadFailed": "Could not load secrets",
     "rotateFailed": "Could not generate a new value",
