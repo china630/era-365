@@ -1,13 +1,14 @@
-/** Lifted from era-hotel-pms/nest/generated/channel_binding.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpException, HttpCode, Get, Put, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { requireHotelModule } from '@/lib/hotel-module-gate';
 import { getChannelManagerBinding, isBindingPoolUnavailable, upsertChannelManagerBinding } from '@/lib/channel/channel-manager-binding.service';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
 const upsertSchema = z.object({
   provider: z.enum(['off', 'stub', 'webhook', 'channex']).optional(),
   channexPropertyId: z.string().nullable().optional(),
@@ -18,23 +19,20 @@ const upsertSchema = z.object({
   rotateIbeKey: z.boolean().optional(),
 });
 
-
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class ChannelBindingController {
   @Get("api/channel/binding")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  get_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertPermission(session, PERMISSIONS.CHANNEL_MANAGE);
     await requireHotelModule('hotel_distribution', session.organizationId);
     const binding = await getChannelManagerBinding();
-    return sendJson(httpRes, 
-      binding ?? {
+    return binding ?? {
         organizationId: null,
         provider: 'off',
         channexPropertyId: null,
@@ -43,39 +41,28 @@ export class ChannelBindingController {
         ibePublishableKey: null,
         ibeAllowedOrigins: [],
         hasWebhookSecret: false,
-      },
-    );
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+      };
+    });
+  }
 
   @Put("api/channel/binding")
   @HttpCode(200)
-  async put_1(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  put_1(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   try {
     assertPermission(session, PERMISSIONS.CHANNEL_MANAGE);
     await requireHotelModule('hotel_distribution', session.organizationId);
-    const body = upsertSchema.parse(httpReq.body);
+    const body = upsertSchema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
     const binding = await upsertChannelManagerBinding(body);
-    return sendJson(httpRes, binding);
+    return binding;
   } catch (err) {
     if (isBindingPoolUnavailable(err)) {
-      return sendJson(httpRes, { error: 'Organization registry unavailable' }, 503);
+      throw new HttpException({ error: 'Organization registry unavailable' }, 503);
     }
-    return sendRouteError(httpRes, err);
+    throw err;
   }
-
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    });
+  }
 }
