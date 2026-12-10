@@ -9,7 +9,7 @@ import {
   type ProcedureDayWindow,
 } from "@/domain/planning/procedure-day-window";
 import { allocationCabinPhase } from "@/domain/procedure/resource-occupancy";
-import { addBakuDays, bakuDateKey, bakuDayBounds, parseBakuDateTime } from "@/lib/baku-day";
+import { addBakuDays, bakuDateKey, bakuDayBounds, parseBakuDateTime, todayBakuYmd } from "@/lib/baku-day";
 import { listGroupHoldViews, slotHeldForOverlay } from "@/domain/planning/group-hold.service";
 
 function addMinutes(d: Date, mins: number): Date {
@@ -33,6 +33,12 @@ export async function getResourceCalendar(date: Date, opts?: { procedureCode?: s
   const settings = await getSchedulingSettings();
   const schedulingSlotMinutes = settings.schedulingSlotMinutes;
   const dayYmd = bakuDateKey(date);
+  // Past days keep NO_SHOW and CLOSED_UNPAID as occupied history.
+  // Today and later do not let those statuses block a new placement.
+  const pastDay = dayYmd < todayBakuYmd();
+  const allocationHidden = pastDay
+    ? (["CANCELLED", "PROPOSED", "UNPAID_MISSED"] as const)
+    : (["CANCELLED", "NO_SHOW", "CLOSED_UNPAID", "PROPOSED", "UNPAID_MISSED"] as const);
   if (await clinicDayIsClosed(dayYmd)) {
     return [];
   }
@@ -92,7 +98,7 @@ export async function getResourceCalendar(date: Date, opts?: { procedureCode?: s
         role: { in: ["LOCATION", "EQUIPMENT"] },
         startsAt: { lt: dayEnd },
         endsAt: { gt: new Date(dayStart.getTime() - 240 * 60_000) },
-        procedureOrder: { status: { notIn: ["CANCELLED", "NO_SHOW", "PROPOSED", "UNPAID_MISSED"] } },
+        procedureOrder: { status: { notIn: [...allocationHidden] } },
       },
       include: {
         procedureOrder: {
@@ -214,7 +220,8 @@ export async function getResourceCalendar(date: Date, opts?: { procedureCode?: s
         const slotEnd = addMinutes(slotStart, schedulingSlotMinutes);
         const proof = resourceBookings.find((b) => {
           const status = b.procedureOrder?.status;
-          const keep = status === "NO_SHOW" || !b.procedureOrderId;
+          const keep =
+            status === "NO_SHOW" || status === "CLOSED_UNPAID" || !b.procedureOrderId;
           return keep && b.startsAt < slotEnd && b.endsAt > slotStart;
         });
         let heldPhase: "procedure" | "cabin_rest" | null = null;

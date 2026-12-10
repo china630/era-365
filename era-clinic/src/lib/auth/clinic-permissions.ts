@@ -64,6 +64,8 @@ export const CLINIC_PERMISSION = {
   API_PROCEDURES_CHECK_IN: "api:procedures.check_in",
   API_PROCEDURES_COMPLETE: "api:procedures.complete",
   API_PROCEDURES_NO_SHOW: "api:procedures.no_show",
+  /** Move CLOSED_UNPAID back to awaiting payment or paid. */
+  API_REOPEN_CLOSED_UNPAID: "api:procedures.reopen_closed_unpaid",
   API_PROCEDURES_RECEPTION: "api:procedures.reception",
   API_PROCEDURES_DOCTOR_RECEPTION: "api:procedures.doctor_reception",
   API_PROCEDURES_ISSUE_TICKET_READ: "api:procedures.issue_ticket.read",
@@ -216,6 +218,7 @@ const RAW_ROLE_PERMISSIONS: Record<ClinicRoleCode, ClinicPermission[]> =
     [CLINIC_ROLE.RECEPTION]: [
       ...RECEPTION_SCREENS,
       CLINIC_PERMISSION.API_CASHIER,
+      CLINIC_PERMISSION.API_REOPEN_CLOSED_UNPAID,
       CLINIC_PERMISSION.API_SANATORIUM_EPISODES_READ,
       CLINIC_PERMISSION.API_SANATORIUM_EPISODES_WRITE,
       CLINIC_PERMISSION.API_SANATORIUM_RESOURCES,
@@ -423,7 +426,7 @@ export function isClinicPermission(value: string): value is ClinicPermission {
 const LEGACY_SCREEN_ADMIN_MASTER_DATA = "screen:admin.master_data";
 
 /** Bump when expandClinicCatalog gains new implications (roles re-expand on boot). */
-export const CLINIC_PERMISSION_CATALOG_VERSION = 6;
+export const CLINIC_PERMISSION_CATALOG_VERSION = 7;
 
 /** GET/HEAD uses the read key. The original key stays on writes. */
 export const READ_OF_WRITE: Readonly<Partial<Record<ClinicPermission, ClinicPermission>>> = {
@@ -477,6 +480,7 @@ export function expandClinicCatalog(keys: readonly string[]): ClinicPermission[]
   if (out.has(CLINIC_PERMISSION.API_CASHIER)) {
     out.add(CLINIC_PERMISSION.API_FISCAL);
     out.add(CLINIC_PERMISSION.API_BILLING_READ);
+    out.add(CLINIC_PERMISSION.API_REOPEN_CLOSED_UNPAID);
   }
   // Sanatorium nav (incl. walk-in parties) needs episodes.read for list GET.
   if (out.has(CLINIC_PERMISSION.SCREEN_SANATORIUM)) {
@@ -579,6 +583,7 @@ export const ENTITY_ACCESS_MATRIX: {
         CLINIC_PERMISSION.API_PROCEDURES_COMPLETE,
         CLINIC_PERMISSION.API_PROCEDURES_NO_SHOW,
         CLINIC_PERMISSION.API_PROCEDURES_RECEPTION,
+        CLINIC_PERMISSION.API_REOPEN_CLOSED_UNPAID,
         CLINIC_PERMISSION.API_PROCEDURES_DOCTOR_RECEPTION,
         CLINIC_PERMISSION.API_PROCEDURES_CONFIRM,
         CLINIC_PERMISSION.API_PROCEDURES_ISSUE_TICKET_WRITE,

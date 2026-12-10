@@ -8,6 +8,7 @@ export const HOME_PROCEDURE_STATUS_ROWS = [
   "NO_SHOW",
   "PROPOSED",
   "UNPAID_MISSED",
+  "CLOSED_UNPAID",
 ] as const;
 
 /** Lab / diagnostic order statuses for Owner KPI status×package tables. */
@@ -19,6 +20,7 @@ export const HOME_LAB_STATUS_ROWS = [
   "PUBLISHED",
   "COMPLETED",
   "CANCELLED",
+  "CLOSED_UNPAID",
 ] as const;
 
 export type HomeProcedureStatusRow = (typeof HOME_PROCEDURE_STATUS_ROWS)[number];

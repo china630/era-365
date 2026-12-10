@@ -193,13 +193,17 @@ function planEventStatusLabel(
       return t("statusProposed");
     case "PENDING_PAY":
       return t("statusPendingPay");
+    case "CLOSED_UNPAID":
+      return t("statusClosedUnpaid");
     default:
       return status;
   }
 }
 
 function planEventStatusClass(status: string): string {
-  if (status === "CANCELLED" || status === "NO_SHOW") return "text-[#E67E22]";
+  if (status === "CANCELLED" || status === "NO_SHOW" || status === "CLOSED_UNPAID") {
+    return "text-slate-500";
+  }
   if (status === "COMPLETED" || status === "CHECKED_IN") return "text-[#27AE60]";
   return TEXT_MUTED_CLASS;
 }

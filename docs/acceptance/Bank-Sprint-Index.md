@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current **line** rollup: Gate ✅ · BE ✅ · UI ✅ · Demo ✅ · Pilot lab [x] · Pilot field [ ] · edition `mvp` · Sell: Full commercial CBS (FC/XO lab done; YC-E adapters; field ⏸) · ≠ ga / ≠ pilot_ready  
+**OTP pepper seed (2026-12-10):** empty `BANK_DBO_OTP_PEPPER` is generated at seed. BANK-DBO-OTP-01 stays STUB. No new Scaffold ✅. Gate / Pilot field / Sell / `bank.yaml` unchanged.  
 **Encrypted store (2026-12-10):** production reads the bank managed names only from `era_managed_secrets`. No new Scaffold ✅. BANK-DBO-OTP-01 stays STUB. Gate / Pilot field / Sell / `bank.yaml` unchanged.  
 **Orchestrator token (2026-12-10):** production MDM calls require `ORCHESTRATOR_INTERNAL_SERVICE_TOKEN`. No new Scaffold ✅. Gate / Pilot field / Sell / `bank.yaml` unchanged.  
 **MFI meeting date (2026-11-26):** `/mfi` default is `todayBakuYmd`. SCREEN, not SHOW. AC-BNK-OPS stays Scaffold ✅. Gate / Pilot field / Sell / `bank.yaml` unchanged.  

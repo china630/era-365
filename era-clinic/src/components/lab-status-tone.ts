@@ -4,6 +4,7 @@ export function labStatusTone(status: string): { dot: string; text: string } {
   if (status === "COLLECTED" || status === "IN_PROGRESS" || status === "RESULT_READY") {
     return { dot: "bg-[#F1C40F]", text: "text-[#B7950B]" };
   }
+  if (status === "CLOSED_UNPAID") return { dot: "bg-slate-400", text: "text-slate-500" };
   if (status === "PUBLISHED" || status === "COMPLETED") {
     return { dot: "bg-[#27AE60]", text: "text-[#27AE60]" };
   }

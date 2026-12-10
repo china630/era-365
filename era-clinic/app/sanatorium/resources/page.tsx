@@ -291,6 +291,37 @@ export default function SanatoriumResourcesPage() {
     }
   }
 
+  async function reopenClosedUnpaid(target: "AWAITING" | "PAID") {
+    if (!detailSlot?.procedureOrderId || checkInBusy) return;
+    const confirmed =
+      typeof window !== "undefined"
+        ? window.confirm(target === "PAID" ? t("reopenPaidConfirm") : t("reopenAwaitingConfirm"))
+        : true;
+    if (!confirmed) return;
+    setCheckInBusy(true);
+    try {
+      const res = await fetch("/api/cashier/closed-unpaid/reopen", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: "procedure",
+          id: detailSlot.procedureOrderId,
+          target,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showApiError(data, t("reopenFailed"));
+        return;
+      }
+      showSuccess(t("reopenOk"));
+      setDetailSlot(null);
+      await load();
+    } finally {
+      setCheckInBusy(false);
+    }
+  }
+
   async function adminNoShowFromMatrix() {
     if (!detailSlot?.procedureOrderId || checkInBusy) return;
     if (auth?.isPlatformSuperAdmin !== true) return;
@@ -491,6 +522,8 @@ export default function SanatoriumResourcesPage() {
         legendLunch: t("legendLunch"),
         legendOutside: t("legendOutside"),
         legendOpenQueue: t("legendOpenQueue"),
+        legendNoShow: t("legendNoShow"),
+        legendClosedUnpaid: t("legendClosedUnpaid"),
         openQueueBefore: (lane) =>
           t("openQueueHalf", {
             half: t("openQueueBefore"),
@@ -665,6 +698,12 @@ export default function SanatoriumResourcesPage() {
                 const status = orderCard?.status ?? detailSlot.status;
                 const canMoveOrCancel =
                   status === "SCHEDULED" || status === "PENDING_PAY";
+                const canReopenClosed =
+                  status === "CLOSED_UNPAID" &&
+                  (auth?.isPlatformSuperAdmin === true ||
+                    (auth?.permissions ?? []).includes(
+                      CLINIC_PERMISSION.API_REOPEN_CLOSED_UNPAID,
+                    ));
                 const hasNurseCheckIn =
                   auth?.isPlatformSuperAdmin === true ||
                   (auth?.permissions ?? []).includes(
@@ -690,6 +729,26 @@ export default function SanatoriumResourcesPage() {
                 return (
                   <>
                     <div className="flex flex-wrap items-center justify-end gap-2">
+                      {canReopenClosed ? (
+                        <>
+                          <button
+                            type="button"
+                            className={SECONDARY_BUTTON_CLASS}
+                            disabled={checkInBusy}
+                            onClick={() => void reopenClosedUnpaid("AWAITING")}
+                          >
+                            {t("reopenAwaiting")}
+                          </button>
+                          <button
+                            type="button"
+                            className={PRIMARY_BUTTON_CLASS}
+                            disabled={checkInBusy}
+                            onClick={() => void reopenClosedUnpaid("PAID")}
+                          >
+                            {t("reopenPaid")}
+                          </button>
+                        </>
+                      ) : null}
                       {canMoveOrCancel ? (
                         <>
                           <button
@@ -877,6 +936,7 @@ function procedureStatusLabel(
     (key: "orderStatus.NO_SHOW"): string;
     (key: "orderStatus.PROPOSED"): string;
     (key: "orderStatus.PENDING_PAY"): string;
+    (key: "orderStatus.CLOSED_UNPAID"): string;
   },
   status: string | null | undefined,
 ): string {
@@ -895,6 +955,8 @@ function procedureStatusLabel(
       return t("orderStatus.PROPOSED");
     case "PENDING_PAY":
       return t("orderStatus.PENDING_PAY");
+    case "CLOSED_UNPAID":
+      return t("orderStatus.CLOSED_UNPAID");
     default:
       return status?.trim() || "—";
   }

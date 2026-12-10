@@ -27,6 +27,7 @@ import {
   PageHeader,
   TABLE_ROW_ICON_BTN_CLASS,
   showApiError,
+  showSuccess,
   TEXT_MUTED_CLASS,
   usePaginatedList,
 } from "@era/satellite-kit/ui";
@@ -170,6 +171,7 @@ const LAB_ORDER_STATUSES = [
   "PUBLISHED",
   "COMPLETED",
   "CANCELLED",
+  "CLOSED_UNPAID",
 ] as const;
 
 function modalityTitle(
@@ -212,6 +214,9 @@ export default function LabOrdersPage() {
     auth?.permissions.includes(CLINIC_PERMISSION.LIS_UNMATCHED_OVERVIEW) ?? false;
   const canPublish =
     auth?.permissions.includes(CLINIC_PERMISSION.API_LAB_ORDERS_PUBLISH) ?? false;
+  const canReopenClosed =
+    auth?.isPlatformSuperAdmin === true ||
+    (auth?.permissions.includes(CLINIC_PERMISSION.API_REOPEN_CLOSED_UNPAID) ?? false);
   const [unmatchedOpen, setUnmatchedOpen] = useState<number | null>(null);
   const t = useTranslations("labOrders");
   const tc = useTranslations("common");
@@ -430,6 +435,24 @@ export default function LabOrdersPage() {
 
   function resetFilters() {
     setFilters({ ...emptyFilters, lane: filters.lane });
+  }
+
+  async function reopenClosedUnpaid(id: string, target: "AWAITING" | "PAID") {
+    if (!window.confirm(target === "PAID" ? t("reopenPaidConfirm") : t("reopenAwaitingConfirm"))) {
+      return;
+    }
+    const res = await fetch("/api/cashier/closed-unpaid/reopen", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind: "lab", id, target }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showApiError(data, t("reopenFailed"));
+      return;
+    }
+    setStatusById((prev) => ({ ...prev, [id]: "ORDERED" }));
+    showSuccess(t("reopenOk"));
   }
 
   async function cancelOrder(id: string) {
@@ -820,6 +843,24 @@ export default function LabOrdersPage() {
                                     >
                                       <Eye className="h-4 w-4 text-[#2980B9]" aria-hidden />
                                     </button>
+                                    {status === "CLOSED_UNPAID" && canReopenClosed ? (
+                                      <>
+                                        <button
+                                          type="button"
+                                          className="px-2 text-[11px] font-semibold text-[#2980B9]"
+                                          onClick={() => void reopenClosedUnpaid(order.id, "AWAITING")}
+                                        >
+                                          {t("reopenAwaiting")}
+                                        </button>
+                                        <button
+                                          type="button"
+                                          className="px-2 text-[11px] font-semibold text-[#27AE60]"
+                                          onClick={() => void reopenClosedUnpaid(order.id, "PAID")}
+                                        >
+                                          {t("reopenPaid")}
+                                        </button>
+                                      </>
+                                    ) : null}
                                     {status === "ORDERED" ? (
                                       <button
                                         type="button"

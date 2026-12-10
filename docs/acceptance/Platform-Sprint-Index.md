@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code residual ≠ field hop / Scaffold ✅) · UI 🟡 · Sell: do not claim GA or SHARED pool  
+2026-12-10: OTP pepper seed generates `BANK_DBO_OTP_PEPPER` when the container value is empty. AC-CP-SECRETS stays 🟡 out of BE rollup. PII and audit keys are never generated. Gate/sell/`platform.yaml` unchanged.  
 2026-12-10: nine managed secrets. Production reads them only from `era_managed_secrets`. AC-CP-SECRETS stays 🟡 out of BE rollup (not Scaffold ✅). SuperAdmin `/settings/secrets` is SCREEN, not SHOW. The pg reader stays off the client barrel and does not change gate or sell. Rollup stays Gate ✅ · BE 🟡 · UI 🟡 · Demo 🟡 · Pilot [ ]. `platform.yaml` untouched.  
 2026-12-10: production reads only its own service token and guest QR secret. AC-CP-CFG stays Scaffold ✅. Rollup, Gate, Pilot, and `platform.yaml` unchanged.  
 2026-12-06: `PAYMENT_WEBHOOK_SECRET` is passed to orchestrator and finance-core. AC-CP-BILL stays Scaffold ✅. Rollup, Gate, Pilot, and `platform.yaml` unchanged.  

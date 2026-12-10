@@ -176,6 +176,8 @@ enum LabOrderStatus {
   PUBLISHED
   COMPLETED
   CANCELLED
+  /// Past paid-extra lab/diagnostic closed with no payment. Not a cancellation.
+  CLOSED_UNPAID
 }
 
 enum PatientOrigin {
@@ -289,7 +291,10 @@ enum ProcedureOrderStatus {
   COMPLETED
   NO_SHOW
   /// Seated extra still unpaid at day end or checkout. No folio charge, no bonus, no package quota.
+  /// Frees the cabin. Past history that must stay on the matrix uses CLOSED_UNPAID instead.
   UNPAID_MISSED
+  /// Past paid-extra closed with no payment. Resource booking stays for history.
+  CLOSED_UNPAID
   CANCELLED
 }
 

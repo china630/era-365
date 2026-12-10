@@ -240,7 +240,7 @@ export async function listExtrasAwaitingTicket(
       where: {
         amountNet: { gt: 0 },
         inPackage: false,
-        status: { not: "CANCELLED" },
+        status: { notIn: ["CANCELLED", "CLOSED_UNPAID"] },
         NOT: { episode: { status: "CLOSED" } },
         ...labRoomFilter,
         ...(history

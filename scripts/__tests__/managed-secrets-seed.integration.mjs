@@ -50,8 +50,13 @@ test("dedicated hotel box wins over the auth fallback", () => {
   assert.equal(resolved.value, dedicated);
 });
 
-test("payroll, finance token, and guest qr generate when no container value exists", () => {
-  for (const name of ["PAYROLL_EXPORT_SIGN_SECRET", "FINANCE_INTERNAL_SERVICE_TOKEN", "ERA_GUEST_QR_SECRET"]) {
+test("payroll, finance token, guest qr, and OTP pepper generate when no container value exists", () => {
+  for (const name of [
+    "PAYROLL_EXPORT_SIGN_SECRET",
+    "FINANCE_INTERNAL_SERVICE_TOKEN",
+    "ERA_GUEST_QR_SECRET",
+    "BANK_DBO_OTP_PEPPER",
+  ]) {
     const resolved = resolveSecretSource(name, {
       containerValues: ["", ""],
       derivedValue: "",
@@ -78,15 +83,30 @@ test("guest qr uses the identity alias before generating", () => {
   assert.equal(resolved.value, alias);
 });
 
-test("strict keys are never generated", () => {
-  const resolved = resolveSecretSource("AUDIT_HASH_SECRET", {
-    containerValues: [""],
+test("a container OTP pepper wins and is not replaced", () => {
+  const pepper = generateManagedSecret();
+  const resolved = resolveSecretSource("BANK_DBO_OTP_PEPPER", {
+    containerValues: [pepper],
     generate: () => {
       throw new Error("must not generate");
     },
   });
-  assert.equal(resolved.source, "missing");
-  assert.equal(resolved.value, "");
+  assert.equal(resolved.source, "container");
+  assert.equal(resolved.value, pepper);
+});
+
+test("strict keys are never generated", () => {
+  for (const name of ["PII_ENCRYPTION_KEY", "PII_BLIND_INDEX_KEY", "AUDIT_HASH_SECRET"]) {
+    const resolved = resolveSecretSource(name, {
+      containerValues: [""],
+      generate: () => {
+        throw new Error("must not generate");
+      },
+    });
+    assert.equal(resolved.source, "missing", name);
+    assert.equal(resolved.value, "", name);
+    assert.equal(SECRET_SOURCE_POLICY[name], "container", name);
+  }
 });
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
