@@ -46,7 +46,7 @@ export class InternalSiteConfigController {
     if (!ALLOWED.has(decoded)) {
       throw new NotFoundException();
     }
-    const own = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? "";
+    const own = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
     if (process.env.NODE_ENV === "production" && !own) {
       throw new UnauthorizedException("SATELLITE_EVENT_SERVICE_TOKEN is required in production");
     }

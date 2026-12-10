@@ -6,6 +6,7 @@ import {
 import { z } from "zod";
 import { importClinicOrgSlice } from "@/lib/placement-slice.service";
 import { ORG_FULL_SLICE_FORMAT_VERSION } from "@era/satellite-kit";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 
 const bodySchema = z.object({
@@ -46,7 +47,7 @@ function unauthorized() {
 }
 
 function assertServiceToken(request: Request): boolean {
-  const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+  const token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
   if (!token) return process.env.NODE_ENV !== "production";
   const auth = request.get("authorization")
     ?.replace(/^Bearer\s+/i, "")

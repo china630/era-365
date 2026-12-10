@@ -5,6 +5,7 @@ import { enterRequestTenant } from "@/lib/request-organization";
 import { listOpenShiftsForHub } from "@/lib/shift.service";
 import { enterRetailStaff, retailNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithRetailTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
+import { getSecret } from "@era/satellite-kit/secrets";
 function organizationIdFrom(request: Request): string {
   return (
     request.headers.get("x-era-organization-id")?.trim() ||
@@ -34,7 +35,7 @@ export class InternalV1ShiftsOpenController {
       const web = await (async () => {
         return runWithStaffTenantIfPresent(httpReq, async () => {
 
-  const secret = process.env.POS_BRIDGE_SECRET?.trim();
+  const secret = getSecret("POS_BRIDGE_SECRET").trim();
   const header = nestHeader(httpReq, "x-pos-bridge-secret")?.trim() ?? "";
   if (!secret || header !== secret) {
     return sendJson(httpRes, { error: "Unauthorized" }, 401);

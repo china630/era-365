@@ -3,9 +3,10 @@ import { expressKitHeaders } from "@era/satellite-kit";
 import { enterRequestTenant } from "@/lib/request-organization";
 import { listWorkforceRoleCodes } from "@/lib/workforce-roles.service";
 import type { ConstructionRequest } from "../session";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 function bridgeSecret(): string {
-  return process.env.SATELLITE_BRIDGE_SECRET?.trim() || "";
+  return getSecret("SATELLITE_BRIDGE_SECRET").trim();
 }
 
 @Controller("api/internal/v1")

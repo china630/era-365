@@ -1,55 +1,86 @@
 # Cut over managed secrets into the encrypted store
 
-Phase 1 names: `ORCHESTRATOR_INTERNAL_SERVICE_TOKEN`, `MDM_INTERNAL_SERVICE_TOKEN`, `SATELLITE_BRIDGE_SECRET`, `PII_ENCRYPTION_KEY`, `PII_BLIND_INDEX_KEY`, `AUDIT_HASH_SECRET`, `PAYROLL_EXPORT_SIGN_SECRET`, `BANK_DBO_OTP_PEPPER`, and `FINANCE_INTERNAL_SERVICE_TOKEN`.
+Catalog names (21): `ORCHESTRATOR_INTERNAL_SERVICE_TOKEN`, `MDM_INTERNAL_SERVICE_TOKEN`, `SATELLITE_BRIDGE_SECRET`, `PII_ENCRYPTION_KEY`, `PII_BLIND_INDEX_KEY`, `AUDIT_HASH_SECRET`, `PAYROLL_EXPORT_SIGN_SECRET`, `BANK_DBO_OTP_PEPPER`, `FINANCE_INTERNAL_SERVICE_TOKEN`, `ERA_JWT_SECRET`, `AUTH_JWT_SECRET`, `BANK_DBO_JWT_SECRET`, `CONTROL_PLANE_SERVICE_TOKEN`, `SATELLITE_EVENT_SERVICE_TOKEN`, `DATA_HUB_SERVICE_TOKEN`, `BANK_CORE_SERVICE_TOKEN`, `CLINIC_BRIDGE_SECRET`, `POS_BRIDGE_SECRET`, `FNB_POS_WEBHOOK_SECRET`, `ERA_GUEST_QR_SECRET`, and `HOTEL_SECRET_BOX_KEY`.
 
-Phase 2 names: `ERA_JWT_SECRET`, `AUTH_JWT_SECRET`, `BANK_DBO_JWT_SECRET`, `CONTROL_PLANE_SERVICE_TOKEN`, `SATELLITE_EVENT_SERVICE_TOKEN`, `DATA_HUB_SERVICE_TOKEN`, `BANK_CORE_SERVICE_TOKEN`, `CLINIC_BRIDGE_SECRET`, `POS_BRIDGE_SECRET`, `FNB_POS_WEBHOOK_SECRET`, `ERA_GUEST_QR_SECRET`, and `HOTEL_SECRET_BOX_KEY`.
+`POSTGRES_PASSWORD`, `ERA_SSO_SHARED_SECRET`, and `ERA_SECRETS_MASTER_KEY` stay in env. Prod `.env` keeps only those three secret lines (plus the non-secret settings the stack already had). It does not contain the 21 names.
 
-`POSTGRES_PASSWORD`, `ERA_SSO_SHARED_SECRET`, and `ERA_SECRETS_MASTER_KEY` stay in env.
+`PII_ENCRYPTION_KEY`, `PII_BLIND_INDEX_KEY`, and `AUDIT_HASH_SECRET` are copied as they are. The seed never generates a replacement. Keyring rotation is a different runbook. While the active PII key id is `legacy`, new ciphertext stays `v1` dot format so an image rollback can still decrypt it. See [pii-and-audit-key-rotation.md](./pii-and-audit-key-rotation.md).
 
-`PII_ENCRYPTION_KEY`, `PII_BLIND_INDEX_KEY`, and `AUDIT_HASH_SECRET` are copied as they are. Do not generate new values for them here. Keyring rotation is a different runbook.
-
-Production (`NODE_ENV=production`) reads these nine names only from `era_managed_secrets`. It does not fall back to env or compose. After this cutover, prod `.env` has one new line, `ERA_SECRETS_MASTER_KEY`, and does not contain the nine names. `docker-compose.yml` does not pass them into service environments.
+Production (`NODE_ENV=production`) reads the 21 names only from `era_managed_secrets`. It does not fall back to env. Every service that reads one of them must have `ERA_SECRETS_MASTER_KEY`, `ORCHESTRATOR_DB`, and its `DATABASE_URL` (the store rewrites the database name). That is orchestrator, data-hub, finance-core, hotel-pms, fnb-pos, clinic, retail-pos, logistics, construction, crm, auto-service, wholesale, bank-core, bank, and bank-dbo.
 
 ## Order
 
-1. Deploy the image that contains the `era_managed_secrets` migration. `migrate deploy` on the orchestrator database creates the table. Do not drop or rewrite it.
-2. Add one line to the prod `.env`: `ERA_SECRETS_MASTER_KEY` (64 hex chars from `openssl rand -hex 32`). A Docker secret file is the same key via `ERA_SECRETS_MASTER_KEY_FILE`. Do not add the nine names to `.env`.
-3. Seed from the containers that are **still running** with the previous compose (those processes still hold the nine values). Do this before the restart that drops the names from the service environment.
+Do these steps in this order. Do not deploy the new images before the seed has run against the containers that are still up.
 
-   ```bash
-   npm run build --prefix packages/satellite-kit
-   node scripts/seed-managed-secrets.mjs --dry-run
-   node scripts/seed-managed-secrets.mjs
-   ```
+### 0. Backup and prove restore
 
-   The script reads `printenv` inside `era-orchestrator`, `era-finance-core`, `era-hotel-pms`, `era-clinic`, `era-fnb-pos`, `era-bank-core`, and `era-wholesale`. It prints `NAME status` only. A second run prints `unchanged`. `differs` means the database already has another value; the script does not overwrite, including for the three strict keys.
-4. Confirm every seeded name is `unchanged` on a second dry-run. Then deploy the compose file from this change and restart the seven services. The new service environments do not include the nine names. Remove any of those nine lines if they were added to prod `.env` by hand. Leave `ERA_SECRETS_MASTER_KEY`.
-5. Open `/settings/secrets` as a platform admin. Each seeded name shows Database. The screen does not show values. A missing database row in production fails the call and names the key.
+Take a full `pg_dumpall` of the droplet Postgres and a DigitalOcean snapshot of the droplet. Restore the dump onto a throwaway database and confirm `\dt` lists the application tables. Do not start the cutover if that restore check fails. This runbook does not print connection strings.
+
+### 1. Master key in both places that become the droplet `.env`
+
+Generate `ERA_SECRETS_MASTER_KEY` (64 hex chars from `openssl rand -hex 32`, or the same key via `ERA_SECRETS_MASTER_KEY_FILE`). Put that line in the prod `.env` on the droplet.
+
+Also put the same line in the GitHub environment secret `ENV_FILE` used by `.github/workflows/deploy-production.yml`. That workflow writes `ENV_FILE` to `era.droplet.env` and the deploy step runs `mv -f era.droplet.env .env`. The next production deploy **replaces** the droplet `.env`. A key that exists only on the droplet is deleted on that deploy. Staging uses the same `ENV_FILE` pattern in `deploy-staging.yml`.
+
+Do not add the 21 catalog names to `.env` or to `ENV_FILE`.
+
+### 2. Seed from the old containers
+
+The containers still running the previous compose hold the catalog values. The new images do not. Seed now, before the restart that drops those values.
+
+`scripts/seed-managed-secrets.mjs` runs `CREATE TABLE IF NOT EXISTS era_managed_secrets`. The orchestrator migration also creates the table at image entrypoint. Either path is enough. Do not drop or rewrite the table.
+
+```bash
+npm run build --prefix packages/satellite-kit
+node scripts/seed-managed-secrets.mjs --dry-run
+node scripts/seed-managed-secrets.mjs
+```
+
+Dry-run prints `NAME source status` and never prints a value. `source` is `container`, `derived`, or `generated`.
+
+| Name | Source when the container env is empty |
+| --- | --- |
+| `HOTEL_SECRET_BOX_KEY` | `derived` from `AUTH_JWT_SECRET` inside `era-hotel-pms`. That is the value the previous hotel secret-box uses when the dedicated key is unset, so existing payloads stay decryptable. The seed does not use the dev literal. |
+| `ERA_GUEST_QR_SECRET` | `derived` from `ERA_GUEST_IDENTITY_SECRET` on `era-orchestrator` when that is set. Otherwise `generated`. Guest QR tokens are short-lived. A generated value invalidates tokens already in flight and nothing stored. |
+| `PAYROLL_EXPORT_SIGN_SECRET` | `generated`. Payroll export signatures are short-lived links. Production refuses to sign when the value is unset, so there is no durable signature to keep. |
+| `FINANCE_INTERNAL_SERVICE_TOKEN` | `generated` when wholesale, finance-core, and orchestrator are all empty. After cutover both sides read this row. No stored payload depends on the previous token. |
+| `PII_ENCRYPTION_KEY`, `PII_BLIND_INDEX_KEY`, `AUDIT_HASH_SECRET` | `container` only. Empty fails the script. Never generated. |
+| The other 14 names | `container` only. Empty or a mismatch across containers fails the script. |
+
+A second run prints `unchanged` for rows already stored. `generated` does not roll a new value over an existing row. `differs` means the database already has another value. The script does not overwrite. It does not exit 1 because a payroll, finance-internal, or guest-QR value was generated, or because the hotel box was derived.
+
+### 3. Deploy new images and compose
+
+Deploy the images and the merged compose (`docker-compose.yml` + `docker-compose.prod.yml`). Migrations run at container entrypoint. The new environments include `ERA_SECRETS_MASTER_KEY` and `ORCHESTRATOR_DB` on all 15 services above and do not pass the 21 catalog names.
+
+### 4. Verify
+
+- Open `/settings/secrets` as a platform admin. Each of the 21 names shows Database. The screen does not show values. A missing row in production fails the call and names the key.
+- Health of all 15 services: orchestrator, data-hub, finance-core, hotel-pms, fnb-pos, clinic, retail-pos, logistics, construction, crm, auto-service, wholesale, bank-core, bank, bank-dbo. A service log must not contain `[managed-secrets] table era_managed_secrets is missing`.
+- `docker compose -f docker-compose.yml -f docker-compose.prod.yml config` does not list the 21 names under a service `environment`. It does list `ERA_SECRETS_MASTER_KEY` on each of the 15.
+- `node scripts/check-managed-secret-reads.mjs` passes.
 
 Dev, test, and CI still use env when the table or the master key is absent. That path is not a production fallback.
 
-## Check
-
-- `node scripts/seed-managed-secrets.mjs --dry-run` prints `unchanged` for every name that was seeded.
-- A service log does not contain `[managed-secrets] table era_managed_secrets is missing`.
-- `docker compose config` does not list the nine names under a service `environment`.
-- Shared-token calls still succeed. For one window (15 minutes) after a UI rotate, the previous token is still accepted.
+Shared-token calls still succeed. For one window (15 minutes) after a UI rotate, the previous token is still accepted.
 
 ## Rollback
 
-This image will not accept the nine names from env while `NODE_ENV=production`. Putting them back into prod `.env` or compose does not restore service.
+Old images read the catalog from the environment. This image will not, while `NODE_ENV=production`.
 
-1. If the new image is healthy and the table has the seeded rows, restart. Do not copy the nine names back into prod `.env`.
-2. Rolling back to an older image that still reads env requires that older compose and the nine values from the operator vault. This runbook does not print them. The seed reads the running containers once; it does not write a second copy.
-3. Leave the table in place. Deleting rows is not part of this runbook.
+1. Roll back to the previous images **and** the previous compose file.
+2. Put the 21 values back from the operator store (the place they were copied from before this cutover). This runbook does not print them. The seed does not write a second copy.
+3. Leave `era_managed_secrets` in place. Deleting rows is not part of this rollback.
+4. PII and phone ciphertext written while the key id is still `legacy` is `v1` dot format. Image rollback before a key rotation is lossless for those rows. After `PII_ENCRYPTION_KEY_ID` (or the blind or audit id) is changed on purpose, rollback must keep the new material on `*_PREVIOUS` or `v2` rows do not open. Do not rotate as part of this cutover.
+5. Bank `voen` stays plaintext. `voen_cipher` / `voen_blind_index` are extra columns the previous client does not read.
+6. `audit_chain_epochs` stays empty until a deliberate audit rotation. The previous verifier ignores the table. Do not drop it on rollback.
+7. Clinic migration `20261207180000_lis_code_map_dictionary` updates `analyte_dictionary` norms for `TRIG` (ref max 1.7 mmol/L) and `CHOL` (upper bound text). Those are data updates. Rolling the clinic image back does **not** restore the previous norm text. Restore them from the backup in step 0 if the old norms are required.
 
-Do not rotate PII or audit from the settings screen. That action is rejected on purpose.
+Do not rotate PII, audit, or `HOTEL_SECRET_BOX_KEY` from the settings screen. Those actions are rejected on purpose.
 
-## Phase 2
+## Hotel secret box, later
 
-Seed the twelve new names with the same script before the restart that drops them from compose. Production reads them only from the table. Dev, test, and CI still use env.
-
-`HOTEL_SECRET_BOX_KEY` encrypts hotel channel-manager payloads (`v1.iv.ct.tag` in `secret-box`). Do not press rotate. A new key without a re-encrypt pass cannot open the old payloads. The plan, when an operator chooses to rotate later:
+`HOTEL_SECRET_BOX_KEY` encrypts hotel channel-manager payloads (`v1.iv.ct.tag` in `secret-box`). Do not press rotate. A new key without a re-encrypt pass cannot open the old payloads. When an operator chooses to rotate later:
 
 1. Read the current key from the table (do not print it).
 2. Decrypt every stored secret-box payload with that key.

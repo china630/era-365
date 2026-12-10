@@ -7,15 +7,16 @@ import { PERMISSIONS } from "@/lib/auth/permissions";
 import { Staff } from "../decorators/staff-session.decorator";
 import { HotelStaffGuard } from "../guards/staff.guard";
 import { withHotelTenant } from "../tenant";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 const CP_URL = process.env.CONTROL_PLANE_URL?.replace(/\/$/, "");
 function loyaltyCpToken(): string {
-  const own = process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ?? "";
+  const own = getSecret("CONTROL_PLANE_SERVICE_TOKEN").trim();
   if ((process.env.NODE_ENV ?? "").toLowerCase() === "production") {
     if (!own) throw new Error("CONTROL_PLANE_SERVICE_TOKEN is required in production");
     return own;
   }
-  return own || process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() || "";
+  return own || getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
 }
 
 @Controller()

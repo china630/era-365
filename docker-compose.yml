@@ -216,6 +216,8 @@ services:
     restart: unless-stopped
     environment:
       NODE_ENV: production
+      ERA_SECRETS_MASTER_KEY: ${ERA_SECRETS_MASTER_KEY:?ERA_SECRETS_MASTER_KEY is required}
+      ORCHESTRATOR_DB: ${ORCHESTRATOR_DB:-era_orchestrator}
       ERA_IN_DOCKER: "1"
       API_PORT: "4200"
       DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${DATA_HUB_DB:-era_data_hub}?schema=public
@@ -409,6 +411,8 @@ services:
     environment:
       <<: *satellite-control-plane-env
       NODE_ENV: production
+      ERA_SECRETS_MASTER_KEY: ${ERA_SECRETS_MASTER_KEY:?ERA_SECRETS_MASTER_KEY is required}
+      ORCHESTRATOR_DB: ${ORCHESTRATOR_DB:-era_orchestrator}
       DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${RETAIL_POS_DB:-era_retail_pos}?schema=public
       PORT: "3204"
       HOSTNAME: 0.0.0.0
@@ -438,6 +442,8 @@ services:
     environment:
       <<: *satellite-control-plane-env
       NODE_ENV: production
+      ERA_SECRETS_MASTER_KEY: ${ERA_SECRETS_MASTER_KEY:?ERA_SECRETS_MASTER_KEY is required}
+      ORCHESTRATOR_DB: ${ORCHESTRATOR_DB:-era_orchestrator}
       DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${LOGISTICS_DB:-era_logistics}?schema=public
       PORT: "3205"
       HOSTNAME: 0.0.0.0
@@ -465,6 +471,8 @@ services:
     environment:
       <<: *satellite-control-plane-env
       NODE_ENV: production
+      ERA_SECRETS_MASTER_KEY: ${ERA_SECRETS_MASTER_KEY:?ERA_SECRETS_MASTER_KEY is required}
+      ORCHESTRATOR_DB: ${ORCHESTRATOR_DB:-era_orchestrator}
       DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${CONSTRUCTION_DB:-era_construction}?schema=public
       PORT: "3206"
       HOSTNAME: 0.0.0.0
@@ -492,6 +500,8 @@ services:
     environment:
       <<: *satellite-control-plane-env
       NODE_ENV: production
+      ERA_SECRETS_MASTER_KEY: ${ERA_SECRETS_MASTER_KEY:?ERA_SECRETS_MASTER_KEY is required}
+      ORCHESTRATOR_DB: ${ORCHESTRATOR_DB:-era_orchestrator}
       DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${CRM_DB:-era_crm}?schema=public
       PORT: "3207"
       HOSTNAME: 0.0.0.0
@@ -519,6 +529,8 @@ services:
     environment:
       <<: *satellite-control-plane-env
       NODE_ENV: production
+      ERA_SECRETS_MASTER_KEY: ${ERA_SECRETS_MASTER_KEY:?ERA_SECRETS_MASTER_KEY is required}
+      ORCHESTRATOR_DB: ${ORCHESTRATOR_DB:-era_orchestrator}
       DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${AUTO_SERVICE_DB:-era_auto_service}?schema=public
       PORT: "3208"
       HOSTNAME: 0.0.0.0
@@ -654,6 +666,8 @@ services:
     environment:
       <<: *satellite-control-plane-env
       NODE_ENV: production
+      ERA_SECRETS_MASTER_KEY: ${ERA_SECRETS_MASTER_KEY:?ERA_SECRETS_MASTER_KEY is required}
+      ORCHESTRATOR_DB: ${ORCHESTRATOR_DB:-era_orchestrator}
       DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${BANK_SATELLITE_DB:-era_bank}?schema=public
       PORT: "3210"
       HOSTNAME: 0.0.0.0
@@ -689,6 +703,8 @@ services:
     restart: unless-stopped
     environment:
       NODE_ENV: production
+      ERA_SECRETS_MASTER_KEY: ${ERA_SECRETS_MASTER_KEY:?ERA_SECRETS_MASTER_KEY is required}
+      ORCHESTRATOR_DB: ${ORCHESTRATOR_DB:-era_orchestrator}
       ERA_IN_DOCKER: "1"
       DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${BANK_DBO_DB:-era_bank_dbo}?schema=public
       PORT: "3211"

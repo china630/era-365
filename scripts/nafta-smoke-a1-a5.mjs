@@ -33,7 +33,7 @@ for (const envFile of [".env", ".env.local"]) {
 const secret =
   process.env.ERA_SSO_SHARED_SECRET ??
   "CHANGE_ME_generate_with_openssl_rand_hex_32";
-const bridgeSecret = process.env.POS_BRIDGE_SECRET ?? "CHANGE_ME_generate_with_openssl_rand_hex_32";
+const bridgeSecret = process.env.POS_BRIDGE_SECRET ?? "CHANGE_ME_generate_with_openssl_rand_hex_32"; // managed-secrets-env:allow operator env, not the prod process
 const orgId =
   process.env.SSO_ORG_ID ??
   process.env.ERA_HOTEL_ORGANIZATION_ID ??

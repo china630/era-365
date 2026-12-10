@@ -17,7 +17,7 @@ async function cookieForStaff() {
     `SELECT u.id || '|' || u.login || '|' || coalesce(u."fullName",'') || '|' || u."organizationId" || '|' || r.code FROM "User" u JOIN "Role" r ON r.id = u."roleId" WHERE u.status = 'ACTIVE' AND r.code = 'Hotel_Admin' ORDER BY u.login LIMIT 1`,
   );
   const [id, login, fullName, organizationId, role] = row.split("|");
-  const secret = process.env.AUTH_JWT_SECRET;
+  const secret = process.env.AUTH_JWT_SECRET; // managed-secrets-env:allow operator env, not the prod process
   if (!secret || secret.length < 16) throw new Error("AUTH_JWT_SECRET missing");
   const token = await new SignJWT({
     login,

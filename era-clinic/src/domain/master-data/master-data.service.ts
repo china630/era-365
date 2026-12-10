@@ -25,6 +25,7 @@ import {
   inferServiceCatalogKind,
 } from "@/domain/catalog/service-catalog-kind";
 import { normalizeProcedureRequirements } from "@/domain/procedure/procedure-physical-pool";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 function rethrowIfInUse(err: unknown): never {
   if (
@@ -770,7 +771,7 @@ export async function pushClinicSkusToFinance(organizationId: string): Promise<n
     process.env.FINANCE_API_URL ??
     "http://127.0.0.1:3001"
   ).replace(/\/$/, "");
-  const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? "";
+  const token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
   if (!token && (process.env.NODE_ENV ?? "").toLowerCase() === "production") {
     throw new Error("SATELLITE_EVENT_SERVICE_TOKEN is required in production");
   }
@@ -816,7 +817,7 @@ export async function fetchFinanceServiceCatalog(organizationId: string): Promis
     process.env.FINANCE_API_URL ??
     "http://127.0.0.1:3001"
   ).replace(/\/$/, "");
-  const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? "";
+  const token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
   if (!token && (process.env.NODE_ENV ?? "").toLowerCase() === "production") {
     throw new Error("SATELLITE_EVENT_SERVICE_TOKEN is required in production");
   }

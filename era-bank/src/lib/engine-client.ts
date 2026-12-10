@@ -10,10 +10,18 @@ import {
   verifySatelliteSession,
 } from "@era/satellite-kit";
 import { cookies, headers } from "next/headers";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 const ENGINE_BASE =
   process.env.ERA_BANK_CORE_URL?.replace(/\/$/, "") ?? "http://localhost:4300";
-const SERVICE_TOKEN = process.env.BANK_CORE_SERVICE_TOKEN ?? "";
+
+function serviceToken(): string {
+  try {
+    return getSecret("BANK_CORE_SERVICE_TOKEN").trim();
+  } catch {
+    return "";
+  }
+}
 
 function processBindBankOrgId(): string {
   try {
@@ -76,7 +84,7 @@ export async function loadBankSubscriptionSnapshot(): Promise<Record<string, unk
     process.env.ORCHESTRATOR_EVENT_URL ??
     ""
   ).replace(/\/$/, "");
-  const ownToken = process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ?? "";
+  const ownToken = getSecret("CONTROL_PLANE_SERVICE_TOKEN").trim();
   if (!ownToken && (process.env.NODE_ENV ?? "").toLowerCase() === "production") {
     throw new Error("CONTROL_PLANE_SERVICE_TOKEN is required in production");
   }
@@ -84,7 +92,7 @@ export async function loadBankSubscriptionSnapshot(): Promise<Record<string, unk
     ownToken ||
     ((process.env.NODE_ENV ?? "").toLowerCase() === "production"
       ? ""
-      : process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() || "");
+      : getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim());
 
   // Prefer internal snapshot (service token). /v1/subscription/me is JWT-only.
   const BANK_ORG_ID = await requestBankOrgId();
@@ -208,9 +216,10 @@ export async function forwardToBankCore(
   }
   // Prefer service-token auth for BFF→core. Satellite session JWT must NOT be
   // sent as Authorization — BankAuthGuard reads Bearer first and rejects it.
-  if (SERVICE_TOKEN) {
-    reqHeaders["X-Service-Token"] = SERVICE_TOKEN;
-    reqHeaders.Authorization = `Bearer ${SERVICE_TOKEN}`;
+  const bankCoreToken = serviceToken();
+  if (bankCoreToken) {
+    reqHeaders["X-Service-Token"] = bankCoreToken;
+    reqHeaders.Authorization = `Bearer ${bankCoreToken}`;
   } else if (userJwt) {
     reqHeaders.Authorization = `Bearer ${userJwt}`;
   }

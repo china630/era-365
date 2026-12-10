@@ -8,6 +8,7 @@ import { enterRequestTenant } from '@/lib/request-organization';
 import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 /** Canonical key plus a stored `pay-` row from before the shared contract. */
+import { getSecret } from "@era/satellite-kit/secrets";
 function chargeRefCandidates(externalRef: string): string[] {
   const raw = externalRef.trim();
   const parsed = parseFolioChargeRef(raw);
@@ -23,7 +24,7 @@ const bodySchema = z.object({
 });
 
 function assertServiceToken(request: Request): boolean {
-  const expected = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+  const expected = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
   if (!expected) return false;
   const auth = request.headers.get('authorization') ?? '';
   const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';

@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { applyCityLedgerPaymentFromFinance } from '@/lib/services/city-ledger-gate.service';
 import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
+import { getSecret } from "@era/satellite-kit/secrets";
 const bodySchema = z.object({
   folioId: z.string().min(1),
   invoiceId: z.string().min(1),
@@ -30,7 +31,7 @@ export class InternalV1CityLedgerPaymentAppliedController {
         return runWithStaffTenantIfPresent(httpReq, async () => {
 
   
-    const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+    const token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
     const auth = nestHeader(httpReq, 'authorization')?.replace(/^Bearer\s+/i, '').trim();
     if (token && auth !== token) {
       return sendJson(httpRes, { error: 'Unauthorized' }, 401);

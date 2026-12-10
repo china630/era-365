@@ -10,6 +10,7 @@ import { closeTicketOnHubSettlement, findTicketForHubSettlement, updateTicketSet
 import { mirrorHubSettlementPayments } from "@/lib/services/ticket-payments.service";
 import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
+import { getSecret } from "@era/satellite-kit/secrets";
 const paymentLineSchema = z.object({
   method: z.string().min(1),
   amount: z.number().positive(),
@@ -33,7 +34,7 @@ const bodySchema = z.object({
 });
 
 function verifyBridge(request: { headers: { get(name: string): string | null } }): boolean {
-  const secret = process.env.POS_BRIDGE_SECRET;
+  const secret = getSecret("POS_BRIDGE_SECRET");
   if (!secret) return false;
   const header = request.headers.get("x-pos-bridge-secret");
   const auth = request.headers.get("authorization");

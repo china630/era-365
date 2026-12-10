@@ -19,8 +19,9 @@ import { createRequire } from "node:module";
 import {
   CONTAINER_BY_SECRET,
   MANAGED_SECRET_NAMES,
+  generateManagedSecret,
   reportLine,
-  sameSecret,
+  resolveSecretSource,
   seedManagedSecrets,
 } from "./lib/managed-secrets-seed.mjs";
 
@@ -64,25 +65,41 @@ function printenv(container, name) {
   }
 }
 
+function readName(name) {
+  if (fromEnv) return process.env[name]?.trim() ?? "";
+  return "";
+}
+
 function readValues() {
   /** @type {Record<string, string>} */
   const values = {};
+  /** @type {Record<string, string>} */
+  const sources = {};
   for (const name of MANAGED_SECRET_NAMES) {
-    if (fromEnv) {
-      values[name] = process.env[name]?.trim() ?? "";
-      continue;
+    const containerValues = fromEnv
+      ? [readName(name)]
+      : (CONTAINER_BY_SECRET[name] ?? []).map((container) => printenv(container, name));
+    let derivedValue = "";
+    if (name === "HOTEL_SECRET_BOX_KEY") {
+      derivedValue = fromEnv ? readName("AUTH_JWT_SECRET") : printenv("era-hotel-pms", "AUTH_JWT_SECRET");
+    } else if (name === "ERA_GUEST_QR_SECRET") {
+      derivedValue = fromEnv
+        ? readName("ERA_GUEST_IDENTITY_SECRET")
+        : printenv("era-orchestrator", "ERA_GUEST_IDENTITY_SECRET");
     }
-    const found = (CONTAINER_BY_SECRET[name] ?? []).map((container) => printenv(container, name));
-    const agreed = sameSecret(found);
-    if (agreed.status === "mismatch") {
-      console.log(`${name} mismatch`);
-      values[name] = "";
+    const resolved = resolveSecretSource(name, {
+      containerValues,
+      derivedValue,
+      generate: generateManagedSecret,
+    });
+    if (resolved.mismatch) {
+      console.log(`${name} container mismatch`);
       values.__mismatch = "1";
-      continue;
     }
-    values[name] = agreed.value;
+    values[name] = resolved.value;
+    sources[name] = resolved.source;
   }
-  return values;
+  return { values, sources };
 }
 
 function databaseUrl() {
@@ -92,7 +109,7 @@ function databaseUrl() {
   return fromContainer.trim();
 }
 
-const values = readValues();
+const { values, sources } = readValues();
 if (values.__mismatch) {
   fail("managed-secrets: container values differ; nothing written");
 }
@@ -110,6 +127,7 @@ try {
   const report = await seedManagedSecrets({
     dryRun,
     values,
+    sources,
     encrypt: (plain, name) => envelope.encryptManagedSecret(plain, name, key),
     decrypt: (payload, name) => envelope.decryptManagedSecret(payload, name, key),
     query: (sql, params) => pool.query(sql, params),

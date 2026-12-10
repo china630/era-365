@@ -5,7 +5,89 @@ import path from "node:path";
 import test from "node:test";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
-import { seedManagedSecrets } from "../lib/managed-secrets-seed.mjs";
+import {
+  generateManagedSecret,
+  MANAGED_SECRET_NAMES,
+  reportLine,
+  resolveSecretSource,
+  SECRET_SOURCE_POLICY,
+  seedManagedSecrets,
+} from "../lib/managed-secrets-seed.mjs";
+
+test("every catalog key has one source policy", () => {
+  assert.equal(Object.keys(SECRET_SOURCE_POLICY).length, MANAGED_SECRET_NAMES.length);
+  for (const name of MANAGED_SECRET_NAMES) {
+    assert.ok(SECRET_SOURCE_POLICY[name], name);
+  }
+});
+
+test("hotel secret box is derived from AUTH_JWT_SECRET and the report has no value", () => {
+  const auth = generateManagedSecret();
+  const resolved = resolveSecretSource("HOTEL_SECRET_BOX_KEY", {
+    containerValues: [""],
+    derivedValue: auth,
+    generate: () => {
+      throw new Error("must not generate");
+    },
+  });
+  assert.equal(resolved.source, "derived");
+  assert.equal(resolved.value, auth);
+  assert.equal(resolved.mismatch, false);
+  const line = reportLine({ name: "HOTEL_SECRET_BOX_KEY", source: resolved.source, status: "would-insert" });
+  assert.equal(line.includes(auth), false);
+  assert.equal(line, "HOTEL_SECRET_BOX_KEY derived would-insert");
+});
+
+test("dedicated hotel box wins over the auth fallback", () => {
+  const dedicated = generateManagedSecret();
+  const auth = generateManagedSecret();
+  const resolved = resolveSecretSource("HOTEL_SECRET_BOX_KEY", {
+    containerValues: ["", dedicated],
+    derivedValue: auth,
+    generate: generateManagedSecret,
+  });
+  assert.equal(resolved.source, "container");
+  assert.equal(resolved.value, dedicated);
+});
+
+test("payroll, finance token, and guest qr generate when no container value exists", () => {
+  for (const name of ["PAYROLL_EXPORT_SIGN_SECRET", "FINANCE_INTERNAL_SERVICE_TOKEN", "ERA_GUEST_QR_SECRET"]) {
+    const resolved = resolveSecretSource(name, {
+      containerValues: ["", ""],
+      derivedValue: "",
+      generate: generateManagedSecret,
+    });
+    assert.equal(resolved.source, "generated", name);
+    assert.ok(resolved.value.length >= 40, name);
+    const line = reportLine({ name, source: resolved.source, status: "would-insert" });
+    assert.equal(line.includes(resolved.value), false, name);
+    assert.equal(line, `${name} generated would-insert`);
+  }
+});
+
+test("guest qr uses the identity alias before generating", () => {
+  const alias = generateManagedSecret();
+  const resolved = resolveSecretSource("ERA_GUEST_QR_SECRET", {
+    containerValues: [""],
+    derivedValue: alias,
+    generate: () => {
+      throw new Error("must not generate");
+    },
+  });
+  assert.equal(resolved.source, "derived");
+  assert.equal(resolved.value, alias);
+});
+
+test("strict keys are never generated", () => {
+  const resolved = resolveSecretSource("AUDIT_HASH_SECRET", {
+    containerValues: [""],
+    generate: () => {
+      throw new Error("must not generate");
+    },
+  });
+  assert.equal(resolved.source, "missing");
+  assert.equal(resolved.value, "");
+});
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const require = createRequire(path.join(root, "packages/satellite-kit/package.json"));

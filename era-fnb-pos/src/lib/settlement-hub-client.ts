@@ -1,4 +1,5 @@
 import { requestOrganizationId } from "@/lib/request-organization";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 export type PostHotelPendingInput = {
   sourceSystem: "FNB_POS" | "CLINIC";
@@ -26,7 +27,7 @@ async function hotelOrganizationId(): Promise<string> {
 }
 
 export async function postHotelSettlementPending(input: PostHotelPendingInput) {
-  const secret = process.env.POS_BRIDGE_SECRET;
+  const secret = getSecret("POS_BRIDGE_SECRET");
   if (!secret) throw new Error("POS_BRIDGE_SECRET not configured");
   const orgId = requestOrganizationId();
   const hotelOrg = await hotelOrganizationId();

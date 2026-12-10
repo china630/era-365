@@ -81,7 +81,7 @@ function wantResetPassword() {
   return true;
 }
 
-function resolveKey(name){const raw=(process.env[name]||"").trim();if(raw){const b=Buffer.from(raw,"base64");if(b.length>=32)return createHash("sha256").update(b).digest();return createHash("sha256").update(raw).digest();}const fb=process.env.JWT_SECRET||process.env.ERA_JWT_SECRET;if(!fb)throw new Error("PII_ENCRYPTION_KEY or ERA_JWT_SECRET required");return createHash("sha256").update(name+":"+fb).digest();}
+function resolveKey(name){const raw=(process.env[name]||"").trim();if(raw){const b=Buffer.from(raw,"base64");if(b.length>=32)return createHash("sha256").update(b).digest();return createHash("sha256").update(raw).digest();}const fb=process.env.JWT_SECRET||process.env.ERA_JWT_SECRET; // managed-secrets-env:allow operator env, not the prod processif(!fb)throw new Error("PII_ENCRYPTION_KEY or ERA_JWT_SECRET required");return createHash("sha256").update(name+":"+fb).digest();}
 function encryptText(v){const key=resolveKey("PII_ENCRYPTION_KEY");const iv=randomBytes(12);const c=createCipheriv("aes-256-gcm",key,iv);const ct=Buffer.concat([c.update(v,"utf8"),c.final()]);return ["v1",iv.toString("base64url"),ct.toString("base64url"),c.getAuthTag().toString("base64url")].join(".");}
 
 const USERS = [

@@ -5,6 +5,7 @@ import {
   withClinicHttp,
 } from "../../bridge";
 import { z } from "zod";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 import { enterRequestTenant } from "@/lib/request-organization";
 import { applyHotelVoidToExtra } from "@/domain/sanatorium/extras-assign.service";
@@ -21,7 +22,7 @@ const schema = z.object({
 });
 
 function assertServiceToken(req: Request): boolean {
-  const expected = process.env.SATELLITE_EVENT_SERVICE_TOKEN;
+  const expected = getSecret("SATELLITE_EVENT_SERVICE_TOKEN");
   if (!expected) return false;
   const auth = nestHeader(req, "authorization") ?? "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";

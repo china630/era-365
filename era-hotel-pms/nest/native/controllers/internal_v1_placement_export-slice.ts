@@ -5,6 +5,7 @@ import { z } from "zod";
 import { exportHotelOrgSlice, hotelSliceMetaSummary } from "@/lib/placement-slice.service";
 import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
+import { getSecret } from "@era/satellite-kit/secrets";
 const bodySchema = z.object({
   organizationId: z.string().uuid(),
   includeRows: z.boolean().optional().default(true),
@@ -12,7 +13,7 @@ const bodySchema = z.object({
 
 
 function assertServiceToken(request: Request): boolean {
-  const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+  const token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
   if (!token) return process.env.NODE_ENV !== "production";
   const auth = request.headers
     .get("authorization")
