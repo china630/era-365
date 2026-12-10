@@ -1,13 +1,14 @@
-/** Lifted from era-hotel-pms/nest/generated/housekeeping_laundry.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpCode, Get, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { assertAnyPermission, assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { createLaundryTicket, deliverLaundryTicket, listLaundryWorkspace } from '@/lib/services/hk-nafta.service';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
 function laundryReadWritePerms() {
   return [PERMISSIONS.HOUSEKEEPING_MANAGE, PERMISSIONS.FOLIO_CHARGE] as const;
 }
@@ -41,45 +42,37 @@ const voidBody = z.object({
   voidTicketId: z.string().uuid(),
 });
 
-
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class HousekeepingLaundryController {
   @Get("api/housekeeping/laundry")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  get_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
+
 
   
     assertAnyPermission(session, [...laundryReadWritePerms()]);
     const reservationId = requestUrl.searchParams.get('reservationId');
     const board = await listLaundryWorkspace(reservationId);
-    return sendJson(httpRes, serialize(board));
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return serialize(board);
+    });
+  }
 
   @Post("api/housekeeping/laundry")
   @HttpCode(200)
-  async post_1(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  post_1(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
-    const body = httpReq.body;
+    const body = (httpReq.body == null || httpReq.body === "" ? {} : httpReq.body);
     if (body.voidTicketId) {
       assertAnyPermission(session, [...laundryReadWritePerms()]);
       const data = voidBody.parse(body);
       const { voidOpenLaundryTicket } = await import('@/lib/services/hk-nafta.service');
-      return sendJson(httpRes, serialize(await voidOpenLaundryTicket(data.voidTicketId)));
+      return serialize(await voidOpenLaundryTicket(data.voidTicketId));
     }
     if (body.deliverTicketId) {
       assertAnyPermission(session, [...laundryReadWritePerms()]);
@@ -98,16 +91,14 @@ export class HousekeepingLaundryController {
           PERMISSIONS.HOUSEKEEPING_MANAGE,
         );
       const role: 'HK' | 'FO' = data.actorRole ?? (hk ? 'HK' : 'FO');
-      return sendJson(httpRes, 
-        serialize(
+      return serialize(
           await deliverLaundryTicket({
             ticketId: data.deliverTicketId,
             actorUserId: session!.sub,
             actorRole: role,
             returnScanKey: data.returnScanKey,
           }),
-        ),
-      );
+        );
     }
     assertPermission(session, PERMISSIONS.HOUSEKEEPING_MANAGE);
     const data = createTicket.parse(body);
@@ -119,11 +110,7 @@ export class HousekeepingLaundryController {
       now: new Date(),
       lines: data.lines,
     });
-    return sendJson(httpRes, serialize(ticket));
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return serialize(ticket);
+    });
+  }
 }

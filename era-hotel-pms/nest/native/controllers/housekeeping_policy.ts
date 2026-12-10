@@ -1,13 +1,14 @@
-/** Lifted from era-hotel-pms/nest/generated/housekeeping_policy.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpException, HttpCode, Get, Put, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { getHkHotelPolicy, saveHkHotelPolicy } from '@/lib/services/hk-nafta.service';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
 const schema = z.object({
   linenEveryNights: z.number().int().min(1).max(30),
   deepEveryNights: z.number().int().min(1).max(30),
@@ -24,49 +25,39 @@ const schema = z.object({
   egPressureFrom: z.string().nullable().optional(),
 });
 
-
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class HousekeepingPolicyController {
   @Get("api/housekeeping/policy")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  get_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertPermission(session, PERMISSIONS.HOUSEKEEPING_MANAGE);
-    return sendJson(httpRes, serialize(await getHkHotelPolicy()));
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return serialize(await getHkHotelPolicy());
+    });
+  }
 
   @Put("api/housekeeping/policy")
   @HttpCode(200)
-  async put_1(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  put_1(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertPermission(session, PERMISSIONS.HOUSEKEEPING_MANAGE);
-    const body = schema.parse(httpReq.body);
+    const body = schema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
     if (body.laundryIntakeMode === 'WINDOW') {
       if (body.laundryIntakeStartHour == null || body.laundryIntakeEndHour == null) {
-        return sendJson(httpRes, 
-          { error: 'Intake window requires start and end hour' }, 400);
+        throw new HttpException({ error: 'Intake window requires start and end hour' }, 400);
       }
       if (body.laundryIntakeStartHour >= body.laundryIntakeEndHour) {
-        return sendJson(httpRes, { error: 'Intake start must be before end' }, 400);
+        throw new HttpException({ error: 'Intake start must be before end' }, 400);
       }
     }
-    return sendJson(httpRes, 
-      serialize(
+    return serialize(
         await saveHkHotelPolicy(body.linenEveryNights, body.deepEveryNights, {
           laundryExpressEnabled: body.laundryExpressEnabled,
           laundryIntakeMode: body.laundryIntakeMode,
@@ -78,12 +69,7 @@ export class HousekeepingPolicyController {
           laundryDueAtHour: body.laundryDueAtHour,
           egPressureFrom: body.egPressureFrom,
         }),
-      ),
-    );
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+      );
+    });
+  }
 }

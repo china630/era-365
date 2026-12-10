@@ -1,6 +1,9 @@
-/** Lifted from era-hotel-pms/nest/generated/housekeeping_laundry_catalog.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpException, HttpCode, Get, Patch, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { assertPermission } from '@/lib/auth/require';
@@ -8,8 +11,6 @@ import { PERMISSIONS } from '@/lib/auth/permissions';
 import { ensureNaftaLaundryCatalog } from '@/lib/services/hk-nafta.service';
 import { createLaundryCatalogItem, findLaundryCatalogItem, listLaundryCatalogItems, updateLaundryCatalogItem } from '@/lib/services/laundry-catalog';
 import { toDecimal } from '@/lib/decimal';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
 const priceSchema = z.number().finite().positive().nullable();
 
 const itemBody = z.object({
@@ -54,40 +55,32 @@ const patchBody = itemBody.partial().extend({
   id: z.string().uuid(),
 });
 
-
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class HousekeepingLaundryCatalogController {
   @Get("api/housekeeping/laundry/catalog")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  get_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertPermission(session, PERMISSIONS.HOUSEKEEPING_MANAGE);
     await ensureNaftaLaundryCatalog();
     const items = await listLaundryCatalogItems();
-    return sendJson(httpRes, serialize({ items }));
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return serialize({ items });
+    });
+  }
 
   @Post("api/housekeeping/laundry/catalog")
   @HttpCode(200)
-  async post_1(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  post_1(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertPermission(session, PERMISSIONS.HOUSEKEEPING_MANAGE);
-    const data = itemBody.parse(httpReq.body);
+    const data = itemBody.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
     assertExpressPrices(data);
     const item = await createLaundryCatalogItem({
       code: data.code.trim().toUpperCase(),
@@ -99,28 +92,22 @@ export class HousekeepingLaundryCatalogController {
       active: data.active ?? true,
       ...priceData(data),
     });
-    return sendJson(httpRes, serialize(item));
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return serialize(item);
+    });
+  }
 
   @Patch("api/housekeeping/laundry/catalog")
   @HttpCode(200)
-  async patch_2(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  patch_2(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertPermission(session, PERMISSIONS.HOUSEKEEPING_MANAGE);
-    const raw = patchBody.parse(httpReq.body);
+    const raw = patchBody.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
     const existing = await findLaundryCatalogItem(raw.id);
     if (!existing) {
-      return sendJson(httpRes, { error: 'Not found' }, 404);
+      throw new HttpException({ error: 'Not found' }, 404);
     }
     const merged = {
       code: raw.code ?? existing.code,
@@ -165,11 +152,7 @@ export class HousekeepingLaundryCatalogController {
       active: merged.active,
       ...priceData(merged),
     });
-    return sendJson(httpRes, serialize(item));
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return serialize(item);
+    });
+  }
 }
