@@ -1,5 +1,6 @@
 import { timingSafeSecretEqual } from "./compare";
 import {
+  DATA_AT_REST_NAMES,
   isManagedSecretName,
   KEYRING_ROTATION_NAMES,
   MANAGED_SECRET_NAMES,
@@ -58,6 +59,7 @@ export function dropManagedEnvInProduction(env: NodeJS.ProcessEnv = process.env)
 export function resetManagedSecretsForTests(): void {
   snapshot.clear();
   snapshotAt = 0;
+  secretCache.clear();
 }
 
 export function invalidateManagedSecretsSnapshot(): void {
@@ -126,9 +128,38 @@ export function secretRotatedAt(name: string): string | null {
   return snapshot.get(name)?.rotatedAt ?? null;
 }
 
-export function secretRotationMode(name: string): "allowed" | "keyring" | "unknown" {
+export function secretRotationMode(name: string): "allowed" | "keyring" | "data-key" | "unknown" {
   if (!isManagedSecretName(name)) return "unknown";
-  return KEYRING_ROTATION_NAMES.has(name) ? "keyring" : "allowed";
+  if (KEYRING_ROTATION_NAMES.has(name)) return "keyring";
+  if (DATA_AT_REST_NAMES.has(name)) return "data-key";
+  return "allowed";
+}
+
+const secretCache = new Map<string, { at: number; value: string }>();
+
+/**
+ * JWT and other per-request verifiers. Reads the in-memory snapshot only.
+ * Does not open Postgres. The 10s refresh updates `snapshotAt`, which drops this cache.
+ */
+export function cachedSecret(
+  name: string,
+  env: NodeJS.ProcessEnv = process.env,
+  config?: SecretConfigLike | null,
+): string {
+  if (isManagedSecretName(name)) {
+    const row = snapshot.get(name);
+    if (row?.value) {
+      const hit = secretCache.get(name);
+      if (hit && hit.at === snapshotAt) return hit.value;
+      secretCache.set(name, { at: snapshotAt, value: row.value });
+      return row.value;
+    }
+  }
+  const value = getSecret(name, env, config);
+  if (value && isManagedSecretName(name)) {
+    secretCache.set(name, { at: snapshotAt, value });
+  }
+  return value;
 }
 
 /** Current value, plus the previous value while its window is open. */
@@ -173,8 +204,5 @@ export function secretMatches(
 
 export function satelliteBridgeHeaderOk(header: string | null | undefined, now = Date.now()): boolean {
   if (secretMatches("SATELLITE_BRIDGE_SECRET", header, now)) return true;
-  const clinic = process.env.CLINIC_BRIDGE_SECRET?.trim() ?? "";
-  const candidate = header?.trim() ?? "";
-  if (!clinic || !candidate) return false;
-  return timingSafeSecretEqual(clinic, candidate);
+  return secretMatches("CLINIC_BRIDGE_SECRET", header, now);
 }

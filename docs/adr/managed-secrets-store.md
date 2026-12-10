@@ -5,11 +5,11 @@
 
 ## Context
 
-Production compose requires nine application secrets with `${VAR:?}`. They are not in the prod `.env`. Containers still receive them from the previous compose interpolation. The owner will not add those nine names to `.env`.
+Production compose required application secrets with `${VAR:?}`. Phase 1 moved nine names. Phase 2 moves twelve more: `ERA_JWT_SECRET`, `AUTH_JWT_SECRET`, `BANK_DBO_JWT_SECRET`, `CONTROL_PLANE_SERVICE_TOKEN`, `SATELLITE_EVENT_SERVICE_TOKEN`, `DATA_HUB_SERVICE_TOKEN`, `BANK_CORE_SERVICE_TOKEN`, `CLINIC_BRIDGE_SECRET`, `POS_BRIDGE_SECRET`, `FNB_POS_WEBHOOK_SECRET`, `ERA_GUEST_QR_SECRET`, and `HOTEL_SECRET_BOX_KEY`. They are not in the prod `.env`.
 
 The open keyring change (PR #17, `cursor/pii-audit-key-rotation-eb5d`) versions `PII_ENCRYPTION_KEY`, `PII_BLIND_INDEX_KEY`, and `AUDIT_HASH_SECRET` and opens audit epochs. This store must not become a second keyring.
 
-The other fourteen secrets stay in `.env`.
+`POSTGRES_PASSWORD`, `ERA_SSO_SHARED_SECRET`, and `ERA_SECRETS_MASTER_KEY` stay in env. SSO readers are listed in the phase 2 PR. They are not rows in this table.
 
 ## Decision
 
@@ -23,7 +23,9 @@ The other fourteen secrets stay in `.env`.
 
 5. **Read order.** In-memory snapshot of the last successful decrypt. Dev, test, and CI then fall back to process env and ConfigService, including when the database or the master key is absent. Production (`NODE_ENV=production`) reads the nine names only from that snapshot. A missing row fails closed and the error names the key and no value. Env and ConfigService are ignored in production even when they are set. The snapshot is refreshed at boot and about every 10 seconds. A verifier that misses reloads before it rejects. After a database row is loaded, its plaintext is written to `process.env` so the keyring in PR #17, which still reads env for the current key, sees the stored value. That write is not a second source: production does not read those names back from env. Names absent from the snapshot are removed from `process.env` in production. Key ids and `*_PREVIOUS` stay outside this table.
 
-6. **Manual rotation** from the orchestrator admin API generates a new value for shared tokens and payroll/pepper. `PII_ENCRYPTION_KEY`, `PII_BLIND_INDEX_KEY`, and `AUDIT_HASH_SECRET` return 403. Their rotation stays on the keyring runbook. The seed copies those three exactly and refuses to replace a different stored value.
+6. **Manual rotation** from the orchestrator admin API generates a new value for shared tokens and payroll/pepper. `PII_ENCRYPTION_KEY`, `PII_BLIND_INDEX_KEY`, and `AUDIT_HASH_SECRET` return 403. Their rotation stays on the keyring runbook. `HOTEL_SECRET_BOX_KEY` also returns 403. It encrypts channel-manager payloads at rest. Rotating the key without decrypting and re-encrypting those payloads makes them unreadable. The seed does not overwrite a different stored value. The re-encrypt plan is in the cutover runbook. This change does not rotate that key.
+
+7. **JWT verify cache.** `cachedSecret` reads the in-memory snapshot. It does not open Postgres. The boot refresh and the 10-second timer are the only database reads. Passport and satellite session verify call that cache. Next staff middleware runs on the Node.js runtime so it sees the same snapshot as `onSatelliteBoot`.
 
 ## Risks
 

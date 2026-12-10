@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 import { signAgencySession } from "./agency-session";
 import { signBuyerSession } from "./buyer-session";
+import { replaceManagedSecretsSnapshot, resetManagedSecretsForTests } from "../secrets/read";
 
 const agency = {
   sub: "u1",
@@ -28,28 +29,46 @@ const REAL = "k7Qp2vXw9LmZr4TnB8cYd1HsJf6GaUe0";
 describe("session secrets reject placeholders in production", () => {
   const saved = { ...process.env };
   afterEach(() => {
-    for (const k of ["NODE_ENV", "AUTH_JWT_SECRET", "ERA_JWT_SECRET"]) {
-      if (saved[k] === undefined) delete process.env[k];
-      else process.env[k] = saved[k];
+    resetManagedSecretsForTests();
+    for (const key of Object.keys(process.env)) {
+      if (!(key in saved)) delete process.env[key];
+    }
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
     }
   });
+
+  function publish(value: string) {
+    replaceManagedSecretsSnapshot(
+      new Map([
+        [
+          "AUTH_JWT_SECRET",
+          { value, previous: null, previousValidUntilMs: null, rotatedAt: null },
+        ],
+      ]),
+    );
+  }
 
   for (const p of PLACEHOLDERS) {
     it(`agency session: production rejects ${p}`, async () => {
       process.env.NODE_ENV = "production";
-      process.env.AUTH_JWT_SECRET = p;
+      delete process.env.AUTH_JWT_SECRET;
+      publish(p);
       await assert.rejects(() => signAgencySession(agency), /placeholder/);
     });
     it(`buyer session: production rejects ${p}`, async () => {
       process.env.NODE_ENV = "production";
-      process.env.AUTH_JWT_SECRET = p;
+      delete process.env.AUTH_JWT_SECRET;
+      publish(p);
       await assert.rejects(() => signBuyerSession(buyer), /placeholder/);
     });
   }
 
   it("production accepts a real secret", async () => {
     process.env.NODE_ENV = "production";
-    process.env.AUTH_JWT_SECRET = REAL;
+    delete process.env.AUTH_JWT_SECRET;
+    publish(REAL);
     assert.equal(typeof (await signAgencySession(agency)), "string");
     assert.equal(typeof (await signBuyerSession(buyer)), "string");
   });

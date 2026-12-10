@@ -4,6 +4,7 @@ import { afterEach, describe, it } from "node:test";
 import { MANAGED_SECRET_NAMES, ROTATION_WINDOW_MS } from "./catalog";
 import { encryptManagedSecret, masterKeyBytes } from "./envelope";
 import {
+  cachedSecret,
   getSecret,
   replaceManagedSecretsSnapshot,
   resetManagedSecretsForTests,
@@ -114,6 +115,24 @@ describe("getSecret", () => {
       },
     );
     const saved = MANAGED_SECRET_NAMES.map((name) => [name, process.env[name]] as const);
+    const fromJwt = `jwt-${randomBytes(4).toString("hex")}`;
+    process.env.ERA_JWT_SECRET = fromJwt;
+    assert.throws(() => cachedSecret("ERA_JWT_SECRET"), /ERA_JWT_SECRET is required in production/);
+    replaceManagedSecretsSnapshot(
+      new Map([
+        [
+          "ERA_JWT_SECRET",
+          {
+            value: "snapshot-jwt",
+            previous: null,
+            previousValidUntilMs: null,
+            rotatedAt: null,
+          },
+        ],
+      ]),
+    );
+    assert.equal(cachedSecret("ERA_JWT_SECRET"), "snapshot-jwt");
+    assert.equal(cachedSecret("ERA_JWT_SECRET"), "snapshot-jwt");
     replaceManagedSecretsSnapshot(new Map(), Date.parse("2026-12-10T09:00:00.000Z"));
     assert.equal(process.env.FINANCE_INTERNAL_SERVICE_TOKEN, undefined);
     for (const [name, value] of saved) {
@@ -158,6 +177,10 @@ describe("getSecret", () => {
       () => rotateManagedSecret("PII_ENCRYPTION_KEY"),
       (err: unknown) => err instanceof SecretRotationLockedError,
     );
+    await assert.rejects(
+      () => rotateManagedSecret("HOTEL_SECRET_BOX_KEY"),
+      (err: unknown) => err instanceof SecretRotationLockedError,
+    );
     delete process.env.BANK_DBO_OTP_PEPPER;
     const first = await rotateManagedSecret("BANK_DBO_OTP_PEPPER", Date.parse("2026-12-10T08:00:00.000Z"));
     const firstValue = getSecret("BANK_DBO_OTP_PEPPER");
@@ -173,6 +196,7 @@ describe("getSecret", () => {
     const pii = status.find((row) => row.name === "PII_ENCRYPTION_KEY");
     const pepper = status.find((row) => row.name === "BANK_DBO_OTP_PEPPER");
     assert.equal(pii?.rotation, "keyring");
+    assert.equal(status.find((row) => row.name === "HOTEL_SECRET_BOX_KEY")?.rotation, "data-key");
     assert.equal(pii?.source, "env");
     assert.equal(pepper?.source, "db");
     assert.equal(JSON.stringify(status).includes(secondValue), false);

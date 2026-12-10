@@ -1,4 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from 'crypto';
+import { getSecret } from '@era/satellite-kit/secrets';
 
 const ALG = 'aes-256-gcm';
 const VERSION = 'v1';
@@ -19,7 +20,12 @@ function isPlaceholderSecret(value: string): boolean {
  * fallback so rotating the session secret does not silently re-key channel secrets.
  */
 function keyMaterial(): string {
-  const dedicated = process.env.HOTEL_SECRET_BOX_KEY?.trim() ?? '';
+  let dedicated = '';
+  try {
+    dedicated = getSecret('HOTEL_SECRET_BOX_KEY');
+  } catch (err) {
+    if (isProduction()) throw err instanceof Error ? err : new Error('HOTEL_SECRET_BOX_KEY is required in production');
+  }
   if (isProduction()) {
     if (!dedicated || isPlaceholderSecret(dedicated)) {
       throw new Error('HOTEL_SECRET_BOX_KEY is required in production');

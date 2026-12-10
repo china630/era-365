@@ -1,4 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
+import { cachedSecret } from "../secrets/read";
 import { isFolkloreS2sToken } from "../tenancy/folklore-s2s-token";
 
 export type AgencySessionPayload = {
@@ -12,7 +13,12 @@ export type AgencySessionPayload = {
 };
 
 function getSessionSecret(): Uint8Array {
-  const secret = process.env.AUTH_JWT_SECRET;
+  let secret = "";
+  try {
+    secret = cachedSecret("AUTH_JWT_SECRET");
+  } catch {
+    secret = "";
+  }
   if (!secret || secret.length < 16) {
     throw new Error("AUTH_JWT_SECRET must be set (min 16 chars)");
   }

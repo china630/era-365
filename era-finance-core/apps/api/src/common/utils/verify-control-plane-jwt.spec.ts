@@ -22,8 +22,16 @@ const claims = {
 };
 
 describe("verifyControlPlaneAccessToken", () => {
+  const prevJwt = process.env.ERA_JWT_SECRET;
+
   beforeEach(() => {
     resetControlPlaneJwksCache();
+    process.env.ERA_JWT_SECRET = "shared-secret";
+  });
+
+  afterEach(() => {
+    if (prevJwt === undefined) delete process.env.ERA_JWT_SECRET;
+    else process.env.ERA_JWT_SECRET = prevJwt;
   });
 
   it("accepts HS256 tokens signed with ERA_JWT_SECRET", async () => {

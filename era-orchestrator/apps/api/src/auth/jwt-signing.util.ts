@@ -1,6 +1,7 @@
 import { createPrivateKey, createPublicKey } from "crypto";
 import { readFileSync } from "fs";
 import type { ConfigService } from "@nestjs/config";
+import { cachedSecret } from "@era/satellite-kit/secrets";
 
 export type JwtSigningMode = "hs256" | "rs256" | "dual";
 
@@ -58,11 +59,14 @@ function publicJwkFromPrivate(jwk: Record<string, unknown>): Record<string, unkn
 }
 
 function hs256Secret(config: ConfigService): string {
-  return (
-    config.get<string>("ERA_JWT_SECRET") ??
-    config.get<string>("JWT_SECRET") ??
-    ""
-  );
+  try {
+    const managed = cachedSecret("ERA_JWT_SECRET", process.env, config);
+    if (managed) return managed;
+  } catch {
+    return "";
+  }
+  if ((process.env.NODE_ENV ?? "").trim().toLowerCase() === "production") return "";
+  return config.get<string>("JWT_SECRET") ?? "";
 }
 
 export function jwtHeaderAlg(token: string): string | undefined {

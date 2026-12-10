@@ -5,6 +5,7 @@ import { Staff } from "../decorators/staff-session.decorator";
 import { HotelStaffGuard } from "../guards/staff.guard";
 import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
+import { getSecret } from '@era/satellite-kit/secrets';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { requireHotelModule } from '@/lib/hotel-module-gate';
@@ -46,7 +47,12 @@ export class AdminTravelAgenciesIdPortalInviteController {
     const orch =
       process.env.CONTROL_PLANE_URL?.replace(/\/$/, '') ||
       process.env.ORCHESTRATOR_URL?.replace(/\/$/, '');
-    const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+    let token = '';
+    try {
+      token = getSecret('SATELLITE_EVENT_SERVICE_TOKEN').trim();
+    } catch {
+      token = '';
+    }
     if (!orch || !token) {
       throw new HttpException({ error: 'Orchestrator URL / service token not configured' }, 503);
     }

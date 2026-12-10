@@ -1,6 +1,7 @@
 import { createPublicKey } from "crypto";
 import { verify } from "jsonwebtoken";
 import type { ConfigService } from "@nestjs/config";
+import { cachedSecret } from "@era/satellite-kit/secrets";
 import type { ControlPlaneJwtPayload } from "../types/control-plane-jwt-payload";
 import { resolveOrchestratorInternalUrl } from "../../control-plane/control-plane-credentials";
 
@@ -63,10 +64,17 @@ function pemFromJwk(jwk: Record<string, unknown>): string | null {
 }
 
 function hs256Secrets(config: ConfigService): string[] {
-  const secrets = [
-    config.get<string>("ERA_JWT_SECRET")?.trim(),
-    config.get<string>("JWT_SECRET")?.trim(),
-  ].filter((s): s is string => Boolean(s));
+  const secrets: string[] = [];
+  try {
+    const managed = cachedSecret("ERA_JWT_SECRET", process.env, config).trim();
+    if (managed) secrets.push(managed);
+  } catch {
+    /* production row missing */
+  }
+  if ((process.env.NODE_ENV ?? "").trim().toLowerCase() !== "production") {
+    const legacy = config.get<string>("JWT_SECRET")?.trim();
+    if (legacy) secrets.push(legacy);
+  }
   return [...new Set(secrets)];
 }
 

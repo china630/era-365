@@ -9,7 +9,6 @@ x-satellite-control-plane-env: &satellite-control-plane-env
   ERA_IN_DOCKER: "1"
   ORCHESTRATOR_EVENT_URL: http://orchestrator:4000
   CONTROL_PLANE_URL: http://orchestrator:4000
-  SATELLITE_EVENT_SERVICE_TOKEN: ${SATELLITE_EVENT_SERVICE_TOKEN:?SATELLITE_EVENT_SERVICE_TOKEN is required}
   # Bootstrap until Sync pushes orchestratorPublicBaseUrl (browser app, not API).
   ERA_APP_ORIGIN: ${ERA_APP_ORIGIN:-http://127.0.0.1:3000}
 
@@ -144,9 +143,7 @@ services:
       WEB_PORT: "3000"
       PLATFORM_WEB_PORT: "3001"
       FINANCE_CORE_URL: http://finance-core:4100
-      CONTROL_PLANE_SERVICE_TOKEN: ${CONTROL_PLANE_SERVICE_TOKEN:?CONTROL_PLANE_SERVICE_TOKEN is required}
       # Managed secrets stay in era_managed_secrets. Production does not pass them in. Prod .env keeps only ERA_SECRETS_MASTER_KEY.
-      ERA_JWT_SECRET: ${ERA_JWT_SECRET:?ERA_JWT_SECRET is required}
       # Billing webhook HMAC (Pasha Bank). Empty stays fail-closed in production.
       PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
       ERA_JWT_ISSUER: ${ERA_JWT_ISSUER:-era-orchestrator}
@@ -154,8 +151,6 @@ services:
       ERA_JWT_SIGNING_MODE: ${ERA_JWT_SIGNING_MODE:-dual}
       ERA_JWT_RS256_JWK_FILE: /run/era/rs256.jwk.json
       ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:?ERA_SSO_SHARED_SECRET is required}
-      ERA_GUEST_QR_SECRET: ${ERA_GUEST_QR_SECRET:?ERA_GUEST_QR_SECRET is required}
-      SATELLITE_EVENT_SERVICE_TOKEN: ${SATELLITE_EVENT_SERVICE_TOKEN:?SATELLITE_EVENT_SERVICE_TOKEN is required}
       SATELLITE_EVENT_REDIS_URL: ${SATELLITE_EVENT_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
       # Staff fan-out: docker-internal (do not use public https://*.era-365.online — Traefik loop).
       CLINIC_API_URL: http://clinic:3203
@@ -169,7 +164,6 @@ services:
       WHOLESALE_API_URL: http://wholesale:3209
       BANK_API_URL: http://bank-core:3210
       FINANCE_API_URL: http://finance-core:4100
-      CLINIC_BRIDGE_SECRET: ${CLINIC_BRIDGE_SECRET:?CLINIC_BRIDGE_SECRET is required}
       ERA_APP_ORIGIN: ${ERA_APP_ORIGIN:-http://127.0.0.1:3000}
       ERA_API_ORIGIN: ${ERA_API_ORIGIN:-http://127.0.0.1:4000}
       ERA_FINANCE_ORIGIN: ${ERA_FINANCE_ORIGIN:-http://127.0.0.1:3100}
@@ -226,12 +220,10 @@ services:
       API_PORT: "4200"
       DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${DATA_HUB_DB:-era_data_hub}?schema=public
       REDIS_URL: ${DATA_HUB_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/4}
-      DATA_HUB_SERVICE_TOKEN: ${DATA_HUB_SERVICE_TOKEN:?DATA_HUB_SERVICE_TOKEN is required}
       DATA_HUB_DEV_API_KEYS: ${DATA_HUB_DEV_API_KEYS:-}
       PLATFORM_REFERENCE_DATA_MODE: ${PLATFORM_REFERENCE_DATA_MODE:-mvp}
       DATA_HUB_FINANCE_CATALOG_ROOT: /catalog/finance
       CONTROL_PLANE_URL: http://orchestrator:4000
-      CONTROL_PLANE_SERVICE_TOKEN: ${CONTROL_PLANE_SERVICE_TOKEN:?CONTROL_PLANE_SERVICE_TOKEN is required}
     depends_on:
       postgres:
         condition: service_healthy
@@ -259,13 +251,10 @@ services:
       ERA_IN_DOCKER: "1"
       DATABASE_URL: postgresql://${POSTGRES_USER:-era}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${FINANCE_DB:-era_finance}?schema=public
       ERA_DATA_HUB_URL: http://data-hub:4200
-      DATA_HUB_SERVICE_TOKEN: ${DATA_HUB_SERVICE_TOKEN:?DATA_HUB_SERVICE_TOKEN is required}
       REDIS_URL: ${FINANCE_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/1}
       API_PORT: "4100"
       CONTROL_PLANE_URL: http://orchestrator:4000
-      CONTROL_PLANE_SERVICE_TOKEN: ${CONTROL_PLANE_SERVICE_TOKEN:?CONTROL_PLANE_SERVICE_TOKEN is required}
       # Managed secrets stay in era_managed_secrets. Production does not pass them in. Prod .env keeps only ERA_SECRETS_MASTER_KEY.
-      ERA_JWT_SECRET: ${ERA_JWT_SECRET:?ERA_JWT_SECRET is required}
       # Same verifier as orchestrator billing webhooks. Do not fall back to ERA_JWT_SECRET here.
       PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
       ERA_JWT_ISSUER: ${ERA_JWT_ISSUER:-era-orchestrator}
@@ -275,7 +264,6 @@ services:
       ERA_AUTH_MODE: ${ERA_AUTH_MODE:-legacy}
       STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
       SATELLITE_EVENT_WORKER_DISABLED: ${SATELLITE_EVENT_WORKER_DISABLED:-0}
-      SATELLITE_EVENT_SERVICE_TOKEN: ${SATELLITE_EVENT_SERVICE_TOKEN:?SATELLITE_EVENT_SERVICE_TOKEN is required}
       SATELLITE_EVENT_REDIS_URL: ${SATELLITE_EVENT_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
       # Peer hotel URL SoR = SatelliteEndpoint; env fallback until Sync rows always present (ADR satellite-peer-url-resolution)
       ERA_PEER_URL_ENV_FALLBACK: ${ERA_PEER_URL_ENV_FALLBACK:-1}
@@ -338,18 +326,14 @@ services:
       REDIS_URL: ${HOTEL_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/2}
       PORT: "3201"
       HOSTNAME: 0.0.0.0
-      POS_BRIDGE_SECRET: ${POS_BRIDGE_SECRET:?POS_BRIDGE_SECRET is required}
       FNB_POS_WEBHOOK_URL: http://fnb-pos:3202/api/webhooks/pms/reservation-lifecycle
       FNB_POS_URL: http://fnb-pos:3202
       CLINIC_URL: http://clinic:3203
       NEXT_PUBLIC_FNB_POS_URL: ${ERA_FNB_POS_ORIGIN:-https://fnb-pos.era-365.online}
-      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET is required}
       # Channel-manager secret box. Production refuses AUTH_JWT_SECRET as the key.
-      HOTEL_SECRET_BOX_KEY: ${HOTEL_SECRET_BOX_KEY:?HOTEL_SECRET_BOX_KEY is required}
       AUTH_COOKIE_NAME: ${HOTEL_AUTH_COOKIE_NAME:-era_hotel_session}
       # Managed secrets stay in era_managed_secrets. Production does not pass them in. Prod .env keeps only ERA_SECRETS_MASTER_KEY.
       ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:?ERA_SSO_SHARED_SECRET is required}
-      CONTROL_PLANE_SERVICE_TOKEN: ${CONTROL_PLANE_SERVICE_TOKEN:?CONTROL_PLANE_SERVICE_TOKEN is required}
       ERA_EVENT_GATEWAY_MODE: ${ERA_EVENT_GATEWAY_MODE:-orchestrator}
       ERA_FINANCE_API_URL: http://finance-core:4100
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_HOTEL_ORGANIZATION_ID:-${ERA_SATELLITE_ORGANIZATION_ID:-}}
@@ -391,9 +375,6 @@ services:
       HOTEL_PMS_URL: http://hotel-pms:3201
       PMS_BRIDGE_URL: http://hotel-pms:3201
       ERA_PEER_URL_ENV_FALLBACK: ${ERA_PEER_URL_ENV_FALLBACK:-1}
-      POS_BRIDGE_SECRET: ${POS_BRIDGE_SECRET:?POS_BRIDGE_SECRET is required}
-      FNB_POS_WEBHOOK_SECRET: ${FNB_POS_WEBHOOK_SECRET:?FNB_POS_WEBHOOK_SECRET is required}
-      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET is required}
       AUTH_COOKIE_NAME: ${FNB_AUTH_COOKIE_NAME:-era_fnb_session}
       # Managed secrets stay in era_managed_secrets. Production does not pass them in. Prod .env keeps only ERA_SECRETS_MASTER_KEY.
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_FB_ORGANIZATION_ID:-${ERA_SATELLITE_ORGANIZATION_ID:-}}
@@ -432,7 +413,6 @@ services:
       PORT: "3204"
       HOSTNAME: 0.0.0.0
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_RETAIL_ORGANIZATION_ID:-${ERA_SATELLITE_ORGANIZATION_ID:-}}
-      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET is required}
       ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:?ERA_SSO_SHARED_SECRET is required}
       HOTEL_PMS_URL: http://hotel-pms:3201
       ERA_PEER_URL_ENV_FALLBACK: ${ERA_PEER_URL_ENV_FALLBACK:-1}
@@ -462,7 +442,6 @@ services:
       PORT: "3205"
       HOSTNAME: 0.0.0.0
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_SATELLITE_ORGANIZATION_ID:-}
-      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET is required}
       ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:?ERA_SSO_SHARED_SECRET is required}
     ports:
       - "3205:3205"
@@ -490,7 +469,6 @@ services:
       PORT: "3206"
       HOSTNAME: 0.0.0.0
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_SATELLITE_ORGANIZATION_ID:-}
-      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET is required}
       ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:?ERA_SSO_SHARED_SECRET is required}
     ports:
       - "3206:3206"
@@ -518,7 +496,6 @@ services:
       PORT: "3207"
       HOSTNAME: 0.0.0.0
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_SATELLITE_ORGANIZATION_ID:-}
-      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET is required}
       ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:?ERA_SSO_SHARED_SECRET is required}
     ports:
       - "3207:3207"
@@ -546,7 +523,6 @@ services:
       PORT: "3208"
       HOSTNAME: 0.0.0.0
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_SATELLITE_ORGANIZATION_ID:-}
-      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET is required}
       ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:?ERA_SSO_SHARED_SECRET is required}
     ports:
       - "3208:3208"
@@ -576,7 +552,6 @@ services:
       PORT: "3209"
       HOSTNAME: 0.0.0.0
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_SATELLITE_ORGANIZATION_ID:-}
-      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET is required}
       ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:?ERA_SSO_SHARED_SECRET is required}
       # Managed secrets stay in era_managed_secrets. Production does not pass them in. Prod .env keeps only ERA_SECRETS_MASTER_KEY.
     ports:
@@ -609,13 +584,9 @@ services:
       # DEPRECATED SoR — prefer SatelliteEndpoint; kept as peer URL bootstrap
       HOTEL_PMS_URL: http://hotel-pms:3201
       ERA_PEER_URL_ENV_FALLBACK: ${ERA_PEER_URL_ENV_FALLBACK:-1}
-      POS_BRIDGE_SECRET: ${POS_BRIDGE_SECRET:?POS_BRIDGE_SECRET is required}
       # Managed secrets stay in era_managed_secrets. Production does not pass them in. Prod .env keeps only ERA_SECRETS_MASTER_KEY.
-      CLINIC_BRIDGE_SECRET: ${CLINIC_BRIDGE_SECRET:?CLINIC_BRIDGE_SECRET is required}
       CONTROL_PLANE_URL: http://orchestrator:4000
-      CONTROL_PLANE_SERVICE_TOKEN: ${CONTROL_PLANE_SERVICE_TOKEN:?CONTROL_PLANE_SERVICE_TOKEN is required}
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_CLINIC_ORGANIZATION_ID:-${ERA_SATELLITE_ORGANIZATION_ID:-}}
-      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET is required}
       AUTH_COOKIE_NAME: ${CLINIC_AUTH_COOKIE_NAME:-era_clinic_session}
       ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:?ERA_SSO_SHARED_SECRET is required}
       # Do not re-seed on every recreate (wipes / fights Nafta bind). First install: CLINIC_RUN_SEED=true
@@ -648,14 +619,11 @@ services:
       REDIS_URL: ${BANK_CORE_REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/5}
       # Set after orch bind — never default demo-bank-org-001 (ghost tenant)
       ERA_BANK_ORGANIZATION_ID: ${ERA_BANK_ORGANIZATION_ID:-}
-      BANK_CORE_SERVICE_TOKEN: ${BANK_CORE_SERVICE_TOKEN:?BANK_CORE_SERVICE_TOKEN is required}
-      SATELLITE_EVENT_SERVICE_TOKEN: ${SATELLITE_EVENT_SERVICE_TOKEN:?SATELLITE_EVENT_SERVICE_TOKEN is required}
       CONTROL_PLANE_URL: http://orchestrator:4000
       ERA_DATA_HUB_URL: http://data-hub:4200/registry/v1
       ERA_DATA_HUB_ONPREM: ${ERA_DATA_HUB_ONPREM:-false}
       # Managed secrets stay in era_managed_secrets. Production does not pass them in. Prod .env keeps only ERA_SECRETS_MASTER_KEY.
       # Shared with era-bank-dbo for customer JWT + channel session signing
-      BANK_DBO_JWT_SECRET: ${BANK_DBO_JWT_SECRET:?BANK_DBO_JWT_SECRET is required}
       # Production OTP stays closed until a live provider is supplied. The pepper is a managed secret.
       BANK_OTP_MODE: ${BANK_OTP_MODE:-}
       BANK_OTP_PROVIDER: ${BANK_OTP_PROVIDER:-}
@@ -690,13 +658,10 @@ services:
       PORT: "3210"
       HOSTNAME: 0.0.0.0
       ERA_BANK_CORE_URL: http://bank-core:4300
-      BANK_CORE_SERVICE_TOKEN: ${BANK_CORE_SERVICE_TOKEN:?BANK_CORE_SERVICE_TOKEN is required}
       ERA_BANK_ORGANIZATION_ID: ${ERA_BANK_ORGANIZATION_ID:-}
       ERA_SATELLITE_ORGANIZATION_ID: ${ERA_BANK_ORGANIZATION_ID:-${ERA_SATELLITE_ORGANIZATION_ID:-}}
-      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?AUTH_JWT_SECRET is required}
       ERA_SSO_SHARED_SECRET: ${ERA_SSO_SHARED_SECRET:?ERA_SSO_SHARED_SECRET is required}
       CONTROL_PLANE_URL: http://orchestrator:4000
-      CONTROL_PLANE_SERVICE_TOKEN: ${CONTROL_PLANE_SERVICE_TOKEN:?CONTROL_PLANE_SERVICE_TOKEN is required}
       ERA_SATELLITE_KEY: industry_banking
       ERA_LOGIN_POOL_HOSTS: bank.era-365.online
       # First empty lab: BANK_RUN_SEED=true once after bind
@@ -729,9 +694,7 @@ services:
       PORT: "3211"
       HOSTNAME: 0.0.0.0
       ERA_BANK_CORE_URL: http://bank-core:4300
-      BANK_CORE_SERVICE_TOKEN: ${BANK_CORE_SERVICE_TOKEN:?BANK_CORE_SERVICE_TOKEN is required}
       ERA_BANK_ORGANIZATION_ID: ${ERA_BANK_ORGANIZATION_ID:-}
-      BANK_DBO_JWT_SECRET: ${BANK_DBO_JWT_SECRET:?BANK_DBO_JWT_SECRET is required}
       BANK_TRUSTED_PROXY_HOPS: ${BANK_TRUSTED_PROXY_HOPS:-0}
       ERA_SATELLITE_KEY: banking_dbo
       ERA_LOGIN_POOL_HOSTS: dbo.era-365.online
