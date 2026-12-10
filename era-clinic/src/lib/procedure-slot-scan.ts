@@ -18,6 +18,7 @@ import {
   evaluateRotationRules,
   type RotationContextSlot,
 } from "@/lib/procedure-rotation.service";
+import { bookableCapacity } from "@/domain/planning/group-hold";
 
 export type PlacementFailureReason =
   | "no_cabin"
@@ -40,7 +41,8 @@ export type PlacementFailureReason =
   | "no_slot"
   | "past"
   | "not_scheduled"
-  | "anamnesis";
+  | "anamnesis"
+  | "group_hold";
 
 /** First pin day uses Saxla `now`; later pin days open at the type/clinic hour. */
 export function pinSearchFrom(now: Date, pinYmd: string | undefined, typeDayStartHour: number): Date {
@@ -153,6 +155,8 @@ export type ScanOrder = {
   shareGuestDayCap?: boolean;
   /** When set, only this practitioner may take the session. */
   preferredStaffId?: string | null;
+  /** Group code lets this order use seats reserved for that hold. */
+  groupCode?: string | null;
   preferredStaffName?: string | null;
 };
 
@@ -584,6 +588,10 @@ export type CandidateSlotInput = {
   dayCapSlots?: DayCapSlotView[];
   /** Reused for packageDayIsFullForNewCode path. */
   inPackageSlots?: InPackageSlotView[];
+  /** Active group holds. Empty skips the check (existing callers). */
+  groupHolds?: import("@/domain/planning/group-hold").GroupHoldView[];
+  /** Wall clock for auto-release. Defaults to the slot start (holds stay in force). */
+  now?: Date;
 };
 
 export type CandidateSlotOk = {
@@ -746,9 +754,31 @@ export function evaluateCandidateSlot(
   if (order.resources.length === 0) return fail("no_cabin", true);
   if (input.requiredResourceId && candidates.length === 0) return fail("no_cabin", true);
 
+  const holds = input.groupHolds ?? [];
+  const now = input.now ?? slotStart;
+  let cabinPool = candidates;
+  if (holds.length > 0) {
+    cabinPool = candidates.flatMap((resource) => {
+      const bookable = bookableCapacity({
+        holds,
+        slotStart,
+        slotEnd,
+        procedureTypeId: order.procedureTypeId,
+        resourceId: resource.id,
+        capacity: resource.capacity,
+        bookerGroupCode: order.groupCode ?? null,
+        now,
+      });
+      if (bookable <= 0) return [];
+      if (bookable >= resource.capacity) return [resource];
+      return [{ ...resource, capacity: bookable }];
+    });
+    if (candidates.length > 0 && cabinPool.length === 0) return fail("group_hold", true);
+  }
+
   const paired = pickStaffAndResource(
     pool,
-    candidates,
+    cabinPool,
     input.allocations,
     slotStart,
     slotEnd,
@@ -809,7 +839,7 @@ function bumpBlockCount(blocks: PlacementBlockCounts, reason: PlacementFailureRe
   else if (reason === "no_staff") blocks.no_staff += 1;
   else if (reason === "closed") blocks.closed += 1;
   else if (reason === "staff_busy") blocks.staff_busy += 1;
-  else if (reason === "cabin_busy") blocks.cabin_busy += 1;
+  else if (reason === "cabin_busy" || reason === "group_hold") blocks.cabin_busy += 1;
   else if (reason === "rule" || reason === "patient_rest" || reason === "lunch") blocks.rule += 1;
 }
 
@@ -1029,6 +1059,7 @@ export function scanProcedureSlots(input: {
   allocations: ScanAllocation[];
   /** Wall-clock stop (Date.now()). Remaining orders miss with hitAttemptCap. */
   deadlineMs?: number;
+  groupHolds?: import("@/domain/planning/group-hold").GroupHoldView[];
 }): { planned: PlannedPlacement[]; failures: PlacementFailure[]; budgetHit?: boolean } {
   const planned: PlannedPlacement[] = [];
   const failures: PlacementFailure[] = [];
@@ -1167,6 +1198,8 @@ export function scanProcedureSlots(input: {
         allocationsByStaff: occupancy.byStaff,
         dayCapSlots: views.dayCapSlots,
         inPackageSlots: views.inPackageSlots,
+        groupHolds: input.groupHolds,
+        now: input.now,
       };
     };
 

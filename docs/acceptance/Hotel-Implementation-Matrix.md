@@ -1,5 +1,7 @@
 # Hotel — Implementation Matrix (AC / Scaffold BE)
 
+**Closeout (2026-12-10 HOT-INFOTOUR-01):** No new Scaffold ✅. AC-HOT-INFOTOUR is 🟡 and stays **out of Scaffold BE rollup**. Unit negatives exist (`__tests__/infotour-promo.spec.ts`: complimentary vs guest folio, rooming list, second auto-release writes nothing) but there is no PRD AC sentence and no field UAT. Listing the six routes in `nest/route-manifest.json` is not a new AC. Does not reopen AC-HOT-FO ✅, AC-HOT-CASH ✅, or AC-HOT-PKG-CATALOG 🟡. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Canon:** [`ERA-Acceptance-Standard.md`](../products/ERA-Acceptance-Standard.md) §3.2  
 **Not readiness:** for sell/show/UI use [`Hotel-Product-Readiness-Matrix.md`](./Hotel-Product-Readiness-Matrix.md)  
 **Coverage facts:** [`COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md)
@@ -176,6 +178,7 @@
 | AC-HOT-PKG-COMPOSE | Composed nightly sell mix (Wave D) | 🟡 | [ ] | `__tests__/nafta-package-compose.spec.ts`; `__tests__/stay-billing.spec.ts`; HOT-PKG-03 | **Out of Scaffold BE rollup** — save, night audit, and the open card share the compose; a fixed night stays. Compliment and house use store 0 on unposted nights and post 0. No field UAT. Stays 🟡 |
 | AC-HOT-PKG-PAX | Per-pax check-in events for multi-program stay (Wave E) | 🟡 | [ ] | HOT-PKG-04; `paxKey` on lifecycle payload; `__tests__/pax-lifecycle-person.spec.ts` companion does not inherit primary MDM id; `__tests__/clinic-lifecycle-outbox.spec.ts` dedupe key + unchanged payload keeps the ack | **Out of Scaffold BE rollup** — unit negative only; field UAT open, Scaffold stays 🟡. 2026-11-02 outbox does not lift it |
 | AC-HOT-PKG-CATALOG | Hotel sellable catalog + gate + door filter + pricing hub | 🟡 | [ ] | HOT-PKG-05; ADR hotel-sanatorium-sellable-packages; `__tests__/hotel-sellable-package.spec.ts` (+ `isMedicalGuestPackageCode`), `__tests__/door-assign-reason.spec.ts` | **Out of Scaffold BE rollup** — UAT open; second-pass 2026-11-28 (catalog compose + sole stamp + min/max); no Scaffold ✅ |
+| AC-HOT-INFOTOUR | Infotour standard (tariff) and promo (complimentary) variants | 🟡 | [ ] | HOT-INFOTOUR-01; `__tests__/infotour-promo.spec.ts`; plan `docs/plans/group-hold-infotour-promo.md` | **Out of Scaffold BE rollup.** Catalog rows, not a hardcoded property. Unit negatives only (comp vs guest extras, unused-room release is idempotent). No PRD sentence — not Scaffold ✅. Does not reopen AC-HOT-FO or AC-HOT-CASH |
 | AC-HOT-CO-EARLY | Early unused-nights refund (net VAT, all folios) | 🟡 | [ ] | `__tests__/early-checkout-unused-nights.spec.ts` + HOT-CO-04 | **Out of Scaffold BE rollup** until fuller void/lump/CL negatives; does not reopen AC-HOT-CASH. 2026-11-05: does not reverse a compliment or house-use credit. Stays 🟡 |
 | AC-HOT-AMEND | Mid-stay product change + Manual Price bar | 🟡 | [ ] | `__tests__/stay-amendment-policy.spec.ts` + `__tests__/door-clash-window.spec.ts` + `__tests__/stay-door-move.spec.ts` + `__tests__/stay-slice-align.spec.ts` + HOT-FO-04 | **Not Scaffold ✅** — field-intent Nafta FO; UAT §35 open. Before check-in the room changes immediately when the dates are free; no move plan. An in-house move still waits. Card save, an Elektra upsert, and an OTA modify move the previous tariff onto open slices; a posted night and the charged type stay. A zero slice plan does not replace the card tariff. Stays 🟡 |
 | AC-HOT-DEPART-GUEST | Party Depart guest (stay remains IN_HOUSE) | 🟡 | [ ] | `__tests__/depart-guest-negative.spec.ts` (share 409, last-pax `needs_checkout`, stay patch keeps `departedAt`) + `__tests__/ensure-guest-folios.spec.ts` (closed folio is not recreated) + clinic `__tests__/guest-departed-moved.spec.ts` + HOT-FO-05 | **Out of Scaffold BE rollup** — ADR hotel-reservation-card-and-party-ops; UAT §43 open; orch fans out `GUEST_DEPARTED`. Stays 🟡 |
@@ -199,6 +202,7 @@ AC-HOT-PKG-NAFTA is 🟡 and stays **out of Scaffold BE rollup**.
 AC-HOT-PKG-COMPOSE is 🟡 and stays **out of Scaffold BE rollup**.
 AC-HOT-PKG-PAX is 🟡 and stays **out of Scaffold BE rollup**.
 AC-HOT-PKG-CATALOG is 🟡 and stays **out of Scaffold BE rollup**.
+AC-HOT-INFOTOUR is 🟡 (HOT-INFOTOUR-01 API; no screen; unit negatives only) and stays **out of Scaffold BE rollup**. It does not darken BE ✅.
 AC-HOT-RBAC is 🟡 (Variant A shipped; field UAT open) and stays **out of Scaffold BE rollup**.
 AC-HOT-REV is 🟡 (category code + day document v2; night audit not run) and stays **out of Scaffold BE rollup**. It does not darken BE ✅.
 AC-HOT-AUD is 🟡 (belt + Wave B CashShift/DAY_CLOSE + Wave E compound index; UAT + fuller negatives open; hash-chain deferred) and stays **out of Scaffold BE rollup**. It does not darken BE ✅.

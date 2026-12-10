@@ -44,6 +44,7 @@ import { AdminYieldRulesController } from "./controllers/admin_yield-rules";
 import { AdminYieldRulesIdController } from "./controllers/admin_yield-rules__id";
 import { AdminSanatoriumPackagesController } from "./controllers/admin_sanatorium-packages";
 import { FoSellablePackagesController } from "./controllers/fo_sellable-packages";
+import { InfotourPromoController } from "./controllers/infotour_promo";
 import { AgenciesController } from "./controllers/agencies";
 import { AgenciesIdCityLedgerSnapshotController } from "./controllers/agencies__id_city-ledger-snapshot";
 import { AgenciesIdLedgerController } from "./controllers/agencies__id_ledger";
@@ -85,6 +86,7 @@ import { CompaniesIdSettlementController } from "./controllers/companies__id_set
 import { ConciergeController } from "./controllers/concierge";
 import { CounterpartiesVoenPreviewController } from "./controllers/counterparties_voen-preview";
 import { CronAllotmentBlockCutoffController } from "./controllers/cron_allotment-block-cutoff";
+import { CronInfotourAutoReleaseController } from "./controllers/cron_infotour-auto-release";
 import { CronAutoBarController } from "./controllers/cron_auto-bar";
 import { CronChannelAriDrainController } from "./controllers/cron_channel-ari-drain";
 import { DispatchController } from "./controllers/dispatch";
@@ -445,6 +447,7 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     AdminYieldRulesIdController,
     AdminSanatoriumPackagesController,
     FoSellablePackagesController,
+    InfotourPromoController,
     AgenciesController,
     AgenciesIdCityLedgerSnapshotController,
     AgenciesIdLedgerController,
@@ -486,6 +489,7 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     ConciergeController,
     CounterpartiesVoenPreviewController,
     CronAllotmentBlockCutoffController,
+    CronInfotourAutoReleaseController,
     CronAutoBarController,
     CronChannelAriDrainController,
     DispatchController,

@@ -15,7 +15,8 @@ export async function registerNode() {
   } catch (err) {
     console.error("[hotel-pms] onSatelliteBoot failed", err);
   }
-  // Clinic lifecycle drain runs in nest/main.ts. Next only hydrates the UI bind.
+  // Clinic lifecycle and infotour auto-release run in nest/main.ts.
+  // Next only hydrates the UI bind so the timers are not started twice.
 }
 
 void registerNode();

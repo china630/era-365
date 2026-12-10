@@ -533,6 +533,10 @@
       "path": "/api/cron/channel-ari-drain"
     },
     {
+      "method": "POST",
+      "path": "/api/cron/infotour-auto-release"
+    },
+    {
       "method": "GET",
       "path": "/api/dispatch"
     },
@@ -1367,6 +1371,26 @@
     {
       "method": "POST",
       "path": "/api/import/:entity"
+    },
+    {
+      "method": "POST",
+      "path": "/api/infotour/auto-release"
+    },
+    {
+      "method": "POST",
+      "path": "/api/infotour/groups"
+    },
+    {
+      "method": "GET",
+      "path": "/api/infotour/post-tour"
+    },
+    {
+      "method": "POST",
+      "path": "/api/infotour/rooming-list"
+    },
+    {
+      "method": "POST",
+      "path": "/api/infotour/variants"
     },
     {
       "method": "POST",

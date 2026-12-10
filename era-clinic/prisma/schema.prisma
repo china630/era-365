@@ -3993,3 +3993,69 @@ model WaitlistEntry {
   @@index([organizationId])
   @@map("waitlist_entries")
 }
+
+enum GroupHoldScope {
+  ALL_PROCEDURES
+  PROCEDURE_TYPES
+  RESOURCES
+}
+
+enum GroupHoldMode {
+  FULL_BLOCK
+  RESERVE_N
+}
+
+enum GroupHoldStatus {
+  DRAFT
+  ACTIVE
+  RELEASED
+}
+
+/// Calendar hold shared with hotel by groupCode. Existing bookings stay put.
+model GroupHold {
+  id                String          @id @default(cuid())
+  organizationId    String
+  name              String
+  reason            String
+  groupCode         String          @map("group_code")
+  dateFrom          DateTime        @map("date_from") @db.Date
+  dateTo            DateTime        @map("date_to") @db.Date
+  windowsJson       Json            @map("windows_json")
+  scope             GroupHoldScope
+  procedureTypeIds  Json            @default("[]") @map("procedure_type_ids")
+  resourceIds       Json            @default("[]") @map("resource_ids")
+  mode              GroupHoldMode
+  reserveCount      Int?            @map("reserve_count")
+  autoReleaseHours  Int?            @map("auto_release_hours")
+  status            GroupHoldStatus @default(ACTIVE)
+  releasedAt        DateTime?       @map("released_at")
+  createdByUserId   String?         @map("created_by_user_id")
+  updatedByUserId   String?         @map("updated_by_user_id")
+  placements        GroupHoldPlacement[]
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+
+  @@index([organizationId, status, dateFrom, dateTo])
+  @@index([organizationId, groupCode])
+  @@map("group_holds")
+}
+
+model GroupHoldPlacement {
+  id                  String    @id @default(cuid())
+  organizationId      String
+  groupHoldId         String    @map("group_hold_id")
+  groupHold           GroupHold @relation(fields: [groupHoldId], references: [id], onDelete: Cascade)
+  globalPersonId      String?   @map("global_person_id")
+  patientRefId        String?   @map("patient_ref_id")
+  displayName         String    @map("display_name")
+  hotelReservationId  String?   @map("hotel_reservation_id")
+  resourceId          String?   @map("resource_id")
+  procedureTypeId     String?   @map("procedure_type_id")
+  startsAt            DateTime  @map("starts_at")
+  endsAt              DateTime  @map("ends_at")
+  createdAt           DateTime  @default(now()) @map("created_at")
+
+  @@index([organizationId, groupHoldId])
+  @@index([organizationId, startsAt])
+  @@map("group_hold_placements")
+}

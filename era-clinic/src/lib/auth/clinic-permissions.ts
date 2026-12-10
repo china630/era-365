@@ -111,6 +111,10 @@ export const CLINIC_PERMISSION = {
   API_CATALOG_READ: "api:catalog.read",
   API_HOTEL_REVENUE_CODES: HOTEL_REVENUE_CODES_PERMISSION,
   API_IDENTITY_GUEST_QR: "api:identity.guest_qr",
+  /** Read group holds (calendar hatch, conflict list). */
+  API_GROUP_HOLD_READ: "api:group_hold.read",
+  /** Create, edit, release, and place a group hold. Clinic admin and senior admin. */
+  API_GROUP_HOLD_MANAGE: "api:group_hold.manage",
   /** List/detail: all episodes (else assigned-to-self practitioner). */
   SCOPE_EPISODES_ALL: "scope:episodes.all",
   /** List/detail: all lab orders (else assigned-to-self / own episode). */
@@ -419,7 +423,7 @@ export function isClinicPermission(value: string): value is ClinicPermission {
 const LEGACY_SCREEN_ADMIN_MASTER_DATA = "screen:admin.master_data";
 
 /** Bump when expandClinicCatalog gains new implications (roles re-expand on boot). */
-export const CLINIC_PERMISSION_CATALOG_VERSION = 5;
+export const CLINIC_PERMISSION_CATALOG_VERSION = 6;
 
 /** GET/HEAD uses the read key. The original key stays on writes. */
 export const READ_OF_WRITE: Readonly<Partial<Record<ClinicPermission, ClinicPermission>>> = {
@@ -478,6 +482,16 @@ export function expandClinicCatalog(keys: readonly string[]): ClinicPermission[]
   if (out.has(CLINIC_PERMISSION.SCREEN_SANATORIUM)) {
     out.add(CLINIC_PERMISSION.API_SANATORIUM_EPISODES_READ);
   }
+  if (out.has(CLINIC_PERMISSION.API_SANATORIUM_RESOURCES)) {
+    out.add(CLINIC_PERMISSION.API_GROUP_HOLD_READ);
+  }
+  if (
+    out.has(CLINIC_PERMISSION.SCREEN_ADMIN_SETTINGS) ||
+    out.has(CLINIC_PERMISSION.ADMIN_ACCESS_MANAGE)
+  ) {
+    out.add(CLINIC_PERMISSION.API_GROUP_HOLD_MANAGE);
+    out.add(CLINIC_PERMISSION.API_GROUP_HOLD_READ);
+  }
   if (out.has(CLINIC_PERMISSION.API_LAB_ORDERS)) {
     out.add(CLINIC_PERMISSION.API_LAB_ORDERS_COLLECT);
     out.add(CLINIC_PERMISSION.API_LAB_ORDERS_COMPLETE);
@@ -510,6 +524,13 @@ export const ENTITY_ACCESS_MATRIX: {
     cells: {
       view: [CLINIC_PERMISSION.SCREEN_PATIENTS, CLINIC_PERMISSION.API_PATIENTS_READ],
       change: [CLINIC_PERMISSION.API_PATIENTS],
+    },
+  },
+  {
+    id: "groupHold",
+    cells: {
+      view: [CLINIC_PERMISSION.API_GROUP_HOLD_READ],
+      change: [CLINIC_PERMISSION.API_GROUP_HOLD_MANAGE],
     },
   },
   {
@@ -1175,6 +1196,9 @@ const OPS_API_PREFIX_PERMISSIONS: Array<{
   { prefix: "/api/patient-forms/", permission: CLINIC_PERMISSION.API_PATIENTS_READ },
   { prefix: "/api/nurse/qr-scan", permission: CLINIC_PERMISSION.API_NURSE_QR_SCAN },
   { prefix: "/api/nurse/overdue", permission: CLINIC_PERMISSION.API_NURSE_OVERDUE },
+  { prefix: "/api/group-holds", permission: CLINIC_PERMISSION.API_GROUP_HOLD_MANAGE,
+    anyOf: [CLINIC_PERMISSION.API_GROUP_HOLD_MANAGE, CLINIC_PERMISSION.API_GROUP_HOLD_READ],
+  },
   { prefix: "/api/sanatorium/resources", permission: CLINIC_PERMISSION.API_SANATORIUM_RESOURCES },
   {
     prefix: "/api/sanatorium/procedure-load",

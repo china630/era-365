@@ -10,6 +10,7 @@ import {
 } from "@/domain/planning/procedure-day-window";
 import { allocationCabinPhase } from "@/domain/procedure/resource-occupancy";
 import { addBakuDays, bakuDateKey, bakuDayBounds, parseBakuDateTime } from "@/lib/baku-day";
+import { listGroupHoldViews, slotHeldForOverlay } from "@/domain/planning/group-hold.service";
 
 function addMinutes(d: Date, mins: number): Date {
   return new Date(d.getTime() + mins * 60_000);
@@ -102,6 +103,7 @@ export async function getResourceCalendar(date: Date, opts?: { procedureCode?: s
     prisma.procedureType.findMany({
       where: { active: true },
       select: {
+        id: true,
         code: true,
         extendedStartHour: true,
         extendedEndHour: true,
@@ -180,6 +182,9 @@ export async function getResourceCalendar(date: Date, opts?: { procedureCode?: s
   const startHour = axis.startHour;
   const endHour = axis.endHour;
 
+  const holds = await listGroupHoldViews({ fromYmd: dayYmd, toYmd: dayYmd }).catch(() => []);
+  const holdNow = new Date();
+
   return resources.map((resource) => {
     const resourceBookings = bookings.filter((b) => b.resourceId === resource.id);
     const resourceAllocations = allocations.filter((row) => row.resourceId === resource.id);
@@ -195,6 +200,7 @@ export async function getResourceCalendar(date: Date, opts?: { procedureCode?: s
       outside?: boolean;
       cabinRest?: boolean;
       resourceGapMinutes?: number;
+      groupHold?: boolean;
     }> = [];
     for (let h = startHour; h < endHour; h++) {
       for (let m = 0; m < 60; m += schedulingSlotMinutes) {
@@ -235,10 +241,16 @@ export async function getResourceCalendar(date: Date, opts?: { procedureCode?: s
           : proof
             ? Math.max(1, Math.round((proof.endsAt.getTime() - proof.startsAt.getTime()) / 60_000))
             : undefined;
+        const typeIds = (typesByResourceCode.get(resource.code) ?? []).map((pt) => pt.id);
+        const groupHold =
+          holds.length > 0 &&
+          (slotHeldForOverlay(holds, slotStart, slotEnd, null, resource.id, holdNow) ||
+            typeIds.some((id) => slotHeldForOverlay(holds, slotStart, slotEnd, id, null, holdNow)));
         slots.push({
           time: slotStart.toISOString(),
           occupied,
           cabinRest,
+          groupHold,
           lunch: !occupied && inLunch,
           outside: !occupied && !inLunch && outside,
           procedureOrderId: order?.id ?? proof?.procedureOrderId ?? undefined,

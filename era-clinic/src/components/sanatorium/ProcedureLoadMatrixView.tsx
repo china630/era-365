@@ -147,7 +147,12 @@ export function ProcedureLoadMatrixView({
                   key={ymd}
                   title={title}
                   className="h-7 border border-white/60 text-center text-[10px] tabular-nums"
-                  style={{ background: procedureLoadLevelColor(cell.level) }}
+                  style={{
+                    backgroundColor: procedureLoadLevelColor(cell.level),
+                    backgroundImage: cell.held
+                      ? "repeating-linear-gradient(45deg, transparent, transparent 3px, rgba(37,99,235,0.45) 3px, rgba(37,99,235,0.45) 6px)"
+                      : undefined,
+                  }}
                 >
                   {label}
                 </td>

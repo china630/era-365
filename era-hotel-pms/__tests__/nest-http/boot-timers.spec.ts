@@ -13,7 +13,9 @@ describe("hotel boot timers (F9)", () => {
     const nextBoot = source("instrumentation-node.ts");
     expect(nest).toContain("onSatelliteBoot");
     expect(nest).toContain("startClinicLifecycleOutbox");
+    expect(nest).toContain("startInfotourAutoReleaseSchedule");
     expect(nextBoot).not.toContain("startClinicLifecycleOutbox");
+    expect(nextBoot).not.toContain("startInfotourAutoReleaseSchedule");
     expect(nextBoot).toContain("onSatelliteBoot");
   });
 });

@@ -71,6 +71,7 @@ export const SLOT_REASON_MESSAGE: Record<PlacementFailureReason, string> = {
   past: "Cannot reschedule into the past",
   not_scheduled: "Only a scheduled procedure can be moved",
   anamnesis: "Anamnesis is required before assigning or confirming procedures",
+  group_hold: "That time is held for a group",
 };
 
 function addMinutes(d: Date, mins: number): Date {
@@ -365,6 +366,8 @@ export async function placeManualProcedureSlot(input: {
   ]);
 
   const requiredResourceId = input.resourceId ?? order.resourceId;
+  const { listGroupHoldViews } = await import("@/domain/planning/group-hold.service");
+  const groupHolds = await listGroupHoldViews({ fromYmd: targetYmd, toYmd: targetYmd });
   const verdict = evaluateCandidateSlot({
     order: scanOrder,
     slotStart,
@@ -379,6 +382,8 @@ export async function placeManualProcedureSlot(input: {
     rotationContext,
     allocations,
     requiredResourceId,
+    groupHolds,
+    now: new Date(),
   });
   if (!verdict.ok) {
     throw new SlotDecisionError(verdict.reason);

@@ -5189,6 +5189,7 @@
     "perm_admin_allotment": "Аллотмент",
     "perm_admin_contracts": "Контракты",
     "perm_admin_promo": "Промо",
+    "perm_api_infotour_promo": "Инфотур промо",
     "perm_admin_agency_commission": "Комиссия",
     "perm_admin_integration": "Интеграция",
     "perm_admin_revenue": "Выручка",

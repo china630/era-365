@@ -131,6 +131,22 @@ async function upsertSystemRole(
       ) {
         grant.push(CLINIC_PERMISSION.API_HOTEL_REVENUE_CODES);
       }
+      if (
+        template.includes(CLINIC_PERMISSION.API_GROUP_HOLD_READ) &&
+        current.includes(CLINIC_PERMISSION.API_SANATORIUM_RESOURCES) &&
+        !current.includes(CLINIC_PERMISSION.API_GROUP_HOLD_READ)
+      ) {
+        grant.push(CLINIC_PERMISSION.API_GROUP_HOLD_READ);
+      }
+      if (
+        code === CLINIC_ROLE.CLINIC_ADMIN &&
+        !current.includes(CLINIC_PERMISSION.API_GROUP_HOLD_MANAGE)
+      ) {
+        grant.push(CLINIC_PERMISSION.API_GROUP_HOLD_MANAGE);
+        if (!grant.includes(CLINIC_PERMISSION.API_GROUP_HOLD_READ)) {
+          grant.push(CLINIC_PERMISSION.API_GROUP_HOLD_READ);
+        }
+      }
       patch.permissionsJson = serializeRolePermissions(expandClinicCatalog(grant));
     }
   }

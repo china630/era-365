@@ -211,6 +211,15 @@ export async function getProcedureLoadMatrix(opts?: {
     dayCapacityByCodeYmd.set(code, byYmd);
   }
 
+  const types =
+    codes.length === 0
+      ? []
+      : await prisma.procedureType.findMany({
+          where: { code: { in: codes } },
+          select: { id: true, code: true },
+        });
+  const typeByCode = new Map(types.map((row) => [row.code, row.id]));
+
   const matrix = buildProcedureLoadMatrix({
     fromYmd,
     toYmd,
@@ -223,6 +232,13 @@ export async function getProcedureLoadMatrix(opts?: {
     nowYmd: today,
   });
 
-  memoryCache = { at: Date.now(), topN, locale, matrix };
-  return matrix;
+  const withTypes: ProcedureLoadMatrix = {
+    ...matrix,
+    rows: matrix.rows.map((row) => ({
+      ...row,
+      procedureTypeId: typeByCode.get(row.procedureCode) ?? null,
+    })),
+  };
+  memoryCache = { at: Date.now(), topN, locale, matrix: withTypes };
+  return withTypes;
 }

@@ -25,7 +25,7 @@ async function main() {
   // Elektraweb bridge batches folio/guest envelopes; default 100kb yields 413.
   http.use(express.json({ limit: "5mb" }));
   // F9: the API process is Nest. Next instrumentation still hydrates the UI
-  // process bind; the outbox timer lives only here so it is not started twice.
+  // process bind; timers live only here so they are not started twice.
   try {
     const { onSatelliteBoot } = await import("@era/satellite-kit/tenancy/boot");
     const result = await onSatelliteBoot({ prisma });
@@ -44,6 +44,14 @@ async function main() {
     startClinicLifecycleOutbox();
   } catch (err) {
     console.error("[hotel-pms] clinic lifecycle outbox timer skipped", err);
+  }
+  try {
+    const { startInfotourAutoReleaseSchedule } = await import(
+      "@/lib/infotour-auto-release-schedule"
+    );
+    startInfotourAutoReleaseSchedule();
+  } catch (err) {
+    console.error("[hotel] infotour auto-release schedule skipped", err);
   }
   const port = Number(process.env.NEST_PORT ?? process.env.HOTEL_NEST_PORT ?? 13201);
   await app.listen(port, "127.0.0.1");
