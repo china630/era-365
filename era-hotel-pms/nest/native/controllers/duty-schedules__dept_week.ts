@@ -1,13 +1,14 @@
-/** Lifted from era-hotel-pms/nest/generated/duty-schedules__dept_week.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpException, HttpCode, Get, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from "zod";
 import { serialize } from "@/lib/serialize";
 import { assertPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { DutyScheduleError, copyPreviousWeek, deleteCell, getOrCreateWeek, parseDeptParam, setWeekStatus, upsertCell } from "@/lib/duty-schedules/duty-schedule.service";
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
 type Ctx = { params: Promise<{ dept: string }> };
 
 
@@ -43,76 +44,63 @@ const copySchema = z.object({
   replace: z.boolean().optional(),
 });
 
-
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class DutySchedulesDeptWeekController {
   @Get("api/duty-schedules/:dept/week")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  get_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
+
 
   try {
     assertPermission(session, PERMISSIONS.DUTY_SCHEDULES_MANAGE);
     const { dept: raw } = httpReq.params;
     const weekStart = requestUrl.searchParams.get("weekStart");
     if (!weekStart) {
-      return sendJson(httpRes, 
-        { error: "weekStart required", code: "WEEK_START_REQUIRED" }, 400);
+      throw new HttpException({ error: "weekStart required", code: "WEEK_START_REQUIRED" }, 400);
     }
-    return sendJson(httpRes, serialize(await getOrCreateWeek(parseDeptParam(raw), weekStart)));
+    return serialize(await getOrCreateWeek(parseDeptParam(raw), weekStart));
   } catch (err) {
     if (err instanceof DutyScheduleError) {
-      return sendJson(httpRes, 
-        { error: err.message, code: err.code }, (
-        { status: err.status }).status ?? 200);
+      return await (async () => { const __status = (
+        { status: err.status }).status ?? 200; if (__status !== 200) throw new HttpException({ error: err.message, code: err.code }, __status); return { error: err.message, code: err.code }; })();
     }
-    return sendRouteError(httpRes, err);
+    throw err;
   }
-
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    });
+  }
 
   @Post("api/duty-schedules/:dept/week")
   @HttpCode(200)
-  async post_1(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  post_1(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   try {
     assertPermission(session, PERMISSIONS.DUTY_SCHEDULES_MANAGE);
     const { dept: raw } = httpReq.params;
     const dept = parseDeptParam(raw);
-    const body = httpReq.body;
+    const body = (httpReq.body == null || httpReq.body === "" ? {} : httpReq.body);
 
     if (body?.action === "deleteCell") {
       const data = deleteSchema.parse(body);
-      return sendJson(httpRes, await deleteCell(data.cellId));
+      return await deleteCell(data.cellId);
     }
     if (body?.action === "setStatus") {
       const data = statusSchema.parse(body);
-      return sendJson(httpRes, serialize(await setWeekStatus(dept, data.weekStart, data.status)));
+      return serialize(await setWeekStatus(dept, data.weekStart, data.status));
     }
     if (body?.action === "copyPreviousWeek") {
       const data = copySchema.parse(body);
-      return sendJson(httpRes, 
-        serialize(
+      return serialize(
           await copyPreviousWeek(dept, data.weekStart, { replace: data.replace }),
-        ),
-      );
+        );
     }
 
     const data = upsertSchema.parse(body);
-    return sendJson(httpRes, 
-      serialize(
+    return serialize(
         await upsertCell({
           dept,
           weekStart: data.weekStart,
@@ -126,20 +114,14 @@ export class DutySchedulesDeptWeekController {
           positionId: data.positionId,
           positionName: data.positionName,
         }),
-      ),
-    );
+      );
   } catch (err) {
     if (err instanceof DutyScheduleError) {
-      return sendJson(httpRes, 
-        { error: err.message, code: err.code }, (
-        { status: err.status }).status ?? 200);
+      return await (async () => { const __status = (
+        { status: err.status }).status ?? 200; if (__status !== 200) throw new HttpException({ error: err.message, code: err.code }, __status); return { error: err.message, code: err.code }; })();
     }
-    return sendRouteError(httpRes, err);
+    throw err;
   }
-
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    });
+  }
 }
