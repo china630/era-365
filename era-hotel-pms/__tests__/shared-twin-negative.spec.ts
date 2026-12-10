@@ -498,7 +498,46 @@ describe('resolveDoorAssignment auto-share', () => {
     jest.clearAllMocks();
   });
 
-  it('auto-opens share pool when exclusive candidate overlaps eligible neighbor', async () => {
+  it('refuses a plain overlap instead of auto-sharing when share was not requested', async () => {
+    prisma.room.findUnique.mockResolvedValue({
+      id: 'room-307',
+      maxBed: 2,
+      roomType: { adultCapacity: 2 },
+    });
+    prisma.reservation.findMany.mockResolvedValue([
+      {
+        id: 'neighbor',
+        status: 'CONFIRMED',
+        shareEligible: false,
+        shareGender: null,
+        adults: 1,
+        checkInDate: new Date('2026-08-20T10:00:00Z'),
+        checkOutDate: new Date('2026-08-29T08:00:00Z'),
+        shareBedIndex: null,
+        guest: { sex: 'M' },
+        agency: { code: 'UNION', name: 'Hamkarlar' },
+      },
+    ]);
+
+    await expect(
+      resolveDoorAssignment({
+        roomId: 'room-307',
+        checkIn: new Date('2026-08-21T10:00:00Z'),
+        checkOut: new Date('2026-08-28T08:00:00Z'),
+        excludeReservationId: 'candidate',
+        candidate: {
+          shareEligible: false,
+          shareGender: null,
+          adults: 1,
+          guestGender: 'M',
+          isOta: false,
+        },
+      }),
+    ).rejects.toMatchObject({ status: 409, code: 'DOOR_BOOKED' });
+    expect(prisma.reservation.update).not.toHaveBeenCalled();
+  });
+
+  it('still opens a share pool when share was explicitly requested', async () => {
     prisma.room.findUnique.mockResolvedValue({
       id: 'room-307',
       maxBed: 2,
@@ -525,7 +564,7 @@ describe('resolveDoorAssignment auto-share', () => {
       checkOut: new Date('2026-08-28T08:00:00Z'),
       excludeReservationId: 'candidate',
       candidate: {
-        shareEligible: false,
+        shareEligible: true,
         shareGender: null,
         adults: 1,
         guestGender: 'M',
@@ -533,7 +572,6 @@ describe('resolveDoorAssignment auto-share', () => {
       },
     });
 
-    expect(result.autoShare).toBe(true);
     expect(result.shareEligible).toBe(true);
     expect(result.shareGender).toBe('M');
     expect(result.pulledNeighborIds).toContain('neighbor');
@@ -572,8 +610,8 @@ describe('resolveDoorAssignment auto-share', () => {
         checkIn: new Date('2026-08-21T10:00:00Z'),
         checkOut: new Date('2026-08-28T08:00:00Z'),
         candidate: {
-          shareEligible: false,
-          shareGender: null,
+          shareEligible: true,
+          shareGender: 'M',
           adults: 1,
           guestGender: 'M',
           isOta: true,

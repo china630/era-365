@@ -1000,7 +1000,14 @@ export async function checkInReservation(
   if (joiningSharePool && room && !roomStatusAllowedForShareAssign(room, true)) {
     throw new Error(`Room ${room.roomNumber} is out of inventory`);
   }
-  await assertNamedGuestsFreeOnStay(id);
+  const { assertGuestsNotDoubleInHouse } = await import('@/lib/services/guest-double-inhouse');
+  if (!priorStay && opts?.early && arrivalKey > bizKey && reservation.roomId) {
+    await assertGuestsNotDoubleInHouse(prisma as never, {
+      reservationId: id,
+      checkIn: stayCheckIn(bizKey),
+      checkOut: reservation.checkOutDate,
+    });
+  }
 
   if (
     !reservation.useManualRate &&
@@ -1166,6 +1173,13 @@ export async function checkInReservation(
         data: { checkInDate: nextCheckIn },
       });
     }
+    const { assertGuestsNotDoubleInHouse } = await import('@/lib/services/guest-double-inhouse');
+    await assertGuestsNotDoubleInHouse(tx as never, {
+      reservationId: id,
+      checkIn: nextCheckIn ?? reservation.checkInDate,
+      checkOut: reservation.checkOutDate,
+      lock: true,
+    });
     const updated = await tx.reservation.update({
       where: { id },
       data: { status: 'IN_HOUSE' },

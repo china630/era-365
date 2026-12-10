@@ -396,7 +396,9 @@ export async function resolveDoorAssignment(input: {
 
   if (shareEligible && isEffectiveShare({ shareEligible, shareGender, adults: input.candidate.adults })) {
     validateShareCandidate({ ...input.candidate, shareEligible: true, shareGender });
-  } else if (gate.ok) {
+  } else if (requestedShare && gate.ok) {
+    // Complete an explicit share request (gender from the guest). Never turn a
+    // plain overlap into a share pool when the desk did not ask for share.
     shareEligible = true;
     shareGender = gate.gender;
     autoShare = true;
@@ -406,18 +408,22 @@ export async function resolveDoorAssignment(input: {
       adults: input.candidate.adults,
       isOta: input.candidate.isOta,
     });
-  } else {
+  } else if (requestedShare) {
     const first = neighbors[0]!;
-    if (gate.reason === 'ota') {
-      throw new Error('OTA reservations cannot use shared twin assignment');
-    }
-    if (gate.reason === 'adults_not_1') {
-      throw new Error('Shared twin is only allowed for single-adult stays');
-    }
-    if (gate.reason === 'no_gender') {
-      throw new Error('Gender is required for shared twin stays');
+    if (!gate.ok) {
+      if (gate.reason === 'ota') {
+        throw new Error('OTA reservations cannot use shared twin assignment');
+      }
+      if (gate.reason === 'adults_not_1') {
+        throw new Error('Shared twin is only allowed for single-adult stays');
+      }
+      if (gate.reason === 'no_gender') {
+        throw new Error('Gender is required for shared twin stays');
+      }
     }
     throwDoorClash(first, false);
+  } else {
+    throwDoorClash(neighbors[0]!, false);
   }
 
   const candGender = shareGender!;

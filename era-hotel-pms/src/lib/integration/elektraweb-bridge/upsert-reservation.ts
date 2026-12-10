@@ -140,30 +140,47 @@ export async function upsertReservationFromElektrawebRow(
     shareNo: shareNo ?? undefined,
   };
 
-  const reservation = await prisma.reservation.upsert({
-    where: { externalRef } as never,
-    create: data,
-    update: {
-      roomTypeId: data.roomTypeId,
-      roomId: data.roomId,
-      guestId: data.guestId,
-      ratePlanId: data.ratePlanId,
-      ...(resolvedAgencyId ? { agencyId: resolvedAgencyId } : {}),
-      ...(inferredSourceId ? { sourceId: inferredSourceId } : {}),
-      checkInDate: data.checkInDate,
-      checkOutDate: data.checkOutDate,
-      status: data.status,
-      adults: data.adults,
-      children11_6: data.children11_6,
-      voucherNo: data.voucherNo,
-      ...((await prisma.reservationDailyRate.count({ where: { reservationId: existing?.id ?? '' } })) > 0
-        ? {}
-        : { totalAmount: data.totalAmount }),
-      shareNo: data.shareNo,
-      // shareEligible is owned by applyElektrawebSharePair (may clear orphans).
-    },
-    include: { room: true, guest: true, ratePlan: true },
-  });
+  const keepHeaderTotal =
+    (await prisma.reservationDailyRate.count({ where: { reservationId: existing?.id ?? '' } })) > 0;
+  const writeReservation = (db: Pick<typeof prisma, 'reservation'>) =>
+    db.reservation.upsert({
+      where: { externalRef } as never,
+      create: data,
+      update: {
+        roomTypeId: data.roomTypeId,
+        roomId: data.roomId,
+        guestId: data.guestId,
+        ratePlanId: data.ratePlanId,
+        ...(resolvedAgencyId ? { agencyId: resolvedAgencyId } : {}),
+        ...(inferredSourceId ? { sourceId: inferredSourceId } : {}),
+        checkInDate: data.checkInDate,
+        checkOutDate: data.checkOutDate,
+        status: data.status,
+        adults: data.adults,
+        children11_6: data.children11_6,
+        voucherNo: data.voucherNo,
+        ...(keepHeaderTotal ? {} : { totalAmount: data.totalAmount }),
+        shareNo: data.shareNo,
+        // shareEligible is owned by applyElektrawebSharePair (may clear orphans).
+      },
+      include: { room: true, guest: true, ratePlan: true },
+    });
+  const reservation =
+    status === 'IN_HOUSE'
+      ? await prisma.$transaction(async (db) => {
+          const { assertGuestsNotDoubleInHouse } = await import(
+            '@/lib/services/guest-double-inhouse'
+          );
+          await assertGuestsNotDoubleInHouse(db as never, {
+            reservationId: existing?.id ?? null,
+            checkIn: checkInDate,
+            checkOut: checkOutDate,
+            guestIds: [guestId],
+            lock: true,
+          });
+          return writeReservation(db as typeof prisma);
+        })
+      : await writeReservation(prisma);
 
   if (status === 'IN_HOUSE' && existing?.status !== 'IN_HOUSE' && reservation.roomId) {
     const { writeInServiceDoorHk } = await import('@/lib/services/room.service');
