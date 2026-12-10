@@ -1,5 +1,7 @@
 # Hotel — Product Readiness Matrix (one screen)
 
+**Closeout (2026-12-10 hotel portal invite token):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. The agency portal invite reads the service token from the managed store. Rollup stays 🟡 because Pilot lab and Pilot field are open. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 Nest phase C batch 3 admin):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Admin HTTP moved to native Nest controllers. Capability layers stay as they were (HOT-RBAC-01 / HOT-07 / HOT-AUD-01 / HOT-PKG-05 / HOT-GST-01 API; HOT-OCC-01 / HOT-PC-01 / HOT-PKG-01 / HOT-BOOK-01 SHIPPED). Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 Nest phase C batch 2 guests):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Guest HTTP moved to native Nest controllers. Rollup stays 🟡 because Pilot lab and Pilot field are open. `hotel.yaml` untouched. `era-readiness-matrix` N/A.

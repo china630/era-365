@@ -59,3 +59,5 @@ Seed the twelve new names with the same script before the restart that drops the
 6. Restart hotel-pms. The settings screen stays locked for this name (`rotation_requires_reencrypt`).
 
 JWT verify uses the in-memory snapshot. It does not query Postgres per request. Staff middleware runs on the Node.js runtime so it shares that snapshot with boot.
+
+Hotel `POST /api/admin/travel-agencies/:id/portal-invite` reads `SATELLITE_EVENT_SERVICE_TOKEN` through `getSecret`. A missing value stays HTTP 503. A request without a staff session stays HTTP 401. The invite does not open Postgres.
