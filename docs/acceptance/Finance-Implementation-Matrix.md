@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-10 page column):** No new Scaffold ✅. `/admin/links` drops its second max-width inset and uses the shared page column. There is no PRD AC sentence for that chrome. Does not reopen any Finance Scaffold ✅. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 encrypted store):** No new Scaffold ✅. In production `AUDIT_HASH_SECRET`, `PAYROLL_EXPORT_SIGN_SECRET`, `PII_ENCRYPTION_KEY`, `PII_BLIND_INDEX_KEY`, and `ORCHESTRATOR_INTERNAL_SERVICE_TOKEN` are read only from `era_managed_secrets` (CP-SECRETS-01). Env is not a production fallback. AC-FIN-AUD stays 🟡. AC-FIN-HR and AC-FIN-CFG stay Scaffold ✅ and are not reopened. No new finance screen. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 audit and payroll secrets):** No new Scaffold ✅. Production requires `AUDIT_HASH_SECRET` and `PAYROLL_EXPORT_SIGN_SECRET` and does not use a public default. AC-FIN-AUD stays 🟡 (AuthZ residual still open — requiring the hash key is not the missing negative path). AC-FIN-HR and AC-FIN-CFG stay Scaffold ✅ and are not reopened. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.

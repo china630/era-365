@@ -1,5 +1,7 @@
 # Clinic — Product Readiness Matrix (one screen)
 
+**Closeout (2026-12-10 page column):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Chrome only. The resource matrix stays the existing SCREEN. No new screen. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 CLOSED_UNPAID):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Night close and the hatched matrix bar are SHIPPED deepen on the existing owner home and resources matrix — **do not** lift Demo/Pilot/sell. Owner hero is paid cash only; past unpaid extras are their own status row. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched (gate and sell unchanged). Playwright home/matrix not run. `era-readiness-matrix` N/A (no DELIVERY % change).
 
 **Closeout (2026-12-10 CLI-70 group hold):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. The hold panel and hatch are SCREEN on the existing resources load page. Token `Field` / `FieldSelect` / `DatePicker` replace raw inputs — **do not** lift Demo/Pilot/sell. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched (sell claim unchanged). Playwright not run. `era-readiness-matrix` N/A.

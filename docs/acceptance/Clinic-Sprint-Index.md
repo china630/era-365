@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — fiscal/HL7 STUB; pilot open  
+2026-12-10: page column is chrome only. Title and body share the header inset. The resource matrix stays SCREEN. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
 2026-12-10: CLI-70 group hold is SCREEN. Token fields on the panel do not change the rollup. AC-CLI-GROUP-HOLD stays 🟡 (no PRD sentence). Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
 2026-12-10: production POS calls use only `POS_BRIDGE_SECRET`. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
 2026-12-07: CLI-26 matrix drag returns a slot reason (guest window separate from procedure rule). Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
