@@ -1,5 +1,7 @@
 # Hotel — Implementation Matrix (AC / Scaffold BE)
 
+**Closeout (2026-12-10 Nest phase C batch 9 integrations, internal):** No new Scaffold ✅. AC-HOT-INT stays 🟡 and out of the BE rollup. Staff integration desks use `HotelStaffGuard`. `/api/internal/v1` stays on the service token or bridge secret. A staff cookie does not open it. HOT-06 stays HEADLESS. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 Nest phase C batch 8 distribution, agency, companies):** No new Scaffold ✅. AC-HOT-AGP stays 🟡 and out of the BE rollup. `/api/agency/*` stays agency-token auth. A staff cookie still does not open it. Commission pay and agency/company settlement stay Finance-only. HOT-AGP-01 stays API. HOT-AG-COMM-01, HOT-CH-01, HOT-CL-03, and HOT-CL-06 stay SHIPPED. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 Nest phase C batch 7 folios, cash, settlement):** No new Scaffold ✅. AC-HOT-CASH stays ✅ and is not reopened. Folio charge, payment, settle, and close are native Nest. Amounts, rounding, bank reference, terminal id, audit header, and cashier label are unchanged. `POST /api/settlement/pending` stays `pos-bridge`. HOT-CASH-01/02/06 and HOT-CO-03/05 stay SHIPPED. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
