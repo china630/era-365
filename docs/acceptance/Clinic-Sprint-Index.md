@@ -82,6 +82,8 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 
 **CLI-26 no-show 00:30 + SA day-close + matrix locale (2026-12-04):** SHIPPED deepen (`resolveNoShowSweepYmd` / 00:30 Asia/Baku yesterday; SA day-close; `calendar?locale=`). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image (+ orch pool for SHARED cron). UAT-SMOKE §4/§12. `era-readiness-matrix` N/A.
 
+**CLOSED_UNPAID night close (2026-12-10):** CLI-17/CLI-26 deepen. Past unpaid paid-extras close without freeing the resource bar. Package lines stay on the existing NO_SHOW sweep. Owner cash figure no longer includes non-cash statuses; awaiting-payment is future/today only. Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
+
 **CLI-26 matrix bar after stay close (2026-12-04):** SHIPPED deepen (`resourceMatrixSlotGone`; keep room on close). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. UAT-SMOKE §12. `era-readiness-matrix` N/A.
 
 **CLI-53/57 second-pass (2026-12-04):** SCREEN deepen (`stayFull` soft-success for `same_day`/`day_full`; by-doctor lab/diag; en/ru Yekun). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. UAT-SMOKE §6b + by-doctor lab/diag. `era-readiness-matrix` N/A.
