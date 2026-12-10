@@ -1,5 +1,7 @@
 # Clinic — Implementation Matrix (AC / Scaffold BE)
 
+**Closeout (2026-12-10 POS bridge secret):** No new Scaffold ✅. Production clinic settlement, billing router, and Elektraweb outbox read only `POS_BRIDGE_SECRET` and do not borrow `CLINIC_BRIDGE_SECRET`. There is no PRD AC sentence for that split, so it stays off Scaffold ✅. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-07 CLI-26 matrix drag reasons):** No new Scaffold ✅. AC-CLI-OPS stays ✅ (SHIPPED deepen). `PATCH …/reschedule` returns 409 with the slot code (`PATIENT_REST` separate from `RULE`; `PAST`; `NOT_SCHEDULED`) instead of an uncaught 500. Units `procedure-slot-scan` (overlap → `patient_rest`) and `cli-ops-negative` (`handleRouteError` 409). No new PRD sentence and no field UAT of the drag → does not reopen Scaffold. Gate/Pilot/`clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
 
 **Canon:** [`ERA-Acceptance-Standard.md`](../products/ERA-Acceptance-Standard.md) §3.2  

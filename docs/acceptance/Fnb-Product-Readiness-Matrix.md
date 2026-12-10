@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-10 event token):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). No new screen. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-03 Stage1 residual close):** split/touch/PWA/Garson/portions/CRM/labor/X stub + hotel PAID closed-actions. Still SCREEN / AC 🟡 / UAT unsigned — not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-11-26 native handlers):** Public Nest routes call their handler body. The image starts Nest through `tsconfig.nest.json` so parameter decorators load. No new screen. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Rollup unchanged. `fnb.yaml` untouched. `era-readiness-matrix` N/A.

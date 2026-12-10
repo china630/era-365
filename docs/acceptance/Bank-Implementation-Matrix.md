@@ -8,6 +8,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-10 orchestrator token):** No new Scaffold ✅. Production bank-core MDM calls require `ORCHESTRATOR_INTERNAL_SERVICE_TOKEN` and do not borrow another token. `BANK_CORE_SERVICE_TOKEN` is still the existing server value (not rotated here). AC-BNK-CORE stays Scaffold ✅ and is not reopened. Pilot field stays [ ]. `bank.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-06 DBO auth):** Access JWT requires issuer, audience `era-finance-core` or `era-bank-core`, and `typ` access (or omitted). Refresh, handoff, pwd-change, and mfa are rejected (`bank-auth-jwt.spec.ts`). DBO OTP/ASAN negatives are on the channel matrix. AC-BNK-CORE and AC-BNK-DBO-H2H stay Scaffold ✅. No new Scaffold ✅. Pilot field stays [ ]. `bank.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Civil date labels (2026-10-30, controls 2026-10-31):** Deposit maturity, loan schedule, posting date, treasury value/maturity dates, and ECL as-of dates render `дд.мм.гггг` via `bakuDateDisplay`. FMN, FATCA, government-security maturity, EOD business date, product effective-from, and account statement range use kit `DatePicker`. Values stay `YYYY-MM-DD`. No Scaffold ✅ / Pilot change.

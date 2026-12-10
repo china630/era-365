@@ -1,5 +1,7 @@
 # Clinic — Product Readiness Matrix (one screen)
 
+**Closeout (2026-12-10 POS bridge secret):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). No new screen. `clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-07 CLI-26 matrix drag reasons):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. A free-cell drop that names the refusal (guest window vs procedure rule) is SHIPPED deepen on the existing resources matrix — **do not** lift Demo/Pilot/sell. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched. Needs clinic image. Drag not shown in the browser here. `era-readiness-matrix` N/A.
 
 **Canon:** [`ERA-Acceptance-Standard.md`](../products/ERA-Acceptance-Standard.md) §3.4  

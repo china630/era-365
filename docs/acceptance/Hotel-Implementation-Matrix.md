@@ -4,6 +4,8 @@
 **Not readiness:** for sell/show/UI use [`Hotel-Product-Readiness-Matrix.md`](./Hotel-Product-Readiness-Matrix.md)  
 **Coverage facts:** [`COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md)
 
+**Closeout (2026-12-10 loyalty control-plane token):** No new Scaffold ✅. Production loyalty balance reads only `CONTROL_PLANE_SERVICE_TOKEN` and throws naming that key when it is missing. Dev/test may still use `SATELLITE_EVENT_SERVICE_TOKEN`. AC-HOT-CM stays 🟡. HOT-CH-01 stays SHIPPED. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-06 channel secret box):** No new Scaffold ✅. AC-HOT-CM stays 🟡 (out of BE rollup). Production requires `HOTEL_SECRET_BOX_KEY`; negative is `__tests__/secret-box.spec.ts` (missing key and placeholder throw; `AUTH_JWT_SECRET` is not used). HOT-CH-01 stays SHIPPED. HOT-CH-02 stays STUB. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-06 Nest API safety net):** No new Scaffold ✅. Nest regressions and the coarse access guard are bugfix / AuthZ, not a new AC. AC-HOT-CASH stays ✅ and is not reopened (folio/tour pay still send the audit header; cashier label is the session when the pay handler opens the shift; negatives stay in `p5-fo-money-negative.spec.ts` and `__tests__/nest-http/regression-fixes.spec.ts`). AC-HOT-AGP, AC-HOT-INT, AC-HOT-RBAC, AC-HOT-TENANT stay 🟡 and out of the Scaffold BE rollup. HOT-05 / HOT-07 / HOT-01 / HOT-CASH-01 / HOT-AGP-01 / HOT-CO-01 / CP-PLACE-01 stay their current COVERAGE status. Gate/Pilot unchanged. `hotel.yaml` untouched. `era-readiness-matrix` N/A (no DELIVERY % or consumer-hook change).
