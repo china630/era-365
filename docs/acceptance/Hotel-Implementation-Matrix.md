@@ -1,6 +1,6 @@
 # Hotel — Implementation Matrix (AC / Scaffold BE)
 
-**Closeout (2026-12-10 HOT-INFOTOUR-01):** No new Scaffold ✅. AC-HOT-INFOTOUR is 🟡 and stays **out of Scaffold BE rollup**. Unit negatives exist (`__tests__/infotour-promo.spec.ts`: complimentary vs guest folio, rooming list, second auto-release writes nothing) but there is no PRD AC sentence and no field UAT. Does not reopen AC-HOT-FO ✅, AC-HOT-CASH ✅, or AC-HOT-PKG-CATALOG 🟡. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
+**Closeout (2026-12-10 HOT-INFOTOUR-01):** No new Scaffold ✅. AC-HOT-INFOTOUR is 🟡 and stays **out of Scaffold BE rollup**. Unit negatives exist (`__tests__/infotour-promo.spec.ts`: complimentary vs guest folio, rooming list, second auto-release writes nothing) but there is no PRD AC sentence and no field UAT. Listing the six routes in `nest/route-manifest.json` is not a new AC. Does not reopen AC-HOT-FO ✅, AC-HOT-CASH ✅, or AC-HOT-PKG-CATALOG 🟡. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Canon:** [`ERA-Acceptance-Standard.md`](../products/ERA-Acceptance-Standard.md) §3.2  
 **Not readiness:** for sell/show/UI use [`Hotel-Product-Readiness-Matrix.md`](./Hotel-Product-Readiness-Matrix.md)  
