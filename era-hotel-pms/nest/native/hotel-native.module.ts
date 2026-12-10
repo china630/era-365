@@ -1,4 +1,8 @@
 import { Module } from "@nestjs/common";
+import { APP_FILTER, APP_GUARD } from "@nestjs/core";
+import { HotelExceptionFilter } from "./filters/hotel-exception.filter";
+import { ApiAccessGuard } from "./guards/api-access.guard";
+import { PlacementFreezeGuard } from "./guards/placement-freeze.guard";
 import { KitApiController } from "../kit-api.controller";
 import { AdminAllotmentBlocksController } from "./controllers/admin_allotment-blocks";
 import { AdminAllotmentBlocksIdController } from "./controllers/admin_allotment-blocks__id";
@@ -798,6 +802,11 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     TransfersIdController,
     GuestAppRoutesController,
     StayMobilityRoutesController,
+  ],
+  providers: [
+    { provide: APP_FILTER, useClass: HotelExceptionFilter },
+    { provide: APP_GUARD, useClass: ApiAccessGuard },
+    { provide: APP_GUARD, useClass: PlacementFreezeGuard },
   ],
 })
 export class HotelNativeModule {}

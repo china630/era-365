@@ -15,8 +15,7 @@ export async function registerNode() {
   } catch (err) {
     console.error("[hotel-pms] onSatelliteBoot failed", err);
   }
-  const { startClinicLifecycleOutbox } = await import("@/lib/integration/clinic-lifecycle-outbox");
-  startClinicLifecycleOutbox();
+  // Clinic lifecycle drain runs in nest/main.ts. Next only hydrates the UI bind.
 }
 
 void registerNode();
