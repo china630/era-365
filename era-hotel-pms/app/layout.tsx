@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { headers } from 'next/headers';
-import { getLocale, getMessages, getTranslations } from 'next-intl/server';
+import { getLocale, getMessages, getTimeZone, getTranslations } from 'next-intl/server';
 import { APP_SHELL_CLASS, SatelliteAppProviders, SatelliteRootChrome } from '@era/satellite-kit/ui';
 import { HotelIntlProvider } from '@/components/HotelIntlProvider';
 import HotelOpsShell from '@/components/HotelOpsShell';
@@ -27,13 +27,14 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale();
   const messages = await getMessages();
+  const timeZone = await getTimeZone();
   const pathname = (await headers()).get(ERA_PATHNAME_HEADER) ?? '';
   const barePrint = pathname.endsWith('/print') ? [pathname] : [];
 
   return (
     <html lang={locale}>
       <body className={`${APP_SHELL_CLASS} text-[13px]`}>
-        <HotelIntlProvider locale={locale} messages={messages}>
+        <HotelIntlProvider locale={locale} messages={messages} timeZone={timeZone}>
           <SatelliteAppProviders>
             <SatelliteRootChrome barePublicPrefixes={barePrint}>
               <Suspense fallback={null}>
