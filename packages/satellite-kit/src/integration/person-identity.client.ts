@@ -4,8 +4,8 @@
 
 import { resolveSatelliteOrganizationId } from "../tenancy/organization-bind-core";
 import {
+  resolveMdmInternalServiceToken,
   resolveOrchestratorBaseUrl,
-  resolveSatelliteEventServiceToken,
 } from "../tenancy/resolve-orchestrator-url";
 import type { PersonSex } from "./person-sex";
 import { normalizePersonSex, toBirthDateIso } from "./person-sex";
@@ -54,12 +54,7 @@ function baseUrl(opts?: MdmClientOptions): string {
 }
 
 function serviceToken(opts?: MdmClientOptions): string | undefined {
-  const fromEnv =
-    process.env.MDM_INTERNAL_SERVICE_TOKEN?.trim() ||
-    process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN?.trim() ||
-    process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ||
-    resolveSatelliteEventServiceToken();
-  return opts?.serviceToken?.trim() || fromEnv || undefined;
+  return opts?.serviceToken?.trim() || resolveMdmInternalServiceToken() || undefined;
 }
 
 function authHeaders(token: string): Record<string, string> {

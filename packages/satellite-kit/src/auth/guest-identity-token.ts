@@ -14,11 +14,19 @@ export function buildGuestIdentityPayload(
   return `${globalPersonId}|${expiresAt}`;
 }
 
+function isProductionGuest(): boolean {
+  const node = process.env.NODE_ENV?.trim().toLowerCase();
+  const era = process.env.ERA_ENV?.trim().toLowerCase();
+  return node === "production" || era === "production";
+}
+
 /**
  * `ERA_GUEST_IDENTITY_ACCEPT_SSO`:
  * - `1` / `true` / `yes` — verify also accepts `ERA_SSO_SHARED_SECRET`
  * - `until:<ISO date>` — accept that secret only while `now` is at or before the instant
  * - unset / `0` / `false` — current secret only
+ *
+ * This is an explicit transition window, not a production signing fallback.
  */
 export function guestIdentityAcceptsSsoPrevious(now = new Date()): boolean {
   const raw = process.env.ERA_GUEST_IDENTITY_ACCEPT_SSO?.trim().toLowerCase() ?? "";
@@ -32,9 +40,12 @@ export function guestIdentityAcceptsSsoPrevious(now = new Date()): boolean {
   return false;
 }
 
+/** ERA_GUEST_QR_SECRET and ERA_GUEST_IDENTITY_SECRET are the same dedicated key. */
 function dedicatedSecret(): string | undefined {
-  const value = process.env.ERA_GUEST_IDENTITY_SECRET?.trim();
-  return value || undefined;
+  const qr = process.env.ERA_GUEST_QR_SECRET?.trim();
+  if (qr) return qr;
+  const identity = process.env.ERA_GUEST_IDENTITY_SECRET?.trim();
+  return identity || undefined;
 }
 
 function ssoSecret(): string | undefined {
@@ -42,23 +53,26 @@ function ssoSecret(): string | undefined {
   return value || undefined;
 }
 
-/** Key used to sign new tokens. Production refuses the SSO fallback. */
+/**
+ * Key used to sign new tokens. Production requires the dedicated guest key
+ * and does not borrow ERA_SSO_SHARED_SECRET.
+ */
 export function guestIdentitySigningSecret(explicit?: string): string {
   if (explicit?.trim()) return explicit.trim();
   const dedicated = dedicatedSecret();
   if (dedicated) return dedicated;
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("ERA_GUEST_IDENTITY_SECRET is required in production");
+  if (isProductionGuest()) {
+    throw new Error("ERA_GUEST_QR_SECRET is required in production");
   }
   const sso = ssoSecret();
   if (!sso) {
-    throw new Error("ERA_GUEST_IDENTITY_SECRET or ERA_SSO_SHARED_SECRET is not configured");
+    throw new Error("ERA_GUEST_QR_SECRET is required");
   }
   if (!ssoFallbackWarned) {
     ssoFallbackWarned = true;
     // eslint-disable-next-line no-console
     console.warn(
-      "[guest-identity] ERA_GUEST_IDENTITY_SECRET is unset; signing with ERA_SSO_SHARED_SECRET outside production",
+      "[guest-identity] ERA_GUEST_QR_SECRET is unset; signing with ERA_SSO_SHARED_SECRET outside production",
     );
   }
   return sso;
@@ -71,7 +85,7 @@ export function guestIdentityVerifySecrets(explicit?: string, now = new Date()):
   const dedicated = dedicatedSecret();
   const sso = ssoSecret();
   if (dedicated) secrets.push(dedicated);
-  else if (process.env.NODE_ENV !== "production" && sso) secrets.push(sso);
+  else if (!isProductionGuest() && sso) secrets.push(sso);
   if (guestIdentityAcceptsSsoPrevious(now) && sso && !secrets.includes(sso)) {
     secrets.push(sso);
   }
@@ -134,4 +148,13 @@ export function verifyGuestIdentityToken(
     if (matched) return matched;
   }
   return null;
+}
+
+/** Same dedicated key as guestIdentitySigningSecret, or null when production has none. */
+export function resolveGuestQrSecret(explicit?: string): string | null {
+  if (explicit?.trim()) return explicit.trim();
+  const dedicated = dedicatedSecret();
+  if (dedicated) return dedicated;
+  if (isProductionGuest()) return null;
+  return ssoSecret() ?? null;
 }

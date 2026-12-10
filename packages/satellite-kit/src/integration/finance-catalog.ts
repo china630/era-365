@@ -1,3 +1,4 @@
+import { resolveSatelliteEventServiceToken } from "../tenancy/resolve-orchestrator-url";
 import { resolveCatalogOrganizationId } from "./operating-mode";
 
 export type FinanceCatalogItem = {
@@ -38,8 +39,7 @@ export async function searchFinanceCatalog(input: {
   if (search) params.set("search", search);
   if (input.channel) params.set("channel", input.channel);
 
-  const token =
-    process.env.FINANCE_SERVICE_TOKEN ?? process.env.SATELLITE_EVENT_SERVICE_TOKEN;
+  const token = resolveSatelliteEventServiceToken();
   const res = await fetch(`${financeApiBase()}/api/internal/v1/products?${params}`, {
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),

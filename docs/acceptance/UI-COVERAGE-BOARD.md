@@ -77,6 +77,8 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 
 | ID | Product | Needs show/edit | API | Screen | Class | Next close | Do not confuse with |
 |----|---------|-----------------|-----|--------|-------|------------|---------------------|
+| CLI-70 | Clinic | group hold on the calendar | Y CRUD + cron + bridge | `/sanatorium/resources/load` panel; hatch on that heat map and `/sanatorium/resources` | **SCREEN** | UAT-SMOKE UI; AC-CLI-GROUP-HOLD stays 🟡 (no PRD sentence) | Not SHOW; does not lift clinic Demo |
+| HOT-INFOTOUR-01 | Hotel | infotour standard/promo variants | Y `/api/infotour/*` + cron | no page | **NONE** | A SatAdmin screen before SCREEN; stays out of FO SHOW | Existing folio SHOW is not this capability |
 | AC-DBO-OPEN | Bank DBO | API keys + Open API | Y `/dbo/open/*` | `/open-api` | **SCREEN** | UAT-SMOKE UI + `dbo-open-negative.spec.ts`; Scaffold still 🟡 | DBO retail/corp already SHOW |
 | CP-PLACE-01 | Platform | hop / freeze / slice | Y PlacementBatch | `platform…/orgs/{id}/placement` (+ legacy `app` `/super-admin/…/placement`) Start + banner + rollback + process log | **SCREEN** | code Start→DONE + OrgFullSliceV2 hotel/clinic; field UAT / blob copy / other sats open; Scaffold still 🟡 | BIND/CFG HEADLESS; not SaaS pool |
 | CP-SA-CONSOLE-01 | Platform | vendor operator console | Y same admin APIs | `platform.era-365.online/*` org shell: card…placement via shared `OrgTabFrame` / list-row | **SCREEN** | App `/super-admin` redirects to platform; UI unify 2026-11-30; UAT open → not SHOW / not SHIPPED | Cutover ADR |
@@ -157,7 +159,7 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 | HOT-FO-08 | Hotel | reissue key task | Y tasks create | FO task after Depart/Move/Swap | **STUB** | no encoder hardware | — |
 | HOT-HK-02 | Hotel | Roster / rotation / maids | Y | `/hk/roster` `/hk/rotation` `/hk/maids` | **SCREEN** | UAT §34 open; Status=API | Filter bar; kit table shell; Propose PRIMARY; Accrue/Swap/unlink secondary. Out of Hotel SHOW rollup |
 | HOT-DUTY-01 | Hotel | Department schedules (FO / security / engineering) | Y | Schedules (before Settings): `/schedules` + `/hk/roster` + reception/security/engineering | **SCREEN** | UAT §34b open; Status=API | chip UX; best-href opens Schedules for `/hk/roster`; not SHOW |
-| HOT-MRZ-01 | Hotel | Passport MRZ scan | Y `POST /api/guests/mrz-match` | guest card + stay guest row | **SCREEN** | UAT open; Status=API; super-admin only | AC-HOT-MRZ 🟡. Photo/PDF + skew −45…+45; Docker worker copy + file-type/onError (2026-11-10). `mrzNameField` + translit/typo confirm-only. Not SHOW. Sell unchanged |
+| HOT-MRZ-01 | Hotel | Passport MRZ scan | Y `POST /api/guests/mrz-match`; `GET /api/hotel/mrz-scan-status` | guest card + stay guest row | **SCREEN** | UAT open; Status=API; staff via setting + `api:guests.mrz` + `hotel_passport_scan` | AC-HOT-MRZ 🟡. Module off stays disabled. Photo/PDF + skew −45…+45; Docker worker copy + file-type/onError (2026-11-10). `mrzNameField` + translit/typo confirm-only. Not SHOW. Sell unchanged |
 | HOT-GST-01 | Hotel | Guest card soft + phone polish | Y guests POST/PATCH + contacts | guest card Identity draft + contact modal | **SCREEN** | UAT open; Status=API | Phone E.164 polish (toast needs_region/conflict/invalid). AC-HOT-GST-PHONE 🟡. Not SHOW / not SHIPPED |
 | FNB-CEDVEL-01 | F&B | Weekly staff cədvəl | Y | `/admin/cedvel` (last before Settings) | **SCREEN** | UAT FNB-CEDVEL-01 open; Status=API | WEEK_PERSON; settings collapsed; PIN StaffRoster separate; not SHOW |
 | FNB-HALL-01 | F&B | Nafta hall till | Y pay LIMIT/IKRAM, journal, slips, X | `/floor` `/reports/journal` `/reports/x` `/admin/limits` | **SCREEN** | UAT FB-HALL-01 open; Status=API | Not SHOW. Gate/sell unchanged |
@@ -291,6 +293,7 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 
 | Date | Change |
 |------|--------|
+| 2026-12-10 | Clinic CLI-70 group-hold panel is **SCREEN** on `/sanatorium/resources/load` (hatch also on the resource matrix; fields are Field/FieldSelect/DatePicker). Hotel HOT-INFOTOUR-01 is **NONE** (API, no page). Not SHOW. Gate/Pilot/`clinic.yaml`/`hotel.yaml` untouched. |
 | 2026-12-07 | Clinic CLI-23 saved-result correction (Düzəlt / board MANUAL persist `LabResult`; flag recomputed). Class stays **SCREEN**/API; not SHOW. No screen appeared or vanished. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-07 | Clinic CLI-23 agent 0.4.8 sleep/wake TCP (same-IP replace, port status). Stays **SCREEN**/API; not SHOW. Field UAT open. Gate/Pilot/`clinic.yaml` untouched. Windows exe not built here. |
 | 2026-12-07 | Clinic CLI-23 agent 0.4.8 (manual entry, change-ID, short id, Finecare ACK, Uyğunsuz Enter ID). Stays **SCREEN**/API; not SHOW. Field UAT open. Gate/Pilot/`clinic.yaml` untouched. Windows exe not built here. |

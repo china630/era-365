@@ -10,10 +10,12 @@ const DEDICATED = "guest-identity-test-secret-32chars!!"; // secrets-scan:allow 
 const SSO = "sso-shared-test-secret-32chars!!!!"; // secrets-scan:allow test fixture ERA_SSO_SHARED_SECRET
 
 const envKeys = [
+  "ERA_GUEST_QR_SECRET",
   "ERA_GUEST_IDENTITY_SECRET",
   "ERA_SSO_SHARED_SECRET",
   "ERA_GUEST_IDENTITY_ACCEPT_SSO",
   "NODE_ENV",
+  "ERA_ENV",
 ] as const;
 
 const saved = Object.fromEntries(envKeys.map((key) => [key, process.env[key]]));
@@ -56,6 +58,7 @@ describe("guest identity token", () => {
 
   it("fails closed in production when the dedicated secret is missing", () => {
     process.env.NODE_ENV = "production";
+    delete process.env.ERA_GUEST_QR_SECRET;
     delete process.env.ERA_GUEST_IDENTITY_SECRET;
     process.env.ERA_SSO_SHARED_SECRET = SSO;
     process.env.ERA_GUEST_IDENTITY_ACCEPT_SSO = "1";

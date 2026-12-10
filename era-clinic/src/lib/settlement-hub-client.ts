@@ -1,4 +1,5 @@
 import { getClinicHotelOrganizationId } from "@/domain/physio/clinic-cutover.service";
+import { readPosBridgeSecret } from "@/lib/pos-bridge-secret";
 import { requestOrganizationId } from "@/lib/request-organization";
 
 export async function postHotelSettlementPending(input: {
@@ -14,7 +15,7 @@ export async function postHotelSettlementPending(input: {
   revenueCode: string;
   basketRef?: string;
 }) {
-  const secret = process.env.POS_BRIDGE_SECRET ?? process.env.CLINIC_BRIDGE_SECRET;
+  const secret = readPosBridgeSecret();
   if (!secret) throw new Error("POS_BRIDGE_SECRET not configured");
   const revenueCode = input.revenueCode.trim();
   if (input.amount !== 0 && !revenueCode) {

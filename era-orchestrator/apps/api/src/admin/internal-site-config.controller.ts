@@ -45,10 +45,14 @@ export class InternalSiteConfigController {
     if (!ALLOWED.has(decoded)) {
       throw new NotFoundException();
     }
+    const own = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? "";
+    if (process.env.NODE_ENV === "production" && !own) {
+      throw new UnauthorizedException("SATELLITE_EVENT_SERVICE_TOKEN is required in production");
+    }
     const expected =
-      process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ||
-      process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN?.trim() ||
-      "";
+      process.env.NODE_ENV === "production"
+        ? own
+        : own || process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN?.trim() || "";
     const bearer = authorization?.replace(/^Bearer\s+/i, "").trim() ?? "";
     if (expected) {
       if (!bearer || bearer !== expected) {

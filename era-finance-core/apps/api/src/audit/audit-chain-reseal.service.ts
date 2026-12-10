@@ -22,8 +22,19 @@ export class AuditChainResealService {
     private readonly diagnostics: AuditChainDiagnosticsService,
     config: ConfigService,
   ) {
-    this.hashSecret =
-      config.get<string>("AUDIT_HASH_SECRET")?.trim() || "audit-hash-dev-only";
+    const configured = config.get<string>("AUDIT_HASH_SECRET")?.trim() ?? "";
+    const nodeEnv = (config.get<string>("NODE_ENV") ?? process.env.NODE_ENV ?? "")
+      .trim()
+      .toLowerCase();
+    if (nodeEnv === "production") {
+      if (!configured) {
+        throw new Error("AUDIT_HASH_SECRET is required in production");
+      }
+      this.hashSecret = configured;
+    } else {
+      // secrets-scan:allow dev-only audit fixture, never used when NODE_ENV=production
+      this.hashSecret = configured || "audit-hash-dev-only";
+    }
   }
 
   /** Recompute tenant chain hashes under current AUDIT_HASH_SECRET. */

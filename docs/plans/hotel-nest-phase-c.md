@@ -1,0 +1,44 @@
+# Hotel Nest Phase C — native controllers
+
+Phase C is not in the safety-net PR. This is the batch plan only.
+
+## What is already done
+
+`era-hotel-pms/nest/native/controllers/` has 397 controller files. Seven are native pilots (`health`, `locale`, `loyalty_balance`, `master_lookups`, `notifications`, `notifications_unread-count`, `rooms`) plus a few hand-written routes. About 387 still start with the lifted header and keep `@Res()`, the bridge helpers, and the old handler body.
+
+`/api` is served by Nest (`nest/main.ts`). Next middleware no longer sees those requests. Default-deny, the agency cookie gate, and placement 423 are the global guards in `HotelNativeModule`.
+
+## Rules for every batch
+
+- One domain per PR, about 40 controllers. A domain that is a little over 40 stays one PR. Do not mix domains to hit the number.
+- Keep the URL, status codes, and JSON shape. Call the existing `src/lib` service. Do not move domain logic into the controller.
+- Staff routes: `HotelStaffGuard`, `@Staff()`, `withHotelTenant`. Other kinds stay on `hotelAuthKind` in `public-api.manifest.ts` (agency, service token, POS bridge, webhook, cron, IBE, public).
+- Validate bodies with zod in the handler. No `ValidationPipe`, no class-validator.
+- `@Res()` only for a cookie or a binary body. Errors go through `HotelExceptionFilter`.
+- Do not import `next/*` from `nest/**`. Do not add an audit-exempt path.
+- After the batch: `npm run typecheck:nest` (update `nest/typecheck-baseline.txt` only when the diagnostic set really changed) and the hotel jest files that touch that domain. `--maxWorkers=2`.
+- Acceptance closeout in the same PR: no new Scaffold ✅, no Pilot or sell change, unless that batch changes a behaviour the matrices already name.
+
+## Batches
+
+Counts are controller files on `dev` after the safety-net port. Pilots in a batch are already done; convert only the lifted files.
+
+| Batch | Domain | Files | Notes |
+|------:|--------|------:|-------|
+| 1 | Reservations | 44 | `reservations*` including check-in, check-out, pricing, pax. Empty POST bodies must stay `{}` options, not `""`. |
+| 2 | Guests | 32 | `guests*`. PII stays a `globalPersonId`. |
+| 3 | Admin access and rates | 39 | `admin*`. Ops-wipe already receives the staff session; do not drop that argument. |
+| 4 | Housekeeping and duty | 30 | `housekeeping*` (25) + `duty-schedules*` (5). |
+| 5 | Reports | 22 | `reports*`. PDF/XLSX/ZIP keep `sendBytes`. |
+| 6 | Master data and hotel profile | 24 | `master*` (20, lookups already native) + `hotel*` (3) + `payment-methods`. |
+| 7 | Folios, cash, settlement | 30 | `folios*` (15) + `front-cash*` (8) + `settlement*` (6) + `cash*`. Folio charge pay already passes the audit header bag and cashier label. |
+| 8 | Distribution, agency, companies | 29 | `distribution*` (9) + `agencies*` (4) + `agency*` (3) + `companies*` (4) + `channel*` (9). A staff cookie must not open `/api/agency/*`. |
+| 9 | Integrations and internal | 32 | `integration*` (9) + `integrations*` (9) + `internal*` (14). S2S 401 is `sendJson` on the Express response, never a Web `Response`. |
+| 10 | Tours, POS, PMS, procedures | 27 | `tours*` (11) + `pos*` (3) + `pms*` (6) + `procedures*` (3) + `spa*` (2) + `medical*` (2). Tour pay already opens the cash shift from the session. |
+| 11 | Auth, public, cron, night audit | 27 | `auth*` (6) + `public*` (4) + `cron*` (3) + `night-audit*` (7) + `notifications*` (4) + `locale` + `health` + `loyalty_balance` (already native). IBE CORS headers stay on the response. `GET /api/auth/login` keeps `describeLoginHostBinding` from `@era/satellite-kit`. |
+| 12 | Banquets, FO, groups, rooms | 29 | `banquets*` (8) + `fo*` (8) + `reservation-groups*` (4) + `executive*` (3) + `rooms*` (3, list route already native) + `room-plan` + `room-service_qr` + `stay_mobility_routes`. |
+| 13 | Remaining desks | 32 | `service*` (4) + `stock*` (4) + `mdm*` (3) + `migration*` (3) + `fleet*` (2) + `import*` (2) + `tourism*` (2) + `transfers*` (2) + one each: `bookings_quote`, `business-date`, `clinic_capacity`, `concierge`, `counterparties_voen-preview`, `dispatch`, `fiscal_devices`, `fx-preview`, `guest_app_routes`, `platform_billing-snapshot`. Import and VÖEN preview already pass the request into the session and preview helpers. |
+
+## Done when
+
+Every lifted file is gone, `nest/main.ts` still does not import `next/*` (the current import-graph test is expected-failing until session, agency session, api-utils, and the module gate stop importing `next/*` — that is the boot follow-up, not a controller batch), and `npm run typecheck:nest` matches the baseline.

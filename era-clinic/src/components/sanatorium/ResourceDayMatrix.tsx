@@ -7,6 +7,12 @@ import { buildSegments } from "@/components/sanatorium/resource-matrix-segments"
 
 export { buildSegments } from "@/components/sanatorium/resource-matrix-segments";
 
+function holdHatch(slot: { groupHold?: boolean }): string {
+  return slot.groupHold
+    ? " bg-[repeating-linear-gradient(45deg,rgba(37,99,235,0.05),rgba(37,99,235,0.05)_4px,rgba(37,99,235,0.35)_4px,rgba(37,99,235,0.35)_8px)]"
+    : "";
+}
+
 export type MatrixSlot = {
   time: string;
   endsAt?: string;
@@ -20,6 +26,8 @@ export type MatrixSlot = {
    * paint as rest, not the white patient bar.
    */
   cabinRest?: boolean;
+  /** Hatched overlay: the slot is inside an active group hold. */
+  groupHold?: boolean;
   procedureOrderId?: string;
   patientName?: string;
   roomNumber?: string;
@@ -476,7 +484,7 @@ export function ResourceDayMatrix({
                         return (
                           <div
                             key={`${row.resourceId}-${seg.kind}-${seg.slot.time}`}
-                            className={`relative z-[1] ${rowMin} border-b border-r border-slate-300 bg-slate-200/80`}
+                            className={`relative z-[1] ${rowMin} border-b border-r border-slate-300 bg-slate-200/80${holdHatch(seg.slot)}`}
                             style={{ gridColumn: "span 1" }}
                             title={
                               seg.kind === "lunch"
@@ -490,7 +498,7 @@ export function ResourceDayMatrix({
                         return (
                           <div
                             key={`${row.resourceId}-blocked-${seg.slot.time}`}
-                            className={`relative z-[1] ${rowMin} border-b border-r border-amber-300 bg-amber-50`}
+                            className={`relative z-[1] ${rowMin} border-b border-r border-amber-300 bg-amber-50${holdHatch(seg.slot)}`}
                             style={{ gridColumn: "span 1" }}
                             title={labels.legendBlocked}
                           />
@@ -512,7 +520,7 @@ export function ResourceDayMatrix({
                             {Array.from({ length: seg.span }, (_, offset) => (
                               <div
                                 key={`${row.resourceId}-rest-${seg.slot.time}-${offset}`}
-                                className={`relative z-[1] ${rowMin} border-b border-r border-dashed border-slate-400 bg-[repeating-linear-gradient(-45deg,#f1f5f9,#f1f5f9_4px,#e2e8f0_4px,#e2e8f0_8px)]`}
+                                className={`relative z-[1] ${rowMin} border-b border-r border-dashed border-slate-400 bg-[repeating-linear-gradient(-45deg,#f1f5f9,#f1f5f9_4px,#e2e8f0_4px,#e2e8f0_8px)]${holdHatch(seg.slot)}`}
                                 style={{ gridColumn: "span 1" }}
                                 title={restTitle}
                               />
@@ -528,7 +536,7 @@ export function ResourceDayMatrix({
                               lanes.length > 0
                                 ? "border-violet-100 bg-transparent"
                                 : "border-emerald-100 bg-emerald-50/80"
-                            } ${onFreeClick ? "cursor-pointer hover:bg-emerald-100/40" : ""}`}
+                            } ${onFreeClick ? "cursor-pointer hover:bg-emerald-100/40" : ""}${holdHatch(seg.slot)}`}
                             style={{ gridColumn: "span 1" }}
                             onDragOver={(e) => e.preventDefault()}
                             onDrop={() => onDropFree(row.resourceId, seg.slot.time)}
@@ -554,7 +562,7 @@ export function ResourceDayMatrix({
                           {Array.from({ length: span }, (_, offset) => (
                             <div
                               key={`${row.resourceId}-hold-${slot.time}-${offset}`}
-                              className={`relative z-[1] ${rowMin} border-b border-r border-slate-200 bg-slate-50/80`}
+                              className={`relative z-[1] ${rowMin} border-b border-r border-slate-200 bg-slate-50/80${holdHatch(seg.slot)}`}
                               style={{ gridColumn: "span 1" }}
                             />
                           ))}

@@ -265,7 +265,7 @@ ERA_JWT_SECRET=CHANGE_ME_generate_with_openssl_rand_hex_32
 ERA_JWT_ISSUER=era-orchestrator
 ERA_JWT_AUDIENCE_FINANCE=era-finance-core
 ERA_SSO_SHARED_SECRET=CHANGE_ME_generate_with_openssl_rand_hex_32
-SATELLITE_EVENT_SERVICE_TOKEN=CHANGE_ME_generate_with_openssl_rand_hex_32
+SATELLITE_EVENT_SERVICE_TOKEN=
 SATELLITE_EVENT_REDIS_URL=redis://127.0.0.1:6379/0
 CONTROL_PLANE_SERVICE_TOKEN=CHANGE_ME_generate_with_openssl_rand_hex_32
 ```
@@ -322,19 +322,19 @@ cp .env.example .env
 Дополните `.env` (минимум для dev):
 
 ```env
-DATABASE_URL=postgresql://era:CHANGE_ME_generate_password_16@localhost:5432/era_finance
+DATABASE_URL=postgresql://era:${POSTGRES_PASSWORD}@localhost:5432/era_finance
 REDIS_URL=redis://127.0.0.1:6379/1
-JWT_SECRET=dev-jwt-secret-min-32-chars
-JWT_REFRESH_SECRET=dev-refresh-secret-min-32-chars
+JWT_SECRET=
+JWT_REFRESH_SECRET=
 API_PORT=4100
 WEB_PORT=3100
 NEXT_PUBLIC_API_URL=http://127.0.0.1:4100
 CONTROL_PLANE_URL=http://127.0.0.1:4000
 NEXT_PUBLIC_CONTROL_PLANE_URL=http://127.0.0.1:4000
-CONTROL_PLANE_SERVICE_TOKEN=CHANGE_ME_generate_with_openssl_rand_hex_32
+CONTROL_PLANE_SERVICE_TOKEN=
 
 # Control-plane SSO (когда включите ERA_AUTH_MODE=control-plane)
-ERA_JWT_SECRET=CHANGE_ME_generate_with_openssl_rand_hex_32
+ERA_JWT_SECRET=
 ERA_JWT_ISSUER=era-orchestrator
 ERA_JWT_AUDIENCE_FINANCE=era-finance-core
 ERA_AUTH_MODE=legacy
@@ -470,17 +470,17 @@ cp .env.example .env.local
 Ключевые переменные — см. `.env.example`. Для интеграции с umbrella:
 
 ```env
-DATABASE_URL=postgresql://era:CHANGE_ME_generate_password_16@localhost:5432/era_hotel_pms
+DATABASE_URL=postgresql://era:${POSTGRES_PASSWORD}@localhost:5432/era_hotel_pms
 REDIS_URL=redis://127.0.0.1:6379/2
-AUTH_JWT_SECRET=change-me-min-32-chars
-POS_BRIDGE_SECRET=CHANGE_ME_generate_with_openssl_rand_hex_32
+AUTH_JWT_SECRET=
+POS_BRIDGE_SECRET=
 NEXT_PUBLIC_FNB_POS_URL=http://localhost:3200
 FNB_POS_WEBHOOK_URL=http://localhost:3200/api/webhooks/pms/reservation-lifecycle
 
 # Event bus через orchestrator (дефолт отеля)
 ERA_EVENT_GATEWAY_MODE=orchestrator
 ORCHESTRATOR_EVENT_URL=http://127.0.0.1:4000
-SATELLITE_EVENT_SERVICE_TOKEN=CHANGE_ME_generate_with_openssl_rand_hex_32
+SATELLITE_EVENT_SERVICE_TOKEN=
 ERA_SATELLITE_ORGANIZATION_ID=<uuid-организации-в-finance>
 ```
 

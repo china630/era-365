@@ -5,7 +5,7 @@ globs: ["**/nest/**", "**/apps/api/**", "**/app/api/**"]
 
 # API (Nest / Express / Next route handlers)
 
-- Global `ValidationPipe`: `whitelist`, `forbidNonWhitelisted`, `transform`. No loose `any` on inputs — DTO + class-validator / Zod.
+- Validate request bodies with zod schemas in the handler. Do not add a global `ValidationPipe` or class-validator DTOs. No loose `any` on inputs.
 - Tenancy: every query/mutation filters by `organizationId`. Raw SQL must include org filter (`npm run check:satellite-raw-sql`).
 - Mutations: audit trail per `docs/adr/era-mutation-audit-standard.md` (Layer A HTTP belt + Layer B domain enrich). Deny-list only with `// audit-exempt:` reason.
 - Internal/event APIs: `Authorization: Bearer` service token. Do not leave write endpoints unauthenticated on production paths.

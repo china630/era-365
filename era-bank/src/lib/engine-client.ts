@@ -76,10 +76,15 @@ export async function loadBankSubscriptionSnapshot(): Promise<Record<string, unk
     process.env.ORCHESTRATOR_EVENT_URL ??
     ""
   ).replace(/\/$/, "");
+  const ownToken = process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ?? "";
+  if (!ownToken && (process.env.NODE_ENV ?? "").toLowerCase() === "production") {
+    throw new Error("CONTROL_PLANE_SERVICE_TOKEN is required in production");
+  }
   const token =
-    process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ||
-    process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ||
-    "";
+    ownToken ||
+    ((process.env.NODE_ENV ?? "").toLowerCase() === "production"
+      ? ""
+      : process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() || "");
 
   // Prefer internal snapshot (service token). /v1/subscription/me is JWT-only.
   const BANK_ORG_ID = await requestBankOrgId();
