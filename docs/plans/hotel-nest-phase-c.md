@@ -4,7 +4,7 @@ Phase C is not in the safety-net PR. This is the batch plan only.
 
 ## What is already done
 
-`era-hotel-pms/nest/native/controllers/` has 397 controller files. Seven are native pilots (`health`, `locale`, `loyalty_balance`, `master_lookups`, `notifications`, `notifications_unread-count`, `rooms`) plus a few hand-written routes. About 387 still start with the lifted header and keep `@Res()`, the bridge helpers, and the old handler body.
+`era-hotel-pms/nest/native/controllers/` has 397 controller files. After batch 13 (2026-12-10) none of them still start with the lifted header or call `enterHotelStaff`. `infotour_promo` was the extra file beyond the 32 named below. The boot follow-up is still open: session, agency session, api-utils, and the module gate import `next/*` outside `nest/**`.
 
 `/api` is served by Nest (`nest/main.ts`). Next middleware no longer sees those requests. Default-deny, the agency cookie gate, and placement 423 are the global guards in `HotelNativeModule`.
 
@@ -37,7 +37,7 @@ Counts are controller files on `dev` after the safety-net port. Pilots in a batc
 | 10 | Tours, POS, PMS, procedures | 27 | Done 2026-12-10. Native Nest. Tour pay still opens the cash shift from the session. `/api/pos/room-charge` and `/api/pms/*` stay pos-bridge. |
 | 11 | Auth, public, cron, night audit | 27 | Done 2026-12-10. Native Nest. Login, logout, and SSO stay public. Cron stays cron-secret; windows unchanged; rejected secret stays text 401. IBE CORS stays on the response. `GET /api/auth/login` keeps `describeLoginHostBinding`. Night audit stays staff. `locale`, `health`, and `loyalty_balance` were already native. |
 | 12 | Banquets, FO, groups, rooms | 29 | Done 2026-12-10. Native Nest on HotelStaffGuard. `rooms` list was already native. Banquet and group creates stay 201. |
-| 13 | Remaining desks | 32 | `service*` (4) + `stock*` (4) + `mdm*` (3) + `migration*` (3) + `fleet*` (2) + `import*` (2) + `tourism*` (2) + `transfers*` (2) + one each: `bookings_quote`, `business-date`, `clinic_capacity`, `concierge`, `counterparties_voen-preview`, `dispatch`, `fiscal_devices`, `fx-preview`, `guest_app_routes`, `platform_billing-snapshot`. Import and VÖEN preview already pass the request into the session and preview helpers. |
+| 13 | Remaining desks | 33 | Done 2026-12-10. Native Nest. The 32 named files plus `infotour_promo`. Staff desks use `HotelStaffGuard`. `POST /api/service/guest-request` stays public (`SERVICE_GUEST_TOKEN` stays `process.env`). `PUT /api/service/recurring` stays cron-secret (`SERVICE_CRON_SECRET` name only). Guest-app token routes stay bearer checks; staff link/unlink use a method guard. Import still calls `assertHotelImportAccess(hotelNestSession(...))` and `readNestForm`. VÖEN preview still passes the request URL. No lifted controller remains. |
 
 ## Done when
 
