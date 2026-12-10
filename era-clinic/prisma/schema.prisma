@@ -3634,7 +3634,9 @@ model LabRawResult {
   editedAt           DateTime? @map("edited_at")
   editReason         String?   @map("edit_reason")
   supersededAt       DateTime? @map("superseded_at")
-  /// Original HL7/ASTM/vendor frame (immutable once stored).
+  /// Original HL7/ASTM/vendor frame when one was stored. When the analyzer
+  /// clock is more than 24h from connector receipt, this is
+  /// {"deviceObservedAt":"<iso>"} and observedAt is the connector receipt time.
   rawFrame           String?   @map("raw_frame") @db.Text
   closeReason        String?   @map("close_reason")
   closedByUserId     String?   @map("closed_by_user_id")

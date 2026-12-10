@@ -27,6 +27,8 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 
 **CLI-23 agent 0.4.8 manual / ACK / assign (2026-12-07):** Manual result entry, change-ID, short analyzer id, Finecare ACK mirror, Uyğunsuz Enter ID for packet and outbox (`release-notes/0.4.8.md`). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched (sell claim unchanged). Field UAT open. Windows exe not built here. `era-readiness-matrix` N/A.
 
+**CLI-23 instrument clock (2026-12-10):** Analyzer time more than 24h from connector receipt is stored as the receipt time; the analyzer time stays in `rawFrame` (`docs/adr/clinic/lis-instrument-clock.md`). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Not in the nightly connector rollout. `era-readiness-matrix` N/A.
+
 **CLI-23 LIS v0.4.7 (2026-12-06):** Ordered lab panels, server panel counts, Hamısını göndər, independent scroll, PIN tech mode, Uyğunsuz operator-only (`UAT-APP-V0.4.7.md`). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched (sell claim unchanged). Field UAT open. Windows exe not built here. `era-readiness-matrix` N/A.
 
 **CLI-23 LIS v0.4.5 second-pass (2026-12-06):** Path picker/dirty + About/Audit/Port/event-log + toolbar (`UAT-APP-V0.4.5.md`). Does not change the rollup. Live Mindray LYMPH# proof still open. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image + agent rebuild together. `era-readiness-matrix` N/A.
