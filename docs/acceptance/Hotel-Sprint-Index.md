@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ · BE ✅ · UI ✅ · Demo ✅ · Sell: mvp showable — do not claim GA; Pilot open; KKM STUB  
+**Nest phase C batch 6 (2026-12-10):** master-data, hotel profile, and payment-method controllers are native Nest. Logo GET still uses `sendBytes`. No new Scaffold ✅. HOT-01 stays SHIPPED. Does not change the rollup (Pilot still open). `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
 **Nest phase C batch 5 (2026-12-10):** report controllers are native Nest. PDF, XLSX, and ZIP still use `sendBytes`. No new Scaffold ✅. HOT-RPT-01/02 stay 🟡. Does not change the rollup (Pilot still open). `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
 **Nest phase C batch 4 (2026-12-10):** housekeeping and duty-schedule controllers are native Nest. Floor-sheet PDF still uses `sendBytes`. No new Scaffold ✅. AC-HOT-HK stays ✅ and is not reopened. AC-HOT-DUTY stays 🟡. Does not change the rollup (Pilot still open). `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
 **Hotel portal invite token (2026-12-10):** `SATELLITE_EVENT_SERVICE_TOKEN` for the agency invite comes from the managed snapshot. Missing token stays 503. AC-HOT-AGP stays 🟡. AC-CP-SECRETS stays 🟡. Does not change the rollup. `hotel.yaml` untouched. `era-readiness-matrix` N/A.

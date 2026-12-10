@@ -30,7 +30,7 @@ Counts are controller files on `dev` after the safety-net port. Pilots in a batc
 | 3 | Admin access and rates | 39 | `admin*`. Ops-wipe already receives the staff session; do not drop that argument. |
 | 4 | Housekeeping and duty | 30 | `housekeeping*` (25) + `duty-schedules*` (5). |
 | 5 | Reports | 22 | `reports*`. PDF/XLSX/ZIP keep `sendBytes`. |
-| 6 | Master data and hotel profile | 24 | `master*` (20, lookups already native) + `hotel*` (3) + `payment-methods`. |
+| 6 | Master data and hotel profile | 24 | Done 2026-12-10. `master_lookups` list was already native. The other 23 lifted files are native Nest. Logo GET still uses `sendBytes`. |
 | 7 | Folios, cash, settlement | 30 | `folios*` (15) + `front-cash*` (8) + `settlement*` (6) + `cash*`. Folio charge pay already passes the audit header bag and cashier label. |
 | 8 | Distribution, agency, companies | 29 | `distribution*` (9) + `agencies*` (4) + `agency*` (3) + `companies*` (4) + `channel*` (9). A staff cookie must not open `/api/agency/*`. |
 | 9 | Integrations and internal | 32 | `integration*` (9) + `integrations*` (9) + `internal*` (14). S2S 401 is `sendJson` on the Express response, never a Web `Response`. |

@@ -1,25 +1,25 @@
-/** Lifted from era-hotel-pms/nest/generated/hotel_profile_logo.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
+import { Controller, HttpException, HttpCode, Delete, Get, Post, Req, UseGuards, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
+import { readNestForm, sendBytes, sendJson } from "../../bridge";
 import { serialize } from '@/lib/serialize';
 import { assertAnyPermission, assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { deleteHotelLogo, readHotelLogo, saveHotelLogo } from '@/lib/services/hotel-letterhead.service';
 import { resolveCpLetterheadLocks } from '@/lib/services/cp-letterhead-locks';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
-
 
 
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class HotelProfileLogoController {
   @Get("api/hotel/profile/logo")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertAnyPermission(session, [
@@ -30,63 +30,47 @@ export class HotelProfileLogoController {
     const logo = await readHotelLogo();
     if (!logo) return sendJson(httpRes, { error: 'Logo not set' }, 404);
     return sendBytes(httpRes, Buffer.from(logo.buffer), { 'Content-Type': logo.mimeType, 'Cache-Control': 'no-store' });
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    });
+  }
 
   @Post("api/hotel/profile/logo")
-  @HttpCode(200)
-  async post_1(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  @HttpCode(201)
+  post_1(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertPermission(session, PERMISSIONS.HOTEL_PROFILE);
     const locks = await resolveCpLetterheadLocks();
     if (locks.logo) {
-      return sendJson(httpRes, { error: 
+      throw new HttpException({ error: 
         'Logo is managed on the Control Plane organization profile' }, 400);
     }
     const form = await readNestForm(httpReq);
     const file = form.get('file');
-    if (!(file instanceof File)) return sendJson(httpRes, { error: 'file required' }, 400);
+    if (!(file instanceof File)) throw new HttpException({ error: 'file required' }, 400);
     const profile = await saveHotelLogo({
       buffer: Buffer.from(await file.arrayBuffer()),
       mimeType: file.type,
     });
-    return sendJson(httpRes, serialize(profile), 201);
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return serialize(profile);
+    });
+  }
 
   @Delete("api/hotel/profile/logo")
   @HttpCode(200)
-  async delete_2(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  delete_2(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertPermission(session, PERMISSIONS.HOTEL_PROFILE);
     const locks = await resolveCpLetterheadLocks();
     if (locks.logo) {
-      return sendJson(httpRes, { error: 
+      throw new HttpException({ error: 
         'Logo is managed on the Control Plane organization profile' }, 400);
     }
-    return sendJson(httpRes, serialize(await deleteHotelLogo()));
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return serialize(await deleteHotelLogo());
+    });
+  }
 }
