@@ -10,7 +10,11 @@ import (
 )
 
 func mythicMap() *codemap.Table {
-	return codemap.NewTable("mythic", nil, labmap.New(""))
+	// Server code map (no builtin analyte rules). WBC/HGB belong to the CBC panel.
+	return codemap.NewTable("mythic", []codemap.Entry{
+		{DeviceCode: "WBC", AnalyteCode: "WBC", ServiceCode: "LAB-CBC"},
+		{DeviceCode: "HGB", AnalyteCode: "HGB", ServiceCode: "LAB-CBC"},
+	}, labmap.New(""))
 }
 
 func TestMatchLABCBViaCodeMap(t *testing.T) {
