@@ -1,26 +1,26 @@
-/** Lifted from era-hotel-pms/nest/generated/reservations_guest-overlaps.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, Get, HttpCode, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { serialize } from '@/lib/serialize';
 import { stayCheckIn, stayCheckOut } from '@/lib/hotel-calendar';
 import { listDraftGuestOverlaps } from '@/lib/services/reservation.service';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 
 
 
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class ReservationsGuestOverlapsController {
   @Get("api/reservations/guest-overlaps")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
+  get_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
     const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+    return withHotelTenant(session, async () => {
 
   
     assertPermission(session, PERMISSIONS.RESERVATIONS_READ);
@@ -29,15 +29,10 @@ export class ReservationsGuestOverlapsController {
     const checkIn = url.searchParams.get('checkIn')?.trim() ?? '';
     const checkOut = url.searchParams.get('checkOut')?.trim() ?? '';
     if (!guestId || !checkIn || !checkOut) {
-      return sendJson(httpRes, []);
+      return [];
     }
-    return sendJson(httpRes, 
-      serialize(await listDraftGuestOverlaps([guestId], stayCheckIn(checkIn), stayCheckOut(checkOut))),
-    );
+    return serialize(await listDraftGuestOverlaps([guestId], stayCheckIn(checkIn), stayCheckOut(checkOut)));
   
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 }

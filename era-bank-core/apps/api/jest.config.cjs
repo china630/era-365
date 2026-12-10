@@ -15,6 +15,8 @@ module.exports = {
       "<rootDir>/../../../packages/satellite-kit/src/tenancy/organization-bind-core.ts",
     "^@era/satellite-kit/time$":
       "<rootDir>/../../../packages/satellite-kit/src/time/baku.ts",
+    "^@era/satellite-kit/secrets$":
+      "<rootDir>/../../../packages/satellite-kit/src/secrets/index.ts",
     "^@era/satellite-kit$":
       "<rootDir>/../../../packages/satellite-kit/src/index.ts",
   },

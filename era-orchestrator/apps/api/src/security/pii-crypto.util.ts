@@ -8,6 +8,7 @@ import {
   type KeyRing,
 } from "@era/satellite-kit/security/pii-keyring";
 import { finBlindLabel, voenBlindLabel } from "@era/satellite-kit/security/pii-labels";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 function fallbackKey(primaryName: string, fallbackSecretName: string): Buffer {
   const fallback = process.env[fallbackSecretName] ?? "erafinance-dev-fallback";
@@ -19,15 +20,10 @@ function fallbackKey(primaryName: string, fallbackSecretName: string): Buffer {
 }
 
 function ringFor(primaryName: "PII_ENCRYPTION_KEY" | "PII_BLIND_INDEX_KEY"): KeyRing {
-  const raw = process.env[primaryName]?.trim();
+  const raw = getSecret(primaryName).trim();
   const idName = primaryName === "PII_ENCRYPTION_KEY" ? "PII_ENCRYPTION_KEY_ID" : "PII_BLIND_INDEX_KEY_ID";
   const prevName =
     primaryName === "PII_ENCRYPTION_KEY" ? "PII_ENCRYPTION_KEY_PREVIOUS" : "PII_BLIND_INDEX_KEY_PREVIOUS";
-  if (!raw && process.env.NODE_ENV === "production") {
-    throw new Error(
-      `${primaryName} is required in production; refusing JWT_SECRET / hardcoded fallback`,
-    );
-  }
   if (raw) {
     return loadKeyRing({
       currentMaterial: raw,

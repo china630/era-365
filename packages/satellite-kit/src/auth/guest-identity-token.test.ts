@@ -5,6 +5,7 @@ import {
   signGuestIdentityToken,
   verifyGuestIdentityToken,
 } from "./guest-identity-token";
+import { replaceManagedSecretsSnapshot, resetManagedSecretsForTests } from "../secrets/read";
 
 const DEDICATED = "guest-identity-test-secret-32chars!!"; // secrets-scan:allow test fixture ERA_GUEST_IDENTITY_SECRET
 const SSO = "sso-shared-test-secret-32chars!!!!"; // secrets-scan:allow test fixture ERA_SSO_SHARED_SECRET
@@ -21,6 +22,10 @@ const envKeys = [
 const saved = Object.fromEntries(envKeys.map((key) => [key, process.env[key]]));
 
 afterEach(() => {
+  const node = process.env.NODE_ENV;
+  process.env.NODE_ENV = "test";
+  resetManagedSecretsForTests();
+  process.env.NODE_ENV = node;
   for (const key of envKeys) {
     const value = saved[key];
     if (value === undefined) delete process.env[key];
@@ -28,14 +33,29 @@ afterEach(() => {
   }
 });
 
+function publishQr(value: string) {
+  const node = process.env.NODE_ENV;
+  process.env.NODE_ENV = "test";
+  replaceManagedSecretsSnapshot(
+    new Map([
+      [
+        "ERA_GUEST_QR_SECRET",
+        { value, previous: null, previousValidUntilMs: null, rotatedAt: null },
+      ],
+    ]),
+  );
+  process.env.NODE_ENV = node;
+}
+
 function future(): number {
   return Math.floor(Date.now() / 1000) + 3600;
 }
 
 describe("guest identity token", () => {
-  it("signs with ERA_GUEST_IDENTITY_SECRET and does not accept SSO unless the window is open", () => {
+  it("signs with the managed guest QR secret and does not accept SSO unless the window is open", () => {
+    publishQr(DEDICATED);
     process.env.NODE_ENV = "production";
-    process.env.ERA_GUEST_IDENTITY_SECRET = DEDICATED;
+    delete process.env.ERA_GUEST_IDENTITY_SECRET;
     process.env.ERA_SSO_SHARED_SECRET = SSO;
     delete process.env.ERA_GUEST_IDENTITY_ACCEPT_SSO;
     const token = signGuestIdentityToken("person-1", future());

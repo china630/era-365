@@ -15,6 +15,11 @@ export function resolveSatelliteTenantOrgId(): string | null {
   return bind || null;
 }
 
+/** ALS / request store only — matches kit `peekSatelliteRequestOrganizationId`. */
+export function peekSatelliteRequestOrganizationId(): string | undefined {
+  return als.organizationId;
+}
+
 export function getSatelliteTenantContext(): { organizationId?: string } | undefined {
   return als.organizationId ? { organizationId: als.organizationId } : undefined;
 }
@@ -125,6 +130,10 @@ export function getBearerOrCookieToken(): string | undefined {
 
 export function satelliteRuntimeConfig(): { deploymentTopology: string } {
   return { deploymentTopology: "DEDICATED" };
+}
+
+export async function trySendPlatformNotification(): Promise<void> {
+  return undefined;
 }
 
 export async function runCronForEachTenant(): Promise<{ ok: false; status: 401; reason: string }> {

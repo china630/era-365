@@ -1,12 +1,15 @@
-/** Lifted from era-hotel-pms/nest/generated/admin_travel-agencies__id_portal-invite.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpCode, HttpException, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
+import { getSecret } from '@era/satellite-kit/secrets';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { requireHotelModule } from '@/lib/hotel-module-gate';
 import { findAgencyById } from '@/lib/services/agency-portal.service';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const inviteSchema = z.object({
   email: z.string().email(),
@@ -20,14 +23,12 @@ const inviteSchema = z.object({
 
 
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class AdminTravelAgenciesIdPortalInviteController {
   @Post("api/admin/travel-agencies/:id/portal-invite")
   @HttpCode(200)
-  async post_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  post_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
 
   
     assertPermission(session, PERMISSIONS.PARTIES_MANAGE);
@@ -36,19 +37,24 @@ export class AdminTravelAgenciesIdPortalInviteController {
 
     const { id } = httpReq.params;
     const agency = await findAgencyById(id);
-    if (!agency) return sendJson(httpRes, { error: 'Agency not found' }, 404);
+    if (!agency) throw new HttpException({ error: 'Agency not found' }, 404);
     const voen = (agency.voen ?? '').replace(/\D/g, '');
     if (voen.length !== 10) {
-      return sendJson(httpRes, { error: 'Agency VÖEN (10 digits) is required for portal invite' }, 400);
+      throw new HttpException({ error: 'Agency VÖEN (10 digits) is required for portal invite' }, 400);
     }
 
     const body = inviteSchema.parse(httpReq.body);
     const orch =
       process.env.CONTROL_PLANE_URL?.replace(/\/$/, '') ||
       process.env.ORCHESTRATOR_URL?.replace(/\/$/, '');
-    const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+    let token = '';
+    try {
+      token = getSecret('SATELLITE_EVENT_SERVICE_TOKEN').trim();
+    } catch {
+      token = '';
+    }
     if (!orch || !token) {
-      return sendJson(httpRes, { error: 'Orchestrator URL / service token not configured' }, 503);
+      throw new HttpException({ error: 'Orchestrator URL / service token not configured' }, 503);
     }
 
     const res = await fetch(`${orch}/agency-portal/invite`, {
@@ -69,13 +75,10 @@ export class AdminTravelAgenciesIdPortalInviteController {
     });
     const text = await res.text();
     if (!res.ok) {
-      return sendJson(httpRes, { error: text || 'Invite failed' }, res.status);
+      throw new HttpException({ error: text || 'Invite failed' }, res.status);
     }
-    return sendJson(httpRes, JSON.parse(text));
+    return JSON.parse(text);
   
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 }

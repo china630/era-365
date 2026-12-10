@@ -5,12 +5,10 @@ import {
   loadKeyRing,
   type KeyRing,
 } from "@era/satellite-kit/security/pii-keyring";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 function ring(): KeyRing {
-  const raw = process.env.PII_ENCRYPTION_KEY?.trim();
-  if (!raw && process.env.NODE_ENV === "production") {
-    throw new Error("PII_ENCRYPTION_KEY is required in production");
-  }
+  const raw = getSecret("PII_ENCRYPTION_KEY").trim();
   if (raw) {
     return loadKeyRing({
       currentMaterial: raw,

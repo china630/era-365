@@ -13,6 +13,8 @@ module.exports = {
       "<rootDir>/../packages/satellite-kit/src/integration/folio-charge-ref.ts",
     "^jose$": "<rootDir>/__tests__/mocks/jose.cjs",
     "^@/(.*)$": "<rootDir>/src/$1",
+    "^@era/satellite-kit/secrets$":
+      "<rootDir>/../packages/satellite-kit/src/secrets/index.ts",
   },
   transform: {
     "^.+\\.tsx?$": [
@@ -24,6 +26,11 @@ module.exports = {
           esModuleInterop: true,
           experimentalDecorators: true,
           emitDecoratorMetadata: true,
+          baseUrl: ".",
+          paths: {
+            "@era/satellite-kit/secrets": ["../packages/satellite-kit/dist/secrets/index"],
+            "@/*": ["src/*"],
+          },
         },
       },
     ],

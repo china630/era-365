@@ -32,6 +32,9 @@
       ],
       "@era/satellite-kit/person/name": [
         "../../../packages/satellite-kit/dist/person/person-name-match"
+      ],
+      "@era/satellite-kit/secrets": [
+        "../../../packages/satellite-kit/dist/secrets/index"
       ]
     }
   },

@@ -3,6 +3,7 @@ import { ConfigService } from "@nestjs/config";
 import { INDUSTRY_SATELLITE_KEYS } from "../subscription/satellite-keys.constants";
 import { PrismaService } from "../prisma/prisma.service";
 import { decryptText, encryptText } from "../security/pii-crypto.util";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 export const SATELLITE_KEY_CLINIC = "industry_clinic";
 
@@ -258,11 +259,13 @@ export class SatelliteEndpointRegistryService {
   }
 
   private fanoutBridgeSecret(): string {
-    return (
-      this.config.get<string>("SATELLITE_BRIDGE_SECRET")?.trim() ||
-      this.config.get<string>("CLINIC_BRIDGE_SECRET")?.trim() ||
-      ""
-    );
+    try {
+      const managed = getSecret("SATELLITE_BRIDGE_SECRET", process.env, this.config);
+      if (managed) return managed;
+    } catch {
+      /* production miss falls through to the clinic alias */
+    }
+    return this.config.get<string>("CLINIC_BRIDGE_SECRET")?.trim() || "";
   }
 
   private fanoutEnvFallback(

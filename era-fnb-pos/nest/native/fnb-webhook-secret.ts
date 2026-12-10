@@ -1,9 +1,20 @@
+import { getSecret } from "@era/satellite-kit/secrets";
+
 let legacyWebhookWarned = false;
 
-/** Current name is FNB_POS_WEBHOOK_SECRET. FB_POS_WEBHOOK_SECRET is a deprecated fallback. */
+/**
+ * Current name is the managed secret FNB_POS_WEBHOOK_SECRET.
+ * FB_POS_WEBHOOK_SECRET is a deprecated fallback outside production.
+ */
 export function resolveFnbPosWebhookSecret(): string | null {
-  const current = process.env.FNB_POS_WEBHOOK_SECRET?.trim();
+  let current = "";
+  try {
+    current = getSecret("FNB_POS_WEBHOOK_SECRET").trim();
+  } catch {
+    current = "";
+  }
   if (current) return current;
+  if (process.env.NODE_ENV === "production") return null;
   const legacy = process.env.FB_POS_WEBHOOK_SECRET?.trim();
   if (legacy) {
     if (!legacyWebhookWarned) {

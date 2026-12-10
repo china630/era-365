@@ -770,7 +770,8 @@
     "homeOrg": "Организация по умолчанию",
     "setHomeOrg": "Сделать основной",
     "openPlatformConsole": "Открыть platform console",
-    "access": "Доступ"
+    "access": "Доступ",
+    "secrets": "Секреты"
   },
   "headerStrip": {
     "trialUntil": "Пробный период до {date}",
@@ -2872,5 +2873,25 @@
     "navDocuments": "Документы",
     "unknownOrg": "Организация",
     "departmentOfParent": "Департамент родительской компании"
+  },
+  "managedSecrets": {
+    "title": "Управляемые секреты",
+    "subtitle": "Имя, источник и дата смены. Значения не показываются.",
+    "adminOnly": "Страницу открывает только администратор платформы.",
+    "colName": "Имя",
+    "colSource": "Источник",
+    "colRotated": "Смена",
+    "colAction": "Действие",
+    "rotate": "Сгенерировать новое",
+    "lockedHint": "Через ротацию keyring",
+    "lockedDataHint": "Сначала перешифровать сохранённые данные",
+    "never": "—",
+    "loadFailed": "Не удалось загрузить секреты",
+    "rotateFailed": "Не удалось сгенерировать новое значение",
+    "source": {
+      "db": "База",
+      "env": "Окружение",
+      "missing": "Нет"
+    }
   }
 }

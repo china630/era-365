@@ -3,6 +3,7 @@ import { getRequestConfig } from "next-intl/server";
 import {
   defaultLocale,
   ERA_I18N_COOKIE,
+  ERA_INTL_TIME_ZONE,
   eraIntlMessageFallback,
   eraIntlOnError,
   isLocale,
@@ -42,6 +43,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
   return {
     locale,
     messages,
+    timeZone: ERA_INTL_TIME_ZONE,
     onError: eraIntlOnError,
     getMessageFallback: eraIntlMessageFallback,
   };

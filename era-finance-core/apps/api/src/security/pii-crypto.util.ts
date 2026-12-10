@@ -11,10 +11,11 @@ import {
   passportBlindLabel,
   voenBlindLabel,
 } from "@era/satellite-kit/security/pii-labels";
+import { getSecret } from "@era/satellite-kit/secrets";
 import { createHash } from "node:crypto";
 
 function ringFor(primaryName: "PII_ENCRYPTION_KEY" | "PII_BLIND_INDEX_KEY"): KeyRing {
-  const raw = process.env[primaryName]?.trim();
+  const raw = getSecret(primaryName).trim();
   if (!raw) {
     throw new Error(
       `${primaryName} is required (dedicated PII key; JWT_SECRET fallback removed)`,

@@ -16,7 +16,7 @@ allow_with_note:
 ## Never touch
 Other satellites, `packages/*` unless this card owns them or the task says so, `.github/`, `docker*`, `.cursor/hooks*`, deploy scripts, any `.env*`.
 ## Entry points
-Web workspace under `apps/web`. Nest API under `apps/api/src`. Prisma in `packages/database` and `packages/mdm-database`. Prisma names: TenantBilling, OrganizationSubscription, SubscriptionInvoice, OrganizationSatelliteChannel, BillingInvoiceItem, AuditChainEpoch. PII re-encrypt: `scripts/pii-reencrypt.ts`. Audit epoch: `scripts/audit-epoch-open.ts`.
+Web workspace under `apps/web` (settings include `/settings/secrets` for platform admins). Nest API under `apps/api/src`. Prisma in `packages/database` and `packages/mdm-database`. Prisma names: TenantBilling, OrganizationSubscription, SubscriptionInvoice, OrganizationSatelliteChannel, BillingInvoiceItem, EraManagedSecret, AuditChainEpoch. PII re-encrypt: `scripts/pii-reencrypt.ts`. Audit epoch: `scripts/audit-epoch-open.ts`.
 ## Contracts
 Publishes SSO HMAC and satellite events. MDM person PII stays in `packages/mdm-database`. ADR `docs/adr/workforce-identity-and-hr-provisioning.md`.
 ## Commands

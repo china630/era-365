@@ -4,6 +4,7 @@
  */
 import { NextResponse } from "next/server";
 import { jwtVerify } from "jose";
+import { cachedSecret } from "../secrets/read";
 import { resolveHostBoundLoginOrganizationId } from "../tenancy/login-hostname-memory";
 import { orchWebUrl } from "../platform/orch-web-url";
 import { STAFF_ACCESS_DENIED_PATH } from "./role-forbidden";
@@ -124,7 +125,12 @@ export function authCookieName(): string {
 }
 
 function jwtSecret(): Uint8Array {
-  const secret = process.env.AUTH_JWT_SECRET;
+  let secret = "";
+  try {
+    secret = cachedSecret("AUTH_JWT_SECRET");
+  } catch {
+    secret = "";
+  }
   if (!secret || secret.length < 16) {
     throw new Error("AUTH_JWT_SECRET must be set (min 16 chars)");
   }

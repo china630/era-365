@@ -1,32 +1,29 @@
-/** Lifted from era-hotel-pms/nest/generated/admin_audit.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, Get, HttpCode, HttpException, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { bakuDayBounds } from '@era/satellite-kit/time';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { listAuditLogs } from '@/lib/satellite-audit';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
-
-
 
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class AdminAuditController {
   @Get("api/admin/audit")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
+  get_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
     const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+    return withHotelTenant(session, async () => {
 
   
     assertPermission(session, PERMISSIONS.REPORTS_READ);
     const url = requestUrl;
     const entityType = url.searchParams.get('entityType') ?? 'HTTP_MUTATION';
     if (!entityType.trim()) {
-      return sendJson(httpRes, { error: 'entityType required' }, 400);
+      throw new HttpException({ error: 'entityType required' }, 400);
     }
     const entityId = url.searchParams.get('entityId') ?? undefined;
     const action = url.searchParams.get('action') ?? undefined;
@@ -55,8 +52,7 @@ export class AdminAuditController {
       dateTo,
       limit,
     });
-    return sendJson(httpRes, 
-      rows.map((r) => ({
+    return rows.map((r) => ({
         id: r.id,
         userId: r.userId,
         entityType: r.entityType,
@@ -64,12 +60,8 @@ export class AdminAuditController {
         action: r.action,
         changes: JSON.parse(r.changesJson),
         createdAt: r.createdAt.toISOString(),
-      })),
-    );
+      }));
   
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 }

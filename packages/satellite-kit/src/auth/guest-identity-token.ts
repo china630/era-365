@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "crypto";
+import { getSecret } from "../secrets/read";
 
 export type GuestIdentityTokenPayload = {
   globalPersonId: string;
@@ -40,12 +41,20 @@ export function guestIdentityAcceptsSsoPrevious(now = new Date()): boolean {
   return false;
 }
 
-/** ERA_GUEST_QR_SECRET and ERA_GUEST_IDENTITY_SECRET are the same dedicated key. */
+/** Current guest QR material from the managed store. The identity alias is non-production only. */
 function dedicatedSecret(): string | undefined {
-  const qr = process.env.ERA_GUEST_QR_SECRET?.trim();
+  let qr = "";
+  try {
+    qr = getSecret("ERA_GUEST_QR_SECRET").trim();
+  } catch {
+    qr = "";
+  }
   if (qr) return qr;
-  const identity = process.env.ERA_GUEST_IDENTITY_SECRET?.trim();
-  return identity || undefined;
+  if (!isProductionGuest()) {
+    const identity = process.env.ERA_GUEST_IDENTITY_SECRET?.trim();
+    if (identity) return identity;
+  }
+  return undefined;
 }
 
 function ssoSecret(): string | undefined {

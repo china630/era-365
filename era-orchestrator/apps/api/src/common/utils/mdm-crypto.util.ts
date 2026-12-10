@@ -16,12 +16,13 @@ import {
   voenBlindLabel,
   type PersonIdentifierTypeKey,
 } from "@era/satellite-kit/security/pii-labels";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 export type { PersonIdentifierTypeKey };
 export { normalizeCountryCode, normalizeIdentifierValue };
 
 function ringFor(primaryName: "PII_ENCRYPTION_KEY" | "PII_BLIND_INDEX_KEY"): KeyRing {
-  const raw = process.env[primaryName]?.trim();
+  const raw = getSecret(primaryName).trim();
   const idName = primaryName === "PII_ENCRYPTION_KEY" ? "PII_ENCRYPTION_KEY_ID" : "PII_BLIND_INDEX_KEY_ID";
   const prevName =
     primaryName === "PII_ENCRYPTION_KEY" ? "PII_ENCRYPTION_KEY_PREVIOUS" : "PII_BLIND_INDEX_KEY_PREVIOUS";

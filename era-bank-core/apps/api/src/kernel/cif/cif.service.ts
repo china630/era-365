@@ -16,12 +16,14 @@ import {
   loadKeyRing,
 } from "@era/satellite-kit/security/pii-keyring";
 import { voenBlindLabel } from "@era/satellite-kit/security/pii-labels";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 function voenAtRest(voen?: string | null): { voenCipher?: string; voenBlindIndex?: string } {
   const plain = voen?.trim();
-  const enc = process.env.PII_ENCRYPTION_KEY?.trim();
-  const blind = process.env.PII_BLIND_INDEX_KEY?.trim();
-  if (!plain || !enc || !blind) return {};
+  if (!plain) return {};
+  const enc = getSecret("PII_ENCRYPTION_KEY").trim();
+  const blind = getSecret("PII_BLIND_INDEX_KEY").trim();
+  if (!enc || !blind) return {};
   const encRing = loadKeyRing({
     currentMaterial: enc,
     currentId: process.env.PII_ENCRYPTION_KEY_ID,
@@ -39,7 +41,7 @@ function voenAtRest(voen?: string | null): { voenCipher?: string; voenBlindIndex
 }
 
 function voenBlindCandidates(voen: string): string[] {
-  const blind = process.env.PII_BLIND_INDEX_KEY?.trim();
+  const blind = getSecret("PII_BLIND_INDEX_KEY").trim();
   if (!blind) return [];
   const ring = loadKeyRing({
     currentMaterial: blind,

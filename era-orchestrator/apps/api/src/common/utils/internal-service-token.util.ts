@@ -1,4 +1,24 @@
 import { UnauthorizedException } from "@nestjs/common";
+import {
+  acceptedSecretValues,
+  isManagedSecretName,
+  secretMatches,
+} from "@era/satellite-kit/secrets";
+
+function configuredValues(name: string): string[] {
+  if (isManagedSecretName(name)) return acceptedSecretValues(name);
+  const raw = process.env[name]?.trim() ?? "";
+  return raw ? [raw] : [];
+}
+
+function keyIsConfigured(name: string): boolean {
+  return configuredValues(name).length > 0;
+}
+
+function presentedMatchesKey(name: string, presented: string): boolean {
+  if (isManagedSecretName(name)) return secretMatches(name, presented);
+  return configuredValues(name).includes(presented);
+}
 
 export function extractServiceToken(
   authorization?: string,
@@ -29,20 +49,14 @@ export function assertMatchingServiceToken(
   envKeys: readonly string[] = CONTROL_PLANE_SERVICE_TOKEN_ENV_KEYS,
 ): void {
   const presented = extractServiceToken(authorization, xServiceToken);
-  const expected = [
-    ...new Set(
-      envKeys
-        .map((k) => process.env[k]?.trim())
-        .filter((s): s is string => Boolean(s)),
-    ),
-  ];
-  if (expected.length === 0) {
+  const configured = envKeys.some((key) => keyIsConfigured(key));
+  if (!configured) {
     if (process.env.NODE_ENV === "production") {
       throw new UnauthorizedException("Internal service token not configured");
     }
     return;
   }
-  if (!presented || !expected.includes(presented)) {
+  if (!presented || !envKeys.some((key) => presentedMatchesKey(key, presented))) {
     throw new UnauthorizedException("Invalid internal service token");
   }
 }
@@ -52,25 +66,28 @@ export function assertInternalServiceToken(
   envKey = "ORCHESTRATOR_INTERNAL_SERVICE_TOKEN",
   xServiceToken?: string,
 ): void {
-  // Named env first. CONTROL_PLANE_SERVICE_TOKEN is the same control-plane
+  // Named secret first. CONTROL_PLANE_SERVICE_TOKEN is the same control-plane
   // identity Finance uses for SSO org provision — accept it when the named
-  // key is unset so prod .env that only sets CONTROL_PLANE_SERVICE_TOKEN works.
-  let expected = process.env[envKey]?.trim();
-  if (!expected) {
-    expected = process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim();
+  // secret is unset. Production reads that name from the snapshot only.
+  const token = extractServiceToken(authorization, xServiceToken);
+  if (keyIsConfigured(envKey)) {
+    if (!token || !presentedMatchesKey(envKey, token)) {
+      throw new UnauthorizedException("Invalid internal service token");
+    }
+    return;
   }
-  if (!expected && process.env.NODE_ENV !== "production") {
-    expected = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
-  }
-  // SEC-TOK-01: fail closed in production when no service token is configured
-  if (!expected) {
+  const fallbacks =
+    process.env.NODE_ENV === "production"
+      ? ["CONTROL_PLANE_SERVICE_TOKEN"]
+      : ["CONTROL_PLANE_SERVICE_TOKEN", "SATELLITE_EVENT_SERVICE_TOKEN"];
+  const fallback = fallbacks.find((name) => keyIsConfigured(name));
+  if (!fallback) {
     if (process.env.NODE_ENV === "production") {
       throw new UnauthorizedException("Internal service token not configured");
     }
     return;
   }
-  const token = extractServiceToken(authorization, xServiceToken);
-  if (!token || token !== expected) {
+  if (!token || !presentedMatchesKey(fallback, token)) {
     throw new UnauthorizedException("Invalid internal service token");
   }
 }

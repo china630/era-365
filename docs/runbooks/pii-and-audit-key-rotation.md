@@ -6,7 +6,11 @@ Rotate `PII_ENCRYPTION_KEY`, `PII_BLIND_INDEX_KEY`, and `AUDIT_HASH_SECRET` with
 
 ## Env names
 
-Set these on every process that encrypts PII or verifies audit hashes (orchestrator, finance, bank-core, clinic). Names only — generate values on the server, do not commit them.
+The three current materials (`PII_ENCRYPTION_KEY`, `PII_BLIND_INDEX_KEY`, `AUDIT_HASH_SECRET`) are rows in `era_managed_secrets`. Production reads them only from that snapshot (`getSecret`). They are not compose env and the settings screen cannot rotate them (`rotation_via_keyring`).
+
+Key ids and previous lists stay process env. They are not new catalog names. The store's 15-minute `previous` column is the shared-token overlap, not a durable keyring. Historical ciphertext needs the previous list until re-encrypt finishes.
+
+Set the id and previous names on every process that encrypts PII or verifies audit hashes (orchestrator, finance, bank-core, clinic). Names only — generate values on the server, do not commit them. `scripts/pii-reencrypt.ts` and `scripts/audit-epoch-open.ts` load the snapshot before they read the current material.
 
 | Name | Role |
 | --- | --- |

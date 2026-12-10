@@ -1,4 +1,5 @@
 import { computeAuditHash, type AuditHashPayload } from "@era/satellite-kit/security/audit-hash";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 export type OrchestratorAuditInput = {
   organizationId?: string | null;
@@ -27,7 +28,7 @@ type AuditDb = {
 let warned = false;
 
 export function currentAuditHashSecret(): string {
-  const explicit = process.env.AUDIT_HASH_SECRET?.trim();
+  const explicit = getSecret("AUDIT_HASH_SECRET").trim();
   if (explicit) return explicit;
   if (!warned) {
     warned = true;

@@ -1,6 +1,10 @@
-/** Lifted from era-hotel-pms/nest/generated/guests_mrz-match.ts. Gate: permission, org setting, paid module. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+/** Gate: permission, org setting, paid module. */
+import { Controller, HttpCode, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { sessionHasHotelPermission } from '@/lib/auth/permission-check';
@@ -11,7 +15,7 @@ import { assertMrzScanAllowed, mrzAuditChanges } from '@/lib/mrz/scan-access';
 import { getMrzScanSettings } from '@/lib/integration/mrz-settings';
 import { isPassportScanModuleActive } from '@/lib/mrz/module-active';
 import { recordHotelAudit } from '@/lib/satellite-audit';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { nestHeader } from "../../bridge";
 
 const schema = z.object({
   text: z.string().min(20),
@@ -20,14 +24,12 @@ const schema = z.object({
 
 
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class GuestsMrzMatchController {
   @Post("api/guests/mrz-match")
   @HttpCode(200)
-  async post_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  post_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
 
   
     const body = schema.parse(httpReq.body);
@@ -65,12 +67,9 @@ export class GuestsMrzMatchController {
         matchedGuestId,
       }),
     );
-    if (!parsed) return sendJson(httpRes, { parsed: null, match: { kind: 'none' } });
-    return sendJson(httpRes, { parsed, match });
+    if (!parsed) return { parsed: null, match: { kind: 'none' } };
+    return { parsed, match };
   
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 }

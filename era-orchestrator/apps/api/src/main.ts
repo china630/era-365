@@ -18,8 +18,15 @@ import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { AppModule } from "./app.module";
+import { ensureManagedSecretsFresh, startManagedSecretsRefresh } from "@era/satellite-kit/secrets/store";
 
 async function bootstrap() {
+  try {
+    await ensureManagedSecretsFresh();
+    startManagedSecretsRefresh();
+  } catch {
+    console.warn("[managed-secrets] boot refresh failed");
+  }
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     rawBody: true,
   });

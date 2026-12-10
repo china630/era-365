@@ -19,14 +19,20 @@ import {
   encryptWithRing,
   loadKeyRing,
 } from "../../../../../packages/satellite-kit/src/security/pii-keyring";
+import { getSecret } from "../../../../../packages/satellite-kit/src/secrets/read";
+import { ensureManagedSecretsFresh } from "../../../../../packages/satellite-kit/src/secrets/store";
 
 loadEnv({ path: resolve(__dirname, "../../../../.env") });
 
 const dryRun = process.env.DRY_RUN === "1" || process.env.DRY_RUN === "true";
 const force = process.env.FORCE === "1" || process.env.FORCE === "true";
 
+async function loadEncryptionKey(): Promise<void> {
+  await ensureManagedSecretsFresh();
+}
+
 function encryptionRing() {
-  const raw = process.env.PII_ENCRYPTION_KEY?.trim();
+  const raw = getSecret("PII_ENCRYPTION_KEY").trim();
   if (raw) {
     return loadKeyRing({
       currentMaterial: raw,
@@ -123,6 +129,7 @@ const pool = new Pool({ connectionString: url });
 const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
 
 async function main() {
+  await loadEncryptionKey();
   const persons = await prisma.globalNaturalPerson.findMany({
     where: force
       ? { fullNameCipher: { not: null } }

@@ -1,6 +1,10 @@
-/** Lifted from era-hotel-pms/nest/generated/admin_roles.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, Get, HttpCode, HttpException, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
+import { nestHeader } from "../../bridge";
 import { z } from "zod";
 import { publishSatelliteRole, publishSatelliteRoleSnapshot } from "@era/satellite-kit";
 import { assertAnyPermission, assertPermission } from "@/lib/auth/require";
@@ -8,7 +12,6 @@ import { PERMISSIONS, effectiveRolePermissions, parsePermissions, serializePermi
 import { HOTEL_CUSTOM_ROLE_CODE_RE, isValidCustomHotelRoleCode, normalizeHotelRoleCode } from "@/lib/auth/hotel-role-admin";
 import { ensureHotelRolesForOrg, listHotelRoles, findHotelRoleByCode, createHotelRole } from "@/lib/services/hotel-role.service";
 import { recordHotelAudit } from "@/lib/satellite-audit";
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const createSchema = z.object({
   code: z.string().regex(HOTEL_CUSTOM_ROLE_CODE_RE, "Invalid role code"),
@@ -18,14 +21,12 @@ const createSchema = z.object({
 
 
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class AdminRolesController {
   @Get("api/admin/roles")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  get_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
 
   
     assertAnyPermission(session, [
@@ -48,8 +49,7 @@ export class AdminRolesController {
       })),
     });
 
-    return sendJson(httpRes, 
-      roles.map((role) => {
+    return roles.map((role) => {
         const permissions = effectiveRolePermissions(
           role.code,
           role.permissionsJson,
@@ -65,22 +65,15 @@ export class AdminRolesController {
           permissions,
           customized: parsePermissions(role.permissionsJson).length > 0,
         };
-      }),
-    );
-  
       });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+  
+    });
     }
 
   @Post("api/admin/roles")
   @HttpCode(200)
-  async post_1(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  post_1(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
 
   
     assertPermission(session, PERMISSIONS.ACCESS_MANAGE);
@@ -91,17 +84,17 @@ export class AdminRolesController {
     const body = createSchema.parse(httpReq.body);
     const code = normalizeHotelRoleCode(body.code);
     if (!isValidCustomHotelRoleCode(code)) {
-      return sendJson(httpRes, { error: "Cannot create a role with a reserved system code" }, 400);
+      throw new HttpException({ error: "Cannot create a role with a reserved system code" }, 400);
     }
 
     const existing = await findHotelRoleByCode(organizationId, code);
     if (existing) {
-      return sendJson(httpRes, { error: "Role code already exists" }, 409);
+      throw new HttpException({ error: "Role code already exists" }, 409);
     }
 
     const donor = await findHotelRoleByCode(organizationId, body.cloneFrom);
     if (!donor) {
-      return sendJson(httpRes, { error: "cloneFrom role not found" }, 404);
+      throw new HttpException({ error: "cloneFrom role not found" }, 404);
     }
 
     const permissions = effectiveRolePermissions(
@@ -137,7 +130,7 @@ export class AdminRolesController {
       active: true,
     });
 
-    return sendJson(httpRes, {
+    return {
       id: created.id,
       code: created.code,
       name: created.name,
@@ -145,11 +138,8 @@ export class AdminRolesController {
       cloneFromCode: created.cloneFromCode,
       permissions,
       customized: true,
-    });
+    };
   
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 }

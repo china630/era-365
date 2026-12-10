@@ -18,6 +18,7 @@ import {
 import { ActivityStreamEmitterService } from "../activity-stream/activity-stream-emitter.service";
 import { lockOrgAuditChainForUpdate } from "../common/db/lock-org-audit-chain";
 import { DataMaskingService } from "../privacy/data-masking.service";
+import { getSecret } from "@era/satellite-kit/secrets";
 import { isFinanceMutationAuditExempt } from "./mutation-audit-exempt";
 
 const MUTATION_METHODS = new Set(["POST", "PATCH", "PUT", "DELETE"]);
@@ -44,33 +45,33 @@ type RequestLike = {
 @Injectable()
 export class AuditService {
   private readonly logger = new Logger(AuditService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
     private readonly dataMasking: DataMaskingService,
     private readonly activityEmitter: ActivityStreamEmitterService,
-  ) {
-    const explicit = this.config.get<string>("AUDIT_HASH_SECRET") ?? null;
-    if (!explicit?.trim() && !auditHashSecretFallbackWarned) {
+  ) {}
+
+  private auditRing() {
+    const current = getSecret("AUDIT_HASH_SECRET", process.env, this.config).trim();
+    if (!current && process.env.NODE_ENV !== "production" && !auditHashSecretFallbackWarned) {
       auditHashSecretFallbackWarned = true;
       console.warn(
         "[AuditService] AUDIT_HASH_SECRET is not set; using audit-hash-dev-only. Set AUDIT_HASH_SECRET in production to harden audit log integrity.",
       );
     }
+    return loadAuditHashRing({
+      currentSecret: current,
+      currentId: process.env.AUDIT_HASH_SECRET_ID,
+      previousList: process.env.AUDIT_HASH_SECRET_PREVIOUS,
+      devFallback: process.env.NODE_ENV === "production" ? null : "audit-hash-dev-only",
+    });
   }
 
   private get hashSecret(): string {
-    const explicit = this.config.get<string>("AUDIT_HASH_SECRET")?.trim();
-    return explicit || "audit-hash-dev-only";
-  }
-
-  private auditRing() {
-    return loadAuditHashRing({
-      currentSecret: this.hashSecret,
-      currentId: process.env.AUDIT_HASH_SECRET_ID,
-      previousList: process.env.AUDIT_HASH_SECRET_PREVIOUS,
-      devFallback: "audit-hash-dev-only",
-    });
+    const { ring, secrets } = this.auditRing();
+    return secrets.get(ring.currentId) ?? "";
   }
 
   normalizeApiPath(path: string): string {

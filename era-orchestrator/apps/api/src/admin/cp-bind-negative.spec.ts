@@ -13,6 +13,10 @@ const { createOrganizationBindHandlers } = require(path.resolve(
 )) as {
   createOrganizationBindHandlers: typeof import("@era/satellite-kit").createOrganizationBindHandlers;
 };
+const { replaceManagedSecretsSnapshot, resetManagedSecretsForTests } = require(path.resolve(
+  __dirname,
+  "../../../../../packages/satellite-kit/dist/secrets/index.js",
+)) as typeof import("@era/satellite-kit/secrets");
 
 describe("Platform BIND negative paths (AC-CP-BIND)", () => {
   const prev = {
@@ -21,11 +25,25 @@ describe("Platform BIND negative paths (AC-CP-BIND)", () => {
   };
 
   beforeEach(() => {
+    process.env.NODE_ENV = "test";
+    replaceManagedSecretsSnapshot(
+      new Map([
+        [
+          "SATELLITE_EVENT_SERVICE_TOKEN",
+          {
+            value: "bind-svc-token",
+            previous: null,
+            previousValidUntilMs: null,
+            rotatedAt: null,
+          },
+        ],
+      ]),
+    );
     process.env.NODE_ENV = "production";
-    process.env.SATELLITE_EVENT_SERVICE_TOKEN = "bind-svc-token";
   });
 
   afterEach(() => {
+    resetManagedSecretsForTests();
     if (prev.token === undefined) delete process.env.SATELLITE_EVENT_SERVICE_TOKEN;
     else process.env.SATELLITE_EVENT_SERVICE_TOKEN = prev.token;
     if (prev.nodeEnv === undefined) delete process.env.NODE_ENV;

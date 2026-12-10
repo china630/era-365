@@ -4,6 +4,7 @@
 
 import { resolveSatelliteOrganizationId } from "../tenancy/organization-bind-core";
 import {
+  readManagedEnvSecret,
   resolveOrchestratorBaseUrl,
   resolveSatelliteEventServiceToken,
 } from "../tenancy/resolve-orchestrator-url";
@@ -47,7 +48,7 @@ function serviceToken(opts?: WorkforcePolicyClientOptions): string | undefined {
   return (
     opts?.serviceToken?.trim() ||
     resolveSatelliteEventServiceToken() ||
-    process.env.MDM_INTERNAL_SERVICE_TOKEN?.trim() ||
+    readManagedEnvSecret("MDM_INTERNAL_SERVICE_TOKEN") ||
     undefined
   );
 }

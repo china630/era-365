@@ -3,6 +3,7 @@ import type { Locale } from "@era/i18n-common";
 import azMessages from "../../messages/az.json";
 import enMessages from "../../messages/en.json";
 import ruMessages from "../../messages/ru.json";
+import { resolveHotelIntlTimeZone } from "./hotel-time-zone";
 
 const APP_MESSAGES: Record<Locale, Record<string, unknown>> = {
   az: azMessages as Record<string, unknown>,
@@ -10,4 +11,6 @@ const APP_MESSAGES: Record<Locale, Record<string, unknown>> = {
   ru: ruMessages as Record<string, unknown>,
 };
 
-export default createNextIntlRequest(async (locale) => APP_MESSAGES[locale]);
+export default createNextIntlRequest(async (locale) => APP_MESSAGES[locale], {
+  resolveTimeZone: resolveHotelIntlTimeZone,
+});

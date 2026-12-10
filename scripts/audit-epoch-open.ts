@@ -16,6 +16,8 @@ import {
   assertEpochOpenAllowed,
   loadAuditHashRing,
 } from "../packages/satellite-kit/src/security/audit-epoch";
+import { getSecret } from "../packages/satellite-kit/src/secrets/read";
+import { ensureManagedSecretsFresh } from "../packages/satellite-kit/src/secrets/store";
 
 function arg(name: string): string | undefined {
   const idx = process.argv.indexOf(name);
@@ -40,7 +42,8 @@ async function main() {
   if (target !== "finance" && target !== "orchestrator") {
     throw new Error("--target must be finance or orchestrator");
   }
-  const currentSecret = process.env.AUDIT_HASH_SECRET?.trim();
+  await ensureManagedSecretsFresh();
+  const currentSecret = getSecret("AUDIT_HASH_SECRET").trim();
   const currentId = process.env.AUDIT_HASH_SECRET_ID?.trim() ?? "";
   const { ring } = loadAuditHashRing({
     currentSecret,

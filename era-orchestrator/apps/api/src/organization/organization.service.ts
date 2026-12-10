@@ -5,7 +5,6 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
 import {
   AccessRequestStatus,
   InviteStatus,
@@ -16,10 +15,7 @@ import { blindIndexCandidatesForVoen } from "../common/utils/voen-blind-index";
 
 @Injectable()
 export class OrganizationService {
-  constructor(
-    private readonly prisma: ControlPlanePrismaService,
-    private readonly config: ConfigService,
-  ) {}
+  constructor(private readonly prisma: ControlPlanePrismaService) {}
 
   /**
    * Resolve donor UserRole + OrganizationRole id for membership/invite binding.
@@ -75,10 +71,7 @@ export class OrganizationService {
     const org = await this.prisma.organization.findFirst({
       where: {
         taxIdBlindIndex: {
-          in: blindIndexCandidatesForVoen(
-            normalized,
-            this.config.get<string>("PII_BLIND_INDEX_KEY"),
-          ),
+          in: blindIndexCandidatesForVoen(normalized),
         },
       },
     });

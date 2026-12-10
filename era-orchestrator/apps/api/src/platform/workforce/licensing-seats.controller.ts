@@ -9,6 +9,8 @@ import { ConfigService } from "@nestjs/config";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Public } from "../../auth/decorators/public.decorator";
 import { WorkforceSeatService } from "./workforce-seat.service";
+import { acceptedSecretValues, secretMatches } from "@era/satellite-kit/secrets";
+import { ensureManagedSecretsFresh } from "@era/satellite-kit/secrets/store";
 
 type SeatCheckBody = {
   organizationId: string;
@@ -25,19 +27,29 @@ export class LicensingSeatsController {
     private readonly config: ConfigService,
   ) {}
 
-  private assertToken(auth?: string) {
-    const expected =
-      this.config.get<string>("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN")?.trim() ??
-      this.config.get<string>("SATELLITE_EVENT_SERVICE_TOKEN")?.trim();
-    // SEC-TOK-01: fail closed in production
-    if (!expected) {
+  private async assertToken(auth?: string) {
+    await ensureManagedSecretsFresh();
+    const token = auth?.startsWith("Bearer ") ? auth.slice(7).trim() : auth?.trim();
+    if (
+      acceptedSecretValues("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN", Date.now(), process.env, this.config)
+        .length > 0
+    ) {
+      if (
+        !token ||
+        !secretMatches("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN", token, Date.now(), process.env, this.config)
+      ) {
+        throw new UnauthorizedException("Invalid service token");
+      }
+      return;
+    }
+    const event = this.config.get<string>("SATELLITE_EVENT_SERVICE_TOKEN")?.trim();
+    if (!event) {
       if (process.env.NODE_ENV === "production") {
         throw new UnauthorizedException("Internal service token not configured");
       }
       return;
     }
-    const token = auth?.startsWith("Bearer ") ? auth.slice(7).trim() : auth?.trim();
-    if (!token || token !== expected) {
+    if (!token || token !== event) {
       throw new UnauthorizedException("Invalid service token");
     }
   }
@@ -48,7 +60,7 @@ export class LicensingSeatsController {
     @Body() body: SeatCheckBody,
     @Headers("authorization") auth?: string,
   ) {
-    this.assertToken(auth);
+    await this.assertToken(auth);
     return this.seats.checkSeatPolicy(body.organizationId, {
       globalPersonId: body.globalPersonId,
       cpEmploymentId: body.cpEmploymentId,

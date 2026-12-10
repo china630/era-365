@@ -1,12 +1,15 @@
-/** Lifted from era-hotel-pms/nest/generated/admin_pricing-policy.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, Get, HttpCode, Patch, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
+import { nestHeader } from "../../bridge";
 import { z } from 'zod';
 import { getHotelPolicy, updateHotelPolicy } from '@/lib/services/hotel-policy.service';
 import { assertMasterDataRead, assertMasterDataWrite } from '@/lib/auth/master-data-guard';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { recordHotelAudit } from '@/lib/satellite-audit';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const patchSchema = z.object({
   occupancyPricingEnabled: z.boolean().optional(),
@@ -38,32 +41,24 @@ const patchSchema = z.object({
 
 
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class AdminPricingPolicyController {
   @Get("api/admin/pricing-policy")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  get_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
 
   
     assertMasterDataRead(session, PERMISSIONS.PRICING_ADMIN);
-    return sendJson(httpRes, await getHotelPolicy());
+    return await getHotelPolicy();
   
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 
   @Patch("api/admin/pricing-policy")
   @HttpCode(200)
-  async patch_1(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  patch_1(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
 
   
     assertMasterDataWrite(session, PERMISSIONS.PRICING_ADMIN);
@@ -77,11 +72,8 @@ export class AdminPricingPolicyController {
       'UPDATE',
       { before, after },
     );
-    return sendJson(httpRes, after);
+    return after;
   
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 }

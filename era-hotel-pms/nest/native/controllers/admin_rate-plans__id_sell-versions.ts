@@ -1,12 +1,14 @@
-/** Lifted from era-hotel-pms/nest/generated/admin_rate-plans__id_sell-versions.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, Get, HttpCode, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { assertMasterDataRead, assertMasterDataWrite } from '@/lib/auth/master-data-guard';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { addRatePlanSellVersion, listRatePlanSellVersions } from '@/lib/services/rate-plan-sell-versions.service';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const postSchema = z.object({
   sellPrice: z.number().positive(),
@@ -21,33 +23,25 @@ const postSchema = z.object({
 
 
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class AdminRatePlansIdSellVersionsController {
   @Get("api/admin/rate-plans/:id/sell-versions")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  get_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
 
   
     assertMasterDataRead(session, PERMISSIONS.RATES_ADMIN);
     const { id } = httpReq.params;
-    return sendJson(httpRes, serialize(await listRatePlanSellVersions(id)));
+    return serialize(await listRatePlanSellVersions(id));
   
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 
   @Post("api/admin/rate-plans/:id/sell-versions")
-  @HttpCode(200)
-  async post_1(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  @HttpCode(201)
+  post_1(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
 
   
     assertMasterDataWrite(session, PERMISSIONS.RATES_ADMIN);
@@ -65,11 +59,8 @@ export class AdminRatePlansIdSellVersionsController {
       note: body.note,
       createdById: session?.sub,
     });
-    return sendJson(httpRes, serialize(row), 201);
+    return serialize(row);
   
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 }

@@ -3,11 +3,18 @@ import { Logger, ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { AppModule } from "./app.module";
+import { ensureManagedSecretsFresh, startManagedSecretsRefresh } from "@era/satellite-kit/secrets/store";
 import { HttpApiExceptionFilter } from "./common/http-api-exception.filter";
 import { HEALTH_CHECK_PAYLOAD } from "./common/health-payload";
 
 async function bootstrap() {
   const logger = new Logger("DataHubBootstrap");
+  try {
+    await ensureManagedSecretsFresh();
+    startManagedSecretsRefresh();
+  } catch {
+    logger.warn("[managed-secrets] boot refresh failed");
+  }
   const app = await NestFactory.create(AppModule);
   app.enableShutdownHooks();
 

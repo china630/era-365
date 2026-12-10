@@ -220,14 +220,8 @@ export class MdmService {
       throw new BadRequestException("name and taxId required");
     }
 
-    const taxIdBlindIndex = blindIndexForVoen(
-      taxId,
-      process.env.PII_BLIND_INDEX_KEY,
-    );
-    const taxIdBlindCandidates = blindIndexCandidatesForVoen(
-      taxId,
-      process.env.PII_BLIND_INDEX_KEY,
-    );
+    const taxIdBlindIndex = blindIndexForVoen(taxId);
+    const taxIdBlindCandidates = blindIndexCandidatesForVoen(taxId);
 
     const existingOrg = await this.controlPlane.organization.findFirst({
       where: { taxIdBlindIndex: { in: taxIdBlindCandidates } },
@@ -933,14 +927,8 @@ export class MdmService {
     if (!taxId || !name || !input.organizationId) {
       throw new BadRequestException("organizationId, name, taxId required");
     }
-    const taxIdBlindIndex = blindIndexForVoen(
-      taxId,
-      process.env.PII_BLIND_INDEX_KEY,
-    );
-    const taxIdBlindCandidates = blindIndexCandidatesForVoen(
-      taxId,
-      process.env.PII_BLIND_INDEX_KEY,
-    );
+    const taxIdBlindIndex = blindIndexForVoen(taxId);
+    const taxIdBlindCandidates = blindIndexCandidatesForVoen(taxId);
     const existingLegal = await this.mdm.globalLegalEntity.findFirst({
       where: { taxIdBlindIndex: { in: taxIdBlindCandidates } },
     });
@@ -976,10 +964,7 @@ export class MdmService {
     const legalEntity = await this.mdm.globalLegalEntity.findFirst({
       where: {
         taxIdBlindIndex: {
-          in: blindIndexCandidatesForVoen(
-            normalized,
-            process.env.PII_BLIND_INDEX_KEY,
-          ),
+          in: blindIndexCandidatesForVoen(normalized),
         },
       },
       select: { id: true, organizationId: true },

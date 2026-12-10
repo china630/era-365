@@ -35,6 +35,8 @@ import {
   type TableCounters,
   type TableJob,
 } from "../packages/satellite-kit/src/security/pii-reencrypt-table";
+import { getSecret } from "../packages/satellite-kit/src/secrets/read";
+import { ensureManagedSecretsFresh } from "../packages/satellite-kit/src/secrets/store";
 
 type Target = "mdm" | "orchestrator" | "finance" | "bank-core" | "clinic";
 
@@ -47,7 +49,7 @@ const IDENTIFIER_TYPES = new Set([
 ]);
 
 function ring(primary: "PII_ENCRYPTION_KEY" | "PII_BLIND_INDEX_KEY"): KeyRing {
-  const raw = process.env[primary]?.trim();
+  const raw = getSecret(primary).trim();
   const idName = primary === "PII_ENCRYPTION_KEY" ? "PII_ENCRYPTION_KEY_ID" : "PII_BLIND_INDEX_KEY_ID";
   const prevName =
     primary === "PII_ENCRYPTION_KEY" ? "PII_ENCRYPTION_KEY_PREVIOUS" : "PII_BLIND_INDEX_KEY_PREVIOUS";
@@ -340,6 +342,7 @@ async function main() {
   if (!Number.isFinite(batchSize) || batchSize < 1) throw new Error("--batch-size must be a positive number");
   const dryRun = hasFlag("--dry-run");
   const resume = hasFlag("--resume");
+  await ensureManagedSecretsFresh();
   const encRing = ring("PII_ENCRYPTION_KEY");
   const blindRing = ring("PII_BLIND_INDEX_KEY");
   const require = createRequire(resolve(__dirname, "../era-finance-core/package.json"));

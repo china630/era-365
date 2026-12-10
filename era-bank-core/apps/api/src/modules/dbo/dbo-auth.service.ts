@@ -8,6 +8,7 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { cachedSecret, getSecret } from "@era/satellite-kit/secrets";
 import { isPlaceholderSecret, isProductionEnv } from "../../auth/bank-auth.guard";
 import {
   CredentialStatus,
@@ -85,7 +86,12 @@ export class DboAuthService {
   ) {}
 
   private jwtSecret(): string {
-    const secret = this.config.get<string>("BANK_DBO_JWT_SECRET")?.trim();
+    let secret = "";
+    try {
+      secret = cachedSecret("BANK_DBO_JWT_SECRET", process.env, this.config);
+    } catch {
+      secret = "";
+    }
     if (!secret || secret.length < 16) {
       throw new BadRequestException("BANK_DBO_JWT_SECRET must be at least 16 chars");
     }
@@ -97,9 +103,12 @@ export class DboAuthService {
   }
 
   private otpPepper(): string {
-    const pepper = this.config.get<string>("BANK_DBO_OTP_PEPPER")?.trim()
-      ?? process.env.BANK_DBO_OTP_PEPPER?.trim()
-      ?? "";
+    let pepper = "";
+    try {
+      pepper = getSecret("BANK_DBO_OTP_PEPPER", process.env, this.config);
+    } catch {
+      pepper = "";
+    }
     if (pepper.length < 16 || isPlaceholderSecret(pepper)) {
       throw otpUnavailable();
     }

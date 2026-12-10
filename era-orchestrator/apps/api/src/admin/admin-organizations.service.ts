@@ -38,7 +38,7 @@ export class AdminOrganizationsService {
       if (/^\d{10}$/.test(q)) {
         or.push({
           taxIdBlindIndex: {
-            in: blindIndexCandidatesForVoen(q, process.env.PII_BLIND_INDEX_KEY),
+            in: blindIndexCandidatesForVoen(q),
           },
         });
       }
