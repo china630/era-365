@@ -1,6 +1,9 @@
-/** Lifted from era-hotel-pms/nest/generated/hotel_integration-settings.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpCode, Get, Patch, Put, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
 import { requestOrganizationId } from '@/lib/request-organization';
 import { serialize } from '@/lib/serialize';
@@ -10,8 +13,6 @@ import { getOutboundSettings, saveIntegrationSettings, DEFAULT_OUTBOUND_SETTINGS
 import { getMrzScanSettings, grantDefaultMrzScanRoles, saveMrzScanSettings } from '@/lib/integration/mrz-settings';
 import { isPassportScanModuleActive } from '@/lib/mrz/module-active';
 import { getSubscriptionMe, createCustomDomain } from '@/integration/control-plane-platform.client';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
 const patchSchema = z.object({
   enabled: z.boolean().optional(),
   realtime: z
@@ -38,16 +39,14 @@ const patchSchema = z.object({
   mrz: z.object({ enabled: z.boolean() }).optional(),
 });
 
-
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class HotelIntegrationSettingsController {
   @Get("api/hotel/integration-settings")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  get_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertPermission(session, PERMISSIONS.INTEGRATION_ADMIN);
@@ -62,25 +61,19 @@ export class HotelIntegrationSettingsController {
       }
     }
     const mrz = await getMrzScanSettings();
-    return sendJson(httpRes, serialize({ ...settings, platformSubscription, mrz }));
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return serialize({ ...settings, platformSubscription, mrz });
+    });
+  }
 
   @Patch("api/hotel/integration-settings")
   @HttpCode(200)
-  async patch_1(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  patch_1(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertPermission(session, PERMISSIONS.INTEGRATION_ADMIN);
-    const partial = patchSchema.parse(httpReq.body);
+    const partial = patchSchema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
     const { mrz: mrzPatch, customHostname, ...outboundPartial } = partial;
     const current = await getOutboundSettings();
     const merged: OutboundSettings = {
@@ -113,25 +106,19 @@ export class HotelIntegrationSettingsController {
       }
     }
     const mrz = await getMrzScanSettings();
-    return sendJson(httpRes, serialize({ ...merged, mrz }));
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return serialize({ ...merged, mrz });
+    });
+  }
 
   @Put("api/hotel/integration-settings")
   @HttpCode(200)
-  async put_2(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  put_2(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertPermission(session, PERMISSIONS.INTEGRATION_ADMIN);
-    const parsed = patchSchema.parse(httpReq.body);
+    const parsed = patchSchema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
     const { mrz: mrzPatch, customHostname: _hostname, ...body } = parsed;
     void _hostname;
     const merged: OutboundSettings = {
@@ -158,27 +145,18 @@ export class HotelIntegrationSettingsController {
       }
     }
     const mrz = await getMrzScanSettings();
-    return sendJson(httpRes, serialize({ ...merged, mrz }));
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return serialize({ ...merged, mrz });
+    });
+  }
 
   @Get("api/hotel/mrz-scan-status")
   @HttpCode(200)
-  async get_mrz_status(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      await runWithHotelTenant(session, async () => {
+  get_mrz_status(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
         const mrz = await getMrzScanSettings();
         const moduleActive = await isPassportScanModuleActive(session.organizationId);
-        return sendJson(httpRes, { enabled: mrz.enabled, moduleActive });
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+        return { enabled: mrz.enabled, moduleActive };
+    });
   }
 }

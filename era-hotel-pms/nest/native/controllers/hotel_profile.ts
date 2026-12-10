@@ -1,14 +1,15 @@
-/** Lifted from era-hotel-pms/nest/generated/hotel_profile.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpCode, Get, Put, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { getHotelProfile, upsertHotelProfile } from '@/lib/services/hotel.service';
 import { assertAnyPermission, assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { resolveCpLetterheadLocks } from '@/lib/services/cp-letterhead-locks';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
 const optionalText = (max: number) =>
   z
     .string()
@@ -32,16 +33,14 @@ const schema = z.object({
   website: optionalText(200),
 });
 
-
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class HotelProfileController {
   @Get("api/hotel/profile")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  get_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertAnyPermission(session, [
@@ -51,25 +50,19 @@ export class HotelProfileController {
     ]);
     const profile = await getHotelProfile();
     const controlPlane = await resolveCpLetterheadLocks();
-    return sendJson(httpRes, serialize({ ...(profile ?? {}), controlPlane }));
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return serialize({ ...(profile ?? {}), controlPlane });
+    });
+  }
 
   @Put("api/hotel/profile")
   @HttpCode(200)
-  async put_1(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  put_1(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertPermission(session, PERMISSIONS.HOTEL_PROFILE);
-    const body = schema.parse(httpReq.body);
+    const body = schema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
     const locks = await resolveCpLetterheadLocks();
     const next = { ...body };
     // CP-ORG-PROFILE-01: strip legal chrome fields owned by orch when Sync cache present.
@@ -79,11 +72,7 @@ export class HotelProfileController {
     if (locks.website) next.website = undefined;
     const profile = await upsertHotelProfile(next);
     const controlPlane = locks;
-    return sendJson(httpRes, serialize({ ...(profile ?? {}), controlPlane }));
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return serialize({ ...(profile ?? {}), controlPlane });
+    });
+  }
 }
