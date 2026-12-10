@@ -293,7 +293,7 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 
 | Date | Change |
 |------|--------|
-| 2026-12-10 | Clinic CLI-70 group-hold panel is a new **SCREEN** on `/sanatorium/resources/load` (hatch also on the resource matrix). Hotel HOT-INFOTOUR-01 is **NONE** (API, no page). Not SHOW. Gate/Pilot/`clinic.yaml`/`hotel.yaml` untouched. |
+| 2026-12-10 | Clinic CLI-70 group-hold panel is **SCREEN** on `/sanatorium/resources/load` (hatch also on the resource matrix; fields are Field/FieldSelect/DatePicker). Hotel HOT-INFOTOUR-01 is **NONE** (API, no page). Not SHOW. Gate/Pilot/`clinic.yaml`/`hotel.yaml` untouched. |
 | 2026-12-07 | Clinic CLI-23 saved-result correction (Düzəlt / board MANUAL persist `LabResult`; flag recomputed). Class stays **SCREEN**/API; not SHOW. No screen appeared or vanished. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-07 | Clinic CLI-23 agent 0.4.8 sleep/wake TCP (same-IP replace, port status). Stays **SCREEN**/API; not SHOW. Field UAT open. Gate/Pilot/`clinic.yaml` untouched. Windows exe not built here. |
 | 2026-12-07 | Clinic CLI-23 agent 0.4.8 (manual entry, change-ID, short id, Finecare ACK, Uyğunsuz Enter ID). Stays **SCREEN**/API; not SHOW. Field UAT open. Gate/Pilot/`clinic.yaml` untouched. Windows exe not built here. |
