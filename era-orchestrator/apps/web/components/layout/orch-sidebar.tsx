@@ -21,6 +21,7 @@ import {
   Gauge,
   GitBranch,
   Inbox,
+  KeyRound,
   FileStack,
   Layers,
   LayoutGrid,
@@ -114,7 +115,8 @@ export function OrchSidebar({
         pathname.startsWith("/settings/invoices") ||
         pathname.startsWith("/settings/orders") ||
         pathname.startsWith("/settings/team") ||
-        pathname.startsWith("/settings/access"),
+        pathname.startsWith("/settings/access") ||
+        pathname.startsWith("/settings/secrets"),
       platform: pathname.startsWith("/super-admin"),
     }),
     [pathname],
@@ -537,10 +539,20 @@ export function OrchSidebar({
           ) : null}
           {show({ permission: "screen:settings.access" }) ? (
             <SideNavItem
-              href="/settings/access"
-              label={t("access")}
-              isActive={pathname.startsWith("/settings/access")}
-              icon={Shield}
+            href="/settings/access"
+            label={t("access")}
+            isActive={pathname.startsWith("/settings/access")}
+            icon={Shield}
+            nested
+            onNavClick={onNavClick}
+          />
+          ) : null}
+          {user?.isSuperAdmin ? (
+            <SideNavItem
+              href="/settings/secrets"
+              label={t("secrets")}
+              isActive={pathname.startsWith("/settings/secrets")}
+              icon={KeyRound}
               nested
               onNavClick={onNavClick}
             />

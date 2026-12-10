@@ -11,6 +11,8 @@ module.exports = {
     "^@/(.*)$": "<rootDir>/src/$1",
     "^@era/clinic-domain$": "<rootDir>/../packages/clinic-domain/src/index.ts",
     "^@era/satellite-kit$": "<rootDir>/__tests__/mocks/satellite-kit.ts",
+    "^@era/satellite-kit/secrets$":
+      "<rootDir>/../packages/satellite-kit/src/secrets/index.ts",
     "^@era/satellite-kit/integration/person-identity.client$":
       "<rootDir>/../packages/satellite-kit/src/integration/person-identity.client.ts",
     "^@era/satellite-kit/integration/hotel-revenue-route$":
@@ -30,6 +32,10 @@ module.exports = {
           experimentalDecorators: true,
           emitDecoratorMetadata: true,
           useDefineForClassFields: false,
+          baseUrl: ".",
+          paths: {
+            "@era/satellite-kit/secrets": ["../packages/satellite-kit/dist/secrets/index"],
+          },
         },
       },
     ],

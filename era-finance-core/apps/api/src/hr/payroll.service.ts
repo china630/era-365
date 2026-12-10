@@ -8,6 +8,7 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { getSecret } from "@era/satellite-kit/secrets";
 import PDFDocument from "pdfkit";
 import {
   Decimal,
@@ -1302,7 +1303,7 @@ export class PayrollService {
   }
 
   private signPayload(payload: string): string {
-    const configured = this.config.get<string>("PAYROLL_EXPORT_SIGN_SECRET")?.trim() ?? "";
+    const configured = getSecret("PAYROLL_EXPORT_SIGN_SECRET", process.env, this.config);
     const nodeEnv = (this.config.get<string>("NODE_ENV") ?? process.env.NODE_ENV ?? "")
       .trim()
       .toLowerCase();

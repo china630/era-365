@@ -15,6 +15,8 @@ module.exports = {
   moduleNameMapper: {
     "^@era/satellite-kit/time$":
       "<rootDir>/../../../packages/satellite-kit/dist/time/baku.js",
+    "^@era/satellite-kit/secrets$":
+      "<rootDir>/../../../packages/satellite-kit/src/secrets/index.ts",
     "^@era/satellite-kit$": "<rootDir>/test/helpers/mock-era-satellite-kit.cjs",
   },
 };

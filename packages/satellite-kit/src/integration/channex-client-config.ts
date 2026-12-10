@@ -4,6 +4,7 @@
  */
 
 import {
+  readManagedEnvSecret,
   resolveOrchestratorBaseUrl,
   resolveSatelliteEventServiceToken,
 } from "../tenancy/resolve-orchestrator-url";
@@ -28,7 +29,7 @@ function baseUrl(): string {
 function serviceToken(): string | undefined {
   return (
     resolveSatelliteEventServiceToken() ||
-    process.env.MDM_INTERNAL_SERVICE_TOKEN?.trim() ||
+    readManagedEnvSecret("MDM_INTERNAL_SERVICE_TOKEN") ||
     undefined
   );
 }

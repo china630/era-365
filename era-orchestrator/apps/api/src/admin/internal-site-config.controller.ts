@@ -8,6 +8,7 @@ import {
 } from "@nestjs/common";
 import { Public } from "../auth/decorators/public.decorator";
 import { SystemConfigService } from "../system-config/system-config.service";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 const ALLOWED = new Set([
   "site.origin",
@@ -52,7 +53,7 @@ export class InternalSiteConfigController {
     const expected =
       process.env.NODE_ENV === "production"
         ? own
-        : own || process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN?.trim() || "";
+        : own || getSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN") || "";
     const bearer = authorization?.replace(/^Bearer\s+/i, "").trim() ?? "";
     if (expected) {
       if (!bearer || bearer !== expected) {

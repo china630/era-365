@@ -3,6 +3,7 @@ import {
   resolveOrchestratorBaseUrl,
   resolveSatelliteEventServiceToken,
 } from "@era/satellite-kit";
+import { getSecret, secretSource } from "@era/satellite-kit/secrets";
 
 /**
  * Canonical Finance → Orchestrator service credentials.
@@ -31,14 +32,14 @@ export function resolveControlPlaneServiceToken(
   if (config) {
     return (
       config.get<string>("CONTROL_PLANE_SERVICE_TOKEN")?.trim() ||
-      config.get<string>("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN")?.trim() ||
+      getSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN", process.env, config) ||
       config.get<string>("ORCHESTRATOR_SERVICE_TOKEN")?.trim() ||
       ""
     );
   }
   return (
     process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ||
-    process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN?.trim() ||
+    getSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN") ||
     process.env.ORCHESTRATOR_SERVICE_TOKEN?.trim() ||
     ""
   );
@@ -77,8 +78,6 @@ export function controlPlaneDiagnostics(config?: ConfigService | null): {
   piiEncryptionKeyConfigured: boolean;
   piiBlindIndexKeyConfigured: boolean;
 } {
-  const get = (k: string) =>
-    (config?.get<string>(k) ?? process.env[k] ?? "").trim();
   return {
     orchestratorInternalUrlConfigured: Boolean(
       resolveOrchestratorInternalUrl(config),
@@ -86,7 +85,7 @@ export function controlPlaneDiagnostics(config?: ConfigService | null): {
     controlPlaneServiceTokenConfigured: Boolean(
       resolveControlPlaneServiceToken(config),
     ),
-    piiEncryptionKeyConfigured: Boolean(get("PII_ENCRYPTION_KEY")),
-    piiBlindIndexKeyConfigured: Boolean(get("PII_BLIND_INDEX_KEY")),
+    piiEncryptionKeyConfigured: secretSource("PII_ENCRYPTION_KEY") !== "missing",
+    piiBlindIndexKeyConfigured: secretSource("PII_BLIND_INDEX_KEY") !== "missing",
   };
 }

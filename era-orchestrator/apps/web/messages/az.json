@@ -770,7 +770,8 @@
     "homeOrg": "Əsas təşkilat",
     "setHomeOrg": "Əsas et",
     "openPlatformConsole": "Platform konsolu",
-    "access": "İcazələr"
+    "access": "İcazələr",
+    "secrets": "Sirlər"
   },
   "headerStrip": {
     "trialUntil": "Sınaq dövrü {date}-dək",
@@ -2873,5 +2874,24 @@
     "navDocuments": "Sənədlər",
     "unknownOrg": "Təşkilat",
     "departmentOfParent": "Ana şirkətin departamenti"
+  },
+  "managedSecrets": {
+    "title": "İdarə olunan sirlər",
+    "subtitle": "Ad, mənbə və dəyişmə tarixi. Qiymətlər göstərilmir.",
+    "adminOnly": "Səhifəni yalnız platforma administratoru açır.",
+    "colName": "Ad",
+    "colSource": "Mənbə",
+    "colRotated": "Dəyişmə",
+    "colAction": "Əməliyyat",
+    "rotate": "Yenisini yarat",
+    "lockedHint": "Keyring rotasiyası ilə",
+    "never": "—",
+    "loadFailed": "Sirlər yüklənmədi",
+    "rotateFailed": "Yeni qiymət yaradılmadı",
+    "source": {
+      "db": "Baza",
+      "env": "Mühit",
+      "missing": "Yoxdur"
+    }
   }
 }

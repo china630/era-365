@@ -6,15 +6,8 @@ import {
 } from "../../bridge";
 import { handleStaffProvisionEvent, SatelliteLoginTakenError, SatelliteTargetAmbiguousError } from "@/lib/staff-provision";
 import { enterRequestTenant } from "@/lib/request-organization";
-
-
-function bridgeSecret(): string {
-  return (
-    process.env.SATELLITE_BRIDGE_SECRET?.trim() ||
-    process.env.CLINIC_BRIDGE_SECRET?.trim() ||
-    ""
-  );
-}
+import { satelliteBridgeHeaderOk, secretSource } from "@era/satellite-kit/secrets";
+import { ensureManagedSecretsFresh } from "@era/satellite-kit/secrets/store";
 
 /** Orchestrator fan-out: CP STAFF_PROVISIONED / STAFF_DEACTIVATED. */
 
@@ -27,16 +20,16 @@ export class IntegrationStaffProvisionController {
     @Req() httpReq: Request,
   ) {
     return withClinicHttp(httpReq, async () => {
-      // SEC-HOT-01: fail closed in production when bridge secret unset
-  const secret = bridgeSecret();
-  const header = nestHeader(httpReq, "x-satellite-bridge-secret")?.trim() ?? "";
-  if (!secret) {
-    if (process.env.NODE_ENV === "production") {
-      throw new HttpException({ error: "Unauthorized" }, 401);
-    }
-  } else if (header !== secret) {
-    throw new HttpException({ error: "Unauthorized" }, 401);
-  }
+      await ensureManagedSecretsFresh();
+      const header = nestHeader(httpReq, "x-satellite-bridge-secret")?.trim() ?? "";
+      const clinicAlias = process.env.CLINIC_BRIDGE_SECRET?.trim() ?? "";
+      if (secretSource("SATELLITE_BRIDGE_SECRET") === "missing" && !clinicAlias) {
+        if (process.env.NODE_ENV === "production") {
+          throw new HttpException({ error: "Unauthorized" }, 401);
+        }
+      } else if (!satelliteBridgeHeaderOk(header)) {
+        throw new HttpException({ error: "Unauthorized" }, 401);
+      }
 
   try {
     const event = (httpReq.body) as { organizationId?: string };

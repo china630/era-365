@@ -125,6 +125,22 @@ export async function onSatelliteBoot(opts: {
 }): Promise<{ organizationId: string | null; source: OrganizationBindSource | "none" }> {
   await onSatelliteRuntimeBoot({ prisma: opts.prisma ?? null });
 
+  try {
+    // Indirect load so a client/edge compile does not follow secrets/store (pg).
+    const load = new Function(
+      "id",
+      "return require(id)",
+    ) as (id: string) => {
+      ensureManagedSecretsFresh: () => Promise<void>;
+      startManagedSecretsRefresh: () => void;
+    };
+    const store = load("../secrets/store.js");
+    await store.ensureManagedSecretsFresh();
+    store.startManagedSecretsRefresh();
+  } catch {
+    console.warn("[managed-secrets] boot refresh failed");
+  }
+
   // A4: restore mergeable orgNo → UUID map before first login.
   const { hydrateLoginOrgNoMapFromDisk } = await import("./login-org-no-persist");
   hydrateLoginOrgNoMapFromDisk();
