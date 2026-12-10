@@ -1,3 +1,5 @@
+import { bakuDateKey, bakuHourMinute } from "@era/satellite-kit/time";
+
 /**
  * Infotour variants follow HotelSellablePackage rows (same idea as medical SKUs).
  * Behaviour comes from the row: charge mode, included procedures, extras payer.
@@ -188,6 +190,14 @@ export function parseRoomingCsv(text: string): RoomingRow[] {
     const phone = phoneI >= 0 ? cells[phoneI] || null : null;
     return { name, passport, phone, roomType };
   }).filter((row) => row.name && row.roomType);
+}
+
+/** Asia/Baku bucket so the in-process timer runs once per window. */
+export function autoReleaseSlotKey(now: Date, everyMinutes = 5): string {
+  const hm = bakuHourMinute(now);
+  const step = Math.max(1, everyMinutes);
+  const bucket = Math.floor(hm.minute / step) * step;
+  return `${bakuDateKey(now)}T${String(hm.hour).padStart(2, "0")}:${String(bucket).padStart(2, "0")}`;
 }
 
 export function shouldReleaseUnusedRooms(input: {

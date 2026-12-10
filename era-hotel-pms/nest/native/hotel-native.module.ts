@@ -82,6 +82,7 @@ import { CompaniesIdSettlementController } from "./controllers/companies__id_set
 import { ConciergeController } from "./controllers/concierge";
 import { CounterpartiesVoenPreviewController } from "./controllers/counterparties_voen-preview";
 import { CronAllotmentBlockCutoffController } from "./controllers/cron_allotment-block-cutoff";
+import { CronInfotourAutoReleaseController } from "./controllers/cron_infotour-auto-release";
 import { CronAutoBarController } from "./controllers/cron_auto-bar";
 import { CronChannelAriDrainController } from "./controllers/cron_channel-ari-drain";
 import { DispatchController } from "./controllers/dispatch";
@@ -484,6 +485,7 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     ConciergeController,
     CounterpartiesVoenPreviewController,
     CronAllotmentBlockCutoffController,
+    CronInfotourAutoReleaseController,
     CronAutoBarController,
     CronChannelAriDrainController,
     DispatchController,

@@ -1,4 +1,5 @@
-import { adjustInfotourDeskCharge, importPromoRoomingList } from '@/lib/services/infotour-promo.service';
+import { adjustInfotourDeskCharge, importPromoRoomingList, releaseDuePromoAllotments } from '@/lib/services/infotour-promo.service';
+import { recordHotelAudit } from '@/lib/satellite-audit';
 import {
   buildPromoGroupEnvelope,
   chargeRoleFromSystemRole,
@@ -12,11 +13,17 @@ import {
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {
-    hotelSellablePackage: { findFirst: jest.fn() },
+    hotelSellablePackage: { findFirst: jest.fn(), findMany: jest.fn() },
     reservationGroup: { findFirst: jest.fn() },
     roomType: { findFirst: jest.fn() },
     ratePlan: { findFirst: jest.fn() },
+    allotmentBlockLine: { findMany: jest.fn(), update: jest.fn() },
+    reservation: { findMany: jest.fn() },
   },
+}));
+
+jest.mock('@/lib/satellite-audit', () => ({
+  recordHotelAudit: jest.fn(async () => undefined),
 }));
 
 jest.mock('@/lib/request-organization', () => ({
@@ -209,5 +216,48 @@ describe('infotour promo variants', () => {
       folioType: 'COMPANY',
     });
     expect(bar).toEqual({ amount: 12, folioType: 'GUEST', adjustmentReason: undefined });
+  });
+
+  it('releases unused promo rooms once and audits the block', async () => {
+    const line = {
+      id: 'line-1',
+      allotmentBlockId: 'block-1',
+      roomTypeId: 'rt-1',
+      ratePlanId: 'rp-promo',
+      quantity: 10,
+      allotmentBlock: {
+        id: 'block-1',
+        code: 'GRP-9',
+        validFrom: new Date('2026-10-16T00:00:00.000Z'),
+      },
+    };
+    (prisma.hotelSellablePackage.findMany as jest.Mock).mockResolvedValue([
+      { ratePlanId: 'rp-promo', autoReleaseHours: 24 },
+    ]);
+    (prisma.allotmentBlockLine.findMany as jest.Mock).mockImplementation(async () => [
+      { ...line, quantity: line.quantity },
+    ]);
+    (prisma.reservation.findMany as jest.Mock).mockResolvedValue([
+      { roomTypeId: 'rt-1', group: { allotmentBlockId: 'block-1' } },
+      { roomTypeId: 'rt-1', group: { allotmentBlockId: 'block-1' } },
+      { roomTypeId: 'rt-1', group: { allotmentBlockId: 'block-1' } },
+      { roomTypeId: 'rt-1', group: { allotmentBlockId: 'block-1' } },
+    ]);
+    (prisma.allotmentBlockLine.update as jest.Mock).mockImplementation(async () => {
+      line.quantity = 4;
+      return line;
+    });
+    const due = new Date('2026-10-15T14:00:00+04:00');
+    await expect(releaseDuePromoAllotments(due)).resolves.toEqual({ updated: 1, codes: ['GRP-9'] });
+    await expect(releaseDuePromoAllotments(due)).resolves.toEqual({ updated: 0, codes: [] });
+    expect(prisma.allotmentBlockLine.update).toHaveBeenCalledTimes(1);
+    expect(recordHotelAudit).toHaveBeenCalledTimes(1);
+    expect(recordHotelAudit).toHaveBeenCalledWith(
+      { userId: null },
+      'AllotmentBlock',
+      'block-1',
+      'AUTO_RELEASE',
+      expect.objectContaining({ code: 'GRP-9' }),
+    );
   });
 });

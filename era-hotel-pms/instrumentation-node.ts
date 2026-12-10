@@ -17,6 +17,8 @@ export async function registerNode() {
   }
   const { startClinicLifecycleOutbox } = await import("@/lib/integration/clinic-lifecycle-outbox");
   startClinicLifecycleOutbox();
+  const { startInfotourAutoReleaseSchedule } = await import("@/lib/infotour-auto-release-schedule");
+  startInfotourAutoReleaseSchedule();
 }
 
 void registerNode();

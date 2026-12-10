@@ -2,6 +2,8 @@ import type { Prisma, SellableChargeMode, StayExtrasPayer } from '@prisma/client
 import { prisma } from '@/lib/prisma';
 import { requestOrganizationId } from '@/lib/request-organization';
 import { notifyClinicGroupPlacement, type ClinicGroupGuest } from '@/lib/integration/clinic-group-hold-bridge';
+import { stayCheckIn } from '@/lib/hotel-calendar';
+import { recordHotelAudit } from '@/lib/satellite-audit';
 import {
   buildPromoGroupEnvelope,
   isInfotourPromo,
@@ -307,6 +309,95 @@ function listFromReason(reason: string | null, posted: number): number {
   if (!reason) return posted;
   const match = /list=([0-9]+(?:\.[0-9]+)?)/i.exec(reason);
   return match ? Number(match[1]) : posted;
+}
+
+/**
+ * Cut unused promo allotment rooms once the variant's auto-release cutoff
+ * has passed. Arrival is the property check-in instant of the block's first day.
+ * A second run finds the quantity already equal to pickup and writes nothing.
+ */
+export async function releaseDuePromoAllotments(now = new Date()): Promise<{
+  updated: number;
+  codes: string[];
+}> {
+  const catalog = prisma.hotelSellablePackage;
+  if (!catalog?.findMany) return { updated: 0, codes: [] };
+  const org = requestOrganizationId();
+  const packages = await catalog.findMany({
+    where: {
+      organizationId: org,
+      family: 'INFOTUR',
+      active: true,
+      autoReleaseHours: { not: null },
+      ratePlanId: { not: null },
+    },
+    select: { ratePlanId: true, autoReleaseHours: true },
+  });
+  const hoursByRate = new Map<string, number>();
+  for (const row of packages) {
+    if (row.ratePlanId && row.autoReleaseHours != null) {
+      hoursByRate.set(row.ratePlanId, row.autoReleaseHours);
+    }
+  }
+  if (hoursByRate.size === 0) return { updated: 0, codes: [] };
+  const lines = await prisma.allotmentBlockLine.findMany({
+    where: {
+      organizationId: org,
+      ratePlanId: { in: [...hoursByRate.keys()] },
+      allotmentBlock: { status: { in: ['TENTATIVE', 'DEFINITE'] } },
+    },
+    include: {
+      allotmentBlock: { select: { id: true, code: true, validFrom: true } },
+    },
+  });
+  if (lines.length === 0) return { updated: 0, codes: [] };
+  const blockIds = [...new Set(lines.map((line) => line.allotmentBlockId))];
+  const stays = await prisma.reservation.findMany({
+    where: {
+      organizationId: org,
+      status: { notIn: ['CANCELLED', 'NO_SHOW'] },
+      group: { allotmentBlockId: { in: blockIds } },
+    },
+    select: { roomTypeId: true, group: { select: { allotmentBlockId: true } } },
+  });
+  const picked = new Map<string, number>();
+  for (const stay of stays) {
+    const blockId = stay.group?.allotmentBlockId;
+    if (!blockId) continue;
+    const key = `${blockId}:${stay.roomTypeId}`;
+    picked.set(key, (picked.get(key) ?? 0) + 1);
+  }
+  const touched = new Map<string, { code: string; lines: Array<{ id: string; from: number; to: number }> }>();
+  let updated = 0;
+  for (const line of lines) {
+    const hours = line.ratePlanId ? hoursByRate.get(line.ratePlanId) ?? null : null;
+    const decision = shouldReleaseUnusedRooms({
+      arrivalAt: stayCheckIn(line.allotmentBlock.validFrom),
+      now,
+      autoReleaseHours: hours,
+      held: line.quantity,
+      picked: picked.get(`${line.allotmentBlockId}:${line.roomTypeId}`) ?? 0,
+    });
+    if (!decision.release) continue;
+    await prisma.allotmentBlockLine.update({
+      where: { id: line.id },
+      data: { quantity: decision.nextHeld },
+    });
+    updated += 1;
+    const bucket = touched.get(line.allotmentBlockId) ?? {
+      code: line.allotmentBlock.code,
+      lines: [],
+    };
+    bucket.lines.push({ id: line.id, from: line.quantity, to: decision.nextHeld });
+    touched.set(line.allotmentBlockId, bucket);
+  }
+  for (const [blockId, bucket] of touched) {
+    await recordHotelAudit({ userId: null }, 'AllotmentBlock', blockId, 'AUTO_RELEASE', {
+      code: bucket.code,
+      lines: bucket.lines,
+    });
+  }
+  return { updated, codes: [...touched.values()].map((bucket) => bucket.code) };
 }
 
 export async function releaseUnusedPromoRooms(input: {
