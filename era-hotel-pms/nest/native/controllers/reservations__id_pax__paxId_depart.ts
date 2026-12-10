@@ -1,29 +1,30 @@
-/** Lifted from era-hotel-pms/nest/generated/reservations__id_pax__paxId_depart.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpCode, HttpException, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { serialize } from '@/lib/serialize';
 import { departGuestFromStay } from '@/lib/services/depart-guest.service';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { nestHeader } from "../../bridge";
 
 
 
 
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class ReservationsIdPaxPaxIdDepartController {
   @Post("api/reservations/:id/pax/:paxId/depart")
   @HttpCode(200)
-  async post_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  post_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
 
   try {
     assertPermission(session, PERMISSIONS.RESERVATIONS_CHECKOUT);
     const { id, paxId } = httpReq.params;
-    const body = ((httpReq.body ?? {})) as {
+    const body = ((httpReq.body == null || httpReq.body === '' ? {} : httpReq.body)) as {
       departedAt?: string;
       folioMode?: 'LEAVE_ON_PRIMARY' | 'CLOSE_PERSONAL';
     };
@@ -32,18 +33,15 @@ export class ReservationsIdPaxPaxIdDepartController {
       folioMode: body.folioMode,
       audit: { userId: session?.sub, request: { headers: { get: (name: string) => nestHeader(httpReq, name) } } },
     });
-    return sendJson(httpRes, serialize(result));
+    return serialize(result);
   } catch (err) {
     const status = (err as Error & { status?: number }).status;
     if (status === 409) {
-      return sendJson(httpRes, { error: err instanceof Error ? err.message : 'Conflict' }, 409);
+      throw new HttpException({ error: err instanceof Error ? err.message : 'Conflict' }, 409);
     }
-    return sendRouteError(httpRes, err);
+    throw err;
   }
 
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 }

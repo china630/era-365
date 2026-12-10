@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ · BE ✅ · UI ✅ · Demo ✅ · Sell: mvp showable — do not claim GA; Pilot open; KKM STUB  
+**Nest phase C batch 1 (2026-12-10):** reservation controllers (check-in, check-out, pricing, pax) are native Nest. No new Scaffold ✅. AC-HOT-FO stays ✅. Does not change the rollup. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 **Infotour promo (2026-12-10):** HOT-INFOTOUR-01 is API (no screen). The Nest manifest lists the six routes. AC-HOT-INFOTOUR stays 🟡 and out of the BE rollup. Merge of Nest timers and the secret cleanup do not change the rollup. `hotel.yaml` untouched (sell claim unchanged).
 **MRZ status route (2026-12-10):** `GET /api/hotel/mrz-scan-status` is in the Nest manifest. HOT-MRZ-01 stays API. AC-HOT-MRZ stays 🟡. Does not change the rollup. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 **Loyalty token (2026-12-10):** production uses only `CONTROL_PLANE_SERVICE_TOKEN`. AC-HOT-CM stays 🟡. Does not change the rollup. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
