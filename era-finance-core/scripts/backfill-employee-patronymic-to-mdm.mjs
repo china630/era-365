@@ -31,12 +31,9 @@ const baseUrl = (
   process.env.CONTROL_PLANE_URL ||
   "http://127.0.0.1:4000"
 ).replace(/\/$/, "");
-const token =
-  process.env.ORCHESTRATOR_SERVICE_TOKEN?.trim() ||
-  process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ||
-  "";
+const token = process.env.ORCHESTRATOR_SERVICE_TOKEN?.trim() || "";
 if (!token) {
-  console.error("ORCHESTRATOR_SERVICE_TOKEN (or SATELLITE_EVENT_SERVICE_TOKEN) is required");
+  console.error("ORCHESTRATOR_SERVICE_TOKEN is required");
   process.exit(1);
 }
 

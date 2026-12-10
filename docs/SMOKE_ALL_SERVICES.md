@@ -632,12 +632,12 @@ curl -s -X POST http://localhost:4000/platform/loyalty/v1/earn \
 ```bash
 # Finance register must 409/redirect when ERA_MDM_REGISTRATION_CUTOVER=true
 curl -s -X POST http://localhost:4000/auth/register -H "Content-Type: application/json" \
-  -d "{\"email\":\"new@example.com\",\"password\":\"${SMOKE_REGISTER_PASSWORD:-change-me}\",\"voen\":\"1234567890\"}"
+  -d "{\"email\":\"new@example.com\",\"password\":\"${SMOKE_REGISTER_PASSWORD}\",\"voen\":\"1234567890\"}"
 
 # Canonical path
 curl -s -X POST http://localhost:4000/auth/register-organization \
   -H "Content-Type: application/json" \
-  -d "{\"email\":\"new@example.com\",\"password\":\"${SMOKE_REGISTER_PASSWORD:-change-me}\",\"voen\":\"1234567890\",\"legalName\":\"Demo LLC\"}"
+  -d "{\"email\":\"new@example.com\",\"password\":\"${SMOKE_REGISTER_PASSWORD}\",\"voen\":\"1234567890\",\"legalName\":\"Demo LLC\"}"
 ```
 
 ### Retail — offline, KKM, marketplace

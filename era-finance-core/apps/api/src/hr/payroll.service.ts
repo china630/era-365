@@ -1302,10 +1302,15 @@ export class PayrollService {
   }
 
   private signPayload(payload: string): string {
-    const secret =
-      this.config.get<string>("PAYROLL_EXPORT_SIGN_SECRET") ||
-      this.config.get<string>("JWT_SECRET") ||
-      "payroll-export-dev-secret";
+    const configured = this.config.get<string>("PAYROLL_EXPORT_SIGN_SECRET")?.trim() ?? "";
+    const nodeEnv = (this.config.get<string>("NODE_ENV") ?? process.env.NODE_ENV ?? "")
+      .trim()
+      .toLowerCase();
+    if (nodeEnv === "production" && !configured) {
+      throw new Error("PAYROLL_EXPORT_SIGN_SECRET is required in production");
+    }
+    // secrets-scan:allow dev-only payroll HMAC fixture, never used when NODE_ENV=production
+    const secret = configured || "payroll-export-dev-secret";
     return createHmac("sha256", secret).update(payload).digest("hex");
   }
 

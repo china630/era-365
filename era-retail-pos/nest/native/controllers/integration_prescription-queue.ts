@@ -22,10 +22,15 @@ const createSchema = z.object({
 });
 
 function serviceToken(request: Request): boolean {
+  const own = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? "";
+  if (!own && (process.env.NODE_ENV ?? "").toLowerCase() === "production") {
+    throw new Error("SATELLITE_EVENT_SERVICE_TOKEN is required in production");
+  }
   const expected =
-    process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ||
-    process.env.POS_BRIDGE_SECRET?.trim() ||
-    "";
+    own ||
+    ((process.env.NODE_ENV ?? "").toLowerCase() === "production"
+      ? ""
+      : process.env.POS_BRIDGE_SECRET?.trim() || "");
   if (!expected) return false;
   const auth = request.headers.get("authorization") ?? "";
   return auth === `Bearer ${expected}`;

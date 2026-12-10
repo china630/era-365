@@ -56,3 +56,9 @@ id = "era-private-key-pem"
 description = "PEM private key header in tracked content"
 regex = '''-----BEGIN [A-Z ]*PRIVATE KEY-----'''
 keywords = ["PRIVATE KEY"]
+
+[[rules]]
+id = "era-compose-secret-default"
+description = "Compose secret interpolation must not include a default value"
+regex = '''\$\{[A-Z0-9_]*(?:SECRET|PASSWORD|PASSPHRASE|TOKEN|API_KEY|PRIVATE_KEY|ENCRYPTION_KEY|HASH_KEY|BLIND_INDEX_KEY|PEPPER)[A-Z0-9_]*:-[^}\s]'''
+keywords = ["SECRET", "PASSWORD", "TOKEN", "PEPPER"]

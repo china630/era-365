@@ -10,11 +10,12 @@ function orchBase(): string {
 }
 
 function serviceToken(): string {
-  return (
-    process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ||
-    process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ||
-    ""
-  );
+  const own = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? "";
+  if ((process.env.NODE_ENV ?? "").toLowerCase() === "production") {
+    if (!own) throw new Error("SATELLITE_EVENT_SERVICE_TOKEN is required in production");
+    return own;
+  }
+  return own || process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() || "";
 }
 
 export type CpChannelRow = {
