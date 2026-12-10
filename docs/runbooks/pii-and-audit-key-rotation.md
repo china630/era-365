@@ -81,7 +81,7 @@ Reseal rewrites the chain under one secret and hides which key produced each row
 | Name | Where | Notes |
 | --- | --- | --- |
 | `FNB_POS_WEBHOOK_SECRET` | fnb-pos | Reservation-lifecycle webhook. Empty in production is rejected. `FB_POS_WEBHOOK_SECRET` still verifies, with a deprecation warning, until it is removed |
-| `ERA_GUEST_IDENTITY_SECRET` | orchestrator (and any process that mints guest QR tokens) | Required in production. New tokens are signed with this name only |
+| `ERA_GUEST_QR_SECRET` | orchestrator (and any process that mints guest QR tokens) | Already required in production. `ERA_GUEST_IDENTITY_SECRET` is the same key. Compose copies the QR secret into both names. Missing both throws `ERA_GUEST_QR_SECRET is required in production` |
 | `ERA_GUEST_IDENTITY_ACCEPT_SSO` | same processes | `1` or `until:<ISO instant>`. While open, verify also accepts tokens signed with `ERA_SSO_SHARED_SECRET`. Unset after those tokens expire |
 | `DATA_HUB_SERVICE_TOKEN` | data-hub, finance-core, orchestrator, bank-core | Same value on each. Compose passes it to orchestrator and bank-core. Orchestrator also gets `ERA_DATA_HUB_URL=http://data-hub:4200` |
 

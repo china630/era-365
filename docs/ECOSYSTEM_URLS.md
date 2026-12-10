@@ -258,7 +258,7 @@ Inside a container that has `nest/main.ts`, the public port stays **3201–3211*
 | Finance JWKS | `ERA_JWT_JWKS_URL` | `http://orchestrator:4000/.well-known/jwks.json` |
 | Issuer / audience | `ERA_JWT_ISSUER`, `ERA_JWT_AUDIENCE_FINANCE` | Defaults `era-orchestrator` / `era-finance-core` |
 | PII at-rest | `PII_ENCRYPTION_KEY`, `PII_ENCRYPTION_KEY_ID`, `PII_ENCRYPTION_KEY_PREVIOUS`, `PII_BLIND_INDEX_KEY`, `PII_BLIND_INDEX_KEY_ID`, `PII_BLIND_INDEX_KEY_PREVIOUS` | Current key plus previous `id:material` list. Rotation: [pii-and-audit-key-rotation.md](./runbooks/pii-and-audit-key-rotation.md) |
-| Guest QR | `ERA_GUEST_IDENTITY_SECRET`, `ERA_GUEST_IDENTITY_ACCEPT_SSO` | Dedicated HMAC. SSO secret verifies only while the accept flag or `until:` window is set |
+| Guest QR | `ERA_GUEST_QR_SECRET` (alias `ERA_GUEST_IDENTITY_SECRET`), `ERA_GUEST_IDENTITY_ACCEPT_SSO` | Dedicated HMAC is the existing QR secret. SSO secret verifies only while the accept flag or `until:` window is set. The window defaults to off |
 | F&B PMS webhook | `FNB_POS_WEBHOOK_SECRET` | `FB_POS_WEBHOOK_SECRET` is a deprecated fallback. Empty in production rejects the webhook |
 | Audit chain | `AUDIT_HASH_SECRET`, `AUDIT_HASH_SECRET_ID`, `AUDIT_HASH_SECRET_PREVIOUS` | Required in production. New epochs do not reseal history |
 | Billing webhook HMAC | `PAYMENT_WEBHOOK_SECRET` | Passed to `orchestrator` and `finance-core` only. Production refuses to verify Pasha (and the same provider) webhooks when it is unset; non-production may fall back to `ERA_JWT_SECRET` inside the process. |
