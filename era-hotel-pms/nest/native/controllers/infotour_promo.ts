@@ -11,7 +11,7 @@ import {
   releaseUnusedPromoRooms,
   upsertInfotourVariant,
 } from "@/lib/services/infotour-promo.service";
-import { parseRoomingCsv, parseRoomingSheet } from "@/lib/services/infotour-variant";
+import { parseRoomingCsv, parseRoomingSheet, type RoomingRow } from "@/lib/services/infotour-variant";
 import { createReservation } from "@/lib/services/reservation.service";
 import { prisma } from "@/lib/prisma";
 import { requestOrganizationId } from "@/lib/request-organization";
@@ -126,10 +126,16 @@ export class InfotourPromoController {
       await runWithHotelTenant(session, async () => {
         assertPermission(session, PERMISSIONS.INFOTOUR_PROMO);
         const body = roomingSchema.parse(httpReq.body);
-        const rows = body.rows
-          ?? (body.xlsxBase64
+        const rows: RoomingRow[] = body.rows
+          ? body.rows.map((row) => ({
+              name: row.name,
+              roomType: row.roomType,
+              passport: row.passport ?? null,
+              phone: row.phone ?? null,
+            }))
+          : body.xlsxBase64
             ? await parseRoomingSheet(Buffer.from(body.xlsxBase64, "base64"))
-            : parseRoomingCsv(body.csvText ?? ""));
+            : parseRoomingCsv(body.csvText ?? "");
         const result = await importPromoRoomingList({
           groupCode: body.groupCode,
           variantCode: body.variantCode,
