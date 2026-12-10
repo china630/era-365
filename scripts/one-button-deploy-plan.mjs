@@ -206,8 +206,9 @@ function main(argv) {
   if (command === "guard-window") {
     const hhmm = bakuNowHHMM();
     if (isSecretRotationWindow(hhmm)) {
+      const action = process.env.ONE_BUTTON_ACTION === "restore" ? "restore" : "deploy";
       console.error(
-        `refusing deploy at ${hhmm} Asia/Baku (secret rotation 02:00–02:45)`,
+        `refusing ${action} at ${hhmm} Asia/Baku (secret rotation 02:00–02:45)`,
       );
       process.exit(3);
     }

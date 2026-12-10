@@ -141,6 +141,8 @@ describe("dry run shell", () => {
     assert.match(result.stdout, /ONE_BUTTON image_tag=dev-bbbbbbb/);
     assert.match(result.stdout, /ONE_BUTTON rollback=no/);
     assert.match(result.stdout, /pg_dump era_clinic/);
+    assert.match(result.stdout, /image tag and digest beside the dump/);
+    assert.match(result.stdout, /ONE_BUTTON image_digest=recorded-on-droplet/);
     assert.match(result.stdout, /up -d --no-deps clinic/);
     assert.doesNotMatch(result.stdout, /must-not-appear/);
     assert.doesNotMatch(result.stderr, /must-not-appear/);

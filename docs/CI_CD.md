@@ -32,6 +32,7 @@ git push -u origin feature/my-change
 | [`deploy-staging.yml`](../.github/workflows/deploy-staging.yml) | After successful **Build and push images**, or manual | SSH pull + migrate + `up`. Auto scope comes from the image-build artifact (`DEPLOY_SERVICES`), not always `all`. Manual `scope`: `finance` (orch+finance), one satellite, or `all` |
 | [`deploy-production.yml`](../.github/workflows/deploy-production.yml) | Manual only | Prod deploy + environment approval. Rewrites droplet `.env` from `ENV_FILE` |
 | [`deploy-one-button.yml`](../.github/workflows/deploy-one-button.yml) | Manual, or push to `master` when `era-clinic/**` changes | One service (clinic only). Same `production` approval. Does not write `.env` / `ENV_FILE`. Health check and image rollback. Runbook: [one-button-deploy.md](./runbooks/one-button-deploy.md) |
+| [`restore-clinic-db.yml`](../.github/workflows/restore-clinic-db.yml) | Manual only | Restore one clinic dump from `/var/backups/era/one-button/`. Same `production` approval and 02:00–02:45 Asia/Baku block. Optional image rollback from the sidecar stored with the dump. Does not write `.env` / `ENV_FILE`. |
 
 Deprecated: [`ecosystem-smoke.yml`](../.github/workflows/ecosystem-smoke.yml) (noop). Finance-only CI moved from `era-finance-core/.github/workflows/ci.yml` to root `ci.yml`.
 

@@ -33,6 +33,7 @@ permissions:
   contents: read
   packages: read
 
+# Shared with restore-clinic-db.yml so a restore cannot overlap a deploy.
 concurrency:
   group: one-button-deploy-clinic
   cancel-in-progress: false

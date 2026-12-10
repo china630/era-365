@@ -30,6 +30,8 @@ dump_path="none"
 rollback="no"
 restored_health="n/a"
 env_file="unchanged"
+previous_digest="none"
+previous_ref="none"
 
 resolve_catalog() {
   case "$SERVICE" in
@@ -90,6 +92,7 @@ print_summary() {
   echo "ONE_BUTTON image_tag=${IMAGE_TAG:-unset}"
   echo "ONE_BUTTON image=${image:-unset}"
   echo "ONE_BUTTON previous_tag=${previous_tag}"
+  echo "ONE_BUTTON image_digest=${previous_digest}"
   echo "ONE_BUTTON health=${health}"
   echo "ONE_BUTTON restart_count=${restart_count}"
   echo "ONE_BUTTON migrations_pending=${migrations_pending}"
@@ -140,16 +143,19 @@ compose_with_tag() {
 }
 
 record_previous_tag() {
-  local previous_image
+  local previous_image image_id repo_digest hex
   previous_tag="none"
+  previous_digest="none"
+  previous_ref="none"
   if ! docker inspect "$container" >/dev/null 2>&1; then
     echo "previous container ${container} is not running"
     return
   fi
   previous_image="$(docker inspect -f '{{.Config.Image}}' "$container")"
+  previous_ref="$previous_image"
   case "$previous_image" in
     *@*)
-      echo "previous image has no tag (${previous_image%%@*}); rollback target missing" >&2
+      echo "previous image has no tag; rollback target missing" >&2
       previous_tag="none"
       ;;
     *:*)
@@ -161,6 +167,49 @@ record_previous_tag() {
       previous_tag="none"
       ;;
   esac
+  image_id="$(docker inspect -f '{{.Image}}' "$container")"
+  repo_digest="$(docker image inspect -f '{{if .RepoDigests}}{{index .RepoDigests 0}}{{end}}' "$image_id" 2>/dev/null || true)"
+  hex="${repo_digest##*@}"
+  if [[ "$hex" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+    previous_digest="$hex"
+  fi
+}
+
+# Sibling of a dump: <file>.image. Keys match formatImageSidecar in
+# scripts/one-button-restore-plan.mjs. The tag and digest are the image that
+# was running when the database was dumped (before migrate and compose up).
+write_image_sidecar() {
+  local dump="$1"
+  local meta="${dump%.dump}.image"
+  local tag="${previous_tag:-none}"
+  local digest="${previous_digest:-none}"
+  local ref="${previous_ref:-none}"
+  if [ "$tag" = "unknown" ] || [ -z "$tag" ]; then
+    tag="none"
+  fi
+  if [ "$tag" != "none" ]; then
+    assert_tag "$tag"
+  fi
+  if [ "$digest" != "none" ] && [[ ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+    digest="none"
+  fi
+  case "$ref" in
+    ghcr.io/[A-Za-z0-9]*)
+      case "$ref" in
+        *[!A-Za-z0-9_./:@-]*) ref="none" ;;
+      esac
+      ;;
+    *) ref="none" ;;
+  esac
+  umask 077
+  {
+    printf 'service=%s\n' "$service"
+    printf 'image_tag=%s\n' "$tag"
+    printf 'image_digest=%s\n' "$digest"
+    printf 'image_ref=%s\n' "$ref"
+  } >"$meta"
+  chmod 600 "$meta"
+  echo "image sidecar ${meta}"
 }
 
 image_migration_names() {
@@ -225,7 +274,12 @@ take_dump() {
     echo "pg_dump wrote an empty file" >&2
     return 1
   fi
-  docker exec -i era-postgres pg_restore -l >/dev/null <"$out"
+  if ! docker exec -i era-postgres pg_restore -l >/dev/null <"$out"; then
+    rm -f "$out"
+    echo "pg_dump output is not a pg_restore archive" >&2
+    return 1
+  fi
+  write_image_sidecar "$out"
   printf '%s\n' "$out"
 }
 
@@ -367,6 +421,7 @@ main() {
       image="ghcr.io/<owner>/<repository>/${service}:${IMAGE_TAG}"
     fi
     previous_tag="recorded-on-droplet"
+    previous_digest="recorded-on-droplet"
     health="not-checked"
     restart_count="not-checked"
     migrations_pending="checked-on-droplet"
@@ -376,7 +431,7 @@ main() {
     echo "plan: no SSH and no docker"
     echo "plan: do not write .env or ENV_FILE"
     echo "plan: record current ${container} tag, then pull ${image}"
-    echo "plan: if prisma migrations are pending, pg_dump ${database} (${database_env}), then apply from the new image"
+    echo "plan: if prisma migrations are pending, pg_dump ${database} (${database_env}), write image tag and digest beside the dump, then apply from the new image"
     echo "plan: docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env up -d --no-deps ${service}"
     echo "plan: GET http://127.0.0.1:${port}${health_path} for ${HEALTH_TIMEOUT_SEC}s and require restart count 0"
     echo "plan: on failure, compose up the previous tag and fail the job"

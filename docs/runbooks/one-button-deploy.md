@@ -62,7 +62,7 @@ Environment `production` must require a reviewer. The workflow file cannot set t
 3. Read the running `era-clinic` image tag. That tag is the rollback target.
 4. `docker compose pull` the new clinic image. `IMAGE_TAG` is passed only in the process environment and a temp file under `/tmp`. The droplet `.env` stays as it is.
 5. Compare `prisma/migrations` inside the new image with `_prisma_migrations` in the clinic database.
-6. If any migration is pending: `pg_dump -Fc` of that database, then `docker compose run --rm --no-deps --entrypoint node clinic scripts/docker-migrate-deploy.mjs`. Migrations are created in the repo (`prisma migrate dev --create-only`) and applied only here.
+6. If any migration is pending: `pg_dump -Fc` of that database, then a sibling `<dump>.image` file with the running clinic image tag and registry digest (the image that matches the dumped schema, before `compose up`). Then `docker compose run --rm --no-deps --entrypoint node clinic scripts/docker-migrate-deploy.mjs`. Migrations are created in the repo (`prisma migrate dev --create-only`) and applied only here. The `.image` file is four lines (`service`, `image_tag`, `image_digest`, `image_ref`) and contains no `.env` values.
 7. `docker compose up -d --no-deps clinic`.
 8. Poll `http://127.0.0.1:3203/api/health` from inside the container for 180 seconds. Require HTTP 200, container status `running`, and restart count `0`.
 
@@ -72,7 +72,7 @@ Health or `compose up` failure starts the previous image tag again (`pull` + `up
 
 If clinic was not running, or its image has no tag, there is no rollback target. The job stops `era-clinic` and sets `rollback=no-target`.
 
-A failed migration does not replace the running container. The dump path is in the log. Image rollback does not restore the database. To put the database back, on the droplet, using the postgres user already inside `era-postgres`:
+A failed migration does not replace the running container. The dump path is in the log. Image rollback does not restore the database. Restoring a dump drops clinic rows written after that dump. Use **Restore clinic DB from backup** below. The emergency command on the droplet, using the postgres user already inside `era-postgres`, is:
 
 ```bash
 docker exec -i era-postgres pg_restore -U "$POSTGRES_USER" -d era_clinic --clean --if-exists \
@@ -80,6 +80,41 @@ docker exec -i era-postgres pg_restore -U "$POSTGRES_USER" -d era_clinic --clean
 ```
 
 Replace `era_clinic` when `CLINIC_DB` is set. Do not paste passwords into the command.
+
+## Restore the clinic database
+
+Workflow: [`.github/workflows/restore-clinic-db.yml`](../../.github/workflows/restore-clinic-db.yml), displayed as **Restore clinic DB from backup**.
+
+Same `production` reviewer, same **02:00 inclusive through 02:45 exclusive** Asia/Baku refusal, same `SSH_HOST`, `SSH_USER`, `SSH_PRIVATE_KEY`, and `SSH_PORT`. It does not write `.env` or `ENV_FILE`. It uses the same concurrency group as One-button deploy, so the two jobs cannot overlap.
+
+1. Leave `backup_file` empty to use the newest `clinic-*.dump` in `/var/backups/era/one-button/` (including `clinic-pre-restore-*`). Or type only the file name from the log. The log prints name, size, and UTC date. Paths and `..` are refused.
+2. The job writes `clinic-pre-restore-<UTC timestamp>.dump` of the current clinic database, plus a sibling `.image` file, and stops if that dump is empty or is not a `pg_restore` archive. Clinic is still running at that point.
+3. It stops only `era-clinic`. `pg_restore --clean --if-exists --single-transaction` loads the chosen dump into the clinic database (`era_clinic`, or `CLINIC_DB` when that name is a single token). Other databases and containers are not stopped and not restored. A failed restore rolls the transaction back and starts the stopped container again.
+4. Clinic is recreated with `up -d --no-deps --pull never --force-recreate`. The production entrypoint applies Prisma migrations that are in that image and not in the restored database. `/api/health` must return 200 within 180 seconds, the container must be `running`, and the restart count must be 0. Rows written after the dump stay gone.
+5. `rollback_image` also pulls the tag and digest from the sibling `.image` file, then recreates clinic from that image. A dump with no image tag (including dumps taken before sidecars existed) is refused before the container is stopped. Database-only restore still works for those files: leave `rollback_image` off.
+6. `dry_run` prints the plan and does not SSH.
+
+Data written to the clinic database after the chosen dump was taken is lost. The safety dump is the database at the moment the button was pressed; pass that file name to return to it.
+
+```bash
+DRY_RUN=true SERVICE=clinic ROLLBACK_IMAGE=false \
+  ONE_BUTTON_NOW_HHMM=12:00 \
+  bash scripts/one-button-restore.sh
+```
+
+`ONE_BUTTON_NOW_HHMM` is ignored unless `DRY_RUN=true`.
+
+## Восстановление базы clinic
+
+Кнопка: Actions → **Restore clinic DB from backup**. Окружение `production` ждёт подтверждения, как и деплой. С 02:00 включительно до 02:45 Asia/Baku запуск отклоняется. Секреты те же: `SSH_HOST`, `SSH_USER`, `SSH_PRIVATE_KEY`, `SSH_PORT`. Файл `.env` на сервере не изменяется, `ENV_FILE` не используется, значения секретов в лог не пишутся.
+
+1. `backup_file` оставьте пустым — возьмётся самый новый `clinic-*.dump` в `/var/backups/era/one-button/`. Либо впишите только имя файла. В логе будут имя, размер и дата, без содержимого дампа.
+2. `rollback_image` дополнительно возвращает образ clinic к тегу и digest из файла `<дамп>.image` рядом с дампом. Если тега нет, задача останавливается до остановки контейнера. Для старого дампа без `.image` оставьте флаг выключенным: восстановится только база.
+3. `dry_run` печатает план и не открывает SSH.
+4. Сначала пишется страховочный дамп текущей базы: `clinic-pre-restore-<время UTC>.dump`. Если он не создался, восстановление не начинается, clinic остаётся запущенной.
+5. Останавливается только контейнер `era-clinic`. В базу clinic заливается выбранный дамп. Другие базы и сервисы не останавливаются и не перезаписываются. Затем clinic запускается заново с тем же локальным образом (без pull), если образ не откатывали. При старте entrypoint образа применит миграции, которых нет в дампе. Три минуты проверяются HTTP 200 на `/api/health`, статус `running` и нулевой счётчик рестартов.
+
+Данные, записанные в базу clinic после выбранного дампа, при восстановлении пропадают. Страховочный дамп хранит состояние на момент нажатия кнопки; его имя можно указать следующим запуском.
 
 ## After a one-button deploy
 
