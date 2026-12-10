@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { getHotelProfile } from '@/lib/services/hotel.service';
+import { integrationJsonWithPatch } from '@/lib/integration/mrz-settings';
 import type { IntegrationEventType } from './event-types';
 
 export interface OutboundSettings {
@@ -148,6 +149,10 @@ export async function saveIntegrationSettings(outbound: OutboundSettings): Promi
   if (!profile) throw new Error('Hotel profile not configured');
   await prisma.hotelProfile.update({
     where: { id: profile.id },
-    data: { integrationSettingsJson: JSON.stringify({ outbound }) },
+    data: {
+      integrationSettingsJson: integrationJsonWithPatch(profile.integrationSettingsJson, {
+        outbound,
+      }),
+    },
   });
 }

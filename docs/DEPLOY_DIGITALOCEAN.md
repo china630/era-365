@@ -72,7 +72,7 @@ Local **шип + пуш** (`era-ship.ps1 -PublishDev` / `-PublishMaster`) waits 
 This `deploy-staging.yml` listener is read from **`master`**. After changing it, promote `dev` → `master` before the next scoped (non-all) image build.
 
 Manual override: Actions → **Deploy staging** → `workflow_dispatch` (tag default `dev`, **scope default `finance`**). Use `all` only when the whole stack must move.  
-Production: **Deploy production** remains manual only.
+Production: **Deploy production** remains manual and rewrites droplet `.env` from `ENV_FILE`. **One-button deploy** ([runbook](./runbooks/one-button-deploy.md)) ships clinic only: same `production` approval, no `.env` write, health check, image rollback. **Restore clinic DB from backup** uses that same approval and the 02:00–02:45 Asia/Baku block to load one clinic dump; it does not write `.env`. Data written after that dump is lost.
 
 **ENV_FILE note:** seed hygiene (`BANK_*_RUN_SEED=false`) is plan/wave 4 — do not edit droplet secrets in the install-contract PR except that documented flag.
 
