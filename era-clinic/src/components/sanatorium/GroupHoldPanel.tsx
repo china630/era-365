@@ -2,7 +2,16 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, TEXT_MUTED_CLASS, showApiError, showSuccess } from "@era/satellite-kit/ui";
+import {
+  DatePicker,
+  Field,
+  FieldSelect,
+  PRIMARY_BUTTON_CLASS,
+  SECONDARY_BUTTON_CLASS,
+  TEXT_MUTED_CLASS,
+  showApiError,
+  showSuccess,
+} from "@era/satellite-kit/ui";
 
 export type GroupHoldListRow = {
   id: string;
@@ -25,6 +34,7 @@ export function GroupHoldPanel({
   onChanged: () => void;
 }) {
   const t = useTranslations("sanatoriumResources");
+  const tc = useTranslations("common");
   const [name, setName] = useState("");
   const [reason, setReason] = useState("");
   const [groupCode, setGroupCode] = useState("");
@@ -96,54 +106,81 @@ export function GroupHoldPanel({
       <h2 className="text-[15px] font-semibold">{t("groupHoldTitle")}</h2>
       <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("groupHoldHint")}</p>
       <div className="grid gap-2 md:grid-cols-4">
-        <label className="text-[12px]">
-          {t("groupHoldName")}
-          <input className="mt-1 w-full rounded border px-2 py-1" value={name} onChange={(e) => setName(e.target.value)} />
-        </label>
-        <label className="text-[12px]">
-          {t("groupHoldReason")}
-          <input className="mt-1 w-full rounded border px-2 py-1" value={reason} onChange={(e) => setReason(e.target.value)} />
-        </label>
-        <label className="text-[12px]">
-          {t("groupHoldCode")}
-          <input className="mt-1 w-full rounded border px-2 py-1" value={groupCode} onChange={(e) => setGroupCode(e.target.value)} />
-        </label>
-        <label className="text-[12px]">
-          {t("groupHoldMode")}
-          <select className="mt-1 w-full rounded border px-2 py-1" value={mode} onChange={(e) => setMode(e.target.value as GroupHoldListRow["mode"])}>
-            <option value="FULL_BLOCK">{t("groupHoldModeBlock")}</option>
-            <option value="RESERVE_N">{t("groupHoldModeReserve")}</option>
-          </select>
-        </label>
-        <label className="text-[12px]">
-          {t("groupHoldFrom")}
-          <input className="mt-1 w-full rounded border px-2 py-1" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} placeholder="YYYY-MM-DD" />
-        </label>
-        <label className="text-[12px]">
-          {t("groupHoldTo")}
-          <input className="mt-1 w-full rounded border px-2 py-1" value={dateTo} onChange={(e) => setDateTo(e.target.value)} placeholder="YYYY-MM-DD" />
-        </label>
-        <label className="text-[12px]">
-          {t("groupHoldStart")}
-          <input className="mt-1 w-full rounded border px-2 py-1" type="number" value={startMinute} onChange={(e) => setStartMinute(Number(e.target.value))} />
-        </label>
-        <label className="text-[12px]">
-          {t("groupHoldEnd")}
-          <input className="mt-1 w-full rounded border px-2 py-1" type="number" value={endMinute} onChange={(e) => setEndMinute(Number(e.target.value))} />
-        </label>
-        <label className="text-[12px]">
-          {t("groupHoldScope")}
-          <select className="mt-1 w-full rounded border px-2 py-1" value={scope} onChange={(e) => setScope(e.target.value as GroupHoldListRow["scope"])}>
-            <option value="ALL_PROCEDURES">{t("groupHoldScopeAll")}</option>
-            <option value="PROCEDURE_TYPES">{t("groupHoldScopeTypes")}</option>
-            <option value="RESOURCES">{t("groupHoldScopeResources")}</option>
-          </select>
-        </label>
+        <Field
+          label={t("groupHoldName")}
+          preset="shortText"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <Field
+          label={t("groupHoldReason")}
+          preset="longText"
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+        />
+        <Field
+          label={t("groupHoldCode")}
+          preset="code"
+          value={groupCode}
+          onChange={(e) => setGroupCode(e.target.value)}
+        />
+        <FieldSelect
+          label={t("groupHoldMode")}
+          preset="select"
+          value={mode}
+          onChange={(e) => setMode(e.target.value as GroupHoldListRow["mode"])}
+        >
+          <option value="FULL_BLOCK">{t("groupHoldModeBlock")}</option>
+          <option value="RESERVE_N">{t("groupHoldModeReserve")}</option>
+        </FieldSelect>
+        <DatePicker
+          label={t("groupHoldFrom")}
+          value={dateFrom}
+          onChange={setDateFrom}
+          placeholder={tc("datePlaceholder")}
+          openCalendarLabel={tc("openCalendar")}
+          fluid
+        />
+        <DatePicker
+          label={t("groupHoldTo")}
+          value={dateTo}
+          onChange={setDateTo}
+          placeholder={tc("datePlaceholder")}
+          openCalendarLabel={tc("openCalendar")}
+          fluid
+        />
+        <Field
+          label={t("groupHoldStart")}
+          preset="time"
+          type="number"
+          value={startMinute}
+          onChange={(e) => setStartMinute(Number(e.target.value))}
+        />
+        <Field
+          label={t("groupHoldEnd")}
+          preset="time"
+          type="number"
+          value={endMinute}
+          onChange={(e) => setEndMinute(Number(e.target.value))}
+        />
+        <FieldSelect
+          label={t("groupHoldScope")}
+          preset="select"
+          value={scope}
+          onChange={(e) => setScope(e.target.value as GroupHoldListRow["scope"])}
+        >
+          <option value="ALL_PROCEDURES">{t("groupHoldScopeAll")}</option>
+          <option value="PROCEDURE_TYPES">{t("groupHoldScopeTypes")}</option>
+          <option value="RESOURCES">{t("groupHoldScopeResources")}</option>
+        </FieldSelect>
         {mode === "RESERVE_N" ? (
-          <label className="text-[12px]">
-            {t("groupHoldReserve")}
-            <input className="mt-1 w-full rounded border px-2 py-1" type="number" value={reserveCount} onChange={(e) => setReserveCount(Number(e.target.value))} />
-          </label>
+          <Field
+            label={t("groupHoldReserve")}
+            preset="count"
+            type="number"
+            value={reserveCount}
+            onChange={(e) => setReserveCount(Number(e.target.value))}
+          />
         ) : null}
       </div>
       <button type="button" className={PRIMARY_BUTTON_CLASS} disabled={busy} onClick={() => void save()}>
