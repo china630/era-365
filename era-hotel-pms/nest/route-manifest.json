@@ -1182,6 +1182,10 @@
     },
     {
       "method": "GET",
+      "path": "/api/hotel/mrz-scan-status"
+    },
+    {
+      "method": "GET",
       "path": "/api/hotel/profile"
     },
     {
