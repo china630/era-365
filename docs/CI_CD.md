@@ -30,14 +30,16 @@ git push -u origin feature/my-change
 | [`nightly-smoke.yml`](../.github/workflows/nightly-smoke.yml) | Cron 02:00 UTC, manual | `docker-compose.prod.yml` pull + migrate + health |
 | [`design-regression.yml`](../.github/workflows/design-regression.yml) | Cron 02:00 UTC, manual | Bootstrap hotel+clinic; Playwright **smoke** (structure only). Pixel snapshots are local (`npm run test:design-regression:update`) |
 | [`deploy-staging.yml`](../.github/workflows/deploy-staging.yml) | After successful **Build and push images**, or manual | SSH pull + migrate + `up`. Auto scope comes from the image-build artifact (`DEPLOY_SERVICES`), not always `all`. Manual `scope`: `finance` (orch+finance), one satellite, or `all` |
-| [`deploy-production.yml`](../.github/workflows/deploy-production.yml) | Manual only | Prod deploy + environment approval |
+| [`deploy-production.yml`](../.github/workflows/deploy-production.yml) | Manual only | Prod deploy + environment approval. Rewrites droplet `.env` from `ENV_FILE` |
+| [`deploy-one-button.yml`](../.github/workflows/deploy-one-button.yml) | Manual, or push to `master` when `era-clinic/**` changes | One service (clinic only). Same `production` approval. Does not write `.env` / `ENV_FILE`. Health check and image rollback. Runbook: [one-button-deploy.md](./runbooks/one-button-deploy.md) |
+| [`restore-clinic-db.yml`](../.github/workflows/restore-clinic-db.yml) | Manual only | Restore one clinic dump from `/var/backups/era/one-button/`. Same `production` approval and 02:00–02:45 Asia/Baku block. Optional image rollback from the sidecar stored with the dump. Does not write `.env` / `ENV_FILE`. |
 
 Deprecated: [`ecosystem-smoke.yml`](../.github/workflows/ecosystem-smoke.yml) (noop). Finance-only CI moved from `era-finance-core/.github/workflows/ci.yml` to root `ci.yml`.
 
 ## GHCR images
 
-- Registry: `ghcr.io/<github-owner>/era-ecosystem/<service>:<tag>`
-- Tags: `dev`, `dev-<short-sha>`, `master`, `master-<short-sha>` (moving branch tags + immutable sha)
+- Registry: `ghcr.io/<github-owner>/<repository>/<service>:<tag>` (this repo: `ghcr.io/china630/era-365/<service>`). The compose project name `era-ecosystem` is not the image path.
+- Tags: `dev`, `dev-<short-sha>`, `master`, `master-<short-sha>`, `sha-<short-sha>` (moving branch tags + immutable sha)
 - Workspace packages image: `.../workspace-packages:dev-<sha>` (satellite Docker builds)
 - **Client bake-ins** (`NEXT_PUBLIC_*` in `build-images.yml`): orch → `https://api.era-365.online` / `https://finance-core.era-365.online`; finance-web → `https://app.era-365.online` for orch links. Local `docker compose build` can override via compose build-args (`ERA_API_ORIGIN`, etc.).
 
@@ -55,7 +57,7 @@ Env templates: [`.env.production.example`](../.env.production.example), [`.env.c
 Required for prod compose:
 
 ```env
-GHCR_IMAGE_PREFIX=ghcr.io/your-owner/era-ecosystem
+GHCR_IMAGE_PREFIX=ghcr.io/your-owner/era-365
 IMAGE_TAG=dev-abc1234
 ```
 

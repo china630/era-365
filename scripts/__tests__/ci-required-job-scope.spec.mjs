@@ -33,6 +33,8 @@ describe("jobShouldRun", () => {
     assert.equal(jobShouldRun("orchestrator", files), true);
     assert.equal(forcesFullCi(".github/workflows/ci.yml"), true);
     assert.equal(forcesFullCi(".github/workflows/deploy-staging.yml"), true);
+    assert.equal(forcesFullCi(".github/workflows/deploy-one-button.yml"), false);
+    assert.equal(forcesFullCi(".github/workflows/restore-clinic-db.yml"), false);
   });
 
   it("runs every job when packages, workflows, docker, or a lockfile change", () => {
