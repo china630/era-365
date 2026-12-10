@@ -106,7 +106,7 @@ export async function listAvailableResourceSlots(input: {
             patientRefId: input.patientRefId,
             scheduledAt: { gte: sameDayStart, lt: sameDayEnd },
             AND: [
-              { status: { notIn: ["CANCELLED", "NO_SHOW", "UNPAID_MISSED"] } },
+              { status: { notIn: ["CANCELLED", "NO_SHOW", "CLOSED_UNPAID", "UNPAID_MISSED"] } },
               {
                 OR: [{ status: { not: "PENDING_PAY" } }, { resourceId: { not: null } }],
               },

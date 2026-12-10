@@ -290,7 +290,7 @@ export async function pinOpenAttendanceOrders(
         clinicalEpisodeId: { in: episodeIds },
         id: { notIn: orderIds },
         schedulingMode: "OPEN",
-        status: { notIn: ["CANCELLED", "NO_SHOW", "UNPAID_MISSED"] },
+        status: { notIn: ["CANCELLED", "NO_SHOW", "CLOSED_UNPAID", "UNPAID_MISSED"] },
       },
       select: {
         procedureCode: true,
@@ -675,7 +675,7 @@ export async function seatOpenAttendanceNow(orderId: string, now = new Date()) {
         startsAt: { lt: new Date(now.getTime() + duration * 60_000) },
         endsAt: { gt: now },
         procedureOrder: {
-          status: { notIn: ["CANCELLED", "NO_SHOW", "UNPAID_MISSED", "PROPOSED"] },
+          status: { notIn: ["CANCELLED", "NO_SHOW", "CLOSED_UNPAID", "UNPAID_MISSED", "PROPOSED"] },
           id: { not: orderId },
         },
       },

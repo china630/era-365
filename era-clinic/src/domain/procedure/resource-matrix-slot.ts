@@ -3,7 +3,8 @@
  *
  * Hotel stay close sets episode CLOSED first, then marks past/today FIXED
  * SCHEDULED → NO_SHOW (booking kept). CLOSED alone must not wipe NO_SHOW /
- * COMPLETED / CHECKED_IN evidence from `/sanatorium/resources`.
+ * COMPLETED / CHECKED_IN / NO_SHOW / CLOSED_UNPAID evidence from `/sanatorium/resources`.
+ * CLOSED_UNPAID is a past unpaid extra. The bar stays so history is not rewritten.
  */
 export function resourceMatrixSlotGone(input: {
   orderStatus?: string | null;

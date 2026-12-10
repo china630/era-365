@@ -92,6 +92,8 @@ export type ResourceDayMatrixLabels = {
   legendCabinRest?: string;
   legendOutside?: string;
   legendOpenQueue?: string;
+  legendNoShow?: string;
+  legendClosedUnpaid?: string;
   openQueueBefore?: (lane: OpenAttendanceLane) => string;
   openQueueAfter?: (lane: OpenAttendanceLane) => string;
   /** Short mark for the second and later cabins of the same procedure. */
@@ -139,7 +141,9 @@ function barClass(status?: string) {
     case "COMPLETED":
       return "border-slate-300 bg-slate-100 text-slate-800";
     case "NO_SHOW":
-      return "border-amber-400 bg-amber-50 text-amber-900";
+      return "border-amber-700/40 bg-amber-50 text-amber-950 opacity-80 [background-image:repeating-linear-gradient(135deg,transparent,transparent_4px,rgba(120,80,20,0.22)_4px,rgba(120,80,20,0.22)_6px)]";
+    case "CLOSED_UNPAID":
+      return "border-slate-400 bg-slate-100 text-slate-600 opacity-80 [background-image:repeating-linear-gradient(135deg,transparent,transparent_4px,rgba(71,85,105,0.28)_4px,rgba(71,85,105,0.28)_6px)]";
     case "CANCELLED":
       return `border-2 border-[#E74C3C]/40 bg-[#E74C3C]/10 ${TEXT_DANGER_CLASS}`;
     case "PENDING_PAY":
@@ -366,6 +370,26 @@ export function ResourceDayMatrix({
             label: labels.legendBlocked,
             swatchClassName: "bg-amber-50 border-amber-300",
           },
+          ...(labels.legendNoShow
+            ? [
+                {
+                  id: "no-show",
+                  label: labels.legendNoShow,
+                  swatchClassName:
+                    "border-amber-700/40 bg-amber-50 [background-image:repeating-linear-gradient(135deg,transparent,transparent_3px,rgba(120,80,20,0.28)_3px,rgba(120,80,20,0.28)_5px)]",
+                },
+              ]
+            : []),
+          ...(labels.legendClosedUnpaid
+            ? [
+                {
+                  id: "closed-unpaid",
+                  label: labels.legendClosedUnpaid,
+                  swatchClassName:
+                    "border-slate-400 bg-slate-100 [background-image:repeating-linear-gradient(135deg,transparent,transparent_3px,rgba(71,85,105,0.35)_3px,rgba(71,85,105,0.35)_5px)]",
+                },
+              ]
+            : []),
           ...(labels.legendCabinRest
             ? [
                 {

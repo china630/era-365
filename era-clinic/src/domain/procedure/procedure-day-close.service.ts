@@ -264,6 +264,10 @@ export async function sweepUnpaidMissed(
   const passes = unpaidMissedSweepPasses(effectiveNow, start, end, dayEndHourBoundary);
   if (passes.length === 0) return { marked: 0, byPass: {}, ymd };
 
+  const { sweepClosedUnpaid } = await import("@/domain/ops/closed-unpaid-sweep.service");
+  // Past unpaid paid-extras keep their matrix slot (CLOSED_UNPAID) before
+  // UNPAID_MISSED frees any remaining future cabin.
+  await sweepClosedUnpaid(now, { dryRun: opts.dryRun });
   if (opts.dryRun) {
     return {
       marked: 0,

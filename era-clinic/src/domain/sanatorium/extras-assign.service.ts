@@ -1353,13 +1353,54 @@ export async function closeUnpaidExtras(
 ): Promise<number> {
   const rows = await prisma.procedureOrder.findMany({
     where: { ...where, status: "PENDING_PAY", inPackage: false },
-    select: { id: true },
+    select: {
+      id: true,
+      inPackage: true,
+      paidAt: true,
+      amountNet: true,
+      status: true,
+      scheduledAt: true,
+      completedAt: true,
+    },
   });
   if (rows.length === 0) return 0;
-  const ids = rows.map((row) => row.id);
-  await releaseProcedureOccupancy(ids);
-  await prisma.procedureOrder.updateMany({
-    where: { id: { in: ids }, status: "PENDING_PAY" },
+  const { bakuDayBounds, todayBakuYmd } = await import("@/lib/baku-day");
+  const { shouldAutoCloseProcedure } = await import("@/domain/ops/closed-unpaid");
+  const { recordClinicAudit } = await import("@/lib/satellite-audit");
+  const todayStart = bakuDayBounds(todayBakuYmd()).start;
+  const keepIds: string[] = [];
+  const freeIds: string[] = [];
+  for (const row of rows) {
+    if (
+      shouldAutoCloseProcedure(
+        { ...row, amountNet: Number(row.amountNet) },
+        todayStart,
+      )
+    ) {
+      keepIds.push(row.id);
+    } else {
+      freeIds.push(row.id);
+    }
+  }
+  let closed = 0;
+  if (keepIds.length > 0) {
+    // Past unpaid seat stays on the matrix. Do not release the booking.
+    const kept = await prisma.procedureOrder.updateMany({
+      where: { id: { in: keepIds }, status: "PENDING_PAY" },
+      data: { status: "CLOSED_UNPAID" },
+    });
+    closed += kept.count;
+    for (const id of keepIds) {
+      await recordClinicAudit({ userId: "system:cron" }, "ProcedureOrder", id, "CLOSED_UNPAID", {
+        before: { status: "PENDING_PAY" },
+        after: { status: "CLOSED_UNPAID", reason: "closed_unpaid_night", via: reason },
+      });
+    }
+  }
+  if (freeIds.length === 0) return closed;
+  await releaseProcedureOccupancy(freeIds);
+  const freed = await prisma.procedureOrder.updateMany({
+    where: { id: { in: freeIds }, status: "PENDING_PAY" },
     data: {
       status: "UNPAID_MISSED",
       resourceId: null,
@@ -1367,7 +1408,7 @@ export async function closeUnpaidExtras(
       cancelReason: reason,
     },
   });
-  return ids.length;
+  return closed + freed.count;
 }
 
 /** Reception drops one unpaid row. It does not return to the pay basket. */

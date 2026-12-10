@@ -594,7 +594,7 @@ export async function reassignFutureStaffToApprovedRoster(
           endsAt: { gt: from },
           procedureOrder: {
             // PENDING_PAY / CHECKED_IN / IN_PROGRESS stay as HARD blockers (not reseated).
-            status: { notIn: ["CANCELLED", "NO_SHOW", "PROPOSED", "UNPAID_MISSED"] },
+            status: { notIn: ["CANCELLED", "NO_SHOW", "CLOSED_UNPAID", "PROPOSED", "UNPAID_MISSED"] },
           },
         },
         select: {
@@ -625,7 +625,7 @@ export async function reassignFutureStaffToApprovedRoster(
           startsAt: { lt: monthEnd },
           endsAt: { gt: from },
           procedureOrder: {
-            status: { notIn: ["CANCELLED", "NO_SHOW", "PROPOSED", "UNPAID_MISSED"] },
+            status: { notIn: ["CANCELLED", "NO_SHOW", "CLOSED_UNPAID", "PROPOSED", "UNPAID_MISSED"] },
           },
         },
         select: {
