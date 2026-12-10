@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ · BE ✅ · UI ✅ · Demo ✅ · Sell: mvp showable — do not claim GA; Pilot open; KKM STUB  
+**Nest phase C batch 4 (2026-12-10):** housekeeping and duty-schedule controllers are native Nest. Floor-sheet PDF still uses `sendBytes`. No new Scaffold ✅. AC-HOT-HK stays ✅ and is not reopened. AC-HOT-DUTY stays 🟡. Does not change the rollup (Pilot still open). `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
 **Nest phase C batch 3 (2026-12-10):** admin access and rate controllers are native Nest. Ops-wipe still receives the staff session. No new Scaffold ✅. AC-HOT-RBAC and AC-HOT-PKG-CATALOG stay 🟡. Does not change the rollup (Pilot still open). `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
 **Nest phase C batch 2 (2026-12-10):** guest controllers are native Nest. PII stays a `globalPersonId`. No new Scaffold ✅. Does not change the rollup. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 **Nest phase C batch 1 (2026-12-10):** reservation controllers (check-in, check-out, pricing, pax) are native Nest. No new Scaffold ✅. AC-HOT-FO stays ✅. Does not change the rollup. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
