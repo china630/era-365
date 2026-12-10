@@ -77,12 +77,20 @@ describe("Nest cutover regressions", () => {
   });
 
   it("F2 passes the request header bag into payFolioCharge and opens the cashier shift", async () => {
-    const res = await invokeMethod(new FoliosChargesChargeIdPayController().post_0.bind(new FoliosChargesChargeIdPayController()), {
-      body: { paymentMethod: "CASH" },
-      params: { chargeId: "charge-1" },
-      headers: { "x-request-id": "req-1" },
-    });
-    expect(res.status).toBe(200);
+    const body = await new FoliosChargesChargeIdPayController().post_0(
+      {
+        body: { paymentMethod: "CASH" },
+        params: { chargeId: "charge-1" },
+        url: "/api/folios/charges/charge-1/pay",
+        originalUrl: "/api/folios/charges/charge-1/pay",
+        headers: { "x-request-id": "req-1" },
+        get(name: string) {
+          return name.toLowerCase() === "x-request-id" ? "req-1" : undefined;
+        },
+      } as never,
+      session as never,
+    );
+    expect(body).toEqual({ id: "pay-1" });
     expect(ensureOpenCashShift).toHaveBeenCalledWith({ cashier: "desk@example.test" });
     const audit = (payFolioCharge as jest.Mock).mock.calls[0][4] as { headers: { get(name: string): string | null } };
     expect(audit.headers.get("x-request-id")).toBe("req-1");
