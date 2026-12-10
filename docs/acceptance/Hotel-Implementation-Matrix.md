@@ -2,6 +2,8 @@
 
 **Closeout (2026-12-10 page column):** No new Scaffold ✅. The shared page inset has no PRD AC sentence and no negative path, so it stays off Scaffold ✅. Title and body share the header inset (`px-3` / `sm:px-6`). The room plan stays full width of that column. AC-HOT-FO stays ✅ and is not reopened. Actor columns in COVERAGE stay as they are. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
+**Closeout (2026-12-10 Nest phase C batch 10 tours, POS, PMS, procedures):** No new Scaffold ✅. AC-HOT-CASH stays ✅ and is not reopened. Tour pay still sends the audit header and opens the cashier shift from the session. `/api/pos/room-charge` and `/api/pms/*` stay pos-bridge (`assertPosBridgeOrPermission`). HOT-TOUR-01 and HOT-CASH-01 stay SHIPPED. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 Nest phase C batch 9 integrations, internal):** No new Scaffold ✅. AC-HOT-INT stays 🟡 and out of the BE rollup. Staff integration desks use `HotelStaffGuard`. `/api/internal/v1` stays on the service token or bridge secret. A staff cookie does not open it. HOT-06 stays HEADLESS. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 Nest phase C batch 8 distribution, agency, companies):** No new Scaffold ✅. AC-HOT-AGP stays 🟡 and out of the BE rollup. `/api/agency/*` stays agency-token auth. A staff cookie still does not open it. Commission pay and agency/company settlement stay Finance-only. HOT-AGP-01 stays API. HOT-AG-COMM-01, HOT-CH-01, HOT-CL-03, and HOT-CL-06 stay SHIPPED. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
