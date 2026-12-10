@@ -1,5 +1,7 @@
 # Clinic — Product Readiness Matrix (one screen)
 
+**Closeout (2026-12-10 page column):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Chrome only. The resource matrix stays the existing SCREEN. No new screen. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 CLI-23 agent 0.5.0):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Dictionary-from-server, **Bağlanıb** on a closed order, and the **Mindray BS-240Pro** label are SCREEN deepen on the existing connector — **do not** lift Demo/Pilot/sell. CLI-23 stays API/SCREEN not SHOW (`docs/UAT-APP-V0.5.0.md` field open). Rollup stays 🟡 (worst of UI/Demo/Pilot). `clinic.yaml` untouched. Release workflow not dispatched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 CLOSED_UNPAID):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Night close and the hatched matrix bar are SHIPPED deepen on the existing owner home and resources matrix — **do not** lift Demo/Pilot/sell. Owner hero is paid cash only; past unpaid extras are their own status row. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched (gate and sell unchanged). Playwright home/matrix not run. `era-readiness-matrix` N/A (no DELIVERY % change).

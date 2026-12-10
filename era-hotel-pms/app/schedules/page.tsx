@@ -33,7 +33,7 @@ export default function SchedulesHubPage() {
   return (
     <div className="space-y-4">
       <PageHeader title={t("hubTitle")} subtitle={t("hubSubtitle")} />
-      <ul className="grid gap-3 sm:grid-cols-2 max-w-3xl">
+      <ul className="grid gap-3 sm:grid-cols-2">
         {DEPTS.map((d) => (
           <li key={d.href}>
             <Link

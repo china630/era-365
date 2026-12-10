@@ -27,7 +27,8 @@ export const SHELL_CONTRACT = {
   fullscreenKeepsHeader: true,
   headerHeightPx: 64,
   sidebarExpandedPx: 280,
-  mainPaddingDesktop: { top: 16, right: 32, bottom: 32, left: 32 },
+  // Inline 24px matches the fixed header (`sm:px-6`). Top stays 16 so the title is y=80.
+  mainPaddingDesktop: { top: 16, right: 24, bottom: 32, left: 24 },
   mainPaddingMobileBottomPx: 96,
   sidebarLinkHeightPx: 35.5,
   sidebarLinkFontSizePx: 13,

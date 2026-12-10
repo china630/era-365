@@ -48,7 +48,7 @@ export default function AccountPasswordPage() {
   }
 
   return (
-    <div className="mx-auto max-w-lg space-y-6 p-6">
+    <div className="space-y-6">
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
       <form className={FORM_STACK_CLASS} onSubmit={(e) => void onSubmit(e)}>
         <Field

@@ -39,7 +39,7 @@ export default function PaymentVoidsPage() {
   }, []);
 
   return (
-    <div className="space-y-3 p-4">
+    <div className="space-y-3">
       <PageHeader title={t('deletePaymentTitle')} />
       {rows.length === 0 ? (
         <p className={TEXT_MUTED_CLASS}>{t('deletePaymentHint')}</p>

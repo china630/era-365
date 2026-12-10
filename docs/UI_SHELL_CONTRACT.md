@@ -21,7 +21,9 @@ The numbers below are the contract. A page that misses one is a failure unless `
 |---|---|
 | Header | height 64, x = sidebar width, right edge = viewport |
 | Sidebar | 280 expanded at 1440 and 1024. Rail 72 only after the user collapses it |
-| Main padding at ≥1024 | 16 / 32 / 32 / 32 (top / right / bottom / left) |
+| Main padding at ≥1024 | 16 / 24 / 32 / 24 (top / right / bottom / left) |
+| Header content inset | same horizontal padding as main (`px-3` / `sm:px-6`), so the title and the top-menu content share a left edge |
+| Page column | full width of the padded main; no second padding and no `max-width` centering. Room plan and the clinic resource matrix stay full width of that column; the title is still `PageHeader` |
 | Main padding at 390 | bottom 96 |
 | Body | 13px, font-family starts with `"Segoe UI"`, background `#EBEDF0`, text `#34495E` |
 | Sidebar link | height 35.5, 13px, weight 600 active / 500 inactive, active colour `#2980B9` |

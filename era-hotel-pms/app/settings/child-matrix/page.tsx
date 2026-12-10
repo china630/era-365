@@ -212,7 +212,7 @@ export default function ChildMatrixPage() {
   }
 
   return (
-    <div className="p-4">
+    <div>
       <PageHeader
         title={t('title')}
         subtitle={t('subtitle')}
