@@ -1,4 +1,8 @@
 export async function registerNode() {
+  const { bootManagedSecrets } = await import(
+    /* webpackIgnore: true */ "@era/satellite-kit/secrets/store"
+  );
+  await bootManagedSecrets();
   const { prisma } = await import("@/lib/prisma");
   const { onSatelliteBoot } = await import(
     /* webpackIgnore: true */ "@era/satellite-kit/tenancy/boot"
@@ -14,6 +18,7 @@ export async function registerNode() {
     }
   } catch (err) {
     console.error("[clinic] onSatelliteBoot failed", err);
+    if (err instanceof Error && err.message.includes("[managed-secrets]")) throw err;
   }
   const { startClinicStayReconcile } = await import("@/lib/stay-reconcile-schedule");
   startClinicStayReconcile();
@@ -30,5 +35,3 @@ export async function registerNode() {
   );
   startGroupHoldAutoReleaseSchedule();
 }
-
-void registerNode();

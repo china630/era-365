@@ -59,7 +59,13 @@ Deploy the images and the merged compose (`docker-compose.yml` + `docker-compose
 - Open `/settings/secrets` as a platform admin. Each of the 21 names shows Database. The screen does not show values. A missing row in production fails the call and names the key.
 - Health of all 15 services: orchestrator, data-hub, finance-core, hotel-pms, fnb-pos, clinic, retail-pos, logistics, construction, crm, auto-service, wholesale, bank-core, bank, bank-dbo. A service log must not contain `[managed-secrets] table era_managed_secrets is missing`.
 - `docker compose -f docker-compose.yml -f docker-compose.prod.yml config` does not list the 21 names under a service `environment`. It does list `ERA_SECRETS_MASTER_KEY` on each of the 15.
-- `node scripts/check-managed-secret-reads.mjs` passes.
+- `node scripts/check-managed-secret-reads.mjs` passes. It also checks that each of the 15 services calls `bootManagedSecrets` before `onSatelliteBoot`.
+
+### Boot
+
+`onSatelliteBoot` loads the store with `createRequire` from the kit file. A generated function cannot see the module `require`, so that path used to throw, the empty catch swallowed it, and the snapshot stayed empty. Production then failed on `CONTROL_PLANE_SERVICE_TOKEN is required in production`. Orchestrator, data-hub, and finance-core also call `bootManagedSecrets` directly, which is why those processes stayed up. Finance still logged the swallowed boot error from `bootFinanceRuntimeConfig` → `onSatelliteBoot`.
+
+Each service now awaits `bootManagedSecrets` before it reads a catalog key. The 10 second refresh starts on the first attempt. Production retries for 75 seconds. The log line has the pg error code, the database name, and the attempt. It does not print a secret value or a connection string. If the snapshot is still empty at the deadline, the process exits. Production still does not fall back to env. This fix does not add a compose variable or a droplet env key.
 
 Dev, test, and CI still use env when the table or the master key is absent. That path is not a production fallback.
 

@@ -19,6 +19,7 @@ import {
   dropManagedEnvInProduction,
   getSecret,
   invalidateManagedSecretsSnapshot,
+  isProductionNodeEnv,
   managedSecretsSnapshotAgeMs,
   replaceManagedSecretsSnapshot,
   resetManagedSecretsForTests,
@@ -54,9 +55,16 @@ let storeOverride: SecretStore | null = null;
 let refreshInFlight: Promise<void> | null = null;
 let refreshTimer: ReturnType<typeof setInterval> | null = null;
 let missingTableWarned = false;
+let bootInFlight: Promise<void> | null = null;
+let bootReady = false;
+
+/** Production boot waits this long for Postgres before fail-closed. */
+export const MANAGED_SECRETS_BOOT_DEADLINE_MS = 75_000;
 
 export function setSecretStoreForTests(store: SecretStore | null): void {
   storeOverride = store;
+  bootReady = false;
+  bootInFlight = null;
   resetManagedSecretsForTests();
 }
 
@@ -70,6 +78,43 @@ export function secretsDatabaseUrl(env: NodeJS.ProcessEnv = process.env): string
   const slash = base.lastIndexOf("/");
   if (slash <= "postgresql://".length) return raw;
   return `${base.slice(0, slash + 1)}${dbName}${query}`;
+}
+
+/** Database name only. Never the user, password, host, or full URL. */
+export function secretsDatabaseName(env: NodeJS.ProcessEnv = process.env): string {
+  const url = secretsDatabaseUrl(env);
+  if (!url) return "unset";
+  try {
+    const name = new URL(url).pathname.replace(/^\//, "").trim();
+    return name || "unset";
+  } catch {
+    return "unparsed";
+  }
+}
+
+export function formatManagedSecretsBootFailure(
+  err: unknown,
+  env: NodeJS.ProcessEnv = process.env,
+): string {
+  const code =
+    typeof err === "object" && err !== null && "code" in err && (err as { code?: unknown }).code != null
+      ? String((err as { code: unknown }).code)
+      : "none";
+  const raw = err instanceof Error ? err.message : "unknown error";
+  return `code=${code} db=${secretsDatabaseName(env)} ${redactBootDetail(raw)}`;
+}
+
+function redactBootDetail(raw: string): string {
+  const redacted = raw
+    .replace(/postgres(?:ql)?:\/\/\S+/gi, "postgresql://redacted")
+    .replace(/\b[0-9a-f]{32,}\b/gi, "[redacted]")
+    .replace(/\b[A-Za-z0-9_-]{40,}\b/g, "[redacted]");
+  if (redacted.length > 180 || /[\r\n]/.test(redacted)) return "details withheld";
+  return redacted;
+}
+
+function snapshotHasDbValue(): boolean {
+  return MANAGED_SECRET_NAMES.some((name) => secretSource(name) === "db");
 }
 
 type PgPool = {
@@ -161,8 +206,9 @@ async function refreshOnce(): Promise<void> {
   let key: Buffer;
   try {
     key = loadMasterKey();
-  } catch {
+  } catch (err) {
     dropManagedEnvInProduction();
+    if (isProductionNodeEnv()) throw err;
     return;
   }
   let rows: SecretRow[];
@@ -177,6 +223,7 @@ async function refreshOnce(): Promise<void> {
           "[managed-secrets] table era_managed_secrets is missing; production fails closed, other environments use env",
         );
       }
+      if (isProductionNodeEnv()) throw err;
       return;
     }
     throw err;
@@ -223,16 +270,86 @@ export async function ensureManagedSecretsFresh(maxAgeMs = 2_000): Promise<void>
 export function startManagedSecretsRefresh(intervalMs = 10_000): void {
   if (refreshTimer) return;
   refreshTimer = setInterval(() => {
-    void refreshManagedSecrets().catch(() => {
-      console.warn("[managed-secrets] refresh failed");
+    void refreshManagedSecrets().catch((err) => {
+      console.warn(`[managed-secrets] refresh failed: ${formatManagedSecretsBootFailure(err)}`);
     });
   }, intervalMs);
   refreshTimer.unref?.();
 }
 
+export function managedSecretsRefreshTimerActive(): boolean {
+  return refreshTimer !== null;
+}
+
+export type BootManagedSecretsOptions = {
+  deadlineMs?: number;
+  intervalMs?: number;
+  now?: () => number;
+  sleep?: (ms: number) => Promise<void>;
+};
+
+function defaultBootSleep(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    timer.unref?.();
+  });
+}
+
+/**
+ * Load the encrypted snapshot before any production catalog read.
+ * The interval starts immediately, including when the first attempt fails.
+ * Production retries until the deadline, then throws. No env fallback.
+ */
+export function bootManagedSecrets(opts?: BootManagedSecretsOptions): Promise<void> {
+  if (!opts && bootReady) {
+    startManagedSecretsRefresh();
+    return Promise.resolve();
+  }
+  if (!opts && bootInFlight) return bootInFlight;
+  const tracked = runBoot(opts).then(() => {
+    bootReady = true;
+  });
+  const finished = tracked.finally(() => {
+    if (bootInFlight === finished) bootInFlight = null;
+  });
+  if (!opts) bootInFlight = finished;
+  return finished;
+}
+
+async function runBoot(opts?: BootManagedSecretsOptions): Promise<void> {
+  const intervalMs = opts?.intervalMs ?? 10_000;
+  startManagedSecretsRefresh(intervalMs);
+  const now = opts?.now ?? Date.now;
+  const sleep = opts?.sleep ?? defaultBootSleep;
+  const deadlineMs = opts?.deadlineMs ?? MANAGED_SECRETS_BOOT_DEADLINE_MS;
+  const started = now();
+  const production = isProductionNodeEnv();
+  let attempt = 0;
+  let last = "unknown";
+  while (true) {
+    attempt += 1;
+    try {
+      await refreshManagedSecrets();
+      if (!production || snapshotHasDbValue()) return;
+      last = `code=none db=${secretsDatabaseName()} snapshot empty`;
+    } catch (err) {
+      last = formatManagedSecretsBootFailure(err);
+    }
+    console.warn(`[managed-secrets] boot refresh attempt ${attempt} failed: ${last}`);
+    if (!production) return;
+    const delay = Math.min(8_000, 500 * 2 ** Math.min(attempt - 1, 4));
+    if (now() + delay > started + deadlineMs) {
+      throw new Error(`[managed-secrets] boot refresh failed after ${attempt} attempts: ${last}`);
+    }
+    await sleep(delay);
+  }
+}
+
 export async function stopManagedSecretsRefreshForTests(): Promise<void> {
   if (refreshTimer) clearInterval(refreshTimer);
   refreshTimer = null;
+  bootReady = false;
+  bootInFlight = null;
   if (pool) {
     await pool.end().catch(() => undefined);
   }

@@ -3,18 +3,13 @@ import { Logger, ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { AppModule } from "./app.module";
-import { ensureManagedSecretsFresh, startManagedSecretsRefresh } from "@era/satellite-kit/secrets/store";
+import { bootManagedSecrets } from "@era/satellite-kit/secrets/store";
 import { HttpApiExceptionFilter } from "./common/http-api-exception.filter";
 import { HEALTH_CHECK_PAYLOAD } from "./common/health-payload";
 
 async function bootstrap() {
   const logger = new Logger("DataHubBootstrap");
-  try {
-    await ensureManagedSecretsFresh();
-    startManagedSecretsRefresh();
-  } catch {
-    logger.warn("[managed-secrets] boot refresh failed");
-  }
+  await bootManagedSecrets();
   const app = await NestFactory.create(AppModule);
   app.enableShutdownHooks();
 
@@ -51,4 +46,11 @@ async function bootstrap() {
   logger.log(`ERA Data Hub http://0.0.0.0:${port}/registry/v1  health /healthz  docs /registry/v1/docs`);
 }
 
-bootstrap();
+bootstrap().catch((err: unknown) => {
+  const message = err instanceof Error ? err.message : "";
+  if (message.includes("[managed-secrets]")) {
+    console.error(message);
+    process.exit(1);
+  }
+  throw err;
+});
