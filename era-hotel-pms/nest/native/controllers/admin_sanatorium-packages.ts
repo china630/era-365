@@ -1,6 +1,10 @@
 /** Admin CRUD + sync for HotelSellablePackage (gate hotel_medical_sanatorium). */
-import { Controller, Get, Patch, Post, HttpCode, Req, Res } from '@nestjs/common';
-import type { Request, Response } from 'express';
+import { Controller, Get, HttpCode, Patch, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { assertPermission } from '@/lib/auth/require';
@@ -13,13 +17,6 @@ import {
 } from '@/lib/services/hotel-sellable-package.service';
 import { requireSanatoriumModule } from '@/lib/sanatorium-module';
 import { requestOrganizationId } from '@/lib/request-organization';
-import {
-  enterHotelStaff,
-  hotelNestSession,
-  runWithHotelTenant,
-  sendJson,
-  sendRouteError,
-} from '../../bridge';
 
 const patchSchema = z.object({
   name: z.string().min(1).max(200).optional(),
@@ -33,58 +30,41 @@ const patchSchema = z.object({
 });
 
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class AdminSanatoriumPackagesController {
   @Get('api/admin/sanatorium-packages')
   @HttpCode(200)
-  async list(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      await runWithHotelTenant(session, async () => {
+  list(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
         assertPermission(session, PERMISSIONS.PRICING_ADMIN);
         await requireSanatoriumModule(requestOrganizationId());
         const items = await listSellablePackages();
         const activeMedical = await countActiveMedicalPackages();
-        return sendJson(httpRes, serialize({ items, activeMedical }));
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+        return serialize({ items, activeMedical });
+    });
   }
 
   @Post('api/admin/sanatorium-packages/sync')
   @HttpCode(200)
-  async sync(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      await runWithHotelTenant(session, async () => {
+  sync(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
         assertPermission(session, PERMISSIONS.PRICING_ADMIN);
         await requireSanatoriumModule(requestOrganizationId());
         const result = await syncSellablePackagesFromClinic();
-        return sendJson(httpRes, serialize(result));
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+        return serialize(result);
+    });
   }
 
   @Patch('api/admin/sanatorium-packages/:id')
   @HttpCode(200)
-  async patch(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      await runWithHotelTenant(session, async () => {
+  patch(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
         assertPermission(session, PERMISSIONS.PRICING_ADMIN);
         await requireSanatoriumModule(requestOrganizationId());
         const id = String(httpReq.params.id ?? '');
         const body = patchSchema.parse(httpReq.body);
         const row = await updateSellablePackage(id, body);
-        return sendJson(httpRes, serialize(row));
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+        return serialize(row);
+    });
   }
 }

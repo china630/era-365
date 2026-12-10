@@ -1,6 +1,10 @@
-/** Lifted from era-hotel-pms/nest/generated/admin_roles__code.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, Delete, HttpCode, HttpException, Patch, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
+import { nestHeader } from "../../bridge";
 import { z } from "zod";
 import { publishSatelliteRole } from "@era/satellite-kit";
 import { assertPermission } from "@/lib/auth/require";
@@ -8,7 +12,6 @@ import { PERMISSIONS } from "@/lib/auth/permissions";
 import { canDeleteHotelRole, canMutateCustomRoleMeta } from "@/lib/auth/hotel-role-admin";
 import { findHotelRoleByCodeWithUserCount, updateHotelRoleName, deleteHotelRole } from "@/lib/services/hotel-role.service";
 import { recordHotelAudit } from "@/lib/satellite-audit";
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 type RouteParams = { params: Promise<{ code: string }> };
 
@@ -18,14 +21,12 @@ const patchSchema = z.object({
 
 
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class AdminRolesCodeController {
   @Patch("api/admin/roles/:code")
   @HttpCode(200)
-  async patch_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  patch_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
 
   
     assertPermission(session, PERMISSIONS.ACCESS_MANAGE);
@@ -35,10 +36,10 @@ export class AdminRolesCodeController {
     const body = patchSchema.parse(httpReq.body);
 
     const role = await findHotelRoleByCodeWithUserCount(organizationId, code);
-    if (!role) return sendJson(httpRes, { error: "Role not found" }, 404);
+    if (!role) throw new HttpException({ error: "Role not found" }, 404);
 
     if (!canMutateCustomRoleMeta(role)) {
-      return sendJson(httpRes, { error: "Cannot rename a system role" }, 400);
+      throw new HttpException({ error: "Cannot rename a system role" }, 400);
     }
 
     const before = { name: role.name };
@@ -60,26 +61,20 @@ export class AdminRolesCodeController {
       active: true,
     });
 
-    return sendJson(httpRes, {
+    return {
       code: updated.code,
       name: updated.name,
       isSystem: updated.isSystem,
       cloneFromCode: updated.cloneFromCode,
-    });
+    };
   
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 
   @Delete("api/admin/roles/:code")
   @HttpCode(200)
-  async delete_1(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  delete_1(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
 
   
     assertPermission(session, PERMISSIONS.ACCESS_MANAGE);
@@ -87,7 +82,7 @@ export class AdminRolesCodeController {
     const { code } = httpReq.params;
     const organizationId = session.organizationId;
     const role = await findHotelRoleByCodeWithUserCount(organizationId, code);
-    if (!role) return sendJson(httpRes, { error: "Role not found" }, 404);
+    if (!role) throw new HttpException({ error: "Role not found" }, 404);
     const deletable = canDeleteHotelRole({
       isSystem: role.isSystem,
       code: role.code,
@@ -95,10 +90,9 @@ export class AdminRolesCodeController {
     });
     if (!deletable.ok) {
       if (deletable.reason === "system") {
-        return sendJson(httpRes, { error: "Cannot delete a system role" }, 400);
+        throw new HttpException({ error: "Cannot delete a system role" }, 400);
       }
-      return sendJson(httpRes, 
-        { error: "Role still has users", userCount: role._count.users }, 409);
+      throw new HttpException({ error: "Role still has users", userCount: role._count.users }, 409);
     }
 
     await deleteHotelRole(role.id);
@@ -118,11 +112,8 @@ export class AdminRolesCodeController {
       active: false,
     });
 
-    return sendJson(httpRes, { deleted: true, code: role.code });
+    return { deleted: true, code: role.code };
   
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 }

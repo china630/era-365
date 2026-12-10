@@ -132,6 +132,10 @@ export function satelliteRuntimeConfig(): { deploymentTopology: string } {
   return { deploymentTopology: "DEDICATED" };
 }
 
+export async function trySendPlatformNotification(): Promise<void> {
+  return undefined;
+}
+
 export async function runCronForEachTenant(): Promise<{ ok: false; status: 401; reason: string }> {
   return { ok: false, status: 401, reason: "unauthorized" };
 }
