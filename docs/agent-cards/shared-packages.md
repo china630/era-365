@@ -15,7 +15,7 @@ allow_with_note:
 ## Never touch
 Other satellites, `packages/*` unless this card owns them or the task says so, `.github/`, `docker*`, `.cursor/hooks*`, deploy scripts, any `.env*`.
 ## Entry points
-Public exports in each package `src/index.ts` (or the package entry the build emits).
+Public exports in each package `src/index.ts` (or the package entry the build emits). Server-only PII keyring: `@era/satellite-kit/security/pii-keyring` (not the UI barrel).
 ## Contracts
 Apps import these packages. They must not import `era-*` apps.
 ## Commands

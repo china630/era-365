@@ -1,29 +1,41 @@
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from "node:crypto";
+import { createHash } from "node:crypto";
+import {
+  blindIndexCandidatesWithRing,
+  blindIndexWithRing,
+  decryptWithRing,
+  encryptWithRing,
+  loadKeyRing,
+  type KeyRing,
+} from "@era/satellite-kit/security/pii-keyring";
+import { finBlindLabel, voenBlindLabel } from "@era/satellite-kit/security/pii-labels";
 import { getSecret } from "@era/satellite-kit/secrets";
 
-const ALG = "aes-256-gcm";
-const VERSION = "v1";
-
-function resolveKey(primaryName: string, fallbackSecretName = "JWT_SECRET"): Buffer {
-  const raw = getSecret(primaryName);
-  if (raw) {
-    const asB64 = Buffer.from(raw, "base64");
-    if (asB64.length >= 32) return createHash("sha256").update(asB64).digest();
-    return createHash("sha256").update(raw).digest();
-  }
-  // Production: never fall back to JWT_SECRET or a hardcoded string (CRM integrations use
-  // packages/integrations-kit crypto with CRM_INTEGRATIONS_KEK — also fail-closed).
-  if (process.env.NODE_ENV === "production") {
-    throw new Error(
-      `${primaryName} is required in production; refusing JWT_SECRET / hardcoded fallback`,
-    );
-  }
+function fallbackKey(primaryName: string, fallbackSecretName: string): Buffer {
   const fallback = process.env[fallbackSecretName] ?? "erafinance-dev-fallback";
   // eslint-disable-next-line no-console
   console.warn(
     `[pii-crypto] ${primaryName} missing; using non-prod fallback via ${fallbackSecretName}`,
   );
   return createHash("sha256").update(`${primaryName}:${fallback}`).digest();
+}
+
+function ringFor(primaryName: "PII_ENCRYPTION_KEY" | "PII_BLIND_INDEX_KEY"): KeyRing {
+  const raw = getSecret(primaryName).trim();
+  const idName = primaryName === "PII_ENCRYPTION_KEY" ? "PII_ENCRYPTION_KEY_ID" : "PII_BLIND_INDEX_KEY_ID";
+  const prevName =
+    primaryName === "PII_ENCRYPTION_KEY" ? "PII_ENCRYPTION_KEY_PREVIOUS" : "PII_BLIND_INDEX_KEY_PREVIOUS";
+  if (raw) {
+    return loadKeyRing({
+      currentMaterial: raw,
+      currentId: process.env[idName],
+      previousList: process.env[prevName],
+    });
+  }
+  return loadKeyRing({
+    fallbackKey: fallbackKey(primaryName, "JWT_SECRET"),
+    currentId: process.env[idName],
+    previousList: process.env[prevName],
+  });
 }
 
 export function normalizeVoen(value: string): string {
@@ -66,46 +78,22 @@ export function placeholderCounterpartyName(name: string): string {
   return `__enc__name__${shortHash(normalizeName(name))}`;
 }
 
-
-
 export function blindIndex(kind: "voen" | "fin", value: string): string {
-  const normalized =
-    kind === "voen" ? normalizeVoen(value) : normalizeFin(value);
-  const key = resolveKey("PII_BLIND_INDEX_KEY");
-  return createHmac("sha256", key).update(`${kind}:${normalized}`).digest("hex");
+  const label = kind === "voen" ? voenBlindLabel(value) : finBlindLabel(value);
+  return blindIndexWithRing(label, ringFor("PII_BLIND_INDEX_KEY"));
+}
+
+export function blindIndexCandidates(kind: "voen" | "fin", value: string): string[] {
+  const label = kind === "voen" ? voenBlindLabel(value) : finBlindLabel(value);
+  return blindIndexCandidatesWithRing(label, ringFor("PII_BLIND_INDEX_KEY"));
 }
 
 export function encryptText(value: string): string {
-  const key = resolveKey("PII_ENCRYPTION_KEY");
-  const iv = randomBytes(12);
-  const cipher = createCipheriv(ALG, key, iv);
-  const ciphertext = Buffer.concat([cipher.update(value, "utf8"), cipher.final()]);
-  const tag = cipher.getAuthTag();
-  return [
-    VERSION,
-    iv.toString("base64url"),
-    ciphertext.toString("base64url"),
-    tag.toString("base64url"),
-  ].join(".");
+  return encryptWithRing(value, ringFor("PII_ENCRYPTION_KEY"));
 }
 
 export function decryptText(cipherPayload: string): string | null {
-  try {
-    const [version, ivB64, bodyB64, tagB64] = cipherPayload.split(".");
-    if (version !== VERSION || !ivB64 || !bodyB64 || !tagB64) {
-      return null;
-    }
-    const key = resolveKey("PII_ENCRYPTION_KEY");
-    const iv = Buffer.from(ivB64, "base64url");
-    const body = Buffer.from(bodyB64, "base64url");
-    const tag = Buffer.from(tagB64, "base64url");
-    const decipher = createDecipheriv(ALG, key, iv);
-    decipher.setAuthTag(tag);
-    const plaintext = Buffer.concat([decipher.update(body), decipher.final()]);
-    return plaintext.toString("utf8");
-  } catch {
-    return null;
-  }
+  return decryptWithRing(cipherPayload, ringFor("PII_ENCRYPTION_KEY"));
 }
 
 export function decodeOrganizationTaxId(

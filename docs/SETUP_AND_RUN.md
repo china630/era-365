@@ -530,7 +530,7 @@ cp .env.example .env
 DATABASE_URL=postgresql://era:CHANGE_ME_generate_password_16@localhost:5432/era_fnb_pos
 PMS_BRIDGE_URL=http://127.0.0.1:3000
 POS_BRIDGE_SECRET=CHANGE_ME_generate_with_openssl_rand_hex_32
-FB_POS_WEBHOOK_SECRET=CHANGE_ME_generate_with_openssl_rand_hex_32
+FNB_POS_WEBHOOK_SECRET=CHANGE_ME_generate_with_openssl_rand_hex_32
 ```
 
 `POS_BRIDGE_SECRET` **должен совпадать** с hotel PMS.

@@ -445,6 +445,9 @@ model BankCustomer {
   bankOrgId          String         @map("bank_org_id")
   globalPersonId     String?        @map("global_person_id")
   voen               String?
+  /// Cipher copy of voen. Plaintext voen stays until a later cutover.
+  voenCipher         String?        @map("voen_cipher")
+  voenBlindIndex     String?        @map("voen_blind_index")
   customerType       CustomerType   @map("customer_type")
   riskRating         RiskRating     @default(LOW) @map("risk_rating")
   pepFlag            Boolean        @default(false) @map("pep_flag")
@@ -464,6 +467,7 @@ model BankCustomer {
   @@index([globalPersonId])
   @@index([voen])
   @@index([organizationId])
+  @@index([organizationId, voenBlindIndex])
   @@map("bank_customers")
 }
 

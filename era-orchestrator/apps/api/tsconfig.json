@@ -24,6 +24,12 @@
       "@era/satellite-kit/phone": [
         "../../../packages/satellite-kit/dist/phone/normalize-person-phone"
       ],
+      "@era/satellite-kit/security/*": [
+        "../../../packages/satellite-kit/dist/security/*"
+      ],
+      "@era/satellite-kit/auth/guest-identity-token": [
+        "../../../packages/satellite-kit/dist/auth/guest-identity-token"
+      ],
       "@era/satellite-kit/person/name": [
         "../../../packages/satellite-kit/dist/person/person-name-match"
       ],

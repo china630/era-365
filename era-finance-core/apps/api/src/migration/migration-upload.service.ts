@@ -12,7 +12,7 @@ import {
 import { PrismaService } from "../prisma/prisma.service";
 import { CounterpartiesService } from "../counterparties/counterparties.service";
 import { ProductsService } from "../products/products.service";
-import { blindIndex, normalizeVoen } from "../security/pii-crypto.util";
+import { blindIndexCandidates, normalizeVoen } from "../security/pii-crypto.util";
 import {
   draftSlugToEnum,
   isDraftKindSlug,
@@ -164,9 +164,12 @@ export class MigrationUploadService {
         errorRows.push({ row: r, error: "voen must be 10 digits", values });
         continue;
       }
-      const taxIdBlindIndex = blindIndex("voen", normalized);
       const existing = await this.prisma.counterparty.findFirst({
-        where: { organizationId, taxIdBlindIndex, deletedAt: null },
+        where: {
+          organizationId,
+          taxIdBlindIndex: { in: blindIndexCandidates("voen", normalized) },
+          deletedAt: null,
+        },
         select: { id: true },
       });
       if (existing) {

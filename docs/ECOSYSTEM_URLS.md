@@ -228,7 +228,7 @@ Inside a container that has `nest/main.ts`, the public port stays **3201–3211*
 | Storage add-on gate | `PLATFORM_STORAGE_ENABLED` | `true` — enables upload API routes |
 | S3 driver | `STORAGE_DRIVER`, `S3_*`, `AWS_*` | See [PLATFORM_ADDONS.md](./PLATFORM_ADDONS.md) § platform_storage |
 | Data Hub (internal) | `ERA_DATA_HUB_URL` | `http://data-hub:4200` |
-| Data Hub service token | `DATA_HUB_SERVICE_TOKEN` | Required for finance, bank, and orchestrator hub calls. Empty token skips the call |
+| Data Hub service token | `DATA_HUB_SERVICE_TOKEN` | Required for finance, bank-core, and orchestrator hub calls. Compose passes the same name to those services. Empty token skips the call |
 | Reference fetch / FX codes | super-admin `/super-admin/reference` | Per-catalog external fetch and dashboard currency codes. Not env |
 | Industry reference data | `ORCHESTRATOR_URL`, `SATELLITE_EVENT_SERVICE_TOKEN`, `ERA_SATELLITE_ORGANIZATION_ID` | Industry sync reads via orchestrator `GET /platform/v1/catalog/*` ([ADR](./adr/orchestrator-platform-integration-gateway.md)). Orchestrator backend: `ERA_DATA_HUB_URL`, `DATA_HUB_SERVICE_TOKEN`. HS tariff preview remains Finance-only. Prefer Sync bind + `satelliteOrganizationId()` over baking org UUID into compose. |
 | Industry desired-state (Sync + pull) | orch → `POST …/organization/bind` + `POST …/runtime-config`; satellite → `GET /v1/internal/satellites/desired-state` | SSO / PSA / event URL+token / `activeModules` / optional `deploymentTopology` + `edition` / **`orgProfile`** (CP-ORG-PROFILE-01 branding snapshot); env = bootstrap. Boot pull default on when `ERA_IN_DOCKER=1` (`ERA_DESIRED_STATE_PULL`, `ERA_DESIRED_STATE_POLL_MS`). **Module toggle/bundle/connect** also best-effort `syncForOrg` ([ADR](./adr/billing-module-change-satellite-sync.md)). One-time profile seed: `era-orchestrator` `npm run platform:backfill-org-profile` (`DATABASE_URL` + `FINANCE_DATABASE_URL`; `FINANCE_PUBLIC_URL` to absolutize `/files/` logos; optional hotel/clinic + `--with-satellites`; `--apply` to write). See [INTEGRATION_SSO_EVENTS.md](./INTEGRATION_SSO_EVENTS.md) · [cp-organization-profile-and-branding.md](./adr/cp-organization-profile-and-branding.md). |
@@ -257,9 +257,11 @@ Inside a container that has `nest/main.ts`, the public port stays **3201–3211*
 | Finance verify mode | `ERA_JWT_VERIFY_MODE` | `dual` (default) then `rs256` after cutover |
 | Finance JWKS | `ERA_JWT_JWKS_URL` | `http://orchestrator:4000/.well-known/jwks.json` |
 | Issuer / audience | `ERA_JWT_ISSUER`, `ERA_JWT_AUDIENCE_FINANCE` | Defaults `era-orchestrator` / `era-finance-core` |
-| PII at-rest | `PII_ENCRYPTION_KEY`, `PII_BLIND_INDEX_KEY` | Production reads the current value only from `era_managed_secrets`. Key ids and previous keys stay on the keyring, not in that table. Not in prod `.env` or compose. |
-| Audit chain | `AUDIT_HASH_SECRET` | Production reads it only from the same store. Manual UI rotation is refused. |
-| Managed secret store | `ERA_SECRETS_MASTER_KEY` or `ERA_SECRETS_MASTER_KEY_FILE` | The only new prod env key. AES-256-GCM for the nine names. Production does not fall back to env for those names. |
+| PII at-rest | `PII_ENCRYPTION_KEY`, `PII_BLIND_INDEX_KEY` | Production reads the current value only from `era_managed_secrets`. `PII_ENCRYPTION_KEY_ID`, `PII_ENCRYPTION_KEY_PREVIOUS`, `PII_BLIND_INDEX_KEY_ID`, and `PII_BLIND_INDEX_KEY_PREVIOUS` stay process env. They are not rows. Rotation: [pii-and-audit-key-rotation.md](./runbooks/pii-and-audit-key-rotation.md) |
+| Audit chain | `AUDIT_HASH_SECRET` | Production reads the current secret only from the same store. `AUDIT_HASH_SECRET_ID` and `AUDIT_HASH_SECRET_PREVIOUS` stay process env. Manual UI rotation is refused. New epochs do not reseal history |
+| Guest QR | `ERA_GUEST_QR_SECRET` | Production reads it only from the store. `ERA_GUEST_IDENTITY_SECRET` is a non-production alias. `ERA_GUEST_IDENTITY_ACCEPT_SSO` is a verify window, default off |
+| F&B PMS webhook | `FNB_POS_WEBHOOK_SECRET` | Production reads it only from the store. `FB_POS_WEBHOOK_SECRET` is a deprecated non-production fallback |
+| Managed secret store | `ERA_SECRETS_MASTER_KEY` or `ERA_SECRETS_MASTER_KEY_FILE` | Envelope key. Stays in env. Production does not fall back to env for catalog names |
 | Billing webhook HMAC | `PAYMENT_WEBHOOK_SECRET` | Passed to `orchestrator` and `finance-core` only. Production refuses to verify Pasha (and the same provider) webhooks when it is unset; non-production may fall back to `ERA_JWT_SECRET` inside the process. |
 
 See [ADR control-plane-jwt-keys](./adr/control-plane-jwt-keys.md).

@@ -5,29 +5,17 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
 import {
   AccessRequestStatus,
   InviteStatus,
   UserRole,
 } from "@era365/database";
 import { ControlPlanePrismaService } from "../prisma/control-plane-prisma.service";
-import { blindIndexForVoen } from "../common/utils/voen-blind-index";
-import { getSecret } from "@era/satellite-kit/secrets";
+import { blindIndexCandidatesForVoen } from "../common/utils/voen-blind-index";
 
 @Injectable()
 export class OrganizationService {
-  constructor(
-    private readonly prisma: ControlPlanePrismaService,
-    private readonly config: ConfigService,
-  ) {}
-
-  private blindIndex(taxId: string): string {
-    return blindIndexForVoen(
-      taxId,
-      getSecret("PII_BLIND_INDEX_KEY", process.env, this.config) || undefined,
-    );
-  }
+  constructor(private readonly prisma: ControlPlanePrismaService) {}
 
   /**
    * Resolve donor UserRole + OrganizationRole id for membership/invite binding.
@@ -81,7 +69,11 @@ export class OrganizationService {
       throw new BadRequestException("taxId required");
     }
     const org = await this.prisma.organization.findFirst({
-      where: { taxIdBlindIndex: this.blindIndex(normalized) },
+      where: {
+        taxIdBlindIndex: {
+          in: blindIndexCandidatesForVoen(normalized),
+        },
+      },
     });
     if (!org) {
       throw new NotFoundException("Organization not found for this VÖEN");

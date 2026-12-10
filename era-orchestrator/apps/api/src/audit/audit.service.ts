@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import type { Prisma } from "@era365/database";
 import { PrismaService } from "../prisma/prisma.service";
 import { DataMaskingService } from "../privacy/data-masking.service";
+import { createChainedAuditLog } from "./audit-chain";
 
 @Injectable()
 export class AuditService {
@@ -23,15 +24,13 @@ export class AuditService {
       select: { id: true },
     });
     if (exists) return;
-    await tx.auditLog.create({
-      data: {
-        organizationId: null,
-        userId: null,
-        entityType: "platform.billing.payment_applied",
-        entityId: orderId,
-        action: "webhook",
-        newValues: this.dataMasking.maskDeep(payload) as object,
-      },
+    await createChainedAuditLog(tx, {
+      organizationId: null,
+      userId: null,
+      entityType: "platform.billing.payment_applied",
+      entityId: orderId,
+      action: "webhook",
+      newValues: this.dataMasking.maskDeep(payload) as object,
     });
   }
 }

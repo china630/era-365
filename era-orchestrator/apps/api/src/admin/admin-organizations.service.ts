@@ -6,8 +6,7 @@ import {
   Prisma,
 } from "@era365/database";
 import { PrismaService } from "../prisma/prisma.service";
-import { blindIndexForVoen } from "../common/utils/voen-blind-index";
-import { getSecret } from "@era/satellite-kit/secrets";
+import { blindIndexCandidatesForVoen } from "../common/utils/voen-blind-index";
 
 @Injectable()
 export class AdminOrganizationsService {
@@ -38,10 +37,9 @@ export class AdminOrganizationsService {
       }
       if (/^\d{10}$/.test(q)) {
         or.push({
-          taxIdBlindIndex: blindIndexForVoen(
-            q,
-            getSecret("PII_BLIND_INDEX_KEY") || undefined,
-          ),
+          taxIdBlindIndex: {
+            in: blindIndexCandidatesForVoen(q),
+          },
         });
       }
       where.OR = or;

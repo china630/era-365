@@ -54,7 +54,7 @@ function service(overrides: {
       createMany: jest.fn(),
     },
     docRouteDecision: { create: jest.fn() },
-    auditLog: { create: jest.fn() },
+    auditLog: { create: jest.fn(), findFirst: jest.fn().mockResolvedValue(null) },
     $transaction: jest.fn(async (fn: (tx: unknown) => Promise<unknown>) => fn(prisma)),
   };
   const approval = {

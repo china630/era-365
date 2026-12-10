@@ -1,23 +1,37 @@
-import { createHash, createHmac } from "node:crypto";
+import { createHash } from "node:crypto";
+import {
+  blindIndexCandidatesWithRing,
+  blindIndexWithRing,
+  loadKeyRing,
+  type KeyRing,
+} from "@era/satellite-kit/security/pii-keyring";
+import { normalizeVoen, voenBlindLabel } from "@era/satellite-kit/security/pii-labels";
+import { getSecret } from "@era/satellite-kit/secrets";
 
-export function normalizeVoen(value: string): string {
-  return value.replace(/\D/g, "");
+export { normalizeVoen };
+
+function ring(): KeyRing {
+  const raw = getSecret("PII_BLIND_INDEX_KEY").trim();
+  if (raw) {
+    return loadKeyRing({
+      currentMaterial: raw,
+      currentId: process.env.PII_BLIND_INDEX_KEY_ID,
+      previousList: process.env.PII_BLIND_INDEX_KEY_PREVIOUS,
+    });
+  }
+  return loadKeyRing({
+    fallbackKey: createHash("sha256")
+      .update("PII_BLIND_INDEX_KEY:erafinance-dev-fallback")
+      .digest(),
+    currentId: process.env.PII_BLIND_INDEX_KEY_ID,
+    previousList: process.env.PII_BLIND_INDEX_KEY_PREVIOUS,
+  });
 }
 
-export function blindIndexForVoen(value: string, keyEnv?: string): string {
-  const normalized = normalizeVoen(value);
-  const raw = keyEnv?.trim();
-  let key: Buffer;
-  if (raw) {
-    const asB64 = Buffer.from(raw, "base64");
-    key =
-      asB64.length >= 32
-        ? createHash("sha256").update(asB64).digest()
-        : createHash("sha256").update(raw).digest();
-  } else {
-    key = createHash("sha256")
-      .update(`PII_BLIND_INDEX_KEY:erafinance-dev-fallback`)
-      .digest();
-  }
-  return createHmac("sha256", key).update(`voen:${normalized}`).digest("hex");
+export function blindIndexForVoen(value: string): string {
+  return blindIndexWithRing(voenBlindLabel(value), ring());
+}
+
+export function blindIndexCandidatesForVoen(value: string): string[] {
+  return blindIndexCandidatesWithRing(voenBlindLabel(value), ring());
 }

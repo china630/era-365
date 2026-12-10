@@ -23,6 +23,7 @@
     "esModuleInterop": true,
     "paths": {
       "@era/satellite-kit/time": ["../../../packages/satellite-kit/dist/time/baku"],
+      "@era/satellite-kit/security/*": ["../../../packages/satellite-kit/dist/security/*"],
       "@era/satellite-kit/secrets": ["../../../packages/satellite-kit/dist/secrets/index"]
     }
   },

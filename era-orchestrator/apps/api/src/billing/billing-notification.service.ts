@@ -1,5 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { UserRole } from "@era365/database";
+import { createChainedAuditLog } from "../audit/audit-chain";
 import { PrismaService } from "../prisma/prisma.service";
 
 const DEMO_FINISHED_ACTION = "BILLING_DEMO_PERIOD_FINISHED_1ST";
@@ -59,17 +60,15 @@ export class BillingNotificationService {
     });
     if (exists) return;
 
-    await this.prisma.auditLog.create({
-      data: {
-        organizationId: input.organizationId,
-        userId: null,
-        entityType: "billing.notification",
-        entityId: input.entityId,
-        action: input.action,
-        newValues: {
-          message: input.message,
-          notifiedAt: input.now.toISOString(),
-        },
+    await createChainedAuditLog(this.prisma, {
+      organizationId: input.organizationId,
+      userId: null,
+      entityType: "billing.notification",
+      entityId: input.entityId,
+      action: input.action,
+      newValues: {
+        message: input.message,
+        notifiedAt: input.now.toISOString(),
       },
     });
 

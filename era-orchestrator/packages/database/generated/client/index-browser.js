@@ -1682,6 +1682,16 @@ exports.Prisma.AuditLogScalarFieldEnum = {
   hash: 'hash'
 };
 
+exports.Prisma.AuditChainEpochScalarFieldEnum = {
+  id: 'id',
+  epoch: 'epoch',
+  keyId: 'keyId',
+  organizationId: 'organizationId',
+  anchorHash: 'anchorHash',
+  startedAt: 'startedAt',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.NotificationTemplateScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -2640,6 +2650,7 @@ exports.Prisma.ModelName = {
   EarlyAccessSignup: 'EarlyAccessSignup',
   EarlyAccessThresholdAlert: 'EarlyAccessThresholdAlert',
   AuditLog: 'AuditLog',
+  AuditChainEpoch: 'AuditChainEpoch',
   NotificationTemplate: 'NotificationTemplate',
   NotificationOutbox: 'NotificationOutbox',
   NotificationDeliveryLog: 'NotificationDeliveryLog',

@@ -18937,6 +18937,8 @@ export namespace Prisma {
     bankOrgId: string | null
     globalPersonId: string | null
     voen: string | null
+    voenCipher: string | null
+    voenBlindIndex: string | null
     customerType: $Enums.CustomerType | null
     riskRating: $Enums.RiskRating | null
     pepFlag: boolean | null
@@ -18956,6 +18958,8 @@ export namespace Prisma {
     bankOrgId: string | null
     globalPersonId: string | null
     voen: string | null
+    voenCipher: string | null
+    voenBlindIndex: string | null
     customerType: $Enums.CustomerType | null
     riskRating: $Enums.RiskRating | null
     pepFlag: boolean | null
@@ -18975,6 +18979,8 @@ export namespace Prisma {
     bankOrgId: number
     globalPersonId: number
     voen: number
+    voenCipher: number
+    voenBlindIndex: number
     customerType: number
     riskRating: number
     pepFlag: number
@@ -19004,6 +19010,8 @@ export namespace Prisma {
     bankOrgId?: true
     globalPersonId?: true
     voen?: true
+    voenCipher?: true
+    voenBlindIndex?: true
     customerType?: true
     riskRating?: true
     pepFlag?: true
@@ -19023,6 +19031,8 @@ export namespace Prisma {
     bankOrgId?: true
     globalPersonId?: true
     voen?: true
+    voenCipher?: true
+    voenBlindIndex?: true
     customerType?: true
     riskRating?: true
     pepFlag?: true
@@ -19042,6 +19052,8 @@ export namespace Prisma {
     bankOrgId?: true
     globalPersonId?: true
     voen?: true
+    voenCipher?: true
+    voenBlindIndex?: true
     customerType?: true
     riskRating?: true
     pepFlag?: true
@@ -19148,6 +19160,8 @@ export namespace Prisma {
     bankOrgId: string
     globalPersonId: string | null
     voen: string | null
+    voenCipher: string | null
+    voenBlindIndex: string | null
     customerType: $Enums.CustomerType
     riskRating: $Enums.RiskRating
     pepFlag: boolean
@@ -19186,6 +19200,8 @@ export namespace Prisma {
     bankOrgId?: boolean
     globalPersonId?: boolean
     voen?: boolean
+    voenCipher?: boolean
+    voenBlindIndex?: boolean
     customerType?: boolean
     riskRating?: boolean
     pepFlag?: boolean
@@ -19207,6 +19223,8 @@ export namespace Prisma {
     bankOrgId?: boolean
     globalPersonId?: boolean
     voen?: boolean
+    voenCipher?: boolean
+    voenBlindIndex?: boolean
     customerType?: boolean
     riskRating?: boolean
     pepFlag?: boolean
@@ -19226,6 +19244,8 @@ export namespace Prisma {
     bankOrgId?: boolean
     globalPersonId?: boolean
     voen?: boolean
+    voenCipher?: boolean
+    voenBlindIndex?: boolean
     customerType?: boolean
     riskRating?: boolean
     pepFlag?: boolean
@@ -19245,6 +19265,8 @@ export namespace Prisma {
     bankOrgId?: boolean
     globalPersonId?: boolean
     voen?: boolean
+    voenCipher?: boolean
+    voenBlindIndex?: boolean
     customerType?: boolean
     riskRating?: boolean
     pepFlag?: boolean
@@ -19258,7 +19280,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type BankCustomerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "bankOrgId" | "globalPersonId" | "voen" | "customerType" | "riskRating" | "pepFlag" | "mlScorePlaceholder" | "kycStatus" | "kycTrustTier" | "sourceOfFunds" | "homeBranchId" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["bankCustomer"]>
+  export type BankCustomerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "bankOrgId" | "globalPersonId" | "voen" | "voenCipher" | "voenBlindIndex" | "customerType" | "riskRating" | "pepFlag" | "mlScorePlaceholder" | "kycStatus" | "kycTrustTier" | "sourceOfFunds" | "homeBranchId" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["bankCustomer"]>
   export type BankCustomerInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     beneficialOwners?: boolean | BankCustomer$beneficialOwnersArgs<ExtArgs>
     _count?: boolean | BankCustomerCountOutputTypeDefaultArgs<ExtArgs>
@@ -19277,6 +19299,11 @@ export namespace Prisma {
       bankOrgId: string
       globalPersonId: string | null
       voen: string | null
+      /**
+       * Cipher copy of voen. Plaintext voen stays until a later cutover.
+       */
+      voenCipher: string | null
+      voenBlindIndex: string | null
       customerType: $Enums.CustomerType
       riskRating: $Enums.RiskRating
       pepFlag: boolean
@@ -19720,6 +19747,8 @@ export namespace Prisma {
     readonly bankOrgId: FieldRef<"BankCustomer", 'String'>
     readonly globalPersonId: FieldRef<"BankCustomer", 'String'>
     readonly voen: FieldRef<"BankCustomer", 'String'>
+    readonly voenCipher: FieldRef<"BankCustomer", 'String'>
+    readonly voenBlindIndex: FieldRef<"BankCustomer", 'String'>
     readonly customerType: FieldRef<"BankCustomer", 'CustomerType'>
     readonly riskRating: FieldRef<"BankCustomer", 'RiskRating'>
     readonly pepFlag: FieldRef<"BankCustomer", 'Boolean'>
@@ -148369,6 +148398,8 @@ export namespace Prisma {
     bankOrgId: 'bankOrgId',
     globalPersonId: 'globalPersonId',
     voen: 'voen',
+    voenCipher: 'voenCipher',
+    voenBlindIndex: 'voenBlindIndex',
     customerType: 'customerType',
     riskRating: 'riskRating',
     pepFlag: 'pepFlag',
@@ -152149,6 +152180,8 @@ export namespace Prisma {
     bankOrgId?: StringFilter<"BankCustomer"> | string
     globalPersonId?: StringNullableFilter<"BankCustomer"> | string | null
     voen?: StringNullableFilter<"BankCustomer"> | string | null
+    voenCipher?: StringNullableFilter<"BankCustomer"> | string | null
+    voenBlindIndex?: StringNullableFilter<"BankCustomer"> | string | null
     customerType?: EnumCustomerTypeFilter<"BankCustomer"> | $Enums.CustomerType
     riskRating?: EnumRiskRatingFilter<"BankCustomer"> | $Enums.RiskRating
     pepFlag?: BoolFilter<"BankCustomer"> | boolean
@@ -152169,6 +152202,8 @@ export namespace Prisma {
     bankOrgId?: SortOrder
     globalPersonId?: SortOrderInput | SortOrder
     voen?: SortOrderInput | SortOrder
+    voenCipher?: SortOrderInput | SortOrder
+    voenBlindIndex?: SortOrderInput | SortOrder
     customerType?: SortOrder
     riskRating?: SortOrder
     pepFlag?: SortOrder
@@ -152192,6 +152227,8 @@ export namespace Prisma {
     bankOrgId?: StringFilter<"BankCustomer"> | string
     globalPersonId?: StringNullableFilter<"BankCustomer"> | string | null
     voen?: StringNullableFilter<"BankCustomer"> | string | null
+    voenCipher?: StringNullableFilter<"BankCustomer"> | string | null
+    voenBlindIndex?: StringNullableFilter<"BankCustomer"> | string | null
     customerType?: EnumCustomerTypeFilter<"BankCustomer"> | $Enums.CustomerType
     riskRating?: EnumRiskRatingFilter<"BankCustomer"> | $Enums.RiskRating
     pepFlag?: BoolFilter<"BankCustomer"> | boolean
@@ -152212,6 +152249,8 @@ export namespace Prisma {
     bankOrgId?: SortOrder
     globalPersonId?: SortOrderInput | SortOrder
     voen?: SortOrderInput | SortOrder
+    voenCipher?: SortOrderInput | SortOrder
+    voenBlindIndex?: SortOrderInput | SortOrder
     customerType?: SortOrder
     riskRating?: SortOrder
     pepFlag?: SortOrder
@@ -152239,6 +152278,8 @@ export namespace Prisma {
     bankOrgId?: StringWithAggregatesFilter<"BankCustomer"> | string
     globalPersonId?: StringNullableWithAggregatesFilter<"BankCustomer"> | string | null
     voen?: StringNullableWithAggregatesFilter<"BankCustomer"> | string | null
+    voenCipher?: StringNullableWithAggregatesFilter<"BankCustomer"> | string | null
+    voenBlindIndex?: StringNullableWithAggregatesFilter<"BankCustomer"> | string | null
     customerType?: EnumCustomerTypeWithAggregatesFilter<"BankCustomer"> | $Enums.CustomerType
     riskRating?: EnumRiskRatingWithAggregatesFilter<"BankCustomer"> | $Enums.RiskRating
     pepFlag?: BoolWithAggregatesFilter<"BankCustomer"> | boolean
@@ -162373,6 +162414,8 @@ export namespace Prisma {
     bankOrgId: string
     globalPersonId?: string | null
     voen?: string | null
+    voenCipher?: string | null
+    voenBlindIndex?: string | null
     customerType: $Enums.CustomerType
     riskRating?: $Enums.RiskRating
     pepFlag?: boolean
@@ -162393,6 +162436,8 @@ export namespace Prisma {
     bankOrgId: string
     globalPersonId?: string | null
     voen?: string | null
+    voenCipher?: string | null
+    voenBlindIndex?: string | null
     customerType: $Enums.CustomerType
     riskRating?: $Enums.RiskRating
     pepFlag?: boolean
@@ -162413,6 +162458,8 @@ export namespace Prisma {
     bankOrgId?: StringFieldUpdateOperationsInput | string
     globalPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     voen?: NullableStringFieldUpdateOperationsInput | string | null
+    voenCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    voenBlindIndex?: NullableStringFieldUpdateOperationsInput | string | null
     customerType?: EnumCustomerTypeFieldUpdateOperationsInput | $Enums.CustomerType
     riskRating?: EnumRiskRatingFieldUpdateOperationsInput | $Enums.RiskRating
     pepFlag?: BoolFieldUpdateOperationsInput | boolean
@@ -162433,6 +162480,8 @@ export namespace Prisma {
     bankOrgId?: StringFieldUpdateOperationsInput | string
     globalPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     voen?: NullableStringFieldUpdateOperationsInput | string | null
+    voenCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    voenBlindIndex?: NullableStringFieldUpdateOperationsInput | string | null
     customerType?: EnumCustomerTypeFieldUpdateOperationsInput | $Enums.CustomerType
     riskRating?: EnumRiskRatingFieldUpdateOperationsInput | $Enums.RiskRating
     pepFlag?: BoolFieldUpdateOperationsInput | boolean
@@ -162453,6 +162502,8 @@ export namespace Prisma {
     bankOrgId: string
     globalPersonId?: string | null
     voen?: string | null
+    voenCipher?: string | null
+    voenBlindIndex?: string | null
     customerType: $Enums.CustomerType
     riskRating?: $Enums.RiskRating
     pepFlag?: boolean
@@ -162472,6 +162523,8 @@ export namespace Prisma {
     bankOrgId?: StringFieldUpdateOperationsInput | string
     globalPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     voen?: NullableStringFieldUpdateOperationsInput | string | null
+    voenCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    voenBlindIndex?: NullableStringFieldUpdateOperationsInput | string | null
     customerType?: EnumCustomerTypeFieldUpdateOperationsInput | $Enums.CustomerType
     riskRating?: EnumRiskRatingFieldUpdateOperationsInput | $Enums.RiskRating
     pepFlag?: BoolFieldUpdateOperationsInput | boolean
@@ -162491,6 +162544,8 @@ export namespace Prisma {
     bankOrgId?: StringFieldUpdateOperationsInput | string
     globalPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     voen?: NullableStringFieldUpdateOperationsInput | string | null
+    voenCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    voenBlindIndex?: NullableStringFieldUpdateOperationsInput | string | null
     customerType?: EnumCustomerTypeFieldUpdateOperationsInput | $Enums.CustomerType
     riskRating?: EnumRiskRatingFieldUpdateOperationsInput | $Enums.RiskRating
     pepFlag?: BoolFieldUpdateOperationsInput | boolean
@@ -174215,6 +174270,8 @@ export namespace Prisma {
     bankOrgId?: SortOrder
     globalPersonId?: SortOrder
     voen?: SortOrder
+    voenCipher?: SortOrder
+    voenBlindIndex?: SortOrder
     customerType?: SortOrder
     riskRating?: SortOrder
     pepFlag?: SortOrder
@@ -174238,6 +174295,8 @@ export namespace Prisma {
     bankOrgId?: SortOrder
     globalPersonId?: SortOrder
     voen?: SortOrder
+    voenCipher?: SortOrder
+    voenBlindIndex?: SortOrder
     customerType?: SortOrder
     riskRating?: SortOrder
     pepFlag?: SortOrder
@@ -174257,6 +174316,8 @@ export namespace Prisma {
     bankOrgId?: SortOrder
     globalPersonId?: SortOrder
     voen?: SortOrder
+    voenCipher?: SortOrder
+    voenBlindIndex?: SortOrder
     customerType?: SortOrder
     riskRating?: SortOrder
     pepFlag?: SortOrder
@@ -186325,6 +186386,8 @@ export namespace Prisma {
     bankOrgId: string
     globalPersonId?: string | null
     voen?: string | null
+    voenCipher?: string | null
+    voenBlindIndex?: string | null
     customerType: $Enums.CustomerType
     riskRating?: $Enums.RiskRating
     pepFlag?: boolean
@@ -186344,6 +186407,8 @@ export namespace Prisma {
     bankOrgId: string
     globalPersonId?: string | null
     voen?: string | null
+    voenCipher?: string | null
+    voenBlindIndex?: string | null
     customerType: $Enums.CustomerType
     riskRating?: $Enums.RiskRating
     pepFlag?: boolean
@@ -186379,6 +186444,8 @@ export namespace Prisma {
     bankOrgId?: StringFieldUpdateOperationsInput | string
     globalPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     voen?: NullableStringFieldUpdateOperationsInput | string | null
+    voenCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    voenBlindIndex?: NullableStringFieldUpdateOperationsInput | string | null
     customerType?: EnumCustomerTypeFieldUpdateOperationsInput | $Enums.CustomerType
     riskRating?: EnumRiskRatingFieldUpdateOperationsInput | $Enums.RiskRating
     pepFlag?: BoolFieldUpdateOperationsInput | boolean
@@ -186398,6 +186465,8 @@ export namespace Prisma {
     bankOrgId?: StringFieldUpdateOperationsInput | string
     globalPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     voen?: NullableStringFieldUpdateOperationsInput | string | null
+    voenCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    voenBlindIndex?: NullableStringFieldUpdateOperationsInput | string | null
     customerType?: EnumCustomerTypeFieldUpdateOperationsInput | $Enums.CustomerType
     riskRating?: EnumRiskRatingFieldUpdateOperationsInput | $Enums.RiskRating
     pepFlag?: BoolFieldUpdateOperationsInput | boolean

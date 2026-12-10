@@ -10,7 +10,7 @@ describe("OrgAccessCredentialService", () => {
       create: jest.fn(),
       update: jest.fn(),
     },
-    auditLog: { create: jest.fn() },
+    auditLog: { create: jest.fn(), findFirst: jest.fn().mockResolvedValue(null) },
     $transaction: jest.fn(),
   };
 
@@ -64,7 +64,7 @@ describe("OrgAccessCredentialService", () => {
     const arg = prisma.organizationAccessCredential.create.mock.calls[0][0].data;
     expect(arg.organizationId).toBe(orgId);
     expect(arg.secretCipher).not.toContain("raw-secret");
-    expect(arg.secretCipher.startsWith("v1.")).toBe(true);
+    expect(arg.secretCipher.startsWith("v2:")).toBe(true);
     expect(saved.secretSet).toBe(true);
     expect(JSON.stringify(saved)).not.toContain("raw-secret");
     const audit = prisma.auditLog.create.mock.calls[0][0].data;
