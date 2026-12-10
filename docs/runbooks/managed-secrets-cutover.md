@@ -67,6 +67,8 @@ Deploy the images and the merged compose (`docker-compose.yml` + `docker-compose
 
 Each service now awaits `bootManagedSecrets` before it reads a catalog key. The 10 second refresh starts on the first attempt. Production retries for 75 seconds. The log line has the pg error code, the database name, and the attempt. It does not print a secret value or a connection string. If the snapshot is still empty at the deadline, the process exits. Production still does not fall back to env. This fix does not add a compose variable or a droplet env key.
 
+Next route modules and Nest `nest/main.ts` imports are evaluated before `await bootManagedSecrets()` returns. A `getSecret` or `cachedSecret` call in that module body throws `… is required in production` and the process exits before the snapshot exists. Read those names inside the function that uses them. Every Nest entrypoint awaits `bootManagedSecrets` before `NestFactory.create`, including the Nest process that serves `/api` while Next only serves pages. The two processes do not share the snapshot. `scripts/check-managed-secret-reads.mjs` fails if a call sits outside a function.
+
 Dev, test, and CI still use env when the table or the master key is absent. That path is not a production fallback.
 
 Shared-token calls still succeed. For one window (15 minutes) after a UI rotate, the previous token is still accepted.

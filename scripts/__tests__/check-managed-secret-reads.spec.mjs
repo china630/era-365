@@ -7,7 +7,9 @@ import {
   catalogEnvReadsOnLine,
   fileReadsCatalog,
   missingBootCalls,
+  scanRepoTopLevelSecretCalls,
   scanTextForEnvReads,
+  topLevelSecretCalls,
 } from "../check-managed-secret-reads.mjs";
 
 test("flags a catalog read and ignores assignment, key ids, and the allow comment", () => {
@@ -47,7 +49,7 @@ test("staff middleware counts as a catalog read and a referral redirect does not
   assert.equal(fileReadsCatalog('getSecret("DATA_HUB_SERVICE_TOKEN")\n'), true);
 });
 
-test("bootManagedSecrets must be called before onSatelliteBoot", () => {
+test("bootManagedSecrets must be called before onSatelliteBoot and NestFactory", () => {
   assert.equal(
     bootCallOrderOk("await bootManagedSecrets();\nawait onSatelliteBoot();"),
     true,
@@ -56,8 +58,44 @@ test("bootManagedSecrets must be called before onSatelliteBoot", () => {
     bootCallOrderOk("await onSatelliteBoot();\nawait bootManagedSecrets();"),
     false,
   );
+  assert.equal(
+    bootCallOrderOk("await bootManagedSecrets();\nawait NestFactory.create(App);"),
+    true,
+  );
+  assert.equal(
+    bootCallOrderOk("await NestFactory.create(App);\nawait bootManagedSecrets();"),
+    false,
+  );
   assert.equal(bootCallOrderOk("await bootManagedSecrets();"), true);
   assert.equal(bootCallOrderOk("await onSatelliteBoot();"), false);
+});
+
+test("getSecret outside a function is a boot crash", () => {
+  assert.equal(
+    topLevelSecretCalls('const token = getSecret("CONTROL_PLANE_SERVICE_TOKEN");\n').length,
+    1,
+  );
+  assert.equal(
+    topLevelSecretCalls('class S {\n  token = getSecret("AUTH_JWT_SECRET");\n}\n').length,
+    1,
+  );
+  assert.equal(
+    topLevelSecretCalls('export function read() {\n  return getSecret("AUTH_JWT_SECRET");\n}\n').length,
+    0,
+  );
+  assert.equal(
+    topLevelSecretCalls('const read = () => getSecret("AUTH_JWT_SECRET");\n').length,
+    0,
+  );
+  assert.equal(
+    topLevelSecretCalls('function getSecret() { return ""; }\ngetSecret();\n').length,
+    1,
+  );
+});
+
+test("the repo has no top-level managed secret reads", () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+  assert.deepEqual(scanRepoTopLevelSecretCalls(root), []);
 });
 
 test("every cutover service loads managed secrets at startup", () => {

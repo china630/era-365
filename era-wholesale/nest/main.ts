@@ -6,6 +6,7 @@ import {
   createSatelliteApiController,
   SatelliteMutationAuditInterceptor,
 } from "@era/satellite-kit/nest";
+import { bootManagedSecrets } from "@era/satellite-kit/secrets/store";
 import { prisma } from "@/lib/prisma";
 import { registerWholesaleRoutes } from "./generated/register";
 import { registerKitRoutes } from "./kit-routes";
@@ -21,6 +22,7 @@ const WholesaleApiController = createSatelliteApiController(router);
 class WholesaleNestModule {}
 
 async function main() {
+  await bootManagedSecrets();
   const app = await NestFactory.create(WholesaleNestModule, { logger: ["error", "warn"] });
   app.useGlobalInterceptors(
     new SatelliteMutationAuditInterceptor(async (row) => {

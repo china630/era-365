@@ -3,6 +3,7 @@ import { NestFactory } from "@nestjs/core";
 import { Module } from "@nestjs/common";
 import express from "express";
 import { SatelliteMutationAuditInterceptor } from "@era/satellite-kit/nest";
+import { bootManagedSecrets } from "@era/satellite-kit/secrets/store";
 import { prisma } from "@/lib/prisma";
 import { RetailNativeModule } from "./native/retail-native.module";
 import { KitApiController } from "./kit-api.controller";
@@ -15,6 +16,7 @@ void KitApiController;
 class RetailNestModule {}
 
 async function main() {
+  await bootManagedSecrets();
   const app = await NestFactory.create(RetailNestModule, { logger: ["error", "warn"] });
   app.useGlobalInterceptors(
     new SatelliteMutationAuditInterceptor(async (row) => {
