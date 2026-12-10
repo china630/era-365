@@ -1,6 +1,6 @@
-/** Lifted from era-hotel-pms/nest/generated/integrations_channex_webhook.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpException, HttpCode, Post, Req } from "@nestjs/common";
+import type { Request } from "express";
+import { runWithStaffTenantIfPresent, nestHeader } from "../../bridge";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { upsertOtaReservation } from '@/lib/channel/ota-ingest.service';
@@ -10,8 +10,6 @@ import { logSyncError } from '@/lib/services/channel.service';
 import { secretsEqual } from '@/lib/crypto/secret-box';
 import { ackBookingRevision, fetchBookingRevision, loadChannexClient } from '@/lib/channel/channex-api';
 import { normalizeChannexRevision, parseChannexWebhookNotification } from '@/lib/channel/channex-booking';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
 const bodySchema = z.record(z.unknown());
 
 /**
@@ -19,24 +17,22 @@ const bodySchema = z.record(z.unknown());
  * Docs: payload { booking_id, property_id, revision_id } → GET revision → ingest → POST ack.
  */
 
-
 @Controller()
 export class IntegrationsChannexWebhookController {
   @Post("api/integrations/channex/webhook")
   @HttpCode(200)
-  async post_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    try {
-      const web = await (async () => {
-        return runWithStaffTenantIfPresent(httpReq, async () => {
+  async post_0(@Req() httpReq: Request) {
+    return runWithStaffTenantIfPresent(httpReq, async () => {
+
 
   
-    const raw = bodySchema.parse(httpReq.body);
+    const raw = bodySchema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
     const { propertyId, revisionId } = parseChannexWebhookNotification(raw);
     if (!propertyId) {
-      return sendJson(httpRes, { error: 'property_id required' }, 400);
+      throw new HttpException({ error: 'property_id required' }, 400);
     }
     if (!revisionId) {
-      return sendJson(httpRes, { error: 'revision_id required' }, 400);
+      throw new HttpException({ error: 'revision_id required' }, 400);
     }
 
     let binding: Awaited<ReturnType<typeof getChannelManagerBindingByPropertyId>>;
@@ -44,12 +40,12 @@ export class IntegrationsChannexWebhookController {
       binding = await getChannelManagerBindingByPropertyId(propertyId);
     } catch (err) {
       if (isBindingPoolUnavailable(err)) {
-        return sendJson(httpRes, { error: 'Organization registry unavailable' }, 503);
+        throw new HttpException({ error: 'Organization registry unavailable' }, 503);
       }
       throw err;
     }
     if (!binding || binding.provider !== 'channex') {
-      return sendJson(httpRes, { error: 'Unknown property' }, 404);
+      throw new HttpException({ error: 'Unknown property' }, 404);
     }
 
     const expected = bindingWebhookPlaintext(binding.webhookSecretCipher);
@@ -57,24 +53,23 @@ export class IntegrationsChannexWebhookController {
       nestHeader(httpReq, 'x-channex-webhook-secret')?.trim() ||
       nestHeader(httpReq, 'x-era-ota-secret')?.trim();
     if (!expected || !headerSecret || !secretsEqual(expected, headerSecret)) {
-      return sendJson(httpRes, { error: 'Unauthorized' }, 401);
+      throw new HttpException({ error: 'Unauthorized' }, 401);
     }
 
     const client = await loadChannexClient();
     if (!client.apiKey) {
-      return sendJson(httpRes, { error: 'Channex partner key missing' }, 503);
+      throw new HttpException({ error: 'Channex partner key missing' }, 503);
     }
 
     const pulled = await fetchBookingRevision(client, revisionId);
     if (!pulled.ok) {
-      return sendJson(httpRes, 
-        { error: `Channex revision fetch failed (${pulled.status})` }, 502);
+      throw new HttpException({ error: `Channex revision fetch failed (${pulled.status})` }, 502);
     }
     const data = (pulled.json as { data?: { attributes?: unknown } } | null)?.data;
     const attrs = data?.attributes ?? data;
     const normalized = normalizeChannexRevision(attrs);
     if (!normalized.externalReservationId) {
-      return sendJson(httpRes, { error: 'revision missing unique_id' }, 400);
+      throw new HttpException({ error: 'revision missing unique_id' }, 400);
     }
 
     enterRequestTenant(binding.organizationId);
@@ -82,13 +77,13 @@ export class IntegrationsChannexWebhookController {
     try {
       const result = await upsertOtaReservation(normalized);
       const ack = await ackBookingRevision(client, revisionId);
-      return sendJson(httpRes, {
+      return {
         accepted: true,
         channel: 'channex',
         organizationId: binding.organizationId,
         acked: ack.ok,
         ...serialize(result),
-      });
+      };
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Channex ingest failed';
       await logSyncError({
@@ -97,11 +92,6 @@ export class IntegrationsChannexWebhookController {
       });
       throw err;
     }
-  
-        });
-      })();
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    });
+  }
 }
