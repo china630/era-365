@@ -4,6 +4,8 @@
 **Not readiness:** for sell/show/UI use [`Hotel-Product-Readiness-Matrix.md`](./Hotel-Product-Readiness-Matrix.md)  
 **Coverage facts:** [`COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md)
 
+**Closeout (2026-12-10 MRZ status route):** No new Scaffold ✅. `GET /api/hotel/mrz-scan-status` is on `HotelNativeModule` and in `nest/route-manifest.json`. AC-HOT-MRZ stays 🟡 (UAT-SMOKE §2 3a open; parser/crop/pdf negatives do not close the field AC). Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 loyalty control-plane token):** No new Scaffold ✅. Production loyalty balance reads only `CONTROL_PLANE_SERVICE_TOKEN` and throws naming that key when it is missing. Dev/test may still use `SATELLITE_EVENT_SERVICE_TOKEN`. AC-HOT-CM stays 🟡. HOT-CH-01 stays SHIPPED. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-06 channel secret box):** No new Scaffold ✅. AC-HOT-CM stays 🟡 (out of BE rollup). Production requires `HOTEL_SECRET_BOX_KEY`; negative is `__tests__/secret-box.spec.ts` (missing key and placeholder throw; `AUTH_JWT_SECRET` is not used). HOT-CH-01 stays SHIPPED. HOT-CH-02 stays STUB. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
