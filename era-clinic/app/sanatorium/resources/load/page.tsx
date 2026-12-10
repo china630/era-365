@@ -14,6 +14,7 @@ import {
 import { ProcedureLoadMatrixView } from "@/components/sanatorium/ProcedureLoadMatrixView";
 import { GroupHoldPanel, type GroupHoldListRow } from "@/components/sanatorium/GroupHoldPanel";
 import type { ProcedureLoadMatrix } from "@/domain/planning/procedure-load-matrix";
+import { procedureDayHeld } from "@/domain/planning/group-hold";
 import { addBakuDays, todayBakuYmd } from "@/lib/baku-day";
 
 export default function SanatoriumProcedureLoadPage() {
@@ -52,11 +53,7 @@ export default function SanatoriumProcedureLoadPage() {
             ...row,
             cells: row.cells.map((cell) => ({
               ...cell,
-              held: nextHolds.some((hold) => {
-                if (cell.ymd < hold.dateFrom || cell.ymd > hold.dateTo) return false;
-                if (hold.scope === "ALL_PROCEDURES") return true;
-                return false;
-              }),
+              held: procedureDayHeld(nextHolds, cell.ymd, row.procedureTypeId ?? null),
             })),
           })),
         });

@@ -228,17 +228,22 @@ export async function updateGroupHold(
 export async function releaseGroupHold(
   id: string,
   actor: { userId?: string | null },
+  changes?: Record<string, unknown>,
 ): Promise<GroupHoldView> {
   const db = holdDelegate().groupHold;
   if (!db) throw new Error("GROUP_HOLD_UNAVAILABLE");
   const org = requestOrganizationId();
   const existing = await db.findFirst({ where: { id, organizationId: org } });
   if (!existing) throw new Error("GROUP_HOLD_NOT_FOUND");
+  if (existing.status === "RELEASED") return toGroupHoldView(existing);
   const row = await db.update({
     where: { id },
     data: { status: "RELEASED", releasedAt: new Date(), updatedByUserId: actor.userId ?? null },
   });
-  await recordClinicAudit(actor, "GroupHold", id, "RELEASE", { groupCode: existing.groupCode });
+  await recordClinicAudit(actor, "GroupHold", id, "RELEASE", {
+    groupCode: existing.groupCode,
+    ...changes,
+  });
   return toGroupHoldView(row);
 }
 
@@ -247,7 +252,7 @@ export async function releaseDueGroupHolds(now = new Date()): Promise<number> {
   let n = 0;
   for (const hold of holds) {
     if (!holdDueForRelease(hold, now)) continue;
-    await releaseGroupHold(hold.id, { userId: null });
+    await releaseGroupHold(hold.id, { userId: null }, { auto: true });
     n += 1;
   }
   return n;

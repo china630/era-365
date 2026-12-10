@@ -210,6 +210,40 @@ export function conflictingBookings(
   return out;
 }
 
+/**
+ * Day cell on the procedure-load heatmap. Selected procedure types hatch only
+ * the rows of those types. Resource-scoped holds stay on the resource matrix.
+ */
+export function procedureDayHeld(
+  holds: Array<{
+    status?: GroupHoldStatus;
+    dateFrom: string;
+    dateTo: string;
+    scope: GroupHoldScope;
+    procedureTypeIds: string[];
+  }>,
+  ymd: string,
+  procedureTypeId: string | null,
+): boolean {
+  return holds.some((hold) => {
+    if (hold.status && hold.status !== "ACTIVE") return false;
+    if (ymd < hold.dateFrom || ymd > hold.dateTo) return false;
+    if (hold.scope === "ALL_PROCEDURES") return true;
+    if (hold.scope === "PROCEDURE_TYPES") {
+      return Boolean(procedureTypeId && hold.procedureTypeIds.includes(procedureTypeId));
+    }
+    return false;
+  });
+}
+
+/** Asia/Baku bucket so the in-process timer runs once per window. */
+export function autoReleaseSlotKey(now: Date, everyMinutes = 5): string {
+  const hm = bakuHourMinute(now);
+  const step = Math.max(1, everyMinutes);
+  const bucket = Math.floor(hm.minute / step) * step;
+  return `${bakuDateKey(now)}T${String(hm.hour).padStart(2, "0")}:${String(bucket).padStart(2, "0")}`;
+}
+
 export function holdDueForRelease(hold: GroupHoldView, now: Date): boolean {
   if (hold.status !== "ACTIVE" || hold.autoReleaseHours == null) return false;
   const first = hold.windows.slice().sort((a, b) => a.startMinute - b.startMinute)[0];

@@ -24,6 +24,8 @@ export type ProcedureLoadCell = {
 export type ProcedureLoadRow = {
   procedureCode: string;
   procedureName: string;
+  /** Catalog id so a procedure-type group hold can hatch this row. */
+  procedureTypeId?: string | null;
   total: number;
   /** Typical daily capacity for this SKU (null = unknown). */
   dayCapacity: number | null;

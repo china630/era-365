@@ -1,10 +1,12 @@
 import { parseBakuDateTime } from "@/lib/baku-day";
 import {
+  autoReleaseSlotKey,
   bookableCapacity,
   conflictingBookings,
   filterPublicSlots,
   holdDueForRelease,
   planGroupPlacements,
+  procedureDayHeld,
   publicSlotBlocked,
   type GroupHoldView,
 } from "@/domain/planning/group-hold";
@@ -193,6 +195,28 @@ describe("group hold slot filtering", () => {
     );
     expect(conflicts.map((row) => row.id)).toEqual(["appt-1"]);
     expect(conflicts[0]?.label).toBe("Existing guest");
+  });
+
+  it("hatches selected procedure types and leaves other rows clear", () => {
+    const holds = [
+      hold({ scope: "PROCEDURE_TYPES", procedureTypeIds: ["type-para"] }),
+      hold({ id: "hold-all", scope: "ALL_PROCEDURES" }),
+    ];
+    expect(procedureDayHeld([holds[0]], "2026-10-16", "type-para")).toBe(true);
+    expect(procedureDayHeld([holds[0]], "2026-10-16", "type-other")).toBe(false);
+    expect(procedureDayHeld([holds[0]], "2026-10-20", "type-para")).toBe(false);
+    expect(procedureDayHeld([holds[1]], "2026-10-16", "type-other")).toBe(true);
+    expect(procedureDayHeld([{ ...holds[0], status: "RELEASED" }], "2026-10-16", "type-para")).toBe(
+      false,
+    );
+  });
+
+  it("buckets the auto-release timer on the Baku clock", () => {
+    const a = autoReleaseSlotKey(parseBakuDateTime("2026-10-16", "10:07"));
+    const b = autoReleaseSlotKey(parseBakuDateTime("2026-10-16", "10:09"));
+    const c = autoReleaseSlotKey(parseBakuDateTime("2026-10-16", "10:10"));
+    expect(a).toBe(b);
+    expect(a).not.toBe(c);
   });
 
   it("places group members into free held seats", () => {
