@@ -60,6 +60,7 @@ RUN mkdir -p /opt/nest-runtime \
        && if [ -f tsconfig.nest.json ]; then cp -a tsconfig.nest.json /opt/nest-runtime/app/tsconfig.nest.json; fi \
        && if [ -d messages ]; then cp -a messages /opt/nest-runtime/app/messages; fi \
        && if [ -d prisma ]; then cp -a prisma /opt/nest-runtime/app/prisma; fi \
+       && if [ -d lib ]; then cp -a lib /opt/nest-runtime/app/lib; fi \
        && touch /opt/nest-runtime/enabled; \
      fi
 
