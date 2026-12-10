@@ -31,7 +31,7 @@ Counts are controller files on `dev` after the safety-net port. Pilots in a batc
 | 4 | Housekeeping and duty | 30 | `housekeeping*` (25) + `duty-schedules*` (5). |
 | 5 | Reports | 22 | `reports*`. PDF/XLSX/ZIP keep `sendBytes`. |
 | 6 | Master data and hotel profile | 24 | Done 2026-12-10. `master_lookups` list was already native. The other 23 lifted files are native Nest. Logo GET still uses `sendBytes`. |
-| 7 | Folios, cash, settlement | 30 | `folios*` (15) + `front-cash*` (8) + `settlement*` (6) + `cash*`. Folio charge pay already passes the audit header bag and cashier label. |
+| 7 | Folios, cash, settlement | 30 | Done 2026-12-10. Native Nest. Charge pay still passes the audit header bag and cashier label. `POST /api/settlement/pending` stays pos-bridge. |
 | 8 | Distribution, agency, companies | 29 | `distribution*` (9) + `agencies*` (4) + `agency*` (3) + `companies*` (4) + `channel*` (9). A staff cookie must not open `/api/agency/*`. |
 | 9 | Integrations and internal | 32 | `integration*` (9) + `integrations*` (9) + `internal*` (14). S2S 401 is `sendJson` on the Express response, never a Web `Response`. |
 | 10 | Tours, POS, PMS, procedures | 27 | `tours*` (11) + `pos*` (3) + `pms*` (6) + `procedures*` (3) + `spa*` (2) + `medical*` (2). Tour pay already opens the cash shift from the session. |
