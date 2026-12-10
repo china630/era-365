@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 **Date:** 2026-08-20  
-**Updated:** 2026-08-20 (ops-closeout: gender law, N beds, break share, HK); 2026-08-20 (Elektraweb cutover Excel/bridge pairing); 2026-09-01 (door+overlap auto-pair before EW `S`; assign auto-share; ops backfill); 2026-09-02 (orphan clear on live bridge; FO clear-share without autoShare; CHECKED_OUT must not reopen live pool); 2026-09-10 (closed pair M+F two-contract hold)
+**Updated:** 2026-08-20 (ops-closeout: gender law, N beds, break share, HK); 2026-08-20 (Elektraweb cutover Excel/bridge pairing); 2026-09-01 (door+overlap auto-pair before EW `S`; assign auto-share; ops backfill); 2026-09-02 (orphan clear on live bridge; FO clear-share without autoShare; CHECKED_OUT must not reopen live pool); 2026-09-10 (closed pair M+F two-contract hold); 2026-12-10 (no silent auto-share: overlap is 409 unless share was requested)
 **Scope:** `era-hotel-pms` — union/Nafta FO assignment, inventory, room plan
 
 ## Context
@@ -29,7 +29,7 @@ Block → Booking (ReservationGroup) → RoomStay (Reservation, one person/vouch
 
 ### Share is a door mode
 
-- Opens when FO assigns the **first** share-eligible single to a door (explicit checkbox; default on for agency/union singles with M/F gender only), **or automatically** when a second schedulable single with real date overlap lands on the same door and passes M/F + `adults=1` + not-OTA gates (assign, relocate, schedule+room, import/bridge pairing).
+- Opens when FO assigns a single with **share explicitly requested** (`shareEligible: true`; checkbox, or an import/bridge row that already carries the share flag) and the door can take that guest (M/F, `adults=1`, not OTA). A plain overlap on a door — including a second single of the same gender — is **409**. The desk does not get a silent auto-share. Elektraweb `S` / share-pair import still marks the rows share-eligible before assign. Ops backfill `scripts/ops/pair-share-overlaps.ts` remains for history only.
 - Pool gender = first guest gender for an **open** same-gender pool; locked until the pool ends.
 - **Closed pair (exception):** exactly two live share-eligible singles on one door with **opposite** gender (independent contracts). Capacity 2 while both live — no third guest. Each stay keeps its own `shareGender`. After one stay checkout, the survivor is an open pool of that gender. FO creates this by assigning a second **share-eligible** single onto a door that already has a share stay — not by auto-sharing onto an exclusive family/`adults>1` stay. EW `applyElektrawebSharePair` maps mixed two-person door overlap the same way.
 - Survives `n/maxBed` while a live roommate (or EW second signal) remains.

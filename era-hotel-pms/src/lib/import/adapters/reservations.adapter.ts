@@ -187,7 +187,8 @@ export const reservationsAdapter: ImportAdapter<z.infer<typeof rowSchema>> = {
 
     if (dryRun) return existing ? 'updated' : 'created';
 
-    const reservation = await tx.reservation.upsert({
+    const writeReservation = (db: Pick<typeof tx, 'reservation'>) =>
+      db.reservation.upsert({
       where: { externalRef: row.externalRef } as never,
       create: data,
       update: {
@@ -207,6 +208,35 @@ export const reservationsAdapter: ImportAdapter<z.infer<typeof rowSchema>> = {
         // shareEligible owned by applyElektrawebSharePair (includeHistory for cutover).
       },
     });
+
+    let reservation: Awaited<ReturnType<typeof writeReservation>>;
+    if (data.status === 'IN_HOUSE') {
+      const { planReservationPaxForImport } = await import('@/lib/import/sync-reservation-pax-import');
+      const { assertGuestsNotDoubleInHouse } = await import(
+        '@/lib/services/guest-double-inhouse'
+      );
+      const planned = await planReservationPaxForImport(tx, {
+        primaryGuestId: guestId,
+        guestName: row.guestName,
+      });
+      const guestIds = [
+        ...new Set(
+          [guestId, ...planned.map((p) => p.guestId)].filter((id): id is string => Boolean(id)),
+        ),
+      ];
+      reservation = await tx.$transaction(async (db) => {
+        await assertGuestsNotDoubleInHouse(db as never, {
+          reservationId: existing?.id ?? null,
+          checkIn: data.checkInDate,
+          checkOut: data.checkOutDate,
+          guestIds,
+          lock: true,
+        });
+        return writeReservation(db as typeof tx);
+      });
+    } else {
+      reservation = await writeReservation(tx);
+    }
 
     const folios = await tx.folio.findMany({ where: { reservationId: reservation.id } });
     if (folios.length === 0) {

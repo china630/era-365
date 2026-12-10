@@ -1573,6 +1573,7 @@
     "deleteReason": "Причина удаления",
     "restoreReason": "Причина восстановления",
     "guestOverlapWarn": "Этот гость уже на брони, дверь {room} ({from} – {to}). Продолжить?",
+    "guestAlreadyInHouse": "Гость уже заселён в брони {reservation}, комната {room} ({from} – {to}).",
     "creditRemaining": "Остаток лимита",
     "cardAuth": {
       "show": "Авторизации по карте",

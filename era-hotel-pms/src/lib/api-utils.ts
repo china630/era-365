@@ -119,7 +119,13 @@ export function describeRouteError(err: unknown): RouteErrorResult {
     const status = (err as Error & { status?: number }).status;
     const lower = err.message.toLowerCase();
     if (typeof status === 'number' && status >= 400 && status < 600) {
-      const extra = err as { code?: unknown; from?: unknown; to?: unknown };
+      const extra = err as {
+        code?: unknown;
+        from?: unknown;
+        to?: unknown;
+        room?: unknown;
+        reservation?: unknown;
+      };
       if (typeof extra.code === 'string' && !extra.code.startsWith('P')) {
         return {
           status,
@@ -128,6 +134,8 @@ export function describeRouteError(err: unknown): RouteErrorResult {
             code: extra.code,
             ...(typeof extra.from === 'string' ? { from: extra.from } : {}),
             ...(typeof extra.to === 'string' ? { to: extra.to } : {}),
+            ...(typeof extra.room === 'string' ? { room: extra.room } : {}),
+            ...(typeof extra.reservation === 'string' ? { reservation: extra.reservation } : {}),
           },
         };
       }

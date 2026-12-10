@@ -283,6 +283,21 @@ export function ReservationCardEditor({
       showApiError({ error: t('cityLedgerCheckIn') }, fallback);
       return;
     }
+    if (code === 'GUEST_ALREADY_IN_HOUSE') {
+      const row = body as { reservation?: unknown; room?: unknown; from?: unknown; to?: unknown };
+      showApiError(
+        {
+          error: t('guestAlreadyInHouse', {
+            reservation: String(row.reservation ?? ''),
+            room: String(row.room ?? ''),
+            from: String(row.from ?? ''),
+            to: String(row.to ?? ''),
+          }),
+        },
+        fallback,
+      );
+      return;
+    }
     if (code === 'CONTRACT_REQUIRED_FOR_PAYER') {
       showApiError({ error: t('contractRequiredToast') }, fallback);
       return;

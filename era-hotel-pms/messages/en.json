@@ -1601,6 +1601,7 @@
     "deleteReason": "Delete reason",
     "restoreReason": "Restore reason",
     "guestOverlapWarn": "This guest is already on a stay, room {room} ({from} – {to}). Continue?",
+    "guestAlreadyInHouse": "This guest is already checked in on reservation {reservation}, room {room} ({from} – {to}).",
     "creditRemaining": "Remaining credit",
     "cardAuth": {
       "show": "Card authorizations",
