@@ -49,7 +49,7 @@ async function main() {
   if (process.env.ERA_POOL_SELF_URL_SMOKE !== "1") {
     skip("ERA_POOL_SELF_URL_SMOKE≠1");
   }
-  const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? "";
+  const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? ""; // managed-secrets-env:allow operator env, not the prod process
   if (folklore(token)) {
     fail("SATELLITE_EVENT_SERVICE_TOKEN missing or folklore (change-me / short / dev-*)");
   }

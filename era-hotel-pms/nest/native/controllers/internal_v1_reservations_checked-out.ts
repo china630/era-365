@@ -6,13 +6,14 @@ import { listCheckedOutReservationIds } from '@/lib/services/reservation.service
 import { enterRequestTenant } from '@/lib/request-organization';
 import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
+import { getSecret } from "@era/satellite-kit/secrets";
 const bodySchema = z.object({
   organizationId: z.string().min(1),
   reservationIds: z.array(z.string().min(1)).max(200),
 });
 
 function assertServiceToken(request: Request): boolean {
-  const expected = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+  const expected = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
   if (!expected) return false;
   const auth = request.headers.get('authorization') ?? '';
   const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';

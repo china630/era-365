@@ -56,7 +56,7 @@ async function cookieForStaff() {
     .setSubject(id)
     .setIssuedAt()
     .setExpirationTime("1h")
-    .sign(new TextEncoder().encode(process.env.AUTH_JWT_SECRET));
+    .sign(new TextEncoder().encode(process.env.AUTH_JWT_SECRET)); // managed-secrets-env:allow operator env, not the prod process
   const name = process.env.AUTH_COOKIE_NAME || "era_session";
   return { cookie: `${name}=${token}`, login };
 }

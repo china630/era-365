@@ -42,7 +42,13 @@ function serviceToken(): string {
   } catch {
     internal = "";
   }
-  return process.env.SATELLITE_EVENT_SERVICE_TOKEN || internal || "";
+  let event = "";
+  try {
+    event = getSecret("SATELLITE_EVENT_SERVICE_TOKEN");
+  } catch {
+    event = "";
+  }
+  return event || internal || "";
 }
 
 async function readJsonKey<T>(key: string, fallback: T): Promise<T> {

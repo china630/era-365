@@ -113,8 +113,15 @@ export function ciphertextKeyId(payload: string): string | null {
   return null;
 }
 
+/**
+ * Current ciphertext matches the active key id.
+ * Id `legacy` (no rotation yet) stays on historical `v1.iv.ct.tag` so the previous
+ * process can still decrypt. A deliberate non-legacy id writes `v2`.
+ */
 export function isCurrentCipher(payload: string, ring: KeyRing): boolean {
-  return ciphertextKeyId(payload) === ring.currentId && payload.startsWith("v2:");
+  if (ciphertextKeyId(payload) !== ring.currentId) return false;
+  if (ring.currentId === LEGACY_KEY_ID) return payload.startsWith("v1.");
+  return payload.startsWith("v2:");
 }
 
 export function encryptWithRing(plaintext: string, ring: KeyRing): string {
@@ -124,13 +131,13 @@ export function encryptWithRing(plaintext: string, ring: KeyRing): string {
   const cipher = createCipheriv(AES, key, iv);
   const body = Buffer.concat([cipher.update(plaintext, "utf8"), cipher.final()]);
   const tag = cipher.getAuthTag();
-  return [
-    "v2",
-    ring.currentId,
-    iv.toString("base64url"),
-    body.toString("base64url"),
-    tag.toString("base64url"),
-  ].join(":");
+  const ivB64 = iv.toString("base64url");
+  const bodyB64 = body.toString("base64url");
+  const tagB64 = tag.toString("base64url");
+  if (ring.currentId === LEGACY_KEY_ID) {
+    return ["v1", ivB64, bodyB64, tagB64].join(".");
+  }
+  return ["v2", ring.currentId, ivB64, bodyB64, tagB64].join(":");
 }
 
 function openAes(key: Buffer, ivB64: string, bodyB64: string, tagB64: string): string | null {

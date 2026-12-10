@@ -14,6 +14,7 @@ import {
 import { parseRoomChargeNote, roomChargeNote } from '@/lib/folio-charge-note';
 import { hotelDateKey } from '@/lib/hotel-calendar';
 import { stayMoneyPair } from '@/lib/folio-money-pair';
+import { getSecret } from "@era/satellite-kit/secrets";
 
 function chargeDescriptionForPost(
   systemRole: string | null,
@@ -1055,7 +1056,7 @@ export async function voidCharge(
       process.env.ERA_CLINIC_URL ??
       ''
     ).replace(/\/$/, '');
-    const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? '';
+    const token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
     if (!clinicBase || !token) {
       throw new Error('Clinic unavailable — charge not voided');
     }

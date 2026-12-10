@@ -4,7 +4,7 @@
  * Target: 500 txns / 60s, zero balance drift (verify via replay-day after burst).
  */
 const BASE = (process.env.ERA_BANK_CORE_URL ?? "http://127.0.0.1:4300").replace(/\/$/, "");
-const TOKEN = process.env.BANK_CORE_SERVICE_TOKEN ?? "CHANGE_ME_generate_with_openssl_rand_hex_32";
+const TOKEN = process.env.BANK_CORE_SERVICE_TOKEN ?? "CHANGE_ME_generate_with_openssl_rand_hex_32"; // managed-secrets-env:allow operator env, not the prod process
 const TOTAL = Number(process.env.BENCH_TOTAL ?? "500");
 const CONCURRENCY = Number(process.env.BENCH_CONCURRENCY ?? "25");
 

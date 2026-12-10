@@ -42,7 +42,7 @@ function serviceAuthHeader(userAuthHeader: string | null): string | null {
     own ||
     ((process.env.NODE_ENV ?? "").toLowerCase() === "production"
       ? ""
-      : process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ||
+      : getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim() ||
         process.env.FINANCE_API_TOKEN?.trim() ||
         "");
   if (token) return `Bearer ${token}`;

@@ -1,4 +1,5 @@
 import { requestOrganizationId } from '@/lib/request-organization';
+import { getSecret } from "@era/satellite-kit/secrets";
 
 /** Ask Finance to queue a company or agency card. Does not create the card or a city ledger. */
 export async function requestFinanceCardIfMissing(input: {
@@ -27,7 +28,7 @@ async function queueFinanceCard(
   )
     .replace(/\/$/, '')
     .trim();
-  const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+  const token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
   const orgId = requestOrganizationId();
   if (!financeBase || !token || !orgId) return;
   await fetch(`${financeBase}/api/internal/v1/counterparties/card-requests`, {

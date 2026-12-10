@@ -5,6 +5,7 @@ import {
   withClinicHttp,
 } from "../../bridge";
 import { z } from 'zod';
+import { getSecret } from "@era/satellite-kit/secrets";
 
 import { validateProcedureCompatibility } from '@/lib/procedure-compatibility.service';
 
@@ -25,7 +26,7 @@ const schema = z.object({
 function verifyInternalToken(request: Request): boolean {
   const token =
     process.env.CLINIC_INTERNAL_SERVICE_TOKEN?.trim() ||
-    process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+    getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
   if (!token) return process.env.NODE_ENV !== 'production';
   const auth = nestHeader(request, 'authorization');
   return auth === `Bearer ${token}`;

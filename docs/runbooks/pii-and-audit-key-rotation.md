@@ -37,13 +37,14 @@ Database URLs the jobs read (do not log the values):
 ## Ciphertext
 
 - Legacy rows stay `v1.<iv>.<ciphertext>.<tag>` and decrypt with the key id `legacy`.
-- New rows are `v2:<key id>:<iv>:<ciphertext>:<tag>`.
-- Decrypt tries the key id named on the row. Encrypt always uses the current key.
+- While the active key id is `legacy` (no `PII_ENCRYPTION_KEY_ID`, or the id is the word `legacy`), new writes stay `v1.<iv>.<ciphertext>.<tag>`. The previous orchestrator and finance `decryptText` only splits on dots. A `v2:` row written before any rotation would be unreadable after a code rollback.
+- After a rotation sets a non-legacy id, new rows are `v2:<key id>:<iv>:<ciphertext>:<tag>`.
+- Decrypt accepts both formats. Encrypt uses the current key. `v2` is not written until that id changes on purpose.
 - Blind-index lookups query the current HMAC and every previous HMAC until the re-encrypt job has rewritten the row.
 
 ## Order of steps
 
-1. Deploy this code while the **current** key material is still `PII_ENCRYPTION_KEY` / `PII_BLIND_INDEX_KEY` / `AUDIT_HASH_SECRET` and the `*_ID` / `*_PREVIOUS` variables are unset. Confirm login, FIN lookup, and VÖEN lookup still work. New ciphertext is `v2:legacy:...` and still opens with the same key.
+1. Deploy this code while the **current** key material is still `PII_ENCRYPTION_KEY` / `PII_BLIND_INDEX_KEY` / `AUDIT_HASH_SECRET` and the `*_ID` / `*_PREVIOUS` variables are unset. Confirm login, FIN lookup, and VÖEN lookup still work. New ciphertext stays `v1.<iv>.<ct>.<tag>` and the previous image can still decrypt it. Do not set a new key id in this step.
 2. Stop writers (scale orchestrator, finance, bank-core, and clinic to zero) so nothing encrypts between the env change and the jobs.
 3. Set the new `PII_ENCRYPTION_KEY` and `PII_ENCRYPTION_KEY_ID`. Put the previous material in `PII_ENCRYPTION_KEY_PREVIOUS` as `legacy:<previous>`. Do the same for `PII_BLIND_INDEX_KEY` / `PII_BLIND_INDEX_KEY_PREVIOUS`.
 4. Dry-run, then re-encrypt. From the repo root, with the URLs above set:
@@ -74,7 +75,13 @@ The command inserts `audit_chain_epochs` (epoch, key id, anchor hash = last hash
 
 Keep the previous material in the `*_PREVIOUS` lists until step 5 and step 7 pass. Rollback is putting the previous material back into the current variables (id `legacy` or the id that ciphertext / the open epoch names) and leaving the new material in `*_PREVIOUS` so `v2:<new id>` rows still open. Do not delete `audit_chain_epochs` rows. Do not run reseal.
 
-Bank customer `voen` stays plaintext. `voen_cipher` is a copy for the same keyring. Lookups match plaintext `voen` and the current plus previous blind indexes.
+Until a rotation changes the key id, writers emit `v1` dot ciphertext. Rolling the image back before that rotation still decrypts rows written by the new image. After the first non-legacy id, rollback must keep that id in `*_PREVIOUS` or those `v2` rows do not open.
+
+Bank customer `voen` stays plaintext. `voen_cipher` and `voen_blind_index` are extra nullable columns. The previous bank-core client selects `voen` and does not read the new columns, so old lookups are unchanged. Do not drop the columns on code rollback.
+
+MDM phone ciphertext uses the same ring. While the id is `legacy`, `phoneCipher` stays `v1` and the previous `decryptText` opens it. `phoneBlindIndex` is an extra column. Queries that do not filter on it still find the person.
+
+`audit_chain_epochs` is a new table. The previous verifier does not read it. No row is inserted until `audit-epoch-open` during a deliberate rotation. An empty table does not change hash checks. Leave the table in place on code rollback. Do not open an epoch before that rotation.
 
 ## What this does not do
 
@@ -85,8 +92,8 @@ Reseal rewrites the chain under one secret and hides which key produced each row
 | Name | Where | Notes |
 | --- | --- | --- |
 | `FNB_POS_WEBHOOK_SECRET` | fnb-pos | Reservation-lifecycle webhook. Empty in production is rejected. `FB_POS_WEBHOOK_SECRET` still verifies, with a deprecation warning, until it is removed |
-| `ERA_GUEST_QR_SECRET` | orchestrator (and any process that mints guest QR tokens) | Already required in production. `ERA_GUEST_IDENTITY_SECRET` is the same key. Compose copies the QR secret into both names. Missing both throws `ERA_GUEST_QR_SECRET is required in production` |
+| `ERA_GUEST_QR_SECRET` | orchestrator (and any process that mints guest QR tokens) | Read from `era_managed_secrets` via `getSecret`. Production does not borrow `ERA_SSO_SHARED_SECRET`. `ERA_GUEST_IDENTITY_SECRET` is a non-production alias only. A missing row throws `ERA_GUEST_QR_SECRET is required in production` |
 | `ERA_GUEST_IDENTITY_ACCEPT_SSO` | same processes | `1` or `until:<ISO instant>`. While open, verify also accepts tokens signed with `ERA_SSO_SHARED_SECRET`. Unset after those tokens expire |
-| `DATA_HUB_SERVICE_TOKEN` | data-hub, finance-core, orchestrator, bank-core | Same value on each. Compose passes it to orchestrator and bank-core. Orchestrator also gets `ERA_DATA_HUB_URL=http://data-hub:4200` |
+| `DATA_HUB_SERVICE_TOKEN` | data-hub, finance-core, orchestrator, bank-core | Same value on each, stored in `era_managed_secrets`. Orchestrator also gets `ERA_DATA_HUB_URL=http://data-hub:4200` |
 
-`ERA_GUEST_QR_SECRET` is not read. Do not set it.
+`ERA_GUEST_QR_SECRET` is a managed secret. Seed it (container value, else `ERA_GUEST_IDENTITY_SECRET` on the running orchestrator, else a generated value). Do not leave the row missing. Guest QR tokens are short-lived, so a generated value only invalidates tokens already in flight.

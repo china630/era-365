@@ -35,7 +35,8 @@ function asString(value: unknown): string | null {
 }
 
 /**
- * Plan an idempotent update: rewrite ciphertext that is not v2 under the current key id,
+ * Plan an idempotent update: rewrite ciphertext that is not the current key's format
+ * (`v1` while the id is `legacy`, otherwise `v2`),
  * and blind indexes that are not the current HMAC. Already-current fields are left untouched.
  */
 export function planRowReencrypt(

@@ -20,6 +20,7 @@ import {
   buildPlacementCloneRecipe,
   type PlacementCloneRecipe,
 } from "./placement-recipe";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 /** Initial applyLog until host agent reports real provision output. */
 export const PLACEMENT_SKELETON_APPLY_LOG = "skeleton: awaiting host agent apply";
@@ -246,7 +247,7 @@ export class PlacementJobService {
 
   private placementServiceToken(): string {
     return (
-      process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ??
+      getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim() ??
       process.env.PLATFORM_SERVICE_TOKEN?.trim() ??
       ""
     );

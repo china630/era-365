@@ -1,5 +1,6 @@
 import { requestOrganizationId } from "@/lib/request-organization";
 import { resolveClinicProgramCode } from "@/lib/services/medical-package-resolve.service";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 const TTL_MS = 60_000;
 let cache: { at: number; codes: Set<string> } | null = null;
@@ -9,7 +10,7 @@ export async function loadClinicProgramCodes(): Promise<Set<string> | null> {
   if (cache && Date.now() - cache.at < TTL_MS) return cache.codes;
   const base = (process.env.CLINIC_INTERNAL_URL ?? process.env.CLINIC_URL ?? process.env.ERA_CLINIC_URL ?? "")
     .replace(/\/$/, "");
-  const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? "";
+  const token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
   if (!base || !token) return cache?.codes ?? null;
   const org = requestOrganizationId();
   const res = await fetch(

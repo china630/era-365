@@ -3,6 +3,7 @@ import { Controller, Get, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { denyUnlessAnyPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
+import { getSecret } from "@era/satellite-kit/secrets";
 import {
   enterFnbStaff,
   fnbNestSession,
@@ -31,7 +32,7 @@ export class CrmGuestsSearchController {
           return sendJson(httpRes, { guests: [], hint: "MIN_PHONE" });
         }
         const base = process.env.ERA_CRM_INTERNAL_URL?.replace(/\/$/, "");
-        const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+        const token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
         if (!base || !token) {
           return sendJson(httpRes, {
             guests: [],

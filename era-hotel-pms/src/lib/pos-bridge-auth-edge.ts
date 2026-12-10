@@ -1,5 +1,6 @@
 /** POS bridge helpers safe for Next.js Edge middleware (no server session imports). */
 
+import { getSecret } from "@era/satellite-kit/secrets";
 export const POS_BRIDGE_API_PREFIXES = [
   "/api/pos/room-charge",
   "/api/settlement/pending",
@@ -17,7 +18,12 @@ export function verifyPosBridgeFromHeaders(
   bridgeSecret: string | null,
   authorization: string | null,
 ): boolean {
-  const secret = process.env.POS_BRIDGE_SECRET;
+  let secret = "";
+  try {
+    secret = getSecret("POS_BRIDGE_SECRET").trim();
+  } catch {
+    secret = "";
+  }
   if (!secret) return false;
   if (bridgeSecret === secret) return true;
   if (authorization?.startsWith("Bearer ") && authorization.slice(7) === secret) {

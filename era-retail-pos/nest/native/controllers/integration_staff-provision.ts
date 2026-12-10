@@ -8,6 +8,7 @@ import { enterRetailStaff, retailNestSession, nestHeader, nestQuery, readNestFor
 /** Orchestrator fan-out: CP STAFF_PROVISIONED / STAFF_DEACTIVATED. */
 
 
+import { getSecret } from "@era/satellite-kit/secrets";
 @Controller()
 export class IntegrationStaffProvisionController {
   @Post("api/integration/staff-provision")
@@ -17,7 +18,7 @@ export class IntegrationStaffProvisionController {
       const web = await (async () => {
         return runWithStaffTenantIfPresent(httpReq, async () => {
 
-  const secret = process.env.SATELLITE_BRIDGE_SECRET?.trim() ?? "";
+  const secret = getSecret("SATELLITE_BRIDGE_SECRET").trim();
   const header = nestHeader(httpReq, "x-satellite-bridge-secret")?.trim() ?? "";
   if (!secret) {
     if (process.env.NODE_ENV === "production") {

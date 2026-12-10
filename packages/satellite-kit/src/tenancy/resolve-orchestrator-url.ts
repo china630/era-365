@@ -3,14 +3,18 @@ import { preferInClusterOrchestratorUrl } from "./compose-hostname";
 import { isFolkloreS2sToken } from "./folklore-s2s-token";
 import { getInstallSatelliteEventToken } from "./install-s2s-env";
 import { isProductionNodeEnv } from "./organization-id-guard";
+import { getSecret } from "../secrets/read";
 
 /**
- * Env only. The server refresh copies a database row onto process.env.
- * This module stays off the secrets package so the UI bundle does not load
- * the envelope (Node crypto and filesystem).
+ * Managed snapshot via getSecret (no envelope, no pg). Production does not
+ * read the catalog name back from process.env. Empty when the row is absent.
  */
 export function readManagedEnvSecret(name: string): string {
-  return process.env[name]?.trim() ?? "";
+  try {
+    return getSecret(name).trim();
+  } catch {
+    return "";
+  }
 }
 
 export {
@@ -77,7 +81,7 @@ function assertProductionToken(name: string, token: string): string {
 export function resolveSatelliteEventServiceToken(): string {
   const memory = getRuntimeConfigMemory().satelliteEventServiceToken;
   const install = getInstallSatelliteEventToken();
-  const own = process.env.SATELLITE_EVENT_SERVICE_TOKEN;
+  const own = readManagedEnvSecret("SATELLITE_EVENT_SERVICE_TOKEN");
   if (isProductionNodeEnv()) {
     return assertProductionToken(
       "SATELLITE_EVENT_SERVICE_TOKEN",
@@ -89,7 +93,7 @@ export function resolveSatelliteEventServiceToken(): string {
     install,
     own,
     readManagedEnvSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN"),
-    process.env.CONTROL_PLANE_SERVICE_TOKEN,
+    readManagedEnvSecret("CONTROL_PLANE_SERVICE_TOKEN"),
   ]);
 }
 
@@ -105,7 +109,7 @@ export function resolveMdmInternalServiceToken(): string {
   if (own && !isFolkloreS2sToken(own)) return own;
   return (
     readManagedEnvSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN") ||
-    process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ||
+    readManagedEnvSecret("CONTROL_PLANE_SERVICE_TOKEN").trim() ||
     resolveSatelliteEventServiceToken() ||
     own
   );
@@ -118,12 +122,12 @@ export function resolveMdmInternalServiceToken(): string {
  */
 export function resolveControlPlaneBearerToken(explicit?: string): string {
   if (isProductionNodeEnv()) {
-    const token = (explicit ?? process.env.CONTROL_PLANE_SERVICE_TOKEN ?? "").trim();
+    const token = (explicit ?? readManagedEnvSecret("CONTROL_PLANE_SERVICE_TOKEN")).trim();
     return assertProductionToken("CONTROL_PLANE_SERVICE_TOKEN", token);
   }
   return firstNonFolkloreToken([
     explicit,
-    process.env.CONTROL_PLANE_SERVICE_TOKEN,
+    readManagedEnvSecret("CONTROL_PLANE_SERVICE_TOKEN"),
     readManagedEnvSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN"),
     resolveSatelliteEventServiceToken(),
   ]);

@@ -2,6 +2,7 @@ import { requestOrganizationId } from '@/lib/request-organization';
 import { prisma } from '@/lib/prisma';
 import { voidCharge } from '@/lib/services/folio.service';
 import { parseFolioChargeRef } from '@era/satellite-kit/integration/folio-charge-ref';
+import { getSecret } from "@era/satellite-kit/secrets";
 
 /**
  * Clear clinic plan for this stay, then drop matching hotel charges for cancelled
@@ -9,7 +10,7 @@ import { parseFolioChargeRef } from '@era/satellite-kit/integration/folio-charge
  */
 export async function assertClinicCheckoutClear(reservationId: string): Promise<void> {
   const base = (process.env.CLINIC_URL ?? process.env.ERA_CLINIC_URL ?? '').replace(/\/$/, '');
-  const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? '';
+  const token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
   if (!base || !token) return;
 
   const res = await fetch(`${base}/api/internal/v1/stay-procedures`, {

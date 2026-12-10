@@ -78,6 +78,7 @@
     "ship:prepush:all": "node scripts/era-ship-prepush.mjs --keep-going",
     "test:ship-steps": "node --test scripts/__tests__/ship-step-runner.test.mjs",
     "secrets:capture": "node scripts/secrets-scrub/capture-known-values.mjs",
+    "check:managed-secret-reads": "node scripts/check-managed-secret-reads.mjs",
     "secrets:scan": "node scripts/check-no-known-secrets.mjs",
     "secrets:scan:local": "node scripts/check-no-known-secrets.mjs --local",
     "test:secrets-scan": "node --test --test-concurrency=2 scripts/__tests__/check-no-known-secrets.test.mjs scripts/__tests__/check-env-example-placeholders.test.mjs scripts/__tests__/check-client-bundle-secrets.test.mjs",

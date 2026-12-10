@@ -33,7 +33,7 @@ const base = (
 
 const token =
   process.env.ERA_PLACEMENT_HOST_TOKEN?.trim() ||
-  process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ||
+  process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() || // managed-secrets-env:allow operator env, not the prod process
   "";
 
 const pollMs = Number(process.env.ERA_PLACEMENT_POLL_MS ?? "15000");

@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { createDemoTenant, createOutlet, createRegister, createShiftOnRegister, findFirstTenant, findOpenShiftOnRegister, findOutletByTenantAndCode, findRegisterByOutletAndCode, updateOutletPreset } from "@/lib/shift.service";
 import { enterRetailStaff, retailNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithRetailTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
+import { getSecret } from "@era/satellite-kit/secrets";
 const bodySchema = z.object({
   outletCode: z.string().default("MAIN"),
   registerCode: z.string().default("R1"),
@@ -69,7 +70,7 @@ export class ShiftsOpenController {
         process.env.ORCHESTRATOR_URL?.trim() ||
         process.env.CONTROL_PLANE_URL?.trim() ||
         "";
-      const ownToken = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? "";
+      const ownToken = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
       if (!ownToken && (process.env.NODE_ENV ?? "").toLowerCase() === "production") {
         throw new Error("SATELLITE_EVENT_SERVICE_TOKEN is required in production");
       }
@@ -77,7 +78,7 @@ export class ShiftsOpenController {
         ownToken ||
         ((process.env.NODE_ENV ?? "").toLowerCase() === "production"
           ? ""
-          : process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() || "");
+          : getSecret("CONTROL_PLANE_SERVICE_TOKEN").trim());
       if (base && token && organizationId) {
         await fetch(
           `${base.replace(/\/$/, "")}/v1/internal/structure/outlets/upsert`,

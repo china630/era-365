@@ -4,7 +4,7 @@
  * Usage: node scripts/test-pos-bridge.mjs
  */
 const base = process.env.PMS_URL ?? 'http://localhost:3000';
-const secret = process.env.POS_BRIDGE_SECRET ?? 'CHANGE_ME_generate_with_openssl_rand_hex_32';
+const secret = process.env.POS_BRIDGE_SECRET ?? 'CHANGE_ME_generate_with_openssl_rand_hex_32'; // managed-secrets-env:allow operator env, not the prod process
 
 const headers = {
   'Content-Type': 'application/json',

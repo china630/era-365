@@ -43,8 +43,8 @@ async function resolveLabOrganizationId(): Promise<string> {
     "http://127.0.0.1:4000"
   ).replace(/\/$/, "");
   const token =
-    process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ||
-    process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ||
+    process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() || // managed-secrets-env:allow operator env, not the prod process
+    process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() || // managed-secrets-env:allow operator env, not the prod process
     "";
   if (!token) {
     throw new Error(

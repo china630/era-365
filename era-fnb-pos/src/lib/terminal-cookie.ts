@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "crypto";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 export const TERMINAL_COOKIE = "era_fnb_terminal";
 export const TERMINAL_MAX_MS = 18 * 60 * 60 * 1000;
@@ -11,7 +12,7 @@ export type TerminalClaims = {
 };
 
 function secret(): string {
-  const value = process.env.AUTH_JWT_SECRET;
+  const value = getSecret("AUTH_JWT_SECRET");
   if (!value || value.length < 16) {
     throw new Error("AUTH_JWT_SECRET must be set (min 16 chars)");
   }

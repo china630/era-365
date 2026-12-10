@@ -2,6 +2,7 @@ import { requestOrganizationId } from '@/lib/request-organization';
 import { requestFinanceCardIfMissing } from '@/lib/integration/finance-card-request';
 import { prisma } from '@/lib/prisma';
 import { issueFolioInvoice } from '@/lib/services/fiscal-document.service';
+import { getSecret } from "@era/satellite-kit/secrets";
 
 export type CityLedgerNightLine = {
   level: 'ok' | 'exception';
@@ -29,7 +30,7 @@ function financeApiBase(): string {
 /** Read-only lookup. Null means Finance has no card. Throws on transport or auth failure. */
 export async function lookupFinanceCounterpartyId(voen: string): Promise<string | null> {
   const base = financeApiBase();
-  const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+  const token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
   const orgId = requestOrganizationId();
   if (!base || !token || !orgId) {
     throw new Error('Finance API URL is not configured for City Ledger handoff');

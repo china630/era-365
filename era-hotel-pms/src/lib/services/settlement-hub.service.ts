@@ -15,6 +15,7 @@ import {
   type PendingFiscalStatus,
   type SettlementPaymentLine,
 } from '@/lib/settlement-pending-pay';
+import { getSecret } from "@era/satellite-kit/secrets";
 
 export type CreatePendingInput = {
   sourceSystem: SettlementSourceSystem;
@@ -157,8 +158,8 @@ function hubCallbackBaseUrl(sourceSystem: SettlementSourceSystem): string | null
 
 function bridgeSecret(): string | null {
   return (
-    process.env.POS_BRIDGE_SECRET?.trim() ||
-    process.env.CLINIC_BRIDGE_SECRET?.trim() ||
+    getSecret("POS_BRIDGE_SECRET").trim() ||
+    getSecret("CLINIC_BRIDGE_SECRET").trim() ||
     null
   );
 }
@@ -450,7 +451,7 @@ async function notifyClinicPaidVoid(pending: {
 }) {
   if (pending.sourceSystem !== 'CLINIC') return;
   const clinicBase = (process.env.CLINIC_URL ?? process.env.ERA_CLINIC_URL ?? '').replace(/\/$/, '');
-  const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? '';
+  const token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
   if (!clinicBase || !token) return;
   const res = await fetch(`${clinicBase}/api/internal/v1/extras/hotel-void`, {
     method: 'POST',

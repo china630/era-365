@@ -6,6 +6,7 @@
 
 import { todayBakuYmd } from "@era/satellite-kit/time";
 
+import { getSecret } from "@era/satellite-kit/secrets";
 export type RoomChargePayload = {
   reservationId?: string;
   roomNumber?: string;
@@ -27,7 +28,7 @@ export type InHouseGuest = {
 };
 
 function bridgeHeaders(organizationId?: string): Record<string, string> {
-  const secret = process.env.POS_BRIDGE_SECRET?.trim();
+  const secret = getSecret("POS_BRIDGE_SECRET").trim();
   if (!secret) throw new Error("POS_BRIDGE_SECRET is not configured");
   const headers: Record<string, string> = {
     "Content-Type": "application/json",

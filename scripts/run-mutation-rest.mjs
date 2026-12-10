@@ -49,7 +49,7 @@ for (const [app, db, nextPort, nestPort, tag, ready] of satellites) {
     DATABASE_URL: `postgresql://postgres:postgres@127.0.0.1:5433/${db}?schema=public`,
     ORCHESTRATOR_URL: "http://127.0.0.1:4000",
     SATELLITE_EVENT_SERVICE_TOKEN:
-      process.env.SATELLITE_EVENT_SERVICE_TOKEN || "",
+      process.env.SATELLITE_EVENT_SERVICE_TOKEN || "", // managed-secrets-env:allow operator env, not the prod process
   };
   console.log(`\n== ${tag} ==`);
   const nest = run("npx", ["tsx", "nest/main.ts"], { cwd, env });

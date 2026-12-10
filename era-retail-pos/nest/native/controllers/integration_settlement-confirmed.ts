@@ -11,6 +11,7 @@ import { getPrescriptionQueueForSettlement, markPrescriptionQueueReadyFromHub } 
 import { getReceiptForHubSettlement, settleReceiptFromHub, updateReceiptHubPendingIds } from "@/lib/receipt.service";
 import { enterRetailStaff, retailNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithRetailTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
+import { getSecret } from "@era/satellite-kit/secrets";
 const bodySchema = z.object({
   pendingId: z.string().min(1),
   sourceRef: z.string().min(1),
@@ -20,7 +21,7 @@ const bodySchema = z.object({
 });
 
 function verifyBridge(request: Request): boolean {
-  const secret = process.env.POS_BRIDGE_SECRET?.trim();
+  const secret = getSecret("POS_BRIDGE_SECRET").trim();
   if (!secret) return false;
   const header = request.headers.get("x-pos-bridge-secret");
   const auth = request.headers.get("authorization");

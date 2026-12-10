@@ -6,6 +6,7 @@ import { applyCommissionPaid, findAgencyCommissionBatchById } from '@/lib/servic
 import { enterRequestTenant } from '@/lib/request-organization';
 import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
+import { getSecret } from "@era/satellite-kit/secrets";
 const bodySchema = z.object({
   organizationId: z.string().uuid(),
   batchId: z.string().min(1).optional(),
@@ -31,7 +32,7 @@ export class InternalV1AgencyCommissionCommissionPaidController {
         return runWithStaffTenantIfPresent(httpReq, async () => {
 
   
-    const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+    const token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
     const auth = nestHeader(httpReq, 'authorization')?.replace(/^Bearer\s+/i, '').trim();
     if (token && auth !== token) {
       return sendJson(httpRes, { error: 'Unauthorized' }, 401);

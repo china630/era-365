@@ -128,7 +128,7 @@ async function pushFnbBindAndRuntime(
   organizationId: string,
   activeModules: string[],
 ): Promise<void> {
-  const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() || "";
+  const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() || ""; // managed-secrets-env:allow operator env, not the prod process
   const base = poolBaseUrl();
   if (!token) {
     process.stdout.write(

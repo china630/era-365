@@ -15,6 +15,7 @@ import {
 } from "./envelope";
 import {
   acceptedSecretValues,
+  cachedSecret,
   dropManagedEnvInProduction,
   getSecret,
   invalidateManagedSecretsSnapshot,
@@ -26,6 +27,8 @@ import {
   secretSource,
   type ManagedSecretSnapshotEntry,
 } from "./read";
+
+export { cachedSecret, getSecret };
 
 export type SecretRow = {
   name: string;

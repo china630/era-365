@@ -5,6 +5,7 @@ import { clinicBody, nestHeader, withClinicHttp } from "../../bridge";
 import { handleRouteError } from "@/lib/api-utils";
 import { enterRequestTenant } from "@/lib/request-organization";
 import { placeGroupMembers } from "@/domain/planning/group-hold.service";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 const bodySchema = z.object({
   organizationId: z.string().min(1).max(80),
@@ -22,7 +23,7 @@ const bodySchema = z.object({
 });
 
 function assertBridgeSecret(req: Request) {
-  const expected = process.env.CLINIC_BRIDGE_SECRET?.trim();
+  const expected = getSecret("CLINIC_BRIDGE_SECRET").trim();
   if (!expected) throw new Error("CLINIC_BRIDGE_SECRET is required");
   const got = nestHeader(req, "x-clinic-bridge-secret");
   if (got !== expected) throw new Error("Invalid bridge secret");

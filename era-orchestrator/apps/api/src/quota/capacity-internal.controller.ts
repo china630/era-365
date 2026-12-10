@@ -8,6 +8,7 @@ import {
 import { IsInt, IsString, Min } from "class-validator";
 import { extractServiceToken } from "../common/utils/internal-service-token.util";
 import { QuotaService } from "./quota.service";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 class ReportPosStationsDto {
   @IsString()
@@ -48,7 +49,7 @@ export class CapacityInternalController {
     @Headers("authorization") authorization?: string,
     @Headers("x-service-token") xServiceToken?: string,
   ) {
-    const expected = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+    const expected = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
     const token = extractServiceToken(authorization, xServiceToken);
     if (!expected || !token || token !== expected) {
       throw new ForbiddenException("Invalid service token");
@@ -66,7 +67,7 @@ export class CapacityInternalController {
     @Headers("authorization") authorization?: string,
     @Headers("x-service-token") xServiceToken?: string,
   ) {
-    const expected = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+    const expected = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
     const token = extractServiceToken(authorization, xServiceToken);
     if (!expected || !token || token !== expected) {
       throw new ForbiddenException("Invalid service token");
