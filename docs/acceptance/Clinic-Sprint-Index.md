@@ -7,6 +7,7 @@
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — fiscal/HL7 STUB; pilot open  
 2026-12-10: page column is chrome only. Title and body share the header inset. The resource matrix stays SCREEN. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
+2026-12-10: CLI-23 agent `0.5.0` (server dictionary, Bağlanıb, Mindray BS-240Pro label). Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged). Release workflow not dispatched.
 2026-12-10: CLI-70 group hold is SCREEN. Token fields on the panel do not change the rollup. AC-CLI-GROUP-HOLD stays 🟡 (no PRD sentence). Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
 2026-12-10: production POS calls use only `POS_BRIDGE_SECRET`. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
 2026-12-07: CLI-26 matrix drag returns a slot reason (guest window separate from procedure rule). Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
@@ -18,6 +19,8 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 **CLI-23 saved lab-result correction (2026-12-07):** API/SCREEN deepen. COMPLETED/PUBLISHED edit and board MANUAL save persist `LabResult` (publication kept; CRITICAL recomputed from catalog norms) plus a DISTRIBUTED raw audit version. Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched (sell claim unchanged). Field UAT open. `era-readiness-matrix` N/A.
 2026-12-07: CLI-57 Saxla partial seat + form slot guard (PR #18). Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
 **CLI-57 Saxla partial seat + form slot guard (2026-12-07, PR #18 `cc5aeab`):** SCREEN deepen. Open parameters form blocks +, Hamısı, Əvəz et, and catalog +; form cancel clears only that slot. Seated rows stay on a later seating error (`unplaced`, 200); 409 only when nothing seated; failure audit before the 409 body. Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
+
+**CLI-23 agent 0.5.0 (2026-12-10):** Server analyte dictionary and device code maps from `GET /api/lis/v1/config`, closed-order queue label **Bağlanıb**, chemistry analyzer label **Mindray BS-240Pro** (`docs/UAT-APP-V0.5.0.md`, `apps/era-lab-connector/CHANGELOG.md`). Stays 🟡 External residual — not Scaffold ✅. Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Release workflow not dispatched. `era-readiness-matrix` N/A.
 
 **CLI-23 sample card + column sort (2026-12-07):** Later analytes of one sample stay on the order that already has `labOrderIdHint`; unordered board cards are one per sample key; Incoming / Uyğunsuz / Queue sort persists locally. Stays 🟡 External residual — not Scaffold ✅ (no PRD AC sentence). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
 

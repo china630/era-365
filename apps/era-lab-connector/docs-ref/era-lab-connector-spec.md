@@ -334,7 +334,7 @@ ResultLine     { id, resultSetId, deviceTestCode, deviceTestName, value, valueTy
 ### 8.1 Mindray BS-240Pro (IP и порт из переписки, поля из LIS Interface Manual)
 ```yaml
 templateKey: mindray.bs-240pro.hl7v231
-displayName: "Mindray BS-240Pro (биохимия)"
+displayName: "Mindray BS-240Pro"
 device:
   vendor: Mindray
   model: BS-240Pro
