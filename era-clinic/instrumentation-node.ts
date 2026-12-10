@@ -21,6 +21,10 @@ export async function registerNode() {
     "@/lib/procedure-no-show-schedule"
   );
   startProcedureNoShowSweepSchedule();
+  const { startClosedUnpaidSweepSchedule } = await import(
+    "@/lib/closed-unpaid-schedule"
+  );
+  startClosedUnpaidSweepSchedule();
   const { startGroupHoldAutoReleaseSchedule } = await import(
     "@/lib/group-hold-release-schedule"
   );

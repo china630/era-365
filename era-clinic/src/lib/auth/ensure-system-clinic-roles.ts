@@ -139,6 +139,13 @@ async function upsertSystemRole(
         grant.push(CLINIC_PERMISSION.API_GROUP_HOLD_READ);
       }
       if (
+        template.includes(CLINIC_PERMISSION.API_REOPEN_CLOSED_UNPAID) &&
+        (current.includes(CLINIC_PERMISSION.API_CASHIER) || code === CLINIC_ROLE.CLINIC_ADMIN) &&
+        !current.includes(CLINIC_PERMISSION.API_REOPEN_CLOSED_UNPAID)
+      ) {
+        grant.push(CLINIC_PERMISSION.API_REOPEN_CLOSED_UNPAID);
+      }
+      if (
         code === CLINIC_ROLE.CLINIC_ADMIN &&
         !current.includes(CLINIC_PERMISSION.API_GROUP_HOLD_MANAGE)
       ) {

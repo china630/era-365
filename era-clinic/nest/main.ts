@@ -58,6 +58,10 @@ async function main() {
       "@/lib/procedure-no-show-schedule"
     );
     startProcedureNoShowSweepSchedule();
+    const { startClosedUnpaidSweepSchedule } = await import(
+      "@/lib/closed-unpaid-schedule"
+    );
+    startClosedUnpaidSweepSchedule();
   } catch (err) {
     console.error("[clinic] procedure no-show schedule skipped", err);
   }

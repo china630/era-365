@@ -205,7 +205,7 @@ export async function getCapacitySummary(
     where: {
       scheduledAt: { gte: weekStart, lt: weekEnd },
       AND: [
-        { status: { notIn: ["CANCELLED", "NO_SHOW", "UNPAID_MISSED"] } },
+        { status: { notIn: ["CANCELLED", "NO_SHOW", "CLOSED_UNPAID", "UNPAID_MISSED"] } },
         {
           OR: [{ status: { not: "PENDING_PAY" } }, { resourceId: { not: null } }],
         },
