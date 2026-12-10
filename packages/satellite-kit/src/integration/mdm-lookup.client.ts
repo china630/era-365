@@ -3,8 +3,8 @@
  */
 
 import {
+  resolveMdmInternalServiceToken,
   resolveOrchestratorBaseUrl,
-  resolveSatelliteEventServiceToken,
 } from "../tenancy/resolve-orchestrator-url";
 
 export type MdmLookupOptions = {
@@ -20,12 +20,7 @@ function baseUrl(opts?: MdmLookupOptions): string {
 }
 
 function serviceToken(opts?: MdmLookupOptions): string | undefined {
-  return (
-    opts?.serviceToken?.trim() ||
-    process.env.MDM_INTERNAL_SERVICE_TOKEN?.trim() ||
-    resolveSatelliteEventServiceToken() ||
-    undefined
-  );
+  return opts?.serviceToken?.trim() || resolveMdmInternalServiceToken() || undefined;
 }
 
 export async function mdmHealthCheck(

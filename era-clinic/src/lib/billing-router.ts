@@ -13,6 +13,7 @@ import {
 } from "@era/satellite-kit";
 import { resolveHotelRevenueCode } from "@era/satellite-kit/integration/hotel-revenue-route";
 import { dispatchSatelliteEvent } from "@/lib/dispatch-satellite-event";
+import { readPosBridgeSecret } from "@/lib/pos-bridge-secret";
 import { prisma } from "@/lib/prisma";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { postHotelSettlementPending } from "@/lib/settlement-hub-client";
@@ -303,7 +304,7 @@ export async function postHotelRoomCharge(input: {
   /** Hotel org in SHARED pool (required). */
   hotelOrganizationId?: string;
 }) {
-  const secret = process.env.POS_BRIDGE_SECRET ?? process.env.CLINIC_BRIDGE_SECRET;
+  const secret = readPosBridgeSecret();
   if (!secret) throw new Error("POS_BRIDGE_SECRET not configured");
   const hotelOrganizationId =
     input.hotelOrganizationId?.trim() ||

@@ -2,6 +2,7 @@ import { getRuntimeConfigMemory } from "./runtime-config-memory";
 import { preferInClusterOrchestratorUrl } from "./compose-hostname";
 import { isFolkloreS2sToken } from "./folklore-s2s-token";
 import { getInstallSatelliteEventToken } from "./install-s2s-env";
+import { isProductionNodeEnv } from "./organization-id-guard";
 
 export {
   isRunningInsideDocker,
@@ -50,15 +51,55 @@ function firstNonFolkloreToken(candidates: Array<string | undefined | null>): st
   return "";
 }
 
-/** Event / internal service token: non-folklore install env beats a stale Sync placeholder. */
+function assertProductionToken(name: string, token: string): string {
+  if (!token || isFolkloreS2sToken(token)) {
+    throw new Error(
+      `${name} is required in production and must not be a placeholder`,
+    );
+  }
+  return token;
+}
+
+/**
+ * Event token only. Production does not borrow ORCHESTRATOR_INTERNAL or
+ * CONTROL_PLANE — those are separate rotated secrets.
+ * Outside production, the older aliases remain so local smoke still starts.
+ */
 export function resolveSatelliteEventServiceToken(): string {
+  const memory = getRuntimeConfigMemory().satelliteEventServiceToken;
+  const install = getInstallSatelliteEventToken();
+  const own = process.env.SATELLITE_EVENT_SERVICE_TOKEN;
+  if (isProductionNodeEnv()) {
+    return assertProductionToken(
+      "SATELLITE_EVENT_SERVICE_TOKEN",
+      firstNonFolkloreToken([memory, install, own]),
+    );
+  }
   return firstNonFolkloreToken([
-    getRuntimeConfigMemory().satelliteEventServiceToken,
-    getInstallSatelliteEventToken(),
-    process.env.SATELLITE_EVENT_SERVICE_TOKEN,
+    memory,
+    install,
+    own,
     process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN,
     process.env.CONTROL_PLANE_SERVICE_TOKEN,
   ]);
+}
+
+/**
+ * MDM internal calls. Production accepts only MDM_INTERNAL_SERVICE_TOKEN.
+ * Dev may still chain the older control-plane aliases.
+ */
+export function resolveMdmInternalServiceToken(): string {
+  const own = process.env.MDM_INTERNAL_SERVICE_TOKEN?.trim() ?? "";
+  if (isProductionNodeEnv()) {
+    return assertProductionToken("MDM_INTERNAL_SERVICE_TOKEN", own);
+  }
+  if (own && !isFolkloreS2sToken(own)) return own;
+  return (
+    process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN?.trim() ||
+    process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ||
+    resolveSatelliteEventServiceToken() ||
+    own
+  );
 }
 
 /**
@@ -67,6 +108,10 @@ export function resolveSatelliteEventServiceToken(): string {
  * cannot hide `SATELLITE_EVENT_SERVICE_TOKEN` from droplet `.env`.
  */
 export function resolveControlPlaneBearerToken(explicit?: string): string {
+  if (isProductionNodeEnv()) {
+    const token = (explicit ?? process.env.CONTROL_PLANE_SERVICE_TOKEN ?? "").trim();
+    return assertProductionToken("CONTROL_PLANE_SERVICE_TOKEN", token);
+  }
   return firstNonFolkloreToken([
     explicit,
     process.env.CONTROL_PLANE_SERVICE_TOKEN,

@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-10 audit and payroll secrets):** No new Scaffold ✅. Production requires `AUDIT_HASH_SECRET` and `PAYROLL_EXPORT_SIGN_SECRET` and does not use a public default. AC-FIN-AUD stays 🟡 (AuthZ residual still open — requiring the hash key is not the missing negative path). AC-FIN-HR and AC-FIN-CFG stay Scaffold ✅ and are not reopened. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-06 hotel-payment cron tenant):** Crons list organizations and enter each one with the filter on. Enqueue sets that org before the outbox write. Network-document emit uses the issuer context, then the recipient context for auto-post. Negative: `hotel-payment-callback.service.spec.ts` (missing context or `skipTenantFilter` fails the test). AC-FIN-ARAP stays Scaffold ✅ — HEADLESS deepen only. Does **not** reopen Scaffold. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-01 Finance i18n runtime+packaging):** AZ-first lazy RU/EN; generated az/ru/en; `i18n:parity` in build. Prior same-day: leaf parity + AZ leftovers + hardcode→`t()`. Does **not** reopen any Finance Scaffold ✅ / 🟡. Gate/Pilot/`finance.yaml` untouched. `era-readiness-matrix` N/A.

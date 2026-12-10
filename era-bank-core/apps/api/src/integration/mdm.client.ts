@@ -26,10 +26,15 @@ export class MdmClient {
   constructor(config: ConfigService) {
     this.baseUrl =
       config.get<string>("CONTROL_PLANE_URL")?.replace(/\/$/, "") ?? "http://127.0.0.1:4000";
+    const internal = config.get<string>("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN")?.trim() ?? "";
+    const nodeEnv = (config.get<string>("NODE_ENV") ?? process.env.NODE_ENV ?? "")
+      .trim()
+      .toLowerCase();
+    if (nodeEnv === "production" && !internal) {
+      throw new Error("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN is required in production");
+    }
     this.token =
-      config.get<string>("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN") ??
-      config.get<string>("CONTROL_PLANE_SERVICE_TOKEN") ??
-      "";
+      internal || config.get<string>("CONTROL_PLANE_SERVICE_TOKEN")?.trim() || "";
     this.mdmRequired = config.get<string>("MDM_REQUIRED") === "true";
   }
 

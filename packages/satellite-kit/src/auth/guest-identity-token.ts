@@ -12,14 +12,36 @@ export function buildGuestIdentityPayload(
   return `${globalPersonId}|${expiresAt}`;
 }
 
+function isProductionGuest(): boolean {
+  const node = process.env.NODE_ENV?.trim().toLowerCase();
+  const era = process.env.ERA_ENV?.trim().toLowerCase();
+  return node === "production" || era === "production";
+}
+
+/**
+ * Dedicated guest QR key. ERA_GUEST_QR_SECRET and ERA_GUEST_IDENTITY_SECRET are
+ * the same secret (ops name vs older code name). ERA_SSO_SHARED_SECRET is not
+ * a production fallback.
+ */
+export function resolveGuestQrSecret(explicit?: string): string | null {
+  const dedicated =
+    explicit?.trim() ||
+    process.env.ERA_GUEST_QR_SECRET?.trim() ||
+    process.env.ERA_GUEST_IDENTITY_SECRET?.trim() ||
+    "";
+  if (dedicated) return dedicated;
+  if (isProductionGuest()) return null;
+  return process.env.ERA_SSO_SHARED_SECRET?.trim() || null;
+}
+
 export function signGuestIdentityToken(
   globalPersonId: string,
   expiresAt: number,
   secret?: string,
 ): string {
-  const key = secret ?? process.env.ERA_GUEST_IDENTITY_SECRET ?? process.env.ERA_SSO_SHARED_SECRET;
+  const key = resolveGuestQrSecret(secret);
   if (!key) {
-    throw new Error("ERA_GUEST_IDENTITY_SECRET or ERA_SSO_SHARED_SECRET is not configured");
+    throw new Error("ERA_GUEST_QR_SECRET is required in production");
   }
   const payload = buildGuestIdentityPayload(globalPersonId, expiresAt);
   const sig = createHmac("sha256", key).update(payload).digest("hex");
@@ -35,7 +57,7 @@ export function verifyGuestIdentityToken(
   token: string,
   secret?: string,
 ): GuestIdentityTokenPayload | null {
-  const key = secret ?? process.env.ERA_GUEST_IDENTITY_SECRET ?? process.env.ERA_SSO_SHARED_SECRET;
+  const key = resolveGuestQrSecret(secret);
   if (!key) return null;
   const parts = token.split(".");
   if (parts.length !== 2) return null;

@@ -4,6 +4,8 @@
 **Not readiness:** for sell/show/UI use [`Platform-Product-Readiness-Matrix.md`](./Platform-Product-Readiness-Matrix.md)  
 **Coverage facts:** [`COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md)
 
+**Closeout (2026-12-10 production token isolation):** AC-CP-CFG stays Scaffold ✅. In production the process reads only its own key (`SATELLITE_EVENT_SERVICE_TOKEN`, `MDM_INTERNAL_SERVICE_TOKEN`, `CONTROL_PLANE_SERVICE_TOKEN`, `ERA_GUEST_QR_SECRET`) and throws naming the missing key. Dev/test may still alias. Existing negative `cp-cfg-negative.spec.ts` still covers a missing Bearer and a folklore omit. **No new Scaffold ✅.** Pilot [ ] unchanged. Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-06 folklore SSO filter):** AC-CP-CFG stays Scaffold ✅. `isComposeFolkloreSecret` treats `CHANGE_ME` with `_` or `-` in any case as folklore, so those values stay out of Sync and desired-state. A non-placeholder SSO and event token still copy through. Negative: `cp-cfg-negative.spec.ts` (omit + include). **No new Scaffold ✅.** Pilot [ ] unchanged. Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-11-30 Platform org shell UI unify + second-pass):** SuperAdmin `platform-web` org tabs shared chrome (`OrgTabFrame` / section / list-row); sat-label parity channels↔connections; payments ModalShell `Field`. AC-CP-PAY-METHODS / AC-CP-ACCESS / AC-CP-CHANNELS residuals **unchanged** 🟡 (UI polish only; no new negatives → not Scaffold ✅). Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.

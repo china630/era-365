@@ -6,7 +6,7 @@ Short policy for passwords, PINs, tokens, and keys. Details and work packages: `
 
 | Kind | Location |
 |------|----------|
-| Runtime (staging/prod) | Host / droplet `.env` (never committed). Compose prod overlay must supply required keys. `HOTEL_SECRET_BOX_KEY` is required for `hotel-pms` in production and must not fall back to `AUTH_JWT_SECRET`. |
+| Runtime (staging/prod) | Host / droplet `.env` (never committed). `docker-compose*.yml` requires each secret with `${KEY:?KEY is required}` — no public default and no cross-secret fallback. `HOTEL_SECRET_BOX_KEY` must not fall back to `AUTH_JWT_SECRET`. |
 | Local bootstrap | Generated into git-ignored `tmp/era-local-credentials.md` by `tools/bootstrap-local.mjs` / satellite-kit helpers. |
 | CI per-run passwords | Generated in the job (`openssl rand`), masked (`::add-mask::`), exported to `$GITHUB_ENV` (e.g. design-regression). |
 | Staff PIN at rest (CP) | `WorkforceEmployment.satelliteStaffPinHash` only (scrypt). Plaintext column is legacy until backfill clears it. |
@@ -17,7 +17,7 @@ Never put a real password, PIN, token, API key, private key, or connection strin
 
 ## Placeholders and generation
 
-- Tracked `*.example` files use placeholders such as `CHANGE_ME_generate_with_openssl_rand_hex_32` (suffix matches format: hex_32, base64_32, uuid, password_16).
+- Root `.env.example` and `.env.production.example` list secret key names with empty values. Other tracked `*.example` files use placeholders such as `CHANGE_ME_generate_with_openssl_rand_hex_32` (suffix matches format: hex_32, base64_32, uuid, password_16).
 - Comment next to the key: `# generate: openssl rand -hex 32` (or matching generator).
 - Management bootstrap: set `PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD` (min 12). Demo satellites may also read `ECOSYSTEM_DEMO_PASSWORD`.
 - Staff PIN: operator sets it or uses **Generate PIN** in Workforce UI — no autofill default.

@@ -9,9 +9,14 @@ import { HotelStaffGuard } from "../guards/staff.guard";
 import { withHotelTenant } from "../tenant";
 
 const CP_URL = process.env.CONTROL_PLANE_URL?.replace(/\/$/, "");
-const CP_TOKEN =
-  process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ||
-  process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+function loyaltyCpToken(): string {
+  const own = process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ?? "";
+  if ((process.env.NODE_ENV ?? "").toLowerCase() === "production") {
+    if (!own) throw new Error("CONTROL_PLANE_SERVICE_TOKEN is required in production");
+    return own;
+  }
+  return own || process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() || "";
+}
 
 @Controller()
 @UseGuards(HotelStaffGuard)
@@ -26,6 +31,7 @@ export class LoyaltyBalanceController {
       if (!customerRef) throw new Error("customerRef required");
 
       const orgId = requestOrganizationId();
+      const CP_TOKEN = loyaltyCpToken();
       if (!CP_URL || !CP_TOKEN || !orgId || orgId === "demo-org") {
         return { balance: 0, maxRedeemableAzn: 0, mode: "mock", pointsPerAzn: 100 };
       }

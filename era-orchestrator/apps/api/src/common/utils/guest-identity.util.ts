@@ -4,12 +4,20 @@ export function defaultGuestIdentityExpiresAt(ttlSeconds = 86400 * 30): number {
   return Math.floor(Date.now() / 1000) + ttlSeconds;
 }
 
+function isProductionGuest(): boolean {
+  const node = process.env.NODE_ENV?.trim().toLowerCase();
+  const era = process.env.ERA_ENV?.trim().toLowerCase();
+  return node === "production" || era === "production";
+}
+
 function guestIdentitySecret(): string | null {
-  return (
-    process.env.ERA_GUEST_IDENTITY_SECRET ??
-    process.env.ERA_SSO_SHARED_SECRET ??
-    null
-  );
+  const dedicated =
+    process.env.ERA_GUEST_QR_SECRET?.trim() ||
+    process.env.ERA_GUEST_IDENTITY_SECRET?.trim() ||
+    "";
+  if (dedicated) return dedicated;
+  if (isProductionGuest()) return null;
+  return process.env.ERA_SSO_SHARED_SECRET?.trim() || null;
 }
 
 export function signGuestIdentityToken(
@@ -17,7 +25,7 @@ export function signGuestIdentityToken(
   expiresAt: number,
 ): string {
   const key = guestIdentitySecret();
-  if (!key) throw new Error("ERA_GUEST_IDENTITY_SECRET is not configured");
+  if (!key) throw new Error("ERA_GUEST_QR_SECRET is required in production");
   const payload = `${globalPersonId}|${expiresAt}`;
   const sig = createHmac("sha256", key).update(payload).digest("hex");
   const encoded = Buffer.from(payload, "utf8").toString("base64url");

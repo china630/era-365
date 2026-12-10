@@ -78,7 +78,10 @@ function ensureLocalCredentials() {
 
 const pgUser = process.env.POSTGRES_USER ?? "era";
 // Matches docker-compose local Postgres; not a product/bootstrap login secret.
-const pgPass = process.env.POSTGRES_PASSWORD ?? "CHANGE_ME_generate_password_16";
+const pgPass = process.env.POSTGRES_PASSWORD?.trim() ?? "";
+if (!pgPass) {
+  throw new Error("POSTGRES_PASSWORD is required");
+}
 const pgHost = process.env.POSTGRES_HOST ?? "localhost";
 const pgPort = process.env.POSTGRES_PUBLISH_PORT ?? "5432";
 

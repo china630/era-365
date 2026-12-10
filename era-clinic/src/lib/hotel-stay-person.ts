@@ -2,11 +2,12 @@ import { getClinicHotelOrganizationId } from "@/domain/physio/clinic-cutover.ser
 import { requestOrganizationId } from "@/lib/request-organization";
 
 function serviceToken(): string | undefined {
-  return (
-    process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ||
-    process.env.MDM_INTERNAL_SERVICE_TOKEN?.trim() ||
-    undefined
-  );
+  const own = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? "";
+  if ((process.env.NODE_ENV ?? "").toLowerCase() === "production") {
+    if (!own) throw new Error("SATELLITE_EVENT_SERVICE_TOKEN is required in production");
+    return own;
+  }
+  return own || process.env.MDM_INTERNAL_SERVICE_TOKEN?.trim() || undefined;
 }
 
 async function hotelOrganizationId(): Promise<string | null> {

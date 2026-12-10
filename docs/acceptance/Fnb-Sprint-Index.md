@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — pilot open  
+**Event token (2026-12-10):** production outlet sync uses only `SATELLITE_EVENT_SERVICE_TOKEN`. No new Scaffold ✅. Does not change the rollup. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
 **Native handlers (2026-11-26):** public Nest wrappers are invoked. No Gate / Pilot / Sell / `fnb.yaml` change.
 
 ---
