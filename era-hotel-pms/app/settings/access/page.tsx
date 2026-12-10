@@ -285,7 +285,7 @@ export default function HotelAccessPage() {
   }
 
   return (
-    <div className="space-y-4 p-4">
+    <div className="space-y-4">
       <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}

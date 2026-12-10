@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { PageHeader } from '@era/satellite-kit/ui';
 import { hotelDateKey } from '@/lib/hotel-calendar';
 
 type Offer = {
@@ -53,8 +54,8 @@ export default function B2cBookingPage() {
   }
 
   return (
-    <main className="mx-auto max-w-lg p-4">
-      <h1 className="mb-4 text-xl font-semibold">Direct booking (IBE)</h1>
+    <div>
+      <PageHeader title="Direct booking (IBE)" />
       <label className="mb-3 block text-sm">
         IBE key
         <input
@@ -83,6 +84,6 @@ export default function B2cBookingPage() {
       {!offers.length && !error ? (
         <p className="text-sm text-[#7F8C8D]">{t('bindingHint')}</p>
       ) : null}
-    </main>
+    </div>
   );
 }

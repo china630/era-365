@@ -45,7 +45,7 @@ export default function AdminImportPage() {
   }
 
   return (
-    <div className="max-w-3xl">
+    <div className="min-w-0 w-full">
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
       <ImportWizard entities={entities} />
     </div>

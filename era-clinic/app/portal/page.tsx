@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { CARD_CONTAINER_CLASS, PRIMARY_BUTTON_CLASS } from "@era/satellite-kit/ui";
+import { CARD_CONTAINER_CLASS, PageHeader, PRIMARY_BUTTON_CLASS } from "@era/satellite-kit/ui";
 import { bakuDateTimeDisplay } from "@/lib/baku-day";
 
 type PortalResultLine = {
@@ -75,8 +75,8 @@ export default function PortalPage() {
   }
 
   return (
-    <main className="mx-auto max-w-lg p-6">
-      <h1 className="text-xl font-semibold">{t("title")}</h1>
+    <div>
+      <PageHeader title={t("title")} />
       <div className={`${CARD_CONTAINER_CLASS} mt-4 space-y-4 p-4`}>
         <input
           className="w-full rounded border px-2 py-1"
@@ -141,6 +141,6 @@ export default function PortalPage() {
           <p className="text-sm text-slate-500">{t("emptyResults")}</p>
         )}
       </div>
-    </main>
+    </div>
   );
 }

@@ -115,7 +115,7 @@ export default function HkMobilePage() {
   }
 
   return (
-    <main className="mx-auto max-w-md p-4">
+    <div>
       <PageHeader title={t('mobileTitle')} subtitle={subtitle} />
       {loaded && rotation.length === 0 ? (
         <p className="mt-3 text-sm text-[#7F8C8D]">
@@ -179,6 +179,6 @@ export default function HkMobilePage() {
           </li>
         ))}
       </ul>
-    </main>
+    </div>
   );
 }

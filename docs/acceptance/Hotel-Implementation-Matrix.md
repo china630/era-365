@@ -1,5 +1,7 @@
 # Hotel — Implementation Matrix (AC / Scaffold BE)
 
+**Closeout (2026-12-10 page column):** No new Scaffold ✅. The shared page inset has no PRD AC sentence and no negative path, so it stays off Scaffold ✅. Title and body share the header inset (`px-3` / `sm:px-6`). The room plan stays full width of that column. AC-HOT-FO stays ✅ and is not reopened. Actor columns in COVERAGE stay as they are. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 Nest phase C batch 11 auth, public, cron, night audit):** No new Scaffold ✅. Night audit stays on `HotelStaffGuard`. Login, logout, and SSO stay public. Cron stays `cron-secret` and a rejected secret is still plain text 401. Cron windows are unchanged. IBE CORS headers stay on the response. Qaime day-close stays 409 or 503. HOT-NA-01/02/03/04 stay SHIPPED. HOT-NA-05 stays API. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 Nest phase C batch 10 tours, POS, PMS, procedures):** No new Scaffold ✅. AC-HOT-CASH stays ✅ and is not reopened. Tour pay still sends the audit header and opens the cashier shift from the session. `/api/pos/room-charge` and `/api/pms/*` stay pos-bridge (`assertPosBridgeOrPermission`). HOT-TOUR-01 and HOT-CASH-01 stay SHIPPED. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
