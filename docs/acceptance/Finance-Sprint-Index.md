@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ · BE ✅ · UI 🟡 · Demo ❌ · Sell: do not claim GA — many FIN-* API-only  
+**Encrypted store (2026-12-10):** production reads the finance managed names only from `era_managed_secrets`. AC-FIN-AUD stays 🟡. Does not change Gate / BE / UI 🟡 / Demo ❌ / Pilot / Sell. `finance.yaml` untouched. `era-readiness-matrix` N/A.  
 **Audit and payroll secrets (2026-12-10):** production requires `AUDIT_HASH_SECRET` and `PAYROLL_EXPORT_SIGN_SECRET`. AC-FIN-AUD stays 🟡. Does not change Gate / BE / UI 🟡 / Demo ❌ / Pilot / Sell. `finance.yaml` untouched. `era-readiness-matrix` N/A.  
 **Hotel-payment cron (2026-12-06):** per-org context, filter on. AC-FIN-ARAP stays Scaffold ✅. Does not change Gate / BE / UI 🟡 / Demo ❌ / Pilot / Sell. `finance.yaml` untouched. `era-readiness-matrix` N/A.  
 **Sync body (2026-11-26):** `placementFreeze` is on the DTO in `dev` `f51cf7c`. The droplet still rejects it until that image is deployed. AC-FIN-CFG stays Scaffold ✅ on the 401 / short-SSO negatives. Gate / BE / Demo / Pilot / Sell unchanged.  

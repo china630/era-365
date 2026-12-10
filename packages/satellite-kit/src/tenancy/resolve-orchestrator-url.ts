@@ -4,6 +4,15 @@ import { isFolkloreS2sToken } from "./folklore-s2s-token";
 import { getInstallSatelliteEventToken } from "./install-s2s-env";
 import { isProductionNodeEnv } from "./organization-id-guard";
 
+/**
+ * Env only. The server refresh copies a database row onto process.env.
+ * This module stays off the secrets package so the UI bundle does not load
+ * the envelope (Node crypto and filesystem).
+ */
+export function readManagedEnvSecret(name: string): string {
+  return process.env[name]?.trim() ?? "";
+}
+
 export {
   isRunningInsideDocker,
   rewriteComposeHostnameForHost,
@@ -79,7 +88,7 @@ export function resolveSatelliteEventServiceToken(): string {
     memory,
     install,
     own,
-    process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN,
+    readManagedEnvSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN"),
     process.env.CONTROL_PLANE_SERVICE_TOKEN,
   ]);
 }
@@ -89,13 +98,13 @@ export function resolveSatelliteEventServiceToken(): string {
  * Dev may still chain the older control-plane aliases.
  */
 export function resolveMdmInternalServiceToken(): string {
-  const own = process.env.MDM_INTERNAL_SERVICE_TOKEN?.trim() ?? "";
+  const own = readManagedEnvSecret("MDM_INTERNAL_SERVICE_TOKEN");
   if (isProductionNodeEnv()) {
     return assertProductionToken("MDM_INTERNAL_SERVICE_TOKEN", own);
   }
   if (own && !isFolkloreS2sToken(own)) return own;
   return (
-    process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN?.trim() ||
+    readManagedEnvSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN") ||
     process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ||
     resolveSatelliteEventServiceToken() ||
     own
@@ -115,7 +124,7 @@ export function resolveControlPlaneBearerToken(explicit?: string): string {
   return firstNonFolkloreToken([
     explicit,
     process.env.CONTROL_PLANE_SERVICE_TOKEN,
-    process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN,
+    readManagedEnvSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN"),
     resolveSatelliteEventServiceToken(),
   ]);
 }

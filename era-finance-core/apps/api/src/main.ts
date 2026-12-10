@@ -25,9 +25,16 @@ import helmet from "helmet";
 import { HEALTH_CHECK_PAYLOAD, healthCheckWithDiagnostics } from "./common/health-payload";
 import { HttpApiExceptionFilter } from "./common/http-api-exception.filter";
 import { AppModule } from "./app.module";
+import { ensureManagedSecretsFresh, startManagedSecretsRefresh } from "@era/satellite-kit/secrets/store";
 
 async function bootstrap() {
   const logger = new Logger("Bootstrap");
+  try {
+    await ensureManagedSecretsFresh();
+    startManagedSecretsRefresh();
+  } catch {
+    logger.warn("[managed-secrets] boot refresh failed");
+  }
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   app.enableShutdownHooks();
   app.use(cookieParser());

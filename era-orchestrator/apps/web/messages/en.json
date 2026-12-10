@@ -771,7 +771,8 @@
     "homeOrg": "Home organization",
     "setHomeOrg": "Set as home",
     "openPlatformConsole": "Open platform console",
-    "access": "Access"
+    "access": "Access",
+    "secrets": "Secrets"
   },
   "headerStrip": {
     "trialUntil": "Trial until {date}",
@@ -2875,5 +2876,24 @@
     "navDocuments": "Documents",
     "unknownOrg": "Organization",
     "departmentOfParent": "Department of parent company"
+  },
+  "managedSecrets": {
+    "title": "Managed secrets",
+    "subtitle": "Name, source, and the date of the last change. Values stay hidden.",
+    "adminOnly": "Only a platform administrator can open this page.",
+    "colName": "Name",
+    "colSource": "Source",
+    "colRotated": "Changed",
+    "colAction": "Action",
+    "rotate": "Generate new",
+    "lockedHint": "Via keyring rotation",
+    "never": "—",
+    "loadFailed": "Could not load secrets",
+    "rotateFailed": "Could not generate a new value",
+    "source": {
+      "db": "Database",
+      "env": "Environment",
+      "missing": "Missing"
+    }
   }
 }

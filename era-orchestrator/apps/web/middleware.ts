@@ -97,51 +97,6 @@ export function middleware(request: NextRequest) {
     request.nextUrl.searchParams.forEach((value, key) => dest.searchParams.set(key, value));
     return NextResponse.redirect(dest, 308);
   }
-  const mdmProxy =
-    path === "/api/cp-mdm" ||
-    path.startsWith("/api/cp-mdm/") ||
-    path === "/api/platform/mdm/workforce" ||
-    path.startsWith("/api/platform/mdm/workforce/");
-  if (mdmProxy) {
-    const callerAuth = request.headers.get("authorization")?.trim() ?? "";
-    if (!callerAuth.startsWith("Bearer ")) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-    const ownMdm = process.env.MDM_INTERNAL_SERVICE_TOKEN?.trim() ?? "";
-    const serviceToken =
-      process.env.NODE_ENV === "production"
-        ? ownMdm
-        : ownMdm ||
-          process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN?.trim() ||
-          process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ||
-          process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ||
-          "";
-    if (!serviceToken && process.env.NODE_ENV === "production") {
-      return NextResponse.json(
-        { error: "MDM_INTERNAL_SERVICE_TOKEN is required in production" },
-        { status: 503 },
-      );
-    }
-    const api = (
-      process.env.ORCH_API_INTERNAL_URL ||
-      process.env.NEXT_PUBLIC_ORCH_API_URL ||
-      "http://127.0.0.1:4000"
-    ).replace(/\/$/, "");
-    const destPath = path.startsWith("/api/platform/mdm/workforce")
-      ? path.replace("/api/platform/mdm/workforce", "/internal/v1/mdm/persons")
-      : path.replace("/api/cp-mdm", "/internal/v1/mdm");
-    const dest = new URL(`${api}${destPath}`);
-    request.nextUrl.searchParams.forEach((value, key) => dest.searchParams.set(key, value));
-    const orgId = request.headers.get("x-organization-id")?.trim();
-    if (orgId && !dest.searchParams.has("organizationId")) {
-      dest.searchParams.set("organizationId", orgId);
-    }
-    const headers = eraPathnameRequestHeaders(request.headers, path);
-    headers.set("authorization", callerAuth);
-    if (serviceToken) headers.set("x-service-token", serviceToken);
-    if (orgId) headers.set("x-organization-id", orgId);
-    return NextResponse.rewrite(dest, { request: { headers } });
-  }
   const reqHeaders = eraPathnameRequestHeaders(
     request.headers,
     request.nextUrl.pathname,

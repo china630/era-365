@@ -18,6 +18,7 @@ import {
 import { ActivityStreamEmitterService } from "../activity-stream/activity-stream-emitter.service";
 import { lockOrgAuditChainForUpdate } from "../common/db/lock-org-audit-chain";
 import { DataMaskingService } from "../privacy/data-masking.service";
+import { getSecret } from "@era/satellite-kit/secrets";
 import { isFinanceMutationAuditExempt } from "./mutation-audit-exempt";
 
 const MUTATION_METHODS = new Set(["POST", "PATCH", "PUT", "DELETE"]);
@@ -44,26 +45,24 @@ type RequestLike = {
 @Injectable()
 export class AuditService {
   private readonly logger = new Logger(AuditService.name);
-  private readonly auditHashSecret: string;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
     private readonly dataMasking: DataMaskingService,
     private readonly activityEmitter: ActivityStreamEmitterService,
-  ) {
-    const explicit = this.config.get<string>("AUDIT_HASH_SECRET") ?? null;
-    this.auditHashSecret = explicit ?? "audit-hash-dev-only";
-    if (!explicit && !auditHashSecretFallbackWarned) {
+  ) {}
+
+  private get hashSecret(): string {
+    const explicit = getSecret("AUDIT_HASH_SECRET", process.env, this.config);
+    if (explicit) return explicit;
+    if (!auditHashSecretFallbackWarned) {
       auditHashSecretFallbackWarned = true;
       console.warn(
         "[AuditService] AUDIT_HASH_SECRET is not set; using audit-hash-dev-only. Set AUDIT_HASH_SECRET in production to harden audit log integrity.",
       );
     }
-  }
-
-  private get hashSecret(): string {
-    return this.auditHashSecret;
+    return "audit-hash-dev-only";
   }
 
   normalizeApiPath(path: string): string {

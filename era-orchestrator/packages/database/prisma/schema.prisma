@@ -3432,3 +3432,15 @@ model BuyerOrgGrant {
   @@index([voen])
   @@map("buyer_org_grants")
 }
+
+/// Platform secrets encrypted with ERA_SECRETS_MASTER_KEY. Not tenant data.
+model EraManagedSecret {
+  name                 String    @id @db.VarChar(128)
+  ciphertext           String
+  previousCiphertext   String?   @map("previous_ciphertext")
+  previousValidUntil   DateTime? @map("previous_valid_until") @db.Timestamptz(6)
+  rotatedAt            DateTime  @default(now()) @map("rotated_at") @db.Timestamptz(6)
+  updatedAt            DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("era_managed_secrets")
+}

@@ -4,10 +4,8 @@ import type { Request, Response } from "express";
 import { enterRequestTenant } from "@/lib/request-organization";
 import { listWorkforceRolesForBridge } from "@/lib/services/workforce-role-sync.service";
 import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
-function bridgeSecret(): string {
-  return process.env.SATELLITE_BRIDGE_SECRET?.trim() || "";
-}
+import { secretMatches, secretSource } from "@era/satellite-kit/secrets";
+import { ensureManagedSecretsFresh } from "@era/satellite-kit/secrets/store";
 
 /** Control plane reads role codes. Permissions stay on this satellite. */
 
@@ -22,9 +20,9 @@ export class InternalV1WorkforceRolesController {
       const web = await (async () => {
         return runWithStaffTenantIfPresent(httpReq, async () => {
 
-  const secret = bridgeSecret();
+  await ensureManagedSecretsFresh();
   const header = nestHeader(httpReq, "x-satellite-bridge-secret")?.trim() ?? "";
-  if (!secret || header !== secret) {
+  if (secretSource("SATELLITE_BRIDGE_SECRET") === "missing" || !secretMatches("SATELLITE_BRIDGE_SECRET", header)) {
     return sendJson(httpRes, { error: "Unauthorized" }, 401);
   }
   const organizationId =

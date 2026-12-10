@@ -1,4 +1,23 @@
 import { UnauthorizedException } from "@nestjs/common";
+import { acceptedSecretValues, secretMatches } from "@era/satellite-kit/secrets";
+
+const MANAGED_TOKEN_KEYS = new Set([
+  "ORCHESTRATOR_INTERNAL_SERVICE_TOKEN",
+  "MDM_INTERNAL_SERVICE_TOKEN",
+  "SATELLITE_BRIDGE_SECRET",
+  "FINANCE_INTERNAL_SERVICE_TOKEN",
+]);
+
+function keyIsConfigured(name: string): boolean {
+  if (MANAGED_TOKEN_KEYS.has(name)) return acceptedSecretValues(name).length > 0;
+  return Boolean(process.env[name]?.trim());
+}
+
+function presentedMatchesKey(name: string, presented: string): boolean {
+  if (MANAGED_TOKEN_KEYS.has(name)) return secretMatches(name, presented);
+  const expected = process.env[name]?.trim() ?? "";
+  return Boolean(expected) && expected === presented;
+}
 
 export function extractServiceToken(
   authorization?: string,
@@ -29,20 +48,14 @@ export function assertMatchingServiceToken(
   envKeys: readonly string[] = CONTROL_PLANE_SERVICE_TOKEN_ENV_KEYS,
 ): void {
   const presented = extractServiceToken(authorization, xServiceToken);
-  const expected = [
-    ...new Set(
-      envKeys
-        .map((k) => process.env[k]?.trim())
-        .filter((s): s is string => Boolean(s)),
-    ),
-  ];
-  if (expected.length === 0) {
+  const configured = envKeys.some((key) => keyIsConfigured(key));
+  if (!configured) {
     if (process.env.NODE_ENV === "production") {
       throw new UnauthorizedException("Internal service token not configured");
     }
     return;
   }
-  if (!presented || !expected.includes(presented)) {
+  if (!presented || !envKeys.some((key) => presentedMatchesKey(key, presented))) {
     throw new UnauthorizedException("Invalid internal service token");
   }
 }
@@ -55,21 +68,26 @@ export function assertInternalServiceToken(
   // Named env first. CONTROL_PLANE_SERVICE_TOKEN is the same control-plane
   // identity Finance uses for SSO org provision — accept it when the named
   // key is unset so prod .env that only sets CONTROL_PLANE_SERVICE_TOKEN works.
-  let expected = process.env[envKey]?.trim();
-  if (!expected) {
-    expected = process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim();
+  const token = extractServiceToken(authorization, xServiceToken);
+  if (keyIsConfigured(envKey)) {
+    if (!token || !presentedMatchesKey(envKey, token)) {
+      throw new UnauthorizedException("Invalid internal service token");
+    }
+    return;
   }
+  // Named secret missing. CONTROL_PLANE_SERVICE_TOKEN is the same control-plane
+  // identity Finance uses for SSO org provision — accept it so a prod .env that
+  // only sets CONTROL_PLANE_SERVICE_TOKEN still works. Dev may also use the event token.
+  let expected = process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ?? "";
   if (!expected && process.env.NODE_ENV !== "production") {
-    expected = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+    expected = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? "";
   }
-  // SEC-TOK-01: fail closed in production when no service token is configured
   if (!expected) {
     if (process.env.NODE_ENV === "production") {
       throw new UnauthorizedException("Internal service token not configured");
     }
     return;
   }
-  const token = extractServiceToken(authorization, xServiceToken);
   if (!token || token !== expected) {
     throw new UnauthorizedException("Invalid internal service token");
   }

@@ -22,6 +22,7 @@ import {
   type WorkforcePersonCacheRow,
 } from "./mdm-person-cache";
 import { normalizePersonPhone, personPhoneDedupDigits } from "@era/satellite-kit/phone";
+import { getSecret } from "@era/satellite-kit/secrets";
 import {
   blindIndexFin,
   blindIndexIdentifier,
@@ -216,7 +217,7 @@ export class MdmService {
 
     const taxIdBlindIndex = blindIndexForVoen(
       taxId,
-      process.env.PII_BLIND_INDEX_KEY,
+      getSecret("PII_BLIND_INDEX_KEY") || undefined,
     );
 
     const existingOrg = await this.controlPlane.organization.findFirst({
@@ -926,7 +927,7 @@ export class MdmService {
     }
     const taxIdBlindIndex = blindIndexForVoen(
       taxId,
-      process.env.PII_BLIND_INDEX_KEY,
+      getSecret("PII_BLIND_INDEX_KEY") || undefined,
     );
     const legalEntity = await this.mdm.globalLegalEntity.upsert({
       where: { taxIdBlindIndex },
@@ -954,7 +955,7 @@ export class MdmService {
     }
     const taxIdBlindIndex = blindIndexForVoen(
       normalized,
-      process.env.PII_BLIND_INDEX_KEY,
+      getSecret("PII_BLIND_INDEX_KEY") || undefined,
     );
     const legalEntity = await this.mdm.globalLegalEntity.findUnique({
       where: { taxIdBlindIndex },

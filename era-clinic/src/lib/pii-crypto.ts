@@ -1,10 +1,11 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 const ALG = "aes-256-gcm";
 const VERSION = "v1";
 
 function resolveKey(primaryName: string, fallbackSecretName = "JWT_SECRET"): Buffer {
-  const raw = process.env[primaryName]?.trim();
+  const raw = getSecret(primaryName);
   if (raw) {
     const asB64 = Buffer.from(raw, "base64");
     if (asB64.length >= 32) return createHash("sha256").update(asB64).digest();

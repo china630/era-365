@@ -13,6 +13,8 @@
 **Row rollup** = worst(Gate, Scaffold BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.  
 **Line rollup** = worst across **all** module rows in § Modules × layers.
 
+**Closeout (2026-12-10 encrypted store):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot lab [x] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Rollup unchanged (Pilot field open; ≠ ga). No new screen. Pepper and the orchestrator token are not an env fallback in production. `bank.yaml` `pilot_ready: false` untouched. `era-readiness-matrix` N/A. Not a full commercial CBS claim.
+
 **Closeout (2026-12-10 orchestrator token):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot lab [x] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Rollup unchanged (Pilot field open; ≠ ga). No new screen. `bank.yaml` `pilot_ready: false` untouched. `era-readiness-matrix` N/A. Not a full commercial CBS claim.
 
 **Closeout (2026-12-06 GHCR vs deploy):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot lab [x] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Rollup unchanged. `era-bank` image is built; droplet recreate of the `bank` service stays paused. `bank-core` is not in that pause list. `bank.yaml` `pilot_ready: false` untouched. `era-readiness-matrix` N/A. Not a full commercial CBS claim.
