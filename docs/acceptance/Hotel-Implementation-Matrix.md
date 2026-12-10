@@ -1,5 +1,7 @@
 # Hotel — Implementation Matrix (AC / Scaffold BE)
 
+**Closeout (2026-12-10 Nest phase C batch 6 master data):** No new Scaffold ✅. Master-data, hotel profile, and payment-method routes are native Nest controllers. Logo GET still uses `sendBytes`. HOT-01 stays SHIPPED. HOT-REV-01 and HOT-MRZ-01 stay API. HOT-CASH-01 stays SHIPPED. No new AC. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 Nest phase C batch 5 reports):** No new Scaffold ✅. Report routes are native Nest controllers. PDF, XLSX, and the nightly ZIP still use `sendBytes`. HOT-RPT-01/02 stay 🟡 and out of the BE rollup (UAT open; existing negatives are not a new AC). No AC-HOT-RPT ✅. HOT-NA-03 stays SHIPPED. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 Nest phase C batch 4 housekeeping):** No new Scaffold ✅. Housekeeping and duty-schedule routes are native Nest controllers. Floor-sheet PDF still uses `sendBytes`. AC-HOT-HK stays ✅ and is not reopened. AC-HOT-DUTY stays 🟡 (UAT §34b open). Nafta HK deepen stays out of the AC-HOT-HK rollup. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
