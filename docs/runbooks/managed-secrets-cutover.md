@@ -41,13 +41,14 @@ Dry-run prints `NAME source status` and never prints a value. `source` is `conta
 | Name | Source when the container env is empty |
 | --- | --- |
 | `HOTEL_SECRET_BOX_KEY` | `derived` from `AUTH_JWT_SECRET` inside `era-hotel-pms`. That is the value the previous hotel secret-box uses when the dedicated key is unset, so existing payloads stay decryptable. The seed does not use the dev literal. |
-| `ERA_GUEST_QR_SECRET` | `derived` from `ERA_GUEST_IDENTITY_SECRET` on `era-orchestrator` when that is set. Otherwise `generated`. Guest QR tokens are short-lived. A generated value invalidates tokens already in flight and nothing stored. |
+| `ERA_GUEST_QR_SECRET` | `derived` from `ERA_GUEST_IDENTITY_SECRET` on `era-orchestrator` when that is set. The previous production signer (`resolveGuestQrSecret`) used `ERA_GUEST_QR_SECRET`, then that identity alias, and did not sign with `ERA_SSO_SHARED_SECRET`. Otherwise `generated`. Guest QR tokens are short-lived. A generated value invalidates tokens already in flight and nothing stored. |
 | `PAYROLL_EXPORT_SIGN_SECRET` | `generated`. Payroll export signatures are short-lived links. Production refuses to sign when the value is unset, so there is no durable signature to keep. |
 | `FINANCE_INTERNAL_SERVICE_TOKEN` | `generated` when wholesale, finance-core, and orchestrator are all empty. After cutover both sides read this row. No stored payload depends on the previous token. |
+| `BANK_DBO_OTP_PEPPER` | `generated` when `era-bank-core` has no value. The pepper is only the HMAC key for a 6-digit OTP (`dbo_otp_challenges.code_hash`, TTL 5 minutes). `otpPepper()` returns 503 before insert when the pepper is missing or shorter than 16 characters, so an empty pepper never writes a row. Login and password hashes do not use it. A pending row, if one exists from an earlier pepper, stops matching at `expiresAt` and is not reused. |
 | `PII_ENCRYPTION_KEY`, `PII_BLIND_INDEX_KEY`, `AUDIT_HASH_SECRET` | `container` only. Empty fails the script. Never generated. |
-| The other 14 names | `container` only. Empty or a mismatch across containers fails the script. |
+| The other 13 names | `container` only. Empty or a mismatch across containers fails the script. |
 
-A second run prints `unchanged` for rows already stored. `generated` does not roll a new value over an existing row. `differs` means the database already has another value. The script does not overwrite. It does not exit 1 because a payroll, finance-internal, or guest-QR value was generated, or because the hotel box was derived.
+A second run prints `unchanged` for rows already stored. `generated` does not roll a new value over an existing row. `differs` means the database already has another value. The script does not overwrite. It does not exit 1 because a payroll, finance-internal, guest-QR, or OTP-pepper value was generated, or because the hotel box was derived.
 
 ### 3. Deploy new images and compose
 

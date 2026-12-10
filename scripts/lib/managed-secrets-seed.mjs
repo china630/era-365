@@ -38,7 +38,7 @@ export const STRICT_CURRENT_NAMES = new Set([
 /**
  * How a missing container env is resolved.
  * container: running process env only. Empty fails the seed.
- * container-or-generated: empty means no durable value exists (short-lived signature or a token both sides will read from this table). Generate once.
+ * container-or-generated: empty means no durable value exists (short-lived signature, OTP pepper, or a token both sides will read from this table). Generate once.
  * container-or-derived: HOTEL_SECRET_BOX_KEY falls back to AUTH_JWT_SECRET inside era-hotel-pms (the key old hotel code uses today).
  * container-or-derived-or-generated: ERA_GUEST_QR_SECRET, then ERA_GUEST_IDENTITY_SECRET on era-orchestrator, then a new value. Guest QR tokens are short-lived.
  */
@@ -50,7 +50,7 @@ export const SECRET_SOURCE_POLICY = {
   PII_BLIND_INDEX_KEY: "container",
   AUDIT_HASH_SECRET: "container",
   PAYROLL_EXPORT_SIGN_SECRET: "container-or-generated",
-  BANK_DBO_OTP_PEPPER: "container",
+  BANK_DBO_OTP_PEPPER: "container-or-generated",
   FINANCE_INTERNAL_SERVICE_TOKEN: "container-or-generated",
   ERA_JWT_SECRET: "container",
   AUTH_JWT_SECRET: "container",

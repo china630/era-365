@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-10 OTP pepper seed):** Gate ✅ / BE 🟡 / UI ✅ / Demo ✅ / Pilot lab [x] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Rollup stays 🟡 (OPEN in BE; Pilot field open). No new screen. Live OTP SMS stays STUB. `bank-dbo.yaml` `pilot_ready: false` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-06 channel JWT name):** Gate ✅ / BE 🟡 / UI ✅ / Demo ✅ / Pilot lab [x] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Rollup stays 🟡 (OPEN in BE; Pilot field open). `BANK_DBO_JWT_SECRET` only; droplet recreate of `bank-dbo` stays paused (GHCR image is still built). `bank-dbo.yaml` `pilot_ready: false` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-06 DBO auth):** OTP and ASAN binding hardened (SEC-AUTH-01/02/03/13). Login UI class stays SHOW (lab); the screen does not reveal the OTP. Live ASAN stays DECLARED. **Gate ✅ / BE 🟡 / UI ✅ / Demo ✅ / Pilot lab [x] / Pilot field [ ] / Edition `mvp` / Sell unchanged.** Rollup stays 🟡 (OPEN in BE; Pilot field open). `pilot_ready: false`. `era-readiness-matrix` N/A.
