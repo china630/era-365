@@ -4,9 +4,13 @@ import { toDecimal, decimalToNumber } from '@/lib/decimal';
 import { getSecret } from "@era/satellite-kit/secrets";
 
 const CP_URL = process.env.CONTROL_PLANE_URL?.replace(/\/$/, '');
-const CP_TOKEN =
-  getSecret("CONTROL_PLANE_SERVICE_TOKEN").trim() ||
-  getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
+
+function platformToken(): string {
+  return (
+    getSecret("CONTROL_PLANE_SERVICE_TOKEN").trim() ||
+    getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim()
+  );
+}
 
 async function callPlatformAuth(
   path: string,
@@ -14,6 +18,7 @@ async function callPlatformAuth(
   body?: Record<string, unknown>,
 ): Promise<{ externalAuthId: string } | null> {
   const orgId = requestOrganizationId();
+  const CP_TOKEN = platformToken();
   if (!CP_URL || !CP_TOKEN || !orgId || orgId === 'demo-org') {
     return { externalAuthId: `mock-auth-${Date.now()}` };
   }

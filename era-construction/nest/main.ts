@@ -3,6 +3,7 @@ import { NestFactory } from "@nestjs/core";
 import { Module } from "@nestjs/common";
 import express from "express";
 import { SatelliteMutationAuditInterceptor } from "@era/satellite-kit/nest";
+import { bootManagedSecrets } from "@era/satellite-kit/secrets/store";
 import { prisma } from "@/lib/prisma";
 import { loadConstructionAuditExemptCache } from "./native/controllers/audit-exempt.controller";
 import { ConstructionNativeModule } from "./native/construction-native.module";
@@ -16,6 +17,7 @@ import { KitApiController } from "./kit-api.controller";
 class ConstructionNestModule {}
 
 async function main() {
+  await bootManagedSecrets();
   const app = await NestFactory.create(ConstructionNestModule, { logger: ["error", "warn"] });
   app.useGlobalFilters(new ConstructionExceptionFilter());
   app.useGlobalInterceptors(

@@ -13,6 +13,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { MANAGED_SECRET_NAMES } from "./lib/managed-secrets-seed.mjs";
+import { scanRepoTopLevelSecretCalls } from "./lib/top-level-secret-calls.mjs";
+
+export { scanRepoTopLevelSecretCalls, topLevelSecretCalls } from "./lib/top-level-secret-calls.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -60,17 +63,17 @@ export const CUTOVER_BOOT_FILES = {
   "data-hub": ["era-data-hub/apps/api/src/main.ts"],
   "finance-core": ["era-finance-core/apps/api/src/main.ts"],
   "hotel-pms": ["era-hotel-pms/instrumentation-node.ts", "era-hotel-pms/nest/main.ts"],
-  "fnb-pos": ["era-fnb-pos/instrumentation.ts"],
+  "fnb-pos": ["era-fnb-pos/instrumentation.ts", "era-fnb-pos/nest/main.ts"],
   clinic: ["era-clinic/instrumentation-node.ts", "era-clinic/nest/main.ts"],
-  "retail-pos": ["era-retail-pos/instrumentation.ts"],
-  logistics: ["era-logistics/instrumentation.ts"],
-  construction: ["era-construction/instrumentation.ts"],
-  crm: ["era-crm/instrumentation.ts"],
-  "auto-service": ["era-auto-service/instrumentation.ts"],
-  wholesale: ["era-wholesale/instrumentation.ts"],
+  "retail-pos": ["era-retail-pos/instrumentation.ts", "era-retail-pos/nest/main.ts"],
+  logistics: ["era-logistics/instrumentation.ts", "era-logistics/nest/main.ts"],
+  construction: ["era-construction/instrumentation.ts", "era-construction/nest/main.ts"],
+  crm: ["era-crm/instrumentation.ts", "era-crm/nest/main.ts"],
+  "auto-service": ["era-auto-service/instrumentation.ts", "era-auto-service/nest/main.ts"],
+  wholesale: ["era-wholesale/instrumentation.ts", "era-wholesale/nest/main.ts"],
   "bank-core": ["era-bank-core/apps/api/src/main.ts"],
-  bank: ["era-bank/instrumentation.ts"],
-  "bank-dbo": ["era-bank-dbo/instrumentation.ts"],
+  bank: ["era-bank/instrumentation.ts", "era-bank/nest/main.ts"],
+  "bank-dbo": ["era-bank-dbo/instrumentation.ts", "era-bank-dbo/nest/main.ts"],
 };
 
 /**
@@ -78,10 +81,12 @@ export const CUTOVER_BOOT_FILES = {
  */
 export function bootCallOrderOk(text) {
   const boot = text.indexOf("bootManagedSecrets");
-  const satellite = text.indexOf("onSatelliteBoot");
   if (boot < 0) return false;
-  if (satellite < 0) return true;
-  return boot < satellite;
+  const satellite = text.indexOf("onSatelliteBoot");
+  if (satellite >= 0 && boot > satellite) return false;
+  const factory = text.indexOf("NestFactory.create");
+  if (factory >= 0 && boot > factory) return false;
+  return true;
 }
 
 /**
@@ -113,7 +118,9 @@ export function missingBootCalls(root) {
         continue;
       }
       if (!bootCallOrderOk(fs.readFileSync(abs, "utf8"))) {
-        gaps.push(`${service} ${rel} must call bootManagedSecrets before onSatelliteBoot`);
+        gaps.push(
+          `${service} ${rel} must call bootManagedSecrets before onSatelliteBoot and NestFactory.create`,
+        );
       }
     }
   }
@@ -403,6 +410,7 @@ function main() {
     console.log("managed-secret-reads: no process.env catalog reads outside the store");
   }
   const bootGaps = missingBootCalls(ROOT);
+  const topLevel = scanRepoTopLevelSecretCalls(ROOT);
   if (bootGaps.length) {
     failed = 1;
     console.error("managed-secret-reads: boot does not load the store");
@@ -411,6 +419,13 @@ function main() {
     console.log(
       `managed-secret-reads: boot calls ok (${Object.keys(CUTOVER_BOOT_FILES).length} services)`,
     );
+  }
+  if (topLevel.length) {
+    failed = 1;
+    console.error("managed-secret-reads: getSecret/cachedSecret outside a function");
+    for (const hit of topLevel) console.error(`  ${hit.file}:${hit.line} ${hit.name}`);
+  } else {
+    console.log("managed-secret-reads: no top-level secret reads");
   }
   if (failed) process.exit(1);
 }

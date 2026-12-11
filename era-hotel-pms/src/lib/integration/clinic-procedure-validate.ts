@@ -2,9 +2,13 @@ import type { ScheduledProcedure } from '@/lib/clinic-procedure-validate';
 import { getSecret } from "@era/satellite-kit/secrets";
 
 const CLINIC_URL = process.env.CLINIC_BRIDGE_URL?.replace(/\/$/, '');
-const TOKEN =
-  process.env.CLINIC_INTERNAL_SERVICE_TOKEN?.trim() ||
-  getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
+
+function clinicServiceToken(): string {
+  return (
+    process.env.CLINIC_INTERNAL_SERVICE_TOKEN?.trim() ||
+    getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim()
+  );
+}
 
 export async function validateProcedureWithClinic(input: {
   procedureCode: string;
@@ -12,6 +16,7 @@ export async function validateProcedureWithClinic(input: {
   endAt: Date;
   existing: ScheduledProcedure[];
 }): Promise<{ ok: boolean; violations: Array<{ message: string }> }> {
+  const TOKEN = clinicServiceToken();
   if (!CLINIC_URL || !TOKEN) {
     return { ok: true, violations: [] };
   }
