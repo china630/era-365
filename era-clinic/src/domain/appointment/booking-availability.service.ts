@@ -1,4 +1,6 @@
 import { addBakuDays, bakuDayBounds } from "@/lib/baku-day";
+import { filterPublicSlots } from "@/domain/planning/group-hold";
+import { listGroupHoldViews } from "@/domain/planning/group-hold.service";
 import { resolveAppointmentDurationMinutes } from "@/lib/scheduling.service";
 import { electiveDayDenied } from "@/domain/appointment/elective-day";
 import {
@@ -87,11 +89,19 @@ export async function listBookingAvailability(input: {
     cursor = addBakuDays(cursor, 1);
   }
 
+  let visible = slots;
+  try {
+    const holds = await listGroupHoldViews({ fromYmd: input.fromYmd, toYmd: input.toYmd });
+    visible = filterPublicSlots(slots, holds, new Date());
+  } catch {
+    visible = slots;
+  }
+
   return {
     from: input.fromYmd,
     to: input.toYmd,
     durationMinutes,
     closedDays,
-    slots,
+    slots: visible,
   };
 }

@@ -13,6 +13,7 @@ import {
   type PrescriptionLineInput,
 } from "@/domain/prescription/prescription.service";
 import { z } from "zod";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 const lineSchema = z
   .object({
@@ -77,7 +78,7 @@ export class VisitsIdPrescriptionController {
       });
 
       const retailBase = (process.env.RETAIL_POS_URL ?? "http://127.0.0.1:3204").replace(/\/$/, "");
-      const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? "";
+      const token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
       const queued = await fetch(`${retailBase}/api/integration/prescription-queue`, {
         method: "POST",
         headers: {

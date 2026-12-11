@@ -4,19 +4,36 @@ export type ListenerInput = {
   status?: string;
   lastError?: string;
   lastPacketAt?: string;
+  connectedAt?: string;
+  disconnectedAt?: string;
+  link?: string;
   enabled?: boolean;
 };
 
-const IDLE_MS = 5 * 60 * 1000;
+/** "Connected since 14:05" / "Disconnected since 14:22". Templates contain {time}. */
+export function deviceLinkPhrase(
+  d: ListenerInput,
+  labels: { connectedSince: string; disconnectedSince: string; listening: string },
+  fmt: (iso: string) => string,
+): string {
+  const st = String(d.status || '').toLowerCase();
+  if (st === 'connected') {
+    return d.connectedAt ? labels.connectedSince.split('{time}').join(fmt(d.connectedAt)) : labels.listening;
+  }
+  if (d.disconnectedAt) {
+    return labels.disconnectedSince.split('{time}').join(fmt(d.disconnectedAt));
+  }
+  return labels.listening;
+}
 
 export function listenerVisualState(d: ListenerInput, nowMs = Date.now()): ListenerDot {
   if (d.lastError || String(d.status || '').toLowerCase() === 'error') return 'error';
   const st = String(d.status || '').toLowerCase();
   if (st === 'paused') return 'paused';
   if (st === 'stopped' || st === 'disabled' || d.enabled === false) return 'disabled';
-  if (st === 'listening' || st === 'receiving') return 'listening';
-  const at = d.lastPacketAt ? Date.parse(d.lastPacketAt) : NaN;
-  if (!Number.isNaN(at) && nowMs-at <= IDLE_MS) return 'listening';
+  // A live analyzer session counts. A listener with no session does not,
+  // even if an old packet is still inside the idle window.
+  if (st === 'connected') return 'listening';
   return 'idle';
 }
 

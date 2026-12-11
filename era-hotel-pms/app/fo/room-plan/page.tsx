@@ -302,7 +302,7 @@ export default function RoomPlanPage() {
   }
 
   const headerActions = (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-nowrap items-center gap-2">
       <FilterMenuButton
         label={t('groupingLabel')}
         value={groupMode}

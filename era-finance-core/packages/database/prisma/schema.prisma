@@ -4968,6 +4968,22 @@ model AuditLogArchive {
   @@map("audit_log_archives")
 }
 
+/// Segment of the audit hash chain after AUDIT_HASH_SECRET rotation.
+/// organizationId null is the platform chain. Rows are not resealed.
+model AuditChainEpoch {
+  id             String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  epoch          Int
+  keyId          String    @map("key_id") @db.VarChar(64)
+  organizationId String?   @map("organization_id") @db.Uuid
+  anchorHash     String?   @map("anchor_hash")
+  startedAt      DateTime  @map("started_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([organizationId, startedAt])
+  @@index([epoch])
+  @@map("audit_chain_epochs")
+}
+
 /// *
 ///  * System-generated risk / compliance signal for ERM (compliance_pro). Not the immutable AuditLog.
 model RiskAudit {

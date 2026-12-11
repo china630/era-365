@@ -26,6 +26,8 @@ paths = [
   '''(?i)playwright-report(/|$)''',
   '''(?i)test-results(/|$)''',
   '''(?i)(^|/)generated(/|$)''',
+  '''era-clinic/prisma/seed-data/lis-code-map-templates/''',
+  '''era-clinic/src/domain/lis/__tests__/lis-code-map-templates\.spec\.ts$''',
   '''(?i)i18n-default-catalog-data\.json$''',
   '''(?i)/messages/(az|en|ru)\.json$''',
   '''(?i)data/government-procurement/.*voen.*\.json$''',
@@ -54,3 +56,9 @@ id = "era-private-key-pem"
 description = "PEM private key header in tracked content"
 regex = '''-----BEGIN [A-Z ]*PRIVATE KEY-----'''
 keywords = ["PRIVATE KEY"]
+
+[[rules]]
+id = "era-compose-secret-default"
+description = "Compose secret interpolation must not include a default value"
+regex = '''\$\{[A-Z0-9_]*(?:SECRET|PASSWORD|PASSPHRASE|TOKEN|API_KEY|PRIVATE_KEY|ENCRYPTION_KEY|HASH_KEY|BLIND_INDEX_KEY|PEPPER)[A-Z0-9_]*:-[^}\s]'''
+keywords = ["SECRET", "PASSWORD", "TOKEN", "PEPPER"]

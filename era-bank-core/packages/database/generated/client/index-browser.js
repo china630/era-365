@@ -184,6 +184,8 @@ exports.Prisma.BankCustomerScalarFieldEnum = {
   bankOrgId: 'bankOrgId',
   globalPersonId: 'globalPersonId',
   voen: 'voen',
+  voenCipher: 'voenCipher',
+  voenBlindIndex: 'voenBlindIndex',
   customerType: 'customerType',
   riskRating: 'riskRating',
   pepFlag: 'pepFlag',

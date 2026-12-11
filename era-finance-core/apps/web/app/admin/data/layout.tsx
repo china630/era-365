@@ -10,7 +10,7 @@ export default function SuperAdminDataLayout({
 }) {
   return (
     <SuperAdminDataGate>
-      <div className="flex flex-col lg:flex-row gap-6 max-w-[1480px] mx-auto p-4">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         <SuperAdminDataHubNav />
         <div className="flex-1 min-w-0">{children}</div>
       </div>

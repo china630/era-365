@@ -105,10 +105,16 @@ graphify-out/
 
 # Android Gradle build output (local paths; do not track)
 apps/clinic-nurse-cover/app/build/
+apps/clinic-nurse-cover/.gradle/
+apps/clinic-nurse-cover/build/
 
 # Mocked Playwright output (baselines stay under e2e/mocked/snapshots/)
 e2e/mocked/artifacts/
 e2e/mocked/playwright-report/
 e2e/mocked/test-results/
+e2e/shell-parity/artifacts/
+e2e/shell-parity/metrics/
+e2e/shell-parity/playwright-report/
+e2e/shell-parity/test-results/
 test-results/
 

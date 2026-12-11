@@ -9,15 +9,19 @@ import {
   resolveOrchestratorBaseUrl,
   resolveSatelliteEventServiceToken,
 } from "../tenancy/resolve-orchestrator-url";
+import { getSecret } from "../secrets/read";
 
 export { satelliteOrganizationId };
 
 export function platformNotificationsEnabled(): boolean {
   const hasOrch = Boolean(resolveOrchestratorBaseUrl({ fallback: "" }));
-  const hasToken = Boolean(
-    process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ||
-      resolveSatelliteEventServiceToken(),
-  );
+  let controlPlane = "";
+  try {
+    controlPlane = getSecret("CONTROL_PLANE_SERVICE_TOKEN").trim();
+  } catch {
+    controlPlane = "";
+  }
+  const hasToken = Boolean(controlPlane || resolveSatelliteEventServiceToken());
   return Boolean(hasOrch && hasToken);
 }
 

@@ -1,4 +1,4 @@
-# ERA Lab Connector 0.4.5
+# ERA Lab Connector 0.5.0
 
 Portable Windows app (Go + Wails v3): receive lab analyzers, pair with ERA Clinic, unmatched handling, tray.
 
@@ -9,6 +9,8 @@ Portable Windows app (Go + Wails v3): receive lab analyzers, pair with ERA Clini
 ```
 
 Generates bindings, frontend (`check-i18n` + `tsc`), `wails3 build`, `verify-exe`.
+
+The portable Windows exe is also published by `.github/workflows/lis-connector-release.yml` (tag `lis-connector-v*`, or a manual dispatch). That release is a prerelease while field UAT is open, and it is not code-signed.
 
 ## PC package
 
@@ -44,4 +46,4 @@ go vet ./internal/core/... ./internal/app/...
 
 ## UAT
 
-See `UAT-APP-V0.4.5.md` (Russian checklist). Priors: `UAT-APP-V0.4.3.md` … `UAT-APP-V0.4.md`.
+See `CHANGELOG.md`, `release-notes/0.5.0.md`, and `docs/UAT-APP-V0.5.0.md`. Priors: `UAT-APP-V0.4.5.md` and earlier files in this folder.

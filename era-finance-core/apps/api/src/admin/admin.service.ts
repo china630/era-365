@@ -14,7 +14,7 @@ import {
 import type { TierQuotas } from "../constants/quotas";
 import { PrismaService } from "../prisma/prisma.service";
 import {
-  blindIndex,
+  blindIndexCandidates,
   decodeOrganizationTaxId,
   decryptText,
   normalizeVoen,
@@ -196,13 +196,13 @@ export class AdminService {
     const skip = (page - 1) * pageSize;
     const trimmed = q?.trim();
     const normalizedVoen = trimmed ? normalizeVoen(trimmed) : "";
-    const voenBlind =
-      normalizedVoen.length > 0 ? blindIndex("voen", normalizedVoen) : null;
+    const voenBlinds =
+      normalizedVoen.length > 0 ? blindIndexCandidates("voen", normalizedVoen) : [];
     const where: Prisma.OrganizationWhereInput = trimmed
       ? {
           OR: [
-            ...(voenBlind
-              ? [{ taxIdBlindIndex: { equals: voenBlind } } as Prisma.OrganizationWhereInput]
+            ...(voenBlinds.length > 0
+              ? [{ taxIdBlindIndex: { in: voenBlinds } } as Prisma.OrganizationWhereInput]
               : []),
             { name: { contains: trimmed, mode: "insensitive" } },
           ],

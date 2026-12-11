@@ -198,10 +198,16 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
   const [printOpen, setPrintOpen] = useState(false);
 
   const loadOrder = useCallback(
-    async (opts?: { silent?: boolean }) => {
+    async (opts?: { silent?: boolean; bypassCache?: boolean }) => {
       if (!orderId) return;
       if (!opts?.silent) setLoading(true);
-      const res = await fetch(`/api/lab-orders/${orderId}`);
+      const cacheBust = opts?.bypassCache ? `?_=${Date.now()}` : "";
+      const res = await fetch(`/api/lab-orders/${orderId}${cacheBust}`, {
+        cache: "no-store",
+        headers: opts?.bypassCache
+          ? { "Cache-Control": "no-cache", Pragma: "no-cache" }
+          : undefined,
+      });
       let found: LabOrder | null = null;
       if (res.ok) {
         const data = await res.json();
@@ -506,7 +512,7 @@ export function LabOrderWorkflowModal({ open, orderId, onClose, onChanged }: Pro
         setPrintNotice("");
       }
     }
-    const fresh = await loadOrder({ silent: true });
+    const fresh = await loadOrder({ silent: true, bypassCache: path === "results" });
     if (fresh) onChanged?.({ id: fresh.id, status: fresh.status });
   }
 

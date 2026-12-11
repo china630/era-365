@@ -20,19 +20,14 @@ const { PrismaClient } = require('@prisma/client');
 
 const baseUrl = (process.env.ORCHESTRATOR_EVENT_URL || 'http://127.0.0.1:4000').replace(/\/$/, '');
 const hotelUrl = (process.env.HOTEL_PMS_URL || 'http://127.0.0.1:3201').replace(/\/$/, '');
-const token =
-  process.env.MDM_INTERNAL_SERVICE_TOKEN?.trim() ||
-  process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN?.trim() ||
-  process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ||
-  process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ||
-  '';
+const token = process.env.MDM_INTERNAL_SERVICE_TOKEN?.trim() || ''; // managed-secrets-env:allow operator env, not the prod process
 
 if (!process.env.DATABASE_URL) {
   console.error('DATABASE_URL is required');
   process.exit(1);
 }
 if (!token) {
-  console.error('service token env is required');
+  console.error('MDM_INTERNAL_SERVICE_TOKEN is required');
   process.exit(1);
 }
 

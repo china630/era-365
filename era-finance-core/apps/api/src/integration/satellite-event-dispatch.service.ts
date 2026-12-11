@@ -92,7 +92,7 @@ import { WorkforceAbsenceSyncService } from "./workforce-absence-sync.service";
 import { WorkforceOrgSyncService } from "./workforce-org-sync.service";
 import { WorkforceEmploymentSyncService } from "./workforce-employment-sync.service";
 import { WorkforceTimesheetSyncService } from "./workforce-timesheet-sync.service";
-import { blindIndex, normalizeVoen } from "../security/pii-crypto.util";
+import { blindIndexCandidates, normalizeVoen } from "../security/pii-crypto.util";
 
 function splitGross(gross: number, vatRate: number): { net: number; vat: number } {
   const money = (value: number) => Math.round(value * 100) / 100;
@@ -491,9 +491,12 @@ export class SatelliteEventDispatchService {
     }
 
     const normalized = normalizeVoen(taxId);
-    const taxIdBlindIndex = blindIndex("voen", normalized);
     const cp = await this.prisma.counterparty.findFirst({
-      where: { organizationId, taxIdBlindIndex, deletedAt: null },
+      where: {
+        organizationId,
+        taxIdBlindIndex: { in: blindIndexCandidates("voen", normalized) },
+        deletedAt: null,
+      },
       select: { id: true },
     });
 

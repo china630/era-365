@@ -281,7 +281,7 @@
         "vendor": "Mindray"
       },
       "dialect": "mindray-hl7",
-      "displayName": "Mindray BS-240Pro (biochemistry)",
+      "displayName": "Mindray BS-240Pro",
       "driver": "hl7-generic",
       "hostQuery": {
         "barcodeField": "QRD-8",

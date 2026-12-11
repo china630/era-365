@@ -25,9 +25,11 @@ import helmet from "helmet";
 import { HEALTH_CHECK_PAYLOAD, healthCheckWithDiagnostics } from "./common/health-payload";
 import { HttpApiExceptionFilter } from "./common/http-api-exception.filter";
 import { AppModule } from "./app.module";
+import { bootManagedSecrets } from "@era/satellite-kit/secrets/store";
 
 async function bootstrap() {
   const logger = new Logger("Bootstrap");
+  await bootManagedSecrets();
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   app.enableShutdownHooks();
   app.use(cookieParser());
@@ -160,4 +162,11 @@ async function bootstrap() {
   );
 }
 
-bootstrap();
+bootstrap().catch((err: unknown) => {
+  const message = err instanceof Error ? err.message : "";
+  if (message.includes("[managed-secrets]")) {
+    console.error(message);
+    process.exit(1);
+  }
+  throw err;
+});

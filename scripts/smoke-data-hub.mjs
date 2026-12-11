@@ -9,7 +9,7 @@ import { todayBakuYmd } from "./lib/today-baku-ymd.mjs";
 
 const base = (process.env.DATA_HUB_URL ?? "http://127.0.0.1:4200").replace(/\/$/, "");
 const apiKey = process.env.DATA_HUB_API_KEY ?? "CHANGE_ME_generate_with_openssl_rand_hex_32";
-const serviceToken = process.env.DATA_HUB_SERVICE_TOKEN ?? "";
+const serviceToken = process.env.DATA_HUB_SERVICE_TOKEN ?? ""; // managed-secrets-env:allow operator env, not the prod process
 
 const headers = serviceToken
   ? { Authorization: `Bearer ${serviceToken}` }

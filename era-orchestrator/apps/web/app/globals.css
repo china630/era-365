@@ -122,3 +122,23 @@
 .erafinance-sidebar-scroll::-webkit-scrollbar-thumb:hover {
   background: #a8b0b8;
 }
+
+/* Unlayered so it wins over the preflight stack. The Tailwind
+   font-['Segoe_UI',...] utility is stripped of quotes by the compiler
+   and does not set font-family. */
+body {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+}
+
+/* Shell contract: page title line-height is 28px. Beats PageHeader `leading-tight` (25px).
+   Scoped to the app shell so marketing headlines keep their own scale. */
+.app-shell-main h1 {
+  line-height: 28px !important;
+}
+
+/* Title block is a flex item. With a taller action button, center alignment
+   drops the title 2px below y=80. Pin it to the top of the row. */
+.app-shell-main header .min-w-0 {
+  align-self: flex-start;
+}

@@ -69,6 +69,7 @@ export const HOTEL_CANONICAL_PERMISSIONS = [
   "admin:allotment",
   "admin:contracts",
   "admin:promo",
+  "api:infotour.promo",
   "admin:agency_commission",
   "admin:integration",
   "admin:revenue",
@@ -377,6 +378,23 @@ export function expandCatalogV8(keys: readonly string[]): string[] {
     have.has("api:concierge.read")
   ) {
     add("api:lookups.read");
+  }
+  return out;
+}
+
+/** Catalog v9: promo and allotment admins can run infotour promo groups. */
+export function expandCatalogV9(keys: readonly string[]): string[] {
+  const out: string[] = [];
+  const have = new Set<string>();
+  const add = (s: string) => {
+    if (!have.has(s)) {
+      have.add(s);
+      out.push(s);
+    }
+  };
+  for (const key of keys) add(key);
+  if (have.has("admin:promo") || have.has("admin:allotment")) {
+    add("api:infotour.promo");
   }
   return out;
 }

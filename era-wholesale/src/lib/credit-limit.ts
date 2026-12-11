@@ -26,17 +26,25 @@ export function createTradeCreditRequestCache(): RequestCache {
   return { skuByCounterparty: new Map() };
 }
 
+import { getSecret } from "@era/satellite-kit/secrets";
+
 function financeBaseUrl(): string | null {
   const base = process.env.FINANCE_API_URL?.replace(/\/$/, "");
   return base || null;
 }
 
 function serviceAuthHeader(userAuthHeader: string | null): string | null {
+  const own = getSecret("FINANCE_INTERNAL_SERVICE_TOKEN");
+  if ((process.env.NODE_ENV ?? "").toLowerCase() === "production") {
+    if (!own) throw new Error("FINANCE_INTERNAL_SERVICE_TOKEN is required in production");
+  }
   const token =
-    process.env.FINANCE_INTERNAL_SERVICE_TOKEN?.trim() ||
-    process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ||
-    process.env.FINANCE_API_TOKEN?.trim() ||
-    null;
+    own ||
+    ((process.env.NODE_ENV ?? "").toLowerCase() === "production"
+      ? ""
+      : getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim() ||
+        process.env.FINANCE_API_TOKEN?.trim() ||
+        "");
   if (token) return `Bearer ${token}`;
   return userAuthHeader;
 }

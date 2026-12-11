@@ -22,7 +22,7 @@ import (
 	"era/lab-connector/internal/core/unmatched"
 )
 
-func (s *ConnectorService) Version() string { return "0.4.7" }
+func (s *ConnectorService) Version() string { return "0.5.0" }
 
 func (s *ConnectorService) GetStatusSummary() capture.StatusSummary {
 	if e := s.eng(); e != nil {
@@ -346,10 +346,36 @@ func (s *ConnectorService) SaveSettings(settings appconfig.Settings, cfg capture
 	s.settings = settings
 	s.captureCfg = cfg
 	s.lang = settings.Language
+	patientid.SetMinSignificant(settings.IDRule.MinSignificant)
 	if s.auto != nil {
 		_ = s.auto.Set(settings.Autostart)
 	}
 	return SaveSettingsResult{OK: true}
+}
+
+// RestartListeners rebinds every enabled listener. Config that did not change
+// is restarted too, so a wedged accept loop can be cleared from the UI.
+func (s *ConnectorService) RestartListeners() []string {
+	if e := s.eng(); e != nil {
+		return e.RestartEnabled()
+	}
+	return nil
+}
+
+// PollDeviceAlerts reports analyzers that have been disconnected longer than
+// the configured threshold, and analyzers that came back after that alert.
+func (s *ConnectorService) PollDeviceAlerts(now time.Time) []capture.LinkNotice {
+	e := s.eng()
+	if e == nil {
+		return nil
+	}
+	s.mu.RLock()
+	min := s.settings.DeviceOfflineNotifyMin
+	s.mu.RUnlock()
+	if min <= 0 {
+		min = 10
+	}
+	return s.linkWatch.Observe(e.ListDevices(), now, time.Duration(min)*time.Minute)
 }
 
 func (s *ConnectorService) ApplyListeners() capture.ApplyResult {
@@ -376,7 +402,12 @@ func (s *ConnectorService) NormalizeIDTrial(raw string) map[string]string {
 	if rule.Digits == 0 {
 		rule = appconfig.DefaultSettings().IDRule
 	}
-	canon, st := patientid.NormalizeWith(patientid.Rule{Digits: rule.Digits, AcceptPrefix: rule.AcceptPrefix}, raw)
+	canon, st := patientid.NormalizeWith(patientid.Rule{
+		Digits: rule.Digits, AcceptPrefix: rule.AcceptPrefix, MinSignificant: rule.MinSignificant,
+	}, raw)
+	if st == patientid.Absent && patientid.TooShort(raw) {
+		return map[string]string{"canon": "", "status": string(patientid.Absent), "display": "", "reason": "suspicious_short_id"}
+	}
 	return map[string]string{"canon": canon, "status": string(st), "display": patientid.DisplayP(canon)}
 }
 
@@ -479,6 +510,22 @@ func (s *ConnectorService) ListUnmatched() capture.UnmatchedPage {
 		now := time.Now().UTC()
 		stored, err := repo.ListByStatus(context.Background(), unmatched.StatusOpen, 200)
 		if err == nil {
+			byPacket := map[string]unmatched.Item{}
+			for _, it := range stored {
+				if it.PacketID != "" && it.PidCurrent != "" {
+					byPacket[it.PacketID] = it
+				}
+			}
+			for i := range page.Items {
+				it, ok := byPacket[page.Items[i].PacketID]
+				if !ok {
+					continue
+				}
+				page.Items[i].PatientRaw = patientid.DisplayP(it.PidCurrent)
+				if it.ID != "" {
+					page.Items[i].ItemID = it.ID
+				}
+			}
 			seen := map[string]bool{}
 			for _, row := range page.Items {
 				if row.PacketID != "" {
@@ -793,7 +840,7 @@ func (s *ConnectorService) reindexResults() {
 			continue
 		}
 		enc := capture.Encoding(m.Encoding)
-		lines := capture.ExtractResults(m, raw, enc, mapper)
+		lines := s.extractResults(m, raw, enc, mapper)
 		_ = rs.Save(m.ID, lines)
 	}
 }

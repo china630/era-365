@@ -28,7 +28,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <meta name="theme-color" content="#2C3E50" />
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
-      <body className={APP_SHELL_CLASS}>
+      <body className={`${APP_SHELL_CLASS} text-[13px]`}>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <SatelliteAppProviders>
             <SatelliteRootChrome>

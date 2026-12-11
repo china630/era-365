@@ -27,18 +27,20 @@
     "linked": "Bağlı"
   },
   "notifications": {
-    "bellAria": "Notifications",
-    "title": "Notifications",
-    "empty": "No notifications",
-    "markAll": "Mark all read",
-    "close": "Close"
+    "bellAria": "Bildirişlər",
+    "title": "Bildirişlər",
+    "empty": "Bildiriş yoxdur",
+    "markAll": "Hamısını oxunmuş et",
+    "close": "Bağla"
   },
   "header": {
     "settings": "Settings",
     "help": "Help",
     "profileMenu": "Account menu",
     "invoicesQuota": "Invoices",
-    "employeesQuota": "Staff"
+    "employeesQuota": "Staff",
+    "statusClock": "Cari vaxt",
+    "planTier": "Tarif"
   },
   "nav": {
     "chessboard": "Şahmatka",
@@ -1571,6 +1573,7 @@
     "deleteReason": "Silinmə səbəbi",
     "restoreReason": "Bərpa səbəbi",
     "guestOverlapWarn": "Bu qonaq artıq otaq {room} ({from} – {to}) rezervasiyasındadır. Davam edək?",
+    "guestAlreadyInHouse": "Qonaq artıq {reservation} bronunda, otaq {room} ({from} – {to}) məskunlaşıb.",
     "creditRemaining": "Qalan limit",
     "cardAuth": {
       "show": "Kart avtorizasiyaları",
@@ -1886,6 +1889,9 @@
     "partyOpsRequiresInHouse": "Qonaq qalarkən mövcuddur",
     "scanId": "Sənədi skan et",
     "mrzLive": "Canlı MRZ çərçivəsi",
+    "mrzChecking": "Pasport skanı yoxlanılır…",
+    "mrzModuleOff": "Pasport MRZ skanı bu otelin planında yoxdur. Orchestrator billing-də «Pasport MRZ skanı» modulunu açın.",
+    "mrzSettingOff": "Pasport skanı bu otel üçün söndürülüb. Otel admini onu Parametrlər → İnteqrasiya bölməsində açır.",
     "guestAppLink": "Telefonu bağla",
     "guestAppLinkTitle": "Qonaq telefonunu bağla",
     "guestAppLinkHint": "Bu kodu və ya QR-i resepsiya monitorunda göstərin. Təxminən iki dəqiqə yaşayır və bir dəfə işləyir.",
@@ -2328,6 +2334,9 @@
     "mrzReplace": "Əvəz et və saxla",
     "mrzCreate": "Yarat",
     "mrzSaved": "Qonaq yazıldı",
+    "mrzChecking": "Pasport skanı yoxlanılır…",
+    "mrzModuleOff": "Pasport MRZ skanı bu otelin planında yoxdur. Orchestrator billing-də «Pasport MRZ skanı» modulunu açın.",
+    "mrzSettingOff": "Pasport skanı bu otel üçün söndürülüb. Otel admini onu Parametrlər → İnteqrasiya bölməsində açır.",
     "mrzCountry": "MRZ vətəndaşlığı ölkə koduna düşmədi",
     "satellite": {
       "notConfigured": "Satellite konfiqurasiya olunmayıb",
@@ -3959,6 +3968,10 @@
   },
   "integration": {
     "title": "Kənar mühasibat",
+    "mrzTitle": "Pasport MRZ skanı",
+    "mrzEnabled": "İşçilərə pasport MRZ skanına icazə ver",
+    "mrzHint": "Oxuma brauzerdə gedir. Kənar skaner açarı saxlanılmır. Bunu açanda Pasport skanı Hotel Admin və Receptionist rollarına verilir. Digər rollar üçün: Giriş → Qonaq → Pasport skanı. Ödənişli modul sönülü olsa, düymə söndürülmüş qalır.",
+    "mrzModuleOff": "Pasport MRZ skanı bu otelin planında yoxdur. Modulu Orchestrator billing-də açın («Pasport MRZ skanı»). Bu işarə modulu almır.",
     "subtitle": "Hadisələr kənar mühasibat sisteminə gedir. ERA Maliyyə bu ünvanları oxumur.",
     "webhookHint": "Kənar sistem yoxdursa, bunu söndürün. Gün bağlanışı, hesab və city ledger şəkli ERA Maliyyəyə orkestratorla gedir.",
     "settingsSaved": "Saxlanıldı",
@@ -4128,9 +4141,11 @@
     "busy": "…"
   },
   "home": {
-    "subtitle": "ERA industry satellite",
+    "title": "Əsas",
+    "subtitle": "Günün əməliyyat xülasəsi",
     "intro": "MVP operational shell per DESIGN.md.",
-    "healthLink": "Health API"
+    "healthLink": "Health API",
+    "linksLabel": "Əməliyyat səhifələri"
   },
   "help": {
     "title": "Frequently asked questions",
@@ -5175,6 +5190,7 @@
     "perm_admin_allotment": "Allotment",
     "perm_admin_contracts": "Müqavilə",
     "perm_admin_promo": "Promo",
+    "perm_api_infotour_promo": "İnfotur promo",
     "perm_admin_agency_commission": "Komissiya",
     "perm_admin_integration": "İnteqrasiya",
     "perm_admin_revenue": "Gəlir",

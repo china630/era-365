@@ -6,6 +6,7 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import type { Request } from "express";
+import { getSecret } from "@era/satellite-kit/secrets/store";
 
 @Injectable()
 export class ApiKeyGuard implements CanActivate {
@@ -38,7 +39,12 @@ export class ApiKeyGuard implements CanActivate {
     const orchUrl = (
       this.config.get<string>("CONTROL_PLANE_URL") ?? "http://127.0.0.1:4000"
     ).replace(/\/$/, "");
-    const serviceToken = this.config.get<string>("CONTROL_PLANE_SERVICE_TOKEN")?.trim();
+    let serviceToken = "";
+    try {
+      serviceToken = getSecret("CONTROL_PLANE_SERVICE_TOKEN").trim();
+    } catch {
+      serviceToken = "";
+    }
     if (!serviceToken) {
       throw new UnauthorizedException({
         code: "API_KEY_VALIDATION_UNAVAILABLE",

@@ -3,6 +3,14 @@
     "title": "ERA 365 Orchestrator",
     "description": "ERA 365 platform — accounting, subscriptions, and industry product launcher"
   },
+  "header": {
+    "statusClock": "Current time",
+    "planTier": "Plan",
+    "orgFallback": "Organization",
+    "bellAria": "Bildirişlər",
+    "bellTitle": "Notifications",
+    "bellEmpty": "No notifications yet"
+  },
   "site": {
     "nav": {
       "brand": "ERA 365"
@@ -731,7 +739,7 @@
     "sidebarExpandAria": "Expand sidebar",
     "sidebarCollapseAria": "Collapse sidebar",
     "logout": "Log out",
-    "notificationsBellAria": "Notifications",
+    "notificationsBellAria": "Bildirişlər",
     "notificationsTitle": "Notifications",
     "notificationsEmpty": "No notifications yet",
     "notificationsSettings": "Settings",
@@ -762,7 +770,9 @@
     "documents": "Documents",
     "homeOrg": "Home organization",
     "setHomeOrg": "Set as home",
-    "openPlatformConsole": "Open platform console"
+    "openPlatformConsole": "Open platform console",
+    "access": "Access",
+    "secrets": "Secrets"
   },
   "headerStrip": {
     "trialUntil": "Trial until {date}",
@@ -2866,5 +2876,25 @@
     "navDocuments": "Documents",
     "unknownOrg": "Organization",
     "departmentOfParent": "Department of parent company"
+  },
+  "managedSecrets": {
+    "title": "Managed secrets",
+    "subtitle": "Name, source, and the date of the last change. Values stay hidden.",
+    "adminOnly": "Only a platform administrator can open this page.",
+    "colName": "Name",
+    "colSource": "Source",
+    "colRotated": "Changed",
+    "colAction": "Action",
+    "rotate": "Generate new",
+    "lockedHint": "Via keyring rotation",
+    "lockedDataHint": "Re-encrypt stored payloads first",
+    "never": "—",
+    "loadFailed": "Could not load secrets",
+    "rotateFailed": "Could not generate a new value",
+    "source": {
+      "db": "Database",
+      "env": "Environment",
+      "missing": "Missing"
+    }
   }
 }

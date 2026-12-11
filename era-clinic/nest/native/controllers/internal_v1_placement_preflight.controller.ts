@@ -5,6 +5,7 @@ import {
 } from "../../bridge";
 import { computePrismaMigrationHash } from "@era/satellite-kit/placement";
 import { prisma } from "@/lib/prisma";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 
 function unauthorized(): never {
@@ -27,7 +28,7 @@ async function preflight(request: Request) {
 }
 
 function assertServiceToken(request: Request): boolean {
-  const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+  const token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
   if (!token) return process.env.NODE_ENV !== "production";
   const auth = request.get("authorization")
     ?.replace(/^Bearer\s+/i, "")

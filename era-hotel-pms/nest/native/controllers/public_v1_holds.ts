@@ -1,11 +1,10 @@
-/** Lifted from era-hotel-pms/nest/generated/public_v1_holds.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, Options, HttpCode, Req, Res } from "@nestjs/common";
+import { Controller, HttpCode, Options, Post, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { z } from 'zod';
-import { createIbeHold, ibeCorsHeaders, ibeErrorStatus, ibePreflightHeaders, resolveIbeTenant } from '@/lib/channel/ibe.service';
-import { requireHotelModule } from '@/lib/hotel-module-gate';
-import { serialize } from '@/lib/serialize';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { z } from "zod";
+import { createIbeHold, ibeCorsHeaders, ibeErrorStatus, ibePreflightHeaders, resolveIbeTenant } from "@/lib/channel/ibe.service";
+import { requireHotelModule } from "@/lib/hotel-module-gate";
+import { serialize } from "@/lib/serialize";
+import { nestHeader, runWithStaffTenantIfPresent, sendJson } from "../../bridge";
 
 const bodySchema = z.object({
   roomTypeId: z.string().uuid(),
@@ -30,28 +29,23 @@ export class PublicV1HoldsController {
   @Post("api/public/v1/holds")
   @HttpCode(200)
   async post_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    try {
-      const web = await (async () => {
-        return runWithStaffTenantIfPresent(httpReq, async () => {
-
-  try {
-    const { origins, organizationId } = await resolveIbeTenant({ headers: { get: (name: string) => nestHeader(httpReq, name) } });
-    await requireHotelModule('hotel_distribution', organizationId);
-    const body = bodySchema.parse(httpReq.body);
-    const hold = await createIbeHold(body);
-    return sendJson(httpRes, serialize(hold), ( {
-      status: 201,
-      headers: ibeCorsHeaders(origins, nestHeader(httpReq, 'origin')),
-    }).status ?? 200);
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'IBE hold failed';
-    return sendJson(httpRes, { error: message }, ( { status: ibeErrorStatus(err) }).status ?? 200);
+    return runWithStaffTenantIfPresent(httpReq, async () => {
+      let origins: string[] = [];
+      try {
+        const tenant = await resolveIbeTenant({ headers: { get: (name: string) => nestHeader(httpReq, name) } });
+        origins = tenant.origins;
+        await requireHotelModule("hotel_distribution", tenant.organizationId);
+        const body = bodySchema.parse(httpReq.body);
+        const hold = await createIbeHold(body);
+        const cors = ibeCorsHeaders(origins, nestHeader(httpReq, "origin"));
+        for (const [key, value] of Object.entries(cors)) httpRes.setHeader(key, String(value));
+        return sendJson(httpRes, serialize(hold), 201);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "IBE hold failed";
+        const cors = ibeCorsHeaders(origins, nestHeader(httpReq, "origin"));
+        for (const [key, value] of Object.entries(cors)) httpRes.setHeader(key, String(value));
+        return sendJson(httpRes, { error: message }, ibeErrorStatus(err));
+      }
+    });
   }
-
-        });
-      })();
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
 }

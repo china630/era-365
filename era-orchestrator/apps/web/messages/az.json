@@ -3,6 +3,14 @@
     "title": "ERA 365 Orchestrator",
     "description": "İdarəetmə planı — identiklik, billing, sənaye launcher"
   },
+  "header": {
+    "statusClock": "Cari vaxt",
+    "planTier": "Tarif",
+    "orgFallback": "Təşkilat",
+    "bellAria": "Bildirişlər",
+    "bellTitle": "Bildirişlər",
+    "bellEmpty": "Hələ bildiriş yoxdur"
+  },
   "site": {
     "nav": {
       "brand": "ERA 365"
@@ -761,7 +769,9 @@
     "documents": "Sənədlər",
     "homeOrg": "Əsas təşkilat",
     "setHomeOrg": "Əsas et",
-    "openPlatformConsole": "Platform konsolu"
+    "openPlatformConsole": "Platform konsolu",
+    "access": "İcazələr",
+    "secrets": "Sirlər"
   },
   "headerStrip": {
     "trialUntil": "Sınaq dövrü {date}-dək",
@@ -2864,5 +2874,25 @@
     "navDocuments": "Sənədlər",
     "unknownOrg": "Təşkilat",
     "departmentOfParent": "Ana şirkətin departamenti"
+  },
+  "managedSecrets": {
+    "title": "İdarə olunan sirlər",
+    "subtitle": "Ad, mənbə və dəyişmə tarixi. Qiymətlər göstərilmir.",
+    "adminOnly": "Səhifəni yalnız platforma administratoru açır.",
+    "colName": "Ad",
+    "colSource": "Mənbə",
+    "colRotated": "Dəyişmə",
+    "colAction": "Əməliyyat",
+    "rotate": "Yenisini yarat",
+    "lockedHint": "Keyring rotasiyası ilə",
+    "lockedDataHint": "Əvvəlcə saxlanmış məlumatı yenidən şifrələyin",
+    "never": "—",
+    "loadFailed": "Sirlər yüklənmədi",
+    "rotateFailed": "Yeni qiymət yaradılmadı",
+    "source": {
+      "db": "Baza",
+      "env": "Mühit",
+      "missing": "Yoxdur"
+    }
   }
 }

@@ -1,7 +1,9 @@
-/** Lifted from era-hotel-pms/nest/stay-mobility-routes.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
-import type { Express } from 'express';
+import { Controller, HttpCode, Get, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { assertAnyPermission, assertPermission } from '@/lib/auth/require';
@@ -15,14 +17,6 @@ import {
 import { prisma } from '@/lib/prisma';
 import { hotelDateKey } from '@/lib/hotel-calendar';
 import { loadClinicProgramCodes } from '@/lib/integration/clinic-program-codes';
-import {
-  enterHotelStaff,
-  hotelNestSession,
-  runWithHotelTenant,
-  sendJson,
-  sendRouteError,
-} from "../../bridge";
-
 const decisionSchema = z.object({
   orderId: z.string().uuid(),
   action: z.enum(['SHIFT', 'KEEP', 'CANCEL', 'LEAVE']),
@@ -40,16 +34,14 @@ const previewSchema = z.object({
   checkOutDate: z.string().datetime().optional(),
 });
 
-
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class StayMobilityRoutesController {
   @Get("api/transfers/stay-open")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  get_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
           // Card chips: FO with reservations.read must see open mobility without transfers.write.
           assertAnyPermission(session, [
             PERMISSIONS.RESERVATIONS_READ,
@@ -75,9 +67,7 @@ export class StayMobilityRoutesController {
               orderBy: { createdAt: 'asc' },
             }),
           ]);
-          return sendJson(
-            httpRes,
-            serialize({
+          return serialize({
               transfers,
               tours: tours.map((b) => ({
                 id: b.id,
@@ -87,24 +77,18 @@ export class StayMobilityRoutesController {
                 agenda: b.departure.agenda,
                 departureStatus: b.departure.status,
               })),
-            }),
-          );
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+            });
+    });
+  }
 
   @Post("api/transfers/stay-preview")
   @HttpCode(200)
-  async post_1(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  post_1(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
           assertPermission(session, PERMISSIONS.TRANSFERS_WRITE);
           await requireHotelModule('hotel_transfers', session.organizationId);
-          const body = previewSchema.parse(httpReq.body ?? {});
+          const body = previewSchema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body) ?? {});
           const stay = await prisma.reservation.findUnique({
             where: { id: body.reservationId },
             select: { checkInDate: true, checkOutDate: true },
@@ -116,53 +100,37 @@ export class StayMobilityRoutesController {
             checkInDate,
             checkOutDate,
           });
-          return sendJson(
-            httpRes,
-            serialize({
+          return serialize({
               transfers: transfers.map((t) => ({
                 ...t,
                 pickupAt: t.pickupAt.toISOString(),
                 proposedPickupAt: t.proposedPickupAt.toISOString(),
               })),
-            }),
-          );
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+            });
+    });
+  }
 
   @Post("api/transfers/stay-apply")
   @HttpCode(200)
-  async post_2(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  post_2(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
           assertPermission(session, PERMISSIONS.TRANSFERS_WRITE);
           await requireHotelModule('hotel_transfers', session.organizationId);
-          const body = applySchema.parse(httpReq.body ?? {});
+          const body = applySchema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body) ?? {});
           const results = await applyTransferDecisions(body.reservationId, body.decisions);
-          return sendJson(httpRes, serialize({ results }));
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+          return serialize({ results });
+    });
+  }
 
   @Get("api/clinic-program-codes")
   @HttpCode(200)
-  async get_3(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  get_3(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
           assertAnyPermission(session, [PERMISSIONS.RESERVATIONS_READ, PERMISSIONS.RESERVATIONS_WRITE]);
           const codes = await loadClinicProgramCodes();
-          return sendJson(httpRes, { codes: codes ? [...codes] : [] });
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+          return { codes: codes ? [...codes] : [] };
+    });
+  }
 }

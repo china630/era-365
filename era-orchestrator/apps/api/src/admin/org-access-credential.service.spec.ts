@@ -10,7 +10,7 @@ describe("OrgAccessCredentialService", () => {
       create: jest.fn(),
       update: jest.fn(),
     },
-    auditLog: { create: jest.fn() },
+    auditLog: { create: jest.fn(), findFirst: jest.fn().mockResolvedValue(null) },
     $transaction: jest.fn(),
   };
 

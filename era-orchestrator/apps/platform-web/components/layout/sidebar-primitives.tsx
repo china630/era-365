@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import { SIDEBAR_LINK_ACTIVE_CLASS, SIDEBAR_LINK_CLASS } from "@era/satellite-kit/ui";
 
 type SidebarLayout = {
   layoutCollapsed: boolean;
@@ -145,12 +146,8 @@ export function SideNavItem({
         onNavClick?.();
       }}
       className={[
-        "group flex items-center rounded-lg transition",
-        nested ? "gap-2 px-2 py-1.5 text-sm" : "gap-3 px-3 py-2",
+        isActive ? SIDEBAR_LINK_ACTIVE_CLASS : SIDEBAR_LINK_CLASS,
         layoutCollapsed && !nested ? "lg:justify-center lg:gap-0 lg:px-2" : "",
-        isActive
-          ? "bg-[#2980B9]/10 text-[#2980B9]"
-          : "bg-transparent text-[#34495E] hover:bg-[#E2E5E9]",
       ].join(" ")}
     >
       {Icon ? (
@@ -168,8 +165,7 @@ export function SideNavItem({
       )}
       <span
         className={[
-          "min-w-0 flex-1 truncate text-sm",
-          isActive ? "font-semibold" : "font-medium",
+          "min-w-0 flex-1 truncate",
           layoutCollapsed && !nested ? "lg:sr-only" : "",
         ].join(" ")}
       >

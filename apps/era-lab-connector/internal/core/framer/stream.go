@@ -13,6 +13,8 @@ type Frame struct {
 type Stream interface {
 	Feed(chunk []byte) []Frame
 	Flush(reason string) []Frame
+	// Buffered is bytes held back because the frame is not complete yet.
+	Buffered() int
 	Name() string
 }
 

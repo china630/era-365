@@ -7,12 +7,16 @@ module.exports = {
   rootDir: ".",
   testMatch: ["**/__tests__/**/*.spec.ts"],
   moduleNameMapper: {
+    "^@era/satellite-kit/security/(.*)$":
+      "<rootDir>/../../../packages/satellite-kit/dist/security/$1.js",
     "^@era/satellite-kit/tenancy$":
       "<rootDir>/../../../packages/satellite-kit/src/tenancy/satellite-tenant-extension.ts",
     "^@era/satellite-kit/tenancy/boot$":
       "<rootDir>/../../../packages/satellite-kit/src/tenancy/organization-bind-core.ts",
     "^@era/satellite-kit/time$":
       "<rootDir>/../../../packages/satellite-kit/src/time/baku.ts",
+    "^@era/satellite-kit/secrets$":
+      "<rootDir>/../../../packages/satellite-kit/src/secrets/index.ts",
     "^@era/satellite-kit$":
       "<rootDir>/../../../packages/satellite-kit/src/index.ts",
   },

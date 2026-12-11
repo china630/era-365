@@ -1,12 +1,15 @@
-/** Lifted from era-hotel-pms/nest/generated/reservations__id_check-out.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpCode, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { checkoutReservation } from '@/lib/services/checkout.service';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { nestHeader } from "../../bridge";
 
 const bodySchema = z
   .object({
@@ -41,30 +44,28 @@ const bodySchema = z
 
 
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class ReservationsIdCheckOutController {
   @Post("api/reservations/:id/check-out")
   @HttpCode(200)
-  async post_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  post_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
 
   
     assertPermission(session, PERMISSIONS.RESERVATIONS_CHECKOUT);
     const { id } = httpReq.params;
-    const rawText = (typeof httpReq.body === "string" ? httpReq.body : JSON.stringify(httpReq.body ?? ""));
-    const parsed = rawText.trim() ? bodySchema.parse(JSON.parse(rawText)) : undefined;
+    const rawBody = httpReq.body;
+    const parsed =
+      rawBody == null || rawBody === ''
+        ? undefined
+        : bodySchema.parse(typeof rawBody === 'string' ? JSON.parse(rawBody) : rawBody);
     const result = await checkoutReservation(id, {
       ...(parsed ?? {}),
       createdByUserId: session?.sub,
       auditRequest: { headers: { get: (name: string) => nestHeader(httpReq, name) } },
     });
-    return sendJson(httpRes, serialize(result));
+    return serialize(result);
   
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 }

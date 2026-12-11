@@ -8,6 +8,7 @@ import {
 import { z } from 'zod';
 import { enterRequestTenant } from '@/lib/request-organization';
 import { openEpisodeFromStay } from '@/lib/services/sanatorium.service';
+import { getSecret } from "@era/satellite-kit/secrets";
 
 
 const bodySchema = z.object({
@@ -29,7 +30,7 @@ const bodySchema = z.object({
 
 /** SEC-CLI-01: fail closed in production when CLINIC_BRIDGE_SECRET unset */
 function assertBridgeSecret(req: Request) {
-  const expected = process.env.CLINIC_BRIDGE_SECRET?.trim();
+  const expected = getSecret("CLINIC_BRIDGE_SECRET").trim();
   if (!expected) {
     if (process.env.NODE_ENV === 'production') {
       throw new Error('Invalid bridge secret');

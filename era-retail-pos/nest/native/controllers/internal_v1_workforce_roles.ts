@@ -5,8 +5,9 @@ import { enterRequestTenant } from "@/lib/request-organization";
 import { listRoleCodesForOrganization } from "@/lib/workforce-roles.service";
 import { enterRetailStaff, retailNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithRetailTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
+import { getSecret } from "@era/satellite-kit/secrets";
 function bridgeSecret(): string {
-  return process.env.SATELLITE_BRIDGE_SECRET?.trim() || "";
+  return getSecret("SATELLITE_BRIDGE_SECRET").trim();
 }
 
 /** Control plane reads role codes. Permissions stay on this satellite. */

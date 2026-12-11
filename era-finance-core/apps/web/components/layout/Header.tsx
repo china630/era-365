@@ -1,17 +1,43 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   EraAppHeader,
   HeaderProfileMenu,
   type HeaderProfileMenuItem,
 } from "@era/satellite-kit/ui";
+import { bakuTimeLabel } from "@era/satellite-kit/time";
 import { HeaderSubscriptionStrip } from "../header-subscription-strip";
 import { LanguageSwitcher } from "../../app/language-switcher";
 import { ApiHealthIndicator } from "../api-health-indicator";
 import { HeaderOrganizationSwitcher } from "./header-organization-switcher";
 import type { AuthUser } from "../../lib/auth-context";
+
+/** Operational clock. Slot name is the shell contract (`status`), left of plan. */
+function FinanceHeaderStatus() {
+  const { t } = useTranslation();
+  const [label, setLabel] = useState("");
+
+  useEffect(() => {
+    const tick = () => setLabel(bakuTimeLabel(new Date()));
+    tick();
+    const id = window.setInterval(tick, 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <time
+      data-era-slot="status"
+      dateTime={label || undefined}
+      aria-label={t("header.statusClock")}
+      className="hidden h-9 shrink-0 items-center px-1 text-[13px] font-medium tabular-nums text-[#34495E] sm:flex"
+    >
+      {label}
+    </time>
+  );
+}
 
 /**
  * Finance shell header (EraAppHeader). `HeaderSubscriptionStrip` adapts
@@ -107,13 +133,22 @@ export function MainHeader({
       organization={
         ready && token && user ? <HeaderOrganizationSwitcher /> : undefined
       }
+      tierBar={
+        ready && token && user ? (
+          <>
+            <FinanceHeaderStatus />
+            <div data-era-slot="plan" className="contents">
+              <HeaderSubscriptionStrip />
+            </div>
+          </>
+        ) : undefined
+      }
+      locale={ready && token ? <LanguageSwitcher /> : undefined}
       notifications={
         ready && token && notificationsBell ? (
           <div className="shrink-0">{notificationsBell}</div>
         ) : undefined
       }
-      locale={ready && token ? <LanguageSwitcher /> : undefined}
-      tierBar={ready && token && user ? <HeaderSubscriptionStrip /> : undefined}
     />
   );
 }

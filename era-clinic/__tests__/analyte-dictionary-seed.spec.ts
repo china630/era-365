@@ -14,7 +14,7 @@ describe("analyte dictionary seed", () => {
     readFileSync(join(root, "analyte-dictionary.json"), "utf8"),
   ) as Dictionary;
 
-  it("covers every lab-panel analyte code exactly once", () => {
+  it("covers every lab-panel analyte code exactly once (device-only analytes allowed)", () => {
     const panelCodes = new Set<string>();
     for (const panel of catalog.labPanels ?? []) {
       for (const analyte of panel.analytes ?? []) {
@@ -23,7 +23,9 @@ describe("analyte dictionary seed", () => {
     }
     const dictCodes = (dictionary.items ?? []).map((row) => row.code);
     expect(new Set(dictCodes).size).toBe(dictCodes.length);
-    expect(new Set(dictCodes)).toEqual(panelCodes);
+    const dictSet = new Set(dictCodes);
+    const missing = [...panelCodes].filter((c) => !dictSet.has(c));
+    expect(missing).toEqual([]);
     expect(dictCodes.length).toBeGreaterThan(200);
   });
 

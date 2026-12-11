@@ -3,6 +3,7 @@ import {
   resolveOperatingMode,
   shouldRouteRevenueToParent,
 } from "./operating-mode";
+import { getSecret } from "../secrets/read";
 
 export type SatelliteChannelKind =
   | "FOLIO_POST"
@@ -106,10 +107,14 @@ export async function checkChannelEnabledLive(input: {
     process.env.CONTROL_PLANE_URL?.trim() ||
     ""
   ).replace(/\/$/, "");
+  const own = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
   const token =
-    process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ||
-    process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ||
-    "";
+    (process.env.NODE_ENV ?? "").toLowerCase() === "production"
+      ? own
+      : own || getSecret("CONTROL_PLANE_SERVICE_TOKEN").trim();
+  if ((process.env.NODE_ENV ?? "").toLowerCase() === "production" && !token) {
+    throw new Error("SATELLITE_EVENT_SERVICE_TOKEN is required in production");
+  }
   if (!base || !token) return false;
   const q = new URLSearchParams({
     fromOrgId: input.fromOrgId,

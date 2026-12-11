@@ -6,9 +6,14 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current **line** rollup: Gate ✅ · BE ✅ · UI ✅ · Demo ✅ · Pilot lab [x] · Pilot field [ ] · edition `mvp` · Sell: Full commercial CBS (FC/XO lab done; YC-E adapters; field ⏸) · ≠ ga / ≠ pilot_ready  
+**DBO Nest boot (2026-12-10):** the bank-dbo Nest process loads `era_managed_secrets` before it listens. BANK-DBO-OTP-01 stays STUB. No new Scaffold ✅. Gate / Pilot field / Sell / `bank.yaml` unchanged.  
+**OTP pepper seed (2026-12-10):** empty `BANK_DBO_OTP_PEPPER` is generated at seed. BANK-DBO-OTP-01 stays STUB. No new Scaffold ✅. Gate / Pilot field / Sell / `bank.yaml` unchanged.  
+**Encrypted store (2026-12-10):** production reads the bank managed names only from `era_managed_secrets`. No new Scaffold ✅. BANK-DBO-OTP-01 stays STUB. Gate / Pilot field / Sell / `bank.yaml` unchanged.  
+**Orchestrator token (2026-12-10):** production MDM calls require `ORCHESTRATOR_INTERNAL_SERVICE_TOKEN`. No new Scaffold ✅. Gate / Pilot field / Sell / `bank.yaml` unchanged.  
 **MFI meeting date (2026-11-26):** `/mfi` default is `todayBakuYmd`. SCREEN, not SHOW. AC-BNK-OPS stays Scaffold ✅. Gate / Pilot field / Sell / `bank.yaml` unchanged.  
 **Posting lock (2026-11-26):** `FOR UPDATE` filters `organization_id`. AC-BNK-CORE stays Scaffold ✅. Gate / Pilot field / Sell / `bank.yaml` unchanged.  
 **DBO auth (2026-12-06):** Access JWT iss/aud/typ and DBO OTP/ASAN negatives. No new Scaffold ✅. Live ASAN stays BLOCKED. Gate / Pilot field / Sell / `bank.yaml` unchanged.  
+**GHCR (2026-12-06):** `bank` image is built; droplet recreate of that service stays paused. `bank-core` is not paused. Gate / Sell unchanged.  
 **Module layers SSOT:** [`Bank-Product-Readiness-Matrix.md`](./Bank-Product-Readiness-Matrix.md) § Modules × layers.  
 **Scope boundary:** [`Bank-Capability-Inventory.md`](./Bank-Capability-Inventory.md)
 

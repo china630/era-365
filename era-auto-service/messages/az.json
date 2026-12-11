@@ -3,6 +3,15 @@
     "title": "ERA Auto STO",
     "description": "Avtoservis və STO peyk modulu"
   },
+  "header": {
+    "statusClock": "Cari vaxt",
+    "planTier": "Tarif",
+    "bellAria": "Bildirişlər",
+    "bellTitle": "Bildirişlər",
+    "bellEmpty": "Bildiriş yoxdur",
+    "bellMarkAll": "Hamısını oxunmuş et",
+    "bellClose": "Bağla"
+  },
   "login": {
     "title": "Giriş",
     "subtitle": "",
@@ -41,7 +50,9 @@
     "value": "Dəyər",
     "actions": "Əməliyyatlar",
     "lookup": "Axtar",
-    "create": "Yarat"
+    "create": "Yarat",
+    "cancel": "Ləğv et",
+    "close": "Bağla"
   },
   "appointments": {
     "title": "Görüşlər",
@@ -77,6 +88,8 @@
     "vehicleSaved": "Nəqliyyat kartı saxlanıldı",
     "counterpartyLinked": "Counterparty bağlandı: {id}…",
     "voenNotFound": "VÖEN Finance MDM-də tapılmadı",
+    "voenFound": "Şirkət: {name}",
+    "voenInvalid": "VÖEN 10 rəqəm olmalıdır",
     "workOrderCreated": "İş sifarişi {code} yaradıldı",
     "laborAdded": "Əmək sətri əlavə edildi",
     "partAdded": "Hissə sətri əlavə edildi",
@@ -116,8 +129,13 @@
     "forbidden": "Bu səhifəyə girişiniz yoxdur"
   },
   "nav": {
+    "home": "Əsas",
+    "workOrders": "İş sifarişləri",
+    "appointments": "Görüşlər",
+    "settings": "Parametrlər",
     "access": "Giriş hüquqları",
-    "links": "Əlaqələr"
+    "links": "Əlaqələr",
+    "logout": "Çıxış"
   },
   "settingsAccess": {
     "entityColumn": "Mahiyyət",

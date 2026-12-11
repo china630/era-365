@@ -17,6 +17,7 @@ function build(org: OrgRow) {
       }),
     },
     auditLog: {
+      findFirst: jest.fn(async () => null),
       create: jest.fn(async ({ data }: { data: unknown }) => {
         audit.push(data);
         return data;

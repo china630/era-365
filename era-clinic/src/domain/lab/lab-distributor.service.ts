@@ -17,13 +17,15 @@ import { publishLabOrder } from "@/domain/lab/lab-order-write.service";
 import { getDefaultTenant } from "@/domain/settings/settings.service";
 import { recordClinicAudit } from "@/lib/satellite-audit";
 import { enqueueDistribution } from "@/domain/lab/lab-distribution-enqueue.service";
-import { resolveSendPolicy } from "@/domain/lab/lab-send-policy";
+import { rawResultWaitsForExplicitSend, resolveSendPolicy } from "@/domain/lab/lab-send-policy";
+import { preferOrderForSample } from "@/domain/lab/lab-sample-card";
 import {
   applyRawToItem,
   syncOrderStatusAfterResults,
   type LabApplyTx,
 } from "@/domain/lab/lab-apply-raw.service";
 import { findOrderItemForAnalyte } from "@/domain/lab/lab-panel-instance";
+import { closedOrderReason, findClosedOrderForAnalyte } from "@/domain/lab/lab-closed-order";
 
 const OPEN_STATUSES: LabOrderStatus[] = ["ORDERED", "COLLECTED", "IN_PROGRESS", "RESULT_READY"];
 const OPEN_STATUS_SET = new Set<LabOrderStatus>(OPEN_STATUSES);
@@ -103,6 +105,26 @@ async function listCandidateOrders(
         !it.results.some((r) => r.code === analyteCode),
     );
   });
+}
+
+async function orderIdAlreadyUsedForSample(
+  organizationId: string,
+  patientRefId: string,
+  sampleKey: string | null,
+): Promise<string | null> {
+  const key = sampleKey?.trim();
+  if (!key) return null;
+  const prev = await prisma.labRawResult.findFirst({
+    where: {
+      organizationId,
+      patientRefId,
+      sampleKey: key,
+      labOrderIdHint: { not: null },
+    },
+    orderBy: { receivedAt: "asc" },
+    select: { labOrderIdHint: true },
+  });
+  return prev?.labOrderIdHint ?? null;
 }
 
 function pickOrder(candidates: CandidateOrder[]): { order: CandidateOrder | null; ambiguous: boolean } {
@@ -276,7 +298,15 @@ export async function distributeForPatient(organizationId: string, patientRefId:
         visitId,
         episodeId,
       );
-    const { order, ambiguous } = pickOrder(candidates);
+    const sampleOrderId = await orderIdAlreadyUsedForSample(
+      organizationId,
+      patientRefId,
+      raw.sampleKey,
+    );
+    const pinned = preferOrderForSample(candidates, sampleOrderId);
+    const picked = pickOrder(candidates);
+    const order = pinned.pinned ? pinned.order : picked.order;
+    const ambiguous = pinned.pinned ? false : picked.ambiguous;
 
     if (ambiguous) {
       await prisma.labRawResult.update({
@@ -310,6 +340,16 @@ export async function distributeForPatient(organizationId: string, patientRefId:
         };
         const stored = await storeDeviceLines([storageLine]);
         const deviceResultId = stored.storedIds[0] ?? null;
+      // The result is kept in storage and never overwrites a closed order. Mark the reason so the
+      // connector can show «Bağlanıb» and stop resending the row.
+      const closedOrder = await findClosedOrderForAnalyte({
+        organizationId,
+        patientRefId,
+        analyteCode: resolved.analyteCode,
+        anchor: raw.observedAt,
+        visitId,
+        clinicalEpisodeId: episodeId,
+      });
       await prisma.labRawResult.update({
         where: { id: raw.id },
         data: {
@@ -317,6 +357,7 @@ export async function distributeForPatient(organizationId: string, patientRefId:
           valueNorm,
           unitNorm: raw.unitRaw,
           distState: "STORED",
+          distReason: closedOrder ? closedOrderReason(closedOrder.status) : null,
           labDeviceResultId: deviceResultId,
           distributedAt: new Date(),
         },
@@ -358,26 +399,29 @@ export async function distributeForPatient(organizationId: string, patientRefId:
       continue;
     }
 
-    // Stage-1: instrument rows in manual mode wait for explicit send (no LabResult yet).
-    if (raw.source !== "MANUAL") {
-      const policy = await resolveSendPolicy({
-        organizationId,
-        lisDeviceId: raw.lisDeviceId,
-        serviceCode: item.diagnosticService?.code ?? item.serviceCode,
+    // Manual send mode waits for Göndər. Connector hand entry (protocol MANUAL) uses the same gate.
+    const policy = await resolveSendPolicy({
+      organizationId,
+      lisDeviceId: raw.lisDeviceId,
+      serviceCode: item.diagnosticService?.code ?? item.serviceCode,
+    });
+    if (
+      rawResultWaitsForExplicitSend(
+        { source: raw.source, protocol: raw.protocol },
+        policy.mode,
+      )
+    ) {
+      await prisma.labRawResult.update({
+        where: { id: raw.id },
+        data: {
+          analyteCode: resolved.analyteCode,
+          valueNorm,
+          unitNorm: raw.unitRaw,
+          distState: "AWAITING_SEND",
+          labOrderIdHint: order.id,
+        },
       });
-      if (policy.mode === "MANUAL") {
-        await prisma.labRawResult.update({
-          where: { id: raw.id },
-          data: {
-            analyteCode: resolved.analyteCode,
-            valueNorm,
-            unitNorm: raw.unitRaw,
-            distState: "AWAITING_SEND",
-            labOrderIdHint: order.id,
-          },
-        });
-        continue;
-      }
+      continue;
     }
 
     if (order.status === "ORDERED" && !labCollectDenied(order.status)) {

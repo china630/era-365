@@ -1,26 +1,26 @@
-/** Lifted from era-hotel-pms/nest/generated/guests.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, Get, HttpCode, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { serialize } from '@/lib/serialize';
 import { createGuestSchema } from '@/lib/guest-input';
 import { createGuest, listGuests } from '@/lib/services/guest.service';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 
 
 
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class GuestsController {
   @Get("api/guests")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
+  get_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
     const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+    return withHotelTenant(session, async () => {
 
   
     assertPermission(session, PERMISSIONS.GUESTS_READ);
@@ -42,31 +42,22 @@ export class GuestsController {
       phone: params.get('phone') ?? undefined,
       externalRef: params.get('externalRef') ?? undefined,
     });
-    return sendJson(httpRes, serialize(result));
+    return serialize(result);
   
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 
   @Post("api/guests")
-  @HttpCode(200)
-  async post_1(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  @HttpCode(201)
+  post_1(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
 
   
     assertPermission(session, PERMISSIONS.GUESTS_WRITE);
     const body = createGuestSchema.parse(httpReq.body);
     const guest = await createGuest(body);
-    return sendJson(httpRes, serialize(guest), 201);
+    return serialize(guest);
   
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 }

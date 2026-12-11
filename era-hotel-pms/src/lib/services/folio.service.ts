@@ -14,6 +14,7 @@ import {
 import { parseRoomChargeNote, roomChargeNote } from '@/lib/folio-charge-note';
 import { hotelDateKey } from '@/lib/hotel-calendar';
 import { stayMoneyPair } from '@/lib/folio-money-pair';
+import { getSecret } from "@era/satellite-kit/secrets";
 
 function chargeDescriptionForPost(
   systemRole: string | null,
@@ -125,11 +126,22 @@ export async function postCharge(input: {
   }
 
   const { resolveChargeFolio } = await import('@/lib/services/booking-folio.service');
+  const { adjustInfotourDeskCharge } = await import('@/lib/services/infotour-promo.service');
+  const routed = await adjustInfotourDeskCharge({
+    ratePlanId: reservation.ratePlanId,
+    systemRole: revenueCode.systemRole,
+    code: revenueCode.code,
+    description: input.description,
+    amount: input.amount,
+    folioType: input.folioType,
+  });
+  const amount = routed?.amount ?? input.amount;
+  const folioType = routed?.folioType ?? input.folioType;
   const chargeReservationId = input.reservationId;
   const folio = await resolveChargeFolio({
     reservationId: input.reservationId,
     revenueCodeId: input.revenueCodeId,
-    explicit: input.folioType ?? null,
+    explicit: folioType ?? null,
     reservationGuestId: input.reservationGuestId ?? null,
   });
 
@@ -143,7 +155,7 @@ export async function postCharge(input: {
       folioId: folio.id,
       revenueCodeId: input.revenueCodeId,
       departmentId: input.departmentId,
-      amount: toDecimal(input.amount),
+      amount: toDecimal(amount),
       qty: input.qty ?? 1,
       stockQty: input.stockQty ?? input.qty ?? 1,
       warehouseCode: input.warehouseCode?.trim() || null,
@@ -152,6 +164,7 @@ export async function postCharge(input: {
       businessDate,
       externalRef: input.externalRef,
       invoiceRef: input.invoiceRef,
+      ...(routed?.adjustmentReason ? { adjustmentReason: routed.adjustmentReason } : {}),
     },
     include: { revenueCode: true, folio: true },
   });
@@ -164,7 +177,7 @@ export async function postCharge(input: {
   if (
     shouldOffsetHouseUse({
       billingMode: reservation.billingMode,
-      amount: input.amount,
+      amount,
       externalRef: input.externalRef,
     })
   ) {
@@ -173,7 +186,7 @@ export async function postCharge(input: {
         folioId: folio.id,
         revenueCodeId: input.revenueCodeId,
         departmentId: input.departmentId,
-        amount: toDecimal(-input.amount),
+        amount: toDecimal(-amount),
         qty: input.qty ?? 1,
         stockQty: 0,
         sku: input.sku?.trim() || null,
@@ -190,7 +203,7 @@ export async function postCharge(input: {
     section: 'folio',
     source: input.audit?.source ?? 'user',
     fields: [
-      { key: 'amount', from: null, to: String(input.amount) },
+      { key: 'amount', from: null, to: String(amount) },
       { key: 'revenueCode', from: null, to: revenueCode.code },
       { key: 'description', from: null, to: description },
     ],
@@ -1043,7 +1056,7 @@ export async function voidCharge(
       process.env.ERA_CLINIC_URL ??
       ''
     ).replace(/\/$/, '');
-    const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ?? '';
+    const token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
     if (!clinicBase || !token) {
       throw new Error('Clinic unavailable — charge not voided');
     }

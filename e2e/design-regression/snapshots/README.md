@@ -13,13 +13,15 @@ npm run test:design-regression:update
 
 **CI:** GitHub Actions `Design regression` runs smoke specs only (login + modal structure). Pixel compare is local — Linux CI fonts/Chrome differ from Windows goldens.
 
+**Platforms:** `{platform}` is `win32` or `linux`. Windows goldens stay under `win32/`. Capture Linux goldens on Ubuntu 24.04 (cloud agent or GitHub `ubuntu-latest`) into `linux/`. Do not delete the other platform's files. Phase 1 cloud has no Docker, so this suite's app servers are not started there.
+
 Hotel/clinic bootstrap in that job must use `ERA_HOTEL_ORGANIZATION_ID` / `ERA_CLINIC_ORGANIZATION_ID` (see `.env.ci.example`). Fail-closed Prisma refuses a hotel seed write of `nafta-sanatorium-org` when tenant context is a bank org.
 
-Expected files:
+Expected files (Windows goldens today):
 
-- `hotel/hotel-reservation-create.png`
-- `hotel/hotel-reservation-edit.png`
-- `hotel/hotel-guest-card.png`
-- `clinic/clinic-appointment-create.png`
+- `hotel/win32/hotel-reservation-create.png`
+- `hotel/win32/hotel-reservation-edit.png`
+- `hotel/win32/hotel-guest-card.png`
+- `clinic/win32/clinic-appointment-create.png`
 
 Commit updated PNGs in the same PR as intentional UI layout changes.

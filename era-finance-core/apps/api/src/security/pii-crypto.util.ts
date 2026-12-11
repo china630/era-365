@@ -1,18 +1,34 @@
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from "node:crypto";
+import {
+  blindIndexCandidatesWithRing,
+  blindIndexWithRing,
+  decryptWithRing,
+  encryptWithRing,
+  loadKeyRing,
+  type KeyRing,
+} from "@era/satellite-kit/security/pii-keyring";
+import {
+  finBlindLabel,
+  passportBlindLabel,
+  voenBlindLabel,
+} from "@era/satellite-kit/security/pii-labels";
+import { getSecret } from "@era/satellite-kit/secrets";
+import { createHash } from "node:crypto";
 
-const ALG = "aes-256-gcm";
-const VERSION = "v1";
-
-function resolveKey(primaryName: string): Buffer {
-  const raw = process.env[primaryName]?.trim();
-  if (raw) {
-    const asB64 = Buffer.from(raw, "base64");
-    if (asB64.length >= 32) return createHash("sha256").update(asB64).digest();
-    return createHash("sha256").update(raw).digest();
+function ringFor(primaryName: "PII_ENCRYPTION_KEY" | "PII_BLIND_INDEX_KEY"): KeyRing {
+  const raw = getSecret(primaryName).trim();
+  if (!raw) {
+    throw new Error(
+      `${primaryName} is required (dedicated PII key; JWT_SECRET fallback removed)`,
+    );
   }
-  throw new Error(
-    `${primaryName} is required (dedicated PII key; JWT_SECRET fallback removed)`,
-  );
+  const idName = primaryName === "PII_ENCRYPTION_KEY" ? "PII_ENCRYPTION_KEY_ID" : "PII_BLIND_INDEX_KEY_ID";
+  const prevName =
+    primaryName === "PII_ENCRYPTION_KEY" ? "PII_ENCRYPTION_KEY_PREVIOUS" : "PII_BLIND_INDEX_KEY_PREVIOUS";
+  return loadKeyRing({
+    currentMaterial: raw,
+    currentId: process.env[idName],
+    previousList: process.env[prevName],
+  });
 }
 
 export function normalizeVoen(value: string): string {
@@ -55,50 +71,26 @@ export function placeholderCounterpartyName(name: string): string {
   return `__enc__name__${shortHash(normalizeName(name))}`;
 }
 
-
+function blindLabel(kind: "voen" | "fin" | "passport", value: string): string {
+  if (kind === "voen") return voenBlindLabel(value);
+  if (kind === "fin") return finBlindLabel(value);
+  return passportBlindLabel(value);
+}
 
 export function blindIndex(kind: "voen" | "fin" | "passport", value: string): string {
-  const normalized =
-    kind === "voen"
-      ? normalizeVoen(value)
-      : kind === "fin"
-        ? normalizeFin(value)
-        : value.trim().toUpperCase();
-  const key = resolveKey("PII_BLIND_INDEX_KEY");
-  return createHmac("sha256", key).update(`${kind}:${normalized}`).digest("hex");
+  return blindIndexWithRing(blindLabel(kind, value), ringFor("PII_BLIND_INDEX_KEY"));
+}
+
+export function blindIndexCandidates(kind: "voen" | "fin" | "passport", value: string): string[] {
+  return blindIndexCandidatesWithRing(blindLabel(kind, value), ringFor("PII_BLIND_INDEX_KEY"));
 }
 
 export function encryptText(value: string): string {
-  const key = resolveKey("PII_ENCRYPTION_KEY");
-  const iv = randomBytes(12);
-  const cipher = createCipheriv(ALG, key, iv);
-  const ciphertext = Buffer.concat([cipher.update(value, "utf8"), cipher.final()]);
-  const tag = cipher.getAuthTag();
-  return [
-    VERSION,
-    iv.toString("base64url"),
-    ciphertext.toString("base64url"),
-    tag.toString("base64url"),
-  ].join(".");
+  return encryptWithRing(value, ringFor("PII_ENCRYPTION_KEY"));
 }
 
 export function decryptText(cipherPayload: string): string | null {
-  try {
-    const [version, ivB64, bodyB64, tagB64] = cipherPayload.split(".");
-    if (version !== VERSION || !ivB64 || !bodyB64 || !tagB64) {
-      return null;
-    }
-    const key = resolveKey("PII_ENCRYPTION_KEY");
-    const iv = Buffer.from(ivB64, "base64url");
-    const body = Buffer.from(bodyB64, "base64url");
-    const tag = Buffer.from(tagB64, "base64url");
-    const decipher = createDecipheriv(ALG, key, iv);
-    decipher.setAuthTag(tag);
-    const plaintext = Buffer.concat([decipher.update(body), decipher.final()]);
-    return plaintext.toString("utf8");
-  } catch {
-    return null;
-  }
+  return decryptWithRing(cipherPayload, ringFor("PII_ENCRYPTION_KEY"));
 }
 
 export function decodeOrganizationTaxId(

@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"strings"
 	"time"
 )
 
@@ -83,6 +84,23 @@ SELECT id, idempotency_key, COALESCE(channel,''), COALESCE(lab_order_id,''), COA
 FROM outbox
 WHERE status='PENDING' AND (next_attempt_at IS NULL OR next_attempt_at='' OR next_attempt_at<=?)
 ORDER BY created_at LIMIT ?`, now, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	return scanOutbox(rows)
+}
+
+func (d *DB) ListOutboxByStatus(ctx context.Context, status string, limit int) ([]OutboxFull, error) {
+	if limit <= 0 {
+		limit = 50
+	}
+	rows, err := d.sql.QueryContext(ctx, `
+SELECT id, idempotency_key, COALESCE(channel,''), COALESCE(lab_order_id,''), COALESCE(device_id,''),
+       COALESCE(patient_id,''), payload_cipher, status, attempts, COALESCE(next_attempt_at,''),
+       COALESCE(last_error,''), COALESCE(server_state,''), COALESCE(server_held_reason,''),
+       COALESCE(created_at,''), COALESCE(delivered_at,''), COALESCE(actor_user_id,''), COALESCE(actor_login,'')
+FROM outbox WHERE status=? ORDER BY created_at LIMIT ?`, status, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -181,6 +199,19 @@ ORDER BY created_at LIMIT ?`, now, limit)
 	return scanOutbox(rows)
 }
 
+// SettleHeldOutbox takes a held row off Uyğunsuzlar after the operator assigns an ID.
+// The new send is a separate outbox row. Status DELIVERED is not listed as held.
+func (d *DB) SettleHeldOutbox(ctx context.Context, id string) error {
+	if d == nil || strings.TrimSpace(id) == "" {
+		return nil
+	}
+	_, err := d.sql.ExecContext(ctx, `
+UPDATE outbox
+SET status='DELIVERED', channel='staff', server_held_reason='', last_error=''
+WHERE id=? AND (status='HELD' OR channel='held')`, id)
+	return err
+}
+
 func (d *DB) MarkOutboxDone(ctx context.Context, id string) error {
 	_, err := d.sql.ExecContext(ctx, `DELETE FROM outbox WHERE id=? AND channel='defer_match'`, id)
 	return err
@@ -233,6 +264,28 @@ func (d *DB) MarkOutboxDelivered(ctx context.Context, id, state, held string) er
 	return err
 }
 
+// OutboxStatusClosedOrder marks a row whose lab order is already closed (published, completed or
+// cancelled) on the server. The result is kept there; the connector never resends it («Bağlanıb»).
+const OutboxStatusClosedOrder = "CLOSED_ORDER"
+
+// MarkOutboxClosedOrder is a final state: not claimed for sending, not retried, not counted as pending or attention.
+func (d *DB) MarkOutboxClosedOrder(ctx context.Context, id, orderStatus string) error {
+	now := time.Now().UTC().Format(time.RFC3339Nano)
+	_, err := d.sql.ExecContext(ctx,
+		`UPDATE outbox SET status=?, server_state='CLOSED', server_held_reason=?, delivered_at=?, last_error='' WHERE id=?`,
+		OutboxStatusClosedOrder, orderStatus, now, id)
+	return err
+}
+
+// IsOutboxSent reports statuses after which the row must not be rewritten or resent.
+func IsOutboxSent(status string) bool {
+	switch status {
+	case "DELIVERED", "DELIVERED_PARTIAL", OutboxStatusClosedOrder:
+		return true
+	}
+	return false
+}
+
 func (d *DB) MarkOutboxHeld(ctx context.Context, id, state, reason string) error {
 	_, err := d.sql.ExecContext(ctx,
 		`UPDATE outbox SET status='HELD', server_state=?, server_held_reason=?, last_error=? WHERE id=?`,
@@ -262,6 +315,30 @@ func (d *DB) DeleteOutboxPermanent(ctx context.Context, id string) error {
 
 func (d *DB) DecryptOutboxPayload(cipher []byte) ([]byte, error) {
 	return d.cipher.Decrypt(cipher)
+}
+
+// ReplaceOutboxPayload rewrites an unsent row. Delivered rows are left untouched.
+func (d *DB) ReplaceOutboxPayload(ctx context.Context, id string, payload any, labOrderID, patientID string) (bool, error) {
+	b, err := json.Marshal(payload)
+	if err != nil {
+		return false, err
+	}
+	blob, err := d.cipher.Encrypt(b)
+	if err != nil {
+		return false, err
+	}
+	res, err := d.sql.ExecContext(ctx, `
+UPDATE outbox
+SET payload_cipher=?,
+    lab_order_id=CASE WHEN ?<>'' THEN ? ELSE lab_order_id END,
+    patient_id=CASE WHEN ?<>'' THEN ? ELSE patient_id END
+WHERE id=? AND status NOT IN ('DELIVERED','DELIVERED_PARTIAL','CLOSED_ORDER')`,
+		blob, labOrderID, labOrderID, patientID, patientID, id)
+	if err != nil {
+		return false, err
+	}
+	n, _ := res.RowsAffected()
+	return n > 0, nil
 }
 
 type AuditRow struct {

@@ -24,6 +24,7 @@ import {
   type CareResultRow,
   type CareTimetableRow,
 } from "@/lib/services/guest-app-cycle.service";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 async function loadEnabledOrderKinds(organizationId: string): Promise<unknown> {
   const base =
@@ -390,7 +391,7 @@ export async function guestCareTimetable(args: {
       return { items: [], source: "empty", reason: "no_global_person" };
     }
     const clinicUrl = process.env.CLINIC_INTERNAL_URL?.trim() || process.env.CLINIC_URL?.trim();
-    const token = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+    const token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
     if (!clinicUrl || !token) {
       return { items: [], source: "empty", reason: "clinic_unconfigured" };
     }
@@ -422,7 +423,7 @@ export async function guestCareResults(token: string): Promise<{
     const globalPersonId = pax?.guest?.globalPersonId?.trim() || null;
     if (!globalPersonId) return { items: [], source: "empty", reason: "no_global_person" };
     const clinicUrl = process.env.CLINIC_INTERNAL_URL?.trim() || process.env.CLINIC_URL?.trim();
-    const svc = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+    const svc = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
     if (!clinicUrl || !svc) return { items: [], source: "empty", reason: "clinic_unconfigured" };
     try {
       const res = await fetch(
@@ -452,7 +453,7 @@ export async function guestCareEpisodes(token: string): Promise<{
     const globalPersonId = pax?.guest?.globalPersonId?.trim() || null;
     if (!globalPersonId) return { items: [], source: "empty", reason: "no_global_person" };
     const clinicUrl = process.env.CLINIC_INTERNAL_URL?.trim() || process.env.CLINIC_URL?.trim();
-    const svc = process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+    const svc = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
     if (!clinicUrl || !svc) return { items: [], source: "empty", reason: "clinic_unconfigured" };
     try {
       const res = await fetch(

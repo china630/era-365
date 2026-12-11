@@ -1,5 +1,39 @@
 # Hotel — Product Readiness Matrix (one screen)
 
+**Closeout (2026-12-10 card and loyalty token at call time):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 Nest phase C batch 13 remaining desks):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. The remaining hotel HTTP desks moved to native Nest controllers. Guest-request stays public. Recurring PUT stays cron-secret. Guest-app token routes stay bearer checks. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 page column):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. Chrome only: the title and the body share the header inset. The room plan stays full width of that column. No new screen. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 Nest phase C batch 12 banquets, FO, groups, rooms):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Banquet, front-office, group, and room HTTP moved to native Nest controllers. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 Nest phase C batch 11 auth, public, cron, night audit):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Auth, public, cron, notification, and night-audit HTTP moved to native Nest controllers. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 Nest phase C batch 10 tours, POS, PMS, procedures):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Tour, POS, PMS, procedure, spa, and medical HTTP moved to native Nest controllers. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 Nest phase C batch 9 integrations, internal):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Integration and internal HTTP moved to native Nest controllers. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 Nest phase C batch 8 distribution, agency, companies):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Distribution, agency, and company HTTP moved to native Nest controllers. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 Nest phase C batch 7 folios, cash, settlement):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Folio, front-cash, and settlement HTTP moved to native Nest controllers. Money behaviour is unchanged. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 Nest phase C batch 6 master data):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Master-data and hotel-profile HTTP moved to native Nest controllers. HOT-01 stays SHIPPED. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 Nest phase C batch 5 reports):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Report HTTP moved to native Nest controllers. HOT-RPT-01 and HOT-RPT-02 stay API. HOT-NA-03 stays SHIPPED. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 Nest phase C batch 4 housekeeping):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Housekeeping and duty HTTP moved to native Nest controllers. HOT-HK-01 through HOT-HK-06 and HOT-DUTY-01 stay API. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 hotel portal invite token):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. The agency portal invite reads the service token from the managed store. Rollup stays 🟡 because Pilot lab and Pilot field are open. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 Nest phase C batch 3 admin):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Admin HTTP moved to native Nest controllers. Capability layers stay as they were (HOT-RBAC-01 / HOT-07 / HOT-AUD-01 / HOT-PKG-05 / HOT-GST-01 API; HOT-OCC-01 / HOT-PC-01 / HOT-PKG-01 / HOT-BOOK-01 SHIPPED). Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 Nest phase C batch 2 guests):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Guest HTTP moved to native Nest controllers. Rollup stays 🟡 because Pilot lab and Pilot field are open. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 Nest phase C batch 1 reservations):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Reservation HTTP moved to native Nest controllers; the FO SHOW rollup is unchanged. Rollup stays 🟡 because Pilot lab and Pilot field are open. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 HOT-INFOTOUR-01):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. Infotour promo is API only (no new screen) and stays **out of the FO SHOW rollup**. Rollup stays 🟡 because Pilot lab and Pilot field are open (worst layer). `hotel.yaml` untouched (`mvp`, `pilot_ready: false`; sell claim unchanged). `era-readiness-matrix` N/A.
+
 **Canon:** [`ERA-Acceptance-Standard.md`](../products/ERA-Acceptance-Standard.md) §3.4  
 **Purpose:** answer «readiness / can we show / sell?».  
 **Not the same as** [`Hotel-Implementation-Matrix.md`](./Hotel-Implementation-Matrix.md) (= Scaffold BE / AC only).  
@@ -9,6 +43,14 @@
 
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
+
+**Closeout (2026-12-10 MRZ status route):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup unchanged (Pilot field open). HOT-MRZ-01 stays API/SCREEN, not SHOW. No new screen. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 loyalty control-plane token):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup unchanged (Pilot field open). No new screen. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-06 channel secret box):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup unchanged (Pilot field open). No new screen. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-06 Nest API safety net):** No new screen. Hotel line rollup stays Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. Nest fixes (login host probe, import and ops-wipe session, agency token, folio/tour pay audit, IBE CORS, empty checkout, S2S 401, default-deny, placement 423) do not lift Demo, Pilot, or sell. HOT-06 stays HEADLESS — do not lift SHIPPED. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-03 Stage1 F6.H pending tenders + PAID closed-actions):** HOT-CASH-02 deepen — multi-tender + EXTERNAL card; PAID tab + closed-actions PIN+audit shell. Cash/CL SHOW rollup unchanged (signed demo still §6b). Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
@@ -86,6 +128,8 @@
 
 **Closeout (2026-11-07 guest phone polish):** HOT-GST-01 stays API. Guest card + contacts polish phone via kit `normalizePersonPhone` (toast needs_region/conflict/invalid; international never rewritten). AC-HOT-GST-PHONE 🟡. SCREEN deepen only — not SHOW. Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. Sprint-Index and `hotel.yaml` untouched.
 
+**Closeout (2026-12-09 passport MRZ staff):** HOT-MRZ-01 stays API / SCREEN, not SHOW. The button is on for `api:guests.mrz` when Settings → Integration enables MRZ and `hotel_passport_scan` is on the org. Module off keeps a disabled control. Platform super-admin still scans while the module is on. AC-HOT-MRZ stays 🟡. Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged.
+
 **Closeout (2026-11-06 passport MRZ):** HOT-MRZ-01 is API. The scanner is a modal on the guest card and the stay guest row, platform super-admin only. AC-HOT-MRZ stays 🟡 (parser negative in `__tests__/mrz-parse.spec.ts`; UAT-SMOKE §2 3a open). Shared passport with a different name attaches that card and does not overwrite names. `GuestDocument.mrzNameField` stores the raw ICAO name; match order is raw MRZ → passport → exact name → translit/typo/metaphone (confirm-only). Catalog `hotel_passport_scan` is 19 AZN and is not entitled. Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. Sprint-Index and `hotel.yaml` untouched. HOT-GST-01 stays API (dedup name fold + similar-name / metaphone groups stay confirm-only).
 
 **Closeout (2026-11-09 MRZ crop fix):** HOT-MRZ-01 stays API / SCREEN (not SHOW). Crop selection no longer collapses to a point (pointer window listeners for mouse+touch; img not draggable; Read requires ≥8px + image load; file replace/close revokes blob; `mrz-crop-rect` suite). AC-HOT-MRZ stays 🟡 (UAT-SMOKE §2 3a still open). Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. Sprint-Index and `hotel.yaml` untouched.
@@ -122,6 +166,7 @@
 | Shared twin (HOT-FO-03) | card Assignment + `/fo/room-plan` + rack badge. In-house suggestions use today through checkout | SCREEN (out of FO SHOW rollup until UAT-SMOKE §30). Does not move Gate, UI ✅, Demo ✅, Pilot, or edition |
 | Stay amendment (HOT-FO-04) | pricing tab + product-from-date wizard + room history. In-house move uses today through checkout. Before check-in the room changes immediately when the dates are free; no move plan. An in-house move still waits on a dirty or occupied door; that PENDING plan is listed on the card. **Room no.** lists doors of physical type Given\|\|Room type only (`WRONG_TYPE` blocked); upgrade who-pays settlement unchanged. Saving a tariff, an Elektra upsert, and an OTA modify move the slice plan from the first open night. The charged type stays unless the guest pays the new class | SCREEN (out of FO SHOW until UAT-SMOKE §35). Does not move Gate, UI ✅, Demo ✅, Pilot, or edition |
 | Sanatorium packages (HOT-PKG-05) | `/settings/sanatorium-packages` + FO Guests/Rate (gate `hotel_medical_sanatorium`; ≥2 column / =1 auto-stamp; min/max nights) + policies#pricing hub | SCREEN / 🟡 — catalog SoR; not SHOW; UAT open. Does not move Gate, Demo, Pilot, or Sell |
+| Infotour variants (HOT-INFOTOUR-01) | no screen — `POST /api/infotour/*` and cron | NONE / API — rooming and promo charges have no SatAdmin page. Out of FO SHOW. Does not move Gate, UI ✅, Demo ✅, Pilot, or Sell |
 | Depart guest (HOT-FO-05) | Guests ⋮ DepartGuestModal. Opening the stay does not recreate a closed folio for a departed guest. Saving the stay keeps the departure | SCREEN (out of FO SHOW until UAT-SMOKE §43). Does not move Gate, UI ✅, Demo ✅, Pilot, or edition |
 | Move guest (HOT-FO-06) | MoveGuestModal | SCREEN (out of FO SHOW until UAT-SMOKE §44). Dialog copy az/ru/en. Does not move Gate, UI ✅, Demo ✅, Pilot, or edition |
 | Cash / CL | `/folio/[id]`, `/front-cash/pending`, `/front-cash/agency-ledger`, `/front-cash/company-ledger`, `/operations` | ✅ signed demo. Accept payment by cashier category (Yaşayış/Klinika/F&B/Digər) + pocket; amount may exceed that category's open debt (surplus is credit for later nights of the same category); empty method until chosen; mid-stay **Return category credit** (FIFO inside category) on folio cash bar + FO header; header category spends + one stay net; folio Kateqoriya column; one open pocket per guest. Checkout nets categories per pocket. Each non-zero folio is its own checkout block (services and payments by category). Credit on any open folio is returned in that block. Open and executed procedures are chips in the same dialog. Folio tab takes a deposit. Deposit transfer is on the same folio form (other open stays of this guest). **2026-12-03:** pending multi-tender + EXTERNAL card deepen (Stage1 F6.H) — new-path UAT open; does not move Gate/UI/Demo/Pilot/Edition (UAT §27 1c re-sign + §29 1a still open; HOT-CASH-03 stays API) |
@@ -136,7 +181,7 @@
 | Agency portal (extranet) | `/agency/*` + FO `/fo/agency-inbox` | SCREEN / 🟡 (HOT-AGP API; not SHOW — no Demo-TE) |
 | HK / admin | HK MVP Dirty/Clean/Inspected, `/admin/*` | ✅ |
 | Nafta HK deepen | `/hk` `/hk/rooms` `/hk/mobile` `/hk/roster` `/hk/rotation` `/hk/laundry` `/hk/forecast` `/hk/discrepancy` (+ closed-rooms, maids, minibar, consumption, `/fo/laundry`, `/settings/laundry-catalog`, policies#hk, policies#laundry) | SCREEN / 🟡 (not SHOW — UAT §34 open). Soft sort + room#; void IN_PLANT; laundry catalog + nullable prices + intake/due policy; FO amount; stay linen edit-only; maids edit/unlink; discrepancy create modal; playbook one-PRIMARY + filter bars; kit table/card shell (`rounded-2xl`). Closeout 2026-11-09 (settings menu only): Gate/UI/Demo/Pilot/Edition unchanged (rollup = Pilot open → mvp, not GA) |
-| Passport MRZ (HOT-MRZ-01) | guest card scanner + stay guest row | SCREEN — super-admin only; PDF + skew angle 2026-11-10; not SHOW; UAT open. Does not move Gate, Demo, Pilot, or Sell |
+| Passport MRZ (HOT-MRZ-01) | guest card scanner + stay guest row | SCREEN — staff with `api:guests.mrz` when the integration flag and `hotel_passport_scan` are on; disabled when the module is off; super-admin keeps access while the module is on. PDF + skew angle 2026-11-10; not SHOW; UAT open. Does not move Gate, Demo, Pilot, or Sell |
 | Guest phone app (HOT-GUEST-APP-01…10) | Guests tab + `apps/guest-app` Today (stay, board, folio, transfers) and Trip (orders, laundry, tours). Image `dev-8ebca44` has the tenancy fix only; laundry/tour guest routes are not in that image. | SCREEN / 🟡 — field guest; UAT unsigned; not SHOW / not SHIPPED. Does not move Gate, Demo, Pilot, or Sell |
 | Guest phone polish (HOT-GST-01) | guest card Identity draft + contact modal + save | SCREEN deepen — toast-only; not SHOW / not SHIPPED. Does not move Gate, Demo, Pilot, or Sell |
 | Department schedules (HOT-DUTY-01) | Schedules (last before Settings): `/schedules` + `/hk/roster` + reception/security/engineering | SCREEN / 🟡 — WEEK_POST/WEEK_CREW; chip assign + week chrome + copy; settings collapsed; not SHOW; UAT §34b open. Does not move Gate, Demo, Pilot, or Sell |

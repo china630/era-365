@@ -1,7 +1,10 @@
 import { fileURLToPath } from "node:url";
 import fs from "node:fs";
 import path from "node:path";
-import { isCiCdPausedService } from "./ci-cd-pause.mjs";
+import {
+  isCiCdBuildPausedService,
+  isCiCdDeployPausedService,
+} from "./ci-cd-pause.mjs";
 
 /**
  * Decide which GHCR images to rebuild from a changed-file list.
@@ -39,10 +42,16 @@ export const GHCR_MATRIX = [
 ];
 
 const ALL_SERVICES = GHCR_MATRIX.map((row) => row.service);
-const ACTIVE_SERVICES = ALL_SERVICES.filter((service) => !isCiCdPausedService(service));
 
-function withoutPaused(names) {
-  return names.filter((service) => !isCiCdPausedService(service));
+function withoutBuildPaused(names) {
+  return names.filter((service) => !isCiCdBuildPausedService(service));
+}
+
+/** Droplet recreate list: never pull a service we refuse to build or deploy. */
+function withoutDeployPaused(names) {
+  return names.filter(
+    (service) => !isCiCdDeployPausedService(service) && !isCiCdBuildPausedService(service),
+  );
 }
 
 /** Compose / install-contract / droplet scripts — deploy all; may skip image rebuild. */
@@ -106,14 +115,17 @@ function serviceForFile(file) {
 }
 
 function planFromServices(serviceSet, { rebuildPackages, all, deployScopeOverride } = {}) {
-  const services = withoutPaused(all ? [...ALL_SERVICES] : ALL_SERVICES.filter((s) => serviceSet.has(s)));
+  const requested = all ? [...ALL_SERVICES] : ALL_SERVICES.filter((s) => serviceSet.has(s));
+  // Build pause is independent of deploy pause. An empty build-pause list
+  // still publishes deploy-paused services under ghcr.io/<owner>/<repo>/<svc>.
+  const services = withoutBuildPaused(requested);
   const skipImages = services.length === 0;
   const matrix = skipImages ? [] : GHCR_MATRIX.filter((row) => services.includes(row.service));
 
   let deployScope;
   if (deployScopeOverride) {
     deployScope = deployScopeOverride;
-  } else if (skipImages) {
+  } else if (requested.length === 0) {
     deployScope = "skip";
   } else if (all) {
     deployScope = "all";
@@ -121,14 +133,15 @@ function planFromServices(serviceSet, { rebuildPackages, all, deployScopeOverrid
     deployScope = "custom";
   }
 
-  // "all" would pull paused images that this plan does not build. Name the
-  // active services instead. A recreate that did not build those images keeps
-  // the floating branch tag so unbuilt shas do not 404.
+  // "all" names every deployable service. A recreate that did not build those
+  // images keeps the floating branch tag so unbuilt shas do not 404.
+  // Deploy-paused services are omitted even when their images were just pushed.
   const recreateWithoutBuild = deployScope === "all" && (skipImages || !all);
   let deployNames = [];
   if (deployScope !== "skip") {
-    deployNames = deployScope === "all" ? [...ACTIVE_SERVICES] : services;
-    deployScope = "custom";
+    const deployCandidates = deployScope === "all" ? [...ALL_SERVICES] : services;
+    deployNames = withoutDeployPaused(deployCandidates);
+    deployScope = deployNames.length === 0 ? "skip" : "custom";
   }
 
   const deploySkip = deployScope === "skip";

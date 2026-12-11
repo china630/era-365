@@ -301,6 +301,34 @@ export function ListDiagnosticJournalJSON(): $CancellablePromise<json$0.RawMessa
     return $Call.ByID(331196141);
 }
 
+export function LookupManualEntryJSON(queryJSON: string): $CancellablePromise<json$0.RawMessage> {
+    return $Call.ByID(910159411, queryJSON);
+}
+
+export function EnqueueManualResultsJSON(bodyJSON: string): $CancellablePromise<$models.ActionResult> {
+    return $Call.ByID(511123819, bodyJSON);
+}
+
+export function ResolvePatientNamesJSON(refsJSON: string): $CancellablePromise<json$0.RawMessage> {
+    return $Call.ByID(4170994028, refsJSON);
+}
+
+export function RelinkIncomingJSON(packetID: string, newID: string, labOrderID: string, reason: string, pin: string): $CancellablePromise<$models.ActionResult> {
+    return $Call.ByID(1692716700, packetID, newID, labOrderID, reason, pin);
+}
+
+export function RelinkOutboxJSON(outboxID: string, newID: string, labOrderID: string, reason: string, pin: string): $CancellablePromise<$models.ActionResult> {
+    return $Call.ByID(2248997209, outboxID, newID, labOrderID, reason, pin);
+}
+
+export function MoveSentResultJSON(rawResultID: string, newRef: string, labOrderID: string, reason: string, pin: string): $CancellablePromise<$models.ActionResult> {
+    return $Call.ByID(1285408703, rawResultID, newRef, labOrderID, reason, pin);
+}
+
+export function MoveResultToUnmatchedJSON(rawResultID: string, reason: string, pin: string): $CancellablePromise<$models.ActionResult> {
+    return $Call.ByID(1350961133, rawResultID, reason, pin);
+}
+
 export function ListLabOrdersJSON(filterJSON: string): $CancellablePromise<json$0.RawMessage> {
     return $Call.ByID(925121041, filterJSON);
 }
@@ -526,6 +554,10 @@ export function ResolveQuitConfirm(confirmed: boolean): $CancellablePromise<void
 /**
  * RestartApp launches a new process with the same args then quits (after listeners stop).
  */
+export function RestartListeners(): $CancellablePromise<string[] | null> {
+    return $Call.ByID(3789890927);
+}
+
 export function RestartApp(): $CancellablePromise<void> {
     return $Call.ByID(1950003417);
 }

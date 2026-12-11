@@ -62,6 +62,7 @@ const STATUS_CHIP: Record<string, string> = {
   NO_SHOW: "bg-amber-500/10 text-amber-800",
   PROPOSED: "bg-slate-500/10 text-slate-700",
   UNPAID_MISSED: "bg-orange-500/10 text-orange-700",
+  CLOSED_UNPAID: "bg-slate-400/15 text-slate-600",
   ORDERED: "bg-[#2980B9]/10 text-[#2980B9]",
   COLLECTED: "bg-teal-500/10 text-teal-700",
   IN_PROGRESS: "bg-sky-500/10 text-sky-700",

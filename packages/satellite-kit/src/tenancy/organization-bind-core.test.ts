@@ -7,6 +7,7 @@ import {
   setRuntimeOrganizationId,
   SatelliteOrganizationUnboundError,
 } from "./organization-bind-core";
+import { stopManagedSecretsRefreshForTests } from "../secrets/store";
 
 afterEach(() => {
   resetOrganizationBindForTests();
@@ -14,6 +15,7 @@ afterEach(() => {
   delete process.env.ERA_BANK_ORGANIZATION_ID;
   delete process.env.ORGANIZATION_ID;
   delete process.env.NODE_ENV;
+  return stopManagedSecretsRefreshForTests();
 });
 
 describe("resolveSatelliteOrganizationId", () => {
@@ -81,6 +83,7 @@ describe("resolveSatelliteOrganizationId", () => {
 
 describe("onSatelliteBoot", () => {
   it("returns env source when no prisma and env set", async () => {
+    process.env.NODE_ENV = "test";
     process.env.ERA_SATELLITE_ORGANIZATION_ID = "boot-env-org";
     const r = await onSatelliteBoot({
       prisma: null,
@@ -91,6 +94,7 @@ describe("onSatelliteBoot", () => {
   });
 
   it("hydrates from prisma into runtime", async () => {
+    process.env.NODE_ENV = "test";
     const prisma = {
       $executeRawUnsafe: async () => undefined,
       $queryRawUnsafe: async <T,>() =>

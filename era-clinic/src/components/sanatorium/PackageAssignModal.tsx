@@ -58,6 +58,13 @@ import {
   bathTransferSku,
   parseTransferQuota,
 } from "@/domain/sanatorium/package-assign-quota";
+import {
+  assignFormSlotOpen,
+  cancelAssignFormSlot,
+  linesForPackageSave,
+  openAssignFormSlot,
+  retainUnplacedDraft,
+} from "@/domain/sanatorium/package-assign-save-lines";
 import { StayDayGrid } from "@/components/sanatorium/StayDayGrid";
 import { isCheckoutMorningSoftEligible } from "@/domain/sanatorium/checkout-morning";
 import { stayWindowDays } from "@/domain/sanatorium/stay-day-axis";
@@ -984,6 +991,16 @@ export function PackageAssignModal({
   }, [formBurnPool, poolEligible]);
 
   const formQuotaCode = formBurnPool || formCode;
+  const formSlotOpen = assignFormSlotOpen({ formCode, formBurnPool });
+  const finishFormTitle = formSlotOpen ? tPhysio("packageAssignFinishFormFirst") : undefined;
+
+  function leaveOpenFormAlone(nextCode: string): boolean {
+    const current = { formCode, formBurnPool };
+    if (!assignFormSlotOpen(current)) return false;
+    return (
+      openAssignFormSlot(current, { formCode: nextCode, formBurnPool: null }) === current
+    );
+  }
 
   function needsPicker(bal: PackageBalanceRow | undefined): boolean {
     if (!bal) return false;
@@ -992,9 +1009,15 @@ export function PackageAssignModal({
   }
 
   function closeForm() {
+    const cleared = cancelAssignFormSlot({
+      form: { formCode, formBurnPool, formQty, paramsKey: "" },
+      draft,
+      extraDraft,
+    });
     setFormLane(null);
-    setFormCode(null);
-    setFormBurnPool(null);
+    setFormCode(cleared.form.formCode);
+    setFormBurnPool(cleared.form.formBurnPool);
+    setFormQty(cleared.form.formQty);
     setFormPhysio(EMPTY_PHYSIO);
   }
 
@@ -1108,6 +1131,7 @@ export function PackageAssignModal({
   }
 
   function openForm(code: string, fillAllQty = false) {
+    if (leaveOpenFormAlone(code)) return;
     const bal = balances.find((b) => b.procedureCode === code);
     const rem = draftRemaining.get(code) ?? bal?.remaining ?? 0;
     const skuForCap =
@@ -1118,12 +1142,12 @@ export function PackageAssignModal({
           : code;
     if (refuseNoStayRoom(skuForCap)) return;
     const qtyCap = Math.max(0, freeStayAddsForCode(skuForCap));
-    setFormLane("package");
     const fillQty = Math.min(rem, qtyCap);
     const defaultQty = Math.min(1, Math.max(1, fillQty));
     if (bal?.isTransfer || isBathTransferQuota(code)) {
       const sku = bathTransferSku(code);
       if (refuseWrongSex(sku)) return;
+      setFormLane("package");
       setFormBurnPool(code);
       setFormCode(sku);
       setFormQty(fillAllQty ? Math.max(1, fillQty) : defaultQty);
@@ -1131,6 +1155,7 @@ export function PackageAssignModal({
       return;
     }
     if (refuseWrongSex(code)) return;
+    setFormLane("package");
     if (needsPicker(bal)) {
       setFormBurnPool(code);
       // Auto-select when only one eligible SKU (sex-filtered alias or single-member block).
@@ -1265,6 +1290,58 @@ export function PackageAssignModal({
     };
   }
 
+  /** Package portion of the open form, plus any paid overflow. One form slot only. */
+  function readOpenFormContribution(): {
+    packageLine: DraftLine | null;
+    paidExtra: ExtraDraftLine | null;
+  } {
+    if (!formCode) return { packageLine: null, paidExtra: null };
+    if (formLane === "extra") {
+      const unit = unitOf(formCode);
+      return {
+        packageLine: null,
+        paidExtra: {
+          key: `${formCode}-flush`,
+          procedureCode: formCode,
+          procedureName: formName,
+          qty: Math.max(1, formQty),
+          amountNet: unit,
+          note: formPhysio.note ?? "",
+          physioFields: formPhysio.physioFields ?? null,
+          siteIds: formPhysio.siteIds,
+          siteApplyMode: formPhysio.siteApplyMode,
+          siteLaterality: formPhysio.siteLaterality,
+          paramsLabel: paramsLabelFromPhysio(formPhysio, catalog, locale, { programs, substances }),
+        },
+      };
+    }
+    const flushed = formDraftLine();
+    const quota = formBurnPool
+      ? { rem: draftRemaining.get(formBurnPool) ?? 0 }
+      : quotaForCode(formCode);
+    const inPackageQty = Math.min(
+      formQty,
+      quota.rem,
+      formFulfillment === "LAB_ORDER" ? 1 : formQty,
+    );
+    const paid = Math.max(0, formQty - inPackageQty);
+    const detail = formDetail();
+    return {
+      packageLine: flushed ? { ...flushed, key: `${formCode}-flush` } : null,
+      paidExtra:
+        paid > 0
+          ? {
+              key: `${formCode}-paid-flush`,
+              procedureCode: formCode,
+              procedureName: formName,
+              qty: paid,
+              amountNet: unitOf(formCode),
+              ...detail,
+            }
+          : null,
+    };
+  }
+
   function addExtraFromForm() {
     if (!formCode) return;
     if (refuseNoStayRoom(formCode)) return;
@@ -1346,6 +1423,7 @@ export function PackageAssignModal({
   }
 
   function openCatalogLine(code: string, name: string) {
+    if (leaveOpenFormAlone(code)) return;
     if (refuseWrongSex(code)) return;
     const xfer = openTransferForSku(code);
     if (xfer && (draftRemaining.get(xfer) ?? 0) > 0) {
@@ -1395,6 +1473,7 @@ export function PackageAssignModal({
   }
 
   function fillAll(code: string) {
+    if (leaveOpenFormAlone(code)) return;
     const bal = balances.find((b) => b.procedureCode === code);
     const rem = draftRemaining.get(code) ?? bal?.remaining ?? 0;
     if (rem < 1) return;
@@ -1647,52 +1726,18 @@ export function PackageAssignModal({
     if (saveLockRef.current || busy) return;
     let extras = extraDraft;
     let lines = draft;
-    if (formLane === "extra" && formCode) {
-      const unit = unitOf(formCode);
-      extras = [
-        ...extras,
-        {
-          key: `${formCode}-flush`,
-          procedureCode: formCode,
-          procedureName: formName,
-          qty: Math.max(1, formQty),
-          amountNet: unit,
-          note: formPhysio.note ?? "",
-          physioFields: formPhysio.physioFields ?? null,
-          siteIds: formPhysio.siteIds,
-          siteApplyMode: formPhysio.siteApplyMode,
-          siteLaterality: formPhysio.siteLaterality,
-          paramsLabel: paramsLabelFromPhysio(formPhysio, catalog, locale, { programs, substances }),
-        },
-      ];
-    } else {
-      const flushed = formDraftLine();
-      lines = flushed ? mergeDraft(draft, flushed) : draft;
-      const quota = formCode
-        ? formBurnPool
-          ? { rem: draftRemaining.get(formBurnPool) ?? 0 }
-          : quotaForCode(formCode)
-        : { rem: 0 };
-      const inPackageQty = formCode
-        ? Math.min(formQty, quota.rem, formFulfillment === "LAB_ORDER" ? 1 : formQty)
-        : 0;
-      const paid = formCode ? Math.max(0, formQty - inPackageQty) : 0;
-      if (paid > 0 && formCode) {
-        const detail = formDetail();
-        const unit = unitOf(formCode);
-        extras = [
-          ...extras,
-          {
-            key: `${formCode}-paid-flush`,
-            procedureCode: formCode,
-            procedureName: formName,
-            qty: paid,
-            amountNet: unit,
-            ...detail,
-          },
-        ];
-      }
+    let packageUnplaced: Array<{
+      procedureCode: string;
+      procedureName?: string;
+      qty: number;
+      reason?: string;
+      burnPoolCode?: string | null;
+    }> = [];
+    const openForm = readOpenFormContribution();
+    if (openForm.packageLine) {
+      lines = linesForPackageSave(lines, openForm.packageLine, regimeOf);
     }
+    if (openForm.paidExtra) extras = [...extras, openForm.paidExtra];
     const cancelKeys = pendingCancel;
     const cuts = pendingCut;
     const hasAdjust =
@@ -1811,6 +1856,26 @@ export function PackageAssignModal({
         packageOk = true;
         const payload = d.data ?? d;
         const missRows: AssignToastMiss[] = Array.isArray(payload.misses) ? payload.misses : [];
+        packageUnplaced = (Array.isArray(payload.unplaced) ? payload.unplaced : [])
+          .filter(
+            (row: { procedureCode?: unknown; qty?: unknown }) =>
+              typeof row?.procedureCode === "string" && typeof row?.qty === "number" && row.qty > 0,
+          )
+          .map(
+            (row: {
+              procedureCode: string;
+              procedureName?: string;
+              qty: number;
+              reason?: string;
+              burnPoolCode?: string | null;
+            }) => ({
+              procedureCode: row.procedureCode,
+              procedureName: row.procedureName,
+              qty: row.qty,
+              reason: row.reason,
+              burnPoolCode: row.burnPoolCode ?? null,
+            }),
+          );
         outcomeRequested.push(
           ...lines.map((row) => ({
             procedureCode: row.procedureCode,
@@ -1818,7 +1883,18 @@ export function PackageAssignModal({
             qty: row.qty,
           })),
         );
-        outcomeMisses.push(...missRows);
+        if (packageUnplaced.length > 0) {
+          outcomeMisses.push(
+            ...packageUnplaced.map((row) => ({
+              procedureCode: row.procedureCode,
+              procedureName: row.procedureName,
+              reason: row.reason,
+              qty: row.qty,
+            })),
+          );
+        } else {
+          outcomeMisses.push(...missRows);
+        }
         const noonNames = noonMissNames(missRows);
         if (noonNames.length > 0) {
           if (checkoutMorningAskAllowed()) {
@@ -1888,9 +1964,10 @@ export function PackageAssignModal({
           }
           setStartOpen(false);
           if (packageOk) {
-            setDraft([]);
+            const kept = retainUnplacedDraft(lines, packageUnplaced);
+            setDraft(kept);
             setLaneTarget({});
-            clearPackageAssignDraft(episodeId);
+            if (kept.length === 0) clearPackageAssignDraft(episodeId);
           }
           await refreshBoard();
           onSaved();
@@ -1945,11 +2022,11 @@ export function PackageAssignModal({
           body: JSON.stringify({ releaseHeld: true, lines: [] }),
         });
       }
-      // After Saxla: board only — do not re-inflate goals/draft for unseated misses.
+      // Saved lines leave the form. Unplaced lines stay so the next Saxla retries them.
       // Refresh package + paid/pending extras BEFORE parent onSaved (avoids empty
       // paid rows / stepper drop until modal close-reopen).
       setStartOpen(false);
-      setDraft([]);
+      setDraft(retainUnplacedDraft(lines, packageUnplaced));
       setExtraDraft([]);
       setExtraPendingCut({});
       setPendingCancel(new Set());
@@ -2276,6 +2353,7 @@ export function PackageAssignModal({
   }
 
   function openReplace(fromCode?: string) {
+    if (leaveOpenFormAlone(fromCode ?? "")) return;
     const from =
       fromCode && bathFromOptions.some((row) => row.value === fromCode)
         ? fromCode
@@ -2558,7 +2636,8 @@ export function PackageAssignModal({
                         <button
                           type="button"
                           className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
-                          disabled={busy || rem < 1}
+                          disabled={busy || rem < 1 || formSlotOpen}
+                          title={finishFormTitle}
                           onClick={() => openReplace(b.procedureCode)}
                         >
                           {tPhysio("replaceBaths")}
@@ -2568,7 +2647,8 @@ export function PackageAssignModal({
                       <button
                         type="button"
                         className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
-                        disabled={rem < 1 || busy}
+                        disabled={rem < 1 || busy || formSlotOpen}
+                        title={finishFormTitle}
                         onClick={() => fillAll(b.procedureCode)}
                       >
                         {labels.all}
@@ -2577,9 +2657,12 @@ export function PackageAssignModal({
                       <button
                         type="button"
                         className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
-                        disabled={rem < 1 || busy}
+                        disabled={rem < 1 || busy || formSlotOpen}
                         onClick={() => openForm(b.procedureCode)}
-                        title={picker ? labels.pickPoolSku ?? tPhysio("packageAssignPoolHint") : undefined}
+                        title={
+                          finishFormTitle ??
+                          (picker ? labels.pickPoolSku ?? tPhysio("packageAssignPoolHint") : undefined)
+                        }
                       >
                         +
                       </button>
@@ -2641,7 +2724,8 @@ export function PackageAssignModal({
                                 <button
                                   type="button"
                                   className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[11px]`}
-                                  disabled={xRem < 1 || busy}
+                                  disabled={xRem < 1 || busy || formSlotOpen}
+                                  title={finishFormTitle}
                                   onClick={() => fillAll(xfer.procedureCode)}
                                 >
                                   {labels.all}
@@ -2649,7 +2733,8 @@ export function PackageAssignModal({
                                 <button
                                   type="button"
                                   className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[11px]`}
-                                  disabled={xRem < 1 || busy}
+                                  disabled={xRem < 1 || busy || formSlotOpen}
+                                  title={finishFormTitle}
                                   onClick={() => openForm(xfer.procedureCode)}
                                 >
                                   +
@@ -2702,7 +2787,8 @@ export function PackageAssignModal({
                           <button
                             type="button"
                             className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
-                            disabled={rem < 1 || busy}
+                            disabled={rem < 1 || busy || formSlotOpen}
+                            title={finishFormTitle}
                             onClick={() => openForm(b.procedureCode)}
                           >
                             +
@@ -2776,7 +2862,8 @@ export function PackageAssignModal({
                       <button
                         type="button"
                         className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
-                        disabled={busy || clinicalLock}
+                        disabled={busy || clinicalLock || formSlotOpen}
+                        title={finishFormTitle}
                         onClick={() => openCatalogLine(item.value, item.label)}
                       >
                         +

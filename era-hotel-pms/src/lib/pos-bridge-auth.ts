@@ -5,11 +5,12 @@ import {
   isPosBridgeApiPath,
   verifyPosBridgeFromHeaders,
 } from './pos-bridge-auth-edge';
+import { getSecret } from "@era/satellite-kit/secrets";
 
 export { isPosBridgeApiPath, verifyPosBridgeFromHeaders, POS_BRIDGE_API_PREFIXES } from './pos-bridge-auth-edge';
 
 export function verifyPosBridge(request: { headers: { get(name: string): string | null } }): boolean {
-  const secret = process.env.POS_BRIDGE_SECRET;
+  const secret = getSecret("POS_BRIDGE_SECRET");
   if (!secret) return false;
   const header = request.headers.get('x-pos-bridge-secret');
   const auth = request.headers.get('authorization');

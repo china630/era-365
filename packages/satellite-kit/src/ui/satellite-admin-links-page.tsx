@@ -209,7 +209,7 @@ export function SatelliteAdminLinksPanels(props: SatelliteAdminLinksPanelsProps)
   const inboundGroups = groupByPeer(inbound, "inbound");
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4 p-4 sm:p-6">
+    <div className="space-y-4">
       {showHeader ? (
         <PageHeader title={labels.title} subtitle={labels.subtitle} />
       ) : null}

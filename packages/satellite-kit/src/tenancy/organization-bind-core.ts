@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { onSatelliteRuntimeBoot, satelliteRuntimeConfig } from "./runtime-config-core";
 import {
@@ -96,6 +97,34 @@ export function resolveSatelliteOrganizationId(opts?: {
   return resolveFromRuntime(opts);
 }
 
+type SecretsBootModule = {
+  bootManagedSecrets: () => Promise<void>;
+};
+
+function asSecretsBoot(loaded: SecretsBootModule & { default?: SecretsBootModule }): SecretsBootModule | null {
+  if (typeof loaded.bootManagedSecrets === "function") return loaded;
+  if (loaded.default && typeof loaded.default.bootManagedSecrets === "function") return loaded.default;
+  return null;
+}
+
+async function loadSecretsBoot(): Promise<SecretsBootModule> {
+  const relative = ["..", "secrets", "store.js"].join("/");
+  try {
+    const loaded = createRequire(__filename)(relative) as SecretsBootModule & {
+      default?: SecretsBootModule;
+    };
+    const store = asSecretsBoot(loaded);
+    if (store) return store;
+  } catch {
+    // A Next server chunk's __filename is not the kit file. Fall through to the package export.
+  }
+  const id = ["@era", "satellite-kit", "secrets/store"].join("/");
+  const imported = (await import(id)) as SecretsBootModule & { default?: SecretsBootModule };
+  const store = asSecretsBoot(imported);
+  if (!store) throw new Error("[managed-secrets] secrets store has no bootManagedSecrets");
+  return store;
+}
+
 /**
  * Hydrate org bind from Postgres into runtime (+ process.env) at process start.
  * Call from satellite `instrumentation.ts` / Nest bootstrap so recreate without
@@ -124,6 +153,19 @@ export async function onSatelliteBoot(opts: {
   ) => void | Promise<void>;
 }): Promise<{ organizationId: string | null; source: OrganizationBindSource | "none" }> {
   await onSatelliteRuntimeBoot({ prisma: opts.prisma ?? null });
+
+  try {
+    // Computed specifier: a static import would pull the database driver into the Next client graph.
+    // createRequire uses this file's path. A generated function cannot see the CJS require.
+    const store = await loadSecretsBoot();
+    await store.bootManagedSecrets();
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "unknown error";
+    console.warn(`[managed-secrets] boot refresh failed: ${message}`);
+    if ((process.env.NODE_ENV ?? "").trim().toLowerCase() === "production") {
+      throw err instanceof Error ? err : new Error(message);
+    }
+  }
 
   // A4: restore mergeable orgNo → UUID map before first login.
   const { hydrateLoginOrgNoMapFromDisk } = await import("./login-org-no-persist");

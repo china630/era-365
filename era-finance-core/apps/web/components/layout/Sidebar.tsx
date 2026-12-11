@@ -316,6 +316,7 @@ function SideNavItem(props: {
       }}
       className={[
         "flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] transition",
+        props.isActive ? "font-semibold" : "font-medium",
         iconOnly ? "lg:justify-center lg:px-2 lg:gap-0" : "",
         props.isActive
           ? "bg-[#2980B9]/10 text-[#2980B9]"

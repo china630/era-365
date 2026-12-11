@@ -525,6 +525,9 @@ export async function closeUnpaidDiagnostics(
     scope.clinicalEpisodeId != null
       ? { clinicalEpisodeId: scope.clinicalEpisodeId }
       : {};
+  const { sweepClosedUnpaid } = await import("@/domain/ops/closed-unpaid-sweep.service");
+  // Past unpaid labs/diagnostics keep a closed-unpaid row instead of CANCELLED.
+  await sweepClosedUnpaid(new Date());
   const labs = await prisma.labOrder.updateMany({
     where: {
       ...created,

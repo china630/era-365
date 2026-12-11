@@ -1,4 +1,5 @@
 import { getSatelliteTenantContext, satelliteOrganizationId } from "@era/satellite-kit";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 export type EngineDboError = {
   status: number;
@@ -39,7 +40,7 @@ function coreBaseUrl(): string {
 }
 
 function serviceToken(): string {
-  const token = process.env.BANK_CORE_SERVICE_TOKEN;
+  const token = getSecret("BANK_CORE_SERVICE_TOKEN");
   if (!token) {
     throw new Error("BANK_CORE_SERVICE_TOKEN is not configured");
   }

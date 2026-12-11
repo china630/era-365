@@ -46,7 +46,9 @@ export async function runProcedureNoShowSweepAllOrgs(now = new Date()): Promise<
   running = true;
   try {
     const { fetchClinicPoolOrganizationIds } = await import("@/lib/cron-organization-ids");
-    const { runWithSatelliteTenant } = await import("@era/satellite-kit");
+    const { runWithSatelliteTenant } = await import(
+      /* webpackIgnore: true */ "@era/satellite-kit"
+    );
     const wall = bakuWallParts(now);
     let orgs: string[];
     try {

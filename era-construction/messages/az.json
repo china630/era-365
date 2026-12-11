@@ -3,6 +3,15 @@
     "title": "ERA Construction",
     "description": "Tikinti və layihə idarəetməsi peyk modulu"
   },
+  "header": {
+    "statusClock": "Cari vaxt",
+    "planTier": "Tarif",
+    "bellAria": "Bildirişlər",
+    "bellTitle": "Bildirişlər",
+    "bellEmpty": "Bildiriş yoxdur",
+    "bellMarkAll": "Hamısını oxunmuş et",
+    "bellClose": "Bağla"
+  },
   "login": {
     "title": "Giriş",
     "subtitle": "",
@@ -473,7 +482,8 @@
     "settings": "Parametrlər",
     "access": "Giriş hüquqları",
     "links": "Əlaqələr",
-    "rateBases": "Qiymət bazaları"
+    "rateBases": "Qiymət bazaları",
+    "logout": "Çıxış"
   },
   "settingsAccess": {
     "entityColumn": "Mahiyyət",

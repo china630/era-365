@@ -1,12 +1,15 @@
-/** Lifted from era-hotel-pms/nest/generated/reservations__id_restore.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpCode, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { restoreReservation } from '@/lib/services/reservation.service';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { nestHeader } from "../../bridge";
 
 const schema = z.object({
   roomTypeId: z.string().uuid().optional(),
@@ -15,28 +18,23 @@ const schema = z.object({
 
 
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class ReservationsIdRestoreController {
   @Post("api/reservations/:id/restore")
   @HttpCode(200)
-  async post_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  post_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
 
   
     assertPermission(session, PERMISSIONS.RESERVATIONS_WRITE);
     const { id } = httpReq.params;
-    const body = schema.parse((httpReq.body ?? {}));
+    const body = schema.parse((httpReq.body == null || httpReq.body === '' ? {} : httpReq.body));
     const reservation = await restoreReservation(id, {
       ...body,
       audit: { userId: session?.sub, request: { headers: { get: (name: string) => nestHeader(httpReq, name) } } },
     });
-    return sendJson(httpRes, serialize(reservation));
+    return serialize(reservation);
   
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 }

@@ -3,6 +3,7 @@ import { NestFactory } from "@nestjs/core";
 import { Module } from "@nestjs/common";
 import express from "express";
 import { SatelliteMutationAuditInterceptor } from "@era/satellite-kit/nest";
+import { bootManagedSecrets } from "@era/satellite-kit/secrets/store";
 import { onSatelliteBoot } from "@era/satellite-kit/tenancy/boot";
 import { prisma } from "@/lib/prisma";
 // Nest serves /api via ClinicNativeModule instead of createSatelliteApiController.
@@ -18,6 +19,7 @@ import { AuditExemptController, loadClinicAuditExemptCache } from "./audit-exemp
 class ClinicNestModule {}
 
 async function main() {
+  await bootManagedSecrets();
   const app = await NestFactory.create(ClinicNestModule, {
     logger: ["error", "warn"],
     bodyParser: false,
@@ -47,6 +49,7 @@ async function main() {
     }
   } catch (err) {
     console.error("[clinic] nest onSatelliteBoot failed", err);
+    if (err instanceof Error && err.message.includes("[managed-secrets]")) throw err;
   }
   try {
     await loadClinicAuditExemptCache();
@@ -58,8 +61,20 @@ async function main() {
       "@/lib/procedure-no-show-schedule"
     );
     startProcedureNoShowSweepSchedule();
+    const { startClosedUnpaidSweepSchedule } = await import(
+      "@/lib/closed-unpaid-schedule"
+    );
+    startClosedUnpaidSweepSchedule();
   } catch (err) {
     console.error("[clinic] procedure no-show schedule skipped", err);
+  }
+  try {
+    const { startGroupHoldAutoReleaseSchedule } = await import(
+      "@/lib/group-hold-release-schedule"
+    );
+    startGroupHoldAutoReleaseSchedule();
+  } catch (err) {
+    console.error("[clinic] group-hold auto-release schedule skipped", err);
   }
   const port = Number(process.env.NEST_PORT ?? process.env.CLINIC_NEST_PORT ?? 13203);
   await app.listen(port, "127.0.0.1");

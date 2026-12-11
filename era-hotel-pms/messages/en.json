@@ -27,7 +27,7 @@
     "linked": "Linked"
   },
   "notifications": {
-    "bellAria": "Notifications",
+    "bellAria": "Bildirişlər",
     "title": "Notifications",
     "empty": "No notifications",
     "markAll": "Mark all read",
@@ -38,7 +38,9 @@
     "help": "Help",
     "profileMenu": "Account menu",
     "invoicesQuota": "Invoices",
-    "employeesQuota": "Staff"
+    "employeesQuota": "Staff",
+    "statusClock": "Current time",
+    "planTier": "Plan"
   },
   "nav": {
     "chessboard": "Room rack",
@@ -1599,6 +1601,7 @@
     "deleteReason": "Delete reason",
     "restoreReason": "Restore reason",
     "guestOverlapWarn": "This guest is already on a stay, room {room} ({from} – {to}). Continue?",
+    "guestAlreadyInHouse": "This guest is already checked in on reservation {reservation}, room {room} ({from} – {to}).",
     "creditRemaining": "Remaining credit",
     "cardAuth": {
       "show": "Card authorizations",
@@ -1885,6 +1888,9 @@
     "partyOpsRequiresInHouse": "Available while the stay is in house",
     "scanId": "Scan ID",
     "mrzLive": "MRZ live frame",
+    "mrzChecking": "Checking passport scan…",
+    "mrzModuleOff": "Passport MRZ scan is not on this hotel's plan. Turn on the Passport MRZ scan module in Orchestrator billing.",
+    "mrzSettingOff": "Passport scan is off for this hotel. A hotel admin turns it on under Settings → Integration.",
     "guestAppLink": "Link phone",
     "guestAppLinkTitle": "Link guest phone",
     "guestAppLinkHint": "Show this code or QR on the desk monitor. It expires in about two minutes and works once.",
@@ -2075,6 +2081,9 @@
     "mrzReplace": "Replace and save",
     "mrzCreate": "Create",
     "mrzSaved": "Guest saved",
+    "mrzChecking": "Checking passport scan…",
+    "mrzModuleOff": "Passport MRZ scan is not on this hotel's plan. Turn on the Passport MRZ scan module in Orchestrator billing.",
+    "mrzSettingOff": "Passport scan is off for this hotel. A hotel admin turns it on under Settings → Integration.",
     "mrzCountry": "MRZ nationality did not map to a country code",
     "stats": {
       "totalVisit": "Total visit",
@@ -3968,6 +3977,10 @@
   },
   "integration": {
     "title": "Outside accounting",
+    "mrzTitle": "Passport MRZ scan",
+    "mrzEnabled": "Allow staff to scan passport MRZ",
+    "mrzHint": "Reading is done in the browser. No outside scanner key is stored. Turning this on gives Passport scan to Hotel Admin and Receptionist. Other roles get it under Access → Guest → Passport scan. If the paid module is off, the button stays disabled.",
+    "mrzModuleOff": "Passport MRZ scan is not on this hotel's plan. Turn the module on in Orchestrator billing (Passport MRZ scan). This checkbox does not purchase it.",
     "subtitle": "Events sent to an outside accounting system. ERA Finance does not use these addresses.",
     "webhookHint": "Turn this off when no outside system is connected. The day close, the invoice, and the city-ledger snapshot still go to ERA Finance through the orchestrator.",
     "settingsSaved": "Settings saved",
@@ -4142,9 +4155,11 @@
     "busy": "…"
   },
   "home": {
-    "subtitle": "ERA industry satellite",
+    "title": "Home",
+    "subtitle": "Today's operations summary",
     "intro": "MVP operational shell per DESIGN.md.",
-    "healthLink": "Health API"
+    "healthLink": "Health API",
+    "linksLabel": "Operations pages"
   },
   "help": {
     "title": "Frequently asked questions",
@@ -5189,6 +5204,7 @@
     "perm_admin_allotment": "Allotment",
     "perm_admin_contracts": "Contracts",
     "perm_admin_promo": "Promo",
+    "perm_api_infotour_promo": "Infotour promo",
     "perm_admin_agency_commission": "Commission",
     "perm_admin_integration": "Integration",
     "perm_admin_revenue": "Revenue",

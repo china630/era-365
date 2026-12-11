@@ -18,8 +18,10 @@ import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { AppModule } from "./app.module";
+import { bootManagedSecrets } from "@era/satellite-kit/secrets/store";
 
 async function bootstrap() {
+  await bootManagedSecrets();
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     rawBody: true,
   });
@@ -44,4 +46,11 @@ async function bootstrap() {
   console.log(`ERA 365 Orchestrator API listening on :${port}`);
 }
 
-bootstrap();
+bootstrap().catch((err: unknown) => {
+  const message = err instanceof Error ? err.message : "";
+  if (message.includes("[managed-secrets]")) {
+    console.error(message);
+    process.exit(1);
+  }
+  throw err;
+});

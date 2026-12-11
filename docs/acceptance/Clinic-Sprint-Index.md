@@ -6,7 +6,29 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — fiscal/HL7 STUB; pilot open  
+2026-12-10: page column is chrome only. Title and body share the header inset. The resource matrix stays SCREEN. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
+2026-12-10: CLI-23 agent `0.5.0` (server dictionary, Bağlanıb, Mindray BS-240Pro label). Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged). Release workflow not dispatched.
+2026-12-10: CLI-70 group hold is SCREEN. Token fields on the panel do not change the rollup. AC-CLI-GROUP-HOLD stays 🟡 (no PRD sentence). Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
+2026-12-10: production POS calls use only `POS_BRIDGE_SECRET`. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
+2026-12-07: CLI-26 matrix drag returns a slot reason (guest window separate from procedure rule). Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
+2026-12-07: CLI-23 saved lab-result correction (Düzəlt / board MANUAL write `LabResult`, flag recomputed). Rollup, Gate, Pilot, and `clinic.yaml` unchanged.  
+2026-12-07: CLI-23 agent `0.4.8` sleep/wake TCP. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
+2026-12-07: CLI-23 agent `0.4.8` sleep/wake TCP, plus manual entry, change-ID, short id, Finecare MLLP ACK, and unmatched assign. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
 2026-12-06: CLI-23 resolve throttle enforced (`ThrottlerGuard`). Rollup, Gate, Pilot, and `clinic.yaml` unchanged.
+
+**CLI-23 saved lab-result correction (2026-12-07):** API/SCREEN deepen. COMPLETED/PUBLISHED edit and board MANUAL save persist `LabResult` (publication kept; CRITICAL recomputed from catalog norms) plus a DISTRIBUTED raw audit version. Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched (sell claim unchanged). Field UAT open. `era-readiness-matrix` N/A.
+2026-12-07: CLI-57 Saxla partial seat + form slot guard (PR #18). Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
+**CLI-57 Saxla partial seat + form slot guard (2026-12-07, PR #18 `cc5aeab`):** SCREEN deepen. Open parameters form blocks +, Hamısı, Əvəz et, and catalog +; form cancel clears only that slot. Seated rows stay on a later seating error (`unplaced`, 200); 409 only when nothing seated; failure audit before the 409 body. Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
+
+**CLI-23 agent 0.5.0 (2026-12-10):** Server analyte dictionary and device code maps from `GET /api/lis/v1/config`, closed-order queue label **Bağlanıb**, chemistry analyzer label **Mindray BS-240Pro** (`docs/UAT-APP-V0.5.0.md`, `apps/era-lab-connector/CHANGELOG.md`). Stays 🟡 External residual — not Scaffold ✅. Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Release workflow not dispatched. `era-readiness-matrix` N/A.
+
+**CLI-23 sample card + column sort (2026-12-07):** Later analytes of one sample stay on the order that already has `labOrderIdHint`; unordered board cards are one per sample key; Incoming / Uyğunsuz / Queue sort persists locally. Stays 🟡 External residual — not Scaffold ✅ (no PRD AC sentence). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
+**CLI-23 agent 0.4.8 sleep/wake (2026-12-07):** Same-IP session replace, keepalive, ACK only after the local queue, resend dedupe. Stays 🟡 External residual — not Scaffold ✅ (no PRD AC sentence; field UAT open). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Windows exe not built here. `era-readiness-matrix` N/A.
+
+**CLI-23 agent 0.4.8 manual / ACK / assign (2026-12-07):** Manual result entry, change-ID, short analyzer id, Finecare ACK mirror, Uyğunsuz Enter ID for packet and outbox (`release-notes/0.4.8.md`). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched (sell claim unchanged). Field UAT open. Windows exe not built here. `era-readiness-matrix` N/A.
+
+**CLI-23 instrument clock (2026-12-10):** Analyzer time more than 24h from connector receipt is stored as the receipt time; the analyzer time stays in `rawFrame` (`docs/adr/clinic/lis-instrument-clock.md`). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Not in the nightly connector rollout. `era-readiness-matrix` N/A.
 
 **CLI-23 LIS v0.4.7 (2026-12-06):** Ordered lab panels, server panel counts, Hamısını göndər, independent scroll, PIN tech mode, Uyğunsuz operator-only (`UAT-APP-V0.4.7.md`). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched (sell claim unchanged). Field UAT open. Windows exe not built here. `era-readiness-matrix` N/A.
 
@@ -65,6 +87,8 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 **CLI-26 second-pass 00:30/day-close/locale (2026-12-04):** SHIPPED deepen (SA allowlist; both dryRun; load locale; Latin type fallback). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Staging clinic `54bae419` (PR #512). `era-readiness-matrix` N/A.
 
 **CLI-26 no-show 00:30 + SA day-close + matrix locale (2026-12-04):** SHIPPED deepen (`resolveNoShowSweepYmd` / 00:30 Asia/Baku yesterday; SA day-close; `calendar?locale=`). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image (+ orch pool for SHARED cron). UAT-SMOKE §4/§12. `era-readiness-matrix` N/A.
+
+**CLOSED_UNPAID night close (2026-12-10):** CLI-17/CLI-26 deepen. Past unpaid paid-extras close without freeing the resource bar. Package lines stay on the existing NO_SHOW sweep. Owner cash figure no longer includes non-cash statuses; awaiting-payment is future/today only. Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
 
 **CLI-26 matrix bar after stay close (2026-12-04):** SHIPPED deepen (`resourceMatrixSlotGone`; keep room on close). Does not change the rollup. Gate/Pilot/edition/`clinic.yaml` untouched. Needs clinic image. UAT-SMOKE §12. `era-readiness-matrix` N/A.
 

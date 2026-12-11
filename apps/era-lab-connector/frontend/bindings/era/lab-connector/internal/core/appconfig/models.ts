@@ -32,6 +32,7 @@ export interface FieldError {
 export interface IDRule {
     "digits": number;
     "acceptPrefix": boolean;
+    "minSignificant": number;
 }
 
 export interface Paths {
@@ -63,4 +64,5 @@ export interface Settings {
     "paths": Paths;
     "service": Service;
     "listPageSize": number;
+    "deviceOfflineNotifyMin": number;
 }

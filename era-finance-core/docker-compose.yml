@@ -11,7 +11,7 @@ services:
     container_name: erafinance-postgres
     environment:
       POSTGRES_USER: erafinance
-      POSTGRES_PASSWORD: erafinance
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
       POSTGRES_DB: erafinance
     ports:
       - "5432:5432"

@@ -3,6 +3,10 @@
     "title": "ERA CRM Field",
     "description": "Sahə satışı və CRM peyk modulu"
   },
+  "header": {
+    "statusClock": "Cari vaxt",
+    "planTier": "Tarif"
+  },
   "login": {
     "title": "Giriş",
     "subtitle": "",

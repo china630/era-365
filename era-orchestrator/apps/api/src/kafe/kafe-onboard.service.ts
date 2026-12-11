@@ -11,6 +11,7 @@ import { SatelliteEndpointRegistryService } from "../satellite-events/satellite-
 import { SatelliteOrgBindSyncService } from "../admin/satellite-org-bind-sync.service";
 import { SubscriptionAccessService } from "../subscription/subscription-access.service";
 import type { KafeOnboardDto } from "./dto/kafe-onboard.dto";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 const FNB_KEY = "industry_fnb_pos";
 
@@ -140,7 +141,7 @@ export class KafeOnboardService {
     const base = (resolved?.baseUrl || (await this.poolBaseUrl())).replace(/\/$/, "");
     const token =
       this.config.get<string>("SATELLITE_EVENT_SERVICE_TOKEN")?.trim() ||
-      process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ||
+      getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim() ||
       "";
     if (!token) {
       throw new ServiceUnavailableException(

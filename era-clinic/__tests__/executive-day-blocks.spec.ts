@@ -16,7 +16,9 @@ import {
   executiveDayBlocks,
   isDiagnosticModality,
 } from "@/domain/ops/executive-day.service";
+import { procedureHeroCashWhere, procedurePendingCashWhere } from "@/domain/ops/closed-unpaid";
 import { foldLabStatusSplit } from "@/domain/ops/procedure-status-split";
+import { bakuDayBounds, todayBakuYmd } from "@/lib/baku-day";
 
 const mockedProcGroup = prisma.procedureOrder.groupBy as jest.Mock;
 const mockedProcAgg = prisma.procedureOrder.aggregate as jest.Mock;
@@ -151,5 +153,82 @@ describe("executiveDayBlocks", () => {
     expect(blocks.diagnostics.amountCompleted).toBe(55);
     expect(blocks.diagnostics.byStatusSplit.total.COMPLETED).toBe(1);
     expect(blocks.diagnostics.byStatusSplit.extra.COMPLETED).toBe(1);
+
+    const range = {
+      gte: new Date("2026-12-01T00:00:00.000Z"),
+      lt: new Date("2026-12-04T00:00:00.000Z"),
+    };
+    expect(mockedProcAgg.mock.calls[0][0].where).toEqual(procedureHeroCashWhere(range));
+    expect(mockedProcAgg.mock.calls[2][0].where.paidAt).toBeNull();
+    expect(mockedProcAgg.mock.calls[2][0].where.status.in).not.toContain("NO_SHOW");
+    expect(mockedProcAgg.mock.calls[2][0].where.status.in).not.toContain("CLOSED_UNPAID");
+  });
+
+  it("does not add past unpaid or no-show money to the hero or to awaiting payment", async () => {
+    const now = new Date("2026-12-10T08:00:00.000Z");
+    const todayStart = bakuDayBounds(todayBakuYmd(now)).start;
+    mockedProcGroup.mockResolvedValue([
+      { status: "NO_SHOW", inPackage: false, _count: { _all: 4 } },
+      { status: "CLOSED_UNPAID", inPackage: false, _count: { _all: 3 } },
+      { status: "SCHEDULED", inPackage: false, _count: { _all: 1 } },
+    ]);
+    mockedProcAgg
+      .mockResolvedValueOnce({ _sum: { amountNet: 100 }, _count: { _all: 1 } })
+      .mockResolvedValueOnce({ _sum: { amountNet: 0 }, _count: { _all: 0 } })
+      .mockResolvedValueOnce({ _sum: { amountNet: 20 }, _count: { _all: 1 } });
+    mockedImaging.mockResolvedValue([]);
+    mockedLab.mockResolvedValue([
+      {
+        status: "ORDERED",
+        inPackage: false,
+        amountNet: 9937,
+        testCode: "GLU",
+        paidAt: null,
+        completedAt: null,
+        createdAt: new Date("2026-12-02T10:00:00.000Z"),
+        items: [],
+      },
+      {
+        status: "ORDERED",
+        inPackage: false,
+        amountNet: 15,
+        testCode: "GLU",
+        paidAt: null,
+        completedAt: null,
+        createdAt: new Date(todayStart.getTime() + 60_000),
+        items: [],
+      },
+      {
+        status: "CLOSED_UNPAID",
+        inPackage: false,
+        amountNet: 50,
+        testCode: "GLU",
+        paidAt: null,
+        completedAt: null,
+        createdAt: new Date("2026-12-02T10:00:00.000Z"),
+        items: [],
+      },
+    ]);
+
+    const blocks = await executiveDayBlocks({
+      from: new Date("2026-12-01T00:00:00.000Z"),
+      to: new Date("2026-12-11T00:00:00.000Z"),
+      now,
+    });
+
+    expect(blocks.procedures.amount).toBe(100);
+    expect(blocks.procedures.amountPaid).toBe(100);
+    expect(blocks.procedures.amountPending).toBe(20);
+    expect(blocks.procedures.total).toBe(1);
+    expect(blocks.procedures.byStatusSplit.total.NO_SHOW).toBe(4);
+    expect(blocks.procedures.byStatusSplit.total.CLOSED_UNPAID).toBe(3);
+    expect(blocks.labs.amount).toBe(0);
+    expect(blocks.labs.amountPending).toBe(15);
+    expect(blocks.labs.total).toBe(2);
+    expect(blocks.labs.byStatusSplit.total.CLOSED_UNPAID).toBe(1);
+    expect(procedurePendingCashWhere(
+      { gte: new Date("2026-12-01T00:00:00.000Z"), lt: new Date("2026-12-11T00:00:00.000Z") },
+      todayStart,
+    ).scheduledAt.gte).toEqual(todayStart);
   });
 });

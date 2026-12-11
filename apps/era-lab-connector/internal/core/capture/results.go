@@ -38,6 +38,7 @@ type ResultLine struct {
 	FlagSource       string `json:"flagSource,omitempty"`
 	Reject           bool   `json:"reject,omitempty"`
 	UnknownTest      bool   `json:"unknownTest,omitempty"`
+	UnknownReason    string `json:"unknownReason,omitempty"`
 	Ignored          bool   `json:"ignored,omitempty"`
 	PacketIncomplete bool   `json:"packetIncomplete,omitempty"`
 	Dup              bool   `json:"dup,omitempty"`
@@ -130,7 +131,25 @@ func (rs *ResultsStore) Backfill(metas []PacketMeta, loadRaw func(id string) ([]
 	}
 }
 
-func ExtractResults(meta PacketMeta, wireOrPayload []byte, enc Encoding, mapper *labmap.Mapper) []ResultLine {
+func mapAnalyte(mapper *labmap.Mapper, table *codemap.Table, device, name, code string) labmap.Outcome {
+	out := mapper.Map(device, name, code)
+	if out.Ignored || (!out.Unknown && out.ERA != "") {
+		return out
+	}
+	if table != nil {
+		if e, ok := table.Lookup(code, name); ok {
+			if e.Ignored || strings.EqualFold(e.AnalyteCode, "IGNORE") {
+				return labmap.Outcome{Ignored: true}
+			}
+			if strings.TrimSpace(e.AnalyteCode) != "" {
+				return labmap.Outcome{ERA: e.AnalyteCode}
+			}
+		}
+	}
+	return labmap.Outcome{Unknown: true}
+}
+
+func ExtractResults(meta PacketMeta, wireOrPayload []byte, enc Encoding, mapper *labmap.Mapper, tables ...*codemap.Table) []ResultLine {
 	if mapper == nil {
 		mapper = labmap.New("")
 	}
@@ -138,6 +157,12 @@ func ExtractResults(meta PacketMeta, wireOrPayload []byte, enc Encoding, mapper 
 	cat := labcatalog.MustLoad()
 	text := DecodeText(payload, enc)
 	dev := strings.ToLower(meta.Device)
+	var table *codemap.Table
+	if len(tables) > 0 && tables[0] != nil {
+		table = tables[0]
+	} else {
+		table = codemap.NewTable(dev, nil, mapper)
+	}
 	var lines []ResultLine
 	base := ResultLine{
 		PacketID: meta.ID, Device: meta.Device, PatientID: meta.PatientIDCanon,
@@ -150,9 +175,9 @@ func ExtractResults(meta PacketMeta, wireOrPayload []byte, enc Encoding, mapper 
 	if strings.Contains(dev, "mythic") || strings.HasPrefix(strings.TrimSpace(text), "MYTHIC") {
 		fr, err := mythicc2.ParseFrame(payload)
 		if err == nil && fr != nil {
-			unitMap := codemap.NewTable("mythic", nil, mapper)
+			unitMap := table
 			for _, p := range fr.Params {
-				out := mapper.Map("mythic", p.Code, p.Code)
+				out := mapAnalyte(mapper, table, "mythic", p.Code, p.Code)
 				rl := base
 				rl.RawName, rl.RawCode = p.Code, p.Code
 				rl.Value = strings.TrimSpace(p.Value)
@@ -171,6 +196,7 @@ func ExtractResults(meta PacketMeta, wireOrPayload []byte, enc Encoding, mapper 
 				}
 				if out.Unknown {
 					rl.UnknownTest = true
+					rl.UnknownReason = "unmapped_test"
 					lines = append(lines, rl)
 					continue
 				}
@@ -227,7 +253,7 @@ func ExtractResults(meta PacketMeta, wireOrPayload []byte, enc Encoding, mapper 
 	for i := range obx {
 		testName, testCode, val, units, ref := hl7ObxFields(msg, i)
 		mapName, mapCode := hl7MapperArgs(testName, testCode)
-		out := mapper.Map(dev, mapName, mapCode)
+		out := mapAnalyte(mapper, table, dev, mapName, mapCode)
 		rl := base
 		rl.RawName, rl.RawCode = testName, testCode
 		rl.Value = val
@@ -239,6 +265,7 @@ func ExtractResults(meta PacketMeta, wireOrPayload []byte, enc Encoding, mapper 
 		}
 		if out.Unknown {
 			rl.UnknownTest = true
+			rl.UnknownReason = "unmapped_test"
 			lines = append(lines, rl)
 			continue
 		}
@@ -254,6 +281,30 @@ func ExtractResults(meta PacketMeta, wireOrPayload []byte, enc Encoding, mapper 
 		refMin, refMax := "", ""
 		if looksNumericRange(ref) {
 			refMin, refMax = splitRange(ref)
+		}
+		// Unit conversion uses only the server/table factor. Skip when the
+		// observed unit already matches the catalog unit (e.g. mmol/L).
+		if table != nil && shouldApplyTableFactor(table, mapCode, mapName, units, an.Unit) {
+			rl.DeviceValue = val
+			rl.DeviceUnits = units
+			before := rl.Value
+			rl.Value, rl.ManualOnly = table.UnitTransform(mapCode, rl.ERACode, val)
+			if rl.Value == before {
+				rl.Value, rl.ManualOnly = table.UnitTransform(mapName, rl.ERACode, val)
+			}
+			if okA && an.Unit != "" {
+				rl.Units = an.Unit
+			}
+			if refMin != "" {
+				if v, ok := scaleLike(table, mapCode, mapName, refMin); ok {
+					refMin = v
+				}
+			}
+			if refMax != "" {
+				if v, ok := scaleLike(table, mapCode, mapName, refMax); ok {
+					refMax = v
+				}
+			}
 		}
 		nr := labnorms.Evaluate(labnorms.Input{
 			Code: rl.ERACode, Value: rl.Value, Unit: rl.Units,
@@ -276,6 +327,37 @@ func ExtractResults(meta PacketMeta, wireOrPayload []byte, enc Encoding, mapper 
 		lines = append(lines, rl)
 	}
 	return lines
+}
+
+func unitKey(u string) string {
+	return strings.ToLower(strings.Join(strings.Fields(strings.Trim(u, ".,;")), ""))
+}
+
+func shouldApplyTableFactor(table *codemap.Table, code, name, observed, catalog string) bool {
+	e, ok := table.Lookup(code, name)
+	if !ok || e.UnitFactor == nil {
+		return false
+	}
+	if *e.UnitFactor == 1 && (e.UnitOffset == nil || *e.UnitOffset == 0) {
+		return false
+	}
+	obs, cat := unitKey(observed), unitKey(catalog)
+	if obs != "" && cat != "" && obs == cat {
+		return false
+	}
+	return true
+}
+
+func scaleLike(table *codemap.Table, code, name, raw string) (string, bool) {
+	before := raw
+	v, _ := table.UnitTransform(code, "", raw)
+	if v == before {
+		v, _ = table.UnitTransform(name, "", raw)
+	}
+	if v == before {
+		return raw, false
+	}
+	return v, true
 }
 
 // hl7MapperArgs prefers the human test identifier (OBX-3.2 / OBX-4) over LOINC codes in OBX-3.1.

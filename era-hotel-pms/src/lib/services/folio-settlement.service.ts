@@ -5,14 +5,20 @@ import { toDecimal, decimalToNumber } from '@/lib/decimal';
 import type { PaymentMethod } from '@prisma/client';
 import { captureAuthorization } from '@/lib/services/card-auth.service';
 import { moveHeldDepositsOntoFolio } from '@/lib/services/folio-deposit.service';
+import { getSecret } from "@era/satellite-kit/secrets";
 
 const CP_URL = process.env.CONTROL_PLANE_URL?.replace(/\/$/, '');
-const CP_TOKEN =
-  process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ||
-  process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim();
+
+function platformToken(): string {
+  return (
+    getSecret("CONTROL_PLANE_SERVICE_TOKEN").trim() ||
+    getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim()
+  );
+}
 
 async function burnLoyaltyPoints(customerRef: string, points: number, idempotencyKey: string) {
   const orgId = requestOrganizationId();
+  const CP_TOKEN = platformToken();
   if (!CP_URL || !CP_TOKEN || !orgId || orgId === 'demo-org') {
     return { burned: points, mode: 'mock' as const };
   }

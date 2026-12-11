@@ -176,6 +176,8 @@ enum LabOrderStatus {
   PUBLISHED
   COMPLETED
   CANCELLED
+  /// Past paid-extra lab/diagnostic closed with no payment. Not a cancellation.
+  CLOSED_UNPAID
 }
 
 enum PatientOrigin {
@@ -289,7 +291,10 @@ enum ProcedureOrderStatus {
   COMPLETED
   NO_SHOW
   /// Seated extra still unpaid at day end or checkout. No folio charge, no bonus, no package quota.
+  /// Frees the cabin. Past history that must stay on the matrix uses CLOSED_UNPAID instead.
   UNPAID_MISSED
+  /// Past paid-extra closed with no payment. Resource booking stays for history.
+  CLOSED_UNPAID
   CANCELLED
 }
 
@@ -1328,6 +1333,10 @@ model LabResult {
   lisResultSetId  String?              @map("lis_result_set_id")
   enteredByUserId String?       @map("entered_by_user_id")
   enteredAt       DateTime      @default(now()) @map("entered_at")
+  /// Set when the value was recalled off this patient. The row stays for audit.
+  recalledAt        DateTime? @map("recalled_at")
+  recallReason      String?   @map("recall_reason")
+  recalledByUserId  String?   @map("recalled_by_user_id")
 
   @@unique([labOrderItemId, code])
   @@index([lisResultSetId])
@@ -3425,11 +3434,14 @@ model LisCodeMap {
   deviceId       String    @map("device_id")
   device         LisDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
   deviceCode     String    @map("device_code")
+  deviceName     String?   @map("device_name")
+  deviceUnit     String?   @map("device_unit")
   analyteCode    String    @map("analyte_code")
   serviceCode    String?   @map("service_code")
   unitFactor     Decimal?  @map("unit_factor") @db.Decimal(18, 8)
   unitOffset     Decimal?  @map("unit_offset") @db.Decimal(18, 8)
   decimals       Int?
+  needsReview    Boolean   @default(false) @map("needs_review")
   state          String    @default("CONFIRMED")
   aliasId        String?   @map("alias_id")
   orderable      Boolean   @default(true)
@@ -3622,7 +3634,9 @@ model LabRawResult {
   editedAt           DateTime? @map("edited_at")
   editReason         String?   @map("edit_reason")
   supersededAt       DateTime? @map("superseded_at")
-  /// Original HL7/ASTM/vendor frame (immutable once stored).
+  /// Original HL7/ASTM/vendor frame when one was stored. When the analyzer
+  /// clock is more than 24h from connector receipt, this is
+  /// {"deviceObservedAt":"<iso>"} and observedAt is the connector receipt time.
   rawFrame           String?   @map("raw_frame") @db.Text
   closeReason        String?   @map("close_reason")
   closedByUserId     String?   @map("closed_by_user_id")
@@ -3985,4 +3999,70 @@ model WaitlistEntry {
   @@index([patientRefId])
   @@index([organizationId])
   @@map("waitlist_entries")
+}
+
+enum GroupHoldScope {
+  ALL_PROCEDURES
+  PROCEDURE_TYPES
+  RESOURCES
+}
+
+enum GroupHoldMode {
+  FULL_BLOCK
+  RESERVE_N
+}
+
+enum GroupHoldStatus {
+  DRAFT
+  ACTIVE
+  RELEASED
+}
+
+/// Calendar hold shared with hotel by groupCode. Existing bookings stay put.
+model GroupHold {
+  id                String          @id @default(cuid())
+  organizationId    String
+  name              String
+  reason            String
+  groupCode         String          @map("group_code")
+  dateFrom          DateTime        @map("date_from") @db.Date
+  dateTo            DateTime        @map("date_to") @db.Date
+  windowsJson       Json            @map("windows_json")
+  scope             GroupHoldScope
+  procedureTypeIds  Json            @default("[]") @map("procedure_type_ids")
+  resourceIds       Json            @default("[]") @map("resource_ids")
+  mode              GroupHoldMode
+  reserveCount      Int?            @map("reserve_count")
+  autoReleaseHours  Int?            @map("auto_release_hours")
+  status            GroupHoldStatus @default(ACTIVE)
+  releasedAt        DateTime?       @map("released_at")
+  createdByUserId   String?         @map("created_by_user_id")
+  updatedByUserId   String?         @map("updated_by_user_id")
+  placements        GroupHoldPlacement[]
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+
+  @@index([organizationId, status, dateFrom, dateTo])
+  @@index([organizationId, groupCode])
+  @@map("group_holds")
+}
+
+model GroupHoldPlacement {
+  id                  String    @id @default(cuid())
+  organizationId      String
+  groupHoldId         String    @map("group_hold_id")
+  groupHold           GroupHold @relation(fields: [groupHoldId], references: [id], onDelete: Cascade)
+  globalPersonId      String?   @map("global_person_id")
+  patientRefId        String?   @map("patient_ref_id")
+  displayName         String    @map("display_name")
+  hotelReservationId  String?   @map("hotel_reservation_id")
+  resourceId          String?   @map("resource_id")
+  procedureTypeId     String?   @map("procedure_type_id")
+  startsAt            DateTime  @map("starts_at")
+  endsAt              DateTime  @map("ends_at")
+  createdAt           DateTime  @default(now()) @map("created_at")
+
+  @@index([organizationId, groupHoldId])
+  @@index([organizationId, startsAt])
+  @@map("group_hold_placements")
 }

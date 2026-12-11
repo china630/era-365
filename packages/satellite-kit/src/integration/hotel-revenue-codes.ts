@@ -3,6 +3,7 @@ import {
   resolvePeerSatelliteBaseUrl,
 } from "../tenancy/resolve-peer-satellite-url";
 import { resolveSatelliteEventServiceToken } from "../tenancy/resolve-orchestrator-url";
+import { getSecret } from "../secrets/read";
 
 export type HotelRevenueCodeRow = { code: string; name: string };
 
@@ -37,7 +38,7 @@ export async function listHotelRevenueCodes(
   }
   const token =
     resolveSatelliteEventServiceToken() ||
-    process.env.POS_BRIDGE_SECRET?.trim() ||
+    getSecret("POS_BRIDGE_SECRET").trim() ||
     "";
   if (!token) {
     throw new HotelRevenueCatalogError(

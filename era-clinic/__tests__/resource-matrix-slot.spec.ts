@@ -1,8 +1,8 @@
 import { resourceMatrixSlotGone } from "@/domain/procedure/resource-matrix-slot";
 
 describe("resourceMatrixSlotGone", () => {
-  it("keeps NO_SHOW / COMPLETED / CHECKED_IN bars when episode is CLOSED", () => {
-    for (const status of ["NO_SHOW", "COMPLETED", "CHECKED_IN", "SCHEDULED"] as const) {
+  it("keeps NO_SHOW / CLOSED_UNPAID / COMPLETED bars when episode is CLOSED", () => {
+    for (const status of ["NO_SHOW", "CLOSED_UNPAID", "COMPLETED", "CHECKED_IN", "SCHEDULED"] as const) {
       expect(
         resourceMatrixSlotGone({ orderStatus: status, episodeStatus: "CLOSED" }),
       ).toBe(false);

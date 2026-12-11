@@ -1,4 +1,10 @@
 import { prisma } from "@/lib/prisma";
+import { bakuDayBounds, todayBakuYmd } from "@/lib/baku-day";
+import {
+  countsTowardBlockTotal,
+  procedureHeroCashWhere,
+  procedurePendingCashWhere,
+} from "@/domain/ops/closed-unpaid";
 import {
   foldLabStatusSplit,
   foldProcedureStatusSplit,
@@ -19,7 +25,10 @@ export type DayBlockStat = {
   /** COMPLETED extras with completedAt in range and amountNet > 0. */
   amountCompleted: number;
   countCompleted: number;
-  /** Unpaid extras (no paidAt) in schedule window, amountNet > 0, not cancelled. */
+  /**
+   * Unpaid extras still open (planned / registered / awaiting pay) whose service
+   * date is today or later. Past NO_SHOW and CLOSED_UNPAID are not included.
+   */
   amountPending: number;
   countPending: number;
   byStatusSplit: StatusPackageSplitMaps;
@@ -130,7 +139,7 @@ function foldProcedureGroups(
   for (const row of groups) {
     const count = row._count._all;
     bumpSplitCount(buckets, row.status, row.inPackage === true, count);
-    if (row.status === "CANCELLED") continue;
+    if (!countsTowardBlockTotal(row.status)) continue;
     if (row.inPackage) {
       stat.free += count;
       stat.total += count;
@@ -158,11 +167,21 @@ function applyAggMoney(
 
 /**
  * Owner KPI money + status×package×extra for procedures / diagnostics / labs.
- * Free/paid counts follow `inPackage` (schedule window). Hero AZN = paidAt cash.
+ * Free/paid counts follow `inPackage` (schedule window) and skip
+ * CANCELLED, NO_SHOW, and CLOSED_UNPAID (those stay on the status table only).
+ * Hero AZN = paidAt cash in range, excluding non-cash statuses.
+ *
+ * Before this filter the hero was `SUM(amountNet)` for every non-package extra
+ * with `paidAt` in range and no status gate (NO_SHOW, CANCELLED, PENDING_PAY,
+ * UNPAID_MISSED, and PROPOSED with a stamp were included). Pending was every
+ * non-cancelled extra with `paidAt` null and `scheduledAt` in the window,
+ * including past no-shows and past unpaid planned rows — that pending sum is
+ * the unpaid money the owner card was showing beside the cash subtitle.
  */
 export async function executiveDayBlocks(input: {
   from: Date;
   to: Date;
+  now?: Date;
 }): Promise<ExecutiveDayBlocks> {
   const procedureBuckets = new Map<string, number>();
   const labBuckets = new Map<string, number>();
@@ -173,6 +192,8 @@ export async function executiveDayBlocks(input: {
   const labs = emptyStat(foldLabStatusSplit([]));
 
   const range = { gte: input.from, lt: input.to };
+  const now = input.now ?? new Date();
+  const todayStart = bakuDayBounds(todayBakuYmd(now)).start;
   const extraMoneyBase = {
     inPackage: false as const,
     amountNet: { gt: 0 },
@@ -192,7 +213,7 @@ export async function executiveDayBlocks(input: {
       _count: { _all: true },
     }),
     prisma.procedureOrder.aggregate({
-      where: { ...extraMoneyBase, paidAt: range },
+      where: procedureHeroCashWhere(range),
       _sum: { amountNet: true },
       _count: { _all: true },
     }),
@@ -206,12 +227,7 @@ export async function executiveDayBlocks(input: {
       _count: { _all: true },
     }),
     prisma.procedureOrder.aggregate({
-      where: {
-        ...extraMoneyBase,
-        scheduledAt: range,
-        paidAt: null,
-        status: { not: "CANCELLED" },
-      },
+      where: procedurePendingCashWhere(range, todayStart),
       _sum: { amountNet: true },
       _count: { _all: true },
     }),
@@ -274,15 +290,17 @@ export async function executiveDayBlocks(input: {
 
     if (inSchedWindow) {
       bumpSplitCount(targetBuckets, row.status, row.inPackage === true);
-      if (row.status !== "CANCELLED") {
+      if (countsTowardBlockTotal(row.status)) {
         addPackageLine(targetStat, { inPackage: row.inPackage === true });
       }
     }
 
-    if (row.inPackage === true || row.status === "CANCELLED") continue;
+    if (row.inPackage === true || !countsTowardBlockTotal(row.status)) continue;
     const amt = Number(row.amountNet);
     const paid =
-      row.paidAt != null && row.paidAt >= input.from && row.paidAt < input.to;
+      row.paidAt != null &&
+      row.paidAt >= input.from &&
+      row.paidAt < input.to;
     const labDone =
       row.status === "COMPLETED" ||
       row.status === "PUBLISHED" ||
@@ -292,8 +310,13 @@ export async function executiveDayBlocks(input: {
       row.completedAt != null &&
       row.completedAt >= input.from &&
       row.completedAt < input.to;
+    const serviceAt = row.completedAt ?? row.createdAt;
     const pending =
-      inSchedWindow && row.paidAt == null && moneyNumber(amt) > 0;
+      inSchedWindow &&
+      row.paidAt == null &&
+      moneyNumber(amt) > 0 &&
+      (row.status === "ORDERED" || row.status === "COLLECTED") &&
+      serviceAt >= todayStart;
     applyExtraMoney(targetStat, {
       amountNet: amt,
       paid,

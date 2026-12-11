@@ -19,7 +19,7 @@ import { DESIGN as SEMANTIC_DESIGN } from "./semantic";
 export const DESIGN = SEMANTIC_DESIGN;
 
 export const APP_SHELL_CLASS =
-  "min-h-screen bg-[#EBEDF0] text-[#34495E] antialiased font-[Segoe_UI,system-ui,sans-serif]";
+  "min-h-screen bg-[#EBEDF0] text-[#34495E] antialiased font-['Segoe_UI',system-ui,sans-serif]";
 
 export const PRIMARY_BUTTON_CLASS =
   "inline-flex h-8 min-h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg px-4 text-[13px] font-semibold text-white bg-[#2980B9] shadow-sm transition hover:bg-[#2471A3] focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#2980B9] disabled:opacity-50 disabled:pointer-events-none";
@@ -244,6 +244,14 @@ export const APP_HEADER_HEIGHT_CLASS = "h-16";
 export const APP_HEADER_OFFSET_CLASS = "pt-16";
 
 /**
+ * Horizontal inset shared by the fixed app header and the page column.
+ * From `sm` up this is 24px — the header inset the shell already used —
+ * so the page title and the top-menu content share one left edge.
+ * Do not fork this in a satellite.
+ */
+export const APP_SHELL_INLINE_PAD_CLASS = "px-3 sm:px-6";
+
+/**
  * Canonical main content padding under the fixed app header.
  * Single source of truth for orchestrator, finance, and industry satellites —
  * do not fork these classes in app shells.
@@ -251,7 +259,14 @@ export const APP_HEADER_OFFSET_CLASS = "pt-16";
  * for thumb reach / mobile chrome (`pb-24`), reduced on `lg+`.
  */
 export const APP_MAIN_CONTENT_PADDED_CLASS =
-  "px-4 pt-3 pb-24 sm:px-6 sm:pt-4 lg:px-8 lg:pt-4 lg:pb-8";
+  `${APP_SHELL_INLINE_PAD_CLASS} pt-3 pb-24 sm:pt-4 lg:pt-4 lg:pb-8`;
+
+/**
+ * Page column inside the padded main. Full width of that column:
+ * no second horizontal padding and no max-width centering.
+ */
+export const PAGE_CONTAINER_CLASS =
+  "era-page-container flex min-h-0 w-full min-w-0 max-w-none flex-1 flex-col";
 
 /** `<main>` chrome for shells that render raw main (orch / finance). */
 export const APP_MAIN_CONTENT_CLASS = `app-shell-main w-full min-w-0 ${APP_MAIN_CONTENT_PADDED_CLASS}`;

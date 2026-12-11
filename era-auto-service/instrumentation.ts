@@ -1,5 +1,9 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME === "edge") return;
+  const { bootManagedSecrets } = await import(
+    /* webpackIgnore: true */ "@era/satellite-kit/secrets/store"
+  );
+  await bootManagedSecrets();
   const { prisma } = await import("@/lib/prisma");
   const { onSatelliteBoot } = await import(
     /* webpackIgnore: true */ "@era/satellite-kit/tenancy/boot"
@@ -15,5 +19,6 @@ export async function register() {
     }
   } catch (err) {
     console.error("[auto-service] onSatelliteBoot failed", err);
+    if (err instanceof Error && err.message.includes("[managed-secrets]")) throw err;
   }
 }

@@ -30,7 +30,7 @@ export default defineConfig({
         ...devices['Desktop Chrome'],
         baseURL: HOTEL_URL,
       },
-      snapshotPathTemplate: '{testDir}/snapshots/hotel/{arg}{ext}',
+      snapshotPathTemplate: '{testDir}/snapshots/hotel/{platform}/{arg}{ext}',
     },
     {
       name: 'clinic',
@@ -39,7 +39,7 @@ export default defineConfig({
         ...devices['Desktop Chrome'],
         baseURL: CLINIC_URL,
       },
-      snapshotPathTemplate: '{testDir}/snapshots/clinic/{arg}{ext}',
+      snapshotPathTemplate: '{testDir}/snapshots/clinic/{platform}/{arg}{ext}',
     },
   ],
 });

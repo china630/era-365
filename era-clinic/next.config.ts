@@ -34,7 +34,12 @@ const nextConfig: NextConfig = {
           { request }: { request?: string },
           callback: (err?: Error | null, result?: string) => void,
         ) => {
-          if (request === "crypto" || request?.startsWith("node:")) {
+          if (
+            request === "crypto" ||
+            request === "fs" ||
+            request === "path" ||
+            request?.startsWith("node:")
+          ) {
             return callback(null, `commonjs ${request}`);
           }
           callback();

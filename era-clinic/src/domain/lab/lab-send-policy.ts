@@ -46,6 +46,19 @@ export async function resolveSendPolicy(input: {
   return { mode: "AUTO", source: "global", autoSendEnabled: true };
 }
 
+/**
+ * Connector hand entry sets protocol MANUAL and follows AUTO/MANUAL like an analyzer.
+ * ERA web saves leave protocol empty and still apply immediately.
+ */
+export function rawResultWaitsForExplicitSend(
+  raw: { source: string; protocol?: string | null },
+  mode: SendModeResolved,
+): boolean {
+  if (mode !== "MANUAL") return false;
+  if (raw.source === "MANUAL" && raw.protocol !== "MANUAL") return false;
+  return true;
+}
+
 export async function buildOrgSendPolicySnapshot(organizationId: string) {
   const base = await resolveSendPolicy({ organizationId });
   const devices = await prisma.lisDevice.findMany({

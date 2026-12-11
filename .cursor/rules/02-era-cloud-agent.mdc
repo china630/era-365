@@ -11,6 +11,8 @@ In the cloud VM these PC-only rules from `00-era-core` are relaxed:
 - You **may** commit on a branch `cursor/<satellite>-<topic>`, push it and open a PR into `dev`. Never push to `dev`/`master`, never force-push, never merge.
 - You **may** run Postgres, Redis, Prisma generate/migrate deploy against the local test DB, builds and the full scoped test suite of the package you touched. Setup: `AGENTS.md` section "Cursor Cloud specific instructions".
 - Still `--maxWorkers=2`, Playwright `--workers=1`, builds one at a time.
+- At most four pinned cloud agents run in parallel. Do not start a fifth.
+- Phase 1 has no Docker in the image (TODO phase 2). Do not add it.
 
 Unchanged and absolute: no secrets or `.env*`, migrations create-only, no client hard-coding, i18n az/ru/en, Asia/Baku time, tenancy, satellites never import each other, `NOT RUN` is not PASS, never write "done" without the 01-era-dod report.
 

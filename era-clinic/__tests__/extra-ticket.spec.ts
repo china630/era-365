@@ -72,6 +72,14 @@ describe("extra procedure ticket (Nafta dual-run)", () => {
     ).toBe("issued");
     expect(
       classifyExtraListBucket({
+        status: "CLOSED_UNPAID",
+        scheduledAt: past,
+        issuedAt: null,
+        todayStart: today,
+      }),
+    ).toBeNull();
+    expect(
+      classifyExtraListBucket({
         status: "CANCELLED",
         scheduledAt: future,
         issuedAt: null,

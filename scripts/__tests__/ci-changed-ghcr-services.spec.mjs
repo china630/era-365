@@ -32,7 +32,7 @@ describe("resolveGhcrPlan", () => {
     assert.deepEqual(api.services, ["finance-core"]);
   });
 
-  it("rebuilds active images when packages change and leaves paused apps out", () => {
+  it("rebuilds every image when packages change and leaves deploy-paused apps off the droplet", () => {
     const plan = resolveGhcrPlan(["packages/satellite-kit/src/index.ts"]);
     assert.equal(plan.all, true);
     assert.equal(plan.rebuildPackages, true);
@@ -41,23 +41,25 @@ describe("resolveGhcrPlan", () => {
     assert.equal(plan.imageTagMode, "sha");
     const deployed = new Set(plan.deployServices.split(/\s+/));
     for (const paused of ["logistics", "construction", "auto-service", "wholesale", "bank", "bank-dbo"]) {
-      assert.equal(plan.services.includes(paused), false, paused);
+      assert.equal(plan.services.includes(paused), true, paused);
       assert.equal(deployed.has(paused), false, paused);
     }
     assert.equal(plan.services.includes("crm"), true);
     assert.equal(plan.services.includes("bank-core"), true);
     assert.equal(plan.services.includes("orchestrator"), true);
-    assert.equal(plan.services.length, GHCR_MATRIX.length - 6);
+    assert.equal(plan.services.length, GHCR_MATRIX.length);
+    assert.equal(deployed.size, GHCR_MATRIX.length - 6);
   });
 
-  it("satellite-entrypoint change force-rebuilds active images only", () => {
+  it("satellite-entrypoint change force-rebuilds every image and does not deploy paused apps", () => {
     const plan = resolveGhcrPlan(["docker/scripts/satellite-entrypoint.sh"]);
     assert.equal(plan.all, true);
     assert.equal(plan.skipImages, false);
     assert.equal(plan.deployScope, "custom");
     assert.equal(plan.imageTagMode, "sha");
-    assert.equal(plan.services.includes("logistics"), false);
+    assert.equal(plan.services.includes("logistics"), true);
     assert.equal(plan.services.includes("clinic"), true);
+    assert.equal(plan.deployServices.split(/\s+/).includes("logistics"), false);
   });
 
   it("skips docs-only diffs (no images, no deploy)", () => {
@@ -101,12 +103,17 @@ describe("resolveGhcrPlan", () => {
     assert.equal(plan.imageTagMode, "floating");
   });
 
-  it("paused satellite diff builds and deploys nothing", () => {
+  it("paused satellite diff builds those images and does not deploy them", () => {
     const plan = resolveGhcrPlan(["era-logistics/src/a.ts", "era-bank/src/b.ts"]);
-    assert.equal(plan.skipImages, true);
+    assert.equal(plan.skipImages, false);
     assert.equal(plan.deploySkip, true);
     assert.equal(plan.deployScope, "skip");
-    assert.deepEqual(plan.services, []);
+    assert.equal(plan.deployServices, "");
+    assert.deepEqual(plan.services, ["logistics", "bank"]);
+    assert.deepEqual(
+      plan.matrix.map((row) => row.service),
+      ["logistics", "bank"],
+    );
   });
 
   it("crm satellite diff builds and deploys crm", () => {
@@ -160,12 +167,14 @@ describe("resolveGhcrPlan", () => {
     assert.equal(plan.matrix.length, 1);
   });
 
-  it("treats empty workflow_dispatch as all", () => {
+  it("treats empty workflow_dispatch as all images, deploy without paused apps", () => {
     const plan = resolveGhcrPlan([], { dispatchServices: "" });
     assert.equal(plan.all, true);
-    assert.equal(plan.services.length, GHCR_MATRIX.length - 6);
-    assert.equal(plan.services.includes("bank"), false);
+    assert.equal(plan.services.length, GHCR_MATRIX.length);
+    assert.equal(plan.services.includes("bank"), true);
     assert.equal(plan.services.includes("crm"), true);
+    assert.equal(plan.deployServices.split(/\s+/).includes("bank"), false);
+    assert.equal(plan.deployServices.split(/\s+/).includes("crm"), true);
   });
 
   it("honours explicit dispatch list", () => {
@@ -173,5 +182,12 @@ describe("resolveGhcrPlan", () => {
     assert.deepEqual(plan.services, ["orchestrator", "clinic"]);
     assert.equal(plan.deployServices, "orchestrator clinic");
     assert.equal(plan.deployScope, "custom");
+  });
+
+  it("dispatch of a deploy-paused service builds it and skips deploy", () => {
+    const plan = resolveGhcrPlan([], { dispatchServices: "bank,orchestrator" });
+    assert.deepEqual(plan.services, ["orchestrator", "bank"]);
+    assert.equal(plan.deployServices, "orchestrator");
+    assert.equal(plan.deploySkip, false);
   });
 });

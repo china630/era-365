@@ -3,6 +3,7 @@ import { ConnectorService } from '../../bindings/era/lab-connector/internal/app'
 import type { MsgKey } from '../i18n';
 import { DialogFrame } from '../dialogs/DialogFrame';
 import { humanDeviceLabel } from '../lib/deviceLabels';
+import { unmatchedActionError } from '../lib/unmatchedAction';
 import { formatUnmatchedReason } from '../lib/unmatchedReason';
 import { useAction } from '../lib/useAction';
 import { useToast } from '../ui/Toast';
@@ -10,6 +11,8 @@ import type { CsvTable } from '../lib/exportVisibleCsv';
 import { Button } from '../ui/Button';
 import { Checkbox } from '../ui/Checkbox';
 import { patientidPreview } from '../lib/patientIdPreview';
+import { SortHeader } from '../lib/SortHeader';
+import { cycleSort, loadSort, saveSort, sortRows, type SortState } from '../lib/tableSort';
 import { UnmatchedActionsCell } from './UnmatchedActionsCell';
 
 function unmatchedDeviceLabel(raw: string | undefined | null, tr: (k: MsgKey) => string): string {
@@ -60,14 +63,29 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
     if (tab === 'archive') void loadArchive();
   }, [tab, loadArchive]);
 
+  const [sort, setSort] = useState<SortState>(() => loadSort('unmatched', { key: 'receivedAt', dir: 'desc' }));
+  const onSort = (col: string) => {
+    const next = cycleSort(sort, col);
+    const stored = next ?? { key: 'receivedAt', dir: 'desc' };
+    setSort(stored);
+    saveSort('unmatched', stored);
+  };
   const visibleOpen = useMemo(() => {
     const needle = searchQ?.trim().toLowerCase();
-    if (!needle) return rows;
-    return rows.filter((u) => {
-      const hay = `${u.device || ''} ${u.patientRaw || ''} ${u.pidCurrent || ''} ${u.reason || ''}`.toLowerCase();
-      return hay.includes(needle);
+    const filtered = !needle
+      ? rows
+      : rows.filter((u) => {
+          const hay = `${u.device || ''} ${u.patientRaw || ''} ${u.pidCurrent || ''} ${u.reason || ''}`.toLowerCase();
+          return hay.includes(needle);
+        });
+    return sortRows(filtered, sort, (u, key) => {
+      if (key === 'device') return u.device || '';
+      if (key === 'reason') return u.reason || '';
+      if (key === 'patient') return u.pidCurrent || u.patientRaw || '';
+      if (key === 'tests') return u.count ?? 0;
+      return u.receivedAt || '';
     });
-  }, [rows, searchQ]);
+  }, [rows, searchQ, sort]);
 
   const visibleArchive = useMemo(() => {
     const needle = (archiveQ || searchQ || '').trim().toLowerCase();
@@ -122,11 +140,11 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
         <table className="grid unmatched-table">
           <thead>
             <tr>
-              <th>{tr('col_date')}</th>
-              <th>{tr('col_device')}</th>
-              <th>{tr('col_reason')}</th>
-              <th>{tr('col_id')}</th>
-              <th>{tr('col_tests')}</th>
+              <SortHeader label={tr('col_date')} col="receivedAt" sort={sort} onSort={onSort} />
+              <SortHeader label={tr('col_device')} col="device" sort={sort} onSort={onSort} />
+              <SortHeader label={tr('col_reason')} col="reason" sort={sort} onSort={onSort} />
+              <SortHeader label={tr('col_id')} col="patient" sort={sort} onSort={onSort} />
+              <SortHeader label={tr('col_tests')} col="tests" sort={sort} onSort={onSort} />
               <th className="unmatched-actions-col">{tr('col_actions')}</th>
             </tr>
           </thead>
@@ -162,7 +180,8 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
                     onOpenBoard={onOpenBoard}
                     onRecall={() => void run(async () => {
                       const res = await ConnectorService.Unbind(u.itemId || u.packetId);
-                      if (!res?.ok) throw new Error(res?.message || res?.code || tr('toast.error'));
+                      const errText = unmatchedActionError(res, tr);
+                      if (errText) throw new Error(errText);
                       await onRefresh();
                     }, { success: tr('toast.recalled') })}
                     onClose={() => { setCloseModal(u); setCloseReason('wrong_sample'); setCloseComment(''); }}
@@ -222,7 +241,8 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
                   <td>
                     <Button size="sm" onClick={() => void run(async () => {
                       const res = await ConnectorService.RestoreUnmatched(u.itemId || u.packetId);
-                      if (!res?.ok) throw new Error(res?.message || res?.code || tr('toast.error'));
+                      const errText = unmatchedActionError(res, tr);
+                      if (errText) throw new Error(errText);
                       await loadArchive();
                       await onRefresh();
                     }, { success: tr('toast.restored') })} disabled={busy}>{tr('btn.restore')}</Button>
@@ -243,7 +263,8 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
           onCancel={() => setAssignModal(null)}
           onOk={() => void run(async () => {
             const res = await ConnectorService.AssignID(assignModal.itemId, assignPid);
-            if (!res?.ok) throw new Error(res?.message || res?.code || tr('toast.error'));
+            const errText = unmatchedActionError(res, tr);
+            if (errText) throw new Error(errText);
             if (res.code === 'sent') toast.success(tr('toast.sent'));
             else if (res.code === 'stored') toast.success(tr('toast.stored'));
             setAssignModal(null);
@@ -274,7 +295,8 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
           onOk={() => void run(async () => {
             const id = closeModal.itemId || closeModal.packetId;
             const res = await ConnectorService.CloseUnmatched(id, closeReason, closeComment);
-            if (!res?.ok) throw new Error(res?.message || res?.code || tr('toast.error'));
+            const errText = unmatchedActionError(res, tr);
+            if (errText) throw new Error(errText);
             setCloseModal(null);
             await onRefresh();
           }, { success: tr('toast.closed') })}

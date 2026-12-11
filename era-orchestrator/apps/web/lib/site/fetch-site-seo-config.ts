@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { getSecret } from "@era/satellite-kit/secrets";
 import type { SiteLocaleMap } from "./site-catalog-types";
 import { DEFAULT_AI_CRAWLERS, DEFAULT_OG_IMAGE_PATH } from "./site-metadata";
 
@@ -35,11 +36,19 @@ function orchApiBase(): string {
 }
 
 function serviceToken(): string {
-  return (
-    process.env.SATELLITE_EVENT_SERVICE_TOKEN ||
-    process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN ||
-    ""
-  );
+  let internal = "";
+  try {
+    internal = getSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN");
+  } catch {
+    internal = "";
+  }
+  let event = "";
+  try {
+    event = getSecret("SATELLITE_EVENT_SERVICE_TOKEN");
+  } catch {
+    event = "";
+  }
+  return event || internal || "";
 }
 
 async function readJsonKey<T>(key: string, fallback: T): Promise<T> {

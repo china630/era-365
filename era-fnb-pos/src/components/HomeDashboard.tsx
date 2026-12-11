@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { PageHeader } from "@era/satellite-kit/ui";
 import { CARD_CLASS, PRIMARY_BTN_CLASS } from "@/lib/design-system";
 
 type Rank = { name: string; qty: number };
@@ -48,11 +49,7 @@ export default function HomeDashboard() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-semibold text-[#2C3E50]">
-          {kafe ? t("titleKafe") : t("title")}
-        </h1>
-      </div>
+      <PageHeader title={kafe ? t("titleKafe") : t("title")} />
 
       {error ? <p className="text-sm text-[#C0392B]">{error}</p> : null}
 

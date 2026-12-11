@@ -21,5 +21,5 @@ Accepted — 2026-12-01
 
 - Parallel system writers no longer corrupt prevHash when they use append.
 - Existing broken chains need one-time `audit:reseal` then lift.
-- Rotating `AUDIT_HASH_SECRET` requires reseal of all orgs (separate runbook).
+- Rotating `AUDIT_HASH_SECRET` opens an audit chain epoch. Do not reseal for rotation. See `docs/runbooks/pii-and-audit-key-rotation.md`.
 - Mass timesheet approve writes chain rows sequentially (correct, slower).

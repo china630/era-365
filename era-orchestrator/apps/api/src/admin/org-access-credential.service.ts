@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { Prisma } from "@era365/database";
 import { PrismaService } from "../prisma/prisma.service";
+import { createChainedAuditLog } from "../audit/audit-chain";
 import { encryptText, decryptText } from "../security/pii-crypto.util";
 import { UpsertOrgAccessDto } from "./dto/upsert-org-access.dto";
 import {
@@ -83,20 +84,18 @@ export class OrgAccessCredentialService {
         : await tx.organizationAccessCredential.create({
             data: { organizationId, connectorCode: code, ...data },
           });
-      await tx.auditLog.create({
-        data: {
-          organizationId,
-          userId: actorUserId,
-          entityType: "OrganizationAccessCredential",
-          entityId: row.id,
-          action: existing ? "ACCESS_KEY_UPDATE" : "ACCESS_KEY_CREATE",
-          newValues: {
-            connectorCode: code,
-            publicFields,
-            secretSet: Boolean(row.secretCipher),
-            secretReplaced: Boolean(secret),
-          } as Prisma.InputJsonValue,
-        },
+      await createChainedAuditLog(tx, {
+        organizationId,
+        userId: actorUserId,
+        entityType: "OrganizationAccessCredential",
+        entityId: row.id,
+        action: existing ? "ACCESS_KEY_UPDATE" : "ACCESS_KEY_CREATE",
+        newValues: {
+          connectorCode: code,
+          publicFields,
+          secretSet: Boolean(row.secretCipher),
+          secretReplaced: Boolean(secret),
+        } as Prisma.InputJsonValue,
       });
       return row;
     });

@@ -27,6 +27,10 @@ import {
   occupancyNotInIds,
 } from "@/domain/planning/guest-day-occupancy";
 import { isAbsentOnYmd, resolveDutyCandidates } from "@/domain/staff/staff-kind";
+import {
+  listGroupHoldViews,
+  loadPlacementAllocations,
+} from "@/domain/planning/group-hold.service";
 import type { RotationContextSlot } from "@/lib/procedure-rotation.service";
 import {
   nextSearchStart,
@@ -93,7 +97,7 @@ export async function validatePatientConsecutiveGap(input: {
       patientRefId: input.patientRefId,
       scheduledAt: { gte: start, lt: end },
       AND: [
-        { status: { notIn: ["CANCELLED", "NO_SHOW", "PROPOSED", "UNPAID_MISSED"] } },
+        { status: { notIn: ["CANCELLED", "NO_SHOW", "CLOSED_UNPAID", "PROPOSED", "UNPAID_MISSED"] } },
         {
           OR: [{ status: { not: "PENDING_PAY" } }, { resourceId: { not: null } }],
         },
@@ -786,8 +790,12 @@ export async function placeConfirmedProcedures(
     compatibilityRules,
     patientSlots,
     rotationContext,
-    allocations,
+    allocations: [
+      ...allocations,
+      ...(await loadPlacementAllocations(today, horizonEndYmd)),
+    ],
     deadlineMs,
+    groupHolds: await listGroupHoldViews({ fromYmd: today, toYmd: horizonEndYmd }),
   });
 
   const failures = [...untyped, ...sexFailures, ...scanned.failures];
@@ -913,7 +921,7 @@ export async function loadOccupancyForScan(
     where: {
       startsAt: { lt: to },
       endsAt: { gt: lookback },
-      procedureOrder: { status: { notIn: ["CANCELLED", "NO_SHOW", "PROPOSED", "UNPAID_MISSED"] } },
+      procedureOrder: { status: { notIn: ["CANCELLED", "NO_SHOW", "CLOSED_UNPAID", "PROPOSED", "UNPAID_MISSED"] } },
       OR: [
         ...(resourceIds.length
           ? [{ role: { in: ["LOCATION" as const, "EQUIPMENT" as const] }, resourceId: { in: resourceIds } }]

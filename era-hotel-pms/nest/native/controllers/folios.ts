@@ -1,14 +1,16 @@
-/** Lifted from era-hotel-pms/nest/generated/folios.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpCode, Get, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
+import { nestHeader } from "../../bridge";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { listFolios, postCharge, postPayment } from '@/lib/services/folio.service';
 import { PAYMENT_CATEGORIES } from '@/lib/payment-category';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
 const chargeSchema = z.object({
   reservationId: z.string().uuid(),
   revenueCodeId: z.string().uuid(),
@@ -32,8 +34,7 @@ const paymentSchema = z
     bankTerminalId: z.string().min(1).max(64).optional(),
     folioType: z.enum(['GUEST', 'AGENCY', 'COMPANY']).optional(),
     reservationGuestId: z.string().uuid().optional(),
-    /** Explicit prepay / credit when the stay still has open debt on other articles. */
-    allowCredit: z.boolean().optional(),
+        allowCredit: z.boolean().optional(),
   })
   .refine((row) => Boolean(row.folioId || row.reservationId), {
     message: 'folioId or reservationId is required',
@@ -42,39 +43,31 @@ const paymentSchema = z
     message: 'revenueCodeId or paymentCategory is required for stay payment',
   });
 
-
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class FoliosController {
   @Get("api/folios")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  get_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
+
 
   
     assertPermission(session, PERMISSIONS.FOLIO_READ);
     const reservationId = requestUrl.searchParams.get('reservationId') ?? undefined;
-    return sendJson(httpRes, serialize(await listFolios(reservationId)));
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return serialize(await listFolios(reservationId));
+    });
+  }
 
   @Post("api/folios")
-  @HttpCode(200)
-  async post_1(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  @HttpCode(201)
+  post_1(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
-    const body = httpReq.body;
+    const body = (httpReq.body == null || httpReq.body === "" ? {} : httpReq.body);
     if (body.folioId || (body.reservationId && body.paymentMethod)) {
       assertPermission(session, PERMISSIONS.FOLIO_PAYMENT);
       const data = paymentSchema.parse(body);
@@ -95,7 +88,7 @@ export class FoliosController {
             createdByUserId: session?.sub,
             auditRequest: { headers: { get: (name: string) => nestHeader(httpReq, name) } },
           });
-          return sendJson(httpRes, serialize(payment), 201);
+          return serialize(payment);
         }
         if (!data.revenueCodeId) throw new Error('Revenue code is required');
         const { postStayArticlePayment } = await import('@/lib/services/booking-folio.service');
@@ -113,7 +106,7 @@ export class FoliosController {
           createdByUserId: session?.sub,
           auditRequest: { headers: { get: (name: string) => nestHeader(httpReq, name) } },
         });
-        return sendJson(httpRes, serialize(payment), 201);
+        return serialize(payment);
       }
       const payment = await postPayment({
         folioId: folioId!,
@@ -127,25 +120,18 @@ export class FoliosController {
         createdByUserId: session?.sub,
         auditRequest: { headers: { get: (name: string) => nestHeader(httpReq, name) } },
       });
-      return sendJson(httpRes, serialize(payment), 201);
+      return serialize(payment);
     }
     assertPermission(session, PERMISSIONS.FOLIO_CHARGE);
     const data = chargeSchema.parse(body);
-    return sendJson(httpRes, 
-      serialize(
+    return serialize(
         await postCharge({
           ...data,
           folioType: data.folioType,
           reservationGuestId: data.reservationGuestId,
           audit: { userId: session?.sub, request: { headers: { get: (name: string) => nestHeader(httpReq, name) } } },
         }),
-      ),
-      201,
-    );
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+      );
+    });
+  }
 }

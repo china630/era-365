@@ -15,7 +15,16 @@ export type AssignToastMiss = {
   hitAttemptCap?: boolean;
   /** OPEN drops — never checkout-morning hold (cabin FIXED only). */
   schedulingMode?: "OPEN" | "FIXED" | string;
+  /** Aggregated unplaced sessions. Omitted means one session. */
+  qty?: number;
 };
+
+function missUnits(miss: AssignToastMiss): number {
+  if (typeof miss.qty === "number" && Number.isFinite(miss.qty) && miss.qty > 0) {
+    return Math.floor(miss.qty);
+  }
+  return 1;
+}
 
 /** Max lines shown in each outcome toast before “and N more”. */
 export const PACKAGE_ASSIGN_TOAST_LINE_CAP = 8;
@@ -49,6 +58,7 @@ export function packageAssignMissReasonText(
   if (reason === "day_full") return t("packageAssignMissDayFull");
   if (reason === "same_day") return t("packageAssignMissSameDay");
   if (reason === "rule") return t("packageAssignMissRule");
+  if (reason === "patient_rest") return t("packageAssignMissPatientRest");
   if (reason === "no_slot") return t("packageAssignMissNoSlot");
   if (reason === "anamnesis") return t("packageAssignMissAnamnesis");
   if (reason === "no_mode") return t("packageAssignMissNoBathMode");
@@ -59,6 +69,7 @@ export function packageAssignMissReasonText(
   if (reason === "lunch") return t("packageAssignMissLunch");
   if (reason === "past_checkout") return t("packageAssignMissPastCheckout");
   if (reason === "checkout_noon") return t("packageAssignMissCheckoutNoon");
+  if (reason === "PLACE_FAILED") return t("packageAssignPlaceFailed");
   return t("packageAssignMissNoDay");
 }
 
@@ -114,7 +125,7 @@ export function buildPackageAssignPlacedLines(
   for (const miss of misses ?? []) {
     const code = miss.procedureCode || miss.procedureName || "";
     if (!code) continue;
-    failed.set(code, (failed.get(code) ?? 0) + 1);
+    failed.set(code, (failed.get(code) ?? 0) + missUnits(miss));
   }
   const lines: string[] = [];
   for (const [code, row] of asked) {
@@ -147,14 +158,15 @@ export function buildPackageAssignMissToastLines(
       miss.reason === "no_slot" || miss.reason === "no_day" ? "horizon" : (miss.reason ?? "");
     const key = `${code}\0${reasonFamily}\0${miss.hitAttemptCap === true ? "1" : "0"}\0${miss.staffName?.trim() ?? ""}`;
     const prev = groups.get(key);
+    const units = missUnits(miss);
     if (prev) {
-      prev.count += 1;
+      prev.count += units;
       if (miss.reason === "no_day" && prev.reasonKey === "no_slot") prev.reasonKey = "no_day";
       continue;
     }
     groups.set(key, {
       name,
-      count: 1,
+      count: units,
       reasonKey: miss.reason,
       staffName: miss.staffName?.trim() ?? "",
       hitAttemptCap: miss.hitAttemptCap === true,

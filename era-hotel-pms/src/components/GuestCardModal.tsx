@@ -20,8 +20,8 @@ import { GuestCardActions } from '@/components/guest-card/GuestCardActions';
 import { GuestCardCrmDialog } from '@/components/guest-card/GuestCardCrmDialog';
 import { crmTabButtons, reservationDetailsButtons } from '@/lib/guest-crm-config';
 import { PassportScanModal } from '@/components/guest-card/PassportScanModal';
-import { useAuth } from '@/hooks/useAuth';
-import { PERMISSIONS } from '@/lib/auth/permissions';
+import { useMrzScanAccess } from '@/hooks/useMrzScanAccess';
+import { mrzScanTitleKey } from '@/lib/mrz/scan-access';
 import { guestComposedFullName, splitStoredFullName } from '@/lib/guest-identity.shared';
 import { guestIdentityGaps, type IdentityField } from '@/lib/guest-stay-requirements';
 import { pickPrimaryContact, pickPrimaryDocument } from '@/lib/guest-card-primary';
@@ -80,8 +80,8 @@ export default function GuestCardModal({
   openIdReaderOnOpen?: boolean;
 }) {
   const t = useTranslations('guestCard');
-  const { can, isPlatformSuperAdmin } = useAuth();
-  const canScanPassport = isPlatformSuperAdmin || can(PERMISSIONS.GUESTS_MRZ);
+  const passportScan = useMrzScanAccess();
+  const passportScanTitleKey = mrzScanTitleKey(passportScan);
   const tc = useTranslations('common');
   const [tab, setTab] = useState<GuestTabId>('identity');
   const [loading, setLoading] = useState(true);
@@ -319,9 +319,9 @@ export default function GuestCardModal({
       setIdReaderOpen(false);
       return;
     }
-    if (!openIdReaderOnOpen || !canScanPassport) return;
+    if (!openIdReaderOnOpen || passportScan.state !== 'enabled') return;
     setIdReaderOpen(true);
-  }, [open, openIdReaderOnOpen, guestId, canScanPassport]);
+  }, [open, openIdReaderOnOpen, guestId, passportScan.state]);
 
   const crmActions = crmTabButtons(guestId, crmBadges);
   const resActions = reservationDetailsButtons(guestId, crmBadges);
@@ -639,7 +639,13 @@ export default function GuestCardModal({
           onToggleLock={() => void toggleGuestLock()}
           onPrint={printCard}
           onIdReader={
-            canScanPassport && !isLocked ? () => setIdReaderOpen(true) : undefined
+            passportScan.state === 'enabled' && !isLocked
+              ? () => setIdReaderOpen(true)
+              : undefined
+          }
+          idReaderDisabled={passportScan.state === 'disabled'}
+          idReaderTitle={
+            passportScanTitleKey ? t(passportScanTitleKey) : t('idReader')
           }
         />
       }

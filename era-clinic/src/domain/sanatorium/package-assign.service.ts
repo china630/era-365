@@ -64,6 +64,12 @@ import {
   transferQuotaCode,
   transferReturnCancelNeed,
 } from "@/domain/sanatorium/package-assign-quota";
+import {
+  packageAssignFailureKind,
+  seatLinesFromCreated,
+  unplacedPackageLines,
+  type UnplacedPackageLine,
+} from "@/domain/sanatorium/package-assign-seat-settle";
 
 export {
   BATH_TRANSFER_PREFIX,
@@ -1881,6 +1887,8 @@ export async function assignPackageProcedures(
       rule: number;
     };
   }>;
+  /** Lines that did not persist. Already SCHEDULED rows are not rolled back. */
+  unplaced?: UnplacedPackageLine[];
 }> {
   const episode = await loadEpisodeForAssign(episodeId);
   const instance = episode.programInstance!;
@@ -2267,6 +2275,7 @@ export async function assignPackageProcedures(
   );
   const seatingDeadlineMs = Date.now() + SAXLA_SEATING_BUDGET_MS;
   const cabinBag: CabinScanBag = { deadlineMs: seatingDeadlineMs };
+  const seatErrors: unknown[] = [];
   const chunks = chunkCreatedIdsByLine(createdIds, resolved);
   type FixedChunk = {
     ids: string[];
@@ -2345,64 +2354,92 @@ export async function assignPackageProcedures(
     }
   }
   if (daySeriesOrderIds.length > 0) {
-    const seriesSeat = await seatDaySeriesOrders(daySeriesOrderIds, {
-      startAt,
-      scheduleBefore: instance.endsOn ?? null,
-      cabinBag,
-      layout: bathLayout,
-    });
-    genericCabinOnly = false;
-    for (const miss of seriesSeat.missed) {
-      if (miss.orderId) holdStayMiss(miss.orderId, miss.reason, miss.hitAttemptCap);
+    if (Date.now() >= seatingDeadlineMs) {
+      const seriesLines = seatLinesFromCreated(resolved, createdIds, nameByCode).filter((line) =>
+        line.orderIds.some((id) => daySeriesOrderIds.includes(id)),
+      );
+      for (const line of seriesLines) {
+        const count = line.orderIds.filter((id) => daySeriesOrderIds.includes(id)).length;
+        misses.push(...budgetMissRows(line.procedureCode, line.procedureName, count));
+      }
+    } else {
+      try {
+        const seriesSeat = await seatDaySeriesOrders(daySeriesOrderIds, {
+          startAt,
+          scheduleBefore: instance.endsOn ?? null,
+          cabinBag,
+          layout: bathLayout,
+        });
+        genericCabinOnly = false;
+        for (const miss of seriesSeat.missed) {
+          if (miss.orderId) holdStayMiss(miss.orderId, miss.reason, miss.hitAttemptCap);
+        }
+        misses.push(
+          ...seriesSeat.missed.map((miss) => ({
+            ymd: miss.ymd,
+            procedureCode: miss.procedureCode,
+            procedureName: nameByCode.get(miss.procedureCode) || miss.procedureName || miss.procedureCode,
+            reason: miss.reason,
+            searchFrom: miss.searchFrom,
+            counts: miss.counts,
+            movedTo: miss.movedTo,
+            ...(miss.hitAttemptCap ? { hitAttemptCap: true } : {}),
+          })),
+        );
+        seatMisses.push(
+          ...seriesSeat.seatMisses.map((miss) => ({
+            ...miss,
+            procedureName: miss.procedureName || miss.procedureCode,
+          })),
+        );
+        placedIds.push(...seriesSeat.placedIds);
+      } catch (err) {
+        seatErrors.push(err);
+      }
     }
-    misses.push(
-      ...seriesSeat.missed.map((miss) => ({
-        ymd: miss.ymd,
-        procedureCode: miss.procedureCode,
-        procedureName: nameByCode.get(miss.procedureCode) || miss.procedureName || miss.procedureCode,
-        reason: miss.reason,
-        searchFrom: miss.searchFrom,
-        counts: miss.counts,
-        movedTo: miss.movedTo,
-        ...(miss.hitAttemptCap ? { hitAttemptCap: true } : {}),
-      })),
-    );
-    seatMisses.push(
-      ...seriesSeat.seatMisses.map((miss) => ({
-        ...miss,
-        procedureName: miss.procedureName || miss.procedureCode,
-      })),
-    );
-    placedIds.push(...seriesSeat.placedIds);
   }
   for (const chunk of fixedChunks) {
     genericTried = true;
-    const tail = redispatched.byKey.get(chunk.quotaKey);
-    const fixedTail =
-      tail && !redispatchedFixedUsed.has(chunk.quotaKey)
-        ? (redispatchedFixedUsed.add(chunk.quotaKey), tail.fixedIds)
-        : [];
-    const placement = await placeConfirmedProcedures([...fixedTail, ...chunk.ids], {
-      confirmedByUserId: opts?.confirmedByUserId,
-      scheduleBefore: instance.endsOn,
-      startAt,
-      cabinBag,
-      deadlineMs: seatingDeadlineMs,
-    });
-    missingCabinNames.push(...placement.missingCabinNames);
-    if (placement.failures.some((row) => row.reason !== "no_cabin")) genericCabinOnly = false;
-    for (const row of placement.failures) holdStayMiss(row.orderId, row.reason, row.hitAttemptCap);
-    misses.push(
-      ...placement.failures.map((row) => ({
-        ymd: row.ymd ?? "",
-        procedureCode: row.procedureCode,
-        procedureName: row.procedureName,
-        reason: row.reason,
-        staffName: row.staffName,
-        ...(row.hitAttemptCap ? { hitAttemptCap: true } : {}),
-      })),
-    );
-    placedIds.push(...placement.placedIds);
+    if (Date.now() >= seatingDeadlineMs) {
+      misses.push(
+        ...budgetMissRows(
+          chunk.procedureCode,
+          nameByCode.get(chunk.procedureCode) || chunk.procedureCode,
+          chunk.ids.length,
+        ),
+      );
+      continue;
+    }
+    try {
+      const tail = redispatched.byKey.get(chunk.quotaKey);
+      const fixedTail =
+        tail && !redispatchedFixedUsed.has(chunk.quotaKey)
+          ? (redispatchedFixedUsed.add(chunk.quotaKey), tail.fixedIds)
+          : [];
+      const placement = await placeConfirmedProcedures([...fixedTail, ...chunk.ids], {
+        confirmedByUserId: opts?.confirmedByUserId,
+        scheduleBefore: instance.endsOn,
+        startAt,
+        cabinBag,
+        deadlineMs: seatingDeadlineMs,
+      });
+      missingCabinNames.push(...placement.missingCabinNames);
+      if (placement.failures.some((row) => row.reason !== "no_cabin")) genericCabinOnly = false;
+      for (const row of placement.failures) holdStayMiss(row.orderId, row.reason, row.hitAttemptCap);
+      misses.push(
+        ...placement.failures.map((row) => ({
+          ymd: row.ymd ?? "",
+          procedureCode: row.procedureCode,
+          procedureName: row.procedureName,
+          reason: row.reason,
+          staffName: row.staffName,
+          ...(row.hitAttemptCap ? { hitAttemptCap: true } : {}),
+        })),
+      );
+      placedIds.push(...placement.placedIds);
+    } catch (err) {
+      seatErrors.push(err);
+    }
   }
   // Re-seat unfinished tails that never joined a matching OPEN/FIXED chunk this save.
   for (const [quotaKey, tail] of redispatched.byKey) {
@@ -2453,6 +2490,7 @@ export async function assignPackageProcedures(
       );
     }
   }
+  if (seatErrors.length > 0) throw seatErrors[0];
   const unseatedIds = [...redispatched.byKey.values()].flatMap((tail) => [
     ...tail.openIds,
     ...tail.fixedIds,
@@ -2534,6 +2572,20 @@ export async function assignPackageProcedures(
     });
   }
 
+  const reasonByProcedure = new Map<string, string>();
+  for (const miss of misses) {
+    if (miss.procedureCode && !reasonByProcedure.has(miss.procedureCode)) {
+      reasonByProcedure.set(miss.procedureCode, miss.reason);
+    }
+  }
+  const savedIds = new Set<string>([...kept, ...keepDespiteMiss]);
+  const unplaced = unplacedPackageLines({
+    lines: seatLinesFromCreated(resolved, createdIds, nameByCode),
+    savedIds,
+    fallbackReason: "no_slot",
+    reasonByProcedure,
+  });
+
   return {
     placed,
     softWarn,
@@ -2542,12 +2594,116 @@ export async function assignPackageProcedures(
     searchHour,
     ...(misses.length > 0 ? { misses } : {}),
     ...(seatMisses.length > 0 ? { seatMisses } : {}),
+    ...(unplaced.length > 0 ? { unplaced } : {}),
   };
   } catch (err) {
-    await dropUnseatedInPackageOrders(createdIds);
-    await restoreSuspendedPackageSeats(suspended);
-    throw assignFailure(err);
+    const failure = assignFailure(err);
+    const lineCodes = resolved.map((line) => line.procedureCode);
+    let scheduledIds = new Set<string>();
+    try {
+      scheduledIds = await scheduledIdsAmong(createdIds);
+    } catch {
+      console.error("[clinic] package_assign_failed", {
+        episodeId,
+        code: failure.code,
+        stage: "read-scheduled",
+        lineCodes,
+      });
+    }
+    try {
+      await dropUnseatedInPackageOrders(createdIds.filter((id) => !scheduledIds.has(id)));
+      await restoreSuspendedPackageSeats(suspended);
+    } catch {
+      console.error("[clinic] package_assign_failed", {
+        episodeId,
+        code: failure.code,
+        stage: "cleanup",
+        lineCodes,
+      });
+    }
+    if (packageAssignFailureKind(scheduledIds.size) === "partial") {
+      const unplaced = unplacedPackageLines({
+        lines: seatLinesFromCreated(resolved, createdIds, nameByCode),
+        savedIds: scheduledIds,
+        fallbackReason: failure.code,
+      });
+      console.error("[clinic] package_assign_partial", {
+        episodeId,
+        code: failure.code,
+        placed: scheduledIds.size,
+        lineCodes,
+        unplaced: unplaced.map((row) => ({
+          procedureCode: row.procedureCode,
+          qty: row.qty,
+          reason: row.reason,
+        })),
+      });
+      const codes = [...new Set(resolved.map((line) => line.quotaCode))];
+      for (const code of codes) {
+        try {
+          await syncQuotaUsed(instance.id, episodeId, code);
+        } catch {
+          console.error("[clinic] package_assign_partial", {
+            episodeId,
+            code: failure.code,
+            stage: "quota",
+          });
+        }
+      }
+      return {
+        placed: scheduledIds.size,
+        softWarn: null,
+        orderIds: createdIds.filter((id) => scheduledIds.has(id)),
+        rememberedHour,
+        searchHour,
+        unplaced,
+        misses: unplaced.flatMap((row) =>
+          Array.from({ length: row.qty }, () => ({
+            ymd: "",
+            procedureCode: row.procedureCode,
+            procedureName: row.procedureName,
+            reason: row.reason,
+          })),
+        ),
+      };
+    }
+    console.error("[clinic] package_assign_failed", {
+      episodeId,
+      code: failure.code,
+      lineCodes,
+    });
+    throw failure;
   }
+}
+
+async function scheduledIdsAmong(ids: string[]): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  const rows = await prisma.procedureOrder.findMany({
+    where: { id: { in: ids }, status: { in: ["SCHEDULED", "CHECKED_IN", "COMPLETED"] } },
+    select: { id: true },
+  });
+  return new Set(rows.map((row) => row.id));
+}
+
+function budgetMissRows(
+  procedureCode: string,
+  procedureName: string,
+  count: number,
+): Array<{
+  ymd: string;
+  procedureCode: string;
+  procedureName: string;
+  reason: string;
+  hitAttemptCap: true;
+}> {
+  const name = procedureName || procedureCode;
+  return Array.from({ length: count }, () => ({
+    ymd: "",
+    procedureCode,
+    procedureName: name,
+    reason: "no_slot",
+    hitAttemptCap: true as const,
+  }));
 }
 
 async function syncQuotaUsed(instanceId: string, episodeId: string, quotaCode: string) {
@@ -3526,6 +3682,7 @@ export async function assignPackageMenuLines(
   rememberedHour?: number | null;
   searchHour?: number | null;
   seatMisses?: Awaited<ReturnType<typeof assignPackageProcedures>>["seatMisses"];
+  unplaced?: UnplacedPackageLine[];
 }> {
   const snap = await getPackageAssignSnapshot(episodeId);
   // Menu balances omit hidden lab/visit blocks; diagnostics burns those via studyBalances.
@@ -3589,6 +3746,7 @@ export async function assignPackageMenuLines(
   let rememberedHour: number | null | undefined;
   let searchHour: number | null | undefined;
   const seatMisses: NonNullable<Awaited<ReturnType<typeof assignPackageProcedures>>["seatMisses"]> = [];
+  const unplaced: UnplacedPackageLine[] = [];
   if (procedures.length > 0) {
     const result = await assignPackageProcedures(episodeId, procedures, {
       ...opts,
@@ -3601,6 +3759,7 @@ export async function assignPackageMenuLines(
     searchHour = result.searchHour;
     if (result.misses) misses.push(...result.misses);
     if (result.seatMisses) seatMisses.push(...result.seatMisses);
+    if (result.unplaced) unplaced.push(...result.unplaced);
   }
   if (studies.length > 0) {
     placed += await assignPackageStudies(episodeId, studies);
@@ -3613,6 +3772,7 @@ export async function assignPackageMenuLines(
     rememberedHour,
     searchHour,
     ...(seatMisses.length > 0 ? { seatMisses } : {}),
+    ...(unplaced.length > 0 ? { unplaced } : {}),
   };
 }
 

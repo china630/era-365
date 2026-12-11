@@ -1880,6 +1880,9 @@ export const azTranslation = {
     "execSalariesTaxesPayablesHint": "521 və 523 hesabları üzrə qalıq.",
     "execNetProfitMtd": "Xalis mənfəət (ay)"
   },
+  "header": {
+    "statusClock": "Cari vaxt"
+  },
   "headerStrip": {
     "trialUntil": "demo: {{date}} qədər",
     "readOnly": "yalnız oxu",

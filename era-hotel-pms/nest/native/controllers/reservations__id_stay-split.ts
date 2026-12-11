@@ -1,6 +1,9 @@
-/** Lifted from era-hotel-pms/nest/generated/reservations__id_stay-split.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpCode, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
@@ -8,7 +11,7 @@ import { splitStayFromDate } from '@/lib/services/stay-slice.service';
 import { isClassSettlement, requestRoomMove } from '@/lib/services/room-move-request.service';
 import { getReservationFull } from '@/lib/services/reservation-full.service';
 import { serialize } from '@/lib/serialize';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { nestHeader } from "../../bridge";
 
 const schema = z.object({
   fromDate: z.string().min(8),
@@ -20,14 +23,12 @@ const schema = z.object({
 
 
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class ReservationsIdStaySplitController {
   @Post("api/reservations/:id/stay-split")
   @HttpCode(200)
-  async post_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  post_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
 
   
     assertPermission(session, PERMISSIONS.RESERVATIONS_WRITE);
@@ -41,7 +42,7 @@ export class ReservationsIdStaySplitController {
         actorUserId: session?.sub,
         request: { headers: { get: (name: string) => nestHeader(httpReq, name) } },
       });
-      return sendJson(httpRes, serialize({ ...(await getReservationFull(id)), movePending: result.pending }));
+      return serialize({ ...(await getReservationFull(id)), movePending: result.pending });
     }
     await splitStayFromDate({
       reservationId: id,
@@ -50,11 +51,8 @@ export class ReservationsIdStaySplitController {
       roomId: null,
       actorUserId: session?.sub,
     });
-    return sendJson(httpRes, serialize(await getReservationFull(id)));
+    return serialize(await getReservationFull(id));
   
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 }

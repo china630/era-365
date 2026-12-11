@@ -75,6 +75,7 @@ export function ReservationCardGuestsTab({
   showMedicalPackages = false,
   onOpenGuestCard,
   onScanId,
+  scanDisabledTitle,
   preferredBed = '',
   preferredLocation = '',
   voucherNo = '',
@@ -108,6 +109,8 @@ export function ReservationCardGuestsTab({
   onOpenGuestCard?: (guestId: string) => void;
   /** Open guest card with the ID reader. paxIndex is the row that should receive a new guest. */
   onScanId?: (guestId: string | null, paxIndex?: number) => void;
+  /** Set when the user may see scan but the module or org setting blocks it. */
+  scanDisabledTitle?: string;
   preferredBed?: string;
   preferredLocation?: string;
   voucherNo?: string;
@@ -480,11 +483,14 @@ export function ReservationCardGuestsTab({
             ) : null}
             {menuOpenIdx === row._idx ? (
               <div className={`${DROPDOWN_PANEL_CLASS} right-0 z-20`}>
-                {onScanId ? (
+                {onScanId || scanDisabledTitle ? (
                   <button
                     type="button"
                     className={`${DROPDOWN_ITEM_CLASS} flex items-center gap-2`}
+                    disabled={!onScanId}
+                    title={scanDisabledTitle ?? t('scanId')}
                     onClick={() => {
+                      if (!onScanId) return;
                       setMenuOpenIdx(null);
                       onScanId(row.guestId ?? null, row._idx);
                     }}
@@ -493,10 +499,14 @@ export function ReservationCardGuestsTab({
                     {t('scanId')}
                   </button>
                 ) : null}
+                {onScanId || scanDisabledTitle ? (
                 <button
                   type="button"
                   className={`${DROPDOWN_ITEM_CLASS} flex items-center gap-2`}
+                  disabled={!onScanId}
+                  title={scanDisabledTitle ?? t('mrzLive')}
                   onClick={() => {
+                    if (!onScanId) return;
                     setMenuOpenIdx(null);
                     setMrzIdx(row._idx);
                   }}
@@ -504,6 +514,7 @@ export function ReservationCardGuestsTab({
                   <Camera className="h-3.5 w-3.5" />
                   {t('mrzLive')}
                 </button>
+                ) : null}
                 {reservationId && row.id ? (
                   <button
                     type="button"
@@ -588,6 +599,7 @@ export function ReservationCardGuestsTab({
       onClinicAdmit,
       onOpenGuestCard,
       onScanId,
+      scanDisabledTitle,
       onNewGuest,
       packageOptions,
       showMedicalPackages,

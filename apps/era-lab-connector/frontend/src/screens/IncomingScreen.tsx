@@ -3,9 +3,12 @@ import { ConnectorService } from '../../bindings/era/lab-connector/internal/app'
 import type { MsgKey } from '../i18n';
 import { humanDeviceLabel } from '../lib/deviceLabels';
 import { mergeRows } from '../lib/incomingMerge';
+import { SortHeader } from '../lib/SortHeader';
+import { cycleSort, loadSort, saveSort, sortRows, type SortState } from '../lib/tableSort';
 import { parseBinding } from '../lib/parseBinding';
 import type { CsvTable } from '../lib/exportVisibleCsv';
 import { Button } from '../ui/Button';
+import { ChangeIdDialog } from './ChangeIdDialog';
 import '../shell/shell.css';
 
 export type IncomingStatus =
@@ -35,6 +38,8 @@ export type IncomingRow = {
   patientRaw?: string;
   status: IncomingStatus;
   preview?: string;
+  patientName?: string;
+  idReason?: string;
   pipeline?: IncomingPipeline;
 };
 
@@ -302,6 +307,9 @@ export function IncomingScreen({
   const [selected, setSelected] = useState<IncomingRow | null>(null);
   const [detail, setDetail] = useState<Record<string, unknown> | null>(null);
   const [detailRaw, setDetailRaw] = useState('');
+  const [names, setNames] = useState<Record<string, string>>({});
+  const [changeRow, setChangeRow] = useState<IncomingRow | null>(null);
+  const [changeMsg, setChangeMsg] = useState('');
 
   const load = useCallback(async () => {
     if (rowsProp !== undefined) return;
@@ -326,21 +334,52 @@ export function IncomingScreen({
 
   const sourceRows = rowsProp ?? localRows;
 
+  useEffect(() => {
+    const ids = [...new Set(sourceRows.map((r) => (r.patientId || r.patientRaw || '').trim()).filter(Boolean))];
+    if (!ids.length) return;
+    let cancelled = false;
+    void ConnectorService.ResolvePatientNamesJSON(JSON.stringify(ids)).then((raw) => {
+      if (cancelled) return;
+      const parsed = parseBinding<{ items?: Array<{ ref?: string; fullName?: string }> }>(raw);
+      const next: Record<string, string> = {};
+      for (const item of parsed.items || []) {
+        if (!item.ref || !item.fullName) continue;
+        next[item.ref] = item.fullName;
+        next[item.ref.replace(/^P-?/i, '')] = item.fullName;
+      }
+      setNames(next);
+    }).catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [sourceRows]);
+
   const devices = useMemo(() => {
     const s = new Set<string>();
-    for (const d of captureListeners ?? []) if (d) s.add(d);
-    for (const r of sourceRows) if (r.device) s.add(r.device);
+    for (const d of captureListeners ?? []) {
+      if (d) s.add(listenerDeviceLabel(d, tr));
+    }
+    for (const r of sourceRows) {
+      if (r.device || r.deviceDisplayName) s.add(incomingDeviceLabel(r, tr));
+    }
     return [...s].sort();
-  }, [sourceRows, captureListeners]);
+  }, [sourceRows, captureListeners, tr]);
 
   const effectiveDate = dateYmd || localDateYmd;
+
+  const [sort, setSort] = useState<SortState>(() => loadSort('incoming', { key: 'receivedAt', dir: 'desc' }));
+  const onSort = (col: string) => {
+    const next = cycleSort(sort, col);
+    setSort(next);
+    saveSort('incoming', next ?? { key: 'receivedAt', dir: 'desc' });
+  };
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const idQ = idFilter.trim().toLowerCase();
-    return sourceRows.filter((r) => {
+    const rows = sourceRows.filter((r) => {
       if (effectiveDate && ymdInTz(r.receivedAt, tz) !== effectiveDate) return false;
-      if (deviceFilter && r.device !== deviceFilter) return false;
+      if (deviceFilter && incomingDeviceLabel(r, tr) !== deviceFilter) return false;
       if (statusFilter && r.status !== statusFilter) return false;
       if (idQ && !(r.patientId || r.patientRaw || '').toLowerCase().includes(idQ)) return false;
       if (q) {
@@ -349,7 +388,14 @@ export function IncomingScreen({
       }
       return true;
     });
-  }, [sourceRows, search, effectiveDate, tz, deviceFilter, statusFilter, idFilter]);
+    return sortRows(rows, sort ?? { key: 'receivedAt', dir: 'desc' }, (r, key) => {
+      if (key === 'device') return incomingDeviceLabel(r, tr);
+      if (key === 'patient') return r.patientId || r.patientRaw || '';
+      if (key === 'status') return r.status;
+      if (key === 'test') return r.preview || '';
+      return r.receivedAt || '';
+    });
+  }, [sourceRows, search, effectiveDate, tz, deviceFilter, statusFilter, idFilter, tr, sort]);
 
   useEffect(() => {
     if (!onCsvProvider) return;
@@ -473,18 +519,19 @@ export function IncomingScreen({
         <table className="shell-incoming__grid">
           <thead>
             <tr>
-              <th>{tr('col_lastTime')}</th>
-              <th>{tr('col_device')}</th>
-              <th>{tr('patientId')}</th>
-              <th>{tr('col_status')}</th>
-              <th>{tr('results')}</th>
+              <SortHeader label={tr('col_lastTime')} col="receivedAt" sort={sort} onSort={onSort} />
+              <SortHeader label={tr('col_device')} col="device" sort={sort} onSort={onSort} />
+              <SortHeader label={tr('patientId')} col="patient" sort={sort} onSort={onSort} />
+              <th>{tr('col_actions')}</th>
+              <SortHeader label={tr('col_status')} col="status" sort={sort} onSort={onSort} />
+              <SortHeader label={tr('results')} col="test" sort={sort} onSort={onSort} />
               <th>{tr('pipeline.received' as MsgKey)}</th>
             </tr>
           </thead>
           <tbody>
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', padding: '24px', color: 'var(--era-muted)' }}>
+                <td colSpan={7} style={{ textAlign: 'center', padding: '24px', color: 'var(--era-muted)' }}>
                   {tr('journalEmpty')}
                 </td>
               </tr>
@@ -497,7 +544,26 @@ export function IncomingScreen({
                 >
                   <td>{fmtLocal(row.receivedAt, tz)}</td>
                   <td>{incomingDeviceLabel(row, tr)}</td>
-                  <td>{row.patientId || row.patientRaw || tr('noId')}</td>
+                  <td>
+                    {row.idReason === 'suspicious_short_id'
+                      ? tr('incoming.shortId')
+                      : (row.patientId || row.patientRaw || tr('noId'))}
+                    {names[row.patientId] || names[row.patientRaw || ''] || row.patientName
+                      ? ` · ${names[row.patientId] || names[row.patientRaw || ''] || row.patientName}`
+                      : ''}
+                  </td>
+                  <td onClick={(e) => e.stopPropagation()}>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        setChangeMsg('');
+                        setChangeRow(row);
+                      }}
+                    >
+                      {tr('act.changeId')}
+                    </Button>
+                  </td>
                   <td>
                     <span className={chipClass(row.status)}>{tr(STATUS_KEYS[row.status])}</span>
                   </td>
@@ -512,6 +578,31 @@ export function IncomingScreen({
         </table>
       </div>
 
+      {changeMsg ? <p className="toast ok">{changeMsg}</p> : null}
+      <ChangeIdDialog
+        tr={tr}
+        open={!!changeRow}
+        title={tr('incoming.changeIdTitle')}
+        oldId={changeRow?.patientId || changeRow?.patientRaw}
+        oldName={changeRow ? names[changeRow.patientId] || names[changeRow.patientRaw || ''] || changeRow.patientName : ''}
+        onClose={() => setChangeRow(null)}
+        onConfirm={async (input) => {
+          if (!changeRow) return { ok: false };
+          const res = await ConnectorService.RelinkIncomingJSON(
+            changeRow.packetId,
+            input.newId,
+            input.labOrderId,
+            input.reason,
+            input.pin,
+          );
+          if (res?.ok) {
+            setChangeMsg(tr('incoming.relinked'));
+            void load();
+            void onRefresh?.();
+          }
+          return res;
+        }}
+      />
       {selected ? (
         <div className="shell-incoming__drawer-backdrop" role="presentation">
           <aside className="shell-incoming__drawer" aria-label={tr('term.incoming')}>

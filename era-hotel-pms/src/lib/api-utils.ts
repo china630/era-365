@@ -12,6 +12,7 @@ import { RoomTypeSettlementRequiredError } from '@/lib/services/room-move-reques
 import { LaundryOpenError } from '@/lib/services/hk-nafta.service';
 import { TourConflictError } from '@/lib/services/tour.service';
 import { BusinessDateLagError } from '@/lib/business-date-lag';
+import { MrzScanDisabledError } from '@/lib/mrz/scan-access';
 export function jsonOk<T>(data: T, status = 200) {
   return NextResponse.json(data, { status });
 }
@@ -50,6 +51,9 @@ export function describeRouteError(err: unknown): RouteErrorResult {
   }
   if (err instanceof ZodError) {
     return { status: 400, body: { error: err.errors.map((e) => e.message).join('; ') } };
+  }
+  if (err instanceof MrzScanDisabledError) {
+    return { status: 403, body: { error: err.message, code: err.code } };
   }
   if (err instanceof IndustryModuleInactiveError) {
     return { status: 403, body: { error: err.message } };
@@ -115,7 +119,13 @@ export function describeRouteError(err: unknown): RouteErrorResult {
     const status = (err as Error & { status?: number }).status;
     const lower = err.message.toLowerCase();
     if (typeof status === 'number' && status >= 400 && status < 600) {
-      const extra = err as { code?: unknown; from?: unknown; to?: unknown };
+      const extra = err as {
+        code?: unknown;
+        from?: unknown;
+        to?: unknown;
+        room?: unknown;
+        reservation?: unknown;
+      };
       if (typeof extra.code === 'string' && !extra.code.startsWith('P')) {
         return {
           status,
@@ -124,6 +134,8 @@ export function describeRouteError(err: unknown): RouteErrorResult {
             code: extra.code,
             ...(typeof extra.from === 'string' ? { from: extra.from } : {}),
             ...(typeof extra.to === 'string' ? { to: extra.to } : {}),
+            ...(typeof extra.room === 'string' ? { room: extra.room } : {}),
+            ...(typeof extra.reservation === 'string' ? { reservation: extra.reservation } : {}),
           },
         };
       }

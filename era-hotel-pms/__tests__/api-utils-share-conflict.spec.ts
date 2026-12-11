@@ -1,4 +1,5 @@
 import { handleRouteError } from '@/lib/api-utils';
+import { GuestAlreadyInHouseError } from '@/lib/services/guest-double-inhouse';
 
 describe('handleRouteError share / room conflicts', () => {
   it('returns a door code when the clash carries one', async () => {
@@ -13,6 +14,24 @@ describe('handleRouteError share / room conflicts', () => {
     const body = await res.json();
     expect(body.code).toBe('DOOR_BOOKED');
     expect(body.from).toBe('2026-10-24');
+  });
+
+  it('returns the stay a guest is already in', async () => {
+    const res = handleRouteError(
+      new GuestAlreadyInHouseError({
+        reservation: 'R-709',
+        room: '709',
+        from: '2026-12-20',
+        to: '2026-12-24',
+      }),
+    );
+    expect(res.status).toBe(409);
+    const body = await res.json();
+    expect(body.code).toBe('GUEST_ALREADY_IN_HOUSE');
+    expect(body.reservation).toBe('R-709');
+    expect(body.room).toBe('709');
+    expect(body.from).toBe('2026-12-20');
+    expect(body.to).toBe('2026-12-24');
   });
 
   it('maps room conflict to 409', async () => {

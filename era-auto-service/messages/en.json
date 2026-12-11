@@ -29,13 +29,23 @@
     "title": "ERA Auto STO",
     "description": "Retail POS — ERA industry satellite"
   },
+  "header": {
+    "statusClock": "Current time",
+    "planTier": "Plan",
+    "bellAria": "Bildirişlər",
+    "bellTitle": "Notifications",
+    "bellEmpty": "No notifications",
+    "bellMarkAll": "Mark all read",
+    "bellClose": "Close"
+  },
   "nav": {
     "home": "Home",
     "workOrders": "Work orders",
     "appointments": "Appointments",
     "settings": "Settings",
     "access": "Access",
-    "links": "Links"
+    "links": "Links",
+    "logout": "Logout"
   },
   "login": {
     "title": "Sign in",
@@ -80,6 +90,7 @@
     "create": "Create",
     "home": "Home",
     "cancel": "Cancel",
+    "close": "Close",
     "all": "All",
     "search": "Search",
     "name": "Name",

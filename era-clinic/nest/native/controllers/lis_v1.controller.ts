@@ -20,6 +20,8 @@ import {
   lisProfileSuggestionRequestSchema,
   lisResultSetRequestSchema,
   lisRawResultsRequestSchema,
+  lisRawResultMoveRequestSchema,
+  lisRawResultUnmatchRequestSchema,
   lisStaffVerifyRequestSchema,
   lisUnmatchedSyncRequestSchema,
   lisUpdateReportSchema,
@@ -38,6 +40,7 @@ import { ingestLisResultSet } from "@/domain/lis/lis-ingest.service";
 import { mapRawResultsRequestToLines } from "@/domain/lab/lab-raw-results-mapper";
 import { storeRawResults } from "@/domain/lab/lab-raw-results.service";
 import { distributeForPatient } from "@/domain/lab/lab-distributor.service";
+import { loadRawResultOutcomes } from "@/domain/lab/lab-closed-order";
 import { syncLisUnmatchedItems } from "@/domain/lis/lis-unmatched.service";
 import {
   ackPrintJob,
@@ -48,6 +51,12 @@ import {
   listWorklistDelta,
   searchWorklist,
 } from "@/domain/lis/lis-worklist.service";
+import { lookupManualEntry, patientLabels } from "@/domain/lis/lis-manual-entry.service";
+import {
+  LabMoveError,
+  recallAndMoveRawResult,
+  releaseRawResultToUnmatched,
+} from "@/domain/lab/lab-move-result.service";
 import {
   createProfileSuggestion,
   listLisProfileTemplates,
@@ -244,6 +253,96 @@ export class LisV1Controller {
     return withLisTenant(auth, () => searchWorklist(auth.organizationId, q ?? ""));
   }
 
+  @Get("api/lis/v1/manual-entry")
+  @HttpCode(200)
+  async manualEntry(
+    @Req() req: Request,
+    @Headers("authorization") authorization: string | undefined,
+    @Headers("x-era-signature") signature: string | undefined,
+    @Headers("x-era-timestamp") timestamp: string | undefined,
+    @Query("barcode") barcode?: string,
+    @Query("q") q?: string,
+  ) {
+    const auth = await authLis(req, authorization, signature, timestamp);
+    return withLisTenant(auth, () => lookupManualEntry(auth.organizationId, { barcode, q }));
+  }
+
+  @Get("api/lis/v1/patients/labels")
+  @HttpCode(200)
+  async patientLabels(
+    @Req() req: Request,
+    @Headers("authorization") authorization: string | undefined,
+    @Headers("x-era-signature") signature: string | undefined,
+    @Headers("x-era-timestamp") timestamp: string | undefined,
+    @Query("refs") refs?: string,
+  ) {
+    const auth = await authLis(req, authorization, signature, timestamp);
+    const list = (refs ?? "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    return withLisTenant(auth, () => patientLabels(auth.organizationId, list));
+  }
+
+  @Post("api/lis/v1/raw-results/:id/move")
+  @HttpCode(200)
+  async moveRawResult(
+    @Req() req: Request,
+    @Headers("authorization") authorization: string | undefined,
+    @Headers("x-era-signature") signature: string | undefined,
+    @Headers("x-era-timestamp") timestamp: string | undefined,
+    @Param("id") id: string,
+    @Body() body: unknown,
+  ) {
+    const auth = await authLis(req, authorization, signature, timestamp);
+    const parsed = lisRawResultMoveRequestSchema.safeParse(body);
+    if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
+    return withLisTenant(auth, async () => {
+      try {
+        return await recallAndMoveRawResult({
+          organizationId: auth.organizationId,
+          rawResultId: id,
+          patientRefCode: parsed.data.patientRefCode,
+          labOrderId: parsed.data.labOrderId,
+          reason: parsed.data.reason,
+          actorUserId: null,
+          idempotencyKey: parsed.data.idempotencyKey,
+        });
+      } catch (err) {
+        if (err instanceof LabMoveError) throw new HttpException({ error: err.code }, err.status);
+        throw err;
+      }
+    });
+  }
+
+  @Post("api/lis/v1/raw-results/:id/unmatch")
+  @HttpCode(200)
+  async unmatchRawResult(
+    @Req() req: Request,
+    @Headers("authorization") authorization: string | undefined,
+    @Headers("x-era-signature") signature: string | undefined,
+    @Headers("x-era-timestamp") timestamp: string | undefined,
+    @Param("id") id: string,
+    @Body() body: unknown,
+  ) {
+    const auth = await authLis(req, authorization, signature, timestamp);
+    const parsed = lisRawResultUnmatchRequestSchema.safeParse(body);
+    if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
+    return withLisTenant(auth, async () => {
+      try {
+        return await releaseRawResultToUnmatched({
+          organizationId: auth.organizationId,
+          rawResultId: id,
+          reason: parsed.data.reason,
+          actorUserId: null,
+        });
+      } catch (err) {
+        if (err instanceof LabMoveError) throw new HttpException({ error: err.code }, err.status);
+        throw err;
+      }
+    });
+  }
+
   @Get("api/lis/v1/print-jobs/next")
   @HttpCode(200)
   async printNext(
@@ -319,11 +418,14 @@ export class LisV1Controller {
         organizationId: auth.organizationId,
         connectorId: auth.id,
         body: parsed.data,
+        enteredByUserId: parsed.data.enteredByUserId ?? null,
       });
       const outcome = await storeRawResults(lines);
       const patientRef = lines.find((l) => l.patientRefId)?.patientRefId;
       if (patientRef) await distributeForPatient(auth.organizationId, patientRef);
-      return outcome;
+      // Additive: per-result status (`orderClosed`, `status: "CLOSED"`) so the connector stops resending.
+      const results = await loadRawResultOutcomes(auth.organizationId, outcome.ids);
+      return { ...outcome, results };
     });
   }
 

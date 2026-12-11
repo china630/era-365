@@ -36,6 +36,7 @@ import { DataHubClientService } from "../data-hub/data-hub-client.service";
 import { composePersonFullName, resolveIncomingNameParts } from "@era/satellite-kit";
 import {
   blindIndex,
+  blindIndexCandidates,
   decryptText,
   encryptText,
   normalizeFin,
@@ -159,10 +160,6 @@ export class CounterpartiesController {
   ) {
     const searchTrim = search?.trim() ?? "";
     const exactVoen = searchTrim.replace(/\D/g, "");
-    const exactVoenBlind =
-      exactVoen.length === 10
-        ? blindIndex("voen", normalizeVoen(exactVoen))
-        : null;
     const parsedLimit = limitRaw ? Number.parseInt(limitRaw, 10) : NaN;
     const limit = Number.isFinite(parsedLimit) ? Math.min(Math.max(parsedLimit, 1), 50) : undefined;
     const take =
@@ -179,8 +176,8 @@ export class CounterpartiesController {
       searchTrim.length > 0
         ? [
             { global: { name: { contains: searchTrim, mode: "insensitive" as const } } },
-            ...(exactVoenBlind
-              ? [{ taxIdBlindIndex: exactVoenBlind }]
+            ...(exactVoen.length === 10
+              ? [{ taxIdBlindIndex: { in: blindIndexCandidates("voen", normalizeVoen(exactVoen)) } }]
               : []),
           ]
         : null;
@@ -366,7 +363,10 @@ export class CounterpartiesController {
     }
     const taxId = dto.taxId.trim();
     const taxIdBlindIndex = blindIndex("voen", normalizeVoen(taxId));
-    const dup = await this.svc.findCounterpartyByTaxIdBlindIndex(orgId, taxIdBlindIndex);
+    const dup = await this.svc.findCounterpartyByTaxIdBlindIndex(
+      orgId,
+      blindIndexCandidates("voen", normalizeVoen(taxId)),
+    );
     if (dup) {
       throw new ConflictException(
         "A counterparty with this VÖEN already exists in the organization",
@@ -467,14 +467,16 @@ export class CounterpartiesController {
     }
     if (dto.taxId !== undefined) {
       const nextTaxId = dto.taxId.trim();
+      const nextCandidates = blindIndexCandidates("voen", normalizeVoen(nextTaxId));
       const nextTaxIdBlindIndex = blindIndex("voen", normalizeVoen(nextTaxId));
-      const sameAsCurrent = existing.taxIdBlindIndex === nextTaxIdBlindIndex;
+      const sameAsCurrent =
+        existing.taxIdBlindIndex != null && nextCandidates.includes(existing.taxIdBlindIndex);
       if (sameAsCurrent) {
         // no-op for duplicate check when taxId didn't really change
       } else {
       const dup = await this.svc.findCounterpartyByTaxIdBlindIndexExcluding(
         orgId,
-        nextTaxIdBlindIndex,
+        nextCandidates,
         id,
       );
       if (dup) {

@@ -84,7 +84,7 @@ func TestFramesDir(t *testing.T) {
 				PatientIDCanon: exp.PatientID, IDStatus: "ok", Complete: true,
 				ReceivedAt: "2026-12-06T00:00:00Z",
 			}
-			lines := ExtractResults(meta, raw, EncUTF8, labmap.New(""))
+			lines := ExtractResults(meta, raw, EncUTF8, labmap.New(""), mindrayFramesTable(t))
 			got := map[string]ResultLine{}
 			for _, ln := range lines {
 				key := ln.ERACode

@@ -19,7 +19,8 @@ warn() { local name="$1"; shift; local t0=$SECONDS out
 
 bash "$here/era-cloud-db.sh" start >/dev/null 2>&1 || true
 chk node22            bash -c 'node -v | grep -q "^v22\."'
-chk go>=1.26          bash -c 'go version | awk "{print \$3}" | sed "s/go//" | awk -F. "{exit !(\$1>1 || (\$1==1 && \$2>=26))}"'
+# Quote the name: an unquoted >= is a shell redirect and writes a file named =1.26.
+chk 'go>=1.26'        bash -c 'go version | awk "{print \$3}" | sed "s/go//" | awk -F. "{exit !(\$1>1 || (\$1==1 && \$2>=26))}"'
 warn pwsh7             bash -c 'pwsh -NoProfile -Command "\$PSVersionTable.PSVersion.Major" | grep -q "^7"'
 chk gtk4+webkit6      pkg-config --exists gtk4 webkitgtk-6.0
 chk postgres16        bash -c 'psql -X "${DATABASE_URL%%\?*}" -tAc "select current_setting('"'"'server_version_num'"'"')::int/10000" | grep -q "^16$"'

@@ -17,6 +17,7 @@ import (
 	"era/lab-connector/internal/core/crypto"
 	"era/lab-connector/internal/core/labmap"
 	"era/lab-connector/internal/core/outbox"
+	"era/lab-connector/internal/core/patientid"
 	"era/lab-connector/internal/core/pausectrl"
 	"era/lab-connector/internal/core/rules"
 	"era/lab-connector/internal/core/servicepin"
@@ -51,6 +52,7 @@ type ConnectorService struct {
 	pauseGate     *pausectrl.Gate
 	quitGate      *pausectrl.Gate
 	db            *store.DB
+	linkWatch     capture.LinkWatch
 	audit         *audit.Chain
 	worker        *outbox.Worker
 	workerCancel  context.CancelFunc
@@ -101,6 +103,7 @@ func NewConnectorServiceOpts(opts Options) *ConnectorService {
 			s.settings = st
 			s.lang = st.Language
 		}
+		patientid.SetMinSignificant(s.settings.IDRule.MinSignificant)
 		if _, err := os.Stat(settingsPath); os.IsNotExist(err) {
 			_ = appconfig.Save(settingsPath, s.settings)
 		}
@@ -285,11 +288,24 @@ func (s *ConnectorService) StartCapture() error {
 	}
 	mapper := labmap.New(filepath.Join(s.exeDir, "testmap.yaml"))
 	results := capture.NewResultsStore(filepath.Join(packetDir, "results"), mapper)
-	eng.SetOnResult(func(meta capture.PacketMeta, wire []byte) {
+	eng.SetOnResult(func(meta capture.PacketMeta, wire []byte) error {
+		if meta.Dup || !meta.Complete || meta.IsControl() {
+			return nil
+		}
 		enc := capture.Encoding(meta.Encoding)
-		lines := capture.ExtractResults(meta, wire, enc, mapper)
-		_ = results.Save(meta.ID, lines)
+		lines := s.extractResults(meta, wire, enc, mapper)
+		if len(lines) == 0 {
+			return nil
+		}
+		if err := results.Save(meta.ID, lines); err != nil {
+			return err
+		}
+		// Queue row is durable before this returns. The engine ACKs only then.
+		if err := s.persistInbound(meta, wire, lines); err != nil {
+			return err
+		}
 		go s.handleCapturedResults(meta, wire, lines)
+		return nil
 	})
 	eng.SetOnPacket(func() {
 		s.reindexLatest()
@@ -318,6 +334,7 @@ func (s *ConnectorService) StartCapture() error {
 	// Unlock before ensureStore — it also takes s.mu (avoid self-deadlock).
 	s.mu.Unlock()
 	_ = s.ensureStore()
+	s.recoverInbox()
 	s.StartRuntimeLoops()
 	return nil
 }
@@ -345,7 +362,7 @@ func (s *ConnectorService) reindexLatest() {
 		if err != nil {
 			continue
 		}
-		_ = rs.Save(m.ID, capture.ExtractResults(m, raw, capture.Encoding(m.Encoding), mapper))
+		_ = rs.Save(m.ID, s.extractResults(m, raw, capture.Encoding(m.Encoding), mapper))
 	}
 }
 

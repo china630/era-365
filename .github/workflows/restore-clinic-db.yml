@@ -1,0 +1,138 @@
+# Restore the clinic database from a one-button dump.
+# The approval button is the GitHub environment "production" required reviewer.
+# This file does not write .env or ENV_FILE. Only the clinic database is restored.
+name: Restore clinic DB from backup
+
+on:
+  workflow_dispatch:
+    inputs:
+      backup_file:
+        description: Dump file name in /var/backups/era/one-button. Empty = latest clinic dump.
+        required: false
+        default: ""
+        type: string
+      rollback_image:
+        description: Also roll clinic back to the image tag and digest stored beside that dump
+        required: true
+        default: false
+        type: boolean
+      dry_run:
+        description: Print the plan and do not SSH
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  packages: read
+
+# Shared with deploy-one-button.yml so a restore cannot overlap a deploy.
+concurrency:
+  group: one-button-deploy-clinic
+  cancel-in-progress: false
+
+jobs:
+  restore:
+    name: Restore clinic DB
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Refuse secret-rotation window
+        env:
+          ONE_BUTTON_ACTION: restore
+          DRY_RUN: "false"
+        run: node scripts/one-button-deploy-plan.mjs guard-window
+
+      - name: Check restore inputs
+        id: plan
+        env:
+          INPUT_BACKUP: ${{ github.event.inputs.backup_file }}
+          INPUT_ROLLBACK: ${{ github.event.inputs.rollback_image }}
+          INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: node scripts/one-button-restore-plan.mjs check-inputs
+
+      - name: Dry run
+        if: steps.plan.outputs.dry_run == 'true'
+        env:
+          DRY_RUN: "true"
+          SERVICE: clinic
+          BACKUP_FILE: ${{ steps.plan.outputs.backup }}
+          ROLLBACK_IMAGE: ${{ steps.plan.outputs.rollback_image }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="${RUNNER_TEMP}/one-button-restore.out"
+          set +e
+          bash scripts/one-button-restore.sh | tee "$log"
+          rc="${PIPESTATUS[0]}"
+          set -e
+          {
+            echo "## Restore clinic DB (dry run)"
+            echo
+            echo '```'
+            grep '^ONE_BUTTON ' "$log" || true
+            echo '```'
+            echo
+            echo "SSH was not used. .env and ENV_FILE were not written."
+          } >>"$GITHUB_STEP_SUMMARY"
+          exit "$rc"
+
+      - name: Restore over SSH
+        if: steps.plan.outputs.dry_run != 'true'
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          GHCR_PULL_TOKEN: ${{ github.token }}
+          BACKUP_FILE: ${{ steps.plan.outputs.backup }}
+          ROLLBACK_IMAGE: ${{ steps.plan.outputs.rollback_image }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${SSH_HOST}" ] || [ -z "${SSH_USER}" ] || [ -z "${SSH_PRIVATE_KEY}" ]; then
+            echo "production environment is missing SSH_HOST, SSH_USER, or SSH_PRIVATE_KEY" >&2
+            exit 1
+          fi
+          port="${SSH_PORT:-22}"
+          case "$port" in
+            ''|*[!0-9]*)
+              echo "SSH_PORT must be numeric" >&2
+              exit 1
+              ;;
+          esac
+          umask 077
+          keyfile="${RUNNER_TEMP}/one-button-ssh-key"
+          printf '%s\n' "$SSH_PRIVATE_KEY" >"$keyfile"
+          chmod 600 "$keyfile"
+          log="${RUNNER_TEMP}/one-button-restore.out"
+          remote_env="SERVICE=clinic BACKUP_FILE=$(printf '%q' "$BACKUP_FILE") ROLLBACK_IMAGE=$(printf '%q' "$ROLLBACK_IMAGE") DRY_RUN=false HEALTH_TIMEOUT_SEC=180"
+          if [ "$ROLLBACK_IMAGE" = "true" ]; then
+            remote_env="${remote_env} GH_ACTOR=$(printf '%q' "$GITHUB_ACTOR") GHCR_PULL_TOKEN=$(printf '%q' "$GHCR_PULL_TOKEN")"
+          fi
+          set +e
+          ssh -i "$keyfile" \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=accept-new \
+            -o UserKnownHostsFile="${RUNNER_TEMP}/one-button-known-hosts" \
+            -o ServerAliveInterval=30 \
+            -p "$port" \
+            "${SSH_USER}@${SSH_HOST}" \
+            "cd /opt/era-ecosystem && ${remote_env} bash -s" \
+            <scripts/one-button-restore.sh | tee "$log"
+          rc="${PIPESTATUS[0]}"
+          set -e
+          rm -f "$keyfile"
+          if [ -f "$log" ]; then
+            {
+              echo "## Restore clinic DB"
+              echo
+              echo '```'
+              grep '^ONE_BUTTON ' "$log" || true
+              echo '```'
+            } >>"$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$rc"

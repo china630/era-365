@@ -1,75 +1,97 @@
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from "node:crypto";
+import { createHash } from "node:crypto";
+import {
+  blindIndexCandidatesWithRing,
+  blindIndexWithRing,
+  encryptWithRing,
+  loadKeyRing,
+  type KeyRing,
+} from "@era/satellite-kit/security/pii-keyring";
+import {
+  finBlindLabel,
+  identifierBlindLabel,
+  normalizeCountryCode,
+  normalizeIdentifierValue,
+  phoneBlindLabel,
+  phoneBlindLabels,
+  voenBlindLabel,
+  type PersonIdentifierTypeKey,
+} from "@era/satellite-kit/security/pii-labels";
+import { getSecret } from "@era/satellite-kit/secrets";
 
-const ALG = "aes-256-gcm";
-const VERSION = "v1";
+export type { PersonIdentifierTypeKey };
+export { normalizeCountryCode, normalizeIdentifierValue };
 
-function resolveKey(primaryName: string): Buffer {
-  const raw = process.env[primaryName]?.trim();
+function ringFor(primaryName: "PII_ENCRYPTION_KEY" | "PII_BLIND_INDEX_KEY"): KeyRing {
+  const raw = getSecret(primaryName).trim();
+  const idName = primaryName === "PII_ENCRYPTION_KEY" ? "PII_ENCRYPTION_KEY_ID" : "PII_BLIND_INDEX_KEY_ID";
+  const prevName =
+    primaryName === "PII_ENCRYPTION_KEY" ? "PII_ENCRYPTION_KEY_PREVIOUS" : "PII_BLIND_INDEX_KEY_PREVIOUS";
   if (raw) {
-    const asB64 = Buffer.from(raw, "base64");
-    if (asB64.length >= 32) return createHash("sha256").update(asB64).digest();
-    return createHash("sha256").update(raw).digest();
+    return loadKeyRing({
+      currentMaterial: raw,
+      currentId: process.env[idName],
+      previousList: process.env[prevName],
+    });
   }
-  return createHash("sha256")
-    .update(`${primaryName}:erafinance-dev-fallback`)
-    .digest();
+  return loadKeyRing({
+    fallbackKey: createHash("sha256").update(`${primaryName}:erafinance-dev-fallback`).digest(),
+    currentId: process.env[idName],
+    previousList: process.env[prevName],
+  });
 }
 
 export function encryptText(value: string): string {
-  const key = resolveKey("PII_ENCRYPTION_KEY");
-  const iv = randomBytes(12);
-  const cipher = createCipheriv(ALG, key, iv);
-  const ciphertext = Buffer.concat([cipher.update(value, "utf8"), cipher.final()]);
-  const tag = cipher.getAuthTag();
-  return [VERSION, iv.toString("base64url"), ciphertext.toString("base64url"), tag.toString("base64url")].join(".");
+  return encryptWithRing(value, ringFor("PII_ENCRYPTION_KEY"));
 }
 
 export function blindIndexFin(fin: string): string {
-  const normalized = fin.trim().toUpperCase();
-  const key = resolveKey("PII_BLIND_INDEX_KEY");
-  return createHmac("sha256", key).update(`fin:${normalized}`).digest("hex");
+  return blindIndexWithRing(finBlindLabel(fin), ringFor("PII_BLIND_INDEX_KEY"));
+}
+
+export function blindIndexFinCandidates(fin: string): string[] {
+  return blindIndexCandidatesWithRing(finBlindLabel(fin), ringFor("PII_BLIND_INDEX_KEY"));
 }
 
 export function blindIndexVoen(voen: string): string {
-  const normalized = voen.replace(/\D/g, "");
-  const key = resolveKey("PII_BLIND_INDEX_KEY");
-  return createHmac("sha256", key).update(`voen:${normalized}`).digest("hex");
+  return blindIndexWithRing(voenBlindLabel(voen), ringFor("PII_BLIND_INDEX_KEY"));
 }
 
-export type PersonIdentifierTypeKey =
-  | "AZ_FIN"
-  | "PASSPORT"
-  | "RESIDENCE_PERMIT"
-  | "NATIONAL_ID"
-  | "ERA_SURROGATE";
+export function blindIndexPhone(raw: string, nationalityIso?: string | null): string {
+  return blindIndexWithRing(phoneBlindLabel(raw, nationalityIso), ringFor("PII_BLIND_INDEX_KEY"));
+}
 
-export function normalizeIdentifierValue(
-  type: PersonIdentifierTypeKey,
-  value: string,
-): string {
-  const trimmed = value.trim();
-  if (type === "AZ_FIN") return trimmed.toUpperCase();
-  if (type === "PASSPORT" || type === "RESIDENCE_PERMIT" || type === "NATIONAL_ID") {
-    return trimmed.toUpperCase().replace(/\s+/g, "");
+export function blindIndexPhoneCandidates(raw: string, nationalityIso?: string | null): string[] {
+  const ring = ringFor("PII_BLIND_INDEX_KEY");
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const label of phoneBlindLabels(raw, nationalityIso)) {
+    for (const mac of blindIndexCandidatesWithRing(label, ring)) {
+      if (seen.has(mac)) continue;
+      seen.add(mac);
+      out.push(mac);
+    }
   }
-  return trimmed;
+  return out;
 }
 
-export function normalizeCountryCode(country?: string): string {
-  const c = (country ?? "AZ").trim().toUpperCase();
-  return c.length === 2 ? c : c.slice(0, 2) || "AZ";
-}
-
-/** Namespaced blind index: id:{type}:{country}:{normalized} */
 export function blindIndexIdentifier(
   type: PersonIdentifierTypeKey,
   issuingCountry: string,
   value: string,
 ): string {
-  const country = normalizeCountryCode(issuingCountry);
-  const normalized = normalizeIdentifierValue(type, value);
-  const key = resolveKey("PII_BLIND_INDEX_KEY");
-  return createHmac("sha256", key)
-    .update(`id:${type}:${country}:${normalized}`)
-    .digest("hex");
+  return blindIndexWithRing(
+    identifierBlindLabel(type, issuingCountry, value),
+    ringFor("PII_BLIND_INDEX_KEY"),
+  );
+}
+
+export function blindIndexIdentifierCandidates(
+  type: PersonIdentifierTypeKey,
+  issuingCountry: string,
+  value: string,
+): string[] {
+  return blindIndexCandidatesWithRing(
+    identifierBlindLabel(type, issuingCountry, value),
+    ringFor("PII_BLIND_INDEX_KEY"),
+  );
 }

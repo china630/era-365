@@ -10,6 +10,7 @@ import { assertRevenueEventForPublish } from "@era/satellite-kit";
 import { dispatchSatelliteEvent } from "@/lib/dispatch-satellite-event";
 import { enterRequestTenant } from "@/lib/request-organization";
 import { finalizeVisitBridgeSettlement, findBridgeProcedureOrder, loadVisitForBridgeSettlement, peelVisitSettlementPendingId, settleBridgeLabOrder } from "@/domain/cashier/cashier-settle.service";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 
 const bodySchema = z.object({
@@ -22,8 +23,8 @@ const bodySchema = z.object({
 
 function verifyBridge(request: Request): boolean {
   const secret =
-    process.env.POS_BRIDGE_SECRET?.trim() ||
-    process.env.CLINIC_BRIDGE_SECRET?.trim();
+    getSecret("POS_BRIDGE_SECRET").trim() ||
+    getSecret("CLINIC_BRIDGE_SECRET").trim();
   if (!secret) return false;
   const header = nestHeader(request, "x-pos-bridge-secret");
   const auth = nestHeader(request, "authorization");

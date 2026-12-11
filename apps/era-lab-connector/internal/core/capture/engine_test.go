@@ -1,6 +1,7 @@
 package capture_test
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"net"
@@ -195,4 +196,116 @@ func TestEngineMindrayWrapped(t *testing.T) {
 	}
 	cancel()
 	eng.Stop()
+}
+
+func TestEngineFinecareMLLPAckAndResend(t *testing.T) {
+	dir := t.TempDir()
+	key := make([]byte, 32)
+	_, _ = rand.Read(key)
+	cipher, err := store.NewCipher(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg := capture.Config{Listeners: []capture.ListenerConfig{
+		capture.ApplyDeviceDefaults(capture.ListenerConfig{
+			Name: "finecare-tcp", Device: "finecare", Transport: "tcp-server",
+			Addr: "127.0.0.1:19143", Allow: []string{"127.0.0.1"},
+		}),
+	}}
+	eng, err := capture.NewEngine(cfg, filepath.Join(dir, "p"), filepath.Join(dir, "e"), cipher)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var persisted int
+	eng.SetOnResult(func(meta capture.PacketMeta, _ []byte) error {
+		if meta.Dup || !meta.Complete {
+			return nil
+		}
+		persisted++
+		return nil
+	})
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	if err := eng.Start(ctx); err != nil {
+		t.Fatal(err)
+	}
+	defer eng.Stop()
+	time.Sleep(80 * time.Millisecond)
+
+	payload := []byte("MSH|^~\\&|QIAnalyzer|FS114||^^|20261207104658||ORU^R01^ORU_R01|1041|P|2.4||||0|CHN|Unicode\r" +
+		"OBR|1|F20918308|1||||20261207104658\r" +
+		"OBX|1|NM|PSA|PSA|1.9|ng/mL||||F|||20261207104658\r")
+	wire := framer.Wrap(payload)
+	ack1 := readTCPAck(t, "127.0.0.1:19143", wire)
+	if ack1[0] != framer.SB || ack1[len(ack1)-2] != framer.EB || ack1[len(ack1)-1] != framer.CR {
+		t.Fatalf("want MLLP ACK, got %x", ack1)
+	}
+	if !bytes.Contains(ack1, []byte("MSA|AA|1041")) || !bytes.Contains(ack1, []byte("|2.4||||0|CHN|Unicode")) {
+		t.Fatalf("ACK body %q", ack1)
+	}
+	ack2 := readTCPAck(t, "127.0.0.1:19143", wire)
+	if ack2[0] != framer.SB || !bytes.Contains(ack2, []byte("MSA|AA|1041")) {
+		t.Fatalf("resend ACK %x", ack2)
+	}
+	time.Sleep(80 * time.Millisecond)
+	pkts := eng.ListPackets()
+	visible, acked := 0, 0
+	for _, p := range pkts {
+		if p.AckSent {
+			acked++
+		}
+		if !p.Dup {
+			visible++
+		}
+	}
+	if visible != 1 || acked != 2 || persisted != 1 {
+		t.Fatalf("visible=%d acked=%d persisted=%d packets=%d", visible, acked, persisted, len(pkts))
+	}
+}
+
+func TestEngineFinecareBareOverride(t *testing.T) {
+	dir := t.TempDir()
+	key := make([]byte, 32)
+	_, _ = rand.Read(key)
+	cipher, _ := store.NewCipher(key)
+	l := capture.ApplyDeviceDefaults(capture.ListenerConfig{
+		Name: "finecare-tcp", Device: "finecare", Transport: "tcp-server",
+		Addr: "127.0.0.1:19144", Allow: []string{"127.0.0.1"},
+	})
+	l.AckFraming = "bare"
+	eng, err := capture.NewEngine(capture.Config{Listeners: []capture.ListenerConfig{l}}, filepath.Join(dir, "p"), filepath.Join(dir, "e"), cipher)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	if err := eng.Start(ctx); err != nil {
+		t.Fatal(err)
+	}
+	defer eng.Stop()
+	time.Sleep(50 * time.Millisecond)
+	payload := []byte("MSH|^~\\&|QIAnalyzer|FS114||^^|20261207104658||ORU^R01|1044|P|2.4||||0|CHN|Unicode\rOBR|1|F20000099|2721\r")
+	ack := readTCPAck(t, "127.0.0.1:19144", framer.Wrap(payload))
+	if len(ack) == 0 || ack[0] == framer.SB {
+		t.Fatalf("explicit bare must not wrap: %x", ack)
+	}
+}
+
+func readTCPAck(t *testing.T, addr string, wire []byte) []byte {
+	t.Helper()
+	conn, err := net.DialTimeout("tcp", addr, time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	if _, err := conn.Write(wire); err != nil {
+		t.Fatal(err)
+	}
+	_ = conn.SetReadDeadline(time.Now().Add(2 * time.Second))
+	buf := make([]byte, 4096)
+	n, err := conn.Read(buf)
+	if err != nil || n == 0 {
+		t.Fatalf("ack read err=%v n=%d", err, n)
+	}
+	return buf[:n]
 }

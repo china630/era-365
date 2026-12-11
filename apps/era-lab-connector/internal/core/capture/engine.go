@@ -37,8 +37,14 @@ type DeviceStatus struct {
 	LastControlKind string `json:"lastControlKind,omitempty"`
 	LastError       string `json:"lastError"`
 	SecondsAgo      int    `json:"secondsAgo"`
-	ClockOffsetSec  *int64 `json:"clockOffsetSec,omitempty"`
-	ClockSuspect    bool   `json:"clockSuspect,omitempty"`
+	// Link is "connected" while a TCP session from the analyzer is up, and
+	// "disconnected" after it closes or times out. Quiet periods without
+	// samples stay connected.
+	Link           string `json:"link,omitempty"`
+	ConnectedAt    string `json:"connectedAt,omitempty"`
+	DisconnectedAt string `json:"disconnectedAt,omitempty"`
+	ClockOffsetSec *int64 `json:"clockOffsetSec,omitempty"`
+	ClockSuspect   bool   `json:"clockSuspect,omitempty"`
 }
 
 type Engine struct {
@@ -49,13 +55,16 @@ type Engine struct {
 	statuses      map[string]*DeviceStatus
 	cancel        context.CancelFunc // legacy whole-engine cancel (optional)
 	parentCtx     context.Context
+	peersMu       sync.Mutex
+	peers         map[string]map[string]*tcpPeer
+	reconcileOnce sync.Once
 	runtimes      map[string]*listenerRuntime
 	paused        bool
 	logger        *slog.Logger
 	ack           *ack.Builder
 	dups          *dupIndex
 	onPacket      func()
-	onResult      func(meta PacketMeta, wire []byte)
+	onResult      func(meta PacketMeta, wire []byte) error
 	onControl     func(meta PacketMeta)
 	onDeviceEvent func(name, kind, message string)
 }
@@ -89,7 +98,7 @@ func (e *Engine) SetOnPacket(fn func()) {
 	e.onPacket = fn
 }
 
-func (e *Engine) SetOnResult(fn func(meta PacketMeta, wire []byte)) {
+func (e *Engine) SetOnResult(fn func(meta PacketMeta, wire []byte) error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	e.onResult = fn
@@ -164,6 +173,8 @@ func (e *Engine) runListener(ctx context.Context, l ListenerConfig) {
 		e.runUDP(ctx, l)
 	case "tcp-server":
 		e.runTCP(ctx, l)
+	case "tcp-client":
+		e.runTCPClient(ctx, l)
 	default:
 		e.setErr(l.Name, "unknown transport "+l.Transport)
 	}
@@ -191,31 +202,6 @@ func (e *Engine) runUDP(ctx context.Context, l ListenerConfig) {
 	e.logger.Info("capture udp listening", "name", l.Name, "addr", l.Addr)
 	if err := srv.ListenAndServe(ctx); err != nil && ctx.Err() == nil {
 		e.setErr(l.Name, err.Error())
-	}
-}
-
-func (e *Engine) runTCP(ctx context.Context, l ListenerConfig) {
-	ln, err := net.Listen("tcp", l.Addr)
-	if err != nil {
-		e.setErr(l.Name, err.Error())
-		return
-	}
-	e.setListening(l.Name)
-	e.logger.Info("capture tcp listening", "name", l.Name, "addr", l.Addr, "framer", l.Framer, "ack", l.Ack)
-	go func() {
-		<-ctx.Done()
-		_ = ln.Close()
-	}()
-	for {
-		conn, err := ln.Accept()
-		if err != nil {
-			if ctx.Err() != nil {
-				return
-			}
-			e.setErr(l.Name, err.Error())
-			return
-		}
-		go e.serveConn(ctx, l, conn)
 	}
 }
 
@@ -278,11 +264,13 @@ func (e *Engine) onFrame(l ListenerConfig, remote, remotePort, connID string, re
 		}
 	}
 
-	dupKey := DupKey(l.Device, payload)
-	meta.DupKey = dupKey
-	isDup, of := e.dups.Check(dupKey, id, now)
-	meta.Dup = isDup
-	meta.DupOf = of
+	keys := ResultIdentityKeys(l.Device, payload)
+	meta.DupKey = joinDupKeys(keys)
+	if fr.Complete {
+		isDup, of := e.dups.Seen(keys)
+		meta.Dup = isDup
+		meta.DupOf = of
+	}
 
 	if err := e.packets.Save(meta, wire); err != nil {
 		e.logger.Error("packet save failed", "err", err, "listener", l.Name)
@@ -291,13 +279,20 @@ func (e *Engine) onFrame(l ListenerConfig, remote, remotePort, connID string, re
 
 	e.mu.Lock()
 	if st, ok := e.statuses[l.Name]; ok {
-		if !isDup {
+		if !meta.Dup {
 			st.PacketCount++
 		} else {
 			st.DupCount++
 		}
 		st.LastPacketAt = meta.ReceivedAt
-		st.Status = "connected"
+		if st.Status != "paused" && st.Status != "stopped" && st.Status != "disabled" {
+			st.Status = "connected"
+			st.Link = "connected"
+			if st.ConnectedAt == "" {
+				st.ConnectedAt = meta.ReceivedAt
+			}
+			st.DisconnectedAt = ""
+		}
 		st.ClockOffsetSec = meta.ClockOffsetSec
 		st.ClockSuspect = meta.ClockSuspect
 		if meta.IsControl() {
@@ -315,17 +310,30 @@ func (e *Engine) onFrame(l ListenerConfig, remote, remotePort, connID string, re
 			oc(meta)
 		}
 	} else if rb != nil {
-		rb(meta, wire)
+		// The handler must persist before it returns. ACK is sent only after that.
+		if err := rb(meta, wire); err != nil {
+			e.logger.Error("persist before ack failed", "err", err, "listener", l.Name, "packet", meta.ID)
+			meta.AckError = err.Error()
+			_ = e.packets.UpdateMeta(meta)
+			return
+		}
 	}
 	if cb != nil {
 		cb()
 	}
 
+	// Incomplete frames are saved and not ACKed, so the analyzer resends on wake.
+	if !fr.Complete {
+		return
+	}
 	// Prompt §3: do not ACK RESULT frames that fail CRC (device may retransmit — TODO(verify)).
 	if strings.EqualFold(meta.CRC, "crc_bad") {
 		e.logger.Warn("skip ack: crc_bad", "listener", l.Name, "packet", meta.ID, "detail", meta.CRCDetail)
 		e.emitDeviceEvent(l.Name, "frame_rejected", "crc_bad "+meta.CRCDetail)
 		return
+	}
+	if !meta.Dup && !meta.IsControl() {
+		e.dups.Remember(keys, id, now)
 	}
 	ackBytes, ackKind, ackFraming := e.buildAck(l, fr, payload)
 	if len(ackBytes) == 0 {
@@ -346,6 +354,7 @@ func (e *Engine) onFrame(l ListenerConfig, remote, remotePort, connID string, re
 	meta.AckBytes = len(ackBytes)
 	_ = e.packets.SaveAck(id, ackBytes)
 	_ = e.packets.UpdateMeta(meta)
+	e.logger.Debug("ack bytes", "listener", l.Name, "remote", remote, "framing", ackFraming, "inboundWrapped", fr.Wrapped, "hex", hex.EncodeToString(ackBytes))
 	e.logger.Info("ack sent", "listener", l.Name, "remote", remote, "kind", ackKind, "framing", ackFraming, "bytes", len(ackBytes))
 }
 
@@ -375,10 +384,7 @@ func (e *Engine) buildAck(l ListenerConfig, fr framer.Frame, payload []byte) (ac
 		if err != nil {
 			return nil, "none", ""
 		}
-		framing = l.AckFraming
-		if framing == "" {
-			framing = "mllp"
-		}
+		framing = ResolveAckFraming(l.AckFraming, fr.Wrapped)
 		return e.ack.FrameACK(body, framing), "hl7-aa", framing
 	default:
 		return nil, "none", ""
@@ -442,9 +448,6 @@ func (e *Engine) ListDevices() []DeviceStatus {
 		if cp.LastPacketAt != "" {
 			if t, err := time.Parse(time.RFC3339Nano, cp.LastPacketAt); err == nil {
 				cp.SecondsAgo = int(now.Sub(t).Seconds())
-				if cp.Status == "listening" && cp.SecondsAgo <= 120 {
-					cp.Status = "connected"
-				}
 			}
 		}
 		out = append(out, cp)

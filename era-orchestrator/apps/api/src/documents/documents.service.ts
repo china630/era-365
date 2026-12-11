@@ -17,6 +17,7 @@ import {
 } from "@era365/database";
 import { stepApplies } from "../platform/workforce/workforce-reporting.resolve";
 import { chainEdges, stepSkipped } from "./documents-route.util";
+import { createChainedAuditLog } from "../audit/audit-chain";
 import { WorkforceApprovalService } from "../platform/workforce/workforce-approval.service";
 import { todayBakuYmd } from "@era/satellite-kit/time";
 import { PrismaService } from "../prisma/prisma.service";
@@ -1014,15 +1015,13 @@ export class DocumentsService {
     entityId: string,
     payload: Prisma.InputJsonValue,
   ) {
-    await this.prisma.auditLog.create({
-      data: {
-        organizationId,
-        userId,
-        entityType: "doc.case",
-        entityId,
-        action,
-        newValues: payload,
-      },
+    await createChainedAuditLog(this.prisma, {
+      organizationId,
+      userId,
+      entityType: "doc.case",
+      entityId,
+      action,
+      newValues: payload,
     });
   }
 }

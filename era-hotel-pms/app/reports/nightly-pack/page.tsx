@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { DatePicker, SECONDARY_BUTTON_CLASS, showApiError } from '@era/satellite-kit/ui';
+import { DatePicker, PageHeader, SECONDARY_BUTTON_CLASS, showApiError } from '@era/satellite-kit/ui';
 import { bakuCivilUtcDate } from '@era/satellite-kit/time';
 import { hotelDateKey } from '@/lib/hotel-calendar';
 import { getPackDefaults, getReportBySlug } from '@/lib/reports/catalog';
@@ -151,8 +151,8 @@ export default function NightlyPackPage() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
-      <h1 className="text-xl font-semibold text-[#34495E]">{t('morningPack')}</h1>
+    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
+      <PageHeader title={t('morningPack')} />
       <div className="rounded-xl border border-[#D5DADF] bg-white p-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <button

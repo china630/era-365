@@ -533,7 +533,13 @@
       "valueType": "NUMERIC",
       "unit": "mmol/L",
       "refMin": "0",
-      "refMax": "5.2"
+      "refMax": "5.2",
+      "boundKind": "UPPER_ONLY",
+      "normText": {
+        "az": "≤5.2 mmol/L",
+        "ru": "≤5.2 ммоль/л",
+        "en": "≤5.2 mmol/L"
+      }
     },
     {
       "code": "CK",
@@ -2629,7 +2635,15 @@
         "az": "Triqliseridlər"
       },
       "valueType": "NUMERIC",
-      "unit": "mmol/L"
+      "unit": "mmol/L",
+      "refMax": "1.7",
+      "refMin": "0",
+      "boundKind": "UPPER_ONLY",
+      "normText": {
+        "az": "≤1.7 mmol/L",
+        "ru": "≤1.7 ммоль/л",
+        "en": "≤1.7 mmol/L"
+      }
     },
     {
       "code": "TSH",
@@ -3259,6 +3273,185 @@
       },
       "valueType": "NUMERIC",
       "unit": "g/s"
+    },
+    {
+      "code": "TBA",
+      "label": {
+        "en": "Total bile acids",
+        "ru": "Общие желчные кислоты",
+        "az": "Ümumi öd turşuları"
+      },
+      "valueType": "NUMERIC",
+      "unit": "µmol/L"
+    },
+    {
+      "code": "PREALB",
+      "label": {
+        "en": "Prealbumin",
+        "ru": "Преальбумин",
+        "az": "Prealbumin"
+      },
+      "valueType": "NUMERIC",
+      "unit": "mg/L"
+    },
+    {
+      "code": "AFU",
+      "label": {
+        "en": "α-L-fucosidase",
+        "ru": "α-L-фукозидаза",
+        "az": "α-L-fukozidaza"
+      },
+      "valueType": "NUMERIC",
+      "unit": "U/L"
+    },
+    {
+      "code": "NT5",
+      "label": {
+        "en": "5'-Nucleotidase",
+        "ru": "5'-Нуклеотидаза",
+        "az": "5'-Nukleotidaza"
+      },
+      "valueType": "NUMERIC",
+      "unit": "U/L"
+    },
+    {
+      "code": "MALB",
+      "label": {
+        "en": "Microalbumin",
+        "ru": "Микроальбумин",
+        "az": "Mikroalbumin"
+      },
+      "valueType": "NUMERIC",
+      "unit": "mg/L"
+    },
+    {
+      "code": "B2MG",
+      "label": {
+        "en": "β2-Microglobulin",
+        "ru": "β2-микроглобулин",
+        "az": "β2-mikroqlobulin"
+      },
+      "valueType": "NUMERIC",
+      "unit": "mg/L"
+    },
+    {
+      "code": "RBP",
+      "label": {
+        "en": "Retinol-binding protein",
+        "ru": "Ретинол-связывающий белок",
+        "az": "Retinol-birləşdirən zülal"
+      },
+      "valueType": "NUMERIC",
+      "unit": "mg/L"
+    },
+    {
+      "code": "FRUC",
+      "label": {
+        "en": "Fructosamine",
+        "ru": "Фруктозамин",
+        "az": "Fruktozamin"
+      },
+      "valueType": "NUMERIC",
+      "unit": "µmol/L"
+    },
+    {
+      "code": "BHB",
+      "label": {
+        "en": "β-Hydroxybutyrate",
+        "ru": "β-гидроксибутират",
+        "az": "β-hidroksibutirat"
+      },
+      "valueType": "NUMERIC",
+      "unit": "mmol/L"
+    },
+    {
+      "code": "TPUC",
+      "label": {
+        "en": "Total protein (urine/CSF)",
+        "ru": "Общий белок (моча/ликвор)",
+        "az": "Ümumi zülal (sidik/likvor)"
+      },
+      "valueType": "NUMERIC",
+      "unit": "g/L"
+    },
+    {
+      "code": "TNT",
+      "label": {
+        "en": "Troponin T",
+        "ru": "Тропонин T",
+        "az": "Troponin T"
+      },
+      "valueType": "NUMERIC",
+      "unit": "ng/mL"
+    },
+    {
+      "code": "HFABP",
+      "label": {
+        "en": "Heart-type fatty acid-binding protein",
+        "ru": "Сердечный белок, связывающий жирные кислоты",
+        "az": "Ürək tipli yağ turşusu birləşdirən zülal"
+      },
+      "valueType": "NUMERIC",
+      "unit": "ng/mL"
+    },
+    {
+      "code": "NGAL",
+      "label": {
+        "en": "NGAL",
+        "ru": "NGAL",
+        "az": "NGAL"
+      },
+      "valueType": "NUMERIC",
+      "unit": "ng/mL"
+    },
+    {
+      "code": "IGE",
+      "label": {
+        "en": "Immunoglobulin E",
+        "ru": "Иммуноглобулин E",
+        "az": "İmmunoqlobulin E"
+      },
+      "valueType": "NUMERIC",
+      "unit": "IU/mL"
+    },
+    {
+      "code": "IFOB",
+      "label": {
+        "en": "Fecal occult blood",
+        "ru": "Скрытая кровь в кале",
+        "az": "Nəcisdə gizli qan"
+      },
+      "valueType": "QUALITATIVE"
+    },
+    {
+      "code": "LPPLA2",
+      "label": {
+        "en": "Lp-PLA2",
+        "ru": "Lp-PLA2",
+        "az": "Lp-PLA2"
+      },
+      "valueType": "NUMERIC",
+      "unit": "ng/mL"
+    },
+    {
+      "code": "ST2",
+      "label": {
+        "en": "ST2",
+        "ru": "ST2",
+        "az": "ST2"
+      },
+      "valueType": "NUMERIC",
+      "unit": "ng/mL"
+    },
+    {
+      "code": "S100B",
+      "label": {
+        "en": "S100-β",
+        "ru": "S100-β",
+        "az": "S100-β"
+      },
+      "valueType": "NUMERIC",
+      "unit": "ng/mL"
     }
   ],
   "proposedItems": [

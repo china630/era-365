@@ -8,6 +8,7 @@ import {
 } from "@nestjs/common";
 import { Public } from "../auth/decorators/public.decorator";
 import { SystemConfigService } from "../system-config/system-config.service";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 const ALLOWED = new Set([
   "site.origin",
@@ -45,10 +46,14 @@ export class InternalSiteConfigController {
     if (!ALLOWED.has(decoded)) {
       throw new NotFoundException();
     }
+    const own = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
+    if (process.env.NODE_ENV === "production" && !own) {
+      throw new UnauthorizedException("SATELLITE_EVENT_SERVICE_TOKEN is required in production");
+    }
     const expected =
-      process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ||
-      process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN?.trim() ||
-      "";
+      process.env.NODE_ENV === "production"
+        ? own
+        : own || getSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN") || "";
     const bearer = authorization?.replace(/^Bearer\s+/i, "").trim() ?? "";
     if (expected) {
       if (!bearer || bearer !== expected) {

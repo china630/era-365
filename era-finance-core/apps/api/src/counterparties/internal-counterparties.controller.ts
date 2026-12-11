@@ -6,7 +6,13 @@ import { Public } from "../auth/decorators/public.decorator";
 import { OrganizationId } from "../common/org-id.decorator";
 import { runWithTenantContextAsync } from "../prisma/tenant-context";
 import { CounterpartiesService } from "./counterparties.service";
-import { blindIndex, encryptText, normalizeName, normalizeVoen } from "../security/pii-crypto.util";
+import {
+  blindIndex,
+  blindIndexCandidates,
+  encryptText,
+  normalizeName,
+  normalizeVoen,
+} from "../security/pii-crypto.util";
 import { CounterpartyLegalForm } from "@erafinance/database";
 
 const findByVoenQuerySchema = z.object({
@@ -64,13 +70,12 @@ export class InternalCounterpartiesController {
       throw new NotFoundException("Invalid VÖEN");
     }
 
-    const taxIdBlindIndex = blindIndex("voen", normalized);
     const row = await runWithTenantContextAsync(
       { organizationId, skipTenantFilter: false },
       () =>
         this.counterparties.findCounterpartyIdByTaxIdBlindIndex(
           organizationId,
-          taxIdBlindIndex,
+          blindIndexCandidates("voen", normalized),
         ),
     );
     if (!row) {
@@ -124,6 +129,7 @@ export class InternalCounterpartiesController {
       this.counterparties.queueCardRequestIfAbsent({
         organizationId,
         taxIdBlindIndex,
+        taxIdBlindCandidates: blindIndexCandidates("voen", normalized),
         taxIdCipher: encryptText(normalized),
         nameCipher: encryptText(normalizeName(parsed.name.trim())),
         partyKind: parsed.partyKind,

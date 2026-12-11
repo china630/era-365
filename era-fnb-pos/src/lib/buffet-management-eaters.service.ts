@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { requestOrganizationId } from "@/lib/request-organization";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 type LeadershipItem = {
   id: string;
@@ -98,14 +99,12 @@ async function fetchLeadershipFromOrch(
   try {
     const { resolveSatelliteEventServiceToken } = await import("@era/satellite-kit");
     token = resolveSatelliteEventServiceToken().trim();
-  } catch {
+  } catch (err) {
+    if ((process.env.NODE_ENV ?? "").toLowerCase() === "production") throw err;
     token = "";
   }
-  if (!token) {
-    token =
-      process.env.SATELLITE_EVENT_SERVICE_TOKEN?.trim() ||
-      process.env.INTERNAL_SERVICE_TOKEN?.trim() ||
-      "";
+  if (!token && (process.env.NODE_ENV ?? "").toLowerCase() !== "production") {
+    token = getSecret("SATELLITE_EVENT_SERVICE_TOKEN").trim();
   }
   if (!base || !token) {
     throw Object.assign(new Error("Orchestrator workforce unavailable"), {

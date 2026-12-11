@@ -11,6 +11,8 @@ installBigIntJsonSerializer();
 
 async function bootstrap() {
   const logger = new Logger("BankCoreBootstrap");
+  const { bootManagedSecrets } = await import("@era/satellite-kit/secrets/store");
+  await bootManagedSecrets();
   const app = await NestFactory.create(AppModule);
   app.enableShutdownHooks();
 
@@ -64,6 +66,7 @@ async function bootstrap() {
     }
   } catch (err) {
     logger.error("onSatelliteBoot failed", err instanceof Error ? err.stack : err);
+    if (err instanceof Error && err.message.includes("[managed-secrets]")) throw err;
   }
 
   const port = process.env.API_PORT ?? "4300";
@@ -71,4 +74,11 @@ async function bootstrap() {
   logger.log(`ERA Bank Core http://0.0.0.0:${port}/api/v1  health /api/health  docs /api/v1/docs`);
 }
 
-bootstrap();
+bootstrap().catch((err: unknown) => {
+  const message = err instanceof Error ? err.message : "";
+  if (message.includes("[managed-secrets]")) {
+    console.error(message);
+    process.exit(1);
+  }
+  throw err;
+});

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 type DemoBody = {
   name?: string;
@@ -67,10 +68,19 @@ async function readSiteConfig(): Promise<{
 
 async function fetchConfigKey(api: string, key: string): Promise<string> {
   // Server-only internal read — uses service token when present.
-  const token =
-    process.env.SATELLITE_EVENT_SERVICE_TOKEN ||
-    process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN ||
-    "";
+  let internal = "";
+  try {
+    internal = getSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN");
+  } catch {
+    internal = "";
+  }
+  let event = "";
+  try {
+    event = getSecret("SATELLITE_EVENT_SERVICE_TOKEN");
+  } catch {
+    event = "";
+  }
+  const token = event || internal || "";
   try {
     const res = await fetch(
       `${api}/v1/internal/site-config/${encodeURIComponent(key)}`,

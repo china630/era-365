@@ -11,7 +11,12 @@ module.exports = {
     "^@era/satellite-kit/nest$": "<rootDir>/__tests__/mocks/satellite-kit-nest.ts",
     "^@era/satellite-kit/integration/folio-charge-ref$":
       "<rootDir>/../packages/satellite-kit/src/integration/folio-charge-ref.ts",
+    "^jose$": "<rootDir>/__tests__/mocks/jose.cjs",
     "^@/(.*)$": "<rootDir>/src/$1",
+    "^@era/satellite-kit/secrets$":
+      "<rootDir>/../packages/satellite-kit/src/secrets/index.ts",
+    "^@era/satellite-kit/security/pii-labels$":
+      "<rootDir>/../packages/satellite-kit/src/security/pii-labels.ts",
   },
   transform: {
     "^.+\\.tsx?$": [
@@ -23,6 +28,11 @@ module.exports = {
           esModuleInterop: true,
           experimentalDecorators: true,
           emitDecoratorMetadata: true,
+          baseUrl: ".",
+          paths: {
+            "@era/satellite-kit/secrets": ["../packages/satellite-kit/dist/secrets/index"],
+            "@/*": ["src/*"],
+          },
         },
       },
     ],

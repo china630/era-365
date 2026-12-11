@@ -1,6 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import axios from "axios";
+import { getSecret } from "@era/satellite-kit/secrets";
 
 export type MdmResolveInput = {
   fin?: string;
@@ -20,17 +21,23 @@ export type MdmResolveResult = {
 export class MdmClient {
   private readonly logger = new Logger(MdmClient.name);
   private readonly baseUrl: string;
-  private readonly token: string;
   private readonly mdmRequired: boolean;
 
-  constructor(config: ConfigService) {
+  constructor(private readonly config: ConfigService) {
     this.baseUrl =
       config.get<string>("CONTROL_PLANE_URL")?.replace(/\/$/, "") ?? "http://127.0.0.1:4000";
-    this.token =
-      config.get<string>("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN") ??
-      config.get<string>("CONTROL_PLANE_SERVICE_TOKEN") ??
-      "";
     this.mdmRequired = config.get<string>("MDM_REQUIRED") === "true";
+  }
+
+  private serviceToken(): string {
+    let internal = "";
+    try {
+      internal = getSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN", process.env, this.config);
+    } catch {
+      internal = "";
+    }
+    if (internal) return internal;
+    return this.config.get<string>("CONTROL_PLANE_SERVICE_TOKEN")?.trim() ?? "";
   }
 
   /** Resolve person in MDM; stub only when MDM_REQUIRED=false. */
@@ -41,7 +48,7 @@ export class MdmClient {
       issuingCountry: input.issuingCountry,
       fullName: input.fullName ?? "Unknown",
     };
-    if (!this.token) {
+    if (!this.serviceToken()) {
       if (this.mdmRequired) {
         throw new Error("MDM_REQUIRED but ORCHESTRATOR service token missing");
       }
@@ -52,7 +59,7 @@ export class MdmClient {
     }
     try {
       const res = await axios.post(`${this.baseUrl}/internal/v1/mdm/persons/resolve`, body, {
-        headers: { Authorization: `Bearer ${this.token}` },
+        headers: { Authorization: `Bearer ${this.serviceToken()}` },
         timeout: 5000,
         validateStatus: () => true,
       });

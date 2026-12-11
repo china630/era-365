@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-10 event token):** No new Scaffold ✅. Production shift open reads only `SATELLITE_EVENT_SERVICE_TOKEN`. No PRD AC sentence for that split. Gate/Pilot/`retail.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-11-26 Nest query URL):** No new Scaffold ✅. Handlers that read `requestUrl` or a missing `request` define them. AC rows stay as they are. `retail.yaml` untouched. `era-readiness-matrix` N/A.
 
 **BE deepen (2026-08-17):** Green Scaffold BE wave 2 — `__tests__/ret-pos-negative.spec.ts`, `ret-stock-negative.spec.ts`.  

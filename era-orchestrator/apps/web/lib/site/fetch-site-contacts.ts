@@ -33,6 +33,8 @@ async function readKey(api: string, key: string, token: string): Promise<string>
   }
 }
 
+import { getSecret } from "@era/satellite-kit/secrets";
+
 /** Server-only contacts from system_config (fallback = seed defaults). */
 export async function fetchSiteContacts(): Promise<SiteContacts> {
   const api = (
@@ -40,10 +42,19 @@ export async function fetchSiteContacts(): Promise<SiteContacts> {
     process.env.NEXT_PUBLIC_ORCH_API_URL ||
     "http://127.0.0.1:4000"
   ).replace(/\/$/, "");
-  const token =
-    process.env.SATELLITE_EVENT_SERVICE_TOKEN ||
-    process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN ||
-    "";
+  let internal = "";
+  try {
+    internal = getSecret("ORCHESTRATOR_INTERNAL_SERVICE_TOKEN");
+  } catch {
+    internal = "";
+  }
+  let event = "";
+  try {
+    event = getSecret("SATELLITE_EVENT_SERVICE_TOKEN");
+  } catch {
+    event = "";
+  }
+  const token = event || internal || "";
 
   const [phone, phoneE164, email, address, legalName, voen] = await Promise.all([
     readKey(api, "site.contact_phone", token),

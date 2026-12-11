@@ -3,6 +3,15 @@
     "title": "ERA Construction",
     "description": "Спутник строительства и проектов"
   },
+  "header": {
+    "statusClock": "Текущее время",
+    "planTier": "Тариф",
+    "bellAria": "Bildirişlər",
+    "bellTitle": "Уведомления",
+    "bellEmpty": "Нет уведомлений",
+    "bellMarkAll": "Прочитать все",
+    "bellClose": "Закрыть"
+  },
   "login": {
     "title": "Вход",
     "subtitle": "",
@@ -473,7 +482,8 @@
     "settings": "Настройки",
     "access": "Доступ",
     "links": "Связи",
-    "rateBases": "Базы расценок"
+    "rateBases": "Базы расценок",
+    "logout": "Выход"
   },
   "settingsAccess": {
     "entityColumn": "Сущность",

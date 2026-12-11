@@ -3,6 +3,15 @@
     "title": "ERA Logistics",
     "description": "Nəqliyyat və logistika peyk modulu"
   },
+  "header": {
+    "statusClock": "Cari vaxt",
+    "planTier": "Tarif",
+    "bellAria": "Bildirişlər",
+    "bellTitle": "Bildirişlər",
+    "bellEmpty": "Bildiriş yoxdur",
+    "bellMarkAll": "Hamısını oxunmuş et",
+    "bellClose": "Bağla"
+  },
   "login": {
     "title": "Giriş",
     "subtitle": "",
@@ -39,7 +48,8 @@
     "edit": "Redaktə et",
     "field": "Sahə",
     "value": "Dəyər",
-    "actions": "Əməliyyatlar"
+    "actions": "Əməliyyatlar",
+    "cancel": "Ləğv et"
   },
   "trips": {
     "title": "ERA Logistics",

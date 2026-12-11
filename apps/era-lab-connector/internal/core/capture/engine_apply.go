@@ -44,6 +44,7 @@ func (e *Engine) Start(parent context.Context) error {
 		e.parentCtx = parent
 	}
 	e.paused = false
+	e.startReconcile()
 	for _, l := range e.cfg.Listeners {
 		if !ListenerEnabled(l) {
 			if st, ok := e.statuses[l.Name]; ok {

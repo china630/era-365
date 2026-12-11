@@ -14,7 +14,7 @@ allow_with_note:
 ## Owns
 `frontend/` React, `internal/` Go, `scripts/`.
 ## Never touch
-Other satellites, `packages/*` unless this card owns them or the task says so, `.github/`, `docker*`, `.cursor/hooks*`, deploy scripts, any `.env*`.
+Other satellites, `packages/*` unless this card owns them or the task says so, `.github/` except `.github/workflows/lis-connector-release.yml` (Windows prerelease; tag `lis-connector-v*` and `workflow_dispatch` only — do not add it to PR/push CI), `docker*`, `.cursor/hooks*`, deploy scripts, any `.env*`.
 ## Entry points
 UI `frontend/src`. Go `internal/app`, `internal/core`. Embed needs `frontend/dist/index.html`.
 ## Contracts
@@ -28,4 +28,4 @@ Frontend: `npm test` and `npx tsc --noEmit` in `frontend`. Go: `go vet ./...` an
 - `go vet` needs `pkg-config`, GTK4, and WebKitGTK 6.
 - Snapshots live in `e2e/mocked/snapshots/lab-connector/<platform>/`.
 ## Long map
-`docs/module-maps/lab-connector.md`: Shell (0.4.6); Capture / fixtures; Build.
+`docs/module-maps/lab-connector.md`: Shell (0.5.0); Capture / fixtures; Build.

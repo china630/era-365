@@ -51,7 +51,7 @@ export function classifyExtraListBucket(input: {
   issuedAt: Date | null;
   todayStart: Date;
 }): ExtraListBucket | null {
-  if (input.status === "CANCELLED") return null;
+  if (input.status === "CANCELLED" || input.status === "CLOSED_UNPAID") return null;
   if (input.status === "NO_SHOW" || input.status === "UNPAID_MISSED") return "noshow";
   if (input.issuedAt) return "issued";
   if (input.scheduledAt.getTime() < input.todayStart.getTime()) return "overdue";

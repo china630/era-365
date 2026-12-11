@@ -140,6 +140,17 @@ export async function undoCheckout(
         ? {}
         : { checkoutSettlementStatus: 'NOT_APPLICABLE' as const };
 
+    if (nextStatus === 'IN_HOUSE') {
+      const { assertGuestsNotDoubleInHouse } = await import(
+        '@/lib/services/guest-double-inhouse'
+      );
+      await assertGuestsNotDoubleInHouse(tx as never, {
+        reservationId: id,
+        checkIn: reservation.checkInDate,
+        checkOut: revert ? new Date(revert.checkOut) : reservation.checkOutDate,
+        lock: true,
+      });
+    }
     return tx.reservation.update({
       where: { id },
       data: {

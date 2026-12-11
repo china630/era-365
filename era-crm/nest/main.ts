@@ -6,6 +6,7 @@ import {
   createSatelliteApiController,
   SatelliteMutationAuditInterceptor,
 } from "@era/satellite-kit/nest";
+import { bootManagedSecrets } from "@era/satellite-kit/secrets/store";
 import { prisma } from "@/lib/prisma";
 import { registerCrmRoutes } from "./generated/register";
 import { registerKitRoutes } from "./kit-routes";
@@ -27,6 +28,7 @@ const CrmApiController = createSatelliteApiController(router);
 class CrmNestModule {}
 
 async function main() {
+  await bootManagedSecrets();
   try {
     const { ensureCrmIntegrationsKek } = await import(
       "@/lib/integrations/crm-kek"

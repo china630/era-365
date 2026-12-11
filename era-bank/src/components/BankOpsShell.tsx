@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import type { Locale } from "@era/i18n-common";
+import { bakuTimeLabel } from "@era/satellite-kit/time";
 import type { LucideIcon } from "lucide-react";
 import {
   LayoutDashboard,
@@ -44,6 +45,48 @@ import { EodLockProvider } from "@/components/ops/EodLockProvider";
 import { screenPermissionForNavHref } from "@/lib/auth/page-route-permissions";
 import { sessionHasBankPermission } from "@/lib/auth/permission-check";
 import type { Permission } from "@/lib/auth/permissions";
+
+/** Operational clock. Slot name is the shell contract (`status`), left of plan. */
+function BankHeaderStatus() {
+  const t = useTranslations("header");
+  const [label, setLabel] = useState("");
+
+  useEffect(() => {
+    const tick = () => setLabel(bakuTimeLabel(new Date()));
+    tick();
+    const id = window.setInterval(tick, 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <time
+      data-era-slot="status"
+      dateTime={label || undefined}
+      aria-label={t("statusClock")}
+      className="hidden h-9 shrink-0 items-center px-1 text-[13px] font-medium tabular-nums text-[#34495E] sm:flex"
+    >
+      {label}
+    </time>
+  );
+}
+
+/** Tier slot. Edition comes from `/api/auth/me`, never a hardcoded bank. */
+function BankHeaderPlan({ edition }: { edition: string | null }) {
+  const t = useTranslations("header");
+  const label = edition?.trim() || t("planTier");
+  return (
+    <div
+      data-era-slot="plan"
+      className="hidden shrink-0 items-center gap-2 sm:flex"
+      title={t("planTier")}
+    >
+      <span className="inline-flex h-9 items-center rounded-md border border-[#2980B9]/15 bg-[#EBEDF0] px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#34495E]">
+        {label}
+      </span>
+      <BankHeaderTierBar />
+    </div>
+  );
+}
 
 type NavDef = {
   id: string;
@@ -87,6 +130,7 @@ const NAV_MODULE_MAP: Record<string, string> = {
 };
 
 function navModule(href: string): string | undefined {
+  if (href === "/") return "industry_banking";
   const prefix = Object.keys(NAV_MODULE_MAP).find((p) => href.startsWith(p));
   return prefix ? NAV_MODULE_MAP[prefix] : undefined;
 }
@@ -117,6 +161,7 @@ export default function BankOpsShell({
   const pathname = usePathname();
   const t = useTranslations("nav");
   const tMeta = useTranslations("meta");
+  const tHeader = useTranslations("header");
   const tNotify = useTranslations("notifications");
   const locale = useLocale() as Locale;
   const { profile, status } = useOpsNavProfile();
@@ -155,6 +200,7 @@ export default function BankOpsShell({
   const catalog = useMemo((): BankNavSection[] => {
     const sections = [
       section("core", "sectionCore", LayoutDashboard, [
+        { id: "home", href: "/", labelKey: "home", icon: LayoutDashboard },
         { id: "dashboard", href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard },
         {
           id: "executive",
@@ -413,16 +459,18 @@ export default function BankOpsShell({
           logoutLabel={t("logout")}
         />
       }
-      organization={
-        <HeaderOrganization
-          variant="label"
-          organizationName={profile?.organizationName}
-        />
+      tierBar={
+        <>
+          <BankHeaderStatus />
+          <BankHeaderPlan edition={profile?.edition ?? null} />
+        </>
       }
+      locale={<SatelliteHeaderLocale locale={locale} />}
       notifications={
         <SatelliteNotificationBell
           labels={{
-            bellAria: tNotify("bellAria"),
+            // Contract: the bell accessible name is the Azerbaijani string in every locale.
+            bellAria: tHeader("bellAria"),
             title: tNotify("title"),
             empty: tNotify("empty"),
             markAll: tNotify("markAll"),
@@ -430,8 +478,12 @@ export default function BankOpsShell({
           }}
         />
       }
-      locale={<SatelliteHeaderLocale locale={locale} />}
-      tierBar={<BankHeaderTierBar />}
+      organization={
+        <HeaderOrganization
+          variant="label"
+          organizationName={profile?.organizationName}
+        />
+      }
     >
       <EodLockProvider>{children}</EodLockProvider>
     </EraAppRouteShell>

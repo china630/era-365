@@ -245,7 +245,9 @@ export function PassportScanModal({
         });
         const json = await res.json();
         if (!res.ok) {
-          showApiError(json);
+          if (json?.code === 'MRZ_MODULE_INACTIVE') showApiError({ error: t('mrzModuleOff') });
+          else if (json?.code === 'MRZ_SETTING_OFF') showApiError({ error: t('mrzSettingOff') });
+          else showApiError(json);
           await worker.terminate();
           return;
         }

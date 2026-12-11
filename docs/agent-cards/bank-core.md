@@ -14,7 +14,7 @@ allow_with_note:
 ## Never touch
 Other satellites, `packages/*` unless this card owns them or the task says so, `.github/`, `docker*`, `.cursor/hooks*`, deploy scripts, any `.env*`.
 ## Entry points
-Nest `apps/api`. Prisma `packages/database`. Prisma names: BankInstitutionConfig, GlAccount, SystemGlConfig, Branch, BranchLimit.
+Nest `apps/api`. Prisma `packages/database`. Prisma names: BankInstitutionConfig, GlAccount, SystemGlConfig, Branch, BranchLimit, BankCustomer (`voen_cipher`, `voen_blind_index`). Re-encrypt: `scripts/pii-reencrypt.ts --target bank-core`.
 ## Contracts
 Called by `era-bank` BFF. Not a full retail bank product. ADR under `docs/adr/` for banking scope.
 ## Commands

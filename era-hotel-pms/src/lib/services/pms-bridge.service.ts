@@ -4,6 +4,7 @@ import { requestOrganizationId } from '@/lib/request-organization';
 import { decimalToNumber } from '@/lib/decimal';
 import { folioBalance } from '@/lib/services/folio.service';
 import { resolveCreditLimitAzn } from '@/lib/services/guest-dedup.service';
+import { getSecret } from "@era/satellite-kit/secrets";
 
 export type RoomChargeIdempotencyInput = {
   reservationId?: string;
@@ -226,7 +227,7 @@ type LivePosShifts =
 /** Live open shifts in fb-pos for this hotel's organization. `ok: false` when it cannot be asked. */
 async function liveOpenShifts(organizationId: string): Promise<LivePosShifts> {
   const base = fnbPosBaseUrl();
-  const secret = process.env.POS_BRIDGE_SECRET?.trim();
+  const secret = getSecret("POS_BRIDGE_SECRET").trim();
   if (!base || !secret || !organizationId || organizationId === 'demo-org') return { ok: false };
   try {
     const res = await fetch(`${base}/api/internal/v1/shifts/open`, {
@@ -373,7 +374,7 @@ async function liveOpenRetailShifts(organizationId: string): Promise<LivePosShif
     process.env.NEXT_PUBLIC_RETAIL_POS_URL?.trim() ||
     '';
   const base = raw ? raw.replace(/\/$/, '') : '';
-  const secret = process.env.POS_BRIDGE_SECRET?.trim();
+  const secret = getSecret("POS_BRIDGE_SECRET").trim();
   if (!base || !secret || !organizationId || organizationId === 'demo-org') return { ok: false };
   try {
     const res = await fetch(`${base}/api/internal/v1/shifts/open`, {

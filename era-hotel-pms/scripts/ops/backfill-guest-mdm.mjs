@@ -18,18 +18,14 @@ const require = createRequire(join(__dirname, '../../package.json'));
 const { PrismaClient } = require('@prisma/client');
 
 const baseUrl = (process.env.ORCHESTRATOR_EVENT_URL || process.env.CONTROL_PLANE_URL || 'http://127.0.0.1:4000').replace(/\/$/, '');
-const token =
-  process.env.MDM_INTERNAL_SERVICE_TOKEN?.trim() ||
-  process.env.ORCHESTRATOR_INTERNAL_SERVICE_TOKEN?.trim() ||
-  process.env.CONTROL_PLANE_SERVICE_TOKEN?.trim() ||
-  '';
+const token = process.env.MDM_INTERNAL_SERVICE_TOKEN?.trim() || ''; // managed-secrets-env:allow operator env, not the prod process
 
 if (!process.env.DATABASE_URL) {
   console.error('DATABASE_URL is required');
   process.exit(1);
 }
 if (!token) {
-  console.error('MDM_INTERNAL_SERVICE_TOKEN (or ORCHESTRATOR_INTERNAL / CONTROL_PLANE) is required');
+  console.error('MDM_INTERNAL_SERVICE_TOKEN is required');
   process.exit(1);
 }
 

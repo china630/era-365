@@ -4,6 +4,7 @@
  * finance/bank-core and display-only paths when service token is available.
  */
 
+import { getSecret } from "../secrets/read";
 import type {
   FxConvertResult,
   FxRatePoint,
@@ -42,8 +43,8 @@ function baseUrl(opts?: FxRateClientOptions): string {
 function serviceToken(opts?: FxRateClientOptions): string | undefined {
   return (
     opts?.serviceToken ??
-    process.env.DATA_HUB_SERVICE_TOKEN ??
-    process.env.SATELLITE_EVENT_SERVICE_TOKEN
+    getSecret("DATA_HUB_SERVICE_TOKEN") ??
+    getSecret("SATELLITE_EVENT_SERVICE_TOKEN")
   )?.trim();
 }
 

@@ -1,13 +1,15 @@
-/** Lifted from era-hotel-pms/nest/generated/admin_allotment-blocks__id.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, Get, HttpCode, HttpException, Patch, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { getAllotmentBlock, getAllotmentBlockPickup, updateAllotmentBlock } from '@/lib/services/allotment-block.service';
 import { assertMasterDataRead, assertMasterDataWrite } from '@/lib/auth/master-data-guard';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { requireHotelModule } from '@/lib/hotel-module-gate';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const lineSchema = z.object({
   roomTypeId: z.string().uuid(),
@@ -31,15 +33,13 @@ type Ctx = { params: Promise<{ id: string }> };
 
 
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class AdminAllotmentBlocksIdController {
   @Get("api/admin/allotment-blocks/:id")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
+  get_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
     const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+    return withHotelTenant(session, async () => {
 
   
     assertMasterDataRead(session, PERMISSIONS.ALLOTMENT_ADMIN);
@@ -48,26 +48,20 @@ export class AdminAllotmentBlocksIdController {
     const url = requestUrl;
     if (url.searchParams.get('pickup') === '1') {
       const pickup = await getAllotmentBlockPickup(id);
-      if (!pickup) return sendJson(httpRes, { error: 'Not found' }, 404);
-      return sendJson(httpRes, serialize(pickup));
+      if (!pickup) throw new HttpException({ error: 'Not found' }, 404);
+      return serialize(pickup);
     }
     const row = await getAllotmentBlock(id);
-    if (!row) return sendJson(httpRes, { error: 'Not found' }, 404);
-    return sendJson(httpRes, serialize(row));
+    if (!row) throw new HttpException({ error: 'Not found' }, 404);
+    return serialize(row);
   
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 
   @Patch("api/admin/allotment-blocks/:id")
   @HttpCode(200)
-  async patch_1(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  patch_1(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
 
   
     assertMasterDataWrite(session, PERMISSIONS.ALLOTMENT_ADMIN);
@@ -75,11 +69,8 @@ export class AdminAllotmentBlocksIdController {
     const { id } = httpReq.params;
     const body = patchSchema.parse(httpReq.body);
     const row = await updateAllotmentBlock(id, body);
-    return sendJson(httpRes, serialize(row));
+    return serialize(row);
   
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
+    });
     }
 }
