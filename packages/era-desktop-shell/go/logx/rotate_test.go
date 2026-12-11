@@ -13,7 +13,7 @@ func TestRotate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := r.Write([]byte("12345678")); err != nil {
+	if _, err := r.Write([]byte("rot8byte")); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := r.Write([]byte("abcdef")); err != nil {
