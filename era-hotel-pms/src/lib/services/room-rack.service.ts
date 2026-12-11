@@ -38,6 +38,8 @@ export type RackRoomDto = {
   hkCondition?: string;
   inventoryStatus?: string;
   floor: number;
+  buildingId?: string | null;
+  buildingCode?: string | null;
   roomTypeId: string;
   roomType: { code: string; name: string; adultCapacity?: number };
   maxBed?: number | null;
@@ -63,6 +65,7 @@ export async function listRoomsForRack(): Promise<RackRoomDto[]> {
     orderBy: { roomNumber: 'asc' },
     include: {
       roomType: true,
+      building: { select: { id: true, code: true, name: true, serviceStatus: true } },
       reservations: {
         where: { status: { in: ['CONFIRMED', 'IN_HOUSE', 'OPTION'] } },
         include: {
@@ -101,6 +104,8 @@ export async function listRoomsForRack(): Promise<RackRoomDto[]> {
       hkCondition: room.hkCondition,
       inventoryStatus: room.inventoryStatus,
       floor: room.floor,
+      buildingId: room.buildingId,
+      buildingCode: room.building?.code ?? null,
       roomTypeId: room.roomTypeId,
       maxBed: room.maxBed,
       sharePool,

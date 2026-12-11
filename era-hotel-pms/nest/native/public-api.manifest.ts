@@ -26,6 +26,7 @@ const RULES: Rule[] = [
   { prefix: "/api/public/platform-links", kind: "public" },
   { prefix: "/api/public/booking/rates", kind: "public" },
   { prefix: "/api/public/online-checkin", kind: "public" },
+  { prefix: "/api/public/site", kind: "public" },
   { prefix: "/api/admin/contract-pricing", kind: "public" },
   { prefix: "/api/integration/mock-receiver", kind: "public" },
   { prefix: "/api/integration/mock-licensing", kind: "public" },

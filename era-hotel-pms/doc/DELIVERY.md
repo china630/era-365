@@ -461,6 +461,7 @@ Migrations: `20260603120000_wave_e_reservation_csv`, `20260603130000_wave_f_gues
 - [~] T-48 GMS email-OTP on `/migration` (session sealed, phases waiting/sent/registered/error). Mail transport STUB. UI present; UAT-SMOKE not run in this change.
 - [~] T-48 online check-in org switch `onlineCheckInEnabled` (default off) + public `/online-checkin/[token]`. Not a priced SKU.
 - [~] T-48 clinic load alarm `clinicCapacityAlarmEnabled` (default off, threshold %) on the executive cockpit.
+- [~] T-49 hotel buildings with ACTIVE/OOS/OOO cascade onto rooms, room amenities and photos, and the org-switch website builder (`hotelWebsiteBuilderEnabled`, default off). Public `/site/[slug]` is 404 while off. Not SHIPPED.
 - [x] CP module `hotel_migration_pro` (all hotel types; alias `migration_pro`) — catalog seed, all hotel bundles, nav `/migration`, API gate
 - [x] Executive dashboard pulls clinic capacity when `CLINIC_URL` + `CLINIC_BRIDGE_SECRET` set; soft/critical banner (remaining%); medical booking soft warn in NewBookingModal; hard block on critical
 - [x] Apply migration `20260604180000_hotel_service_migration` on `era_hotel_pms` (via `scripts/docker-migrate-deploy.mjs` / compose entrypoint)

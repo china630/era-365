@@ -36,6 +36,7 @@ import {
   Banknote,
   CalendarClock,
   Shield,
+  Globe,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -100,6 +101,7 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
   const canRunElektrawebImport = profile?.raw.canRunElektrawebImport === true;
   const isPlatformSuperAdmin = profile?.isPlatformSuperAdmin === true;
   const onlineCheckInEnabled = profile?.raw.onlineCheckInEnabled === true;
+  const hotelWebsiteBuilderEnabled = profile?.raw.hotelWebsiteBuilderEnabled === true;
   const can = useCallback(
     (permission: string) =>
       navStatus === 'ready' && profile != null && allowHotel(permission, profile),
@@ -916,6 +918,13 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
                   permission: PERMISSIONS.SCREEN_SETTINGS,
                 },
                 {
+                  id: 'set-buildings',
+                  href: '/settings/buildings',
+                  labelKey: 'buildings',
+                  icon: Building2,
+                  permission: PERMISSIONS.SCREEN_SETTINGS,
+                },
+                {
                   id: 'set-beds',
                   href: '/settings/master-data?tab=beds',
                   labelKey: 'setBeds',
@@ -1151,6 +1160,14 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
                   icon: Smartphone,
                   permission: PERMISSIONS.SCREEN_SETTINGS,
                 },
+                {
+                  id: 'set-website-builder',
+                  href: '/settings/website-builder',
+                  labelKey: 'websiteBuilder',
+                  icon: Globe,
+                  permission: PERMISSIONS.SCREEN_SETTINGS,
+                  when: hotelWebsiteBuilderEnabled,
+                },
               ],
             },
             {
@@ -1272,7 +1289,7 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
         },
       ],
     // eslint-disable-next-line react-hooks/exhaustive-deps -- t identity stable enough per render
-    [t, pathname, searchParams, locationHash, canRunElektrawebImport, isPlatformSuperAdmin, onlineCheckInEnabled],
+    [t, pathname, searchParams, locationHash, canRunElektrawebImport, isPlatformSuperAdmin, onlineCheckInEnabled, hotelWebsiteBuilderEnabled],
   );
   const visibleSections = useMemo(
     () => visibleOpsNavSections(navSections, navStatus, profile, allowHotel),
@@ -1382,6 +1399,7 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
         barePublicPrefixes={[
           ...(pathname.endsWith('/print') ? [pathname] : []),
           '/online-checkin',
+          '/site',
         ]}
         headerLeft={headerLeft}
         profile={

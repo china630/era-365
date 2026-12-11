@@ -6,6 +6,7 @@ import { HotelStaffGuard } from "../guards/staff.guard";
 import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
 import { localizedNameFields } from '@/lib/catalog-label';
+import { roomContentFields } from '@/lib/hotel-amenities';
 import { serialize } from '@/lib/serialize';
 import { createRoomType, listRoomTypes } from '@/lib/services/master-data.service';
 import { assertMasterDataWrite } from '@/lib/auth/master-data-guard';
@@ -20,6 +21,7 @@ const schema = z.object({
   adultCapacity: z.number().int().optional(),
   standardAdults: z.number().int().min(1).max(10).optional(),
   childCapacity: z.number().int().optional(),
+  ...roomContentFields,
 });
 
 @Controller()

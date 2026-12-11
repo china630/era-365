@@ -7,6 +7,7 @@ import { withHotelTenant } from "../tenant";
 import { nestHeader } from "../../bridge";
 import { z } from 'zod';
 import { localizedNameFields } from '@/lib/catalog-label';
+import { roomContentFields } from '@/lib/hotel-amenities';
 import { serialize } from '@/lib/serialize';
 import { updateRoomType } from '@/lib/services/master-data.service';
 import { assertMasterDataWrite } from '@/lib/auth/master-data-guard';
@@ -21,6 +22,7 @@ const schema = z.object({
   standardAdults: z.number().int().min(1).max(10).optional(),
   childCapacity: z.number().int().optional(),
   active: z.boolean().optional(),
+  ...roomContentFields,
 });
 
 @Controller()

@@ -32,6 +32,7 @@ export default async function RootLayout({
   const barePrint = [
     ...(pathname.endsWith('/print') ? [pathname] : []),
     '/online-checkin',
+    '/site',
   ];
 
   return (

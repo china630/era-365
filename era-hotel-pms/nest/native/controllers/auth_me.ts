@@ -76,6 +76,7 @@ export class AuthMeController {
       canRunElektrawebImport,
       onlineCheckInEnabled: guestModules.onlineCheckInEnabled,
       clinicCapacityAlarmEnabled: guestModules.clinicCapacityAlarmEnabled,
+      hotelWebsiteBuilderEnabled: guestModules.hotelWebsiteBuilderEnabled,
     };
     });
   }

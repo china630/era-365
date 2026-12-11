@@ -80,6 +80,8 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 | CLI-70 | Clinic | group hold on the calendar | Y CRUD + cron + bridge | `/sanatorium/resources/load` panel; hatch on that heat map and `/sanatorium/resources` | **SCREEN** | UAT-SMOKE UI; AC-CLI-GROUP-HOLD stays 🟡 (no PRD sentence) | Not SHOW; does not lift clinic Demo |
 | HOT-INFOTOUR-01 | Hotel | infotour standard/promo variants | Y `/api/infotour/*` + cron | no page | **NONE** | A SatAdmin screen before SCREEN; stays out of FO SHOW | Existing folio SHOW is not this capability |
 | HOT-GMS-01 | Hotel | GMS email-OTP on the migration queue | Y `/api/migration/gms/*` | `/migration` dialog | **SCREEN** | UAT-SMOKE UI; AC-HOT-GMS stays 🟡; live mailbox silent | Not SHOW; not the finance migration machine |
+| HOT-BLD-01 | Hotel | buildings and room content | Y staff buildings and master data | `/settings/buildings`, `/settings/master-data`, chessboard filter | **SCREEN** | UAT-SMOKE UI; AC-HOT-BLD stays 🟡 | Not SHOW |
+| HOT-SITE-01 | Hotel | website builder org switch | Y staff builder; public site is not a staff actor | `/settings/guest-modules`, `/settings/website-builder`, `/site/[slug]` | **SCREEN** | UAT-SMOKE UI; AC-HOT-SITE stays 🟡; default off | Not SHOW |
 | HOT-OCI-01 | Hotel | online check-in org switch | Y staff link + public token | `/settings/guest-modules`, card, `/fo/online-checkin`, `/online-checkin/[token]` | **SCREEN** | UAT-SMOKE UI; AC-HOT-OCI stays 🟡; default off | Not SHOW; guest-app questionnaire is a different row |
 | HOT-CLINIC-ALARM-01 | Hotel | optional clinic load alarm | Y policy flag, default off | `/settings/guest-modules`; executive warning when on | **SCREEN** | UAT-SMOKE UI; AC-HOT-CLINIC-ALARM stays 🟡 | Not SHOW; clinic CLI-27 capacity foresight is a different product |
 | AC-DBO-OPEN | Bank DBO | API keys + Open API | Y `/dbo/open/*` | `/open-api` | **SCREEN** | UAT-SMOKE UI + `dbo-open-negative.spec.ts`; Scaffold still 🟡 | DBO retail/corp already SHOW |
@@ -299,6 +301,7 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 | Date | Change |
 |------|--------|
 | 2026-12-11 | Hotel HOT-GMS-01, HOT-OCI-01, and HOT-CLINIC-ALARM-01 are **SCREEN** (migration dialog, guest-modules settings, public pre-arrival, executive warning only when the alarm is on). Not SHOW. Gate/Pilot/`hotel.yaml` untouched. |
+| 2026-12-11 | Hotel HOT-BLD-01 and HOT-SITE-01 are **SCREEN** (buildings, master-data content, website builder, public site). Not SHOW. Gate/Pilot/`hotel.yaml` untouched. |
 | 2026-12-10 | Hotel and clinic page column: title and body share the shell inset with the top menu. Finance `/admin/links` uses the same column. No screen appeared or vanished. Classes unchanged. Not SHOW. Gate/Pilot/`hotel.yaml`/`clinic.yaml`/`finance.yaml` untouched. |
 | 2026-12-10 | Clinic CLI-23 agent 0.5.0 (server dictionary, Bağlanıb, Mindray BS-240Pro label). Stays **SCREEN**/API; not SHOW. Field UAT open (`docs/UAT-APP-V0.5.0.md`). Gate/Pilot/`clinic.yaml` untouched. Release workflow not dispatched. |
 | 2026-12-10 | Clinic CLOSED_UNPAID: hatched bar on the existing `/sanatorium/resources` matrix and a status row on the existing owner home. No new screen. CLI-17 stays SHIPPED deepen; CLI-68 stays **SCREEN**; not SHOW. Gate/Pilot/`clinic.yaml` untouched. |

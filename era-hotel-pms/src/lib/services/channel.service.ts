@@ -3,6 +3,7 @@ import { addHotelDays, hotelDateKey, hotelNightBounds } from '@/lib/hotel-calend
 import { prisma } from '@/lib/prisma';
 import { requestOrganizationId } from '@/lib/request-organization';
 import { getContractAllotmentQuota } from '@/lib/services/contract-allotment.service';
+import { capAvailabilityByClosedDoors, vacantClosedByRoomType } from '@/lib/closed-door-availability';
 
 /** Civil @db.Date night key (UTC midnight of Asia/Baku YMD). */
 function dateOnly(d: Date): Date {
@@ -142,6 +143,21 @@ export async function removeStopSell(id: string) {
 
 export async function getChannelAvailability(from: Date, to: Date) {
   const roomTypes = await prisma.roomType.findMany({ orderBy: { code: 'asc' } });
+  const closedRooms = await prisma.room.findMany({
+    where: { deleted: false, inventoryStatus: { in: ['OOO', 'OOS'] } },
+    select: {
+      roomTypeId: true,
+      inventoryStatus: true,
+      reservations: { where: { status: 'IN_HOUSE' }, select: { id: true }, take: 1 },
+    },
+  });
+  const closedByType = vacantClosedByRoomType(
+    closedRooms.map((room) => ({
+      roomTypeId: room.roomTypeId,
+      inventoryStatus: room.inventoryStatus,
+      inHouse: room.reservations.length > 0,
+    })),
+  );
   const nights = eachNight(from, to);
   const result = [];
 
@@ -177,7 +193,9 @@ export async function getChannelAvailability(from: Date, to: Date) {
         contractAllotment: contractQuota,
         contractBooked,
         stopSell,
-        available: stopSell ? 0 : Math.min(barAvailable, houseLeft),
+        available: stopSell
+          ? 0
+          : capAvailabilityByClosedDoors(Math.min(barAvailable, houseLeft), closedByType.get(rt.id) ?? 0),
       });
     }
     result.push({ roomTypeId: rt.id, roomTypeCode: rt.code, days: rows });

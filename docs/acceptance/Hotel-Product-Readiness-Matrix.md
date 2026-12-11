@@ -1,5 +1,7 @@
 # Hotel — Product Readiness Matrix (one screen)
 
+**Closeout (2026-12-11 T-49 buildings, room content, website):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. New screens are SCREEN and stay **out of the FO SHOW rollup** (no signed UAT). AC-HOT-BLD and AC-HOT-SITE stay 🟡 and out of the Scaffold BE rollup, so BE ✅ is not reopened and is not darkened. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (`mvp`, `pilot_ready: false`; sell claim unchanged). `era-readiness-matrix` N/A (no consumer-hook or strict SHIPPED % change; the DELIVERY line is `[~]`).
+
 **Closeout (2026-12-11 T-48 GMS OTP, online check-in, clinic alarm):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. New screens are SCREEN and stay **out of the FO SHOW rollup** (no signed UAT). Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (`mvp`, `pilot_ready: false`; sell claim unchanged). `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 card and loyalty token at call time):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
@@ -170,6 +172,7 @@
 | Sanatorium packages (HOT-PKG-05) | `/settings/sanatorium-packages` + FO Guests/Rate (gate `hotel_medical_sanatorium`; ≥2 column / =1 auto-stamp; min/max nights) + policies#pricing hub | SCREEN / 🟡 — catalog SoR; not SHOW; UAT open. Does not move Gate, Demo, Pilot, or Sell |
 | Infotour variants (HOT-INFOTOUR-01) | no screen — `POST /api/infotour/*` and cron | NONE / API — rooming and promo charges have no SatAdmin page. Out of FO SHOW. Does not move Gate, UI ✅, Demo ✅, Pilot, or Sell |
 | GMS email-OTP (HOT-GMS-01) | `/migration` dialog | SCREEN / API — staff queue only. Live mailbox silent. Out of FO SHOW. Does not move Gate, UI ✅, Demo ✅, Pilot, or Sell |
+| Buildings and website (HOT-BLD-01, HOT-SITE-01) | `/settings/buildings`, master data, `/settings/website-builder` when on, public `/site/[slug]` | SCREEN / API — website default off. Out of FO SHOW. Does not move Gate, UI ✅, Demo ✅, Pilot, or Sell |
 | Online check-in (HOT-OCI-01) | `/settings/guest-modules`, reservation card, `/fo/online-checkin` when on, public `/online-checkin/[token]` | SCREEN / API — default off. Out of FO SHOW. Does not move Gate, UI ✅, Demo ✅, Pilot, or Sell |
 | Clinic load alarm (HOT-CLINIC-ALARM-01) | `/settings/guest-modules`; executive warning only when on | SCREEN / API — default off, Nafta stays silent. Out of FO SHOW. Does not move Gate, UI ✅, Demo ✅, Pilot, or Sell |
 | Depart guest (HOT-FO-05) | Guests ⋮ DepartGuestModal. Opening the stay does not recreate a closed folio for a departed guest. Saving the stay keeps the departure | SCREEN (out of FO SHOW until UAT-SMOKE §43). Does not move Gate, UI ✅, Demo ✅, Pilot, or edition |

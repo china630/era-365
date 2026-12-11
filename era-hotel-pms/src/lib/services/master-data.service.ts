@@ -6,6 +6,8 @@ import { HOTEL_LOOKUP_DEFAULTS } from '@/lib/hotel-lookup-defaults';
 import { requestOrganizationId } from '@/lib/request-organization';
 import { recordHotelAudit } from '@/lib/satellite-audit';
 import { defaultPaymentCategoryForRole } from '@/lib/payment-category';
+import { contentColumns, parseAmenities, parsePhotos, type AmenitiesPayload } from '@/lib/hotel-amenities';
+import { assertBuildingAssignable } from '@/lib/services/building.service';
 
 type LocalizedNames = { nameAz?: string | null; nameRu?: string | null; nameEn?: string | null };
 
@@ -39,8 +41,20 @@ async function appendQuotaChange(input: {
   );
 }
 
+function presentRoomType<T extends { amenitiesJson: string | null; photosJson: string | null }>(row: T) {
+  return {
+    ...row,
+    amenities: parseAmenities(row.amenitiesJson),
+    photos: parsePhotos(row.photosJson),
+  };
+}
+
 export async function listRoomTypes() {
-  return prisma.roomType.findMany({ orderBy: { code: 'asc' }, include: { _count: { select: { rooms: true } } } });
+  const rows = await prisma.roomType.findMany({
+    orderBy: { code: 'asc' },
+    include: { _count: { select: { rooms: true } }, building: { select: { id: true, code: true, name: true } } },
+  });
+  return rows.map(presentRoomType);
 }
 
 export async function createRoomType(input: {
@@ -51,8 +65,24 @@ export async function createRoomType(input: {
   childCapacity?: number;
   baseQuota: number;
   overbookAllowance?: number;
+  description?: string | null;
+  descriptionAz?: string | null;
+  descriptionRu?: string | null;
+  descriptionEn?: string | null;
+  amenities?: AmenitiesPayload;
+  photos?: string[];
+  buildingId?: string | null;
 } & LocalizedNames) {
-  return prisma.roomType.create({ data: input });
+  await assertBuildingAssignable(input.buildingId);
+  const { amenities, photos, buildingId, description, descriptionAz, descriptionRu, descriptionEn, ...rest } = input;
+  return presentRoomType(
+    await prisma.roomType.create({
+      data: {
+        ...rest,
+        ...contentColumns({ amenities, photos, buildingId, description, descriptionAz, descriptionRu, descriptionEn }),
+      },
+    }),
+  );
 }
 
 export async function updateRoomType(
@@ -65,12 +95,27 @@ export async function updateRoomType(
     baseQuota?: number;
     overbookAllowance?: number;
     active?: boolean;
+    description?: string | null;
+    descriptionAz?: string | null;
+    descriptionRu?: string | null;
+    descriptionEn?: string | null;
+    amenities?: AmenitiesPayload;
+    photos?: string[];
+    buildingId?: string | null;
   } & LocalizedNames,
   actor?: { userId?: string | null },
 ) {
   const existing = await prisma.roomType.findUnique({ where: { id } });
   if (!existing) throw new Error('Room type not found');
-  const updated = await prisma.roomType.update({ where: { id }, data: input });
+  if (input.buildingId) await assertBuildingAssignable(input.buildingId);
+  const { amenities, photos, buildingId, description, descriptionAz, descriptionRu, descriptionEn, ...rest } = input;
+  const updated = await prisma.roomType.update({
+    where: { id },
+    data: {
+      ...rest,
+      ...contentColumns({ amenities, photos, buildingId, description, descriptionAz, descriptionRu, descriptionEn }),
+    },
+  });
   if (input.baseQuota != null) {
     await appendQuotaChange({
       scope: 'ROOM_TYPE',
@@ -93,7 +138,7 @@ export async function updateRoomType(
       entityId: id,
     });
   }
-  return updated;
+  return presentRoomType(updated);
 }
 
 export async function getInventoryCaps() {

@@ -553,6 +553,56 @@ model BedType {
   @@index([organizationId])
 }
 
+/// Building service mode. OOO is the room "out of order" axis (product OOD).
+enum HotelBuildingServiceStatus {
+  ACTIVE
+  OOS
+  OOO
+}
+
+model HotelBuilding {
+  id             String                      @id @default(uuid())
+  organizationId String
+  code           String
+  name           String
+  description    String?                     @db.Text
+  floorsCount    Int?
+  address        String?
+  photoUrl       String?
+  sortOrder      Int                         @default(0)
+  isActive       Boolean                     @default(true)
+  serviceStatus  HotelBuildingServiceStatus  @default(ACTIVE)
+  statusReason   String?
+  statusFrom     DateTime?                   @db.Date
+  statusTo       DateTime?                   @db.Date
+  createdAt      DateTime                    @default(now())
+  updatedAt      DateTime                    @updatedAt
+  rooms          Room[]                      @relation("BuildingRooms")
+  heldRooms      Room[]                      @relation("BuildingHeldRooms")
+  roomTypes      RoomType[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+  @@index([organizationId, serviceStatus])
+}
+
+/// One public website per organization. JSON columns are the builder document.
+model HotelWebsiteConfig {
+  id                    String   @id @default(uuid())
+  organizationId        String   @unique
+  slug                  String   @unique
+  enabled               Boolean  @default(false)
+  themeJson             String   @db.Text
+  heroJson              String   @db.Text
+  blocksJson            String   @db.Text
+  restaurantSectionJson String   @db.Text
+  otaBookingConfigJson  String   @db.Text
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([slug])
+}
+
 model RoomType {
   id            String              @id @default(uuid())
   organizationId String
@@ -561,6 +611,16 @@ model RoomType {
   nameAz                String?
   nameRu                String?
   nameEn                String?
+  description           String?             @db.Text
+  descriptionAz         String?             @db.Text
+  descriptionRu         String?             @db.Text
+  descriptionEn         String?             @db.Text
+  /// { flags: Record<amenityCode, boolean>, custom: string[] }
+  amenitiesJson         String?             @db.Text
+  /// JSON string[] of http(s) or site-relative photo URLs.
+  photosJson            String?             @db.Text
+  buildingId            String?
+  building              HotelBuilding?      @relation(fields: [buildingId], references: [id], onDelete: SetNull)
   /// Sellable adult ceiling. Standard is 3 because the package sheet has a third price.
   adultCapacity Int                 @default(2)
   /// Beds made up for this category. Standard 2, triple 3. Independent of adultCapacity.
@@ -586,6 +646,7 @@ model RoomType {
   updatedAt     DateTime            @updatedAt
   @@unique([organizationId, code])
   @@index([organizationId])
+  @@index([buildingId])
 }
 
 model ChannelStopSell {
@@ -608,11 +669,21 @@ model Room {
   roomTypeId   String
   roomType     RoomType           @relation(fields: [roomTypeId], references: [id])
   floor        Int                @default(1)
+  buildingId   String?
+  building     HotelBuilding?     @relation("BuildingRooms", fields: [buildingId], references: [id], onDelete: SetNull)
+  /// Set while a building cascade owns this door's OOS/OOO. Manual HK edits clear it.
+  heldByBuildingId String?
+  heldByBuilding HotelBuilding?   @relation("BuildingHeldRooms", fields: [heldByBuildingId], references: [id], onDelete: SetNull)
   status       RoomStatus         @default(AVAILABLE)
   hkCondition  RoomHkCondition    @default(CLEAN)
   inventoryStatus RoomInventoryStatus @default(IN_SERVICE)
   inventoryReason String?
   description  String?
+  descriptionAz String?           @db.Text
+  descriptionRu String?           @db.Text
+  descriptionEn String?           @db.Text
+  amenitiesJson String?           @db.Text
+  photosJson    String?           @db.Text
   viewCode     String?
   bedTypeCode  String?
   location     String?
@@ -631,6 +702,8 @@ model Room {
   updatedAt    DateTime           @updatedAt
   @@unique([organizationId, roomNumber])
   @@index([organizationId])
+  @@index([buildingId])
+  @@index([heldByBuildingId])
 }
 
 model MealPlan {

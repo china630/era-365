@@ -18,6 +18,9 @@ import { AdminContractsController } from "./controllers/admin_contracts";
 import { AdminContractsIdController } from "./controllers/admin_contracts__id";
 import { AdminContractsIdAllotmentsController } from "./controllers/admin_contracts__id_allotments";
 import { AdminGuestModulesController } from "./controllers/admin_guest-modules";
+import { AdminBuildingsController } from "./controllers/admin_buildings";
+import { AdminBuildingsIdController } from "./controllers/admin_buildings__id";
+import { AdminWebsiteController } from "./controllers/admin_website";
 import { AdminGuestDedupDismissController } from "./controllers/admin_guest-dedup_dismiss";
 import { AdminGuestDedupMergeController } from "./controllers/admin_guest-dedup_merge";
 import { AdminGuestDedupSummaryController } from "./controllers/admin_guest-dedup_summary";
@@ -299,6 +302,7 @@ import { PublicV1AvailabilityController } from "./controllers/public_v1_availabi
 import { PublicV1BookingsController } from "./controllers/public_v1_bookings";
 import { PublicV1HoldsController } from "./controllers/public_v1_holds";
 import { PublicOnlineCheckinController } from "./controllers/public_online-checkin";
+import { PublicSiteController } from "./controllers/public_site";
 import { ReportsAgencyClSummaryController } from "./controllers/reports_agency-cl-summary";
 import { ReportsAgencyProfitabilityController } from "./controllers/reports_agency-profitability";
 import { ReportsBookingSourcesController } from "./controllers/reports_booking-sources";
@@ -427,6 +431,9 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     AdminContractsIdAllotmentsController,
     AdminGuestDedupDismissController,
     AdminGuestModulesController,
+    AdminBuildingsController,
+    AdminBuildingsIdController,
+    AdminWebsiteController,
     AdminGuestDedupMergeController,
     AdminGuestDedupSummaryController,
     AdminLinksController,
@@ -707,6 +714,7 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     PublicV1BookingsController,
     PublicV1HoldsController,
     PublicOnlineCheckinController,
+    PublicSiteController,
     ReportsAgencyClSummaryController,
     ReportsAgencyProfitabilityController,
     ReportsBookingSourcesController,

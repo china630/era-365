@@ -59,6 +59,8 @@ export type RoomRackRoom = {
   hkCondition?: 'DIRTY' | 'PICKUP' | 'CLEAN' | 'INSPECTED';
   inventoryStatus?: 'IN_SERVICE' | 'OOS' | 'OOO';
   floor: number;
+  buildingId?: string | null;
+  buildingCode?: string | null;
   roomType: { code: string; name: string; adultCapacity?: number };
   roomTypeId?: string;
   reservations: Array<{
@@ -207,6 +209,7 @@ export default function RoomRackView({
 
   const [search, setSearch] = useState('');
   const [floorFilter, setFloorFilter] = useState<string>('all');
+  const [buildingFilter, setBuildingFilter] = useState<string>('all');
   const [typeFilters, setTypeFilters] = useState<Set<string>>(new Set());
   const [cleanOnly, setCleanOnly] = useState(false);
   const [dirtyOnly, setDirtyOnly] = useState(false);
@@ -256,6 +259,7 @@ export default function RoomRackView({
         return false;
       }
       if (floorFilter !== 'all' && room.floor !== Number(floorFilter)) return false;
+      if (buildingFilter !== 'all' && room.buildingId !== buildingFilter) return false;
       if (typeFilters.size > 0 && !typeFilters.has(room.roomType.code)) return false;
       if (cleanOnly && !['CLEAN', 'INSPECTED'].includes(room.status)) return false;
       if (dirtyOnly && room.status !== 'DIRTY') return false;
@@ -307,6 +311,7 @@ export default function RoomRackView({
     rooms,
     search,
     floorFilter,
+    buildingFilter,
     typeFilters,
     cleanOnly,
     dirtyOnly,
@@ -480,6 +485,19 @@ export default function RoomRackView({
             <input type="checkbox" className={MODAL_CHECKBOX_CLASS} checked={vacantOnly} onChange={(e) => setVacantOnly(e.target.checked)} />
             {t('vacantOnly')}
           </label>
+        </div>
+        <div>
+          <label className="mb-1 block font-semibold text-[#34495E]">{t('building')}</label>
+          <select className={FORM_INPUT_CLASS} value={buildingFilter} onChange={(e) => setBuildingFilter(e.target.value)}>
+            <option value="all">{t('allBuildings')}</option>
+            {[...new Map(rooms.filter((room) => room.buildingId).map((room) => [room.buildingId, room.buildingCode || room.buildingId])).entries()].map(
+              ([id, code]) => (
+                <option key={id} value={String(id)}>
+                  {code}
+                </option>
+              ),
+            )}
+          </select>
         </div>
         <div>
           <label className="mb-1 block font-semibold text-[#34495E]">{t('floor')}</label>
