@@ -127,6 +127,7 @@ export async function createGroupBookingWithStays(input: {
   paidBy?: string;
   contractRef?: string;
   lines: GroupBookingStayLine[];
+  restrictionOverride?: boolean;
   audit?: ReservationAuditActor;
 }) {
   if (!input.lines.length) throw new Error('At least one room stay line is required');
@@ -174,6 +175,7 @@ export async function createGroupBookingWithStays(input: {
         children11_6: line.children11_6,
         children5_2: line.children5_2,
         children1_0: line.children1_0,
+        restrictionOverride: input.restrictionOverride,
         partyBillingMode: 'PRIMARY',
         booker: input.booker,
         guestRep: input.guestRep,

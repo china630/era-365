@@ -81,6 +81,7 @@ import { StayJournal } from '@/components/reservation-card/StayJournal';
 import { openPrintDocument } from '@/lib/print-window';
 import type { StayJournalEntry } from '@/lib/reservation-journal';
 import { PERMISSIONS } from '@/lib/auth/permissions';
+import { rateRestrictionToast } from '@/lib/rate-restriction-toast';
 import {
   ageYearsFromBirthDate,
   attachGuestToPax,
@@ -322,6 +323,11 @@ export function ReservationCardEditor({
       showApiError({ error: t('stopSellToast') }, fallback);
       return;
     }
+    const restriction = rateRestrictionToast(t, body);
+    if (restriction) {
+      showApiError({ error: restriction }, fallback);
+      return;
+    }
     if (code === 'ROOM_CONFLICT') {
       showApiError({ error: t('roomConflictToast') }, fallback);
       return;
@@ -454,6 +460,7 @@ export function ReservationCardEditor({
   const [children1_0, setChildren1_0] = useState('0');
   const [isLocked, setIsLocked] = useState(false);
   const [useManualRate, setUseManualRate] = useState(false);
+  const [restrictionOverride, setRestrictionOverride] = useState(false);
   const [manualDailyRate, setManualDailyRate] = useState('');
   const [discountPercent, setDiscountPercent] = useState('');
   const [discountActive, setDiscountActive] = useState(false);
@@ -2716,6 +2723,7 @@ export function ReservationCardEditor({
             manualDailyRate: manualDailyRate ? Number(manualDailyRate) : null,
             discountPercent: discountPercent === '' ? null : Number(discountPercent),
             discountActive: Number(discountPercent) > 0,
+            ...(restrictionOverride ? { restrictionOverride: true } : {}),
             notes,
             paxGuests: paxGuestsPatchBody(pax),
           }),
@@ -2828,6 +2836,7 @@ export function ReservationCardEditor({
             creditLimitAzn.trim() === '' ? null : Math.round(Number(creditLimitAzn) * 100) / 100,
           useManualRate,
           manualDailyRate: manualDailyRate ? Number(manualDailyRate) : null,
+          ...(restrictionOverride ? { restrictionOverride: true } : {}),
           discountPercent: discountPercent === '' ? null : Number(discountPercent),
           discountActive: Number(discountPercent) > 0,
           children11_6: partyC11,
@@ -3541,6 +3550,9 @@ export function ReservationCardEditor({
             roomTypes={roomTypes}
             mealPlans={mealPlans}
             ratePlans={ratePlans}
+            canOverrideRestrictions={can(PERMISSIONS.RATES_ADMIN)}
+            restrictionOverride={restrictionOverride}
+            onRestrictionOverride={setRestrictionOverride}
             rooms={assignableRooms}
             onChange={onLeftChange}
             onFocusRoomSelect={() =>

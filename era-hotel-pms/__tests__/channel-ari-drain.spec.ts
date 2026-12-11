@@ -3,6 +3,7 @@ import { ARI_MAX_ATTEMPTS, ariBackoffMs, drainAriQueueForOrg } from '@/lib/chann
 const update = jest.fn();
 const findMany = jest.fn();
 const postAvailability = jest.fn();
+const postRestrictions = jest.fn();
 const logSyncError = jest.fn();
 
 jest.mock('@/lib/prisma', () => ({
@@ -37,7 +38,7 @@ jest.mock('@/lib/channel/channex-api', () => ({
   allowAriForBinding: jest.fn(() => 'ok'),
   isChannexUuid: () => true,
   postAvailability: (...args: unknown[]) => postAvailability(...args),
-  postRestrictions: jest.fn(),
+  postRestrictions: (...args: unknown[]) => postRestrictions(...args),
   CHANNEX_AVAIL_CALLS_PER_MIN: 10,
   CHANNEX_RESTRICTION_CALLS_PER_MIN: 10,
 }));
@@ -64,6 +65,7 @@ describe('ARI drain retry', () => {
     update.mockReset();
     findMany.mockReset();
     postAvailability.mockReset();
+    postRestrictions.mockReset();
     logSyncError.mockReset();
     update.mockResolvedValue({});
     logSyncError.mockResolvedValue({ id: 'err-1' });
@@ -97,6 +99,55 @@ describe('ARI drain retry', () => {
         errorMessage: expect.stringContaining('ECONNRESET'),
       }),
     );
+  });
+
+  it('posts rate restrictions, not only stop-sell', async () => {
+    const rate = '445835fb-7956-42ac-9efc-3e6f331f0808';
+    findMany.mockResolvedValueOnce([
+      {
+        id: 'job-r',
+        kind: 'RESTRICTIONS',
+        attempts: 0,
+        payloadJson: JSON.stringify({
+          rows: [
+            {
+              date: '2026-04-06',
+              otaRoomCode: ROOM,
+              otaRateCode: rate,
+              available: 0,
+              price: 80,
+              stopSell: false,
+              minStayArrival: 2,
+              minStayThrough: null,
+              maxStay: 5,
+              closedToArrival: true,
+              closedToDeparture: false,
+            },
+          ],
+        }),
+      },
+    ]);
+    postRestrictions.mockResolvedValueOnce({ ok: true, status: 200, text: '', json: {} });
+
+    await drainAriQueueForOrg('org-1');
+
+    expect(postRestrictions).toHaveBeenCalledWith(
+      expect.anything(),
+      [
+        expect.objectContaining({
+          rate_plan_id: rate,
+          date: '2026-04-06',
+          rate: '80.00',
+          min_stay_arrival: 2,
+          min_stay_through: null,
+          max_stay: 5,
+          closed_to_arrival: true,
+          closed_to_departure: false,
+          stop_sell: false,
+        }),
+      ],
+    );
+    expect(postAvailability).not.toHaveBeenCalled();
   });
 
   it('fails a non-OK Channex response on the post-increment count', async () => {
