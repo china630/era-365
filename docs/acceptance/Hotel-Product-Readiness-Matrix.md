@@ -1,5 +1,7 @@
 # Hotel — Product Readiness Matrix (one screen)
 
+**Closeout (2026-12-11 T-49 buildings, room content, website):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. New screens are SCREEN and stay **out of the FO SHOW rollup** (no signed UAT). AC-HOT-BLD and AC-HOT-SITE stay 🟡 and out of the Scaffold BE rollup, so BE ✅ is not reopened and is not darkened. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (`mvp`, `pilot_ready: false`; sell claim unchanged). `era-readiness-matrix` N/A (no consumer-hook or strict SHIPPED % change; the DELIVERY line is `[~]`).
+
 **Closeout (2026-12-11 T-48 GMS OTP, online check-in, clinic alarm):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. New screens are SCREEN and stay **out of the FO SHOW rollup** (no signed UAT). Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (`mvp`, `pilot_ready: false`; sell claim unchanged). `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 card and loyalty token at call time):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
