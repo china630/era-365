@@ -21,6 +21,7 @@ import { AdminGuestModulesController } from "./controllers/admin_guest-modules";
 import { AdminBuildingsController } from "./controllers/admin_buildings";
 import { AdminBuildingsIdController } from "./controllers/admin_buildings__id";
 import { AdminWebsiteController } from "./controllers/admin_website";
+import { AdminOpenApiController } from "./controllers/admin_open-api";
 import { AdminGuestDedupDismissController } from "./controllers/admin_guest-dedup_dismiss";
 import { AdminGuestDedupMergeController } from "./controllers/admin_guest-dedup_merge";
 import { AdminGuestDedupSummaryController } from "./controllers/admin_guest-dedup_summary";
@@ -93,6 +94,8 @@ import { CronAllotmentBlockCutoffController } from "./controllers/cron_allotment
 import { CronInfotourAutoReleaseController } from "./controllers/cron_infotour-auto-release";
 import { CronAutoBarController } from "./controllers/cron_auto-bar";
 import { CronChannelAriDrainController } from "./controllers/cron_channel-ari-drain";
+import { CronHotelWebhooksDrainController } from "./controllers/cron_hotel-webhooks-drain";
+import { OpenV1Controller } from "./controllers/open_v1";
 import { DispatchController } from "./controllers/dispatch";
 import { DistributionAgencyCommissionBatchesController } from "./controllers/distribution_agency-commission_batches";
 import { DistributionAgencyCommissionBatchesIdPayController } from "./controllers/distribution_agency-commission_batches__id_pay";
@@ -434,6 +437,7 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     AdminBuildingsController,
     AdminBuildingsIdController,
     AdminWebsiteController,
+    AdminOpenApiController,
     AdminGuestDedupMergeController,
     AdminGuestDedupSummaryController,
     AdminLinksController,
@@ -505,6 +509,8 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     CronInfotourAutoReleaseController,
     CronAutoBarController,
     CronChannelAriDrainController,
+    CronHotelWebhooksDrainController,
+    OpenV1Controller,
     DispatchController,
     DistributionAgencyCommissionBatchesController,
     DistributionAgencyCommissionBatchesIdPayController,

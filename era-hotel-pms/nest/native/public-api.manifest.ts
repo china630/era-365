@@ -14,6 +14,7 @@ export type HotelAuthKind =
   | "ibe-key"
   | "agency"
   | "guest-app"
+  | "open-api"
   | "public";
 
 type Rule = { prefix: string; kind: HotelAuthKind };
@@ -35,6 +36,7 @@ const RULES: Rule[] = [
   { prefix: "/api/agency", kind: "agency" },
   { prefix: "/api/guest-app", kind: "guest-app" },
   { prefix: "/api/public/v1", kind: "ibe-key" },
+  { prefix: "/api/open/v1", kind: "open-api" },
   { prefix: "/api/cron", kind: "cron-secret" },
   { prefix: "/api/admin/reports/email-cron", kind: "cron-secret" },
   { prefix: "/api/service/recurring", kind: "cron-secret" },

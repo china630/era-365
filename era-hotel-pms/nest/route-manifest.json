@@ -162,6 +162,50 @@
     },
     {
       "method": "GET",
+      "path": "/api/admin/open-api/deliveries"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/open-api/deliveries/:id/retry"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/open-api/keys"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/open-api/keys"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/open-api/keys/:id/revoke"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/open-api/webhooks"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/open-api/webhooks"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/open-api/webhooks/:id"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/open-api/webhooks/:id"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/open-api/webhooks/:id/rotate-secret"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/open-api/webhooks/:id/test"
+    },
+    {
+      "method": "GET",
       "path": "/api/admin/ops-wipe"
     },
     {
@@ -571,6 +615,10 @@
     {
       "method": "POST",
       "path": "/api/cron/channel-ari-drain"
+    },
+    {
+      "method": "POST",
+      "path": "/api/cron/hotel-webhooks-drain"
     },
     {
       "method": "POST",
@@ -1855,6 +1903,38 @@
     {
       "method": "GET",
       "path": "/api/platform/billing-status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/open/v1/availability"
+    },
+    {
+      "method": "GET",
+      "path": "/api/open/v1/buildings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/open/v1/keycards"
+    },
+    {
+      "method": "POST",
+      "path": "/api/open/v1/keycards/ack"
+    },
+    {
+      "method": "GET",
+      "path": "/api/open/v1/openapi.json"
+    },
+    {
+      "method": "GET",
+      "path": "/api/open/v1/reservations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/open/v1/reservations/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/open/v1/rooms"
     },
     {
       "method": "GET",

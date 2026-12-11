@@ -22,7 +22,7 @@ The hotel satellite is functionally broad (front office, folio, City Ledger, nig
 
 **D4 — Payments are an adapter interface, not a PCI scope.** The satellite never sees PAN. It requests payment links / card-on-file / pre-auth through the orchestrator's `CardAuthorization` and an `AcquirerAdapter` interface (provider chosen per org). Mock provider ships; real providers are separate tasks gated by credentials.
 
-**D5 — Open platform is an orchestrator capability that the hotel feeds.** Partner API keys, scopes, webhook subscriptions and delivery live in the orchestrator as a `platform_*` add-on. The hotel contributes a stable, versioned **event catalogue** (`hotel.reservation.*`, `hotel.stay.*`, `hotel.folio.*`, `hotel.housekeeping.*`) via `packages/era-contracts` and read endpoints behind the partner scope. No hotel-local API keys.
+**D5 — Property open API and signed webhooks live in the hotel.** **Status (2026-12-11, T-51):** `HotelApiKey`, `HotelWebhookEndpoint`, and `HotelWebhookDelivery` are tenant rows in `era-hotel-pms`. The raw key and the signing secret are shown once and stored only as a SHA-256 hash or a sealed box. Open routes are `/api/open/v1` (`Authorization: Bearer` or `X-API-Key`, required scope, rate limit). Outbound posts carry `X-ERA-Signature` (`sha256=<hmac>` of `timestamp.rawBody`), `X-ERA-Event`, `X-ERA-Delivery-Id`, and `X-ERA-Timestamp`. Delivery is `POST /api/cron/hotel-webhooks-drain` plus an in-process timer, with backoff and `DEAD` after 8 attempts. Events: `reservation.created`, `reservation.updated`, `reservation.cancelled`, `reservation.checked_in`, `reservation.checked_out`, `reservation.room_changed` (keycard ISSUE / RECODE / REVOKE), `room.status_changed`, `building.status_changed` (product OOD is inventory OOO), and `webhook.test`. `OTEL KİLİT v4.4.7:ME` and other partner systems consume this contract. The certified lock vendor adapter stays STUB. HOT-OPEN-01 is API/SCREEN. AC-HOT-OPEN stays 🟡. AC-HOT-INT stays 🟡. An orchestrator `platform_*` add-on is a later slice and is not this one. Not Scaffold ✅.
 
 **D6 — Revenue guidance is advisory.** Add a `hotel_fact_*` daily mart (pace, pickup, ADR, occupancy forecast) and show **recommended BAR deltas** next to the existing yield/load rules. No autopilot; applying a recommendation is a normal audited rate edit (`HOT-OCC-01` flags stay authoritative). **Status (2026-12-11, PR #76 and #78):** the pace mart is not built. What landed is the Pricing & Restrictions Center. Auto-BAR prices from `cleanBase` (an existing AUTO amount is never the base) and skips locked MANUAL cells, so a second run does not compound. `/settings/rate-restrictions` edits the daily price and `minStayArrival`, `minStayThrough`, `maxStay`, CTA, CTD, and stop sell, including bulk edit by weekday. A cell or bulk save enqueues Channex ARI. Booking create and change reject a violating stay unless a rates admin sends `restrictionOverride`. HOT-RST-01 is API/SCREEN. AC-HOT-RST stays 🟡. HOT-OCC-01 stays SHIPPED (same actors, no new screen). Not Scaffold ✅. Not an autopilot.
 
@@ -40,7 +40,7 @@ The hotel satellite is functionally broad (front office, folio, City Ledger, nig
 | D2 | C1, C3, C17, C19, C20 | credentials per org in CP binding, no env; Nest drain and restriction payload landed (PR #76, #78); direct OTA and uncertified live stay STUB |
 | D3 | C5, C13, C14, C17 | no PII persisted outside MDM/storage; az/ru/en; kit UI; public endpoint is token-gated + rate-limited |
 | D4 | C1, C6, C7 | PCI in CP/provider; fiscal through `@era/fiscal`; folio posting atomic |
-| D5 | C1, C2, C11, C21 | cross-plane capability owned by orchestrator; contracts in `era-contracts`; billing via add-on |
+| D5 | C1, C2, C11, C21 | hotel-local keys and HMAC outbox (T-51); tenant isolation; orchestrator add-on later |
 | D6 | C16, C9, C20 | pace mart not built; restrictions center enforces stay rules (PR #76, #78); no BAR autopilot |
 | D7 | C8, C12, C15 | audited; new grants; checklist templates are T1 catalogs |
 | D8 | C2, C4 | contract + events; per-org policy, not topology |
@@ -51,14 +51,14 @@ The hotel satellite is functionally broad (front office, folio, City Ledger, nig
 | ID | Tension | Resolution proposed |
 |---|---|---|
 | T-1 | D3 collects identity data before MDM exists, against C5 "PII only in MDM" | store only in `@era/storage` with TTL (e.g. 30 days), encrypted, auto-purged; MDM link on approval; hotel tables hold `globalPersonId` + masked cache (`hotel-guest-pii-ops-cache.md`) |
-| T-2 | D5 touches `era-orchestrator` and `era-contracts`, outside the hotel agent card scope | separate PRs labelled `shared`/orchestrator; hotel agent only emits events |
+| T-2 | D5 was planned as an orchestrator add-on, outside the hotel agent card | T-51 is the hotel-local slice (keys, scopes, signed outbox). The orchestrator `platform_*` add-on remains a later shared PR |
 | T-3 | D1 live submission needs a state channel that may require ASAN/Vahid Giriş-identified responsible person | model the responsible person as a staff attribute; no credential storage in hotel; confirm channel with owner/legal |
 | T-4 | `industry-satellite-api-nest-migration.md` is still "Implementing" while the owner's task #1 rewrites hotel controllers | all new endpoints are native Nest controllers; items touching the same files rebase on task #1 |
 
 ## Consequences
 
 - Positive: removes the regulatory blocker, makes OTA live path concrete, adds the three features reviewers expect from a 2026 PMS (self check-in, payments, API), keeps unique sanatorium advantage.
-- Negative: several items depend on external credentials/certification and stay STUB; D5/D8 need cross-team PRs; more T1 catalogs to administer.
+- Negative: several items depend on external credentials/certification and stay STUB; the D5 orchestrator add-on and the D8 slot contract are still later; more T1 catalogs to administer.
 
 ## Non-goals
 
@@ -81,7 +81,11 @@ Chingiz, 11 December 2026, recorded here so the chain does not drop them:
 - **Buildings.** A hotel has buildings with service status ACTIVE / OOS / OOO. Product OOD is room inventory OOO. A status change cascades doors in one transaction. Occupied stays keep cleanliness. Vacant closed doors reduce channel availability and schedule Channex ARI. HOT-BLD-01 is API/SCREEN. AC-HOT-BLD stays 🟡 (PR #80).
 - **Room content.** Amenities and photos live on the room and the room type in master data. Same HOT-BLD-01 row. Not a separate priced SKU (PR #80).
 - **Website builder.** A separate org switch, default off, edited at `/settings/guest-modules`. The public site `/site/[slug]` is 404 until the module and the published flag are both on. This is not the control-plane marketing site. HOT-SITE-01 is API/SCREEN. AC-HOT-SITE stays 🟡 (PR #80).
-- **Door locks.** `OTEL KİLİT v4.4.7:ME` is a future integration. It will enter through D5 (orchestrator partner API and the hotel event catalogue). No hotel-local API keys. Not started. AC-HOT-INT stays 🟡. Locks stay STUB.
+- **Door locks.** `OTEL KİLİT v4.4.7:ME` consumes the T-51 hotel open API and the stay/room webhook catalogue (issue on check-in, recode on a room change, revoke on check-out or cancel). There is no certified vendor driver. AC-HOT-INT stays 🟡. Locks stay STUB until field UAT.
+
+## T-51 open API and webhooks (2026-12-11)
+
+Staff manage keys, subscriptions, and the delivery journal at `/settings/open-api` (`SCREEN_SETTINGS`). A partner calls `/api/open/v1` with a hotel key. A staff cookie does not open those routes. Production webhook URLs reject loopback and link-local hosts. Guest payloads on reservation events carry the name, the room number, and the dates, not documents or phone numbers. Keycard acknowledgements are `POST /api/open/v1/keycards/ack` (`keycards:write`) and are idempotent on `clientEventId`. The machine-readable contract is `GET /api/open/v1/openapi.json`. HOT-OPEN-01 is API/SCREEN. AC-HOT-OPEN stays 🟡 and out of the Scaffold BE rollup. AC-HOT-INT stays 🟡. `docs/editions/hotel.yaml` stays `mvp` / `pilot_ready: false`.
 - **Live Omnitech.** A live call with no endpoint throws and does not return a synthetic receipt (PR #76, `docs/adr/era-fiscal-kkm-kit.md`). The LAN-bridge `.exe` and a certified live till are queued after the Baku pilot. The vendor row stays STUB. Not Scaffold ✅.
 
 ## Open questions for the owner

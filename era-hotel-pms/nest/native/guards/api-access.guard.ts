@@ -58,6 +58,8 @@ function credentialPresent(kind: HotelAuthKind, req: Request): boolean {
       return hasBearer(req) || hasQuerySecret(req);
     case "ibe-key":
       return hasBearer(req);
+    case "open-api":
+      return hasBearer(req) || Boolean(header(req, "x-api-key"));
     case "guest-app":
       return hasBearer(req) || Boolean(cookieValue(req, STAFF_COOKIE));
     case "staff":

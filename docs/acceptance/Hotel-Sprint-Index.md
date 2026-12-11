@@ -6,6 +6,8 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ · BE ✅ · UI ✅ · Demo ✅ · Sell: mvp showable — do not claim GA; Pilot open; KKM STUB  
+**T-51 open API and webhooks (2026-12-11):** Partner keys and signed webhooks are API/SCREEN at `/settings/open-api`. AC-HOT-OPEN stays 🟡 and out of the BE rollup. AC-HOT-INT stays 🟡. Locks stay STUB. No new Scaffold ✅. Does not change the rollup (Pilot still open). `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
 **T-50 rate matrix and ARI drain (2026-12-11):** The restriction matrix is API/SCREEN. AC-HOT-RST stays 🟡 and out of the BE rollup. Auto-BAR compounding stop and the Channex drain do not add a screen. HOT-OCC-01 and HOT-CH-01 stay SHIPPED. HOT-CH-02 stays STUB. No new Scaffold ✅. Does not change the rollup (Pilot still open). `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
 
 **T-49 buildings and website (2026-12-11):** Buildings with OOS/OOO cascade, room content, and the website builder are API/SCREEN. AC-HOT-BLD and AC-HOT-SITE stay 🟡 and out of the BE rollup. No new Scaffold ✅. Does not change the rollup (Pilot still open). `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.

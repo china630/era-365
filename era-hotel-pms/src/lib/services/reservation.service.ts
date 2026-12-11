@@ -810,6 +810,7 @@ export async function createReservation(input: {
     checkInDate: reservation.checkInDate,
     checkOutDate: reservation.checkOutDate,
   });
+  await publishOpenStay('reservation.created', reservation);
   return reservation;
 }
 
@@ -924,6 +925,13 @@ export async function assignRoom(
       },
     ],
   });
+  await publishOpenStay('reservation.updated', updated);
+  if (fromRoomId !== roomId) {
+    await publishOpenStay('reservation.room_changed', updated, {
+      previousRoomId: fromRoomId,
+      previousRoomNumber: fromRoom?.roomNumber ?? null,
+    });
+  }
   return updated;
 }
 
@@ -1410,6 +1418,7 @@ export async function checkInReservation(
       source: 'user',
       fields: [{ key: 'status', from: reservation.status, to: 'IN_HOUSE' }],
     });
+    await publishOpenStay('reservation.checked_in', result);
     return result;
   });
 }
@@ -1493,6 +1502,7 @@ export async function cancelReservation(
     checkInDate: reservation.checkInDate,
     checkOutDate: reservation.checkOutDate,
   });
+  await publishOpenStay('reservation.cancelled', cancelled, { noShow });
   return Object.assign(cancelled, { mobility });
 }
 
@@ -1905,6 +1915,7 @@ export async function updateReservationSchedule(
         checkOutDate: reservation.checkOutDate,
       },
     });
+    await publishScheduleStay(reservation, updated);
     return updated;
   }
 
@@ -1956,6 +1967,7 @@ export async function updateReservationSchedule(
       checkOutDate: reservation.checkOutDate,
     },
   });
+  await publishScheduleStay(reservation, updated);
   return updated;
 }
 
@@ -2039,5 +2051,51 @@ export async function addQuickCharge(
   }
   const { audit, ...charge } = input;
   return postCharge({ reservationId, ...charge, audit });
+}
+
+async function publishOpenStay(
+  event:
+    | 'reservation.created'
+    | 'reservation.updated'
+    | 'reservation.cancelled'
+    | 'reservation.checked_in'
+    | 'reservation.checked_out'
+    | 'reservation.room_changed',
+  row: {
+    id: string;
+    status?: string | null;
+    roomId?: string | null;
+    guestId?: string | null;
+    checkInDate?: Date | string | null;
+    checkOutDate?: Date | string | null;
+    room?: { roomNumber?: string | null } | null;
+    guest?: { id?: string; fullName?: string | null; firstName?: string | null; lastName?: string | null } | null;
+  },
+  extra?: Record<string, unknown>,
+) {
+  const { notifyHotelWebhook, reservationEventPayload } = await import('@/lib/open-api/notify');
+  await notifyHotelWebhook(event, row.id, reservationEventPayload(event, row, extra));
+}
+
+async function publishScheduleStay(
+  before: { roomId?: string | null; room?: { roomNumber?: string | null } | null },
+  updated: {
+    id: string;
+    status?: string | null;
+    roomId?: string | null;
+    guestId?: string | null;
+    checkInDate?: Date | string | null;
+    checkOutDate?: Date | string | null;
+    room?: { roomNumber?: string | null } | null;
+    guest?: { id?: string; fullName?: string | null; firstName?: string | null; lastName?: string | null } | null;
+  },
+) {
+  await publishOpenStay('reservation.updated', updated);
+  if ((before.roomId ?? null) !== (updated.roomId ?? null)) {
+    await publishOpenStay('reservation.room_changed', updated, {
+      previousRoomId: before.roomId ?? null,
+      previousRoomNumber: before.room?.roomNumber ?? null,
+    });
+  }
 }
 
