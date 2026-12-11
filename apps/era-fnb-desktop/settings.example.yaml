@@ -1,0 +1,9 @@
+# Local settings for ERA F&B desktop. Copy to settings.yaml beside the exe.
+# controlPlaneUrl empty uses the platform default compiled into the app.
+language: az
+technicalMode: false
+controlPlaneUrl: ""
+serverUrl: ""
+sound: true
+scale: 100
+autostart: false
