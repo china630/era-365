@@ -22,6 +22,7 @@ const roomMappingSchema = z.object({
 const rateMappingSchema = z.object({
   channelId: z.string().uuid(),
   ratePlanId: z.string().uuid(),
+  roomTypeId: z.string().uuid().optional(),
   otaRateCode: z.string().min(1).optional(),
 });
 
@@ -56,6 +57,7 @@ export class ChannelMappingsController {
       const row = await createChannelRateMapping({
         channelId: parsed.channelId,
         ratePlanId: parsed.ratePlanId,
+        roomTypeId: parsed.roomTypeId,
         otaRateCode: parsed.otaRateCode,
       });
       return serialize(row);

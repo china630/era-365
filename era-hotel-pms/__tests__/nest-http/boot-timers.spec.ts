@@ -14,8 +14,10 @@ describe("hotel boot timers (F9)", () => {
     expect(nest).toContain("onSatelliteBoot");
     expect(nest).toContain("startClinicLifecycleOutbox");
     expect(nest).toContain("startInfotourAutoReleaseSchedule");
+    expect(nest).toContain("startChannelAriDrainSchedule");
     expect(nextBoot).not.toContain("startClinicLifecycleOutbox");
     expect(nextBoot).not.toContain("startInfotourAutoReleaseSchedule");
+    expect(nextBoot).not.toContain("startChannelAriDrainSchedule");
     expect(nextBoot).toContain("onSatelliteBoot");
   });
 });

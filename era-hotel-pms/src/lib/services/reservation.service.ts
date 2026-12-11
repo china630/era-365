@@ -31,8 +31,36 @@ import {
   defaultRoomPayerFromContract,
 } from '@/lib/booking-source-kind';
 import { quoteReservationStay } from '@/lib/services/pricing-quote.service';
+import { scheduleChannelAriPush } from '@/lib/channel/channel-ari-hooks';
 import { paxHasRealName, reservationNamesIncomplete } from '@/lib/reservation-names';
 import type { ReservationStatus } from '@prisma/client';
+
+function scheduleStayInventoryPush(input: {
+  roomTypeId: string;
+  checkInDate: Date;
+  checkOutDate: Date;
+  also?: {
+    roomTypeId?: string | null;
+    checkInDate?: Date | null;
+    checkOutDate?: Date | null;
+  } | null;
+}) {
+  const fromCandidates = [input.checkInDate, input.also?.checkInDate].filter(
+    (d): d is Date => d instanceof Date && !Number.isNaN(d.getTime()),
+  );
+  const toCandidates = [input.checkOutDate, input.also?.checkOutDate].filter(
+    (d): d is Date => d instanceof Date && !Number.isNaN(d.getTime()),
+  );
+  if (!fromCandidates.length || !toCandidates.length) return;
+  const from = fromCandidates.reduce((a, b) => (a < b ? a : b));
+  const to = toCandidates.reduce((a, b) => (a > b ? a : b));
+  if (!(from < to)) return;
+  const roomTypeIds = [input.roomTypeId];
+  if (input.also?.roomTypeId && input.also.roomTypeId !== input.roomTypeId) {
+    roomTypeIds.push(input.also.roomTypeId);
+  }
+  scheduleChannelAriPush({ from, to, roomTypeIds });
+}
 
 export async function listReservations(
   status?: ReservationStatus | ReservationStatus[],
@@ -767,6 +795,11 @@ export async function createReservation(input: {
   );
   const afterCreate = await loadReservationAuditSnapshot(reservation.id);
   await recordReservationDiff(reservation.id, 'CREATE', null, afterCreate, input.audit);
+  scheduleStayInventoryPush({
+    roomTypeId: reservation.roomTypeId,
+    checkInDate: reservation.checkInDate,
+    checkOutDate: reservation.checkOutDate,
+  });
   return reservation;
 }
 
@@ -1445,6 +1478,11 @@ export async function cancelReservation(
     console.error('Stay mobility sync on cancel failed', e);
     return null;
   });
+  scheduleStayInventoryPush({
+    roomTypeId: reservation.roomTypeId,
+    checkInDate: reservation.checkInDate,
+    checkOutDate: reservation.checkOutDate,
+  });
   return Object.assign(cancelled, { mobility });
 }
 
@@ -1520,6 +1558,16 @@ export async function restoreReservation(
     section: 'status',
     source: 'user',
     fields: [{ key: 'status', from: 'CANCELLED', to: 'CONFIRMED' }],
+  });
+  scheduleStayInventoryPush({
+    roomTypeId: updated.roomTypeId,
+    checkInDate: updated.checkInDate,
+    checkOutDate: updated.checkOutDate,
+    also: {
+      roomTypeId: reservation.roomTypeId,
+      checkInDate: reservation.checkInDate,
+      checkOutDate: reservation.checkOutDate,
+    },
   });
   return updated;
 }
@@ -1823,6 +1871,15 @@ export async function updateReservationSchedule(
     }
     await alignScheduleSlices(id, reservation, newCheckIn, newCheckOut, newRoomId);
     publishInHouseRoomChange(reservation, updated.room?.roomNumber);
+    scheduleStayInventoryPush({
+      roomTypeId: reservation.roomTypeId,
+      checkInDate: newCheckIn,
+      checkOutDate: newCheckOut,
+      also: {
+        checkInDate: reservation.checkInDate,
+        checkOutDate: reservation.checkOutDate,
+      },
+    });
     return updated;
   }
 
@@ -1865,6 +1922,15 @@ export async function updateReservationSchedule(
 
   await alignScheduleSlices(id, reservation, newCheckIn, newCheckOut, newRoomId);
   publishInHouseRoomChange(reservation, updated.room?.roomNumber);
+  scheduleStayInventoryPush({
+    roomTypeId: reservation.roomTypeId,
+    checkInDate: newCheckIn,
+    checkOutDate: newCheckOut,
+    also: {
+      checkInDate: reservation.checkInDate,
+      checkOutDate: reservation.checkOutDate,
+    },
+  });
   return updated;
 }
 

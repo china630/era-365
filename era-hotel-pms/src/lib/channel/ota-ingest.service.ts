@@ -4,7 +4,53 @@ import { prisma } from '@/lib/prisma';
 import { requestOrganizationId } from '@/lib/request-organization';
 import { toDecimal, decimalToNumber } from '@/lib/decimal';
 import { logSyncError } from '@/lib/services/channel.service';
-import type { OtaReservationPayload } from '@/lib/channel/adapters/types';
+import { scheduleChannelAriPush } from '@/lib/channel/channel-ari-hooks';
+import type { OtaReservationPayload, OtaRoomStay } from '@/lib/channel/adapters/types';
+
+/** Room 0 keeps the OTA id. Further rooms use a stable suffix so none are dropped. */
+export function otaStayExternalRef(externalReservationId: string, index: number): string {
+  return index <= 0 ? externalReservationId : `${externalReservationId}#${index}`;
+}
+
+export function otaRevisionDecision(input: {
+  existingStatus?: string | null;
+  existingRevisionAt?: Date | null;
+  incomingEvent: OtaReservationPayload['event'];
+  incomingRevisionAt?: string | null;
+}): 'apply' | 'ignore_stale' {
+  const incoming = input.incomingRevisionAt ? Date.parse(input.incomingRevisionAt) : NaN;
+  const hasIncoming = Number.isFinite(incoming);
+  const existingMs = input.existingRevisionAt?.getTime();
+  if (existingMs != null && hasIncoming && incoming <= existingMs) return 'ignore_stale';
+  const cancelled = input.existingStatus === 'CANCELLED';
+  if (cancelled && input.incomingEvent !== 'cancel' && !hasIncoming) return 'ignore_stale';
+  return 'apply';
+}
+
+function revisionStamp(payload: OtaReservationPayload): { otaRevisionId?: string; otaRevisionAt?: Date } {
+  const stamp: { otaRevisionId?: string; otaRevisionAt?: Date } = {};
+  if (payload.revisionId?.trim()) stamp.otaRevisionId = payload.revisionId.trim();
+  if (payload.revisionAt) {
+    const ms = Date.parse(payload.revisionAt);
+    if (Number.isFinite(ms)) stamp.otaRevisionAt = new Date(ms);
+  }
+  return stamp;
+}
+
+function staysFromPayload(payload: OtaReservationPayload): OtaRoomStay[] {
+  if (payload.rooms && payload.rooms.length > 0) return payload.rooms;
+  return [
+    {
+      otaRoomCode: payload.otaRoomCode,
+      otaRateCode: payload.otaRateCode,
+      checkInDate: payload.checkInDate,
+      checkOutDate: payload.checkOutDate,
+      adults: payload.adults,
+      children: payload.children,
+      totalAmount: payload.totalAmount,
+    },
+  ];
+}
 
 async function resolveRoomTypeId(channelCode: string, otaRoomCode: string) {
   const channel = await prisma.channel.findFirst({
@@ -91,88 +137,181 @@ async function upsertGuest(payload: OtaReservationPayload) {
   });
 }
 
-export async function upsertOtaReservation(payload: OtaReservationPayload) {
-  if (payload.event === 'cancel') {
-    const existing = await prisma.reservation.findFirst({
-      where: { externalRef: payload.externalReservationId },
+async function cancelStay(
+  id: string,
+  payload: OtaReservationPayload,
+) {
+  await prisma.reservation.update({
+    where: { id },
+    data: { status: 'CANCELLED', ...revisionStamp(payload) },
+  });
+}
+
+async function cancelExtraRooms(externalReservationId: string, keep: number) {
+  for (let i = keep; i < keep + 20; i++) {
+    const extra = await prisma.reservation.findFirst({
+      where: { externalRef: otaStayExternalRef(externalReservationId, i) },
     });
-    if (!existing) {
+    if (!extra) break;
+    if (extra.status !== 'CANCELLED') {
+      await prisma.reservation.update({
+        where: { id: extra.id },
+        data: { status: 'CANCELLED' },
+      });
+    }
+  }
+}
+
+function scheduleOtaAri(
+  stays: Array<{ roomTypeId: string; checkInDate: Date; checkOutDate: Date }>,
+) {
+  if (!stays.length) return;
+  const from = stays.reduce((min, s) => (s.checkInDate < min ? s.checkInDate : min), stays[0].checkInDate);
+  const to = stays.reduce((max, s) => (s.checkOutDate > max ? s.checkOutDate : max), stays[0].checkOutDate);
+  if (!(from < to)) return;
+  scheduleChannelAriPush({
+    from,
+    to,
+    roomTypeIds: [...new Set(stays.map((s) => s.roomTypeId))],
+  });
+}
+
+export async function upsertOtaReservation(payload: OtaReservationPayload) {
+  const rooms = staysFromPayload(payload);
+  const primary = await prisma.reservation.findFirst({
+    where: { externalRef: payload.externalReservationId },
+  });
+  const decision = otaRevisionDecision({
+    existingStatus: primary?.status ?? null,
+    existingRevisionAt: primary?.otaRevisionAt ?? null,
+    incomingEvent: payload.event,
+    incomingRevisionAt: payload.revisionAt ?? null,
+  });
+  if (primary && decision === 'ignore_stale') {
+    return { action: 'ignored_stale' as const, reservationId: primary.id };
+  }
+
+  if (payload.event === 'cancel') {
+    if (!primary) {
       await logSyncError({
         otaReference: payload.externalReservationId,
         errorMessage: 'Cancel received for unknown OTA reservation',
       });
       return { action: 'cancel_missing' as const };
     }
-    await prisma.reservation.update({
-      where: { id: existing.id },
-      data: { status: 'CANCELLED' },
-    });
-    return { action: 'cancelled' as const, reservationId: existing.id };
+    await cancelStay(primary.id, payload);
+    await cancelExtraRooms(payload.externalReservationId, 1);
+    scheduleOtaAri([
+      {
+        roomTypeId: primary.roomTypeId,
+        checkInDate: primary.checkInDate,
+        checkOutDate: primary.checkOutDate,
+      },
+    ]);
+    return { action: 'cancelled' as const, reservationId: primary.id };
   }
 
-  const roomTypeId = await resolveRoomTypeId(payload.channelCode, payload.otaRoomCode);
-  const ratePlanId = await resolveRatePlanId(payload.channelCode, payload.otaRateCode);
+  const resolvedRooms: Array<{
+    room: OtaRoomStay;
+    externalRef: string;
+    roomTypeId: string;
+    ratePlanId: string;
+    checkInDate: Date;
+    checkOutDate: Date;
+  }> = [];
+  for (let i = 0; i < rooms.length; i++) {
+    const room = rooms[i];
+    resolvedRooms.push({
+      room,
+      externalRef: otaStayExternalRef(payload.externalReservationId, i),
+      roomTypeId: await resolveRoomTypeId(payload.channelCode, room.otaRoomCode || payload.otaRoomCode),
+      ratePlanId: await resolveRatePlanId(payload.channelCode, room.otaRateCode ?? payload.otaRateCode),
+      checkInDate: new Date(room.checkInDate || payload.checkInDate),
+      checkOutDate: new Date(room.checkOutDate || payload.checkOutDate),
+    });
+  }
+
   const sourceId = await resolveSourceId(payload.channelCode);
   const guest = await upsertGuest(payload);
+  const stamp = revisionStamp(payload);
+  const touched: Array<{ roomTypeId: string; checkInDate: Date; checkOutDate: Date }> = [];
+  let first: { action: 'created' | 'updated'; reservationId: string } | null = null;
 
-  const checkInDate = new Date(payload.checkInDate);
-  const checkOutDate = new Date(payload.checkOutDate);
-  const totalAmount = payload.totalAmount ?? 0;
+  for (let i = 0; i < resolvedRooms.length; i++) {
+    const { room, externalRef, roomTypeId, ratePlanId, checkInDate, checkOutDate } = resolvedRooms[i];
+    const roomAmount = room.totalAmount ?? (rooms.length === 1 ? payload.totalAmount : undefined);
+    const existing =
+      i === 0
+        ? primary
+        : await prisma.reservation.findFirst({ where: { externalRef } });
 
-  const existing = await prisma.reservation.findFirst({
-    where: { externalRef: payload.externalReservationId },
-  });
-
-  if (existing) {
-    const updated = await prisma.reservation.update({
-      where: { id: existing.id },
-      data: {
-        roomTypeId,
-        ratePlanId,
-        sourceId,
-        guestId: guest.id,
-        checkInDate,
-        checkOutDate,
-        adults: payload.adults ?? existing.adults,
-        children11_6: payload.children ?? existing.children11_6,
-        totalAmount: toDecimal(totalAmount || decimalToNumber(existing.totalAmount)),
-        shareEligible: false,
-        shareGender: null,
-        shareBedIndex: null,
-        status: 'CONFIRMED',
-      },
-    });
-    if (existing.ratePlanId !== ratePlanId) {
-      const { retariffStaySlices } = await import('@/lib/services/stay-slice.service');
-      await retariffStaySlices({
-        reservationId: updated.id,
-        previousRatePlanId: existing.ratePlanId,
-        nextRatePlanId: ratePlanId,
-      });
+    if (existing && otaRevisionDecision({
+      existingStatus: existing.status,
+      existingRevisionAt: existing.otaRevisionAt,
+      incomingEvent: payload.event,
+      incomingRevisionAt: payload.revisionAt ?? null,
+    }) === 'ignore_stale') {
+      continue;
     }
-    return { action: 'updated' as const, reservationId: updated.id };
+
+    if (existing) {
+      const totalAmount = roomAmount ?? decimalToNumber(existing.totalAmount);
+      const updated = await prisma.reservation.update({
+        where: { id: existing.id },
+        data: {
+          roomTypeId,
+          ratePlanId,
+          sourceId,
+          guestId: guest.id,
+          checkInDate,
+          checkOutDate,
+          adults: room.adults ?? payload.adults ?? existing.adults,
+          children11_6: room.children ?? payload.children ?? existing.children11_6,
+          totalAmount: toDecimal(totalAmount || decimalToNumber(existing.totalAmount)),
+          shareEligible: false,
+          shareGender: null,
+          shareBedIndex: null,
+          status: 'CONFIRMED',
+          ...stamp,
+        },
+      });
+      if (existing.ratePlanId !== ratePlanId) {
+        const { retariffStaySlices } = await import('@/lib/services/stay-slice.service');
+        await retariffStaySlices({
+          reservationId: updated.id,
+          previousRatePlanId: existing.ratePlanId,
+          nextRatePlanId: ratePlanId,
+        });
+      }
+      if (!first) first = { action: 'updated', reservationId: updated.id };
+    } else {
+      const created = await prisma.reservation.create({
+        data: {
+          organizationId: requestOrganizationId(),
+          externalRef,
+          roomTypeId,
+          ratePlanId,
+          sourceId,
+          guestId: guest.id,
+          checkInDate,
+          checkOutDate,
+          adults: room.adults ?? payload.adults ?? 1,
+          children11_6: room.children ?? payload.children ?? 0,
+          paymentMethod: payload.paymentMethod ?? 'COMPANY_ACCOUNT',
+          totalAmount: toDecimal(roomAmount ?? 0),
+          shareEligible: false,
+          status: 'CONFIRMED',
+          ...stamp,
+        },
+      });
+      if (!first) first = { action: 'created', reservationId: created.id };
+    }
+    touched.push({ roomTypeId, checkInDate, checkOutDate });
   }
 
-  const created = await prisma.reservation.create({
-    data: {
-      organizationId: requestOrganizationId(),
-      externalRef: payload.externalReservationId,
-      roomTypeId,
-      ratePlanId,
-      sourceId,
-      guestId: guest.id,
-      checkInDate,
-      checkOutDate,
-      adults: payload.adults ?? 1,
-      children11_6: payload.children ?? 0,
-      paymentMethod: payload.paymentMethod ?? 'COMPANY_ACCOUNT',
-      totalAmount: toDecimal(totalAmount),
-      shareEligible: false,
-      status: 'CONFIRMED',
-    },
-  });
-
-  return { action: 'created' as const, reservationId: created.id };
+  await cancelExtraRooms(payload.externalReservationId, rooms.length);
+  scheduleOtaAri(touched);
+  return first ?? { action: 'ignored_stale' as const, reservationId: primary?.id };
 }
 
 /** Map generic webhook body to normalized OTA payload. */

@@ -1,5 +1,15 @@
 import type { PaymentMethod } from '@prisma/client';
 
+export type OtaRoomStay = {
+  otaRoomCode: string;
+  otaRateCode?: string;
+  checkInDate?: string;
+  checkOutDate?: string;
+  adults?: number;
+  children?: number;
+  totalAmount?: number;
+};
+
 export type OtaReservationPayload = {
   externalReservationId: string;
   event: 'create' | 'modify' | 'cancel';
@@ -19,6 +29,12 @@ export type OtaReservationPayload = {
   totalAmount?: number;
   currency?: string;
   paymentMethod?: PaymentMethod;
+  /** Channex revision id when the webhook had one. Missing is allowed on ingest. */
+  revisionId?: string;
+  /** ISO timestamp of the revision. Used to drop out-of-order updates. */
+  revisionAt?: string;
+  /** Every room on the OTA payload. Empty means the header room is the only stay. */
+  rooms?: OtaRoomStay[];
 };
 
 export type AvailabilityPushRow = {

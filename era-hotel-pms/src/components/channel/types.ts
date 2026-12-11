@@ -31,6 +31,14 @@ export type ChannelHealth = {
   provider?: string;
   live?: boolean;
   pendingAriJobs?: number;
+  failedAriJobs?: number;
+  recentAriErrors?: Array<{
+    id: string;
+    kind: string;
+    lastError: string | null;
+    attempts: number;
+    updatedAt: string;
+  }>;
   lastPushAt: string | null;
   lastPullAt: string | null;
   lastError: {

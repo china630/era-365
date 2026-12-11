@@ -43,8 +43,18 @@ export class OmnitechFiscalDriver extends PartialFiscalDriver {
     );
   }
 
-  async fiscalize(input: FiscalizeInput): Promise<FiscalizeResult> {
+  private endpointOrThrow(op: string): string | undefined {
     const base = this.baseUrl();
+    if (!base && process.env.ERA_FISCAL_LIVE === "true") {
+      throw new Error(
+        `Omnitech ${op} requires an endpoint when ERA_FISCAL_LIVE=true`,
+      );
+    }
+    return base;
+  }
+
+  async fiscalize(input: FiscalizeInput): Promise<FiscalizeResult> {
+    const base = this.endpointOrThrow("fiscalize");
     if (!base) {
       // Lab without agent: synthetic receipt (still provider omnitech for wiring tests).
       const id = `OMNI-${Date.now()}`;
@@ -88,7 +98,7 @@ export class OmnitechFiscalDriver extends PartialFiscalDriver {
   }
 
   async sale(input: SaleInput & { fiscalDeviceId: string }): Promise<SaleResult> {
-    const base = this.baseUrl();
+    const base = this.endpointOrThrow("sale");
     if (!base) return super.sale(input);
 
     const res = await fetch(`${base.replace(/\/$/, "")}/sale`, {
@@ -127,7 +137,7 @@ export class OmnitechFiscalDriver extends PartialFiscalDriver {
   async refund(
     input: RefundInput & { fiscalDeviceId: string },
   ): Promise<SaleResult> {
-    const base = this.baseUrl();
+    const base = this.endpointOrThrow("refund");
     if (!base) return super.refund(input);
     const res = await fetch(`${base.replace(/\/$/, "")}/refund`, {
       method: "POST",
@@ -159,7 +169,7 @@ export class OmnitechFiscalDriver extends PartialFiscalDriver {
   }
 
   async openShift(input: DeviceShiftInput): Promise<DeviceReportResult> {
-    const base = this.baseUrl();
+    const base = this.endpointOrThrow("openShift");
     if (!base) return super.openShift(input);
     const res = await fetch(`${base.replace(/\/$/, "")}/shift/open`, {
       method: "POST",
@@ -178,7 +188,7 @@ export class OmnitechFiscalDriver extends PartialFiscalDriver {
   }
 
   async zReport(input: DeviceShiftInput): Promise<DeviceReportResult> {
-    const base = this.baseUrl();
+    const base = this.endpointOrThrow("zReport");
     if (!base) return super.zReport(input);
     const res = await fetch(`${base.replace(/\/$/, "")}/shift/z`, {
       method: "POST",

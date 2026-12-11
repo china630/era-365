@@ -69,7 +69,7 @@ export default function ChannelPage() {
   const [cancelOtaModalOpen, setCancelOtaModalOpen] = useState(false);
   const [healthDetailsOpen, setHealthDetailsOpen] = useState(false);
   const [detailChannelId, setDetailChannelId] = useState<string | null>(null);
-  const [syncBusy, setSyncBusy] = useState<'push' | 'pull' | null>(null);
+  const [syncBusy, setSyncBusy] = useState<'push' | 'pull' | 'full' | null>(null);
   const [addChannelModalOpen, setAddChannelModalOpen] = useState(false);
   const [mapRoomModalOpen, setMapRoomModalOpen] = useState(false);
   const [mapRateModalOpen, setMapRateModalOpen] = useState(false);
@@ -297,6 +297,23 @@ export default function ChannelPage() {
     await load();
   }
 
+  async function pushOtaFull() {
+    setSyncBusy('full');
+    const res = await fetch('/api/channel/sync/push', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fullSync: true }),
+    });
+    const data = await res.json();
+    setSyncBusy(null);
+    if (res.ok && data.ok !== false) {
+      showSuccess(t('pushSuccess', { adapter: data.adapter ?? '—', rows: data.rowCount ?? 0 }));
+    } else {
+      showApiError({ error: data.error ?? data.errors?.join('; ') ?? t('pushFailed') });
+    }
+    await load();
+  }
+
   async function pullOta() {
     setSyncBusy('pull');
     const res = await fetch('/api/channel/sync/pull', { method: 'POST' });
@@ -415,6 +432,7 @@ export default function ChannelPage() {
             onAvailTo={setAvailTo}
             syncBusy={syncBusy}
             onPush={() => void pushOta()}
+            onPushFull={() => void pushOtaFull()}
             onPull={() => void pullOta()}
             onOpenCancelOta={() => setCancelOtaModalOpen(true)}
             onOpenHealthDetails={() => setHealthDetailsOpen(true)}

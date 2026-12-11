@@ -211,3 +211,4 @@ Acceptance: do not mark live KKM Scaffold ✅ from mock receipts. COVERAGE: OpsU
 - Orch: `FiscalHardwareDevice` + Super-Admin org hub card + Sync decrypts secrets onto satellite in-memory directory
 - Meter: `POS_STATION_MONTHLY` is a **gauge** (delta vs already billed this Baku month). Hotel room overage stays `industry_hotel_pms` rooms — do not report FO cash shifts as POS stations.
 - Empty catalog + `organizationId` → `recorded_no_device` (no env mock receipt). `ERA_FISCAL_LIVE=true` → `LIVE_DEVICE_REQUIRED`.
+- Omnitech with `ERA_FISCAL_LIVE=true` and no endpoint (device or `ERA_FISCAL_OMNITECH_URL`) throws. It does not return a synthetic `OMNI-<timestamp>` receipt. Lab mode without the flag may still stub.

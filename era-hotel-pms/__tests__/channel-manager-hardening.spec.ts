@@ -76,6 +76,7 @@ describe('Channex ARI split + hash (docs POST /availability + /restrictions)', (
 
 describe('Channex booking webhook normalize', () => {
   it('parses notification envelope then revision attributes', () => {
+    expect(parseChannexWebhookNotification({ event: 'booking', payload: {} }).revisionId).toBe('');
     const note = parseChannexWebhookNotification({
       event: 'booking',
       payload: {
@@ -108,6 +109,24 @@ describe('Channex booking webhook normalize', () => {
     expect(payload.paymentMethod).toBe('CARD');
     expect(payload.children).toBe(1);
     expect(payload.guest.fullName).toBe('User Channex');
+    expect(payload.revisionId).toBeUndefined();
+    expect(payload.rooms).toHaveLength(1);
+  });
+
+  it('keeps every room and a missing revision id', () => {
+    const payload = normalizeChannexRevision({
+      unique_id: 'BDC-2',
+      status: 'new',
+      arrival_date: '2026-09-01',
+      departure_date: '2026-09-04',
+      rooms: [
+        { room_type_id: 'room-a', rate_plan_id: 'rate-a', checkin_date: '2026-09-01', checkout_date: '2026-09-03' },
+        { room_type_id: 'room-b', rate_plan_id: 'rate-b', checkin_date: '2026-09-01', checkout_date: '2026-09-04' },
+      ],
+    });
+    expect(payload.revisionId).toBeUndefined();
+    expect(payload.rooms?.map((room) => room.otaRoomCode)).toEqual(['room-a', 'room-b']);
+    expect(payload.otaRoomCode).toBe('room-a');
   });
 
   it('maps cancelled revision to cancel', () => {

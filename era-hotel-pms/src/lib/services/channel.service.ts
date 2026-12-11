@@ -23,15 +23,30 @@ function eachNight(from: Date, to: Date): Date[] {
 export async function createChannelRateMapping(input: {
   channelId: string;
   ratePlanId: string;
+  roomTypeId?: string | null;
   otaRateCode?: string;
 }) {
+  const roomTypeId = input.roomTypeId?.trim() || null;
+  if (!roomTypeId) {
+    const legacy = await prisma.channelRateMapping.findFirst({
+      where: { channelId: input.channelId, ratePlanId: input.ratePlanId, roomTypeId: null },
+    });
+    if (legacy) {
+      return prisma.channelRateMapping.update({
+        where: { id: legacy.id },
+        data: { otaRateCode: input.otaRateCode ?? legacy.otaRateCode },
+        include: { ratePlan: true, channel: true, roomType: true },
+      });
+    }
+  }
   return prisma.channelRateMapping.create({
     data: {
       channelId: input.channelId,
       ratePlanId: input.ratePlanId,
+      roomTypeId,
       otaRateCode: input.otaRateCode ?? 'RATE',
     },
-    include: { ratePlan: true, channel: true },
+    include: { ratePlan: true, channel: true, roomType: true },
   });
 }
 
