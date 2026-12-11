@@ -52,6 +52,7 @@ function credentialPresent(kind: HotelAuthKind, req: Request): boolean {
         Boolean(header(req, "x-channex-webhook-secret")) ||
         Boolean(header(req, "x-era-ota-secret")) ||
         Boolean(header(req, "x-erp-webhook-secret")) ||
+        Boolean(header(req, "x-era-payment-signature")) ||
         Boolean(header(req, "x-minibar-secret"))
       );
     case "cron-secret":

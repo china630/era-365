@@ -7,6 +7,7 @@
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ · BE ✅ · UI ✅ · Demo ✅ · Sell: mvp showable — do not claim GA; Pilot open; KKM STUB  
 **T-53 unified task engine (2026-12-11):** Housekeeping and engineering share `/hk/service-tasks`. AC-HOT-TASK stays 🟡 and out of the BE rollup. D9 stays deferred; the future migration bridge also names Exely. No new Scaffold ✅. Does not change the rollup (Pilot still open). `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+**T-52 guest payment adapter (2026-12-11):** Payment links, pre-authorizations, and mock checkout are API/SCREEN at `/settings/payments` and the reservation folio. AC-HOT-PAY stays 🟡 and out of the BE rollup. Live banks stay STUB. No new Scaffold ✅. Does not change the rollup (Pilot still open). `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
 
 **T-51 open API and webhooks (2026-12-11):** Partner keys and signed webhooks are API/SCREEN at `/settings/open-api`. AC-HOT-OPEN stays 🟡 and out of the BE rollup. AC-HOT-INT stays 🟡. Locks stay STUB. No new Scaffold ✅. Does not change the rollup (Pilot still open). `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
 

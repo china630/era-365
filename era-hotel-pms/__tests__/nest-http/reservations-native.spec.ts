@@ -137,7 +137,7 @@ describe("native reservation controllers", () => {
     expect(hotelAuthKind("/api/reservations/res-1/check-in")).toBe("staff");
     expect(hotelAuthKind("/api/reservations/res-1/pricing/recalc")).toBe("staff");
     const files = fs.readdirSync(controllerDir).filter((name) => name.startsWith("reservations") && name.endsWith(".ts"));
-    expect(files.length).toBe(45);
+    expect(files.length).toBe(46);
     for (const name of files) {
       const source = fs.readFileSync(path.join(controllerDir, name), "utf8");
       expect(source).toContain("@UseGuards(HotelStaffGuard)");

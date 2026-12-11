@@ -69,7 +69,9 @@ function classify(chunk, routePath) {
   if (/resolveIbeTenant\(|ibePreflightHeaders\(/.test(text)) return "ibe-key";
   if (/assertPosBridgeOrPermission\(/.test(text)) return "pos-bridge";
   if (/runCronForEachTenant\(|HOTEL_CRON_SECRET|checkCronSecret\(/.test(text)) return "cron-secret";
-  if (/x-channex-webhook-secret|x-era-ota-secret|x-erp-webhook-secret|verifyErpToken\(|minibar/i.test(text)) {
+  if (routePath.startsWith("/api/public/payments/mock")) return "public";
+  if (routePath.startsWith("/api/public/payments/webhook")) return "webhook-secret";
+  if (/x-channex-webhook-secret|x-era-ota-secret|x-era-payment-signature|x-erp-webhook-secret|verifyErpToken\(|minibar/i.test(text)) {
     return "webhook-secret";
   }
   if (

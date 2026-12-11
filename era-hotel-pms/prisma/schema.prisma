@@ -143,6 +143,30 @@ enum CardAuthorizationStatus {
   VOIDED
 }
 
+/// Guest acquirer chosen per organization. Live banks stay STUB until certification.
+enum HotelPaymentProvider {
+  MOCK
+  KAPITAL
+  ABB
+  PASHA
+}
+
+enum HotelPaymentMode {
+  PAYMENT_LINK
+  PRE_AUTH
+  CARD_ON_FILE
+}
+
+enum HotelPaymentIntentStatus {
+  PENDING
+  AUTHORIZED
+  CAPTURED
+  VOIDED
+  REFUNDED
+  FAILED
+  EXPIRED
+}
+
 enum FolioSettlementStatus {
   OPEN
   COMPLETED
@@ -1908,6 +1932,7 @@ model Reservation {
   folioSettlements FolioSettlement[]
   folioDeposits FolioDeposit[]
   cardAuthorizations CardAuthorization[]
+  paymentIntents     HotelPaymentIntent[]
   channelErrors ChannelSyncError[]
   medicalOrders   MedicalOrder[]
   medicalAlerts   MedicalAlert[]
@@ -2910,6 +2935,7 @@ model Folio {
   settlements     FolioSettlement[]
   deposits        FolioDeposit[]
   fiscalDocuments FiscalDocument[]
+  paymentIntents  HotelPaymentIntent[]
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
@@ -3043,6 +3069,7 @@ model FolioPayment {
   paymentCategory String?
   createdAt       DateTime         @default(now())
   allocations     FolioPaymentAllocation[]
+  acquirerIntent  HotelPaymentIntent?
 
   @@index([settlementId])
   @@index([refundOfPaymentId])
@@ -3182,6 +3209,60 @@ model CardAuthorization {
   @@index([reservationId])
   @@index([status])
   @@index([organizationId])
+}
+
+/// One acquirer choice per hotel. Credentials are a sealed box, never a PAN.
+model HotelPaymentProviderConfig {
+  id                   String               @id @default(uuid())
+  organizationId       String               @unique
+  provider             HotelPaymentProvider @default(MOCK)
+  enabled              Boolean              @default(true)
+  credentialsEncrypted String?
+  updatedBy            String?
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+
+  @@index([organizationId])
+}
+
+/// Guest payment link / pre-auth / card-on-file reference. No PAN, CVV, or track data.
+model HotelPaymentIntent {
+  id               String                   @id @default(uuid())
+  organizationId   String
+  reservationId    String
+  reservation      Reservation              @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  folioId          String?
+  folio            Folio?                   @relation(fields: [folioId], references: [id], onDelete: SetNull)
+  provider         HotelPaymentProvider
+  mode             HotelPaymentMode
+  amount           Decimal                  @db.Decimal(12, 2)
+  capturedAmount   Decimal?                 @db.Decimal(12, 2)
+  refundedAmount   Decimal                  @default(0) @db.Decimal(12, 2)
+  currency         String                   @default("AZN")
+  status           HotelPaymentIntentStatus @default(PENDING)
+  externalRef      String?
+  paymentUrl       String?
+  idempotencyKey   String
+  fiscalReceiptId  String?
+  folioPaymentId   String?                  @unique
+  folioPayment     FolioPayment?            @relation(fields: [folioPaymentId], references: [id], onDelete: SetNull)
+  publicTokenHash  String?
+  failureCode      String?
+  expiresAt        DateTime?
+  authorizedAt     DateTime?
+  capturedAt       DateTime?
+  voidedAt         DateTime?
+  refundedAt       DateTime?
+  createdByUserId  String?
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId])
+  @@index([reservationId])
+  @@index([folioId])
+  @@index([status])
+  @@index([externalRef])
 }
 
 /// Operational Front Cash fiscal shift (register + KKM / bank terminal).
