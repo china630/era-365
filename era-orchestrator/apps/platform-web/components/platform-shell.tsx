@@ -9,6 +9,7 @@ import {
   writeSidebarCollapsed,
 } from "@era/satellite-kit/ui";
 import { useAuth } from "@/lib/auth-context";
+import { ORCH_API_URL } from "@/lib/orch-api";
 import { PlatformHeader } from "./layout/platform-header";
 import { PlatformSidebar } from "./layout/platform-sidebar";
 
@@ -85,6 +86,11 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
           }}
         />
       }
+      support={{
+        apiBase: ORCH_API_URL,
+        accessToken: token,
+        satellite: "platform-web",
+      }}
     >
       <main
         className={`${APP_MAIN_CONTENT_CLASS} flex min-h-0 min-w-0 flex-1 flex-col overflow-auto`}
