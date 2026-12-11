@@ -13,7 +13,12 @@ type CanonicalRow = {
   otaRateCode?: string;
   available: number;
   price?: number;
-  stopSell?: boolean;
+  stopSell: boolean;
+  minStayArrival: number | null;
+  minStayThrough: number | null;
+  maxStay: number | null;
+  closedToArrival: boolean;
+  closedToDeparture: boolean;
 };
 
 export function canonicalizeAriRows(rows: AvailabilityPushRow[]): CanonicalRow[] {
@@ -24,9 +29,42 @@ export function canonicalizeAriRows(rows: AvailabilityPushRow[]): CanonicalRow[]
       otaRateCode: r.otaRateCode,
       available: r.available,
       price: r.price,
-      stopSell: r.stopSell,
+      stopSell: Boolean(r.stopSell),
+      minStayArrival: r.minStayArrival ?? null,
+      minStayThrough: r.minStayThrough ?? null,
+      maxStay: r.maxStay ?? null,
+      closedToArrival: Boolean(r.closedToArrival),
+      closedToDeparture: Boolean(r.closedToDeparture),
     }))
     .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+}
+
+/**
+ * Channex POST /api/v1/restrictions value.
+ * Stay limits are sent as null when the PMS cell has none, so a later edit clears them.
+ * `rate` is omitted when this push has no resolved price (derived prices stay on Channex).
+ * `stop_sell` is the rate restriction, not a stand-in for zero availability.
+ */
+export function toChannexRestrictionValue(
+  propertyId: string,
+  row: AvailabilityPushRow,
+): Record<string, unknown> | null {
+  if (!row.otaRateCode) return null;
+  const value: Record<string, unknown> = {
+    property_id: propertyId,
+    rate_plan_id: row.otaRateCode,
+    date: row.date,
+    min_stay_arrival: row.minStayArrival ?? null,
+    min_stay_through: row.minStayThrough ?? null,
+    max_stay: row.maxStay ?? null,
+    closed_to_arrival: Boolean(row.closedToArrival),
+    closed_to_departure: Boolean(row.closedToDeparture),
+    stop_sell: Boolean(row.stopSell),
+  };
+  if (row.price != null && Number.isFinite(row.price)) {
+    value.rate = Number(row.price).toFixed(2);
+  }
+  return value;
 }
 
 export function hashAriPayload(kind: AriJobKind, rows: AvailabilityPushRow[]): string {

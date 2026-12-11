@@ -125,7 +125,7 @@ export async function listBarRates(input: {
       roomTypeCode: r.roomType.code,
       roomTypeName: r.roomType.name,
       date: r.date.toISOString().slice(0, 10),
-      amount: decimalToNumber(r.amount),
+      amount: r.amount == null ? null : decimalToNumber(r.amount),
       currencyCode: r.currencyCode,
     })),
   };

@@ -10,6 +10,7 @@ import { collectStayOperationalGaps } from '@/lib/services/stay-operational-read
 import { reservationFullPatchSchema } from '@/lib/reservation-full-patch.schema';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
+import { resolveRestrictionOverride } from '@/lib/auth/restriction-override';
 import { nestHeader } from "../../bridge";
 
 
@@ -42,6 +43,7 @@ export class ReservationsIdFullController {
     const body = reservationFullPatchSchema.parse(httpReq.body);
     const full = await patchReservationFull(id, {
       ...body,
+      restrictionOverride: resolveRestrictionOverride(session, body.restrictionOverride),
       audit: { userId: session?.sub, request: { headers: { get: (name: string) => nestHeader(httpReq, name) } } },
     });
     const operationalGaps = await collectStayOperationalGaps(id);

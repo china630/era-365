@@ -280,6 +280,9 @@ export type ReservationCardLeftPanelProps = {
   rateType: string;
   mealPlanId: string;
   ratePlanId: string;
+  canOverrideRestrictions?: boolean;
+  restrictionOverride?: boolean;
+  onRestrictionOverride?: (value: boolean) => void;
   paymentMethod: string;
   adults: string;
   children11_6: string;
@@ -983,6 +986,17 @@ export function ReservationCardLeftPanel(props: ReservationCardLeftPanelProps) {
             emptyLabel={null}
             disabled={disabled}
           />
+          {props.canOverrideRestrictions ? (
+            <label className="flex items-start gap-2 text-[13px] text-[#34495E]" title={t('restrictionOverrideHint')}>
+              <input
+                type="checkbox"
+                className={MODAL_CHECKBOX_CLASS}
+                checked={Boolean(props.restrictionOverride)}
+                onChange={(event) => props.onRestrictionOverride?.(event.target.checked)}
+              />
+              <span>{t('restrictionOverride')}</span>
+            </label>
+          ) : null}
           <CatalogField
             kind="CLOSED_SMALL"
             label={t('billingMode')}

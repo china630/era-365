@@ -12,6 +12,7 @@ import { createGroupBookingWithStays } from '@/lib/services/booking-stays.servic
 import { collectStayOperationalGaps } from '@/lib/services/stay-operational-readiness.service';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
+import { resolveRestrictionOverride } from '@/lib/auth/restriction-override';
 const lineSchema = z.object({
   roomTypeId: z.string().uuid(),
   quantity: z.number().int().min(1).max(50),
@@ -46,6 +47,7 @@ const schema = z.object({
   paidBy: z.string().optional(),
   contractRef: z.string().optional(),
   lines: z.array(lineSchema).min(1),
+  restrictionOverride: z.boolean().optional(),
 });
 
 @Controller()
@@ -65,6 +67,7 @@ export class ReservationGroupsBookController {
     }
     const result = await createGroupBookingWithStays({
       ...body,
+      restrictionOverride: resolveRestrictionOverride(session, body.restrictionOverride),
       audit: { userId: session?.sub, request: { headers: { get: (name: string) => nestHeader(httpReq, name) } } },
     });
     const firstStayId = result.stays[0]?.id;

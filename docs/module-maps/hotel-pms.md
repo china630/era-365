@@ -227,6 +227,7 @@ See also: `doc/BACKLOG-PRODUCTION.md` § P5 · `docs/COVERAGE_MATRIX.md` HOT-CAS
 | `/settings/daily-prices` | same sell-versions API | Daily grid for `WALKIN` (opens on that plan; `DAILY RATES` stays in the filter). Guest MEDICAL column from hotel catalog (≥2 active); Infotur = stay tariff |
 | `/distribution/travel-agencies` | travel-agencies API | Agency name / `medicalPackageCode` are **not** package SoR (retired). `/settings/agency-medical-sku` redirects here |
 | `/settings/bar-calendar` | BAR rates API | Accounting BAR grid + recommended extra-adult from components |
+| `/settings/rate-restrictions` | `GET /api/master/rate-restrictions`, `POST …/cell`, `POST …/bulk` | Room type × rate plan × date price and restrictions (`minStayArrival`, `minStayThrough`, `maxStay`, CTA, CTD, stop sell). Cell and bulk edits enqueue Channex ARI. Booking create/change rejects a violating stay unless a rates admin sends `restrictionOverride` |
 | `/settings/child-matrix` | `GET/POST /api/admin/child-matrix`, `PATCH/DELETE …/[id]` | Child age bands (% / absolute / freeCount); legacy `/distribution/child-matrix` redirects |
 | `/settings/yield-rules` | yield-rules API | Load-based % (applied only if policy flag ON); legacy `/distribution/yield-rules` redirects |
 | `/executive/unit-economics` | `GET /api/executive/unit-economics` | HOT-UE-01 Phase A proxy CPOR + floor risk |

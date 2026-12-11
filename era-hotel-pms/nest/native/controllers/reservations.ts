@@ -12,6 +12,7 @@ import type { ReservationStatus } from '@prisma/client';
 import { reservationPaymentMethodSchema } from '@/lib/reservation-full-patch.schema';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
+import { resolveRestrictionOverride } from '@/lib/auth/restriction-override';
 import { nestHeader } from "../../bridge";
 
 const createSchema = z.object({
@@ -65,6 +66,7 @@ const createSchema = z.object({
   manualDailyRate: z.number().nullable().optional(),
   discountPercent: z.number().min(0).max(100).nullable().optional(),
   discountActive: z.boolean().optional(),
+  restrictionOverride: z.boolean().optional(),
   notes: z.record(z.string(), z.string()).optional(),
   paxGuests: z
     .array(
@@ -129,6 +131,7 @@ export class ReservationsController {
     const body = createSchema.parse(httpReq.body);
     const reservation = await createReservation({
       ...body,
+      restrictionOverride: resolveRestrictionOverride(session, body.restrictionOverride),
       audit: { userId: session?.sub, request: { headers: { get: (name: string) => nestHeader(httpReq, name) } } },
     });
     const operationalGaps = await collectStayOperationalGaps(reservation.id);

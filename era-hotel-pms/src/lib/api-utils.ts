@@ -12,6 +12,7 @@ import { LaundryOpenError } from '@/lib/services/hk-nafta.service';
 import { TourConflictError } from '@/lib/services/tour.service';
 import { BusinessDateLagError } from '@/lib/business-date-lag';
 import { MrzScanDisabledError } from '@/lib/mrz/scan-access';
+import { StayRestrictionError } from '@/lib/services/rate-restriction-core';
 export function jsonOk<T>(data: T, status = 200) {
   return Response.json(data, { status });
 }
@@ -113,6 +114,18 @@ export function describeRouteError(err: unknown): RouteErrorResult {
   }
   if (err instanceof TourConflictError) {
     return { status: 409, body: { error: err.message } };
+  }
+  if (err instanceof StayRestrictionError) {
+    return {
+      status: err.status,
+      body: {
+        error: err.message,
+        code: err.code,
+        ...(err.date ? { date: err.date } : {}),
+        ...(err.nights != null ? { nights: err.nights } : {}),
+        ...(err.limit != null ? { limit: err.limit } : {}),
+      },
+    };
   }
   if (err instanceof Error) {
     const status = (err as Error & { status?: number }).status;

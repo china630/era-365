@@ -240,6 +240,7 @@ import { InternalV1WorkforceRolesController } from "./controllers/internal_v1_wo
 import { LocaleController } from "./controllers/locale";
 import { LoyaltyBalanceController } from "./controllers/loyalty_balance";
 import { MasterBarRatesController } from "./controllers/master_bar-rates";
+import { MasterRateRestrictionsController } from "./controllers/master_rate-restrictions";
 import { MasterBarRatesIdController } from "./controllers/master_bar-rates__id";
 import { MasterBedTypesController } from "./controllers/master_bed-types";
 import { MasterBedTypesIdController } from "./controllers/master_bed-types__id";
@@ -648,6 +649,7 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     LoyaltyBalanceController,
     MasterBarRatesController,
     MasterBarRatesIdController,
+    MasterRateRestrictionsController,
     MasterBedTypesController,
     MasterBedTypesIdController,
     MasterBookingSourcesController,

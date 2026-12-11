@@ -12,6 +12,7 @@ import ReservationCardModal from '@/components/ReservationCardModal';
 import RoomInfoModal from '@/components/RoomInfoModal';
 import RoomRackView from '@/components/RoomRackView';
 import { doorConflictToast } from '@/lib/door-assign-reason';
+import { rateRestrictionToast } from '@/lib/rate-restriction-toast';
 import { computeRackDisplayState } from '@/lib/room-rack-display';
 import { hotelDateKey } from '@/lib/hotel-calendar';
 import { useAuth } from '@/hooks/useAuth';
@@ -183,9 +184,8 @@ export default function Chessboard() {
               ? tCard('houseCapToast')
               : data?.code === 'STOP_SELL'
                 ? tCard('stopSellToast')
-                : data?.code === 'ROOM_CONFLICT'
-                  ? tCard('roomConflictToast')
-                  : null;
+                : rateRestrictionToast(tCard, data) ??
+                  (data?.code === 'ROOM_CONFLICT' ? tCard('roomConflictToast') : null);
         showApiError(
           cap
             ? { error: cap }
@@ -243,9 +243,8 @@ export default function Chessboard() {
               ? tCard('houseCapToast')
               : data?.code === 'STOP_SELL'
                 ? tCard('stopSellToast')
-                : data?.code === 'ROOM_CONFLICT'
-                  ? tCard('roomConflictToast')
-                  : null;
+                : rateRestrictionToast(tCard, data) ??
+                  (data?.code === 'ROOM_CONFLICT' ? tCard('roomConflictToast') : null);
         showApiError(
           cap
             ? { error: cap }

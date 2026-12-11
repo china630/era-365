@@ -259,6 +259,8 @@ export async function patchReservationFull(
     salesProject?: string | null;
     useManualRate?: boolean;
     manualDailyRate?: number | null;
+    /** Rates admin only. Skips stop-sell, CTA, CTD, min stay and max stay. */
+    restrictionOverride?: boolean;
     discountPercent?: number | null;
     discountActive?: boolean;
     creditLimitAzn?: number | null;
@@ -333,6 +335,7 @@ export async function patchReservationFull(
     audit,
     commercialAmendMode,
     commercialAmendReason,
+    restrictionOverride,
     ...data
   } = input;
 
@@ -542,6 +545,19 @@ export async function patchReservationFull(
   // An already oversold charged type must not freeze the card. Quota is checked
   // only when this save takes a new type or a longer stay. The new type is the
   // one being written, not the type still stored on the row.
+  const nextRatePlanId =
+    typeof data.ratePlanId === 'string' ? data.ratePlanId : existing.ratePlanId;
+  if (typeChanged || ratePlanChanged || datesTouched) {
+    const { assertStayRateRestrictions } = await import('@/lib/services/rate-restrictions.service');
+    await assertStayRateRestrictions({
+      roomTypeId: nextRoomTypeId,
+      ratePlanId: nextRatePlanId,
+      checkIn,
+      checkOut,
+      override: restrictionOverride,
+    });
+  }
+
   if (typeChanged || windowGrows) {
     const { assertShareInventory } = await import('@/lib/services/share-assignment.service');
     const quota = doorClashWindow(existing.status, checkIn, checkOut);

@@ -1023,6 +1023,13 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
                   permission: PERMISSIONS.SCREEN_SETTINGS,
                 },
                 {
+                  id: 'price-restrictions',
+                  href: '/settings/rate-restrictions',
+                  labelKey: 'rateRestrictions',
+                  icon: CalendarDays,
+                  permission: PERMISSIONS.SCREEN_SETTINGS,
+                },
+                {
                   id: 'price-child-matrix',
                   href: '/settings/child-matrix',
                   labelKey: 'childMatrix',

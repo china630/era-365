@@ -1566,6 +1566,18 @@
     },
     {
       "method": "GET",
+      "path": "/api/master/rate-restrictions"
+    },
+    {
+      "method": "POST",
+      "path": "/api/master/rate-restrictions/bulk"
+    },
+    {
+      "method": "POST",
+      "path": "/api/master/rate-restrictions/cell"
+    },
+    {
+      "method": "GET",
       "path": "/api/master/bed-types"
     },
     {

@@ -46,8 +46,13 @@ export type AvailabilityPushRow = {
   ratePlanCode?: string;
   available: number;
   price?: number;
-  /** True when ChannelStopSell covers this room type / date. */
+  /** ChannelStopSell for the room type, or rate-level stop sell on the cell. */
   stopSell?: boolean;
+  minStayArrival?: number | null;
+  minStayThrough?: number | null;
+  maxStay?: number | null;
+  closedToArrival?: boolean;
+  closedToDeparture?: boolean;
 };
 
 export type SyncResult = {
