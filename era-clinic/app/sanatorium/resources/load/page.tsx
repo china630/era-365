@@ -1,18 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import {
   CARD_CONTAINER_CLASS,
   DatePicker,
   EraListFilterBar,
   Field,
+  LINK_ACCENT_CLASS,
   PageHeader,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
 } from "@era/satellite-kit/ui";
 import { ProcedureLoadMatrixView } from "@/components/sanatorium/ProcedureLoadMatrixView";
-import { GroupHoldPanel, type GroupHoldListRow } from "@/components/sanatorium/GroupHoldPanel";
+import type { GroupHoldListRow } from "@/components/sanatorium/GroupHoldPanel";
 import type { ProcedureLoadMatrix } from "@/domain/planning/procedure-load-matrix";
 import { procedureDayHeld } from "@/domain/planning/group-hold";
 import { addBakuDays, todayBakuYmd } from "@/lib/baku-day";
@@ -26,7 +28,6 @@ export default function SanatoriumProcedureLoadPage() {
   const [toYmd, setToYmd] = useState(() => addBakuDays(todayBakuYmd(), 20));
   const [procedureFilter, setProcedureFilter] = useState("");
   const [busy, setBusy] = useState(false);
-  const [holds, setHolds] = useState<GroupHoldListRow[]>([]);
 
   const load = useCallback(async (bypassCache = false) => {
     setBusy(true);
@@ -44,7 +45,6 @@ export default function SanatoriumProcedureLoadPage() {
       const data = body?.data ?? body;
       const holdBody = await holdRes.json().catch(() => ({}));
       const nextHolds = (holdBody.holds ?? []) as GroupHoldListRow[];
-      setHolds(nextHolds);
       if (data?.rows && data?.days) {
         const matrix = data as ProcedureLoadMatrix;
         setMatrix({
@@ -88,6 +88,11 @@ export default function SanatoriumProcedureLoadPage() {
       <PageHeader
         title={t("procedureLoadTitle")}
         subtitle={t("procedureLoadSubtitle")}
+        leading={
+          <Link href="/admin/settings?chip=procedures" className={LINK_ACCENT_CLASS}>
+            {t("groupHoldSettingsLink")}
+          </Link>
+        }
         actions={
           <button
             type="button"
@@ -138,7 +143,6 @@ export default function SanatoriumProcedureLoadPage() {
           {t("procedureLoadReset")}
         </button>
       </EraListFilterBar>
-      <GroupHoldPanel holds={holds} onChanged={() => void load(true)} />
       <div className={`${CARD_CONTAINER_CLASS} space-y-4 p-4`}>
         <ProcedureLoadMatrixView
           matrix={filtered}

@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
+  CARD_CONTAINER_CLASS,
   DatePicker,
   Field,
   FieldSelect,
+  ModalShell,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
   TEXT_MUTED_CLASS,
@@ -15,7 +17,7 @@ import {
 
 export type GroupHoldListRow = {
   id: string;
-  name: string;
+  name?: string;
   groupCode: string;
   dateFrom: string;
   dateTo: string;
@@ -24,17 +26,22 @@ export type GroupHoldListRow = {
   reserveCount: number;
   windows: Array<{ startMinute: number; endMinute: number }>;
   procedureTypeIds: string[];
+  status?: "DRAFT" | "ACTIVE" | "RELEASED";
 };
 
-export function GroupHoldPanel({
-  holds,
-  onChanged,
-}: {
-  holds: GroupHoldListRow[];
-  onChanged: () => void;
-}) {
+type ConflictRow = { label: string };
+
+function holdCaption(hold: GroupHoldListRow): string {
+  const name = hold.name?.trim();
+  const span = `${hold.dateFrom}–${hold.dateTo}`;
+  return name ? `${name} · ${hold.groupCode} · ${span}` : `${hold.groupCode} · ${span}`;
+}
+
+export function GroupHoldPanel() {
   const t = useTranslations("sanatoriumResources");
   const tc = useTranslations("common");
+  const [holds, setHolds] = useState<GroupHoldListRow[]>([]);
+  const [listReady, setListReady] = useState(false);
   const [name, setName] = useState("");
   const [reason, setReason] = useState("");
   const [groupCode, setGroupCode] = useState("");
@@ -46,6 +53,26 @@ export function GroupHoldPanel({
   const [mode, setMode] = useState<GroupHoldListRow["mode"]>("FULL_BLOCK");
   const [reserveCount, setReserveCount] = useState(4);
   const [busy, setBusy] = useState(false);
+  const [conflictsOpen, setConflictsOpen] = useState(false);
+  const [conflictCaption, setConflictCaption] = useState("");
+  const [conflictRows, setConflictRows] = useState<ConflictRow[]>([]);
+
+  const loadHolds = useCallback(async () => {
+    const res = await fetch("/api/group-holds");
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showApiError(body, t("groupHoldFailed"));
+      setHolds([]);
+      setListReady(true);
+      return;
+    }
+    setHolds((body.holds ?? []) as GroupHoldListRow[]);
+    setListReady(true);
+  }, [t]);
+
+  useEffect(() => {
+    void loadHolds();
+  }, [loadHolds]);
 
   async function save() {
     setBusy(true);
@@ -71,7 +98,7 @@ export function GroupHoldPanel({
         return;
       }
       showSuccess(t("groupHoldSaved"));
-      onChanged();
+      await loadHolds();
     } finally {
       setBusy(false);
     }
@@ -85,26 +112,26 @@ export function GroupHoldPanel({
       return;
     }
     showSuccess(t("groupHoldReleased"));
-    onChanged();
+    await loadHolds();
   }
 
-  async function conflicts(id: string) {
-    const res = await fetch(`/api/group-holds/${id}/conflicts`);
+  async function conflicts(hold: GroupHoldListRow) {
+    const res = await fetch(`/api/group-holds/${hold.id}/conflicts`);
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
       showApiError(body, t("groupHoldFailed"));
       return;
     }
-    const rows = (body.conflicts ?? []) as Array<{ label: string }>;
-    window.alert(
-      rows.length === 0 ? t("groupHoldNone") : rows.map((row) => row.label).join("\n"),
-    );
+    const rows = (body.conflicts ?? []) as ConflictRow[];
+    setConflictCaption(holdCaption(hold));
+    setConflictRows(rows.filter((row) => row.label));
+    setConflictsOpen(true);
   }
 
   return (
-    <section className="space-y-3 rounded border border-[#D5DADF] p-3">
-      <h2 className="text-[15px] font-semibold">{t("groupHoldTitle")}</h2>
-      <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("groupHoldHint")}</p>
+    <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
+      <h2 className="text-base font-semibold">{t("groupHoldTitle")}</h2>
+      <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("groupHoldHint")}</p>
       <div className="grid gap-2 md:grid-cols-4">
         <Field
           label={t("groupHoldName")}
@@ -186,16 +213,16 @@ export function GroupHoldPanel({
       <button type="button" className={PRIMARY_BUTTON_CLASS} disabled={busy} onClick={() => void save()}>
         {t("groupHoldSave")}
       </button>
-      {holds.length === 0 ? (
-        <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("groupHoldNone")}</p>
+      {!listReady ? (
+        <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>
+      ) : holds.length === 0 ? (
+        <p className={`text-xs ${TEXT_MUTED_CLASS}`}>{t("groupHoldNone")}</p>
       ) : (
-        <ul className="space-y-1 text-[13px]">
+        <ul className="space-y-2 text-sm">
           {holds.map((hold) => (
             <li key={hold.id} className="flex flex-wrap items-center gap-2">
-              <span>
-                {hold.name} · {hold.groupCode} · {hold.dateFrom}–{hold.dateTo}
-              </span>
-              <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => void conflicts(hold.id)}>
+              <span>{holdCaption(hold)}</span>
+              <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => void conflicts(hold)}>
                 {t("groupHoldConflicts")}
               </button>
               <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => void release(hold.id)}>
@@ -205,6 +232,23 @@ export function GroupHoldPanel({
           ))}
         </ul>
       )}
+      <ModalShell
+        open={conflictsOpen}
+        title={t("groupHoldConflictsTitle")}
+        subtitle={conflictCaption}
+        onClose={() => setConflictsOpen(false)}
+        closeLabel={tc("close")}
+      >
+        {conflictRows.length === 0 ? (
+          <p className={`text-sm ${TEXT_MUTED_CLASS}`}>{t("groupHoldConflictsEmpty")}</p>
+        ) : (
+          <ul className="space-y-2 text-sm">
+            {conflictRows.map((row, index) => (
+              <li key={`${index}:${row.label}`}>{row.label}</li>
+            ))}
+          </ul>
+        )}
+      </ModalShell>
     </section>
   );
 }

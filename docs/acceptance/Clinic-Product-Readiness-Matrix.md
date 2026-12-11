@@ -1,5 +1,7 @@
 # Clinic — Product Readiness Matrix (one screen)
 
+**Closeout (2026-12-11 CLI-70 group hold screen):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. The manage panel moved to `/admin/settings` (procedures chip). `/sanatorium/resources/load` keeps the hatch of active holds and has no form. Conflicts use `ModalShell`. **Do not** lift Demo/Pilot/sell. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched (sell claim unchanged). Playwright not run. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 page column):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Chrome only. The resource matrix stays the existing SCREEN. No new screen. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 CLI-23 agent 0.5.0):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Dictionary-from-server, **Bağlanıb** on a closed order, and the **Mindray BS-240Pro** label are SCREEN deepen on the existing connector — **do not** lift Demo/Pilot/sell. CLI-23 stays API/SCREEN not SHOW (`docs/UAT-APP-V0.5.0.md` field open). Rollup stays 🟡 (worst of UI/Demo/Pilot). `clinic.yaml` untouched. Release workflow not dispatched. `era-readiness-matrix` N/A.
@@ -478,7 +480,7 @@
 |---------|------|-------|
 | Ops home / appointments / nurse | `/, /appointments, /nurse, /check-in` | 🟡 (CLI-26 Late + day list/print `/print/nurse-day`; home live vs period + OPEN-episode labs/visits + PENDING_PAY + overdue 100+; **Owner KPI** hero=`paidAt` + completed/pending + status×paket + signals; CLI-27 capacity; SatAdmin knobs; SA History on nurse info — does not lift Demo/Pilot) |
 | Resource day matrix | `/sanatorium/resources` | 🟡 SCREEN (CLI-26: modal Check-in when `receptionProcedureCheckIn`; busy cabin toast; no bar Köçür/Ləğv et; **2026-12-01** SA History → procedure journal; **2026-12-05** SA second-row A check-in / A NO_SHOW / A Restore (+ A-Pay stub); UAT §4 deepen — not Demo lift). **2026-12-10** CLI-70 hatch on held slots (all scopes) — still SCREEN, not Demo lift |
-| Group hold | `/sanatorium/resources/load` panel | 🟡 SCREEN (CLI-70 create/release for `api:group_hold.manage`; heat hatch for all procedures and selected procedure types). Not SHOW. Does not lift Demo/Pilot |
+| Group hold | `/admin/settings` (procedures chip) | 🟡 SCREEN (CLI-70 create/release for `api:group_hold.manage`; heat hatch stays on `/sanatorium/resources/load` for all procedures and selected procedure types, and on `/sanatorium/resources`). Not SHOW. Does not lift Demo/Pilot |
 | Patient registry (P-codes, Ad/Soyad/Ata; Open-course badge; room/package on `/sanatorium`) | `/patients` | 🟡 SCREEN (wave UX landed; field UAT open) |
 | Nurse / lab monthly rotation | `/sanatorium/nurse-roster` | ✅ SCREEN (CLI-38 + CLI-38b: dual view + day override + home cabin; Approve/Save home-pair-first + in-pass reseat + miss toast + `roster_reseat` audit) |
 | МКБ санаторий | `/sanatorium` | 🟡 (2026-10-30 arrival + sort; 2026-11-02 1-click select / 2-click open Guest — list deepen only; not SHOW) |
