@@ -71,12 +71,23 @@ export type NightAuditPolicy = {
   cancelRoomChangePlans: boolean;
 };
 
+/** Org feature switches. Both default off so a hotel opts in. */
+export type GuestModulePolicy = {
+  /** Separate online pre-arrival module. Hidden, and its APIs refuse, when false. */
+  onlineCheckInEnabled: boolean;
+  /** Clinic / procedure-room overload alarm. Silent when false. */
+  clinicCapacityAlarmEnabled: boolean;
+  /** Occupied load percent that raises the alarm. Ignored while the alarm is off. */
+  clinicCapacityAlarmThresholdPct: number;
+};
+
 export type HotelPolicy = EarlyLatePolicy &
   PricingFeaturePolicy &
   ChannelFeaturePolicy &
   AgencyPortalPolicy &
   CityLedgerPolicy &
-  NightAuditPolicy;
+  NightAuditPolicy &
+  GuestModulePolicy;
 
 export const DEFAULT_HOTEL_POLICY: HotelPolicy = {
   standardCheckInTime: '14:00',
@@ -103,13 +114,23 @@ export const DEFAULT_HOTEL_POLICY: HotelPolicy = {
   autoExtendUndeparted: true,
   checkCheckedOutFolios: true,
   cancelRoomChangePlans: true,
+  onlineCheckInEnabled: false,
+  clinicCapacityAlarmEnabled: false,
+  clinicCapacityAlarmThresholdPct: 85,
 };
 
 function parsePolicy(raw: string | null | undefined): HotelPolicy {
   if (!raw) return { ...DEFAULT_HOTEL_POLICY };
   try {
     const parsed = JSON.parse(raw) as Partial<HotelPolicy>;
-    return { ...DEFAULT_HOTEL_POLICY, ...parsed };
+    const next: HotelPolicy = { ...DEFAULT_HOTEL_POLICY, ...parsed };
+    const pct = Number(next.clinicCapacityAlarmThresholdPct);
+    next.clinicCapacityAlarmThresholdPct = Number.isFinite(pct)
+      ? Math.min(100, Math.max(1, Math.round(pct)))
+      : DEFAULT_HOTEL_POLICY.clinicCapacityAlarmThresholdPct;
+    next.onlineCheckInEnabled = next.onlineCheckInEnabled === true;
+    next.clinicCapacityAlarmEnabled = next.clinicCapacityAlarmEnabled === true;
+    return next;
   } catch {
     return { ...DEFAULT_HOTEL_POLICY };
   }

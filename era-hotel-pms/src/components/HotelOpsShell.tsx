@@ -99,6 +99,7 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
   const { profile, status: navStatus } = useOpsNavProfile();
   const canRunElektrawebImport = profile?.raw.canRunElektrawebImport === true;
   const isPlatformSuperAdmin = profile?.isPlatformSuperAdmin === true;
+  const onlineCheckInEnabled = profile?.raw.onlineCheckInEnabled === true;
   const can = useCallback(
     (permission: string) =>
       navStatus === 'ready' && profile != null && allowHotel(permission, profile),
@@ -314,6 +315,14 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
               labelKey: 'inHouse',
               icon: Users,
               anyPermission: [PERMISSIONS.SCREEN_FOLIO, PERMISSIONS.SCREEN_FO],
+            },
+            {
+              id: 'fo-online-checkin',
+              href: '/fo/online-checkin',
+              labelKey: 'onlineCheckIn',
+              icon: Smartphone,
+              permission: PERMISSIONS.SCREEN_FO,
+              when: onlineCheckInEnabled,
             },
             {
               id: 'fo-laundry',
@@ -1128,6 +1137,13 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
                   icon: FileText,
                   permission: PERMISSIONS.SCREEN_SETTINGS,
                 },
+                {
+                  id: 'set-guest-modules',
+                  href: '/settings/guest-modules',
+                  labelKey: 'guestModules',
+                  icon: Smartphone,
+                  permission: PERMISSIONS.SCREEN_SETTINGS,
+                },
               ],
             },
             {
@@ -1249,7 +1265,7 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
         },
       ],
     // eslint-disable-next-line react-hooks/exhaustive-deps -- t identity stable enough per render
-    [t, pathname, searchParams, locationHash, canRunElektrawebImport, isPlatformSuperAdmin],
+    [t, pathname, searchParams, locationHash, canRunElektrawebImport, isPlatformSuperAdmin, onlineCheckInEnabled],
   );
   const visibleSections = useMemo(
     () => visibleOpsNavSections(navSections, navStatus, profile, allowHotel),
@@ -1356,7 +1372,10 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
         brandTitle={tMeta('title')}
         navSections={visibleSections}
         resolveActive={resolveActive}
-        barePublicPrefixes={pathname.endsWith('/print') ? [pathname] : []}
+        barePublicPrefixes={[
+          ...(pathname.endsWith('/print') ? [pathname] : []),
+          '/online-checkin',
+        ]}
         headerLeft={headerLeft}
         profile={
         profile ? (

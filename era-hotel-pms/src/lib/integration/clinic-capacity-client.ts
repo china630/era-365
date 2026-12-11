@@ -49,13 +49,11 @@ export async function assertSanatoriumBookingAllowed(
   organizationId: string,
   refDate = new Date(),
 ): Promise<void> {
+  const { getHotelPolicy } = await import('@/lib/services/hotel-policy.service');
+  const { clinicCapacityBlockMessage } = await import('@/lib/integration/clinic-capacity-alarm');
+  const policy = await getHotelPolicy();
+  if (!policy.clinicCapacityAlarmEnabled) return;
   const cap = await fetchClinicCapacitySummary(organizationId, refDate);
-  if (cap && !cap.bookingAllowed) {
-    const detail =
-      cap.message ??
-      (cap.riskDriver === 'guestEq'
-        ? `Clinic capacity critical (~${cap.guestEquivalent} guest-equiv/week; slots ${cap.remainingPct ?? '?'}% remaining)`
-        : `Clinic capacity critical (${cap.remainingPct ?? '?'}% slots left)`);
-    throw new Error(detail);
-  }
+  const detail = clinicCapacityBlockMessage(policy, cap);
+  if (detail) throw new Error(detail);
 }

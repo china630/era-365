@@ -1200,6 +1200,7 @@ model Guest {
   partyMemberships   ReservationGuest[]
   transferPassengers TransferOrderPassenger[]
   migrationRegistrations MigrationRegistration[]
+  preArrivalSubmissions  PreArrivalSubmission[]
   salesContracts       SalesContract[]     @relation("SalesContractCompany")
   banquetEventsAsCompany BanquetEvent[]    @relation("BanquetCompanyGuest")
 
@@ -1215,6 +1216,14 @@ enum MigrationRegistrationStatus {
   REJECTED
 }
 
+/// GMS (State Migration Service) portal phase. Separate from tourism-registry status.
+enum GmsPhase {
+  AWAITING
+  SENT
+  REGISTERED
+  ERROR
+}
+
 model MigrationRegistration {
   id            String                      @id @default(uuid())
   organizationId String
@@ -1222,6 +1231,8 @@ model MigrationRegistration {
   guest         Guest                       @relation(fields: [guestId], references: [id], onDelete: Cascade)
   reservationId String?
   status        MigrationRegistrationStatus @default(PENDING)
+  /// Latest GMS portal phase. Null until the hotel starts the email-OTP flow.
+  gmsPhase      GmsPhase?
   payloadJson   String?
   externalRef   String?
   registryResponseJson String? @db.Text
@@ -1229,10 +1240,98 @@ model MigrationRegistration {
   responseNote  String?
   createdAt     DateTime                    @default(now())
   updatedAt     DateTime                    @updatedAt
+  gmsEvents     GmsStatusEvent[]
 
   @@index([guestId])
   @@index([status])
   @@index([organizationId])
+  @@index([gmsPhase])
+}
+
+/// One-time code challenge for the hotel mailbox. The code is stored only as a hash.
+model GmsOtpChallenge {
+  id              String    @id @default(uuid())
+  organizationId  String
+  emailNormalized String
+  codeHash        String
+  expiresAt       DateTime
+  consumedAt      DateTime?
+  attempts        Int       @default(0)
+  createdAt       DateTime  @default(now())
+
+  @@index([organizationId])
+  @@index([organizationId, createdAt])
+}
+
+/// Working GMS portal session. The portal token is sealed; the raw value is never returned.
+model GmsPortalSession {
+  id              String    @id @default(uuid())
+  organizationId  String
+  emailNormalized String
+  tokenSeal       String    @db.Text
+  expiresAt       DateTime
+  revokedAt       DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([organizationId])
+  @@index([organizationId, expiresAt])
+}
+
+model GmsStatusEvent {
+  id             String   @id @default(uuid())
+  organizationId String
+  registrationId String
+  registration   MigrationRegistration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  phase          GmsPhase
+  note           String?
+  createdAt      DateTime @default(now())
+
+  @@index([registrationId])
+  @@index([organizationId])
+}
+
+enum OnlineCheckInStatus {
+  AWAITING
+  COMPLETED
+}
+
+/// Guest self-service link. Only the token hash is stored.
+model OnlineCheckInInvite {
+  id             String    @id @default(uuid())
+  organizationId String
+  reservationId  String
+  reservation    Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  tokenHash      String    @unique
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([organizationId])
+  @@index([reservationId])
+}
+
+/// Pre-arrival answers. Document bytes are not stored; metadata only.
+model PreArrivalSubmission {
+  id               String              @id @default(uuid())
+  organizationId   String
+  reservationId    String
+  reservation      Reservation         @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  guestId          String
+  guest            Guest               @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  status           OnlineCheckInStatus @default(AWAITING)
+  citizenship      String?
+  birthDate        DateTime?           @db.Date
+  documentType     String?
+  documentLast4    String?
+  arrivalTime      String?
+  documentMetaJson String?             @db.Text
+  rulesAcceptedAt  DateTime?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  @@index([organizationId])
+  @@index([reservationId])
+  @@index([guestId])
 }
 
 model GuestTag {
@@ -1744,6 +1843,8 @@ model Reservation {
   commissionLines   AgencyCommissionLine[]
   guestBookingRequests GuestBookingRequest[]
   guestStayOrders   GuestStayOrder[]
+  onlineCheckInInvites OnlineCheckInInvite[]
+  preArrivalSubmissions PreArrivalSubmission[]
   guestFamilyGrants GuestFamilyGrant[]
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt

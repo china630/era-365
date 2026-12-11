@@ -64,6 +64,14 @@ The hotel satellite is functionally broad (front office, folio, City Ledger, nig
 
 Opera-class folio windows/styles; chain CRS/multi-property; becoming a payment processor; a general report builder or deep BI on SHARED (`extensibility-forms-print-reports.md` §2); native mobile app in this ADR.
 
+## T-48 implementation note (Chingiz refinements)
+
+These three items are implemented in `era-hotel-pms` without a new priced SKU, so hotel bundle prices stay unchanged.
+
+- **D1.** Migration PRO queue (`/migration`) has a GMS email-OTP dialog. The one-time code is hashed, the portal token is sealed, and neither value is returned to the client or written to the audit payload. Status phases are waiting / sent / registered / error, with history and resend. The mailbox transport is a silent port until a live GMS channel is confirmed (ADR D1 live path stays STUB).
+- **D3.** Online check-in is an org switch `HotelPolicy.onlineCheckInEnabled` (default **false**), edited at `/settings/guest-modules`. Off: the front-office menu item is hidden and staff routes return 403; a public token returns 404. On: a signed link from the reservation card opens `/online-checkin/[token]`. The submission stores document metadata only (no file bytes) and copies citizenship, birth date and document number onto the guest profile.
+- **D8.** `clinicCapacityAlarmEnabled` defaults to **false** (threshold default 85%). While off, the executive cockpit does not show the clinic banner and sanatorium booking is not blocked by clinic load. While on, the banner appears only when occupied load is at or above the threshold.
+
 ## Open questions for the owner
 
 1. Which Channex plan/credentials will be used for the pilot property? 2. Who is the registered "responsible person" and is ASAN/Vahid Giriş automation allowed? 3. Which local acquirer (bank e-commerce API) should be the first real `AcquirerAdapter`? 4. Is the Elektraweb dual-run cut-over date known?
