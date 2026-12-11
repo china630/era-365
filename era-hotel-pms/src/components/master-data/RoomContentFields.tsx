@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { STANDARD_AMENITY_CODES } from '@/lib/hotel-amenities';
-import { Field, FieldSelect } from '@era/satellite-kit/ui';
+import { Field, FieldSelect, MODAL_CHECKBOX_CLASS, MODAL_TEXTAREA_CLASS } from '@era/satellite-kit/ui';
 
 export type RoomContentValue = {
   description: string;
@@ -127,7 +127,7 @@ export function RoomContentFields({
       <label className="block text-[13px] text-[#34495E]">
         <span className="mb-1 block font-medium">{t('photos')}</span>
         <textarea
-          className="min-h-16 w-full rounded border border-[#D5D8DC] px-2 py-1"
+          className={MODAL_TEXTAREA_CLASS}
           value={value.photosText}
           onChange={(e) => onChange({ ...value, photosText: e.target.value })}
           placeholder={t('photosHint')}
@@ -140,6 +140,7 @@ export function RoomContentFields({
             <label key={code} className="flex items-center gap-2 text-[13px]">
               <input
                 type="checkbox"
+                className={MODAL_CHECKBOX_CLASS}
                 checked={value.flags[code] === true}
                 onChange={(e) => onChange({ ...value, flags: { ...value.flags, [code]: e.target.checked } })}
               />

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
+import { Field, FieldSelect } from '@era/satellite-kit/ui';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import type { WebsiteBlockId } from '@/lib/hotel-website-content';
 
@@ -232,19 +233,17 @@ export default function HotelPublicSite({ roomTypeId }: { roomTypeId?: string })
           return (
             <section key={block.id} className="mx-auto max-w-5xl px-4 py-6 md:px-8">
               <form className="grid gap-3 rounded border p-4 md:grid-cols-5" onSubmit={(event) => void search(event)}>
-                <label className="text-[13px]">{t('checkIn')}<input className="mt-1 w-full rounded border px-2 py-1" type="date" required value={checkIn} onChange={(e) => setCheckIn(e.target.value)} /></label>
-                <label className="text-[13px]">{t('checkOut')}<input className="mt-1 w-full rounded border px-2 py-1" type="date" required value={checkOut} onChange={(e) => setCheckOut(e.target.value)} /></label>
-                <label className="text-[13px]">{t('adults')}<input className="mt-1 w-full rounded border px-2 py-1" type="number" min={1} max={12} value={adults} onChange={(e) => setAdults(Number(e.target.value))} /></label>
-                <label className="text-[13px]">{t('children')}<input className="mt-1 w-full rounded border px-2 py-1" type="number" min={0} max={12} value={children} onChange={(e) => setChildren(Number(e.target.value))} /></label>
+                <Field label={t('checkIn')} preset="shortText" type="date" required value={checkIn} onChange={(e) => setCheckIn(e.target.value)} />
+                <Field label={t('checkOut')} preset="shortText" type="date" required value={checkOut} onChange={(e) => setCheckOut(e.target.value)} />
+                <Field label={t('adults')} preset="count" type="number" min={1} max={12} value={String(adults)} onChange={(e) => setAdults(Number(e.target.value))} />
+                <Field label={t('children')} preset="count" type="number" min={0} max={12} value={String(children)} onChange={(e) => setChildren(Number(e.target.value))} />
                 {bookableBuildings.length > 1 ? (
-                  <label className="text-[13px]">{t('building')}
-                    <select className="mt-1 w-full rounded border px-2 py-1" value={buildingId} onChange={(e) => setBuildingId(e.target.value)}>
-                      <option value="">{t('anyBuilding')}</option>
-                      {bookableBuildings.map((building) => (
-                        <option key={building.id} value={building.id}>{building.name}</option>
-                      ))}
-                    </select>
-                  </label>
+                  <FieldSelect label={t('building')} preset="selectWide" value={buildingId} onChange={(e) => setBuildingId(e.target.value)}>
+                    <option value="">{t('anyBuilding')}</option>
+                    {bookableBuildings.map((building) => (
+                      <option key={building.id} value={building.id}>{building.name}</option>
+                    ))}
+                  </FieldSelect>
                 ) : <span />}
                 <button type="submit" className="rounded px-3 py-2 text-white md:col-span-5" style={{ background: theme.accentColor }} disabled={busy}>
                   {t('search')}
@@ -279,9 +278,9 @@ export default function HotelPublicSite({ roomTypeId }: { roomTypeId?: string })
               </div>
               {offers && offers.length > 0 && site.document.ota.mode !== 'external' ? (
                 <div className="mt-4 grid gap-2 md:grid-cols-3">
-                  <label className="text-[13px]">{t('guestName')}<input className="mt-1 w-full rounded border px-2 py-1" value={guestName} onChange={(e) => setGuestName(e.target.value)} /></label>
-                  <label className="text-[13px]">{t('guestEmail')}<input className="mt-1 w-full rounded border px-2 py-1" value={guestEmail} onChange={(e) => setGuestEmail(e.target.value)} /></label>
-                  <label className="text-[13px]">{t('guestPhone')}<input className="mt-1 w-full rounded border px-2 py-1" value={guestPhone} onChange={(e) => setGuestPhone(e.target.value)} /></label>
+                  <Field label={t('guestName')} preset="shortText" value={guestName} onChange={(e) => setGuestName(e.target.value)} />
+                  <Field label={t('guestEmail')} preset="shortText" value={guestEmail} onChange={(e) => setGuestEmail(e.target.value)} />
+                  <Field label={t('guestPhone')} preset="shortText" value={guestPhone} onChange={(e) => setGuestPhone(e.target.value)} />
                 </div>
               ) : null}
             </section>
