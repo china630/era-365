@@ -4,6 +4,7 @@ import { test } from "@playwright/test";
 import { evaluateAllowlist, nextAllowlist } from "../allowlist-eval.mjs";
 import { contractRows } from "../compare.mjs";
 import { measureShell } from "../measure.mjs";
+import { isShellParitySseRequest, shellParitySseFulfillment } from "../sse-mock.mjs";
 
 const appId = process.env.SHELL_PARITY_APP ?? "";
 const baseURL = process.env.SHELL_PARITY_BASE_URL ?? "";
@@ -235,6 +236,16 @@ test("shell contract", async ({ browser }) => {
             contentType: "application/json",
             body: JSON.stringify(body),
           });
+          return;
+        }
+        if (
+          isShellParitySseRequest({
+            pathname,
+            method: request.method(),
+            accept: request.headers()["accept"] ?? "",
+          })
+        ) {
+          await route.fulfill(shellParitySseFulfillment());
           return;
         }
         if (mode === "fail" || request.method() !== "GET" || app.auth === "finance") {
