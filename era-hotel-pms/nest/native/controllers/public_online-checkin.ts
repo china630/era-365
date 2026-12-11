@@ -26,7 +26,7 @@ const submitSchema = z.object({
     .optional(),
 });
 
-function tenantFromToken(token: string): string {
+function tenantFromToken(token: string) {
   const parsed = readCheckInToken(token, onlineCheckInKeyMaterial(), Date.now());
   if (!parsed) {
     const err = new Error('Check-in link was not found');

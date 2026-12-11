@@ -116,7 +116,7 @@ describe("native admin controllers", () => {
     expect(hotelAuthKind("/api/admin/contract-pricing/row-1")).toBe("public");
     expect(hotelAuthKind("/api/admin/reports/email-cron")).toBe("cron-secret");
     const files = fs.readdirSync(controllerDir).filter((name) => name.startsWith("admin") && name.endsWith(".ts"));
-    expect(files).toHaveLength(39);
+    expect(files).toHaveLength(40);
     const unguarded = new Set([
       "admin_contract-pricing.ts",
       "admin_contract-pricing__id.ts",
