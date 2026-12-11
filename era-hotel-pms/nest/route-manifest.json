@@ -2429,6 +2429,62 @@
       "path": "/api/rooms/:id/status"
     },
     {
+      "method": "GET",
+      "path": "/api/service-tasks"
+    },
+    {
+      "method": "POST",
+      "path": "/api/service-tasks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/service-tasks/metrics"
+    },
+    {
+      "method": "POST",
+      "path": "/api/service-tasks/sync"
+    },
+    {
+      "method": "GET",
+      "path": "/api/service-tasks/templates"
+    },
+    {
+      "method": "POST",
+      "path": "/api/service-tasks/templates"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/service-tasks/templates/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/service-tasks/templates/:id"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/service-tasks/templates/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/service-tasks/:id"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/service-tasks/:id"
+    },
+    {
+      "method": "POST",
+      "path": "/api/service-tasks/:id/checklist"
+    },
+    {
+      "method": "POST",
+      "path": "/api/service-tasks/:id/photos"
+    },
+    {
+      "method": "POST",
+      "path": "/api/service-tasks/:id/status"
+    },
+    {
       "method": "POST",
       "path": "/api/service/guest-request"
     },

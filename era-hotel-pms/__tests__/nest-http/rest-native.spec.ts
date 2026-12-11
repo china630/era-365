@@ -62,6 +62,7 @@ const FILES = [
   "service_recurring.ts",
   "service_requests.ts",
   "service_requests__id.ts",
+  "service-tasks.ts",
   "stock_movements.ts",
   "stock_products.ts",
   "stock_products__id.ts",
@@ -133,7 +134,7 @@ describe("native remaining hotel controllers", () => {
     expect(hotelAuthKind("/api/service/guest-request")).toBe("public");
     expect(hotelAuthKind("/api/service/recurring")).toBe("cron-secret");
     expect(hotelAuthKind("/api/guest-app/trip")).toBe("guest-app");
-    expect(FILES).toHaveLength(33);
+    expect(FILES).toHaveLength(34);
     for (const name of FILES) {
       const source = fs.readFileSync(path.join(controllerDir, name), "utf8");
       expect(source).not.toContain("Lifted from");

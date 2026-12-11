@@ -91,6 +91,11 @@ export default function AppNav() {
             {t('housekeeping')}
           </Link>
         )}
+        {can(PERMISSIONS.SCREEN_HK) && (
+          <Link href="/hk/service-tasks" className="text-sky-400 hover:underline">
+            {t('serviceTasks')}
+          </Link>
+        )}
         {can(PERMISSIONS.SCREEN_DISTRIBUTION) && (
           <Link href="/distribution/channel" className="text-sky-400 hover:underline">
             {t('channel')}
