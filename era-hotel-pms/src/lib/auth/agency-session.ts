@@ -4,7 +4,6 @@ import {
   verifyAgencySession,
   type AgencySessionPayload,
 } from '@era/satellite-kit';
-import { cookies, headers } from 'next/headers';
 import { nestHttpFrame } from '@/lib/nest-http-context';
 import { requireHotelModule } from '@/lib/hotel-module-gate';
 
@@ -13,7 +12,7 @@ export type AgencyRequestReaders = {
   headers: { get(name: string): string | null };
 };
 
-/** Express cookie header + header getter. Nest handlers pass this; pages omit it. */
+/** Express cookie header + header getter. Nest handlers pass this. App Router pages use next-request.ts. */
 export function agencyReadersFromHeaderMap(input: {
   cookieHeader: string | null | undefined;
   getHeader: (name: string) => string | null;
@@ -43,15 +42,10 @@ export async function getAgencySession(explicit?: AgencyRequestReaders): Promise
     jar = explicit.cookies;
     hdrs = explicit.headers;
   } else {
-    try {
-      jar = await cookies();
-      hdrs = await headers();
-    } catch {
-      const frame = nestHttpFrame();
-      if (!frame) throw Object.assign(new Error('Agency session required'), { status: 401 });
-      jar = frame.cookies;
-      hdrs = frame.headers;
-    }
+    const frame = nestHttpFrame();
+    if (!frame) throw Object.assign(new Error('Agency session required'), { status: 401 });
+    jar = frame.cookies;
+    hdrs = frame.headers;
   }
   const cookieToken = jar.get(agencyAuthCookieName())?.value;
   const auth = hdrs.get('authorization');

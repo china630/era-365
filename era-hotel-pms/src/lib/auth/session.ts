@@ -1,4 +1,3 @@
-import { cookies, headers } from "next/headers";
 import { nestHttpFrame } from "@/lib/nest-http-context";
 import {
   readSatelliteStaffSession,
@@ -56,6 +55,7 @@ export async function enrichHotelStaffSession(
   return { ...session, permissions, isOwner };
 }
 
+/** Explicit readers, or the Nest frame. App Router uses `next-request.ts`. */
 export async function getSatelliteSession(explicit?: {
   cookies: { get(name: string): { value: string } | undefined };
   headers: { get(name: string): string | null };
@@ -66,15 +66,10 @@ export async function getSatelliteSession(explicit?: {
     cookieStore = explicit.cookies;
     headerStore = explicit.headers;
   } else {
-    try {
-      cookieStore = await cookies();
-      headerStore = await headers();
-    } catch {
-      const frame = nestHttpFrame();
-      if (!frame) return null;
-      cookieStore = frame.cookies;
-      headerStore = frame.headers;
-    }
+    const frame = nestHttpFrame();
+    if (!frame) return null;
+    cookieStore = frame.cookies;
+    headerStore = frame.headers;
   }
   const staff = await readSatelliteStaffSession({
     cookies: cookieStore,
@@ -82,5 +77,6 @@ export async function getSatelliteSession(explicit?: {
     loadUser: loadHotelSessionUser,
   });
   if (!staff) return null;
-  return enrichHotelStaffSession(staff);
+  const pathname = headerStore.get("x-era-pathname")?.trim() || undefined;
+  return enrichHotelStaffSession(staff, pathname);
 }

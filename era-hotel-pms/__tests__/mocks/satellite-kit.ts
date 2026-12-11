@@ -156,6 +156,17 @@ export async function readSatelliteStaffSession(): Promise<null> {
   return null;
 }
 
+export function resolveHotelModuleKey(moduleKey: string): string {
+  return String(moduleKey ?? "");
+}
+
+/** Barrel stub. The taxonomy spec imports the real mapper by path. */
+export function resolveHotelModuleForPathname(pathname: string): string | null {
+  const path = pathname.split("?")[0] ?? "";
+  if (path === "/api/tours" || path.startsWith("/api/tours/")) return "hotel_transfers";
+  return null;
+}
+
 export async function authenticateIndustryStaffLogin(): Promise<{
   ok: false;
   status: 401;

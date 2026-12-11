@@ -15,7 +15,7 @@ type Incoming = {
   url?: string;
 };
 
-/** Keep the Express request visible to code that calls next/headers. */
+/** Keep the Express request visible to readers that cannot import next/headers. */
 export function runWithNestHttp<T>(req: Incoming, fn: () => Promise<T>): Promise<T> {
   const raw = String(req.headers?.cookie ?? "");
   const jar = new Map<string, string>();
