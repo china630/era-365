@@ -154,6 +154,17 @@ export default function Chessboard() {
           });
           return;
         }
+        if (data?.code === 'GUEST_ALREADY_IN_HOUSE') {
+          showApiError({
+            error: tCard('guestAlreadyInHouse', {
+              reservation: String(data.reservation ?? ''),
+              room: String(data.room ?? ''),
+              from: String(data.from ?? ''),
+              to: String(data.to ?? ''),
+            }),
+          });
+          return;
+        }
         if (data?.code === 'GUEST_CHECK_IN_INCOMPLETE') {
           showApiError({
             error: tCard('checkInBlocked', {

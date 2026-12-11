@@ -147,7 +147,7 @@ export default function AdminLinksPage() {
 
   if (!canManage) {
     return (
-      <div className="p-6">
+      <div>
         <PageHeader
           title={labels.title}
           subtitle={t("adminLinks.forbidden", {
@@ -160,7 +160,7 @@ export default function AdminLinksPage() {
 
   return (
     <div>
-      <div className="mx-auto max-w-5xl px-4 pt-4 sm:px-6 sm:pt-6">
+      <div>
         <PageHeader title={labels.title} subtitle={labels.subtitle} />
       </div>
       <SatelliteAdminLinksPanels

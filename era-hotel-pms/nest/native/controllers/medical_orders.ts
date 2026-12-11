@@ -1,13 +1,14 @@
-/** Lifted from era-hotel-pms/nest/generated/medical_orders.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpCode, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { addLabResult, createOrder, postProcedureToFolio } from '@/lib/services/medical.service';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
 const orderSchema = z.object({
   reservationId: z.string().uuid(),
   orderType: z.string().min(1),
@@ -27,32 +28,26 @@ const procSchema = z.object({
   amount: z.number().positive(),
 });
 
-
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class MedicalOrdersController {
   @Post("api/medical/orders")
-  @HttpCode(200)
-  async post_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  @HttpCode(201)
+  post_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertPermission(session, PERMISSIONS.MEDICAL_MANAGE);
-    const body = httpReq.body;
+    const body = (httpReq.body == null || httpReq.body === "" ? {} : httpReq.body);
     if (body.orderId && body.testName) {
-      return sendJson(httpRes, serialize(await addLabResult(body.orderId, labSchema.parse(body))), 201);
+      return serialize(await addLabResult(body.orderId, labSchema.parse(body)));
     }
     if (body.code && body.name && body.amount) {
-      return sendJson(httpRes, serialize(await postProcedureToFolio(body.reservationId, procSchema.parse(body))), 201);
+      return serialize(await postProcedureToFolio(body.reservationId, procSchema.parse(body)));
     }
     const data = orderSchema.parse(body);
-    return sendJson(httpRes, serialize(await createOrder(data.reservationId, data.orderType)), 201);
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return serialize(await createOrder(data.reservationId, data.orderType));
+    });
+  }
 }

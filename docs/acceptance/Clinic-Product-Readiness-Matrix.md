@@ -1,5 +1,9 @@
 # Clinic — Product Readiness Matrix (one screen)
 
+**Closeout (2026-12-10 page column):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Chrome only. The resource matrix stays the existing SCREEN. No new screen. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 CLI-23 agent 0.5.0):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Dictionary-from-server, **Bağlanıb** on a closed order, and the **Mindray BS-240Pro** label are SCREEN deepen on the existing connector — **do not** lift Demo/Pilot/sell. CLI-23 stays API/SCREEN not SHOW (`docs/UAT-APP-V0.5.0.md` field open). Rollup stays 🟡 (worst of UI/Demo/Pilot). `clinic.yaml` untouched. Release workflow not dispatched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 CLOSED_UNPAID):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Night close and the hatched matrix bar are SHIPPED deepen on the existing owner home and resources matrix — **do not** lift Demo/Pilot/sell. Owner hero is paid cash only; past unpaid extras are their own status row. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched (gate and sell unchanged). Playwright home/matrix not run. `era-readiness-matrix` N/A (no DELIVERY % change).
 
 **Closeout (2026-12-10 CLI-70 group hold):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. The hold panel and hatch are SCREEN on the existing resources load page. Token `Field` / `FieldSelect` / `DatePicker` replace raw inputs — **do not** lift Demo/Pilot/sell. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched (sell claim unchanged). Playwright not run. `era-readiness-matrix` N/A.
@@ -21,6 +25,8 @@
 **Closeout (2026-12-07 CLI-23 agent 0.4.8 sleep/wake):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Same-IP reconnect, keepalive, and ACK-after-queue are SCREEN deepen on the existing port dialog — **do not** lift Demo/Pilot/sell. CLI-23 stays API/SCREEN not SHOW. Rollup stays 🟡 (worst of UI/Demo/Pilot). `clinic.yaml` untouched. Windows exe not built here. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-07 CLI-23 agent 0.4.8 manual / ACK / assign):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Manual entry, change-ID, Finecare MLLP ACK, and Uyğunsuz Enter ID are SCREEN deepen only — **do not** lift Demo/Pilot/sell. CLI-23 stays API/SCREEN not SHOW (field UAT open). Rollup stays 🟡 (worst of UI and Demo). `clinic.yaml` untouched. Windows exe not built here. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 CLI-23 instrument clock):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Replacing a skewed analyzer clock at ingest does not add a screen — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Not in the nightly connector rollout. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-06 CLI-23 resolve throttle enforced):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Throttle is an API guard, not a new show screen. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A.
 

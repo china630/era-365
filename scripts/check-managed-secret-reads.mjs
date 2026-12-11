@@ -118,7 +118,9 @@ export function missingBootCalls(root) {
         continue;
       }
       if (!bootCallOrderOk(fs.readFileSync(abs, "utf8"))) {
-        gaps.push(`${service} ${rel} must call bootManagedSecrets before onSatelliteBoot`);
+        gaps.push(
+          `${service} ${rel} must call bootManagedSecrets before onSatelliteBoot and NestFactory.create`,
+        );
       }
     }
   }

@@ -435,14 +435,18 @@ export async function patchReservationFull(
   }
   const effectiveRoomId =
     data.roomId !== undefined ? data.roomId : existing.roomId;
-  /** Explicit FO clear must not re-enter join/autoShare via door assign. */
-  const clearingShare = shareEligible === false;
+  /** A card save sends shareEligible false for every normal stay (adults ≠ 1 or
+   *  the share box is off). That is not "break share". Only a stay that is
+   *  already in the share pool treats false as an explicit clear, and a clear
+   *  must not re-enter autoShare. Every other date or door change still checks
+   *  the room.
+   */
+  const clearingShare = existing.shareEligible && shareEligible === false;
+  const datesTouched = data.checkInDate !== undefined || data.checkOutDate !== undefined;
+  const roomTouched =
+    data.roomId !== undefined && data.roomId !== null && data.roomId !== '';
   const doorAssignRequested =
-    !clearingShare &&
-    ((data.roomId !== undefined && data.roomId !== null && data.roomId !== '') ||
-      (Boolean(effectiveRoomId) &&
-        effectiveRoomId !== null &&
-        (data.checkInDate !== undefined || data.checkOutDate !== undefined)));
+    !clearingShare && Boolean(effectiveRoomId) && (datesTouched || roomTouched);
 
   if (clearingShare) {
     assignShareBedIndex = null;
@@ -799,14 +803,8 @@ export async function patchReservationFull(
         }).catch((e) => console.error('Clinic admit close on party drop failed', prev.id, e));
       }
     }
-    await prisma.reservationGuest.deleteMany({ where: { reservationId: id } });
     const primaryIdx = primaryIndexForParty(paxGuests);
-    await prisma.reservation.update({
-      where: { id },
-      data: { partyBillingMode: 'PRIMARY' },
-    });
-    await prisma.reservationGuest.createMany({
-      data: paxGuests.map((p, i) => {
+    const partyRows = paxGuests.map((p, i) => {
         const departedAt = partyDepartedAt(p.departedAt);
         const departed = isDepartedPartyRow(p);
         const isPrimary = i === primaryIdx && !departed;
@@ -844,7 +842,30 @@ export async function patchReservationFull(
               : null,
           sortOrder: i,
         };
-      }),
+      });
+    await prisma.$transaction(async (tx) => {
+      if (existing.status === 'IN_HOUSE') {
+        const { assertGuestsNotDoubleInHouse } = await import(
+          '@/lib/services/guest-double-inhouse'
+        );
+        const liveIds = paxGuests
+          .filter((p) => p.guestId && !isDepartedPartyRow(p))
+          .map((p) => p.guestId as string);
+        await assertGuestsNotDoubleInHouse(tx as never, {
+          reservationId: id,
+          checkIn: existing.checkInDate,
+          checkOut: existing.checkOutDate,
+          guestIds: liveIds,
+          party: paxGuests,
+          lock: true,
+        });
+      }
+      await tx.reservationGuest.deleteMany({ where: { reservationId: id } });
+      await tx.reservation.update({
+        where: { id },
+        data: { partyBillingMode: 'PRIMARY' },
+      });
+      await tx.reservationGuest.createMany({ data: partyRows });
     });
     const nextGuests = await prisma.reservationGuest.findMany({
       where: { reservationId: id },

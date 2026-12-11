@@ -1,6 +1,10 @@
-/** Lifted from era-hotel-pms/nest/generated/reservation-groups_book.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpCode, Post, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
+import { nestHeader } from "../../bridge";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { reservationPaymentMethodSchema } from '@/lib/reservation-full-patch.schema';
@@ -8,8 +12,6 @@ import { createGroupBookingWithStays } from '@/lib/services/booking-stays.servic
 import { collectStayOperationalGaps } from '@/lib/services/stay-operational-readiness.service';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
 const lineSchema = z.object({
   roomTypeId: z.string().uuid(),
   quantity: z.number().int().min(1).max(50),
@@ -46,22 +48,18 @@ const schema = z.object({
   lines: z.array(lineSchema).min(1),
 });
 
-/** POST /api/reservation-groups/book — group envelope + N room stays. */
-
-
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class ReservationGroupsBookController {
   @Post("api/reservation-groups/book")
-  @HttpCode(200)
-  async post_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  @HttpCode(201)
+  post_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertPermission(session, PERMISSIONS.RESERVATIONS_WRITE);
-    const body = schema.parse(httpReq.body);
+    const body = schema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
     if (body.checkOutDate <= body.checkInDate) {
       throw new Error('Check-out must be after check-in');
     }
@@ -71,11 +69,7 @@ export class ReservationGroupsBookController {
     });
     const firstStayId = result.stays[0]?.id;
     const operationalGaps = firstStayId ? await collectStayOperationalGaps(firstStayId) : [];
-    return sendJson(httpRes, serialize({ ...result, operationalGaps }), 201);
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    return serialize({ ...result, operationalGaps });
+    });
+  }
 }

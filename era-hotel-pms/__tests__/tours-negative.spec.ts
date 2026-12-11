@@ -9,7 +9,9 @@ describe('tours API negatives', () => {
       'utf8',
     );
     expect(src).toContain('addTourBooking');
-    expect(src).toContain('sendRouteError');
+    expect(src).not.toContain('try {');
+    const filter = readFileSync(join(__dirname, '../nest/native/filters/hotel-exception.filter.ts'), 'utf8');
+    expect(filter).toContain('describeRouteError');
     const res = handleRouteError(new Error('Guest must be IN_HOUSE'));
     expect(res.status).toBe(400);
   });

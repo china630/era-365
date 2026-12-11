@@ -16,7 +16,7 @@ export default async function ExecutivePage() {
   }
 
   return (
-    <main className="mx-auto min-w-0 w-full p-4 sm:p-6">
+    <main className="min-w-0 w-full">
       <ExecutiveClient />
     </main>
   );

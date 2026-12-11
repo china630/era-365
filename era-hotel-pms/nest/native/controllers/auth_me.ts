@@ -1,6 +1,9 @@
-/** Lifted from era-hotel-pms/nest/generated/auth_me.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpException, HttpCode, Get, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { userPermissions } from '@/lib/services/user.service';
 import { isPlatformSuperAdminUser } from '@/lib/auth/platform-super-admin';
 import { canRunHotelImport } from '@/lib/import/auth';
@@ -8,30 +11,26 @@ import { fetchControlPlaneOrganizationName } from '@era/satellite-kit';
 import { ALL_PERMISSIONS } from '@/lib/auth/permissions';
 import { hasHotelPermissionBypass } from '@/lib/auth/permission-check';
 import { ensureHotelRolesForOrganization, loadHotelProfileSummary, loadUserWithRole } from '@/lib/services/hotel-auth.service';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
-
 
 
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class AuthMeController {
   @Get("api/auth/me")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  get_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
-    if (!session) return sendJson(httpRes, { error: 'Unauthorized' }, 401);
+    if (!session) throw new HttpException({ error: 'Unauthorized' }, 401);
 
     const organizationId = session.organizationId;
     // Wave 2: remap leftover legacy keys for active sessions (idempotent at v2).
     await ensureHotelRolesForOrganization(organizationId);
 
     const user = await loadUserWithRole(session.sub);
-    if (!user) return sendJson(httpRes, { error: 'Unauthorized' }, 401);
+    if (!user) throw new HttpException({ error: 'Unauthorized' }, 401);
 
     const profile = await loadHotelProfileSummary();
 
@@ -60,7 +59,7 @@ export class AuthMeController {
       isOwner: session.isOwner === true || user.role.code === 'BUSINESS_OWNER',
     });
 
-    return sendJson(httpRes, {
+    return {
       id: user.id,
       login: user.login,
       fullName: user.fullName,
@@ -72,11 +71,7 @@ export class AuthMeController {
       isPlatformSuperAdmin: isPlatformSuperAdminUser(user),
       isOwner: session.isOwner === true || user.role.code === 'BUSINESS_OWNER',
       canRunElektrawebImport,
+    };
     });
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+  }
 }

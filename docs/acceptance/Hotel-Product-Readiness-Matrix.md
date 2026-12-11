@@ -2,6 +2,20 @@
 
 **Closeout (2026-12-10 card and loyalty token at call time):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
+**Closeout (2026-12-10 Nest phase C batch 13 remaining desks):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. The remaining hotel HTTP desks moved to native Nest controllers. Guest-request stays public. Recurring PUT stays cron-secret. Guest-app token routes stay bearer checks. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 page column):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. Chrome only: the title and the body share the header inset. The room plan stays full width of that column. No new screen. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 Nest phase C batch 12 banquets, FO, groups, rooms):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Banquet, front-office, group, and room HTTP moved to native Nest controllers. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 Nest phase C batch 11 auth, public, cron, night audit):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Auth, public, cron, notification, and night-audit HTTP moved to native Nest controllers. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 Nest phase C batch 10 tours, POS, PMS, procedures):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Tour, POS, PMS, procedure, spa, and medical HTTP moved to native Nest controllers. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 Nest phase C batch 9 integrations, internal):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Integration and internal HTTP moved to native Nest controllers. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 Nest phase C batch 8 distribution, agency, companies):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Distribution, agency, and company HTTP moved to native Nest controllers. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 Nest phase C batch 7 folios, cash, settlement):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Folio, front-cash, and settlement HTTP moved to native Nest controllers. Money behaviour is unchanged. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 Nest phase C batch 6 master data):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. No new screen. Master-data and hotel-profile HTTP moved to native Nest controllers. HOT-01 stays SHIPPED. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.

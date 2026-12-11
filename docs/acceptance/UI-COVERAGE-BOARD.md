@@ -294,11 +294,14 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 
 | Date | Change |
 |------|--------|
+| 2026-12-10 | Hotel and clinic page column: title and body share the shell inset with the top menu. Finance `/admin/links` uses the same column. No screen appeared or vanished. Classes unchanged. Not SHOW. Gate/Pilot/`hotel.yaml`/`clinic.yaml`/`finance.yaml` untouched. |
+| 2026-12-10 | Clinic CLI-23 agent 0.5.0 (server dictionary, Bağlanıb, Mindray BS-240Pro label). Stays **SCREEN**/API; not SHOW. Field UAT open (`docs/UAT-APP-V0.5.0.md`). Gate/Pilot/`clinic.yaml` untouched. Release workflow not dispatched. |
 | 2026-12-10 | Clinic CLOSED_UNPAID: hatched bar on the existing `/sanatorium/resources` matrix and a status row on the existing owner home. No new screen. CLI-17 stays SHIPPED deepen; CLI-68 stays **SCREEN**; not SHOW. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-10 | Clinic CLI-70 group-hold panel is **SCREEN** on `/sanatorium/resources/load` (hatch also on the resource matrix; fields are Field/FieldSelect/DatePicker). Hotel HOT-INFOTOUR-01 is **NONE** (API, no page). Not SHOW. Gate/Pilot/`clinic.yaml`/`hotel.yaml` untouched. |
 | 2026-12-07 | Clinic CLI-23 saved-result correction (Düzəlt / board MANUAL persist `LabResult`; flag recomputed). Class stays **SCREEN**/API; not SHOW. No screen appeared or vanished. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-07 | Clinic CLI-23 agent 0.4.8 sleep/wake TCP (same-IP replace, port status). Stays **SCREEN**/API; not SHOW. Field UAT open. Gate/Pilot/`clinic.yaml` untouched. Windows exe not built here. |
 | 2026-12-07 | Clinic CLI-23 agent 0.4.8 (manual entry, change-ID, short id, Finecare ACK, Uyğunsuz Enter ID). Stays **SCREEN**/API; not SHOW. Field UAT open. Gate/Pilot/`clinic.yaml` untouched. Windows exe not built here. |
+| 2026-12-10 | Clinic CLI-23 instrument clock (ingest only). No new screen. Stays **SCREEN**/API; not SHOW. Gate/Pilot/`clinic.yaml` untouched. Not in the nightly connector rollout. |
 | 2026-12-06 | Clinic CLI-23 LIS v0.4.7 (ordered panels, send-all, scroll, PIN tech mode, Uyğunsuz operator-only). Stays **SCREEN**/API; not SHOW. Field UAT open (`UAT-APP-V0.4.7.md`). Gate/Pilot/`clinic.yaml` untouched. Windows exe not built here. |
 | 2026-12-06 | Bank DBO login: OTP is no longer a fixed code and is not shown on `/login`. Class stays **SHOW** (lab, ASAN stub). Not a new screen. Gate/Pilot/`bank-dbo.yaml` `mvp` untouched. |
 | 2026-12-06 | Clinic CLI-23 LIS v0.4.5 second-pass (path picker/dirty, About/Audit/Port/event-log, toolbar). Stays **SCREEN**/API; not SHOW. Live Mindray proof open. Gate/Pilot/`clinic.yaml` untouched. Needs clinic+exe together. |

@@ -1,14 +1,15 @@
-/** Lifted from era-hotel-pms/nest/generated/fleet_vehicles__id.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpCode, Patch, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
+import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
+import { Staff } from "../decorators/staff-session.decorator";
+import { HotelStaffGuard } from "../guards/staff.guard";
+import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { requireHotelModule } from '@/lib/hotel-module-gate';
 import { updateFleetVehicle } from '@/lib/services/fleet.service';
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
 const patchSchema = z.object({
   brand: z.string().optional(),
   licensePlate: z.string().optional(),
@@ -18,27 +19,21 @@ const patchSchema = z.object({
   active: z.boolean().optional(),
 });
 
-
 @Controller()
+@UseGuards(HotelStaffGuard)
 export class FleetVehiclesIdController {
   @Patch("api/fleet/vehicles/:id")
   @HttpCode(200)
-  async patch_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    if (!(await enterHotelStaff(httpReq, httpRes))) return;
-    try {
-      const session = await hotelNestSession(httpReq);
-      const web = await runWithHotelTenant(session, async () => {
+  patch_0(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+
 
   
     assertPermission(session, PERMISSIONS.FLEET_WRITE);
     await requireHotelModule('hotel_transfers', session.organizationId);
     const { id } = httpReq.params;
-    const body = patchSchema.parse(httpReq.body);
-    return sendJson(httpRes, serialize(await updateFleetVehicle(id, body)));
-  
-      });
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    const body = patchSchema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
+    return serialize(await updateFleetVehicle(id, body));
+    });
+  }
 }

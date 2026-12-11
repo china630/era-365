@@ -1,14 +1,12 @@
-/** Lifted from era-hotel-pms/nest/generated/integrations_elektraweb-bridge_outbox.ts. Domain body unchanged. */
-import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
-import type { Request, Response } from "express";
+import { Controller, HttpException, HttpCode, Get, Post, Req } from "@nestjs/common";
+import type { Request } from "express";
+import { runWithStaffTenantIfPresent, nestHeader } from "../../bridge";
 import { z } from "zod";
 import { enterSatelliteTenant } from "@era/satellite-kit";
 import { authenticateBridgeRequest } from "@/lib/integration/elektraweb-bridge/auth";
 import { getElektrawebBridgePolicy, isPolicyWriteEnabled } from "@/lib/integration/elektraweb-bridge/config";
 import { claimPendingOutbox, enqueueElektrawebOutbox, ElektrawebOutboxError } from "@/lib/integration/elektraweb-bridge/outbox.service";
 import { verifyPosBridge } from "@/lib/pos-bridge-auth";
-import { enterHotelStaff, hotelNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithHotelTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
-
 const enqueueSchema = z.object({
   organizationId: z.string().uuid(),
   source: z.enum(["CLINIC", "FNB"]).default("CLINIC"),
@@ -21,25 +19,23 @@ const enqueueSchema = z.object({
   description: z.string().min(1),
 });
 
-
 @Controller()
 export class IntegrationsElektrawebBridgeOutboxController {
   @Get("api/integrations/elektraweb-bridge/outbox")
   @HttpCode(200)
-  async get_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    try {
-      const web = await (async () => {
-        return runWithStaffTenantIfPresent(httpReq, async () => {
+  async get_0(@Req() httpReq: Request) {
+    return runWithStaffTenantIfPresent(httpReq, async () => {
+
 
   
     const auth = await authenticateBridgeRequest({ headers: { get: (name: string) => nestHeader(httpReq, name) }, url: new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1").toString() });
     const policy = await getElektrawebBridgePolicy(auth.organizationId);
     const writeEnabled = isPolicyWriteEnabled(policy);
     if (!writeEnabled) {
-      return sendJson(httpRes, { writeEnabled: false, organizationId: auth.organizationId, items: [] });
+      return { writeEnabled: false, organizationId: auth.organizationId, items: [] };
     }
     const claimed = await claimPendingOutbox(auth.organizationId, 5);
-    return sendJson(httpRes, {
+    return {
       writeEnabled: true,
       organizationId: auth.organizationId,
       items: claimed.map((row) => ({
@@ -50,29 +46,22 @@ export class IntegrationsElektrawebBridgeOutboxController {
           body: row.insertPayload,
         },
       })),
+    };
     });
-  
-        });
-      })();
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+  }
 
   @Post("api/integrations/elektraweb-bridge/outbox")
-  @HttpCode(200)
-  async post_1(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
-    try {
-      const web = await (async () => {
-        return runWithStaffTenantIfPresent(httpReq, async () => {
+  @HttpCode(201)
+  async post_1(@Req() httpReq: Request) {
+    return runWithStaffTenantIfPresent(httpReq, async () => {
+
 
   try {
-    const body = enqueueSchema.parse(httpReq.body);
+    const body = enqueueSchema.parse((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body));
     if (!verifyPosBridge({ headers: { get: (name: string) => nestHeader(httpReq, name) }, url: new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1").toString() })) {
       const auth = await authenticateBridgeRequest({ headers: { get: (name: string) => nestHeader(httpReq, name) }, url: new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1").toString() });
       if (auth.organizationId !== body.organizationId) {
-        return sendJson(httpRes, 
-          { error: "organizationId does not match bridge token org" }, 403);
+        throw new HttpException({ error: "organizationId does not match bridge token org" }, 403);
       }
     }
     enterSatelliteTenant({ organizationId: body.organizationId });
@@ -87,27 +76,19 @@ export class IntegrationsElektrawebBridgeOutboxController {
       amount: body.amount,
       description: body.description,
     });
-    return sendJson(httpRes, 
-      {
+    return {
         id: row.id,
         status: row.status,
         idempotencyKey: row.idempotencyKey,
         elektrawebResNameId: row.elektrawebResNameId,
         organizationId: row.organizationId,
-      },
-      201,
-    );
+      };
   } catch (err) {
     if (err instanceof ElektrawebOutboxError) {
-      return sendRouteError(httpRes, err);
+      throw err;
     }
-    return sendRouteError(httpRes, err);
+    throw err;
   }
-
-        });
-      })();
-    } catch (err) {
-      await sendRouteError(httpRes, err);
-    }
-    }
+    });
+  }
 }

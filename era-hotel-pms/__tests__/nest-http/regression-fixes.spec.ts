@@ -98,33 +98,28 @@ describe("Nest cutover regressions", () => {
   });
 
   it("F2 passes the request header bag into payTourBooking", async () => {
-    const res = await invokeMethod(new ToursBookingsIdPayController().post_0.bind(new ToursBookingsIdPayController()), {
-      body: { paymentMethod: "CASH" },
-      params: { id: "booking-1" },
-      headers: { "x-request-id": "req-2" },
-    });
-    expect(res.status).toBe(200);
+    const body = await new ToursBookingsIdPayController().post_0(
+      {
+        body: { paymentMethod: "CASH" },
+        params: { id: "booking-1" },
+        url: "/api/tours/bookings/booking-1/pay",
+        originalUrl: "/api/tours/bookings/booking-1/pay",
+        headers: { "x-request-id": "req-2" },
+        get(name: string) {
+          return name.toLowerCase() === "x-request-id" ? "req-2" : undefined;
+        },
+      } as never,
+      session as never,
+    );
+    expect(body).toEqual({ id: "tour-1" });
+    expect(ensureOpenCashShift).toHaveBeenCalledWith({ cashier: "desk@example.test" });
     const audit = (payTourBooking as jest.Mock).mock.calls[0][3] as { headers: { get(name: string): string | null } };
     expect(audit.headers.get("x-request-id")).toBe("req-2");
+    expect((payTourBooking as jest.Mock).mock.calls[0][2]).toBe(session.sub);
   });
 
   it("F2 passes the request URL into the VÖEN preview", async () => {
-    let status = 200;
-    let payload: { voen?: string } | undefined;
-    const httpRes = {
-      status(code: number) {
-        status = code;
-        return this;
-      },
-      json(data: { voen?: string }) {
-        payload = data;
-        return this;
-      },
-      setHeader() {
-        return this;
-      },
-    };
-    await new CounterpartiesVoenPreviewController().get_0(
+    const payload = await new CounterpartiesVoenPreviewController().get_0(
       {
         method: "GET",
         url: "/api/counterparties/voen-preview?voen=1234567890",
@@ -135,9 +130,8 @@ describe("Nest cutover regressions", () => {
           return undefined;
         },
       } as never,
-      httpRes as never,
+      session as never,
     );
-    expect(status).toBe(200);
     expect(payload?.voen).toBe("1234567890");
   });
 

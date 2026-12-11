@@ -59,7 +59,7 @@ Deploy the images and the merged compose (`docker-compose.yml` + `docker-compose
 - Open `/settings/secrets` as a platform admin. Each of the 21 names shows Database. The screen does not show values. A missing row in production fails the call and names the key.
 - Health of all 15 services: orchestrator, data-hub, finance-core, hotel-pms, fnb-pos, clinic, retail-pos, logistics, construction, crm, auto-service, wholesale, bank-core, bank, bank-dbo. A service log must not contain `[managed-secrets] table era_managed_secrets is missing`.
 - `docker compose -f docker-compose.yml -f docker-compose.prod.yml config` does not list the 21 names under a service `environment`. It does list `ERA_SECRETS_MASTER_KEY` on each of the 15.
-- `node scripts/check-managed-secret-reads.mjs` passes. It also checks that each of the 15 services calls `bootManagedSecrets` before `onSatelliteBoot`.
+- `node scripts/check-managed-secret-reads.mjs` passes. It checks that each of the 15 services calls `bootManagedSecrets` before `onSatelliteBoot` and before `NestFactory.create`, and that `getSecret` / `cachedSecret` are not called outside a function.
 
 ### Boot
 
@@ -67,7 +67,11 @@ Deploy the images and the merged compose (`docker-compose.yml` + `docker-compose
 
 Each service now awaits `bootManagedSecrets` before it reads a catalog key. The 10 second refresh starts on the first attempt. Production retries for 75 seconds. The log line has the pg error code, the database name, and the attempt. It does not print a secret value or a connection string. If the snapshot is still empty at the deadline, the process exits. Production still does not fall back to env. This fix does not add a compose variable or a droplet env key.
 
-Next route modules and Nest `nest/main.ts` imports are evaluated before `await bootManagedSecrets()` returns. A `getSecret` or `cachedSecret` call in that module body throws `… is required in production` and the process exits before the snapshot exists. Read those names inside the function that uses them. Every Nest entrypoint awaits `bootManagedSecrets` before `NestFactory.create`, including the Nest process that serves `/api` while Next only serves pages. The two processes do not share the snapshot. `scripts/check-managed-secret-reads.mjs` fails if a call sits outside a function.
+Next route modules and Nest `nest/main.ts` imports are evaluated before `await bootManagedSecrets()` returns. A `getSecret` or `cachedSecret` call in that module body throws `… is required in production` and the process exits before the snapshot exists. Read those names inside the function that uses them. Every Nest entrypoint awaits `bootManagedSecrets` before `NestFactory.create`, including the Nest process that serves `/api` while Next only serves pages. The two processes do not share the snapshot. `scripts/check-managed-secret-reads.mjs` fails if a call sits outside a function. The satellite image copies a root `lib/` directory into the Nest runtime so bank-dbo can resolve `@/lib/prisma`.
+
+### Rollout 2026-12-11
+
+Production finished the cutover at 04:15–04:34 Asia/Baku. All 15 services were healthy: orchestrator, data-hub, finance-core, hotel-pms, fnb-pos, clinic, retail-pos, logistics, construction, crm, auto-service, wholesale, bank-core, bank, and bank-dbo. Fourteen images were `4cbce7b`. bank-dbo was `989498f`.
 
 Dev, test, and CI still use env when the table or the master key is absent. That path is not a production fallback.
 

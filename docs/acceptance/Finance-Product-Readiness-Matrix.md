@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-10 page column):** Gate / BE ✅ / UI 🟡 / Demo ❌ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. `/admin/links` uses the shared column. No new screen. Rollup stays Demo ❌. `finance.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 encrypted store):** Gate / BE ✅ / UI 🟡 / Demo ❌ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup stays Demo ❌. No new finance screen. Production does not read the five finance-held managed names from env. `finance.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 audit and payroll secrets):** Gate / BE ✅ / UI 🟡 / Demo ❌ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup stays the existing worst layer (Demo ❌). No new screen. `finance.yaml` untouched. `era-readiness-matrix` N/A.

@@ -1573,6 +1573,7 @@
     "deleteReason": "Silinmə səbəbi",
     "restoreReason": "Bərpa səbəbi",
     "guestOverlapWarn": "Bu qonaq artıq otaq {room} ({from} – {to}) rezervasiyasındadır. Davam edək?",
+    "guestAlreadyInHouse": "Qonaq artıq {reservation} bronunda, otaq {room} ({from} – {to}) məskunlaşıb.",
     "creditRemaining": "Qalan limit",
     "cardAuth": {
       "show": "Kart avtorizasiyaları",

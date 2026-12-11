@@ -3,7 +3,7 @@ schemaVersion: 2
 status: verified
 driver: hl7-generic
 dialect: mindray-hl7
-displayName: "Mindray BS-240Pro (biochemistry)"
+displayName: "Mindray BS-240Pro"
 sendMode: AUTO_SEND
 device: { vendor: Mindray, model: BS-240Pro, category: CHEMISTRY }
 transport:

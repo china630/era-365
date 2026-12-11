@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { PRIMARY_BUTTON_CLASS } from '@era/satellite-kit/ui';
+import { PageHeader, PRIMARY_BUTTON_CLASS } from '@era/satellite-kit/ui';
 
 export default function ServiceGuestPage() {
   const t = useTranslations('serviceGuest');
@@ -37,9 +37,8 @@ export default function ServiceGuestPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md p-6">
-      <h1 className="text-xl font-semibold mb-2">{t('title')}</h1>
-      <p className="text-sm text-gray-600 mb-4">{t('hint')}</p>
+    <div>
+      <PageHeader title={t('title')} subtitle={t('hint')} />
       <div className="space-y-3">
         <input
           className="w-full rounded border px-3 py-2"
@@ -65,6 +64,6 @@ export default function ServiceGuestPage() {
         </button>
         {msg ? <p className="text-sm text-green-700">{msg}</p> : null}
       </div>
-    </main>
+    </div>
   );
 }

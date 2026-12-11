@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useClinicAuth } from "@/hooks/useClinicAuth";
 import { useTranslations } from "next-intl";
-import { showApiError, showSuccess } from "@era/satellite-kit/ui";
+import { PageHeader, showApiError, showSuccess } from "@era/satellite-kit/ui";
 import { bakuTimeLabel } from "@/lib/baku-day";
 import { formatCheckInBusyMessage } from "@/lib/check-in-busy-ui";
 
@@ -87,8 +87,8 @@ export default function CheckInPage() {
   if (!auth?.checkInMode || auth.checkInMode !== "CODE") return null;
 
   return (
-    <div className="p-4">
-      <h1 className="mb-3 text-lg font-semibold">Check-in (CODE)</h1>
+    <div>
+      <PageHeader title="Check-in (CODE)" />
 
       <div className="flex items-end gap-3">
         <div className="flex flex-col">

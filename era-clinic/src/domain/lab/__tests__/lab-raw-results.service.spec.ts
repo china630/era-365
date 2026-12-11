@@ -67,5 +67,26 @@ describe("storeRawResults", () => {
     ]);
     expect(result.accepted).toBe(1);
     expect(prismaMock.labRawResult.createMany).toHaveBeenCalled();
+    const stored = prismaMock.labRawResult.createMany.mock.calls[0][0].data[0];
+    expect(stored.rawFrame).toBeNull();
+  });
+
+  it("stores the analyzer clock in rawFrame when observedAt was replaced", async () => {
+    prismaMock.patientRef.findFirst.mockResolvedValue(null);
+    const deviceObservedAt = "2029-06-01T06:15:00.000Z";
+    await storeRawResults([
+      {
+        organizationId: "org-1",
+        source: "INSTRUMENT",
+        deviceCode: "WBC",
+        valueRaw: "6.1",
+        observedAt: new Date("2026-12-10T08:00:00.000Z"),
+        deviceObservedAt,
+        patientIdRaw: "999999",
+      },
+    ]);
+    const stored = prismaMock.labRawResult.createMany.mock.calls[0][0].data[0];
+    expect(stored.observedAt.toISOString()).toBe("2026-12-10T08:00:00.000Z");
+    expect(JSON.parse(stored.rawFrame)).toEqual({ deviceObservedAt });
   });
 });

@@ -5,6 +5,7 @@ import { isClinicPatientRefCode, legacyRefCodeToExternalRef } from "@/domain/pat
 import { normalizeBarcodeCandidate, isValidSpecimenBarcode } from "@/domain/lis/luhn";
 import { recordClinicAudit } from "@/lib/satellite-audit";
 import { enqueueDistribution as enqueueDistributionJob } from "@/domain/lab/lab-distribution-enqueue.service";
+import { deviceObservedAtRawFrame } from "@/domain/lab/lab-instrument-clock";
 import { processDueDistributionJobs, distributeForPatient } from "@/domain/lab/lab-distributor.service";
 import { writeLabResultsForOrder } from "@/domain/lab/lab-order-write.service";
 import type { ResultLineInput } from "@/lib/lab-result-flags";
@@ -34,6 +35,11 @@ export type StoreRawResultLineInput = {
   refRaw?: string | null;
   deviceFlags?: string[];
   observedAt: Date;
+  /**
+   * Analyzer clock when it was more than a day away from connector receipt.
+   * Stored in rawFrame; observedAt is then the connector receipt time.
+   */
+  deviceObservedAt?: string | null;
   unitConverted?: boolean;
   /** Manual/staff idempotency token */
   idempotencyKey?: string | null;
@@ -162,6 +168,7 @@ export async function storeRawResults(
       deviceFlagsJson:
         line.deviceFlags && line.deviceFlags.length > 0 ? JSON.stringify(line.deviceFlags) : null,
       observedAt: line.observedAt,
+      rawFrame: line.deviceObservedAt ? deviceObservedAtRawFrame(line.deviceObservedAt) : null,
       unitConverted: line.unitConverted ?? false,
       distState: patientRefId ? "PENDING" : "UNMATCHED",
       dedupeKey: buildRawResultDedupeKey(line),
