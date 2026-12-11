@@ -225,7 +225,9 @@
     "scheduleReception": "Resepşn qrafiki",
     "scheduleSecurity": "Mühafizə qrafiki",
     "scheduleEngineering": "Texniki qrafik",
-    "sanatoriumPackages": "Sanatoriya paketləri"
+    "sanatoriumPackages": "Sanatoriya paketləri",
+    "onlineCheckIn": "Onlayn check-in",
+    "guestModules": "Qonaq modulları"
   },
   "foStatus": {
     "title": "Otel statusu",
@@ -3053,7 +3055,37 @@
     "prefillOk": "Prefill yükləndi",
     "prefillFailed": "Prefill uğursuz",
     "submitOk": "Göndərildi — status {status}",
-    "submitFailed": "Göndərmə uğursuz"
+    "submitFailed": "Göndərmə uğursuz",
+    "gms": {
+      "open": "DMS girişi",
+      "sessionActive": "DMS sessiyası aktivdir ({email})",
+      "sessionInactive": "DMS sessiyası aktiv deyil",
+      "dialogTitle": "DMS e-poçt kodu",
+      "dialogSubtitle": "Dövlət Miqrasiya Xidməti birdəfəlik kodu otelin poçtuna göndərir.",
+      "mailbox": "Otel poçtu",
+      "requestCode": "Kodu göndər",
+      "code": "Məktubdakı kod",
+      "confirm": "Kodu təsdiqlə",
+      "codeSent": "Kod {email} ünvanına göndərildi",
+      "sessionReady": "DMS sessiyası hazırdır",
+      "requestFailed": "Kodu istəmək alınmadı",
+      "confirmFailed": "Kod qəbul edilmədi",
+      "send": "DMS-ə göndər",
+      "poll": "Statusu yenilə",
+      "resend": "Yenidən göndər",
+      "submitFailed": "DMS göndərişi alınmadı",
+      "pollFailed": "DMS statusunu yeniləmək alınmadı",
+      "phaseSent": "Qeydiyyat DMS-ə göndərildi",
+      "resent": "Qeydiyyat yenidən göndərildi",
+      "historyTitle": "DMS tarixçəsi — {phase}",
+      "phase": {
+        "none": "DMS başlamayıb",
+        "AWAITING": "Gözləyir",
+        "SENT": "Göndərilib",
+        "REGISTERED": "Qeydiyyatdadır",
+        "ERROR": "Xəta"
+      }
+    }
   },
   "channel": {
     "title": "Channel",
@@ -5457,5 +5489,49 @@
     "off": "Bağlı",
     "empty": "Kataloq boş — klinikadan sync edin",
     "moduleOff": "Medical & Sanatorium modulu bu təşkilat üçün aktiv deyil."
+  },
+  "onlineCheckIn": {
+    "title": "Onlayn check-in",
+    "staffTitle": "Onlayn check-in",
+    "staffSubtitle": "Qonaq linki bron kartından yaradılır.",
+    "staffBody": "Modul aktiv olanda bronu açın və qorunan link yaradın. Qonaq telefonda pasport və ya şəxsiyyət vəsiqəsi, doğum tarixi, vətəndaşlıq, gəliş vaxtı və qaydalarla razılığı doldurur. Bron kartında onlayn check-in tamamlandı statusu görünür və qonaq profili bu anketdən doldurulur. Sənəd şəkli yalnız fayl adı və ölçüsü kimi saxlanılır.",
+    "statusCompleted": "Onlayn check-in tamamlandı",
+    "statusAwaiting": "Onlayn check-in gözlənilir",
+    "statusNone": "Link hələ yoxdur",
+    "issueLink": "Qonaq linki yarat",
+    "linkReady": "Qonaq linki yaradıldı",
+    "linkFailed": "Link yaratmaq alınmadı",
+    "loadFailed": "Onlayn check-in yüklənmədi",
+    "copyHint": "Bu linki qonağa göndərin:",
+    "publicTitle": "Əvvəlcədən giriş",
+    "publicSubtitle": "Gəlməzdən əvvəl sənəd məlumatını yazın. Şəkil telefonda qalır, biz yalnız fayl adı və ölçüsünü saxlayırıq.",
+    "documentType": "Sənəd",
+    "passport": "Pasport",
+    "idCard": "Şəxsiyyət vəsiqəsi",
+    "documentNumber": "Sənəd nömrəsi",
+    "birthDate": "Doğum tarixi",
+    "citizenship": "Vətəndaşlıq",
+    "arrivalTime": "Gəliş vaxtı",
+    "documentFile": "Sənəd şəkli (yalnız metadata)",
+    "rules": "Yaşayış qaydalarını qəbul edirəm",
+    "submit": "Göndər",
+    "submitFailed": "Anketi göndərmək alınmadı",
+    "refresh": "Statusu yoxla",
+    "notFound": "Bu check-in linki əlçatan deyil",
+    "publicDone": "Anket qəbul olundu. Sənəd {last4} ilə bitir.",
+    "moduleOff": "Onlayn check-in bu otel üçün sönülüdür."
+  },
+  "guestModules": {
+    "title": "Qonaq modulları",
+    "subtitle": "Bu otel üçün onlayn check-in və klinika yüklənmə siqnalını açın. İkisi də siz açana qədər sönülüdür.",
+    "onlineCheckIn": "Onlayn check-in modulu",
+    "onlineCheckInHint": "Qonaq linkləri və bron statusu. Sönülü modul menyunu gizlədir və API imtina edir.",
+    "clinicAlarm": "Klinika yüklənmə siqnalı",
+    "clinicAlarmHint": "Prosedur otaqlarının yüklənməsi həddi keçəndə xəbərdarlıq. Sönülü siqnal tamamilə susur.",
+    "threshold": "Yüklənmə həddi, %",
+    "save": "Saxla",
+    "saved": "Qonaq modulları saxlandı",
+    "loadFailed": "Qonaq modulları yüklənmədi",
+    "saveFailed": "Qonaq modullarını saxlamaq alınmadı"
   }
 }

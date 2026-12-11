@@ -84,6 +84,7 @@ function classify(chunk, routePath) {
   if (/getSatelliteSession\(|assertHotelImportAccess\(|superAdminSession\(/.test(text)) return "session-als";
   if (/SERVICE_GUEST_TOKEN/.test(text)) return "guest-token";
   if (/readPlatformLinks\(/.test(text)) return "public";
+  if (/readCheckInToken\(/.test(text)) return "public";
   if (/expressKitHeaders\(|runtimeConfig\.|organizationBind\./.test(text)) return "kit";
   if (routePath.startsWith("/api/guest-app")) return "guest-app";
   if (routePath.startsWith("/api/auth") || routePath === "/api/locale" || routePath === "/api/health") {

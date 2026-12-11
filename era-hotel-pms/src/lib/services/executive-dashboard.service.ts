@@ -267,7 +267,15 @@ export async function getExecutiveDashboard(
     lastWeek: lastWeek.revpar,
   };
 
-  const clinicCapacity = await fetchClinicCapacitySummary(organizationId, day);
+  const { getHotelPolicy } = await import('@/lib/services/hotel-policy.service');
+  const { applyClinicCapacityAlarm } = await import('@/lib/integration/clinic-capacity-alarm');
+  const policy = await getHotelPolicy();
+  const clinicCapacity = applyClinicCapacityAlarm(
+    policy,
+    policy.clinicCapacityAlarmEnabled
+      ? await fetchClinicCapacitySummary(organizationId, day)
+      : null,
+  );
 
   return {
     date: day.toISOString().slice(0, 10),

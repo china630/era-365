@@ -225,7 +225,9 @@
     "scheduleReception": "Reception roster",
     "scheduleSecurity": "Security roster",
     "scheduleEngineering": "Technical roster",
-    "sanatoriumPackages": "Sanatorium packages"
+    "sanatoriumPackages": "Sanatorium packages",
+    "onlineCheckIn": "Online check-in",
+    "guestModules": "Guest modules"
   },
   "foStatus": {
     "title": "Hotel status",
@@ -3043,7 +3045,37 @@
     "prefillOk": "Prefill loaded",
     "prefillFailed": "Prefill failed",
     "submitOk": "Submitted — status {status}",
-    "submitFailed": "Submit failed"
+    "submitFailed": "Submit failed",
+    "gms": {
+      "open": "GMS sign-in",
+      "sessionActive": "GMS session active ({email})",
+      "sessionInactive": "GMS session is not active",
+      "dialogTitle": "GMS email code",
+      "dialogSubtitle": "The State Migration Service sends a one-time code to the hotel mailbox.",
+      "mailbox": "Hotel mailbox",
+      "requestCode": "Send code",
+      "code": "Code from email",
+      "confirm": "Confirm code",
+      "codeSent": "Code sent to {email}",
+      "sessionReady": "GMS session is ready",
+      "requestFailed": "Could not request a code",
+      "confirmFailed": "Code was not accepted",
+      "send": "Send to GMS",
+      "poll": "Refresh status",
+      "resend": "Send again",
+      "submitFailed": "GMS send failed",
+      "pollFailed": "Could not refresh GMS status",
+      "phaseSent": "Registration sent to GMS",
+      "resent": "Registration sent again",
+      "historyTitle": "GMS history — {phase}",
+      "phase": {
+        "none": "GMS not started",
+        "AWAITING": "Waiting",
+        "SENT": "Sent",
+        "REGISTERED": "Registered",
+        "ERROR": "Error"
+      }
+    }
   },
   "serviceGuest": {
     "title": "Report an issue",
@@ -5471,5 +5503,49 @@
     "off": "Off",
     "empty": "Catalog empty — sync from clinic",
     "moduleOff": "Medical & Sanatorium module is not active for this organization."
+  },
+  "onlineCheckIn": {
+    "title": "Online check-in",
+    "staffTitle": "Online check-in",
+    "staffSubtitle": "Issue a guest link from the reservation card.",
+    "staffBody": "When this module is on, open a reservation and create a secure link. The guest fills passport or ID details, birth date, citizenship, arrival time and house rules on their phone. The reservation then shows online check-in completed, and the guest profile is filled from that submission. Document photos stay as file metadata only.",
+    "statusCompleted": "Online check-in completed",
+    "statusAwaiting": "Online check-in expected",
+    "statusNone": "No link yet",
+    "issueLink": "Create guest link",
+    "linkReady": "Guest link created",
+    "linkFailed": "Could not create the link",
+    "loadFailed": "Could not load online check-in",
+    "copyHint": "Send this link to the guest:",
+    "publicTitle": "Pre-arrival",
+    "publicSubtitle": "Enter the document details before you arrive. The photo stays on your phone; we keep only the file name and size.",
+    "documentType": "Document",
+    "passport": "Passport",
+    "idCard": "Identity card",
+    "documentNumber": "Document number",
+    "birthDate": "Date of birth",
+    "citizenship": "Citizenship",
+    "arrivalTime": "Arrival time",
+    "documentFile": "Document photo (metadata only)",
+    "rules": "I accept the house rules",
+    "submit": "Submit",
+    "submitFailed": "Could not submit pre-arrival",
+    "refresh": "Check status",
+    "notFound": "This check-in link is not available",
+    "publicDone": "Pre-arrival received. Document ending {last4}.",
+    "moduleOff": "Online check-in is turned off for this hotel."
+  },
+  "guestModules": {
+    "title": "Guest modules",
+    "subtitle": "Turn online check-in and the clinic load alarm on for this hotel. Both stay off until you enable them.",
+    "onlineCheckIn": "Online check-in module",
+    "onlineCheckInHint": "Guest pre-arrival links and the reservation status. Off hides the menu and refuses the API.",
+    "clinicAlarm": "Clinic load alarm",
+    "clinicAlarmHint": "Show a warning when procedure-room load crosses the threshold. Off stays completely quiet.",
+    "threshold": "Load threshold, %",
+    "save": "Save",
+    "saved": "Guest modules saved",
+    "loadFailed": "Could not load guest modules",
+    "saveFailed": "Could not save guest modules"
   }
 }

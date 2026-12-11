@@ -114,6 +114,14 @@
     },
     {
       "method": "GET",
+      "path": "/api/admin/guest-modules"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/guest-modules"
+    },
+    {
+      "method": "GET",
       "path": "/api/admin/links"
     },
     {
@@ -1713,12 +1721,36 @@
       "path": "/api/medical/orders"
     },
     {
+      "method": "POST",
+      "path": "/api/migration/:id/gms/resend"
+    },
+    {
+      "method": "GET",
+      "path": "/api/migration/:id/gms/status"
+    },
+    {
+      "method": "POST",
+      "path": "/api/migration/:id/gms/submit"
+    },
+    {
       "method": "GET",
       "path": "/api/migration/:id/submit"
     },
     {
       "method": "POST",
       "path": "/api/migration/:id/submit"
+    },
+    {
+      "method": "POST",
+      "path": "/api/migration/gms/otp/confirm"
+    },
+    {
+      "method": "POST",
+      "path": "/api/migration/gms/otp/request"
+    },
+    {
+      "method": "GET",
+      "path": "/api/migration/gms/session"
     },
     {
       "method": "GET",
@@ -1855,6 +1887,14 @@
     {
       "method": "GET",
       "path": "/api/public/booking/rates"
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/online-checkin/:token"
+    },
+    {
+      "method": "POST",
+      "path": "/api/public/online-checkin/:token"
     },
     {
       "method": "GET",
@@ -2139,6 +2179,14 @@
     {
       "method": "POST",
       "path": "/api/reservations/:id/missed-nights"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id/online-checkin"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/online-checkin/link"
     },
     {
       "method": "GET",

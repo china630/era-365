@@ -33,6 +33,7 @@ import {
   type TransferStayDecision,
 } from '@/components/transfers/TransferStayAmendModal';
 import GuestCardModal from '@/components/GuestCardModal';
+import { OnlineCheckInPanel } from '@/components/reservation-card/OnlineCheckInPanel';
 import { PassportScanModal } from '@/components/guest-card/PassportScanModal';
 import { useAuth } from '@/hooks/useAuth';
 import { useMrzScanAccess } from '@/hooks/useMrzScanAccess';
@@ -3632,6 +3633,7 @@ export function ReservationCardEditor({
           />
 
           <div className="flex min-h-0 min-w-0 flex-col">
+            {!isCreate && reservationId ? <OnlineCheckInPanel reservationId={reservationId} /> : null}
             <div className={TAB_STRIP_CLASS} role="tablist">
               {(['guests', 'pricing', 'folio', 'notes'] as TabId[]).map((id) => (
                 <button
