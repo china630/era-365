@@ -4,7 +4,7 @@ Phase C is not in the safety-net PR. This is the batch plan only.
 
 ## What is already done
 
-`era-hotel-pms/nest/native/controllers/` has 397 controller files. After batch 13 (2026-12-10) none of them still start with the lifted header or call `enterHotelStaff`. `infotour_promo` was the extra file beyond the 32 named below. The boot follow-up is still open: session, agency session, api-utils, and the module gate import `next/*` outside `nest/**`.
+`era-hotel-pms/nest/native/controllers/` has 397 controller files. After batch 13 (2026-12-10) none of them still start with the lifted header or call `enterHotelStaff`. `infotour_promo` was the extra file beyond the 32 named below. The boot follow-up is closed: session, agency session, `api-utils`, and the module gate no longer import `next/*`. Nest reads `nestHttpFrame` or an explicit cookie and header bag. App Router pages that need the same read import `src/lib/auth/next-request.ts`, which stays outside the Nest graph.
 
 `/api` is served by Nest (`nest/main.ts`). Next middleware no longer sees those requests. Default-deny, the agency cookie gate, and placement 423 are the global guards in `HotelNativeModule`.
 
@@ -41,4 +41,4 @@ Counts are controller files on `dev` after the safety-net port. Pilots in a batc
 
 ## Done when
 
-Every lifted file is gone, `nest/main.ts` still does not import `next/*` (the current import-graph test is expected-failing until session, agency session, api-utils, and the module gate stop importing `next/*` — that is the boot follow-up, not a controller batch), and `npm run typecheck:nest` matches the baseline.
+Every lifted file is gone, `nest/main.ts` does not reach `next/*` (`__tests__/nest-http/next-free-import-graph.spec.ts`), and `npm run typecheck:nest` matches the baseline.
