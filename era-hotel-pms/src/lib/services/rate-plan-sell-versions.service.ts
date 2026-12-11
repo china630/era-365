@@ -1,6 +1,12 @@
 import { prisma } from '@/lib/prisma';
 import { toDecimal } from '@/lib/decimal';
 import { recordHotelAudit } from '@/lib/satellite-audit';
+import {
+  inclusiveRateWindow,
+  scheduleChannelAriPush,
+} from '@/lib/channel/channel-ari-hooks';
+import { bakuCivilUtcDate } from '@era/satellite-kit/time';
+import { addHotelDays, hotelDateKey } from '@/lib/hotel-calendar';
 
 export async function listRatePlanSellVersions(ratePlanId: string) {
   return prisma.ratePlanSellVersion.findMany({
@@ -97,6 +103,14 @@ export async function addRatePlanSellVersion(input: {
         createdById: input.createdById ?? null,
       },
     });
+  });
+
+  const seasonEnd =
+    created.effectiveTo ??
+    bakuCivilUtcDate(addHotelDays(hotelDateKey(created.effectiveFrom), 365));
+  scheduleChannelAriPush({
+    ...inclusiveRateWindow(created.effectiveFrom, seasonEnd),
+    roomTypeIds: created.roomTypeId ? [created.roomTypeId] : undefined,
   });
 
   await recordHotelAudit(

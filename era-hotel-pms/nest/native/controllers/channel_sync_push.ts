@@ -10,7 +10,11 @@ import { z } from 'zod';
 import { serialize } from '@/lib/serialize';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
-import { pushChannelAvailability } from '@/lib/channel/ota-push.service';
+import {
+  ARI_DEFAULT_HORIZON_DAYS,
+  pushChannelAvailability,
+  pushChannelAvailabilityFullSync,
+} from '@/lib/channel/ota-push.service';
 import { requireHotelModule } from '@/lib/hotel-module-gate';
 
 
@@ -31,11 +35,16 @@ export class ChannelSyncPushController {
       .object({
         from: z.string().optional(),
         to: z.string().optional(),
+        fullSync: z.boolean().optional(),
       })
       .parse(((httpReq.body == null || httpReq.body === "" ? {} : httpReq.body) ?? {}));
 
+    if (body.fullSync) {
+      return serialize(await pushChannelAvailabilityFullSync());
+    }
+
     const from = bakuCivilUtcDate(body.from ?? todayBakuYmd());
-    const to = bakuCivilUtcDate(body.to ?? addHotelDays(todayBakuYmd(), 14));
+    const to = bakuCivilUtcDate(body.to ?? addHotelDays(todayBakuYmd(), ARI_DEFAULT_HORIZON_DAYS));
 
     return serialize(await pushChannelAvailability(from, to));
     });

@@ -12,6 +12,8 @@ import { isDepartedPartyRow } from '@/lib/party-departed-stamp';
 import { hotelDateKey, staysOverlap } from '@/lib/hotel-calendar';
 import { GUEST_FIN_DOC_TYPES, GUEST_PASSPORT_DOC_TYPES } from '@/lib/guest-list-identity';
 import { identifierBlindLabel, type PersonIdentifierTypeKey } from '@era/satellite-kit/security/pii-labels';
+import { assertTenantRawOrganizationId } from '@era/satellite-kit/tenancy';
+import { requestOrganizationId } from '@/lib/request-organization';
 import { paxHasRealName, reservationNamesIncomplete } from '@/lib/reservation-names';
 
 export class GuestAlreadyInHouseError extends Error {
@@ -203,7 +205,10 @@ export type InHouseGuardDb = {
 async function lockGuests(db: InHouseGuardDb, ids: string[]) {
   const sorted = [...new Set(ids.filter(Boolean))].sort();
   if (sorted.length === 0) return;
-  await db.$queryRaw(Prisma.sql`SELECT id FROM "Guest" WHERE id IN (${Prisma.join(sorted)}) FOR UPDATE`);
+  const organizationId = assertTenantRawOrganizationId(requestOrganizationId());
+  await db.$queryRaw(
+    Prisma.sql`SELECT id FROM "Guest" WHERE "organizationId" = ${organizationId} AND id IN (${Prisma.join(sorted)}) FOR UPDATE`,
+  );
 }
 
 function keysFromGuest(guest: GuestIdentityRow): string[] {

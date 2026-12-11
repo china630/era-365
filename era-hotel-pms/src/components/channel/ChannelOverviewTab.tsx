@@ -25,6 +25,7 @@ export function ChannelOverviewTab({
   onAvailTo,
   syncBusy,
   onPush,
+  onPushFull,
   onPull,
   onOpenCancelOta,
   onOpenHealthDetails,
@@ -37,8 +38,9 @@ export function ChannelOverviewTab({
   availTo: string;
   onAvailFrom: (v: string) => void;
   onAvailTo: (v: string) => void;
-  syncBusy: 'push' | 'pull' | null;
+  syncBusy: 'push' | 'pull' | 'full' | null;
   onPush: () => void;
+  onPushFull: () => void;
   onPull: () => void;
   onOpenCancelOta: () => void;
   onOpenHealthDetails: () => void;
@@ -76,6 +78,22 @@ export function ChannelOverviewTab({
             <span className="text-[#7F8C8D]">{t('healthEnvReady')}: </span>
             {health ? (health.envReady ? t('healthEnvYes') : t('healthEnvNo')) : tc('dash')}
           </span>
+          <span
+            className={`rounded-lg border px-2.5 py-1 ${
+              (health?.failedAriJobs ?? 0) > 0
+                ? 'border-rose-200 bg-rose-50 text-rose-700'
+                : 'border-[#D5DADF] bg-[#F8FAFC] text-[#34495E]'
+            }`}
+          >
+            <span className="text-[#7F8C8D]">{t('healthFailedAri')}: </span>
+            {health?.failedAriJobs ?? 0}
+          </span>
+          {(health?.recentAriErrors?.[0]?.lastError) ? (
+            <span className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-rose-700">
+              <span className="text-[#7F8C8D]">{t('healthRecentAriError')}: </span>
+              {health.recentAriErrors[0].lastError}
+            </span>
+          ) : null}
           <span className="rounded-lg border border-[#D5DADF] bg-[#F8FAFC] px-2.5 py-1 text-[#34495E]">
             <span className="text-[#7F8C8D]">{t('healthAutoPush')}: </span>
             {health
@@ -132,6 +150,14 @@ export function ChannelOverviewTab({
             onClick={onPush}
           >
             {syncBusy === 'push' ? t('pushing') : t('pushAvailability')}
+          </button>
+          <button
+            type="button"
+            className={GHOST_BUTTON_CLASS}
+            disabled={syncBusy !== null}
+            onClick={onPushFull}
+          >
+            {syncBusy === 'full' ? t('pushingFull') : t('pushFullSync')}
           </button>
           <button
             type="button"

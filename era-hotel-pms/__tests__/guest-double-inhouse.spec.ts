@@ -1,3 +1,4 @@
+import { enterSatelliteTenant, resetSatelliteTenantAlsForTests } from '@era/satellite-kit';
 import { identifierBlindLabel } from '@era/satellite-kit/security/pii-labels';
 import {
   GuestAlreadyInHouseError,
@@ -65,6 +66,13 @@ function db(input: { guests: Guest[]; stay: ReturnType<typeof stay> | null; othe
 }
 
 describe('guest double in-house', () => {
+  beforeEach(() => {
+    enterSatelliteTenant({ organizationId: 'org-lock-test' });
+  });
+  afterEach(() => {
+    resetSatelliteTenantAlsForTests();
+  });
+
   it('passport label matches the MDM blind-index preimage', () => {
     expect(identityDocumentKey({ docType: 'PASSPORT', docNumber: 'ab 1234', nationality: 'AZ' })).toBe(
       identifierBlindLabel('PASSPORT', 'AZ', 'ab 1234'),
