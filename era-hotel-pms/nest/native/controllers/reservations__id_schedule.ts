@@ -9,12 +9,14 @@ import { serialize } from '@/lib/serialize';
 import { updateReservationSchedule } from '@/lib/services/reservation.service';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
+import { resolveRestrictionOverride } from '@/lib/auth/restriction-override';
 import { nestHeader } from "../../bridge";
 
 const schema = z.object({
   checkInDate: z.coerce.date().optional(),
   checkOutDate: z.coerce.date().optional(),
   roomId: z.string().uuid().nullable().optional(),
+  restrictionOverride: z.boolean().optional(),
 });
 
 
@@ -34,7 +36,10 @@ export class ReservationsIdScheduleController {
       '@/lib/reservation-audit'
     );
     const before = await loadReservationAuditSnapshot(id);
-    const reservation = await updateReservationSchedule(id, body);
+    const reservation = await updateReservationSchedule(id, {
+      ...body,
+      restrictionOverride: resolveRestrictionOverride(session, body.restrictionOverride),
+    });
     const after = await loadReservationAuditSnapshot(id);
     await recordReservationDiff(id, 'UPDATE', before, after, {
       userId: session?.sub,

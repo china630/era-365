@@ -13,6 +13,7 @@ jest.mock('@/lib/prisma', () => ({
       update: jest.fn(),
     },
     room: { findUnique: jest.fn() },
+    roomTypeRate: { findMany: jest.fn().mockResolvedValue([]) },
     reservationGuest: { deleteMany: jest.fn(), createMany: jest.fn(), findMany: jest.fn() },
     $transaction: jest.fn(),
   },

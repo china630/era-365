@@ -124,7 +124,15 @@ export async function pushChannelAvailability(
                   date: night,
                   ratePlanId: rate.ratePlanId,
                 },
-                select: { amount: true },
+                select: {
+                  amount: true,
+                  minStayArrival: true,
+                  minStayThrough: true,
+                  maxStay: true,
+                  closedToArrival: true,
+                  closedToDeparture: true,
+                  stopSell: true,
+                },
               })
             : await prisma.roomTypeRate.findFirst({
                 where: {
@@ -132,7 +140,15 @@ export async function pushChannelAvailability(
                   date: night,
                   ratePlan: { type: 'BASE', code: 'BAR' },
                 },
-                select: { amount: true },
+                select: {
+                  amount: true,
+                  minStayArrival: true,
+                  minStayThrough: true,
+                  maxStay: true,
+                  closedToArrival: true,
+                  closedToDeparture: true,
+                  stopSell: true,
+                },
               });
           const sell = amountRow
             ? null
@@ -161,10 +177,10 @@ export async function pushChannelAvailability(
               },
               select: { amount: true },
             });
-            parentAmount = parent ? decimalToNumber(parent.amount) : null;
+            parentAmount = parent?.amount != null ? decimalToNumber(parent.amount) : null;
           }
           const price = resolveMappedRatePrice({
-            directAmount: amountRow ? decimalToNumber(amountRow.amount) : null,
+            directAmount: amountRow?.amount != null ? decimalToNumber(amountRow.amount) : null,
             sellVersionAmount: sell ? decimalToNumber(sell.sellPrice) : null,
             plan: {
               type: rate.plan.type,
@@ -185,8 +201,13 @@ export async function pushChannelAvailability(
             otaRateCode: rate.otaRateCode,
             ratePlanCode: rate.ratePlanCode,
             available: day.available,
-            stopSell: day.stopSell,
+            stopSell: Boolean(day.stopSell || amountRow?.stopSell),
             price,
+            minStayArrival: amountRow?.minStayArrival ?? null,
+            minStayThrough: amountRow?.minStayThrough ?? null,
+            maxStay: amountRow?.maxStay ?? null,
+            closedToArrival: Boolean(amountRow?.closedToArrival),
+            closedToDeparture: Boolean(amountRow?.closedToDeparture),
           });
         }
       }

@@ -17,6 +17,7 @@ import {
   hashAriPayload,
   splitAriJobs,
   softCapWarnings,
+  toChannexRestrictionValue,
   type AriJobKind,
 } from '@/lib/channel/channel-ari-payload';
 
@@ -213,13 +214,8 @@ export async function drainAriQueueForOrg(organizationId: string, maxJobs = 10) 
               client,
               rows
                 .filter((r) => isChannexUuid(r.otaRateCode))
-                .map((r) => ({
-                  property_id: propertyId,
-                  rate_plan_id: r.otaRateCode,
-                  date: r.date,
-                  rate: r.price != null ? String(Number(r.price).toFixed(2)) : undefined,
-                  stop_sell: Boolean(r.stopSell || r.available <= 0),
-                })),
+                .map((r) => toChannexRestrictionValue(propertyId, r))
+                .filter((value): value is Record<string, unknown> => value != null),
             )
           : await postAvailability(
               client,

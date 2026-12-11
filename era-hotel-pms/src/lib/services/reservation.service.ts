@@ -217,6 +217,8 @@ export async function createReservation(input: {
   recordType?: string | null;
   useManualRate?: boolean;
   manualDailyRate?: number | null;
+  /** Rates admin only. Skips stop-sell, CTA, CTD, min stay and max stay. */
+  restrictionOverride?: boolean;
   discountPercent?: number | null;
   discountActive?: boolean;
   notes?: Record<string, string>;
@@ -353,6 +355,14 @@ export async function createReservation(input: {
   }
   if (!ratePlan) throw new Error('Rate plan not found');
   assertActiveForNewUse(`Rate plan ${ratePlan.code}`, ratePlan.active);
+  const { assertStayRateRestrictions } = await import('@/lib/services/rate-restrictions.service');
+  await assertStayRateRestrictions({
+    roomTypeId: input.roomTypeId,
+    ratePlanId,
+    checkIn: input.checkInDate,
+    checkOut: input.checkOutDate,
+    override: input.restrictionOverride,
+  });
 
   const chargedType = await prisma.roomType.findUnique({
     where: { id: input.roomTypeId },
@@ -1750,6 +1760,7 @@ export async function updateReservationSchedule(
     checkOutDate?: Date;
     roomId?: string | null;
     allowCompUpgrade?: boolean;
+    restrictionOverride?: boolean;
   },
 ) {
   const reservation = await getReservation(id);
@@ -1763,6 +1774,20 @@ export async function updateReservationSchedule(
 
   if (newCheckOut <= newCheckIn) {
     throw new Error('Check-out must be after check-in');
+  }
+
+  const datesChanged =
+    newCheckIn.getTime() !== reservation.checkInDate.getTime() ||
+    newCheckOut.getTime() !== reservation.checkOutDate.getTime();
+  if (datesChanged) {
+    const { assertStayRateRestrictions } = await import('@/lib/services/rate-restrictions.service');
+    await assertStayRateRestrictions({
+      roomTypeId: reservation.roomTypeId,
+      ratePlanId: reservation.ratePlanId,
+      checkIn: newCheckIn,
+      checkOut: newCheckOut,
+      override: input.restrictionOverride,
+    });
   }
 
   if (reservation.status === 'IN_HOUSE') {

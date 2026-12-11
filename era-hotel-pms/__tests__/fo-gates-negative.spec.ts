@@ -12,6 +12,7 @@ jest.mock('@/lib/prisma', () => ({
     roomType: { findUnique: jest.fn(), findMany: jest.fn() },
     hotelProfile: { findFirst: jest.fn().mockResolvedValue(null) },
     channelStopSell: { findFirst: jest.fn().mockResolvedValue(null) },
+    roomTypeRate: { findMany: jest.fn().mockResolvedValue([]) },
   },
 }));
 
@@ -245,6 +246,7 @@ describe('FO gates negative paths (AC-HOT-FO)', () => {
         shareEligible: false,
         shareGender: null,
         adults: 1,
+        ratePlanId: 'rp1',
         ratePlan: { pricePerNight: 100 },
         guest: { fullName: 'Ali' },
         room: null,
