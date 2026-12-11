@@ -33,6 +33,7 @@ export default async function RootLayout({
     ...(pathname.endsWith('/print') ? [pathname] : []),
     '/online-checkin',
     '/site',
+    '/pay',
   ];
 
   return (

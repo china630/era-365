@@ -47,6 +47,7 @@ import {
 } from '@/components/folio/FolioLineModals';
 import { FolioPaymentModal } from '@/components/folio/FolioPaymentModal';
 import { FolioCategoryRefundModal } from '@/components/folio/FolioCategoryRefundModal';
+import { GuestPaymentPanel } from '@/components/payments/GuestPaymentPanel';
 import { displayFolioChargeDescription } from '@/lib/folio-charge-note';
 import { escapePrintHtml, openPrintDocument } from '@/lib/print-window';
 import { revenueLabel } from '@/lib/folio-article-summary';
@@ -1288,6 +1289,11 @@ export function ReservationCardFolioTab({
           </p>
         </div>
       </EraModal>
+      <GuestPaymentPanel
+        reservationId={reservationId}
+        disabled={!can(PERMISSIONS.FOLIO_PAYMENT)}
+        onChanged={onChanged}
+      />
     </div>
   );
 }

@@ -2611,6 +2611,50 @@
     {
       "method": "POST",
       "path": "/api/transfers/stay-preview"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/payments/provider"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/payments/provider"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id/payment-intents"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/payment-intents"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/payment-intents/:intentId/capture"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/payment-intents/:intentId/void"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/payment-intents/:intentId/refund"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/payment-intents/:intentId/simulate"
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/payments/mock/:intentId"
+    },
+    {
+      "method": "POST",
+      "path": "/api/public/payments/mock/:intentId"
+    },
+    {
+      "method": "POST",
+      "path": "/api/public/payments/webhook"
     }
   ]
 }

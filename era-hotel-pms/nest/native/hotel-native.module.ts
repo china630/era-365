@@ -22,6 +22,7 @@ import { AdminBuildingsController } from "./controllers/admin_buildings";
 import { AdminBuildingsIdController } from "./controllers/admin_buildings__id";
 import { AdminWebsiteController } from "./controllers/admin_website";
 import { AdminOpenApiController } from "./controllers/admin_open-api";
+import { AdminPaymentsController } from "./controllers/admin_payments";
 import { AdminGuestDedupDismissController } from "./controllers/admin_guest-dedup_dismiss";
 import { AdminGuestDedupMergeController } from "./controllers/admin_guest-dedup_merge";
 import { AdminGuestDedupSummaryController } from "./controllers/admin_guest-dedup_summary";
@@ -305,6 +306,7 @@ import { PublicV1AvailabilityController } from "./controllers/public_v1_availabi
 import { PublicV1BookingsController } from "./controllers/public_v1_bookings";
 import { PublicV1HoldsController } from "./controllers/public_v1_holds";
 import { PublicOnlineCheckinController } from "./controllers/public_online-checkin";
+import { PublicPaymentsController } from "./controllers/public_payments";
 import { PublicSiteController } from "./controllers/public_site";
 import { ReportsAgencyClSummaryController } from "./controllers/reports_agency-cl-summary";
 import { ReportsAgencyProfitabilityController } from "./controllers/reports_agency-profitability";
@@ -358,6 +360,7 @@ import { ReservationsIdFullController } from "./controllers/reservations__id_ful
 import { ReservationsIdGuestOverlapsController } from "./controllers/reservations__id_guest-overlaps";
 import { ReservationsIdJournalController } from "./controllers/reservations__id_journal";
 import { ReservationsIdOnlineCheckinController } from "./controllers/reservations__id_online-checkin";
+import { ReservationsIdPaymentIntentsController } from "./controllers/reservations__id_payment-intents";
 import { ReservationsIdLockController } from "./controllers/reservations__id_lock";
 import { ReservationsIdMissedNightsController } from "./controllers/reservations__id_missed-nights";
 import { ReservationsIdPackagesController } from "./controllers/reservations__id_packages";
@@ -438,6 +441,7 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     AdminBuildingsIdController,
     AdminWebsiteController,
     AdminOpenApiController,
+    AdminPaymentsController,
     AdminGuestDedupMergeController,
     AdminGuestDedupSummaryController,
     AdminLinksController,
@@ -720,6 +724,7 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     PublicV1BookingsController,
     PublicV1HoldsController,
     PublicOnlineCheckinController,
+    PublicPaymentsController,
     PublicSiteController,
     ReportsAgencyClSummaryController,
     ReportsAgencyProfitabilityController,
@@ -773,6 +778,7 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     ReservationsIdGuestOverlapsController,
     ReservationsIdJournalController,
     ReservationsIdOnlineCheckinController,
+    ReservationsIdPaymentIntentsController,
     ReservationsIdLockController,
     ReservationsIdMissedNightsController,
     ReservationsIdPackagesController,

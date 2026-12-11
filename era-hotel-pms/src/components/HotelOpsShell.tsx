@@ -38,6 +38,7 @@ import {
   Shield,
   Globe,
   KeyRound,
+  CreditCard,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -1169,6 +1170,13 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
                   permission: PERMISSIONS.SCREEN_SETTINGS,
                 },
                 {
+                  id: 'set-guest-payments',
+                  href: '/settings/payments',
+                  labelKey: 'guestPayments',
+                  icon: CreditCard,
+                  permission: PERMISSIONS.SCREEN_SETTINGS,
+                },
+                {
                   id: 'set-website-builder',
                   href: '/settings/website-builder',
                   labelKey: 'websiteBuilder',
@@ -1408,6 +1416,7 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
           ...(pathname.endsWith('/print') ? [pathname] : []),
           '/online-checkin',
           '/site',
+          '/pay',
         ]}
         headerLeft={headerLeft}
         profile={
