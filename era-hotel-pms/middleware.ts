@@ -41,6 +41,8 @@ function isPublicStaffPage(pathname: string): boolean {
     pathname.startsWith('/b2c/') ||
     pathname === '/online-checkin' ||
     pathname.startsWith('/online-checkin/') ||
+    pathname === '/site' ||
+    pathname.startsWith('/site/') ||
     pathname.startsWith('/_next') ||
     pathname === '/favicon.ico'
   );

@@ -119,6 +119,7 @@ export const PUBLIC_STAFF_PAGE_PREFIXES = [
   "/help",
   "/b2c",
   "/online-checkin",
+  "/site",
 ] as const;
 
 export function isPublicStaffPage(pathname: string): boolean {

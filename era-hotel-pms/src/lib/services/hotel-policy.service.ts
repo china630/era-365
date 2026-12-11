@@ -77,6 +77,8 @@ export type GuestModulePolicy = {
   onlineCheckInEnabled: boolean;
   /** Clinic / procedure-room overload alarm. Silent when false. */
   clinicCapacityAlarmEnabled: boolean;
+  /** Public hotel website builder. Off hides the site (404) until the hotel opts in. */
+  hotelWebsiteBuilderEnabled: boolean;
   /** Occupied load percent that raises the alarm. Ignored while the alarm is off. */
   clinicCapacityAlarmThresholdPct: number;
 };
@@ -117,6 +119,7 @@ export const DEFAULT_HOTEL_POLICY: HotelPolicy = {
   onlineCheckInEnabled: false,
   clinicCapacityAlarmEnabled: false,
   clinicCapacityAlarmThresholdPct: 85,
+  hotelWebsiteBuilderEnabled: false,
 };
 
 function parsePolicy(raw: string | null | undefined): HotelPolicy {
@@ -130,6 +133,7 @@ function parsePolicy(raw: string | null | undefined): HotelPolicy {
       : DEFAULT_HOTEL_POLICY.clinicCapacityAlarmThresholdPct;
     next.onlineCheckInEnabled = next.onlineCheckInEnabled === true;
     next.clinicCapacityAlarmEnabled = next.clinicCapacityAlarmEnabled === true;
+    next.hotelWebsiteBuilderEnabled = next.hotelWebsiteBuilderEnabled === true;
     return next;
   } catch {
     return { ...DEFAULT_HOTEL_POLICY };

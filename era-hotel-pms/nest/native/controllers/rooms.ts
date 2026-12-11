@@ -1,6 +1,7 @@
 import { Controller, Get, HttpCode, Post, Req, UseGuards } from "@nestjs/common";
 import type { Request } from "express";
 import { z } from "zod";
+import { roomContentFields } from "@/lib/hotel-amenities";
 import type { SatelliteStaffSessionPayload } from "@era/satellite-kit";
 import { serialize } from "@/lib/serialize";
 import { createRoom, listRoomsMaster } from "@/lib/services/room.service";
@@ -20,6 +21,7 @@ const createSchema = z.object({
   bedTypeCode: z.string().optional(),
   location: z.string().optional(),
   maxBed: z.number().int().optional(),
+  ...roomContentFields,
 });
 
 @Controller()

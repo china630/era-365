@@ -34,6 +34,30 @@
     },
     {
       "method": "GET",
+      "path": "/api/admin/buildings"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/buildings"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/buildings/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/buildings/:id"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/buildings/:id"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/buildings/:id/status"
+    },
+    {
+      "method": "GET",
       "path": "/api/admin/child-matrix"
     },
     {
@@ -263,6 +287,14 @@
     {
       "method": "PATCH",
       "path": "/api/admin/users/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/website"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/website"
     },
     {
       "method": "GET",
@@ -1899,6 +1931,22 @@
     {
       "method": "GET",
       "path": "/api/public/platform-links"
+    },
+    {
+      "method": "POST",
+      "path": "/api/public/site/:slug/book"
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/site/:slug"
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/site/:slug/rooms/:roomTypeId"
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/site/:slug/search"
     },
     {
       "method": "GET",

@@ -87,6 +87,7 @@ function classify(chunk, routePath) {
   if (/readCheckInToken\(/.test(text)) return "public";
   if (/expressKitHeaders\(|runtimeConfig\.|organizationBind\./.test(text)) return "kit";
   if (routePath.startsWith("/api/guest-app")) return "guest-app";
+  if (routePath.startsWith("/api/public/site")) return "public";
   if (routePath.startsWith("/api/auth") || routePath === "/api/locale" || routePath === "/api/health") {
     return "auth-edge";
   }

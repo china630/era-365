@@ -15,6 +15,7 @@ type Flags = {
   onlineCheckInEnabled: boolean;
   clinicCapacityAlarmEnabled: boolean;
   clinicCapacityAlarmThresholdPct: number;
+  hotelWebsiteBuilderEnabled: boolean;
 };
 
 export default function GuestModulesPage() {
@@ -33,6 +34,7 @@ export default function GuestModulesPage() {
       onlineCheckInEnabled: data.onlineCheckInEnabled === true,
       clinicCapacityAlarmEnabled: data.clinicCapacityAlarmEnabled === true,
       clinicCapacityAlarmThresholdPct: Number(data.clinicCapacityAlarmThresholdPct) || 85,
+      hotelWebsiteBuilderEnabled: data.hotelWebsiteBuilderEnabled === true,
     });
   }, [t]);
 
@@ -58,6 +60,7 @@ export default function GuestModulesPage() {
         onlineCheckInEnabled: data.onlineCheckInEnabled === true,
         clinicCapacityAlarmEnabled: data.clinicCapacityAlarmEnabled === true,
         clinicCapacityAlarmThresholdPct: Number(data.clinicCapacityAlarmThresholdPct) || 85,
+        hotelWebsiteBuilderEnabled: data.hotelWebsiteBuilderEnabled === true,
       });
       showSuccess(t('saved'));
     } finally {
@@ -97,6 +100,20 @@ export default function GuestModulesPage() {
           <span>
             <span className="font-medium">{t('clinicAlarm')}</span>
             <span className="mt-1 block text-[#7F8C8D]">{t('clinicAlarmHint')}</span>
+          </span>
+        </label>
+        <label className="flex items-start gap-2">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={flags?.hotelWebsiteBuilderEnabled === true}
+            onChange={(e) =>
+              setFlags((prev) => (prev ? { ...prev, hotelWebsiteBuilderEnabled: e.target.checked } : prev))
+            }
+          />
+          <span>
+            <span className="font-medium">{t('hotelWebsite')}</span>
+            <span className="mt-1 block text-[#7F8C8D]">{t('hotelWebsiteHint')}</span>
           </span>
         </label>
         <Field

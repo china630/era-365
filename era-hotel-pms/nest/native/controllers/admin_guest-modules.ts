@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { assertPermission } from '@/lib/auth/require';
 import { getHotelPolicy, updateHotelPolicy } from '@/lib/services/hotel-policy.service';
+import { ensureHotelWebsiteSeed } from '@/lib/services/hotel-website.service';
 import { recordHotelAudit } from '@/lib/satellite-audit';
 import { Staff } from '../decorators/staff-session.decorator';
 import { HotelStaffGuard } from '../guards/staff.guard';
@@ -16,6 +17,7 @@ const patchSchema = z
     onlineCheckInEnabled: z.boolean().optional(),
     clinicCapacityAlarmEnabled: z.boolean().optional(),
     clinicCapacityAlarmThresholdPct: z.number().int().min(1).max(100).optional(),
+    hotelWebsiteBuilderEnabled: z.boolean().optional(),
   })
   .strict();
 
@@ -23,12 +25,15 @@ function publicFlags(policy: {
   onlineCheckInEnabled: boolean;
   clinicCapacityAlarmEnabled: boolean;
   clinicCapacityAlarmThresholdPct: number;
+  hotelWebsiteBuilderEnabled: boolean;
 }) {
   return {
     onlineCheckInEnabled: policy.onlineCheckInEnabled,
     clinicCapacityAlarmEnabled: policy.clinicCapacityAlarmEnabled,
     clinicCapacityAlarmThresholdPct: policy.clinicCapacityAlarmThresholdPct,
+    hotelWebsiteBuilderEnabled: policy.hotelWebsiteBuilderEnabled,
     onlineCheckInModule: 'hotel_online_checkin',
+    hotelWebsiteModule: 'hotel_website_builder',
   };
 }
 
@@ -51,6 +56,9 @@ export class AdminGuestModulesController {
       assertPermission(session, PERMISSIONS.SCREEN_SETTINGS);
       const body = patchSchema.parse(httpReq.body);
       const before = await getHotelPolicy();
+      if (body.hotelWebsiteBuilderEnabled === true && !before.hotelWebsiteBuilderEnabled) {
+        await ensureHotelWebsiteSeed();
+      }
       const after = await updateHotelPolicy(body);
       await recordHotelAudit(
         {

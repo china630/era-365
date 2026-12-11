@@ -5,6 +5,7 @@ import { Staff } from "../decorators/staff-session.decorator";
 import { HotelStaffGuard } from "../guards/staff.guard";
 import { withHotelTenant } from "../tenant";
 import { z } from 'zod';
+import { roomContentFields } from '@/lib/hotel-amenities';
 import { serialize } from '@/lib/serialize';
 import { updateRoomMasterData } from '@/lib/services/room.service';
 import { assertPermission } from '@/lib/auth/require';
@@ -19,6 +20,7 @@ const patchSchema = z.object({
   maxBed: z.number().int().optional().nullable(),
   disabled: z.boolean().optional(),
   deleted: z.boolean().optional(),
+  ...roomContentFields,
 });
 
 @Controller()

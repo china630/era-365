@@ -28,6 +28,13 @@ import {
 import { EraModal, EraModalFooter } from '@/components/EraModal';
 import { HotelLookupsAdmin } from '@/components/admin/HotelLookupsAdmin';
 import { LocalizedNameFields, localizedNamesFromForm } from '@/components/admin/LocalizedNameFields';
+import {
+  EMPTY_ROOM_CONTENT,
+  RoomContentFields,
+  roomContentFromRow,
+  roomContentToBody,
+  type RoomContentValue,
+} from '@/components/master-data/RoomContentFields';
 import { matchesCodeNameQuery, matchesRoomTypeFilter } from '@/lib/list-filter';
 import { catalogLabel } from '@/lib/catalog-label';
 import {
@@ -52,6 +59,13 @@ interface RoomType extends RetireRow {
   overbookAllowance?: number;
   adultCapacity?: number;
   standardAdults?: number;
+  description?: string | null;
+  descriptionAz?: string | null;
+  descriptionRu?: string | null;
+  descriptionEn?: string | null;
+  photos?: string[];
+  amenities?: RoomContentValue['flags'] extends never ? never : { flags?: Record<string, boolean>; custom?: string[] };
+  buildingId?: string | null;
 }
 
 interface QuotaChangeRow {
@@ -76,6 +90,14 @@ interface Room {
   maxBed?: number | null;
   disabled?: boolean;
   deleted?: boolean;
+  buildingId?: string | null;
+  building?: { id: string; code: string; name: string } | null;
+  description?: string | null;
+  descriptionAz?: string | null;
+  descriptionRu?: string | null;
+  descriptionEn?: string | null;
+  photos?: string[];
+  amenities?: { flags?: Record<string, boolean>; custom?: string[] };
 }
 
 interface DictRow extends RetireRow {
@@ -225,6 +247,10 @@ export default function MasterDataPage() {
   const [rtRetireFilter, setRtRetireFilter] = useState<RetireFilter>('ALL');
   const [rpRetireFilter, setRpRetireFilter] = useState<RetireFilter>('ALL');
   const [roomInventoryFilter, setRoomInventoryFilter] = useState<RoomInventoryFilter>('ALL');
+  const [buildingFilter, setBuildingFilter] = useState('');
+  const [buildings, setBuildings] = useState<Array<{ id: string; code: string; name: string }>>([]);
+  const [roomTypeContent, setRoomTypeContent] = useState<RoomContentValue>(EMPTY_ROOM_CONTENT);
+  const [roomContent, setRoomContent] = useState<RoomContentValue>(EMPTY_ROOM_CONTENT);
 
   const retireLabels = {
     all: t('allRetireStatuses'),
@@ -269,6 +295,11 @@ export default function MasterDataPage() {
     setRevenueCodes(rc);
     setBedTypes(bt);
     setRoomViews(rv);
+    const buildingsRes = await fetch('/api/admin/buildings');
+    if (buildingsRes.ok) {
+      const data = await buildingsRes.json();
+      if (Array.isArray(data)) setBuildings(data);
+    }
   }
 
   async function deleteRatePlanRow(id: string) {
@@ -341,9 +372,10 @@ export default function MasterDataPage() {
         (r) =>
           matchesCodeNameQuery(r, roomFilter) &&
           matchesRoomTypeFilter(r, roomTypeFilter) &&
-          matchesRoomInventoryFilter(r, roomInventoryFilter),
+          matchesRoomInventoryFilter(r, roomInventoryFilter) &&
+          (!buildingFilter || r.buildingId === buildingFilter),
       ),
-    [rooms, roomFilter, roomTypeFilter, roomInventoryFilter],
+    [rooms, roomFilter, roomTypeFilter, roomInventoryFilter, buildingFilter],
   );
 
   const roomTypeFormId = 'room-type-form';
@@ -635,6 +667,7 @@ export default function MasterDataPage() {
               className={PRIMARY_BUTTON_CLASS}
               onClick={() => {
                 setEditRoomType(null);
+                setRoomTypeContent(EMPTY_ROOM_CONTENT);
                 setRoomTypeModalOpen(true);
               }}
             >
@@ -709,6 +742,7 @@ export default function MasterDataPage() {
                       label={tc('edit')}
                       onClick={() => {
                         setEditRoomType(rt);
+                        setRoomTypeContent(roomContentFromRow(rt));
                         setRoomTypeModalOpen(true);
                       }}
                     />
@@ -753,12 +787,26 @@ export default function MasterDataPage() {
                 options={roomTypes.map((rt) => ({ value: rt.id, label: rt.code }))}
                 emptyLabel={t('allRoomTypes')}
               />
+              <FieldSelect
+                label={t('building')}
+                preset="selectWide"
+                value={buildingFilter}
+                onChange={(e) => setBuildingFilter(e.target.value)}
+              >
+                <option value="">{t('allBuildings')}</option>
+                {buildings.map((building) => (
+                  <option key={building.id} value={building.id}>
+                    {building.code}
+                  </option>
+                ))}
+              </FieldSelect>
             </EraListFilterBar>
             <button
               type="button"
               className={PRIMARY_BUTTON_CLASS}
               onClick={() => {
                 setEditRoom(null);
+                setRoomContent(EMPTY_ROOM_CONTENT);
                 setRoomModalOpen(true);
               }}
             >
@@ -774,6 +822,7 @@ export default function MasterDataPage() {
                 <th className={DATA_TABLE_TH_LEFT_CLASS}>{t('room')}</th>
                 <th className={DATA_TABLE_TH_LEFT_CLASS}>{t('type')}</th>
                 <th className={DATA_TABLE_TH_LEFT_CLASS}>{t('floor')}</th>
+                <th className={DATA_TABLE_TH_LEFT_CLASS}>{t('building')}</th>
                 <th className={DATA_TABLE_TH_LEFT_CLASS}>{t('viewCode')}</th>
                 <th className={DATA_TABLE_TH_LEFT_CLASS}>{t('bedTypeCode')}</th>
                 <th className={DATA_TABLE_TH_LEFT_CLASS}>{t('location')}</th>
@@ -787,6 +836,7 @@ export default function MasterDataPage() {
                   <td className={DATA_TABLE_TD_CLASS}>{room.roomNumber}</td>
                   <td className={DATA_TABLE_TD_CLASS}>{room.roomType?.code}</td>
                   <td className={DATA_TABLE_TD_CLASS}>{room.floor ?? '—'}</td>
+                  <td className={DATA_TABLE_TD_CLASS}>{room.building?.code ?? '—'}</td>
                   <td className={DATA_TABLE_TD_CLASS}>{room.viewCode ?? '—'}</td>
                   <td className={DATA_TABLE_TD_CLASS}>{room.bedTypeCode ?? '—'}</td>
                   <td className={DATA_TABLE_TD_CLASS}>{room.location ?? '—'}</td>
@@ -798,6 +848,7 @@ export default function MasterDataPage() {
                       label={tc('edit')}
                       onClick={() => {
                         setEditRoom(room);
+                        setRoomContent(roomContentFromRow(room));
                         setRoomModalOpen(true);
                       }}
                     />
@@ -931,6 +982,7 @@ export default function MasterDataPage() {
                   adultCapacity: Number(fd.get('adultCapacity') || 2),
                   standardAdults: Number(fd.get('standardAdults') || 2),
                   active: fd.get('active') === 'on',
+                  ...roomContentToBody(roomTypeContent),
                 }
               : {
                   code: fd.get('code'),
@@ -940,6 +992,7 @@ export default function MasterDataPage() {
                   overbookAllowance: Number(fd.get('overbook') || 0),
                   adultCapacity: Number(fd.get('adultCapacity') || 2),
                   standardAdults: Number(fd.get('standardAdults') || 2),
+                  ...roomContentToBody(roomTypeContent),
                 };
             const res = await fetch(
               editRoomType ? `/api/master/room-types/${editRoomType.id}` : '/api/master/room-types',
@@ -1026,6 +1079,7 @@ export default function MasterDataPage() {
               defaultValue={editRoomType?.standardAdults ?? 2}
             />
           </FieldRow>
+          <RoomContentFields value={roomTypeContent} onChange={setRoomTypeContent} buildings={buildings} />
           {editRoomType && (
             <label className="flex items-center gap-2 text-[13px] text-[#34495E]">
               <input
@@ -1599,6 +1653,7 @@ export default function MasterDataPage() {
                   maxBed: fd.get('maxBed') ? Number(fd.get('maxBed')) : null,
                   disabled: fd.get('disabled') === 'on',
                   deleted: fd.get('deleted') === 'on',
+                  ...roomContentToBody(roomContent),
                 }
               : {
                   roomNumber: fd.get('roomNumber'),
@@ -1608,6 +1663,7 @@ export default function MasterDataPage() {
                   bedTypeCode: (fd.get('bedTypeCode') as string) || undefined,
                   location: (fd.get('location') as string) || undefined,
                   maxBed: fd.get('maxBed') ? Number(fd.get('maxBed')) : undefined,
+                  ...roomContentToBody(roomContent),
                 };
             const res = await fetch(editRoom ? `/api/rooms/${editRoom.id}` : '/api/rooms', {
               method: editRoom ? 'PATCH' : 'POST',
@@ -1722,6 +1778,7 @@ export default function MasterDataPage() {
               </label>
             </>
           )}
+          <RoomContentFields value={roomContent} onChange={setRoomContent} buildings={buildings} />
         </form>
       </EraModal>
     </>
