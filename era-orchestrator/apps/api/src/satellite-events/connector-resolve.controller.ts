@@ -16,7 +16,7 @@ import { Public } from "../auth/decorators/public.decorator";
 import { parsePublicOrgNumberParam } from "../organization/public-org-number";
 import { OrganizationProfileService } from "../organization/organization-profile.service";
 import {
-  SATELLITE_KEY_CLINIC,
+  satelliteKeyForConnectorProduct,
   SatelliteEndpointRegistryService,
 } from "./satellite-endpoint-registry.service";
 
@@ -69,24 +69,26 @@ export class ConnectorResolveController {
   @Get("resolve")
   @ApiOperation({
     summary:
-      "Resolve clinic satellite base URL for lab connector (orgCode, no secrets)",
+      "Resolve a satellite base URL for a desktop app (orgCode, optional product, no secrets)",
   })
   async resolve(
     @Query("orgCode") orgCodeRaw: string | undefined,
     @Req() req: Request,
+    @Query("product") productRaw?: string,
   ) {
     const orgNo = parsePublicOrgNumberParam(String(orgCodeRaw ?? "").trim());
     const ip =
       (typeof req.ip === "string" && req.ip) ||
       String(req.headers["x-forwarded-for"] ?? "").split(",")[0]?.trim() ||
       "unknown";
+    const satelliteKey = satelliteKeyForConnectorProduct(productRaw);
 
-    if (orgNo == null) {
+    if (orgNo == null || !satelliteKey) {
       this.logger.log(
         JSON.stringify({
           event: "connector.resolve",
           ok: false,
-          reason: "bad_org",
+          reason: orgNo == null ? "bad_org" : "bad_product",
           ip,
         }),
       );
@@ -109,7 +111,7 @@ export class ConnectorResolveController {
 
     const ent = await this.registry.findOrganizationSatelliteEntitlement(
       org.id,
-      SATELLITE_KEY_CLINIC,
+      satelliteKey,
     );
     if (ent?.suspendedAt != null) {
       this.logger.log(
@@ -118,6 +120,7 @@ export class ConnectorResolveController {
           ok: false,
           reason: "suspended",
           orgNo,
+          product: satelliteKey,
           ip,
         }),
       );
@@ -129,7 +132,7 @@ export class ConnectorResolveController {
 
     const resolved = await this.registry.resolveLaunchBaseUrl(
       org.id,
-      SATELLITE_KEY_CLINIC,
+      satelliteKey,
     );
     if (!resolved?.baseUrl) {
       this.logger.log(

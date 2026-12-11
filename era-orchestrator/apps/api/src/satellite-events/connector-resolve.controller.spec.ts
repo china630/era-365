@@ -7,7 +7,7 @@ import {
   THROTTLER_TTL,
 } from "@nestjs/throttler/dist/throttler.constants";
 import { ConnectorResolveController } from "./connector-resolve.controller";
-import { SATELLITE_KEY_CLINIC } from "./satellite-endpoint-registry.service";
+import { SATELLITE_KEY_CLINIC, SATELLITE_KEY_FNB } from "./satellite-endpoint-registry.service";
 
 describe("ConnectorResolveController", () => {
   function make(
@@ -85,6 +85,30 @@ describe("ConnectorResolveController", () => {
     await expect(c.resolve("178209", req)).rejects.toBeInstanceOf(
       NotFoundException,
     );
+  });
+
+  it("resolves product=fnb to the F&B satellite and keeps the clinic default", async () => {
+    const seen: string[] = [];
+    const c = make({
+      resolveLaunchBaseUrl: async (_orgId: string, key: string) => {
+        seen.push(key);
+        return {
+          baseUrl: key === SATELLITE_KEY_FNB ? "https://fnb.example.test" : "https://clinic.example.test",
+          source: "registry",
+          satelliteKey: key,
+        };
+      },
+    });
+    await expect(c.resolve("178209", req)).resolves.toEqual({
+      baseUrl: "https://clinic.example.test",
+    });
+    await expect(c.resolve("178209", req, "fnb")).resolves.toEqual({
+      baseUrl: "https://fnb.example.test",
+    });
+    await expect(c.resolve("178209", req, "nope")).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+    expect(seen).toEqual([SATELLITE_KEY_CLINIC, SATELLITE_KEY_FNB]);
   });
 
   it("applies hard class-level throttle (30 / 60s) for resolve enumeration guard", () => {
