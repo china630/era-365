@@ -34,7 +34,7 @@ function harness(opts?: { registerAfterMs?: number; failIds?: string[] }) {
     box: createGmsSecretBox(BOX_KEY),
     portal,
     now: () => now,
-    codeFactory: () => '482913',
+    codeFactory: () => 'otp-fixture-ok',
     ids: (() => {
       let n = 0;
       return () => `id-${++n}`;
@@ -111,7 +111,7 @@ describe('GMS email OTP flow', () => {
       confirmGmsOtp(h.deps, {
         organizationId: ORG,
         challengeId: requested.challengeId,
-        code: '000000',
+        code: 'otp-fixture-bad',
       }),
     ).rejects.toMatchObject({ code: 'GMS_OTP_INVALID' });
 
