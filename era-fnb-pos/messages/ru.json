@@ -58,6 +58,7 @@
     "buffetNorms": "Norms",
     "buffetCostRun": "Себестоимость",
     "cedvel": "График персонала",
+    "desktopDevices": "Настольные устройства",
     "statusOnline": "Онлайн",
     "statusOffline": "Офлайн",
     "statusQueued": "в очереди: {count}",
@@ -1460,5 +1461,28 @@
     "canvasAria": "Подпись",
     "clear": "Очистить подпись",
     "previewAlt": "Превью подписи"
+  },
+  "desktopDevices": {
+    "title": "Настольные устройства",
+    "subtitle": "Подтверждение терминалов ERA F&B и реестр принтеров точки",
+    "devices": "Устройства",
+    "printers": "Принтеры",
+    "emptyDevices": "Настольных устройств пока нет",
+    "emptyPrinters": "В реестре нет принтеров",
+    "name": "Имя",
+    "profile": "Профиль",
+    "status": "Статус",
+    "outlet": "Точка",
+    "approve": "Одобрить",
+    "revoke": "Отозвать",
+    "addPrinter": "Добавить принтер",
+    "kind": "Тип",
+    "width": "Ширина",
+    "host": "Адрес",
+    "pending": "Ожидает",
+    "active": "Активно",
+    "revoked": "Отозвано",
+    "saved": "Сохранено",
+    "failed": "Не удалось обновить устройство"
   }
 }

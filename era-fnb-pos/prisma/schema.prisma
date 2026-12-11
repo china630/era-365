@@ -186,6 +186,8 @@ model Outlet {
   lineOpReasons      LineOpReason[]
   printers           Printer[]
   fnbSettings        FnbSetting[]
+  desktopDevices     FnbDesktopDevice[]
+  desktopPrinters    FnbPrinter[]
 
   @@map("outlets")
   @@unique([organizationId, code])
@@ -1190,4 +1192,76 @@ model FnbClientOp {
   @@unique([organizationId, clientOpId])
   @@index([organizationId, createdAt])
   @@map("fnb_client_ops")
+}
+
+enum FnbDesktopDeviceStatus {
+  PENDING
+  ACTIVE
+  REVOKED
+}
+
+enum FnbDesktopProfile {
+  WAITER_KIOSK
+  CASHIER
+  MANAGER
+  KDS
+}
+
+enum FnbDesktopPrinterKind {
+  USB
+  NETWORK
+  SERIAL_STUB
+}
+
+/// Windows desktop terminal registered by the F&B exe. Token plaintext is never stored.
+model FnbDesktopDevice {
+  id               String                 @id @default(cuid())
+  organizationId   String                 @map("organization_id")
+  outletId         String?                @map("outlet_id")
+  installId        String                 @map("install_id")
+  name             String
+  profile          FnbDesktopProfile      @default(CASHIER)
+  status           FnbDesktopDeviceStatus @default(PENDING)
+  tokenHash        String?                @map("token_hash")
+  /// One-time handoff. Cleared when the device claims the token. Never logged.
+  tokenPending     String?                @map("token_pending")
+  claimSecretHash  String?                @map("claim_secret_hash")
+  tokenDeliveredAt DateTime?              @map("token_delivered_at")
+  appVersion       String?                @map("app_version")
+  hostname         String?
+  lastSeenAt       DateTime?              @map("last_seen_at")
+  lastError        String?                @map("last_error")
+  outboxDepth      Int                    @default(0) @map("outbox_depth")
+  revokedAt        DateTime?              @map("revoked_at")
+  createdAt        DateTime               @default(now()) @map("created_at")
+  updatedAt        DateTime               @updatedAt @map("updated_at")
+  outlet           Outlet?                @relation(fields: [outletId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, installId])
+  @@index([organizationId, status])
+  @@index([tokenHash])
+  @@map("fnb_desktop_devices")
+}
+
+/// Outlet printer registry for the desktop exe. Distinct from the browser Printer row.
+model FnbPrinter {
+  id                 String                @id @default(cuid())
+  organizationId     String                @map("organization_id")
+  outletId           String                @map("outlet_id")
+  name               String
+  kind               FnbDesktopPrinterKind
+  widthMm            Int                   @default(80) @map("width_mm")
+  codePage           String                @default("CP857") @map("code_page")
+  cutter             Boolean               @default(true)
+  drawerPin          Int?                  @map("drawer_pin")
+  host               String?
+  port               Int?
+  printRelayDeviceId String?               @map("print_relay_device_id")
+  active             Boolean               @default(true)
+  createdAt          DateTime              @default(now()) @map("created_at")
+  updatedAt          DateTime              @updatedAt @map("updated_at")
+  outlet             Outlet                @relation(fields: [outletId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, outletId])
+  @@map("fnb_printers")
 }

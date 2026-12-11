@@ -220,6 +220,65 @@ paths:
         "200":
           description: Updated settings
 
+  /api/fnb/desktop/v1/register:
+    post:
+      tags: [admin]
+      summary: Register an F&B desktop device (staff bearer). Returns claimSecret while pending.
+      responses:
+        "200":
+          description: Pending or already active
+  /api/fnb/desktop/v1/register/{id}:
+    get:
+      tags: [admin]
+      summary: Poll approval. Header X-Fnb-Claim. Token is returned once.
+      responses:
+        "200":
+          description: Status
+  /api/fnb/desktop/v1/heartbeat:
+    post:
+      tags: [admin]
+      summary: Device bearer heartbeat
+      responses:
+        "200":
+          description: OK
+        "401":
+          description: Revoked
+  /api/fnb/desktop/v1/policy:
+    get:
+      tags: [admin]
+      summary: Device policy, switches, and printer registry
+      responses:
+        "200":
+          description: Policy
+  /api/fnb/desktop/v1/catalog:
+    get:
+      tags: [admin]
+      summary: Catalog and hall snapshot for the device cache
+      responses:
+        "200":
+          description: Snapshot
+  /api/fnb/desktop/v1/ops:
+    post:
+      tags: [admin]
+      summary: Idempotent client op (ping in 0.1.0) via FnbClientOp
+      responses:
+        "200":
+          description: Applied or replayed
+  /api/admin/desktop-devices:
+    get:
+      tags: [admin]
+      summary: List desktop devices and printers
+      responses:
+        "200":
+          description: Lists
+  /api/admin/desktop-printers:
+    post:
+      tags: [admin]
+      summary: Add an outlet printer (USB, NETWORK, or SERIAL_STUB)
+      responses:
+        "200":
+          description: Created
+
 components:
   securitySchemes:
     sessionCookie:
