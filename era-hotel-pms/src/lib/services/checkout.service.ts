@@ -474,6 +474,12 @@ export async function checkoutReservation(
     return reservation;
   });
 
+  const { notifyHotelWebhook, reservationEventPayload } = await import('@/lib/open-api/notify');
+  await notifyHotelWebhook(
+    'reservation.checked_out',
+    id,
+    reservationEventPayload('reservation.checked_out', completed),
+  );
   const dispatch = await dispatchReservationCompleted(completed);
   if (completed.agencyId) {
     const { accrueOnCheckout } = await import('@/lib/services/agency-commission.service');

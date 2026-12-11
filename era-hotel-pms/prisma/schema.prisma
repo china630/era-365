@@ -4365,3 +4365,88 @@ model DutyScheduleCell {
   @@index([organizationId, weekId])
   @@index([organizationId, workDate, globalPersonId])
 }
+
+/// Partner Open API key. The raw key is shown once and stored only as SHA-256.
+model HotelApiKey {
+  id             String    @id @default(uuid())
+  organizationId String
+  name           String
+  keyPrefix      String
+  keyHash        String    @unique
+  scopes         String[]
+  isActive       Boolean   @default(true)
+  lastUsedAt     DateTime?
+  expiresAt      DateTime?
+  revokedAt      DateTime?
+  createdBy      String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([organizationId])
+  @@index([organizationId, isActive])
+}
+
+model HotelWebhookEndpoint {
+  id              String                 @id @default(uuid())
+  organizationId  String
+  name            String
+  url             String
+  secretEncrypted String
+  secretPrefix    String
+  events          String[]
+  isActive        Boolean                @default(true)
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+  deliveries      HotelWebhookDelivery[]
+
+  @@index([organizationId])
+  @@index([organizationId, isActive])
+}
+
+enum HotelWebhookDeliveryStatus {
+  PENDING
+  DELIVERED
+  FAILED
+  DEAD
+}
+
+model HotelWebhookDelivery {
+  id              String                     @id @default(uuid())
+  organizationId  String
+  endpointId      String
+  endpoint        HotelWebhookEndpoint       @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  eventType       String
+  eventId         String
+  payload         String                     @db.Text
+  status          HotelWebhookDeliveryStatus @default(PENDING)
+  attempts        Int                        @default(0)
+  nextAttemptAt   DateTime                   @default(now())
+  httpStatus      Int?
+  responseSnippet String?
+  lastError       String?
+  deliveredAt     DateTime?
+  createdAt       DateTime                   @default(now())
+  updatedAt       DateTime                   @updatedAt
+
+  @@unique([endpointId, eventId])
+  @@index([organizationId, status, nextAttemptAt])
+  @@index([endpointId, createdAt])
+}
+
+/// Lock-bridge acknowledgement. Document numbers are not stored here.
+model HotelKeycardAck {
+  id             String   @id @default(uuid())
+  organizationId String
+  reservationId  String
+  roomNumber     String?
+  action         String
+  status         String
+  vendor         String?
+  vendorRef      String?
+  message        String?
+  clientEventId  String?
+  createdAt      DateTime @default(now())
+
+  @@unique([organizationId, clientEventId])
+  @@index([organizationId, reservationId])
+}

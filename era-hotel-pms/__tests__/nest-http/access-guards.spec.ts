@@ -42,10 +42,24 @@ describe("hotel API access and placement freeze", () => {
       { url: "/api/integrations/channex/webhook", headers: { "x-channex-webhook-secret": "wh" } },
       { url: "/api/integrations/ota/booking", headers: { "x-era-ota-secret": "wh" } },
       { url: "/api/cron/auto-bar?secret=cron", headers: {} },
+      { url: "/api/open/v1/buildings", headers: { "x-api-key": "presented" } },
+      { url: "/api/open/v1/rooms", headers: { authorization: "Bearer presented" } },
     ];
     for (const item of cases) {
       expect(access.canActivate(context({ url: item.url, headers: item.headers, method: "POST" }) as never)).toBe(true);
     }
+  });
+
+  it("does not let a staff cookie open the Open API", () => {
+    expect(() =>
+      access.canActivate(
+        context({
+          url: "/api/open/v1/reservations",
+          method: "GET",
+          headers: { cookie: "era_session=staff" },
+        }) as never,
+      ),
+    ).toThrow(UnauthorizedException);
   });
 
   it("does not let a staff cookie open the agency API", () => {

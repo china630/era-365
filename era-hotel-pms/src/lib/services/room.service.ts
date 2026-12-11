@@ -329,6 +329,7 @@ export async function updateRoomStatus(id: string, status: RoomStatus, audit?: R
   });
   await auditRoomStatus(audit, room, updated);
   await releaseWaitingMoves(updated);
+  await publishRoomStatus(room, updated);
   return updated;
 }
 
@@ -353,7 +354,24 @@ export async function updateRoomAxes(
   });
   await auditRoomStatus(audit, room, updated);
   await releaseWaitingMoves(updated);
+  await publishRoomStatus(room, updated);
   return updated;
+}
+
+async function publishRoomStatus(
+  before: { status: string; inventoryStatus: string },
+  updated: {
+    id: string;
+    roomNumber: string;
+    status: string;
+    inventoryStatus: string;
+    hkCondition?: string | null;
+    buildingId?: string | null;
+  },
+) {
+  if (before.status === updated.status && before.inventoryStatus === updated.inventoryStatus) return;
+  const { notifyHotelWebhook, roomStatusPayload } = await import('@/lib/open-api/notify');
+  await notifyHotelWebhook('room.status_changed', updated.id, roomStatusPayload(updated));
 }
 
 /**

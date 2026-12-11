@@ -141,6 +141,17 @@ export async function setBuildingServiceStatus(buildingId: string, input: Buildi
   }
 
   const saved = await prisma.hotelBuilding.findUnique({ where: { id: buildingId } });
+  if (saved && saved.serviceStatus !== building.serviceStatus) {
+    const { notifyHotelWebhook } = await import('@/lib/open-api/notify');
+    await notifyHotelWebhook('building.status_changed', saved.id, {
+      buildingId: saved.id,
+      code: saved.code,
+      name: saved.name,
+      serviceStatus: saved.serviceStatus,
+      productStatus: saved.serviceStatus === 'OOO' ? 'OOD' : saved.serviceStatus,
+      previousServiceStatus: building.serviceStatus,
+    });
+  }
   return {
     building: saved,
     updatedRooms: plan.updates.length,

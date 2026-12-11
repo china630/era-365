@@ -62,6 +62,8 @@ function localFunctionText(source, chunk) {
 }
 
 function classify(chunk, routePath) {
+  if (routePath.startsWith("/api/open/v1")) return "open-api";
+  if (routePath === "/api/cron/hotel-webhooks-drain") return "cron-secret";
   const text = chunk;
   if (/requireAgencyPortalSession\(|rejectMissingAgency\(/.test(text)) return "agency";
   if (/resolveIbeTenant\(|ibePreflightHeaders\(/.test(text)) return "ibe-key";

@@ -37,6 +37,7 @@ import {
   CalendarClock,
   Shield,
   Globe,
+  KeyRound,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -1158,6 +1159,13 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
                   href: '/settings/guest-modules',
                   labelKey: 'guestModules',
                   icon: Smartphone,
+                  permission: PERMISSIONS.SCREEN_SETTINGS,
+                },
+                {
+                  id: 'set-open-api',
+                  href: '/settings/open-api',
+                  labelKey: 'openApi',
+                  icon: KeyRound,
                   permission: PERMISSIONS.SCREEN_SETTINGS,
                 },
                 {
