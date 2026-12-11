@@ -1,5 +1,7 @@
 # Hotel — Implementation Matrix (AC / Scaffold BE)
 
+**Closeout (2026-12-11 T-53 unified task engine):** No new Scaffold ✅. AC-HOT-TASK is 🟡 and stays **out of Scaffold BE rollup**. Unit negatives exist (`__tests__/hotel-service-tasks.spec.ts`: required checklist blocks `COMPLETED`, storage key vs data URL, idempotent housekeeping backfill, work-order status write-back). No PRD AC sentence and no field UAT. AC-HOT-HK stays ✅ and is not reopened. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-11 T-52 guest payment adapter):** No new Scaffold ✅. AC-HOT-PAY is 🟡 and stays **out of Scaffold BE rollup**. Unit negatives exist (`__tests__/guest-payment-adapter.spec.ts`: card number refused, live acquirer without credentials throws, live acquirer with credentials stays STUB, bad webhook signature rejected, void after capture refused). No PRD AC sentence and no field UAT. Live banks stay STUB. Does not reopen AC-HOT-CASH ✅. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-11 T-51 open API and webhooks):** No new Scaffold ✅. AC-HOT-OPEN is 🟡 and stays **out of Scaffold BE rollup**. Unit negatives exist (`__tests__/open-api-webhooks.spec.ts`: unknown scope, revoked key, production loopback URL, redirect is not followed, duplicate event id, `DEAD` after 8 attempts). No PRD AC sentence and no field UAT. AC-HOT-INT stays 🟡. Locks stay STUB. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
@@ -226,6 +228,7 @@
 | AC-HOT-GMS | GMS email-OTP on the migration queue | 🟡 | [ ] | HOT-GMS-01; ADR hotel-competitive-gap-closure D1; `__tests__/gms-otp-flow.spec.ts` | **Out of Scaffold BE rollup.** Unit negatives only (bad code, expired session). Live mailbox is a silent port. No PRD AC sentence and no field UAT — not Scaffold ✅ |
 | AC-HOT-BLD | Buildings, OOS/OOO cascade, room amenities and photos | 🟡 | [ ] | HOT-BLD-01; `__tests__/building-status-core.spec.ts` | **Out of Scaffold BE rollup.** Product OOD is inventory OOO. No PRD AC sentence and no field UAT — not Scaffold ✅ |
 | AC-HOT-SITE | Hotel website builder org switch + public site | 🟡 | [ ] | HOT-SITE-01; `__tests__/hotel-buildings-site.spec.ts` | **Out of Scaffold BE rollup.** Default off. Public 404 when off. No PRD AC sentence and no field UAT — not Scaffold ✅ |
+| AC-HOT-TASK | Unified housekeeping and engineering task engine | 🟡 | [ ] | HOT-TASK-01; ADR D7; `__tests__/hotel-service-tasks.spec.ts` | **Out of Scaffold BE rollup.** API/SCREEN. Legacy boards stay. No PRD AC sentence and no field UAT — not Scaffold ✅. Does not reopen AC-HOT-HK |
 | AC-HOT-OPEN | Hotel open API, scopes, and signed webhooks | 🟡 | [ ] | HOT-OPEN-01; ADR D5; `__tests__/open-api-webhooks.spec.ts` | **Out of Scaffold BE rollup.** API/SCREEN. Lock vendor stays STUB. No PRD AC sentence and no field UAT — not Scaffold ✅. Does not lift AC-HOT-INT |
 | AC-HOT-PAY | Guest payment adapter (mock acquirer, no PAN in the hotel) | 🟡 | [ ] | HOT-PAY-01; ADR D4; `__tests__/guest-payment-adapter.spec.ts` | **Out of Scaffold BE rollup.** API/SCREEN. Live banks stay STUB. No PRD AC sentence and no field UAT — not Scaffold ✅. Does not reopen AC-HOT-CASH |
 | AC-HOT-OCI | Online check-in org switch + public pre-arrival | 🟡 | [ ] | HOT-OCI-01; ADR D3; `__tests__/online-checkin-module.spec.ts` | **Out of Scaffold BE rollup.** Default off. Staff 403 and public 404 when off. No PRD AC sentence and no field UAT — not Scaffold ✅ |
@@ -256,6 +259,7 @@ AC-HOT-PKG-PAX is 🟡 and stays **out of Scaffold BE rollup**.
 AC-HOT-PKG-CATALOG is 🟡 and stays **out of Scaffold BE rollup**.
 AC-HOT-INFOTOUR is 🟡 (HOT-INFOTOUR-01 API; no screen; unit negatives only) and stays **out of Scaffold BE rollup**. It does not darken BE ✅.
 AC-HOT-GMS, AC-HOT-OCI, AC-HOT-CLINIC-ALARM, AC-HOT-BLD, and AC-HOT-SITE are 🟡 (unit negatives only; no field UAT) and stay **out of Scaffold BE rollup**. They do not darken BE ✅.
+AC-HOT-TASK is 🟡 (HOT-TASK-01 API/SCREEN; unit negatives only) and stays **out of Scaffold BE rollup**. It does not darken BE ✅ and does not reopen AC-HOT-HK.
 AC-HOT-OPEN is 🟡 (HOT-OPEN-01 API/SCREEN; unit negatives only) and stays **out of Scaffold BE rollup**. It does not darken BE ✅ and does not lift AC-HOT-INT.
 AC-HOT-PAY is 🟡 (HOT-PAY-01 API/SCREEN; unit negatives only) and stays **out of Scaffold BE rollup**. It does not darken BE ✅ and does not reopen AC-HOT-CASH. Live banks stay STUB.
 AC-HOT-RST is 🟡 (HOT-RST-01 API/SCREEN; unit negatives only) and stays **out of Scaffold BE rollup**. It does not darken BE ✅ and does not reopen AC-HOT-RATE.

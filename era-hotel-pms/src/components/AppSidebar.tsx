@@ -156,6 +156,12 @@ export default function AppSidebar() {
       show: can(PERMISSIONS.SCREEN_HK),
     },
     {
+      href: '/hk/service-tasks',
+      labelKey: 'serviceTasks',
+      icon: ClipboardList,
+      show: can(PERMISSIONS.SCREEN_HK),
+    },
+    {
       href: '/distribution/channel',
       labelKey: 'channel',
       icon: Radio,

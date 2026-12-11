@@ -16,6 +16,7 @@ SSOT: [`doc/MENU-IA-CANON.md`](../../doc/MENU-IA-CANON.md) — FO=`/fo/*`, HK=`/
 | Route | API | Role |
 |-------|-----|------|
 | `/hk` | `GET /api/housekeeping/tasks`, `GET /api/housekeeping/sheet` | One-floor sheet. Maid in the title. Screen columns are the working set; PDF keeps the paper columns except the maid column |
+| `/hk/service-tasks` | `GET/POST /api/service-tasks`, `POST /api/service-tasks/sync`, `GET /api/service-tasks/metrics`, checklist templates under `/api/service-tasks/templates` | Unified HK and engineering board (ADR D7). Adapter syncs active `HousekeepingTask` and `MaintenanceWorkOrder` rows. Photo proof is an `@era/storage` key. HOT-TASK-01 API/SCREEN. AC-HOT-TASK 🟡. Not SHIPPED |
 | `/hk/rooms` | `GET /api/rooms`, `POST /api/housekeeping/condition` | Hotel-wide cleanliness board. Occupied door accepts Dirty/Pickup/Clean from HK; Inspected stays vacant-only |
 | `/hk/maids` | `GET/POST /api/housekeeping/maids`, `GET /api/housekeeping/personnel` (CP picker: name, org unit, position) | Link CP employment; org-unit filter; `Name (position)`; change department; unlink (soft); hotel stores HK department and ƏG |
 | `/hk/mobile` | sheet + `POST /api/housekeeping/outcome` + `POST /api/housekeeping/discrepancy` | Auto-select self when session name matches rotation; outcomes including İstəmədi; Skip/Sleep; empty CTA to rotation |

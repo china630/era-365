@@ -604,6 +604,7 @@ model HotelBuilding {
   rooms          Room[]                      @relation("BuildingRooms")
   heldRooms      Room[]                      @relation("BuildingHeldRooms")
   roomTypes      RoomType[]
+  serviceTasks   HotelServiceTask[]
 
   @@unique([organizationId, code])
   @@index([organizationId])
@@ -717,6 +718,7 @@ model Room {
   reservations Reservation[]
   hkTasks      HousekeepingTask[]
   serviceOrders MaintenanceWorkOrder[]
+  serviceTasks HotelServiceTask[]
   closures     RoomClosure[]
   minibarPosts MinibarPosting[]
   roomChangesFrom RoomChangePlan[] @relation("RoomChangeFrom")
@@ -1955,6 +1957,7 @@ model Reservation {
   onlineCheckInInvites OnlineCheckInInvite[]
   preArrivalSubmissions PreArrivalSubmission[]
   guestFamilyGrants GuestFamilyGrant[]
+  serviceTasks      HotelServiceTask[]
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 
@@ -3392,6 +3395,7 @@ model HousekeepingTask {
   notes         String?
   createdAt     DateTime               @default(now())
   updatedAt     DateTime               @updatedAt
+  unifiedTask   HotelServiceTask?
   @@index([organizationId])
   @@index([organizationId, businessDate])
 }
@@ -4087,10 +4091,95 @@ model MaintenanceWorkOrder {
   completedAt DateTime?
   createdAt   DateTime               @default(now())
   updatedAt   DateTime               @updatedAt
+  unifiedTask HotelServiceTask?
 
   @@index([roomId])
   @@index([status])
   @@index([organizationId])
+}
+
+enum HotelServiceTaskType {
+  HOUSEKEEPING
+  MAINTENANCE
+  GUEST_SERVICE
+  INSPECTION
+}
+
+enum HotelServiceTaskPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum HotelServiceTaskStatus {
+  OPEN
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+/// T1 catalog: checklist templates for the unified HK / service task engine (ADR D7).
+model HotelTaskChecklistTemplate {
+  id                String                @id @default(uuid())
+  organizationId    String
+  code              String
+  name              String
+  taskType          HotelServiceTaskType
+  defaultSlaMinutes Int?
+  /// JSON array of { id, label, required }.
+  items             Json
+  isActive          Boolean               @default(true)
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+  tasks             HotelServiceTask[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+  @@index([organizationId, taskType, isActive])
+}
+
+/// One task row behind housekeeping and maintenance. Legacy rows stay; this table adapts them.
+model HotelServiceTask {
+  id                       String                   @id @default(uuid())
+  organizationId           String
+  type                     HotelServiceTaskType
+  title                    String
+  description              String?
+  priority                 HotelServiceTaskPriority @default(NORMAL)
+  status                   HotelServiceTaskStatus   @default(OPEN)
+  roomId                   String?
+  room                     Room?                    @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  buildingId               String?
+  building                 HotelBuilding?           @relation(fields: [buildingId], references: [id], onDelete: SetNull)
+  reservationId            String?
+  reservation              Reservation?             @relation(fields: [reservationId], references: [id], onDelete: SetNull)
+  assigneeId               String?
+  templateId               String?
+  template                 HotelTaskChecklistTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  /// JSON object of checklist item id -> checked.
+  checklistState           Json?
+  /// JSON string[] of @era/storage object keys. Bytes stay in storage.
+  photoKeys                Json?
+  slaMinutes               Int?
+  dueAt                    DateTime?
+  startedAt                DateTime?
+  completedAt              DateTime?
+  slaBreached              Boolean                  @default(false)
+  legacyHousekeepingTaskId String?                  @unique
+  legacyHousekeepingTask   HousekeepingTask?        @relation(fields: [legacyHousekeepingTaskId], references: [id], onDelete: SetNull)
+  legacyWorkOrderId        String?                  @unique
+  legacyWorkOrder          MaintenanceWorkOrder?    @relation(fields: [legacyWorkOrderId], references: [id], onDelete: SetNull)
+  createdBy                String?
+  createdAt                DateTime                 @default(now())
+  updatedAt                DateTime                 @updatedAt
+
+  @@index([organizationId])
+  @@index([organizationId, status])
+  @@index([organizationId, type, status])
+  @@index([buildingId])
+  @@index([assigneeId])
+  @@index([dueAt])
 }
 
 model RecurringServiceSchedule {

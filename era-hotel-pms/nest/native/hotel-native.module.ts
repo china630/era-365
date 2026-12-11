@@ -385,6 +385,7 @@ import { RoomServiceQrController } from "./controllers/room-service_qr";
 import { RoomsController } from "./controllers/rooms";
 import { RoomsIdController } from "./controllers/rooms__id";
 import { RoomsIdStatusController } from "./controllers/rooms__id_status";
+import { ServiceTasksController } from "./controllers/service-tasks";
 import { ServiceGuestRequestController } from "./controllers/service_guest-request";
 import { ServiceRecurringController } from "./controllers/service_recurring";
 import { ServiceRequestsController } from "./controllers/service_requests";
@@ -803,6 +804,7 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     RoomsController,
     RoomsIdController,
     RoomsIdStatusController,
+    ServiceTasksController,
     ServiceGuestRequestController,
     ServiceRecurringController,
     ServiceRequestsController,

@@ -469,6 +469,13 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
               permission: PERMISSIONS.SCREEN_HK,
             },
             {
+              id: 'hk-service-tasks',
+              href: '/hk/service-tasks',
+              labelKey: 'serviceTasks',
+              icon: ClipboardList,
+              permission: PERMISSIONS.SCREEN_HK,
+            },
+            {
               id: 'hk-rooms',
               href: '/hk/rooms',
               labelKey: 'hkRoomOps',
