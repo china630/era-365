@@ -43,6 +43,7 @@ import {
   WHATSAPP_APP_SECRET,
   WHATSAPP_VERIFY_TOKEN,
   normalizeLocale,
+  conversationVisibleTo,
   safePagePath,
   safeSatellite,
   type SupportItemType,
@@ -555,7 +556,7 @@ export class SupportService {
   }
 
   private owns(user: EraJwtPayload, row: { userId: string | null; organizationId: string | null }): boolean {
-    return row.userId === user.sub && (row.organizationId ?? null) === (user.organizationId ?? null);
+    return conversationVisibleTo(user, row);
   }
 
   private audit(

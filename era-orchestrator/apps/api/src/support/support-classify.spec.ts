@@ -1,4 +1,5 @@
 import { classifyHeuristic, parseChatDecision, pickDuplicate, supportFingerprint } from "./support-classify";
+import { conversationVisibleTo } from "./support.types";
 
 describe("support classification", () => {
   it("marks an outage as a critical bug", () => {
@@ -35,6 +36,18 @@ describe("support classification", () => {
     expect(decision.source).toBe("heuristic");
     expect(decision.category).toBe("QUESTION");
     expect(decision.reply).toContain("recorded");
+  });
+});
+
+describe("support tenancy", () => {
+  const user = { sub: "user-1", organizationId: "org-1" };
+  const row = { userId: "user-1", organizationId: "org-1" };
+
+  it("shows a thread only to the same user in the same organization", () => {
+    expect(conversationVisibleTo(user, row)).toBe(true);
+    expect(conversationVisibleTo(user, { ...row, userId: "user-2" })).toBe(false);
+    expect(conversationVisibleTo(user, { ...row, organizationId: "org-2" })).toBe(false);
+    expect(conversationVisibleTo({ sub: "user-1", organizationId: null }, { userId: "user-1", organizationId: "org-1" })).toBe(false);
   });
 });
 

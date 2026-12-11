@@ -53,6 +53,14 @@ export function safePagePath(value: string | null | undefined): string | null {
   return trimmed.slice(0, 512);
 }
 
+/** Session inbox: the caller sees only their own thread in the same organization. */
+export function conversationVisibleTo(
+  user: { sub: string; organizationId: string | null },
+  row: { userId: string | null; organizationId: string | null },
+): boolean {
+  return row.userId === user.sub && (row.organizationId ?? null) === (user.organizationId ?? null);
+}
+
 export function safeSatellite(value: string | null | undefined): string | null {
   if (!value) return null;
   const trimmed = value.trim();
