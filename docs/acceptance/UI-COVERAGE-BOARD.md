@@ -77,7 +77,7 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 
 | ID | Product | Needs show/edit | API | Screen | Class | Next close | Do not confuse with |
 |----|---------|-----------------|-----|--------|-------|------------|---------------------|
-| CLI-70 | Clinic | group hold on the calendar | Y CRUD + cron + bridge | `/sanatorium/resources/load` panel; hatch on that heat map and `/sanatorium/resources` | **SCREEN** | UAT-SMOKE UI; AC-CLI-GROUP-HOLD stays 🟡 (no PRD sentence) | Not SHOW; does not lift clinic Demo |
+| CLI-70 | Clinic | group hold on the calendar | Y CRUD + cron + bridge | `/admin/settings` panel (procedures); hatch stays on `/sanatorium/resources/load` and `/sanatorium/resources` | **SCREEN** | UAT-SMOKE UI; AC-CLI-GROUP-HOLD stays 🟡 (no PRD sentence) | Not SHOW; does not lift clinic Demo |
 | HOT-INFOTOUR-01 | Hotel | infotour standard/promo variants | Y `/api/infotour/*` + cron | no page | **NONE** | A SatAdmin screen before SCREEN; stays out of FO SHOW | Existing folio SHOW is not this capability |
 | HOT-GMS-01 | Hotel | GMS email-OTP on the migration queue | Y `/api/migration/gms/*` | `/migration` dialog | **SCREEN** | UAT-SMOKE UI; AC-HOT-GMS stays 🟡; live mailbox silent | Not SHOW; not the finance migration machine |
 | HOT-BLD-01 | Hotel | buildings and room content | Y staff buildings and master data | `/settings/buildings`, `/settings/master-data`, chessboard filter | **SCREEN** | UAT-SMOKE UI; AC-HOT-BLD stays 🟡 | Not SHOW |
@@ -305,6 +305,7 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 
 | Date | Change |
 |------|--------|
+| 2026-12-11 | Clinic CLI-70 group-hold panel is **SCREEN** on `/admin/settings` (procedures chip). `/sanatorium/resources/load` keeps the hatch only (no form); hatch also stays on `/sanatorium/resources`. Conflicts use `ModalShell`. Not SHOW. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-11 | Hotel HOT-TASK-01 is **SCREEN** (`/hk/service-tasks`). Not SHOW. Gate/Pilot/`hotel.yaml` untouched. |
 | 2026-12-11 | CP-SUPPORT-01 and HOT-RST-01 are **SCREEN** (platform `/support` plus the shell launcher; hotel rate-restriction settings). Not SHOW. Gate/Pilot/`platform.yaml`/`hotel.yaml` untouched. |
 | 2026-12-11 | Hotel HOT-GMS-01, HOT-OCI-01, and HOT-CLINIC-ALARM-01 are **SCREEN** (migration dialog, guest-modules settings, public pre-arrival, executive warning only when the alarm is on). Not SHOW. Gate/Pilot/`hotel.yaml` untouched. |
