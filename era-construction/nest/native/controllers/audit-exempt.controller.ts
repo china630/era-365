@@ -4,6 +4,7 @@ import {
   DEFAULT_MUTATION_AUDIT_EXEMPT_PREFIXES,
   setOrgAuditExemptPrefixes,
 } from "@era/satellite-kit";
+import { PrismaClient } from "@prisma/client";
 import { assertPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/prisma";
@@ -21,12 +22,27 @@ function clean(prefixes: string[]): string[] {
   return [...new Set(prefixes.map((item) => item.trim()).filter((item) => item.startsWith("/api/")))];
 }
 
+function rememberOrgAuditExemptPrefixes(
+  organizationId: string,
+  prefixes: readonly string[] | null | undefined,
+): void {
+  if (typeof setOrgAuditExemptPrefixes === "function") {
+    setOrgAuditExemptPrefixes(organizationId, prefixes);
+  }
+}
+
 export async function loadConstructionAuditExemptCache(): Promise<void> {
-  const rows = await prisma.tenant.findMany({
-    select: { organizationId: true, auditExemptPrefixes: true },
-  });
-  for (const row of rows) {
-    setOrgAuditExemptPrefixes(row.organizationId, row.auditExemptPrefixes);
+  // SHARED boot clears the process bind. The tenant extension cannot list every org.
+  const base = new PrismaClient();
+  try {
+    const rows = await base.tenant.findMany({
+      select: { organizationId: true, auditExemptPrefixes: true },
+    });
+    for (const row of rows) {
+      rememberOrgAuditExemptPrefixes(row.organizationId, row.auditExemptPrefixes);
+    }
+  } finally {
+    await base.$disconnect();
   }
 }
 
