@@ -58,7 +58,11 @@ async function main() {
       next();
     },
   );
-  await loadConstructionAuditExemptCache();
+  try {
+    await loadConstructionAuditExemptCache();
+  } catch (err) {
+    console.error("[construction] audit-exempt cache skipped", err);
+  }
   const port = Number(process.env.NEST_PORT ?? process.env.CONSTRUCTION_NEST_PORT ?? 13206);
   await app.listen(port, "127.0.0.1");
   console.log(`construction nest http://127.0.0.1:${port}`);
