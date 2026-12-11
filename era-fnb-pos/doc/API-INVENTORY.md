@@ -183,5 +183,16 @@ Scanned from `nest/native/controllers/*.ts`. UI caller column is best-effort.
 | POST | `api/tickets/room-service` | ROOM_SERVICE | zod body | unknown | `tickets_room-service.ts` |
 | POST | `api/tickets/void-empty` | TICKETS_OPEN | — | unknown | `tickets_void-empty.ts` |
 | POST | `api/webhooks/pms/reservation-lifecycle` | — | zod body | unknown | `webhooks_pms_reservation-lifecycle.ts` |
+| POST | `api/fnb/desktop/v1/register` | staff session | installId, name | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/register/:id` | staff session + X-Fnb-Claim | — | era-fnb-desktop | `desktop_v1.ts` |
+| POST | `api/fnb/desktop/v1/heartbeat` | device bearer | version, outbox | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/policy` | device bearer | — | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/catalog` | device bearer | — | era-fnb-desktop | `desktop_v1.ts` |
+| POST | `api/fnb/desktop/v1/ops` | device bearer | clientOpId | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/admin/desktop-devices` | SCREEN_ADMIN_SETTINGS | — | `/admin/desktop-devices` | `desktop_v1.ts` |
+| POST | `api/admin/desktop-devices/:id/approve` | SCREEN_ADMIN_SETTINGS | profile | `/admin/desktop-devices` | `desktop_v1.ts` |
+| POST | `api/admin/desktop-devices/:id/revoke` | SCREEN_ADMIN_SETTINGS | — | `/admin/desktop-devices` | `desktop_v1.ts` |
+| PATCH | `api/admin/desktop-devices/:id` | SCREEN_ADMIN_SETTINGS | profile, outlet | `/admin/desktop-devices` | `desktop_v1.ts` |
+| POST | `api/admin/desktop-printers` | SCREEN_ADMIN_SETTINGS | name, kind, outlet | `/admin/desktop-devices` | `desktop_v1.ts` |
 
-**Total routes:** 171
+**Total routes:** 182

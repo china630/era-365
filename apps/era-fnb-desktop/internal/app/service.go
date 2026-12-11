@@ -1,0 +1,615 @@
+// Package app is the F&B desktop service the UI binds to.
+package app
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+
+	"era/desktop-shell/audit"
+	"era/desktop-shell/eraapi"
+	"era/desktop-shell/outbox"
+	"era/desktop-shell/print"
+	"era/desktop-shell/quit"
+	"era/desktop-shell/secrets"
+	"era/desktop-shell/update"
+	"era/fnb-desktop/internal/cache"
+	"era/fnb-desktop/internal/config"
+	"era/fnb-desktop/internal/version"
+)
+
+// Snapshot is the UI read model. Tokens are never included.
+type Snapshot struct {
+	Version          string            `json:"version"`
+	Language         string            `json:"language"`
+	Phase            string            `json:"phase"`
+	OrgCode          string            `json:"orgCode"`
+	BaseURL          string            `json:"baseUrl"`
+	ErrorCode        string            `json:"errorCode"`
+	RetryAfter       string            `json:"retryAfter"`
+	DeviceStatus     string            `json:"deviceStatus"`
+	StatusReason     string            `json:"statusReason"`
+	Profile          string            `json:"profile"`
+	Kiosk            bool              `json:"kiosk"`
+	TechnicalMode    bool              `json:"technicalMode"`
+	Offline          bool              `json:"offline"`
+	Outbox           int               `json:"outbox"`
+	PolicyAt         string            `json:"policyAt"`
+	Fiscal           string            `json:"fiscal"`
+	PrintersReady    int               `json:"printersReady"`
+	PrintersTotal    int               `json:"printersTotal"`
+	APIVersion       string            `json:"apiVersion"`
+	MinClientVersion string            `json:"minClientVersion"`
+	VersionMismatch  bool              `json:"versionMismatch"`
+	ServerOlder      bool              `json:"serverOlder"`
+	Switches         map[string]string `json:"switches"`
+	OutletName       string            `json:"outletName"`
+	DeviceID         string            `json:"deviceId"`
+}
+
+// PrinterView is one cached printer.
+type PrinterView struct {
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Kind     string `json:"kind"`
+	WidthMm  int    `json:"widthMm"`
+	CodePage string `json:"codePage"`
+	Host     string `json:"host"`
+	Port     int    `json:"port"`
+	Status   string `json:"status"`
+}
+
+// Service is the desktop session, cache, and outbox.
+type Service struct {
+	mu         sync.Mutex
+	quitFlag   quit.Flag
+	settings   config.Settings
+	secrets    *secrets.Store
+	out        *outbox.Queue
+	cache      *cache.Store
+	printQ     *print.Queue
+	spool      print.Spooler
+	http       *http.Client
+	layoutRoot string
+	settingsP  string
+	now        func() time.Time
+	orgCode    string
+	baseURL    string
+	profile    string
+	kiosk      bool
+	managerOK  bool
+	offline    bool
+	policy     policyDoc
+	policyAt   string
+	journal    []audit.Event
+	installID  string
+}
+
+type policyDoc struct {
+	APIVersion       string            `json:"apiVersion"`
+	MinClientVersion string            `json:"minClientVersion"`
+	HeartbeatSec     int               `json:"heartbeatSec"`
+	FiscalRoute      string            `json:"fiscalRoute"`
+	Printers         []PrinterView     `json:"printers"`
+	Switches         map[string]string `json:"switches"`
+	OutletName       string            `json:"outletName"`
+	Profile          string            `json:"profile"`
+	DeviceStatus     string            `json:"deviceStatus"`
+}
+
+// Options opens a service over an already-created layout directory.
+type Options struct {
+	Root     string
+	Settings string
+	HTTP     *http.Client
+	Spool    print.Spooler
+	Now      func() time.Time
+}
+
+// Open builds the service.
+func Open(opt Options) (*Service, error) {
+	if opt.Now == nil {
+		opt.Now = time.Now
+	}
+	if opt.HTTP == nil {
+		opt.HTTP = http.DefaultClient
+	}
+	if opt.Spool == nil {
+		opt.Spool = &print.FakeSpooler{}
+	}
+	if err := os.MkdirAll(filepath.Join(opt.Root, "data"), 0o700); err != nil {
+		return nil, err
+	}
+	settings, err := config.Load(opt.Settings)
+	if err != nil {
+		return nil, err
+	}
+	q, err := outbox.Open(filepath.Join(opt.Root, "data", "outbox.db"))
+	if err != nil {
+		return nil, err
+	}
+	c, err := cache.Open(filepath.Join(opt.Root, "data", "cache.db"))
+	if err != nil {
+		return nil, err
+	}
+	s := &Service{
+		settings:   settings,
+		secrets:    secrets.NewStore(filepath.Join(opt.Root, "data")),
+		out:        q,
+		cache:      c,
+		printQ:     print.NewQueue(),
+		spool:      opt.Spool,
+		http:       opt.HTTP,
+		layoutRoot: opt.Root,
+		settingsP:  opt.Settings,
+		now:        opt.Now,
+	}
+	if raw, at, ok, _ := c.Get("policy"); ok {
+		_ = json.Unmarshal([]byte(raw), &s.policy)
+		s.policyAt = at
+		s.profile = s.policy.Profile
+		s.kiosk = strings.EqualFold(s.profile, "WAITER_KIOSK")
+	}
+	s.installID = s.loadInstallID()
+	return s, nil
+}
+
+// Close releases databases.
+func (s *Service) Close() {
+	_ = s.out.Close()
+	_ = s.cache.Close()
+}
+
+// Version is the product version.
+func (s *Service) Version() string { return version.Version() }
+
+// IsQuitting reports the atomic quit flag.
+func (s *Service) IsQuitting() bool { return s.quitFlag.IsQuitting() }
+
+// BeginQuit sets the flag before process exit or restart.
+func (s *Service) BeginQuit() { s.quitFlag.BeginQuit() }
+
+// EndShift clears the staff session and leaves the process running.
+func (s *Service) EndShift() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	dev, _ := s.secrets.Load()
+	dev.StaffToken = ""
+	_ = s.secrets.Save(dev)
+	s.note("info", "shift.end", "shift ended")
+}
+
+// WindowCloseAction is the quit-policy result for the current session.
+func (s *Service) WindowCloseAction() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	dev, _ := s.secrets.Load()
+	return string(quit.DecideWindowClose(quit.CloseInput{
+		Quitting:        s.quitFlag.IsQuitting(),
+		Authenticated:   dev.StaffToken != "" && dev.Status == "ACTIVE",
+		Kiosk:           s.kiosk,
+		ManagerUnlocked: s.managerOK,
+	}))
+}
+
+// UnlockManager allows a kiosk close after a manager PIN check on the server.
+// Milestone 2.0 records the local unlock only; the PIN round-trip is later.
+func (s *Service) UnlockManager() { s.mu.Lock(); s.managerOK = true; s.mu.Unlock() }
+
+// PendingOutbox is the count shown in the quit warning.
+func (s *Service) PendingOutbox() int {
+	n, _ := s.out.CountPending()
+	return n
+}
+
+// SetLanguage persists az, ru, or en.
+func (s *Service) SetLanguage(lang string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.settings.Language = lang
+	return config.Save(s.settingsP, s.settings)
+}
+
+// GetLanguage returns the saved language.
+func (s *Service) GetLanguage() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.settings.Language
+}
+
+// SetTechnicalMode toggles the hidden technician mode.
+func (s *Service) SetTechnicalMode(on bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.settings.TechnicalMode = on
+	if !on {
+		s.settings.ServerURL = ""
+	}
+	return config.Save(s.settingsP, s.settings)
+}
+
+// SetManualServerURL is refused outside technician mode.
+func (s *Service) SetManualServerURL(raw string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.settings.TechnicalMode {
+		return errors.New("technical_mode_required")
+	}
+	if err := config.ValidateURL(raw); err != nil {
+		return err
+	}
+	s.settings.ServerURL = strings.TrimRight(strings.TrimSpace(raw), "/")
+	s.baseURL = s.settings.ServerURL
+	return config.Save(s.settingsP, s.settings)
+}
+
+// ConnectOrg resolves the organisation code through the control plane.
+func (s *Service) ConnectOrg(ctx context.Context, orgCode string) error {
+	s.mu.Lock()
+	cp := s.settings.ControlPlaneURL
+	manual := ""
+	if s.settings.TechnicalMode {
+		manual = s.settings.ServerURL
+	}
+	s.mu.Unlock()
+	if manual != "" {
+		s.mu.Lock()
+		s.orgCode = strings.TrimSpace(orgCode)
+		s.baseURL = manual
+		s.mu.Unlock()
+		return nil
+	}
+	res, err := eraapi.Resolve(ctx, s.http, cp, strings.TrimSpace(orgCode), "fnb")
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.orgCode = strings.TrimSpace(orgCode)
+	if res.Kind == eraapi.ResolveSuspended {
+		s.note("error", "resolve.suspended", "suspended")
+		return errors.New("org_suspended")
+	}
+	if res.Kind == eraapi.ResolveRateLimited {
+		return fmt.Errorf("rate_limited:%s", res.RetryAfter)
+	}
+	if res.Kind == eraapi.ResolveNotFound {
+		return errors.New("org_not_found")
+	}
+	if err != nil || res.Kind != eraapi.ResolveOK {
+		s.offline = true
+		return errors.New("network")
+	}
+	s.baseURL = strings.TrimRight(res.BaseURL, "/")
+	s.offline = false
+	return nil
+}
+
+// Login exchanges staff credentials for a bearer token kept in the secret store.
+func (s *Service) Login(ctx context.Context, login, password string) error {
+	s.mu.Lock()
+	base := s.baseURL
+	s.mu.Unlock()
+	if base == "" {
+		return errors.New("no_server")
+	}
+	var parsed struct {
+		Token string `json:"token"`
+	}
+	_, err := eraapi.PostJSON(ctx, s.http, base+"/api/auth/login", "", map[string]string{
+		"login": login, "password": password,
+	}, &parsed)
+	if err != nil || parsed.Token == "" {
+		return errors.New("login_failed")
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	dev, _ := s.secrets.Load()
+	dev.StaffToken = parsed.Token
+	if err := s.secrets.Save(dev); err != nil {
+		return err
+	}
+	s.note("info", "login.ok", "logged in")
+	return nil
+}
+
+// Register asks the server to create or refresh the device row.
+func (s *Service) Register(ctx context.Context) error {
+	s.mu.Lock()
+	base := s.baseURL
+	dev, _ := s.secrets.Load()
+	staff := dev.StaffToken
+	install := s.installID
+	s.mu.Unlock()
+	if staff == "" {
+		return errors.New("login_required")
+	}
+	var parsed struct {
+		DeviceID    string `json:"deviceId"`
+		Status      string `json:"status"`
+		ClaimSecret string `json:"claimSecret"`
+		Reason      string `json:"reason"`
+	}
+	_, err := eraapi.PostJSON(ctx, s.http, base+"/api/fnb/desktop/v1/register", staff, map[string]string{
+		"installId": install, "name": hostname(), "appVersion": version.Version(),
+	}, &parsed)
+	if err != nil {
+		return errors.New("network")
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	dev, _ = s.secrets.Load()
+	dev.DeviceID = parsed.DeviceID
+	dev.Status = parsed.Status
+	dev.StatusReason = parsed.Reason
+	if parsed.ClaimSecret != "" {
+		dev.ClaimSecret = parsed.ClaimSecret
+	}
+	if strings.EqualFold(parsed.Status, "REVOKED") {
+		dev.Token = ""
+		dev.StaffToken = ""
+	}
+	return s.secrets.Save(dev)
+}
+
+// PollApproval reads register status. The device token arrives once.
+func (s *Service) PollApproval(ctx context.Context) error {
+	s.mu.Lock()
+	base := s.baseURL
+	dev, _ := s.secrets.Load()
+	s.mu.Unlock()
+	if dev.DeviceID == "" {
+		return errors.New("not_registered")
+	}
+	var parsed struct {
+		Status  string `json:"status"`
+		Token   string `json:"token"`
+		Reason  string `json:"reason"`
+		Profile string `json:"profile"`
+	}
+	_, err := eraapi.GetJSON(ctx, s.http, base+"/api/fnb/desktop/v1/register/"+dev.DeviceID, dev.StaffToken, dev.ClaimSecret, &parsed)
+	if err != nil {
+		return errors.New("network")
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	dev, _ = s.secrets.Load()
+	dev.Status = parsed.Status
+	dev.StatusReason = parsed.Reason
+	if parsed.Token != "" {
+		dev.Token = parsed.Token
+	}
+	if parsed.Profile != "" {
+		s.profile = parsed.Profile
+		s.kiosk = strings.EqualFold(parsed.Profile, "WAITER_KIOSK")
+	}
+	if strings.EqualFold(parsed.Status, "REVOKED") {
+		dev.Token = ""
+		dev.StaffToken = ""
+	}
+	return s.secrets.Save(dev)
+}
+
+// Refresh pulls policy and catalog when the device is active, and flushes the ping outbox.
+func (s *Service) Refresh(ctx context.Context) error {
+	s.mu.Lock()
+	base := s.baseURL
+	dev, _ := s.secrets.Load()
+	s.mu.Unlock()
+	if dev.Token == "" || !strings.EqualFold(dev.Status, "ACTIVE") {
+		return errors.New("not_approved")
+	}
+	var policy policyDoc
+	code, err := eraapi.GetJSON(ctx, s.http, base+"/api/fnb/desktop/v1/policy", dev.Token, "", &policy)
+	if err != nil {
+		s.mu.Lock()
+		s.offline = true
+		if code == http.StatusUnauthorized {
+			dev.Status = "REVOKED"
+			dev.Token = ""
+			dev.StatusReason = "device_revoked"
+			_ = s.secrets.Save(dev)
+		}
+		s.mu.Unlock()
+		if code == http.StatusUnauthorized {
+			return errors.New("device_revoked")
+		}
+		return errors.New("network")
+	}
+	var catalog json.RawMessage
+	if _, err := eraapi.GetJSON(ctx, s.http, base+"/api/fnb/desktop/v1/catalog", dev.Token, "", &catalog); err != nil {
+		s.mu.Lock()
+		s.offline = true
+		s.mu.Unlock()
+		return errors.New("network")
+	}
+	now := s.now()
+	raw, _ := json.Marshal(policy)
+	_ = s.cache.Put("policy", string(raw), now)
+	_ = s.cache.Put("catalog", string(catalog), now)
+	s.mu.Lock()
+	s.policy = policy
+	s.policyAt = now.UTC().Format(time.RFC3339)
+	s.profile = policy.Profile
+	s.kiosk = strings.EqualFold(policy.Profile, "WAITER_KIOSK")
+	s.offline = false
+	s.mu.Unlock()
+	s.flushOutbox(ctx)
+	n, _ := s.out.CountPending()
+	_, _ = eraapi.PostJSON(ctx, s.http, base+"/api/fnb/desktop/v1/heartbeat", dev.Token, map[string]any{
+		"appVersion":  version.Version(),
+		"os":          "windows",
+		"outboxDepth": n,
+		"lastError":   "",
+	}, nil)
+	return nil
+}
+
+// EnqueuePing queues a test op and tries to send it.
+func (s *Service) EnqueuePing(ctx context.Context) (string, error) {
+	id := newID()
+	if _, err := s.out.Enqueue(id, "ping", `{"kind":"ping"}`, s.now()); err != nil {
+		return "", err
+	}
+	s.flushOutbox(ctx)
+	return id, nil
+}
+
+// RetryOutbox makes failed rows eligible and flushes.
+func (s *Service) RetryOutbox(ctx context.Context) error {
+	if err := s.out.RetryAll(s.now()); err != nil {
+		return err
+	}
+	s.flushOutbox(ctx)
+	return nil
+}
+
+func (s *Service) flushOutbox(ctx context.Context) {
+	s.mu.Lock()
+	base := s.baseURL
+	dev, _ := s.secrets.Load()
+	s.mu.Unlock()
+	if dev.Token == "" || base == "" {
+		return
+	}
+	items, err := s.out.Pending(s.now().Add(time.Hour))
+	if err != nil {
+		return
+	}
+	for _, it := range items {
+		_, err := eraapi.PostJSON(ctx, s.http, base+"/api/fnb/desktop/v1/ops", dev.Token, map[string]string{
+			"clientOpId": it.ClientOpID, "kind": it.Kind,
+		}, nil)
+		if err != nil {
+			_ = s.out.MarkRetry(it.ClientOpID, "network", s.now())
+			s.note("error", "outbox.retry", "send failed")
+			continue
+		}
+		_ = s.out.MarkDone(it.ClientOpID)
+		s.note("info", "outbox.done", "sent")
+	}
+}
+
+// ListPrinters returns the cached registry. An empty policy is a valid list.
+func (s *Service) ListPrinters() []PrinterView {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.policy.Printers == nil {
+		return []PrinterView{}
+	}
+	return append([]PrinterView(nil), s.policy.Printers...)
+}
+
+// PrintTestPage renders a test page into the local queue.
+func (s *Service) PrintTestPage(ctx context.Context, printerName string, widthMm int, codePage string) error {
+	payload := print.TestPage(widthMm, codePage)
+	drv := &print.SpoolerDriver{Spool: s.spool, Name: printerName}
+	_, err := s.printQ.Submit(ctx, newID(), payload, drv)
+	if err != nil {
+		s.note("error", "print.error", err.Error())
+		return err
+	}
+	s.note("info", "print.test", "test page")
+	return nil
+}
+
+// Journal returns grouped local events.
+func (s *Service) Journal() []audit.Grouped {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return audit.GroupRepeats(append([]audit.Event(nil), s.journal...))
+}
+
+// Snapshot returns the UI model.
+func (s *Service) Snapshot() Snapshot {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	dev, _ := s.secrets.Load()
+	phase := "connect"
+	if s.baseURL != "" {
+		phase = "login"
+	}
+	if dev.StaffToken != "" {
+		phase = "pending"
+	}
+	if strings.EqualFold(dev.Status, "ACTIVE") && dev.Token != "" {
+		phase = "ready"
+	}
+	if strings.EqualFold(dev.Status, "REVOKED") {
+		phase = "login"
+	}
+	n, _ := s.out.CountPending()
+	ready := 0
+	for _, p := range s.policy.Printers {
+		if p.Status == "" || p.Status == "ready" {
+			ready++
+		}
+	}
+	mismatch := false
+	serverOlder := false
+	if s.policy.MinClientVersion != "" && update.Newer(version.Version(), s.policy.MinClientVersion) {
+		mismatch = true
+	}
+	if s.policy.APIVersion != "" && s.policy.APIVersion < "1" {
+		serverOlder = true
+	}
+	fiscal := s.policy.FiscalRoute
+	if fiscal == "" {
+		fiscal = "NOT_CONFIGURED"
+	}
+	switches := s.policy.Switches
+	if switches == nil {
+		switches = map[string]string{}
+	}
+	errCode := ""
+	retry := ""
+	return Snapshot{
+		Version: version.Version(), Language: s.settings.Language, Phase: phase,
+		OrgCode: s.orgCode, BaseURL: s.baseURL, ErrorCode: errCode, RetryAfter: retry,
+		DeviceStatus: dev.Status, StatusReason: dev.StatusReason, Profile: s.profile,
+		Kiosk: s.kiosk, TechnicalMode: s.settings.TechnicalMode, Offline: s.offline,
+		Outbox: n, PolicyAt: s.policyAt, Fiscal: fiscal, PrintersReady: ready,
+		PrintersTotal: len(s.policy.Printers), APIVersion: s.policy.APIVersion,
+		MinClientVersion: s.policy.MinClientVersion, VersionMismatch: mismatch,
+		ServerOlder: serverOlder, Switches: switches, OutletName: s.policy.OutletName,
+		DeviceID: dev.DeviceID,
+	}
+}
+
+func (s *Service) note(level, code, message string) {
+	s.journal = append(s.journal, audit.Event{At: s.now(), Level: level, Code: code, Message: message})
+}
+
+func (s *Service) loadInstallID() string {
+	path := filepath.Join(s.layoutRoot, "data", "install-id")
+	if b, err := os.ReadFile(path); err == nil {
+		id := strings.TrimSpace(string(b))
+		if id != "" {
+			return id
+		}
+	}
+	id := newID()
+	_ = os.MkdirAll(filepath.Dir(path), 0o700)
+	_ = os.WriteFile(path, []byte(id+"\n"), 0o600)
+	return id
+}
+
+func newID() string {
+	var b [16]byte
+	_, _ = rand.Read(b[:])
+	return hex.EncodeToString(b[:])
+}
+
+func hostname() string {
+	h, err := os.Hostname()
+	if err != nil {
+		return "desktop"
+	}
+	return h
+}

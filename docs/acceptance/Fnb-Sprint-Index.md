@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — pilot open  
+**Desktop 0.1.0 (2026-12-11):** FNB-DESKTOP-01 API/SCREEN. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
 **Event token (2026-12-10):** production outlet sync uses only `SATELLITE_EVENT_SERVICE_TOKEN`. No new Scaffold ✅. Does not change the rollup. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
 **Native handlers (2026-11-26):** public Nest wrappers are invoked. No Gate / Pilot / Sell / `fnb.yaml` change.
 
@@ -33,8 +34,11 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 | S-CEDVEL | Weekly staff cədvəl (WEEK_PERSON) | [~] | FNB-CEDVEL-01 / AC-FNB-CEDVEL 🟡; `/admin/cedvel` last before Settings; PIN StaffRoster separate; UAT open — not SHIPPED/SHOW; out of BE/SHOW rollup; Gate/Pilot/edition unchanged |
 | S-HALL | Nafta hall till (grid, limit, X, handover) | [~] | FNB-HALL-01 API/SCREEN; UAT FB-HALL-01 open — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition unchanged |
 | S-STAGE1 | Stage 1 full web (v4 fiscal/pay/hub/day-close) | [~] | FNB-STAGE1-01 / AC-FNB-STAGE1 🟡; residual close (split/PWA/Garson/portions/CRM/labor); UAT-FNB-STAGE1 unsigned — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
+| S-DESKTOP | Windows desktop 0.1.0 (device + printers) | [~] | FNB-DESKTOP-01 API/SCREEN; no PRD AC — no Scaffold ✅; UAT unsigned; Windows exe not built; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
 
 Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
+
+**2026-12-11 (desktop 0.1.0 closeout):** checklist 1–6 — COVERAGE FNB-DESKTOP-01 API/SCREEN; IM (no AC) 🟡 out of BE rollup; PRM Gate/BE ✅ UI/Demo 🟡 Pilot `[ ]` `mvp` Sell unchanged; UI board SCREEN not SHOW; Sprint S-DESKTOP [~]; `fnb.yaml` untouched; `era-readiness-matrix` N/A.
 
 **2026-12-03 (closeout re-verify):** checklist 1–6 — COVERAGE/IM/PRM/UI-board/Sprint aligned; AC-FNB-STAGE1 🟡 SCREEN; Gate/BE ✅ UI/Demo 🟡 Pilot `[ ]` `mvp`; `fnb.yaml`/`hotel.yaml` untouched; `check:acceptance` + `:strict` PASS; `era-readiness-matrix` N/A.
 

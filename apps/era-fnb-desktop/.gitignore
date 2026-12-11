@@ -1,0 +1,7 @@
+node_modules/
+frontend/dist/
+bin/
+*.exe
+*.sha256
+frontend/e2e/report-mocked/
+portable.flag

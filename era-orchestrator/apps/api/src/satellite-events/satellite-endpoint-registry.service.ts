@@ -6,6 +6,15 @@ import { decryptText, encryptText } from "../security/pii-crypto.util";
 import { getSecret } from "@era/satellite-kit/secrets";
 
 export const SATELLITE_KEY_CLINIC = "industry_clinic";
+export const SATELLITE_KEY_FNB = "industry_fnb_pos";
+
+/** Desktop resolve product query. Empty keeps the clinic key for the lab connector. */
+export function satelliteKeyForConnectorProduct(productRaw: string | undefined): string | null {
+  const product = String(productRaw ?? "").trim().toLowerCase();
+  if (product === "" || product === "clinic" || product === "lis") return SATELLITE_KEY_CLINIC;
+  if (product === "fnb") return SATELLITE_KEY_FNB;
+  return null;
+}
 
 export type ResolvedSatelliteEndpoint = {
   baseUrl: string;

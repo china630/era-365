@@ -58,6 +58,7 @@
     "buffetNorms": "Normalar",
     "buffetCostRun": "Maya dəyəri",
     "cedvel": "İşçi cədvəli",
+    "desktopDevices": "Masaüstü cihazlar",
     "statusOnline": "Onlayn",
     "statusOffline": "Oflayn",
     "statusQueued": "{count} növbədə",
@@ -1460,5 +1461,28 @@
     "canvasAria": "İmza",
     "clear": "İmzanı təmizlə",
     "previewAlt": "İmza önizləmə"
+  },
+  "desktopDevices": {
+    "title": "Masaüstü cihazlar",
+    "subtitle": "ERA F&B terminallarını təsdiqləyin və printer reyestrini saxlayın",
+    "devices": "Cihazlar",
+    "printers": "Printerlər",
+    "emptyDevices": "Hələ masaüstü cihaz yoxdur",
+    "emptyPrinters": "Reyestrdə printer yoxdur",
+    "name": "Ad",
+    "profile": "Profil",
+    "status": "Status",
+    "outlet": "Nöqtə",
+    "approve": "Təsdiqlə",
+    "revoke": "Geri çağır",
+    "addPrinter": "Printer əlavə et",
+    "kind": "Növ",
+    "width": "En",
+    "host": "Ünvan",
+    "pending": "Gözləyir",
+    "active": "Aktiv",
+    "revoked": "Geri çağırılıb",
+    "saved": "Saxlanıldı",
+    "failed": "Cihazı yeniləmək alınmadı"
   }
 }
