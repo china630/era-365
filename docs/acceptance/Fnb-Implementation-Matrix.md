@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-11 desktop 0.1.0):** FNB-DESKTOP-01 is API/SCREEN. No PRD AC sentence, so **no Scaffold ✅** (🟡 out of BE rollup) even though `__tests__/fnb-desktop-device.spec.ts` covers pending-without-token, revoke, a network printer without a host, and op replay. UAT unsigned. Windows exe not built. BE rollup stays ✅. Gate/Pilot/`fnb.yaml` untouched. `era-readiness-matrix` N/A (no DELIVERY % / consumer-hook change).
+
 **Closeout (2026-12-10 event token):** No new Scaffold ✅. Production outlet sync reads only `SATELLITE_EVENT_SERVICE_TOKEN`. No PRD AC sentence for that split. Gate/Pilot/`fnb.yaml` untouched. `era-readiness-matrix` N/A.
 
 **BE deepen (2026-08-17):** Negative-path suites landed — `__tests__/fnb-pos-negative.spec.ts`, `fnb-inv-negative.spec.ts`, `fnb-labor-negative.spec.ts`.
@@ -50,6 +52,7 @@ AC-FNB-STAGE1 is 🟡 (Stage1 v4 API/SCREEN; residual engineering closed; UAT op
 | (no TENANT AC) | SHARED F&B pool | Out of BE rollup | Wave 3 request tenant code; topology note only — not an AC this edition |
 | AC-FNB-RBAC | Field UAT / SHOW | Out of BE rollup | SCREEN until signoff |
 | (no AC) | Edition / hall preset / hotel mode split + owner upgrade (FNB-09 / FNB-10) | Out of BE rollup | API: unit tests `fnb-rbac.spec.ts` (edition resolve, preset clamp, metered kitchen; `hotelMode=false` on `fnb` stays `fnb`), orch `fnb-edition.service.spec.ts` + `kafe-foundation.spec.ts`; UAT step open |
+| (no AC) | Windows desktop 0.1.0 (FNB-DESKTOP-01) | Out of BE rollup | Register/claim/heartbeat/policy/catalog + `FnbPrinter` + `/admin/desktop-devices`. Negatives in `__tests__/fnb-desktop-device.spec.ts`. No PRD AC. UAT `apps/era-fnb-desktop/UAT-FNB-DESKTOP-V0.1.md` unsigned. Windows exe not built. **No Scaffold ✅**. Does not darken BE ✅ |
 | (no AC) | Nafta hall till (FNB-HALL-01) | Out of BE rollup | `hallMode`, limit/ikram/move grants, fired-line void grant, two slip copies (day number, last 8, precheck, floor room charge), manager journal colors, X + handover. No PRD AC. UAT FB-HALL-01 unsigned — **no Scaffold ✅**. Open: ikram vs house-use, void-closed binding, Naftani a-la-carte |
 | (no AC) | Outlet capabilities + Elektra gate (FNB-09 deepen) | Out of BE rollup | Caps/shape on Outlet; `/select-outlet`; kill invent `RESTAURANT` (rename→NAFTANI when twin missing); Settings DELETE; nav `when` caps; negative: `OUTLET_RETIRED` / `OUTLET_NO_TILL` (shift/ticket/terminal). Staging Nafta: RESTAURANT→NAFTANI applied 2026-10-29. **No Scaffold ✅** — UAT FB-OUTLET-01 open. ADR fnb-outlet-capabilities-and-gate |
 | (no AC) | Buffet Planner module (FNB-BUFFET-01) | Out of BE rollup | API/SCREEN only — **no Scaffold ✅** (no PRD AC row; UAT FB-5 unsigned; FIN-INV-SCOPE-01 open). Proof: route map + waste math + list aggregates + submodule deny in `__tests__/fnb-buffet-planner.spec.ts`; spawn factor `__tests__/fnb-buffet-production-factor.spec.ts`; playbook pass (PageHeader.actions, composition modal, nav collapse) · ADR fnb-buffet-planner |
@@ -60,6 +63,7 @@ AC-FNB-STAGE1 is 🟡 (Stage1 v4 API/SCREEN; residual engineering closed; UAT op
 
 | Suite | AC |
 |-------|----|
+| `era-fnb-pos/__tests__/fnb-desktop-device.spec.ts` | (no AC) FNB-DESKTOP-01 — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/fnb-pos-negative.spec.ts` | AC-FNB-POS |
 | `era-fnb-pos/__tests__/fiscal-route.spec.ts` | AC-FNB-STAGE1 |
 | `era-fnb-pos/__tests__/fiscal-close-routes.spec.ts` | AC-FNB-STAGE1 |

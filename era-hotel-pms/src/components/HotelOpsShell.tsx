@@ -36,6 +36,9 @@ import {
   Banknote,
   CalendarClock,
   Shield,
+  Globe,
+  KeyRound,
+  CreditCard,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -99,6 +102,8 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
   const { profile, status: navStatus } = useOpsNavProfile();
   const canRunElektrawebImport = profile?.raw.canRunElektrawebImport === true;
   const isPlatformSuperAdmin = profile?.isPlatformSuperAdmin === true;
+  const onlineCheckInEnabled = profile?.raw.onlineCheckInEnabled === true;
+  const hotelWebsiteBuilderEnabled = profile?.raw.hotelWebsiteBuilderEnabled === true;
   const can = useCallback(
     (permission: string) =>
       navStatus === 'ready' && profile != null && allowHotel(permission, profile),
@@ -316,6 +321,14 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
               anyPermission: [PERMISSIONS.SCREEN_FOLIO, PERMISSIONS.SCREEN_FO],
             },
             {
+              id: 'fo-online-checkin',
+              href: '/fo/online-checkin',
+              labelKey: 'onlineCheckIn',
+              icon: Smartphone,
+              permission: PERMISSIONS.SCREEN_FO,
+              when: onlineCheckInEnabled,
+            },
+            {
               id: 'fo-laundry',
               href: '/fo/laundry',
               labelKey: 'foLaundry',
@@ -453,6 +466,13 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
               href: '/hk',
               labelKey: 'housekeeping',
               icon: SprayCan,
+              permission: PERMISSIONS.SCREEN_HK,
+            },
+            {
+              id: 'hk-service-tasks',
+              href: '/hk/service-tasks',
+              labelKey: 'serviceTasks',
+              icon: ClipboardList,
               permission: PERMISSIONS.SCREEN_HK,
             },
             {
@@ -907,6 +927,13 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
                   permission: PERMISSIONS.SCREEN_SETTINGS,
                 },
                 {
+                  id: 'set-buildings',
+                  href: '/settings/buildings',
+                  labelKey: 'buildings',
+                  icon: Building2,
+                  permission: PERMISSIONS.SCREEN_SETTINGS,
+                },
+                {
                   id: 'set-beds',
                   href: '/settings/master-data?tab=beds',
                   labelKey: 'setBeds',
@@ -1010,6 +1037,13 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
                   id: 'price-bar',
                   href: '/settings/bar-calendar',
                   labelKey: 'barCalendar',
+                  icon: CalendarDays,
+                  permission: PERMISSIONS.SCREEN_SETTINGS,
+                },
+                {
+                  id: 'price-restrictions',
+                  href: '/settings/rate-restrictions',
+                  labelKey: 'rateRestrictions',
                   icon: CalendarDays,
                   permission: PERMISSIONS.SCREEN_SETTINGS,
                 },
@@ -1127,6 +1161,35 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
                   labelKey: 'setReportPack',
                   icon: FileText,
                   permission: PERMISSIONS.SCREEN_SETTINGS,
+                },
+                {
+                  id: 'set-guest-modules',
+                  href: '/settings/guest-modules',
+                  labelKey: 'guestModules',
+                  icon: Smartphone,
+                  permission: PERMISSIONS.SCREEN_SETTINGS,
+                },
+                {
+                  id: 'set-open-api',
+                  href: '/settings/open-api',
+                  labelKey: 'openApi',
+                  icon: KeyRound,
+                  permission: PERMISSIONS.SCREEN_SETTINGS,
+                },
+                {
+                  id: 'set-guest-payments',
+                  href: '/settings/payments',
+                  labelKey: 'guestPayments',
+                  icon: CreditCard,
+                  permission: PERMISSIONS.SCREEN_SETTINGS,
+                },
+                {
+                  id: 'set-website-builder',
+                  href: '/settings/website-builder',
+                  labelKey: 'websiteBuilder',
+                  icon: Globe,
+                  permission: PERMISSIONS.SCREEN_SETTINGS,
+                  when: hotelWebsiteBuilderEnabled,
                 },
               ],
             },
@@ -1249,7 +1312,7 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
         },
       ],
     // eslint-disable-next-line react-hooks/exhaustive-deps -- t identity stable enough per render
-    [t, pathname, searchParams, locationHash, canRunElektrawebImport, isPlatformSuperAdmin],
+    [t, pathname, searchParams, locationHash, canRunElektrawebImport, isPlatformSuperAdmin, onlineCheckInEnabled, hotelWebsiteBuilderEnabled],
   );
   const visibleSections = useMemo(
     () => visibleOpsNavSections(navSections, navStatus, profile, allowHotel),
@@ -1356,7 +1419,12 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
         brandTitle={tMeta('title')}
         navSections={visibleSections}
         resolveActive={resolveActive}
-        barePublicPrefixes={pathname.endsWith('/print') ? [pathname] : []}
+        barePublicPrefixes={[
+          ...(pathname.endsWith('/print') ? [pathname] : []),
+          '/online-checkin',
+          '/site',
+          '/pay',
+        ]}
         headerLeft={headerLeft}
         profile={
         profile ? (

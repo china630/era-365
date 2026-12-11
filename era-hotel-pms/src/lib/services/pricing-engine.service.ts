@@ -123,7 +123,7 @@ async function loadBarRates(
   return nights.map((night) => {
     const key = dateKey(night);
     const row = byDate.get(key);
-    if (!row) {
+    if (!row || row.amount == null) {
       throw new PricingEngineError(
         `No BAR rate loaded for room type on ${key}`,
         'RATE_NOT_LOADED',

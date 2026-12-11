@@ -366,7 +366,7 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Allowlist semantics
-        run: node --test --test-concurrency=2 e2e/shell-parity/allowlist-eval.test.mjs
+        run: node --test --test-concurrency=2 e2e/shell-parity/allowlist-eval.test.mjs e2e/shell-parity/sse-mock.test.mjs
       - name: Shell parity gate
         run: node e2e/shell-parity/run.mjs
       - uses: actions/upload-artifact@v4

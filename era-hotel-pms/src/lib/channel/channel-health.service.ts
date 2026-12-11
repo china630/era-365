@@ -2,7 +2,7 @@ import {
   getChannelAdapterReadiness,
   resolveChannelAdapter,
 } from '@/lib/channel/adapters/registry';
-import { countPendingAriJobs } from '@/lib/channel/channel-ari-queue.service';
+import { ariQueueHealth } from '@/lib/channel/channel-ari-queue.service';
 import { getChannelManagerBinding } from '@/lib/channel/channel-manager-binding.service';
 import { getHotelPolicy } from '@/lib/services/hotel-policy.service';
 import { prisma } from '@/lib/prisma';
@@ -12,7 +12,7 @@ export async function getChannelHealth() {
   const readiness = await getChannelAdapterReadiness();
   const policy = await getHotelPolicy();
   const binding = await getChannelManagerBinding();
-  const pendingAri = await countPendingAriJobs();
+  const ari = await ariQueueHealth();
 
   const [lastPush, lastPull, lastError, lastOpenError] = await Promise.all([
     prisma.outboundEventLog.findFirst({
@@ -56,7 +56,9 @@ export async function getChannelHealth() {
     channelAutoPushEnabled: policy.channelAutoPushEnabled,
     provider: binding?.provider ?? 'off',
     live: binding?.live ?? false,
-    pendingAriJobs: pendingAri,
+    pendingAriJobs: ari.pendingAriJobs,
+    failedAriJobs: ari.failedAriJobs,
+    recentAriErrors: ari.recentAriErrors,
     lastPushAt: lastPush?.createdAt ?? null,
     lastPushStatus: lastPush?.status ?? null,
     lastPullAt: lastPull?.createdAt ?? null,

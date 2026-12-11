@@ -1,4 +1,8 @@
-import { normalizeOtaWebhookBody, upsertOtaReservation } from '@/lib/channel/ota-ingest.service';
+import {
+  normalizeOtaWebhookBody,
+  otaRevisionDecision,
+  upsertOtaReservation,
+} from '@/lib/channel/ota-ingest.service';
 
 const findUnique = jest.fn();
 const update = jest.fn();
@@ -29,11 +33,21 @@ jest.mock('@/lib/services/channel.service', () => ({
   logSyncError: (...args: unknown[]) => logSyncError(...args),
 }));
 
+const scheduleChannelAriPush = jest.fn();
+jest.mock('@/lib/channel/channel-ari-hooks', () => ({
+  scheduleChannelAriPush: (...args: unknown[]) => scheduleChannelAriPush(...args),
+}));
+
+jest.mock('@/lib/request-organization', () => ({
+  requestOrganizationId: () => 'org-1',
+}));
+
 describe('ota-ingest', () => {
   beforeEach(() => {
     findUnique.mockReset();
     update.mockReset();
     logSyncError.mockReset();
+    scheduleChannelAriPush.mockReset();
   });
 
   it('normalizes cancel event', () => {
@@ -100,6 +114,45 @@ describe('ota-ingest', () => {
     });
     expect(result).toEqual({ action: 'cancelled', reservationId: 'res-1' });
     expect(logSyncError).not.toHaveBeenCalled();
+    expect(scheduleChannelAriPush).not.toHaveBeenCalled();
+  });
+
+  it('does not resurrect a cancelled stay from a stale or unversioned revision', async () => {
+    expect(
+      otaRevisionDecision({
+        existingStatus: 'CANCELLED',
+        existingRevisionAt: new Date('2026-05-02T00:00:00.000Z'),
+        incomingEvent: 'modify',
+        incomingRevisionAt: '2026-05-01T00:00:00.000Z',
+      }),
+    ).toBe('ignore_stale');
+    expect(
+      otaRevisionDecision({
+        existingStatus: 'CANCELLED',
+        existingRevisionAt: new Date('2026-05-02T00:00:00.000Z'),
+        incomingEvent: 'modify',
+        incomingRevisionAt: null,
+      }),
+    ).toBe('ignore_stale');
+
+    findUnique.mockResolvedValueOnce({
+      id: 'res-1',
+      status: 'CANCELLED',
+      otaRevisionAt: new Date('2026-05-02T00:00:00.000Z'),
+    });
+    const result = await upsertOtaReservation({
+      externalReservationId: 'ota-123',
+      event: 'modify',
+      channelCode: 'CHANNEX',
+      guest: { fullName: 'X' },
+      checkInDate: '2026-08-01',
+      checkOutDate: '2026-08-02',
+      otaRoomCode: 'STD',
+      revisionAt: '2026-05-01T00:00:00.000Z',
+    });
+    expect(result).toEqual({ action: 'ignored_stale', reservationId: 'res-1' });
+    expect(update).not.toHaveBeenCalled();
+    expect(scheduleChannelAriPush).not.toHaveBeenCalled();
   });
 
   it('cancel path logs sync error and does not invent a reservation when missing', async () => {
@@ -141,5 +194,54 @@ describe('ota-ingest', () => {
         otaRateCode: '445835fb-7956-42ac-9efc-3e6f331f0808',
       }),
     ).rejects.toThrow(/Unmapped Channex room_type_id/);
+  });
+
+  it('creates one stay per room and schedules ARI', async () => {
+    const { prisma } = await import('@/lib/prisma');
+    (prisma.channel.findFirst as jest.Mock).mockImplementation(async (args: { include?: { roomMappings?: boolean } }) => {
+      if (args?.include?.roomMappings) {
+        return {
+          roomMappings: [
+            { otaRoomCode: 'room-a', roomTypeId: 'rt-a' },
+            { otaRoomCode: 'room-b', roomTypeId: 'rt-b' },
+          ],
+        };
+      }
+      return { rateMappings: [{ otaRateCode: 'rate-a', ratePlanId: 'rp-a' }] };
+    });
+    (prisma.bookingSource.findFirst as jest.Mock).mockResolvedValue({ id: 'src-1' });
+    (prisma.guest.findFirst as jest.Mock).mockResolvedValue(null);
+    (prisma.guest.create as jest.Mock).mockResolvedValue({ id: 'guest-1' });
+    findUnique.mockResolvedValue(null);
+    (prisma.reservation.create as jest.Mock).mockImplementation(async ({ data }: { data: { externalRef: string } }) => ({
+      id: data.externalRef,
+      ...data,
+    }));
+
+    const result = await upsertOtaReservation({
+      externalReservationId: 'book-9',
+      event: 'create',
+      channelCode: 'CHANNEX',
+      guest: { fullName: 'Two Rooms' },
+      checkInDate: '2026-09-01',
+      checkOutDate: '2026-09-03',
+      otaRoomCode: 'room-a',
+      otaRateCode: 'rate-a',
+      rooms: [
+        { otaRoomCode: 'room-a', otaRateCode: 'rate-a' },
+        { otaRoomCode: 'room-b', otaRateCode: 'rate-a', checkInDate: '2026-09-01', checkOutDate: '2026-09-04' },
+      ],
+    });
+
+    expect(result).toEqual({ action: 'created', reservationId: 'book-9' });
+    const refs = (prisma.reservation.create as jest.Mock).mock.calls.map(
+      (call) => call[0].data.externalRef,
+    );
+    expect(refs).toEqual(['book-9', 'book-9#1']);
+    expect(scheduleChannelAriPush).toHaveBeenCalledWith(
+      expect.objectContaining({
+        roomTypeIds: expect.arrayContaining(['rt-a', 'rt-b']),
+      }),
+    );
   });
 });

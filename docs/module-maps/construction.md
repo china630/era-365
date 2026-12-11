@@ -29,7 +29,7 @@
 | Events | `/api/events/dispatch` (Nest) | orchestrator; construction event stubs in `@era/contracts` |
 | Internal | `GET/POST /api/internal/v1/organization/bind`, `GET/POST /api/internal/v1/runtime-config` | Kit via `KitApiController`; Orch Sync bind + desired-state config |
 
-**Tenancy (CP-TENANT-01):** SHARED default — `organizationId` on tenant/ops models + kit Prisma extension + `requireSatelliteModule("industry_construction")` (AC-CON-TENANT 🟡 until field two-org UAT).
+**Tenancy (CP-TENANT-01):** SHARED default — `organizationId` on tenant/ops models + kit Prisma extension + `requireSatelliteModule("industry_construction")` (AC-CON-TENANT 🟡 until field two-org UAT). Nest boot loads audit-exempt prefixes with an unscoped `PrismaClient` (`loadConstructionAuditExemptCache`); an empty `ERA_SATELLITE_ORGANIZATION_ID` must not abort `listen`.
 
 | Access matrix (CN-RBAC-01) | Nest `/api/admin/roles`, `/api/admin/roles/:code`, `/api/admin/roles/:code/permissions`, `/api/internal/v1/workforce/roles`, `/api/admin/users`, `/api/auth/me`, `/api/auth/session/refresh-permissions`, `/api/auth/logout`; page `/admin/access` | `Role` (`isSystem`, `cloneFromCode`, `permissionCatalogVersion`), `SatelliteAuditLog`; catalog `src/lib/auth/permissions.ts`; page map `page-route-permissions.ts`; API map `api-route-permissions.ts` |
 | Integration channels | `/admin/links`, `GET/PATCH /api/admin/links` (Nest) | CP-CHANNELS-01 SatAdmin peer channels + money mode |

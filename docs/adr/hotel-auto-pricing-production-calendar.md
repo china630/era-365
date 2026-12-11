@@ -18,11 +18,11 @@ demandPremium(dayType) =
   else → 1.0
 ```
 
-BAR cell: `amount = base × demandPremium(dayType)`; `source=AUTO` from nightly job.
+BAR cell: `amount = cleanBase × demandPremium(dayType)`; `source=AUTO` from nightly job. `cleanBase` is the caller base, else a non-AUTO cell, else the BAR plan price. An existing AUTO amount is never the base, so a second run does not compound.
 
 ### MANUAL lock
 
-`RoomTypeRate.source=MANUAL` + `lockedAt` — auto-job skips overwrite.
+A desk edit (`bulkUpsertBarRates`, `patchBarRate`) sets `source=MANUAL` and `lockedAt`. Auto-BAR overwrites only `source=AUTO` rows that are not locked.
 
 ### Runtime vs batch
 

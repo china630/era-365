@@ -41,3 +41,5 @@ Body size 13px on orch-web, and keeping the header above full-screen boards, are
 ## Refreshing the allowlist
 
 `UPDATE_ALLOWLIST=1 npm run qa:shell` rewrites each app file from the current misses and drops entries that now pass. Do that in the PR that removes a deviation. A new miss without a new entry fails the gate.
+
+The harness answers `EventSource` (`Accept: text/event-stream`, or `/api/realtime/*`) with `text/event-stream` and an idle comment. A MIME console error from that mock is a harness bug, not an allowlist entry. Production streams are not part of this mock.

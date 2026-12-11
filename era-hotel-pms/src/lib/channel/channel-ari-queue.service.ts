@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
-import { requestOrganizationId } from '@/lib/request-organization';
+import { enterRequestTenant, requestOrganizationId } from '@/lib/request-organization';
+import { logSyncError } from '@/lib/services/channel.service';
 import { fetchChannexClientConfig } from '@era/satellite-kit';
 import { getChannelManagerBinding } from '@/lib/channel/channel-manager-binding.service';
 import type { AvailabilityPushRow } from '@/lib/channel/adapters/types';
@@ -16,6 +17,7 @@ import {
   hashAriPayload,
   splitAriJobs,
   softCapWarnings,
+  toChannexRestrictionValue,
   type AriJobKind,
 } from '@/lib/channel/channel-ari-payload';
 
@@ -30,6 +32,12 @@ export {
 export type { AriJobKind } from '@/lib/channel/channel-ari-payload';
 
 const STALE_PROCESSING_MS = 10 * 60_000;
+export const ARI_MAX_ATTEMPTS = 5;
+
+/** 30s, 60s, 120s… capped at 15 minutes. `attempt` is the post-increment count. */
+export function ariBackoffMs(attempt: number): number {
+  return Math.min(15 * 60_000, 30_000 * 2 ** Math.max(0, attempt - 1));
+}
 
 async function enqueueKind(kind: AriJobKind, rows: AvailabilityPushRow[]) {
   if (!rows.length) return null;
@@ -75,6 +83,25 @@ export async function countPendingAriJobs(organizationId?: string) {
   });
 }
 
+export async function ariQueueHealth(organizationId?: string) {
+  const orgId = organizationId ?? requestOrganizationId();
+  const [pendingAriJobs, failedAriJobs, recentAriErrors] = await Promise.all([
+    prisma.channelAriJob.count({
+      where: { organizationId: orgId, status: { in: ['PENDING', 'PROCESSING'] } },
+    }),
+    prisma.channelAriJob.count({
+      where: { organizationId: orgId, status: 'FAILED' },
+    }),
+    prisma.channelAriJob.findMany({
+      where: { organizationId: orgId, status: 'FAILED' },
+      orderBy: { updatedAt: 'desc' },
+      take: 5,
+      select: { id: true, kind: true, lastError: true, attempts: true, updatedAt: true },
+    }),
+  ]);
+  return { pendingAriJobs, failedAriJobs, recentAriErrors };
+}
+
 async function sleep(ms: number) {
   await new Promise((r) => setTimeout(r, ms));
 }
@@ -102,7 +129,36 @@ function channexWarnings(json: unknown): string[] {
  * Drain ARI: POST /availability (room_type_id) and POST /restrictions (rate_plan_id).
  * Budget: 10 + 10 calls/min/property (Channex Channel API).
  */
+async function settleAriFailure(
+  job: { id: string; kind: string },
+  nextAttempt: number,
+  message: string,
+  notBefore: Date,
+) {
+  const failed = nextAttempt >= ARI_MAX_ATTEMPTS;
+  await prisma.channelAriJob.update({
+    where: { id: job.id },
+    data: {
+      status: failed ? 'FAILED' : 'PENDING',
+      lastError: message.slice(0, 500),
+      notBefore,
+      processingStartedAt: null,
+    },
+  });
+  if (failed) {
+    try {
+      await logSyncError({
+        otaReference: job.id,
+        errorMessage: `ARI ${job.kind} failed after ${nextAttempt} attempts: ${message}`.slice(0, 500),
+      });
+    } catch (logErr) {
+      console.error('[channex] ARI failure journal write failed', logErr);
+    }
+  }
+}
+
 export async function drainAriQueueForOrg(organizationId: string, maxJobs = 10) {
+  enterRequestTenant(organizationId);
   const binding = await getChannelManagerBinding(organizationId);
   if (!binding || binding.provider !== 'channex' || !binding.channexPropertyId) {
     return { drained: 0, skipped: true as const, reason: 'no_channex_binding' };
@@ -147,6 +203,7 @@ export async function drainAriQueueForOrg(organizationId: string, maxJobs = 10) 
         processingStartedAt: new Date(),
       },
     });
+    const nextAttempt = job.attempts + 1;
 
     try {
       const payload = JSON.parse(job.payloadJson) as { rows: AvailabilityPushRow[] };
@@ -157,13 +214,8 @@ export async function drainAriQueueForOrg(organizationId: string, maxJobs = 10) 
               client,
               rows
                 .filter((r) => isChannexUuid(r.otaRateCode))
-                .map((r) => ({
-                  property_id: propertyId,
-                  rate_plan_id: r.otaRateCode,
-                  date: r.date,
-                  rate: r.price != null ? String(Number(r.price).toFixed(2)) : undefined,
-                  stop_sell: Boolean(r.stopSell || r.available <= 0),
-                })),
+                .map((r) => toChannexRestrictionValue(propertyId, r))
+                .filter((value): value is Record<string, unknown> => value != null),
             )
           : await postAvailability(
               client,
@@ -181,29 +233,23 @@ export async function drainAriQueueForOrg(organizationId: string, maxJobs = 10) 
       else availCalls += 1;
 
       if (result.status === 429) {
-        await prisma.channelAriJob.update({
-          where: { id: job.id },
-          data: {
-            status: 'PENDING',
-            lastError: '429 rate limited',
-            notBefore: new Date(Date.now() + (result.retryAfterMs ?? 60_000)),
-            processingStartedAt: null,
-          },
-        });
+        await settleAriFailure(
+          job,
+          nextAttempt,
+          '429 rate limited',
+          new Date(Date.now() + (result.retryAfterMs ?? 60_000)),
+        );
         await sleep(250);
         continue;
       }
 
       if (!result.ok) {
-        await prisma.channelAriJob.update({
-          where: { id: job.id },
-          data: {
-            status: job.attempts >= 5 ? 'FAILED' : 'PENDING',
-            lastError: `Channex ${result.status}: ${result.text.slice(0, 500)}`,
-            notBefore: new Date(Date.now() + 30_000),
-            processingStartedAt: null,
-          },
-        });
+        await settleAriFailure(
+          job,
+          nextAttempt,
+          `Channex ${result.status}: ${result.text.slice(0, 500)}`,
+          new Date(Date.now() + ariBackoffMs(nextAttempt)),
+        );
         continue;
       }
 
@@ -219,15 +265,12 @@ export async function drainAriQueueForOrg(organizationId: string, maxJobs = 10) 
       drained += 1;
     } catch (err) {
       const message = err instanceof Error ? err.message : 'ARI drain failed';
-      await prisma.channelAriJob.update({
-        where: { id: job.id },
-        data: {
-          status: 'PENDING',
-          lastError: message,
-          notBefore: new Date(Date.now() + 30_000),
-          processingStartedAt: null,
-        },
-      });
+      await settleAriFailure(
+        job,
+        nextAttempt,
+        message,
+        new Date(Date.now() + ariBackoffMs(nextAttempt)),
+      );
     }
   }
 

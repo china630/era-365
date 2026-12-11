@@ -1,4 +1,3 @@
-import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { IndustryModuleInactiveError } from '@era/satellite-kit';
 import { isSatelliteBillingBlockedError } from '@era/satellite-kit/billing/gate';
@@ -13,12 +12,13 @@ import { LaundryOpenError } from '@/lib/services/hk-nafta.service';
 import { TourConflictError } from '@/lib/services/tour.service';
 import { BusinessDateLagError } from '@/lib/business-date-lag';
 import { MrzScanDisabledError } from '@/lib/mrz/scan-access';
+import { StayRestrictionError } from '@/lib/services/rate-restriction-core';
 export function jsonOk<T>(data: T, status = 200) {
-  return NextResponse.json(data, { status });
+  return Response.json(data, { status });
 }
 
 export function jsonError(message: string, status = 400) {
-  return NextResponse.json({ error: message }, { status });
+  return Response.json({ error: message }, { status });
 }
 
 export type RouteErrorResult = { status: number; body: Record<string, unknown> };
@@ -115,6 +115,18 @@ export function describeRouteError(err: unknown): RouteErrorResult {
   if (err instanceof TourConflictError) {
     return { status: 409, body: { error: err.message } };
   }
+  if (err instanceof StayRestrictionError) {
+    return {
+      status: err.status,
+      body: {
+        error: err.message,
+        code: err.code,
+        ...(err.date ? { date: err.date } : {}),
+        ...(err.nights != null ? { nights: err.nights } : {}),
+        ...(err.limit != null ? { limit: err.limit } : {}),
+      },
+    };
+  }
   if (err instanceof Error) {
     const status = (err as Error & { status?: number }).status;
     const lower = err.message.toLowerCase();
@@ -210,5 +222,5 @@ export function describeRouteError(err: unknown): RouteErrorResult {
 
 export function handleRouteError(err: unknown) {
   const described = describeRouteError(err);
-  return NextResponse.json(described.body, { status: described.status });
+  return Response.json(described.body, { status: described.status });
 }

@@ -15,6 +15,7 @@ import {
   PanelRightClose,
   Radio,
   Settings,
+  LifeBuoy,
   ShieldAlert,
   Sparkles,
   Tags,
@@ -235,6 +236,13 @@ export function PlatformSidebar({
           label={t("platformSecurity")}
           isActive={pathname.startsWith("/security")}
           icon={ShieldAlert}
+          onNavClick={onNavClick}
+        />
+        <SideNavItem
+          href="/support"
+          label={t("platformSupport")}
+          isActive={pathname.startsWith("/support")}
+          icon={LifeBuoy}
           onNavClick={onNavClick}
         />
         <SideNavItem

@@ -10,6 +10,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-11 desktop 0.1.0):** New SatAdmin screen `/admin/desktop-devices` and a mocked desktop shell. UI class SCREEN, not SHOW (UAT unsigned; Windows exe not built). Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `fnb.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 event token):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). No new screen. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-03 Stage1 residual close):** split/touch/PWA/Garson/portions/CRM/labor/X stub + hotel PAID closed-actions. Still SCREEN / AC 🟡 / UAT unsigned — not SHOW. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
@@ -57,6 +59,7 @@
 | Mutation audit (FNB-AUD-01) | `/admin/audit` + `GET /api/admin/audit` (CatalogField incl. PosShift) | SCREEN / 🟡 — Layer A + Wave B PAY/DEFER_HUB/PosShift + Wave E compound index (2026-10-29); UAT open — not SHOW; hash-chain deferred. Does not move Gate, Demo, Pilot, or Sell |
 | Staff cədvəl (FNB-CEDVEL-01) | `/admin/cedvel` (last before Settings) | SCREEN / 🟡 — WEEK_PERSON click-cell + week chrome; settings collapsed; PIN `StaffRoster` separate; UAT open — not SHOW. Does not move Gate, Demo, Pilot, or Sell |
 | Nafta hall (FNB-HALL-01) | `/floor` · `/orders` · `/reports/journal` · `/reports/x` · `/admin/limits` | SCREEN / 🟡 — one till, precheck and paid slip, floor room charge, colored journal, X/handover print. UAT unsigned — not SHOW. Gate/Demo/Pilot/Sell unchanged |
+| Desktop devices (FNB-DESKTOP-01) | `/admin/desktop-devices` · desktop shell (mocked Playwright, not a web till) | SCREEN / 🟡 — approve/revoke/profile/printers. UAT unsigned. Windows exe not built. Not SHOW. Does not move Gate, Demo, Pilot, or Sell |
 | Stage1 pay/fiscal (FNB-STAGE1-01) | `/floor` · `/orders` TicketPaymentsPanel · `/garson` · `/sales` closed-check · `/admin/settings` Ödəniş · `/admin/fiscal-status` · `/admin/menu` modifiers/portions · `/reports/day-close` · `/reports/x` · `/print/adisyon/[id]` · hotel `/front-cash/pending` | SCREEN / 🟡 — residual engineering closed; UAT-FNB-STAGE1 unsigned — not SHOW. Gate/Demo/Pilot/Sell unchanged |
 
 Admin modal CRUD is in place for menu, tables, settings (incl. create outlet), daily-menu board, and buffet planner (submenu + composition/copy/spawn); RBAC matrix is SCREEN engineering — sell/show remains 🟡 until live sign-off.

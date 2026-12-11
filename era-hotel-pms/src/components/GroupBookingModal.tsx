@@ -1,6 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { useAuth } from '@/hooks/useAuth';
+import { PERMISSIONS } from '@/lib/auth/permissions';
+import { rateRestrictionToast } from '@/lib/rate-restriction-toast';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   CatalogField,
@@ -9,6 +12,7 @@ import {
   FieldPanel,
   FieldRow,
   FieldSelect,
+  MODAL_CHECKBOX_CLASS,
   MODAL_FULL_CLASS,
   SECONDARY_BUTTON_CLASS,
   TEXT_MUTED_CLASS,
@@ -131,6 +135,8 @@ export default function GroupBookingModal({ open, onClose, onCreated }: GroupBoo
   const tc = useTranslations('common');
   const tr = useTranslations('reservationCard');
   const locale = useLocale();
+  const { can } = useAuth();
+  const [restrictionOverride, setRestrictionOverride] = useState(false);
 
   const [checkIn, setCheckIn] = useState(todayIso);
   const [checkOut, setCheckOut] = useState(() => addDaysIso(todayIso(), 1));
@@ -622,6 +628,7 @@ export default function GroupBookingModal({ open, onClose, onCreated }: GroupBoo
         name: name.trim(),
         guestId,
         ratePlanId,
+        ...(restrictionOverride ? { restrictionOverride: true } : {}),
         mealPlanId: mealPlanId || undefined,
         sourceId: sourceId || undefined,
         agencyId: parties.agencyId ?? undefined,
@@ -676,6 +683,8 @@ export default function GroupBookingModal({ open, onClose, onCreated }: GroupBoo
           showApiError({ error: tr('houseCapToast') }, tc('failed'));
         } else if (code === 'STOP_SELL') {
           showApiError({ error: tr('stopSellToast') }, tc('failed'));
+        } else if (rateRestrictionToast(tr, data)) {
+          showApiError({ error: rateRestrictionToast(tr, data) ?? '' }, tc('failed'));
         } else if (code === 'ROOM_CONFLICT') {
           showApiError({ error: tr('roomConflictToast') }, tc('failed'));
         } else if (/contract allotment exhausted/i.test(err)) {
@@ -867,6 +876,17 @@ export default function GroupBookingModal({ open, onClose, onCreated }: GroupBoo
                 emptyLabel={null}
                 hint={tr('hintPackageOrRate')}
               />
+              {can(PERMISSIONS.RATES_ADMIN) ? (
+                <label className="flex items-start gap-2 text-[13px] text-[#34495E]" title={tr('restrictionOverrideHint')}>
+                  <input
+                    type="checkbox"
+                    className={MODAL_CHECKBOX_CLASS}
+                    checked={restrictionOverride}
+                    onChange={(event) => setRestrictionOverride(event.target.checked)}
+                  />
+                  <span>{tr('restrictionOverride')}</span>
+                </label>
+              ) : null}
               <CatalogField
                 kind="CLOSED_SMALL"
                 label={tr('mealPlan')}

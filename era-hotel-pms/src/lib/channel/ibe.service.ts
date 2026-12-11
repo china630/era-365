@@ -161,6 +161,13 @@ export async function searchIbeAvailability(
   };
 }
 
+function ibeDeparture(from: string, nights: number): Date {
+  const checkIn = new Date(`${from}T00:00:00.000Z`);
+  const checkOut = new Date(checkIn);
+  checkOut.setUTCDate(checkOut.getUTCDate() + Math.max(1, nights));
+  return checkOut;
+}
+
 export async function createIbeHold(input: {
   roomTypeId: string;
   ratePlanId: string;
@@ -170,6 +177,13 @@ export async function createIbeHold(input: {
   children?: number;
   ttlMinutes?: number;
 }) {
+  const { assertStayRateRestrictions } = await import('@/lib/services/rate-restrictions.service');
+  await assertStayRateRestrictions({
+    roomTypeId: input.roomTypeId,
+    ratePlanId: input.ratePlanId,
+    checkIn: new Date(`${input.from}T00:00:00.000Z`),
+    checkOut: ibeDeparture(input.from, input.nights),
+  });
   return prisma.$transaction(async (tx) => {
     const avail = await searchIbeAvailability(
       {
@@ -254,6 +268,13 @@ export async function bookIbe(input: {
 }) {
   const orgId = requestOrganizationId();
   const paymentMethod: PaymentMethod = input.paymentMethod ?? 'CARD';
+  const { assertStayRateRestrictions } = await import('@/lib/services/rate-restrictions.service');
+  await assertStayRateRestrictions({
+    roomTypeId: input.roomTypeId,
+    ratePlanId: input.ratePlanId,
+    checkIn: new Date(`${input.from}T00:00:00.000Z`),
+    checkOut: ibeDeparture(input.from, input.nights),
+  });
 
   const result = await prisma.$transaction(async (tx) => {
     const existing = await tx.reservation.findFirst({

@@ -99,7 +99,7 @@ describe("native master-data controllers", () => {
     const files = fs
       .readdirSync(controllerDir)
       .filter((name) => name.startsWith("master") || name.startsWith("hotel") || name === "payment-methods.ts");
-    expect(files).toHaveLength(24);
+    expect(files).toHaveLength(25);
     for (const name of files) {
       const source = fs.readFileSync(path.join(controllerDir, name), "utf8");
       expect(source).not.toContain("Lifted from");

@@ -70,6 +70,9 @@ export const PERMISSIONS = {
   FOLIO_VOID: "api:folio.void",
   ROOMS_STATUS: "api:rooms.status",
   HOUSEKEEPING_MANAGE: "api:housekeeping.manage",
+  /** Unified HK / service task board (ADR D7). */
+  SERVICE_TASKS_READ: "api:service_tasks.read",
+  SERVICE_TASKS_MANAGE: "api:service_tasks.manage",
   /** Reception / security / engineering week boards (not HK HkRosterWeek). */
   DUTY_SCHEDULES_MANAGE: "api:duty_schedules.manage",
   MEDICAL_MANAGE: "api:medical.manage",
@@ -183,7 +186,12 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
   {
     id: "hk",
     labelKey: "groupHk",
-    permissions: [PERMISSIONS.HOUSEKEEPING_MANAGE, PERMISSIONS.ROOMS_STATUS],
+    permissions: [
+      PERMISSIONS.HOUSEKEEPING_MANAGE,
+      PERMISSIONS.SERVICE_TASKS_READ,
+      PERMISSIONS.SERVICE_TASKS_MANAGE,
+      PERMISSIONS.ROOMS_STATUS,
+    ],
   },
   {
     id: "schedules",
@@ -264,7 +272,12 @@ export const PERMISSION_PROCESSES: PermissionGroup[] = [
   {
     id: "hk",
     labelKey: "procHk",
-    permissions: [PERMISSIONS.SCREEN_HK, PERMISSIONS.HOUSEKEEPING_MANAGE],
+    permissions: [
+      PERMISSIONS.SCREEN_HK,
+      PERMISSIONS.HOUSEKEEPING_MANAGE,
+      PERMISSIONS.SERVICE_TASKS_READ,
+      PERMISSIONS.SERVICE_TASKS_MANAGE,
+    ],
   },
   {
     id: "schedules",
@@ -432,6 +445,8 @@ export const ROLE_PERMISSIONS: Record<RoleCode, Permission[]> = {
     PERMISSIONS.FOLIO_VOID,
     PERMISSIONS.ROOMS_STATUS,
     PERMISSIONS.HOUSEKEEPING_MANAGE,
+    PERMISSIONS.SERVICE_TASKS_READ,
+    PERMISSIONS.SERVICE_TASKS_MANAGE,
     PERMISSIONS.DUTY_SCHEDULES_MANAGE,
     PERMISSIONS.MEDICAL_MANAGE,
     PERMISSIONS.CHANNEL_MANAGE,
@@ -508,6 +523,8 @@ export const ROLE_PERMISSIONS: Record<RoleCode, Permission[]> = {
   [ROLE_CODES.HOUSEKEEPER]: withPairedScreens([
     PERMISSIONS.ROOMS_STATUS,
     PERMISSIONS.HOUSEKEEPING_MANAGE,
+    PERMISSIONS.SERVICE_TASKS_READ,
+    PERMISSIONS.SERVICE_TASKS_MANAGE,
   ]) as Permission[],
   [ROLE_CODES.DOCTOR]: withPairedScreens([
     PERMISSIONS.MEDICAL_MANAGE,
@@ -613,8 +630,8 @@ export const ENTITY_ACCESS_MATRIX: {
   {
     id: "housekeeping",
     cells: {
-      view: [PERMISSIONS.SCREEN_HK],
-      change: [PERMISSIONS.HOUSEKEEPING_MANAGE],
+      view: [PERMISSIONS.SCREEN_HK, PERMISSIONS.SERVICE_TASKS_READ],
+      change: [PERMISSIONS.HOUSEKEEPING_MANAGE, PERMISSIONS.SERVICE_TASKS_MANAGE],
     },
   },
   {

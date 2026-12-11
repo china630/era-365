@@ -9,6 +9,7 @@ import { RESERVATION_NOTE_TYPES } from '@/lib/reservation-note-types';
 import { ensurePartyGuestFolios, reconcilePartyFolios } from '@/lib/services/booking-folio.service';
 import { isReservationQueue, reservationQueueWhere } from '@/lib/reservation-queue';
 import { getCurrentBusinessDate } from '@/lib/services/business-date.service';
+import { scheduleChannelAriPush } from '@/lib/channel/channel-ari-hooks';
 import { STAY_NIGHT_ROLES } from '@/lib/revenue-code-match';
 import { normalizeListPagination } from '@era/satellite-kit';
 import type { PartyBillingMode, Prisma, ReservationStatus } from '@prisma/client';
@@ -258,6 +259,8 @@ export async function patchReservationFull(
     salesProject?: string | null;
     useManualRate?: boolean;
     manualDailyRate?: number | null;
+    /** Rates admin only. Skips stop-sell, CTA, CTD, min stay and max stay. */
+    restrictionOverride?: boolean;
     discountPercent?: number | null;
     discountActive?: boolean;
     creditLimitAzn?: number | null;
@@ -332,6 +335,7 @@ export async function patchReservationFull(
     audit,
     commercialAmendMode,
     commercialAmendReason,
+    restrictionOverride,
     ...data
   } = input;
 
@@ -541,6 +545,19 @@ export async function patchReservationFull(
   // An already oversold charged type must not freeze the card. Quota is checked
   // only when this save takes a new type or a longer stay. The new type is the
   // one being written, not the type still stored on the row.
+  const nextRatePlanId =
+    typeof data.ratePlanId === 'string' ? data.ratePlanId : existing.ratePlanId;
+  if (typeChanged || ratePlanChanged || datesTouched) {
+    const { assertStayRateRestrictions } = await import('@/lib/services/rate-restrictions.service');
+    await assertStayRateRestrictions({
+      roomTypeId: nextRoomTypeId,
+      ratePlanId: nextRatePlanId,
+      checkIn,
+      checkOut,
+      override: restrictionOverride,
+    });
+  }
+
   if (typeChanged || windowGrows) {
     const { assertShareInventory } = await import('@/lib/services/share-assignment.service');
     const quota = doorClashWindow(existing.status, checkIn, checkOut);
@@ -1195,6 +1212,17 @@ export async function patchReservationFull(
   }
   const after = await loadReservationAuditSnapshot(id);
   await recordReservationDiff(id, 'UPDATE', before, after, audit);
+  if (typeChanged || datesTouched || ratePlanChanged) {
+    const nextIn = data.checkInDate ?? existing.checkInDate;
+    const nextOut = data.checkOutDate ?? existing.checkOutDate;
+    const from = nextIn < existing.checkInDate ? nextIn : existing.checkInDate;
+    const to = nextOut > existing.checkOutDate ? nextOut : existing.checkOutDate;
+    const roomTypeIds = [existing.roomTypeId];
+    if (nextRoomTypeId !== existing.roomTypeId) roomTypeIds.push(nextRoomTypeId);
+    if (from < to) {
+      scheduleChannelAriPush({ from, to, roomTypeIds });
+    }
+  }
   const full = await getReservationFull(id);
   return movePending ? { ...full, movePending: true } : full;
 }

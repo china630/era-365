@@ -14,6 +14,7 @@ export type HotelAuthKind =
   | "ibe-key"
   | "agency"
   | "guest-app"
+  | "open-api"
   | "public";
 
 type Rule = { prefix: string; kind: HotelAuthKind };
@@ -25,6 +26,10 @@ const RULES: Rule[] = [
   { prefix: "/api/health", kind: "public" },
   { prefix: "/api/public/platform-links", kind: "public" },
   { prefix: "/api/public/booking/rates", kind: "public" },
+  { prefix: "/api/public/online-checkin", kind: "public" },
+  { prefix: "/api/public/payments/webhook", kind: "webhook-secret" },
+  { prefix: "/api/public/payments/mock", kind: "public" },
+  { prefix: "/api/public/site", kind: "public" },
   { prefix: "/api/admin/contract-pricing", kind: "public" },
   { prefix: "/api/integration/mock-receiver", kind: "public" },
   { prefix: "/api/integration/mock-licensing", kind: "public" },
@@ -33,6 +38,7 @@ const RULES: Rule[] = [
   { prefix: "/api/agency", kind: "agency" },
   { prefix: "/api/guest-app", kind: "guest-app" },
   { prefix: "/api/public/v1", kind: "ibe-key" },
+  { prefix: "/api/open/v1", kind: "open-api" },
   { prefix: "/api/cron", kind: "cron-secret" },
   { prefix: "/api/admin/reports/email-cron", kind: "cron-secret" },
   { prefix: "/api/service/recurring", kind: "cron-secret" },

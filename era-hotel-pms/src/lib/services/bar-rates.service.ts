@@ -1,5 +1,40 @@
 import { prisma } from '@/lib/prisma';
 import { toDecimal, decimalToNumber } from '@/lib/decimal';
+import {
+  inclusiveRateWindow,
+  scheduleChannelAriPush,
+} from '@/lib/channel/channel-ari-hooks';
+
+/** Inclusive civil nights a desk may write in one BAR bulk edit. */
+export const MAX_BAR_BULK_DAYS = 366;
+
+function assertBarAmount(amount: number) {
+  if (!Number.isFinite(amount) || amount < 0) {
+    throw new Error('BAR amount must be >= 0');
+  }
+}
+
+function barNights(from: Date, to: Date): Date[] {
+  if (!(from instanceof Date) || Number.isNaN(from.getTime())) {
+    throw new Error('BAR from date is invalid');
+  }
+  if (!(to instanceof Date) || Number.isNaN(to.getTime())) {
+    throw new Error('BAR to date is invalid');
+  }
+  const start = new Date(from.toISOString().slice(0, 10));
+  const end = new Date(to.toISOString().slice(0, 10));
+  if (end < start) throw new Error('BAR date range is invalid');
+  const nights: Date[] = [];
+  const cur = new Date(start);
+  while (cur <= end) {
+    nights.push(new Date(cur));
+    if (nights.length > MAX_BAR_BULK_DAYS) {
+      throw new Error(`BAR date range exceeds ${MAX_BAR_BULK_DAYS} days`);
+    }
+    cur.setUTCDate(cur.getUTCDate() + 1);
+  }
+  return nights;
+}
 
 /** BASE plans that are hotel BAR tariffs (BAR, BAR-BB, BAR-FB, …). */
 export async function listBarBasePlans() {
@@ -90,7 +125,7 @@ export async function listBarRates(input: {
       roomTypeCode: r.roomType.code,
       roomTypeName: r.roomType.name,
       date: r.date.toISOString().slice(0, 10),
-      amount: decimalToNumber(r.amount),
+      amount: r.amount == null ? null : decimalToNumber(r.amount),
       currencyCode: r.currencyCode,
     })),
   };
@@ -106,17 +141,12 @@ export async function bulkUpsertBarRates(input: {
 }) {
   const planOk = await resolveBarPlanId(input.ratePlanId);
   if (!planOk) throw new Error('BAR rate plan not found');
-
-  const nights: Date[] = [];
-  const cur = new Date(input.from.toISOString().slice(0, 10));
-  const end = new Date(input.to.toISOString().slice(0, 10));
-  while (cur <= end) {
-    nights.push(new Date(cur));
-    cur.setUTCDate(cur.getUTCDate() + 1);
-  }
+  assertBarAmount(input.amount);
+  const nights = barNights(input.from, input.to);
 
   const currency = input.currencyCode ?? 'AZN';
   const amount = toDecimal(input.amount);
+  const lockedAt = new Date();
 
   await prisma.$transaction(
     nights.map((date) =>
@@ -135,12 +165,17 @@ export async function bulkUpsertBarRates(input: {
           amount,
           currencyCode: currency,
           source: 'MANUAL',
+          lockedAt,
         },
-        update: { amount, currencyCode: currency, source: 'MANUAL' },
+        update: { amount, currencyCode: currency, source: 'MANUAL', lockedAt },
       }),
     ),
   );
 
+  scheduleChannelAriPush({
+    ...inclusiveRateWindow(input.from, input.to),
+    roomTypeIds: [input.roomTypeId],
+  });
   return { upserted: nights.length };
 }
 
@@ -152,7 +187,9 @@ export async function upsertBarRateCell(input: {
 }) {
   const planOk = await resolveBarPlanId(input.ratePlanId);
   if (!planOk) throw new Error('BAR rate plan not found');
+  assertBarAmount(input.amount);
   const amount = toDecimal(input.amount);
+  const lockedAt = new Date();
   const date = new Date(input.date.toISOString().slice(0, 10));
   return prisma.roomTypeRate.upsert({
     where: {
@@ -169,16 +206,23 @@ export async function upsertBarRateCell(input: {
       amount,
       currencyCode: 'AZN',
       source: 'MANUAL',
+      lockedAt,
     },
-    update: { amount, source: 'MANUAL' },
+    update: { amount, source: 'MANUAL', lockedAt },
   });
 }
 
 export async function patchBarRate(id: string, amount: number) {
+  assertBarAmount(amount);
   const existing = await prisma.roomTypeRate.findUnique({ where: { id } });
   if (!existing) throw new Error('BAR rate not found');
-  return prisma.roomTypeRate.update({
+  const updated = await prisma.roomTypeRate.update({
     where: { id },
-    data: { amount: toDecimal(amount), source: 'MANUAL' },
+    data: { amount: toDecimal(amount), source: 'MANUAL', lockedAt: new Date() },
   });
+  scheduleChannelAriPush({
+    ...inclusiveRateWindow(existing.date, existing.date),
+    roomTypeIds: [existing.roomTypeId],
+  });
+  return updated;
 }

@@ -58,8 +58,11 @@ Indicative bundle list (discount % unchanged; `pricing-catalog-canon.spec.ts` is
 - Default Channex `property_type`: **hotel**. Vacation-rental type is explicit opt-in.
 - Staging is default. **Live** property only when the org has this SKU, mappings exist, and an entitled admin turns live.
 - Production needs Channex **PMS certification** once (Super-Admin `pmsCertified` on `/super-admin/vendors/channex`, not hotel env). Until then `HOT-CH-02` stays **STUB**.
-- ARI: queue per `organizationId` + property; **POST `/api/v1/availability`** (room_type_id) and **POST `/api/v1/restrictions`** (rate_plan_id, rate, stop_sell); 10+10 calls/min/property; 429 → `notBefore`; stale PROCESSING reclaim.
-- Inbound webhooks: notification `{event, payload:{booking_id, property_id, revision_id}}` → **GET `/booking_revisions/:id`** → ingest → **POST `/booking_revisions/:id/ack`**. Unmapped room/rate UUIDs fail closed (no first-room fallback). Fast 2xx only after ingest.
+- ARI: queue per `organizationId` + property; **POST `/api/v1/availability`** (room_type_id) and **POST `/api/v1/restrictions`** (rate_plan_id, rate, min_stay_arrival, min_stay_through, max_stay, closed_to_arrival, closed_to_departure, stop_sell); 10+10 calls/min/property; 429 → `notBefore`; stale PROCESSING reclaim. `stop_sell` is the rate restriction, not a substitute for zero availability. Network errors and non-OK responses use exponential backoff and become `FAILED` after 5 attempts; `FAILED` is written to the sync journal and shown on channel health.
+- The Nest process drains `ChannelAriJob` on a timer (overlap guard, SHARED-safe bare discovery, tenant ALS per org), in addition to `POST /api/cron/channel-ari-drain`.
+- Inventory and rate changes enqueue a non-blocking Channex push for the affected room types and dates: reservation create / modify / cancel (including OTA ingest), BAR edits, auto-BAR apply, and sell-version writes. Desk push stays 14 days; `fullSync: true` on `POST /api/channel/sync/push` covers 365 days.
+- `ChannelRateMapping.roomTypeId` (nullable) limits a rate to one room type. Null mappings stay legacy and still apply to every room. Derived plans and `RatePlanSellVersion` prices are filled on export.
+- Inbound webhooks: notification `{event, payload:{booking_id, property_id, revision_id}}` → **GET `/booking_revisions/:id`** → ingest → **POST `/booking_revisions/:id/ack`**. Unmapped room/rate UUIDs fail closed (no first-room fallback). A missing `revision_id` on the revision body does not throw; an older revision cannot reopen a `CANCELLED` stay. Every room on the revision is a stay (`externalRef` plus `#n` for rooms after the first). Fast 2xx only after ingest.
 
 ### 3. Direct IBE uses ERA inventory
 

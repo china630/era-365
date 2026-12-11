@@ -56,7 +56,7 @@ Canonical SuperAdmin UI. Session keys `era_platform_*` (not shared with `app`). 
 | `/billing/**` | `apps/platform-web/app/(console)/billing/**` | Pricing, addons, quotas, packages, trial-allowlist, settings |
 | `/orgs`, `/orgs/[orgId]`, `…/structure`, `…/subscription`, `…/modules`, `…/connections`, `…/payments`, `…/access`, `…/channels`, `…/cutover`, `…/placement` | `apps/platform-web/app/(console)/orgs/**` + `components/orgs/{org-tab-frame,org-section-card,org-list-row}` | Org shell: shared tab chrome (`OrgTabFrame` / section / list-row, channels-style). Card read-only overview; structure mode/depts; license; modules; app URLs + Sync; payments/KKM; access keys; channels; Elektraweb cutover (hotel/clinic); placement Start→DONE. Payment methods `GET/POST/PUT/DELETE /v1/admin/orgs/:orgId/payment-methods`. Access `GET/PUT/POST /v1/admin/orgs/:orgId/access` |
 | `/mdm`, `/mdm/companies`, `/mdm/persons`, `/mdm/persons/dedup` | `apps/platform-web/app/(console)/mdm/**` | MDM overview, directories, suspected-person queue |
-| `/reference`, `/early-access`, `/referrals`, `/landing`, `/site-catalog`, `/security`, `/vendors/channex` | matching `app/(console)/*` | Landing hub cards; **Site catalog** pick-from-system overlay on deployed `satellites`/`pricing_modules` + industries + `site.*` settings (no invent SKUs) |
+| `/reference`, `/early-access`, `/referrals`, `/landing`, `/site-catalog`, `/security`, `/support`, `/vendors/channex` | matching `app/(console)/*` | Landing hub cards; **Site catalog** pick-from-system overlay on deployed `satellites`/`pricing_modules` + industries + `site.*` settings (no invent SKUs). `/support` is the omnichannel inbox, bug/feature tracker, and hourly reports (ADR `docs/adr/cp-ai-support-center.md`) |
 
 ## Shared web components
 
@@ -109,6 +109,14 @@ Canonical SuperAdmin UI. Session keys `era_platform_*` (not shared with `app`). 
 | `GET /v1/comms/threads/:id` | `comms.controller.ts` — thread detail (participant only) |
 | `POST /v1/comms/threads/:id/reply` | `comms.controller.ts` — reply + notify |
 | `POST /v1/comms/threads/:id/read` | `comms.controller.ts` — mark read |
+| `GET/POST /v1/support/conversations` | `support.controller.ts` — signed-in in-app threads, tenant-scoped |
+| `POST /v1/support/conversations/:id/messages` | `support.controller.ts` — user message, Gemini or deterministic fallback, dedup into `support_items` |
+| `GET/PATCH /v1/support/admin/conversations` | `support-admin.controller.ts` — super-admin inbox, status, category, channel reply |
+| `GET/PATCH /v1/support/admin/items` | `support-admin.controller.ts` — bug and feature tracker |
+| `GET /v1/support/admin/reports` | `support-admin.controller.ts` — hourly reports |
+| `POST /v1/support/admin/reports/generate` | `support-admin.controller.ts` — run the hourly synthesis now |
+| `POST /v1/support/webhooks/whatsapp` | `support-webhooks.controller.ts` — signature or unconfigured drop |
+| `POST /v1/support/webhooks/telegram` | `support-webhooks.controller.ts` — secret token or unconfigured drop |
 | `/v1/documents/*` | `documents.controller.ts` — cases, files, register, start, archive, tasks/mine, tasks/overdue, tasks/assign, decide (`returnToStep`), locations, templates, `PATCH templates/:id` (blocked while an OPEN route uses it), `PATCH templates/:id/layout`, `PATCH cases/:id/files/:fileId` (CP-DOC-01). Reads require org membership. Edges are a 1→n chain |
 | `POST /auth/home-organization` | `auth` / membership — set `isHome` for Control Home default org |
 | `POST /v1/subscription/connect-satellite` | `subscription.controller.ts` — owner Connect |

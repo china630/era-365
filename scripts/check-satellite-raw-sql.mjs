@@ -138,6 +138,13 @@ function rawSqlLiterals(src) {
       found.push(literal.text);
       continue;
     }
+    const tagged = src.slice(i).match(/^(?:Prisma\.sql)\s*`/);
+    if (tagged) {
+      const tick = i + tagged[0].lastIndexOf("`");
+      const sql = readLiteral(src, tick);
+      found.push(sql ? sql.text : null);
+      continue;
+    }
     const name = src.slice(i).match(/^[A-Za-z_$][\w$]*/);
     found.push(name && consts.has(name[0]) ? consts.get(name[0]) : null);
   }

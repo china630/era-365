@@ -11,6 +11,7 @@ import { fetchControlPlaneOrganizationName } from '@era/satellite-kit';
 import { ALL_PERMISSIONS } from '@/lib/auth/permissions';
 import { hasHotelPermissionBypass } from '@/lib/auth/permission-check';
 import { ensureHotelRolesForOrganization, loadHotelProfileSummary, loadUserWithRole } from '@/lib/services/hotel-auth.service';
+import { getHotelPolicy } from '@/lib/services/hotel-policy.service';
 
 
 @Controller()
@@ -50,6 +51,8 @@ export class AuthMeController {
       ? [...ALL_PERMISSIONS]
       : userPermissions(user);
 
+    const guestModules = await getHotelPolicy();
+
     const canRunElektrawebImport = await canRunHotelImport({
       organizationId,
       email: user.email,
@@ -71,6 +74,9 @@ export class AuthMeController {
       isPlatformSuperAdmin: isPlatformSuperAdminUser(user),
       isOwner: session.isOwner === true || user.role.code === 'BUSINESS_OWNER',
       canRunElektrawebImport,
+      onlineCheckInEnabled: guestModules.onlineCheckInEnabled,
+      clinicCapacityAlarmEnabled: guestModules.clinicCapacityAlarmEnabled,
+      hotelWebsiteBuilderEnabled: guestModules.hotelWebsiteBuilderEnabled,
     };
     });
   }

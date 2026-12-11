@@ -9,6 +9,8 @@ import {
 } from '@/lib/room-state';
 import { OccupiedHkLockedError } from '@/lib/occupied-hk-lock';
 import { roomHasInHouseStay } from '@/lib/occupied-hk-guard';
+import { contentColumns, parseAmenities, parsePhotos, type AmenitiesPayload } from '@/lib/hotel-amenities';
+import { assertBuildingAssignable } from '@/lib/services/building.service';
 
 type RoomAuditCtx = { userId?: string | null; request?: Request };
 
@@ -58,13 +60,19 @@ export async function finishRoomStatusChange(
 
 export async function listRoomsMaster() {
 
-  return prisma.room.findMany({
+  const rows = await prisma.room.findMany({
 
     orderBy: { roomNumber: 'asc' },
 
-    include: { roomType: true },
+    include: { roomType: true, building: { select: { id: true, code: true, name: true, serviceStatus: true } } },
 
   });
+
+  return rows.map((row) => ({
+    ...row,
+    amenities: parseAmenities(row.amenitiesJson),
+    photos: parsePhotos(row.photosJson),
+  }));
 
 }
 
@@ -78,7 +86,7 @@ export async function listRoomsInInventory() {
 
     orderBy: { roomNumber: 'asc' },
 
-    include: { roomType: true },
+    include: { roomType: true, building: { select: { id: true, code: true, name: true, serviceStatus: true } } },
 
   });
 
@@ -112,11 +120,25 @@ export async function createRoom(input: {
 
   maxBed?: number;
 
+  buildingId?: string | null;
+
+  descriptionAz?: string | null;
+
+  descriptionRu?: string | null;
+
+  descriptionEn?: string | null;
+
+  amenities?: AmenitiesPayload;
+
+  photos?: string[];
+
 }) {
 
   const roomType = await prisma.roomType.findUnique({ where: { id: input.roomTypeId } });
 
   if (!roomType?.active) throw new Error('Room type is retired');
+
+  await assertBuildingAssignable(input.buildingId);
 
 
 
@@ -140,13 +162,15 @@ export async function createRoom(input: {
 
       maxBed: input.maxBed,
 
+      ...contentColumns(input),
+
       status: 'CLEAN',
       hkCondition: 'CLEAN',
       inventoryStatus: 'IN_SERVICE',
 
     },
 
-    include: { roomType: true },
+    include: { roomType: true, building: { select: { id: true, code: true, name: true, serviceStatus: true } } },
 
   });
 
@@ -178,6 +202,18 @@ export async function updateRoomMasterData(
 
     deleted?: boolean;
 
+    buildingId?: string | null;
+
+    descriptionAz?: string | null;
+
+    descriptionRu?: string | null;
+
+    descriptionEn?: string | null;
+
+    amenities?: AmenitiesPayload;
+
+    photos?: string[];
+
   },
 
 ) {
@@ -192,13 +228,20 @@ export async function updateRoomMasterData(
 
   }
 
+  if (input.buildingId) await assertBuildingAssignable(input.buildingId);
+
+  const { amenities, photos, buildingId, descriptionAz, descriptionRu, descriptionEn, description, ...rest } = input;
+
   return prisma.room.update({
 
     where: { id },
 
-    data: input,
+    data: {
+      ...rest,
+      ...contentColumns({ amenities, photos, buildingId, descriptionAz, descriptionRu, descriptionEn, description }),
+    },
 
-    include: { roomType: true },
+    include: { roomType: true, building: { select: { id: true, code: true, name: true, serviceStatus: true } } },
 
   });
 
@@ -220,7 +263,7 @@ export async function assignRoomType(id: string, roomTypeId: string) {
 
     data: { roomTypeId },
 
-    include: { roomType: true },
+    include: { roomType: true, building: { select: { id: true, code: true, name: true, serviceStatus: true } } },
 
   });
 
@@ -281,11 +324,12 @@ export async function updateRoomStatus(id: string, status: RoomStatus, audit?: R
   }
   const updated = await prisma.room.update({
     where: { id },
-    data: roomWriteFromAxes(hk, axes.inventoryStatus, axes.inventoryReason),
-    include: { roomType: true },
+    data: { ...roomWriteFromAxes(hk, axes.inventoryStatus, axes.inventoryReason), heldByBuildingId: null },
+    include: { roomType: true, building: { select: { id: true, code: true, name: true, serviceStatus: true } } },
   });
   await auditRoomStatus(audit, room, updated);
   await releaseWaitingMoves(updated);
+  await publishRoomStatus(room, updated);
   return updated;
 }
 
@@ -305,12 +349,29 @@ export async function updateRoomAxes(
   }
   const updated = await prisma.room.update({
     where: { id },
-    data: roomWriteFromAxes(hk, inventory, reason),
-    include: { roomType: true },
+    data: { ...roomWriteFromAxes(hk, inventory, reason), heldByBuildingId: null },
+    include: { roomType: true, building: { select: { id: true, code: true, name: true, serviceStatus: true } } },
   });
   await auditRoomStatus(audit, room, updated);
   await releaseWaitingMoves(updated);
+  await publishRoomStatus(room, updated);
   return updated;
+}
+
+async function publishRoomStatus(
+  before: { status: string; inventoryStatus: string },
+  updated: {
+    id: string;
+    roomNumber: string;
+    status: string;
+    inventoryStatus: string;
+    hkCondition?: string | null;
+    buildingId?: string | null;
+  },
+) {
+  if (before.status === updated.status && before.inventoryStatus === updated.inventoryStatus) return;
+  const { notifyHotelWebhook, roomStatusPayload } = await import('@/lib/open-api/notify');
+  await notifyHotelWebhook('room.status_changed', updated.id, roomStatusPayload(updated));
 }
 
 /**
@@ -350,8 +411,8 @@ export async function returnRoomToService(id: string, audit?: RoomAuditCtx) {
   const end = new Date(`${todayBakuYmd()}T00:00:00.000Z`);
   const updated = await prisma.room.update({
     where: { id },
-    data: roomWriteFromAxes('DIRTY', 'IN_SERVICE', null),
-    include: { roomType: true },
+    data: { ...roomWriteFromAxes('DIRTY', 'IN_SERVICE', null), heldByBuildingId: null },
+    include: { roomType: true, building: { select: { id: true, code: true, name: true, serviceStatus: true } } },
   });
   await prisma.roomClosure.updateMany({
     where: { roomId: id, OR: [{ endDate: null }, { endDate: { gt: end } }] },
@@ -370,7 +431,7 @@ export async function setRoomOOO(id: string, days: number, notes?: string, audit
   const hk = occupied ? (existing.hkCondition as RoomHkCondition) : 'DIRTY';
   const room = await prisma.room.update({
     where: { id },
-    data: roomWriteFromAxes(hk, 'OOO'),
+    data: { ...roomWriteFromAxes(hk, 'OOO'), heldByBuildingId: null },
   });
   await prisma.housekeepingTask.create({
     data: {
@@ -391,7 +452,7 @@ export async function setRoomOOS(id: string, days: number, notes?: string, audit
   const hk = occupied ? (existing.hkCondition as RoomHkCondition) : 'DIRTY';
   const room = await prisma.room.update({
     where: { id },
-    data: roomWriteFromAxes(hk, 'OOS'),
+    data: { ...roomWriteFromAxes(hk, 'OOS'), heldByBuildingId: null },
   });
   await prisma.housekeepingTask.create({
     data: {

@@ -34,6 +34,30 @@
     },
     {
       "method": "GET",
+      "path": "/api/admin/buildings"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/buildings"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/buildings/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/buildings/:id"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/buildings/:id"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/buildings/:id/status"
+    },
+    {
+      "method": "GET",
       "path": "/api/admin/child-matrix"
     },
     {
@@ -114,6 +138,14 @@
     },
     {
       "method": "GET",
+      "path": "/api/admin/guest-modules"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/guest-modules"
+    },
+    {
+      "method": "GET",
       "path": "/api/admin/links"
     },
     {
@@ -127,6 +159,50 @@
     {
       "method": "POST",
       "path": "/api/admin/maintenance"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/open-api/deliveries"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/open-api/deliveries/:id/retry"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/open-api/keys"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/open-api/keys"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/open-api/keys/:id/revoke"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/open-api/webhooks"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/open-api/webhooks"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/open-api/webhooks/:id"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/open-api/webhooks/:id"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/open-api/webhooks/:id/rotate-secret"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/open-api/webhooks/:id/test"
     },
     {
       "method": "GET",
@@ -255,6 +331,14 @@
     {
       "method": "PATCH",
       "path": "/api/admin/users/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/website"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/website"
     },
     {
       "method": "GET",
@@ -531,6 +615,10 @@
     {
       "method": "POST",
       "path": "/api/cron/channel-ari-drain"
+    },
+    {
+      "method": "POST",
+      "path": "/api/cron/hotel-webhooks-drain"
     },
     {
       "method": "POST",
@@ -1566,6 +1654,18 @@
     },
     {
       "method": "GET",
+      "path": "/api/master/rate-restrictions"
+    },
+    {
+      "method": "POST",
+      "path": "/api/master/rate-restrictions/bulk"
+    },
+    {
+      "method": "POST",
+      "path": "/api/master/rate-restrictions/cell"
+    },
+    {
+      "method": "GET",
       "path": "/api/master/bed-types"
     },
     {
@@ -1701,12 +1801,36 @@
       "path": "/api/medical/orders"
     },
     {
+      "method": "POST",
+      "path": "/api/migration/:id/gms/resend"
+    },
+    {
+      "method": "GET",
+      "path": "/api/migration/:id/gms/status"
+    },
+    {
+      "method": "POST",
+      "path": "/api/migration/:id/gms/submit"
+    },
+    {
       "method": "GET",
       "path": "/api/migration/:id/submit"
     },
     {
       "method": "POST",
       "path": "/api/migration/:id/submit"
+    },
+    {
+      "method": "POST",
+      "path": "/api/migration/gms/otp/confirm"
+    },
+    {
+      "method": "POST",
+      "path": "/api/migration/gms/otp/request"
+    },
+    {
+      "method": "GET",
+      "path": "/api/migration/gms/session"
     },
     {
       "method": "GET",
@@ -1782,6 +1906,38 @@
     },
     {
       "method": "GET",
+      "path": "/api/open/v1/availability"
+    },
+    {
+      "method": "GET",
+      "path": "/api/open/v1/buildings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/open/v1/keycards"
+    },
+    {
+      "method": "POST",
+      "path": "/api/open/v1/keycards/ack"
+    },
+    {
+      "method": "GET",
+      "path": "/api/open/v1/openapi.json"
+    },
+    {
+      "method": "GET",
+      "path": "/api/open/v1/reservations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/open/v1/reservations/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/open/v1/rooms"
+    },
+    {
+      "method": "GET",
       "path": "/api/pms/buffet-guest-nights"
     },
     {
@@ -1846,7 +2002,31 @@
     },
     {
       "method": "GET",
+      "path": "/api/public/online-checkin/:token"
+    },
+    {
+      "method": "POST",
+      "path": "/api/public/online-checkin/:token"
+    },
+    {
+      "method": "GET",
       "path": "/api/public/platform-links"
+    },
+    {
+      "method": "POST",
+      "path": "/api/public/site/:slug/book"
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/site/:slug"
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/site/:slug/rooms/:roomTypeId"
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/site/:slug/search"
     },
     {
       "method": "GET",
@@ -2130,6 +2310,14 @@
     },
     {
       "method": "GET",
+      "path": "/api/reservations/:id/online-checkin"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/online-checkin/link"
+    },
+    {
+      "method": "GET",
       "path": "/api/reservations/:id/packages"
     },
     {
@@ -2239,6 +2427,62 @@
     {
       "method": "PATCH",
       "path": "/api/rooms/:id/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/service-tasks"
+    },
+    {
+      "method": "POST",
+      "path": "/api/service-tasks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/service-tasks/metrics"
+    },
+    {
+      "method": "POST",
+      "path": "/api/service-tasks/sync"
+    },
+    {
+      "method": "GET",
+      "path": "/api/service-tasks/templates"
+    },
+    {
+      "method": "POST",
+      "path": "/api/service-tasks/templates"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/service-tasks/templates/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/service-tasks/templates/:id"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/service-tasks/templates/:id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/service-tasks/:id"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/service-tasks/:id"
+    },
+    {
+      "method": "POST",
+      "path": "/api/service-tasks/:id/checklist"
+    },
+    {
+      "method": "POST",
+      "path": "/api/service-tasks/:id/photos"
+    },
+    {
+      "method": "POST",
+      "path": "/api/service-tasks/:id/status"
     },
     {
       "method": "POST",
@@ -2423,6 +2667,50 @@
     {
       "method": "POST",
       "path": "/api/transfers/stay-preview"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/payments/provider"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/payments/provider"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/:id/payment-intents"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/payment-intents"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/payment-intents/:intentId/capture"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/payment-intents/:intentId/void"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/payment-intents/:intentId/refund"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations/:id/payment-intents/:intentId/simulate"
+    },
+    {
+      "method": "GET",
+      "path": "/api/public/payments/mock/:intentId"
+    },
+    {
+      "method": "POST",
+      "path": "/api/public/payments/mock/:intentId"
+    },
+    {
+      "method": "POST",
+      "path": "/api/public/payments/webhook"
     }
   ]
 }

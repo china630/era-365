@@ -62,12 +62,16 @@ function localFunctionText(source, chunk) {
 }
 
 function classify(chunk, routePath) {
+  if (routePath.startsWith("/api/open/v1")) return "open-api";
+  if (routePath === "/api/cron/hotel-webhooks-drain") return "cron-secret";
   const text = chunk;
   if (/requireAgencyPortalSession\(|rejectMissingAgency\(/.test(text)) return "agency";
   if (/resolveIbeTenant\(|ibePreflightHeaders\(/.test(text)) return "ibe-key";
   if (/assertPosBridgeOrPermission\(/.test(text)) return "pos-bridge";
   if (/runCronForEachTenant\(|HOTEL_CRON_SECRET|checkCronSecret\(/.test(text)) return "cron-secret";
-  if (/x-channex-webhook-secret|x-era-ota-secret|x-erp-webhook-secret|verifyErpToken\(|minibar/i.test(text)) {
+  if (routePath.startsWith("/api/public/payments/mock")) return "public";
+  if (routePath.startsWith("/api/public/payments/webhook")) return "webhook-secret";
+  if (/x-channex-webhook-secret|x-era-ota-secret|x-era-payment-signature|x-erp-webhook-secret|verifyErpToken\(|minibar/i.test(text)) {
     return "webhook-secret";
   }
   if (
@@ -84,8 +88,10 @@ function classify(chunk, routePath) {
   if (/getSatelliteSession\(|assertHotelImportAccess\(|superAdminSession\(/.test(text)) return "session-als";
   if (/SERVICE_GUEST_TOKEN/.test(text)) return "guest-token";
   if (/readPlatformLinks\(/.test(text)) return "public";
+  if (/readCheckInToken\(/.test(text)) return "public";
   if (/expressKitHeaders\(|runtimeConfig\.|organizationBind\./.test(text)) return "kit";
   if (routePath.startsWith("/api/guest-app")) return "guest-app";
+  if (routePath.startsWith("/api/public/site")) return "public";
   if (routePath.startsWith("/api/auth") || routePath === "/api/locale" || routePath === "/api/health") {
     return "auth-edge";
   }

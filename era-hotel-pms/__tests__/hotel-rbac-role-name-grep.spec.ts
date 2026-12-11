@@ -22,6 +22,9 @@ describe("hotel RBAC role-name grep gate", () => {
   ];
   const LEGACY_ALLOW = [
     `${path.sep}hotel-permission-rename.ts`,
+    // Partner scopes reuse retired staff tokens. They are not HotelStaff grants.
+    `${path.sep}open-api${path.sep}`,
+    `${path.sep}OpenApiSettings.tsx`,
   ];
 
   function walk(dir: string, out: string[] = []): string[] {

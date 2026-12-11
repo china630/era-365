@@ -17,6 +17,12 @@ import { AdminContractPricingIdController } from "./controllers/admin_contract-p
 import { AdminContractsController } from "./controllers/admin_contracts";
 import { AdminContractsIdController } from "./controllers/admin_contracts__id";
 import { AdminContractsIdAllotmentsController } from "./controllers/admin_contracts__id_allotments";
+import { AdminGuestModulesController } from "./controllers/admin_guest-modules";
+import { AdminBuildingsController } from "./controllers/admin_buildings";
+import { AdminBuildingsIdController } from "./controllers/admin_buildings__id";
+import { AdminWebsiteController } from "./controllers/admin_website";
+import { AdminOpenApiController } from "./controllers/admin_open-api";
+import { AdminPaymentsController } from "./controllers/admin_payments";
 import { AdminGuestDedupDismissController } from "./controllers/admin_guest-dedup_dismiss";
 import { AdminGuestDedupMergeController } from "./controllers/admin_guest-dedup_merge";
 import { AdminGuestDedupSummaryController } from "./controllers/admin_guest-dedup_summary";
@@ -89,6 +95,8 @@ import { CronAllotmentBlockCutoffController } from "./controllers/cron_allotment
 import { CronInfotourAutoReleaseController } from "./controllers/cron_infotour-auto-release";
 import { CronAutoBarController } from "./controllers/cron_auto-bar";
 import { CronChannelAriDrainController } from "./controllers/cron_channel-ari-drain";
+import { CronHotelWebhooksDrainController } from "./controllers/cron_hotel-webhooks-drain";
+import { OpenV1Controller } from "./controllers/open_v1";
 import { DispatchController } from "./controllers/dispatch";
 import { DistributionAgencyCommissionBatchesController } from "./controllers/distribution_agency-commission_batches";
 import { DistributionAgencyCommissionBatchesIdPayController } from "./controllers/distribution_agency-commission_batches__id_pay";
@@ -239,6 +247,7 @@ import { InternalV1WorkforceRolesController } from "./controllers/internal_v1_wo
 import { LocaleController } from "./controllers/locale";
 import { LoyaltyBalanceController } from "./controllers/loyalty_balance";
 import { MasterBarRatesController } from "./controllers/master_bar-rates";
+import { MasterRateRestrictionsController } from "./controllers/master_rate-restrictions";
 import { MasterBarRatesIdController } from "./controllers/master_bar-rates__id";
 import { MasterBedTypesController } from "./controllers/master_bed-types";
 import { MasterBedTypesIdController } from "./controllers/master_bed-types__id";
@@ -266,6 +275,7 @@ import { MedicalOrdersController } from "./controllers/medical_orders";
 import { MigrationRegistrationsController } from "./controllers/migration_registrations";
 import { MigrationRegistrationsIdPrefillController } from "./controllers/migration_registrations__id_prefill";
 import { MigrationIdSubmitController } from "./controllers/migration__id_submit";
+import { MigrationGmsController } from "./controllers/migration_gms";
 import { NightAuditEodReportsController } from "./controllers/night-audit_eod-reports";
 import { NightAuditPreviewController } from "./controllers/night-audit_preview";
 import { NightAuditReservationUpdatesController } from "./controllers/night-audit_reservation-updates";
@@ -295,6 +305,9 @@ import { PublicBookingRatesController } from "./controllers/public_booking_rates
 import { PublicV1AvailabilityController } from "./controllers/public_v1_availability";
 import { PublicV1BookingsController } from "./controllers/public_v1_bookings";
 import { PublicV1HoldsController } from "./controllers/public_v1_holds";
+import { PublicOnlineCheckinController } from "./controllers/public_online-checkin";
+import { PublicPaymentsController } from "./controllers/public_payments";
+import { PublicSiteController } from "./controllers/public_site";
 import { ReportsAgencyClSummaryController } from "./controllers/reports_agency-cl-summary";
 import { ReportsAgencyProfitabilityController } from "./controllers/reports_agency-profitability";
 import { ReportsBookingSourcesController } from "./controllers/reports_booking-sources";
@@ -346,6 +359,8 @@ import { ReservationsIdFolioRoutingController } from "./controllers/reservations
 import { ReservationsIdFullController } from "./controllers/reservations__id_full";
 import { ReservationsIdGuestOverlapsController } from "./controllers/reservations__id_guest-overlaps";
 import { ReservationsIdJournalController } from "./controllers/reservations__id_journal";
+import { ReservationsIdOnlineCheckinController } from "./controllers/reservations__id_online-checkin";
+import { ReservationsIdPaymentIntentsController } from "./controllers/reservations__id_payment-intents";
 import { ReservationsIdLockController } from "./controllers/reservations__id_lock";
 import { ReservationsIdMissedNightsController } from "./controllers/reservations__id_missed-nights";
 import { ReservationsIdPackagesController } from "./controllers/reservations__id_packages";
@@ -370,6 +385,7 @@ import { RoomServiceQrController } from "./controllers/room-service_qr";
 import { RoomsController } from "./controllers/rooms";
 import { RoomsIdController } from "./controllers/rooms__id";
 import { RoomsIdStatusController } from "./controllers/rooms__id_status";
+import { ServiceTasksController } from "./controllers/service-tasks";
 import { ServiceGuestRequestController } from "./controllers/service_guest-request";
 import { ServiceRecurringController } from "./controllers/service_recurring";
 import { ServiceRequestsController } from "./controllers/service_requests";
@@ -421,6 +437,12 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     AdminContractsIdController,
     AdminContractsIdAllotmentsController,
     AdminGuestDedupDismissController,
+    AdminGuestModulesController,
+    AdminBuildingsController,
+    AdminBuildingsIdController,
+    AdminWebsiteController,
+    AdminOpenApiController,
+    AdminPaymentsController,
     AdminGuestDedupMergeController,
     AdminGuestDedupSummaryController,
     AdminLinksController,
@@ -492,6 +514,8 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     CronInfotourAutoReleaseController,
     CronAutoBarController,
     CronChannelAriDrainController,
+    CronHotelWebhooksDrainController,
+    OpenV1Controller,
     DispatchController,
     DistributionAgencyCommissionBatchesController,
     DistributionAgencyCommissionBatchesIdPayController,
@@ -643,6 +667,7 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     LoyaltyBalanceController,
     MasterBarRatesController,
     MasterBarRatesIdController,
+    MasterRateRestrictionsController,
     MasterBedTypesController,
     MasterBedTypesIdController,
     MasterBookingSourcesController,
@@ -669,6 +694,7 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     MigrationRegistrationsController,
     MigrationRegistrationsIdPrefillController,
     MigrationIdSubmitController,
+    MigrationGmsController,
     NightAuditEodReportsController,
     NightAuditPreviewController,
     NightAuditReservationUpdatesController,
@@ -698,6 +724,9 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     PublicV1AvailabilityController,
     PublicV1BookingsController,
     PublicV1HoldsController,
+    PublicOnlineCheckinController,
+    PublicPaymentsController,
+    PublicSiteController,
     ReportsAgencyClSummaryController,
     ReportsAgencyProfitabilityController,
     ReportsBookingSourcesController,
@@ -749,6 +778,8 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     ReservationsIdFullController,
     ReservationsIdGuestOverlapsController,
     ReservationsIdJournalController,
+    ReservationsIdOnlineCheckinController,
+    ReservationsIdPaymentIntentsController,
     ReservationsIdLockController,
     ReservationsIdMissedNightsController,
     ReservationsIdPackagesController,
@@ -773,6 +804,7 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     RoomsController,
     RoomsIdController,
     RoomsIdStatusController,
+    ServiceTasksController,
     ServiceGuestRequestController,
     ServiceRecurringController,
     ServiceRequestsController,

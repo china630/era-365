@@ -111,6 +111,7 @@ export { EraOpsContent } from "./era-ops-content";
 export { EraOpsRouteShell, type EraOpsRouteShellProps } from "./era-ops-route-shell";
 export { EraAppHeader, type EraAppHeaderProps } from "./era-app-header";
 export { EraAppSidebar, EraAppShellLayout, type EraAppShellLayoutProps, type EraAppSidebarProps } from "./era-app-shell-layout";
+export { SupportChatWidget, type SupportChatWidgetProps } from "./SupportChatWidget";
 export { HeaderProfileMenu, type HeaderProfileMenuItem, type HeaderProfileMenuProps } from "./header-profile-menu";
 export { HeaderOrganization, type HeaderOrganizationProps } from "./header-organization";
 export { HeaderTierUsageBar, type HeaderTierQuota, type HeaderTierUsageBarProps } from "./header-tier-usage-bar";

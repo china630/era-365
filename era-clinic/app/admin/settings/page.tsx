@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { loadHotelRevenueCodes } from "@/lib/hotel-revenue-client";
@@ -38,6 +39,7 @@ import {
   showApiError,
   showSuccess,
 } from "@era/satellite-kit/ui";
+import { GroupHoldPanel } from "@/components/sanatorium/GroupHoldPanel";
 import { PrintSettingsPanel } from "@/components/print/PrintSettingsPanel";
 import { AuditExemptPanel } from "@/components/admin/AuditExemptPanel";
 import { CronNightJobsPanel } from "@/components/admin/CronNightJobsPanel";
@@ -229,7 +231,15 @@ export default function ClinicAdminSettingsPage() {
   const [draftSched, setDraftSched] = useState<SchedulingDefaults>(SCHED_DEFAULTS);
   const [laneGate, setLaneGate] = useState<LaneGatePolicy>(NAFTA_LANE_GATE);
   const [draftLab, setDraftLab] = useState<LabTenantPolicy>(LAB_POLICY_DEFAULTS);
+  const searchParams = useSearchParams();
   const [chip, setChip] = useState("clinic");
+  const appliedChipQuery = useRef(false);
+
+  useEffect(() => {
+    if (appliedChipQuery.current) return;
+    appliedChipQuery.current = true;
+    if (searchParams.get("chip") === "procedures") setChip("procedures");
+  }, [searchParams]);
 
   useEffect(() => {
     void fetch("/api/admin/settings")
@@ -826,6 +836,11 @@ export default function ClinicAdminSettingsPage() {
         </tbody>
       </table>
       )}
+      {chip === "procedures" ? (
+        <div className="mt-4">
+          <GroupHoldPanel />
+        </div>
+      ) : null}
       <ModalShell open={open} title={t("editClinic")} onClose={() => setOpen(false)}>
         <div className={FORM_STACK_CLASS}>
           <div className={chip === "clinic" ? "contents" : "hidden"}>

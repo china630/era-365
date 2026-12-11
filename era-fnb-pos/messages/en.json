@@ -50,6 +50,7 @@
     "buffetNorms": "Norms",
     "buffetCostRun": "Food cost",
     "cedvel": "Staff cədvəl",
+    "desktopDevices": "Desktop devices",
     "statusOnline": "Online",
     "statusOffline": "Offline",
     "statusQueued": "{count} queued",
@@ -1460,5 +1461,28 @@
     "canvasAria": "Signature",
     "clear": "Clear signature",
     "previewAlt": "Signature preview"
+  },
+  "desktopDevices": {
+    "title": "Desktop devices",
+    "subtitle": "Approve ERA F&B terminals and register outlet printers",
+    "devices": "Devices",
+    "printers": "Printers",
+    "emptyDevices": "No desktop devices yet",
+    "emptyPrinters": "No printers in the registry",
+    "name": "Name",
+    "profile": "Profile",
+    "status": "Status",
+    "outlet": "Outlet",
+    "approve": "Approve",
+    "revoke": "Revoke",
+    "addPrinter": "Add printer",
+    "kind": "Kind",
+    "width": "Width",
+    "host": "Host",
+    "pending": "Pending",
+    "active": "Active",
+    "revoked": "Revoked",
+    "saved": "Saved",
+    "failed": "Could not update the device"
   }
 }

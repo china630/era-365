@@ -16,6 +16,7 @@ SSOT: [`doc/MENU-IA-CANON.md`](../../doc/MENU-IA-CANON.md) — FO=`/fo/*`, HK=`/
 | Route | API | Role |
 |-------|-----|------|
 | `/hk` | `GET /api/housekeeping/tasks`, `GET /api/housekeeping/sheet` | One-floor sheet. Maid in the title. Screen columns are the working set; PDF keeps the paper columns except the maid column |
+| `/hk/service-tasks` | `GET/POST /api/service-tasks`, `POST /api/service-tasks/sync`, `GET /api/service-tasks/metrics`, checklist templates under `/api/service-tasks/templates` | Unified HK and engineering board (ADR D7). Adapter syncs active `HousekeepingTask` and `MaintenanceWorkOrder` rows. Photo proof is an `@era/storage` key. HOT-TASK-01 API/SCREEN. AC-HOT-TASK 🟡. Not SHIPPED |
 | `/hk/rooms` | `GET /api/rooms`, `POST /api/housekeeping/condition` | Hotel-wide cleanliness board. Occupied door accepts Dirty/Pickup/Clean from HK; Inspected stays vacant-only |
 | `/hk/maids` | `GET/POST /api/housekeeping/maids`, `GET /api/housekeeping/personnel` (CP picker: name, org unit, position) | Link CP employment; org-unit filter; `Name (position)`; change department; unlink (soft); hotel stores HK department and ƏG |
 | `/hk/mobile` | sheet + `POST /api/housekeeping/outcome` + `POST /api/housekeeping/discrepancy` | Auto-select self when session name matches rotation; outcomes including İstəmədi; Skip/Sleep; empty CTA to rotation |
@@ -65,7 +66,7 @@ Sidebar IA (URLs flat): floor work top-level; **HK staff** = maids → rotation 
 | `/distribution/agency-commission` | `GET/POST /api/distribution/agency-commission/*` + internal `commission-paid` / `commission-offset-applied` | Agency commission payable AP (HOT-AG-COMM-01…04); not City Ledger AR |
 | `/distribution/companies` | `GET/POST /api/admin/companies` | Corporate master (settlementMode, no commission) |
 | `/distribution/allotment-blocks` | `GET/POST /api/admin/allotment-blocks`, `GET/PATCH …/:id` (+`?pickup=1`), `POST …/:id/pickup` | Corporate blocks + pickup to booking |
-| `/distribution/channel` | `GET/PUT /api/channel/binding`, `GET/POST /api/channel/*`, health, ota-cancel, sync push/pull; `POST /api/integrations/channex/webhook`; cron `channel-ari-drain` | Local CM (HOT-CH-01); Channex binding + ARI queue (HOT-CH-02 STUB until live UAT). Webhook / IBE key → binding found per pool org (orch registry / process org) with the tenant filter on; registry down → 503 |
+| `/distribution/channel` | `GET/PUT /api/channel/binding`, `GET/POST /api/channel/*`, health (pending + failed ARI), ota-cancel, sync push/pull (`fullSync` = 365 days); `POST /api/integrations/channex/webhook`; cron `channel-ari-drain` plus in-process drain timer | Local CM (HOT-CH-01); Channex binding + ARI queue (HOT-CH-02 STUB until live UAT). Stays and rate edits enqueue ARI for the touched window. Webhook / IBE key → binding found per pool org (orch registry / process org) with the tenant filter on; registry down → 503 |
 | `/b2c` | `GET /api/public/v1/availability`, `POST /api/public/v1/holds`, `POST /api/public/v1/bookings` | Direct IBE (HOT-IBE-01); legacy `/api/public/booking/rates` → 410 |
 | Groups / booking envelope | `GET/POST /api/reservation-groups`, `POST /api/reservation-groups/book`, `GET/PATCH/POST /api/reservation-groups/:id` | Booking = group; `/book` = envelope + N stays; POST id = add RoomStay |
 | Add room from stay | `POST /api/reservations/:id/add-room` | Ensure Booking group if missing, clone sibling RoomStay |
@@ -227,6 +228,7 @@ See also: `doc/BACKLOG-PRODUCTION.md` § P5 · `docs/COVERAGE_MATRIX.md` HOT-CAS
 | `/settings/daily-prices` | same sell-versions API | Daily grid for `WALKIN` (opens on that plan; `DAILY RATES` stays in the filter). Guest MEDICAL column from hotel catalog (≥2 active); Infotur = stay tariff |
 | `/distribution/travel-agencies` | travel-agencies API | Agency name / `medicalPackageCode` are **not** package SoR (retired). `/settings/agency-medical-sku` redirects here |
 | `/settings/bar-calendar` | BAR rates API | Accounting BAR grid + recommended extra-adult from components |
+| `/settings/rate-restrictions` | `GET /api/master/rate-restrictions`, `POST …/cell`, `POST …/bulk` | Room type × rate plan × date price and restrictions (`minStayArrival`, `minStayThrough`, `maxStay`, CTA, CTD, stop sell). Cell and bulk edits enqueue Channex ARI. Booking create/change rejects a violating stay unless a rates admin sends `restrictionOverride` |
 | `/settings/child-matrix` | `GET/POST /api/admin/child-matrix`, `PATCH/DELETE …/[id]` | Child age bands (% / absolute / freeCount); legacy `/distribution/child-matrix` redirects |
 | `/settings/yield-rules` | yield-rules API | Load-based % (applied only if policy flag ON); legacy `/distribution/yield-rules` redirects |
 | `/executive/unit-economics` | `GET /api/executive/unit-economics` | HOT-UE-01 Phase A proxy CPOR + floor risk |
@@ -274,6 +276,49 @@ SSOT: [`doc/MANAGEMENT-REPORTS-CATALOG.md`](../../doc/MANAGEMENT-REPORTS-CATALOG
 | `/settings/master-data` | `/api/master/{room-types,inventory-caps,lookups,rate-plans,revenue-codes,room-views,bed-types}` (+ `[id]`) | Tabs: room types → dictionaries → rooms → rate plans → revenue → lookups. Room types carry `overbookAllowance`; `GET/PATCH /api/master/inventory-caps` is the house allowance and the quota-change journal. Optional `nameAz/nameRu/nameEn` on all six catalogs; UI labels via `catalogLabel(row, locale)` (`src/lib/catalog-label.ts`). NATIONALITY seed names come from `@era/satellite-kit/catalog/iso-countries` |
 | `/concierge` | `GET /api/concierge`, `POST` `action: createProduct` | Product catalog + orders; category = `CONCIERGE_CATEGORY` lookup (`CatalogField`); write needs `RESERVATIONS_WRITE` |
 | Elektraweb revenue / sell path | `src/lib/integration/elektraweb-revenue.ts`, `elektraweb-sell-path.ts` | One adapter each for Excel import + live bridge; channel rate codes → BAR + OTA source + channel agency. Reclass: `scripts/ops/reclass-elektra-rate-channels.ts` |
+
+## T-48 guest modules (org switches, not priced SKUs)
+
+| Route | API | Notes |
+|-------|-----|-------|
+| `/migration` | `POST /api/migration/gms/otp/request`, `POST …/otp/confirm`, `GET …/gms/session`, `POST /api/migration/:id/gms/submit`, `GET …/gms/status`, `POST …/gms/resend` | GMS email-OTP. Code is hashed, portal token is sealed. Phases AWAITING / SENT / REGISTERED / ERROR |
+| `/settings/guest-modules` | `GET/PATCH /api/admin/guest-modules` | `onlineCheckInEnabled` and `clinicCapacityAlarmEnabled` default false. Threshold percent for the clinic alarm |
+| `/fo/online-checkin` | — | Staff hint. Menu item only when the module is on |
+| `/online-checkin/[token]` | `GET/POST /api/public/online-checkin/:token` | Public pre-arrival. Module off or bad token → 404. Staff link issue → 403 when off |
+| Reservation card | `GET/POST /api/reservations/:id/online-checkin` | Status completed / expected. Document bytes are not stored |
+
+Clinic alarm: executive cockpit stays quiet while `clinicCapacityAlarmEnabled` is false, including the previous hard block on sanatorium booking.
+
+## T-49 buildings, room content, website builder
+
+| Route | API | Notes |
+|-------|-----|-------|
+| `/settings/buildings` | `GET/POST /api/admin/buildings`, `GET/PATCH/DELETE /api/admin/buildings/:id`, `PATCH …/:id/status` | `HotelBuilding`. Service status `ACTIVE` / `OOS` / `OOO` (product OOD is room inventory `OOO`). Status change cascades rooms in one transaction. Occupied stays keep cleanliness and are returned in `occupied`. Manual OOS/OOO without `heldByBuildingId` is skipped. `ACTIVE` restores only doors this building closed. Channex ARI outbox is scheduled for the affected room types. Vacant closed doors reduce channel availability |
+| `/settings/master-data` | room type and room writes | Description (base + az/ru/en), amenity flags plus custom tags, photo URLs, optional `buildingId` on the category and the door. Chessboard filters by building |
+| `/settings/guest-modules` | `PATCH /api/admin/guest-modules` | `hotelWebsiteBuilderEnabled` default false. First enable seeds `HotelWebsiteConfig` from the hotel profile |
+| `/settings/website-builder` | `GET/PATCH /api/admin/website` | Hidden in the menu while the module is off. Direct open shows the enable action. 403 `HOTEL_SITE_DISABLED` while off |
+| `/site/[slug]` | `GET /api/public/site/:slug`, `GET …/rooms/:roomTypeId`, `GET …/search`, `POST …/book` | Public. 404 `HOTEL_SITE_NOT_FOUND` unless the module and `enabled` are both on. Search uses channel availability, vacant closed doors, and stay restrictions (min stay, CTA, CTD, stop sell). A closed building returns `buildingClosed`. Booking reuses the IBE path or redirects to the configured OTA URL |
+
+## T-51 open API and webhooks
+
+| Route | API | Notes |
+|-------|-----|-------|
+| `/settings/open-api` | `GET/POST /api/admin/open-api/keys`, `POST …/keys/:id/revoke`, `GET/POST /api/admin/open-api/webhooks`, `PATCH/DELETE …/webhooks/:id`, `POST …/rotate-secret`, `POST …/test`, `GET /api/admin/open-api/deliveries`, `POST …/deliveries/:id/retry` | Staff `SCREEN_SETTINGS`. Raw API key and signing secret are returned once. Stored as SHA-256 (`keyHash`) or a sealed box (`secretEncrypted`) |
+| Partner | `GET /api/open/v1/buildings`, `GET …/rooms`, `GET …/availability`, `GET …/reservations`, `GET …/reservations/:id`, `GET …/keycards`, `POST …/keycards/ack`, `GET …/openapi.json` | `Authorization: Bearer` or `X-API-Key`. Scope per route. Rate limit. A staff cookie is refused. `openapi.json` needs any active key |
+| Drain | `POST /api/cron/hotel-webhooks-drain` | `HOTEL_CRON_SECRET`, module `hotel_core`. In-process timer every 20s. Backoff, then `DEAD` after 8 attempts. Headers `X-ERA-Signature`, `X-ERA-Event`, `X-ERA-Delivery-Id`, `X-ERA-Timestamp` |
+
+Events: `reservation.created`, `reservation.updated`, `reservation.cancelled`, `reservation.checked_in` (keycard ISSUE), `reservation.checked_out` (REVOKE), `reservation.room_changed` (RECODE), `room.status_changed`, `building.status_changed` (product OOD is inventory OOO), `webhook.test`. `OTEL KİLİT v4.4.7:ME` is a consumer of this contract, not a certified adapter. Locks stay STUB. HOT-OPEN-01 is API/SCREEN. AC-HOT-OPEN stays 🟡.
+
+## T-52 guest payment adapter
+
+| Route | API | Notes |
+|-------|-----|-------|
+| `/settings/payments` | `GET/PUT /api/admin/payments/provider` | `SCREEN_SETTINGS`. Provider `MOCK` (default) or `KAPITAL` / `ABB` / `PASHA`. Credentials are a sealed box and are not returned |
+| Reservation folio | `GET/POST /api/reservations/:id/payment-intents`, `POST …/:intentId/capture`, `…/void`, `…/refund`, `…/simulate` | `FOLIO_READ` / `FOLIO_PAYMENT`. Modes `PAYMENT_LINK`, `PRE_AUTH`, `CARD_ON_FILE`. Capture posts one idempotent `CARD` folio payment. `simulate` only for `MOCK` |
+| `/pay/mock/[intentId]` | `GET/POST /api/public/payments/mock/:intentId` | Public token. Works only while the org provider is `MOCK`. No card form |
+| Callback | `POST /api/public/payments/webhook` | `X-ERA-Payment-Signature` over canonical JSON. Live providers throw and do not post |
+
+No PAN, CVV, or track data is accepted or stored. HOT-PAY-01 is API/SCREEN. AC-HOT-PAY stays 🟡. Live banks stay STUB until certification.
 
 ## Related docs
 

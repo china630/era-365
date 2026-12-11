@@ -2245,6 +2245,7 @@ model Organization {
   earlyAccessEvents  EarlyAccessEvent[]
   earlyAccessSignups EarlyAccessSignup[]
   auditLogs          AuditLog[]
+  supportConversations SupportConversation[]
   subscription       OrganizationSubscription?
   paymentOrders      PaymentOrder[]
   memberships        OrganizationMembership[]
@@ -2552,6 +2553,8 @@ model User {
   commsThreadsAuthored CommsThread[]      @relation("CommsThreadAuthor")
   commsMessagesAuthored CommsMessage[]    @relation("CommsMessageAuthor")
   commsParticipations CommsParticipant[]  @relation("CommsParticipantUser")
+  supportConversations SupportConversation[] @relation("SupportConversationUser")
+  supportMessagesSent SupportMessage[] @relation("SupportMessageSender")
 
   @@map("users")
 }
@@ -3459,4 +3462,153 @@ model EraManagedSecret {
   updatedAt            DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@map("era_managed_secrets")
+}
+
+/// Omnichannel support. Platform tables: items and hourly reports have no organizationId.
+enum SupportChannel {
+  IN_APP
+  WHATSAPP
+  TELEGRAM
+}
+
+enum SupportConversationStatus {
+  OPEN
+  WAITING
+  RESOLVED
+  CLOSED
+}
+
+enum SupportCategory {
+  QUESTION
+  BUG
+  FEATURE
+  CRITICAL_INCIDENT
+}
+
+enum SupportSenderType {
+  USER
+  AI
+  AGENT
+  SYSTEM
+}
+
+enum SupportItemType {
+  BUG
+  FEATURE
+}
+
+enum SupportItemStatus {
+  NEW
+  TRIAGED
+  PLANNED
+  IN_PROGRESS
+  DONE
+  REJECTED
+  DUPLICATE
+}
+
+enum SupportSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+/// organizationId is null until an external lead is matched to a tenant.
+model SupportConversation {
+  id               String                    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  channel          SupportChannel
+  externalThreadId String?                   @map("external_thread_id") @db.VarChar(256)
+  organizationId   String?                   @map("organization_id") @db.Uuid
+  userId           String?                   @map("user_id") @db.Uuid
+  satellite        String?                   @db.VarChar(64)
+  pagePath         String?                   @map("page_path") @db.VarChar(512)
+  locale           String?                   @db.VarChar(8)
+  status           SupportConversationStatus @default(OPEN)
+  category         SupportCategory           @default(QUESTION)
+  createdAt        DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization     Organization?             @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  user             User?                     @relation("SupportConversationUser", fields: [userId], references: [id], onDelete: SetNull)
+  messages         SupportMessage[]
+  itemLinks        SupportItemLink[]
+
+  @@unique([channel, externalThreadId])
+  @@index([organizationId, updatedAt])
+  @@index([userId, updatedAt])
+  @@index([status, updatedAt])
+  @@index([category])
+  @@map("support_conversations")
+}
+
+model SupportMessage {
+  id             String            @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  conversationId String            @map("conversation_id") @db.Uuid
+  senderType     SupportSenderType @map("sender_type")
+  senderUserId   String?           @map("sender_user_id") @db.Uuid
+  body           String
+  metadata       Json              @default("{}")
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  conversation   SupportConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User?             @relation("SupportMessageSender", fields: [senderUserId], references: [id], onDelete: SetNull)
+  itemLinks      SupportItemLink[]
+
+  @@index([conversationId, createdAt])
+  @@map("support_messages")
+}
+
+model SupportItem {
+  id           String            @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  type         SupportItemType
+  title        String            @db.VarChar(256)
+  description  String
+  satellite    String?           @db.VarChar(64)
+  screenPath   String?           @map("screen_path") @db.VarChar(512)
+  status       SupportItemStatus @default(NEW)
+  severity     SupportSeverity   @default(MEDIUM)
+  impactScore  Int               @default(0) @map("impact_score")
+  reportCount  Int               @default(1) @map("report_count")
+  orgCount     Int               @default(0) @map("org_count")
+  fingerprint  String            @db.VarChar(64)
+  firstSeenAt  DateTime          @map("first_seen_at") @db.Timestamptz(6)
+  lastSeenAt   DateTime          @map("last_seen_at") @db.Timestamptz(6)
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  links        SupportItemLink[]
+
+  @@index([fingerprint])
+  @@index([type, status])
+  @@index([satellite, lastSeenAt])
+  @@map("support_items")
+}
+
+model SupportItemLink {
+  id             String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  itemId         String   @map("item_id") @db.Uuid
+  conversationId String   @map("conversation_id") @db.Uuid
+  messageId      String   @map("message_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  item           SupportItem         @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  conversation   SupportConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  message        SupportMessage      @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@unique([itemId, conversationId])
+  @@index([conversationId])
+  @@index([messageId])
+  @@map("support_item_links")
+}
+
+model SupportHourlyReport {
+  id                  String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  periodStart         DateTime @unique @map("period_start") @db.Timestamptz(6)
+  periodEnd           DateTime @map("period_end") @db.Timestamptz(6)
+  summaryMarkdown     String   @map("summary_markdown")
+  recommendationsJson Json     @map("recommendations_json")
+  newBugsCount        Int      @default(0) @map("new_bugs_count")
+  newFeaturesCount    Int      @default(0) @map("new_features_count")
+  criticalCount       Int      @default(0) @map("critical_count")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([periodStart])
+  @@map("support_hourly_reports")
 }

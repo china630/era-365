@@ -87,6 +87,7 @@ import { LaborClockSessionController } from "./controllers/labor_clock_session";
 import { PrintJobsController } from "./controllers/print_jobs";
 import { CrmGuestsSearchController } from "./controllers/crm_guests_search";
 import { CatalogSnapshotController } from "./controllers/catalog_snapshot";
+import { AdminDesktopDevicesController, DesktopV1Controller } from "./controllers/desktop_v1";
 import { MenuCategoriesController } from "./controllers/menu_categories";
 import { MenuCategoriesIdController } from "./controllers/menu_categories__id";
 import { MenuExportController } from "./controllers/menu_export";
@@ -236,6 +237,8 @@ import { KitApiController } from "../kit-api.controller";
     PrintJobsController,
     CrmGuestsSearchController,
     CatalogSnapshotController,
+    DesktopV1Controller,
+    AdminDesktopDevicesController,
     MenuController,
     MenuCategoriesController,
     MenuCategoriesIdController,

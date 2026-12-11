@@ -29,7 +29,12 @@ export default async function RootLayout({
   const messages = await getMessages();
   const timeZone = await getTimeZone();
   const pathname = (await headers()).get(ERA_PATHNAME_HEADER) ?? '';
-  const barePrint = pathname.endsWith('/print') ? [pathname] : [];
+  const barePrint = [
+    ...(pathname.endsWith('/print') ? [pathname] : []),
+    '/online-checkin',
+    '/site',
+    '/pay',
+  ];
 
   return (
     <html lang={locale}>

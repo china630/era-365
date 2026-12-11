@@ -52,12 +52,15 @@ function credentialPresent(kind: HotelAuthKind, req: Request): boolean {
         Boolean(header(req, "x-channex-webhook-secret")) ||
         Boolean(header(req, "x-era-ota-secret")) ||
         Boolean(header(req, "x-erp-webhook-secret")) ||
+        Boolean(header(req, "x-era-payment-signature")) ||
         Boolean(header(req, "x-minibar-secret"))
       );
     case "cron-secret":
       return hasBearer(req) || hasQuerySecret(req);
     case "ibe-key":
       return hasBearer(req);
+    case "open-api":
+      return hasBearer(req) || Boolean(header(req, "x-api-key"));
     case "guest-app":
       return hasBearer(req) || Boolean(cookieValue(req, STAFF_COOKIE));
     case "staff":

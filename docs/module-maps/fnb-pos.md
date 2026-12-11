@@ -11,6 +11,7 @@
 | `/admin/limits` | `GET/POST /api/admin/limit-holders`, `POST …/settle` | Debt ceiling per person. Ceiling returns only after settle |
 | `/sales` | `GET /api/sales?scope=today\|shift&date=&channel=&method=&shiftId=` | Sales journal (`screen:sales` — cashier and manager, not waiter). “Today” is the business day. Rows show who closed the check and the shift open time. Drawer filter lists that day’s shifts. Cash drawer is one strip per closed shift. Closed-check Stage1 actions: change-tender / transfer-to-room / refund |
 | `/admin/fiscal-status` | `GET /api/admin/fiscal-status`, `POST /api/tickets/:id/fiscal/retry`, `POST …/fiscal/manual-mark` | Manager fiscal watch list (`screen:sales`). Retry + manual mark with PIN |
+| `/admin/desktop-devices` | `GET /api/admin/desktop-devices`, `POST …/:id/approve`, `POST …/:id/revoke`, `PATCH …/:id`, `POST /api/admin/desktop-printers`, `/api/fnb/desktop/v1/*` | Desktop terminal approval and outlet printer registry (`screen:admin.settings`). Milestone 2.0 |
 | `/reports/day-close` | `GET/POST /api/shifts/:id/day-close`, `POST …/card-settlement` | Gün sonu sheet + card settlement entry (`screen:sales` / executive) |
 | `/print/adisyon/[ticketId]` | `GET /api/tickets/:id` | Browser 80mm adisyon (Stage1 HTML print) |
 | `/select-outlet` | `GET /api/outlets`, `POST /api/outlets/select` | Elektra gate after password/SSO — pick outlet; cookie `era_fb_outlet_id`. ADR fnb-outlet-capabilities-and-gate |

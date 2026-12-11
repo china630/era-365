@@ -24,4 +24,14 @@ declare module "*.mjs" {
   export function measureShell(): {
     h1?: { count?: number };
   };
+  export function isShellParitySseRequest(input: {
+    pathname?: string;
+    method?: string;
+    accept?: string;
+  }): boolean;
+  export function shellParitySseFulfillment(): {
+    status: number;
+    contentType: string;
+    body: string;
+  };
 }

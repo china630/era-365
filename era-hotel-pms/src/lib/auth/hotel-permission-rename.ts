@@ -89,6 +89,8 @@ export const HOTEL_CANONICAL_PERMISSIONS = [
   "api:folio.void",
   "api:rooms.status",
   "api:housekeeping.manage",
+  "api:service_tasks.read",
+  "api:service_tasks.manage",
   "api:duty_schedules.manage",
   "api:medical.manage",
   "api:channel.manage",
@@ -191,7 +193,12 @@ export function screensImpliedByCanonKeys(keys: readonly string[]): string[] {
     add("screen:front_cash");
   }
   if (have.has("api:reports.read")) add("screen:reports");
-  if (have.has("api:housekeeping.manage") || have.has("api:rooms.status")) {
+  if (
+    have.has("api:housekeeping.manage") ||
+    have.has("api:rooms.status") ||
+    have.has("api:service_tasks.read") ||
+    have.has("api:service_tasks.manage")
+  ) {
     add("screen:hk");
   }
   if (have.has("api:duty_schedules.manage")) add("screen:schedules");
@@ -395,6 +402,24 @@ export function expandCatalogV9(keys: readonly string[]): string[] {
   for (const key of keys) add(key);
   if (have.has("admin:promo") || have.has("admin:allotment")) {
     add("api:infotour.promo");
+  }
+  return out;
+}
+
+/** Catalog v10: housekeeping managers also hold the unified task-engine grants. */
+export function expandCatalogV10(keys: readonly string[]): string[] {
+  const out: string[] = [];
+  const have = new Set<string>();
+  const add = (s: string) => {
+    if (!have.has(s)) {
+      have.add(s);
+      out.push(s);
+    }
+  };
+  for (const key of keys) add(key);
+  if (have.has("api:housekeeping.manage")) {
+    add("api:service_tasks.read");
+    add("api:service_tasks.manage");
   }
   return out;
 }

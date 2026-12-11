@@ -69,6 +69,7 @@ export const reservationFullPatchSchema = z.object({
   optionState: z.string().nullable().optional(),
   salesProject: z.string().nullable().optional(),
   useManualRate: z.boolean().optional(),
+  restrictionOverride: z.boolean().optional(),
   manualDailyRate: z.number().nullable().optional(),
   discountActive: z.boolean().optional(),
   discountPercent: z.number().min(0).max(100).nullable().optional(),

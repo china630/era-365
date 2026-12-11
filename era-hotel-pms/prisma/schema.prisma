@@ -143,6 +143,30 @@ enum CardAuthorizationStatus {
   VOIDED
 }
 
+/// Guest acquirer chosen per organization. Live banks stay STUB until certification.
+enum HotelPaymentProvider {
+  MOCK
+  KAPITAL
+  ABB
+  PASHA
+}
+
+enum HotelPaymentMode {
+  PAYMENT_LINK
+  PRE_AUTH
+  CARD_ON_FILE
+}
+
+enum HotelPaymentIntentStatus {
+  PENDING
+  AUTHORIZED
+  CAPTURED
+  VOIDED
+  REFUNDED
+  FAILED
+  EXPIRED
+}
+
 enum FolioSettlementStatus {
   OPEN
   COMPLETED
@@ -553,6 +577,57 @@ model BedType {
   @@index([organizationId])
 }
 
+/// Building service mode. OOO is the room "out of order" axis (product OOD).
+enum HotelBuildingServiceStatus {
+  ACTIVE
+  OOS
+  OOO
+}
+
+model HotelBuilding {
+  id             String                      @id @default(uuid())
+  organizationId String
+  code           String
+  name           String
+  description    String?                     @db.Text
+  floorsCount    Int?
+  address        String?
+  photoUrl       String?
+  sortOrder      Int                         @default(0)
+  isActive       Boolean                     @default(true)
+  serviceStatus  HotelBuildingServiceStatus  @default(ACTIVE)
+  statusReason   String?
+  statusFrom     DateTime?                   @db.Date
+  statusTo       DateTime?                   @db.Date
+  createdAt      DateTime                    @default(now())
+  updatedAt      DateTime                    @updatedAt
+  rooms          Room[]                      @relation("BuildingRooms")
+  heldRooms      Room[]                      @relation("BuildingHeldRooms")
+  roomTypes      RoomType[]
+  serviceTasks   HotelServiceTask[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+  @@index([organizationId, serviceStatus])
+}
+
+/// One public website per organization. JSON columns are the builder document.
+model HotelWebsiteConfig {
+  id                    String   @id @default(uuid())
+  organizationId        String   @unique
+  slug                  String   @unique
+  enabled               Boolean  @default(false)
+  themeJson             String   @db.Text
+  heroJson              String   @db.Text
+  blocksJson            String   @db.Text
+  restaurantSectionJson String   @db.Text
+  otaBookingConfigJson  String   @db.Text
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([slug])
+}
+
 model RoomType {
   id            String              @id @default(uuid())
   organizationId String
@@ -561,6 +636,16 @@ model RoomType {
   nameAz                String?
   nameRu                String?
   nameEn                String?
+  description           String?             @db.Text
+  descriptionAz         String?             @db.Text
+  descriptionRu         String?             @db.Text
+  descriptionEn         String?             @db.Text
+  /// { flags: Record<amenityCode, boolean>, custom: string[] }
+  amenitiesJson         String?             @db.Text
+  /// JSON string[] of http(s) or site-relative photo URLs.
+  photosJson            String?             @db.Text
+  buildingId            String?
+  building              HotelBuilding?      @relation(fields: [buildingId], references: [id], onDelete: SetNull)
   /// Sellable adult ceiling. Standard is 3 because the package sheet has a third price.
   adultCapacity Int                 @default(2)
   /// Beds made up for this category. Standard 2, triple 3. Independent of adultCapacity.
@@ -579,12 +664,14 @@ model RoomType {
   roomTypeRates RoomTypeRate[]
   stopSells     ChannelStopSell[]
   channelRoomMappings ChannelRoomMapping[]
+  channelRateMappings ChannelRateMapping[]
   contractAllotments ContractAllotment[]
   allotmentBlockLines AllotmentBlockLine[]
   createdAt     DateTime            @default(now())
   updatedAt     DateTime            @updatedAt
   @@unique([organizationId, code])
   @@index([organizationId])
+  @@index([buildingId])
 }
 
 model ChannelStopSell {
@@ -607,11 +694,21 @@ model Room {
   roomTypeId   String
   roomType     RoomType           @relation(fields: [roomTypeId], references: [id])
   floor        Int                @default(1)
+  buildingId   String?
+  building     HotelBuilding?     @relation("BuildingRooms", fields: [buildingId], references: [id], onDelete: SetNull)
+  /// Set while a building cascade owns this door's OOS/OOO. Manual HK edits clear it.
+  heldByBuildingId String?
+  heldByBuilding HotelBuilding?   @relation("BuildingHeldRooms", fields: [heldByBuildingId], references: [id], onDelete: SetNull)
   status       RoomStatus         @default(AVAILABLE)
   hkCondition  RoomHkCondition    @default(CLEAN)
   inventoryStatus RoomInventoryStatus @default(IN_SERVICE)
   inventoryReason String?
   description  String?
+  descriptionAz String?           @db.Text
+  descriptionRu String?           @db.Text
+  descriptionEn String?           @db.Text
+  amenitiesJson String?           @db.Text
+  photosJson    String?           @db.Text
   viewCode     String?
   bedTypeCode  String?
   location     String?
@@ -621,6 +718,7 @@ model Room {
   reservations Reservation[]
   hkTasks      HousekeepingTask[]
   serviceOrders MaintenanceWorkOrder[]
+  serviceTasks HotelServiceTask[]
   closures     RoomClosure[]
   minibarPosts MinibarPosting[]
   roomChangesFrom RoomChangePlan[] @relation("RoomChangeFrom")
@@ -630,6 +728,8 @@ model Room {
   updatedAt    DateTime           @updatedAt
   @@unique([organizationId, roomNumber])
   @@index([organizationId])
+  @@index([buildingId])
+  @@index([heldByBuildingId])
 }
 
 model MealPlan {
@@ -761,10 +861,21 @@ model RoomTypeRate {
   roomTypeId   String
   roomType     RoomType            @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
   date         DateTime            @db.Date
-  amount       Decimal             @db.Decimal(12, 2)
+  /// Null when the row stores restrictions only. A priced night always has an amount.
+  amount       Decimal?            @db.Decimal(12, 2)
   currencyCode String              @default("AZN")
   source       RoomTypeRateSource  @default(MANUAL)
   lockedAt     DateTime?           @map("locked_at")
+  /// Minimum nights when this date is the arrival. Null means no arrival minimum.
+  minStayArrival    Int?
+  /// Minimum nights when the stay includes this date. Null means no through minimum.
+  minStayThrough    Int?
+  /// Maximum nights. Applied on arrival and on every night the stay includes.
+  maxStay           Int?
+  closedToArrival   Boolean             @default(false)
+  closedToDeparture Boolean             @default(false)
+  /// Rate-level stop sell (Channex `stop_sell`). Independent of ChannelStopSell.
+  stopSell          Boolean             @default(false)
   createdAt    DateTime            @default(now())
   updatedAt    DateTime            @updatedAt
 
@@ -1199,6 +1310,7 @@ model Guest {
   partyMemberships   ReservationGuest[]
   transferPassengers TransferOrderPassenger[]
   migrationRegistrations MigrationRegistration[]
+  preArrivalSubmissions  PreArrivalSubmission[]
   salesContracts       SalesContract[]     @relation("SalesContractCompany")
   banquetEventsAsCompany BanquetEvent[]    @relation("BanquetCompanyGuest")
 
@@ -1214,6 +1326,14 @@ enum MigrationRegistrationStatus {
   REJECTED
 }
 
+/// GMS (State Migration Service) portal phase. Separate from tourism-registry status.
+enum GmsPhase {
+  AWAITING
+  SENT
+  REGISTERED
+  ERROR
+}
+
 model MigrationRegistration {
   id            String                      @id @default(uuid())
   organizationId String
@@ -1221,6 +1341,8 @@ model MigrationRegistration {
   guest         Guest                       @relation(fields: [guestId], references: [id], onDelete: Cascade)
   reservationId String?
   status        MigrationRegistrationStatus @default(PENDING)
+  /// Latest GMS portal phase. Null until the hotel starts the email-OTP flow.
+  gmsPhase      GmsPhase?
   payloadJson   String?
   externalRef   String?
   registryResponseJson String? @db.Text
@@ -1228,10 +1350,98 @@ model MigrationRegistration {
   responseNote  String?
   createdAt     DateTime                    @default(now())
   updatedAt     DateTime                    @updatedAt
+  gmsEvents     GmsStatusEvent[]
 
   @@index([guestId])
   @@index([status])
   @@index([organizationId])
+  @@index([gmsPhase])
+}
+
+/// One-time code challenge for the hotel mailbox. The code is stored only as a hash.
+model GmsOtpChallenge {
+  id              String    @id @default(uuid())
+  organizationId  String
+  emailNormalized String
+  codeHash        String
+  expiresAt       DateTime
+  consumedAt      DateTime?
+  attempts        Int       @default(0)
+  createdAt       DateTime  @default(now())
+
+  @@index([organizationId])
+  @@index([organizationId, createdAt])
+}
+
+/// Working GMS portal session. The portal token is sealed; the raw value is never returned.
+model GmsPortalSession {
+  id              String    @id @default(uuid())
+  organizationId  String
+  emailNormalized String
+  tokenSeal       String    @db.Text
+  expiresAt       DateTime
+  revokedAt       DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([organizationId])
+  @@index([organizationId, expiresAt])
+}
+
+model GmsStatusEvent {
+  id             String   @id @default(uuid())
+  organizationId String
+  registrationId String
+  registration   MigrationRegistration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  phase          GmsPhase
+  note           String?
+  createdAt      DateTime @default(now())
+
+  @@index([registrationId])
+  @@index([organizationId])
+}
+
+enum OnlineCheckInStatus {
+  AWAITING
+  COMPLETED
+}
+
+/// Guest self-service link. Only the token hash is stored.
+model OnlineCheckInInvite {
+  id             String    @id @default(uuid())
+  organizationId String
+  reservationId  String
+  reservation    Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  tokenHash      String    @unique
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([organizationId])
+  @@index([reservationId])
+}
+
+/// Pre-arrival answers. Document bytes are not stored; metadata only.
+model PreArrivalSubmission {
+  id               String              @id @default(uuid())
+  organizationId   String
+  reservationId    String
+  reservation      Reservation         @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  guestId          String
+  guest            Guest               @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  status           OnlineCheckInStatus @default(AWAITING)
+  citizenship      String?
+  birthDate        DateTime?           @db.Date
+  documentType     String?
+  documentLast4    String?
+  arrivalTime      String?
+  documentMetaJson String?             @db.Text
+  rulesAcceptedAt  DateTime?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  @@index([organizationId])
+  @@index([reservationId])
+  @@index([guestId])
 }
 
 model GuestTag {
@@ -1616,6 +1826,9 @@ model Reservation {
   id            String            @id @default(uuid())
   organizationId String
   externalRef   String?
+  /// Last applied OTA revision. Older revisions must not reopen a cancelled stay.
+  otaRevisionId String?
+  otaRevisionAt DateTime?
   /// Stay-guest Elektraweb `RESNAMEID` (SPA Save key). Hotel `RESID` stays on `externalRef`.
   elektrawebResNameId String?
   roomTypeId    String
@@ -1719,6 +1932,7 @@ model Reservation {
   folioSettlements FolioSettlement[]
   folioDeposits FolioDeposit[]
   cardAuthorizations CardAuthorization[]
+  paymentIntents     HotelPaymentIntent[]
   channelErrors ChannelSyncError[]
   medicalOrders   MedicalOrder[]
   medicalAlerts   MedicalAlert[]
@@ -1740,7 +1954,10 @@ model Reservation {
   commissionLines   AgencyCommissionLine[]
   guestBookingRequests GuestBookingRequest[]
   guestStayOrders   GuestStayOrder[]
+  onlineCheckInInvites OnlineCheckInInvite[]
+  preArrivalSubmissions PreArrivalSubmission[]
   guestFamilyGrants GuestFamilyGrant[]
+  serviceTasks      HotelServiceTask[]
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 
@@ -2618,11 +2835,14 @@ model ChannelRateMapping {
   organizationId String
   channelId    String
   channel      Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  /// When set, this OTA rate is exported only for this room type. Null keeps the legacy all-rooms mapping.
+  roomTypeId   String?
+  roomType     RoomType? @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
   ratePlanId   String
   ratePlan     RatePlan @relation(fields: [ratePlanId], references: [id], onDelete: Cascade)
   otaRateCode  String
 
-  @@unique([channelId, ratePlanId])
+  @@unique([channelId, roomTypeId, ratePlanId])
   @@index([organizationId])
 }
 
@@ -2715,6 +2935,7 @@ model Folio {
   settlements     FolioSettlement[]
   deposits        FolioDeposit[]
   fiscalDocuments FiscalDocument[]
+  paymentIntents  HotelPaymentIntent[]
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
@@ -2848,6 +3069,7 @@ model FolioPayment {
   paymentCategory String?
   createdAt       DateTime         @default(now())
   allocations     FolioPaymentAllocation[]
+  acquirerIntent  HotelPaymentIntent?
 
   @@index([settlementId])
   @@index([refundOfPaymentId])
@@ -2989,6 +3211,60 @@ model CardAuthorization {
   @@index([organizationId])
 }
 
+/// One acquirer choice per hotel. Credentials are a sealed box, never a PAN.
+model HotelPaymentProviderConfig {
+  id                   String               @id @default(uuid())
+  organizationId       String               @unique
+  provider             HotelPaymentProvider @default(MOCK)
+  enabled              Boolean              @default(true)
+  credentialsEncrypted String?
+  updatedBy            String?
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+
+  @@index([organizationId])
+}
+
+/// Guest payment link / pre-auth / card-on-file reference. No PAN, CVV, or track data.
+model HotelPaymentIntent {
+  id               String                   @id @default(uuid())
+  organizationId   String
+  reservationId    String
+  reservation      Reservation              @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  folioId          String?
+  folio            Folio?                   @relation(fields: [folioId], references: [id], onDelete: SetNull)
+  provider         HotelPaymentProvider
+  mode             HotelPaymentMode
+  amount           Decimal                  @db.Decimal(12, 2)
+  capturedAmount   Decimal?                 @db.Decimal(12, 2)
+  refundedAmount   Decimal                  @default(0) @db.Decimal(12, 2)
+  currency         String                   @default("AZN")
+  status           HotelPaymentIntentStatus @default(PENDING)
+  externalRef      String?
+  paymentUrl       String?
+  idempotencyKey   String
+  fiscalReceiptId  String?
+  folioPaymentId   String?                  @unique
+  folioPayment     FolioPayment?            @relation(fields: [folioPaymentId], references: [id], onDelete: SetNull)
+  publicTokenHash  String?
+  failureCode      String?
+  expiresAt        DateTime?
+  authorizedAt     DateTime?
+  capturedAt       DateTime?
+  voidedAt         DateTime?
+  refundedAt       DateTime?
+  createdByUserId  String?
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId])
+  @@index([reservationId])
+  @@index([folioId])
+  @@index([status])
+  @@index([externalRef])
+}
+
 /// Operational Front Cash fiscal shift (register + KKM / bank terminal).
 /// First CASH/CARD money move (folio, deposit payout, settlement pending) ensure-opens a primary row.
 /// Distinct from CashDeskClose day reconciliation rows (FIN-05).
@@ -3119,6 +3395,7 @@ model HousekeepingTask {
   notes         String?
   createdAt     DateTime               @default(now())
   updatedAt     DateTime               @updatedAt
+  unifiedTask   HotelServiceTask?
   @@index([organizationId])
   @@index([organizationId, businessDate])
 }
@@ -3814,10 +4091,95 @@ model MaintenanceWorkOrder {
   completedAt DateTime?
   createdAt   DateTime               @default(now())
   updatedAt   DateTime               @updatedAt
+  unifiedTask HotelServiceTask?
 
   @@index([roomId])
   @@index([status])
   @@index([organizationId])
+}
+
+enum HotelServiceTaskType {
+  HOUSEKEEPING
+  MAINTENANCE
+  GUEST_SERVICE
+  INSPECTION
+}
+
+enum HotelServiceTaskPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum HotelServiceTaskStatus {
+  OPEN
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+/// T1 catalog: checklist templates for the unified HK / service task engine (ADR D7).
+model HotelTaskChecklistTemplate {
+  id                String                @id @default(uuid())
+  organizationId    String
+  code              String
+  name              String
+  taskType          HotelServiceTaskType
+  defaultSlaMinutes Int?
+  /// JSON array of { id, label, required }.
+  items             Json
+  isActive          Boolean               @default(true)
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+  tasks             HotelServiceTask[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+  @@index([organizationId, taskType, isActive])
+}
+
+/// One task row behind housekeeping and maintenance. Legacy rows stay; this table adapts them.
+model HotelServiceTask {
+  id                       String                   @id @default(uuid())
+  organizationId           String
+  type                     HotelServiceTaskType
+  title                    String
+  description              String?
+  priority                 HotelServiceTaskPriority @default(NORMAL)
+  status                   HotelServiceTaskStatus   @default(OPEN)
+  roomId                   String?
+  room                     Room?                    @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  buildingId               String?
+  building                 HotelBuilding?           @relation(fields: [buildingId], references: [id], onDelete: SetNull)
+  reservationId            String?
+  reservation              Reservation?             @relation(fields: [reservationId], references: [id], onDelete: SetNull)
+  assigneeId               String?
+  templateId               String?
+  template                 HotelTaskChecklistTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  /// JSON object of checklist item id -> checked.
+  checklistState           Json?
+  /// JSON string[] of @era/storage object keys. Bytes stay in storage.
+  photoKeys                Json?
+  slaMinutes               Int?
+  dueAt                    DateTime?
+  startedAt                DateTime?
+  completedAt              DateTime?
+  slaBreached              Boolean                  @default(false)
+  legacyHousekeepingTaskId String?                  @unique
+  legacyHousekeepingTask   HousekeepingTask?        @relation(fields: [legacyHousekeepingTaskId], references: [id], onDelete: SetNull)
+  legacyWorkOrderId        String?                  @unique
+  legacyWorkOrder          MaintenanceWorkOrder?    @relation(fields: [legacyWorkOrderId], references: [id], onDelete: SetNull)
+  createdBy                String?
+  createdAt                DateTime                 @default(now())
+  updatedAt                DateTime                 @updatedAt
+
+  @@index([organizationId])
+  @@index([organizationId, status])
+  @@index([organizationId, type, status])
+  @@index([buildingId])
+  @@index([assigneeId])
+  @@index([dueAt])
 }
 
 model RecurringServiceSchedule {
@@ -4172,4 +4534,89 @@ model DutyScheduleCell {
   @@unique([weekId, workDate, axisId, globalPersonId])
   @@index([organizationId, weekId])
   @@index([organizationId, workDate, globalPersonId])
+}
+
+/// Partner Open API key. The raw key is shown once and stored only as SHA-256.
+model HotelApiKey {
+  id             String    @id @default(uuid())
+  organizationId String
+  name           String
+  keyPrefix      String
+  keyHash        String    @unique
+  scopes         String[]
+  isActive       Boolean   @default(true)
+  lastUsedAt     DateTime?
+  expiresAt      DateTime?
+  revokedAt      DateTime?
+  createdBy      String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([organizationId])
+  @@index([organizationId, isActive])
+}
+
+model HotelWebhookEndpoint {
+  id              String                 @id @default(uuid())
+  organizationId  String
+  name            String
+  url             String
+  secretEncrypted String
+  secretPrefix    String
+  events          String[]
+  isActive        Boolean                @default(true)
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+  deliveries      HotelWebhookDelivery[]
+
+  @@index([organizationId])
+  @@index([organizationId, isActive])
+}
+
+enum HotelWebhookDeliveryStatus {
+  PENDING
+  DELIVERED
+  FAILED
+  DEAD
+}
+
+model HotelWebhookDelivery {
+  id              String                     @id @default(uuid())
+  organizationId  String
+  endpointId      String
+  endpoint        HotelWebhookEndpoint       @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  eventType       String
+  eventId         String
+  payload         String                     @db.Text
+  status          HotelWebhookDeliveryStatus @default(PENDING)
+  attempts        Int                        @default(0)
+  nextAttemptAt   DateTime                   @default(now())
+  httpStatus      Int?
+  responseSnippet String?
+  lastError       String?
+  deliveredAt     DateTime?
+  createdAt       DateTime                   @default(now())
+  updatedAt       DateTime                   @updatedAt
+
+  @@unique([endpointId, eventId])
+  @@index([organizationId, status, nextAttemptAt])
+  @@index([endpointId, createdAt])
+}
+
+/// Lock-bridge acknowledgement. Document numbers are not stored here.
+model HotelKeycardAck {
+  id             String   @id @default(uuid())
+  organizationId String
+  reservationId  String
+  roomNumber     String?
+  action         String
+  status         String
+  vendor         String?
+  vendorRef      String?
+  message        String?
+  clientEventId  String?
+  createdAt      DateTime @default(now())
+
+  @@unique([organizationId, clientEventId])
+  @@index([organizationId, reservationId])
 }
