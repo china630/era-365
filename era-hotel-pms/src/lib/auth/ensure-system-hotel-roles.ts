@@ -20,6 +20,7 @@ import {
   expandCatalogV7,
   expandCatalogV8,
   expandCatalogV9,
+  expandCatalogV10,
   expandEntityGrants,
   remapPermissionList,
   withPairedScreens,
@@ -32,7 +33,7 @@ import {
  * Wave 2: fleet-canon rename (catalogVersion 2).
  * Wave 1 additive (0→1) still applied when jumping from v0.
  */
-export const HOTEL_PERMISSION_CATALOG_VERSION = 9;
+export const HOTEL_PERMISSION_CATALOG_VERSION = 10;
 
 /** Only these keys are one-shot-added on catalogVersion 0→1 (before Wave-2 remap). */
 export const WAVE1_ADDITIVE_PERMISSIONS: Permission[] = [
@@ -275,6 +276,10 @@ export function bumpCatalogVersionPatch(row: RoleRow): {
 
   if (ver < 9) {
     next = withPairedScreens(expandCatalogV9(next)) as Permission[];
+  }
+
+  if (ver < 10) {
+    next = withPairedScreens(expandCatalogV10(next)) as Permission[];
   }
 
   const remapped = serializePermissions(next);
