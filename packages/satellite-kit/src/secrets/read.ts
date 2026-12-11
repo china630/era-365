@@ -21,12 +21,27 @@ export type ManagedSecretSnapshotEntry = {
   rotatedAt: string | null;
 };
 
-const snapshot = new Map<ManagedSecretName, ManagedSecretSnapshotEntry>();
-let snapshotAt = 0;
+/**
+ * One snapshot per process. Next bundles this module more than once (instrumentation,
+ * middleware, route chunks), so module-level state would leave every copy but the
+ * one that booted empty. Keep the state on globalThis under a registry symbol.
+ */
+type ManagedSecretsState = {
+  snapshot: Map<ManagedSecretName, ManagedSecretSnapshotEntry>;
+  at: number;
+  cache: Map<string, { at: number; value: string }>;
+};
+const STATE_KEY = Symbol.for("era.managedSecrets");
+const globalState = globalThis as typeof globalThis & { [STATE_KEY]?: ManagedSecretsState };
+if (!globalState[STATE_KEY]) {
+  globalState[STATE_KEY] = { snapshot: new Map(), at: 0, cache: new Map() };
+}
+const state: ManagedSecretsState = globalState[STATE_KEY];
+const snapshot = state.snapshot;
 
 export function managedSecretsSnapshotAgeMs(now = Date.now()): number {
-  if (snapshotAt === 0) return Number.POSITIVE_INFINITY;
-  return now - snapshotAt;
+  if (state.at === 0) return Number.POSITIVE_INFINITY;
+  return now - state.at;
 }
 
 export function replaceManagedSecretsSnapshot(
@@ -47,7 +62,7 @@ export function replaceManagedSecretsSnapshot(
       if (!published.has(name)) delete process.env[name];
     }
   }
-  snapshotAt = now;
+  state.at = now;
 }
 
 /** Production has no env source. Drop leftover managed names when the store cannot be read. */
@@ -58,12 +73,12 @@ export function dropManagedEnvInProduction(env: NodeJS.ProcessEnv = process.env)
 
 export function resetManagedSecretsForTests(): void {
   snapshot.clear();
-  snapshotAt = 0;
+  state.at = 0;
   secretCache.clear();
 }
 
 export function invalidateManagedSecretsSnapshot(): void {
-  snapshotAt = 0;
+  state.at = 0;
 }
 
 export function isProductionNodeEnv(env: NodeJS.ProcessEnv = process.env): boolean {
@@ -135,11 +150,11 @@ export function secretRotationMode(name: string): "allowed" | "keyring" | "data-
   return "allowed";
 }
 
-const secretCache = new Map<string, { at: number; value: string }>();
+const secretCache = state.cache;
 
 /**
  * JWT and other per-request verifiers. Reads the in-memory snapshot only.
- * Does not open Postgres. The 10s refresh updates `snapshotAt`, which drops this cache.
+ * Does not open Postgres. The 10s refresh updates `state.at`, which drops this cache.
  */
 export function cachedSecret(
   name: string,
@@ -150,14 +165,14 @@ export function cachedSecret(
     const row = snapshot.get(name);
     if (row?.value) {
       const hit = secretCache.get(name);
-      if (hit && hit.at === snapshotAt) return hit.value;
-      secretCache.set(name, { at: snapshotAt, value: row.value });
+      if (hit && hit.at === state.at) return hit.value;
+      secretCache.set(name, { at: state.at, value: row.value });
       return row.value;
     }
   }
   const value = getSecret(name, env, config);
   if (value && isManagedSecretName(name)) {
-    secretCache.set(name, { at: snapshotAt, value });
+    secretCache.set(name, { at: state.at, value });
   }
   return value;
 }
