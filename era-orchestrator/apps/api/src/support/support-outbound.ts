@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import { resolveOutboundMode, type OutboundMode } from "./support-webhook";
 import type { SupportChannel } from "./support.types";
 
@@ -16,6 +16,9 @@ export interface SupportChannelSender {
   send(input: { channel: SupportChannel; externalThreadId: string; body: string; credential: string }): Promise<boolean>;
 }
 
+/** Interface parameters erase to `Object`. Nest resolves this token instead. */
+export const SUPPORT_CHANNEL_SENDER = Symbol("SUPPORT_CHANNEL_SENDER");
+
 @Injectable()
 export class ScaffoldChannelSender implements SupportChannelSender {
   async send(): Promise<boolean> {
@@ -25,7 +28,9 @@ export class ScaffoldChannelSender implements SupportChannelSender {
 
 @Injectable()
 export class SupportOutbound {
-  constructor(private readonly sender: SupportChannelSender) {}
+  constructor(
+    @Inject(SUPPORT_CHANNEL_SENDER) private readonly sender: SupportChannelSender,
+  ) {}
 
   async deliver(input: {
     channel: SupportChannel;
