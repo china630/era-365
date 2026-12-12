@@ -58,6 +58,46 @@ test('doctor desk', async ({ page, baseURL }) => {
   await geometry(page, capture);
 });
 
+test('program templates keep one quota editor open', async ({ page, baseURL }) => {
+  const capture = await openApp(page, baseURL!, '/admin/program-templates');
+  await heading(page, 'Sanatorium packages');
+  await geometry(page, capture);
+
+  const fixedRow = page.getByRole('row', { name: /PKG-FIXED/ });
+  await fixedRow.getByRole('button', { name: 'Edit' }).click();
+  const fixedDialog = page.getByRole('dialog').last();
+  await expect(fixedDialog.getByRole('heading', { name: 'Blocks & quota knots' })).toBeVisible();
+  await expect(fixedDialog.getByText('Custom nights')).toBeVisible();
+  await expect(fixedDialog.getByRole('heading', { name: 'Convert to dynamic' })).toHaveCount(0);
+  await expect(fixedDialog.getByText('Block quota mode', { exact: true })).toHaveCount(0);
+  await geometry(page, capture);
+
+  await fixedDialog.getByRole('button', { name: 'Convert to dynamic' }).click();
+  const convertDialog = page.getByRole('dialog').last();
+  await expect(convertDialog.getByRole('heading', { name: 'Convert to dynamic' })).toBeVisible();
+  await expect(convertDialog.getByText('Block quota mode', { exact: true })).toBeVisible();
+  await expect(convertDialog.getByText('Blocks & quota knots')).toHaveCount(0);
+  await expect(convertDialog.getByText('Custom nights')).toHaveCount(0);
+  await geometry(page, capture);
+  await convertDialog.getByRole('button', { name: 'Close' }).click();
+  await fixedDialog.getByRole('button', { name: 'Close' }).click();
+
+  const dailyRow = page.getByRole('row', { name: /PKG-DAILY/ });
+  await dailyRow.getByRole('button', { name: 'Edit' }).click();
+  const dailyDialog = page.getByRole('dialog').last();
+  await expect(dailyDialog.getByRole('heading', { name: 'Blocks and quota modes' })).toBeVisible();
+  await expect(dailyDialog.getByText('Block quota mode', { exact: true })).toBeVisible();
+  await expect(dailyDialog.getByText('Blocks & quota knots')).toHaveCount(0);
+  await expect(dailyDialog.getByText('Custom nights')).toHaveCount(0);
+  await expect(dailyDialog.getByRole('button', { name: 'Convert to dynamic' })).toHaveCount(0);
+  await dailyDialog.getByRole('button', { name: 'Edit' }).click();
+  const blockDialog = page.getByRole('dialog').last();
+  await expect(blockDialog.getByRole('heading', { name: 'Edit entitlement block' })).toBeVisible();
+  await expect(blockDialog.getByText('Quota basis', { exact: true })).toHaveCount(0);
+  await expect(blockDialog.getByText('Block quota mode', { exact: true })).toBeVisible();
+  await geometry(page, capture);
+});
+
 test('lab patient board', async ({ page, baseURL }) => {
   const capture = await openApp(page, baseURL!, '/lis/patient-board');
   await heading(page, 'Lab patient board');

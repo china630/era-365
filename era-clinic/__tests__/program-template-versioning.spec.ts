@@ -5,11 +5,18 @@ import {
   dateOnlyString,
   isWithinValidity,
   membersMapFromSnapshot,
+  normalizeProceduresForQuotaMode,
   parseDateOnly,
   parseEntitlementSnapshot,
+  programTemplateCreateSchema,
   resolveMembersByBlock,
   validityChanged,
 } from "@/domain/sanatorium/program-template-admin";
+import {
+  knotsWrittenForMode,
+  seedMayRewriteFixedComposition,
+} from "@/domain/sanatorium/program-template-mode";
+import { resolveBlockQuotaTotal } from "@/lib/sanatorium-scheduler.service";
 
 describe("program template versioning helpers", () => {
   const base = {
@@ -167,6 +174,106 @@ describe("program template versioning helpers", () => {
     });
     expect(map.get("PHYSIO_POOL")).toBeUndefined();
     expect([...map.keys()]).toEqual([]);
+  });
+});
+
+describe("program template quota modes stay independent", () => {
+  const procedure = {
+    procedureCode: "PHYSIO_POOL",
+    procedureName: "Physio",
+    quotaTotal: 8,
+    kind: "PHYSIO" as const,
+    blockQuotaMode: "DAILY_RATE" as const,
+    quotaPerNight: 0.55,
+    quotaPerWeek: 2,
+    dailyUseCap: 1,
+  };
+  const knots = [{ nights: 10, procedureCode: "PHYSIO_POOL", qty: 8 }];
+
+  it("creates either FIXED or DAILY_RATE and defaults an omitted mode to FIXED", () => {
+    const fixed = programTemplateCreateSchema.parse({
+      code: "PKG-FIXED",
+      name: "Fixed",
+      durationDays: 10,
+      quotaMode: "FIXED",
+    });
+    const daily = programTemplateCreateSchema.parse({
+      code: "PKG-DAILY",
+      name: "Daily",
+      durationDays: 10,
+      quotaMode: "DAILY_RATE",
+    });
+    const omitted = programTemplateCreateSchema.parse({
+      code: "PKG-OMIT",
+      name: "Omit",
+      durationDays: 10,
+    });
+    expect(fixed.quotaMode).toBe("FIXED");
+    expect(daily.quotaMode).toBe("DAILY_RATE");
+    expect(omitted.quotaMode).toBe("FIXED");
+  });
+
+  it("does not persist knots on a dynamic package or rates on a fixed package", () => {
+    expect(knotsWrittenForMode("DAILY_RATE", knots, knots)).toEqual([]);
+    expect(knotsWrittenForMode("FIXED", undefined, knots)).toEqual(knots);
+    expect(knotsWrittenForMode("FIXED", [], knots)).toEqual([]);
+    const fixedProcs = normalizeProceduresForQuotaMode([procedure], "FIXED");
+    expect(fixedProcs[0].blockQuotaMode).toBeNull();
+    expect(fixedProcs[0].quotaPerNight).toBeNull();
+    expect(fixedProcs[0].quotaPerWeek).toBeNull();
+    expect(fixedProcs[0].dailyUseCap).toBeNull();
+    const dailyProcs = normalizeProceduresForQuotaMode([procedure], "DAILY_RATE");
+    expect(dailyProcs[0].blockQuotaMode).toBe("DAILY_RATE");
+    expect(dailyProcs[0].quotaPerNight).toBe(0.55);
+  });
+
+  it("refuses to let a re-seed rewrite a package already on DAILY_RATE", () => {
+    expect(seedMayRewriteFixedComposition("DAILY_RATE")).toBe(false);
+    expect(seedMayRewriteFixedComposition("FIXED")).toBe(true);
+    expect(seedMayRewriteFixedComposition(null)).toBe(true);
+    expect(seedMayRewriteFixedComposition(undefined)).toBe(true);
+  });
+
+  it("keeps a pinned FIXED snapshot on knot math after the live template is dynamic", () => {
+    const snap = buildEntitlementSnapshot({
+      templateId: "t-fixed",
+      code: "PKG-STANDART",
+      version: 3,
+      quotaMode: "FIXED",
+      procedures: [
+        {
+          procedureCode: "NAFTALAN_BATH",
+          procedureName: "Bath",
+          quotaTotal: 1,
+          quotaBasis: "PER_NIGHTS",
+          assignMode: "MANUAL",
+          fulfillment: "PROCEDURE_ORDER",
+          requiresDoctor: false,
+        },
+      ],
+      knots: [
+        { nights: 7, procedureCode: "NAFTALAN_BATH", qty: 5 },
+        { nights: 14, procedureCode: "NAFTALAN_BATH", qty: 12 },
+      ],
+      members: [],
+    });
+    expect(snap.quotaMode).toBe("FIXED");
+    expect(snap.knots).toHaveLength(2);
+    const checkIn = new Date("2026-11-02T12:00:00+04:00");
+    const checkOut = new Date("2026-11-12T12:00:00+04:00");
+    expect(
+      resolveBlockQuotaTotal({
+        quotaMode: snap.quotaMode ?? "FIXED",
+        countSunday: false,
+        nights: 10,
+        checkIn,
+        endsOn: checkOut,
+        procedure: snap.procedures[0],
+        knots: snap.knots,
+        minNights: 7,
+        maxNights: 21,
+      }),
+    ).toBe(8);
   });
 });
 
