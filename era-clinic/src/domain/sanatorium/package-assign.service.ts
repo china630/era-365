@@ -70,6 +70,11 @@ import {
   unplacedPackageLines,
   type UnplacedPackageLine,
 } from "@/domain/sanatorium/package-assign-seat-settle";
+import {
+  foldPackageQuotaBurn,
+  takeWithinQuota,
+  type QuotaRemainingDetail,
+} from "@/domain/sanatorium/package-quota-remaining";
 
 export {
   BATH_TRANSFER_PREFIX,
@@ -81,6 +86,8 @@ export {
 } from "@/domain/sanatorium/package-assign-quota";
 
 export class PackageAssignError extends Error {
+  readonly quota?: QuotaRemainingDetail[];
+
   constructor(
     message: string,
     public code: string,
@@ -91,10 +98,33 @@ export class PackageAssignError extends Error {
       reason: string;
       procedureName?: string;
     }> = [],
+    quota?: QuotaRemainingDetail[],
   ) {
     super(message);
     this.name = "PackageAssignError";
+    if (quota && quota.length > 0) this.quota = quota;
   }
+}
+
+/** 409 body for QUOTA_REMAINING: procedure name plus how many package sessions remain. */
+export function packageAssignErrorBody(err: PackageAssignError): Record<string, unknown> {
+  const lines = err.quota ?? [];
+  const first = lines[0];
+  return {
+    error: err.message,
+    code: err.code,
+    ...(err.misses.length > 0 ? { misses: err.misses } : {}),
+    ...(first
+      ? {
+          procedureCode: first.procedureCode,
+          procedureName: first.procedureName,
+          quotaCode: first.quotaCode,
+          remaining: first.remaining,
+          quotaTotal: first.quotaTotal,
+          quotaLines: lines,
+        }
+      : {}),
+  };
 }
 
 const IN_CIRCULATION = ["SCHEDULED", "CHECKED_IN"] as const;
@@ -924,8 +954,8 @@ export async function getPackageAssignSnapshot(
   for (const o of orders) {
     const q = quotaCodeOf(o);
     const row = counts.get(q) ?? { circ: 0, consumed: 0 };
-    if (o.status === "PROPOSED" || (IN_CIRCULATION as readonly string[]).includes(o.status)) row.circ += 1;
-    else row.consumed += 1;
+    // PROPOSED (unseated / same_day hold) does not burn. Same list as extras.
+    foldPackageQuotaBurn(o.status, row);
     counts.set(q, row);
   }
 
@@ -1045,7 +1075,10 @@ export async function getPackageAssignSnapshot(
   });
 
   const poolEligible: Record<string, PoolEligibleSku[]> = {};
-  for (const b of procedurePickerBalances(balances)) {
+  // Hidden blocks (show-in-procedures off) still list members. The menu hides
+  // the row; quota lookup must still see the shared pool.
+  for (const b of balances) {
+    if (b.fulfillment !== "PROCEDURE_ORDER" && !b.isTransfer) continue;
     const configured = membersByBlock.get(b.procedureCode) ?? [];
     if (configured.length > 0 || isPackagePoolCode(b.procedureCode)) {
       poolEligible[b.procedureCode] = eligibleSkusForPool(
@@ -1148,8 +1181,8 @@ export async function getPackageAssignSnapshot(
     delete (row as { _movable?: unknown })._movable;
   }
 
-  const menuBalances = balances
-    .filter((row) => row.assignable && row.fulfillment === "PROCEDURE_ORDER")
+  const quotaBalances = balances
+    .filter((row) => row.fulfillment === "PROCEDURE_ORDER" || row.isTransfer)
     .sort(
       (a, b) =>
         (a.procedureOrder ?? 0) - (b.procedureOrder ?? 0) ||
@@ -1281,7 +1314,7 @@ export async function getPackageAssignSnapshot(
   const staySeatMax = await countRemainingStayWorkingDays(episodeId);
 
   return {
-    balances: menuBalances,
+    balances: quotaBalances,
     studyBalances,
     assigned: [...batchMap.values()].sort((a, b) => (a.addedAt ?? "").localeCompare(b.addedAt ?? "")),
     assignedStudies,
@@ -2026,11 +2059,16 @@ export async function assignPackageProcedures(
       );
     }
     if (!bal.assignable) {
-      throw new PackageAssignError(
-        `Block ${quotaCode} is not on the procedure list`,
-        "NOT_IN_PROCEDURES",
-        400,
-      );
+      const members = membersByBlock.get(quotaCode) ?? [];
+      // Hidden shared block: the menu hides the row, but leftover quota still
+      // blocks a paid extra. Burning a listed member is the package path.
+      if (!members.includes(skuCode)) {
+        throw new PackageAssignError(
+          `Block ${quotaCode} is not on the procedure list`,
+          "NOT_IN_PROCEDURES",
+          400,
+        );
+      }
     }
     if (line.qty > bal.remaining) {
       throw new PackageAssignError(
@@ -3474,9 +3512,39 @@ export async function placeProposedOnCheckoutMorning(
       id: true,
       procedureCode: true,
       procedureName: true,
+      packageQuotaCode: true,
       procedureType: { select: { openAttendance: true } },
     },
   });
+  const { countEntitlementUsage } = await import("@/domain/sanatorium/entitlement-usage.service");
+  const instance = await prisma.programInstance.findFirst({
+    where: { episodeId },
+    select: { procedureLines: { select: { procedureCode: true, quotaTotal: true } } },
+  });
+  const quotaTotalByCode = new Map(
+    (instance?.procedureLines ?? []).map((line) => [line.procedureCode, line.quotaTotal]),
+  );
+  const byQuota = new Map<string, typeof orders>();
+  for (const row of orders) {
+    const code = row.packageQuotaCode || row.procedureCode;
+    const list = byQuota.get(code) ?? [];
+    list.push(row);
+    byQuota.set(code, list);
+  }
+  const fitting: typeof orders = [];
+  const overQuotaIds: string[] = [];
+  for (const [code, rows] of byQuota) {
+    const total = quotaTotalByCode.get(code);
+    if (total == null) {
+      fitting.push(...rows);
+      continue;
+    }
+    const used = await countEntitlementUsage({ episodeId, quotaCode: code });
+    const split = takeWithinQuota(rows, total - used);
+    fitting.push(...split.keep);
+    overQuotaIds.push(...split.drop.map((row) => row.id));
+  }
+  if (overQuotaIds.length > 0) await dropUnseatedInPackageOrders(overQuotaIds);
   const { listClinicDays } = await import("@/domain/planning/clinic-day");
   const { isCheckoutMorningSoftEligible } = await import(
     "@/domain/sanatorium/checkout-morning"
@@ -3493,7 +3561,7 @@ export async function placeProposedOnCheckoutMorning(
     // Sunday / clinic-closed / past checkout — never pinStrict into a closed morning.
     return {
       placed: 0,
-      misses: orders.map((row) => ({
+      misses: fitting.map((row) => ({
         ymd: checkoutYmd,
         procedureCode: row.procedureCode,
         procedureName: row.procedureName,
@@ -3501,8 +3569,8 @@ export async function placeProposedOnCheckoutMorning(
       })),
     };
   }
-  const openOrders = orders.filter((row) => row.procedureType?.openAttendance === true);
-  const cabinOrders = orders.filter((row) => row.procedureType?.openAttendance !== true);
+  const openOrders = fitting.filter((row) => row.procedureType?.openAttendance === true);
+  const cabinOrders = fitting.filter((row) => row.procedureType?.openAttendance !== true);
   const cabinIds = cabinOrders.map((row) => row.id);
   const { compactOpenRegimeQueues } = await import("@/domain/procedure/open-attendance");
   const { placeConfirmedProcedures } = await import("@/lib/treatment-planner.service");
