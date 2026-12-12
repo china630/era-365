@@ -38,6 +38,7 @@ const requestUrl = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://12
       overdue: params.get('overdue') === '1',
       sort: params.get('sort') ?? undefined,
       dir: params.get('dir') === 'desc' ? 'desc' : params.get('dir') === 'asc' ? 'asc' : undefined,
+      scope: params.get('scope') ?? undefined,
     });
     return serialize(result);
     });
