@@ -1,6 +1,6 @@
 # Hotel — Implementation Matrix (AC / Scaffold BE)
 
-**Closeout (2026-12-12 UI geometry smoke):** No new Scaffold ✅. Negatives live in `e2e/ui-geometry/specs/self.spec.ts` (giant SVG, stretched checkbox, clipped list, duplicate label, pageerror). There is no new PRD AC sentence. AC-HOT-XFER and AC-HOT-FO stay ✅ and are not reopened. AC-HOT-MRZ stays 🟡 and is not reopened. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
+**Closeout (2026-12-12 UI geometry smoke):** No new Scaffold ✅. The smoke has negatives (`e2e/ui-geometry/specs/self.spec.ts`: giant SVG, stretched checkbox, clipped list, duplicate label, pageerror) but no PRD AC sentence, so it stays off Scaffold ✅. AC-HOT-XFER and AC-HOT-FO stay ✅ and are not reopened. AC-HOT-MRZ stays 🟡 (field UAT open) and is not reopened. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-12 MRZ AZ FIN):** No new Scaffold ✅. AC-HOT-MRZ stays 🟡 and **out of Scaffold BE rollup** (UAT-SMOKE §2 3a open). Negatives: `__tests__/mrz-parse.spec.ts` (AZ TD1 `0YXFST6` / `AB2216647` / `ID_CARD`; filler OCR; glued 90/88/72; TD2; KZ/UZ/TR/GE), `__tests__/mrz-match-guest.spec.ts` (FIN before MRZ name and passport), `__tests__/guest-identity.spec.ts` and `__tests__/guest-fin-document.spec.ts` (`nationalIdFin` → `GuestDocument` `FIN`, ID card serial kept). HOT-MRZ-01 stays API. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
