@@ -2272,7 +2272,8 @@ model ProgramTemplate {
   minNights      Int?
   maxNights      Int?
   /**
-   * FIXED = PDF knot grid (quotaFor). DAILY_RATE = counted nights × quotaPerNight.
+   * FIXED = night-knot grid (quotaFor). DAILY_RATE = per-block rates.
+   * Both modes are supported. Publishing FIXED → DAILY_RATE does not retire FIXED.
    */
   quotaMode      String                       @default("FIXED") @map("quota_mode")
   /**

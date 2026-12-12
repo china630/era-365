@@ -422,7 +422,9 @@
 
 **Closeout (2026-11-06 package DAILY_RATE quotas):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Admin wizard FIXED vs DAILY_RATE; dynamic nights × quotaPerNight + Sunday + dailyUseCap; open-course recalc preview. CLI-51 stays SCREEN. AC-CLI-SAN-QUOTA stays 🟡. No Demo or Pilot lift. `clinic.yaml` untouched. Needs migrate + image deploy.
 
-**Closeout (2026-11-07 per-block dynamic quotas):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Per-block `blockQuotaMode` DAILY_RATE (ceil fractional rate) \| WEEKLY \| PER_STAY; no KNOTS mode; FIXED = legacy knots until publish; SatAdmin cutover rates panel on FIXED before publish-daily. CLI-51 stays SCREEN. AC-CLI-SAN-QUOTA stays 🟡. No Demo/Pilot/edition lift. `clinic.yaml` untouched (`pilot_ready: false`). Needs migrate + image deploy + ops publish-daily with agreed rates.
+**Closeout (2026-12-12 package editors):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. FIXED and DAILY_RATE are both supported. The form shows one editor; convert to dynamic is a separate dialog. Re-seed does not roll DAILY_RATE back to FIXED knots. CLI-51 stays SCREEN. AC-CLI-SAN-QUOTA stays 🟡. No Demo/Pilot/edition lift. `clinic.yaml` untouched (`pilot_ready: false`).
+
+**Closeout (2026-11-07 per-block dynamic quotas):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Per-block `blockQuotaMode` DAILY_RATE (ceil fractional rate) \| WEEKLY \| PER_STAY; no KNOTS mode; FIXED knot grid and DAILY_RATE rates (2026-12-12: both modes stay supported; convert is a separate dialog, not a second editor on the FIXED form). CLI-51 stays SCREEN. AC-CLI-SAN-QUOTA stays 🟡. No Demo/Pilot/edition lift. `clinic.yaml` untouched (`pilot_ready: false`). Needs migrate + image deploy + ops publish-daily with agreed rates.
 
 **Closeout (2026-11-05 infection card note + diagnostics row):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Same lab print and the same diagnostics modal. The note and the row order wait for the image. No Demo or Pilot lift. `clinic.yaml` untouched.
 

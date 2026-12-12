@@ -190,7 +190,11 @@ async function ensureDemoPractitioners() {
   return [...out, ...extra];
 }
 
-/** Minimal bootstrap when seed-vnext never ran (prod image without kit). */
+/**
+ * Minimal bootstrap when seed-vnext never ran (prod image without kit).
+ * Creates DETOX-7 only when missing. An existing row, including one already
+ * published as DAILY_RATE, is left unchanged.
+ */
 async function ensureBootstrap() {
   let template = await prisma.programTemplate.findFirst({
     where: { code: "DETOX-7", isCurrent: true },

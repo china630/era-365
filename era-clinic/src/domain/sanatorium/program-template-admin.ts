@@ -3,6 +3,10 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { SatelliteTransactionClient } from "@era/satellite-kit/tenancy";
 import { defaultBlockQuotaMode } from "@/lib/program-quota";
+import {
+  knotsWrittenForMode,
+  type ProgramQuotaMode,
+} from "@/domain/sanatorium/program-template-mode";
 
 const assignModeSchema = z.enum([
   "AUTO_ON_OPEN",
@@ -888,7 +892,12 @@ export async function saveProgramTemplatePatch(
 
     if (body.procedures) {
       nextProcs = normalizeProceduresForQuotaMode(body.procedures, nextQuotaMode);
-      nextKnots = nextQuotaMode === "DAILY_RATE" ? [] : (body.knots ?? existingKnots);
+      // DAILY_RATE never stores knots. FIXED drops per-block rates in normalizeProceduresForQuotaMode.
+      nextKnots = knotsWrittenForMode(
+        nextQuotaMode as ProgramQuotaMode,
+        body.knots,
+        existingKnots,
+      );
       compChanged = compositionChanged(existing, nextProcs, nextKnots);
     }
 
@@ -1090,12 +1099,12 @@ export async function createProgramTemplateFromAdmin(
         ...(body.maxNights !== undefined ? { maxNights: body.maxNights } : {}),
       },
     });
-    const quotaMode = body.quotaMode ?? "FIXED";
+    const quotaMode = (body.quotaMode ?? "FIXED") as ProgramQuotaMode;
     await replaceTemplateProceduresAndKnots(
       tx,
       created.id,
       normalizeProceduresForQuotaMode(body.procedures, quotaMode),
-      quotaMode === "DAILY_RATE" ? [] : body.knots,
+      knotsWrittenForMode(quotaMode, body.knots, []),
     );
     return tx.programTemplate.findUniqueOrThrow({
       where: { id: created.id },

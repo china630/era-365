@@ -3,6 +3,9 @@
 /**
  * Bake READY #23 from START hotel/14-Package-Prices-2026.csv (PDF parse).
  * One row per (package, nights, inclusion line) → ProgramTemplateQuotaKnot.
+ * This workbook is the FIXED knot import. The program-templates adapter skips
+ * any current template already stored as DAILY_RATE so a re-import cannot
+ * roll that package back or append knot rows.
  *
  *   node era-clinic/scripts/nafta-cutover/build-program-templates-import.cjs
  */

@@ -209,6 +209,84 @@ function bodyFor(pathname: string): unknown {
   if (pathname.startsWith('/api/admin/practitioners')) {
     return [{ code: 'D1', fullName: 'Practitioner 001' }];
   }
+  if (pathname === '/api/admin/program-templates' || pathname.startsWith('/api/admin/program-templates/')) {
+    return [
+      {
+        id: 'tpl-fixed',
+        code: 'PKG-FIXED',
+        name: 'Fixed package',
+        durationDays: 10,
+        minNights: 7,
+        maxNights: 21,
+        quotaMode: 'FIXED',
+        countSunday: false,
+        version: 1,
+        isCurrent: true,
+        effectiveFrom: '2026-01-01',
+        procedures: [
+          {
+            procedureCode: 'NAFTALAN_BATH',
+            procedureName: 'Bath block',
+            quotaTotal: 8,
+            kind: 'BATH',
+            sortOrder: 0,
+            memberCodes: [],
+            assignMode: 'MANUAL',
+            fulfillment: 'PROCEDURE_ORDER',
+            fulfillmentExplicit: true,
+            quotaBasis: 'PER_NIGHTS',
+            requiresDoctor: false,
+            showInProcedures: true,
+            allowReplace: false,
+            procedureOrder: 1,
+          },
+        ],
+        quotaKnots: [
+          { nights: 7, procedureCode: 'NAFTALAN_BATH', qty: 5 },
+          { nights: 10, procedureCode: 'NAFTALAN_BATH', qty: 8 },
+        ],
+        openInstanceCount: 1,
+        pinInstanceCount: 1,
+      },
+      {
+        id: 'tpl-daily',
+        code: 'PKG-DAILY',
+        name: 'Dynamic package',
+        durationDays: 10,
+        minNights: 7,
+        maxNights: 21,
+        quotaMode: 'DAILY_RATE',
+        countSunday: false,
+        version: 2,
+        isCurrent: true,
+        effectiveFrom: '2026-01-01',
+        procedures: [
+          {
+            procedureCode: 'PHYSIO_POOL',
+            procedureName: 'Physio block',
+            quotaTotal: 6,
+            kind: 'PHYSIO',
+            sortOrder: 0,
+            memberCodes: [],
+            assignMode: 'MANUAL',
+            fulfillment: 'PROCEDURE_ORDER',
+            fulfillmentExplicit: true,
+            quotaBasis: 'PER_NIGHTS',
+            requiresDoctor: false,
+            blockQuotaMode: 'DAILY_RATE',
+            quotaPerNight: 0.55,
+            dailyUseCap: 1,
+            showInProcedures: true,
+            allowReplace: false,
+            procedureOrder: 1,
+          },
+        ],
+        quotaKnots: [],
+        openInstanceCount: 0,
+        pinInstanceCount: 0,
+      },
+    ];
+  }
   if (pathname.startsWith('/api/queue/board')) return { tickets: [] };
   if (pathname.startsWith('/api/doctor/day')) {
     return { date: '2026-12-12', scopeMode: 'ALL', practitionerId: null, entries: [] };

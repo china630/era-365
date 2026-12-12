@@ -21,7 +21,7 @@ Pixel screenshot diffs fail when a label shifts by one pixel. The layout bugs th
 - The suite records `pageerror` and critical `console.error` (favicon, React DevTools, and ResizeObserver loop are ignored).
 - Playwright uses `screenshot: 'only-on-failure'`. There is no `toHaveScreenshot` baseline.
 
-Hotel and clinic smoke tests sign a synthetic staff session, stub `/api/**` with `page.route`, and open the key forms. They do not need a database. `ModalShell` does not put `aria-hidden` on the element that wraps the dialog, so the dialog stays in the accessibility tree. The support launcher reads `document.documentElement.lang` after mount so an English or Russian page does not hydrate-mismatch.
+Hotel and clinic smoke tests sign a synthetic staff session, stub `/api/**` with `page.route`, and open the key forms. They do not need a database. Clinic `/admin/program-templates` checks that a fixed package and a dynamic package each show one quota editor, and that convert-to-dynamic is a separate dialog. `ModalShell` does not put `aria-hidden` on the element that wraps the dialog, so the dialog stays in the accessibility tree. The support launcher reads `document.documentElement.lang` after mount so an English or Russian page does not hydrate-mismatch.
 
 ## Consequences
 
