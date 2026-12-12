@@ -17,7 +17,7 @@ import (
 func TestClinicDev9459ConfigDictionaryAndRawResults(t *testing.T) {
 	var sawConfig, sawResults bool
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if got := r.Header.Get("User-Agent"); got != "ERA-Lab-Connector/0.5.0" {
+		if got := r.Header.Get("User-Agent"); got != "ERA-Lab-Connector/0.5.1" {
 			t.Errorf("user-agent %q", got)
 		}
 		if r.Header.Get("Authorization") == "" || r.Header.Get("X-Era-Signature") == "" {

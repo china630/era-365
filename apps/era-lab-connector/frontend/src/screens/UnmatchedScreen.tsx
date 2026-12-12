@@ -11,9 +11,12 @@ import type { CsvTable } from '../lib/exportVisibleCsv';
 import { Button } from '../ui/Button';
 import { Checkbox } from '../ui/Checkbox';
 import { patientidPreview } from '../lib/patientIdPreview';
+import { unmatchedTestsFraction } from '../lib/unmatchedTests';
 import { SortHeader } from '../lib/SortHeader';
 import { cycleSort, loadSort, saveSort, sortRows, type SortState } from '../lib/tableSort';
 import { UnmatchedActionsCell } from './UnmatchedActionsCell';
+
+export { unmatchedTestsFraction } from '../lib/unmatchedTests';
 
 function unmatchedDeviceLabel(raw: string | undefined | null, tr: (k: MsgKey) => string): string {
   const s = String(raw || '').trim();
@@ -165,11 +168,7 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
                   {u.autoArchived ? <span className="tag-auto-archived">{tr('unmatched.autoClosed')}</span> : null}
                 </td>
                 <td>{u.patientRaw || '—'}</td>
-                <td>
-                  {u.sentCount != null || u.remainingCount != null
-                    ? `${u.sentCount ?? 0}/${u.remainingCount ?? u.count ?? '—'}`
-                    : (u.count ?? '—')}
-                </td>
+                <td title={tr('unmatched.testsHint' as MsgKey)}>{unmatchedTestsFraction(u)}</td>
                 <td className="unmatched-actions-col">
                   <UnmatchedActionsCell
                     u={u}

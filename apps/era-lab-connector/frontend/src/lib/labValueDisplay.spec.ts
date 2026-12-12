@@ -40,6 +40,16 @@ describe('formatLabDisplay', () => {
     expect(out.warn).toBeTruthy();
   });
 
+  it('does not warn on an empty row that is still waiting', () => {
+    const out = formatLabDisplay(
+      { valueRaw: '', unitRaw: 'g/L', valueType: 'NUMERIC', code: 'WBC', suppressEmptyWarn: true },
+      'az',
+      tr,
+    );
+    expect(out.displayValue).toBe('—');
+    expect(out.warn).toBeUndefined();
+  });
+
   it('shows a plain numeric result with its unit', () => {
     const out = formatLabDisplay(
       { valueRaw: '135', unitRaw: 'g/L', valueType: 'NUMERIC', code: 'HGB' },

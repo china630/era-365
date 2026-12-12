@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ConnectorService } from '../../bindings/era/lab-connector/internal/app';
 import type { MsgKey } from '../i18n';
 import { humanDeviceLabel } from '../lib/deviceLabels';
-import { mergeRows } from '../lib/incomingMerge';
+import { mergeRows, type OutboxDelivery } from '../lib/incomingMerge';
 import { SortHeader } from '../lib/SortHeader';
 import { cycleSort, loadSort, saveSort, sortRows, type SortState } from '../lib/tableSort';
 import { parseBinding } from '../lib/parseBinding';
@@ -322,7 +322,15 @@ export function IncomingScreen({
       } catch {
         packets = [];
       }
-      setLocalRows(mergeRows(page?.items ?? [], packets, tr('preview.tests' as MsgKey)));
+      let deliveries: OutboxDelivery[] = [];
+      try {
+        const queueRaw = await ConnectorService.ListQueueJSON();
+        const queue = parseBinding<{ items?: OutboxDelivery[] }>(queueRaw);
+        deliveries = Array.isArray(queue?.items) ? queue.items : [];
+      } catch {
+        deliveries = [];
+      }
+      setLocalRows(mergeRows(page?.items ?? [], packets, tr('preview.tests' as MsgKey), deliveries));
     } finally {
       setLoading(false);
     }

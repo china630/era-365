@@ -30,7 +30,8 @@ func Peek(raw []byte, enc Encoding) PacketPeek {
 	proto := DetectProtocolName(raw)
 	text := DecodeText(raw, enc)
 	out := PacketPeek{Protocol: proto, Text: text, Hex: hex.Dump(raw)}
-	msg, err := parser.ParseHL7(normalizeHL7(raw))
+	hl7Text := normalizeHL7Text(text)
+	msg, err := parser.ParseHL7(hl7Text)
 	if err == nil && msg != nil {
 		out.Protocol = "hl7"
 		for _, s := range []struct {
@@ -55,10 +56,13 @@ func Peek(raw []byte, enc Encoding) PacketPeek {
 				if v == "" {
 					continue
 				}
+				if f == "6" {
+					v = NormalizeUnitMicro(v)
+				}
 				out.HL7Fields = append(out.HL7Fields, HL7Field{Selector: fmt.Sprintf("%s-%s", prefix, f), Value: v})
 			}
 		}
-		for _, line := range strings.Split(normalizeHL7(raw), "\r") {
+		for _, line := range strings.Split(hl7Text, "\r") {
 			line = strings.TrimSpace(line)
 			if len(line) >= 3 {
 				out.Segments = append(out.Segments, line[:3])
@@ -69,7 +73,10 @@ func Peek(raw []byte, enc Encoding) PacketPeek {
 }
 
 func normalizeHL7(raw []byte) string {
-	s := string(raw)
+	return normalizeHL7Text(string(raw))
+}
+
+func normalizeHL7Text(s string) string {
 	s = strings.TrimPrefix(s, string([]byte{framer.SB}))
 	if i := strings.IndexByte(s, framer.EB); i >= 0 {
 		s = s[:i]

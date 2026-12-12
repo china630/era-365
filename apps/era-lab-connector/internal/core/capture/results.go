@@ -245,7 +245,7 @@ func ExtractResults(meta PacketMeta, wireOrPayload []byte, enc Encoding, mapper 
 		}
 	}
 
-	msg, err := parser.ParseHL7(normalizeHL7(payload))
+	msg, err := parser.ParseHL7(normalizeHL7Text(text))
 	if err != nil {
 		return lines
 	}
@@ -419,6 +419,7 @@ func hl7ObxFields(msg *parser.Message, i int) (testName, testCode, val, units, r
 	if ref == "-" {
 		ref = ""
 	}
+	units = NormalizeUnitMicro(units)
 	return testName, testCode, val, units, ref
 }
 

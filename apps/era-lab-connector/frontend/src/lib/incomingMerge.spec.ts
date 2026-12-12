@@ -89,7 +89,36 @@ describe('mergeRows packetId dedupe', () => {
       },
     ];
     const rows = mergeRows([], packets, 'tests');
+    expect(rows[0]?.status).toBe('pending');
+  });
+
+  it('marks a packet buffered only after the outbox says BUFFERED', () => {
+    const packets: PacketMeta[] = [
+      {
+        id: 'buf',
+        listener: 'l',
+        device: 'd',
+        transport: 'tcp',
+        remoteIp: '127.0.0.1',
+        size: 10,
+        protocol: 'hl7',
+        receivedAt: '2026-12-06T10:00:00.000Z',
+        notes: {},
+        complete: true,
+      },
+    ];
+    const rows = mergeRows([], packets, 'tests', [
+      {
+        id: 'ob-1',
+        packetId: 'buf',
+        status: 'DELIVERED',
+        serverState: 'BUFFERED',
+        createdAt: '2026-12-06T10:00:02.000Z',
+        deliveredAt: '2026-12-06T10:00:03.000Z',
+      },
+    ]);
     expect(rows[0]?.status).toBe('buffer');
+    expect(rows[0]?.pipeline?.bufferAt).toBe('2026-12-06T10:00:03.000Z');
   });
 
   it('hides a duplicate resend so Incoming keeps one row', () => {

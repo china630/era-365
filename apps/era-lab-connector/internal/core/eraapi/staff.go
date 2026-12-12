@@ -151,6 +151,8 @@ type LabOrdersFilter struct {
 	IncludeAnalytes bool   `json:"includeAnalytes"`
 	Room            string `json:"room"`
 	Modality        string `json:"modality"`
+	// OpenForPatient loads GET /api/lis/patients/:ref/open-orders (no calendar-day filter).
+	OpenForPatient string `json:"openForPatient"`
 }
 
 type ConnectorRegisterBody struct {
@@ -353,12 +355,35 @@ func (c *StaffClient) GetPatientBoard(ctx context.Context, refCode string) (json
 	return raw, err
 }
 
-// ListPatientsBoard returns the patient index for a calendar day (Asia/Baku YYYY-MM-DD).
+// ListPatientOpenOrders returns open lab orders for one patient with no calendar-day filter.
+func (c *StaffClient) ListPatientOpenOrders(ctx context.Context, ref string) (json.RawMessage, error) {
+	var raw json.RawMessage
+	ref = strings.TrimSpace(ref)
+	path := "/api/lis/patients/" + url.PathEscape(ref) + "/open-orders"
+	err := doJSON(ctx, c.HTTP, http.MethodGet, c.BaseURL+path, c.authHeaders(), nil, &raw)
+	return raw, err
+}
+
+// SplitBoardDateArg accepts YYYY-MM-DD or YYYY-MM-DD/YYYY-MM-DD (from/to, Asia/Baku).
+func SplitBoardDateArg(dateYmd string) (from, to string) {
+	dateYmd = strings.TrimSpace(dateYmd)
+	if i := strings.Index(dateYmd, "/"); i > 0 {
+		return strings.TrimSpace(dateYmd[:i]), strings.TrimSpace(dateYmd[i+1:])
+	}
+	return dateYmd, ""
+}
+
+// ListPatientsBoard returns the patient index. A single day uses `date`.
+// A from/to pair uses dateFrom and dateTo so the clinic window is receivedAt, not observedAt.
 func (c *StaffClient) ListPatientsBoard(ctx context.Context, dateYmd string, includeOpen bool) (json.RawMessage, error) {
 	var raw json.RawMessage
 	q := url.Values{}
-	if strings.TrimSpace(dateYmd) != "" {
-		q.Set("date", strings.TrimSpace(dateYmd))
+	from, to := SplitBoardDateArg(dateYmd)
+	if from != "" && to != "" && to != from {
+		q.Set("dateFrom", from)
+		q.Set("dateTo", to)
+	} else if from != "" {
+		q.Set("date", from)
 	}
 	if includeOpen {
 		q.Set("includeOpen", "1")
