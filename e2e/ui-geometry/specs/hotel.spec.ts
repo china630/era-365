@@ -40,6 +40,32 @@ test('guest card opens the passport scan dialog without a camera', async ({ page
   await expect(scanner.locator('video')).toHaveCount(0);
   await expect(scanner.getByText('FIN / personal number')).toHaveCount(0);
   await geometry(page, capture);
+
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  await scanner.locator('input[type="file"]').setInputFiles({
+    name: 'passport.png',
+    mimeType: 'image/png',
+    buffer: png,
+  });
+  await expect(scanner.getByRole('button', { name: 'Zoom in' })).toBeVisible();
+  await expect(scanner.getByRole('button', { name: 'Zoom out' })).toBeVisible();
+  await expect(scanner.getByRole('button', { name: 'Fit' })).toBeVisible();
+  await expect(scanner.getByRole('button', { name: 'Select MRZ' })).toBeVisible();
+  await expect(scanner.getByRole('button', { name: 'Move' })).toBeVisible();
+  await expect(scanner.getByRole('status', { name: 'Zoom 100%' })).toBeVisible();
+  await scanner.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(scanner.getByRole('status', { name: 'Zoom 120%' })).toBeVisible();
+  await scanner.getByRole('button', { name: 'Fit' }).click();
+  await expect(scanner.getByRole('status', { name: 'Zoom 100%' })).toBeVisible();
+  await expect(scanner.locator('video')).toHaveCount(0);
+  const zoomIn = scanner.getByRole('button', { name: 'Zoom in' });
+  const box = await zoomIn.boundingBox();
+  expect(box?.width ?? 0).toBeLessThanOrEqual(48);
+  expect(box?.height ?? 0).toBeLessThanOrEqual(40);
+  await geometry(page, capture);
 });
 
 test('group booking can add a responsible person', async ({ page, baseURL }) => {

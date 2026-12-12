@@ -14,8 +14,6 @@ import {
 import { guestComposedFullName } from '@/lib/guest-identity.shared';
 import { mapNationalityToIso } from '@/lib/person-documents';
 import {
-  clientPointInBox,
-  cropRectFromPoints,
   isUsableCrop,
   MRZ_CROP_ANGLE_MAX,
   MRZ_CROP_ANGLE_MIN,
@@ -23,7 +21,9 @@ import {
   type CropRect,
 } from '@/lib/mrz/crop-rect';
 import { isPdfFile, isSupportedScanFile, rasterizePdfFirstPage } from '@/lib/mrz/pdf-page';
-import { orientCropForOcr, sampleRotatedCrop } from '@/lib/mrz/sample-rotated-crop';
+import { layoutToNaturalScale } from '@/lib/mrz/preview-geometry';
+import { orientCropForOcr, sampleRotatedCrop, scaleCanvasForMrzOcr } from '@/lib/mrz/sample-rotated-crop';
+import { PassportScanPreview } from '@/components/guest-card/PassportScanPreview';
 
 type Parsed = {
   lastName: string;
@@ -80,7 +80,6 @@ export function PassportScanModal({
   const t = useTranslations('guestCard');
   const tc = useTranslations('common');
   const imgRef = useRef<HTMLImageElement | null>(null);
-  const cropBoxRef = useRef<HTMLDivElement | null>(null);
   const srcRef = useRef<string | null>(null);
   const [src, setSrc] = useState<string | null>(null);
   const [imageReady, setImageReady] = useState(false);
@@ -89,14 +88,6 @@ export function PassportScanModal({
   const [match, setMatch] = useState<Match | null>(null);
   const [currentSnap, setCurrentSnap] = useState<Hit | null>(null);
   const [busy, setBusy] = useState(false);
-  const origin = useRef<{ x: number; y: number } | null>(null);
-  const drawingCleanup = useRef<(() => void) | null>(null);
-
-  function stopCropDraw() {
-    drawingCleanup.current?.();
-    drawingCleanup.current = null;
-    origin.current = null;
-  }
 
   function revokeSrc() {
     if (srcRef.current) {
@@ -106,7 +97,6 @@ export function PassportScanModal({
   }
 
   function replaceSrc(next: string | null) {
-    stopCropDraw();
     revokeSrc();
     srcRef.current = next;
     setSrc(next);
@@ -115,7 +105,6 @@ export function PassportScanModal({
   }
 
   function reset() {
-    stopCropDraw();
     revokeSrc();
     setSrc(null);
     setImageReady(false);
@@ -125,35 +114,12 @@ export function PassportScanModal({
     setCurrentSnap(null);
   }
 
-  function beginCropDraw(start: { x: number; y: number }) {
-    stopCropDraw();
-    origin.current = start;
-    setDrag({ x: start.x, y: start.y, w: 0, h: 0, angleDeg: 0 });
-    function onMove(e: PointerEvent) {
-      if (!origin.current || !cropBoxRef.current) return;
-      const box = cropBoxRef.current.getBoundingClientRect();
-      setDrag(cropRectFromPoints(origin.current, clientPointInBox(e.clientX, e.clientY, box), 0));
-    }
-    function onUp() {
-      stopCropDraw();
-    }
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onUp);
-    drawingCleanup.current = () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onUp);
-    };
-  }
-
   useEffect(() => {
     if (!open) reset();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset only when the modal closes
   }, [open]);
 
   useEffect(() => () => {
-    stopCropDraw();
     revokeSrc();
   }, []);
 
@@ -229,12 +195,15 @@ export function PassportScanModal({
 
   async function readCrop() {
     const image = imgRef.current;
-    if (!image || !imageReady || !image.naturalWidth || !image.clientWidth || !isUsableCrop(drag)) return;
+    const box = image?.getBoundingClientRect();
+    if (!image || !imageReady || !image.naturalWidth || !box?.width || !box.height || !isUsableCrop(drag)) return;
     setBusy(true);
     try {
-      const scaleX = image.naturalWidth / image.clientWidth;
-      const scaleY = image.naturalHeight / image.clientHeight;
-      const sample = sampleRotatedCrop(image, drag, scaleX, scaleY);
+      const { scaleX, scaleY } = layoutToNaturalScale(
+        { width: image.naturalWidth, height: image.naturalHeight },
+        { width: box.width, height: box.height },
+      );
+      const sample = scaleCanvasForMrzOcr(sampleRotatedCrop(image, drag, scaleX, scaleY));
       const canvases = orientCropForOcr(sample, drag);
       let best: { text: string; parsed: Parsed | null } | null = null;
       const { createWorker, PSM } = await import('tesseract.js');
@@ -400,45 +369,19 @@ export function PassportScanModal({
             }}
           />
           {src ? (
-            <div
-              ref={cropBoxRef}
-              className="relative inline-block max-w-full cursor-crosshair touch-none select-none"
-              onPointerDown={(e) => {
-                if (e.pointerType === 'mouse' && e.button !== 0) return;
-                e.preventDefault();
-                const box = (e.currentTarget as HTMLDivElement).getBoundingClientRect();
-                beginCropDraw(clientPointInBox(e.clientX, e.clientY, box));
+            <PassportScanPreview
+              src={src}
+              busy={busy}
+              drag={drag}
+              onDrag={setDrag}
+              onReady={setImageReady}
+              imgRef={imgRef}
+              onError={() => {
+                setImageReady(false);
+                showApiError({ error: t('mrzFileFail') });
+                replaceSrc(null);
               }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                ref={imgRef}
-                src={src}
-                alt=""
-                draggable={false}
-                onDragStart={(e) => e.preventDefault()}
-                onLoad={() => setImageReady(true)}
-                onError={() => {
-                  setImageReady(false);
-                  showApiError({ error: t('mrzFileFail') });
-                  replaceSrc(null);
-                }}
-                className="pointer-events-none max-h-[480px] max-w-full select-none"
-              />
-              {drag ? (
-                <div
-                  className="pointer-events-none absolute border-2 border-[#2980B9] bg-[#2980B9]/15"
-                  style={{
-                    left: drag.x,
-                    top: drag.y,
-                    width: drag.w,
-                    height: drag.h,
-                    transform: `rotate(${drag.angleDeg}deg)`,
-                    transformOrigin: 'center center',
-                  }}
-                />
-              ) : null}
-            </div>
+            />
           ) : null}
           <p className="text-[13px] text-[#7F8C8D]">{t('mrzHint')}</p>
           {isUsableCrop(drag) ? (
