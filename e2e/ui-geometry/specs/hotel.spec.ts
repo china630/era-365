@@ -32,9 +32,13 @@ test('guest card opens the passport scan dialog without a camera', async ({ page
   await page.getByRole('button', { name: 'View profile' }).first().click();
   await expect(page.getByRole('dialog').last()).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: 'ID Reader / Scanner' }).click();
-  await expect(page.getByRole('heading', { name: 'Passport scanner' })).toBeVisible({
-    timeout: 15_000,
+  const scanner = page.getByRole('dialog').filter({
+    has: page.getByRole('heading', { name: 'Passport scanner' }),
   });
+  await expect(scanner).toBeVisible({ timeout: 15_000 });
+  await expect(scanner.getByRole('button', { name: 'Choose File' })).toBeVisible();
+  await expect(scanner.locator('video')).toHaveCount(0);
+  await expect(scanner.getByText('FIN / personal number')).toHaveCount(0);
   await geometry(page, capture);
 });
 
