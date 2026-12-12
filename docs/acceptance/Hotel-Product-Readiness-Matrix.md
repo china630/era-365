@@ -1,5 +1,7 @@
 # Hotel — Product Readiness Matrix (one screen)
 
+**Closeout (2026-12-12 group booker quick-create):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. HOT-BOOK-01 stays SHIPPED / SHOW deepen: the group booker field and allotment pickup add a missing guest without leaving the form. No new screen. OpsUI only. SatAdmin / OrgOwner / SuperAdmin unchanged. AC-HOT-FO stays ✅ and is not reopened. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (`mvp`, `pilot_ready: false`). `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-12 UI pixel diffs):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. On-demand Linux screenshots cover transfers, guest create, passport scanner, room booking, rooms, folio, and room types. No new screen. No new Scaffold ✅. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-12 UI geometry smoke):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. A Playwright bounding-box check covers the transfer form, guest card, room booking, rooms, folio, and room types. No new screen. No new Scaffold ✅. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched. `era-readiness-matrix` N/A.

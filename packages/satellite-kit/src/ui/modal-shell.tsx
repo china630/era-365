@@ -53,6 +53,8 @@ export function ModalShell({
   bodyClassName = "mt-4 min-h-0 flex-1 overflow-x-hidden overflow-y-auto",
   footerClassName = "shrink-0",
   closeLabel = "Close",
+  /** Stable id for aria-labelledby. Nested modals must not reuse the parent id. */
+  titleId = "era-modal-title",
   /** Overlay stacking. Nested modals (confirm over editor) use a higher value. */
   overlayZClass = "z-[200]",
   /** Replace default overlay padding (`p-4 pb-6 pt-10`) for near-fullscreen ops. */
@@ -71,6 +73,7 @@ export function ModalShell({
   bodyClassName?: string;
   footerClassName?: string;
   closeLabel?: string;
+  titleId?: string;
   overlayZClass?: string;
   overlayPaddingClass?: string;
 }) {
@@ -93,12 +96,12 @@ export function ModalShell({
         className={`${MODAL_DIALOG_CONTENT_CLASS} ${maxWidthClass}`}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="era-modal-title"
+        aria-labelledby={titleId}
       >
         <header className="flex shrink-0 items-start justify-between gap-3">
           <div className="min-w-0 flex-1 pr-2">
             <h2
-              id="era-modal-title"
+              id={titleId}
               className="m-0 text-lg font-semibold leading-snug text-[#34495E]"
             >
               {title}

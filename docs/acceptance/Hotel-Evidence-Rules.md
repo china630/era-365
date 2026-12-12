@@ -17,7 +17,7 @@
 
 AC-HOT-CARD-PANE (HOT-BOOK-06…09): UAT §45–§48 open → stays 🟡. **2026-11-03** Guests party attach unit (`__tests__/party-pax-bands.spec.ts` place/reband/`guestId`) + second-pass (refs, hydrate counters, persist-fail toast) deepens HOT-BOOK-02 but does **not** lift CARD-PANE off 🟡 / not Scaffold ✅.
 
-AC-HOT-FO / AC-HOT-CASH: **2026-11-03** corp+medical keep FO package + contract allotment `NO_ALLOTMENT_BAR` (hotel Avl when no quota row) deepen HOT-BOOK-02 / HOT-FO-02 / HOT-CL-01 / HOT-AG-01 — does **not** reopen Scaffold ✅; AC-HOT-PKG-NAFTA stays 🟡; Pilot / `hotel.yaml` unchanged. **Second-pass** GroupBooking + package-switch clear + medical toast suppress + ADR B2B — still not Scaffold reopen / not Pilot.
+AC-HOT-FO / AC-HOT-CASH: **2026-12-12** group booker quick-create (`__tests__/booker-guest-quick-create.spec.ts`) deepens HOT-BOOK-01 and does **not** reopen Scaffold ✅. **2026-11-03** corp+medical keep FO package + contract allotment `NO_ALLOTMENT_BAR` (hotel Avl when no quota row) deepen HOT-BOOK-02 / HOT-FO-02 / HOT-CL-01 / HOT-AG-01 — does **not** reopen Scaffold ✅; AC-HOT-PKG-NAFTA stays 🟡; Pilot / `hotel.yaml` unchanged. **Second-pass** GroupBooking + package-switch clear + medical toast suppress + ADR B2B — still not Scaffold reopen / not Pilot.
 
 ## Forbidden as sole proof
 

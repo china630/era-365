@@ -4362,6 +4362,13 @@
     "totalsDetail": "{rooms} otaq · {adults} böyük · {children} uşaq · {nights} gecə",
     "avlEmptyHint": "Satıla bilən inventar üçün otaq tipi seçin",
     "defaultRoomTypeHint": "Yeni sətirlər üçün default — hər sətirdə dəyişmək olar",
+    "addPerson": "Şəxs əlavə et",
+    "addPersonNamed": "«{name}» əlavə et",
+    "addPersonTitle": "Yeni şəxs",
+    "personExists": "Bu şəxs artıq siyahıdadır",
+    "personCreated": "Şəxs əlavə olundu",
+    "personNameRequired": "Ad və soyad mütləqdir",
+    "personEmailInvalid": "Düzgün e-poçt yazın və ya boş saxlayın",
     "bookerGuestHint": "Əlaqə / holder — hər RoomStay-ə primary kimi yazılır (adlar sonra doldurulur)",
     "holderContactHint": "Say × böyüklər = tutum; bir sifarişçi bütün stay-lərdə eyni kontakterdir, adlar sonra",
     "nameRequired": "Bron adı mütləqdir"

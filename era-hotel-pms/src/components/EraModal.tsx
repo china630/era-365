@@ -17,6 +17,8 @@ export function EraModal({
   maxWidthClass,
   bodyClassName,
   footerClassName,
+  overlayZClass,
+  titleId,
 }: {
   open: boolean;
   title: string;
@@ -28,6 +30,8 @@ export function EraModal({
   maxWidthClass?: string;
   bodyClassName?: string;
   footerClassName?: string;
+  overlayZClass?: string;
+  titleId?: string;
 }) {
   const tc = useTranslations('common');
   const [mounted, setMounted] = useState(false);
@@ -47,6 +51,8 @@ export function EraModal({
       maxWidthClass={maxWidthClass}
       bodyClassName={bodyClassName}
       footerClassName={footerClassName}
+      overlayZClass={overlayZClass}
+      titleId={titleId}
       closeLabel={tc('close')}
     >
       {children}
