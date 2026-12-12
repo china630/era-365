@@ -107,7 +107,7 @@ describe("isOverEntitlementQuota", () => {
       instanceId: "inst1",
       quotaCode: "PHYSIO_POOL",
     });
-    expect(r).toEqual({ hasBalance: true, overQuota: true, remaining: 0 });
+    expect(r).toEqual({ hasBalance: true, overQuota: true, remaining: 0, quotaTotal: 10 });
   });
 
   it("returns remaining when under cap", async () => {
@@ -119,7 +119,7 @@ describe("isOverEntitlementQuota", () => {
       instanceId: "inst1",
       quotaCode: "PHYSIO_POOL",
     });
-    expect(r).toEqual({ hasBalance: true, overQuota: false, remaining: 7 });
+    expect(r).toEqual({ hasBalance: true, overQuota: false, remaining: 7, quotaTotal: 10 });
   });
 
   it("has no balance when line missing", async () => {

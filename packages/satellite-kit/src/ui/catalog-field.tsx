@@ -15,6 +15,7 @@ import {
   resolveCatalogControl,
   type CatalogFieldKind,
 } from "./catalog-field-kind";
+import { filterCatalogOptions } from "./catalog-options";
 
 export type CatalogOption = {
   value: string;
@@ -45,10 +46,15 @@ export type CatalogFieldProps = {
   onQueryChange?: (q: string) => void;
   /** When onQueryChange is set, options are treated as server results (no local-only filter). */
   serverSearch?: boolean;
+  /** Closed list and typed-search window. Default 50. Search still scans every option first. */
+  maxResults?: number;
   /** Override kind-default width (e.g. select instead of selectWide in compact modals). */
   widthPreset?: FieldWidthPreset;
   /** Table cells with column headers — keep aria-label, hide visible label. */
   hideLabel?: boolean;
+  /** Autocomplete only: row shown when the typed search has no matches. */
+  onNoMatchCreate?: (query: string) => void;
+  noMatchCreateLabel?: (query: string) => string;
 };
 
 function Shell({
@@ -112,8 +118,11 @@ export function CatalogField({
   name,
   onQueryChange,
   serverSearch,
+  maxResults,
   widthPreset: widthPresetOverride,
   hideLabel,
+  onNoMatchCreate,
+  noMatchCreateLabel,
 }: CatalogFieldProps) {
   const resolved = resolveCatalogControl(kind);
   const widthPreset = widthPresetOverride ?? resolved.widthPreset;
@@ -229,8 +238,11 @@ export function CatalogField({
         onChange={(v) => onChange(v)}
         onQueryChange={onQueryChange}
         serverSearch={serverSearch ?? Boolean(onQueryChange)}
+        maxResults={maxResults}
         emptyLabel={required ? null : emptyLabel}
         hideLabel={hideLabel}
+        onNoMatchCreate={onNoMatchCreate}
+        noMatchCreateLabel={noMatchCreateLabel}
       />
     );
   }
@@ -279,8 +291,11 @@ function CatalogCombobox({
   onChange,
   onQueryChange,
   serverSearch,
+  maxResults = 50,
   emptyLabel,
   hideLabel,
+  onNoMatchCreate,
+  noMatchCreateLabel,
 }: {
   label: string;
   required?: boolean;
@@ -296,8 +311,11 @@ function CatalogCombobox({
   onChange: (v: string) => void;
   onQueryChange?: (q: string) => void;
   serverSearch?: boolean;
+  maxResults?: number;
   emptyLabel?: string | null;
   hideLabel?: boolean;
+  onNoMatchCreate?: (query: string) => void;
+  noMatchCreateLabel?: (query: string) => string;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -313,19 +331,10 @@ function CatalogCombobox({
   } | null>(null);
   const selectedLabel = options.find((o) => o.value === value)?.label ?? value;
 
-  const filtered = useMemo(() => {
-    if (serverSearch) return options.slice(0, 50);
-    const q = query.trim().toLowerCase();
-    if (!q) return options.slice(0, 50);
-    return options
-      .filter(
-        (o) =>
-          o.label.toLowerCase().includes(q) ||
-          o.value.toLowerCase().includes(q) ||
-          (o.keywords ?? "").toLowerCase().includes(q),
-      )
-      .slice(0, 50);
-  }, [options, query, serverSearch]);
+  const filtered = useMemo(
+    () => filterCatalogOptions(options, query, maxResults, serverSearch),
+    [options, query, maxResults, serverSearch],
+  );
 
   function cancelBlurClose() {
     if (blurCloseTimer.current != null) {
@@ -450,7 +459,28 @@ function CatalogCombobox({
                 </button>
               </li>
             ) : null}
-            {filtered.length === 0 && query.trim() ? (
+            {filtered.length === 0 && onNoMatchCreate ? (
+              <li role="option">
+                <button
+                  type="button"
+                  data-testid="catalog-no-match-create"
+                  className="flex w-full items-center gap-1.5 px-2 py-1.5 text-left text-sm text-[#2980B9] hover:bg-[#EBEDF0]"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    const typed = query.trim();
+                    closeList();
+                    onNoMatchCreate(typed);
+                  }}
+                >
+                  <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center text-[14px] leading-none" aria-hidden>
+                    +
+                  </span>
+                  <span className="min-w-0 truncate">
+                    {noMatchCreateLabel ? noMatchCreateLabel(query.trim()) : "+"}
+                  </span>
+                </button>
+              </li>
+            ) : filtered.length === 0 && query.trim() ? (
               <li className="px-2 py-1.5 text-sm text-[#95A5A6]">No matches</li>
             ) : (
               filtered.map((opt) => (

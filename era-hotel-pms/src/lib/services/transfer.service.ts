@@ -4,6 +4,7 @@ import { decimalToNumber } from '@/lib/decimal';
 import { findRevenueCodeByRole, requireRevenueCodeByRole } from '@/lib/revenue-code-token';
 import { postCharge } from '@/lib/services/folio.service';
 import { assertVehicleSlotFree, TRANSFER_OCCUPANCY_MS } from '@/lib/services/tour.service';
+import { transferOrderGuestWhere } from '@/lib/transfer-stay-picker';
 
 const OPEN_TRANSFER = new Set(['BOOKED', 'CONFIRMED']);
 
@@ -174,25 +175,20 @@ export async function listTransferOrders(filters?: {
   hasFlight?: boolean;
 }) {
   const where: Record<string, unknown> = {};
+  const and: object[] = [];
   if (filters?.reservationId) {
-    where.passengers = { some: { reservationId: filters.reservationId, cancelledAt: null } };
+    and.push({
+      passengers: { some: { reservationId: filters.reservationId, cancelledAt: null } },
+    });
   }
-  if (filters?.guestId) {
-    where.passengers = {
-      some: {
-        cancelledAt: null,
-        OR: [{ guestId: filters.guestId }, { reservation: { guestId: filters.guestId } }],
-      },
-    };
+  if (filters?.guestId) and.push(transferOrderGuestWhere(filters.guestId));
+  if (filters?.hasFlight) {
+    and.push({ flightNo: { not: null } });
+    and.push({ flightNo: { not: '' } });
   }
+  if (and.length) where.AND = and;
   if (filters?.status) where.status = filters.status;
   if (filters?.direction) where.direction = filters.direction;
-  if (filters?.hasFlight) {
-    where.AND = [
-      { flightNo: { not: null } },
-      { flightNo: { not: '' } },
-    ];
-  }
   if (filters?.from || filters?.to) {
     where.pickupAt = {
       ...(filters.from ? { gte: filters.from } : {}),

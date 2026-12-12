@@ -42,6 +42,18 @@ describe('guest-list-identity', () => {
     expect(row.nationalIdFin).toBeNull();
   });
 
+  it('prefers a FIN document over an ID card serial', () => {
+    expect(
+      extractGuestIdentityDocs([
+        { docType: 'ID_CARD', docNumber: 'AB2216647', isPrimary: true },
+        { docType: 'FIN', docNumber: '0YXFST6', isPrimary: false },
+      ]),
+    ).toEqual({
+      nationalIdFin: '0YXFST6',
+      passportNumber: null,
+    });
+  });
+
   it('formats gender labels', () => {
     const labels = { male: 'Male', female: 'Female', other: 'Other' };
     expect(formatGuestGenderLabel('M', labels)).toBe('Male');

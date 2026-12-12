@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { ArrowRightLeft, Camera, LogOut, Search, Smartphone, Star, Stethoscope, Trash2, UserPlus } from 'lucide-react';
 import { GuestAppLinkModal } from '@/components/reservation-card/GuestAppLinkModal';
 import { MrzLiveFrame } from '@/components/mrz/MrzLiveFrame';
+import { mapNationalityToIso } from '@/lib/person-documents';
 import { bakuDateDisplay } from '@era/satellite-kit/time';
 import {
   CatalogField,
@@ -751,14 +752,24 @@ export function ReservationCardGuestsTab({
             const next = [...pax];
             const row = next[mrzIdx];
             if (!row) return;
+            const fin = doc.personalNumber.trim();
+            const iso = mapNationalityToIso(doc.nationality) || mapNationalityToIso(doc.issuingCountry);
+            const idCard = doc.docType === 'ID_CARD';
             next[mrzIdx] = {
               ...row,
               firstName: doc.firstName || row.firstName,
+              middleName: doc.middleName || row.middleName,
               lastName: doc.lastName || row.lastName,
               sex: doc.sex === 'MALE' ? 'M' : doc.sex === 'FEMALE' ? 'F' : row.sex,
               birthDate: doc.birthDate || row.birthDate,
-              nationality: doc.nationality || row.nationality,
-              passportNo: doc.documentNumber || row.passportNo,
+              nationality: iso || doc.nationality || row.nationality,
+              passportNo:
+                doc.docType === 'PASSPORT'
+                  ? doc.documentNumber || row.passportNo
+                  : fin && doc.documentNumber
+                    ? doc.documentNumber
+                    : row.passportNo,
+              idCardNo: fin || (idCard ? doc.documentNumber || row.idCardNo : row.idCardNo),
             };
             onPax(next);
             setMrzIdx(null);

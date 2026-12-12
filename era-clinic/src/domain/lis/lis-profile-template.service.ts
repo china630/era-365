@@ -82,6 +82,17 @@ export async function syncLisProfileTemplatesFromCatalog(opts?: {
   return { upserted };
 }
 
+/** Idempotent catalog sync. A missing file must not stop clinic boot. */
+export async function ensureLisProfileTemplates(): Promise<{ upserted: number } | { skipped: string }> {
+  try {
+    return await syncLisProfileTemplatesFromCatalog();
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error("[clinic] lis profile template sync skipped", message);
+    return { skipped: message };
+  }
+}
+
 export async function listLisProfileTemplates(opts?: {
   category?: string;
   summary?: boolean;

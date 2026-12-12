@@ -1,5 +1,13 @@
 # Clinic — Product Readiness Matrix (one screen)
 
+**Closeout (2026-12-12 UI pixel diffs):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. On-demand Linux screenshots cover patient register, patient edit, appointment, lab order, reception, cashier, doctor desk, and the lab board. No new screen. **Do not** lift Demo/Pilot/sell. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-12 UI geometry smoke):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Playwright checks patient register, patient card, appointments, analyses, reception, cashier, doctor desk, and the lab patient board. No new screen. **Do not** lift Demo/Pilot/sell. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-12 CLI-23 agent 0.5.1):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Board date window, closed-panel styling, and profile-template boot upsert are SCREEN deepen on the existing connector — **do not** lift Demo/Pilot/sell. CLI-23 stays API/SCREEN not SHOW (`docs/UAT-APP-V0.5.1.md` field open). Rollup stays 🟡 (worst of UI/Demo/Pilot). `clinic.yaml` untouched. Release workflow not dispatched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-12 CLI-57 quota PROPOSED sync):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Quota agreement and the named `QUOTA_REMAINING` toast are SCREEN deepen on the existing assign modal — **do not** lift Demo/Pilot/sell. CLI-57 stays SCREEN not SHOW. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-11 CLI-70 group hold screen):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. The manage panel moved to `/admin/settings` (procedures chip). `/sanatorium/resources/load` keeps the hatch of active holds and has no form. Conflicts use `ModalShell`. **Do not** lift Demo/Pilot/sell. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched (sell claim unchanged). Playwright not run. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 page column):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Chrome only. The resource matrix stays the existing SCREEN. No new screen. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
@@ -416,7 +424,9 @@
 
 **Closeout (2026-11-06 package DAILY_RATE quotas):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Admin wizard FIXED vs DAILY_RATE; dynamic nights × quotaPerNight + Sunday + dailyUseCap; open-course recalc preview. CLI-51 stays SCREEN. AC-CLI-SAN-QUOTA stays 🟡. No Demo or Pilot lift. `clinic.yaml` untouched. Needs migrate + image deploy.
 
-**Closeout (2026-11-07 per-block dynamic quotas):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Per-block `blockQuotaMode` DAILY_RATE (ceil fractional rate) \| WEEKLY \| PER_STAY; no KNOTS mode; FIXED = legacy knots until publish; SatAdmin cutover rates panel on FIXED before publish-daily. CLI-51 stays SCREEN. AC-CLI-SAN-QUOTA stays 🟡. No Demo/Pilot/edition lift. `clinic.yaml` untouched (`pilot_ready: false`). Needs migrate + image deploy + ops publish-daily with agreed rates.
+**Closeout (2026-12-12 package editors):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. FIXED and DAILY_RATE are both supported. The form shows one editor; convert to dynamic is a separate dialog. Re-seed does not roll DAILY_RATE back to FIXED knots. CLI-51 stays SCREEN. AC-CLI-SAN-QUOTA stays 🟡. No Demo/Pilot/edition lift. `clinic.yaml` untouched (`pilot_ready: false`).
+
+**Closeout (2026-11-07 per-block dynamic quotas):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Per-block `blockQuotaMode` DAILY_RATE (ceil fractional rate) \| WEEKLY \| PER_STAY; no KNOTS mode; FIXED knot grid and DAILY_RATE rates (2026-12-12: both modes stay supported; convert is a separate dialog, not a second editor on the FIXED form). CLI-51 stays SCREEN. AC-CLI-SAN-QUOTA stays 🟡. No Demo/Pilot/edition lift. `clinic.yaml` untouched (`pilot_ready: false`). Needs migrate + image deploy + ops publish-daily with agreed rates.
 
 **Closeout (2026-11-05 infection card note + diagnostics row):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Same lab print and the same diagnostics modal. The note and the row order wait for the image. No Demo or Pilot lift. `clinic.yaml` untouched.
 

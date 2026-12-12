@@ -44,11 +44,13 @@ export class GuestsMrzMatchController {
       moduleActive: await isPassportScanModuleActive(session.organizationId),
     });
     const parsed = parseMrz(body.text);
-    const match = parsed?.checksOk
+    const match = parsed
       ? await matchMrzGuest(parsed, body.currentGuestId)
       : { kind: 'none' as const };
     const matchedGuestId =
-      match.kind === 'mrz' || match.kind === 'passport' ? match.guest.id : null;
+      match.kind === 'mrz' || match.kind === 'passport' || match.kind === 'fin'
+        ? match.guest.id
+        : null;
     await recordHotelAudit(
       {
         userId: session.sub,

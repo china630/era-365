@@ -120,6 +120,22 @@ func (s *ConnectorService) QueueSummary() QueueSummary {
 	return QueueSummary{Pending: pending, Delivered: delivered, Attention: attention}
 }
 
+func packetIDFromOutbox(s *ConnectorService, r store.OutboxFull) string {
+	if s == nil || s.db == nil || len(r.PayloadCipher) == 0 {
+		return ""
+	}
+	plain, err := s.db.DecryptOutboxPayload(r.PayloadCipher)
+	if err != nil || len(plain) == 0 {
+		return ""
+	}
+	var pl map[string]any
+	if json.Unmarshal(plain, &pl) != nil {
+		return ""
+	}
+	pid, _ := pl["packetId"].(string)
+	return strings.TrimSpace(pid)
+}
+
 func (s *ConnectorService) ListQueueJSON() json.RawMessage {
 	if err := s.ensureStore(); err != nil {
 		b, _ := json.Marshal(map[string]string{"error": err.Error()})
@@ -142,6 +158,8 @@ func (s *ConnectorService) ListQueueJSON() json.RawMessage {
 		ServerState    string `json:"serverState"`
 		HeldReason     string `json:"heldReason"`
 		CreatedAt      string `json:"createdAt"`
+		DeliveredAt    string `json:"deliveredAt,omitempty"`
+		PacketID       string `json:"packetId,omitempty"`
 		ActorLogin     string `json:"actorLogin"`
 	}
 	out := make([]row, 0, len(rows))
@@ -150,7 +168,8 @@ func (s *ConnectorService) ListQueueJSON() json.RawMessage {
 			ID: r.ID, IdempotencyKey: r.IdempotencyKey, Channel: r.Channel,
 			LabOrderID: r.LabOrderID, DeviceID: r.DeviceID, Status: r.Status,
 			Attempts: r.Attempts, LastError: r.LastError, ServerState: r.ServerState,
-			HeldReason: r.ServerHeldReason, CreatedAt: r.CreatedAt, ActorLogin: r.ActorLogin,
+			HeldReason: r.ServerHeldReason, CreatedAt: r.CreatedAt, DeliveredAt: r.DeliveredAt,
+			PacketID: packetIDFromOutbox(s, r), ActorLogin: r.ActorLogin,
 		})
 	}
 	b, _ := json.Marshal(map[string]any{"items": out})

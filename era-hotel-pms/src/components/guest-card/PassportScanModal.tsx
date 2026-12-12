@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { EraModal } from '@/components/EraModal';
 import { bakuDateDisplay } from '@era/satellite-kit/time';
 import {
+  MODAL_INPUT_CLASS,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
   showApiError,
@@ -13,8 +14,6 @@ import {
 import { guestComposedFullName } from '@/lib/guest-identity.shared';
 import { mapNationalityToIso } from '@/lib/person-documents';
 import {
-  clientPointInBox,
-  cropRectFromPoints,
   isUsableCrop,
   MRZ_CROP_ANGLE_MAX,
   MRZ_CROP_ANGLE_MIN,
@@ -22,7 +21,9 @@ import {
   type CropRect,
 } from '@/lib/mrz/crop-rect';
 import { isPdfFile, isSupportedScanFile, rasterizePdfFirstPage } from '@/lib/mrz/pdf-page';
-import { orientCropForOcr, sampleRotatedCrop } from '@/lib/mrz/sample-rotated-crop';
+import { layoutToNaturalScale } from '@/lib/mrz/preview-geometry';
+import { orientCropForOcr, sampleRotatedCrop, scaleCanvasForMrzOcr } from '@/lib/mrz/sample-rotated-crop';
+import { PassportScanPreview } from '@/components/guest-card/PassportScanPreview';
 
 type Parsed = {
   lastName: string;
@@ -32,6 +33,8 @@ type Parsed = {
   nationality: string;
   issuingCountry: string;
   documentNumber: string;
+  personalNumber?: string;
+  docType?: 'ID_CARD' | 'PASSPORT';
   birthDate: string;
   expiryDate: string;
   sex: string;
@@ -50,6 +53,7 @@ type Hit = {
 type Match =
   | { kind: 'none' }
   | { kind: 'mrz'; guest: Hit }
+  | { kind: 'fin'; guest: Hit }
   | { kind: 'passport'; guest: Hit; nameClash: boolean }
   | { kind: 'identity'; guests: Hit[]; expiry: 'newer' | 'older' | 'unknown' }
   | { kind: 'similar'; guests: Hit[]; reason: 'typo' | 'metaphone' | 'translit' }
@@ -76,7 +80,6 @@ export function PassportScanModal({
   const t = useTranslations('guestCard');
   const tc = useTranslations('common');
   const imgRef = useRef<HTMLImageElement | null>(null);
-  const cropBoxRef = useRef<HTMLDivElement | null>(null);
   const srcRef = useRef<string | null>(null);
   const [src, setSrc] = useState<string | null>(null);
   const [imageReady, setImageReady] = useState(false);
@@ -85,14 +88,6 @@ export function PassportScanModal({
   const [match, setMatch] = useState<Match | null>(null);
   const [currentSnap, setCurrentSnap] = useState<Hit | null>(null);
   const [busy, setBusy] = useState(false);
-  const origin = useRef<{ x: number; y: number } | null>(null);
-  const drawingCleanup = useRef<(() => void) | null>(null);
-
-  function stopCropDraw() {
-    drawingCleanup.current?.();
-    drawingCleanup.current = null;
-    origin.current = null;
-  }
 
   function revokeSrc() {
     if (srcRef.current) {
@@ -102,7 +97,6 @@ export function PassportScanModal({
   }
 
   function replaceSrc(next: string | null) {
-    stopCropDraw();
     revokeSrc();
     srcRef.current = next;
     setSrc(next);
@@ -111,7 +105,6 @@ export function PassportScanModal({
   }
 
   function reset() {
-    stopCropDraw();
     revokeSrc();
     setSrc(null);
     setImageReady(false);
@@ -121,35 +114,12 @@ export function PassportScanModal({
     setCurrentSnap(null);
   }
 
-  function beginCropDraw(start: { x: number; y: number }) {
-    stopCropDraw();
-    origin.current = start;
-    setDrag({ x: start.x, y: start.y, w: 0, h: 0, angleDeg: 0 });
-    function onMove(e: PointerEvent) {
-      if (!origin.current || !cropBoxRef.current) return;
-      const box = cropBoxRef.current.getBoundingClientRect();
-      setDrag(cropRectFromPoints(origin.current, clientPointInBox(e.clientX, e.clientY, box), 0));
-    }
-    function onUp() {
-      stopCropDraw();
-    }
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onUp);
-    drawingCleanup.current = () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onUp);
-    };
-  }
-
   useEffect(() => {
     if (!open) reset();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset only when the modal closes
   }, [open]);
 
   useEffect(() => () => {
-    stopCropDraw();
     revokeSrc();
   }, []);
 
@@ -225,23 +195,33 @@ export function PassportScanModal({
 
   async function readCrop() {
     const image = imgRef.current;
-    if (!image || !imageReady || !image.naturalWidth || !image.clientWidth || !isUsableCrop(drag)) return;
+    const box = image?.getBoundingClientRect();
+    if (!image || !imageReady || !image.naturalWidth || !box?.width || !box.height || !isUsableCrop(drag)) return;
     setBusy(true);
     try {
-      const scaleX = image.naturalWidth / image.clientWidth;
-      const scaleY = image.naturalHeight / image.clientHeight;
-      const sample = sampleRotatedCrop(image, drag, scaleX, scaleY);
+      const { scaleX, scaleY } = layoutToNaturalScale(
+        { width: image.naturalWidth, height: image.naturalHeight },
+        { width: box.width, height: box.height },
+      );
+      const sample = scaleCanvasForMrzOcr(sampleRotatedCrop(image, drag, scaleX, scaleY));
       const canvases = orientCropForOcr(sample, drag);
       let best: { text: string; parsed: Parsed | null } | null = null;
-      const { createWorker } = await import('tesseract.js');
+      const { createWorker, PSM } = await import('tesseract.js');
       const worker = await createWorker('eng');
-      await worker.setParameters({ tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<' });
+      await worker.setParameters({
+        tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<',
+        tessedit_pageseg_mode: PSM.SINGLE_BLOCK,
+        load_system_dawg: '0',
+        load_freq_dawg: '0',
+        user_defined_dpi: '300',
+      });
       for (const canvas of canvases) {
         const { data } = await worker.recognize(canvas);
+        const text = data.text.toUpperCase().replace(/[‹«〈]/g, '<');
         const res = await fetch('/api/guests/mrz-match', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: data.text, currentGuestId: currentGuestId ?? null }),
+          body: JSON.stringify({ text, currentGuestId: currentGuestId ?? null }),
         });
         const json = await res.json();
         if (!res.ok) {
@@ -287,6 +267,8 @@ export function PassportScanModal({
         middleName: parsed.middleName,
         lastName: parsed.lastName,
       });
+      const docType = parsed.docType === 'ID_CARD' ? 'ID_CARD' : 'PASSPORT';
+      const fin = parsed.personalNumber?.trim() || '';
       const body = {
         fullName,
         firstName: parsed.firstName,
@@ -295,7 +277,8 @@ export function PassportScanModal({
         sex: parsed.sex || null,
         birthDate: parsed.birthDate || null,
         nationality,
-        passportNumber: parsed.documentNumber,
+        nationalIdFin: fin || null,
+        passportNumber: docType === 'PASSPORT' ? parsed.documentNumber : null,
       };
       const url = mode === 'create' ? '/api/guests' : `/api/guests/${guestId}/full`;
       const res = await fetch(url, {
@@ -315,7 +298,7 @@ export function PassportScanModal({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          docType: 'PASSPORT',
+          docType,
           docNumber: parsed.documentNumber,
           nationality,
           isPrimary: !older,
@@ -341,32 +324,33 @@ export function PassportScanModal({
   }
 
   const fields = parsed ? (
-    parsed.checksOk ? (
-      <ul className="m-0 list-none space-y-1 text-[13px]">
-        <li>{parsed.lastName} {parsed.firstName} {parsed.middleName}</li>
-        <li>{parsed.nationality} · {parsed.documentNumber}</li>
-        <li>
-          {parsed.birthDate ? bakuDateDisplay(parsed.birthDate) : '—'} · {parsed.sex} ·{' '}
-          {parsed.expiryDate ? bakuDateDisplay(parsed.expiryDate) : '—'}
-        </li>
-      </ul>
-    ) : (
-      <div className="grid gap-2 text-[13px]">
-        <p className="m-0 text-red-700">{t('mrzBadCheck')}</p>
-        <label className="flex flex-col gap-1">{t('mrzLast')}
-          <input className="rounded border px-2 py-1" value={parsed.lastName} onChange={(e) => setField('lastName', e.target.value)} />
-        </label>
-        <label className="flex flex-col gap-1">{t('mrzFirst')}
-          <input className="rounded border px-2 py-1" value={parsed.firstName} onChange={(e) => setField('firstName', e.target.value)} />
-        </label>
-        <label className="flex flex-col gap-1">{t('mrzNumber')}
-          <input className="rounded border px-2 py-1" value={parsed.documentNumber} onChange={(e) => setField('documentNumber', e.target.value)} />
-        </label>
-        <label className="flex flex-col gap-1">{t('mrzBirth')}
-          <input className="rounded border px-2 py-1" value={parsed.birthDate} onChange={(e) => setField('birthDate', e.target.value)} />
-        </label>
-      </div>
-    )
+    <div className="grid gap-2 text-[13px]">
+      {parsed.checksOk ? null : <p className="m-0 text-red-700">{t('mrzBadCheck')}</p>}
+      <label className="flex flex-col gap-1">{t('mrzLast')}
+        <input className={MODAL_INPUT_CLASS} value={parsed.lastName} onChange={(e) => setField('lastName', e.target.value)} />
+      </label>
+      <label className="flex flex-col gap-1">{t('mrzFirst')}
+        <input className={MODAL_INPUT_CLASS} value={parsed.firstName} onChange={(e) => setField('firstName', e.target.value)} />
+      </label>
+      <label className="flex flex-col gap-1">{t('mrzMiddle')}
+        <input className={MODAL_INPUT_CLASS} value={parsed.middleName} onChange={(e) => setField('middleName', e.target.value)} />
+      </label>
+      <label className="flex flex-col gap-1">{t('mrzBirth')}
+        <input className={MODAL_INPUT_CLASS} value={parsed.birthDate} onChange={(e) => setField('birthDate', e.target.value)} />
+      </label>
+      <label className="flex flex-col gap-1">{t('mrzSex')}
+        <input className={MODAL_INPUT_CLASS} value={parsed.sex} onChange={(e) => setField('sex', e.target.value)} />
+      </label>
+      <label className="flex flex-col gap-1">{t('mrzCitizenship')}
+        <input className={MODAL_INPUT_CLASS} value={parsed.nationality} onChange={(e) => setField('nationality', e.target.value)} />
+      </label>
+      <label className="flex flex-col gap-1">{t('mrzNumber')}
+        <input className={MODAL_INPUT_CLASS} value={parsed.documentNumber} onChange={(e) => setField('documentNumber', e.target.value)} />
+      </label>
+      <label className="flex flex-col gap-1">{t('mrzFin')}
+        <input className={MODAL_INPUT_CLASS} value={parsed.personalNumber ?? ''} onChange={(e) => setField('personalNumber', e.target.value)} />
+      </label>
+    </div>
   ) : null;
 
   return (
@@ -385,45 +369,19 @@ export function PassportScanModal({
             }}
           />
           {src ? (
-            <div
-              ref={cropBoxRef}
-              className="relative inline-block max-w-full cursor-crosshair touch-none select-none"
-              onPointerDown={(e) => {
-                if (e.pointerType === 'mouse' && e.button !== 0) return;
-                e.preventDefault();
-                const box = (e.currentTarget as HTMLDivElement).getBoundingClientRect();
-                beginCropDraw(clientPointInBox(e.clientX, e.clientY, box));
+            <PassportScanPreview
+              src={src}
+              busy={busy}
+              drag={drag}
+              onDrag={setDrag}
+              onReady={setImageReady}
+              imgRef={imgRef}
+              onError={() => {
+                setImageReady(false);
+                showApiError({ error: t('mrzFileFail') });
+                replaceSrc(null);
               }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                ref={imgRef}
-                src={src}
-                alt=""
-                draggable={false}
-                onDragStart={(e) => e.preventDefault()}
-                onLoad={() => setImageReady(true)}
-                onError={() => {
-                  setImageReady(false);
-                  showApiError({ error: t('mrzFileFail') });
-                  replaceSrc(null);
-                }}
-                className="pointer-events-none max-h-[480px] max-w-full select-none"
-              />
-              {drag ? (
-                <div
-                  className="pointer-events-none absolute border-2 border-[#2980B9] bg-[#2980B9]/15"
-                  style={{
-                    left: drag.x,
-                    top: drag.y,
-                    width: drag.w,
-                    height: drag.h,
-                    transform: `rotate(${drag.angleDeg}deg)`,
-                    transformOrigin: 'center center',
-                  }}
-                />
-              ) : null}
-            </div>
+            />
           ) : null}
           <p className="text-[13px] text-[#7F8C8D]">{t('mrzHint')}</p>
           {isUsableCrop(drag) ? (
@@ -480,6 +438,11 @@ export function PassportScanModal({
               {t('mrzExists')} {match.guest.lastName} {match.guest.firstName} · {t('mrzRawHit')}
             </p>
           ) : null}
+          {match?.kind === 'fin' ? (
+            <p className="text-[13px]">
+              {t('mrzExists')} {match.guest.lastName} {match.guest.firstName} · {t('mrzFinHit')}
+            </p>
+          ) : null}
           {match?.kind === 'passport' ? (
             <p className="text-[13px]">
               {t('mrzExists')} {match.guest.lastName} {match.guest.firstName} · {match.guest.passportNo}
@@ -517,17 +480,17 @@ export function PassportScanModal({
               ))
             : null}
           <div className="flex flex-wrap gap-2">
-            {match?.kind === 'passport' || match?.kind === 'identity' || match?.kind === 'mrz' ? (
+            {match?.kind === 'passport' || match?.kind === 'identity' || match?.kind === 'mrz' || match?.kind === 'fin' ? (
               <button
                 type="button"
                 className={PRIMARY_BUTTON_CLASS}
                 disabled={busy}
                 onClick={() => {
                   const guest =
-                    match.kind === 'passport' || match.kind === 'mrz'
+                    match.kind === 'passport' || match.kind === 'mrz' || match.kind === 'fin'
                       ? match.guest
                       : match.guests[0]!;
-                  if (match.kind === 'passport' || match.kind === 'mrz') {
+                  if (match.kind === 'passport' || match.kind === 'mrz' || match.kind === 'fin') {
                     onDone({
                       id: guest.id,
                       firstName: guest.firstName ?? parsed.firstName,

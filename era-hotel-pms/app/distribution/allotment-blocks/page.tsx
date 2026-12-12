@@ -27,7 +27,8 @@ import { bakuDateDisplay } from '@era/satellite-kit/time';
 import { EraModal, EraModalFooter } from '@/components/EraModal';
 import { useAuth } from '@/hooks/useAuth';
 import { PERMISSIONS } from '@/lib/auth/permissions';
-import { guestListItems } from '@/lib/guest-list-identity';
+import { bookerGuestsFromPayload, type BookerGuestOption } from '@/lib/booker-guest-quick-create';
+import { BookerGuestField } from '@/components/BookerGuestField';
 
 type Agency = { id: string; code: string; name: string };
 type RoomType = { id: string; code: string; name: string };
@@ -65,7 +66,6 @@ type Block = {
   _count: { bookings: number };
 };
 
-type GuestOpt = { id: string; fullName: string };
 type PickupLine = {
   roomTypeId: string;
   roomTypeCode: string;
@@ -117,7 +117,7 @@ export default function AllotmentBlocksPage() {
   const [contracts, setContracts] = useState<SalesContractOpt[]>([]);
   const [roomTypes, setRoomTypes] = useState<RoomType[]>([]);
   const [ratePlans, setRatePlans] = useState<RatePlan[]>([]);
-  const [guests, setGuests] = useState<GuestOpt[]>([]);
+  const [guests, setGuests] = useState<BookerGuestOption[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
@@ -150,10 +150,6 @@ export default function AllotmentBlocksPage() {
   const ratePlanOptions = useMemo(
     () => ratePlans.map((rp) => ({ value: rp.id, label: `${rp.code} — ${rp.name}` })),
     [ratePlans],
-  );
-  const guestOptions = useMemo(
-    () => guests.map((g) => ({ value: g.id, label: g.fullName })),
-    [guests],
   );
   const statusFilterOptions = useMemo(
     () => [
@@ -206,7 +202,7 @@ export default function AllotmentBlocksPage() {
       setContracts(Array.isArray(c) ? c : (c.data ?? []));
       setRoomTypes(Array.isArray(rt) ? rt : (rt.data ?? []));
       setRatePlans(Array.isArray(rp) ? rp : (rp.data ?? []));
-      setGuests(guestListItems(g));
+      setGuests(bookerGuestsFromPayload(g));
     });
   }, [load]);
 
@@ -751,14 +747,14 @@ export default function AllotmentBlocksPage() {
             value={pickupName}
             onChange={(e) => setPickupName(e.target.value)}
           />
-          <CatalogField
-            kind="SEARCHABLE"
+          <BookerGuestField
             label={t('bookerGuest')}
             value={pickupGuestId}
-            onChange={(v) => setPickupGuestId(catalogStr(v))}
-            options={guestOptions}
-            emptyLabel={tc('select')}
+            onChange={setPickupGuestId}
+            options={guests}
+            onOptionsChange={setGuests}
             required
+            disabled={busy}
           />
           <CatalogField
             kind="CLOSED_SMALL"

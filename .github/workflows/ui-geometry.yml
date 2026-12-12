@@ -1,0 +1,67 @@
+name: UI geometry
+
+# Bounding-box invariants for hotel and clinic forms. Does not replace ci.yml.
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [dev]
+    paths:
+      - "e2e/ui-geometry/**"
+      - "era-hotel-pms/**"
+      - "era-clinic/**"
+      - "packages/satellite-kit/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/ui-geometry.yml"
+
+jobs:
+  geometry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            era-hotel-pms/package-lock.json
+            era-clinic/package-lock.json
+      - name: Root tooling
+        run: npm ci
+      - name: Build shared packages
+        run: chmod +x scripts/ci-build-packages.sh && ./scripts/ci-build-packages.sh
+      - name: Install hotel
+        working-directory: era-hotel-pms
+        run: npm ci
+      - name: Install clinic
+        working-directory: era-clinic
+        run: npm ci
+      - name: Prisma generate (hotel)
+        working-directory: era-hotel-pms
+        env:
+          DATABASE_URL: postgresql://era:era@127.0.0.1:5432/era_geometry_ci
+        run: npx prisma generate
+      - name: Prisma generate (clinic)
+        working-directory: era-clinic
+        env:
+          DATABASE_URL: postgresql://era:era@127.0.0.1:5432/era_geometry_ci
+        run: npx prisma generate
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Geometry smoke
+        run: npm run test:ui:geometry
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ui-geometry-failure
+          path: |
+            e2e/ui-geometry/test-results
+            e2e/ui-geometry/playwright-report
+          if-no-files-found: ignore

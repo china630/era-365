@@ -21,6 +21,8 @@ export type BoardAnalyteRow = {
   refText?: string | null;
   refRaw?: string | null;
   decimals?: number | null;
+  deviceDisplayName?: string | null;
+  observedAt?: string | null;
   conflict?: false | { incoming?: { rawResultId?: string } };
 };
 
@@ -45,6 +47,7 @@ export type BoardPanel = {
   catalogUndefined?: boolean;
   sampleNotMarked?: boolean;
   ambiguous?: boolean;
+  readOnly?: boolean;
   analytes?: BoardAnalyteRow[];
 };
 
@@ -89,6 +92,82 @@ export function boardSupportsPanelStatus(board: BoardDetailCaps | null | undefin
   return Boolean(board?.serverCapabilities?.includes(BOARD_PANEL_STATUS_CAP));
 }
 
+/** Empty row on a panel that is still waiting: nothing has arrived for this analyte. */
+export function panelRowAwaitingResult(
+  panel: BoardPanel,
+  row: BoardAnalyteRow,
+): boolean {
+  const arrived = Boolean(
+    row.rawResultId ||
+      row.labResultId ||
+      String(row.valueRaw ?? row.value ?? '').trim(),
+  );
+  if (arrived) return false;
+  return panel.itemStatus === 'WAITING' || (panel.receivedCount ?? 0) === 0;
+}
+
+export type BoardRawResultRow = {
+  id?: string;
+  deviceCode?: string;
+  analyteCode?: string | null;
+  valueRaw?: string;
+  unitRaw?: string | null;
+  distState?: string;
+  observedAt?: string;
+  receivedAt?: string;
+  deviceDisplayName?: string | null;
+};
+
+export type UnorderedDisplayRow = {
+  key: string;
+  name: string;
+  value: string;
+  unit: string;
+  device: string;
+  state: string;
+  at: string;
+};
+
+/** Rows operators can read for results that are not on an open order panel. */
+export function unorderedDisplayRows(
+  unordered: BoardPanel[] | undefined,
+  rawResults: BoardRawResultRow[] | undefined,
+  lang: 'az' | 'ru' | 'en',
+): UnorderedDisplayRow[] {
+  const rows: UnorderedDisplayRow[] = [];
+  const seen = new Set<string>();
+  for (const panel of unordered || []) {
+    for (const a of panel.analytes || []) {
+      const id = a.rawResultId || '';
+      if (id) seen.add(id);
+      const name = (lang === 'az' ? a.labelAz : lang === 'ru' ? a.labelRu : a.labelEn) || a.code || '—';
+      rows.push({
+        key: id || `${panel.key || 'unordered'}:${a.code || name}`,
+        name: a.code && name !== a.code ? `${name} (${a.code})` : name,
+        value: String(a.valueRaw ?? a.value ?? '').trim() || '—',
+        unit: String(a.unitDisplay ?? '').trim(),
+        device: String(a.deviceDisplayName || '').trim() || '—',
+        state: String(a.distState || '').trim() || '—',
+        at: String(a.observedAt || '').trim(),
+      });
+    }
+  }
+  for (const raw of rawResults || []) {
+    if (raw.id && seen.has(raw.id)) continue;
+    const code = String(raw.analyteCode || raw.deviceCode || '').trim();
+    rows.push({
+      key: raw.id || `raw:${code}:${raw.receivedAt || ''}`,
+      name: code || '—',
+      value: String(raw.valueRaw ?? '').trim() || '—',
+      unit: String(raw.unitRaw ?? '').trim(),
+      device: String(raw.deviceDisplayName || '').trim() || '—',
+      state: String(raw.distState || '').trim() || '—',
+      at: String(raw.observedAt || raw.receivedAt || '').trim(),
+    });
+  }
+  return rows;
+}
+
 /** Server counts. Old payloads without the fields show an em dash, not a client guess. */
 export function panelFraction(panel: BoardPanel): string {
   if (typeof panel.expectedCount === 'number' && typeof panel.receivedCount === 'number') {
@@ -115,6 +194,7 @@ export function panelsPartial(panels: BoardPanel[]): BoardPanel[] {
 }
 
 export function canSendPanel(panel: BoardPanel, serverReady = true): boolean {
+  if (panel.readOnly || panel.orderStatus === 'COMPLETED' || panel.itemStatus === 'COMPLETED') return false;
   if (!serverReady) return false;
   const st = panel.itemStatus;
   if (!st || st === 'WAITING' || st === 'SENT' || st === 'NO_DEFINITION') return false;

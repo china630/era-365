@@ -82,16 +82,37 @@ func (s *ConnectorService) recordControlJournal(meta capture.PacketMeta) {
 	_ = unmatched.AppendDiagnosticJournal(context.Background(), s.db.SQL(), rx, dev, kind, kind, meta.ID)
 }
 
+func summaryFromUnmatchedPage(page capture.UnmatchedPage) UnmatchedSummary {
+	sum := UnmatchedSummary{Open: len(page.Items)}
+	var oldest time.Time
+	for _, it := range page.Items {
+		if it.Highlighted {
+			sum.OpenHighlighted++
+		}
+		if it.ReceivedAt == "" {
+			continue
+		}
+		t, err := time.Parse(time.RFC3339Nano, it.ReceivedAt)
+		if err != nil {
+			t, err = time.Parse(time.RFC3339, it.ReceivedAt)
+			if err != nil {
+				continue
+			}
+		}
+		if oldest.IsZero() || t.Before(oldest) {
+			oldest = t
+		}
+	}
+	if !oldest.IsZero() {
+		sum.OldestOpenAt = oldest.UTC().Format(time.RFC3339Nano)
+	}
+	return sum
+}
+
 func (s *ConnectorService) UnmatchedSummary() UnmatchedSummary {
-	repo := s.umRepo()
-	if repo == nil {
-		return UnmatchedSummary{}
-	}
-	sum, err := repo.Summary(context.Background(), s.umPolicy())
-	if err != nil {
-		return UnmatchedSummary{}
-	}
-	return UnmatchedSummary(sum)
+	// Badge, footer Diqqət, and the open tab must count the same rows ListUnmatched returns,
+	// including unknown_test capture lines that are not stored in unmatched_items.
+	return summaryFromUnmatchedPage(s.ListUnmatched())
 }
 
 // UnmatchedPolicyJSON returns active local unmatched archive/retention policy (no secrets).

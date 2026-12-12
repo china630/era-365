@@ -272,6 +272,7 @@ func (e *Engine) onFrame(l ListenerConfig, remote, remotePort, connID string, re
 		meta.DupOf = of
 	}
 
+	meta.Size = len(wire)
 	if err := e.packets.Save(meta, wire); err != nil {
 		e.logger.Error("packet save failed", "err", err, "listener", l.Name)
 		return
@@ -465,6 +466,9 @@ func (e *Engine) GetPacketDetail(id string) (PacketMeta, PacketPeek, error) {
 	raw, err := e.packets.ReadRaw(id)
 	if err != nil {
 		return meta, PacketPeek{}, err
+	}
+	if meta.Size == 0 && len(raw) > 0 {
+		meta.Size = len(raw)
 	}
 	return meta, Peek(raw, Encoding(meta.Encoding)), nil
 }

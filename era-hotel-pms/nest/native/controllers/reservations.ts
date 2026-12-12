@@ -110,11 +110,13 @@ export class ReservationsController {
         ['OPTION', 'CONFIRMED', 'IN_HOUSE', 'CHECKED_OUT', 'CANCELLED', 'NO_SHOW'].includes(value),
       );
     const guestId = url.searchParams.get('guestId') ?? undefined;
-    const includeParty = url.searchParams.get('includeParty') === '1';
+    const transferPicker = url.searchParams.get('transferPicker') === '1';
+    const q = url.searchParams.get('q')?.trim() || undefined;
+    const includeParty = url.searchParams.get('includeParty') === '1' || transferPicker;
     const reservations = await listReservations(
       statuses.length === 0 ? undefined : statuses.length === 1 ? statuses[0] : statuses,
       guestId,
-      includeParty,
+      { includeParty, transferPicker, q },
     );
     return serialize(reservations);
   

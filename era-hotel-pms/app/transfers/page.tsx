@@ -8,7 +8,6 @@ import {
   CatalogField,
   DatePicker,
   EraListFilterBar,
-  FORM_INPUT_CLASS,
   useDebouncedValue,
   Field,
   FORM_STACK_CLASS,
@@ -22,9 +21,16 @@ import {
 import { bakuDateDisplay, bakuDateTimeDisplay } from '@era/satellite-kit/time';
 import { HotelDataGrid } from '@/components/HotelDataGrid';
 import { EraModal, EraModalFooter } from '@/components/EraModal';
+import { TransferSelectedGuests } from '@/components/transfers/TransferSelectedGuests';
 import { useAuth } from '@/hooks/useAuth';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { hotelDateKey } from '@/lib/hotel-calendar';
+import {
+  appendManifestStay,
+  compareTransferPickerStays,
+  removeManifestGuest,
+  transferStayOption,
+} from '@/lib/transfer-stay-picker';
 
 type Vehicle = {
   id: string;
@@ -74,7 +80,15 @@ type Reservation = {
   id: string;
   guest: { fullName: string };
   status: string;
+  checkInDate?: string;
   room: { roomNumber: string } | null;
+  paxGuests?: Array<{
+    guestId?: string | null;
+    firstName?: string | null;
+    lastName?: string | null;
+    departedAt?: string | null;
+    guest?: { fullName?: string | null } | null;
+  }>;
 };
 
 type ManifestGuest = {
@@ -151,13 +165,15 @@ export default function TransfersPage() {
     if (statusFilter) qParams.set('status', statusFilter);
     if (directionFilter) qParams.set('direction', directionFilter);
     const transferQ = qParams.toString() ? `?${qParams}` : '';
+    const reservationParams = new URLSearchParams({
+      status: 'CONFIRMED,OPTION,IN_HOUSE',
+      transferPicker: '1',
+      includeParty: '1',
+    });
+    if (guestIdFilter) reservationParams.set('guestId', guestIdFilter);
     const [transferRes, resRes] = await Promise.all([
       fetch(`/api/transfers${transferQ}`),
-      fetch(
-        guestIdFilter
-          ? `/api/reservations?guestId=${encodeURIComponent(guestIdFilter)}`
-          : '/api/reservations?status=CONFIRMED,OPTION,IN_HOUSE',
-      ),
+      fetch(`/api/reservations?${reservationParams.toString()}`),
     ]);
     const transferData = await transferRes.json();
     const resData = await resRes.json();
@@ -274,46 +290,35 @@ export default function TransfersPage() {
     [t, tc],
   );
 
-  const upsertManifestStay = useCallback((stay: ManifestStay) => {
-    setManifestStays((prev) => {
-      const next = [...prev.filter((row) => row.reservationId !== stay.reservationId), stay];
-      return next;
-    });
+  const appendStay = useCallback((stay: ManifestStay) => {
+    setManifestStays((prev) => appendManifestStay(prev, stay));
+    setReservationId((prev) => prev || stay.reservationId);
     setPayerReservationId((prev) => prev || stay.reservationId);
+    setAddStayId('');
   }, []);
 
-  const toggleGuest = useCallback((reservationId: string, guestIndex: number, selected: boolean) => {
-    setManifestStays((prev) =>
-      prev.map((stay) =>
-        stay.reservationId !== reservationId
-          ? stay
-          : {
-              ...stay,
-              guests: stay.guests.map((guest, index) =>
-                index === guestIndex ? { ...guest, selected } : guest,
-              ),
-            },
-      ),
-    );
+  const removeSelectedGuest = useCallback((stayId: string, guestIndex: number) => {
+    setManifestStays((prev) => removeManifestGuest(prev, stayId, guestIndex));
   }, []);
 
-  const setStaySelection = useCallback((reservationId: string, selected: boolean) => {
-    setManifestStays((prev) =>
-      prev.map((stay) =>
-        stay.reservationId !== reservationId
-          ? stay
-          : {
-              ...stay,
-              guests: stay.guests.map((guest) => ({ ...guest, selected })),
-            },
-      ),
-    );
-  }, []);
+  useEffect(() => {
+    const ids = manifestStays.map((stay) => stay.reservationId);
+    setReservationId((id) => (ids.includes(id) ? id : (ids[0] ?? '')));
+    setPayerReservationId((id) => (ids.includes(id) ? id : (ids[0] ?? '')));
+  }, [manifestStays]);
 
-  const removeManifestStay = useCallback((reservationId: string) => {
-    setManifestStays((prev) => prev.filter((stay) => stay.reservationId !== reservationId));
-    setPayerReservationId((prev) => (prev === reservationId ? '' : prev));
-  }, []);
+  const stayOptions = useMemo(
+    () =>
+      [...reservations]
+        .sort(compareTransferPickerStays)
+        .map((row) => transferStayOption(row))
+        .filter((option) => {
+          const stay = manifestStays.find((rowStay) => rowStay.reservationId === option.value);
+          if (!stay) return true;
+          return stay.guests.some((guest) => !guest.selected);
+        }),
+    [reservations, manifestStays],
+  );
 
   const visibleOrders = useMemo(() => {
     let list = orders;
@@ -709,21 +714,29 @@ export default function TransfersPage() {
           <CatalogField
             kind="ENTITY_REF"
             label={t('guestStay')}
-            value={reservationId}
+            value={addStayId}
+            maxResults={1000}
             onChange={(v) => {
               const next = String(v ?? '');
-              setReservationId(next);
-              setManifestStays([]);
-              setPayerReservationId(next);
+              setAddStayId(next);
               if (!next) return;
-              void loadManifestStay(next).then((stay) => upsertManifestStay(stay)).catch(() => undefined);
+              void loadManifestStay(next)
+                .then((stay) => appendStay(stay))
+                .catch(() => undefined);
             }}
-            options={reservations.map((r) => ({
-              value: r.id,
-              label: `${r.guest.fullName} · ${r.room?.roomNumber ?? '—'} · ${r.status}`,
-            }))}
-            required
+            options={stayOptions}
             emptyLabel={null}
+          />
+          <TransferSelectedGuests
+            stays={manifestStays
+              .map((stay) => ({
+                ...stay,
+                guests: stay.guests.filter((guest) => guest.selected),
+              }))
+              .filter((stay) => stay.guests.length > 0)}
+            passengersLabel={t('passengers')}
+            removeLabel={t('removeGuest')}
+            onRemove={removeSelectedGuest}
           />
           <CatalogField
             kind="CLOSED_SMALL"
@@ -775,103 +788,18 @@ export default function TransfersPage() {
             required
           />
           <Field label={t('notes')} preset="longText" value={notes} onChange={(e) => setNotes(e.target.value)} />
-          {reservationId ? (
-            <>
-              <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
-                <CatalogField
-                  kind="ENTITY_REF"
-                  label={t('addStay')}
-                  value={addStayId}
-                  onChange={(v) => setAddStayId(String(v ?? ''))}
-                  options={reservations
-                    .filter(
-                      (row) =>
-                        row.id !== reservationId &&
-                        !manifestStays.some((stay) => stay.reservationId === row.id),
-                    )
-                    .map((r) => ({
-                      value: r.id,
-                      label: `${r.guest.fullName} · ${r.room?.roomNumber ?? '—'} · ${r.status}`,
-                    }))}
-                />
-                <div className="flex items-end">
-                  <button
-                    type="button"
-                    className={SECONDARY_BUTTON_CLASS}
-                    onClick={() => {
-                      if (!addStayId) return;
-                      void loadManifestStay(addStayId)
-                        .then((stay) => {
-                          upsertManifestStay(stay);
-                          setAddStayId('');
-                        })
-                        .catch(() => undefined);
-                    }}
-                  >
-                    {t('addSelectedStay')}
-                  </button>
-                </div>
-              </div>
-              <CatalogField
-                kind="ENTITY_REF"
-                label={t('payerStay')}
-                value={payerReservationId}
-                onChange={(v) => setPayerReservationId(String(v ?? ''))}
-                options={manifestStays.map((stay) => ({
-                  value: stay.reservationId,
-                  label: stay.label,
-                }))}
-                required
-              />
-              <div className="space-y-3 rounded-lg border border-[#D5DADF] p-3">
-                <div className="text-[13px] font-medium text-[#34495E]">{t('passengers')}</div>
-                {manifestStays.map((stay) => (
-                  <div key={stay.reservationId} className="space-y-2 rounded-md border border-[#E5E7EB] p-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="text-[12px] font-medium text-[#34495E]">{stay.label}</div>
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          className={GHOST_BUTTON_CLASS}
-                          onClick={() => setStaySelection(stay.reservationId, true)}
-                        >
-                          {t('selectAllGuests')}
-                        </button>
-                        <button
-                          type="button"
-                          className={GHOST_BUTTON_CLASS}
-                          onClick={() => setStaySelection(stay.reservationId, false)}
-                        >
-                          {t('clearAllGuests')}
-                        </button>
-                        {stay.reservationId !== reservationId ? (
-                          <button
-                            type="button"
-                            className={GHOST_BUTTON_CLASS}
-                            onClick={() => removeManifestStay(stay.reservationId)}
-                          >
-                            {t('removeStay')}
-                          </button>
-                        ) : null}
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      {stay.guests.map((guest, index) => (
-                        <label key={`${stay.reservationId}-${guest.reservationGuestId ?? guest.guestId ?? guest.name}-${index}`} className="flex items-center gap-2 text-[13px] text-[#34495E]">
-                          <input
-                            className={FORM_INPUT_CLASS}
-                            type="checkbox"
-                            checked={guest.selected}
-                            onChange={(e) => toggleGuest(stay.reservationId, index, e.target.checked)}
-                          />
-                          <span>{guest.name}</span>
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </>
+          {manifestStays.length > 0 ? (
+            <CatalogField
+              kind="ENTITY_REF"
+              label={t('payerStay')}
+              value={payerReservationId}
+              onChange={(v) => setPayerReservationId(String(v ?? ''))}
+              options={manifestStays.map((stay) => ({
+                value: stay.reservationId,
+                label: stay.label,
+              }))}
+              required
+            />
           ) : null}
         </form>
       </EraModal>

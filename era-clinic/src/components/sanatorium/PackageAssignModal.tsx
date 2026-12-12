@@ -59,6 +59,13 @@ import {
   parseTransferQuota,
 } from "@/domain/sanatorium/package-assign-quota";
 import {
+  lanePlusStep,
+  planPackageAdd,
+  recoverQuotaRemainingDraft,
+  resolveSkuPackageQuota,
+} from "@/domain/sanatorium/package-quota-remaining";
+import { formatQuotaRemainingError, readQuotaRemainingLines } from "@/lib/quota-remaining-message";
+import {
   assignFormSlotOpen,
   cancelAssignFormSlot,
   linesForPackageSave,
@@ -447,6 +454,10 @@ export function PackageAssignModal({
     paramsLabel: string;
     regimeKey: string;
     max: number;
+    /** Set when Add/Save would overflow the package. Confirm pushes this many paid. */
+    paidQty?: number;
+    inPackage?: number;
+    note?: string;
     physioFields?: Record<string, unknown> | null;
     siteIds?: string[];
     siteApplyMode?: "TURN" | "TOGETHER" | null;
@@ -1231,17 +1242,20 @@ export function PackageAssignModal({
       const next = openTransferForSku(code);
       if (next) return { rem: draftRemaining.get(next) ?? 0, burnPool: next };
     }
-    if (balances.some((b) => b.procedureCode === code && !b.isPool && !b.isQuotaAlias)) {
-      return { rem: draftRemaining.get(code) ?? 0, burnPool: null };
-    }
-    const menuCodes = new Set(balances.map((row) => row.procedureCode));
+    const members: Record<string, string[]> = {};
     for (const [pool, skus] of Object.entries(poolEligible)) {
-      if (!menuCodes.has(pool)) continue;
-      if (skus.some((sku) => sku.code === code)) {
-        return { rem: draftRemaining.get(pool) ?? 0, burnPool: pool };
-      }
+      members[pool] = skus.map((sku) => sku.code);
     }
-    return { rem: draftRemaining.get(code) ?? 0, burnPool: null };
+    return resolveSkuPackageQuota({
+      code,
+      balances: balances.map((row) => ({
+        procedureCode: row.procedureCode,
+        remaining: draftRemaining.get(row.procedureCode) ?? 0,
+        isPool: row.isPool,
+        isQuotaAlias: row.isQuotaAlias,
+      })),
+      membersByBlock: members,
+    });
   }
 
   function formDetail() {
@@ -1290,16 +1304,18 @@ export function PackageAssignModal({
     };
   }
 
-  /** Package portion of the open form, plus any paid overflow. One form slot only. */
+  /** Package portion of the open form. Paid overflow is never attached silently. */
   function readOpenFormContribution(): {
     packageLine: DraftLine | null;
     paidExtra: ExtraDraftLine | null;
+    paidOverflow: number;
   } {
-    if (!formCode) return { packageLine: null, paidExtra: null };
+    if (!formCode) return { packageLine: null, paidExtra: null, paidOverflow: 0 };
     if (formLane === "extra") {
       const unit = unitOf(formCode);
       return {
         packageLine: null,
+        paidOverflow: 0,
         paidExtra: {
           key: `${formCode}-flush`,
           procedureCode: formCode,
@@ -1319,26 +1335,19 @@ export function PackageAssignModal({
     const quota = formBurnPool
       ? { rem: draftRemaining.get(formBurnPool) ?? 0 }
       : quotaForCode(formCode);
-    const inPackageQty = Math.min(
-      formQty,
-      quota.rem,
-      formFulfillment === "LAB_ORDER" ? 1 : formQty,
-    );
-    const paid = Math.max(0, formQty - inPackageQty);
-    const detail = formDetail();
+    const plan = planPackageAdd({
+      requestedQty: formQty,
+      packageRemaining: quota.rem,
+      stayFree: formQty,
+      labCap: formFulfillment === "LAB_ORDER" ? 1 : null,
+    });
     return {
-      packageLine: flushed ? { ...flushed, key: `${formCode}-flush` } : null,
-      paidExtra:
-        paid > 0
-          ? {
-              key: `${formCode}-paid-flush`,
-              procedureCode: formCode,
-              procedureName: formName,
-              qty: paid,
-              amountNet: unitOf(formCode),
-              ...detail,
-            }
+      packageLine:
+        plan.inPackageQty >= 1 && flushed
+          ? { ...flushed, key: `${formCode}-flush`, qty: plan.inPackageQty }
           : null,
+      paidExtra: null,
+      paidOverflow: plan.paidOverflow,
     };
   }
 
@@ -1447,29 +1456,45 @@ export function PackageAssignModal({
     if (!formCode) return;
     if (refuseNoStayRoom(formCode)) return;
     const free = freeStayAddsForCode(formCode);
-    const cappedQty = Math.min(formQty, free);
     const quota = formBurnPool
       ? { rem: draftRemaining.get(formBurnPool) ?? 0, burnPool: formBurnPool }
       : quotaForCode(formCode);
-    const inPackageQty = Math.min(
-      cappedQty,
-      quota.rem,
-      formFulfillment === "LAB_ORDER" ? 1 : cappedQty,
-    );
-    const paid = Math.max(0, cappedQty - inPackageQty);
+    const plan = planPackageAdd({
+      requestedQty: formQty,
+      packageRemaining: quota.rem,
+      stayFree: free,
+      labCap: formFulfillment === "LAB_ORDER" ? 1 : null,
+    });
     const detail = formDetail();
-    if (inPackageQty >= 1) {
+    if (plan.inPackageQty >= 1) {
       pushDraft({
         procedureCode: formCode,
         procedureName: formName,
-        qty: inPackageQty,
+        qty: plan.inPackageQty,
         ...detail,
         fingerprint: fingerprintFromPhysio(formPhysio),
         burnPoolCode: quota.burnPool,
       });
     }
-    if (paid > 0) pushPaid(formCode, formName, paid, detail);
-    if (inPackageQty >= 1 || paid > 0) closeForm();
+    if (plan.paidOverflow > 0) {
+      setPaidConfirmAsk({
+        code: formCode,
+        name: formName,
+        paramsLabel: detail.paramsLabel,
+        regimeKey: regimeOf(detail),
+        max: Math.max(0, free),
+        paidQty: plan.paidOverflow,
+        inPackage: plan.inPackageQty,
+        note: detail.note,
+        physioFields: detail.physioFields,
+        siteIds: detail.siteIds,
+        siteApplyMode: detail.siteApplyMode,
+        siteLaterality: detail.siteLaterality,
+      });
+      if (plan.inPackageQty >= 1) closeForm();
+      return;
+    }
+    if (plan.inPackageQty >= 1) closeForm();
   }
 
   function fillAll(code: string) {
@@ -1734,6 +1759,24 @@ export function PackageAssignModal({
       burnPoolCode?: string | null;
     }> = [];
     const openForm = readOpenFormContribution();
+    if (openForm.paidOverflow > 0 && formCode && formLane !== "extra") {
+      const detail = formDetail();
+      setPaidConfirmAsk({
+        code: formCode,
+        name: formName,
+        paramsLabel: detail.paramsLabel,
+        regimeKey: regimeOf(detail),
+        max: Math.max(0, freeStayAddsForCode(formCode)),
+        paidQty: openForm.paidOverflow,
+        inPackage: openForm.packageLine?.qty ?? 0,
+        note: detail.note,
+        physioFields: detail.physioFields,
+        siteIds: detail.siteIds,
+        siteApplyMode: detail.siteApplyMode,
+        siteLaterality: detail.siteLaterality,
+      });
+      return;
+    }
     if (openForm.packageLine) {
       lines = linesForPackageSave(lines, openForm.packageLine, regimeOf);
     }
@@ -1971,11 +2014,56 @@ export function PackageAssignModal({
           }
           await refreshBoard();
           onSaved();
+          if (code === "QUOTA_REMAINING") {
+            const failures = readQuotaRemainingLines(extraBody);
+            const recovered = recoverQuotaRemainingDraft({
+              extraDraft: extras,
+              failures: failures.map((row) => ({
+                procedureCode: row.procedureCode,
+                remaining: row.remaining,
+              })),
+            });
+            setExtraDraft(recovered.extras);
+            if (recovered.packageMoves.length > 0) {
+              setDraft((prev) => {
+                let next = prev;
+                for (const move of recovered.packageMoves) {
+                  const source = extras.find((row) => row.procedureCode === move.procedureCode);
+                  const detailLine = failures.find((row) => row.procedureCode === move.procedureCode);
+                  if (!source) continue;
+                  const burn =
+                    detailLine && detailLine.quotaCode !== source.procedureCode
+                      ? detailLine.quotaCode
+                      : null;
+                  next = mergeDraft(next, {
+                    procedureCode: source.procedureCode,
+                    procedureName: detailLine?.procedureName || source.procedureName,
+                    qty: move.qty,
+                    note: source.note ?? "",
+                    physioFields: source.physioFields ?? null,
+                    siteIds: source.siteIds ?? [],
+                    siteApplyMode: source.siteApplyMode ?? null,
+                    siteLaterality: source.siteLaterality,
+                    paramsLabel: source.paramsLabel,
+                    fingerprint: JSON.stringify({
+                      note: source.note ?? "",
+                      siteApplyMode: source.siteApplyMode ?? "",
+                      physioFields: source.physioFields ?? {},
+                      siteIds: [...(source.siteIds ?? [])].sort(),
+                      siteLaterality: source.siteLaterality ?? {},
+                    }),
+                    burnPoolCode: burn,
+                  });
+                }
+                return next;
+              });
+            }
+          }
           showApiError(
             {
               error:
                 code === "QUOTA_REMAINING"
-                  ? tPhysio("packageAssignQuotaRemaining")
+                  ? formatQuotaRemainingError(extraBody, (key, values) => tPhysio(key, values))
                   : code === "STAY_QTY_EXCEEDED"
                     ? tPhysio("staySeatMaxExceeded", {
                         max: String(
@@ -2265,7 +2353,13 @@ export function PackageAssignModal({
     if (lane.assigned) {
       const rem = packageRemForAssigned(lane.assigned);
       const goal = currentGoalForAssigned(lane.assigned);
-      if (goal < lane.assigned.qty + rem) {
+      if (
+        lanePlusStep({
+          goal,
+          fact: lane.assigned.qty,
+          packageRemaining: rem,
+        }) === "package"
+      ) {
         const maxGoal = maxGoalForCode(lane.assigned.procedureCode, lane.assigned.qty);
         if (goal + 1 > maxGoal) {
           refuseNoStayRoom(lane.assigned.procedureCode);
@@ -3950,6 +4044,18 @@ export function PackageAssignModal({
               const key = paidConfirmLaneKey(ask.code, ask.regimeKey);
               setPaidConfirmAcked((prev) => new Set(prev).add(key));
               setPaidConfirmAsk(null);
+              if (ask.paidQty && ask.paidQty > 0) {
+                pushPaid(ask.code, ask.name, ask.paidQty, {
+                  note: ask.note ?? "",
+                  physioFields: ask.physioFields,
+                  siteIds: ask.siteIds,
+                  siteApplyMode: ask.siteApplyMode,
+                  siteLaterality: ask.siteLaterality,
+                  paramsLabel: ask.paramsLabel,
+                });
+                closeForm();
+                return;
+              }
               extraPlus(ask.code, ask.name, ask.paramsLabel, ask.regimeKey, {
                 note: "",
                 physioFields: ask.physioFields,
@@ -3965,10 +4071,16 @@ export function PackageAssignModal({
       }
     >
       <p className={`text-sm ${TEXT_MUTED_CLASS}`}>
-        {tPhysio("packageAssignPaidConfirmBody", {
-          name: paidConfirmAsk?.name ?? "",
-          max: paidConfirmAsk?.max ?? 0,
-        })}
+        {paidConfirmAsk?.paidQty && paidConfirmAsk.paidQty > 0
+          ? tPhysio("packageAssignPaidOverflowBody", {
+              name: paidConfirmAsk.name,
+              inPackage: paidConfirmAsk.inPackage ?? 0,
+              paid: paidConfirmAsk.paidQty,
+            })
+          : tPhysio("packageAssignPaidConfirmBody", {
+              name: paidConfirmAsk?.name ?? "",
+              max: paidConfirmAsk?.max ?? 0,
+            })}
       </p>
     </ModalShell>
   );

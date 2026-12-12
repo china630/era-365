@@ -1,4 +1,5 @@
 import { mrzOcrOrientations, rotatedCropDrawParams, type CropRect } from '@/lib/mrz/crop-rect';
+import { mrzOcrTargetSize } from '@/lib/mrz/preview-geometry';
 
 /**
  * Extract the selected (possibly angled) region into an upright bitmap for OCR.
@@ -23,6 +24,24 @@ export function sampleRotatedCrop(
   ctx.translate(canvasW / 2, canvasH / 2);
   ctx.rotate(unrotateRad);
   ctx.drawImage(source, -centerX, -centerY);
+  return canvas;
+}
+
+/**
+ * Scale a natural-resolution crop into the MRZ OCR band (about 1600–2400px wide).
+ * The sample itself must already be cut from the source bitmap, not the preview.
+ */
+export function scaleCanvasForMrzOcr(source: HTMLCanvasElement): HTMLCanvasElement {
+  const target = mrzOcrTargetSize(source.width, source.height);
+  if (target.width === source.width && target.height === source.height) return source;
+  const canvas = document.createElement('canvas');
+  canvas.width = target.width;
+  canvas.height = target.height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return source;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(source, 0, 0, target.width, target.height);
   return canvas;
 }
 

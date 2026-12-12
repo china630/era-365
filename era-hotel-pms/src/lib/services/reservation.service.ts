@@ -33,7 +33,36 @@ import {
 import { quoteReservationStay } from '@/lib/services/pricing-quote.service';
 import { scheduleChannelAriPush } from '@/lib/channel/channel-ari-hooks';
 import { paxHasRealName, reservationNamesIncomplete } from '@/lib/reservation-names';
+import {
+  compareTransferPickerStays,
+  reservationPartyGuestWhere,
+  transferPickerTextWhere,
+} from '@/lib/transfer-stay-picker';
 import type { ReservationStatus } from '@prisma/client';
+
+export type ListReservationsOptions = {
+  includeParty?: boolean;
+  /** IN_HOUSE first, then CONFIRMED, then OPTION. No take, so an early in-house stay is not cut off by later arrivals. */
+  transferPicker?: boolean;
+  /** Room number, primary name, or any ReservationGuest. Tokens are AND. */
+  q?: string;
+};
+
+const transferPickerPartySelect = {
+  select: {
+    id: true,
+    guestId: true,
+    firstName: true,
+    lastName: true,
+    age: true,
+    sortOrder: true,
+    departedAt: true,
+    guestState: true,
+    isPrimary: true,
+    guest: { select: { id: true, fullName: true } },
+  },
+  orderBy: { sortOrder: 'asc' as const },
+};
 
 function scheduleStayInventoryPush(input: {
   roomTypeId: string;
@@ -65,18 +94,34 @@ function scheduleStayInventoryPush(input: {
 export async function listReservations(
   status?: ReservationStatus | ReservationStatus[],
   guestId?: string,
-  includeParty = false,
+  includeParty: boolean | ListReservationsOptions = false,
 ) {
+  const options: ListReservationsOptions =
+    typeof includeParty === 'boolean' ? { includeParty } : (includeParty ?? {});
   const statuses = Array.isArray(status) ? status : status ? [status] : [];
+  const and: object[] = [];
+  if (guestId) and.push(reservationPartyGuestWhere(guestId));
+  const text = options.q ? transferPickerTextWhere(options.q) : undefined;
+  if (text) and.push(text);
+  const where = {
+    ...(statuses.length === 1 ? { status: statuses[0] } : statuses.length > 1 ? { status: { in: statuses } } : {}),
+    ...(and.length ? { AND: and } : {}),
+  };
+  const withParty = Boolean(options.includeParty || options.transferPicker);
+  if (options.transferPicker) {
+    const rows = await prisma.reservation.findMany({
+      where,
+      include: {
+        room: { select: { roomNumber: true } },
+        guest: { select: { id: true, fullName: true } },
+        paxGuests: transferPickerPartySelect,
+      },
+      orderBy: { checkInDate: 'asc' },
+    });
+    return [...rows].sort(compareTransferPickerStays);
+  }
   return prisma.reservation.findMany({
-    where: {
-      ...(statuses.length === 1 ? { status: statuses[0] } : statuses.length > 1 ? { status: { in: statuses } } : {}),
-      ...(guestId
-        ? includeParty
-          ? { OR: [{ guestId }, { paxGuests: { some: { guestId } } }] }
-          : { guestId }
-        : {}),
-    },
+    where,
     include: {
       room: { include: { roomType: true } },
       roomType: true,
@@ -85,22 +130,9 @@ export async function listReservations(
       mealPlan: true,
       stay: true,
       folios: { include: { charges: true, payments: true } },
-      ...(includeParty
+      ...(withParty
         ? {
-            paxGuests: {
-              select: {
-                id: true,
-                guestId: true,
-                firstName: true,
-                lastName: true,
-                age: true,
-                sortOrder: true,
-                departedAt: true,
-                guestState: true,
-                isPrimary: true,
-              },
-              orderBy: { sortOrder: 'asc' as const },
-            },
+            paxGuests: transferPickerPartySelect,
           }
         : {}),
     },

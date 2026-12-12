@@ -304,6 +304,14 @@ func (s *ConnectorService) ListLabOrdersJSON(filterJSON string) json.RawMessage 
 	client := eraapi.NewStaffClient(s.apiBase(), tok)
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
+	if ref := strings.TrimSpace(f.OpenForPatient); ref != "" {
+		raw, err := client.ListPatientOpenOrders(ctx, ref)
+		if err != nil {
+			b, _ := json.Marshal(map[string]any{"error": err.Error(), "data": []any{}, "total": 0})
+			return b
+		}
+		return openOrdersPageJSON(raw, ref)
+	}
 	page, err := client.ListLabOrders(ctx, f)
 	if err != nil {
 		if cached := s.cachedLabOrdersJSON(true); len(cached) > 0 && !strings.Contains(string(cached), `"error"`) {
@@ -316,6 +324,49 @@ func (s *ConnectorService) ListLabOrdersJSON(filterJSON string) json.RawMessage 
 	if err := s.ensureStore(); err == nil && s.db != nil {
 		_ = s.db.CacheLabOrdersPage(context.Background(), b)
 	}
+	return b
+}
+
+func openOrdersPageJSON(raw json.RawMessage, ref string) json.RawMessage {
+	var body struct {
+		Patient struct {
+			RefCode string `json:"refCode"`
+		} `json:"patient"`
+		Orders []struct {
+			OrderID      string   `json:"orderId"`
+			Status       string   `json:"status"`
+			TestCode     string   `json:"testCode"`
+			ServiceCodes []string `json:"serviceCodes"`
+			CreatedAt    string   `json:"createdAt"`
+			CollectedAt  *string  `json:"collectedAt"`
+		} `json:"orders"`
+	}
+	if err := json.Unmarshal(raw, &body); err != nil {
+		b, _ := json.Marshal(map[string]any{"data": []any{}, "total": 0, "error": "bad open-orders payload"})
+		return b
+	}
+	refCode := strings.TrimSpace(body.Patient.RefCode)
+	if refCode == "" {
+		refCode = strings.TrimSpace(ref)
+	}
+	data := make([]map[string]any, 0, len(body.Orders))
+	for _, o := range body.Orders {
+		if strings.TrimSpace(o.OrderID) == "" {
+			continue
+		}
+		data = append(data, map[string]any{
+			"id":           o.OrderID,
+			"status":       o.Status,
+			"testCode":     o.TestCode,
+			"serviceCodes": o.ServiceCodes,
+			"createdAt":    o.CreatedAt,
+			"collectedAt":  o.CollectedAt,
+			"patientRef":   map[string]string{"refCode": refCode},
+		})
+	}
+	b, _ := json.Marshal(map[string]any{
+		"data": data, "total": len(data), "page": 1, "pageSize": max(len(data), 1),
+	})
 	return b
 }
 

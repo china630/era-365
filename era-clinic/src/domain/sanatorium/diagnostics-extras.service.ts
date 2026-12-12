@@ -155,10 +155,25 @@ export async function prescribeDiagnosticsExtras(
           quotaCode: stamp.packageQuotaCode,
         });
         if (check.remaining > 0) {
+          const procedureName =
+            service.titleAz?.trim() ||
+            service.titleRu?.trim() ||
+            service.titleEn?.trim() ||
+            sellable;
           throw new PackageAssignError(
             "Use package remaining before a paid diagnostic extra",
             "QUOTA_REMAINING",
             409,
+            [],
+            [
+              {
+                procedureCode: sellable,
+                procedureName,
+                quotaCode: stamp.packageQuotaCode,
+                remaining: check.remaining,
+                quotaTotal: check.quotaTotal,
+              },
+            ],
           );
         }
       }

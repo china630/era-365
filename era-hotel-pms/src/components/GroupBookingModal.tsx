@@ -32,7 +32,8 @@ import {
   isWalkInRecordedAgency,
   persistCounterpartyIds,
 } from '@/lib/booking-source-kind';
-import { guestListItems } from '@/lib/guest-list-identity';
+import { bookerGuestsFromPayload, type BookerGuestOption } from '@/lib/booker-guest-quick-create';
+import { BookerGuestField } from '@/components/BookerGuestField';
 import { addHotelDays, hotelDateKey, stayNights } from '@/lib/hotel-calendar';
 import {
   ratePlanRequiresGuestPackage,
@@ -185,7 +186,7 @@ export default function GroupBookingModal({ open, onClose, onCreated }: GroupBoo
       .catch(() => undefined);
   }, [locale]);
 
-  const [guests, setGuests] = useState<SelectOpt[]>([]);
+  const [guests, setGuests] = useState<BookerGuestOption[]>([]);
   const [ratePlans, setRatePlans] = useState<RatePlanOpt[]>([]);
   const [mealPlans, setMealPlans] = useState<SelectOpt[]>([]);
   const [sources, setSources] = useState<SelectOpt[]>([]);
@@ -285,7 +286,7 @@ export default function GroupBookingModal({ open, onClose, onCreated }: GroupBoo
       fetch('/api/master/lookups?kind=WALKIN_PROFILE&activeOnly=1').then((r) => (r.ok ? r.json() : [])),
     ]).then(([g, rp, mp, src, ag, co, rt, contracts, walkIns]) => {
       if (Array.isArray(g) || (g && typeof g === 'object' && Array.isArray((g as { items?: unknown }).items))) {
-        setGuests(guestListItems(g).map((x) => ({ id: x.id, label: x.fullName })));
+        setGuests(bookerGuestsFromPayload(g));
       }
       if (Array.isArray(rp)) {
         const mapped: RatePlanOpt[] = rp
@@ -901,15 +902,15 @@ export default function GroupBookingModal({ open, onClose, onCreated }: GroupBoo
           </FieldPanel>
 
           <FieldPanel title={tr('commercialSales')}>
-            <CatalogField
-              kind="ENTITY_REF"
+            <BookerGuestField
               label={t('bookerGuest')}
-              value={guestId}
-              onChange={(v) => setGuestId(catalogValue(v))}
-              options={guests.map((g) => ({ value: g.id, label: g.label }))}
-              required
-              emptyLabel={null}
               hint={t('bookerGuestHint')}
+              value={guestId}
+              onChange={setGuestId}
+              options={guests}
+              onOptionsChange={setGuests}
+              required
+              disabled={busy}
             />
             <FieldRow cols={3}>
               <Field label={tr('booker')} preset="shortText" value={booker} onChange={(e) => setBooker(e.target.value)} />

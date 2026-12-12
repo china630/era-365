@@ -11,13 +11,16 @@ export async function fetchLabOrders(filter: {
   modality?: string;
   criticalOnly?: boolean;
   status?: string;
+  /** Patient ref for GET /api/lis/patients/:ref/open-orders. Ignores the calendar-day filter. */
+  openForPatient?: string;
 }): Promise<{ data: any[]; total: number; page: number; pageSize: number; offline?: boolean; cachedAt?: string; error?: string; errorCode?: string }> {
   const raw = await ConnectorService.ListLabOrdersJSON(JSON.stringify({
     page: filter.page || 1,
     pageSize: filter.pageSize || 25,
-    dateFrom: filter.dateFrom || '',
-    dateTo: filter.dateTo || '',
+    dateFrom: filter.openForPatient ? '' : (filter.dateFrom || ''),
+    dateTo: filter.openForPatient ? '' : (filter.dateTo || ''),
     q: filter.q || '',
+    openForPatient: filter.openForPatient || '',
     room: filter.room || '',
     modality: filter.modality || '',
     criticalOnly: !!filter.criticalOnly,

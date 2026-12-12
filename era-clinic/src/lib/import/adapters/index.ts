@@ -1690,6 +1690,10 @@ const programTemplatesAdapter: ImportAdapter<{
     let template = await tx.programTemplate.findFirst({
       where: { organizationId: orgId(), code: row.templateCode, isCurrent: true },
     });
+    if (template?.quotaMode === "DAILY_RATE") {
+      // PDF knot workbook must not roll a published dynamic package back to FIXED knots.
+      return "skipped";
+    }
     if (!template) {
       template = await tx.programTemplate.create({
         data: {

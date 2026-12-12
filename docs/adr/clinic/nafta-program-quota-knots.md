@@ -9,13 +9,14 @@
 **Amended:** 2026-09-08 — W1 entitlement usage COUNT SoT (LabOrderItem / VisitServiceLine stamps)  
 **Amended:** 2026-09-09 — block **kind** selects membership catalog + derives `fulfillment`; admin hides İcra  
 **Amended:** 2026-11-06 — `quotaMode` FIXED \| DAILY_RATE; daily rate = counted nights × `quotaPerNight` (+ optional Sunday); `dailyUseCap` day block separate from stay total  
-**Amended:** 2026-11-07 — per-block modes on dynamic packages (`blockQuotaMode` DAILY_RATE \| WEEKLY \| PER_STAY); fractional `quotaPerNight` with `ceil`; weekly `floor(nights/7)×quotaPerWeek`; **no** block-level KNOTS mode (knots only while template FIXED)
+**Amended:** 2026-11-07 — per-block modes on dynamic packages (`blockQuotaMode` DAILY_RATE \| WEEKLY \| PER_STAY); fractional `quotaPerNight` with `ceil`; weekly `floor(nights/7)×quotaPerWeek`; **no** block-level KNOTS mode (knots belong to FIXED packages)  
+**Amended:** 2026-12-12 — FIXED and DAILY_RATE are both supported product modes. Nafta publishes its packages FIXED → DAILY_RATE; that does not retire FIXED for new or existing packages. The admin form shows one editor: the knot grid for FIXED, per-block rates for DAILY_RATE. Convert opens a separate dialog (`publish-daily`). Re-seed and the PDF knot import do not roll a DAILY_RATE package back or append knots.
 
 ## Decision
 
-1. Quota SoT depends on `ProgramTemplate.quotaMode`:
-   - **FIXED** (legacy Nafta PDF packages until publish) — `ProgramTemplateQuotaKnot` (nights × **block/entitlement code** × qty); flat `ProgramTemplateProcedure.quotaTotal` is legacy fallback when knots are empty. Knots are **not** a block mode on dynamic packages.
-   - **DAILY_RATE** (dynamic package) — each block has `blockQuotaMode`:
+1. Quota SoT depends on `ProgramTemplate.quotaMode`. **Both modes are first-class and stay supported.** Nafta is moving its current packages to DAILY_RATE; other tenants may create and keep either mode.
+   - **FIXED** — `ProgramTemplateQuotaKnot` (nights × **block/entitlement code** × qty); flat `ProgramTemplateProcedure.quotaTotal` is the fallback when knots are empty. Knots are **not** a block mode on dynamic packages. A FIXED save does not persist per-block rates.
+   - **DAILY_RATE** — each block has `blockQuotaMode`:
      - **DAILY_RATE** — `ceil(countedNights × quotaPerNight)` with fractional `Decimal(8,4)` rate; `countSunday` from the template; rate ≤ 0 → 0.
      - **WEEKLY** — `floor(clampStayNights / 7) × quotaPerWeek` (same min/max clamp as FIXED).
      - **PER_STAY** — flat `quotaTotal` (labs/exams); knots ignored.
@@ -42,7 +43,7 @@ PDF “free vs paid physio” is marketing, not a second price lane. SoT is **pa
 
 Rules:
 
-6. Admin `/admin/program-templates` edit modal is **wide** (`max-w-4xl`); operator creates **dynamic blocks**, attaches member SKUs, edits **knot qty per block**.
+6. Admin `/admin/program-templates` edit modal is **wide**. The create wizard still asks FIXED or DAILY_RATE. A FIXED package shows only the night-knot grid and `quotaBasis` in the block dialog. A DAILY_RATE package shows only per-block rates, Sunday, and open-course recalc. **Convert to dynamic** opens a separate dialog and calls `publish-daily`; Save on the FIXED form does not discard rates typed in that dialog because those rates are not on the FIXED form. Open courses stay pinned until recalc.
 7. Knot **columns** = PDF/rate knots only (chips 7 / 10 / 14 / 21 + optional custom nights). **Do not** require every integer night from min…max; `quotaFor` interpolates.
 8. When a block has **configured members**, `eligibleSkusForPool` uses that whitelist (no broad catalog heuristic). Empty members + legacy `*_POOL` → keep heuristic fallback for dual-run.
 9. Single configured member → assign may auto-resolve that SKU and burn the block balance (same idea as NAFTALAN_BATH + known sex).

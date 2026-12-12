@@ -13,6 +13,7 @@ import {
   mapGuestToListItem,
   type GuestListItem,
 } from '@/lib/guest-list-identity';
+import { syncGuestIdentityDocuments } from '@/lib/guest-document-sync';
 import { normalizeGuestInput, type CreateGuestInput } from '@/lib/guest-input';
 import {
   normalizeListPagination,
@@ -233,10 +234,18 @@ export async function createGuest(input: CreateGuestInput) {
   if (globalPersonId) data.globalPersonId = globalPersonId;
   data.phone = phone;
 
-  return prisma.guest.create({
+  const guest = await prisma.guest.create({
     data: {
       ...data,
       organizationId: requestOrganizationId(),
     },
   });
+  if (withPhone.nationalIdFin?.trim() || withPhone.passportNumber?.trim()) {
+    await syncGuestIdentityDocuments(prisma, guest.id, {
+      nationalIdFin: withPhone.nationalIdFin,
+      passportNumber: withPhone.passportNumber,
+      nationality: withPhone.nationality,
+    });
+  }
+  return guest;
 }

@@ -10,7 +10,7 @@ import { z } from "zod";
 import { requireClinicPermission } from "@/lib/api-utils";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { assertEpisodeDataScope } from "@/lib/auth/clinic-data-scope";
-import { PackageAssignError } from "@/domain/sanatorium/package-assign.service";
+import { PackageAssignError, packageAssignErrorBody } from "@/domain/sanatorium/package-assign.service";
 import { regimeFromOrderSites } from "@/domain/sanatorium/regime-key";
 import { loadCatalogDisplayNameMap } from "@/domain/catalog/catalog-display-name.service";
 import { readUiLocale } from "@/lib/request-locale";
@@ -130,7 +130,7 @@ export class SanatoriumEpisodesIdExtrasPrescribeController {
   } catch (err) {
     if (err instanceof HttpException) throw err;
     if (err instanceof PackageAssignError) {
-      throw new HttpException({ error: err.message, ...{ code: err.code } }, err.status);
+      throw new HttpException(packageAssignErrorBody(err), err.status);
     }
     return clinicBody(handleRouteError(err));
   }
@@ -211,7 +211,7 @@ export class SanatoriumEpisodesIdExtrasPrescribeController {
   } catch (err) {
     if (err instanceof HttpException) throw err;
     if (err instanceof PackageAssignError) {
-      throw new HttpException({ error: err.message, ...{ code: err.code } }, err.status);
+      throw new HttpException(packageAssignErrorBody(err), err.status);
     }
     return clinicBody(handleRouteError(err));
   }
@@ -264,7 +264,7 @@ export class SanatoriumEpisodesIdExtrasPrescribeController {
   } catch (err) {
     if (err instanceof HttpException) throw err;
     if (err instanceof PackageAssignError) {
-      throw new HttpException({ error: err.message, ...{ code: err.code } }, err.status);
+      throw new HttpException(packageAssignErrorBody(err), err.status);
     }
     return clinicBody(handleRouteError(err));
   }

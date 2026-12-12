@@ -119,6 +119,24 @@ describe("remainingPackageQuotaCode", () => {
     expect(code).toBe("SVC-MASSAGE");
   });
 
+  it("counts a shared block even when the SKU has no own line", async () => {
+    mocked.programInstance.findFirst.mockResolvedValue({
+      templateId: "tpl-1",
+      procedureLines: [{ procedureCode: "PHYSIO_POOL", quotaTotal: 11 }],
+    });
+    mocked.programTemplateBlockMember.findMany.mockResolvedValue([{ blockCode: "PHYSIO_POOL" }]);
+    mocked.procedureOrder.count.mockResolvedValue(9);
+    const code = await remainingPackageQuotaCode("ep-1", "SOLLYUKS");
+    expect(code).toBe("PHYSIO_POOL");
+    expect(mocked.procedureOrder.count).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          status: { in: ["SCHEDULED", "CHECKED_IN", "COMPLETED", "NO_SHOW"] },
+        }),
+      }),
+    );
+  });
+
   it("returns null when quota is fully used (rem=0)", async () => {
     mocked.programInstance.findFirst.mockResolvedValue({
       templateId: "tpl-1",
@@ -148,6 +166,15 @@ describe("prescribeExtras package-first gate", () => {
     ).rejects.toMatchObject({
       code: "QUOTA_REMAINING",
       message: "Use package remaining before a paid extra",
+      quota: [
+        {
+          procedureCode: "SVC-MASSAGE",
+          procedureName: "Massage",
+          quotaCode: "SVC-MASSAGE",
+          remaining: 2,
+          quotaTotal: 3,
+        },
+      ],
     });
     expect(mocked.procedureOrder.create).not.toHaveBeenCalled();
   });
@@ -163,6 +190,44 @@ describe("prescribeExtras package-first gate", () => {
     await expect(
       prescribeExtras("ep-1", [{ procedureCode: "SVC-MASSAGE", qty: 1 }]),
     ).resolves.toBeDefined();
+  });
+
+  it("names every procedure that still has package quota", async () => {
+    mocked.programInstance.findFirst.mockResolvedValue({
+      templateId: "tpl-1",
+      procedureLines: [
+        { procedureCode: "SVC-MASSAGE", quotaTotal: 3 },
+        { procedureCode: "SOLLYUKS", quotaTotal: 4 },
+      ],
+    });
+    mocked.procedureOrder.count.mockResolvedValue(0);
+    mocked.procedureType.findMany.mockResolvedValue([
+      { id: "pt-1", code: "SVC-MASSAGE", name: "Massage", durationMin: 30, openAttendance: false, bodyPart: null },
+      { id: "pt-2", code: "SOLLYUKS", name: "Sollyuks", durationMin: 20, openAttendance: false, bodyPart: null },
+    ]);
+    await expect(
+      prescribeExtras("ep-1", [
+        { procedureCode: "SVC-MASSAGE", qty: 1 },
+        { procedureCode: "SOLLYUKS", qty: 2 },
+      ]),
+    ).rejects.toMatchObject({
+      code: "QUOTA_REMAINING",
+      quota: [
+        expect.objectContaining({
+          procedureCode: "SVC-MASSAGE",
+          procedureName: "Massage",
+          remaining: 3,
+          quotaTotal: 3,
+        }),
+        expect.objectContaining({
+          procedureCode: "SOLLYUKS",
+          procedureName: "Sollyuks",
+          remaining: 4,
+          quotaTotal: 4,
+        }),
+      ],
+    });
+    expect(mocked.procedureOrder.create).not.toHaveBeenCalled();
   });
 
   it("STAY_QTY_EXCEEDED when same-code lines in one request exceed remaining room", async () => {

@@ -1181,6 +1181,32 @@
       "orderable": true
     },
     {
+      "deviceCode": "70",
+      "deviceName": "Total IgE",
+      "analyteCode": "IGE-TOT",
+      "serviceCode": null,
+      "deviceUnit": "IU/mL",
+      "catalogUnit": "IU/mL",
+      "unitFactor": 1,
+      "unitOffset": 0,
+      "needsReview": true,
+      "ignored": false,
+      "orderable": true
+    },
+    {
+      "deviceCode": "Total IgE",
+      "deviceName": "Total IgE",
+      "analyteCode": "IGE-TOT",
+      "serviceCode": null,
+      "deviceUnit": "IU/mL",
+      "catalogUnit": "IU/mL",
+      "unitFactor": 1,
+      "unitOffset": 0,
+      "needsReview": true,
+      "ignored": false,
+      "orderable": true
+    },
+    {
       "deviceCode": "IL-6",
       "deviceName": "IL-6",
       "analyteCode": "IL6",

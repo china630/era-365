@@ -11,11 +11,14 @@ import {
   collectSendableRawIds,
   hasSendablePanels,
   panelFraction,
+  panelRowAwaitingResult,
   panelTitle,
   sendAllPlan,
   sortPanels,
+  unorderedDisplayRows,
   type BoardAnalyteRow,
   type BoardPanel,
+  type BoardRawResultRow,
 } from '../lib/boardPanels';
 import { localizeCode } from '../lib/localizeCode';
 import { ChangeIdDialog } from './ChangeIdDialog';
@@ -25,7 +28,7 @@ type BoardDetail = {
   serverCapabilities?: string[];
   panels?: BoardPanel[];
   unordered?: BoardPanel[];
-  rawResults?: unknown[];
+  rawResults?: BoardRawResultRow[];
 };
 
 type Props = {
@@ -64,6 +67,7 @@ function statusBadgeKey(status: string | undefined): MsgKey | null {
     SENT: 'board.itemStatus.sent',
     SENT_PARTIAL: 'board.itemStatus.sentPartial',
     NO_DEFINITION: 'board.itemStatus.noDefinition',
+    COMPLETED: 'board.itemStatus.completed',
   };
   return map[String(status || '')] ?? null;
 }
@@ -106,6 +110,7 @@ function hasConflict(a: BoardAnalyteRow): a is BoardAnalyteRow & {
 
 function valueCell(
   a: BoardAnalyteRow,
+  panel: BoardPanel,
   lang: Lang,
   tr: (k: MsgKey) => string,
 ): { text: string; warn?: string; hint?: string; locked: boolean } {
@@ -119,6 +124,7 @@ function valueCell(
       refText: a.refText,
       refRaw: a.refRaw,
       code: a.code,
+      suppressEmptyWarn: panelRowAwaitingResult(panel, a),
     },
     lang,
     tr,
@@ -133,6 +139,10 @@ function valueCell(
 export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, onSent, onOpenUnmatched }: Props) {
   const panels = useMemo(() => sortPanels(board.panels || []), [board.panels]);
   const unordered = board.unordered || [];
+  const unorderedRows = useMemo(
+    () => unorderedDisplayRows(unordered, board.rawResults, lang),
+    [unordered, board.rawResults, lang],
+  );
   const [partialPanel, setPartialPanel] = useState<BoardPanel | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
   const [includePartial, setIncludePartial] = useState(false);
@@ -216,7 +226,7 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
     }
   };
 
-  if (!panels.length && !unordered.length) {
+  if (!panels.length && !unorderedRows.length) {
     return <p className="muted">{tr('emptyBoardDay')}</p>;
   }
 
@@ -250,8 +260,14 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
       {panels.map((panel) => {
         const badge = serverReady ? statusBadgeKey(panel.itemStatus) : null;
         const ambiguousRows = (panel.analytes || []).filter((a) => a.ambiguous);
+        const closed = Boolean(
+          panel.readOnly || panel.itemStatus === 'COMPLETED' || panel.orderStatus === 'COMPLETED',
+        );
         return (
-          <section key={panel.key || panel.orderItemId || panel.serviceCode} className="board-panel-group">
+          <section
+            key={panel.key || panel.orderItemId || panel.serviceCode}
+            className={closed ? 'board-panel-group board-panel-group--closed' : 'board-panel-group'}
+          >
             <header className="board-panel-group__head">
               <div>
                 <strong>{panelTitle(panel, lang)}</strong>
@@ -266,6 +282,7 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
                 </span>
                 <span className="muted"> {panelFraction(panel)}</span>
               </div>
+              {closed ? null : (
               <Button
                 type="button"
                 size="sm"
@@ -281,6 +298,7 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
               >
                 {tr('board.sendPanel' as MsgKey)}
               </Button>
+              )}
             </header>
             {panel.catalogUndefined || panel.itemStatus === 'NO_DEFINITION' ? (
               <p className="muted">{tr('board.noDefinition' as MsgKey)}</p>
@@ -296,7 +314,7 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
             <table className="data-table fixed-cols board-panel-table">
               <tbody>
                 {(panel.analytes || []).map((a) => {
-                  const cell = valueCell(a, lang, tr);
+                  const cell = valueCell(a, panel, lang, tr);
                   const correction = hasConflict(a);
                   return (
                     <tr key={a.code} className="board-panel-row">
@@ -355,7 +373,7 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
         );
       })}
 
-      {unordered.length ? (
+      {unorderedRows.length ? (
         <section className="board-panel-group board-panel-group--unordered">
           <header>
             <strong>{tr('board.unordered' as MsgKey)}</strong>
@@ -366,6 +384,30 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
               </Button>
             ) : null}
           </header>
+          <table className="data-table fixed-cols board-panel-table">
+            <thead>
+              <tr>
+                <th>{tr('col_tests')}</th>
+                <th>{tr('results')}</th>
+                <th>{tr('unit')}</th>
+                <th>{tr('col_device')}</th>
+                <th>{tr('col_status')}</th>
+                <th>{tr('col_date')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {unorderedRows.map((row) => (
+                <tr key={row.key} className="board-panel-row">
+                  <td>{row.name}</td>
+                  <td>{row.value}</td>
+                  <td>{row.unit || '—'}</td>
+                  <td>{row.device}</td>
+                  <td>{row.state}</td>
+                  <td>{row.at ? fmtLocal(row.at, tz) : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </section>
       ) : null}
 

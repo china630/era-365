@@ -13,6 +13,7 @@ jest.mock("@era/satellite-kit/time", () => ({
     start: new Date(`${ymd}T00:00:00.000Z`),
     end: new Date(`${ymd}T23:59:59.999Z`),
   }),
+  todayBakuYmd: () => "2026-12-12",
 }));
 
 import { getPatientBoardDetail, listPatientBoardIndex } from "@/domain/lab/lab-patient-board.service";
@@ -263,5 +264,72 @@ describe("lab board lanes", () => {
     expect(rows[0]?.panelsSummary).toEqual(["Qan ÜMA"]);
     expect(rows[0]?.openOrderCount).toBe(1);
     expect(rows[0]?.panelsStatus).toEqual({ waiting: 0, partial: 0, ready: 1, sent: 0 });
+  });
+
+  it("keeps a completed panel with a stored result and does not make it sendable", async () => {
+    const created = new Date("2026-12-06T08:00:00Z");
+    prismaMock.patientRef.findFirst.mockResolvedValue({
+      id: "pat-1",
+      refCode: "P-1",
+      fullName: "Closed Panel",
+    });
+    const urine = service({
+      code: "URINE-PANEL",
+      title: "Sidik analizi",
+      kind: "lab_panel",
+      menuSurface: "LAB",
+      analytes: [analyte("U-WBC")],
+    });
+    const cbc = service({
+      code: "CBC-PANEL",
+      title: "Qan ÜMA",
+      kind: "lab_panel",
+      menuSurface: "LAB",
+      analytes: [analyte("WBC")],
+    });
+    const closedItem = {
+      ...item("cbc", cbc),
+      results: [
+        {
+          id: "res-wbc",
+          code: "WBC",
+          value: "6.1",
+          unit: "10^9/L",
+          flag: "",
+          enteredAt: created,
+          recalledAt: null,
+        },
+      ],
+    };
+    prismaMock.labOrder.findMany.mockResolvedValue([
+      {
+        id: "open-1",
+        patientRefId: "pat-1",
+        status: "ORDERED",
+        testCode: "URINE",
+        createdAt: created,
+        collectedAt: null,
+        items: [item("urine", urine)],
+      },
+      {
+        id: "done-1",
+        patientRefId: "pat-1",
+        status: "COMPLETED",
+        testCode: "CBC",
+        createdAt: created,
+        collectedAt: created,
+        items: [closedItem],
+      },
+    ]);
+    prismaMock.labRawResult.findMany.mockResolvedValue([]);
+
+    const detail = await getPatientBoardDetail({ organizationId: "org-1", ref: "1" });
+    const closed = detail.panels.find((p) => p.orderItemId === "cbc");
+    const open = detail.panels.find((p) => p.orderItemId === "urine");
+    expect(open?.orderStatus).toBe("ORDERED");
+    expect(closed?.itemStatus).toBe("COMPLETED");
+    expect(closed?.readOnly).toBe(true);
+    expect(closed?.sendable).toBe(false);
+    expect(closed?.analytes[0]?.value).toBe("6.1");
   });
 });

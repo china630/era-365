@@ -55,6 +55,17 @@ docker compose up -d --build
 
 `finance-core` API is also reachable internally at `http://finance-core:4100`.
 
+## On-demand UI pixel checks
+
+Hotel and clinic screenshot diffs are manual. They do not run on pull requests or deploys.
+
+```bash
+npm run test:ui:pixel
+npm run test:ui:pixel:update
+```
+
+How to run, how to refresh Linux baselines, and how to disable the weekly GitHub Actions schedule: [`e2e/ui-pixel/README.md`](./e2e/ui-pixel/README.md).
+
 ## Integration
 
 - SSO & events: [`docs/INTEGRATION_SSO_EVENTS.md`](./docs/INTEGRATION_SSO_EVENTS.md)

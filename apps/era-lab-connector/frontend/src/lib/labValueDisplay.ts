@@ -10,6 +10,8 @@ export type LabValueRow = {
   refText?: string | null;
   refRaw?: string | null;
   code?: string | null;
+  /** Empty catalog row on a panel that has not received a device value yet. */
+  suppressEmptyWarn?: boolean;
 };
 
 export type LabDisplay = {
@@ -93,7 +95,7 @@ export function formatLabDisplay(
   const unitHint = microscopy ? tr('unit.perField' as MsgKey) : undefined;
 
   if (!primary) {
-    if (qualitative) return { displayValue: '—', unit: '', unitHint };
+    if (qualitative || row.suppressEmptyWarn) return { displayValue: '—', unit: '', unitHint };
     return { displayValue: '—', unit: '', warn: tr('valueMissingFromDevice') };
   }
 

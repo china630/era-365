@@ -21,6 +21,8 @@
 **Forbidden:** answering sell/show from COVERAGE SHIPPED or DELIVERY % alone.  
 **Forbidden:** treating Bank AC all ✅ as «полная коммерческая АБС» — check Capability Inventory OUT.
 
+On-demand hotel/clinic pixel diffs (`npm run test:ui:pixel`) are not a sell, show, or Scaffold signal. Commands and the weekly schedule: [`e2e/ui-pixel/README.md`](../../e2e/ui-pixel/README.md).
+
 ## Closeout (6 steps)
 
 1. Update COVERAGE_MATRIX row(s) for touched capabilities.  

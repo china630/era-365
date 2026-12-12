@@ -2,13 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ConnectorService } from '../../bindings/era/lab-connector/internal/app';
 import type { Lang, MsgKey } from '../i18n';
 import type { CsvTable } from '../lib/exportVisibleCsv';
-import { humanDeviceLabel } from '../lib/deviceLabels';
+import { listDeviceNames } from '../lib/listDeviceNames';
 import { parseBinding } from '../lib/parseBinding';
 import { Button } from '../ui/Button';
 import { BoardPanelDetail } from './BoardPanelDetail';
 import { ManualEntryDialog } from './ManualEntryDialog';
 import type { BoardPanel } from '../lib/boardPanels';
 import { addShiftWorkRef, readShiftWorkRefs } from '../lib/boardShiftWork';
+import { SortHeader } from '../lib/SortHeader';
+import { cycleSort, loadSort, saveSort, sortRows, type SortState } from '../lib/tableSort';
 
 type Props = {
   tr: (k: MsgKey) => string;
@@ -49,22 +51,7 @@ function displayId(refCode: string): string {
   return refCode.replace(/^P-/i, '').replace(/^P/i, '');
 }
 
-function listDeviceNames(
-  names: string[] | undefined,
-  tr: (k: MsgKey) => string,
-): { text: string; stale?: boolean } {
-  if (names === undefined) return { text: '—', stale: true };
-  if (!names.length) return { text: tr('unknownDevice') };
-  const text = names
-    .map((n) => {
-      const raw = String(n || '').trim();
-      if (!raw) return tr('unknownDevice');
-      const human = humanDeviceLabel(raw);
-      return human === '—' ? tr('unknownDevice') : human;
-    })
-    .join(', ');
-  return { text };
-}
+export { listDeviceNames } from '../lib/listDeviceNames';
 
 export function PatientBoardScreen({
   tr,
@@ -152,10 +139,29 @@ export function PatientBoardScreen({
     });
   }, [mergedList, searchQ]);
 
+  const [sort, setSort] = useState<SortState>(() => loadSort('patient-board', { key: 'lastReceivedAt', dir: 'desc' }));
+  const onSort = (col: string) => {
+    const next = cycleSort(sort, col);
+    const stored = next ?? { key: 'lastReceivedAt', dir: 'desc' as const };
+    setSort(stored);
+    saveSort('patient-board', stored);
+  };
+  const sortedList = useMemo(
+    () =>
+      sortRows(filteredList, sort, (row, key) => {
+        if (key === 'name') return row.fullName || '';
+        if (key === 'id') return row.refCode ? displayId(row.refCode) : '';
+        if (key === 'tests') return row.testCount ?? -1;
+        if (key === 'devices') return listDeviceNames(row.deviceNames, tr).text;
+        return row.lastReceivedAt || '';
+      }),
+    [filteredList, sort, tr],
+  );
+
   const selectedIndex = useMemo(() => {
     if (!selectedRef) return -1;
-    return filteredList.findIndex((r) => r.refCode === selectedRef);
-  }, [filteredList, selectedRef]);
+    return sortedList.findIndex((r) => r.refCode === selectedRef);
+  }, [sortedList, selectedRef]);
 
   useEffect(() => {
     if (!selectedRef) return;
@@ -195,7 +201,8 @@ export function PatientBoardScreen({
       const listFn = ConnectorService.PatientsBoardJSON as typeof ConnectorService.PatientsBoardJSON & {
         (d: string, open?: boolean): ReturnType<typeof ConnectorService.PatientsBoardJSON>;
       };
-      const raw = await listFn(dateYmd, true);
+      const query = dateYmd < todayYmd ? `${dateYmd}/${todayYmd}` : dateYmd;
+      const raw = await listFn(query, true);
       const parsed = parseBinding<{ items?: BoardListRow[]; error?: string }>(raw);
       if (parsed.error) {
         setListMsg(parsed.error);
@@ -210,7 +217,7 @@ export function PatientBoardScreen({
       setListMsg(e?.message || tr('loadFail'));
       setList([]);
     }
-  }, [dateYmd, isLoggedIn, tr]);
+  }, [dateYmd, todayYmd, isLoggedIn, tr]);
 
   const loadDetail = useCallback(
     async (patientRef: string) => {
@@ -248,10 +255,10 @@ export function PatientBoardScreen({
 
   const selectByIndex = useCallback(
     (index: number) => {
-      const row = filteredList[index];
+      const row = sortedList[index];
       if (row) selectPatient(row);
     },
-    [filteredList, selectPatient],
+    [sortedList, selectPatient],
   );
 
   useEffect(() => {
@@ -294,16 +301,16 @@ export function PatientBoardScreen({
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
       const target = e.target as HTMLElement | null;
       if (target && /^(input|textarea|select)$/i.test(target.tagName)) return;
-      if (!filteredList.length) return;
+      if (!sortedList.length) return;
       e.preventDefault();
       let next = selectedIndex;
-      if (e.key === 'ArrowDown') next = selectedIndex < 0 ? 0 : Math.min(selectedIndex + 1, filteredList.length - 1);
-      else next = selectedIndex < 0 ? filteredList.length - 1 : Math.max(selectedIndex - 1, 0);
+      if (e.key === 'ArrowDown') next = selectedIndex < 0 ? 0 : Math.min(selectedIndex + 1, sortedList.length - 1);
+      else next = selectedIndex < 0 ? sortedList.length - 1 : Math.max(selectedIndex - 1, 0);
       if (next !== selectedIndex) selectByIndex(next);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [filteredList.length, selectedIndex, selectByIndex]);
+  }, [sortedList.length, selectedIndex, selectByIndex]);
 
   const listEmptyMessage = useMemo(() => {
     if (listMsg) return null;
@@ -374,15 +381,15 @@ export function PatientBoardScreen({
             <table className="data-table fixed-cols board-list-table">
               <thead>
                 <tr>
-                  <th>{tr('col_patient')}</th>
-                  <th>{tr('patientId')}</th>
-                  <th title={tr('uniqueTests')}>{tr('col_testCount')}</th>
-                  <th>{tr('col_devices')}</th>
-                  <th>{tr('col_lastTime')}</th>
+                  <SortHeader label={tr('col_patient')} col="name" sort={sort} onSort={onSort} />
+                  <SortHeader label={tr('patientId')} col="id" sort={sort} onSort={onSort} />
+                  <SortHeader label={tr('col_testCount')} col="tests" sort={sort} onSort={onSort} />
+                  <SortHeader label={tr('col_devices')} col="devices" sort={sort} onSort={onSort} />
+                  <SortHeader label={tr('col_lastTime')} col="lastReceivedAt" sort={sort} onSort={onSort} />
                 </tr>
               </thead>
               <tbody>
-                {filteredList.map((row) => {
+                {sortedList.map((row) => {
                   const id = row.refCode ? displayId(row.refCode) : '—';
                   const key = row.patientRefId || row.refCode || id;
                   const active = row.refCode != null && selectedRef === row.refCode;

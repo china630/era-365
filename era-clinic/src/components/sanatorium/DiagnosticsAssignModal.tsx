@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { formatQuotaRemainingError } from "@/lib/quota-remaining-message";
 import {
   ModalShell,
   PRIMARY_BUTTON_CLASS,
@@ -422,10 +423,7 @@ export function DiagnosticsAssignModal({
                           defaultValue: "A care-team doctor is required",
                         })
                       : code === "QUOTA_REMAINING"
-                        ? t("usePackageFirst", {
-                            defaultValue:
-                              "Use package remaining before a paid diagnostic",
-                          })
+                        ? formatQuotaRemainingError(body, (key, values) => t(key, values))
                         : typeof body?.error === "string"
                           ? body.error
                           : tc("saveFailed"),

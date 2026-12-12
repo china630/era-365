@@ -22,7 +22,7 @@ import (
 	"era/lab-connector/internal/core/unmatched"
 )
 
-func (s *ConnectorService) Version() string { return "0.5.0" }
+func (s *ConnectorService) Version() string { return "0.5.1" }
 
 func (s *ConnectorService) GetStatusSummary() capture.StatusSummary {
 	if e := s.eng(); e != nil {

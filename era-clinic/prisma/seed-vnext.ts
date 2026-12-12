@@ -13,6 +13,7 @@ import { ensureSystemClinicRoles } from "../src/lib/auth/ensure-system-clinic-ro
 import { CLINIC_ROLE } from "../src/lib/clinic-roles";
 import { ensureDefaultRequirements } from "../src/domain/procedure/procedure-allocation.service";
 import { isReplaceableQuotaLine } from "../src/domain/sanatorium/package-assign-quota";
+import { seedMayRewriteFixedComposition } from "../src/domain/sanatorium/program-template-mode";
 import { seedClinicalNoteTemplates } from "./seed-note-templates";
 
 const requireCjs = createRequire(__filename);
@@ -470,7 +471,11 @@ async function main() {
   const standartPinned = await prisma.programInstance.count({
     where: { templateId: standartTpl.id },
   });
-  if (standartPinned > 0) {
+  if (!seedMayRewriteFixedComposition(standartTpl.quotaMode)) {
+    console.log(
+      `Skip PKG-STANDART snapshot: current version is DAILY_RATE (seed must not roll it back to FIXED knots)`,
+    );
+  } else if (standartPinned > 0) {
     console.log(
       `Skip PKG-STANDART snapshot: ${standartPinned} program instance(s) pin current version`,
     );
@@ -535,6 +540,10 @@ async function main() {
       where: { code, isCurrent: true },
     });
     if (!tpl) return;
+    if (!seedMayRewriteFixedComposition(tpl.quotaMode)) {
+      console.log(`Skip seedBathKnots(${code}): template is DAILY_RATE`);
+      return;
+    }
     const pinned = await prisma.programInstance.count({ where: { templateId: tpl.id } });
     if (pinned > 0) {
       console.log(
@@ -609,6 +618,10 @@ async function main() {
       where: { code: pkgCode, isCurrent: true },
     });
     if (!tpl) return;
+    if (!seedMayRewriteFixedComposition(tpl.quotaMode)) {
+      console.log(`Skip seedExamKnots(${pkgCode}): template is DAILY_RATE`);
+      return;
+    }
     const pinned = await prisma.programInstance.count({ where: { templateId: tpl.id } });
     if (pinned > 0) {
       console.log(

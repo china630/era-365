@@ -7,26 +7,77 @@ type DocClient = Pick<
   'guestDocument'
 >;
 
-async function upsertGuestDoc(
+function docKey(value: string): string {
+  return value.replace(/\s+/g, '').toUpperCase();
+}
+
+async function upsertPassportDoc(
   tx: DocClient,
   guestId: string,
-  docType: string,
   docNumber: string,
-  isPrimary: boolean,
 ) {
   const existing = await tx.guestDocument.findFirst({
-    where: { guestId, docType },
+    where: { guestId, docType: 'PASSPORT' },
     orderBy: { createdAt: 'desc' },
   });
   if (existing) {
     await tx.guestDocument.update({
       where: { id: existing.id },
-      data: { docNumber, isPrimary },
+      data: { docNumber, isPrimary: true },
     });
     return;
   }
   await tx.guestDocument.create({
-    data: { organizationId: requestOrganizationId(), guestId, docType, docNumber, isPrimary },
+    data: {
+      organizationId: requestOrganizationId(),
+      guestId,
+      docType: 'PASSPORT',
+      docNumber,
+      isPrimary: true,
+    },
+  });
+}
+
+/**
+ * FIN is its own GuestDocument (`FIN`), which is in `GUEST_FIN_DOC_TYPES`.
+ * An existing `ID_CARD` with a different number is the card serial and is left in place.
+ * A row that already stores this FIN (any FIN type, ignoring case and spaces) is updated in place.
+ */
+async function upsertFinDoc(
+  tx: DocClient,
+  guestId: string,
+  fin: string,
+  isPrimary: boolean,
+) {
+  const key = docKey(fin);
+  const rows = await tx.guestDocument.findMany({
+    where: { guestId, docType: { in: [...GUEST_FIN_DOC_TYPES] } },
+    orderBy: { createdAt: 'desc' },
+  });
+  const same = rows.find((row) => docKey(row.docNumber) === key);
+  if (same) {
+    await tx.guestDocument.update({
+      where: { id: same.id },
+      data: { docNumber: fin, isPrimary },
+    });
+    return;
+  }
+  const slot = rows.find((row) => row.docType === 'FIN' || row.docType === 'NATIONAL_ID');
+  if (slot) {
+    await tx.guestDocument.update({
+      where: { id: slot.id },
+      data: { docNumber: fin, isPrimary },
+    });
+    return;
+  }
+  await tx.guestDocument.create({
+    data: {
+      organizationId: requestOrganizationId(),
+      guestId,
+      docType: 'FIN',
+      docNumber: fin,
+      isPrimary,
+    },
   });
 }
 
@@ -43,10 +94,10 @@ export async function syncGuestIdentityDocuments(
   const fin = input.nationalIdFin?.trim();
   const passport = input.passportNumber?.trim();
   if (fin) {
-    await upsertGuestDoc(tx, guestId, 'ID_CARD', fin, !passport);
+    await upsertFinDoc(tx, guestId, fin, !passport);
   }
   if (passport) {
-    await upsertGuestDoc(tx, guestId, 'PASSPORT', passport, true);
+    await upsertPassportDoc(tx, guestId, passport);
   }
 }
 

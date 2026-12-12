@@ -12,6 +12,12 @@ type Props = {
   onRefresh: () => void;
 };
 
+function formatDmy(ymd: string): string {
+  const [y, m, d] = ymd.split('-');
+  if (!y || !m || !d) return ymd;
+  return `${d}.${m}.${y}`;
+}
+
 function shiftYmd(ymd: string, delta: number): string {
   const [y, m, d] = ymd.split('-').map((x) => Number(x));
   if (!y || !m || !d) return ymd;
@@ -42,6 +48,11 @@ export function Toolbar({ tr, lang, search, setSearch, dateYmd, setDateYmd, toda
             aria-label={tr('toolbar.date' as MsgKey)}
           />
         </label>
+        {dateYmd && todayYmd && dateYmd < todayYmd ? (
+          <span className="shell-toolbar__range" role="status">
+            {tr('toolbar.throughToday' as MsgKey).replace('{from}', formatDmy(dateYmd))}
+          </span>
+        ) : null}
         <Button type="button" variant="secondary" className="shell-toolbar__today" onClick={() => setDateYmd(todayYmd)}>
           {tr('toolbar.today' as MsgKey)}
         </Button>

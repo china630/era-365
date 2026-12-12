@@ -105,7 +105,7 @@ function App() {
   });
   const [tz, setTz] = useState('Asia/Baku');
   const [screen, setScreen] = useState<Screen>('patients');
-  const [version, setVersion] = useState('0.5.0');
+  const [version, setVersion] = useState('0.5.1');
   const [updateBanner, setUpdateBanner] = useState<any>({ visible: false });
   const [updateModal, setUpdateModal] = useState(false);
   const [updateToast, setUpdateToast] = useState('');
@@ -545,7 +545,7 @@ function App() {
     setLinkBusy(true);
     try {
       const q = patientRaw.trim();
-      const pageRes = await fetchLabOrders({ q, pageSize: 50, dateFrom, dateTo });
+      const pageRes = await fetchLabOrders({ q, pageSize: 50, openForPatient: q });
       setLinkOrders(pageRes.data);
       const dlRaw = await ConnectorService.LocalDeviceLinesJSON(q);
       const lines = parseBinding<unknown[]>(dlRaw);
@@ -1134,14 +1134,21 @@ function App() {
             <p className="muted">{linkModal.patientRaw}</p>
             {linkBusy ? <p>{tr('refresh')}…</p> : (
               <>
+                {linkOrders.length === 0 ? (
+                  <p role="status">{tr('linkOrderEmpty' as MsgKey)}</p>
+                ) : (
                 <label>{tr('linkOrderPick')}
                   <select value={linkSelected} onChange={(e) => setLinkSelected(e.target.value)}>
                     <option value="">—</option>
                     {linkOrders.map((o) => (
-                      <option key={o.id} value={o.id}>{o.patientRef?.refCode || o.id} · {o.status}</option>
+                      <option key={o.id} value={o.id}>
+                        {(o.testCode || o.patientRef?.refCode || o.id) + ' · ' + (o.status || '')}
+                        {o.createdAt ? ` · ${String(o.createdAt).slice(0, 10)}` : ''}
+                      </option>
                     ))}
                   </select>
                 </label>
+                )}
                 <p className="muted">{linkLines.length} {tr('results')}</p>
                 <div className="row">
                   <Button type="button" onClick={() => setLinkModal(null)}>{tr('cancel')}</Button>

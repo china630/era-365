@@ -1,0 +1,97 @@
+name: UI pixel
+
+# On-demand pixel diffs for hotel and clinic. Not a pull_request or push gate.
+# Weekly compare is Sunday 03:15 UTC. Delete the schedule block to turn that off.
+# See e2e/ui-pixel/README.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "Which screens to compare"
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - hotel
+          - clinic
+      update_baselines:
+        description: "Rewrite Linux baselines and upload them (no commit)"
+        required: true
+        default: false
+        type: boolean
+  schedule:
+    - cron: "15 3 * * 0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-pixel-${{ github.event.inputs.suite || 'all' }}
+  cancel-in-progress: false
+
+jobs:
+  pixel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            era-hotel-pms/package-lock.json
+            era-clinic/package-lock.json
+      - name: Root tooling
+        run: npm ci
+      - name: Build shared packages
+        run: chmod +x scripts/ci-build-packages.sh && ./scripts/ci-build-packages.sh
+      - name: Install hotel
+        working-directory: era-hotel-pms
+        run: npm ci
+      - name: Install clinic
+        working-directory: era-clinic
+        run: npm ci
+      - name: Prisma generate (hotel)
+        working-directory: era-hotel-pms
+        env:
+          DATABASE_URL: postgresql://era:era@127.0.0.1:5432/era_pixel_ci
+        run: npx prisma generate
+      - name: Prisma generate (clinic)
+        working-directory: era-clinic
+        env:
+          DATABASE_URL: postgresql://era:era@127.0.0.1:5432/era_pixel_ci
+        run: npx prisma generate
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Pixel compare
+        env:
+          UI_PIXEL_SUITE: ${{ github.event.inputs.suite || 'all' }}
+          UI_PIXEL_UPDATE: ${{ github.event.inputs.update_baselines == true && '1' || '0' }}
+        run: node e2e/ui-pixel/run.mjs
+      - name: Upload HTML report and diffs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-pixel-report
+          retention-days: 14
+          if-no-files-found: ignore
+          path: |
+            e2e/ui-pixel/playwright-report
+            e2e/ui-pixel/test-results
+      - name: Upload rewritten baselines
+        if: github.event.inputs.update_baselines == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-pixel-baselines
+          retention-days: 14
+          if-no-files-found: ignore
+          path: e2e/ui-pixel/snapshots

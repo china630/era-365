@@ -50,13 +50,53 @@ function mapUnmatched(u: UnmatchedRow, testsLabel: string): IncomingRow {
   };
 }
 
+export type OutboxDelivery = {
+  id?: string;
+  packetId?: string;
+  status?: string;
+  serverState?: string;
+  createdAt?: string;
+  deliveredAt?: string;
+  labOrderId?: string;
+};
+
+function deliveryFor(packetId: string, deliveries: OutboxDelivery[]): OutboxDelivery | undefined {
+  return deliveries.find((d) => (d.packetId && d.packetId === packetId) || d.id === packetId);
+}
+
+function applyDelivery(row: IncomingRow, delivery: OutboxDelivery | undefined): IncomingRow {
+  if (row.status === 'unmatched' || row.status === 'archive' || row.status === 'recalled') return row;
+  const pipeline = { ...(row.pipeline || {}) };
+  if (!delivery) {
+    if (row.status === 'buffer') return { ...row, status: 'pending', pipeline };
+    return { ...row, pipeline };
+  }
+  const state = String(delivery.serverState || '').toUpperCase();
+  const status = String(delivery.status || '').toUpperCase();
+  const onOrder = state === 'APPLIED' || state === 'APPLIED_PARTIAL';
+  const inBuffer =
+    state === 'BUFFERED' ||
+    (status === 'DELIVERED' && !onOrder && state !== 'HELD');
+  if (onOrder) {
+    pipeline.bufferAt = delivery.createdAt || delivery.deliveredAt;
+    pipeline.orderAt = delivery.deliveredAt || delivery.createdAt;
+    return { ...row, status: 'sent', pipeline };
+  }
+  if (inBuffer) {
+    pipeline.bufferAt = delivery.deliveredAt || delivery.createdAt;
+    return { ...row, status: 'buffer', pipeline };
+  }
+  if (row.status === 'buffer') return { ...row, status: 'pending', pipeline };
+  return { ...row, pipeline };
+}
+
 function mapPacket(p: PacketMeta): IncomingRow | null {
   // A Finecare resend is stored for the journal and ACKed again, but it is
   // the same result. Gələnlər keeps the first row.
   if (p.dup) return null;
   if (p.kind && p.kind !== 'result' && p.kind !== '') return null;
   const pid = p.patientId || p.patientRaw || p.notes?.patientId || '';
-  let status: IncomingStatus = 'buffer';
+  let status: IncomingStatus = 'pending';
   if (p.idStatus === 'bad' || isOperatorUnmatchedReason(p.idReason)) status = 'unmatched';
   else if (!p.complete) status = 'pending';
   const previewParts = [p.notes?.testName, p.notes?.screenValue].filter(Boolean);
@@ -79,7 +119,12 @@ function mapPacket(p: PacketMeta): IncomingRow | null {
 }
 
 /** Merge unmatched queue rows with capture packets; one row per packetId (unmatched wins fields). */
-export function mergeRows(unmatched: UnmatchedRow[], packets: PacketMeta[], testsLabel: string): IncomingRow[] {
+export function mergeRows(
+  unmatched: UnmatchedRow[],
+  packets: PacketMeta[],
+  testsLabel: string,
+  deliveries: OutboxDelivery[] = [],
+): IncomingRow[] {
   const byPacket = new Map<string, IncomingRow>();
   for (const p of packets) {
     const row = mapPacket(p);
@@ -99,7 +144,7 @@ export function mergeRows(unmatched: UnmatchedRow[], packets: PacketMeta[], test
       byPacket.set(row.packetId, row);
     }
   }
-  return [...byPacket.values()].sort(
-    (a, b) => new Date(b.receivedAt).getTime() - new Date(a.receivedAt).getTime(),
-  );
+  return [...byPacket.values()]
+    .map((row) => applyDelivery(row, deliveryFor(row.packetId, deliveries)))
+    .sort((a, b) => new Date(b.receivedAt).getTime() - new Date(a.receivedAt).getTime());
 }
