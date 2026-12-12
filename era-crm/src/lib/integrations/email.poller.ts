@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { resolveSecrets } from "@/lib/integrations/connections.service";
 import { applyNormalizedEvents } from "@/lib/integrations/normalizer.service";
 import type { NormalizedEvent } from "@era/integrations-kit";
+import { runIntegrationWorkerTick } from "@/lib/integrations/worker-readiness";
 
 const SEEN_KEY = "imapUidCursor";
 const UID_VALIDITY_KEY = "imapUidValidity";
@@ -164,16 +165,17 @@ export async function pollEmailConnections(): Promise<number> {
 
 let loopStarted = false;
 
+export function runEmailPollerTick(): Promise<"idle" | "ran"> {
+  return runIntegrationWorkerTick(() => pollEmailConnections());
+}
+
 export function startEmailPollerLoop(intervalMs = 60_000): void {
   if (loopStarted) return;
   loopStarted = true;
-  const tick = async () => {
-    try {
-      await pollEmailConnections();
-    } catch (err) {
-      console.error("[email-poller]", err);
-    }
+  const tick = () => {
+    void runEmailPollerTick().catch((err) => console.error("[email-poller]", err));
   };
-  void tick();
-  setInterval(() => void tick(), intervalMs);
+  tick();
+  const timer = setInterval(tick, intervalMs);
+  timer.unref?.();
 }

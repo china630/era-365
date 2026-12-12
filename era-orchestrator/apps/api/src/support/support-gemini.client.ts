@@ -1,4 +1,4 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { Inject, Injectable, Logger, Optional } from "@nestjs/common";
 
 export type GeminiCompleteInput = {
   apiKey: string;
@@ -14,7 +14,19 @@ export type GeminiCompleteResult = {
   source: "gemini" | "fallback";
 };
 
-type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string }) => Promise<{ ok: boolean; json: () => Promise<unknown> }>;
+export type FetchLike = (
+  url: string,
+  init: { method: string; headers: Record<string, string>; body: string },
+) => Promise<{ ok: boolean; json: () => Promise<unknown> }>;
+
+/**
+ * Optional Nest token for tests. Absent in the app graph, so the client uses
+ * global `fetch`. Without `@Inject`, `emitDecoratorMetadata` records `Function`
+ * and Nest refuses to boot (`UnknownDependenciesException`).
+ */
+export const SUPPORT_GEMINI_FETCH = Symbol("SUPPORT_GEMINI_FETCH");
+
+const defaultFetch: FetchLike = (url, init) => fetch(url, init);
 
 const MODEL_NAME = /^[a-zA-Z0-9._-]{3,80}$/;
 
@@ -41,8 +53,15 @@ function extractText(payload: unknown): string {
 @Injectable()
 export class SupportGeminiClient {
   private readonly log = new Logger(SupportGeminiClient.name);
+  private readonly fetchImpl: FetchLike;
 
-  constructor(private readonly fetchImpl: FetchLike = ((url, init) => fetch(url, init)) as FetchLike) {}
+  constructor(
+    @Optional()
+    @Inject(SUPPORT_GEMINI_FETCH)
+    fetchImpl?: FetchLike,
+  ) {
+    this.fetchImpl = fetchImpl ?? defaultFetch;
+  }
 
   async complete(input: GeminiCompleteInput): Promise<GeminiCompleteResult> {
     const apiKey = input.apiKey.trim();

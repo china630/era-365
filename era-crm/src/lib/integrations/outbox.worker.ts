@@ -12,6 +12,11 @@ import type { MessagingAdapter, TelephonyAdapter } from "@era/integrations-kit";
 import { prisma } from "@/lib/prisma";
 import { resolveSecrets } from "@/lib/integrations/connections.service";
 import { checkRateLimit } from "@/lib/integrations/rate-limiter";
+import {
+  integrationWorkerBlocker,
+  runIntegrationWorkerTick,
+  warnIntegrationWorkersIdle,
+} from "@/lib/integrations/worker-readiness";
 
 const MAX_ATTEMPTS = 6;
 
@@ -166,35 +171,39 @@ export async function purgeInboundRawBodies(): Promise<number> {
 
 let loopStarted = false;
 
+export function runOutboxWorkerTick(): Promise<"idle" | "ran"> {
+  return runIntegrationWorkerTick(() => processOutboxBatch(25));
+}
+
 export function startOutboxWorkerLoop(intervalMs = 2000): void {
   if (loopStarted) return;
   loopStarted = true;
 
-  // PII retention always (independent of drain mode).
-  setInterval(
-    () => {
-      void purgeInboundRawBodies().catch((err) =>
-        console.error("[outbox] purgeInboundRawBodies", err),
-      );
-    },
-    6 * 3600_000,
-  );
+  // PII retention follows the same gate: an unbound tick must not query.
+  const purgeTimer = setInterval(() => {
+    const blocker = integrationWorkerBlocker();
+    if (blocker) {
+      warnIntegrationWorkersIdle(blocker);
+      return;
+    }
+    void purgeInboundRawBodies().catch((err) =>
+      console.error("[outbox] purgeInboundRawBodies", err),
+    );
+  }, 6 * 3600_000);
+  purgeTimer.unref?.();
 
   const url = process.env.REDIS_URL?.trim();
-  if (url) {
+  if (url && !integrationWorkerBlocker()) {
     void startBullMqOnly(url);
     return;
   }
 
-  const tick = async () => {
-    try {
-      await processOutboxBatch(25);
-    } catch (err) {
-      console.error("[outbox]", err);
-    }
+  const tick = () => {
+    void runOutboxWorkerTick().catch((err) => console.error("[outbox]", err));
   };
-  void tick();
-  setInterval(() => void tick(), intervalMs);
+  tick();
+  const timer = setInterval(tick, intervalMs);
+  timer.unref?.();
 }
 
 async function startBullMqOnly(url: string): Promise<void> {
@@ -212,6 +221,11 @@ async function startBullMqOnly(url: string): Promise<void> {
     const _worker = new Worker(
       "integration-outbound",
       async () => {
+        const blocker = integrationWorkerBlocker();
+        if (blocker) {
+          warnIntegrationWorkersIdle(blocker);
+          return;
+        }
         await processOutboxBatch(25);
       },
       { connection },
@@ -219,15 +233,12 @@ async function startBullMqOnly(url: string): Promise<void> {
     console.log("[outbox] BullMQ-only integration-outbound (no setInterval drain)");
   } catch (err) {
     console.warn("[outbox] BullMQ failed; falling back to in-process loop", err);
-    const tick = async () => {
-      try {
-        await processOutboxBatch(25);
-      } catch (e) {
-        console.error("[outbox]", e);
-      }
+    const tick = () => {
+      void runOutboxWorkerTick().catch((e) => console.error("[outbox]", e));
     };
-    void tick();
-    setInterval(() => void tick(), 2000);
+    tick();
+    const timer = setInterval(tick, 2000);
+    timer.unref?.();
   }
 }
 

@@ -63,3 +63,7 @@ export async function ensureCrmIntegrationsKek(): Promise<string> {
 export function peekCrmIntegrationsKek(): string | null {
   return memoryKek ?? process.env.CRM_INTEGRATIONS_KEK?.trim() ?? null;
 }
+
+export function resetCrmIntegrationsKekMemoryForTests(): void {
+  memoryKek = null;
+}

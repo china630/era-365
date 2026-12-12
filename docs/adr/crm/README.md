@@ -28,7 +28,7 @@ Party / RBAC ADRs live in this folder; old flat paths under `docs/adr/` are stub
 ## Locked architecture decisions (summary)
 
 - Package `packages/integrations-kit` — shared adapters/manifests/crypto.
-- Tenant credentials in CRM `IntegrationConnection` (`CRM_INTEGRATIONS_KEK`, no JWT fallback).
+- Tenant credentials in CRM `IntegrationConnection` (`CRM_INTEGRATIONS_KEK`, no JWT fallback). Nest integration workers idle with one warning when the process organization is unbound or the KEK is not loaded; crypto stays fail-closed.
 - Inbound webhooks: `POST /api/integrations/hooks/:providerKey/:publicId` on CRM (not orch notifications webhook).
 - Orch notifications remain platform-level; tenant WABA preferred when connected.
 - Payments stay in orchestrator/Finance; CRM shows status only.

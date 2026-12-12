@@ -402,6 +402,7 @@ export type NormalizedEvent =
 
 - **Шифрование секретов.**
   - AES-256-GCM, ключ `CRM_INTEGRATIONS_KEK` (base64, 32 байта), без fallback. Если ключа нет, включить интеграцию нельзя (fail-closed). Это отличие от `pii-crypto.util.ts`, где есть fallback на `JWT_SECRET`.
+  - Background workers (`inbound`, `outbox`, `email-poller`, `oauth-renew`) run in the Nest process. That process calls `onSatelliteBoot` the same way Next instrumentation does. DEDICATED / ONPREM keep polling when the organization is bound (env, bind file, or DB hydrate) and the KEK is already loaded. SHARED boot clears the process bind; the loops then idle. If the organization is unbound or `CRM_INTEGRATIONS_KEK` is missing, each loop logs one warning and skips the tick. They do not query tenant tables and they do not call `encryptSecretsJson` / `decryptSecretsJson`. Those functions still throw when a caller tries to seal or open secrets without a KEK. A missing KEK does not mint a development key from the worker.
   - Формат `v1:<iv>:<tag>:<ciphertext>`, поле `secretsKeyVer` для ротации. Скрипт ротации — в `prisma/scripts/`.
   - Секреты **никогда** не возвращаются в API. UI показывает маску `••••last4`. «Изменить» заменяет значение целиком.
   - Логи HTTP-клиента редактируют заголовки `Authorization`, `*token*`, `*key*`, `*secret*` и query-параметры с такими именами.
