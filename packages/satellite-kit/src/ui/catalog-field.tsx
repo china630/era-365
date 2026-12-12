@@ -15,6 +15,7 @@ import {
   resolveCatalogControl,
   type CatalogFieldKind,
 } from "./catalog-field-kind";
+import { filterCatalogOptions } from "./catalog-options";
 
 export type CatalogOption = {
   value: string;
@@ -45,6 +46,8 @@ export type CatalogFieldProps = {
   onQueryChange?: (q: string) => void;
   /** When onQueryChange is set, options are treated as server results (no local-only filter). */
   serverSearch?: boolean;
+  /** Closed list and typed-search window. Default 50. Search still scans every option first. */
+  maxResults?: number;
   /** Override kind-default width (e.g. select instead of selectWide in compact modals). */
   widthPreset?: FieldWidthPreset;
   /** Table cells with column headers — keep aria-label, hide visible label. */
@@ -112,6 +115,7 @@ export function CatalogField({
   name,
   onQueryChange,
   serverSearch,
+  maxResults,
   widthPreset: widthPresetOverride,
   hideLabel,
 }: CatalogFieldProps) {
@@ -229,6 +233,7 @@ export function CatalogField({
         onChange={(v) => onChange(v)}
         onQueryChange={onQueryChange}
         serverSearch={serverSearch ?? Boolean(onQueryChange)}
+        maxResults={maxResults}
         emptyLabel={required ? null : emptyLabel}
         hideLabel={hideLabel}
       />
@@ -279,6 +284,7 @@ function CatalogCombobox({
   onChange,
   onQueryChange,
   serverSearch,
+  maxResults = 50,
   emptyLabel,
   hideLabel,
 }: {
@@ -296,6 +302,7 @@ function CatalogCombobox({
   onChange: (v: string) => void;
   onQueryChange?: (q: string) => void;
   serverSearch?: boolean;
+  maxResults?: number;
   emptyLabel?: string | null;
   hideLabel?: boolean;
 }) {
@@ -313,19 +320,10 @@ function CatalogCombobox({
   } | null>(null);
   const selectedLabel = options.find((o) => o.value === value)?.label ?? value;
 
-  const filtered = useMemo(() => {
-    if (serverSearch) return options.slice(0, 50);
-    const q = query.trim().toLowerCase();
-    if (!q) return options.slice(0, 50);
-    return options
-      .filter(
-        (o) =>
-          o.label.toLowerCase().includes(q) ||
-          o.value.toLowerCase().includes(q) ||
-          (o.keywords ?? "").toLowerCase().includes(q),
-      )
-      .slice(0, 50);
-  }, [options, query, serverSearch]);
+  const filtered = useMemo(
+    () => filterCatalogOptions(options, query, maxResults, serverSearch),
+    [options, query, maxResults, serverSearch],
+  );
 
   function cancelBlurClose() {
     if (blurCloseTimer.current != null) {

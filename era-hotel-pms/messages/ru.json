@@ -3327,6 +3327,7 @@
     "selectAllGuests": "Все",
     "clearAllGuests": "Никого",
     "removeStay": "Убрать проживание",
+    "removeGuest": "Убрать гостя",
     "empty": "Трансферов пока нет",
     "cancel": "Отменить",
     "confirmCancel": "Отменить трансфер? Начисленные строки будут void при возможности.",

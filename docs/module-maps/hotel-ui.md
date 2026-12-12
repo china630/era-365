@@ -21,6 +21,10 @@ Follow **`docs/UI_PLAYBOOK_SATELLITES.md`** and existing hotel patterns (`GuestC
 - 3-tier tokens: `docs/adr/era-design-tokens-3tier.md` + `resolveField` / `columnFilters`.
 - Guest CRM subpages: `GuestCrmPromptListPage` + `GuestCrmSubnav` layout under `/guests/[id]`.
 
+## Transfers form
+
+`/transfers` book/edit modal has one stay/guest search (`CatalogField`, `maxResults` 1000). Choosing a stay adds its party; the same row adds the next stay. Selected guests are compact rows (name, room, status, remove icon `h-4 w-4`). Payer stay is a separate field, not a second guest adder. `GET /api/reservations?transferPicker=1` returns every `IN_HOUSE` stay ahead of `CONFIRMED`/`OPTION` (no check-in-desc window). `?guestId=` matches primary and `ReservationGuest`.
+
 ## Modals (global kit rule)
 
 - `ModalShell` / `EraModal`: backdrop does **not** close on click; no Esc dismiss. Exit only via Close / Cancel / footer buttons.
