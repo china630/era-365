@@ -74,15 +74,19 @@ type IntakeTx = {
 };
 
 /**
- * Ensure intake AUTO blocks + PER_STAY knots on a current program template.
+ * Ensure intake AUTO blocks on a current program template.
  * Idempotent; does not bump template version (caller may bump first).
+ * `writeKnots: false` for a package already on DAILY_RATE — intake rows stay,
+ * PDF knot columns are not appended.
  */
 export async function ensureIntakeBlocksOnTemplate(
   tx: IntakeTx,
   templateId: string,
   nightCols: number[],
+  opts?: { writeKnots?: boolean },
 ): Promise<IntakeBlockEnsureReport> {
   const report: IntakeBlockEnsureReport = { created: [], updated: [], knots: 0 };
+  const writeKnots = opts?.writeKnots !== false;
   const cols = nightCols.length > 0 ? nightCols : [7, 10, 14, 21];
 
   for (const block of INTAKE_BLOCKS) {
@@ -102,6 +106,7 @@ export async function ensureIntakeBlocksOnTemplate(
           fulfillment: block.fulfillment,
           quotaBasis: block.quotaBasis,
           requiresDoctor: block.requiresDoctor,
+          ...(writeKnots ? {} : { blockQuotaMode: "PER_STAY" as const }),
         },
       });
       report.created.push(block.procedureCode);
@@ -128,6 +133,7 @@ export async function ensureIntakeBlocksOnTemplate(
       }
     }
 
+    if (!writeKnots) continue;
     for (const nights of cols) {
       const knot = await tx.programTemplateQuotaKnot.findFirst({
         where: {

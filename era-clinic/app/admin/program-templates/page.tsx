@@ -328,6 +328,8 @@ export default function ProgramTemplatesAdminPage() {
   const [memberPick, setMemberPick] = useState("");
   /** Create wizard: 1 identity → 2 type → 3 composition. Null when editing. */
   const [createStep, setCreateStep] = useState<CreateWizardStep | null>(null);
+  /** FIXED → DAILY_RATE rates live in their own dialog, not under the knot grid. */
+  const [convertOpen, setConvertOpen] = useState(false);
   const [recalcPreview, setRecalcPreview] = useState<{
     openCourseCount: number;
     lines: RecalcPreviewLine[];
@@ -534,6 +536,7 @@ export default function ProgramTemplatesAdminPage() {
     setKnotNights("10");
     setMatrixNights([...KNOT_NIGHT_CHIPS]);
     setCreateStep(1);
+    setConvertOpen(false);
     setRecalcPreview(null);
     closeBlockModal();
     setOpen(true);
@@ -545,6 +548,7 @@ export default function ProgramTemplatesAdminPage() {
     setOpenStayCount(row.openInstanceCount ?? 0);
     setPinStayCount(row.pinInstanceCount ?? row.openInstanceCount ?? 0);
     setCreateStep(null);
+    setConvertOpen(false);
     setRecalcPreview(null);
     setForm({
       code: row.code,
@@ -673,10 +677,9 @@ export default function ProgramTemplatesAdminPage() {
             ...prev,
             kind,
             fulfillment: kind ? fulfillmentFromKind(kind) : "",
-            blockQuotaMode:
-              isDailyRate || editingId != null
-                ? defaultUiBlockMode(kind, prev.quotaBasis)
-                : prev.blockQuotaMode,
+            blockQuotaMode: isDailyRate
+              ? defaultUiBlockMode(kind, prev.quotaBasis)
+              : prev.blockQuotaMode,
           }
         : prev,
     );
@@ -714,13 +717,13 @@ export default function ProgramTemplatesAdminPage() {
       !name ||
       !blockDraft.kind ||
       !blockDraft.assignMode ||
-      !blockDraft.quotaBasis ||
+      (!isDailyRate && !blockDraft.quotaBasis) ||
       blockDraft.requiresDoctor === null
     ) {
       showApiError({ error: t("validationRequired") });
       return;
     }
-    if (isDailyRate || (editingId != null && !isDailyRate)) {
+    if (isDailyRate) {
       const mode = resolveUiBlockMode(blockDraft);
       if (mode === "DAILY_RATE") {
         const rate = Number(blockDraft.quotaPerNight);
@@ -760,6 +763,9 @@ export default function ProgramTemplatesAdminPage() {
       kind,
       fulfillment: blockDraft.fulfillment || fulfillmentFromKind(kind),
       fulfillmentExplicit: true,
+      quotaBasis:
+        blockDraft.quotaBasis ||
+        (kind === "LAB" || kind === "EXAM" ? "PER_STAY" : "PER_NIGHTS"),
       memberCodes: [...blockDraft.memberCodes],
     };
 
@@ -1240,6 +1246,7 @@ ${head}
       }
       const json = await res.json();
       const row = (json.data ?? json) as ProgramTemplate;
+      setConvertOpen(false);
       setOpen(false);
       setCreateStep(null);
       await load();
@@ -1277,6 +1284,224 @@ ${head}
     } finally {
       setSaving(false);
     }
+  }
+
+  function renderDailyRateEditor() {
+    if (blocks.length === 0) return null;
+    return (
+      <div className="space-y-2">
+                      {matrixBlocks.map((b) => {
+                        const mode = resolveUiBlockMode(b);
+                        const rate = Number(b.quotaPerNight) > 0 ? Number(b.quotaPerNight) : 1;
+                        const week = Math.max(1, Math.floor(Number(b.quotaPerWeek) || 1));
+                        const useCap = Math.max(1, Math.floor(Number(b.dailyUseCap) || Math.ceil(rate)));
+                        const exampleNights = Math.max(
+                          1,
+                          Number(form.minNights) || Number(form.durationDays) || 10,
+                        );
+                        const exampleTotal =
+                          mode === "WEEKLY"
+                            ? Math.floor(exampleNights / 7) * week
+                            : mode === "PER_STAY"
+                              ? Math.max(1, Math.floor(Number(b.quotaTotal) || 1))
+                              : ceilDailyPreview(exampleNights, rate);
+                        return (
+                          <div
+                            key={b.procedureCode}
+                            className="rounded border border-slate-200 bg-white p-2.5"
+                          >
+                            <div className="flex flex-wrap items-start justify-between gap-2">
+                              <div>
+                                <p className="m-0 text-[13px] font-semibold text-slate-800">
+                                  {b.procedureName || b.procedureCode}
+                                </p>
+                                <p className={`mb-0 mt-0.5 text-[11px] ${TEXT_MUTED_CLASS}`}>
+                                  {defaultBlockName(inferBlockKind(b.procedureCode, b.kind), t)}
+                                  {" · "}
+                                  {t(`blockQuotaMode_${mode}`)}
+                                  {" · "}
+                                  {t("dailyDistinctCapShort", {
+                                    n: resolveDailyDistinctCap(
+                                      inferBlockKind(b.procedureCode, b.kind),
+                                      b.dailyDistinctCap,
+                                    ),
+                                  })}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                className={TABLE_ROW_ICON_BTN_CLASS}
+                                aria-label={tc("edit")}
+                                onClick={() => openBlockEdit(b)}
+                              >
+                                <Pencil className="h-3.5 w-3.5" aria-hidden />
+                              </button>
+                            </div>
+                            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                              <CatalogField
+                                kind="CLOSED_SMALL"
+                                label={t("blockQuotaMode")}
+                                value={mode}
+                                onChange={(v) => {
+                                  const next = String(v ?? "") as BlockQuotaMode;
+                                  setBlocks((prev) =>
+                                    prev.map((row) =>
+                                      row.procedureCode === b.procedureCode
+                                        ? {
+                                            ...row,
+                                            blockQuotaMode: next,
+                                            quotaPerWeek:
+                                              next === "WEEKLY"
+                                                ? Math.max(1, Number(row.quotaPerWeek) || 1)
+                                                : row.quotaPerWeek,
+                                            quotaPerNight:
+                                              next === "DAILY_RATE"
+                                                ? Number(row.quotaPerNight) > 0
+                                                  ? Number(row.quotaPerNight)
+                                                  : 1
+                                                : row.quotaPerNight,
+                                          }
+                                        : row,
+                                    ),
+                                  );
+                                }}
+                                options={(["DAILY_RATE", "WEEKLY", "PER_STAY"] as const).map(
+                                  (value) => ({
+                                    value,
+                                    label: t(`blockQuotaMode_${value}`),
+                                  }),
+                                )}
+                              />
+                              {mode === "DAILY_RATE" ? (
+                                <label className="block text-[12px] text-slate-700">
+                                  <span className="font-medium">{t("quotaPerNight")}</span>
+                                  <input
+                                    type="number"
+                                    min={0.01}
+                                    max={12}
+                                    step={0.01}
+                                    className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-[13px]"
+                                    value={b.quotaPerNight ?? 1}
+                                    onChange={(e) => {
+                                      const n = Math.max(0.01, Number(e.target.value) || 0.01);
+                                      setBlocks((prev) =>
+                                        prev.map((row) =>
+                                          row.procedureCode === b.procedureCode
+                                            ? {
+                                                ...row,
+                                                quotaPerNight: n,
+                                                dailyUseCap:
+                                                  row.dailyUseCap == null ||
+                                                  row.dailyUseCap ===
+                                                    Math.ceil(Number(row.quotaPerNight) || 1)
+                                                    ? Math.max(1, Math.ceil(n))
+                                                    : row.dailyUseCap,
+                                              }
+                                            : row,
+                                        ),
+                                      );
+                                    }}
+                                  />
+                                  <span className={`mt-0.5 block text-[11px] ${TEXT_MUTED_CLASS}`}>
+                                    {t("quotaPerNightHint")}
+                                  </span>
+                                </label>
+                              ) : null}
+                              {mode === "WEEKLY" ? (
+                                <label className="block text-[12px] text-slate-700">
+                                  <span className="font-medium">{t("quotaPerWeek")}</span>
+                                  <input
+                                    type="number"
+                                    min={1}
+                                    max={21}
+                                    className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-[13px]"
+                                    value={b.quotaPerWeek ?? 1}
+                                    onChange={(e) => {
+                                      const n = Math.max(1, Math.floor(Number(e.target.value) || 1));
+                                      setBlocks((prev) =>
+                                        prev.map((row) =>
+                                          row.procedureCode === b.procedureCode
+                                            ? { ...row, quotaPerWeek: n }
+                                            : row,
+                                        ),
+                                      );
+                                    }}
+                                  />
+                                  <span className={`mt-0.5 block text-[11px] ${TEXT_MUTED_CLASS}`}>
+                                    {t("quotaPerWeekHint")}
+                                  </span>
+                                </label>
+                              ) : null}
+                              {mode === "PER_STAY" ? (
+                                <label className="block text-[12px] text-slate-700">
+                                  <span className="font-medium">{t("stayQty")}</span>
+                                  <input
+                                    type="number"
+                                    min={1}
+                                    className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-[13px]"
+                                    value={b.quotaTotal ?? 1}
+                                    onChange={(e) => {
+                                      const n = Math.max(1, Math.floor(Number(e.target.value) || 1));
+                                      setBlocks((prev) =>
+                                        prev.map((row) =>
+                                          row.procedureCode === b.procedureCode
+                                            ? { ...row, quotaTotal: n }
+                                            : row,
+                                        ),
+                                      );
+                                    }}
+                                  />
+                                </label>
+                              ) : null}
+                              {mode === "DAILY_RATE" ? (
+                                <label className="block text-[12px] text-slate-700">
+                                  <span className="font-medium">{t("dailyUseCap")}</span>
+                                  <input
+                                    type="number"
+                                    min={1}
+                                    max={12}
+                                    className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-[13px]"
+                                    value={b.dailyUseCap ?? Math.ceil(rate)}
+                                    onChange={(e) => {
+                                      const n = Math.max(1, Math.floor(Number(e.target.value) || 1));
+                                      setBlocks((prev) =>
+                                        prev.map((row) =>
+                                          row.procedureCode === b.procedureCode
+                                            ? { ...row, dailyUseCap: n }
+                                            : row,
+                                        ),
+                                      );
+                                    }}
+                                  />
+                                  <span className={`mt-0.5 block text-[11px] ${TEXT_MUTED_CLASS}`}>
+                                    {t("dailyUseCapHint")}
+                                  </span>
+                                </label>
+                              ) : null}
+                            </div>
+                            <p className={`mb-0 mt-1 text-[11px] ${TEXT_MUTED_CLASS}`}>
+                              {mode === "DAILY_RATE"
+                                ? t("dailyRateExample", {
+                                    nights: exampleNights,
+                                    total: exampleTotal,
+                                    dayCap: useCap,
+                                    sunday: form.countSunday
+                                      ? t("countSundayOnShort")
+                                      : t("countSundayOffShort"),
+                                  })
+                                : mode === "WEEKLY"
+                                  ? t("weeklyRateExample", {
+                                      nights: exampleNights,
+                                      weeks: Math.floor(exampleNights / 7),
+                                      total: exampleTotal,
+                                    })
+                                  : t("perStayExample", { total: exampleTotal })}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+    );
   }
 
   return (
@@ -1431,6 +1656,7 @@ ${head}
         }
         onClose={() => {
           closeBlockModal();
+          setConvertOpen(false);
           setCreateStep(null);
           setRecalcPreview(null);
           setOpen(false);
@@ -1542,8 +1768,8 @@ ${head}
               <button
                 type="button"
                 className={SECONDARY_BUTTON_CLASS}
-                disabled={saving}
-                onClick={() => void publishAsDaily()}
+                disabled={saving || blocks.length === 0}
+                onClick={() => setConvertOpen(true)}
               >
                 {t("publishAsDaily")}
               </button>
@@ -1584,7 +1810,7 @@ ${head}
                 onChange={(e) => setForm({ ...form, maxNights: e.target.value })}
               />
             </div>
-            {isDailyRate || (editingId != null && !isDailyRate) ? (
+            {isDailyRate ? (
               <label className="inline-flex items-center gap-2 pb-2 text-[12px] text-slate-700">
                 <input
                   type="checkbox"
@@ -1771,230 +1997,7 @@ ${head}
                 </table>
               </div>
             ) : null}
-            {(isDailyRate || (editingId != null && !isDailyRate)) && blocks.length > 0 ? (
-              <div className="space-y-2">
-                {!isDailyRate ? (
-                  <div className="rounded border border-amber-200 bg-amber-50/80 px-2.5 py-2">
-                    <p className="m-0 text-[13px] font-semibold text-slate-800">
-                      {t("publishCutoverTitle")}
-                    </p>
-                    <p className={`mb-0 mt-0.5 text-[12px] ${TEXT_MUTED_CLASS}`}>
-                      {t("publishCutoverHint")}
-                    </p>
-                  </div>
-                ) : null}
-                {matrixBlocks.map((b) => {
-                  const mode = resolveUiBlockMode(b);
-                  const rate = Number(b.quotaPerNight) > 0 ? Number(b.quotaPerNight) : 1;
-                  const week = Math.max(1, Math.floor(Number(b.quotaPerWeek) || 1));
-                  const useCap = Math.max(1, Math.floor(Number(b.dailyUseCap) || Math.ceil(rate)));
-                  const exampleNights = Math.max(
-                    1,
-                    Number(form.minNights) || Number(form.durationDays) || 10,
-                  );
-                  const exampleTotal =
-                    mode === "WEEKLY"
-                      ? Math.floor(exampleNights / 7) * week
-                      : mode === "PER_STAY"
-                        ? Math.max(1, Math.floor(Number(b.quotaTotal) || 1))
-                        : ceilDailyPreview(exampleNights, rate);
-                  return (
-                    <div
-                      key={b.procedureCode}
-                      className="rounded border border-slate-200 bg-white p-2.5"
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div>
-                          <p className="m-0 text-[13px] font-semibold text-slate-800">
-                            {b.procedureName || b.procedureCode}
-                          </p>
-                          <p className={`mb-0 mt-0.5 text-[11px] ${TEXT_MUTED_CLASS}`}>
-                            {defaultBlockName(inferBlockKind(b.procedureCode, b.kind), t)}
-                            {" · "}
-                            {t(`blockQuotaMode_${mode}`)}
-                            {" · "}
-                            {t("dailyDistinctCapShort", {
-                              n: resolveDailyDistinctCap(
-                                inferBlockKind(b.procedureCode, b.kind),
-                                b.dailyDistinctCap,
-                              ),
-                            })}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          className={TABLE_ROW_ICON_BTN_CLASS}
-                          aria-label={tc("edit")}
-                          onClick={() => openBlockEdit(b)}
-                        >
-                          <Pencil className="h-3.5 w-3.5" aria-hidden />
-                        </button>
-                      </div>
-                      <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                        <CatalogField
-                          kind="CLOSED_SMALL"
-                          label={t("blockQuotaMode")}
-                          value={mode}
-                          onChange={(v) => {
-                            const next = String(v ?? "") as BlockQuotaMode;
-                            setBlocks((prev) =>
-                              prev.map((row) =>
-                                row.procedureCode === b.procedureCode
-                                  ? {
-                                      ...row,
-                                      blockQuotaMode: next,
-                                      quotaPerWeek:
-                                        next === "WEEKLY"
-                                          ? Math.max(1, Number(row.quotaPerWeek) || 1)
-                                          : row.quotaPerWeek,
-                                      quotaPerNight:
-                                        next === "DAILY_RATE"
-                                          ? Number(row.quotaPerNight) > 0
-                                            ? Number(row.quotaPerNight)
-                                            : 1
-                                          : row.quotaPerNight,
-                                    }
-                                  : row,
-                              ),
-                            );
-                          }}
-                          options={(["DAILY_RATE", "WEEKLY", "PER_STAY"] as const).map(
-                            (value) => ({
-                              value,
-                              label: t(`blockQuotaMode_${value}`),
-                            }),
-                          )}
-                        />
-                        {mode === "DAILY_RATE" ? (
-                          <label className="block text-[12px] text-slate-700">
-                            <span className="font-medium">{t("quotaPerNight")}</span>
-                            <input
-                              type="number"
-                              min={0.01}
-                              max={12}
-                              step={0.01}
-                              className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-[13px]"
-                              value={b.quotaPerNight ?? 1}
-                              onChange={(e) => {
-                                const n = Math.max(0.01, Number(e.target.value) || 0.01);
-                                setBlocks((prev) =>
-                                  prev.map((row) =>
-                                    row.procedureCode === b.procedureCode
-                                      ? {
-                                          ...row,
-                                          quotaPerNight: n,
-                                          dailyUseCap:
-                                            row.dailyUseCap == null ||
-                                            row.dailyUseCap ===
-                                              Math.ceil(Number(row.quotaPerNight) || 1)
-                                              ? Math.max(1, Math.ceil(n))
-                                              : row.dailyUseCap,
-                                        }
-                                      : row,
-                                  ),
-                                );
-                              }}
-                            />
-                            <span className={`mt-0.5 block text-[11px] ${TEXT_MUTED_CLASS}`}>
-                              {t("quotaPerNightHint")}
-                            </span>
-                          </label>
-                        ) : null}
-                        {mode === "WEEKLY" ? (
-                          <label className="block text-[12px] text-slate-700">
-                            <span className="font-medium">{t("quotaPerWeek")}</span>
-                            <input
-                              type="number"
-                              min={1}
-                              max={21}
-                              className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-[13px]"
-                              value={b.quotaPerWeek ?? 1}
-                              onChange={(e) => {
-                                const n = Math.max(1, Math.floor(Number(e.target.value) || 1));
-                                setBlocks((prev) =>
-                                  prev.map((row) =>
-                                    row.procedureCode === b.procedureCode
-                                      ? { ...row, quotaPerWeek: n }
-                                      : row,
-                                  ),
-                                );
-                              }}
-                            />
-                            <span className={`mt-0.5 block text-[11px] ${TEXT_MUTED_CLASS}`}>
-                              {t("quotaPerWeekHint")}
-                            </span>
-                          </label>
-                        ) : null}
-                        {mode === "PER_STAY" ? (
-                          <label className="block text-[12px] text-slate-700">
-                            <span className="font-medium">{t("stayQty")}</span>
-                            <input
-                              type="number"
-                              min={1}
-                              className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-[13px]"
-                              value={b.quotaTotal ?? 1}
-                              onChange={(e) => {
-                                const n = Math.max(1, Math.floor(Number(e.target.value) || 1));
-                                setBlocks((prev) =>
-                                  prev.map((row) =>
-                                    row.procedureCode === b.procedureCode
-                                      ? { ...row, quotaTotal: n }
-                                      : row,
-                                  ),
-                                );
-                              }}
-                            />
-                          </label>
-                        ) : null}
-                        {mode === "DAILY_RATE" ? (
-                          <label className="block text-[12px] text-slate-700">
-                            <span className="font-medium">{t("dailyUseCap")}</span>
-                            <input
-                              type="number"
-                              min={1}
-                              max={12}
-                              className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-[13px]"
-                              value={b.dailyUseCap ?? Math.ceil(rate)}
-                              onChange={(e) => {
-                                const n = Math.max(1, Math.floor(Number(e.target.value) || 1));
-                                setBlocks((prev) =>
-                                  prev.map((row) =>
-                                    row.procedureCode === b.procedureCode
-                                      ? { ...row, dailyUseCap: n }
-                                      : row,
-                                  ),
-                                );
-                              }}
-                            />
-                            <span className={`mt-0.5 block text-[11px] ${TEXT_MUTED_CLASS}`}>
-                              {t("dailyUseCapHint")}
-                            </span>
-                          </label>
-                        ) : null}
-                      </div>
-                      <p className={`mb-0 mt-1 text-[11px] ${TEXT_MUTED_CLASS}`}>
-                        {mode === "DAILY_RATE"
-                          ? t("dailyRateExample", {
-                              nights: exampleNights,
-                              total: exampleTotal,
-                              dayCap: useCap,
-                              sunday: form.countSunday
-                                ? t("countSundayOnShort")
-                                : t("countSundayOffShort"),
-                            })
-                          : mode === "WEEKLY"
-                            ? t("weeklyRateExample", {
-                                nights: exampleNights,
-                                weeks: Math.floor(exampleNights / 7),
-                                total: exampleTotal,
-                              })
-                            : t("perStayExample", { total: exampleTotal })}
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : null}
+            {isDailyRate ? renderDailyRateEditor() : null}
           </section>
             </>
           ) : null}
@@ -2071,6 +2074,7 @@ ${head}
               return;
             }
             closeBlockModal();
+            setConvertOpen(false);
             setCreateStep(null);
             setRecalcPreview(null);
             setOpen(false);
@@ -2101,6 +2105,41 @@ ${head}
             !editingId && createStep && createStep < 3 ? t("wizardNext") : tc("save")
           }
           submitDisabled={saving || blockModalOpen || recalcBusy}
+        />
+      </ModalShell>
+
+
+      <ModalShell
+        open={convertOpen && !isDailyRate}
+        title={t("publishCutoverTitle")}
+        onClose={() => setConvertOpen(false)}
+        closeLabel={tc("close")}
+        maxWidthClass="max-w-3xl"
+        overlayZClass="z-[240]"
+      >
+        <div className={`${FORM_STACK_CLASS} max-h-[min(70vh,42rem)] overflow-y-auto pr-1`}>
+          <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("publishCutoverHint")}</p>
+          <label className="inline-flex items-center gap-2 text-[12px] text-slate-700">
+            <input
+              type="checkbox"
+              checked={form.countSunday}
+              onChange={(e) => setForm({ ...form, countSunday: e.target.checked })}
+            />
+            <span>
+              {t("countSunday")}
+              <span className={`ml-1 ${TEXT_MUTED_CLASS}`}>{t("countSundayHint")}</span>
+            </span>
+          </label>
+          {renderDailyRateEditor() ?? (
+            <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("addBlockFirst")}</p>
+          )}
+        </div>
+        <ModalFooter
+          onCancel={() => setConvertOpen(false)}
+          cancelLabel={tc("cancel")}
+          onSubmit={() => void publishAsDaily()}
+          submitLabel={t("publishAsDaily")}
+          submitDisabled={saving || blocks.length === 0}
         />
       </ModalShell>
 
@@ -2218,7 +2257,7 @@ ${head}
                   );
                 }}
               />
-            {isDailyRate || (editingId != null && !isDailyRate) ? (
+            {isDailyRate ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 <CatalogField
                   kind="CLOSED_SMALL"

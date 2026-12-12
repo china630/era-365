@@ -93,6 +93,8 @@ async function ensureWritableTemplate(tpl) {
       durationDays: tpl.durationDays,
       minNights: tpl.minNights,
       maxNights: tpl.maxNights,
+      quotaMode: tpl.quotaMode === "DAILY_RATE" ? "DAILY_RATE" : "FIXED",
+      countSunday: tpl.countSunday === true,
       effectiveFrom: tpl.effectiveFrom,
       effectiveTo: tpl.effectiveTo,
       version: tpl.version + 1,
@@ -121,22 +123,35 @@ async function ensureWritableTemplate(tpl) {
         fulfillment: p.fulfillment,
         quotaBasis: p.quotaBasis,
         requiresDoctor: p.requiresDoctor,
+        blockQuotaMode: p.blockQuotaMode,
+        dailyDistinctCap: p.dailyDistinctCap,
+        quotaPerNight: p.quotaPerNight,
+        quotaPerWeek: p.quotaPerWeek,
+        dailyUseCap: p.dailyUseCap,
+        showInProcedures: p.showInProcedures,
+        allowReplace: p.allowReplace,
+        procedureOrder: p.procedureOrder,
+        autoStep: p.autoStep,
+        includedInPackage: p.includedInPackage,
+        fulfillmentExplicit: p.fulfillmentExplicit,
       },
     });
   }
-  const knots = await prisma.programTemplateQuotaKnot.findMany({
-    where: { templateId: tpl.id },
-  });
-  for (const k of knots) {
-    await prisma.programTemplateQuotaKnot.create({
-      data: {
-        id: cuidLike(),
-        templateId: created.id,
-        nights: k.nights,
-        procedureCode: k.procedureCode,
-        qty: k.qty,
-      },
+  if (tpl.quotaMode !== "DAILY_RATE") {
+    const knots = await prisma.programTemplateQuotaKnot.findMany({
+      where: { templateId: tpl.id },
     });
+    for (const k of knots) {
+      await prisma.programTemplateQuotaKnot.create({
+        data: {
+          id: cuidLike(),
+          templateId: created.id,
+          nights: k.nights,
+          procedureCode: k.procedureCode,
+          qty: k.qty,
+        },
+      });
+    }
   }
   const members = await prisma.programTemplateBlockMember.findMany({
     where: { templateId: tpl.id },
@@ -155,7 +170,7 @@ async function ensureWritableTemplate(tpl) {
   return { templateId: created.id, bumped: true, pinned };
 }
 
-async function ensureIntakeBlocks(templateId, nightCols) {
+async function ensureIntakeBlocks(templateId, nightCols, writeKnots = true) {
   const report = { created: [], updated: [], knots: 0 };
   for (const block of INTAKE_BLOCKS) {
     const existing = await prisma.programTemplateProcedure.findFirst({
@@ -176,6 +191,7 @@ async function ensureIntakeBlocks(templateId, nightCols) {
             fulfillment: block.fulfillment,
             quotaBasis: block.quotaBasis,
             requiresDoctor: block.requiresDoctor,
+            ...(writeKnots ? {} : { blockQuotaMode: "PER_STAY" }),
           },
         });
       }
@@ -205,6 +221,7 @@ async function ensureIntakeBlocks(templateId, nightCols) {
       }
     }
 
+    if (!writeKnots) continue;
     const cols = nightCols.length > 0 ? nightCols : [7, 10, 14, 21];
     for (const nights of cols) {
       const knot = await prisma.programTemplateQuotaKnot.findFirst({
@@ -256,7 +273,8 @@ async function main() {
       (a, b) => a - b,
     );
     const targetId = dryRun && bumped ? tpl.id : templateId;
-    const report = await ensureIntakeBlocks(targetId, nightCols);
+    const writeKnots = tpl.quotaMode !== "DAILY_RATE";
+    const report = await ensureIntakeBlocks(targetId, nightCols, writeKnots);
     console.log(
       `${tpl.code} v${tpl.version}${bumped ? ` → bump (pins=${pinned})` : " in-place"}:`,
       `created=[${report.created.join(",")}]`,
