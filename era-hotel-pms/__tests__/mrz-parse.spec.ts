@@ -234,23 +234,23 @@ describe('AZ ID and OCR', () => {
     });
     expect(parseMrz(kaz)?.personalNumber).toBe(iin);
 
-    const pinflBody = '1234567890123';
-    const uzDigits = pinflBody.split('').map(Number);
+    const uzPersonalDigits = '1234567890123';
+    const uzDigits = uzPersonalDigits.split('').map(Number);
     const uzWeights = [7, 3, 1, 7, 3, 1, 7, 3, 1, 7, 3, 1, 7];
     const uzCheck = uzWeights.reduce((sum, weight, index) => sum + weight * uzDigits[index]!, 0) % 10;
-    const pinflOk = pinflBody + String(uzCheck);
-    expect(isValidUzPinfl(pinflOk)).toBe(true);
+    const uzPersonalOk = uzPersonalDigits + String(uzCheck);
+    expect(isValidUzPinfl(uzPersonalOk)).toBe(true);
     const uz = td1({
       issuer: 'UZB',
       number: 'AA1234567',
-      optional1: pinflOk,
+      optional1: uzPersonalOk,
       birth: '900101',
       sex: 'M',
       expiry: '300101',
       nat: 'UZB',
       name: 'KARIMOV<<ISLOM',
     });
-    expect(parseMrz(uz)?.personalNumber).toBe(pinflOk);
+    expect(parseMrz(uz)?.personalNumber).toBe(uzPersonalOk);
 
     expect(isValidTrTckn('10000000146')).toBe(true);
     const tur = td3({

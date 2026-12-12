@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { EraModal } from '@/components/EraModal';
 import { bakuDateDisplay } from '@era/satellite-kit/time';
 import {
+  MODAL_INPUT_CLASS,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
   showApiError,
@@ -357,28 +358,28 @@ export function PassportScanModal({
     <div className="grid gap-2 text-[13px]">
       {parsed.checksOk ? null : <p className="m-0 text-red-700">{t('mrzBadCheck')}</p>}
       <label className="flex flex-col gap-1">{t('mrzLast')}
-        <input className="rounded border px-2 py-1" value={parsed.lastName} onChange={(e) => setField('lastName', e.target.value)} />
+        <input className={MODAL_INPUT_CLASS} value={parsed.lastName} onChange={(e) => setField('lastName', e.target.value)} />
       </label>
       <label className="flex flex-col gap-1">{t('mrzFirst')}
-        <input className="rounded border px-2 py-1" value={parsed.firstName} onChange={(e) => setField('firstName', e.target.value)} />
+        <input className={MODAL_INPUT_CLASS} value={parsed.firstName} onChange={(e) => setField('firstName', e.target.value)} />
       </label>
       <label className="flex flex-col gap-1">{t('mrzMiddle')}
-        <input className="rounded border px-2 py-1" value={parsed.middleName} onChange={(e) => setField('middleName', e.target.value)} />
+        <input className={MODAL_INPUT_CLASS} value={parsed.middleName} onChange={(e) => setField('middleName', e.target.value)} />
       </label>
       <label className="flex flex-col gap-1">{t('mrzBirth')}
-        <input className="rounded border px-2 py-1" value={parsed.birthDate} onChange={(e) => setField('birthDate', e.target.value)} />
+        <input className={MODAL_INPUT_CLASS} value={parsed.birthDate} onChange={(e) => setField('birthDate', e.target.value)} />
       </label>
       <label className="flex flex-col gap-1">{t('mrzSex')}
-        <input className="rounded border px-2 py-1" value={parsed.sex} onChange={(e) => setField('sex', e.target.value)} />
+        <input className={MODAL_INPUT_CLASS} value={parsed.sex} onChange={(e) => setField('sex', e.target.value)} />
       </label>
       <label className="flex flex-col gap-1">{t('mrzCitizenship')}
-        <input className="rounded border px-2 py-1" value={parsed.nationality} onChange={(e) => setField('nationality', e.target.value)} />
+        <input className={MODAL_INPUT_CLASS} value={parsed.nationality} onChange={(e) => setField('nationality', e.target.value)} />
       </label>
       <label className="flex flex-col gap-1">{t('mrzNumber')}
-        <input className="rounded border px-2 py-1" value={parsed.documentNumber} onChange={(e) => setField('documentNumber', e.target.value)} />
+        <input className={MODAL_INPUT_CLASS} value={parsed.documentNumber} onChange={(e) => setField('documentNumber', e.target.value)} />
       </label>
       <label className="flex flex-col gap-1">{t('mrzFin')}
-        <input className="rounded border px-2 py-1" value={parsed.personalNumber ?? ''} onChange={(e) => setField('personalNumber', e.target.value)} />
+        <input className={MODAL_INPUT_CLASS} value={parsed.personalNumber ?? ''} onChange={(e) => setField('personalNumber', e.target.value)} />
       </label>
     </div>
   ) : null;
