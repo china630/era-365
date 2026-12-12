@@ -28,6 +28,7 @@ One Reservation row mixed booking + product + assignment. Corporate negotiation 
 - Cutoff cron: POST /api/cron/allotment-block-cutoff (Bearer HOTEL_CRON_SECRET) -> RELEASED
 - MASTER/SPLIT posting: booking-folio.service routes room&tax to AGENCY on master stay; extras to GUEST
 - Pickup UI: `/distribution/allotment-blocks` — create/edit multi-line blocks, optional sales contract link, status transitions, Pickup creates Booking + N stays
+- Booker / contact guest on `GroupBookingModal` and allotment pickup is a Guest (`GET /api/guests`). If the person is missing, the field adds them with `POST /api/guests` (first and last name required; phone and email optional) and selects the new id. An existing email, phone, or contact-less exact name is selected instead of creating a second card. A second click while the request is in flight does not post again. Other booking fields stay as entered.
 - Contracts bridge: `/distribution/contracts` → **Create block** opens allotment-blocks with `?contractId=` prefilling season/agency
 
 ### Still deferred

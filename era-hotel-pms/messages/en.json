@@ -4368,6 +4368,13 @@
     "totalsDetail": "{rooms} rooms · {adults} adults · {children} children · {nights} nights",
     "avlEmptyHint": "Select room types to see sellable inventory",
     "defaultRoomTypeHint": "Default for new stay lines — each line can override",
+    "addPerson": "Add person",
+    "addPersonNamed": "Add \"{name}\"",
+    "addPersonTitle": "New person",
+    "personExists": "This person is already in the list",
+    "personCreated": "Person added",
+    "personNameRequired": "First and last name are required",
+    "personEmailInvalid": "Enter a valid email or leave it empty",
     "bookerGuestHint": "Contact / holder — copied as primary guest on every RoomStay (names TBA until filled)",
     "holderContactHint": "Qty × adults = occupancy slots; one booker contact is shared until names are completed per stay",
     "nameRequired": "Booking name is required"

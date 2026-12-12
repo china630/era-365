@@ -42,6 +42,29 @@ test('guest card opens the passport scan dialog without a camera', async ({ page
   await geometry(page, capture);
 });
 
+test('group booking can add a responsible person', async ({ page, baseURL }) => {
+  const capture = await openApp(page, baseURL!, '/?groupBooking=1');
+  const dialog = page.getByRole('dialog').last();
+  await expect(dialog.getByRole('heading', { name: 'Group booking' })).toBeVisible({ timeout: 45_000 });
+  const add = dialog.getByTestId('booker-guest-add');
+  await expect(add).toBeVisible();
+  const box = await add.boundingBox();
+  expect(box?.width ?? 0).toBeLessThanOrEqual(40);
+  expect(box?.height ?? 0).toBeLessThanOrEqual(40);
+  const booker = dialog.getByRole('textbox', { name: 'Booker / contact guest' });
+  await booker.click();
+  await booker.fill('Zzzz Person');
+  await expect(page.getByTestId('catalog-no-match-create')).toBeVisible();
+  await page.getByTestId('catalog-no-match-create').click();
+  const create = page.getByRole('dialog', { name: 'New person' });
+  await expect(create).toBeVisible();
+  await expect(create.getByLabel('First name')).toHaveValue('Zzzz');
+  await expect(create.getByLabel('Last name')).toHaveValue('Person');
+  await expect(create.getByLabel('Phone')).toBeVisible();
+  await expect(create.getByLabel('Email')).toBeVisible();
+  await geometry(page, capture);
+});
+
 test('reservation create modal', async ({ page, baseURL }) => {
   const capture = await openApp(page, baseURL!, '/?openReservation=1');
   await expect(page.getByRole('dialog').last()).toBeVisible({ timeout: 45_000 });

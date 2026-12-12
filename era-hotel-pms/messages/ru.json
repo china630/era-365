@@ -4354,6 +4354,13 @@
     "totalsDetail": "{rooms} номеров · {adults} взр. · {children} дет. · {nights} ноч.",
     "avlEmptyHint": "Выберите типы номеров, чтобы увидеть продаваемый инвентарь",
     "defaultRoomTypeHint": "По умолчанию для новых строк — на строке можно переопределить",
+    "addPerson": "Добавить человека",
+    "addPersonNamed": "Добавить «{name}»",
+    "addPersonTitle": "Новый человек",
+    "personExists": "Такой человек уже есть — выбран из списка",
+    "personCreated": "Человек добавлен",
+    "personNameRequired": "Укажите имя и фамилию",
+    "personEmailInvalid": "Укажите корректный email или оставьте поле пустым",
     "bookerGuestHint": "Контакт / holder — копируется primary на каждый RoomStay (имена TBA до заполнения)",
     "holderContactHint": "Кол-во × взрослые = слоты; один заказчик на все stay, пока имена не заполнены",
     "nameRequired": "Название брони обязательно"
