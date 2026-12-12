@@ -27,9 +27,9 @@ const { SignJWT } = require('jose') as {
 
 /** Synthetic staff JWT. The value is never logged. */
 export async function signStaffSession(): Promise<string> {
-  const secret = process.env.AUTH_JWT_SECRET ?? '';
+  const secret = process.env.UI_GEOMETRY_SIGNING_KEY ?? '';
   if (secret.length < 16) {
-    throw new Error('AUTH_JWT_SECRET must be set (min 16 chars) for geometry UI tests');
+    throw new Error('UI_GEOMETRY_SIGNING_KEY must be set (min 16 chars) for geometry UI tests');
   }
   return new SignJWT({
     login: 'geometry',

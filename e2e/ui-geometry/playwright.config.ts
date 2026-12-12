@@ -4,9 +4,9 @@ import { defineConfig, devices } from '@playwright/test';
 
 const repoRoot = process.cwd();
 
-if (!process.env.AUTH_JWT_SECRET || process.env.AUTH_JWT_SECRET.length < 16) {
-  process.env.AUTH_JWT_SECRET = randomBytes(24).toString('hex');
-}
+const fromTestEnv = process.env.UI_GEOMETRY_SIGNING_KEY ?? '';
+const signingKey = fromTestEnv.length >= 16 ? fromTestEnv : randomBytes(24).toString('hex');
+process.env.UI_GEOMETRY_SIGNING_KEY = signingKey;
 
 const HOTEL_URL = process.env.PLAYWRIGHT_HOTEL_URL ?? 'http://127.0.0.1:3201';
 const CLINIC_URL = process.env.PLAYWRIGHT_CLINIC_URL ?? 'http://127.0.0.1:3203';
@@ -14,7 +14,7 @@ const skipServers = Boolean(process.env.PLAYWRIGHT_SKIP_WEBSERVER);
 
 const serverEnv = {
   ...process.env,
-  AUTH_JWT_SECRET: process.env.AUTH_JWT_SECRET,
+  AUTH_JWT_SECRET: signingKey,
   NODE_ENV: 'development',
   NEXT_TELEMETRY_DISABLED: '1',
 };
