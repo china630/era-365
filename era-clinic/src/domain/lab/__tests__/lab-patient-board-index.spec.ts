@@ -23,6 +23,7 @@ jest.mock("@era/satellite-kit/time", () => ({
     start: new Date(`${ymd}T00:00:00.000Z`),
     end: new Date(`${ymd}T23:59:59.999Z`),
   }),
+  todayBakuYmd: () => "2026-12-12",
 }));
 
 import {
@@ -145,5 +146,43 @@ describe("listPatientBoardIndex", () => {
     expect(rows[0]?.deviceNames).toEqual(
       expect.arrayContaining([UNKNOWN_LIS_DEVICE_DISPLAY_NAME, "Mindray"]),
     );
+  });
+
+  it("filters receivedAt across dateFrom..dateTo and ignores the analyzer clock", async () => {
+    mockIndexQueries();
+    prismaMock.labRawResult.groupBy.mockResolvedValue([]);
+    await listPatientBoardIndex({
+      organizationId: "org-1",
+      dateFrom: "2026-12-11",
+      dateTo: "2026-12-12",
+      includeOpen: true,
+    });
+    const where = prismaMock.labRawResult.groupBy.mock.calls[0][0].where;
+    expect(where.receivedAt).toEqual({
+      gte: new Date("2026-12-11T00:00:00.000Z"),
+      lt: new Date("2026-12-12T23:59:59.999Z"),
+    });
+    expect(where.observedAt).toBeUndefined();
+    const openWhere = prismaMock.labOrder.findMany.mock.calls.at(-1)?.[0].where;
+    expect(openWhere.createdAt).toEqual({ lt: new Date("2026-12-12T23:59:59.999Z") });
+  });
+
+  it("keeps a lone date as one day and extends dateFrom through today", async () => {
+    mockIndexQueries();
+    prismaMock.labRawResult.groupBy.mockResolvedValue([]);
+    await listPatientBoardIndex({ organizationId: "org-1", date: "2026-12-11" });
+    expect(prismaMock.labRawResult.groupBy.mock.calls[0][0].where.receivedAt.lt).toEqual(
+      new Date("2026-12-11T23:59:59.999Z"),
+    );
+
+    jest.clearAllMocks();
+    mockIndexQueries();
+    prismaMock.labRawResult.groupBy.mockResolvedValue([]);
+    prismaMock.lisDevice.findMany.mockResolvedValue([]);
+    await listPatientBoardIndex({ organizationId: "org-1", dateFrom: "2026-12-11" });
+    expect(prismaMock.labRawResult.groupBy.mock.calls[0][0].where.receivedAt).toEqual({
+      gte: new Date("2026-12-11T00:00:00.000Z"),
+      lt: new Date("2026-12-12T23:59:59.999Z"),
+    });
   });
 });

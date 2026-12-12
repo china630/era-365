@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version. Must match ConnectorService.Version() and release-notes/<version>.md. Default 0.5.0."
+        description: "Release version. Must match ConnectorService.Version() and release-notes/<version>.md. Default 0.5.1."
         required: false
-        default: "0.5.0"
+        default: "0.5.1"
         type: string
   push:
     tags:
@@ -49,7 +49,7 @@ jobs:
           } else {
             $v = $env:INPUT_VERSION
           }
-          if ([string]::IsNullOrWhiteSpace($v)) { $v = "0.5.0" }
+          if ([string]::IsNullOrWhiteSpace($v)) { $v = "0.5.1" }
           $v = $v.Trim()
           if ($v -notmatch '^[0-9]+\.[0-9]+\.[0-9]+([\.-][0-9A-Za-z]+)?$') {
             throw "invalid version '$v'"

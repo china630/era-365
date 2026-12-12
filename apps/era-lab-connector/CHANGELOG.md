@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.1
+
+Board and pipeline fixes on top of 0.5.0. Field UAT stays open (`docs/UAT-APP-V0.5.1.md`). Not a GA release.
+
+- The patient board shows unordered analyzer rows and completed panels that already have results. A completed panel is muted, badged closed, and has no send button.
+- “Sifarişə bağla” lists that patient’s open orders (any day) and says so when there are none.
+- The unmatched badge, footer, and open tab count the same rows. Testlər is recognized/total.
+- HL7 units decode latin1 µ before parse. Packet size is kept when metadata is updated.
+- The board date control is a window from the selected Asia/Baku day through today, filtered on connector `receivedAt`, not the analyzer clock.
+- Column headers on Lövhə sort the list. Uyğunsuz and Gələnlər already sorted.
+- Finecare code `70` and the name Total IgE map to catalog `IGE-TOT`. Mindray Total Cholesterol stays `CHOL`. `AST/ALT` stays ignored: the catalog has AST and ALT separately and no ratio code.
+- Clinic boot and `db:seed` upsert `lis_profile_template` from the built-in catalog. That does not create `lis_device` or `lis_code_map` rows; those still need a connector device.
+
 ## 0.5.0
 
 Portable Windows build. Field UAT stays open (`docs/UAT-APP-V0.5.0.md`). Not a GA release. The GitHub release workflow is not started from this change.

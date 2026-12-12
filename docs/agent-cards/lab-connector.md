@@ -28,4 +28,4 @@ Frontend: `npm test` and `npx tsc --noEmit` in `frontend`. Go: `go vet ./...` an
 - `go vet` needs `pkg-config`, GTK4, and WebKitGTK 6.
 - Snapshots live in `e2e/mocked/snapshots/lab-connector/<platform>/`.
 ## Long map
-`docs/module-maps/lab-connector.md`: Shell (0.5.0); Capture / fixtures; Build.
+`docs/module-maps/lab-connector.md`: Shell (0.5.1); Capture / fixtures; Build.

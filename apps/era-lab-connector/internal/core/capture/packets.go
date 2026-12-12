@@ -187,6 +187,11 @@ func (ps *PacketStore) GetMeta(id string) (PacketMeta, bool) {
 func (ps *PacketStore) UpdateMeta(meta PacketMeta) error {
 	ps.mu.Lock()
 	defer ps.mu.Unlock()
+	if meta.Size == 0 {
+		if prev, ok := ps.metas[meta.ID]; ok && prev.Size > 0 {
+			meta.Size = prev.Size
+		}
+	}
 	mb, err := json.MarshalIndent(meta, "", "  ")
 	if err != nil {
 		return err
