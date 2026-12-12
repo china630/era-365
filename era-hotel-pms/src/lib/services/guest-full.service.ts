@@ -1,3 +1,4 @@
+import { syncGuestIdentityDocuments } from '@/lib/guest-document-sync';
 import { stayNights } from '@/lib/hotel-calendar';
 import { prisma } from '@/lib/prisma';
 import { decimalToNumber, toDecimal } from '@/lib/decimal';
@@ -220,6 +221,14 @@ export async function patchGuestFull(
         (sex !== undefined && (sex ?? '') !== (existing.sex ?? '')) ||
         (birthDate !== undefined && nextBirth !== toYmd(existing.birthDate))),
   );
+
+  if (nationalIdFin?.trim() || passportNumber?.trim()) {
+    await syncGuestIdentityDocuments(prisma, id, {
+      nationalIdFin,
+      passportNumber,
+      nationality: nextNationality ?? undefined,
+    });
+  }
 
   await prisma.guest.update({
     where: { id },

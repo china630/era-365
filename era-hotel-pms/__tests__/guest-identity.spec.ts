@@ -21,6 +21,12 @@ jest.mock('@/lib/prisma', () => ({
       update: jest.fn(),
       findUnique: jest.fn(),
     },
+    guestDocument: {
+      findMany: jest.fn().mockResolvedValue([]),
+      findFirst: jest.fn().mockResolvedValue(null),
+      create: jest.fn().mockResolvedValue({ id: 'doc-1' }),
+      update: jest.fn(),
+    },
   },
 }));
 
@@ -133,6 +139,13 @@ describe('guest-identity', () => {
     const createData = prisma.guest.create.mock.calls[0][0].data;
     expect(createData).not.toHaveProperty('nationalIdFin');
     expect(createData).not.toHaveProperty('passportNumber');
+    expect(prisma.guestDocument.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        guestId: 'g1',
+        docType: 'FIN',
+        docNumber: 'ABC1234',
+      }),
+    });
   });
 
   it('throws GuestMdmRequiredError in strict mode when MDM link missing', async () => {

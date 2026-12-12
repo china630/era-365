@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { ymdParam } from '@/lib/reports/civil-days';
-import { GUEST_PASSPORT_DOC_TYPES } from '@/lib/guest-list-identity';
+import { GUEST_FIN_DOC_TYPES, GUEST_PASSPORT_DOC_TYPES } from '@/lib/guest-list-identity';
 import { isSimilarPersonName, namesClearlyDiffer, sameMetaphoneName } from '@/lib/guest-name-match';
 import { normalizeNameKey } from '@/lib/mrz/names';
 import type { MrzDocument } from '@/lib/mrz/parse';
@@ -26,6 +26,7 @@ export type MrzGuestHit = {
 export type MrzMatch =
   | { kind: 'none' }
   | { kind: 'mrz'; guest: MrzGuestHit }
+  | { kind: 'fin'; guest: MrzGuestHit }
   | { kind: 'passport'; guest: MrzGuestHit; nameClash: boolean }
   | { kind: 'identity'; guests: MrzGuestHit[]; expiry: 'newer' | 'older' | 'unknown' }
   | { kind: 'similar'; guests: MrzGuestHit[]; reason: 'typo' | 'metaphone' | 'translit' }
@@ -89,6 +90,26 @@ export async function matchMrzGuest(doc: MrzDocument, currentGuestId?: string | 
       mrzNameField: withMrz?.mrzNameField ?? null,
     };
   });
+
+  const fin = doc.personalNumber.replace(/\s+/g, '').toUpperCase();
+  if (fin) {
+    const hits = guests.filter((guest) =>
+      guest.documents.some((row) => {
+        const kind = String(row.docType ?? '').toUpperCase();
+        if (!GUEST_FIN_DOC_TYPES.has(kind)) return false;
+        return row.docNumber.replace(/\s+/g, '').toUpperCase() === fin;
+      }),
+    );
+    if (hits.length === 1) {
+      return { kind: 'fin', guest: cards.find((row) => row.id === hits[0]!.id)! };
+    }
+    if (hits.length > 1) {
+      const ids = new Set(hits.map((row) => row.id));
+      return { kind: 'list', guests: cards.filter((row) => ids.has(row.id)) };
+    }
+  }
+
+  if (!doc.checksOk) return { kind: 'none' };
 
   if (rawName) {
     const byMrz = cards.filter((guest) => {
