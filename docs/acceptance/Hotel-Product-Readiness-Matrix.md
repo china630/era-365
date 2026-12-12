@@ -58,6 +58,8 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
+**Closeout (2026-12-12 MRZ AZ FIN):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup unchanged (Pilot field open). HOT-MRZ-01 stays API/SCREEN, not SHOW. Scan fields include FIN; the guest row receives the FIN and the document number. No new screen. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 MRZ status route):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup unchanged (Pilot field open). HOT-MRZ-01 stays API/SCREEN, not SHOW. No new screen. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 loyalty control-plane token):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup unchanged (Pilot field open). No new screen. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
@@ -203,7 +205,7 @@
 | Agency portal (extranet) | `/agency/*` + FO `/fo/agency-inbox` | SCREEN / 🟡 (HOT-AGP API; not SHOW — no Demo-TE) |
 | HK / admin | HK MVP Dirty/Clean/Inspected, `/admin/*` | ✅ |
 | Nafta HK deepen | `/hk` `/hk/rooms` `/hk/mobile` `/hk/roster` `/hk/rotation` `/hk/laundry` `/hk/forecast` `/hk/discrepancy` (+ closed-rooms, maids, minibar, consumption, `/fo/laundry`, `/settings/laundry-catalog`, policies#hk, policies#laundry) | SCREEN / 🟡 (not SHOW — UAT §34 open). Soft sort + room#; void IN_PLANT; laundry catalog + nullable prices + intake/due policy; FO amount; stay linen edit-only; maids edit/unlink; discrepancy create modal; playbook one-PRIMARY + filter bars; kit table/card shell (`rounded-2xl`). Closeout 2026-11-09 (settings menu only): Gate/UI/Demo/Pilot/Edition unchanged (rollup = Pilot open → mvp, not GA) |
-| Passport MRZ (HOT-MRZ-01) | guest card scanner + stay guest row | SCREEN — staff with `api:guests.mrz` when the integration flag and `hotel_passport_scan` are on; disabled when the module is off; super-admin keeps access while the module is on. PDF + skew angle 2026-11-10; not SHOW; UAT open. Does not move Gate, Demo, Pilot, or Sell |
+| Passport MRZ (HOT-MRZ-01) | guest card scanner + stay guest row | SCREEN — staff with `api:guests.mrz` when the integration flag and `hotel_passport_scan` are on; disabled when the module is off; super-admin keeps access while the module is on. PDF + skew angle 2026-11-10. 2026-12-12: TD1/TD2/TD3, editable FIN, FIN saved on `GuestDocument`. Not SHOW; UAT open. Does not move Gate, Demo, Pilot, or Sell |
 | Guest phone app (HOT-GUEST-APP-01…10) | Guests tab + `apps/guest-app` Today (stay, board, folio, transfers) and Trip (orders, laundry, tours). Image `dev-8ebca44` has the tenancy fix only; laundry/tour guest routes are not in that image. | SCREEN / 🟡 — field guest; UAT unsigned; not SHOW / not SHIPPED. Does not move Gate, Demo, Pilot, or Sell |
 | Guest phone polish (HOT-GST-01) | guest card Identity draft + contact modal + save | SCREEN deepen — toast-only; not SHOW / not SHIPPED. Does not move Gate, Demo, Pilot, or Sell |
 | Department schedules (HOT-DUTY-01) | Schedules (last before Settings): `/schedules` + `/hk/roster` + reception/security/engineering | SCREEN / 🟡 — WEEK_POST/WEEK_CREW; chip assign + week chrome + copy; settings collapsed; not SHOW; UAT §34b open. Does not move Gate, Demo, Pilot, or Sell |

@@ -1,3 +1,5 @@
+import { isValidAzFin } from '@/lib/person-documents';
+
 /** FIN / passport doc types on GuestDocument (see backfill-global-person-id). */
 export const GUEST_FIN_DOC_TYPES = new Set(['ID_CARD', 'FIN', 'NATIONAL_ID']);
 export const GUEST_PASSPORT_DOC_TYPES = new Set(['PASSPORT']);
@@ -12,8 +14,14 @@ export function pickGuestDocNumber(
   documents: GuestDocumentSlice[],
   types: Set<string>,
 ): string | null {
-  const match = documents.find((d) => types.has(d.docType) && d.docNumber.trim());
-  return match?.docNumber.trim() ?? null;
+  const matches = documents.filter((d) => types.has(d.docType) && d.docNumber.trim());
+  const typed = matches.find((d) => d.docType === 'FIN' || d.docType === 'NATIONAL_ID');
+  if (typed) return typed.docNumber.trim();
+  const azFin = matches.find(
+    (d) => GUEST_FIN_DOC_TYPES.has(d.docType) && isValidAzFin(d.docNumber),
+  );
+  if (azFin) return azFin.docNumber.trim();
+  return matches[0]?.docNumber.trim() ?? null;
 }
 
 export function extractGuestIdentityDocs(documents: GuestDocumentSlice[]): {
