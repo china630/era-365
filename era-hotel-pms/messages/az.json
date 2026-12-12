@@ -2730,7 +2730,13 @@
     "resId": "Rez. ID",
     "resIdCopy": "Kopyala",
     "resIdCopied": "Rezervasiya ID kopyalandı",
-    "resIdCopyFailed": "Rezervasiya ID kopyalanmadı"
+    "resIdCopyFailed": "Rezervasiya ID kopyalanmadı",
+    "scopeLabel": "Bron növü",
+    "scopeAll": "Hamısı",
+    "scopeIndividual": "Fərdi",
+    "scopeGroup": "Qrup",
+    "groupBadge": "Qrup",
+    "groupOpen": "Qrupu aç: {label}"
   },
   "groupReservations": {
     "title": "Qrup rezervasiyaları",

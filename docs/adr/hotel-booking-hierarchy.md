@@ -24,6 +24,7 @@ One Reservation row mixed booking + product + assignment. Corporate negotiation 
 
 ### Implemented follow-ups
 
+- Room stays under a booking (`Reservation.groupId`) are part of the regular FO reservation list (`GET /api/reports/reservations-grid`). Default scope is all stays, so a door held by a group is visible in the same status chip as an individual stay. `scope=individual` keeps `groupId` null; `scope=group` keeps grouped stays only. Search matches room number, `resNo`, `voucherNo`, and group code/name. Each grouped row returns `group: { id, code, name }`. `/fo/groups`, the room plan, and the tape chart are unchanged.
 - Cutoff cron: POST /api/cron/allotment-block-cutoff (Bearer HOTEL_CRON_SECRET) -> RELEASED
 - MASTER/SPLIT posting: booking-folio.service routes room&tax to AGENCY on master stay; extras to GUEST
 - Pickup UI: `/distribution/allotment-blocks` — create/edit multi-line blocks, optional sales contract link, status transitions, Pickup creates Booking + N stays

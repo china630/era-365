@@ -52,10 +52,10 @@ describe('listReservationsForGrid pagination', () => {
     expect(rankQuery.take).not.toBe(500);
     expect(rankQuery.where).toEqual(
       expect.objectContaining({
-        groupId: null,
         status: { in: ['OPTION', 'CONFIRMED', 'IN_HOUSE'] },
       }),
     );
+    expect(rankQuery.where.groupId).toBeUndefined();
     expect(result.total).toBe(30);
     expect(result.page).toBe(1);
     const pageQuery = (prisma.reservation.findMany as jest.Mock).mock.calls[1][0];
@@ -204,8 +204,24 @@ describe('listReservationsForGrid pagination', () => {
         expect.objectContaining({
           company: { code: { contains: 'Ali', mode: 'insensitive' } },
         }),
+        expect.objectContaining({
+          room: { roomNumber: { contains: 'Ali', mode: 'insensitive' } },
+        }),
+        expect.objectContaining({
+          resNo: { contains: 'Ali', mode: 'insensitive' },
+        }),
+        expect.objectContaining({
+          voucherNo: { contains: 'Ali', mode: 'insensitive' },
+        }),
+        expect.objectContaining({
+          group: { code: { contains: 'Ali', mode: 'insensitive' } },
+        }),
+        expect.objectContaining({
+          group: { name: { contains: 'Ali', mode: 'insensitive' } },
+        }),
       ]),
     );
+    expect(where.groupId).toBeUndefined();
   });
 
   it('noteQ matches note text (trim) and returns empty when none', async () => {
@@ -437,5 +453,104 @@ describe('listReservationsForGrid pagination', () => {
         pickupOn: '2026-12-11',
       },
     ]);
+  });
+
+  it('returns group-linked stays in the regular list with status and room search', async () => {
+    const { prisma } = await import('@/lib/prisma');
+    const ranked = [
+      {
+        id: 'indiv-1',
+        checkInDate: new Date('2099-06-01T00:00:00.000Z'),
+        checkOutDate: new Date('2099-06-03T00:00:00.000Z'),
+        room: { roomNumber: '12', status: 'CLEAN', hkCondition: 'CLEAN' },
+        roomType: { code: 'SGL' },
+        guest: { fullName: 'Solo Guest', birthDate: null },
+        agency: null,
+        company: null,
+        source: null,
+        notes: [],
+        adults: 1,
+        status: 'CONFIRMED',
+        paxGuests: [],
+        group: null,
+      },
+      {
+        id: 'group-room-47',
+        checkInDate: new Date('2099-06-01T00:00:00.000Z'),
+        checkOutDate: new Date('2099-06-04T00:00:00.000Z'),
+        room: { roomNumber: '47', status: 'CLEAN', hkCondition: 'CLEAN' },
+        roomType: { code: 'DBL' },
+        guest: { fullName: 'Group Guest', birthDate: null },
+        agency: null,
+        company: null,
+        source: null,
+        notes: [],
+        adults: 2,
+        status: 'CONFIRMED',
+        paxGuests: [],
+        group: { id: 'grp-1', code: 'GRP-47', name: 'Conference' },
+      },
+    ];
+    (prisma.reservation.findMany as jest.Mock).mockImplementation(
+      (args: { select?: unknown; where?: { id?: { in?: string[] } } }) => {
+        if (args.select) return Promise.resolve(ranked);
+        const ids = args.where?.id?.in ?? [];
+        return Promise.resolve(ranked.filter((row) => ids.includes(row.id)));
+      },
+    );
+
+    const { listReservationsForGrid } = await import(
+      '@/lib/services/reservation-full.service'
+    );
+    const result = await listReservationsForGrid({
+      page: 1,
+      pageSize: 25,
+      status: 'CONFIRMED',
+      q: '47',
+    });
+
+    const where = (prisma.reservation.findMany as jest.Mock).mock.calls[0][0].where;
+    expect(where.groupId).toBeUndefined();
+    expect(where.status).toBe('CONFIRMED');
+    expect(where.OR).toEqual(
+      expect.arrayContaining([
+        { room: { roomNumber: { contains: '47', mode: 'insensitive' } } },
+        { resNo: { contains: '47', mode: 'insensitive' } },
+        { group: { code: { contains: '47', mode: 'insensitive' } } },
+        { group: { name: { contains: '47', mode: 'insensitive' } } },
+      ]),
+    );
+    expect(result.total).toBe(2);
+    expect(result.items.map((row) => row.id)).toEqual(['indiv-1', 'group-room-47']);
+    expect(result.items[0]?.group).toBeNull();
+    expect(result.items[1]?.group).toEqual({
+      id: 'grp-1',
+      code: 'GRP-47',
+      name: 'Conference',
+    });
+  });
+
+  it('scope individual hides group stays and scope group keeps only them; queues do not drop groups', async () => {
+    const { prisma } = await import('@/lib/prisma');
+    (prisma.reservation.findMany as jest.Mock).mockResolvedValue([]);
+
+    const { listReservationsForGrid } = await import(
+      '@/lib/services/reservation-full.service'
+    );
+
+    await listReservationsForGrid({ scope: 'individual', status: 'IN_HOUSE' });
+    expect((prisma.reservation.findMany as jest.Mock).mock.calls[0][0].where.groupId).toBeNull();
+    expect((prisma.reservation.findMany as jest.Mock).mock.calls[0][0].where.status).toBe('IN_HOUSE');
+
+    await listReservationsForGrid({ scope: 'group', queue: 'inHouse' });
+    const grouped = (prisma.reservation.findMany as jest.Mock).mock.calls[1][0].where;
+    expect(grouped.groupId).toEqual({ not: null });
+    expect(grouped.status).toBeUndefined();
+    expect(grouped.AND).toEqual([{ status: 'IN_HOUSE' }]);
+
+    await listReservationsForGrid({ scope: 'nope', queue: 'bookings' });
+    const fallback = (prisma.reservation.findMany as jest.Mock).mock.calls[2][0].where;
+    expect(fallback.groupId).toBeUndefined();
+    expect(fallback.status).toEqual({ in: ['OPTION', 'CONFIRMED'] });
   });
 });
