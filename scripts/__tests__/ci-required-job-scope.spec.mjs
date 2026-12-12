@@ -1,6 +1,11 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { jobShouldRun, forcesFullCi } from "../ci-required-job-scope.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
 describe("jobShouldRun", () => {
   it("always runs orchestrator", () => {
@@ -35,6 +40,17 @@ describe("jobShouldRun", () => {
     assert.equal(forcesFullCi(".github/workflows/deploy-staging.yml"), true);
     assert.equal(forcesFullCi(".github/workflows/deploy-one-button.yml"), false);
     assert.equal(forcesFullCi(".github/workflows/restore-clinic-db.yml"), false);
+    assert.equal(forcesFullCi(".github/workflows/ui-pixel.yml"), false);
+  });
+
+  it("keeps ui pixel off pull_request and push", () => {
+    const yml = fs.readFileSync(path.join(root, ".github/workflows/ui-pixel.yml"), "utf8");
+    assert.match(yml, /workflow_dispatch:/);
+    assert.doesNotMatch(yml, /^\s*pull_request:/m);
+    assert.doesNotMatch(yml, /^\s*push:/m);
+    const ci = fs.readFileSync(path.join(root, ".github/workflows/ci.yml"), "utf8");
+    assert.equal(ci.includes("test:ui:pixel"), false);
+    assert.equal(ci.includes("e2e/ui-pixel"), false);
   });
 
   it("runs every job when packages, workflows, docker, or a lockfile change", () => {
