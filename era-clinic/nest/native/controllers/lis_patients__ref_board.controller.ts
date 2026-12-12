@@ -25,12 +25,16 @@ export class LisPatientsRefBoardController {
       const url = new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1");
       const q = url.searchParams.get("q") ?? undefined;
       const date = url.searchParams.get("date") ?? undefined;
+      const dateFrom = url.searchParams.get("dateFrom") ?? undefined;
+      const dateTo = url.searchParams.get("dateTo") ?? undefined;
       const limit = Number(url.searchParams.get("limit") ?? "100");
       const includeOpen = url.searchParams.get("includeOpen") === "1";
       const items = await listPatientBoardIndex({
         organizationId: session.organizationId,
         q,
         date,
+        dateFrom,
+        dateTo,
         limit: Number.isFinite(limit) ? limit : 100,
         includeOpen,
       });

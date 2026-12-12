@@ -34,5 +34,18 @@ describe("lis code-map templates", () => {
     expect(chol?.deviceUnit).toBe("mg/dL");
     expect(chol?.needsReview).toBe(false);
     expect(chol?.unitFactor).toBeCloseTo(1 / 38.67, 6);
+    const totalIge = templates
+      .find((t) => t.key === "wondfo.finecare-fs114")!
+      .entries.find((e) => e.deviceCode === "Total IgE");
+    expect(totalIge?.analyteCode).toBe("IGE-TOT");
+    expect(totalIge?.deviceName).toBe("Total IgE");
+    const code70 = templates
+      .find((t) => t.key === "wondfo.finecare-fs114")!
+      .entries.find((e) => e.deviceCode === "70");
+    expect(code70?.analyteCode).toBe("IGE-TOT");
+    const astAlt = templates
+      .find((t) => t.key === "mindray.bs-series")!
+      .entries.find((e) => e.deviceCode === "AST/ALT");
+    expect(astAlt?.ignored).toBe(true);
   });
 });

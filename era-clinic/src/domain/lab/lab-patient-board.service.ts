@@ -1,7 +1,7 @@
 import type { LabOrderStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { normalizePatientRefLookup } from "@/domain/patient/patient-ref-code";
-import { bakuDayBounds } from "@era/satellite-kit/time";
+import { bakuDayBounds, todayBakuYmd } from "@era/satellite-kit/time";
 import { isLabBoardItem } from "@/domain/lab/lab-order-lane";
 import { groupOrphansBySample } from "@/domain/lab/lab-sample-card";
 import {
@@ -9,6 +9,7 @@ import {
   type RawAssignRow,
 } from "@/domain/lab/lab-panel-instance";
 import {
+  computePanelStatus,
   countsFromPlan,
   LAB_BOARD_SERVER_CAPABILITIES,
   planPanelSlots,
@@ -131,6 +132,8 @@ export type PatientBoardPanel = {
   catalogUndefined?: boolean;
   sampleNotMarked?: boolean;
   ambiguous?: boolean;
+  /** Closed order kept on the board so stored results stay visible. Not sendable. */
+  readOnly?: boolean;
   analytes: PatientBoardAnalyteRow[];
 };
 
@@ -433,24 +436,55 @@ async function batchPanelsStatus(
   return out;
 }
 
+const YMD = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Board window on LabRawResult.receivedAt (connector receipt), never hardware observedAt.
+ * `date` alone stays a single Asia/Baku day. `dateFrom` without `dateTo` runs through today
+ * when the start is in the past.
+ */
+export function resolveBoardReceivedWindow(params: {
+  date?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  todayYmd?: string;
+}): { gte: Date; lt: Date } | undefined {
+  let from = params.dateFrom && YMD.test(params.dateFrom) ? params.dateFrom : undefined;
+  let to = params.dateTo && YMD.test(params.dateTo) ? params.dateTo : undefined;
+  if (!from && !to && params.date && YMD.test(params.date)) {
+    from = params.date;
+    to = params.date;
+  }
+  if (from && !to) {
+    const today = params.todayYmd && YMD.test(params.todayYmd) ? params.todayYmd : todayBakuYmd();
+    to = from < today ? today : from;
+  }
+  if (!from && to) from = to;
+  if (!from || !to) return undefined;
+  if (to < from) {
+    const swap = from;
+    from = to;
+    to = swap;
+  }
+  return { gte: bakuDayBounds(from).start, lt: bakuDayBounds(to).end };
+}
+
 export async function listPatientBoardIndex(params: {
   organizationId: string;
   q?: string;
   limit?: number;
-  /** Asia/Baku calendar day YYYY-MM-DD */
+  /** Asia/Baku calendar day YYYY-MM-DD. Single day when dateFrom/dateTo are absent. */
   date?: string;
+  /** Inclusive start day. With no dateTo, an earlier day runs through today. */
+  dateFrom?: string;
+  /** Inclusive end day. */
+  dateTo?: string;
   includeOpen?: boolean;
 }): Promise<PatientBoardIndexRow[]> {
   const take = Math.min(Math.max(params.limit ?? 100, 1), 500);
   const organizationId = params.organizationId;
   const needle = params.q?.trim();
-  const receivedAtFilter =
-    params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date)
-      ? (() => {
-          const { start, end } = bakuDayBounds(params.date);
-          return { gte: start, lt: end };
-        })()
-      : undefined;
+  const receivedAtFilter = resolveBoardReceivedWindow(params);
 
   const [rawGroups, openOrders, deviceRows] = await Promise.all([
     prisma.labRawResult.groupBy({
@@ -468,6 +502,8 @@ export async function listPatientBoardIndex(params: {
       where: {
         organizationId,
         status: { in: OPEN_ORDER_STATUSES },
+        // An order created after the selected day must not appear on an earlier board.
+        ...(receivedAtFilter ? { createdAt: { lt: receivedAtFilter.lt } } : {}),
       },
       select: {
         id: true,
@@ -544,6 +580,7 @@ export async function listPatientBoardIndex(params: {
         where: {
           organizationId,
           status: { in: ["ORDERED", "COLLECTED", "IN_PROGRESS", "RESULT_READY"] },
+          ...(receivedAtFilter ? { createdAt: { lt: receivedAtFilter.lt } } : {}),
         },
         select: { patientRefId: true },
         distinct: ["patientRefId"],
@@ -556,6 +593,7 @@ export async function listPatientBoardIndex(params: {
           patientRefId: { not: null },
           supersededAt: null,
           distState: { in: ["AWAITING_SEND", "CONFLICT", "AMBIGUOUS"] },
+          ...(receivedAtFilter ? { receivedAt: { lt: receivedAtFilter.lt } } : {}),
         },
       }),
     ]);
@@ -757,7 +795,18 @@ export async function getPatientBoardDetail(params: {
     .filter((o) => OPEN_ORDER_STATUSES.includes(o.status))
     .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
 
-  const instanceMeta = openOrders.flatMap((o) =>
+  const completedWithResults = orders
+    .filter((o) => o.status === "COMPLETED")
+    .filter((o) =>
+      o.items.some(
+        (it) =>
+          isLabBoardItem(it) &&
+          it.results.some((r) => r.recalledAt == null && String(r.value ?? "").trim() !== ""),
+      ),
+    )
+    .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+
+  const instanceMeta = [...openOrders, ...completedWithResults].flatMap((o) =>
     o.items.map((it) => ({
       itemId: it.id,
       serviceCode: it.diagnosticService?.code ?? it.serviceCode,
@@ -921,6 +970,96 @@ export async function getPatientBoardDetail(params: {
         laneKind: "lab",
         catalogUndefined: !catalogDefined,
         sampleNotMarked: order.status === "ORDERED",
+        analytes,
+      });
+    }
+  }
+
+  for (const order of completedWithResults) {
+    for (const item of order.items) {
+      if (!isLabBoardItem(item)) continue;
+      const stored = item.results.filter(
+        (r) => r.recalledAt == null && String(r.value ?? "").trim() !== "",
+      );
+      if (!stored.length) continue;
+      const svc = item.diagnosticService;
+      const serviceCode = svc?.code ?? item.serviceCode;
+      const catalogDefined = (svc?.analytes?.length ?? 0) > 0;
+      const analytesSrc =
+        catalogDefined && svc?.analytes
+          ? svc.analytes
+          : stored.map((r) => ({
+              code: r.code,
+              labelEn: r.code,
+              labelRu: r.code,
+              labelAz: r.code,
+              unit: r.unit,
+              sortOrder: 0,
+              section: null as string | null,
+              decimals: null as number | null,
+              valueType: "NUMERIC" as const,
+              refMin: null as string | null,
+              refMax: null as string | null,
+              normTextEn: null as string | null,
+            }));
+      const required = analytesSrc.map((a) => a.code);
+      const valued = stored.map((r) => r.code);
+      const snap = computePanelStatus(required, valued, valued);
+      const instanceNo = instanceNumberForItem(item.id, serviceCode, instanceMeta);
+      const analytes: PatientBoardAnalyteRow[] = analytesSrc.map((a) => {
+        const upper = a.code.toUpperCase();
+        const labRes = stored.find((r) => r.code.toUpperCase() === upper);
+        const raw = labRes
+          ? rawLite.find((r) => r.labResultId === labRes.id && !r.supersededAt)
+          : undefined;
+        const value = labRes?.value ?? raw?.valueRaw ?? null;
+        return {
+          code: a.code,
+          labelEn: a.labelEn,
+          labelRu: a.labelRu,
+          labelAz: a.labelAz,
+          unit: a.unit ?? null,
+          sortOrder: a.sortOrder ?? 0,
+          section: a.section ?? null,
+          decimals: "decimals" in a && typeof a.decimals === "number" ? a.decimals : null,
+          valueType: "valueType" in a && a.valueType === "QUALITATIVE" ? "QUALITATIVE" : "NUMERIC",
+          refText: analyteRefText(a),
+          refRaw: raw?.refRaw ?? null,
+          value,
+          unitDisplay: raw?.unitRaw ?? a.unit ?? labRes?.unit ?? null,
+          source: raw?.source ?? (labRes ? "ORDER" : null),
+          distState: raw?.distState ?? null,
+          rawResultId: raw?.id ?? null,
+          observedAt: raw?.observedAt?.toISOString() ?? labRes?.enteredAt?.toISOString() ?? null,
+          labResultId: labRes?.id ?? null,
+          ...enrichAnalyte(upper, raw, labRes, a.code, false),
+        };
+      });
+      panels.push({
+        key: `${order.id}:${item.id}`,
+        serviceCode,
+        titleEn: svc?.titleEn ?? serviceCode,
+        titleRu: svc?.titleRu ?? svc?.titleEn ?? serviceCode,
+        titleAz: svc?.titleAz ?? svc?.titleEn ?? serviceCode,
+        modalityCode: svc?.modality?.code ?? null,
+        modalityTitleEn: svc?.modality?.titleEn ?? null,
+        modalityTitleRu: svc?.modality?.titleRu ?? null,
+        modalityTitleAz: svc?.modality?.titleAz ?? null,
+        orderId: order.id,
+        orderStatus: "COMPLETED",
+        orderItemId: item.id,
+        orderCreatedAt: order.createdAt.toISOString(),
+        instanceNo,
+        isRepeat: instanceNo > 1,
+        itemStatus: "COMPLETED",
+        sendable: false,
+        readOnly: true,
+        missingCodes: snap.missingCodes,
+        expectedCount: snap.expectedCount,
+        receivedCount: snap.receivedCount,
+        laneKind: "lab",
+        catalogUndefined: !catalogDefined,
+        sampleNotMarked: false,
         analytes,
       });
     }

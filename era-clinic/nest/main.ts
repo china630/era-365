@@ -52,6 +52,15 @@ async function main() {
     if (err instanceof Error && err.message.includes("[managed-secrets]")) throw err;
   }
   try {
+    const { ensureLisProfileTemplates } = await import(
+      "@/domain/lis/lis-profile-template.service"
+    );
+    const synced = await ensureLisProfileTemplates();
+    console.info("[clinic] lis profile templates", synced);
+  } catch (err) {
+    console.error("[clinic] lis profile template sync skipped", err);
+  }
+  try {
     await loadClinicAuditExemptCache();
   } catch (err) {
     console.error("[clinic] audit-exempt cache skipped", err);
