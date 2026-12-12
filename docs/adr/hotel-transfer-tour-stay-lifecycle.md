@@ -2,7 +2,7 @@
 
 **Status:** Accepted — implementing  
 **Date:** 2026-11-11  
-**Updated:** 2026-12-05  
+**Updated:** 2026-12-12  
 **Scope:** `era-hotel-pms` `TransferOrder` trip header + passenger manifest and `TourBooking`  
 **SKU:** `hotel_transfers` · Coverage HOT-XFER-01 / HOT-TOUR-01  
 
@@ -82,3 +82,9 @@ If OUT was SHIFT, restore prior `pickupAt` / vehicle from checkout audit snapsho
 - driver sheet groups by trip/flight and prints rooms + names from the passenger manifest
 - FO reservations list renders transfer icons per affected guest, not once per stay
 - room/door moves still resolve live room number from the reservation at read time
+
+## 2026-12-12 stay picker
+
+`GET /api/reservations?transferPicker=1` is the transfer form's stay list. It does not apply `take`. Rows are ordered `IN_HOUSE`, then `CONFIRMED`, then `OPTION`, then by check-in ascending, so an early in-house stay is not hidden behind later arrivals. `q` matches room number, the primary guest name, and every `ReservationGuest` (first name, last name, linked guest name); tokens are AND. `guestId` on `GET /api/reservations` and `GET /api/transfers` matches the primary guest and any additional occupant.
+
+The book/edit form has one search field. Each choice appends that stay's guests. The selected list is one compact row per guest (name, room, status, remove). A text-input class is not applied to a checkbox in that list. The combobox still caps the closed list, but a typed query searches the full option set (label and keywords) before the cap.

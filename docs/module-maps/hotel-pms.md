@@ -187,7 +187,7 @@ Env: `FNB_POS_URL`, `CLINIC_URL` for settlement-confirmed callbacks. ADR: `docs/
 
 | Route | Status |
 |-------|--------|
-| `/transfers` (`/transfers/airport` → `?hasFlight=1`; `?reservationId=`) | SHIPPED — folio `TRANSFER` on complete, cancel/void, day-board print (HOT-XFER-01); stay lifecycle (cancel auto, date ASK, early-out OUT C); card chips. ADR `hotel-transfer-tour-stay-lifecycle`. |
+| `/transfers` (`/transfers/airport` → `?hasFlight=1`; `?reservationId=`; `?guestId=` includes party guests) | SHIPPED — folio `TRANSFER` on complete, cancel/void, day-board print (HOT-XFER-01); stay lifecycle (cancel auto, date ASK, early-out OUT C); card chips. Stay picker is one search row (`transferPicker=1`): every `IN_HOUSE` stay is returned with no `take` and sorted before `CONFIRMED`/`OPTION`; room, primary name, and every `ReservationGuest` are searchable. One field adds several stays; selected guests are compact rows (name, room, status, `h-4 w-4` remove). ADR `hotel-transfer-tour-stay-lifecycle`. |
 | `/tours` (roster/edit modals; legacy `/tours/[id]` → `?roster=`), bare `/tours/[id]/print`, `/fleet`, `/settings/policies#tours` | SHIPPED — boarding roster + `TOUR` folio + fleet + `TourOpsPolicy` (HOT-TOUR-01); RESERVED drop on stay cancel/early-out. Spec: [`doc/TOURS-NAFTA-OPS.md`](../../doc/TOURS-NAFTA-OPS.md) · ADR `hotel-guest-tours` + stay-lifecycle. |
 | `GET /api/transfers/stay-open`, `POST /api/transfers/stay-preview`, `POST /api/transfers/stay-apply` | Stay mobility sync for transfers (+ open tours for card chips) |
 | `/banquets*` | SHIPPED — BEO + printable day sheet + preferred folio (HOT-BEO-01); not full Opera S&C |
