@@ -59,6 +59,8 @@
 
 **Tenancy (CP-TENANT-01):** `organizationId` on tenant/ops models + kit Prisma extension + `requireSatelliteModule("industry_crm")` (AC-CRM-TENANT 🟡 — not live SHARED pool).
 
+**Integration workers (Nest only):** `startInboundWorkerLoop`, `startOutboxWorkerLoop`, `startEmailPollerLoop`, `startOauthRenewLoop` in `nest/main.ts` after `onSatelliteBoot`. They poll when this process has a bound organization and `CRM_INTEGRATIONS_KEK` is loaded (DEDICATED / ONPREM via env, bind file, or DB hydrate). SHARED boot clears the process bind, and an unbound or KEK-less process logs one `[crm-workers]` warning and skips ticks — no tenant query and no secret decrypt. `encryptSecretsJson` / `decryptSecretsJson` stay fail-closed. ADR `docs/adr/crm/01-integrations-architecture.md`.
+
 ## Platform billing status
 
 `GET /api/platform/billing-status` — `app/api/platform/billing-status/route.ts` re-exports `@era/satellite-kit/billing/status-route` (banner in `EraAppRouteShell`). Staff calls the orchestrator denies (SOFT_BLOCK export, HARD_BLOCK write) get 402 from kit `readSatelliteStaffSession`; `handleRouteError` returns `{ error, code, billingStatus }`. ADR `docs/adr/billing-enforcement-satellites.md`.

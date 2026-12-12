@@ -1,0 +1,59 @@
+import {
+  resolveSatelliteOrganizationId,
+  SatelliteOrganizationUnboundError,
+} from "@era/satellite-kit/tenancy/boot";
+import { peekCrmIntegrationsKek } from "@/lib/integrations/crm-kek";
+
+export type IntegrationWorkerBlocker = "organization_unbound" | "kek_unconfigured";
+
+const warned = new Set<IntegrationWorkerBlocker>();
+
+/**
+ * Inbound, outbox, IMAP, and OAuth workers share one process.
+ * DEDICATED / ONPREM keep polling when the org is bound (env, bind file, or
+ * `onSatelliteBoot` hydrate) and `CRM_INTEGRATIONS_KEK` is already loaded.
+ * SHARED boot clears the process bind on purpose; these loops then idle
+ * instead of scanning every tenant through an unfiltered client.
+ * A missing KEK does not generate a key and does not call `encrypt` / `decrypt`.
+ */
+export function integrationWorkerBlocker(): IntegrationWorkerBlocker | null {
+  try {
+    const organizationId = resolveSatelliteOrganizationId().organizationId.trim();
+    if (!organizationId) return "organization_unbound";
+  } catch (err) {
+    if (err instanceof SatelliteOrganizationUnboundError) return "organization_unbound";
+    throw err;
+  }
+  if (!peekCrmIntegrationsKek()) return "kek_unconfigured";
+  return null;
+}
+
+export function warnIntegrationWorkersIdle(blocker: IntegrationWorkerBlocker): void {
+  if (warned.has(blocker)) return;
+  warned.add(blocker);
+  if (blocker === "organization_unbound") {
+    console.warn(
+      "[crm-workers] ERA_SATELLITE_ORGANIZATION_ID is unset and the satellite organization is not bound; inbound, outbox, email-poller, and oauth-renew idle until Sync or env binds an organization. Tenant queries are not run.",
+    );
+    return;
+  }
+  console.warn(
+    "[crm-workers] CRM_INTEGRATIONS_KEK missing in env and crm_system_config (fail-closed); inbound, outbox, email-poller, and oauth-renew idle until a KEK is configured. Encryption and provider calls stay disabled.",
+  );
+}
+
+export async function runIntegrationWorkerTick(
+  work: () => Promise<unknown>,
+): Promise<"idle" | "ran"> {
+  const blocker = integrationWorkerBlocker();
+  if (blocker) {
+    warnIntegrationWorkersIdle(blocker);
+    return "idle";
+  }
+  await work();
+  return "ran";
+}
+
+export function resetIntegrationWorkerReadinessForTests(): void {
+  warned.clear();
+}
