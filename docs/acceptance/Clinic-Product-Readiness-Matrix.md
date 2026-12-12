@@ -1,5 +1,7 @@
 # Clinic — Product Readiness Matrix (one screen)
 
+**Closeout (2026-12-12 UI pixel diffs):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. On-demand Linux screenshots cover patient register, patient edit, appointment, lab order, reception, cashier, doctor desk, and the lab board. No new screen. **Do not** lift Demo/Pilot/sell. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-12 UI geometry smoke):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Playwright checks patient register, patient card, appointments, analyses, reception, cashier, doctor desk, and the lab patient board. No new screen. **Do not** lift Demo/Pilot/sell. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-12 CLI-23 agent 0.5.1):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Board date window, closed-panel styling, and profile-template boot upsert are SCREEN deepen on the existing connector — **do not** lift Demo/Pilot/sell. CLI-23 stays API/SCREEN not SHOW (`docs/UAT-APP-V0.5.1.md` field open). Rollup stays 🟡 (worst of UI/Demo/Pilot). `clinic.yaml` untouched. Release workflow not dispatched. `era-readiness-matrix` N/A.

@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ · BE ✅ · UI ✅ · Demo ✅ · Sell: mvp showable — do not claim GA; Pilot open; KKM STUB  
+**UI pixel diffs (2026-12-12):** hotel key screens can be compared on demand with `npm run test:ui:pixel` (not on every PR). No new Scaffold ✅. No new screen. Does not change the rollup (Pilot still open). `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 **UI geometry smoke (2026-12-12):** hotel key forms are checked by `npm run test:ui:geometry`. No new Scaffold ✅. No new screen. Does not change the rollup (Pilot still open). `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 **Transfer stay picker (2026-12-12):** HOT-XFER-01 stays SHIPPED/SCREEN. One search adds several guests; `IN_HOUSE` stays are not cut by a check-in-desc window; `?guestId=` includes additional occupants. AC-HOT-XFER stays ✅. No new Scaffold ✅. Does not change the rollup (Pilot still open). `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 **Group stays on the reservation list (2026-12-12):** room stays inside a group show on `/fo/reservations` (default all). HOT-UI-01 stays SHIPPED. AC-HOT-FO stays ✅. No new Scaffold ✅. Does not change the rollup (Pilot still open). `hotel.yaml` untouched. `era-readiness-matrix` N/A.

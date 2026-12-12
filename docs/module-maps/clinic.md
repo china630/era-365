@@ -172,7 +172,7 @@ Removed screens: `/executive` (merged into Home for owners), `/admin/catalog-fav
 
 ## UI geometry smoke
 
-`npm run test:ui:geometry` opens clinic forms with mocked `/api/**` and checks the same bounding-box invariants as hotel (ADR `docs/adr/ui-geometry-invariants.md`). Screens: patient register, patient card edit, appointment create (visit service past 50 options), new analysis (guest past 50), reception queue, cashier, doctor desk, lab patient board. No pixel baselines. No status change.
+`npm run test:ui:geometry` opens clinic forms with mocked `/api/**` and checks the same bounding-box invariants as hotel (ADR `docs/adr/ui-geometry-invariants.md`). Screens: patient register, patient card edit, appointment create (visit service past 50 options), new analysis (guest past 50), reception queue, cashier, doctor desk, lab patient board. The geometry job stores no pixel baselines. On-demand Linux pixel baselines for those screens live in `e2e/ui-pixel/` (`npm run test:ui:pixel`, ADR `docs/adr/ui-pixel-on-demand.md`) and are not a pull-request gate. No status change.
 
 ## Preset gating
 

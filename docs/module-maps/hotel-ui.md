@@ -27,7 +27,7 @@ Follow **`docs/UI_PLAYBOOK_SATELLITES.md`** and existing hotel patterns (`GuestC
 
 ## UI geometry smoke
 
-`npm run test:ui:geometry` opens hotel forms in headless Chromium with mocked `/api/**` and checks bounding-box invariants (ADR `docs/adr/ui-geometry-invariants.md`). Hotel screens: `/transfers` book modal (one stay search, Guest 060 past the first rows), guest create, guest card passport scanner, room-booking create, `/hk/rooms` filter, folio tab, room-type add. No pixel baselines.
+`npm run test:ui:geometry` opens hotel forms in headless Chromium with mocked `/api/**` and checks bounding-box invariants (ADR `docs/adr/ui-geometry-invariants.md`). Hotel screens: `/transfers` book modal (one stay search, Guest 060 past the first rows), guest create, guest card passport scanner, room-booking create, `/hk/rooms` filter, folio tab, room-type add. The geometry job stores no pixel baselines. On-demand Linux pixel baselines for those screens live in `e2e/ui-pixel/` (`npm run test:ui:pixel`, ADR `docs/adr/ui-pixel-on-demand.md`) and are not a pull-request gate.
 
 ## Modals (global kit rule)
 

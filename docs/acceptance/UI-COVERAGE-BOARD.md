@@ -305,6 +305,7 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 
 | Date | Change |
 |------|--------|
+| 2026-12-12 | On-demand pixel diffs for the same hotel and clinic screens (`npm run test:ui:pixel`, workflow `ui-pixel.yml`). Not a PR gate. No screen appeared or vanished. Classes unchanged. Not SHOW. Gate/Pilot/`hotel.yaml`/`clinic.yaml` untouched. |
 | 2026-12-12 | UI geometry smoke for hotel and clinic key forms (`npm run test:ui:geometry`). Bounding boxes, not pixel diffs. No screen appeared or vanished. Classes unchanged. Not SHOW. Gate/Pilot/`hotel.yaml`/`clinic.yaml` untouched. |
 | 2026-12-12 | Hotel HOT-XFER-01 stays **SCREEN** / SHIPPED deepen: one stay search on `/transfers`, in-house and party guests searchable, compact passenger rows. Not SHOW. Gate/Pilot/`hotel.yaml` untouched. |
 | 2026-12-11 | Clinic CLI-70 group-hold panel is **SCREEN** on `/admin/settings` (procedures chip). `/sanatorium/resources/load` keeps the hatch only (no form); hatch also stays on `/sanatorium/resources`. Conflicts use `ModalShell`. Not SHOW. Gate/Pilot/`clinic.yaml` untouched. |
