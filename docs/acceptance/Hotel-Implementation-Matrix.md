@@ -1,5 +1,7 @@
 # Hotel — Implementation Matrix (AC / Scaffold BE)
 
+**Closeout (2026-12-12 UI geometry smoke):** No new Scaffold ✅. Negatives live in `e2e/ui-geometry/specs/self.spec.ts` (giant SVG, stretched checkbox, clipped list, duplicate label, pageerror). There is no new PRD AC sentence. AC-HOT-XFER and AC-HOT-FO stay ✅ and are not reopened. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-12 transfer stay picker):** No new Scaffold ✅. AC-HOT-XFER stays ✅ and is not reopened. `GET /api/reservations?transferPicker=1` returns every `IN_HOUSE` stay (no `take`) before `CONFIRMED`/`OPTION`. `guestId` on reservations and transfers matches `ReservationGuest`. The form has one stay search and compact passenger rows. Negatives: `__tests__/transfer-stay-picker.spec.ts` (check-in-desc window misses the early in-house stay; party `guestId`; one picker; no checkbox stretched by `FORM_INPUT_CLASS`). Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-11 T-53 unified task engine):** No new Scaffold ✅. AC-HOT-TASK is 🟡 and stays **out of Scaffold BE rollup**. Unit negatives exist (`__tests__/hotel-service-tasks.spec.ts`: required checklist blocks `COMPLETED`, storage key vs data URL, idempotent housekeeping backfill, work-order status write-back). No PRD AC sentence and no field UAT. AC-HOT-HK stays ✅ and is not reopened. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.

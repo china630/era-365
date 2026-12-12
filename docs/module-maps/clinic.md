@@ -170,6 +170,10 @@ Removed screens: `/executive` (merged into Home for owners), `/admin/catalog-fav
 | `/api/sanatorium/resources/available-slots` | session RECEPTION — free inventory (exhausted omitted) |
 | `/api/capacity/summary` | public + `serviceApiPrefixes` in middleware; bridge secret — GET remaining%/risk/`bookingAllowed`/`guestEqMode` for the caller's `x-era-organization-id` (400 without it; hotel proxy sends its session org); thresholds from Tenant (guest-eq mode default off); POST `runCronForEachTenant` (orch pool registry) → `byOrganization` |
 
+## UI geometry smoke
+
+`npm run test:ui:geometry` opens clinic forms with mocked `/api/**` and checks the same bounding-box invariants as hotel (ADR `docs/adr/ui-geometry-invariants.md`). Screens: patient register, patient card edit, appointment create (visit service past 50 options), new analysis (guest past 50), reception queue, cashier, doctor desk, lab patient board. No pixel baselines. No status change.
+
 ## Preset gating
 
 Cookie `era_clinic_presets` + [middleware.ts](../../middleware.ts) · nav registry [clinic-nav.ts](../../src/domain/nav/clinic-nav.ts) · shell [ClinicOpsShell.tsx](../../src/components/ClinicOpsShell.tsx)

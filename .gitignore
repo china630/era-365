@@ -112,6 +112,8 @@ apps/clinic-nurse-cover/build/
 e2e/mocked/artifacts/
 e2e/mocked/playwright-report/
 e2e/mocked/test-results/
+e2e/ui-geometry/playwright-report/
+e2e/ui-geometry/test-results/
 e2e/shell-parity/artifacts/
 e2e/shell-parity/metrics/
 e2e/shell-parity/playwright-report/

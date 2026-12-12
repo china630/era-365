@@ -1,5 +1,7 @@
 # Hotel — Product Readiness Matrix (one screen)
 
+**Closeout (2026-12-12 UI geometry smoke):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. A Playwright bounding-box check covers the transfer form, guest card, room booking, rooms, folio, and room types. No new screen. No new Scaffold ✅. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-12 transfer stay picker):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. HOT-XFER-01 stays SHIPPED / SCREEN deepen: one stay search, in-house stays are not hidden behind later arrivals, party guests match `?guestId=` and the search. No new screen. AC-HOT-XFER stays ✅ and is not reopened. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-12 group stays on the reservation list):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. HOT-UI-01 stays SHIPPED / SHOW deepen: group room stays appear on `/fo/reservations` with a group badge. No new screen. AC-HOT-FO stays ✅ and is not reopened. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched. `era-readiness-matrix` N/A.

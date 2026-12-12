@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — fiscal/HL7 STUB; pilot open  
+2026-12-12: UI geometry smoke checks clinic key forms (`npm run test:ui:geometry`). No new Scaffold ✅. No new screen. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
 2026-12-11: CLI-70 group-hold panel is on `/admin/settings` (procedures chip). `/sanatorium/resources/load` keeps the hatch only. AC-CLI-GROUP-HOLD stays 🟡. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
 2026-12-10: page column is chrome only. Title and body share the header inset. The resource matrix stays SCREEN. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
 2026-12-10: CLI-23 agent `0.5.0` (server dictionary, Bağlanıb, Mindray BS-240Pro label). Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged). Release workflow not dispatched.

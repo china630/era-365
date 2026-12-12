@@ -11,6 +11,8 @@ npm run qa:ui:list
 
 Workers are fixed to 1. Screenshot baselines are Linux/CI only (`UPDATE_BASELINE=1` on `workflow_dispatch`). Local runs always write PNGs under `e2e/mocked/artifacts/<app>/<locale>/`.
 
+Hotel and clinic bounding-box checks (no pixel baselines) live in `e2e/ui-geometry/` and run with `npm run test:ui:geometry`.
+
 ## Add a fixture / scenario
 
 1. Create `e2e/mocked/fixtures/<app>/<scenario>/<path>.json` (or `default.json`).
