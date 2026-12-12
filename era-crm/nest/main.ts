@@ -29,6 +29,29 @@ class CrmNestModule {}
 
 async function main() {
   await bootManagedSecrets();
+  // Nest serves /api and owns the integration timers. Next instrumentation
+  // hydrates only the UI process, so this process must boot the bind itself.
+  // SHARED still clears the process bind (kit); workers then idle.
+  try {
+    const { onSatelliteBoot, getRuntimeOrganizationId } = await import(
+      "@era/satellite-kit/tenancy/boot"
+    );
+    const result = await onSatelliteBoot({ prisma, satelliteKey: "industry_crm" });
+    // SHARED boot clears the process bind after hydrate. Log the id that remains.
+    const organizationId = getRuntimeOrganizationId();
+    if (organizationId) {
+      console.info(
+        `[crm] nest organization bind hydrated source=${result.source} org=${organizationId}`,
+      );
+    } else {
+      console.warn(
+        "[crm] nest organization bind not set at boot (Sync or env required in production)",
+      );
+    }
+  } catch (err) {
+    console.error("[crm] nest onSatelliteBoot failed", err);
+    if (err instanceof Error && err.message.includes("[managed-secrets]")) throw err;
+  }
   try {
     const { ensureCrmIntegrationsKek } = await import(
       "@/lib/integrations/crm-kek"

@@ -9,6 +9,11 @@ import {
 import { prisma } from "@/lib/prisma";
 import { resolveSecrets } from "@/lib/integrations/connections.service";
 import { applyNormalizedEvents } from "@/lib/integrations/normalizer.service";
+import {
+  integrationWorkerBlocker,
+  runIntegrationWorkerTick,
+  warnIntegrationWorkersIdle,
+} from "@/lib/integrations/worker-readiness";
 
 export async function processInboundBatch(limit = 25): Promise<number> {
   const rows = await prisma.inboundEvent.findMany({
@@ -119,19 +124,20 @@ export async function processInboundBatch(limit = 25): Promise<number> {
 
 let loopStarted = false;
 
+export function runInboundWorkerTick(): Promise<"idle" | "ran"> {
+  return runIntegrationWorkerTick(() => processInboundBatch(25));
+}
+
 export function startInboundWorkerLoop(intervalMs = 1500): void {
   if (loopStarted) return;
   loopStarted = true;
-  const tick = async () => {
-    try {
-      await processInboundBatch(25);
-    } catch (err) {
-      console.error("[inbound]", err);
-    }
+  const tick = () => {
+    void runInboundWorkerTick().catch((err) => console.error("[inbound]", err));
   };
-  void tick();
-  setInterval(() => void tick(), intervalMs);
-  void startBullMqIfConfigured();
+  tick();
+  const timer = setInterval(tick, intervalMs);
+  timer.unref?.();
+  if (!integrationWorkerBlocker()) void startBullMqIfConfigured();
 }
 
 async function startBullMqIfConfigured(): Promise<void> {
@@ -155,6 +161,11 @@ async function startBullMqIfConfigured(): Promise<void> {
     const _worker = new Worker(
       "integration-inbound",
       async () => {
+        const blocker = integrationWorkerBlocker();
+        if (blocker) {
+          warnIntegrationWorkersIdle(blocker);
+          return;
+        }
         await processInboundBatch(25);
       },
       { connection },
