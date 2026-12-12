@@ -88,7 +88,6 @@ export function ModalShell({
       className={`fixed inset-0 ${overlayZClass} flex items-center justify-center overflow-y-auto overflow-x-hidden bg-black/40 ${overlayPaddingClass}`}
       style={{ backgroundColor: "rgba(0,0,0,0.4)" }}
       role="presentation"
-      aria-hidden="true"
     >
       <div
         className={`${MODAL_DIALOG_CONTENT_CLASS} ${maxWidthClass}`}

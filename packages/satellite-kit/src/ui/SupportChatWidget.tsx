@@ -51,9 +51,7 @@ const COPY = {
 } as const;
 
 function readLocale(explicit?: string | null): keyof typeof COPY {
-  const raw = (explicit || (typeof document !== "undefined" ? document.documentElement.lang : "") || "az")
-    .toLowerCase()
-    .slice(0, 2);
+  const raw = (explicit || "az").toLowerCase().slice(0, 2);
   if (raw === "ru" || raw === "en") return raw;
   return "az";
 }
@@ -71,12 +69,18 @@ export function SupportChatWidget({
   locale,
 }: SupportChatWidgetProps) {
   const [open, setOpen] = useState(false);
+  const [documentLocale, setDocumentLocale] = useState<keyof typeof COPY | null>(null);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const copy = COPY[readLocale(locale)];
+  useEffect(() => {
+    if (locale) return;
+    const raw = (document.documentElement.lang || "az").toLowerCase().slice(0, 2);
+    setDocumentLocale(raw === "ru" || raw === "en" ? raw : "az");
+  }, [locale]);
+  const copy = COPY[locale ? readLocale(locale) : (documentLocale ?? "az")];
   const base = apiBase?.trim().replace(/\/$/, "") ?? "";
   const ready = Boolean(base && accessToken);
 
