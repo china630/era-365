@@ -1,5 +1,7 @@
 # Clinic — Implementation Matrix (AC / Scaffold BE)
 
+**Closeout (2026-12-12 UI geometry smoke):** No new Scaffold ✅. Negatives live in `e2e/ui-geometry/specs/self.spec.ts`, but there is no PRD AC sentence, so the smoke stays off Scaffold ✅. CLI-DOCTOR-DESK stays SCREEN. No AC row is reopened. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-12 CLI-57 quota PROPOSED sync):** No new Scaffold ✅. AC-CLI-ASSIGN stays 🟡. Unseated in-package `PROPOSED` does not burn remaining (snapshot = extras burn list). A hidden block that lists the SKU still has remaining. Add asks before paid overflow. 409 `QUOTA_REMAINING` names the procedure and the remaining count; the rejected paid draft moves back onto the package. Units `package-quota-remaining` / `extras-assign-quota`. No field UAT → not Scaffold ✅. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-11 CLI-70 group hold screen):** No new Scaffold ✅. AC-CLI-GROUP-HOLD stays 🟡 and **out of Scaffold BE rollup**. The manage panel moved to `/admin/settings`; `/sanatorium/resources/load` keeps the hatch only. No new PRD sentence and no field UAT. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.

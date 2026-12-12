@@ -1,0 +1,248 @@
+import type { Page, Route } from '@playwright/test';
+
+const ORG = '00000000-0000-4000-8000-000000000001';
+
+function num(index: number): string {
+  return String(index).padStart(3, '0');
+}
+
+function guestRows(count = 60) {
+  return Array.from({ length: count }, (_, index) => {
+    const n = num(index + 1);
+    return {
+      id: `guest-${n}`,
+      fullName: `Guest ${n}`,
+      firstName: 'Guest',
+      lastName: n,
+      nationality: 'AZ',
+      sex: null,
+      refCode: `P${n}`,
+      phone: null,
+      email: null,
+    };
+  });
+}
+
+function reservationRows(count = 60) {
+  return guestRows(count).map((guest) => ({
+    id: `stay-${guest.lastName}`,
+    status: 'IN_HOUSE',
+    checkInDate: '2026-12-01T12:00:00.000Z',
+    checkOutDate: '2026-12-20T10:00:00.000Z',
+    guest: { fullName: guest.fullName, id: guest.id },
+    guestId: guest.id,
+    room: { roomNumber: guest.lastName },
+    paxGuests: [
+      {
+        id: `pax-${guest.lastName}`,
+        firstName: 'Guest',
+        lastName: guest.lastName,
+        guestId: guest.id,
+        guest: { fullName: guest.fullName, id: guest.id },
+        isPrimary: true,
+      },
+    ],
+  }));
+}
+
+function roomRows(count = 60) {
+  return Array.from({ length: count }, (_, index) => {
+    const n = num(index + 1);
+    return {
+      id: `room-${n}`,
+      roomNumber: n,
+      floor: 1,
+      status: 'DIRTY',
+      hkCondition: 'DIRTY',
+      inventoryStatus: 'IN_SERVICE',
+      active: true,
+      roomType: { code: 'STD', id: 'rt-std' },
+      roomTypeId: 'rt-std',
+      reservations: [],
+    };
+  });
+}
+
+function me() {
+  return {
+    id: 'geometry-user',
+    login: 'geometry',
+    fullName: 'Geometry Operator',
+    role: 'BUSINESS_OWNER',
+    permissions: ['screen:lab_orders'],
+    organizationName: 'Geometry Org',
+    organizationId: ORG,
+    isOwner: true,
+    isPlatformSuperAdmin: false,
+    canViewClinicAdmin: true,
+    canRunElektrawebImport: false,
+    onlineCheckInEnabled: false,
+    hotelWebsiteBuilderEnabled: false,
+    enabledPresets: ['outpatient', 'inpatient_day', 'sanatorium_clinical', 'wellness'],
+    checkInMode: 'MANUAL',
+    staffKind: 'NONE',
+    edition: 'mvp',
+  };
+}
+
+function reservationFull(id: string) {
+  const n = (id.match(/(\d{3})$/)?.[1] ?? '001');
+  const row = reservationRows().find((item) => item.id === id) ?? reservationRows(1)[0];
+  return {
+    ...row,
+    id,
+    guest: { id: `guest-${n}`, fullName: `Guest ${n}`, sex: null },
+    guestId: `guest-${n}`,
+    room: { id: `room-${n}`, roomNumber: n, status: 'OCCUPIED', hkCondition: 'DIRTY' },
+    roomId: `room-${n}`,
+    adults: 1,
+    children11_6: 0,
+    children5_2: 0,
+    children1_0: 0,
+    folios: [],
+    dailyRates: [],
+    attachments: [],
+    paxGuests: [
+      {
+        id: `pax-${n}`,
+        firstName: 'Guest',
+        lastName: n,
+        isPrimary: true,
+        guestId: `guest-${n}`,
+        guest: { id: `guest-${n}`, fullName: `Guest ${n}` },
+      },
+    ],
+  };
+}
+
+function guestFull(id: string) {
+  const n = id.match(/(\d{3})$/)?.[1] ?? '001';
+  return {
+    guest: {
+      id,
+      fullName: `Guest ${n}`,
+      firstName: 'Guest',
+      lastName: n,
+      nationality: 'AZ',
+      sex: '',
+      phone: '',
+      email: '',
+    },
+    stats: {},
+    mdmProfile: null,
+  };
+}
+
+function patient(id: string) {
+  const n = id.match(/(\d{3})$/)?.[1] ?? '001';
+  return {
+    id,
+    firstName: 'Guest',
+    lastName: n,
+    fullName: `Guest ${n}`,
+    refCode: `P${n}`,
+    sex: 'UNKNOWN',
+    bloodGroup: 'UNKNOWN',
+    nationality: '',
+    phone: '',
+  };
+}
+
+function episodes(count = 60) {
+  return guestRows(count).map((guest) => ({
+    roomNumber: guest.lastName,
+    patientOrigin: 'HOTEL',
+    patientRef: { refCode: guest.refCode, fullName: guest.fullName },
+  }));
+}
+
+function visitServices(count = 60) {
+  return Array.from({ length: count }, (_, index) => {
+    const n = num(index + 1);
+    return { code: `SVC${n}`, name: `Service ${n}`, durationMin: 30 };
+  });
+}
+
+function bodyFor(pathname: string): unknown {
+  if (pathname === '/api/auth/me') return me();
+  if (pathname.includes('billing-status')) return { billingStatus: null };
+  if (pathname.endsWith('/unread-count')) return { count: 0 };
+  if (pathname.includes('/notifications')) return { items: [] };
+  if (pathname === '/api/hotel/mrz-scan-status') return { enabled: true, moduleActive: true };
+  if (pathname === '/api/transfers' || pathname.startsWith('/api/transfers/')) {
+    return { orders: [], vehicles: [], transfers: [], tours: [], data: { transfers: [], tours: [] } };
+  }
+  if (/^\/api\/reservations\/[^/]+\/full$/.test(pathname)) {
+    return reservationFull(pathname.split('/')[3] ?? 'stay-001');
+  }
+  if (pathname === '/api/reservations') return reservationRows();
+  if (/^\/api\/guests\/[^/]+\/full$/.test(pathname)) return guestFull(pathname.split('/')[3] ?? 'guest-001');
+  if (/^\/api\/guests\/[^/]+\/loyalty\/points$/.test(pathname)) return [];
+  if (/^\/api\/guests\/[^/]+\/loyalty$/.test(pathname)) return { loyaltyTier: '', cards: [] };
+  if (/^\/api\/guests\/[^/]+\/(documents|contacts|addresses|crm-badges)$/.test(pathname)) return [];
+  if (pathname === '/api/guests') {
+    const items = guestRows();
+    return { items, total: items.length, page: 1, pageSize: 25 };
+  }
+  if (pathname === '/api/rooms' || pathname.startsWith('/api/rooms')) return roomRows();
+  if (pathname.startsWith('/api/master/inventory-caps')) {
+    return { houseOverbookAllowance: 0, changes: [] };
+  }
+  if (pathname.startsWith('/api/master/')) return [];
+  if (pathname === '/api/appointments/calendar') {
+    return {
+      resources: [{ resourceId: 'doc-1', code: 'D1', name: 'Practitioner 001', slots: [] }],
+      defaultAppointmentSlotMinutes: 30,
+      visitServices: visitServices(),
+    };
+  }
+  if (pathname === '/api/patients') {
+    const items = guestRows().map((guest) => patient(guest.id));
+    return { items, total: items.length, page: 1, pageSize: 25 };
+  }
+  if (/^\/api\/patients\/[^/]+\/episodes$/.test(pathname)) return { items: [] };
+  if (/^\/api\/patients\/[^/]+$/.test(pathname)) return patient(pathname.split('/')[3] ?? 'guest-001');
+  if (pathname.startsWith('/api/sanatorium/episodes')) return { items: episodes() };
+  if (pathname.startsWith('/api/diagnostic-catalog')) {
+    return { items: [], groups: [], favorites: { keys: [], mode: 'first' } };
+  }
+  if (pathname.startsWith('/api/admin/practitioners')) {
+    return [{ code: 'D1', fullName: 'Practitioner 001' }];
+  }
+  if (pathname.startsWith('/api/queue/board')) return { tickets: [] };
+  if (pathname.startsWith('/api/doctor/day')) {
+    return { date: '2026-12-12', scopeMode: 'ALL', practitionerId: null, entries: [] };
+  }
+  if (pathname.startsWith('/api/lis/')) return { items: [] };
+  if (pathname.startsWith('/api/cashier/shifts/current')) return { shift: null, report: null };
+  if (pathname.startsWith('/api/cashier/')) return { data: [], total: 0 };
+  if (
+    /^\/api\/(agencies|companies|admin\/buildings|admin\/contracts|fiscal\/devices|payment-methods)/.test(
+      pathname,
+    )
+  ) {
+    return [];
+  }
+  return { items: [], data: [], total: 0, ok: true };
+}
+
+export async function installGeometryMocks(page: Page): Promise<void> {
+  await page.route('**/api/**', async (route: Route) => {
+    const request = route.request();
+    if (request.method() === 'OPTIONS') {
+      await route.fulfill({ status: 204, body: '' });
+      return;
+    }
+    let pathname = '/';
+    try {
+      pathname = new URL(request.url()).pathname;
+    } catch {
+      pathname = request.url();
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(bodyFor(pathname)),
+    });
+  });
+}

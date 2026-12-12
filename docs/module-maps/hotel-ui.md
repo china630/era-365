@@ -25,9 +25,13 @@ Follow **`docs/UI_PLAYBOOK_SATELLITES.md`** and existing hotel patterns (`GuestC
 
 `/transfers` book/edit modal has one stay/guest search (`CatalogField`, `maxResults` 1000). Choosing a stay adds its party; the same row adds the next stay. Selected guests are compact rows (name, room, status, remove icon `h-4 w-4`). Payer stay is a separate field, not a second guest adder. `GET /api/reservations?transferPicker=1` returns every `IN_HOUSE` stay ahead of `CONFIRMED`/`OPTION` (no check-in-desc window). `?guestId=` matches primary and `ReservationGuest`.
 
+## UI geometry smoke
+
+`npm run test:ui:geometry` opens hotel forms in headless Chromium with mocked `/api/**` and checks bounding-box invariants (ADR `docs/adr/ui-geometry-invariants.md`). Hotel screens: `/transfers` book modal (one stay search, Guest 060 past the first rows), guest create, guest card passport scanner, room-booking create, `/hk/rooms` filter, folio tab, room-type add. No pixel baselines.
+
 ## Modals (global kit rule)
 
-- `ModalShell` / `EraModal`: backdrop does **not** close on click; no Esc dismiss. Exit only via Close / Cancel / footer buttons.
+- `ModalShell` / `EraModal`: backdrop does **not** close on click; no Esc dismiss. Exit only via Close / Cancel / footer buttons. The overlay is not `aria-hidden`, so the dialog stays in the accessibility tree.
 - While open: `document.body` scroll locked; overlay `pt-10` (not `pt-24`) so near-fullscreen cards fit without page scroll.
 - FO cards use `MODAL_FULL_CLASS` (`max-h-[90vh]`).
 
