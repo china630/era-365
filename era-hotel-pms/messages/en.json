@@ -2729,7 +2729,13 @@
     "resId": "Res. ID",
     "resIdCopy": "Copy",
     "resIdCopied": "Reservation id copied",
-    "resIdCopyFailed": "Could not copy reservation id"
+    "resIdCopyFailed": "Could not copy reservation id",
+    "scopeLabel": "Stay kind",
+    "scopeAll": "All",
+    "scopeIndividual": "Individual",
+    "scopeGroup": "Group",
+    "groupBadge": "Group",
+    "groupOpen": "Open group {label}"
   },
   "groupReservations": {
     "title": "Group reservations",

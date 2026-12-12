@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
   CatalogField,
@@ -44,7 +45,9 @@ export default function GroupReservationsPage() {
   const [rows, setRows] = useState<GroupRow[]>([]);
   const [createOpen, setCreateOpen] = useState(false);
   const [cardId, setCardId] = useState<string | null>(null);
-  const [q, setQ] = useState('');
+  const searchParams = useSearchParams();
+  const qFromUrl = searchParams.get('q') ?? '';
+  const [q, setQ] = useState(qFromUrl);
   const [agency, setAgency] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
@@ -67,6 +70,10 @@ export default function GroupReservationsPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    setQ(qFromUrl);
+  }, [qFromUrl]);
 
   const agencyOptions = useMemo(() => {
     const seen = new Map<string, string>();

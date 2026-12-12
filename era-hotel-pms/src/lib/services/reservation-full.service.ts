@@ -8,6 +8,7 @@ import { partyGuestLabel, partyGuestSegments, paxHasRealName } from '@/lib/reser
 import { RESERVATION_NOTE_TYPES } from '@/lib/reservation-note-types';
 import { ensurePartyGuestFolios, reconcilePartyFolios } from '@/lib/services/booking-folio.service';
 import { isReservationQueue, reservationQueueWhere } from '@/lib/reservation-queue';
+import { reservationListScope, type ReservationListScope } from '@/lib/reservation-list-scope';
 import { getCurrentBusinessDate } from '@/lib/services/business-date.service';
 import { scheduleChannelAriPush } from '@/lib/channel/channel-ari-hooks';
 import { STAY_NIGHT_ROLES } from '@/lib/revenue-code-match';
@@ -1245,6 +1246,11 @@ export type ListReservationsForGridQuery = {
   queue?: string;
   /** Open bookings whose arrival is already before today. Night-audit link. */
   overdue?: boolean;
+  /**
+   * all (default) = individual and group room stays.
+   * individual = groupId null. group = stays that belong to a ReservationGroup.
+   */
+  scope?: ReservationListScope | string;
 };
 
 const LIVE_STATUSES = ['OPTION', 'CONFIRMED', 'IN_HOUSE'] as const;
@@ -1262,9 +1268,10 @@ export async function listReservationsForGrid(
     opts.pageSize,
   );
 
-  const where: Prisma.ReservationWhereInput = {
-    groupId: null,
-  };
+  const where: Prisma.ReservationWhereInput = {};
+  const scope = reservationListScope(opts.scope);
+  if (scope === 'individual') where.groupId = null;
+  else if (scope === 'group') where.groupId = { not: null };
   if (opts.guestId) where.guestId = opts.guestId;
 
   const queue = isReservationQueue(opts.queue) ? opts.queue : undefined;
@@ -1342,6 +1349,10 @@ export async function listReservationsForGrid(
       { agency: { name: { contains: q, mode: 'insensitive' } } },
       { company: { code: { contains: q, mode: 'insensitive' } } },
       { company: { name: { contains: q, mode: 'insensitive' } } },
+      { resNo: { contains: q, mode: 'insensitive' } },
+      { voucherNo: { contains: q, mode: 'insensitive' } },
+      { group: { code: { contains: q, mode: 'insensitive' } } },
+      { group: { name: { contains: q, mode: 'insensitive' } } },
       { notes: { some: { text: { contains: q, mode: 'insensitive' } } } },
     ];
   }
@@ -1469,6 +1480,7 @@ export async function listReservationsForGrid(
               },
               orderBy: { sortOrder: 'asc' },
             },
+            group: { select: { id: true, code: true, name: true } },
           },
         });
   const order = new Map(pageIds.map((id, index) => [id, index]));
@@ -1545,6 +1557,9 @@ export async function listReservationsForGrid(
       noteTypes: filled.map((n) => n.noteType),
       transfers: stayTransferHints(transfersByStay.get(r.id) ?? [], todayBakuYmd()),
       laundryOpen: laundryStays.has(r.id),
+      group: r.group
+        ? { id: r.group.id, code: r.group.code, name: r.group.name ?? null }
+        : null,
     };
   });
 

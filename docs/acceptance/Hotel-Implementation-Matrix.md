@@ -52,6 +52,8 @@
 **Not readiness:** for sell/show/UI use [`Hotel-Product-Readiness-Matrix.md`](./Hotel-Product-Readiness-Matrix.md)  
 **Coverage facts:** [`COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md)
 
+**Closeout (2026-12-12 group stays on the reservation list):** No new Scaffold ✅. HOT-UI-01 stays SHIPPED deepen. AC-HOT-FO stays ✅ and is not reopened. `GET /api/reports/reservations-grid` no longer drops `Reservation.groupId`. Default scope is all room stays; `scope=individual` / `scope=group` narrow it. Queue chips, dates, sort, and page total use that same set. Unit: `__tests__/list-reservations-grid-pagination.spec.ts`, `__tests__/reservation-list-scope.spec.ts`. ADR hotel-booking-hierarchy. Gate/Pilot unchanged. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 MRZ status route):** No new Scaffold ✅. `GET /api/hotel/mrz-scan-status` is on `HotelNativeModule` and in `nest/route-manifest.json`. AC-HOT-MRZ stays 🟡 (UAT-SMOKE §2 3a open; parser/crop/pdf negatives do not close the field AC). Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-10 loyalty control-plane token):** No new Scaffold ✅. Production loyalty balance reads only `CONTROL_PLANE_SERVICE_TOKEN` and throws naming that key when it is missing. Dev/test may still use `SATELLITE_EVENT_SERVICE_TOKEN`. AC-HOT-CM stays 🟡. HOT-CH-01 stays SHIPPED. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.

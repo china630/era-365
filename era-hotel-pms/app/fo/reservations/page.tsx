@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
@@ -9,6 +10,7 @@ import {
   EraListFilterBar,
   EraListWorkspace,
   Field,
+  FieldSelect,
   FORM_FIELD_GROUP_CLASS,
   LIST_PAGE_SHELL_CLASS,
   ListPaginationFooter,
@@ -41,6 +43,12 @@ import {
   queueIgnoresDates,
   type ReservationQueue,
 } from '@/lib/reservation-queue';
+import {
+  groupReservationsHref,
+  groupStayLabel,
+  reservationListScope,
+  type ReservationListScope,
+} from '@/lib/reservation-list-scope';
 
 type GuestSegment = {
   name: string;
@@ -85,6 +93,7 @@ type Row = {
     pickupOn: string;
   }>;
   laundryOpen?: boolean;
+  group?: { id: string; code: string; name: string | null } | null;
 };
 
 type NumberedRow = Row & { rowNo: number };
@@ -153,6 +162,7 @@ type ListFilters = {
   dateTo: string;
   sort: string;
   dir: 'asc' | 'desc' | '';
+  scope: ReservationListScope;
 };
 
 export default function ReservationsListPage() {
@@ -181,6 +191,9 @@ export default function ReservationsListPage() {
   const [notesOnly, setNotesOnly] = useState(searchParams.get('hasNotes') === '1');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+  const [scope, setScope] = useState<ReservationListScope>(() =>
+    reservationListScope(searchParams.get('scope')),
+  );
 
   useEffect(() => {
     if (guestIdFilter) setQueue('all');
@@ -202,8 +215,9 @@ export default function ReservationsListPage() {
       dateTo,
       sort: sortKey,
       dir: sortDir,
+      scope,
     }),
-    [q, queue, overdue, noteQ, notesOnly, guestIdFilter, dateFrom, dateTo, sortKey, sortDir],
+    [q, queue, overdue, noteQ, notesOnly, guestIdFilter, dateFrom, dateTo, sortKey, sortDir, scope],
   );
 
   const fetcher = useCallback(
@@ -232,6 +246,7 @@ export default function ReservationsListPage() {
         params.set('sort', f.sort);
         params.set('dir', f.dir);
       }
+      if (f.scope !== 'all') params.set('scope', f.scope);
       const res = await fetch(`/api/reports/reservations-grid?${params}`);
       const data = await res.json();
       if (!res.ok) {
@@ -323,6 +338,7 @@ export default function ReservationsListPage() {
               setNotesOnly(false);
               setDateFrom('');
               setDateTo('');
+              setScope('all');
             }}
             actionsExtra={
               <div className={FORM_FIELD_GROUP_CLASS}>
@@ -345,6 +361,16 @@ export default function ReservationsListPage() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
+            <FieldSelect
+              label={t('scopeLabel')}
+              preset="select"
+              value={scope}
+              onChange={(e) => setScope(reservationListScope(e.target.value))}
+            >
+              <option value="all">{t('scopeAll')}</option>
+              <option value="individual">{t('scopeIndividual')}</option>
+              <option value="group">{t('scopeGroup')}</option>
+            </FieldSelect>
             {queueIgnoresDates(queue) ? null : (
               <>
                 <DatePicker
@@ -402,7 +428,27 @@ export default function ReservationsListPage() {
                   key: 'room',
                   header: t('room'),
                   sortable: true,
-                  render: (r) => r.room?.roomNumber ?? '—',
+                  render: (r) => {
+                    const roomNo = r.room?.roomNumber ?? '—';
+                    if (!r.group) return roomNo;
+                    const label = groupStayLabel(r.group);
+                    const openLabel = t('groupOpen', { label: label || r.group.code });
+                    return (
+                      <span className="inline-flex max-w-full flex-wrap items-center gap-1.5">
+                        <span>{roomNo}</span>
+                        <Link
+                          href={groupReservationsHref(r.group)}
+                          title={openLabel}
+                          aria-label={openLabel}
+                          className="inline-flex max-w-[9rem] items-center truncate rounded border border-[#D5DADF] bg-[#F4F6F7] px-1.5 py-0 text-[10px] font-medium leading-4 text-[#34495E] hover:border-[#2980B9] hover:text-[#2980B9]"
+                          onClick={(e) => e.stopPropagation()}
+                          onDoubleClick={(e) => e.stopPropagation()}
+                        >
+                          {t('groupBadge')} {r.group.code?.trim() || r.group.name?.trim() || label}
+                        </Link>
+                      </span>
+                    );
+                  },
                 },
                 {
                   key: 'hk',

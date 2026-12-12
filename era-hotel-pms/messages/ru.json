@@ -2730,7 +2730,13 @@
     "resId": "№ брони",
     "resIdCopy": "Копировать",
     "resIdCopied": "ID брони скопирован",
-    "resIdCopyFailed": "Не удалось скопировать ID брони"
+    "resIdCopyFailed": "Не удалось скопировать ID брони",
+    "scopeLabel": "Тип брони",
+    "scopeAll": "Все",
+    "scopeIndividual": "Индивидуальные",
+    "scopeGroup": "Групповые",
+    "groupBadge": "Группа",
+    "groupOpen": "Открыть группу {label}"
   },
   "groupReservations": {
     "title": "Групповые бронирования",
