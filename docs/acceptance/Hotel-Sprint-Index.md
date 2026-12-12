@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ · BE ✅ · UI ✅ · Demo ✅ · Sell: mvp showable — do not claim GA; Pilot open; KKM STUB  
+**Transfer stay picker (2026-12-12):** HOT-XFER-01 stays SHIPPED/SCREEN. One search adds several guests; `IN_HOUSE` stays are not cut by a check-in-desc window; `?guestId=` includes additional occupants. AC-HOT-XFER stays ✅. No new Scaffold ✅. Does not change the rollup (Pilot still open). `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 **Group stays on the reservation list (2026-12-12):** room stays inside a group show on `/fo/reservations` (default all). HOT-UI-01 stays SHIPPED. AC-HOT-FO stays ✅. No new Scaffold ✅. Does not change the rollup (Pilot still open). `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 **T-53 unified task engine (2026-12-11):** Housekeeping and engineering share `/hk/service-tasks`. AC-HOT-TASK stays 🟡 and out of the BE rollup. D9 stays deferred; the future migration bridge also names Exely. No new Scaffold ✅. Does not change the rollup (Pilot still open). `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.
 **T-52 guest payment adapter (2026-12-11):** Payment links, pre-authorizations, and mock checkout are API/SCREEN at `/settings/payments` and the reservation folio. AC-HOT-PAY stays 🟡 and out of the BE rollup. Live banks stay STUB. No new Scaffold ✅. Does not change the rollup (Pilot still open). `hotel.yaml` untouched (gate and sell unchanged). `era-readiness-matrix` N/A.

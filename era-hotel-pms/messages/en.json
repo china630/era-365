@@ -3331,6 +3331,7 @@
     "selectAllGuests": "All",
     "clearAllGuests": "None",
     "removeStay": "Remove stay",
+    "removeGuest": "Remove guest",
     "empty": "No transfers yet",
     "cancel": "Cancel",
     "confirmCancel": "Cancel this transfer? Charged lines will be voided when possible.",

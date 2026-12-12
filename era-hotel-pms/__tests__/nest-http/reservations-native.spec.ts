@@ -198,7 +198,26 @@ describe("native reservation controllers", () => {
     );
     expect(ok.status).toBe(200);
     expect(ok.body).toEqual([{ id: "res-1" }]);
-    expect(listReservations).toHaveBeenCalledWith("CONFIRMED", undefined, false);
+    expect(listReservations).toHaveBeenCalledWith("CONFIRMED", undefined, {
+      includeParty: false,
+      transferPicker: false,
+      q: undefined,
+    });
+
+    const picker = await asHttp(() =>
+      list.get_0(
+        httpReq({
+          url: "/api/reservations?status=CONFIRMED,OPTION,IN_HOUSE&transferPicker=1&includeParty=1&guestId=22222222-2222-4222-8222-222222222222&q=903",
+        }) as never,
+        owner as never,
+      ),
+    );
+    expect(picker.status).toBe(200);
+    expect(listReservations).toHaveBeenLastCalledWith(
+      ["CONFIRMED", "OPTION", "IN_HOUSE"],
+      "22222222-2222-4222-8222-222222222222",
+      { includeParty: true, transferPicker: true, q: "903" },
+    );
 
     const denied = await asHttp(() => list.get_0(httpReq() as never, clerk as never));
     expect(denied.status).toBe(403);
