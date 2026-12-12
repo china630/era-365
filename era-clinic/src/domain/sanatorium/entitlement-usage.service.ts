@@ -3,14 +3,10 @@ import {
   parseEntitlementSnapshot,
   resolveMembersByBlock,
 } from "@/domain/sanatorium/program-template-admin";
+import { PACKAGE_QUOTA_BURN_STATUSES } from "@/domain/sanatorium/package-quota-remaining";
 
-/** ProcedureOrder statuses that count toward package quota. */
-export const PROCEDURE_ENTITLEMENT_STATUSES = [
-  "SCHEDULED",
-  "CHECKED_IN",
-  "COMPLETED",
-  "NO_SHOW",
-] as const;
+/** ProcedureOrder statuses that count toward package quota. PROPOSED does not. */
+export const PROCEDURE_ENTITLEMENT_STATUSES = PACKAGE_QUOTA_BURN_STATUSES;
 
 /** LabOrder statuses that count toward package quota (via LabOrderItem). */
 export const LAB_ENTITLEMENT_STATUSES = [
@@ -239,7 +235,7 @@ export async function syncAllEntitlementUsage(input: {
 export async function isOverEntitlementQuota(input: {
   instanceId: string;
   quotaCode: string;
-}): Promise<{ hasBalance: boolean; overQuota: boolean; remaining: number }> {
+}): Promise<{ hasBalance: boolean; overQuota: boolean; remaining: number; quotaTotal: number }> {
   const line = await prisma.programProcedureBalance.findUnique({
     where: {
       instanceId_procedureCode: {
@@ -248,12 +244,13 @@ export async function isOverEntitlementQuota(input: {
       },
     },
   });
-  if (!line) return { hasBalance: false, overQuota: false, remaining: 0 };
+  if (!line) return { hasBalance: false, overQuota: false, remaining: 0, quotaTotal: 0 };
   const remaining = Math.max(0, line.quotaTotal - line.quotaUsed);
   return {
     hasBalance: true,
     overQuota: line.quotaUsed >= line.quotaTotal,
     remaining,
+    quotaTotal: line.quotaTotal,
   };
 }
 

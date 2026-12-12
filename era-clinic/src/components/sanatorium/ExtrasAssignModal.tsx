@@ -22,6 +22,7 @@ import { buildPhysioChipsLabels } from "@/components/physio/physio-chips-labels"
 import { inferPhysioTypeGate, siteCodeForNaftalanFill } from "@/domain/physio/physio-type-gate";
 import { paramsLabelFromPhysio } from "@/components/physio/physio-params-label";
 import { toastPackageAssignOutcome } from "@/lib/package-assign-toasts";
+import { formatQuotaRemainingError } from "@/lib/quota-remaining-message";
 import { packageAssignScopeOrGateText } from "@/lib/package-assign-block";
 
 type ProcOption = { value: string; label: string; name: string; amount?: number };
@@ -300,7 +301,7 @@ export function ExtrasAssignModal({
           code === "CABIN_SEX"
             ? { ...d, error: tPhysio("packageAssignMissCabinSex") }
             : code === "QUOTA_REMAINING"
-              ? { ...d, error: tPhysio("packageAssignQuotaRemaining") }
+              ? { ...d, error: formatQuotaRemainingError(d, (key, values) => tPhysio(key, values)) }
               : code === "STAY_QTY_EXCEEDED"
                 ? {
                     ...d,

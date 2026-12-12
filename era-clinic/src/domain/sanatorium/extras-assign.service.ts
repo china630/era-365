@@ -19,6 +19,11 @@ import {
 } from "@/domain/sanatorium/episode-care-team-gates";
 import { countEpisodeCareDoctors } from "@/domain/sanatorium/episode-care-team.service";
 import { PackageAssignError } from "@/domain/sanatorium/package-assign.service";
+import {
+  PACKAGE_QUOTA_BURN_STATUSES,
+  packageQuotaRemaining,
+  type QuotaRemainingDetail,
+} from "@/domain/sanatorium/package-quota-remaining";
 import { releaseProcedureOccupancy } from "@/domain/procedure/procedure-allocation.service";
 import { allocateClinicReceiptNo } from "@/domain/cashier/receipt-seq.service";
 import {
@@ -94,14 +99,22 @@ async function listPriceForCode(procedureCode: string): Promise<number> {
 }
 
 
+export type OpenPackageQuota = {
+  quotaCode: string;
+  remaining: number;
+  quotaTotal: number;
+};
+
 /**
  * Balance code that still has unused package quota for this procedure
- * (the line itself, or a block that lists it). Null when it may be a paid extra.
+ * (the line itself, or a block that lists it — hidden blocks included).
+ * Null when it may be a paid extra.
+ * Burn statuses match the assign snapshot: PROPOSED does not count.
  */
-export async function remainingPackageQuotaCode(
+export async function openPackageQuota(
   episodeId: string,
   procedureCode: string,
-): Promise<string | null> {
+): Promise<OpenPackageQuota | null> {
   const instance = await prisma.programInstance.findFirst({
     where: { episodeId },
     select: {
@@ -119,20 +132,34 @@ export async function remainingPackageQuotaCode(
     `XFER-${procedureCode}`,
     ...memberOf.map((m) => m.blockCode),
   ];
+  const seen = new Set<string>();
   for (const code of quotaCodes) {
+    if (seen.has(code)) continue;
+    seen.add(code);
     const line = instance.procedureLines.find((l) => l.procedureCode === code);
     if (!line || line.quotaTotal <= 0) continue;
     const used = await prisma.procedureOrder.count({
       where: {
         clinicalEpisodeId: episodeId,
         inPackage: true,
-        status: { in: ["SCHEDULED", "CHECKED_IN", "COMPLETED", "NO_SHOW"] },
+        status: { in: [...PACKAGE_QUOTA_BURN_STATUSES] },
         OR: [{ procedureCode: code }, { packageQuotaCode: code }],
       },
     });
-    if (line.quotaTotal - used > 0) return code;
+    const remaining = packageQuotaRemaining(line.quotaTotal, used);
+    if (remaining > 0) {
+      return { quotaCode: code, remaining, quotaTotal: line.quotaTotal };
+    }
   }
   return null;
+}
+
+export async function remainingPackageQuotaCode(
+  episodeId: string,
+  procedureCode: string,
+): Promise<string | null> {
+  const open = await openPackageQuota(episodeId, procedureCode);
+  return open?.quotaCode ?? null;
 }
 
 /** Acting doctor, otherwise the earliest care doctor on the episode. */
@@ -191,16 +218,32 @@ export async function prescribeExtras(
   {
     const { remainingUnifiedStayQty } = await import("@/domain/sanatorium/stay-seat-cap");
     const stayUsedInRequest = new Map<string, number>();
+    const quotaFailures: QuotaRemainingDetail[] = [];
     for (const line of lines) {
       if (line.qty < 1) continue;
-      const openQuota = await remainingPackageQuotaCode(episodeId, line.procedureCode);
-      if (openQuota) {
-        throw new PackageAssignError(
-          "Use package remaining before a paid extra",
-          "QUOTA_REMAINING",
-          409,
-        );
+      const openQuota = await openPackageQuota(episodeId, line.procedureCode);
+      if (openQuota && !quotaFailures.some((row) => row.procedureCode === line.procedureCode)) {
+        const named = typeByCode.get(line.procedureCode);
+        quotaFailures.push({
+          procedureCode: line.procedureCode,
+          procedureName: named?.name ?? line.procedureCode,
+          quotaCode: openQuota.quotaCode,
+          remaining: openQuota.remaining,
+          quotaTotal: openQuota.quotaTotal,
+        });
       }
+    }
+    if (quotaFailures.length > 0) {
+      throw new PackageAssignError(
+        "Use package remaining before a paid extra",
+        "QUOTA_REMAINING",
+        409,
+        [],
+        quotaFailures,
+      );
+    }
+    for (const line of lines) {
+      if (line.qty < 1) continue;
       const pt = typeByCode.get(line.procedureCode);
       if (!pt) continue;
       const already = stayUsedInRequest.get(line.procedureCode) ?? 0;

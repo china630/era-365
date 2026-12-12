@@ -434,3 +434,12 @@ Unified PackageAssign card:
 3. **Catalog locale names:** assign board prefers `loadCatalogDisplayNameMap` over template/snapshot Cyrillic; az falls back to Latin legacy/EN before RU.
 4. **Weekday row:** stay grid (+ aligned load matrix) shows short weekday under day numbers (`stayWeekdayShort`).
 5. **Saxla day-series:** stamp `physioFields.restYmds` from mode rest; treat checkout civil day as non-working for plan (no auto plant on departure morning).
+
+## Amendment 2026-12-12 — unplaced PROPOSED does not burn package quota
+
+1. **One burn list.** Assign snapshot remaining and `openPackageQuota` / `remainingPackageQuotaCode` count `SCHEDULED`, `CHECKED_IN`, `COMPLETED`, `NO_SHOW` only (`PACKAGE_QUOTA_BURN_STATUSES`, same as entitlement usage). An in-package `PROPOSED` row (including a `same_day` / checkout-morning hold) stays on the order for occupancy and the checkout question, and does **not** reduce remaining. The outcome hint that unseated sessions returned to quota matches that number.
+2. **Shared block, including a hidden one.** A SKU with no own remaining still burns a `ProgramTemplateBlockMember` block that lists it, even when that block is off the procedure menu. The menu stays filtered by `assignable`. Save may burn that hidden membership; a block that does not list the SKU still returns `NOT_IN_PROCEDURES`.
+3. **No silent paid split.** Add and an open form that asks for more than remaining cap the package quantity and ask before the overflow becomes a paid extra (`packageAssignPaidOverflowBody`). The stepper stays on the package while `goal < fact + remaining`.
+4. **`QUOTA_REMAINING` is actionable.** `POST …/extras-prescribe` (and paid diagnostics) 409 includes `procedureCode`, `procedureName`, `quotaCode`, `remaining`, `quotaTotal`, and `quotaLines` when more than one line still has package quota. az/ru/en name the procedure and the remaining count. A rejected paid draft is removed; up to `remaining` moves back onto the package draft.
+5. **Checkout morning.** `placeProposedOnCheckoutMorning` seats only as many held rows as `quotaTotal − burned` still allows and drops the rest.
+6. Units: `package-quota-remaining`, `extras-assign-quota`. Not SHIPPED — no field UAT. AC-CLI-ASSIGN stays 🟡.
