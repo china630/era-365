@@ -217,6 +217,50 @@ async function postedNightKeys(reservationId: string): Promise<Set<string>> {
  * The same breakdown the card previews. A fixed or posted night stays.
  * A manual stay (useManualRate) only fills nights that are still empty.
  */
+/**
+ * Read-only twin of the compose write: an open night with no sell cell fails
+ * before the card save touches the reservation.
+ */
+export async function assertOpenPackageSellPrices(input: {
+  reservationId: string;
+  checkIn: Date;
+  checkOut: Date;
+  roomTypeId: string;
+  mealPlanId?: string | null;
+  billingMode?: string | null;
+  useManualRate: boolean;
+  codes: string[];
+}): Promise<void> {
+  const { isFreeStayBilling } = await import('@/lib/stay-billing');
+  if (isFreeStayBilling(input.billingMode)) return;
+  const [dailyRates, posted] = await Promise.all([
+    prisma.reservationDailyRate.findMany({
+      where: { reservationId: input.reservationId },
+      select: { stayDate: true, manualFlag: true, fixPrice: true, discountPct: true },
+    }),
+    postedNightKeys(input.reservationId),
+  ]);
+  const bizKey = hotelDateKey(await getCurrentBusinessDate());
+  for (const stayDate of eachNight(input.checkIn, input.checkOut)) {
+    const key = hotelDateKey(stayDate);
+    const stored = dailyRates.find((row) => hotelDateKey(row.stayDate) === key);
+    const consumed = key < bizKey || posted.has(key);
+    const held =
+      stored != null &&
+      (stored.manualFlag ||
+        stored.fixPrice ||
+        stored.discountPct != null ||
+        consumed ||
+        input.useManualRate);
+    if (held) continue;
+    const breakdown = await ownerPackageNightlyBreakdown(stayDate, input.codes, {
+      roomTypeId: input.roomTypeId,
+      mealPlanId: input.mealPlanId,
+    });
+    if (!breakdown) throw new Error('Package sell price is not set for this stay date');
+  }
+}
+
 export async function syncComposedDailyRates(
   reservationId: string,
 ): Promise<{ applied: boolean; total: number | null; missing: boolean; breakdown: ComposeBreakdown | null }> {

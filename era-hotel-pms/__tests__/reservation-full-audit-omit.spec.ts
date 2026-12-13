@@ -10,6 +10,17 @@ jest.mock('@/lib/prisma', () => ({
     folioCharge: {
       count: jest.fn().mockResolvedValue(0),
     },
+    ratePlan: {
+      findUnique: jest.fn(async () => ({ id: 'rp-1', code: 'BAR', medicalFlag: false })),
+    },
+    reservationDailyRate: {
+      deleteMany: jest.fn(async () => ({ count: 0 })),
+      aggregate: jest.fn(async () => ({ _sum: { amount: null } })),
+    },
+    $transaction: jest.fn(async (fn: (tx: unknown) => Promise<unknown>) => {
+      const { prisma } = jest.requireMock('@/lib/prisma') as { prisma: unknown };
+      return fn(prisma);
+    }),
   },
 }));
 

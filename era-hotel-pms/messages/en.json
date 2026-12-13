@@ -2809,7 +2809,7 @@
     "datesTitle": "Change group dates",
     "apply": "Apply dates",
     "cancelTitle": "Cancel group",
-    "cancelHint": "Cancel {count} checked rooms. Checked-out and already cancelled rooms stay as they are.",
+    "cancelHint": "Cancel {count} checked rooms that have not arrived. In-house, checked-out, and already cancelled rooms stay as they are.",
     "cancelReason": "Cancellation reason",
     "confirmCancel": "Cancel checked rooms",
     "close": "Close",
@@ -2818,6 +2818,8 @@
     "summaryNotSelected": "Not selected: {count}",
     "checkInKept": "In-house rooms keep their check-in date. Only the check-out date moves.",
     "dateRequired": "Choose a check-in or check-out date",
+    "datesUnchanged": "Change the check-in or check-out date before applying",
+    "resultTitle": "Group update",
     "nothingSelected": "Select at least one room",
     "nameRequired": "Group name is required",
     "guestNotFound": "Responsible person was not found",
@@ -2833,7 +2835,14 @@
       "FAILED": "Could not update",
       "CLOSED": "Already closed",
       "COMPANY_FOLIO_HAS_LINES": "Company folio has lines",
-      "AGENCY_FOLIO_HAS_LINES": "Agency folio has lines"
+      "AGENCY_FOLIO_HAS_LINES": "Agency folio has lines",
+      "IN_HOUSE": "In house — cannot cancel",
+      "NOT_PRE_ARRIVAL": "Only option or confirmed rooms can be cancelled",
+      "CANCEL_NOT_PRE_ARRIVAL": "Only option or confirmed rooms can be cancelled",
+      "AGENCY_REQUIRED_FOR_PAYER": "Agency is required while the room payer is the agency",
+      "COMPANY_REQUIRED_FOR_PAYER": "Company is required while the room payer is the company",
+      "CONTRACT_REQUIRED_FOR_PAYER": "A contract is required for this payer",
+      "COMMERCIAL_AMEND_REQUIRED": "Posted room charges block this party change"
     }
   },
   "contractPricing": {
