@@ -3,6 +3,7 @@ import { decimalToNumber, toDecimal } from '@/lib/decimal';
 import { todayBakuYmd } from '@era/satellite-kit/time';
 import { doorClashWindow, hotelDateKey } from '@/lib/hotel-calendar';
 import { countsFromPax } from '@/components/reservation-card/party-pax';
+import { reservationGuestIdForParty } from '@/lib/guest-stay-requirements';
 import { isDepartedPartyRow, partyDepartedAt, primaryIndexForParty } from '@/lib/party-departed-stamp';
 import { partyGuestLabel, partyGuestSegments, paxHasRealName } from '@/lib/reservation-names';
 import { RESERVATION_NOTE_TYPES } from '@/lib/reservation-note-types';
@@ -667,6 +668,15 @@ export async function patchReservationFull(
     // roomPayer / commissionBasis already written inside applyCommercialAmend
     delete data.roomPayer;
     delete data.commissionBasis;
+  }
+
+  if (paxGuests) {
+    const requested =
+      typeof data.guestId === 'string' && data.guestId.trim() ? data.guestId.trim() : existing.guestId;
+    const nextGuestId = reservationGuestIdForParty(requested, paxGuests);
+    if (nextGuestId && nextGuestId !== requested) {
+      data.guestId = nextGuestId;
+    }
   }
 
   await prisma.reservation.update({

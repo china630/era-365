@@ -1,4 +1,5 @@
 import { GUEST_FIN_DOC_TYPES, GUEST_PASSPORT_DOC_TYPES } from '@/lib/guest-list-identity';
+import { isDepartedPartyRow, primaryIndexForParty } from '@/lib/party-departed-stamp';
 
 /** Person identifiers required to save a guest card. Sex, birth date and citizenship wait for check-in. */
 export type IdentityField = 'firstName' | 'lastName';
@@ -207,13 +208,52 @@ function mergeGuest(person: StayPersonInput, guest: StayGuestSlice) {
   if (person.name === 'Guest') person.name = displayName(guest);
 }
 
+function activeNamedPax(pax: StayPaxSlice): boolean {
+  if (pax.departedAt) return false;
+  return Boolean(pax.firstName?.trim() || pax.lastName?.trim() || pax.guestId);
+}
+
+/** Header guest is checked when they are still on the live party, or when the party has no named guest. */
+export function stayGuestIsOnActiveParty(stay: StayForOperationalGaps): boolean {
+  const named = stay.paxGuests.filter(activeNamedPax);
+  if (named.length === 0) return true;
+  return named.some((pax) => pax.guestId === stay.guest.id || pax.guest?.id === stay.guest.id);
+}
+
+/**
+ * Reservation.guestId after a party save.
+ * A link that is no longer in the saved rows moves to the remaining primary guest.
+ * With no linked guest left, the current id stays (the column is required).
+ */
+export function reservationGuestIdForParty(
+  currentGuestId: string | null | undefined,
+  party: Array<{
+    guestId?: string | null;
+    isPrimary?: boolean;
+    departedAt?: string | Date | null;
+    guestState?: string | null;
+  }>,
+): string | null {
+  const linked = party.filter((row) => Boolean(row.guestId?.trim()));
+  const ids = new Set(linked.map((row) => row.guestId!.trim()));
+  const current = currentGuestId?.trim() || '';
+  if (current && ids.has(current)) return current;
+  if (linked.length === 0) return current || null;
+  const live = linked.filter((row) => !isDepartedPartyRow(row));
+  const pool = live.length > 0 ? live : linked;
+  const chosen = pool[primaryIndexForParty(pool)];
+  return chosen?.guestId?.trim() || current || null;
+}
+
 /** Named people on the stay. Empty slots and departed companions are skipped. */
 export function gapsForStay(stay: StayForOperationalGaps, todayYmd: string): StayOperationalGap[] {
   const people = new Map<string, StayPersonInput>();
 
-  const primary = blankPerson(displayName(stay.guest));
-  mergeGuest(primary, stay.guest);
-  people.set(`guest:${stay.guest.id}`, primary);
+  if (stayGuestIsOnActiveParty(stay)) {
+    const primary = blankPerson(displayName(stay.guest));
+    mergeGuest(primary, stay.guest);
+    people.set(`guest:${stay.guest.id}`, primary);
+  }
 
   for (const pax of stay.paxGuests) {
     if (pax.departedAt) continue;
