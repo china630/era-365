@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ · BE ✅ · UI ✅ · Demo ✅ · Sell: mvp showable — do not claim GA; Pilot open; KKM STUB  
+**Cross-class room move confirm (2026-12-13):** HOT-FO-04 stays API. Confirming who pays sends `settlement` once; a second refusal is a toast. AC-HOT-AMEND stays 🟡. No new Scaffold ✅. Does not change the rollup (Pilot still open). `hotel.yaml` untouched (`mvp`, `pilot_ready: false`). `era-readiness-matrix` N/A.
 **Removed companion check-in (2026-12-13):** Check-in identity gaps follow the live party. Saving the card moves `Reservation.guestId` onto the remaining primary. OpsUI only. SatAdmin / OrgOwner / SuperAdmin unchanged. AC-HOT-FO stays ✅. No new Scaffold ✅. Does not change the rollup (Pilot still open). `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 **Group booker quick-create (2026-12-12):** HOT-BOOK-01 stays SHIPPED. The group form and allotment pickup add a missing booker guest with `POST /api/guests`. OpsUI only; SatAdmin / OrgOwner / SuperAdmin unchanged. AC-HOT-FO stays ✅. No new Scaffold ✅. Does not change the rollup (Pilot still open). `hotel.yaml` untouched (`mvp`, `pilot_ready: false`). `era-readiness-matrix` N/A.
 **UI pixel diffs (2026-12-12):** hotel key screens can be compared on demand with `npm run test:ui:pixel` (not on every PR). No new Scaffold ✅. No new screen. Does not change the rollup (Pilot still open). `hotel.yaml` untouched. `era-readiness-matrix` N/A.
