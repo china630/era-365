@@ -10,12 +10,16 @@ export default function ReservationCardModal({
   reservationId: reservationIdProp,
   initialTab = 'guests',
   initialStayAction = null,
+  initialGroupMaster = false,
+  onBookingChanged,
 }: {
   open: boolean;
   onClose: () => void;
   reservationId?: string | null;
   initialTab?: TabId;
   initialStayAction?: 'earlyCheckIn' | 'checkIn' | 'earlyCheckOut' | 'checkOut' | null;
+  initialGroupMaster?: boolean;
+  onBookingChanged?: () => void;
 }) {
   const propId = reservationIdProp ?? null;
   const [editId, setEditId] = useState<string | null>(propId);
@@ -39,6 +43,8 @@ export default function ReservationCardModal({
       reservationId={editId}
       initialTab={initialTab}
       initialStayAction={initialStayAction}
+      initialGroupMaster={initialGroupMaster}
+      onBookingChanged={onBookingChanged}
       onReservationCreated={(id) => setEditId(id)}
     />
   );

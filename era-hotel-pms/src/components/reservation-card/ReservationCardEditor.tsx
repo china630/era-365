@@ -10,6 +10,7 @@ import {
   TAB_ITEM_CLASS,
   TAB_STRIP_CLASS,
   TEXT_DANGER_CLASS,
+  TEXT_MUTED_CLASS,
   showApiError,
   showSuccess,
   showWarning,
@@ -76,6 +77,7 @@ import {
   ReservationCardStaysBar,
   type BookingStaySummary,
 } from '@/components/reservation-card/ReservationCardStaysBar';
+import { GroupMasterPanel } from '@/components/reservation-card/GroupMasterPanel';
 import { ReservationNoteLine } from '@/components/reservation-card/ReservationNoteLine';
 import { buildStayFormHtml, type StayPrintKind } from '@/components/reservation-card/stay-print-html';
 import { StayJournal } from '@/components/reservation-card/StayJournal';
@@ -225,6 +227,9 @@ export type ReservationCardEditorProps = {
   initialTab?: TabId;
   initialStayAction?: StayActionKind | null;
   onReservationCreated?: (id: string) => void;
+  /** Groups list opens the Group chip. A room opened from the stay list stays on that room. */
+  initialGroupMaster?: boolean;
+  onBookingChanged?: () => void;
 };
 
 function nightlyForChargedType(
@@ -261,6 +266,8 @@ export function ReservationCardEditor({
   initialTab = 'guests',
   initialStayAction = null,
   onReservationCreated,
+  initialGroupMaster = false,
+  onBookingChanged,
 }: ReservationCardEditorProps) {
   const isCreate = !reservationId;
   const t = useTranslations('reservationCard');
@@ -612,6 +619,13 @@ export function ReservationCardEditor({
   const [bookingCode, setBookingCode] = useState<string | null>(null);
   const [bookingName, setBookingName] = useState<string | null>(null);
   const [siblingStays, setSiblingStays] = useState<BookingStaySummary[]>([]);
+  const [groupMaster, setGroupMaster] = useState(initialGroupMaster);
+  const [groupEpoch, setGroupEpoch] = useState(0);
+  const [seenGroupOpen, setSeenGroupOpen] = useState(open);
+  if (open !== seenGroupOpen) {
+    setSeenGroupOpen(open);
+    if (open) setGroupMaster(initialGroupMaster);
+  }
   const { openSubModal, subModalProps } = useReservationSubModals(reservationId);
 
   const applyJson = useCallback((json: Record<string, unknown>) => {
@@ -1054,7 +1068,7 @@ export function ReservationCardEditor({
     return () => {
       cancelled = true;
     };
-  }, [open, bookingGroupId]);
+  }, [open, bookingGroupId, groupEpoch]);
 
   useEffect(() => {
     if (!open || sourceId || !agencyId || sources.length === 0 || agencies.length === 0) return;
@@ -1065,27 +1079,6 @@ export function ReservationCardEditor({
     const match = sources.find((s) => bookingSourceKind(s.code) === kind);
     if (match) setSourceId(match.id);
   }, [open, sourceId, agencyId, sources, agencies]);
-
-  async function saveBookingName(nextName: string) {
-    if (!bookingGroupId) return;
-    setBusy(true);
-    try {
-      const res = await fetch(`/api/reservation-groups/${bookingGroupId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: nextName || null }),
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        reportApiError(json, tc('failed'));
-        return;
-      }
-      setBookingName((json.name as string | null | undefined) ?? (nextName || null));
-      showSuccess(tc('saved'));
-    } finally {
-      setBusy(false);
-    }
-  }
 
   useEffect(() => {
     if (!open) return;
@@ -3365,18 +3358,27 @@ export function ReservationCardEditor({
       {!isCreate ? (
         <div ref={staysBarRef}>
           <ReservationCardStaysBar
-            bookingCode={bookingCode}
-            bookingName={bookingName}
             stays={siblingStays}
             activeStayId={reservationId}
-            onSelectStay={(id) => onReservationCreated?.(id)}
-            onSaveBookingName={bookingGroupId ? (name) => void saveBookingName(name) : undefined}
-            nameDisabled={busy || isLocked}
+            groupActive={groupMaster}
+            onSelectGroup={
+              bookingGroupId
+                ? () => {
+                    setGroupMaster(true);
+                  }
+                : undefined
+            }
+            onSelectStay={(id) => {
+              setGroupMaster(false);
+              onReservationCreated?.(id);
+            }}
           />
-          <ReservationNoteLine
-            className="my-1 rounded-md border border-[#D5DADF] bg-white px-2.5 py-1 text-[12px] leading-5 text-[#34495E]"
-            notes={Object.entries(notes).map(([noteType, text]) => ({ noteType, text }))}
-          />
+          {groupMaster ? null : (
+            <ReservationNoteLine
+              className="my-1 rounded-md border border-[#D5DADF] bg-white px-2.5 py-1 text-[12px] leading-5 text-[#34495E]"
+              notes={Object.entries(notes).map(([noteType, text]) => ({ noteType, text }))}
+            />
+          )}
         </div>
       ) : null}
 
@@ -3452,6 +3454,24 @@ export function ReservationCardEditor({
         </div>
       </EraModal>
 
+      {groupMaster && bookingGroupId ? (
+        <GroupMasterPanel
+          groupId={bookingGroupId}
+          canWrite={can(PERMISSIONS.RESERVATIONS_WRITE) && !isLocked}
+          canCancel={can(PERMISSIONS.RESERVATIONS_CANCEL) && !isLocked}
+          onOpenStay={(id) => {
+            setGroupMaster(false);
+            onReservationCreated?.(id);
+          }}
+          onChanged={() => {
+            setGroupEpoch((n) => n + 1);
+            onBookingChanged?.();
+          }}
+        />
+      ) : groupMaster ? (
+        <p className={`py-8 text-center text-[13px] ${TEXT_MUTED_CLASS}`}>{tc('loading')}</p>
+      ) : (
+      <>
       {namesIncomplete ? (
         <div className="mb-3 shrink-0 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] text-amber-950">
           {tb('namesIncomplete')}
@@ -3815,6 +3835,8 @@ export function ReservationCardEditor({
           </div>
         </div>
         </>
+      )}
+      </>
       )}
     </>
   );

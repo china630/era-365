@@ -7,6 +7,7 @@ import {
   type BonusSchedule,
   netFactor,
   normalizeSchedule,
+  resolvePerformer,
 } from "@/domain/reports/bonus-schedule";
 
 export async function loadBonusSchedule(): Promise<BonusSchedule> {
@@ -28,27 +29,129 @@ export async function saveBonusSchedule(schedule: BonusSchedule): Promise<void> 
   });
 }
 
-/** Exported for unit probes — keep keywords in sync with Nafta SKU naming. */
-export function categoryOfProcedure(code: string, name: string): BonusCategory | null {
-  const hay = `${code} ${name}`.toLowerCase();
-  if (/lfk|müalicəvi|mualicevi|лечебн|bədən tərbi|beden terbi/.test(hay)) return "lfk";
-  if (/kosmet|kosmeto|космет/.test(hay)) return "cosmo";
-  if (/konsult|consult|приём|прием|müayinə|muayine|vizit|visit/.test(hay)) return "consult";
+export type BonusCategoryHint = {
+  department?: string | null;
+  modalityKind?: string | null;
+  catalogKind?: string | null;
+  extraText?: string | null;
+};
+
+const LFK_RE =
+  /lfk|kinezio|kinesio|кинезио|müalicəvi|mualicevi|лечебн|bədən tərbi|beden terbi|fizkultur|физкультур/;
+const COSMO_RE =
+  /kosmet|kosmeto|космет|biorevital|биоревит|botoks|botox|ботокс|dolğu|dolgu|филлер|filler|mezoter|мезотер|pilinq|peeling|пилинг|\bprp\b/;
+const FUNC_RE =
+  /ekg|ecg|экг|echo|eko\b|exo\b|usg|usm|ultras|ультраз|узи|dopler|doppler|holter|холтер|funksional|функционал/;
+const CONSULT_RE = /konsult|consult|приём|прием|qəbul|qebul|müayinə|muayine|vizit|visit/;
+const BATH_RE = /vanna|ванна|vanası|vannası|parafin|парафин|hidromasaj|гидромассаж/;
+const PHYSIO_RE =
+  /fizioterap|fizyo|physio|физио|ozon|озон|inqalyas|inhal|hidroqalvan|гидрогальван|amplipuls|амплипульс|lazer|лазер|maqnit|магнит|elektro|электро|ultrafono|ультрафоно|vakuum|вакуум|darsonval|дарсонвал|solyuks|солюкс|infraqirmizi|инфракрас|speleo|спелео|induktiv|индуктив|fonoforez|фонофорез/;
+const MASSAGE_RE = /massaj|masaj|massage|массаж/;
+const LAB_RE = /lab|laboratuar|лаборатор|analiz|cbc|urine|biochem|serolog/;
+
+/**
+ * Map a rendered service onto a bonus column.
+ * Catalog department, modality, and kind win over the name when they are unambiguous.
+ * Anything still unknown is "other" so a paid extra is never dropped from the sheet.
+ */
+export function categoryOfProcedure(
+  code: string,
+  name: string,
+  hint?: BonusCategoryHint,
+): BonusCategory {
+  const department = (hint?.department ?? "").trim().toLowerCase();
+  const modality = (hint?.modalityKind ?? "").trim().toLowerCase();
+  const kind = (hint?.catalogKind ?? "").trim().toUpperCase();
+  const hay = `${code} ${name} ${hint?.extraText ?? ""} ${department}`.toLowerCase();
+
+  if (modality === "lab" || kind === "LAB" || /laboratuar|лаборатор/.test(department)) return "lab";
   if (
-    /fizioterap|fizyo|physio|физио|ozon|озон|inqalyas|inhal|hidroqalvan|гидрогальван|amplipuls|амплипульс|lazer|лазер|maqnit|магнит|elektro|электро|ultrafono|ультрафоно|vakuum|вакуум|darsonval|дарсонвал|parafino|парафин|solyuks|солюкс|infraqirmizi|инфракрас/.test(
-      hay,
-    )
+    modality === "imaging" ||
+    modality === "functional" ||
+    modality === "endoscopy" ||
+    department === "usm" ||
+    FUNC_RE.test(hay)
   ) {
-    return "physio";
+    return "func";
   }
-  if (/massaj|masaj|massage|массаж/.test(hay)) return "massage";
-  if (/ekg|ecg|экг|funks|функ|usg|usm|ultras|ультраз|узи/.test(hay)) return "func";
-  if (/lab|analiz|cbc|urine|biochem|serolog/.test(hay)) return "lab";
-  return null;
+  if (kind === "DIAGNOSTIC") return "func";
+  if (kind === "VISIT" || /həkim qəbulu|hekim qebulu|врачебн/.test(department)) return "consult";
+  if (/kosmetolog|косметолог/.test(department) || COSMO_RE.test(hay)) return "cosmo";
+  if (LFK_RE.test(hay)) return "lfk";
+  if (CONSULT_RE.test(hay)) return "consult";
+  if (BATH_RE.test(hay) || PHYSIO_RE.test(hay)) return "physio";
+  if (MASSAGE_RE.test(hay)) return "massage";
+  if (LAB_RE.test(hay)) return "lab";
+  return "other";
 }
 
-function isUltrasound(code: string, name: string): boolean {
-  return /usg|usm|ultras|ультраз|узи/.test(`${code} ${name}`.toLowerCase());
+type StoredHint = BonusCategoryHint & { extraText?: string | null };
+
+function mergeHints(rows: Array<StoredHint | undefined>): BonusCategoryHint {
+  const extra: string[] = [];
+  let department: string | null = null;
+  let modalityKind: string | null = null;
+  let catalogKind: string | null = null;
+  for (const row of rows) {
+    if (!row) continue;
+    if (!department && row.department) department = row.department;
+    if (!modalityKind && row.modalityKind) modalityKind = row.modalityKind;
+    if (!catalogKind && row.catalogKind) catalogKind = row.catalogKind;
+    if (row.extraText) extra.push(row.extraText);
+  }
+  return {
+    department,
+    modalityKind,
+    catalogKind,
+    extraText: extra.join(" "),
+  };
+}
+
+async function loadCategoryHints(codes: string[]): Promise<Map<string, StoredHint>> {
+  const unique = [...new Set(codes.map((code) => code.trim()).filter(Boolean))];
+  const out = new Map<string, StoredHint>();
+  if (unique.length === 0) return out;
+  const [catalog, diagnostics] = await Promise.all([
+    prisma.serviceCatalogCache.findMany({
+      where: { code: { in: unique } },
+      select: {
+        code: true,
+        department: true,
+        kind: true,
+        descriptionAz: true,
+        descriptionRu: true,
+        descriptionEn: true,
+      },
+    }),
+    prisma.diagnosticService.findMany({
+      where: { OR: [{ code: { in: unique } }, { serviceCode: { in: unique } }] },
+      select: {
+        code: true,
+        serviceCode: true,
+        modality: { select: { kind: true } },
+      },
+    }),
+  ]);
+  for (const row of catalog) {
+    out.set(row.code, {
+      department: row.department,
+      catalogKind: row.kind,
+      extraText: [row.descriptionAz, row.descriptionRu, row.descriptionEn].filter(Boolean).join(" "),
+    });
+  }
+  for (const row of diagnostics) {
+    const apply = (code: string) => {
+      const prev = out.get(code) ?? {};
+      out.set(code, {
+        ...prev,
+        modalityKind: row.modality?.kind ?? prev.modalityKind,
+        catalogKind: prev.catalogKind ?? "DIAGNOSTIC",
+      });
+    };
+    apply(row.code);
+    if (row.serviceCode) apply(row.serviceCode);
+  }
+  return out;
 }
 
 export type TurnoverByCategory = Record<BonusCategory, number>;
@@ -145,9 +248,12 @@ export async function computeBonusMonth(from: string, to: string): Promise<Bonus
   const schedule = await loadBonusSchedule();
   const rosterIds = [
     ...new Set(
-      [...schedule.memberIds, schedule.labPractitionerId, schedule.usPractitionerId].filter(
-        (id): id is string => Boolean(id),
-      ),
+      [
+        ...schedule.memberIds,
+        ...schedule.blocks.flatMap((block) => block.memberIds),
+        schedule.labPractitionerId,
+        schedule.usPractitionerId,
+      ].filter((id): id is string => Boolean(id)),
     ),
   ];
   const factor = netFactor(schedule);
@@ -169,11 +275,12 @@ export async function computeBonusMonth(from: string, to: string): Promise<Bonus
         patientOrigin: true,
         prescribedByPractitionerId: true,
         preferredPractitionerId: true,
+        allocations: { select: { practitionerId: true }, take: 4 },
       },
     }),
     prisma.labOrder.findMany({
       where: {
-        status: { in: ["COMPLETED", "PUBLISHED"] },
+        status: { in: ["COMPLETED", "PUBLISHED", "RESULT_READY"] },
         completedAt: { gte: start, lt: end },
         inPackage: false,
         amountNet: { gt: 0 },
@@ -183,20 +290,35 @@ export async function computeBonusMonth(from: string, to: string): Promise<Bonus
         amountNet: true,
         patientOrigin: true,
         prescribedByPractitionerId: true,
-        items: { select: { serviceCode: true } },
+        items: {
+          select: {
+            serviceCode: true,
+            diagnosticService: { select: { modality: { select: { kind: true, code: true } } } },
+          },
+        },
       },
     }),
     prisma.visit.findMany({
       where: {
         status: "COMPLETED",
         completedAt: { gte: start, lt: end },
-        amountNet: { gt: 0 },
+        OR: [
+          { amountNet: { gt: 0 } },
+          { paidAt: { not: null } },
+          { settledAt: { not: null } },
+          { paymentReceiptRef: { not: null } },
+        ],
       },
       select: {
         amountNet: true,
+        paidAt: true,
+        settledAt: true,
+        paymentReceiptRef: true,
         patientOrigin: true,
         practitionerId: true,
-        serviceLines: { select: { serviceCode: true, description: true, amount: true } },
+        serviceLines: {
+          select: { serviceCode: true, description: true, amount: true, inPackage: true },
+        },
       },
     }),
     prisma.practitioner.findMany({
@@ -216,35 +338,57 @@ export async function computeBonusMonth(from: string, to: string): Promise<Bonus
 
   const personById = new Map(people.map((row) => [row.id, row]));
   const allowedIds = new Set(personById.keys());
+  const hints = await loadCategoryHints([
+    ...procedures.map((row) => row.procedureCode),
+    ...labs.flatMap((row) => [row.testCode, ...row.items.map((item) => item.serviceCode)]),
+    ...visits.flatMap((row) => row.serviceLines.map((line) => line.serviceCode)),
+  ]);
 
   const buckets = new Map<string, BonusBucket>();
   const coef = (id: string) => (schedule.coefficients[id] ?? 100) / 100;
+  const ratesFor = (origin: string, category: BonusCategory) =>
+    (origin === "WALK_IN" ? schedule.walkIn : schedule.inHouse)[category] ?? {
+      refer: 0,
+      perform: 0,
+    };
 
   let allTurnover = 0;
   let poolTurnover = 0;
   let bonusProcedureTurnover = 0;
 
   for (const order of procedures) {
-    const performer = personById.get(order.preferredPractitionerId ?? "");
     const code = order.procedureCode;
-    const fromName = categoryOfProcedure(code, order.procedureName);
-    const massage = performer?.staffKind === "MASSAGE" || fromName === "massage";
-    const category = massage ? "massage" : fromName;
-    if (!category) continue;
+    const hint = hints.get(code);
+    const named = [order.procedureName, hint?.extraText].filter(Boolean).join(" ");
+    const fromName = categoryOfProcedure(code, named, hint);
+    const seated = personById.get(order.preferredPractitionerId ?? "");
+    const category =
+      fromName === "other" && seated?.staffKind === "MASSAGE" ? "massage" : fromName;
     const price = Number(order.amountNet);
     if (!(price > 0)) continue;
     allTurnover += price;
     bonusProcedureTurnover += price;
     if (category === "massage") poolTurnover += price;
-    const rates = (order.patientOrigin === "WALK_IN" ? schedule.walkIn : schedule.inHouse)[category];
+    const rates = ratesFor(order.patientOrigin, category);
+    const seatedId =
+      order.preferredPractitionerId ??
+      order.allocations.find((row) => row.practitionerId)?.practitionerId ??
+      null;
+    const performId = resolvePerformer({
+      schedule,
+      allowedIds,
+      category,
+      orderPerformerId: seatedId,
+      prescriberId: order.prescribedByPractitionerId,
+    });
     creditBonusPair(
       buckets,
       allowedIds,
       price,
       order.prescribedByPractitionerId,
       price * factor * (rates.refer / 100) * coef(order.prescribedByPractitionerId ?? ""),
-      order.preferredPractitionerId,
-      price * factor * (rates.perform / 100) * coef(order.preferredPractitionerId ?? ""),
+      performId,
+      price * factor * (rates.perform / 100) * coef(performId ?? ""),
       category,
     );
   }
@@ -253,43 +397,61 @@ export async function computeBonusMonth(from: string, to: string): Promise<Bonus
     const price = Number(lab.amountNet);
     if (!(price > 0)) continue;
     allTurnover += price;
-    const codes = [lab.testCode, ...lab.items.map((item) => item.serviceCode)].join(" ");
-    const ultra = isUltrasound(codes, codes);
+    const modality = lab.items
+      .map((item) => item.diagnosticService?.modality)
+      .find((row) => row?.kind);
+    const codes = [lab.testCode, ...lab.items.map((item) => item.serviceCode)];
+    const hint = mergeHints(codes.map((code) => hints.get(code)));
+    if (modality?.kind) hint.modalityKind = modality.kind;
+    const named = codes.join(" ");
+    const category = categoryOfProcedure(named, named, hint);
     poolTurnover += price;
-    const category: BonusCategory = ultra ? "func" : "lab";
-    const owner = ultra ? schedule.usPractitionerId : schedule.labPractitionerId;
-    const rates = (lab.patientOrigin === "WALK_IN" ? schedule.walkIn : schedule.inHouse)[category];
+    const rates = ratesFor(lab.patientOrigin, category);
+    const performId = resolvePerformer({
+      schedule,
+      allowedIds,
+      category,
+      prescriberId: lab.prescribedByPractitionerId,
+    });
     creditBonusPair(
       buckets,
       allowedIds,
       price,
       lab.prescribedByPractitionerId,
       price * factor * (rates.refer / 100) * coef(lab.prescribedByPractitionerId ?? ""),
-      owner,
-      price * factor * (rates.perform / 100) * coef(owner ?? ""),
+      performId,
+      price * factor * (rates.perform / 100) * coef(performId ?? ""),
       category,
     );
   }
 
   for (const visit of visits) {
-    const lines = visit.serviceLines;
+    const lines = visit.serviceLines.filter((line) => line.inPackage !== true);
     const hay = lines.map((line) => `${line.serviceCode} ${line.description}`).join(" ");
-    const price = Number(visit.amountNet);
+    const net = Number(visit.amountNet);
+    const lineSum = lines.reduce((sum, line) => sum + (Number(line.amount) || 0), 0);
+    const paidStamp = Boolean(visit.paidAt || visit.settledAt || visit.paymentReceiptRef);
+    const price = net > 0 ? net : paidStamp ? lineSum : 0;
     if (!(price > 0)) continue;
-    const ultra = isUltrasound(hay, hay);
-    const category = ultra ? "func" : categoryOfProcedure(hay, hay);
-    if (!category) continue;
+    const hint = mergeHints(lines.map((line) => hints.get(line.serviceCode)));
+    const category = categoryOfProcedure(hay, hay, hint);
     allTurnover += price;
-    if (ultra || category === "massage") poolTurnover += price;
-    const rates = (visit.patientOrigin === "WALK_IN" ? schedule.walkIn : schedule.inHouse)[category];
-    const owner = ultra ? schedule.usPractitionerId : visit.practitionerId;
-    if (owner) {
+    if (category === "massage" || category === "func" || category === "lab") poolTurnover += price;
+    const rates = ratesFor(visit.patientOrigin, category);
+    const performId = resolvePerformer({
+      schedule,
+      allowedIds,
+      category,
+      orderPerformerId: category === "func" || category === "lab" ? null : visit.practitionerId,
+      prescriberId: visit.practitionerId,
+    });
+    if (performId) {
       creditBonusAmount(
         buckets,
         allowedIds,
-        owner,
+        performId,
         price,
-        price * factor * (rates.perform / 100) * coef(owner),
+        price * factor * (rates.perform / 100) * coef(performId),
         category,
       );
     }
@@ -347,6 +509,11 @@ export async function loadBonusReportPractitioners(schedule: BonusSchedule) {
       OR: [
         { active: true, cpEmploymentId: { not: null } },
         { id: { in: schedule.memberIds } },
+        {
+          id: {
+            in: schedule.blocks.flatMap((block) => block.memberIds),
+          },
+        },
         ...(schedule.labPractitionerId ? [{ id: schedule.labPractitionerId }] : []),
         ...(schedule.usPractitionerId ? [{ id: schedule.usPractitionerId }] : []),
       ],

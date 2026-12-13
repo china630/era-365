@@ -145,6 +145,10 @@ export function PrintSettingsPanel({ part = "all" }: { part?: "all" | "brand" | 
         setData(next);
         setDraft(next);
       });
+  }, []);
+
+  useEffect(() => {
+    if (part === "brand") return;
     void fetch("/api/admin/diagnostic-catalog/modalities")
       .then((r) => r.json())
       .then((body) => {
@@ -167,7 +171,7 @@ export function PrintSettingsPanel({ part = "all" }: { part?: "all" | "brand" | 
         );
       })
       .catch(() => setModalities([]));
-  }, []);
+  }, [part]);
 
   const cp = draft.controlPlanePrint;
 
@@ -178,7 +182,7 @@ export function PrintSettingsPanel({ part = "all" }: { part?: "all" | "brand" | 
       return;
     }
     if (file.size > 400_000) {
-      showApiError({ error: t("logoTooLarge", { defaultValue: "Logo must be under 400KB" }) });
+      showApiError({ error: t("logoTooLarge") });
       return;
     }
     const reader = new FileReader();
@@ -237,24 +241,17 @@ export function PrintSettingsPanel({ part = "all" }: { part?: "all" | "brand" | 
     "—";
 
   return (
-    <div className="mt-8">
-      <div className="mb-3 flex items-center justify-between">
+    <div>
+      <div className="mb-3 flex items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold">
-            {part === "signers"
-              ? t("chipLabs")
-              : t("printBrandTitle", { defaultValue: "Print branding" })}
+            {part === "signers" ? t("modalitySignersTitle") : t("printBrandTitle")}
           </h2>
-          <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
-            {t("printBrandSubtitle", { defaultValue: "Logo, clinic names, contacts for printed forms" })}
+          <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>
+            {part === "signers" ? t("modalitySignersSubtitle") : t("printBrandSubtitle")}
           </p>
-          {cp?.active ? (
-            <p className={`mt-1 text-[12px] ${TEXT_MUTED_CLASS}`}>
-              {t("cpPrintBanner", {
-                defaultValue:
-                  "Header logo/address/phone come from the Control Plane organization profile when Sync is present. Footers and signatures stay local.",
-              })}
-            </p>
+          {cp?.active && part !== "signers" ? (
+            <p className={`mt-1 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("cpPrintBanner")}</p>
           ) : null}
         </div>
         <button
@@ -275,7 +272,7 @@ export function PrintSettingsPanel({ part = "all" }: { part?: "all" | "brand" | 
             // eslint-disable-next-line @next/next/no-img-element
             <img src={previewLogo} alt="" className="h-12 w-auto" />
           ) : (
-            <span className={TEXT_MUTED_CLASS}>{t("noLogo", { defaultValue: "No logo" })}</span>
+            <span className={TEXT_MUTED_CLASS}>{t("noLogo")}</span>
           )}
           <div>
             <p className="m-0 font-medium">
@@ -293,7 +290,7 @@ export function PrintSettingsPanel({ part = "all" }: { part?: "all" | "brand" | 
 
       <ModalShell
         open={open}
-        title={t("printBrandTitle", { defaultValue: "Print branding" })}
+        title={part === "signers" ? t("modalitySignersTitle") : t("printBrandTitle")}
         onClose={() => setOpen(false)}
         maxWidthClass="max-w-2xl"
       >
@@ -351,39 +348,39 @@ export function PrintSettingsPanel({ part = "all" }: { part?: "all" | "brand" | 
           <>
           {!cp?.logo ? (
             <div>
-              <p className="mb-1 text-[12px] font-medium">{t("logo", { defaultValue: "Logo" })}</p>
+              <p className="mb-1 text-[12px] font-medium">{t("logo")}</p>
               <input type="file" accept="image/*" onChange={(e) => onLogo(e.target.files?.[0] ?? null)} />
               {draft.printLogoDataUrl ? (
                 <button type="button" className={`mt-2 ${SECONDARY_BUTTON_CLASS}`} onClick={() => onLogo(null)}>
-                  {t("clearLogo", { defaultValue: "Clear logo" })}
+                  {t("clearLogo")}
                 </button>
               ) : null}
             </div>
           ) : (
             <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
-              {t("cpLogoLocked", { defaultValue: "Logo is managed on the Control Plane organization profile." })}
+              {t("cpLogoLocked")}
             </p>
           )}
           {(
             [
-              ["printClinicNameEn", "Clinic name (EN)", false],
-              ["printClinicNameRu", "Clinic name (RU)", false],
-              ["printClinicNameAz", "Clinic name (AZ)", false],
-              ["printAddressEn", "Address (EN)", Boolean(cp?.address)],
-              ["printAddressRu", "Address (RU)", Boolean(cp?.address)],
-              ["printAddressAz", "Address (AZ)", Boolean(cp?.address)],
-              ["printPhone", "Phone", Boolean(cp?.phone)],
-              ["printEmail", "Email", Boolean(cp?.email)],
-              ["printWebsite", "Website", Boolean(cp?.website)],
-              ["printSignatureLab", "Default lab signature", false],
-              ["printSignatureDoctor", "Default doctor signature", false],
+              ["printClinicNameEn", "printClinicNameEn", false],
+              ["printClinicNameRu", "printClinicNameRu", false],
+              ["printClinicNameAz", "printClinicNameAz", false],
+              ["printAddressEn", "printAddressEn", Boolean(cp?.address)],
+              ["printAddressRu", "printAddressRu", Boolean(cp?.address)],
+              ["printAddressAz", "printAddressAz", Boolean(cp?.address)],
+              ["printPhone", "printPhone", Boolean(cp?.phone)],
+              ["printEmail", "printEmail", Boolean(cp?.email)],
+              ["printWebsite", "printWebsite", Boolean(cp?.website)],
+              ["printSignatureLab", "printSignatureLab", false],
+              ["printSignatureDoctor", "printSignatureDoctor", false],
             ] as const
           )
             .filter(([, , locked]) => !locked)
-            .map(([key, label]) => (
+            .map(([key, labelKey]) => (
               <Field
                 key={key}
-                label={label}
+                label={t(labelKey)}
                 preset="shortText"
                 value={draft[key] as string}
                 onChange={(e) => setDraft((p) => ({ ...p, [key]: e.target.value }))}
@@ -391,31 +388,26 @@ export function PrintSettingsPanel({ part = "all" }: { part?: "all" | "brand" | 
             ))}
           {cp?.address || cp?.phone || cp?.email || cp?.website ? (
             <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
-              {t("cpContactsLocked", {
-                defaultValue:
-                  "Address / phone / email / website from Control Plane are read-only here.",
-              })}
+              {t("cpContactsLocked")}
             </p>
           ) : null}
           <FieldTextarea
-            label="Footer (EN)"
+            label={t("printFooterEn")}
             value={draft.printFooterEn}
             onChange={(e) => setDraft((p) => ({ ...p, printFooterEn: e.target.value }))}
           />
           <FieldTextarea
-            label="Footer (RU)"
+            label={t("printFooterRu")}
             value={draft.printFooterRu}
             onChange={(e) => setDraft((p) => ({ ...p, printFooterRu: e.target.value }))}
           />
           <FieldTextarea
-            label="Footer (AZ)"
+            label={t("printFooterAz")}
             value={draft.printFooterAz}
             onChange={(e) => setDraft((p) => ({ ...p, printFooterAz: e.target.value }))}
           />
           <fieldset className="space-y-2">
-            <legend className="text-[12px] font-medium">
-              {t("checkupSections", { defaultValue: "Check-up sections" })}
-            </legend>
+            <legend className="text-[12px] font-medium">{t("checkupSections")}</legend>
             {draft.checkupSections.map((sec, idx) => (
               <label key={sec.specialty} className="flex items-center gap-2 text-[13px]">
                 <input

@@ -2,6 +2,76 @@ import type { Page, Route } from '@playwright/test';
 
 const ORG = '00000000-0000-4000-8000-000000000001';
 
+function share(refer: number, perform: number) {
+  return { refer, perform };
+}
+
+function rateTable() {
+  const cell = share(10, 5);
+  return {
+    consult: cell,
+    physio: cell,
+    massage: cell,
+    lab: cell,
+    func: cell,
+    lfk: cell,
+    cosmo: cell,
+    other: share(0, 0),
+  };
+}
+
+function bonusReport() {
+  const line = {
+    practitionerId: 'p-1',
+    name: 'Doctor One',
+    coefficient: 100,
+    turnoverByCategory: {
+      consult: 12,
+      physio: 0,
+      massage: 0,
+      lab: 0,
+      func: 0,
+      lfk: 0,
+      cosmo: 0,
+      other: 0,
+    },
+    turnover: 12,
+    bonus: 1,
+  };
+  return {
+    schedule: {
+      vatPercent: 18,
+      profitTaxPercent: 20,
+      fundPercent: 5,
+      labPractitionerId: null,
+      usPractitionerId: null,
+      coefficients: { 'p-1': 100 },
+      memberIds: ['p-1'],
+      blocks: [
+        {
+          id: 'legacy-doctors',
+          name: '',
+          nameKey: 'doctors',
+          performCategory: null,
+          memberIds: ['p-1'],
+        },
+      ],
+      walkIn: rateTable(),
+      inHouse: rateTable(),
+    },
+    people: [{ id: 'p-1', fullName: 'Doctor One', staffKind: 'DOCTOR' }],
+    month: {
+      lines: [line],
+      completedTurnover: 12,
+      procedureCompletedExtraAzN: 12,
+      bonusProcedureTurnover: 12,
+      fundTurnover: 0,
+      fundBonus: 0,
+      total: 1,
+    },
+  };
+}
+
 function num(index: number): string {
   return String(index).padStart(3, '0');
 }
@@ -82,6 +152,42 @@ function me() {
     checkInMode: 'MANUAL',
     staffKind: 'NONE',
     edition: 'mvp',
+  };
+}
+
+function groupReservationFixture() {
+  const reservations = Array.from({ length: 20 }, (_, index) => {
+    const n = String(index + 1).padStart(2, '0');
+    return {
+      id: index === 0 ? 'stay-g01' : `stay-g${n}`,
+      status: index === 0 ? 'IN_HOUSE' : 'CONFIRMED',
+      checkInDate: '2026-12-01T10:00:00.000Z',
+      checkOutDate: '2026-12-20T08:00:00.000Z',
+      booker: 'Booker One',
+      bookerGuest: { id: 'guest-booker', fullName: 'Booker One' },
+      bookerGuestId: 'guest-booker',
+      guest: { id: `guest-abv-${n}`, fullName: `ABV ${n}` },
+      room: { id: `room-${n}`, roomNumber: n },
+      roomType: { code: 'STD' },
+      paxGuests: [],
+      ratePlan: { code: 'BAR' },
+      company: { id: 'co-1', code: 'ACME', name: 'Acme Travel' },
+      companyId: 'co-1',
+      balance: 10,
+    };
+  });
+  return {
+    id: 'grp-20',
+    code: 'GRP-20',
+    name: 'Spring conference',
+    notes: 'Arrive together',
+    agencyId: 'ag-1',
+    checkInDate: '2026-12-01T10:00:00.000Z',
+    checkOutDate: '2026-12-20T08:00:00.000Z',
+    agency: { id: 'ag-1', code: 'AG', name: 'Atlas Agency' },
+    groupBalance: 200,
+    groupTotal: 400,
+    reservations,
   };
 }
 
@@ -172,10 +278,23 @@ function bodyFor(pathname: string): unknown {
   if (pathname === '/api/transfers' || pathname.startsWith('/api/transfers/')) {
     return { orders: [], vehicles: [], transfers: [], tours: [], data: { transfers: [], tours: [] } };
   }
+  if (pathname === '/api/reservations/stay-g01/full') {
+    return {
+      ...reservationFull('stay-g01'),
+      id: 'stay-g01',
+      status: 'IN_HOUSE',
+      groupId: 'grp-20',
+      group: { id: 'grp-20', code: 'GRP-20', name: 'Spring conference' },
+      guest: { id: 'guest-abv-01', fullName: 'ABV 01', sex: null },
+      room: { id: 'room-01', roomNumber: '01', status: 'OCCUPIED', hkCondition: 'DIRTY' },
+    };
+  }
   if (/^\/api\/reservations\/[^/]+\/full$/.test(pathname)) {
     return reservationFull(pathname.split('/')[3] ?? 'stay-001');
   }
   if (pathname === '/api/reservations') return reservationRows();
+  if (pathname === '/api/reservation-groups') return [groupReservationFixture()];
+  if (pathname === '/api/reservation-groups/grp-20') return groupReservationFixture();
   if (/^\/api\/guests\/[^/]+\/full$/.test(pathname)) return guestFull(pathname.split('/')[3] ?? 'guest-001');
   if (/^\/api\/guests\/[^/]+\/loyalty\/points$/.test(pathname)) return [];
   if (/^\/api\/guests\/[^/]+\/loyalty$/.test(pathname)) return { loyaltyTier: '', cards: [] };
@@ -291,6 +410,7 @@ function bodyFor(pathname: string): unknown {
   if (pathname.startsWith('/api/doctor/day')) {
     return { date: '2026-12-12', scopeMode: 'ALL', practitionerId: null, entries: [] };
   }
+  if (pathname.startsWith('/api/reports/bonus')) return bonusReport();
   if (pathname.startsWith('/api/lis/')) return { items: [] };
   if (pathname.startsWith('/api/cashier/shifts/current')) return { shift: null, report: null };
   if (pathname.startsWith('/api/cashier/')) return { data: [], total: 0 };

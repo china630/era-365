@@ -81,5 +81,5 @@ SatAdmin maintains `ProcedureRotationRule` (`/admin/procedure-rules`, `/api/admi
 
 - Package instantiate → proposed plan → doctor confirm is the happy path; one-shot auto-place is deprecated.
 - Cabins, rotation, substitution, body part, and extended hours are master data. `planning-rules` import and `prisma/seed-planning-rules.ts` do not rewrite them.
-- UAT: patient card confirm; bulk cancel+replace on sanatorium course; external lab >90d blocked; peak journal + schedule on `/admin/working-hours` (Settings day chip links there).
+- UAT: patient card confirm; bulk cancel+replace on sanatorium course; external lab >90d blocked; peak journal + schedule on `/admin/working-hours` (Settings procedures chip links there; `?chip=working-hours` opens that chip).
 - Coverage: CLI row for doctor-confirm planning (OpsUI doctor/reception + SatAdmin rules).

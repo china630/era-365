@@ -1,5 +1,9 @@
 # Clinic — Implementation Matrix (AC / Scaffold BE)
 
+**Closeout (2026-12-13 settings chips):** No new Scaffold ✅. `/admin/settings` is seven chips. `?chip=working-hours` opens procedures. No new PRD sentence and no field UAT. AC-CLI-PT stays ✅, AC-CLI-CAP stays ✅, AC-CLI-EPISODE / AC-CLI-OPEN-ATTEND / AC-CLI-GROUP-HOLD / AC-CLI-RBAC stay 🟡. CLI-59 stays SCREEN. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-13 CLI-17/53 owner cash + bonus blocks):** No new Scaffold ✅. AC-CLI-KPI / AC-CLI-BONUS stay 🟡. Hero cash is paid-and-completed plus prepaid still-open; cancelled, no-show, closed-unpaid, and awaiting pay stay out even when `paidAt` remains. Bonus settings are custom blocks; a saved schedule without `blocks` keeps its doctors and percents. Unmapped paid extras land on `other`. Units `executive-day-blocks`, `closed-unpaid-select`, `bonus-schedule`, `bonus-category-of-procedure`. No field UAT → not Scaffold ✅. Gate/Pilot unchanged. `clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-12 UI pixel diffs):** No new Scaffold ✅. `npm run test:ui:pixel` compares Linux screenshots of patient register, patient edit, appointment, lab order, reception, cashier, doctor desk, and the lab board. There is no PRD AC sentence, so it stays off Scaffold ✅. CLI-DOCTOR-DESK stays SCREEN. No AC row is reopened. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-12 UI geometry smoke):** No new Scaffold ✅. Negatives live in `e2e/ui-geometry/specs/self.spec.ts`, but there is no PRD AC sentence, so the smoke stays off Scaffold ✅. CLI-DOCTOR-DESK stays SCREEN. No AC row is reopened. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.

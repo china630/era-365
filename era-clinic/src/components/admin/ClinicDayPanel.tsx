@@ -7,7 +7,6 @@ import {
   CatalogField,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
-  TEXT_MUTED_CLASS,
   showApiError,
   showSuccess,
 } from "@era/satellite-kit/ui";
@@ -74,14 +73,7 @@ export function ClinicDayPanel() {
 
   if (loading) return null;
 
-  if (!auth?.isPlatformSuperAdmin) {
-    return (
-      <section className={`${CARD_CONTAINER_CLASS} mt-4 space-y-2 p-4`}>
-        <h2 className="text-sm font-medium">{t("recalcSchedule")}</h2>
-        <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("scheduleToolsSaOnly")}</p>
-      </section>
-    );
-  }
+  if (!auth?.isPlatformSuperAdmin) return null;
 
   return (
     <section className={`${CARD_CONTAINER_CLASS} mt-4 space-y-3 p-4`}>

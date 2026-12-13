@@ -55,7 +55,7 @@ export function AuditExemptPanel() {
   }
 
   return (
-    <section className={`${CARD_CONTAINER_CLASS} mt-6 p-4`}>
+    <section className={`${CARD_CONTAINER_CLASS} space-y-0 p-4`}>
       <h2 className="text-base font-semibold">{t("title")}</h2>
       <p className={`${TEXT_MUTED_CLASS} mt-1 text-sm`}>{t("hint")}</p>
       {usingDefault ? <p className="mt-2 text-sm">{t("usingDefault")}</p> : null}
