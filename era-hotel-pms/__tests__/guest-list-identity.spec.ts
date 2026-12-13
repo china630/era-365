@@ -12,7 +12,7 @@ describe('guest-list-identity', () => {
         { docType: 'PASSPORT', docNumber: 'AA1234567', isPrimary: true },
       ]),
     ).toEqual({
-      nationalIdFin: 'ABC1234',
+      nationalIdFin: null,
       passportNumber: 'AA1234567',
     });
   });
@@ -40,6 +40,15 @@ describe('guest-list-identity', () => {
     expect(row.birthDate).toBe('2001-01-25');
     expect(row.passportNumber).toBe('AA1234567');
     expect(row.nationalIdFin).toBeNull();
+  });
+
+  it('ignores an ID card serial and a NATIONAL_ID that is not a FIN', () => {
+    expect(
+      extractGuestIdentityDocs([
+        { docType: 'ID_CARD', docNumber: 'AB2216647', isPrimary: true },
+        { docType: 'NATIONAL_ID', docNumber: 'AB2216647', isPrimary: true },
+      ]),
+    ).toEqual({ nationalIdFin: null, passportNumber: null });
   });
 
   it('prefers a FIN document over an ID card serial', () => {

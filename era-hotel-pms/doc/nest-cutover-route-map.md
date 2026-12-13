@@ -794,6 +794,7 @@ Columns: method, URL, session/permission, input (query, body schema, path), call
 | GET | `/api/reservations/[id]/full` | session RESERVATIONS_READ | path:id | getReservationFull | jsonOk, handleRouteError | no |
 | PATCH | `/api/reservations/[id]/full` | session RESERVATIONS_WRITE | body:reservationFullPatchSchema path:id | collectStayOperationalGaps, patchReservationFull | jsonOk, handleRouteError | no |
 | GET | `/api/reservations/[id]/guest-overlaps` | session RESERVATIONS_READ | path:id | listNamedGuestOverlaps | jsonOk, handleRouteError | no |
+| POST | `/api/reservations/[id]/guest-overlaps` | session RESERVATIONS_READ | body:draft party path:id | listNamedGuestOverlaps | jsonOk, handleRouteError | no |
 | GET | `/api/reservations/[id]/journal` | session RESERVATIONS_READ\|SCREEN_SETTINGS | query:section,source path:id | assertPermission, getSatelliteSession, listReservationJournal, sessionHasHotelPermission | jsonOk, handleRouteError | calls:listReservationJournal |
 | PATCH | `/api/reservations/[id]/lock` | session RESERVATIONS_WRITE | body:schema path:id | setReservationLocked | jsonOk, handleRouteError | no |
 | GET | `/api/reservations/[id]/missed-nights` | session FOLIO_CHARGE\|NIGHT_AUDIT_RUN any-of | path:id | listMissedRoomNights | jsonOk, handleRouteError | no |

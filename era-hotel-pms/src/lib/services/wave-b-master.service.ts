@@ -339,7 +339,8 @@ export async function createGuestDocument(
     mrzNameField?: string | null;
   },
 ) {
-  return prisma.guestDocument.create({ data: { guestId, ...input } });
+  const { upsertGuestDocumentByNumber } = await import('@/lib/guest-document-sync');
+  return upsertGuestDocumentByNumber(prisma, guestId, input);
 }
 
 export async function updateGuestDocument(

@@ -8,14 +8,19 @@ import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
-const FIN_DOC_TYPES = new Set(['ID_CARD', 'FIN', 'NATIONAL_ID']);
+const FIN_DOC_TYPES = new Set(['FIN', 'NATIONAL_ID']);
+const FIN_RE = /^[0-9A-HJ-NP-Za-hj-np-z]{7}$/;
 const PASSPORT_DOC_TYPES = new Set(['PASSPORT']);
 
 function pickDocNumber(
   documents: { docType: string; docNumber: string; isPrimary: boolean }[],
   types: Set<string>,
 ): string | undefined {
-  const match = documents.find((d) => types.has(d.docType) && d.docNumber.trim());
+  const match = documents.find((d) => {
+    if (!types.has(d.docType) || !d.docNumber.trim()) return false;
+    if (types === FIN_DOC_TYPES && !FIN_RE.test(d.docNumber.trim())) return false;
+    return true;
+  });
   return match?.docNumber.trim();
 }
 

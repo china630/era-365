@@ -2369,6 +2369,15 @@
     "mrzModuleOff": "Pasport MRZ skanı bu otelin planında yoxdur. Orchestrator billing-də «Pasport MRZ skanı» modulunu açın.",
     "mrzSettingOff": "Pasport skanı bu otel üçün söndürülüb. Otel admini onu Parametrlər → İnteqrasiya bölməsində açır.",
     "mrzCountry": "MRZ vətəndaşlığı ölkə koduna düşmədi",
+    "mrzExpiry": "Bitmə tarixi",
+    "mrzIssuingCountry": "Verən ölkə",
+    "mrzDocType": "Sənəd növü",
+    "mrzDocTypePassport": "Pasport",
+    "mrzDocTypeIdCard": "Şəxsiyyət vəsiqəsi",
+    "mrzExpired": "Sənədin müddəti bitib. Saxlamazdan əvvəl tarixi yoxlayın.",
+    "mrzConfirmBadCheck": "Yoxlama rəqəmi alınmadı. Saxlamazdan əvvəl sahələri təsdiqləyin.",
+    "mrzAcceptBadCheck": "Sahələri yoxladım və yenə də saxlamaq istəyirəm",
+    "mrzDocFail": "Sənəd saxlanılmadı",
     "satellite": {
       "notConfigured": "Satellite konfiqurasiya olunmayıb",
       "openExternal": "Xarici modulda aç"
@@ -2801,7 +2810,7 @@
     "datesTitle": "Qrup tarixlərini dəyiş",
     "apply": "Tarixləri tətbiq et",
     "cancelTitle": "Qrupu ləğv et",
-    "cancelHint": "{count} seçilmiş otaq ləğv olunacaq. Çıxış etmiş və artıq ləğv olunmuş otaqlar olduğu kimi qalır.",
+    "cancelHint": "{count} gəlməmiş seçilmiş otaq ləğv olunacaq. Otelde olan, çıxış etmiş və artıq ləğv olunmuş otaqlar olduğu kimi qalır.",
     "cancelReason": "Ləğv səbəbi",
     "confirmCancel": "Seçilmiş otaqları ləğv et",
     "close": "Bağla",
@@ -2810,6 +2819,8 @@
     "summaryNotSelected": "Seçilməyib: {count}",
     "checkInKept": "Otelde olan otaqların giriş tarixi qalır. Yalnız çıxış tarixi dəyişir.",
     "dateRequired": "Giriş və ya çıxış tarixi seçin",
+    "datesUnchanged": "Tətbiq etməzdən əvvəl giriş və ya çıxış tarixini dəyişin",
+    "resultTitle": "Qrup yeniləməsi",
     "nothingSelected": "Ən azı bir otaq seçin",
     "nameRequired": "Qrup adı mütləqdir",
     "guestNotFound": "Məsul şəxs tapılmadı",
@@ -2825,7 +2836,14 @@
       "FAILED": "Yenilənmədi",
       "CLOSED": "Artıq bağlanıb",
       "COMPANY_FOLIO_HAS_LINES": "Şirkət folio-sunda sətir var",
-      "AGENCY_FOLIO_HAS_LINES": "Agentlik folio-sunda sətir var"
+      "AGENCY_FOLIO_HAS_LINES": "Agentlik folio-sunda sətir var",
+      "IN_HOUSE": "Otelde — ləğv olunmur",
+      "NOT_PRE_ARRIVAL": "Yalnız opsion və təsdiqlənmiş otaqlar ləğv olunur",
+      "CANCEL_NOT_PRE_ARRIVAL": "Yalnız opsion və təsdiqlənmiş otaqlar ləğv olunur",
+      "AGENCY_REQUIRED_FOR_PAYER": "Otağı agentlik ödəyəndə agentlik mütləqdir",
+      "COMPANY_REQUIRED_FOR_PAYER": "Otağı şirkət ödəyəndə şirkət mütləqdir",
+      "CONTRACT_REQUIRED_FOR_PAYER": "Bu ödəyici üçün müqavilə mütləqdir",
+      "COMMERCIAL_AMEND_REQUIRED": "Keçirilmiş otaq xərcləri bu dəyişikliyi bloklayır"
     }
   },
   "contractPricing": {

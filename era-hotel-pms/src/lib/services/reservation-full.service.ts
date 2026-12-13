@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { decimalToNumber, toDecimal } from '@/lib/decimal';
 import { todayBakuYmd } from '@era/satellite-kit/time';
 import { doorClashWindow, hotelDateKey } from '@/lib/hotel-calendar';
+import { stayNightKeys } from '@/lib/services/rate-restriction-core';
 import { countsFromPax } from '@/components/reservation-card/party-pax';
 import { reservationGuestIdForParty } from '@/lib/guest-stay-requirements';
 import { isDepartedPartyRow, partyDepartedAt, primaryIndexForParty } from '@/lib/party-departed-stamp';
@@ -27,6 +28,7 @@ const fullInclude = {
         orderBy: [{ isPrimary: 'desc' as const }, { createdAt: 'asc' as const }],
         take: 8,
       },
+      contacts: { select: { kind: true, value: true } },
     },
   },
   attachments: { orderBy: { createdAt: 'desc' as const } },
@@ -59,6 +61,7 @@ const fullInclude = {
             orderBy: [{ isPrimary: 'desc' }, { createdAt: 'asc' }],
             take: 8,
           },
+          contacts: { select: { kind: true, value: true } },
         },
       },
     },
@@ -209,6 +212,147 @@ export async function getReservationFull(id: string) {
   return result;
 }
 
+type PartyGuestWrite = Prisma.ReservationGuestUncheckedCreateInput & { id?: string };
+
+async function assertPatchReservationPrecommit(input: {
+  id: string;
+  datesChanged: boolean;
+  transferDecisions?: Array<{
+    orderId: string;
+    action: 'SHIFT' | 'KEEP' | 'CANCEL' | 'LEAVE';
+    pickupAt?: string;
+  }>;
+  checkIn: Date;
+  checkOut: Date;
+  roomTypeId: string;
+  mealPlanId: string | null;
+  ratePlanId: string;
+  billingMode?: string | null;
+  useManualRate: boolean;
+  paxGuests?: Array<{
+    guestId?: string | null;
+    firstName?: string | null;
+    lastName?: string | null;
+    medicalPackageCode?: string | null;
+  }>;
+  existingPax: Array<{
+    guestId?: string | null;
+    firstName?: string | null;
+    lastName?: string | null;
+    medicalPackageCode?: string | null;
+  }>;
+  existingMedicalPackageCode: string | null;
+}) {
+  if (input.datesChanged) {
+    const { assertTransferDateDecisionsOrThrow } = await import(
+      '@/lib/services/stay-mobility-sync.service'
+    );
+    await assertTransferDateDecisionsOrThrow(input.id, input.transferDecisions);
+  }
+  const stayPlan = await prisma.ratePlan.findUnique({
+    where: { id: input.ratePlanId },
+    select: { code: true, medicalFlag: true },
+  });
+  const { ratePlanRequiresGuestPackage, usesMedicalPackageCompose } = await import(
+    '@/lib/services/medical-package-resolve.service'
+  );
+  if (!stayPlan || !ratePlanRequiresGuestPackage(stayPlan)) return;
+  const rows = input.paxGuests ?? input.existingPax;
+  const named = rows.filter(
+    (p) =>
+      p.guestId ||
+      ('firstName' in p && p.firstName?.trim()) ||
+      ('lastName' in p && p.lastName?.trim()),
+  );
+  const { acceptGuestPackageCode } = await import('@/lib/integration/clinic-program-codes');
+  const accepted = await Promise.all(named.map((p) => acceptGuestPackageCode(p.medicalPackageCode)));
+  if (named.some((_, i) => !accepted[i])) {
+    throw new Error('Select a medical package for each guest');
+  }
+  const packageCodes = accepted.filter((code): code is string => Boolean(code));
+  if (packageCodes.length && input.roomTypeId) {
+    const { assertPackageGridCoversStay } = await import(
+      '@/lib/services/nafta-package-compose-apply.service'
+    );
+    const [roomType, meal] = await Promise.all([
+      prisma.roomType.findUnique({ where: { id: input.roomTypeId }, select: { code: true } }),
+      input.mealPlanId
+        ? prisma.mealPlan.findUnique({ where: { id: input.mealPlanId }, select: { code: true } })
+        : Promise.resolve(null),
+    ]);
+    await assertPackageGridCoversStay({
+      reservationId: input.id,
+      checkIn: input.checkIn,
+      checkOut: input.checkOut,
+      roomTypeId: input.roomTypeId,
+      mealPlanId: input.mealPlanId,
+      packageCodes,
+      roomTypeCode: roomType?.code,
+      mealCode: meal?.code,
+      ratePlanCode: stayPlan.code,
+    });
+  }
+  if (usesMedicalPackageCompose(stayPlan)) {
+    const { assertOpenPackageSellPrices } = await import(
+      '@/lib/services/nafta-package-compose-apply.service'
+    );
+    const { paxCodesForCompose } = await import('@/lib/services/nafta-package-compose.service');
+    const codes = input.paxGuests
+      ? paxCodesForCompose(input.paxGuests, null)
+      : paxCodesForCompose(input.existingPax, input.existingMedicalPackageCode);
+    await assertOpenPackageSellPrices({
+      reservationId: input.id,
+      checkIn: input.checkIn,
+      checkOut: input.checkOut,
+      roomTypeId: input.roomTypeId,
+      mealPlanId: input.mealPlanId,
+      billingMode: input.billingMode,
+      useManualRate: input.useManualRate,
+      codes,
+    });
+  }
+}
+
+
+/**
+ * Keep ReservationGuest ids that are still on the card.
+ * deleteMany + createMany cascades guest-app sessions, orders, and family grants.
+ */
+async function syncReservationPartyRows(
+  tx: typeof prisma,
+  reservationId: string,
+  partyRows: PartyGuestWrite[],
+  previous: Array<{ id: string; guestId: string | null }>,
+) {
+  const unused = new Map(previous.map((row) => [row.id, row]));
+  for (const row of partyRows) {
+    const { id: incomingId, ...fields } = row;
+    let matchId: string | undefined;
+    if (incomingId && unused.has(incomingId)) matchId = incomingId;
+    else if (row.guestId) {
+      const found = [...unused.values()].find((prev) => prev.guestId && prev.guestId === row.guestId);
+      if (found) matchId = found.id;
+    }
+    if (matchId) {
+      unused.delete(matchId);
+      await tx.reservationGuest.update({
+        where: { id: matchId },
+        data: fields,
+      });
+    } else {
+      await tx.reservationGuest.create({
+        data: incomingId ? { ...fields, id: incomingId } : fields,
+      });
+    }
+  }
+  const removed = [...unused.keys()];
+  if (removed.length > 0) {
+    await tx.reservationGuest.deleteMany({
+      where: { reservationId, id: { in: removed } },
+    });
+  }
+}
+
 export async function patchReservationFull(
   id: string,
   input: {
@@ -338,6 +482,7 @@ export async function patchReservationFull(
     commercialAmendMode,
     commercialAmendReason,
     restrictionOverride,
+    transferDecisions,
     ...data
   } = input;
 
@@ -401,6 +546,14 @@ export async function patchReservationFull(
 
   const checkIn = data.checkInDate ?? existing.checkInDate;
   const checkOut = data.checkOutDate ?? existing.checkOutDate;
+  const arrivalChanged =
+    data.checkInDate !== undefined &&
+    hotelDateKey(data.checkInDate) !== hotelDateKey(existing.checkInDate);
+  const departureChanged =
+    data.checkOutDate !== undefined &&
+    hotelDateKey(data.checkOutDate) !== hotelDateKey(existing.checkOutDate);
+  /** Civil stay changed. Echoing the same hotel days is not a date amend. */
+  const datesChanged = arrivalChanged || departureChanged;
   const ratePlanChanged =
     typeof data.ratePlanId === 'string' && data.ratePlanId !== existing.ratePlanId;
   const mealPlanChanged =
@@ -448,11 +601,25 @@ export async function patchReservationFull(
    *  the room.
    */
   const clearingShare = existing.shareEligible && shareEligible === false;
-  const datesTouched = data.checkInDate !== undefined || data.checkOutDate !== undefined;
+  /** The card posts check-in and check-out on every save. That echo is not a new stay. */
+  const datesEchoed = data.checkInDate !== undefined || data.checkOutDate !== undefined;
   const roomTouched =
     data.roomId !== undefined && data.roomId !== null && data.roomId !== '';
   const doorAssignRequested =
-    !clearingShare && Boolean(effectiveRoomId) && (datesTouched || roomTouched);
+    !clearingShare && Boolean(effectiveRoomId) && (datesEchoed || roomTouched);
+  if (requestedRoomId) {
+    const { reservationNamesIncomplete } = await import('@/lib/reservation-names');
+    const paxForGate = paxGuests ?? existing.paxGuests;
+    if (
+      reservationNamesIncomplete({
+        guestFullName: existing.guest.fullName,
+        adults: data.adults ?? existing.adults,
+        pax: paxForGate,
+      })
+    ) {
+      throw new Error('Guest names incomplete — fill real names before assign');
+    }
+  }
 
   if (clearingShare) {
     assignShareBedIndex = null;
@@ -461,19 +628,6 @@ export async function patchReservationFull(
   }
 
   if (doorAssignRequested && effectiveRoomId) {
-    const { reservationNamesIncomplete } = await import('@/lib/reservation-names');
-    const paxForGate = paxGuests ?? existing.paxGuests;
-    const adultsForGate = data.adults ?? existing.adults;
-    if (
-      reservationNamesIncomplete({
-        guestFullName: existing.guest.fullName,
-        adults: adultsForGate,
-        pax: paxForGate,
-      })
-    ) {
-      throw new Error('Guest names incomplete — fill real names before assign');
-    }
-
     const { assertRoomShareAssignable, roomStatusAllowedForBooking, roomStatusAllowedForShareAssign, reservationIsOta } =
       await import('@/lib/services/share-assignment.service');
     const room = await prisma.room.findUnique({ where: { id: effectiveRoomId } });
@@ -557,7 +711,18 @@ export async function patchReservationFull(
   // one being written, not the type still stored on the row.
   const nextRatePlanId =
     typeof data.ratePlanId === 'string' ? data.ratePlanId : existing.ratePlanId;
-  if (typeChanged || ratePlanChanged || datesTouched) {
+  const oldNightKeys = stayNightKeys(
+    hotelDateKey(existing.checkInDate),
+    hotelDateKey(existing.checkOutDate),
+  );
+  const nextNightKeys = stayNightKeys(hotelDateKey(checkIn), hotelDateKey(checkOut));
+  const oldNightSet = new Set(oldNightKeys);
+  const addedNights =
+    typeChanged || ratePlanChanged
+      ? nextNightKeys
+      : nextNightKeys.filter((night) => !oldNightSet.has(night));
+  const productChanged = typeChanged || ratePlanChanged;
+  if (productChanged || datesChanged) {
     const { assertStayRateRestrictions } = await import('@/lib/services/rate-restrictions.service');
     await assertStayRateRestrictions({
       roomTypeId: nextRoomTypeId,
@@ -565,6 +730,10 @@ export async function patchReservationFull(
       checkIn,
       checkOut,
       override: restrictionOverride,
+      onlyNights: addedNights,
+      enforceArrival: productChanged || arrivalChanged,
+      enforceDeparture: productChanged || departureChanged,
+      enforceLength: productChanged || arrivalChanged,
     });
   }
 
@@ -633,6 +802,22 @@ export async function patchReservationFull(
   if (commercialChanged && postedRoom > 0 && !commercialAmendMode) {
     throw new Error('COMMERCIAL_AMEND_REQUIRED');
   }
+  await assertPatchReservationPrecommit({
+    id,
+    datesChanged,
+    transferDecisions,
+    checkIn,
+    checkOut,
+    roomTypeId: nextRoomTypeId,
+    mealPlanId:
+      data.mealPlanId !== undefined ? data.mealPlanId : existing.mealPlanId,
+    ratePlanId: nextRatePlanId,
+    billingMode: data.billingMode ?? existing.billingMode,
+    useManualRate: data.useManualRate ?? existing.useManualRate,
+    paxGuests,
+    existingPax: existing.paxGuests,
+    existingMedicalPackageCode: existing.medicalPackageCode,
+  });
   const nextAgencyId = data.agencyId !== undefined ? data.agencyId : existing.agencyId;
   const nextCompanyId = data.companyId !== undefined ? data.companyId : existing.companyId;
   if (nextRoomPayer === 'AGENCY' && !nextAgencyId) {
@@ -687,7 +872,8 @@ export async function patchReservationFull(
     }
   }
 
-  await prisma.reservation.update({
+  const writeReservationRow = async (tx: typeof prisma) => {
+    await tx.reservation.update({
     where: { id },
     data: {
       ...data,
@@ -719,6 +905,7 @@ export async function patchReservationFull(
         : {}),
     },
   });
+  };
 
   if (data.roomId === null && existing.roomId && existing.status !== 'IN_HOUSE') {
     const { moveStayDoor } = await import('@/lib/services/stay-slice.service');
@@ -778,6 +965,62 @@ export async function patchReservationFull(
     '@/lib/services/medical-package-resolve.service'
   );
   const guestPackageOnStay = chargedPlan ? ratePlanRequiresGuestPackage(chargedPlan) : false;
+  const clientDailyRates = datesChanged ? undefined : dailyRates;
+  const roomChanged = data.roomId !== undefined && data.roomId !== existing.roomId;
+  let postedNightKeys = new Set<string>();
+  if (clientDailyRates?.length) {
+    const postedCharges = await prisma.folioCharge.findMany({
+      where: {
+        folio: { reservationId: id },
+        revenueCode: { systemRole: { in: [...STAY_NIGHT_ROLES] } },
+      },
+      select: { businessDate: true },
+    });
+    postedNightKeys = new Set(postedCharges.map((charge) => hotelDateKey(charge.businessDate)));
+  }
+  const writeStayNights = async (tx: typeof prisma) => {
+    if (datesChanged) {
+      await tx.reservationDailyRate.deleteMany({
+        where: {
+          reservationId: id,
+          OR: [{ stayDate: { lt: checkIn } }, { stayDate: { gte: checkOut } }],
+        },
+      });
+    }
+    if (clientDailyRates?.length) {
+      for (const d of clientDailyRates) {
+        const stayDate = new Date(d.stayDate);
+        if (postedNightKeys.has(hotelDateKey(stayDate))) continue;
+        await tx.reservationDailyRate.upsert({
+          where: { reservationId_stayDate: { reservationId: id, stayDate } },
+          create: {
+            reservationId: id,
+            stayDate,
+            amount: toDecimal(d.amount),
+            tariffAmount: d.tariffAmount == null ? toDecimal(d.amount) : toDecimal(d.tariffAmount),
+            manualFlag: Boolean(d.manualFlag),
+            currencyCode: d.currencyCode ?? 'AZN',
+            fixPrice: d.fixPrice ?? false,
+            discountPct:
+              d.discountPct === undefined || d.discountPct === null ? null : toDecimal(d.discountPct),
+          },
+          update: {
+            amount: toDecimal(d.amount),
+            tariffAmount: d.tariffAmount == null ? undefined : toDecimal(d.tariffAmount),
+            manualFlag: Boolean(d.manualFlag),
+            currencyCode: d.currencyCode ?? 'AZN',
+            fixPrice: d.fixPrice ?? false,
+            discountPct:
+              d.discountPct === undefined || d.discountPct === null ? null : toDecimal(d.discountPct),
+          },
+        });
+      }
+    }
+    if (datesChanged || roomChanged) {
+      const { alignReservationStaySlices } = await import('@/lib/services/stay-slice.service');
+      await alignReservationStaySlices(id, tx);
+    }
+  };
 
   if (paxGuests) {
     const seenGuestIds = new Set<string>();
@@ -880,6 +1123,8 @@ export async function patchReservationFull(
         };
       });
     await prisma.$transaction(async (tx) => {
+      const db = tx as unknown as typeof prisma;
+      await writeReservationRow(db);
       if (existing.status === 'IN_HOUSE') {
         const { assertGuestsNotDoubleInHouse } = await import(
           '@/lib/services/guest-double-inhouse'
@@ -887,7 +1132,7 @@ export async function patchReservationFull(
         const liveIds = paxGuests
           .filter((p) => p.guestId && !isDepartedPartyRow(p))
           .map((p) => p.guestId as string);
-        await assertGuestsNotDoubleInHouse(tx as never, {
+        await assertGuestsNotDoubleInHouse(db as never, {
           reservationId: id,
           checkIn: existing.checkInDate,
           checkOut: existing.checkOutDate,
@@ -896,12 +1141,12 @@ export async function patchReservationFull(
           lock: true,
         });
       }
-      await tx.reservationGuest.deleteMany({ where: { reservationId: id } });
-      await tx.reservation.update({
+      await syncReservationPartyRows(db, id, partyRows as PartyGuestWrite[], previousGuests);
+      await db.reservation.update({
         where: { id },
         data: { partyBillingMode: 'PRIMARY' },
       });
-      await tx.reservationGuest.createMany({ data: partyRows });
+      await writeStayNights(db);
     });
     const nextGuests = await prisma.reservationGuest.findMany({
       where: { reservationId: id },
@@ -913,6 +1158,12 @@ export async function patchReservationFull(
       next: nextGuests,
     });
     await ensurePartyGuestFolios(id);
+  } else {
+    await prisma.$transaction(async (tx) => {
+      const db = tx as unknown as typeof prisma;
+      await writeReservationRow(db);
+      await writeStayNights(db);
+    });
   }
 
   if (!guestPackageOnStay && stayProductFamily(chargedPlan ?? { code: null }) !== 'infotur') {
@@ -944,19 +1195,12 @@ export async function patchReservationFull(
     await assertNamedGuestsFreeOnStay(id);
   }
 
-  const datesChanged =
-    (data.checkInDate && data.checkInDate.getTime() !== existing.checkInDate.getTime()) ||
-    (data.checkOutDate && data.checkOutDate.getTime() !== existing.checkOutDate.getTime());
-  const roomChanged = data.roomId !== undefined && data.roomId !== existing.roomId;
-
   if (datesChanged) {
     const {
-      assertTransferDateDecisionsOrThrow,
       applyTransferDecisions,
       proposeTransferShiftsForStay,
       cancelReservedToursOutsideStay,
     } = await import('@/lib/services/stay-mobility-sync.service');
-    await assertTransferDateDecisionsOrThrow(id, data.transferDecisions);
     const nextIn = data.checkInDate ?? existing.checkInDate;
     const nextOut = data.checkOutDate ?? existing.checkOutDate;
     const proposed = await proposeTransferShiftsForStay(id, {
@@ -964,7 +1208,7 @@ export async function patchReservationFull(
       checkOutDate: nextOut,
     });
     const proposedById = new Map(proposed.map((p) => [p.id, p]));
-    const decisions = (data.transferDecisions ?? []).map((d) => {
+    const decisions = (transferDecisions ?? []).map((d) => {
       if (d.action !== 'SHIFT') return d;
       const row = proposedById.get(d.orderId);
       return {
@@ -978,68 +1222,6 @@ export async function patchReservationFull(
       hotelDateKey(nextOut),
       'Stay dates shortened',
     );
-  }
-
-  const clientDailyRates = datesChanged ? undefined : dailyRates;
-  if (datesChanged) {
-    const checkIn = data.checkInDate ?? existing.checkInDate;
-    const checkOut = data.checkOutDate ?? existing.checkOutDate;
-    await prisma.reservationDailyRate.deleteMany({
-      where: {
-        reservationId: id,
-        OR: [{ stayDate: { lt: checkIn } }, { stayDate: { gte: checkOut } }],
-      },
-    });
-  }
-  if (datesChanged || roomChanged) {
-    const { alignReservationStaySlices } = await import('@/lib/services/stay-slice.service');
-    await alignReservationStaySlices(id);
-  }
-
-  if (clientDailyRates?.length) {
-    const postedCharges = await prisma.folioCharge.findMany({
-      where: {
-        folio: { reservationId: id },
-        revenueCode: { systemRole: { in: [...STAY_NIGHT_ROLES] } },
-      },
-      select: { businessDate: true },
-    });
-    const postedNights = new Set(postedCharges.map((charge) => hotelDateKey(charge.businessDate)));
-    for (const d of clientDailyRates) {
-      const stayDate = new Date(d.stayDate);
-      if (postedNights.has(hotelDateKey(stayDate))) continue;
-      await prisma.reservationDailyRate.upsert({
-        where: {
-          reservationId_stayDate: { reservationId: id, stayDate },
-        },
-        create: {
-          reservationId: id,
-          stayDate,
-          amount: toDecimal(d.amount),
-          tariffAmount:
-            d.tariffAmount == null ? toDecimal(d.amount) : toDecimal(d.tariffAmount),
-          manualFlag: Boolean(d.manualFlag),
-          currencyCode: d.currencyCode ?? 'AZN',
-          fixPrice: d.fixPrice ?? false,
-          discountPct:
-            d.discountPct === undefined || d.discountPct === null
-              ? null
-              : toDecimal(d.discountPct),
-        },
-        update: {
-          amount: toDecimal(d.amount),
-          tariffAmount:
-            d.tariffAmount == null ? undefined : toDecimal(d.tariffAmount),
-          manualFlag: Boolean(d.manualFlag),
-          currencyCode: d.currencyCode ?? 'AZN',
-          fixPrice: d.fixPrice ?? false,
-          discountPct:
-            d.discountPct === undefined || d.discountPct === null
-              ? null
-              : toDecimal(d.discountPct),
-        },
-      });
-    }
   }
 
   const prevPaxCodes = existing.paxGuests
@@ -1068,45 +1250,6 @@ export async function patchReservationFull(
     where: { id: stayPlanId },
     select: { code: true, medicalFlag: true },
   });
-  const { acceptGuestPackageCode } = await import('@/lib/integration/clinic-program-codes');
-  if (stayPlan && ratePlanRequiresGuestPackage(stayPlan)) {
-    const rows = paxGuests ?? existing.paxGuests;
-    const named = rows.filter(
-      (p) => p.guestId || ('firstName' in p && p.firstName?.trim()) || ('lastName' in p && p.lastName?.trim()),
-    );
-    const accepted = await Promise.all(named.map((p) => acceptGuestPackageCode(p.medicalPackageCode)));
-    if (named.some((_, i) => !accepted[i])) {
-      throw new Error('Select a medical package for each guest');
-    }
-    const packageCodes = accepted.filter((code): code is string => Boolean(code));
-    const roomTypeId =
-      (typeof data.roomTypeId === 'string' ? data.roomTypeId : null) ?? existing.roomTypeId;
-    const mealPlanId =
-      (typeof data.mealPlanId === 'string' ? data.mealPlanId : null) ?? existing.mealPlanId;
-    if (packageCodes.length && roomTypeId) {
-      const { assertPackageGridCoversStay } = await import(
-        '@/lib/services/nafta-package-compose-apply.service'
-      );
-      const [roomType, meal] = await Promise.all([
-        prisma.roomType.findUnique({ where: { id: roomTypeId }, select: { code: true } }),
-        mealPlanId
-          ? prisma.mealPlan.findUnique({ where: { id: mealPlanId }, select: { code: true } })
-          : Promise.resolve(null),
-      ]);
-      await assertPackageGridCoversStay({
-        reservationId: id,
-        checkIn,
-        checkOut,
-        roomTypeId,
-        mealPlanId,
-        packageCodes,
-        roomTypeCode: roomType?.code,
-        mealCode: meal?.code,
-        ratePlanCode: stayPlan.code,
-      });
-    }
-  }
-
   if (datesChanged || paxSkuChanged || foSkuOverride || paxMissingSku || ratePlanChanged) {
     const { stampMedicalPackagesForReservation } = await import(
       '@/lib/services/medical-package-stamp.service'
@@ -1143,10 +1286,7 @@ export async function patchReservationFull(
     const { syncComposedDailyRates } = await import(
       '@/lib/services/nafta-package-compose-apply.service'
     );
-    const composed = await syncComposedDailyRates(id);
-    if (composed.missing) {
-      throw new Error('Package sell price is not set for this stay date');
-    }
+    await syncComposedDailyRates(id);
   } else if (rebuildNights) {
     const { recalcReservationDailyRates } = await import(
       '@/lib/services/reservation-pricing.service'
@@ -1197,17 +1337,6 @@ export async function patchReservationFull(
 
   let movePending = false;
   if (requestedRoomId) {
-    const { reservationNamesIncomplete } = await import('@/lib/reservation-names');
-    const paxForGate = paxGuests ?? existing.paxGuests;
-    if (
-      reservationNamesIncomplete({
-        guestFullName: existing.guest.fullName,
-        adults: data.adults ?? existing.adults,
-        pax: paxForGate,
-      })
-    ) {
-      throw new Error('Guest names incomplete — fill real names before assign');
-    }
     const { requestRoomMove } = await import('@/lib/services/room-move-request.service');
     const { isClassSettlement } = await import('@/lib/room-move-settlement');
     const moved = await requestRoomMove(id, requestedRoomId, {
@@ -1231,7 +1360,7 @@ export async function patchReservationFull(
   }
   const after = await loadReservationAuditSnapshot(id);
   await recordReservationDiff(id, 'UPDATE', before, after, audit);
-  if (typeChanged || datesTouched || ratePlanChanged) {
+  if (typeChanged || datesChanged || ratePlanChanged) {
     const nextIn = data.checkInDate ?? existing.checkInDate;
     const nextOut = data.checkOutDate ?? existing.checkOutDate;
     const from = nextIn < existing.checkInDate ? nextIn : existing.checkInDate;
