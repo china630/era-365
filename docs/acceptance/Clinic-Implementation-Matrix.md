@@ -1,5 +1,7 @@
 # Clinic — Implementation Matrix (AC / Scaffold BE)
 
+**Closeout (2026-12-13 CLI-57 atomic commit):** No new Scaffold ✅. AC-CLI-ASSIGN stays 🟡. One `POST …/package-assign/commit` under an episode lock; unplaced sessions are not stored; open is read-only; masseur miss keeps the old slot; replace and adjust stay in one transaction. Postgres negatives in `package-assign-atomic.integration.spec.ts`. No field UAT → not Scaffold ✅. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-13 settings chips):** No new Scaffold ✅. `/admin/settings` is seven chips. `?chip=working-hours` opens procedures. No new PRD sentence and no field UAT. AC-CLI-PT stays ✅, AC-CLI-CAP stays ✅, AC-CLI-EPISODE / AC-CLI-OPEN-ATTEND / AC-CLI-GROUP-HOLD / AC-CLI-RBAC stay 🟡. CLI-59 stays SCREEN. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-13 CLI-17/53 owner cash + bonus blocks):** No new Scaffold ✅. AC-CLI-KPI / AC-CLI-BONUS stay 🟡. Hero cash is paid-and-completed plus prepaid still-open; cancelled, no-show, closed-unpaid, and awaiting pay stay out even when `paidAt` remains. Bonus settings are custom blocks; a saved schedule without `blocks` keeps its doctors and percents. Unmapped paid extras land on `other`. Units `executive-day-blocks`, `closed-unpaid-select`, `bonus-schedule`, `bonus-category-of-procedure`. No field UAT → not Scaffold ✅. Gate/Pilot unchanged. `clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.

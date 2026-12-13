@@ -4,6 +4,8 @@
  */
 import { catalogUnitPrice } from "@/domain/catalog/catalog-price.service";
 import { prisma } from "@/lib/prisma";
+import { inEpisodeWrite, withEpisodeWriteLock } from "@/lib/episode-write-lock";
+import { notePackageAssignWrite } from "@/domain/sanatorium/package-assign-write-fault";
 import type { Prisma } from "@prisma/client";
 import { DEFAULT_OVER_QUOTA_AZN } from "@/domain/sanatorium/entitlement-charge.service";
 import { requestOrganizationId } from "@/lib/request-organization";
@@ -193,6 +195,9 @@ export async function prescribeExtras(
     ymd?: string;
   }>;
 }> {
+  if (!inEpisodeWrite()) {
+    return withEpisodeWriteLock(episodeId, () => prescribeExtras(episodeId, lines, actorUserId));
+  }
   const episode = await loadEpisode(episodeId);
   const planFirst = plansExtraBeforePay((await getClinicSettings()).extraProcedureRoute);
   await purgeAbandonedExtraProposals(episodeId);
@@ -336,6 +341,7 @@ export async function prescribeExtras(
           })),
         });
       }
+      notePackageAssignWrite();
       ids.push(order.id);
     }
   }
@@ -1507,4 +1513,56 @@ export async function purgePendingExtrasForEpisode(episodeId: string): Promise<n
     "unpaid_checkout",
   );
   return abandoned + closed;
+}
+
+export type ExtraRemoval = {
+  procedureCode: string;
+  qty: number;
+  kind?: "procedure" | "lab" | "visit";
+  orderIds?: string[];
+};
+
+/**
+ * Drop unpaid extras after preflight, inside the episode transaction.
+ * Lab and visit rows are deleted only by the ids the card sent — never "qty from the tail".
+ */
+export async function applyExtraRemovals(episodeId: string, removals: ExtraRemoval[]): Promise<void> {
+  if (removals.length === 0) return;
+  if (!inEpisodeWrite()) {
+    return withEpisodeWriteLock(episodeId, () => applyExtraRemovals(episodeId, removals));
+  }
+  for (const removal of removals) {
+    if (removal.kind === "lab" || removal.kind === "visit") {
+      const ids = removal.orderIds ?? [];
+      if (ids.length === 0) {
+        throw new PackageAssignError(
+          "Lab and visit removals need orderIds",
+          "ORDER_IDS_REQUIRED",
+          400,
+        );
+      }
+      const { deletePendingDiagnostic } = await import(
+        "@/domain/sanatorium/diagnostics-extras.service"
+      );
+      for (const orderId of ids) {
+        notePackageAssignWrite();
+        await deletePendingDiagnostic(removal.kind, orderId);
+      }
+      continue;
+    }
+    if (removal.orderIds && removal.orderIds.length > 0) {
+      for (const orderId of removal.orderIds) {
+        notePackageAssignWrite();
+        try {
+          await deletePendingExtra(orderId);
+        } catch (err) {
+          if (err instanceof PackageAssignError && err.code === "NOT_FOUND") continue;
+          throw err;
+        }
+      }
+    } else {
+      notePackageAssignWrite();
+      await dropPendingExtrasFromTail(episodeId, removal.procedureCode, removal.qty);
+    }
+  }
 }

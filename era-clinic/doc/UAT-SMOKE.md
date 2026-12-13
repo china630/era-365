@@ -278,6 +278,8 @@ cd era-hotel-pms && npm test -- --testPathPattern=saas-wave6-hot06-lab
 11. **Naftalan vannası** overlay: title + **Miqdar** top-right (no duplicate Prosedur field); fill Tam / Oturaq (above navel) / Qurşaq (waist); no zone chips / Tətbiq; **Vanna ardıcıllığı** only if qty > 1. Overlay top aligns with **Paket qalığı** list.
 12. Assigned card copy: `Name ×qty (draft)` then one param per line (`naftalanFill`, `bathSequence`, sites — **omit** planner `dayBlock` / «N gün» on cards, stay grid, tooltips; same as guest print). Same SKU must not split into multiple cards.
 13. Guest / Doctor / Diagnostics / Plan / Package share one patient-card frame; assign is a modal inside that card. Assigned bath cards show the day-series calendar. Sanatorium list: green / yellow / red course mark and a status filter. Day series and Word blank upload use the procedure-rules and LIS screen permissions.
+14. **Failed Save (2026-12-13):** Saxla is one request (`POST …/package-assign/commit`). If the server rejects it, the database has no new rows and the in-memory draft, pending cut, and pending cancel stay for one retry. A second Saxla must not cut the same sessions twice and must not duplicate rows from the failed attempt.
+15. **Two people:** while one user is saving, another user's open or refresh of the same card must not delete package rows. Sessions that found no cabin or time appear in an alert (`unplaced`) and are not left as `PROPOSED` without a cabin. A masseur change that cannot move a session names that session and the reason; the session stays with the previous masseur. Hand-moved sessions and sessions before today (Asia/Baku) stay put.
 
 ```bash
 cd era-clinic && npm test -- --testPathPattern=cli57-package-assign

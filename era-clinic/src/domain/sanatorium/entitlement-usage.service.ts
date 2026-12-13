@@ -193,6 +193,43 @@ export async function countEntitlementCompleted(input: {
   return procCount + labCount + visitCount;
 }
 
+/**
+ * Atomic reservation. 0 rows means the increment would pass quotaTotal.
+ * The caller still syncs from the burn count before commit so PROPOSED
+ * holds do not stay in quotaUsed. A second transaction waits on the episode
+ * lock and then sees the committed count.
+ */
+export async function tryConsumePackageQuota(input: {
+  instanceId: string;
+  quotaCode: string;
+  qty: number;
+}): Promise<boolean> {
+  if (input.qty < 1) return true;
+  const updated = await prisma.$executeRaw`
+    UPDATE "ProgramProcedureBalance"
+    SET "quotaUsed" = "quotaUsed" + ${input.qty}
+    WHERE "instanceId" = ${input.instanceId}
+      AND "procedureCode" = ${input.quotaCode}
+      AND "quotaUsed" + ${input.qty} <= "quotaTotal"
+  `;
+  return Number(updated) === 1;
+}
+
+/** Release a reservation (cancel / unplaced). Never drives quotaUsed below 0. */
+export async function releasePackageQuota(input: {
+  instanceId: string;
+  quotaCode: string;
+  qty: number;
+}): Promise<void> {
+  if (input.qty < 1) return;
+  await prisma.$executeRaw`
+    UPDATE "ProgramProcedureBalance"
+    SET "quotaUsed" = GREATEST(0, "quotaUsed" - ${input.qty})
+    WHERE "instanceId" = ${input.instanceId}
+      AND "procedureCode" = ${input.quotaCode}
+  `;
+}
+
 /** Overwrite balance.quotaUsed from the single COUNT source of truth. */
 export async function syncEntitlementUsage(input: {
   instanceId: string;
