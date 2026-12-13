@@ -1,5 +1,7 @@
 # Clinic — Implementation Matrix (AC / Scaffold BE)
 
+**Closeout (2026-12-13 settings chips):** No new Scaffold ✅. `/admin/settings` is seven chips. `?chip=working-hours` opens procedures. No new PRD sentence and no field UAT. CLI-59 stays SCREEN. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-12 UI pixel diffs):** No new Scaffold ✅. `npm run test:ui:pixel` compares Linux screenshots of patient register, patient edit, appointment, lab order, reception, cashier, doctor desk, and the lab board. There is no PRD AC sentence, so it stays off Scaffold ✅. CLI-DOCTOR-DESK stays SCREEN. No AC row is reopened. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-12 UI geometry smoke):** No new Scaffold ✅. Negatives live in `e2e/ui-geometry/specs/self.spec.ts`, but there is no PRD AC sentence, so the smoke stays off Scaffold ✅. CLI-DOCTOR-DESK stays SCREEN. No AC row is reopened. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.

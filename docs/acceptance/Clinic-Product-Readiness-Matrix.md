@@ -1,5 +1,7 @@
 # Clinic — Product Readiness Matrix (one screen)
 
+**Closeout (2026-12-13 settings chips):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Settings layout only. **Do not** lift Demo/Pilot/sell. Rollup stays 🟡. `clinic.yaml` untouched. Playwright not run. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-12 UI pixel diffs):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. On-demand Linux screenshots cover patient register, patient edit, appointment, lab order, reception, cashier, doctor desk, and the lab board. No new screen. **Do not** lift Demo/Pilot/sell. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-12 UI geometry smoke):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Playwright checks patient register, patient card, appointments, analyses, reception, cashier, doctor desk, and the lab patient board. No new screen. **Do not** lift Demo/Pilot/sell. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched. `era-readiness-matrix` N/A.

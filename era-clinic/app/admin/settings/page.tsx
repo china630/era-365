@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { loadHotelRevenueCodes } from "@/lib/hotel-revenue-client";
@@ -26,7 +26,6 @@ import {
   Field,
   FilterChips,
   FORM_STACK_CLASS,
-  LINK_ACCENT_CLASS,
   MODAL_CHECKBOX_CLASS,
   MODAL_FIELD_LABEL_CLASS,
   ModalFooter,
@@ -42,15 +41,26 @@ import {
 import { GroupHoldPanel } from "@/components/sanatorium/GroupHoldPanel";
 import { PrintSettingsPanel } from "@/components/print/PrintSettingsPanel";
 import { AuditExemptPanel } from "@/components/admin/AuditExemptPanel";
-import { CronNightJobsPanel } from "@/components/admin/CronNightJobsPanel";
-import { ProcedureDayClosePanel } from "@/components/admin/ProcedureDayClosePanel";
+import { NoShowDayCloseCard } from "@/components/admin/NoShowDayCloseCard";
+import {
+  CARD_LIMIT_FIELDS,
+  laneGateForPatch,
+  resolveSettingsChip,
+  revertEditorSlice,
+  settingsFieldChip,
+  settingsModalTitleKey,
+  SETTINGS_CHIPS,
+  type SettingsChip,
+} from "@/domain/settings/settings-page-model";
 
-const PRESET_LABELS: Record<ClinicPresetCode, string> = {
-  [CLINIC_PRESET.OUTPATIENT]: "Outpatient",
-  [CLINIC_PRESET.INPATIENT_DAY]: "Inpatient day",
-  [CLINIC_PRESET.SANATORIUM_CLINICAL]: "Sanatorium clinical",
-  [CLINIC_PRESET.WELLNESS]: "Wellness",
+const PRESET_LABEL_KEY: Record<ClinicPresetCode, string> = {
+  [CLINIC_PRESET.OUTPATIENT]: "presetOutpatient",
+  [CLINIC_PRESET.INPATIENT_DAY]: "presetInpatientDay",
+  [CLINIC_PRESET.SANATORIUM_CLINICAL]: "presetSanatoriumClinical",
+  [CLINIC_PRESET.WELLNESS]: "presetWellness",
 };
+
+const TABLE_CHIPS = new Set<SettingsChip>(["clinic", "procedures", "money", "card"]);
 
 type CardLimits = {
   patientCardResultsPreview: number;
@@ -230,16 +240,37 @@ export default function ClinicAdminSettingsPage() {
   const [draftWork, setDraftWork] = useState<WorkHours>(WORK_DEFAULTS);
   const [draftSched, setDraftSched] = useState<SchedulingDefaults>(SCHED_DEFAULTS);
   const [laneGate, setLaneGate] = useState<LaneGatePolicy>(NAFTA_LANE_GATE);
+  const [draftLaneGate, setDraftLaneGate] = useState<LaneGatePolicy>(NAFTA_LANE_GATE);
   const [draftLab, setDraftLab] = useState<LabTenantPolicy>(LAB_POLICY_DEFAULTS);
   const searchParams = useSearchParams();
-  const [chip, setChip] = useState("clinic");
-  const appliedChipQuery = useRef(false);
+  const router = useRouter();
+  const [chip, setChip] = useState<SettingsChip>(() =>
+    resolveSettingsChip(searchParams.get("chip")),
+  );
+
+  const selectChip = useCallback(
+    (next: string) => {
+      const resolved = resolveSettingsChip(next);
+      setChip(resolved);
+      const params = new URLSearchParams(searchParams.toString());
+      if (resolved === "clinic") params.delete("chip");
+      else params.set("chip", resolved);
+      const qs = params.toString();
+      router.replace(qs ? `/admin/settings?${qs}` : "/admin/settings", { scroll: false });
+    },
+    [router, searchParams],
+  );
 
   useEffect(() => {
-    if (appliedChipQuery.current) return;
-    appliedChipQuery.current = true;
-    if (searchParams.get("chip") === "procedures") setChip("procedures");
-  }, [searchParams]);
+    const raw = searchParams.get("chip");
+    const resolved = resolveSettingsChip(raw);
+    setChip(resolved);
+    if (raw && raw !== resolved) {
+      const params = new URLSearchParams(searchParams.toString());
+      params.set("chip", resolved);
+      router.replace(`/admin/settings?${params.toString()}`, { scroll: false });
+    }
+  }, [router, searchParams]);
 
   useEffect(() => {
     void fetch("/api/admin/settings")
@@ -326,7 +357,9 @@ export default function ClinicAdminSettingsPage() {
             row.extraProcedureRoute === "HOLD_UNTIL_PAY" ? "HOLD_UNTIL_PAY" : "PLAN_BEFORE_PAY",
         };
         setSchedDefaults(sched);
-        setLaneGate(normalizeLaneGate(row.laneGate));
+        const loadedGate = normalizeLaneGate(row.laneGate);
+        setLaneGate(loadedGate);
+        setDraftLaneGate(loadedGate);
         setDraftSched(sched);
         const lab: LabTenantPolicy = {
           labStabilityDefaultHours:
@@ -398,7 +431,7 @@ export default function ClinicAdminSettingsPage() {
         ...draftWork,
         ...draftSched,
         ...draftLab,
-        laneGate,
+        laneGate: laneGateForPatch(draftLaneGate),
         procedureCheckInSameDayUntil: draftSched.procedureCheckInSameDayUntil
           ? `${draftSched.procedureCheckInSameDayUntil}T12:00:00.000Z`
           : null,
@@ -407,17 +440,23 @@ export default function ClinicAdminSettingsPage() {
     if (res.ok) {
       const d = await res.json();
       const row = d.data ?? d;
-      setClinicName(row.clinicName ?? draft);
-      setEnabledPresets(row.enabledPresets ?? draftPresets);
-      setCardLimits({
+      const savedName = row.clinicName ?? draft;
+      const savedPresets = (row.enabledPresets ?? draftPresets) as ClinicPresetCode[];
+      setClinicName(savedName);
+      setDraft(savedName);
+      setEnabledPresets(savedPresets);
+      setDraftPresets(savedPresets);
+      const savedCard: CardLimits = {
         patientCardResultsPreview:
           row.patientCardResultsPreview ?? draftCard.patientCardResultsPreview,
         patientCardPlanPreview: row.patientCardPlanPreview ?? draftCard.patientCardPlanPreview,
         patientCardHistoryPageSize:
           row.patientCardHistoryPageSize ?? draftCard.patientCardHistoryPageSize,
         patientCardPlanPageSize: row.patientCardPlanPageSize ?? draftCard.patientCardPlanPageSize,
-      });
-      setWorkHours({
+      };
+      setCardLimits(savedCard);
+      setDraftCard(savedCard);
+      const savedHours: WorkHours = {
         dayStartHour: row.dayStartHour ?? draftWork.dayStartHour,
         dayEndHour: row.dayEndHour ?? draftWork.dayEndHour,
         lunchStartHour: row.lunchStartHour ?? draftWork.lunchStartHour,
@@ -431,8 +470,10 @@ export default function ClinicAdminSettingsPage() {
         closedDayResetsOpenStreak: row.closedDayResetsOpenStreak !== false,
         weeklyNaftalanCap:
           typeof row.weeklyNaftalanCap === "number" ? row.weeklyNaftalanCap : draftWork.weeklyNaftalanCap,
-      });
-      setSchedDefaults({
+      };
+      setWorkHours(savedHours);
+      setDraftWork(savedHours);
+      const savedSched: SchedulingDefaults = {
         schedulingSlotMinutes:
           row.schedulingSlotMinutes ?? draftSched.schedulingSlotMinutes,
         defaultProcedureGapMinutes:
@@ -487,8 +528,12 @@ export default function ClinicAdminSettingsPage() {
         ),
         extraProcedureRoute:
           row.extraProcedureRoute === "HOLD_UNTIL_PAY" ? "HOLD_UNTIL_PAY" : "PLAN_BEFORE_PAY",
-      });
-      setLaneGate(normalizeLaneGate(row.laneGate));
+      };
+      setSchedDefaults(savedSched);
+      setDraftSched(savedSched);
+      const savedGate = normalizeLaneGate(row.laneGate);
+      setLaneGate(savedGate);
+      setDraftLaneGate(savedGate);
       const savedLab: LabTenantPolicy = {
         labStabilityDefaultHours:
           typeof row.labStabilityDefaultHours === "number"
@@ -530,11 +575,41 @@ export default function ClinicAdminSettingsPage() {
       setDraftLab(savedLab);
       setOpen(false);
       showSuccess(tc("saved"));
-      window.location.reload();
     } else {
       showApiError({ error: tc("saveFailed") });
     }
   }
+
+  function presetLabel(code: ClinicPresetCode) {
+    const key = PRESET_LABEL_KEY[code];
+    return key ? t(key) : code;
+  }
+
+  function onOff(value: boolean) {
+    return value ? t("settingOn") : t("settingOff");
+  }
+
+  function openEditor() {
+    setDraft(clinicName);
+    setDraftPresets(enabledPresets);
+    setDraftCard(revertEditorSlice(cardLimits));
+    setDraftWork(revertEditorSlice(workHours));
+    setDraftSched(revertEditorSlice(schedDefaults));
+    setDraftLaneGate(revertEditorSlice(laneGate));
+    setOpen(true);
+  }
+
+  function closeEditor() {
+    setDraft(clinicName);
+    setDraftPresets(enabledPresets);
+    setDraftCard(revertEditorSlice(cardLimits));
+    setDraftWork(revertEditorSlice(workHours));
+    setDraftSched(revertEditorSlice(schedDefaults));
+    setDraftLaneGate(revertEditorSlice(laneGate));
+    setOpen(false);
+  }
+
+  const showTable = TABLE_CHIPS.has(chip);
 
   return (
     <>
@@ -550,20 +625,21 @@ export default function ClinicAdminSettingsPage() {
       <FilterChips
         ariaLabel={t("settingsChips")}
         value={chip}
-        onChange={setChip}
-        alwaysVisibleIds={["clinic", "day", "procedures", "labs", "money", "card", "print"]}
+        onChange={selectChip}
+        alwaysVisibleIds={[...SETTINGS_CHIPS]}
         items={[
           { id: "clinic", label: t("chipClinic") },
-          { id: "day", label: t("chipDay") },
           { id: "procedures", label: t("chipProcedures") },
           { id: "labs", label: t("chipLabs") },
           { id: "money", label: t("chipMoney") },
           { id: "card", label: t("chipCard") },
           { id: "print", label: t("chipPrint") },
+          { id: "system", label: t("chipSystem") },
         ]}
       />
       {chip === "labs" ? (
-        <div className={`${CARD_CONTAINER_CLASS} mt-4 space-y-4 p-4`}>
+        <div className="mt-4 space-y-4">
+        <div className={`${CARD_CONTAINER_CLASS} space-y-4 p-4`}>
           <h2 className="text-base font-semibold">{t("labPolicyTitle")}</h2>
           <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("labPolicyHint")}</p>
           <div className={FORM_STACK_CLASS}>
@@ -722,12 +798,24 @@ export default function ClinicAdminSettingsPage() {
               {tc("save")}
             </button>
           </div>
+        </div>
           <PrintSettingsPanel part="signers" />
         </div>
       ) : null}
-      {chip === "print" ? <PrintSettingsPanel part="brand" /> : null}
-      {chip === "labs" || chip === "print" ? null : (
-      <table className={`${CARD_CONTAINER_CLASS} mt-4 w-full text-left text-sm`}>
+      {chip === "print" ? (
+        <div className="mt-4">
+          <PrintSettingsPanel part="brand" />
+        </div>
+      ) : null}
+      {chip === "system" ? (
+        <div className="mt-4 space-y-4">
+          <NoShowDayCloseCard />
+          <AuditExemptPanel />
+        </div>
+      ) : null}
+      {showTable ? (
+        <div className="mt-4 space-y-4">
+      <table className={`${CARD_CONTAINER_CLASS} w-full text-left text-sm`}>
         <thead>
           <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
             <th className={DATA_TABLE_TH_LEFT_CLASS}>{tc("field")}</th>
@@ -737,14 +825,7 @@ export default function ClinicAdminSettingsPage() {
                 type="button"
                 className={TABLE_ROW_ICON_BTN_CLASS}
                 aria-label={tc("edit")}
-                onClick={() => {
-                  setDraft(clinicName);
-                  setDraftPresets(enabledPresets);
-                  setDraftCard(cardLimits);
-                  setDraftWork(workHours);
-                  setDraftSched(schedDefaults);
-                  setOpen(true);
-                }}
+                onClick={openEditor}
               >
                 <Pencil className="h-3.5 w-3.5" aria-hidden />
               </button>
@@ -752,98 +833,161 @@ export default function ClinicAdminSettingsPage() {
           </tr>
         </thead>
         <tbody>
-          <style>{`tr[data-chip]:not([data-chip="${chip}"]){display:none}`}</style>
-          <tr data-chip="clinic" className="border-b">
-            <td className="p-3 font-medium">{t("clinicName")}</td>
-            <td className="p-3">{clinicName}</td>
-          </tr>
-          <tr data-chip="clinic" className="border-b">
-            <td className="p-3 font-medium">{t("enabledPresets")}</td>
-            <td className="p-3">
-              {enabledPresets.map((p) => PRESET_LABELS[p] ?? p).join(", ")}
-            </td>
-          </tr>
-          <tr data-chip="day" className="border-b">
-            <td className="p-3 font-medium">{t("workingHoursTitle")}</td>
-            <td className="p-3">
-              <Link href="/admin/working-hours" className={LINK_ACCENT_CLASS}>
-                {t("openWorkingHours")}
-              </Link>
-            </td>
-          </tr>
-          <tr data-chip="procedures" className="border-b">
-            <td className="p-3 font-medium">{t("bathModesTitle")}</td>
-            <td className="p-3">
-              <Link href="/admin/procedure-rules" className={LINK_ACCENT_CLASS}>
-                {t("daySeriesMovedHint")}
-              </Link>
-            </td>
-          </tr>
-          <tr data-chip="money" className="border-b">
-            <td className="p-3 font-medium">{t("hotelFolioRevenueCode")}</td>
-            <td className="p-3">{schedDefaults.hotelFolioRevenueCode || "—"}</td>
-          </tr>
-          <tr data-chip="procedures" className="border-t border-slate-100">
-            <td className="p-3 font-medium">{t("schedulingSlotMinutes")}</td>
-            <td className="p-3">{schedDefaults.schedulingSlotMinutes} min</td>
-          </tr>
-          <tr data-chip="procedures" className="border-b">
-            <td className="p-3 font-medium">{t("defaultProcedureGapMinutes")}</td>
-            <td className="p-3">{schedDefaults.defaultProcedureGapMinutes} min</td>
-          </tr>
-          <tr data-chip="procedures" className="border-b">
-            <td className="p-3 font-medium">{t("defaultAppointmentSlotMinutes")}</td>
-            <td className="p-3">{schedDefaults.defaultAppointmentSlotMinutes} min</td>
-          </tr>
-          <tr data-chip="procedures" className="border-b">
-            <td className="p-3 font-medium">{t("procedureCheckInMode")}</td>
-            <td className="p-3">{schedDefaults.procedureCheckInMode}</td>
-          </tr>
-          <tr data-chip="procedures" className="border-b">
-            <td className="p-3 font-medium">
-              {t("programSchedulingMode", { defaultValue: "Program scheduling mode" })}
-            </td>
-            <td className="p-3">{schedDefaults.programSchedulingMode}</td>
-          </tr>
-          <tr data-chip="money" className="border-b">
-            <td className="p-3 font-medium">{t("doctorBonusPercentInHouse")}</td>
-            <td className="p-3">{schedDefaults.doctorBonusPercentInHouse}%</td>
-          </tr>
-          <tr data-chip="money" className="border-b">
-            <td className="p-3 font-medium">{t("doctorBonusPercentWalkIn")}</td>
-            <td className="p-3">{schedDefaults.doctorBonusPercentWalkIn}%</td>
-          </tr>
-          <tr data-chip="card" className="border-b">
-            <td className="p-3 font-medium">{t("cardResultsPreview")}</td>
-            <td className="p-3">{cardLimits.patientCardResultsPreview}</td>
-          </tr>
-          <tr data-chip="card" className="border-b">
-            <td className="p-3 font-medium">{t("cardPlanPreview")}</td>
-            <td className="p-3">{cardLimits.patientCardPlanPreview}</td>
-          </tr>
-          <tr data-chip="card" className="border-b">
-            <td className="p-3 font-medium">{t("cardHistoryPageSize")}</td>
-            <td className="p-3">{cardLimits.patientCardHistoryPageSize}</td>
-          </tr>
-          <tr data-chip="card">
-            <td className="p-3 font-medium">{t("patientCardArchiveShowNonExecuted")}</td>
-            <td className="p-3">
-              {schedDefaults.patientCardArchiveShowNonExecuted
-                ? t("settingOn")
-                : t("settingOff")}
-            </td>
-          </tr>
+          {chip === "clinic" ? (
+            <>
+              <tr className="border-b border-[#D5DADF]">
+                <td className="p-3 font-medium">{t("clinicName")}</td>
+                <td className="p-3">{clinicName}</td>
+              </tr>
+              <tr>
+                <td className="p-3 font-medium">{t("enabledPresets")}</td>
+                <td className="p-3">{enabledPresets.map((code) => presetLabel(code)).join(", ")}</td>
+              </tr>
+            </>
+          ) : null}
+          {chip === "procedures" ? (
+            <>
+              <tr className="border-b border-[#D5DADF]">
+                <td className="p-3 font-medium">{t("schedulingSlotMinutes")}</td>
+                <td className="p-3">{schedDefaults.schedulingSlotMinutes} min</td>
+              </tr>
+              <tr className="border-b border-[#D5DADF]">
+                <td className="p-3 font-medium">{t("defaultProcedureGapMinutes")}</td>
+                <td className="p-3">{schedDefaults.defaultProcedureGapMinutes} min</td>
+              </tr>
+              <tr className="border-b border-[#D5DADF]">
+                <td className="p-3 font-medium">{t("defaultAppointmentSlotMinutes")}</td>
+                <td className="p-3">{schedDefaults.defaultAppointmentSlotMinutes} min</td>
+              </tr>
+              <tr className="border-b border-[#D5DADF]">
+                <td className="p-3 font-medium">{t("procedureCheckInMode")}</td>
+                <td className="p-3">{schedDefaults.procedureCheckInMode}</td>
+              </tr>
+              <tr className="border-b border-[#D5DADF]">
+                <td className="p-3 font-medium">{t("procedureCheckInWindow")}</td>
+                <td className="p-3">
+                  {schedDefaults.procedureCheckInWindow === "SAME_DAY"
+                    ? t("procedureCheckInWindowSameDay")
+                    : t("procedureCheckInWindowStrict")}
+                </td>
+              </tr>
+              <tr className="border-b border-[#D5DADF]">
+                <td className="p-3 font-medium">{t("receptionProcedureCheckIn")}</td>
+                <td className="p-3">{onOff(schedDefaults.receptionProcedureCheckIn)}</td>
+              </tr>
+              <tr className="border-b border-[#D5DADF]">
+                <td className="p-3 font-medium">{t("programSchedulingMode")}</td>
+                <td className="p-3">
+                  {schedDefaults.programSchedulingMode === "ON_CHECKIN"
+                    ? t("programSchedulingModeOnCheckin")
+                    : t("programSchedulingModeAfterCheckup")}
+                </td>
+              </tr>
+              <tr className="border-b border-[#D5DADF]">
+                <td className="p-3 font-medium">{t("extraProcedureRoute")}</td>
+                <td className="p-3">
+                  {schedDefaults.extraProcedureRoute === "HOLD_UNTIL_PAY"
+                    ? t("extraProcedureRouteHold")
+                    : t("extraProcedureRouteShow")}
+                </td>
+              </tr>
+              <tr>
+                <td className="p-3 font-medium">{t("laneGate")}</td>
+                <td className="p-3">
+                  {(["procedures", "labs", "visits"] as LaneId[]).map((lane) => (
+                    <div key={lane}>
+                      {t(`lane_${lane}`)}: {t("laneFact_anamnesis")} {onOff(laneGate[lane].anamnesis)}
+                      {" · "}
+                      {t("laneFact_complaints")} {onOff(laneGate[lane].complaints)}
+                      {" · "}
+                      {t("laneFact_diagnoses")} {onOff(laneGate[lane].diagnoses)}
+                    </div>
+                  ))}
+                </td>
+              </tr>
+            </>
+          ) : null}
+          {chip === "money" ? (
+            <>
+              <tr className="border-b border-[#D5DADF]">
+                <td className="p-3 font-medium">{t("hotelFolioRevenueCode")}</td>
+                <td className="p-3">{schedDefaults.hotelFolioRevenueCode || "—"}</td>
+              </tr>
+              <tr className="border-b border-[#D5DADF]">
+                <td className="p-3 font-medium">{t("doctorBonusPercentInHouse")}</td>
+                <td className="p-3">{schedDefaults.doctorBonusPercentInHouse}%</td>
+              </tr>
+              <tr className="border-b border-[#D5DADF]">
+                <td className="p-3 font-medium">{t("doctorBonusPercentWalkIn")}</td>
+                <td className="p-3">{schedDefaults.doctorBonusPercentWalkIn}%</td>
+              </tr>
+              <tr className="border-b border-[#D5DADF]">
+                <td className="p-3 font-medium">{t("noShowKeepsCharge")}</td>
+                <td className="p-3">{onOff(schedDefaults.noShowKeepsCharge)}</td>
+              </tr>
+              <tr className="border-b border-[#D5DADF]">
+                <td className="p-3 font-medium">{t("noShowBurnsQuota")}</td>
+                <td className="p-3">{onOff(schedDefaults.noShowBurnsQuota)}</td>
+              </tr>
+              <tr className="border-b border-[#D5DADF]">
+                <td className="p-3 font-medium">{t("capacityWarnPct")}</td>
+                <td className="p-3">{schedDefaults.capacityWarnPct}%</td>
+              </tr>
+              <tr>
+                <td className="p-3 font-medium">{t("capacityCriticalPct")}</td>
+                <td className="p-3">{schedDefaults.capacityCriticalPct}%</td>
+              </tr>
+            </>
+          ) : null}
+          {chip === "card" ? (
+            <>
+              {CARD_LIMIT_FIELDS.map((field) => (
+                <tr key={field.key} className="border-b border-[#D5DADF]">
+                  <td className="p-3 font-medium">{t(field.labelKey)}</td>
+                  <td className="p-3">{cardLimits[field.key]}</td>
+                </tr>
+              ))}
+              <tr>
+                <td className="p-3 font-medium">{t("patientCardArchiveShowNonExecuted")}</td>
+                <td className="p-3">{onOff(schedDefaults.patientCardArchiveShowNonExecuted)}</td>
+              </tr>
+            </>
+          ) : null}
         </tbody>
       </table>
-      )}
       {chip === "procedures" ? (
-        <div className="mt-4">
+        <>
+          <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
+            <h2 className="text-base font-semibold">{t("relatedSettingsTitle")}</h2>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/admin/procedure-rules" className={SECONDARY_BUTTON_CLASS}>
+                {t("openProcedureRules")}
+              </Link>
+              <Link href="/admin/working-hours" className={SECONDARY_BUTTON_CLASS}>
+                {t("openWorkingHours")}
+              </Link>
+            </div>
+            <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("workingHoursMovedHint")}</p>
+            <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("daySeriesMovedHint")}</p>
+          </section>
           <GroupHoldPanel />
+        </>
+      ) : null}
+      {chip === "money" ? (
+        <section className={`${CARD_CONTAINER_CLASS} space-y-3 p-4`}>
+          <h2 className="text-base font-semibold">{t("relatedSettingsTitle")}</h2>
+          <Link href="/reports/bonus" className={SECONDARY_BUTTON_CLASS}>
+            {t("openBonusSettings")}
+          </Link>
+          <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{t("bonusSettingsHint")}</p>
+        </section>
+      ) : null}
         </div>
       ) : null}
-      <ModalShell open={open} title={t("editClinic")} onClose={() => setOpen(false)}>
+      <ModalShell open={open} title={t(settingsModalTitleKey(chip))} onClose={closeEditor}>
         <div className={FORM_STACK_CLASS}>
-          <div className={chip === "clinic" ? "contents" : "hidden"}>
+          {chip === "clinic" ? (
+          <>
           <Field
             label={t("clinicName")}
             preset="shortText"
@@ -860,18 +1004,14 @@ export default function ClinicAdminSettingsPage() {
                   checked={draftPresets.includes(code)}
                   onChange={() => togglePreset(code)}
                 />
-                {PRESET_LABELS[code] ?? code}
+                {presetLabel(code)}
               </label>
             ))}
           </fieldset>
-          </div>
-          <div className={chip === "day" ? "space-y-2" : "hidden"}>
-            <p className="text-[13px] text-[#7F8C8D]">{t("workingHoursMovedHint")}</p>
-            <Link href="/admin/working-hours" className={SECONDARY_BUTTON_CLASS}>
-              {t("openWorkingHours")}
-            </Link>
-          </div>
-          <div className={chip === "money" ? "contents" : "hidden"}>
+          </>
+          ) : null}
+          {chip === "money" ? (
+          <>
           {revenueNotice ? <p className="text-sm text-[#B7950B]">{revenueNotice}</p> : null}
           <CatalogField
             kind="SEARCHABLE"
@@ -885,8 +1025,10 @@ export default function ClinicAdminSettingsPage() {
               }))
             }
           />
-          </div>
-          <div className={chip === "procedures" ? "contents" : "hidden"}>
+          </>
+          ) : null}
+          {chip === "procedures" ? (
+          <>
           <Field
             label={t("schedulingSlotMinutes")}
             preset="count"
@@ -1001,9 +1143,125 @@ export default function ClinicAdminSettingsPage() {
               </span>
             </span>
           </label>
+          <CatalogField
+            kind="CLOSED_SMALL"
+            label={t("extraProcedureRoute")}
+            hint={t("extraProcedureRouteHint")}
+            value={draftSched.extraProcedureRoute}
+            emptyLabel={null}
+            options={[
+              { value: "PLAN_BEFORE_PAY", label: t("extraProcedureRouteShow") },
+              { value: "HOLD_UNTIL_PAY", label: t("extraProcedureRouteHold") },
+            ]}
+            onChange={(next) => {
+              const value = Array.isArray(next) ? next[0] : next;
+              setDraftSched((prev) => ({
+                ...prev,
+                extraProcedureRoute: value === "HOLD_UNTIL_PAY" ? "HOLD_UNTIL_PAY" : "PLAN_BEFORE_PAY",
+              }));
+            }}
+          />
+          {settingsFieldChip("laneGate") === "procedures" ? (
+          <div className="text-sm">
+            <p className="mb-2 font-medium">{t("laneGate")}</p>
+            <table className="w-full border-collapse">
+              <thead>
+                <tr>
+                  <th />
+                  {(["anamnesis", "complaints", "diagnoses"] as const).map((fact) => (
+                    <th key={fact} className="px-2 text-left font-medium">{t(`laneFact_${fact}`)}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {(["procedures", "labs", "visits"] as LaneId[]).map((lane) => (
+                  <tr key={lane}>
+                    <td className="py-1 pr-2">{t(`lane_${lane}`)}</td>
+                    {(["anamnesis", "complaints", "diagnoses"] as const).map((fact) => (
+                      <td key={fact} className="px-2">
+                        <input
+                          type="checkbox"
+                          className={MODAL_CHECKBOX_CLASS}
+                          checked={draftLaneGate[lane][fact]}
+                          onChange={(e) =>
+                            setDraftLaneGate((prev) => ({
+                              ...prev,
+                              [lane]: { ...prev[lane], [fact]: e.target.checked },
+                            }))
+                          }
+                        />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          ) : null}
+          <CatalogField
+            kind="CLOSED_SMALL"
+            label={t("programSchedulingMode")}
+            value={draftSched.programSchedulingMode}
+            emptyLabel={null}
+            options={[
+              {
+                value: "AFTER_CHECKUP",
+                label: t("programSchedulingModeAfterCheckup"),
+              },
+              {
+                value: "ON_CHECKIN",
+                label: t("programSchedulingModeOnCheckin"),
+              },
+            ]}
+            onChange={(next) => {
+              const v = Array.isArray(next) ? next[0] : next;
+              setDraftSched((prev) => ({
+                ...prev,
+                programSchedulingMode:
+                  v === "ON_CHECKIN" ? "ON_CHECKIN" : "AFTER_CHECKUP",
+              }));
+            }}
+          />
+          </>
+          ) : null}
+          {chip === "money" ? (
+          <>
+          <Field
+            label={t("doctorBonusPercentInHouse")}
+            preset="count"
+            type="number"
+            min={0}
+            max={100}
+            step="0.1"
+            value={draftSched.doctorBonusPercentInHouse}
+            onChange={(e) =>
+              setDraftSched((prev) => ({
+                ...prev,
+                doctorBonusPercentInHouse: Number(e.target.value) || 0,
+              }))
+            }
+          />
+          <Field
+            label={t("doctorBonusPercentWalkIn")}
+            preset="count"
+            type="number"
+            min={0}
+            max={100}
+            step="0.1"
+            value={draftSched.doctorBonusPercentWalkIn}
+            onChange={(e) =>
+              setDraftSched((prev) => ({
+                ...prev,
+                doctorBonusPercentWalkIn: Number(e.target.value) || 0,
+              }))
+            }
+          />
+          {settingsFieldChip("noShowKeepsCharge") === "money" ? (
+            <>
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
+              className={MODAL_CHECKBOX_CLASS}
               checked={draftSched.noShowKeepsCharge}
               onChange={(e) =>
                 setDraftSched((prev) => ({ ...prev, noShowKeepsCharge: e.target.checked }))
@@ -1014,6 +1272,7 @@ export default function ClinicAdminSettingsPage() {
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
+              className={MODAL_CHECKBOX_CLASS}
               checked={draftSched.noShowBurnsQuota}
               onChange={(e) =>
                 setDraftSched((prev) => ({ ...prev, noShowBurnsQuota: e.target.checked }))
@@ -1021,6 +1280,9 @@ export default function ClinicAdminSettingsPage() {
             />
             {t("noShowBurnsQuota")}
           </label>
+            </>
+          ) : null}
+          {settingsFieldChip("capacityWarnPct") === "money" ? (
           <div className="space-y-3 rounded-lg border border-[#D5DADF] p-3">
             <p className="text-sm font-medium">{t("capacityThresholdsTitle")}</p>
             <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("capacityThresholdsHint")}</p>
@@ -1129,166 +1391,55 @@ export default function ClinicAdminSettingsPage() {
               </>
             ) : null}
           </div>
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={draftSched.patientCardArchiveShowNonExecuted}
-              onChange={(e) =>
-                setDraftSched((prev) => ({
-                  ...prev,
-                  patientCardArchiveShowNonExecuted: e.target.checked,
-                }))
-              }
-            />
-            <span>
-              {t("patientCardArchiveShowNonExecuted")}
-              <span className={`ml-1 block text-[12px] ${TEXT_MUTED_CLASS}`}>
-                {t("patientCardArchiveShowNonExecutedHint")}
-              </span>
-            </span>
-          </label>
-          <CatalogField
-            kind="CLOSED_SMALL"
-            label={t("extraProcedureRoute")}
-            hint={t("extraProcedureRouteHint")}
-            value={draftSched.extraProcedureRoute}
-            emptyLabel={null}
-            options={[
-              { value: "PLAN_BEFORE_PAY", label: t("extraProcedureRouteShow") },
-              { value: "HOLD_UNTIL_PAY", label: t("extraProcedureRouteHold") },
-            ]}
-            onChange={(next) => {
-              const value = Array.isArray(next) ? next[0] : next;
-              setDraftSched((prev) => ({
-                ...prev,
-                extraProcedureRoute: value === "HOLD_UNTIL_PAY" ? "HOLD_UNTIL_PAY" : "PLAN_BEFORE_PAY",
-              }));
-            }}
-          />
-          <div className="text-sm">
-            <p className="mb-2 font-medium">{t("laneGate")}</p>
-            <table className="w-full border-collapse">
-              <thead>
-                <tr>
-                  <th />
-                  {(["anamnesis", "complaints", "diagnoses"] as const).map((fact) => (
-                    <th key={fact} className="px-2 text-left font-medium">{t(`laneFact_${fact}`)}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {(["procedures", "labs", "visits"] as LaneId[]).map((lane) => (
-                  <tr key={lane}>
-                    <td className="py-1 pr-2">{t(`lane_${lane}`)}</td>
-                    {(["anamnesis", "complaints", "diagnoses"] as const).map((fact) => (
-                      <td key={fact} className="px-2">
-                        <input
-                          type="checkbox"
-                          checked={laneGate[lane][fact]}
-                          onChange={(e) =>
-                            setLaneGate((prev) => ({
-                              ...prev,
-                              [lane]: { ...prev[lane], [fact]: e.target.checked },
-                            }))
-                          }
-                        />
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <CatalogField
-            kind="CLOSED_SMALL"
-            label={t("programSchedulingMode")}
-            value={draftSched.programSchedulingMode}
-            emptyLabel={null}
-            options={[
-              {
-                value: "AFTER_CHECKUP",
-                label: t("programSchedulingModeAfterCheckup"),
-              },
-              {
-                value: "ON_CHECKIN",
-                label: t("programSchedulingModeOnCheckin"),
-              },
-            ]}
-            onChange={(next) => {
-              const v = Array.isArray(next) ? next[0] : next;
-              setDraftSched((prev) => ({
-                ...prev,
-                programSchedulingMode:
-                  v === "ON_CHECKIN" ? "ON_CHECKIN" : "AFTER_CHECKUP",
-              }));
-            }}
-          />
-          </div>
-          <div className={chip === "money" ? "contents" : "hidden"}>
-          <Field
-            label={t("doctorBonusPercentInHouse")}
-            preset="count"
-            type="number"
-            min={0}
-            max={100}
-            step="0.1"
-            value={draftSched.doctorBonusPercentInHouse}
-            onChange={(e) =>
-              setDraftSched((prev) => ({
-                ...prev,
-                doctorBonusPercentInHouse: Number(e.target.value) || 0,
-              }))
-            }
-          />
-          <Field
-            label={t("doctorBonusPercentWalkIn")}
-            preset="count"
-            type="number"
-            min={0}
-            max={100}
-            step="0.1"
-            value={draftSched.doctorBonusPercentWalkIn}
-            onChange={(e) =>
-              setDraftSched((prev) => ({
-                ...prev,
-                doctorBonusPercentWalkIn: Number(e.target.value) || 0,
-              }))
-            }
-          />
-          </div>
-          <fieldset className={`grid gap-3 text-[13px] sm:grid-cols-2 ${chip === "card" ? "" : "hidden"}`}>
+          ) : null}
+          </>
+          ) : null}
+          {chip === "card" ? (
+          <fieldset className="grid gap-3 text-[13px] sm:grid-cols-2">
             <legend className={`${MODAL_FIELD_LABEL_CLASS} sm:col-span-2`}>{t("cardLimitsTitle")}</legend>
-            {(
-              [
-                ["patientCardResultsPreview", "cardResultsPreview"],
-                ["patientCardPlanPreview", "cardPlanPreview"],
-                ["patientCardHistoryPageSize", "cardHistoryPageSize"],
-              ] as const
-            ).map(([key, labelKey]) => (
+            {CARD_LIMIT_FIELDS.map((field) => (
               <Field
-                key={key}
-                label={t(labelKey)}
+                key={field.key}
+                label={t(field.labelKey)}
                 preset="count"
                 type="number"
-                min={key.includes("Page") ? 10 : 1}
-                max={key.includes("Page") ? 100 : 50}
-                value={draftCard[key]}
+                min={field.min}
+                max={field.max}
+                value={draftCard[field.key]}
                 onChange={(e) =>
                   setDraftCard((prev) => ({
                     ...prev,
-                    [key]: Number(e.target.value) || prev[key],
+                    [field.key]: Number(e.target.value) || prev[field.key],
                   }))
                 }
               />
             ))}
+            {settingsFieldChip("patientCardArchiveShowNonExecuted") === "card" ? (
+            <label className="flex items-center gap-2 text-sm sm:col-span-2">
+              <input
+                type="checkbox"
+                className={MODAL_CHECKBOX_CLASS}
+                checked={draftSched.patientCardArchiveShowNonExecuted}
+                onChange={(e) =>
+                  setDraftSched((prev) => ({
+                    ...prev,
+                    patientCardArchiveShowNonExecuted: e.target.checked,
+                  }))
+                }
+              />
+              <span>
+                {t("patientCardArchiveShowNonExecuted")}
+                <span className={`ml-1 block text-[12px] ${TEXT_MUTED_CLASS}`}>
+                  {t("patientCardArchiveShowNonExecutedHint")}
+                </span>
+              </span>
+            </label>
+            ) : null}
           </fieldset>
+          ) : null}
         </div>
-        <ModalFooter onCancel={() => setOpen(false)} onSubmit={() => void save()} submitLabel={tc("save")} />
+        <ModalFooter onCancel={closeEditor} onSubmit={() => void save()} submitLabel={tc("save")} />
       </ModalShell>
-      <PrintSettingsPanel />
-      <CronNightJobsPanel />
-      <ProcedureDayClosePanel />
-      <AuditExemptPanel />
     </>
   );
 }
