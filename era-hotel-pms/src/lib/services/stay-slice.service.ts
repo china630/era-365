@@ -277,7 +277,7 @@ type AlignSliceRow = {
   ratePlanId: string;
 };
 
-async function applyStaySliceAlign(stay: AlignStayRow) {
+async function applyStaySliceAlign(stay: AlignStayRow, db?: typeof prisma) {
   if (!ALIGN_STATUSES.includes(stay.status as (typeof ALIGN_STATUSES)[number])) return;
   const plan = alignStaySlices({
     checkIn: stay.checkInDate,
@@ -289,7 +289,7 @@ async function applyStaySliceAlign(stay: AlignStayRow) {
     datesOnly: stay.status === 'CHECKED_OUT',
   });
   if (plan.updates.length === 0 && plan.deletes.length === 0 && plan.creates.length === 0) return;
-  await prisma.$transaction(async (tx) => {
+  const write = async (tx: typeof prisma) => {
     if (plan.deletes.length > 0) {
       await tx.reservationStaySlice.deleteMany({ where: { id: { in: plan.deletes } } });
     }
@@ -316,7 +316,9 @@ async function applyStaySliceAlign(stay: AlignStayRow) {
         })),
       });
     }
-  });
+  };
+  if (db) await write(db);
+  else await prisma.$transaction(async (tx) => write(tx as unknown as typeof prisma));
 }
 
 /** First night that may take a new tariff: not before the business date, and not already posted. */
@@ -421,8 +423,9 @@ export async function retariffStaySlices(input: {
 }
 
 /** Clamp slices to the header stay and pin a missing door. Checked-out stays only lose extra dates. */
-export async function alignReservationStaySlices(reservationId: string) {
-  const stay = await prisma.reservation.findUnique({
+export async function alignReservationStaySlices(reservationId: string, db?: typeof prisma) {
+  const client = db ?? prisma;
+  const stay = await client.reservation.findUnique({
     where: { id: reservationId },
     select: {
       id: true,
@@ -437,7 +440,7 @@ export async function alignReservationStaySlices(reservationId: string) {
     },
   });
   if (!stay) return;
-  await applyStaySliceAlign(stay);
+  await applyStaySliceAlign(stay, db);
 }
 
 /**

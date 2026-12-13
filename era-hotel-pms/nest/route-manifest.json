@@ -2305,6 +2305,10 @@
       "path": "/api/reservations/:id/guest-overlaps"
     },
     {
+      "method": "POST",
+      "path": "/api/reservations/:id/guest-overlaps"
+    },
+    {
       "method": "GET",
       "path": "/api/reservations/:id/journal"
     },
