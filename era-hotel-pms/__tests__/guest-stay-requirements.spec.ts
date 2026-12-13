@@ -51,6 +51,36 @@ describe('guest stay requirements', () => {
     expect(isMinorGuest({}, TODAY)).toBe(false);
   });
 
+  it('does not treat an AZ ID serial as a FIN', () => {
+    expect(
+      operationalGaps(
+        {
+          name: 'Ali',
+          sex: 'M',
+          nationality: 'AZ',
+          birthDate: '1990-01-01',
+          phone: '+994501112233',
+          documents: [{ docType: 'ID_CARD', docNumber: 'AB2216647' }],
+        },
+        TODAY,
+      ),
+    ).toEqual(['document']);
+    expect(
+      operationalGaps(
+        {
+          name: 'Ali',
+          sex: 'M',
+          nationality: 'AZ',
+          birthDate: '1990-01-01',
+          phone: '+994501112233',
+          idCardNo: 'AB2216647',
+          documents: [{ docType: 'FIN', docNumber: '0YXFST6' }],
+        },
+        TODAY,
+      ),
+    ).toEqual([]);
+  });
+
   it('requires a phone only for an AZ adult, and a document for everyone', () => {
     expect(
       operationalGaps(

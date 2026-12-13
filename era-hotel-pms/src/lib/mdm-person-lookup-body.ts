@@ -8,7 +8,7 @@ export type MdmPersonLookupInput = {
   passport?: string;
   issuingCountry?: string;
   firstName?: string;
-  middleName?: string;
+  middleName?: string | null;
   lastName?: string;
   fullName?: string;
   phone?: string;
