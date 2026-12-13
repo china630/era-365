@@ -2,8 +2,9 @@ import { prisma } from "@/lib/prisma";
 import { bakuDayBounds, todayBakuYmd } from "@/lib/baku-day";
 import {
   countsTowardBlockTotal,
-  procedureHeroCashWhere,
+  procedurePaidCompletedWhere,
   procedurePendingCashWhere,
+  procedurePrepaidWhere,
 } from "@/domain/ops/closed-unpaid";
 import {
   foldLabStatusSplit,
@@ -17,12 +18,18 @@ export type DayBlockStat = {
   /** Non-cancelled extra qty in the schedule window (not cash). */
   paid: number;
   total: number;
-  /** Hero AZN = amountPaid (cash stamped in range). */
+  /** Hero AZN = amountPaidCompleted + amountPrepaid (cash stamped in range). */
   amount: number;
-  /** Extras with paidAt in range and amountNet > 0. */
+  /** Valid collected cash in the paidAt window. Cancelled, no-show, and unpaid are excluded. */
   amountPaid: number;
   countPaidCash: number;
-  /** COMPLETED extras with completedAt in range and amountNet > 0. */
+  /** Slice of amountPaid whose status is already COMPLETED. */
+  amountPaidCompleted: number;
+  countPaidCompleted: number;
+  /** Slice of amountPaid still SCHEDULED, CHECKED_IN, or paid PROPOSED. */
+  amountPrepaid: number;
+  countPrepaid: number;
+  /** Paid COMPLETED extras whose completedAt (service day) is in range. */
   amountCompleted: number;
   countCompleted: number;
   /**
@@ -48,6 +55,10 @@ function emptyStat(split: StatusPackageSplitMaps): DayBlockStat {
     amount: 0,
     amountPaid: 0,
     countPaidCash: 0,
+    amountPaidCompleted: 0,
+    countPaidCompleted: 0,
+    amountPrepaid: 0,
+    countPrepaid: 0,
     amountCompleted: 0,
     countCompleted: 0,
     amountPending: 0,
@@ -80,6 +91,8 @@ export function applyExtraMoney(
   input: {
     amountNet: number;
     paid?: boolean;
+    paidCompleted?: boolean;
+    prepaid?: boolean;
     completed?: boolean;
     pending?: boolean;
   },
@@ -87,6 +100,18 @@ export function applyExtraMoney(
   const amt = moneyNumber(input.amountNet);
   if (!(amt > 0)) return;
   if (input.paid) {
+    stat.amountPaid += amt;
+    stat.countPaidCash += 1;
+  }
+  if (input.paidCompleted) {
+    stat.amountPaidCompleted += amt;
+    stat.countPaidCompleted += 1;
+    stat.amountPaid += amt;
+    stat.countPaidCash += 1;
+  }
+  if (input.prepaid) {
+    stat.amountPrepaid += amt;
+    stat.countPrepaid += 1;
     stat.amountPaid += amt;
     stat.countPaidCash += 1;
   }
@@ -150,14 +175,23 @@ function foldProcedureGroups(
   }
 }
 
+function roundMoney(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
 function applyAggMoney(
   stat: DayBlockStat,
-  paid: { _sum: { amountNet: unknown }; _count: { _all: number } },
+  paidCompleted: { _sum: { amountNet: unknown }; _count: { _all: number } },
+  prepaid: { _sum: { amountNet: unknown }; _count: { _all: number } },
   completed: { _sum: { amountNet: unknown }; _count: { _all: number } },
   pending: { _sum: { amountNet: unknown }; _count: { _all: number } },
 ): void {
-  stat.amountPaid = moneyNumber(paid._sum.amountNet);
-  stat.countPaidCash = paid._count._all;
+  stat.amountPaidCompleted = moneyNumber(paidCompleted._sum.amountNet);
+  stat.countPaidCompleted = paidCompleted._count._all;
+  stat.amountPrepaid = moneyNumber(prepaid._sum.amountNet);
+  stat.countPrepaid = prepaid._count._all;
+  stat.amountPaid = roundMoney(stat.amountPaidCompleted + stat.amountPrepaid);
+  stat.countPaidCash = stat.countPaidCompleted + stat.countPrepaid;
   stat.amountCompleted = moneyNumber(completed._sum.amountNet);
   stat.countCompleted = completed._count._all;
   stat.amountPending = moneyNumber(pending._sum.amountNet);
@@ -169,14 +203,17 @@ function applyAggMoney(
  * Owner KPI money + status×package×extra for procedures / diagnostics / labs.
  * Free/paid counts follow `inPackage` (schedule window) and skip
  * CANCELLED, NO_SHOW, and CLOSED_UNPAID (those stay on the status table only).
- * Hero AZN = paidAt cash in range, excluding non-cash statuses.
+ * Hero AZN = paid-and-completed cash + prepaid still-open cash, both by paidAt.
+ * Cancelled, no-show, closed-unpaid, pending-pay, and unpaid-missed never enter it.
+ * amountCompleted is paid completions by completedAt (a different date than paidAt).
  *
- * Before this filter the hero was `SUM(amountNet)` for every non-package extra
- * with `paidAt` in range and no status gate (NO_SHOW, CANCELLED, PENDING_PAY,
- * UNPAID_MISSED, and PROPOSED with a stamp were included). Pending was every
- * non-cancelled extra with `paidAt` null and `scheduledAt` in the window,
- * including past no-shows and past unpaid planned rows — that pending sum is
- * the unpaid money the owner card was showing beside the cash subtitle.
+ * Root cause of the inflated Kassada figure: Pay stamps paidAt on every future
+ * session of a course at once. Those SCHEDULED seats were summed into the same
+ * headline as completed cash. The completed line used completedAt and did not
+ * require paidAt, so the two numbers are different populations. Nightly
+ * auto-close does not cancel a row that already has paidAt, so turning that
+ * setting off does not remove prepaid seats from the headline. A storno sets
+ * CANCELLED and leaves paidAt; status is what keeps that void out of cash.
  */
 export async function executiveDayBlocks(input: {
   from: Date;
@@ -201,7 +238,8 @@ export async function executiveDayBlocks(input: {
 
   const [
     procedureGroups,
-    procedurePaid,
+    procedurePaidCompleted,
+    procedurePrepaid,
     procedureCompleted,
     procedurePending,
     imagingServices,
@@ -213,7 +251,12 @@ export async function executiveDayBlocks(input: {
       _count: { _all: true },
     }),
     prisma.procedureOrder.aggregate({
-      where: procedureHeroCashWhere(range),
+      where: procedurePaidCompletedWhere(range),
+      _sum: { amountNet: true },
+      _count: { _all: true },
+    }),
+    prisma.procedureOrder.aggregate({
+      where: procedurePrepaidWhere(range),
       _sum: { amountNet: true },
       _count: { _all: true },
     }),
@@ -221,6 +264,7 @@ export async function executiveDayBlocks(input: {
       where: {
         ...extraMoneyBase,
         status: "COMPLETED",
+        paidAt: { not: null },
         completedAt: range,
       },
       _sum: { amountNet: true },
@@ -256,6 +300,7 @@ export async function executiveDayBlocks(input: {
         status: true,
         testCode: true,
         paidAt: true,
+        settledAt: true,
         completedAt: true,
         createdAt: true,
         items: {
@@ -268,7 +313,13 @@ export async function executiveDayBlocks(input: {
   ]);
 
   foldProcedureGroups(procedureGroups, procedures, procedureBuckets);
-  applyAggMoney(procedures, procedurePaid, procedureCompleted, procedurePending);
+  applyAggMoney(
+    procedures,
+    procedurePaidCompleted,
+    procedurePrepaid,
+    procedureCompleted,
+    procedurePending,
+  );
   procedures.byStatusSplit = foldProcedureStatusSplit(rowsFromBuckets(procedureBuckets));
 
   const imagingIds = new Set(imagingServices.map((row) => row.id));
@@ -305,8 +356,10 @@ export async function executiveDayBlocks(input: {
       row.status === "COMPLETED" ||
       row.status === "PUBLISHED" ||
       row.status === "RESULT_READY";
+    const labOpen = row.status === "ORDERED" || row.status === "COLLECTED" || row.status === "IN_PROGRESS";
     const completed =
       labDone &&
+      (row.paidAt != null || row.settledAt != null) &&
       row.completedAt != null &&
       row.completedAt >= input.from &&
       row.completedAt < input.to;
@@ -319,7 +372,8 @@ export async function executiveDayBlocks(input: {
       serviceAt >= todayStart;
     applyExtraMoney(targetStat, {
       amountNet: amt,
-      paid,
+      paidCompleted: paid && labDone,
+      prepaid: paid && labOpen,
       completed,
       pending,
     });

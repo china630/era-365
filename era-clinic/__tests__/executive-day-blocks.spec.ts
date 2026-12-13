@@ -16,7 +16,11 @@ import {
   executiveDayBlocks,
   isDiagnosticModality,
 } from "@/domain/ops/executive-day.service";
-import { procedureHeroCashWhere, procedurePendingCashWhere } from "@/domain/ops/closed-unpaid";
+import {
+  procedurePaidCompletedWhere,
+  procedurePendingCashWhere,
+  procedurePrepaidWhere,
+} from "@/domain/ops/closed-unpaid";
 import { foldLabStatusSplit } from "@/domain/ops/procedure-status-split";
 import { bakuDayBounds, todayBakuYmd } from "@/lib/baku-day";
 
@@ -35,6 +39,10 @@ describe("addPackageLine / applyExtraMoney / isDiagnosticModality", () => {
       amount: 0,
       amountPaid: 0,
       countPaidCash: 0,
+      amountPaidCompleted: 0,
+      countPaidCompleted: 0,
+      amountPrepaid: 0,
+      countPrepaid: 0,
       amountCompleted: 0,
       countCompleted: 0,
       amountPending: 0,
@@ -85,6 +93,10 @@ describe("executiveDayBlocks", () => {
         _count: { _all: 1 },
       })
       .mockResolvedValueOnce({
+        _sum: { amountNet: 12 },
+        _count: { _all: 2 },
+      })
+      .mockResolvedValueOnce({
         _sum: { amountNet: 25 },
         _count: { _all: 1 },
       })
@@ -133,8 +145,12 @@ describe("executiveDayBlocks", () => {
 
     expect(blocks.procedures.free).toBe(1);
     expect(blocks.procedures.paid).toBe(1);
-    expect(blocks.procedures.amount).toBe(40);
-    expect(blocks.procedures.amountPaid).toBe(40);
+    expect(blocks.procedures.amount).toBe(52);
+    expect(blocks.procedures.amountPaid).toBe(52);
+    expect(blocks.procedures.amountPaidCompleted).toBe(40);
+    expect(blocks.procedures.countPaidCompleted).toBe(1);
+    expect(blocks.procedures.amountPrepaid).toBe(12);
+    expect(blocks.procedures.countPrepaid).toBe(2);
     expect(blocks.procedures.amountCompleted).toBe(25);
     expect(blocks.procedures.amountPending).toBe(15);
     expect(blocks.procedures.byStatusSplit.total.SCHEDULED).toBe(2);
@@ -158,10 +174,16 @@ describe("executiveDayBlocks", () => {
       gte: new Date("2026-12-01T00:00:00.000Z"),
       lt: new Date("2026-12-04T00:00:00.000Z"),
     };
-    expect(mockedProcAgg.mock.calls[0][0].where).toEqual(procedureHeroCashWhere(range));
-    expect(mockedProcAgg.mock.calls[2][0].where.paidAt).toBeNull();
-    expect(mockedProcAgg.mock.calls[2][0].where.status.in).not.toContain("NO_SHOW");
-    expect(mockedProcAgg.mock.calls[2][0].where.status.in).not.toContain("CLOSED_UNPAID");
+    expect(mockedProcAgg.mock.calls[0][0].where).toEqual(procedurePaidCompletedWhere(range));
+    expect(mockedProcAgg.mock.calls[1][0].where).toEqual(procedurePrepaidWhere(range));
+    expect(mockedProcAgg.mock.calls[0][0].where.status.in).toEqual(["COMPLETED"]);
+    expect(mockedProcAgg.mock.calls[1][0].where.status.in).not.toContain("CANCELLED");
+    expect(mockedProcAgg.mock.calls[1][0].where.status.in).not.toContain("NO_SHOW");
+    expect(mockedProcAgg.mock.calls[1][0].where.status.in).not.toContain("PENDING_PAY");
+    expect(mockedProcAgg.mock.calls[2][0].where.paidAt).toEqual({ not: null });
+    expect(mockedProcAgg.mock.calls[3][0].where.paidAt).toBeNull();
+    expect(mockedProcAgg.mock.calls[3][0].where.status.in).not.toContain("NO_SHOW");
+    expect(mockedProcAgg.mock.calls[3][0].where.status.in).not.toContain("CLOSED_UNPAID");
   });
 
   it("does not add past unpaid or no-show money to the hero or to awaiting payment", async () => {
@@ -174,6 +196,7 @@ describe("executiveDayBlocks", () => {
     ]);
     mockedProcAgg
       .mockResolvedValueOnce({ _sum: { amountNet: 100 }, _count: { _all: 1 } })
+      .mockResolvedValueOnce({ _sum: { amountNet: 0 }, _count: { _all: 0 } })
       .mockResolvedValueOnce({ _sum: { amountNet: 0 }, _count: { _all: 0 } })
       .mockResolvedValueOnce({ _sum: { amountNet: 20 }, _count: { _all: 1 } });
     mockedImaging.mockResolvedValue([]);

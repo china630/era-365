@@ -2,6 +2,76 @@ import type { Page, Route } from '@playwright/test';
 
 const ORG = '00000000-0000-4000-8000-000000000001';
 
+function share(refer: number, perform: number) {
+  return { refer, perform };
+}
+
+function rateTable() {
+  const cell = share(10, 5);
+  return {
+    consult: cell,
+    physio: cell,
+    massage: cell,
+    lab: cell,
+    func: cell,
+    lfk: cell,
+    cosmo: cell,
+    other: share(0, 0),
+  };
+}
+
+function bonusReport() {
+  const line = {
+    practitionerId: 'p-1',
+    name: 'Doctor One',
+    coefficient: 100,
+    turnoverByCategory: {
+      consult: 12,
+      physio: 0,
+      massage: 0,
+      lab: 0,
+      func: 0,
+      lfk: 0,
+      cosmo: 0,
+      other: 0,
+    },
+    turnover: 12,
+    bonus: 1,
+  };
+  return {
+    schedule: {
+      vatPercent: 18,
+      profitTaxPercent: 20,
+      fundPercent: 5,
+      labPractitionerId: null,
+      usPractitionerId: null,
+      coefficients: { 'p-1': 100 },
+      memberIds: ['p-1'],
+      blocks: [
+        {
+          id: 'legacy-doctors',
+          name: '',
+          nameKey: 'doctors',
+          performCategory: null,
+          memberIds: ['p-1'],
+        },
+      ],
+      walkIn: rateTable(),
+      inHouse: rateTable(),
+    },
+    people: [{ id: 'p-1', fullName: 'Doctor One', staffKind: 'DOCTOR' }],
+    month: {
+      lines: [line],
+      completedTurnover: 12,
+      procedureCompletedExtraAzN: 12,
+      bonusProcedureTurnover: 12,
+      fundTurnover: 0,
+      fundBonus: 0,
+      total: 1,
+    },
+  };
+}
+
 function num(index: number): string {
   return String(index).padStart(3, '0');
 }
@@ -291,6 +361,7 @@ function bodyFor(pathname: string): unknown {
   if (pathname.startsWith('/api/doctor/day')) {
     return { date: '2026-12-12', scopeMode: 'ALL', practitionerId: null, entries: [] };
   }
+  if (pathname.startsWith('/api/reports/bonus')) return bonusReport();
   if (pathname.startsWith('/api/lis/')) return { items: [] };
   if (pathname.startsWith('/api/cashier/shifts/current')) return { shift: null, report: null };
   if (pathname.startsWith('/api/cashier/')) return { data: [], total: 0 };

@@ -2,6 +2,8 @@ import {
   isClosedUnpaidNightSlot,
   shouldAutoCloseLab,
   shouldAutoCloseProcedure,
+  PAID_COMPLETED_STATUSES,
+  PREPAID_OPEN_STATUSES,
   procedureHeroCashWhere,
   procedurePendingCashWhere,
   countsTowardBlockTotal,
@@ -83,9 +85,14 @@ describe("closed-unpaid selection", () => {
 
   it("hero cash excludes non-cash statuses; pending is today-or-later only", () => {
     const range = { gte: new Date("2026-12-01T00:00:00.000Z"), lt: new Date("2026-12-11T00:00:00.000Z") };
-    expect(procedureHeroCashWhere(range).status.notIn).toEqual(
-      expect.arrayContaining(["NO_SHOW", "CLOSED_UNPAID", "CANCELLED", "PENDING_PAY"]),
-    );
+    expect(procedureHeroCashWhere(range).status.in).toEqual([
+      ...PAID_COMPLETED_STATUSES,
+      ...PREPAID_OPEN_STATUSES,
+    ]);
+    expect(procedureHeroCashWhere(range).status.in).not.toContain("CANCELLED");
+    expect(procedureHeroCashWhere(range).status.in).not.toContain("NO_SHOW");
+    expect(procedureHeroCashWhere(range).status.in).not.toContain("CLOSED_UNPAID");
+    expect(procedureHeroCashWhere(range).status.in).not.toContain("PENDING_PAY");
     expect(procedureHeroCashWhere(range).paidAt).toBe(range);
     const pending = procedurePendingCashWhere(range, today);
     expect(pending.paidAt).toBeNull();

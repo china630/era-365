@@ -28,6 +28,10 @@ type BlockStat = {
   amount: number;
   amountPaid?: number;
   countPaidCash?: number;
+  amountPaidCompleted?: number;
+  countPaidCompleted?: number;
+  amountPrepaid?: number;
+  countPrepaid?: number;
   amountCompleted?: number;
   countCompleted?: number;
   amountPending?: number;
@@ -117,15 +121,25 @@ function emptySplit(rows: readonly string[]): StatusPackageSplitMaps {
 function moneyOf(block: BlockStat): {
   paid: number;
   paidCount: number;
+  paidCompleted: number;
+  paidCompletedCount: number;
+  prepaid: number;
+  prepaidCount: number;
   completed: number;
   completedCount: number;
   pending: number;
   pendingCount: number;
 } {
-  const paid = block.amountPaid ?? block.amount ?? 0;
+  const paidCompleted = block.amountPaidCompleted ?? 0;
+  const prepaid = block.amountPrepaid ?? 0;
+  const paid = block.amountPaid ?? block.amount ?? paidCompleted + prepaid;
   return {
     paid,
     paidCount: block.countPaidCash ?? 0,
+    paidCompleted,
+    paidCompletedCount: block.countPaidCompleted ?? 0,
+    prepaid,
+    prepaidCount: block.countPrepaid ?? 0,
     completed: block.amountCompleted ?? 0,
     completedCount: block.countCompleted ?? 0,
     pending: block.amountPending ?? 0,
@@ -345,6 +359,24 @@ export function ExecutiveDashboard({
                 </div>
               </div>
               <dl className="mt-3 space-y-1 text-[13px]">
+                <div className="flex items-center justify-between gap-3">
+                  <dt className={TEXT_MUTED_CLASS}>{t("amountPaidCompletedLabel")}</dt>
+                  <dd className="m-0 tabular-nums font-medium">
+                    {money.paidCompleted.toFixed(2)} AZN
+                    <span className={`ml-1 text-[12px] font-normal ${TEXT_MUTED_CLASS}`}>
+                      ({money.paidCompletedCount})
+                    </span>
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <dt className={TEXT_MUTED_CLASS}>{t("amountPrepaidLabel")}</dt>
+                  <dd className="m-0 tabular-nums font-medium">
+                    {money.prepaid.toFixed(2)} AZN
+                    <span className={`ml-1 text-[12px] font-normal ${TEXT_MUTED_CLASS}`}>
+                      ({money.prepaidCount})
+                    </span>
+                  </dd>
+                </div>
                 <div className="flex items-center justify-between gap-3">
                   <dt className={TEXT_MUTED_CLASS}>{t("amountCompletedLabel")}</dt>
                   <dd className="m-0 tabular-nums font-medium">
