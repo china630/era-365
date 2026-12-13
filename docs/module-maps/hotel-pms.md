@@ -281,7 +281,10 @@ SSOT: [`doc/MANAGEMENT-REPORTS-CATALOG.md`](../../doc/MANAGEMENT-REPORTS-CATALOG
 
 | Route | API | Notes |
 |-------|-----|-------|
-| `/migration` | `POST /api/migration/gms/otp/request`, `POST …/otp/confirm`, `GET …/gms/session`, `POST /api/migration/:id/gms/submit`, `GET …/gms/status`, `POST …/gms/resend` | GMS email-OTP. Code is hashed, portal token is sealed. Phases AWAITING / SENT / REGISTERED / ERROR |
+| `/migration` | `POST /api/migration/gms/otp/request`, `POST …/otp/confirm`, `GET …/gms/session`, `POST /api/migration/:id/gms/submit`, `GET …/gms/status`, `POST …/gms/resend` | GMS email-OTP. Code is hashed, portal token is sealed. Phases AWAITING / SENT / REGISTERED / ERROR. Same SKU as e-regv2 |
+| `/migration` | `GET/PUT /api/migration/ereg/settings`, `GET …/session`, `GET …/captcha`, `POST …/two-factor`, `POST …/sign-in`, `POST …/two-factor/resend`, `POST …/catalogs/refresh`, `POST …/sync`, `GET …/addresses`, `GET/PUT …/applications/:id`, `POST …/send`, `POST …/terminate`, `POST …/cancel`, `GET …/notification`, `POST …/notification/confirm`, `POST …/search-by-document` | SKU `hotel_migration_pro` only. Password sealed. Funnel TO_SEND → SUBMITTED → ACTIVE/REJECTED → NEEDS_TERMINATION → TERMINATED/CANCELLED. Check-in enqueues foreigners; check-out flags Bitirmək. No auto-send. ADR hotel-ereg-v2-portal |
+| `/settings/migration` | `GET/PUT /api/migration/ereg/settings` | Org login, Address.Id, stay period, visit purpose, applicant, notification language. Upgrade banner when the SKU is off |
+| Passport scan | `POST/GET /api/identity-scans` | Not the migration SKU. JPEG/WebP ≤5 MB under `mdm/identity-documents/`. MDM keeps passport history |
 | `/settings/guest-modules` | `GET/PATCH /api/admin/guest-modules` | `onlineCheckInEnabled` and `clinicCapacityAlarmEnabled` default false. Threshold percent for the clinic alarm |
 | `/fo/online-checkin` | — | Staff hint. Menu item only when the module is on |
 | `/online-checkin/[token]` | `GET/POST /api/public/online-checkin/:token` | Public pre-arrival. Module off or bad token → 404. Staff link issue → 403 when off |
