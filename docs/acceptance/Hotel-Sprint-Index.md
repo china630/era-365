@@ -6,6 +6,8 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ · BE ✅ · UI ✅ · Demo ✅ · Sell: mvp showable — do not claim GA; Pilot open; KKM STUB  
+**Reservation card save (2026-12-13):** HOT-FO-04 and HOT-RST-01 stay API. Card save no longer half-writes a failed transfer or package check, no longer replaces every guest row, and no longer re-applies stop-sell to an unchanged stay. AC-HOT-AMEND and AC-HOT-RST stay 🟡. No new Scaffold ✅. Does not change the rollup (Pilot still open). `hotel.yaml` untouched (`mvp`, `pilot_ready: false`). `era-readiness-matrix` N/A.
+
 **In-house Dirty door save (2026-12-13):** HOT-FO-04 stays API. Saving an in-house card does not re-check cleanliness of the occupied door. An immediate move onto a vacant Dirty door is refused. AC-HOT-AMEND stays 🟡. No new Scaffold ✅. Does not change the rollup (Pilot still open). `hotel.yaml` untouched (`mvp`, `pilot_ready: false`). `era-readiness-matrix` N/A.
 **Cross-class room move confirm (2026-12-13):** HOT-FO-04 stays API. Confirming who pays sends `settlement` once; a second refusal is a toast. AC-HOT-AMEND stays 🟡. No new Scaffold ✅. Does not change the rollup (Pilot still open). `hotel.yaml` untouched (`mvp`, `pilot_ready: false`). `era-readiness-matrix` N/A.
 **Removed companion check-in (2026-12-13):** Check-in identity gaps follow the live party. Saving the card moves `Reservation.guestId` onto the remaining primary. OpsUI only. SatAdmin / OrgOwner / SuperAdmin unchanged. AC-HOT-FO stays ✅. No new Scaffold ✅. Does not change the rollup (Pilot still open). `hotel.yaml` untouched. `era-readiness-matrix` N/A.

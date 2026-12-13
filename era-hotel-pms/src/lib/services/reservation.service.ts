@@ -1666,18 +1666,36 @@ export type NamedGuestOverlap = {
  * Same named guest on overlapping stays is allowed. Returns warnings only.
  * TBA booker holds (incomplete names) do not claim the person.
  */
-export async function listNamedGuestOverlaps(reservationId: string): Promise<NamedGuestOverlap[]> {
+export type GuestOverlapDraft = {
+  guestId?: string | null;
+  guestFullName?: string | null;
+  adults?: number;
+  checkIn?: Date;
+  checkOut?: Date;
+  pax?: Array<{
+    guestId?: string | null;
+    firstName?: string | null;
+    lastName?: string | null;
+  }>;
+};
+
+export async function listNamedGuestOverlaps(
+  reservationId: string,
+  draft?: GuestOverlapDraft,
+): Promise<NamedGuestOverlap[]> {
   const stay = await prisma.reservation.findUnique({
     where: { id: reservationId },
     include: { guest: true, paxGuests: true, room: true },
   });
   if (!stay) throw new Error('Reservation not found');
 
+  const checkInDate = draft?.checkIn ?? stay.checkInDate;
+  const checkOutDate = draft?.checkOut ?? stay.checkOutDate;
   const claimed = namedGuestIdsOnStay({
-    guestId: stay.guestId,
-    guestFullName: stay.guest.fullName,
-    adults: stay.adults,
-    pax: stay.paxGuests,
+    guestId: draft?.guestId?.trim() || stay.guestId,
+    guestFullName: draft?.guestFullName ?? stay.guest.fullName,
+    adults: draft?.adults ?? stay.adults,
+    pax: draft?.pax ?? stay.paxGuests,
   });
   if (claimed.length === 0) return [];
 
@@ -1687,8 +1705,8 @@ export async function listNamedGuestOverlaps(reservationId: string): Promise<Nam
       where: {
         id: { not: reservationId },
         status: { in: [...SCHEDULABLE_STATUSES] },
-        checkInDate: { lt: stay.checkOutDate },
-        checkOutDate: { gt: stay.checkInDate },
+        checkInDate: { lt: checkOutDate },
+        checkOutDate: { gt: checkInDate },
         OR: [{ guestId }, { paxGuests: { some: { guestId } } }],
       },
       include: {

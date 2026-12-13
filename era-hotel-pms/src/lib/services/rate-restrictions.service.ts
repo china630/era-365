@@ -291,6 +291,11 @@ export async function assertStayRateRestrictions(input: {
   checkIn: Date;
   checkOut: Date;
   override?: boolean;
+  /** Stop-sell only on these hotel nights. Omit to check every occupied night. */
+  onlyNights?: string[];
+  enforceArrival?: boolean;
+  enforceDeparture?: boolean;
+  enforceLength?: boolean;
 }) {
   if (input.override) return;
   const checkIn = hotelDateKey(input.checkIn);
@@ -323,6 +328,14 @@ export async function assertStayRateRestrictions(input: {
     closedToDeparture: row.closedToDeparture,
     stopSell: row.stopSell,
   }));
-  const violation = evaluateStayRestrictions({ checkIn, checkOut, cells });
+  const violation = evaluateStayRestrictions({
+    checkIn,
+    checkOut,
+    cells,
+    onlyNights: input.onlyNights,
+    enforceArrival: input.enforceArrival,
+    enforceDeparture: input.enforceDeparture,
+    enforceLength: input.enforceLength,
+  });
   if (violation) throw new StayRestrictionError(violation);
 }

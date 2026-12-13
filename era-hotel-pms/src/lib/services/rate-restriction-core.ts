@@ -108,13 +108,25 @@ export function evaluateStayRestrictions(input: {
   checkIn: string;
   checkOut: string;
   cells: RestrictionCell[];
+  /** Stop-sell (and min-stay-through, when length is enforced) only on these nights. */
+  onlyNights?: string[];
+  /** Default true. False skips closed-to-arrival. */
+  enforceArrival?: boolean;
+  /** Default true. False skips closed-to-departure. */
+  enforceDeparture?: boolean;
+  /** Default true. False skips min-stay and max-stay. */
+  enforceLength?: boolean;
 }): RestrictionViolation | null {
   const checkIn = input.checkIn.slice(0, 10);
   const checkOut = input.checkOut.slice(0, 10);
   const nights = stayNightKeys(checkIn, checkOut);
   if (nights.length === 0) return null;
+  const stopNights = input.onlyNights ?? nights;
+  const enforceArrival = input.enforceArrival !== false;
+  const enforceDeparture = input.enforceDeparture !== false;
+  const enforceLength = input.enforceLength !== false;
 
-  for (const night of nights) {
+  for (const night of stopNights) {
     const cell = cellOn(input.cells, night);
     if (cell?.stopSell) {
       return {
@@ -127,7 +139,7 @@ export function evaluateStayRestrictions(input: {
   }
 
   const arrival = cellOn(input.cells, checkIn);
-  if (arrival?.closedToArrival) {
+  if (enforceArrival && arrival?.closedToArrival) {
     return {
       code: 'CLOSED_TO_ARRIVAL',
       message: `Arrival is closed on ${checkIn}`,
@@ -137,7 +149,7 @@ export function evaluateStayRestrictions(input: {
   }
 
   const departure = cellOn(input.cells, checkOut);
-  if (departure?.closedToDeparture) {
+  if (enforceDeparture && departure?.closedToDeparture) {
     return {
       code: 'CLOSED_TO_DEPARTURE',
       message: `Departure is closed on ${checkOut}`,
@@ -146,9 +158,12 @@ export function evaluateStayRestrictions(input: {
     };
   }
 
+  if (!enforceLength) return null;
+
   const minimums: number[] = [];
   if (arrival?.minStayArrival != null) minimums.push(arrival.minStayArrival);
-  for (const night of nights) {
+  const throughNights = input.onlyNights ?? nights;
+  for (const night of throughNights) {
     const through = cellOn(input.cells, night)?.minStayThrough;
     if (through != null) minimums.push(through);
   }

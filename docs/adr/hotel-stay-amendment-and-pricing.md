@@ -28,6 +28,14 @@ A rate-plan change (card save or the wizard) appends `StayTariffChange` (from co
 
 Card save, an Elektra upsert, and an OTA modify move `ratePlanId` on slices that still carry the previous plan, from the first night that is not posted and not before the open business date. A slice that already has a different plan is left as its own segment. Charged `roomTypeId` is not rewritten. The nightly rebuild runs once, after that move. Check-in prices any night that has no daily-rate row before the stay becomes `IN_HOUSE`. A rebuild that fails after the status is saved does not fail the check-in. Night audit posts medical and Infotur from the card tariff: the sell amount is the stored night price, and the revenue lines are that tariff's package lines. Infotur with nothing to split still posts the stored amount as a room charge. A flat zero on a stale slice is not the guest's price.
 
+A reservation-card save compares arrival, departure, room type, and rate plan to the stored stay with the hotel civil date (`hotelDateKey`, Asia/Baku). Stop-sell, closed-to-arrival, closed-to-departure, and min/max stay run only when one of those four actually changed. A date-only extension checks stop-sell on the new nights and closed-to-departure on the new checkout. It does not re-apply closed-to-arrival or min stay to nights the guest already holds. Echoing the same dates, or saving a note, phone, or guest on an `IN_HOUSE` stay, does not trip an active stop-sell.
+
+`transferDecisions` is not a reservation column. Transfer, medical-package, and package-sell checks run before the first write. The reservation row, the party rows, the nightly rates, and the stay slices then commit in one transaction. A failed check leaves the previous dates and guests in place.
+
+Party rows are matched by `ReservationGuest.id` (then by linked `guestId`). The save updates those rows, inserts only new people, and deletes only people who left the party. Guest-app sessions, stay orders, and family grants stay attached to the rows that remain. Incomplete names block assigning or changing a door. They do not block a save that keeps the same door.
+
+The card builds check-in and check-out with an explicit `+04:00` offset. Confirming a commercial amend sends the whole open form plus `commercialAmendMode`. Check-in saves a dirty card first and does not reload the form when the server answers `GUEST_CHECK_IN_INCOMPLETE`. A transfer-date retry keeps the room-move choice already confirmed. Overlap warnings POST the party currently on the form. Check-in readiness uses the same gaps as the server: birth date from the row or the linked profile, phone from `profile.phone` or a MOBILE/PHONE/WHATSAPP contact.
+
 ## Stay billing
 
 `Reservation.billingMode`:

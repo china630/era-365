@@ -54,7 +54,7 @@ Follow **`docs/UI_PLAYBOOK_SATELLITES.md`** and existing hotel patterns (`GuestC
 - StaysBar: hidden for 1 room. Chips only when sibling stays > 1, and only to switch. No add-stay and no swap on the strip.
 - Create = edit same chrome. **Room no.** is on the create card; Saxla writes it. Share block stays gated CONFIRMED+. **Times always visible**. Early/late fee line shows only when a fee is due.
 - Tabs: kit `TAB_STRIP_CLASS` / `TAB_ITEM_*`; folio subtabs: `CHIP_*`.
-- Stay dates: kit `DatePicker` + `common.datePlaceholder` (never native `type="date"` alone).
+- Stay dates: kit `DatePicker` + `common.datePlaceholder` (never native `type="date"` alone). Times are hotel wall clock (`+04:00`). Save sends the open form. A commercial-amend confirm and a transfer-date retry send that same form, not a stripped payload. Check-in saves a dirty card first and does not reload when the server answers `GUEST_CHECK_IN_INCOMPLETE`. Overlap warnings POST the party currently on the form.
 - Folio grid: `HotelDataGrid`. No raw hex buttons — `SUCCESS_BUTTON_CLASS` / `DANGER_BUTTON_CLASS` / `SECONDARY_BUTTON_CLASS` / `GHOST_BUTTON_CLASS` for icon headers.
 - Front-cash **open folio** (balances, journal, cash transactions) opens `ReservationCardModal` on the Folio tab (`initialTab="folio"`). `/folio/[id]` only redirects there. Payment, charge, invoice, checkout, void, refund, and close-folio are modals on that tab. The header “Accept payment” button opens the same payment modal without a stay already selected.
 
