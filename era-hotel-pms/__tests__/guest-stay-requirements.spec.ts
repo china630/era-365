@@ -5,6 +5,7 @@ import {
   isMinorGuest,
   operationalGaps,
   operationalGapsForPax,
+  reservationGuestIdForParty,
 } from '@/lib/guest-stay-requirements';
 
 const TODAY = '2026-10-07';
@@ -183,5 +184,141 @@ describe('guest stay requirements', () => {
         TODAY,
       ),
     ).toEqual(['sex', 'nationality']);
+  });
+});
+
+describe('check-in after a companion is removed', () => {
+  const primary = guest({
+    id: 'g-primary',
+    fullName: 'Ali Mammadov',
+    firstName: 'Ali',
+    lastName: 'Mammadov',
+    documents: [{ docType: 'FIN', docNumber: 'ABC1234' }],
+  });
+  const removed = guest({
+    id: 'g-removed',
+    fullName: 'Sara Mammadova',
+    firstName: 'Sara',
+    lastName: 'Mammadova',
+    sex: null,
+    nationality: null,
+    birthDate: null,
+    phone: null,
+    documents: [],
+  });
+
+  function partyRow(
+    person: ReturnType<typeof guest>,
+    partial: Record<string, unknown> = {},
+  ) {
+    return {
+      id: `pax-${person.id}`,
+      guestId: person.id,
+      firstName: person.firstName,
+      lastName: person.lastName,
+      sex: person.sex,
+      nationality: person.nationality,
+      birthDate: person.birthDate,
+      age: null,
+      idCardNo: null,
+      passportNo: null,
+      departedAt: null,
+      guest: person,
+      isPrimary: false,
+      ...partial,
+    };
+  }
+
+  it('moves Reservation.guestId onto the remaining primary when the linked guest is dropped', () => {
+    expect(
+      reservationGuestIdForParty('g-removed', [
+        { guestId: 'g-primary', isPrimary: true },
+        { guestId: 'g-removed', isPrimary: false },
+      ]),
+    ).toBe('g-removed');
+    expect(
+      reservationGuestIdForParty('g-removed', [{ guestId: 'g-primary', isPrimary: true }]),
+    ).toBe('g-primary');
+    expect(
+      reservationGuestIdForParty('g-primary', [
+        { guestId: 'g-primary', isPrimary: true },
+        { guestId: 'g-removed', isPrimary: false },
+      ]),
+    ).toBe('g-primary');
+  });
+
+  it('lets check-in pass after the incomplete companion is removed and the link moves', () => {
+    const savedParty = [partyRow(primary, { isPrimary: true })];
+    const nextGuestId = reservationGuestIdForParty('g-removed', savedParty);
+    expect(nextGuestId).toBe('g-primary');
+    expect(
+      gapsForStay(
+        {
+          guest: primary,
+          paxGuests: savedParty,
+        },
+        TODAY,
+      ),
+    ).toEqual([]);
+  });
+
+  it('does not ask the removed guest for documents when the header link is still stale', () => {
+    expect(
+      gapsForStay(
+        {
+          guest: removed,
+          paxGuests: [partyRow(primary, { isPrimary: true })],
+        },
+        TODAY,
+      ),
+    ).toEqual([]);
+  });
+
+  it('still blocks check-in when the remaining guest is missing required fields', () => {
+    const incomplete = guest({
+      id: 'g-primary',
+      fullName: 'Ali Mammadov',
+      firstName: 'Ali',
+      lastName: 'Mammadov',
+      sex: null,
+      nationality: null,
+      birthDate: null,
+      phone: null,
+      documents: [],
+    });
+    const gaps = gapsForStay(
+      {
+        guest: incomplete,
+        paxGuests: [partyRow(incomplete, { isPrimary: true })],
+      },
+      TODAY,
+    );
+    expect(gaps.map((row) => row.name)).toEqual(['Ali Mammadov']);
+    expect(gaps[0]?.gaps).toEqual(expect.arrayContaining(['sex', 'birthDate', 'nationality']));
+  });
+
+  it('still checks the header guest when the party has no named row', () => {
+    const gaps = gapsForStay(
+      {
+        guest: removed,
+        paxGuests: [
+          {
+            id: 'empty',
+            guestId: null,
+            firstName: '',
+            lastName: '',
+            nationality: null,
+            birthDate: null,
+            age: null,
+            idCardNo: null,
+            passportNo: null,
+            departedAt: null,
+            guest: null,
+          },
+        ],
+      },
+      TODAY,
+    );
+    expect(gaps.map((row) => row.name)).toEqual(['Sara Mammadova']);
   });
 });

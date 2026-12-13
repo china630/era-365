@@ -22,6 +22,7 @@ import {
   operationalGapDetails,
   operationalGapLabelKey,
   operationalGaps,
+  reservationGuestIdForParty,
 } from '@/lib/guest-stay-requirements';
 import { addHotelDays, hotelDateKey, stayNights } from '@/lib/hotel-calendar';
 import { revenueRoleIn, STAY_NIGHT_ROLES } from '@/lib/revenue-code-match';
@@ -52,6 +53,11 @@ import { MoveGuestModal } from '@/components/reservation-card/MoveGuestModal';
 import { RoomMoveReasonModal } from '@/components/reservation-card/RoomMoveReasonModal';
 import { RoomMoveConfirmModal } from '@/components/reservation-card/RoomMoveConfirmModal';
 import { SwapRoomsModal } from '@/components/reservation-card/SwapRoomsModal';
+import {
+  cardRoomMovePatch,
+  pendingRoomForCardSave,
+  type CardRoomMoveChoice,
+} from '@/lib/card-room-move-patch';
 import { doorTypeNeedsSettlement, type ClassSettlement } from '@/lib/room-move-settlement';
 import type { RoomMoveReason } from '@/lib/services/room-move-door.service';
 import {
@@ -614,6 +620,8 @@ export function ReservationCardEditor({
     lines: Array<{ code?: string; label?: string; amount: number }>;
   } | null>(null);
   const [pendingRoomId, setPendingRoomId] = useState('');
+  /** Category change blanked the picker. Empty pending is not an unassign until the user picks "—". */
+  const roomPickBlanked = useRef(false);
   const [taskCount, setTaskCount] = useState(0);
   const [bookingGroupId, setBookingGroupId] = useState<string | null>(null);
   const [bookingCode, setBookingCode] = useState<string | null>(null);
@@ -658,6 +666,7 @@ export function ReservationCardEditor({
     setRoomTypeId(String(json.roomTypeId ?? ''));
     setRoomId(String(json.roomId ?? ''));
     setPendingRoomId(String(json.roomId ?? ''));
+    roomPickBlanked.current = false;
     setGuestId(String(json.guestId ?? ''));
     setRoomCount(String(json.roomCount ?? 1));
     setRateType(String(json.rateType ?? ''));
@@ -1115,6 +1124,7 @@ export function ReservationCardEditor({
       setRoomTypeId('');
       setRoomId('');
       setPendingRoomId('');
+      roomPickBlanked.current = false;
       setRoomCount('1');
       setRateType('');
       setResNo('');
@@ -2301,7 +2311,10 @@ export function ReservationCardEditor({
       walkInProfileCode: setWalkInProfileCode,
       companyId: setCompanyId,
       sourceId: setSourceId,
-      roomId: setPendingRoomId,
+      roomId: (v) => {
+        roomPickBlanked.current = false;
+        setPendingRoomId(v);
+      },
       roomCount: setRoomCount,
       rateType: setRateType,
       mealPlanId: setMealPlanId,
@@ -2338,23 +2351,25 @@ export function ReservationCardEditor({
       givenRoomTypeId: (v) => {
         setGivenRoomTypeId(v);
         const physical = (v || roomTypeId).trim();
-        if (physical && roomId) {
-          const door = rooms.find((r) => r.id === roomId);
-          if (door?.roomTypeId && door.roomTypeId !== physical) {
-            setRoomId('');
-            setPendingRoomId('');
-          }
+        const door = roomId ? rooms.find((r) => r.id === roomId) : undefined;
+        if (physical && door?.roomTypeId && door.roomTypeId !== physical) {
+          roomPickBlanked.current = true;
+          setPendingRoomId('');
+        } else if (roomPickBlanked.current) {
+          roomPickBlanked.current = false;
+          setPendingRoomId(roomId);
         }
       },
       roomTypeId: (v) => {
         setRoomTypeId(v);
         const physical = (givenRoomTypeId || v).trim();
-        if (physical && roomId) {
-          const door = rooms.find((r) => r.id === roomId);
-          if (door?.roomTypeId && door.roomTypeId !== physical) {
-            setRoomId('');
-            setPendingRoomId('');
-          }
+        const door = roomId ? rooms.find((r) => r.id === roomId) : undefined;
+        if (physical && door?.roomTypeId && door.roomTypeId !== physical) {
+          roomPickBlanked.current = true;
+          setPendingRoomId('');
+        } else if (roomPickBlanked.current) {
+          roomPickBlanked.current = false;
+          setPendingRoomId(roomId);
         }
       },
       salesContractId: setSalesContractId,
@@ -2415,8 +2430,13 @@ export function ReservationCardEditor({
     setChildren11_6(String(counts.children11_6));
     setChildren5_2(String(counts.children5_2));
     setChildren1_0(String(counts.children1_0));
+    const resolvedGuestId = reservationGuestIdForParty(
+      opts?.reservationGuestId ?? guestId,
+      next,
+    );
+    if (resolvedGuestId && resolvedGuestId !== guestId) setGuestId(resolvedGuestId);
     if (opts?.persist) {
-      void persistPartySnapshot(next, opts.reservationGuestId ?? guestId);
+      void persistPartySnapshot(next, resolvedGuestId ?? '');
     }
   }
 
@@ -2482,11 +2502,7 @@ export function ReservationCardEditor({
   async function persistPartySnapshot(rows: PaxRow[], nextGuestId: string) {
     if (!reservationId || isCreate || isLocked) return;
     const counts = countsFromPax(rows);
-    const primary =
-      nextGuestId ||
-      rows.find((row) => row.isPrimary && row.guestId)?.guestId ||
-      rows.find((row) => row.guestId)?.guestId ||
-      '';
+    const primary = reservationGuestIdForParty(nextGuestId, rows) ?? '';
     try {
       const res = await fetch(`/api/reservations/${reservationId}/full`, {
         method: 'PATCH',
@@ -2561,15 +2577,26 @@ export function ReservationCardEditor({
     }
   }
 
-  async function save(choice?: { reason?: RoomMoveReason; settlement?: ClassSettlement }) {
-    const moveReasonCode = choice?.reason;
-    const doorChanged =
-      !isCreate && Boolean(roomId) && Boolean(pendingRoomId) && pendingRoomId !== roomId;
-    const targetDoor = pendingRoomId ? rooms.find((row) => row.id === pendingRoomId) : undefined;
-    const askSettlement = doorTypeNeedsSettlement(roomTypeId, givenRoomTypeId, targetDoor?.roomTypeId);
-    const askReason = data?.status === 'IN_HOUSE';
-    if (doorChanged && (askReason || askSettlement) && !choice) {
-      setCardMoveAsk({ askReason, askSettlement });
+  async function save(choice?: CardRoomMoveChoice) {
+    const serverRoomId = typeof data?.roomId === 'string' ? data.roomId : '';
+    const pendingForMove = pendingRoomForCardSave({
+      serverRoomId,
+      pendingRoomId,
+      pickerBlankedByCategory: roomPickBlanked.current,
+    });
+    const targetDoor = pendingForMove ? rooms.find((row) => row.id === pendingForMove) : undefined;
+    const move = cardRoomMovePatch({
+      isCreate,
+      serverRoomId,
+      pendingRoomId: pendingForMove,
+      status: typeof data?.status === 'string' ? data.status : null,
+      chargedRoomTypeId: roomTypeId,
+      givenRoomTypeId,
+      doorRoomTypeId: targetDoor?.roomTypeId,
+      choice,
+    });
+    if (move.openModal) {
+      setCardMoveAsk({ askReason: move.askReason, askSettlement: move.askSettlement });
       return;
     }
     if (!(await warnGuestOverlaps())) return;
@@ -2598,7 +2625,7 @@ export function ReservationCardEditor({
           adults: Number(adults) || 1,
           pax,
         });
-      if (namesBlocked && pendingRoomId && pendingRoomId !== roomId) {
+      if (namesBlocked && move.doorChanged) {
         reportApiError({ error: tb('namesIncomplete') }, tc('failed'));
         return;
       }
@@ -2762,6 +2789,7 @@ export function ReservationCardEditor({
         }).catch(() => undefined);
       }
       let party = stampSoleMedicalPackage(pax);
+      const stayGuestId = reservationGuestIdForParty(guestId, party) ?? '';
       let partyAdults = Math.max(0, Number(adults) || 0);
       let partyC11 = Number(children11_6) || 0;
       let partyC5 = Number(children5_2) || 0;
@@ -2783,6 +2811,7 @@ export function ReservationCardEditor({
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          ...(stayGuestId ? { guestId: stayGuestId } : {}),
           checkInDate: mergeDateTime(checkIn, checkInTime),
           checkOutDate: mergeDateTime(checkOut, checkOutTime),
           paymentMethod: paymentMethod || null,
@@ -2794,9 +2823,9 @@ export function ReservationCardEditor({
           sourceId: sourceId || null,
           partyBillingMode,
           roomTypeId: roomTypeId || undefined,
-          ...(pendingRoomId === roomId ? {} : { roomId: pendingRoomId || null }),
-          ...(doorChanged && moveReasonCode ? { moveReasonCode } : {}),
-          ...(doorChanged && choice?.settlement ? { settlement: choice.settlement } : {}),
+          ...(move.fields.roomId !== undefined ? { roomId: move.fields.roomId } : {}),
+          ...(move.fields.moveReasonCode ? { moveReasonCode: move.fields.moveReasonCode } : {}),
+          ...(move.fields.settlement ? { settlement: move.fields.settlement } : {}),
           mealPlanId: mealPlanId || null,
           roomCount: Number(roomCount) || 1,
           rateType: rateType || null,
@@ -2886,6 +2915,10 @@ export function ReservationCardEditor({
       const json = await res.json();
       if (!res.ok) {
         if (json?.code === 'ROOM_TYPE_SETTLEMENT_REQUIRED') {
+          if (move.settlementAlreadySent) {
+            reportApiError(json, tc('failed'));
+            return;
+          }
           setCardMoveAsk({ askReason: data?.status === 'IN_HOUSE', askSettlement: true });
           return;
         }
