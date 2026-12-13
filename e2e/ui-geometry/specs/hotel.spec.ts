@@ -91,6 +91,26 @@ test('group booking can add a responsible person', async ({ page, baseURL }) => 
   await geometry(page, capture);
 });
 
+test('group reservations stay one row tall and open the group tab', async ({ page, baseURL }) => {
+  const capture = await openApp(page, baseURL!, '/fo/groups');
+  await heading(page, 'Group reservations');
+  await expect(page.getByTestId('group-rooms-count').first()).toHaveText('20');
+  await expect(page.getByTestId('group-responsible').first()).toHaveText('Booker One');
+  await expect(page.getByText('ABV 01')).toHaveCount(0);
+  const row = page.locator('tr', { has: page.getByTestId('group-rooms-count') }).first();
+  const box = await row.boundingBox();
+  expect(box?.height ?? 999).toBeLessThan(72);
+  await geometry(page, capture);
+  await row.click();
+  await expect(page.getByTestId('group-master-chip')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('group-master-panel')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Bulk change dates' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Cancel group' })).toBeVisible();
+  const chipBox = await page.getByTestId('group-master-chip').boundingBox();
+  expect(chipBox?.height ?? 999).toBeLessThanOrEqual(40);
+  await geometry(page, capture);
+});
+
 test('reservation create modal', async ({ page, baseURL }) => {
   const capture = await openApp(page, baseURL!, '/?openReservation=1');
   await expect(page.getByRole('dialog').last()).toBeVisible({ timeout: 45_000 });

@@ -2169,6 +2169,18 @@
       "path": "/api/reservation-groups/:id"
     },
     {
+      "method": "POST",
+      "path": "/api/reservation-groups/:id/cancel"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservation-groups/:id/dates"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservation-groups/:id/dates/preview"
+    },
+    {
       "method": "PATCH",
       "path": "/api/reservation-groups/assign"
     },
