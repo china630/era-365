@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Field, ModalShell, showApiError, showSuccess } from '@era/satellite-kit/ui';
-import { bakuDateDisplay } from '@era/satellite-kit/time';
+import { bakuDateDisplay, todayBakuYmd } from '@era/satellite-kit/time';
+import type { GmsWindowAssessment } from '@/lib/migration/gms-service-hours';
 import HotelModuleUpgradeBanner from '@/components/HotelModuleUpgradeBanner';
 import type { EregDraft } from '@/lib/migration/ereg-payload';
 
@@ -18,7 +19,12 @@ type QueueRow = {
   needsTermination: boolean;
 };
 
-type SessionView = { signedIn: boolean; twoFactorPending: boolean; expiresAt: string | null };
+type SessionView = {
+  signedIn: boolean;
+  twoFactorPending: boolean;
+  expiresAt: string | null;
+  serviceWindow?: GmsWindowAssessment;
+};
 
 const STATUSES = ['', 'TO_SEND', 'SUBMITTED', 'ACTIVE', 'REJECTED', 'NEEDS_TERMINATION', 'TERMINATED', 'CANCELLED'] as const;
 
@@ -36,6 +42,9 @@ export function EregDesk() {
   const [draftId, setDraftId] = useState<string | null>(null);
   const [draft, setDraft] = useState<EregDraft | null>(null);
   const [notice, setNotice] = useState<{ id: string; html: string } | null>(null);
+  const [windowView, setWindowView] = useState<GmsWindowAssessment | null>(null);
+  const [quiet, setQuiet] = useState(false);
+  const [deferred, setDeferred] = useState(false);
 
   const load = useCallback(async () => {
     const params = new URLSearchParams();
@@ -53,7 +62,11 @@ export function EregDesk() {
   const loadSession = useCallback(async () => {
     const res = await fetch('/api/migration/ereg/session');
     const data = await res.json().catch(() => ({}));
-    if (res.ok) setSession(data as SessionView);
+    if (res.ok) {
+      const view = data as SessionView;
+      setSession(view);
+      if (view.serviceWindow) setWindowView(view.serviceWindow);
+    }
   }, []);
 
   useEffect(() => {
@@ -90,12 +103,52 @@ export function EregDesk() {
         body: JSON.stringify({ captcha }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
+      if (!res.ok || data.informational) {
+        if (data.informational) {
+          setQuiet(true);
+          if (data.serviceWindow) setWindowView(data.serviceWindow);
+          return;
+        }
         showApiError(data, t('ereg.signInFailed'));
         return;
       }
+      setQuiet(Boolean(data.needsTwoFactor));
       showSuccess(data.needsTwoFactor ? t('ereg.codeRequested') : t('ereg.signedIn'));
       await loadSession();
+    });
+  }
+
+  async function resendCode() {
+    await run('auth', async () => {
+      const res = await fetch('/api/migration/ereg/two-factor/resend', { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.informational) {
+        if (data.informational) {
+          setQuiet(true);
+          if (data.serviceWindow) setWindowView(data.serviceWindow);
+          return;
+        }
+        showApiError(data, t('ereg.signInFailed'));
+        return;
+      }
+      setQuiet(true);
+      showSuccess(t('ereg.codeRequested'));
+      await loadSession();
+    });
+  }
+
+  async function deferWindow() {
+    await run('defer', async () => {
+      const res = await fetch('/api/migration/ereg/defer', { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showApiError(data, t('ereg.deferFailed'));
+        return;
+      }
+      setDeferred(true);
+      setQuiet(true);
+      if (data.serviceWindow) setWindowView(data.serviceWindow);
+      await load();
     });
   }
 
@@ -107,12 +160,20 @@ export function EregDesk() {
         body: JSON.stringify({ captcha, twoFactorCode: code }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
+      if (!res.ok || data.informational) {
+        if (data.informational) {
+          setQuiet(true);
+          if (data.serviceWindow) setWindowView(data.serviceWindow);
+          return;
+        }
         showApiError(data, t('ereg.signInFailed'));
         return;
       }
       setCode('');
+      setQuiet(false);
+      setDeferred(false);
       setSession(data as SessionView);
+      if (data.serviceWindow) setWindowView(data.serviceWindow);
       showSuccess(t('ereg.signedIn'));
     });
   }
@@ -142,6 +203,15 @@ export function EregDesk() {
         <p className="m-0 text-[#7F8C8D]">
           {session?.signedIn ? t('ereg.sessionOn') : session?.twoFactorPending ? t('ereg.sessionCode') : t('ereg.sessionOff')}
         </p>
+        {windowView?.outside || quiet || deferred ? (
+          <p className="m-0 mt-2 rounded border border-[#D6EAF8] bg-[#EAF6FB] px-3 py-2 text-[#1A5276]" role="status">
+            {t('ereg.windowBanner', { next: windowView?.nextOpenLabel ?? t('ereg.windowUnknown') })}
+            {' '}
+            {t('ereg.queueKept', {
+              count: rows.filter((row) => row.eregStatus === 'TO_SEND' || row.eregStatus === 'NEEDS_TERMINATION').length,
+            })}
+          </p>
+        ) : null}
         <div className="mt-2 flex flex-wrap items-end gap-2">
           <button type="button" className="rounded border px-2 py-1 text-xs" disabled={busy === 'captcha'} onClick={() => void fetchCaptcha()}>
             {t('ereg.captcha')}
@@ -156,6 +226,36 @@ export function EregDesk() {
           <Field label={t('ereg.twoFactor')} preset="code" value={code} onChange={(e) => setCode(e.target.value)} />
           <button type="button" className="rounded bg-[#2980B9] px-2 py-1 text-xs text-white disabled:opacity-50" disabled={busy === 'auth' || !code} title={code ? t('ereg.signIn') : t('ereg.codeRequired')} onClick={() => void signIn()}>
             {t('ereg.signIn')}
+          </button>
+          <button type="button" className="rounded border px-2 py-1 text-xs" disabled={busy === 'auth'} title={t('ereg.retryTwoFactor')} onClick={() => void resendCode()}>
+            {t('ereg.retryTwoFactor')}
+          </button>
+          <button type="button" className="rounded border px-2 py-1 text-xs" disabled={busy === 'defer'} title={t('ereg.deferWindow')} onClick={() => void deferWindow()}>
+            {t('ereg.deferWindow')}
+          </button>
+          <button
+            type="button"
+            className="rounded border px-2 py-1 text-xs disabled:opacity-50"
+            disabled={busy != null || !session?.signedIn || !rows.some((row) => row.eregStatus === 'TO_SEND')}
+            title={session?.signedIn ? t('ereg.batchSend') : t('ereg.batchSendLocked')}
+            onClick={() => void run('batch', async () => {
+              const res = await fetch('/api/migration/ereg/send-queued', { method: 'POST' });
+              const data = await res.json().catch(() => ({}));
+              if (data.informational) {
+                setQuiet(true);
+                if (data.serviceWindow) setWindowView(data.serviceWindow);
+                await load();
+                return;
+              }
+              if (!res.ok) {
+                showApiError(data, t('ereg.sendFailed'));
+                return;
+              }
+              showSuccess(t('ereg.batchSent', { count: Number(data.sent ?? 0) }));
+              await load();
+            })}
+          >
+            {t('ereg.batchSend')}
           </button>
           <button type="button" className="rounded border px-2 py-1 text-xs" disabled={busy != null} onClick={() => void run('sync', async () => {
             const res = await fetch('/api/migration/ereg/catalogs/refresh', { method: 'POST' });
@@ -221,6 +321,11 @@ export function EregDesk() {
                   <button type="button" className="rounded bg-[#2980B9] px-2 py-1 text-xs text-white disabled:opacity-50" disabled={busy === row.id || row.eregStatus !== 'TO_SEND'} title={row.eregStatus === 'TO_SEND' ? t('ereg.send') : t('ereg.sendLocked')} onClick={() => void run(row.id, async () => {
                     const res = await fetch(`/api/migration/ereg/applications/${row.id}/send`, { method: 'POST' });
                     const data = await res.json().catch(() => ({}));
+                    if (data.informational) {
+                      setQuiet(true);
+                      if (data.serviceWindow) setWindowView(data.serviceWindow);
+                      return;
+                    }
                     if (!res.ok) showApiError(data, t('ereg.sendFailed'));
                     else { showSuccess(t('ereg.sent')); await load(); }
                   })}>{t('ereg.send')}</button>
@@ -228,7 +333,7 @@ export function EregDesk() {
                     const res = await fetch(`/api/migration/ereg/applications/${row.id}/terminate`, {
                       method: 'POST',
                       headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ terminationDate: new Date().toISOString().slice(0, 10) }),
+                      body: JSON.stringify({ terminationDate: todayBakuYmd() }),
                     });
                     const data = await res.json().catch(() => ({}));
                     if (!res.ok) showApiError(data, t('ereg.terminateFailed'));

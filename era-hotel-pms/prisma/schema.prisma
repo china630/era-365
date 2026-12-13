@@ -1394,6 +1394,11 @@ model HotelMigrationSettings {
   arrivalReasonCode    String   @default("9")
   applicantPersonCode  String   @default("2")
   notificationLanguage String   @default("1")
+  /// When false, the desk does not treat a closed portal window as quiet.
+  serviceHoursCheck    Boolean  @default(true)
+  serviceTimeZone      String   @default("Asia/Baku")
+  /// Per-weekday windows edited on Settings → Migration. Not a code constant at runtime.
+  serviceHoursJson     String   @default("{\"mon\":{\"enabled\":true,\"start\":\"09:00\",\"end\":\"18:00\"},\"tue\":{\"enabled\":true,\"start\":\"09:00\",\"end\":\"18:00\"},\"wed\":{\"enabled\":true,\"start\":\"09:00\",\"end\":\"18:00\"},\"thu\":{\"enabled\":true,\"start\":\"09:00\",\"end\":\"18:00\"},\"fri\":{\"enabled\":true,\"start\":\"09:00\",\"end\":\"18:00\"},\"sat\":{\"enabled\":true,\"start\":\"09:00\",\"end\":\"13:00\"},\"sun\":{\"enabled\":false,\"start\":\"09:00\",\"end\":\"13:00\"}}") @db.Text
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
 

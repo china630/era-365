@@ -22,6 +22,14 @@ import {
   type EregFunnelStatus,
 } from "@/lib/migration/ereg-funnel";
 import {
+  assessGmsWindow,
+  holdQueueAcrossClosedWindow,
+  isQuietPortalFailure,
+  serviceHoursFromStored,
+  twoFactorFailureTone,
+  type GmsWindowAssessment,
+} from "@/lib/migration/gms-service-hours";
+import {
   openMigrationCredentials,
   publicMigrationSettings,
   sealMigrationSettings,
@@ -99,6 +107,32 @@ async function persistClient(
   await prisma.eregPortalSession.create({ data });
 }
 
+function hoursColumns(input: MigrationSettingsInput, previous: { serviceHoursCheck: boolean; serviceTimeZone: string; serviceHoursJson: string } | null) {
+  const hours = serviceHoursFromStored(
+    input.serviceHours
+      ? {
+          serviceHoursCheck: input.serviceHours.checkEnabled,
+          serviceTimeZone: input.serviceHours.timeZone,
+          serviceHoursJson: JSON.stringify(input.serviceHours.days),
+        }
+      : previous,
+  );
+  return {
+    serviceHoursCheck: hours.checkEnabled,
+    serviceTimeZone: hours.timeZone,
+    serviceHoursJson: JSON.stringify(hours.days),
+  };
+}
+
+function settingsView(row: Parameters<typeof publicMigrationSettings>[0] & Parameters<typeof serviceHoursFromStored>[0]) {
+  return { ...publicMigrationSettings(row, box()), serviceHours: serviceHoursFromStored(row) };
+}
+
+export async function readServiceWindow(at = new Date()): Promise<GmsWindowAssessment> {
+  const row = await prisma.hotelMigrationSettings.findFirst();
+  return assessGmsWindow(serviceHoursFromStored(row), at);
+}
+
 export async function getMigrationSettingsView() {
   const row = await prisma.hotelMigrationSettings.findFirst();
   if (!row) {
@@ -111,18 +145,35 @@ export async function getMigrationSettingsView() {
       arrivalReasonCode: "9",
       applicantPersonCode: "2",
       notificationLanguage: "1",
+      serviceHours: serviceHoursFromStored(null),
     };
   }
-  return publicMigrationSettings(row, box());
+  return settingsView(row);
 }
 
 export async function saveMigrationSettingsView(input: MigrationSettingsInput) {
   const previous = await prisma.hotelMigrationSettings.findFirst();
   const sealed = sealMigrationSettings(input, previous, box());
+  const data = { ...sealed, ...hoursColumns(input, previous) };
   const row = previous
-    ? await prisma.hotelMigrationSettings.update({ where: { id: previous.id }, data: sealed })
-    : await prisma.hotelMigrationSettings.create({ data: sealed });
-  return publicMigrationSettings(row, box());
+    ? await prisma.hotelMigrationSettings.update({ where: { id: previous.id }, data })
+    : await prisma.hotelMigrationSettings.create({ data });
+  return settingsView(row);
+}
+
+/** Leaves the queue, drafts, and scans untouched. */
+export async function deferEregUntilWindow() {
+  const serviceWindow = await readServiceWindow();
+  const pending = await prisma.migrationRegistration.count({
+    where: { eregStatus: { in: ["TO_SEND", "NEEDS_TERMINATION"] } },
+  });
+  return { deferred: true, pending, serviceWindow };
+}
+
+export function quietPortalResult(err: unknown, serviceWindow: GmsWindowAssessment) {
+  const kind = isQuietPortalFailure(err) ? "timeout" : "field";
+  if (twoFactorFailureTone(serviceWindow.outside, kind) !== "info") return null;
+  return { informational: true as const, serviceWindow };
 }
 
 export async function eregSessionView() {
@@ -131,6 +182,7 @@ export async function eregSessionView() {
     signedIn: Boolean(row?.signedInAt) && !row?.twoFactorPending,
     twoFactorPending: Boolean(row?.twoFactorPending),
     expiresAt: row?.expiresAt.toISOString() ?? null,
+    serviceWindow: await readServiceWindow(),
   };
 }
 
@@ -292,7 +344,7 @@ export async function listEregQueue(filter: { status?: string; q?: string }) {
     orderBy: { updatedAt: "desc" },
     take: 200,
   });
-  return rows.map((row) => ({
+  return holdQueueAcrossClosedWindow(rows.map((row) => ({
     id: row.id,
     status: row.status,
     eregStatus: row.eregStatus,
@@ -309,7 +361,28 @@ export async function listEregQueue(filter: { status?: string; q?: string }) {
     portalStatusCode: row.portalStatusCode,
     createdAt: row.createdAt,
     needsTermination: row.eregStatus === "NEEDS_TERMINATION",
-  }));
+  })));
+}
+
+export async function sendQueuedApplications() {
+  const rows = await prisma.migrationRegistration.findMany({
+    where: { eregStatus: "TO_SEND" },
+    orderBy: { createdAt: "asc" },
+    take: 50,
+  });
+  let sent = 0;
+  for (const row of rows) {
+    try {
+      await sendEregApplication(row.id);
+      sent += 1;
+    } catch (err) {
+      const serviceWindow = await readServiceWindow();
+      const quiet = quietPortalResult(err, serviceWindow);
+      if (quiet) return { sent, kept: rows.length - sent, informational: true, serviceWindow };
+      throw err;
+    }
+  }
+  return { sent, kept: rows.length - sent, informational: false, serviceWindow: await readServiceWindow() };
 }
 
 export async function getEregDraft(id: string) {

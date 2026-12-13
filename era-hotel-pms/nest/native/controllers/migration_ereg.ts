@@ -22,15 +22,25 @@ import {
   eregSessionView,
   eregSignIn,
   eregSyncStatuses,
+  deferEregUntilWindow,
   getEregDraft,
   getMigrationSettingsView,
   listEregQueue,
   loadEregNotification,
+  quietPortalResult,
+  readServiceWindow,
   saveEregDraft,
   saveMigrationSettingsView,
   searchEregByDocument,
   sendEregApplication,
+  sendQueuedApplications,
 } from "@/lib/migration/ereg-portal.service";
+
+const dayWindowSchema = z.object({
+  enabled: z.boolean(),
+  start: z.string().regex(/^\d{2}:\d{2}$/),
+  end: z.string().regex(/^\d{2}:\d{2}$/),
+});
 
 const settingsSchema = z.object({
   username: z.string().max(200),
@@ -41,6 +51,21 @@ const settingsSchema = z.object({
   arrivalReasonCode: z.string().max(20).optional().default("9"),
   applicantPersonCode: z.string().max(20).optional().default("2"),
   notificationLanguage: z.enum(["1", "2", "3"]).optional().default("1"),
+  serviceHours: z
+    .object({
+      checkEnabled: z.boolean(),
+      timeZone: z.string().min(1).max(64),
+      days: z.object({
+        mon: dayWindowSchema,
+        tue: dayWindowSchema,
+        wed: dayWindowSchema,
+        thu: dayWindowSchema,
+        fri: dayWindowSchema,
+        sat: dayWindowSchema,
+        sun: dayWindowSchema,
+      }),
+    })
+    .optional(),
 });
 
 const draftSchema = z.object({
@@ -97,6 +122,13 @@ function fail(err: unknown): never {
     throw new HttpException({ error: err.message }, status);
   }
   throw err;
+}
+
+async function quietOrFail(err: unknown) {
+  const serviceWindow = await readServiceWindow();
+  const quiet = quietPortalResult(err, serviceWindow);
+  if (quiet) return quiet;
+  return fail(err);
 }
 
 @Controller()
@@ -163,7 +195,7 @@ export class MigrationEregController {
       try {
         return serialize(await eregRequestTwoFactor(captcha));
       } catch (err) {
-        fail(err);
+        return serialize(await quietOrFail(err));
       }
     });
   }
@@ -179,7 +211,7 @@ export class MigrationEregController {
       try {
         return serialize(await eregSignIn(body.captcha, body.twoFactorCode));
       } catch (err) {
-        fail(err);
+        return serialize(await quietOrFail(err));
       }
     });
   }
@@ -192,7 +224,7 @@ export class MigrationEregController {
       try {
         return serialize(await eregResendTwoFactor());
       } catch (err) {
-        fail(err);
+        return serialize(await quietOrFail(err));
       }
     });
   }
@@ -219,6 +251,28 @@ export class MigrationEregController {
         return serialize(await eregSyncStatuses());
       } catch (err) {
         fail(err);
+      }
+    });
+  }
+
+  @Post("api/migration/ereg/defer")
+  @HttpCode(200)
+  defer(@Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+      await this.gate(session, true);
+      return serialize(await deferEregUntilWindow());
+    });
+  }
+
+  @Post("api/migration/ereg/send-queued")
+  @HttpCode(200)
+  sendQueued(@Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+      await this.gate(session, true);
+      try {
+        return serialize(await sendQueuedApplications());
+      } catch (err) {
+        return serialize(await quietOrFail(err));
       }
     });
   }
@@ -278,7 +332,7 @@ export class MigrationEregController {
       try {
         return serialize(await sendEregApplication(asId(httpReq.params.id)));
       } catch (err) {
-        fail(err);
+        return serialize(await quietOrFail(err));
       }
     });
   }

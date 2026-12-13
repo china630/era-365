@@ -1865,6 +1865,14 @@
       "path": "/api/migration/ereg/applications/:id/terminate"
     },
     {
+      "method": "POST",
+      "path": "/api/migration/ereg/defer"
+    },
+    {
+      "method": "POST",
+      "path": "/api/migration/ereg/send-queued"
+    },
+    {
       "method": "GET",
       "path": "/api/migration/ereg/captcha"
     },

@@ -4,6 +4,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { CARD_CONTAINER_CLASS, Field, PageHeader, showApiError, showSuccess } from '@era/satellite-kit/ui';
 import HotelModuleUpgradeBanner from '@/components/HotelModuleUpgradeBanner';
+import {
+  DEFAULT_GMS_SERVICE_HOURS,
+  GMS_WEEKDAYS,
+  type GmsServiceHours,
+  type GmsWeekday,
+} from '@/lib/migration/gms-service-hours';
 
 type View = {
   username: string;
@@ -14,6 +20,7 @@ type View = {
   arrivalReasonCode: string;
   applicantPersonCode: string;
   notificationLanguage: string;
+  serviceHours: GmsServiceHours;
 };
 
 const EMPTY: View = {
@@ -25,6 +32,7 @@ const EMPTY: View = {
   arrivalReasonCode: '9',
   applicantPersonCode: '2',
   notificationLanguage: '1',
+  serviceHours: DEFAULT_GMS_SERVICE_HOURS,
 };
 
 export function MigrationSettingsForm() {
@@ -63,6 +71,7 @@ export function MigrationSettingsForm() {
           arrivalReasonCode: form.arrivalReasonCode,
           applicantPersonCode: form.applicantPersonCode,
           notificationLanguage: form.notificationLanguage,
+          serviceHours: form.serviceHours,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -76,6 +85,22 @@ export function MigrationSettingsForm() {
     } finally {
       setBusy(false);
     }
+  }
+
+  function patchDay(day: GmsWeekday, patch: Partial<GmsServiceHours['days'][GmsWeekday]>) {
+    const next = { ...patch };
+    if (typeof next.start === 'string') next.start = next.start.slice(0, 5);
+    if (typeof next.end === 'string') next.end = next.end.slice(0, 5);
+    setForm((current) => ({
+      ...current,
+      serviceHours: {
+        ...current.serviceHours,
+        days: {
+          ...current.serviceHours.days,
+          [day]: { ...current.serviceHours.days[day], ...patch },
+        },
+      },
+    }));
   }
 
   async function loadAddresses() {
@@ -144,6 +169,54 @@ export function MigrationSettingsForm() {
             <option value="3">{t('ereg.langRu')}</option>
           </select>
         </label>
+        <fieldset className="space-y-2 rounded border border-[#ECF0F1] p-3">
+          <legend className="px-1 font-medium">{t('ereg.serviceHoursTitle')}</legend>
+          <p className="m-0 text-[#7F8C8D]">{t('ereg.serviceHoursHint')}</p>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={form.serviceHours.checkEnabled}
+              onChange={(e) => setForm({ ...form, serviceHours: { ...form.serviceHours, checkEnabled: e.target.checked } })}
+            />
+            {t('ereg.serviceHoursCheck')}
+          </label>
+          <Field
+            label={t('ereg.serviceTimeZone')}
+            preset="code"
+            value={form.serviceHours.timeZone}
+            onChange={(e) => setForm({ ...form, serviceHours: { ...form.serviceHours, timeZone: e.target.value } })}
+          />
+          {GMS_WEEKDAYS.map((day) => (
+            <div key={day} className="flex flex-wrap items-end gap-2">
+              <label className="flex min-w-36 items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={form.serviceHours.days[day].enabled}
+                  onChange={(e) => patchDay(day, { enabled: e.target.checked })}
+                />
+                {t(`ereg.weekday.${day}`)}
+              </label>
+              <label className="flex flex-col gap-1">
+                {t('ereg.serviceStart')}
+                <input
+                  type="time"
+                  className="rounded border px-2 py-1"
+                  value={form.serviceHours.days[day].start}
+                  onChange={(e) => patchDay(day, { start: e.target.value })}
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                {t('ereg.serviceEnd')}
+                <input
+                  type="time"
+                  className="rounded border px-2 py-1"
+                  value={form.serviceHours.days[day].end}
+                  onChange={(e) => patchDay(day, { end: e.target.value })}
+                />
+              </label>
+            </div>
+          ))}
+        </fieldset>
         <button type="button" className="rounded bg-[#2980B9] px-3 py-1.5 text-xs text-white disabled:opacity-50" disabled={busy || !form.username.trim()} title={form.username.trim() ? t('ereg.save') : t('ereg.usernameRequired')} onClick={() => void save()}>
           {t('ereg.save')}
         </button>

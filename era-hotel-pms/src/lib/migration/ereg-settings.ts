@@ -1,4 +1,5 @@
 import { createGmsSecretBox, type GmsSecretBox } from "@/lib/compliance/gms-otp";
+import type { GmsServiceHours } from "@/lib/migration/gms-service-hours";
 
 export type MigrationSettingsInput = {
   username: string;
@@ -10,6 +11,8 @@ export type MigrationSettingsInput = {
   arrivalReasonCode: string;
   applicantPersonCode: string;
   notificationLanguage: string;
+  /** Omitted keeps the saved hotel schedule. */
+  serviceHours?: GmsServiceHours;
 };
 
 export type MigrationSettingsSecrets = {
