@@ -9,7 +9,7 @@ import { z } from "zod";
 import { requireClinicPermission } from "@/lib/api-utils";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { todayBakuYmd } from "@/lib/baku-day";
-import { normalizeSchedule } from "@/domain/reports/bonus-schedule";
+import { BONUS_CATEGORIES, normalizeSchedule } from "@/domain/reports/bonus-schedule";
 import { computeBonusMonth, loadBonusReportPractitioners, loadBonusSchedule, saveBonusSchedule } from "@/domain/reports/bonus-compute";
 
 
@@ -26,16 +26,26 @@ const table = z.object({
   func: share,
   lfk: share,
   cosmo: share,
+  other: share.optional(),
+});
+
+const blockSchema = z.object({
+  id: z.string().min(1).max(80),
+  name: z.string().max(120),
+  nameKey: z.enum(["doctors", "lab", "diagnostics"]).nullable(),
+  performCategory: z.enum(BONUS_CATEGORIES).nullable(),
+  memberIds: z.array(z.string()),
 });
 
 const bodySchema = z.object({
   vatPercent: z.number(),
   profitTaxPercent: z.number(),
   fundPercent: z.number(),
-  labPractitionerId: z.string().nullable(),
-  usPractitionerId: z.string().nullable(),
+  labPractitionerId: z.string().nullable().optional(),
+  usPractitionerId: z.string().nullable().optional(),
   coefficients: z.record(z.string(), z.number()),
   memberIds: z.array(z.string()).optional(),
+  blocks: z.array(blockSchema).optional(),
   walkIn: table,
   inHouse: table,
 });

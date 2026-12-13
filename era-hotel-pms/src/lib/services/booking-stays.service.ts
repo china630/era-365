@@ -1,4 +1,5 @@
 import { todayBakuYmd } from '@era/satellite-kit/time';
+import { decimalToNumber } from '@/lib/decimal';
 import { prisma } from '@/lib/prisma';
 import { createReservation } from '@/lib/services/reservation.service';
 import type { ReservationAuditActor } from '@/lib/reservation-audit';
@@ -16,14 +17,34 @@ export async function listBookingStays(groupId: string) {
           roomType: { select: { id: true, code: true, name: true } },
           room: { select: { id: true, roomNumber: true } },
           guest: { select: { id: true, fullName: true } },
+          bookerGuest: { select: { id: true, fullName: true } },
+          company: { select: { id: true, code: true, name: true } },
           paxGuests: { where: { isPrimary: true }, take: 1 },
           ratePlan: { select: { id: true, code: true } },
+          folios: {
+            select: {
+              charges: { select: { amount: true, qty: true } },
+              payments: { select: { amount: true } },
+            },
+          },
         },
       },
     },
   });
   if (!group) throw new Error('Booking (group) not found');
-  return group;
+  return {
+    ...group,
+    reservations: group.reservations.map((stay) => {
+      let balance = 0;
+      for (const folio of stay.folios) {
+        const charges = folio.charges.reduce((sum, row) => sum + decimalToNumber(row.amount) * row.qty, 0);
+        const payments = folio.payments.reduce((sum, row) => sum + decimalToNumber(row.amount), 0);
+        balance += charges - payments;
+      }
+      const { folios: _folios, ...rest } = stay;
+      return { ...rest, balance };
+    }),
+  };
 }
 
 export async function updateBookingEnvelope(

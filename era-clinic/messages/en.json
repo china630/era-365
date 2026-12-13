@@ -1381,10 +1381,12 @@
     "capacityGuestEq": "Guest-eq",
     "capacitySlots": "scheduled",
     "moneySectionTitle": "Owner KPI",
-    "moneySectionHint": "Hero AZN = cash paid (paidAt). Completed and awaiting pay are separate. Package qty is not money.",
+    "moneySectionHint": "Hero AZN = cash still collected (paidAt): already completed plus prepaid seats that are not done yet. Cancelled, no-show, closed-unpaid, and awaiting pay are excluded. The service-day line uses completedAt, so it will not match the hero when a course was paid up front.",
     "amountPaidOnly": "Cash paid extras (paidAt in range)",
     "amountPaidHero": "Cash paid · {count} extras",
-    "amountCompletedLabel": "Completed (extra AZN)",
+    "amountPaidCompletedLabel": "Cash, already completed",
+    "amountPrepaidLabel": "Cash, still scheduled",
+    "amountCompletedLabel": "Paid completions (service day)",
     "amountPendingLabel": "Awaiting pay (extra AZN)"
   },
   "sanatorium": {
@@ -3389,7 +3391,22 @@
     "lab": "Laboratory",
     "func": "Functional",
     "lfk": "Exercise therapy",
-    "cosmo": "Cosmetology"
+    "cosmo": "Cosmetology",
+    "other": "Other",
+    "blockDoctors": "Doctors",
+    "blockLab": "Laboratory",
+    "blockDiagnostics": "Diagnostics",
+    "blockUnassigned": "No block",
+    "blockUntitled": "Block",
+    "addBlock": "Add block",
+    "blockName": "Block name",
+    "deleteBlock": "Delete block",
+    "moveUp": "Up",
+    "moveDown": "Down",
+    "blockSubtotal": "Block total",
+    "emptyBlock": "No staff in this block",
+    "performHintLab": "This block keeps the lab performer: with one person, every lab line is credited to them.",
+    "performHintFunc": "This block keeps the functional and ultrasound performer: with one person, those lines are credited to them."
   },
   "procedureReports": {
     "subtitle": "Package and extras: assigned and completed. Amount is completed paid extras only. Labs and diagnostics extras are listed below.",

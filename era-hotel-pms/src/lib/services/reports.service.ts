@@ -183,10 +183,14 @@ export async function listNightAuditRunsReport(limit = 100) {
 export async function listGroupReservationsWithBalance() {
   const groups = await prisma.reservationGroup.findMany({
     include: {
-      agency: true,
+      agency: { select: { id: true, code: true, name: true } },
       reservations: {
+        orderBy: { checkInDate: 'asc' },
         include: {
-          guest: true,
+          guest: { select: { fullName: true } },
+          room: { select: { roomNumber: true } },
+          bookerGuest: { select: { fullName: true } },
+          company: { select: { code: true, name: true } },
           folios: { include: { charges: true, payments: true } },
         },
       },
@@ -197,13 +201,37 @@ export async function listGroupReservationsWithBalance() {
 
   return groups.map((g) => {
     let balance = 0;
-    for (const r of g.reservations) {
+    let total = 0;
+    const reservations = g.reservations.map((r) => {
       for (const f of r.folios) {
         const ch = f.charges.reduce((s, c) => s + decimalToNumber(c.amount) * c.qty, 0);
         const pay = f.payments.reduce((s, p) => s + decimalToNumber(p.amount), 0);
+        total += ch;
         balance += ch - pay;
       }
-    }
-    return { ...g, groupBalance: balance };
+      return {
+        id: r.id,
+        status: r.status,
+        checkInDate: r.checkInDate,
+        checkOutDate: r.checkOutDate,
+        booker: r.booker,
+        bookerGuest: r.bookerGuest,
+        company: r.company,
+        guest: r.guest,
+        room: r.room,
+      };
+    });
+    return {
+      id: g.id,
+      code: g.code,
+      name: g.name,
+      notes: g.notes,
+      checkInDate: g.checkInDate,
+      checkOutDate: g.checkOutDate,
+      agency: g.agency,
+      reservations,
+      groupBalance: balance,
+      groupTotal: total,
+    };
   });
 }
