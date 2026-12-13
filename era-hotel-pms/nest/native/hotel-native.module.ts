@@ -276,6 +276,8 @@ import { MigrationRegistrationsController } from "./controllers/migration_regist
 import { MigrationRegistrationsIdPrefillController } from "./controllers/migration_registrations__id_prefill";
 import { MigrationIdSubmitController } from "./controllers/migration__id_submit";
 import { MigrationGmsController } from "./controllers/migration_gms";
+import { MigrationEregController } from "./controllers/migration_ereg";
+import { IdentityScansController } from "./controllers/identity_scans";
 import { NightAuditEodReportsController } from "./controllers/night-audit_eod-reports";
 import { NightAuditPreviewController } from "./controllers/night-audit_preview";
 import { NightAuditReservationUpdatesController } from "./controllers/night-audit_reservation-updates";
@@ -695,6 +697,8 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     MigrationRegistrationsIdPrefillController,
     MigrationIdSubmitController,
     MigrationGmsController,
+    MigrationEregController,
+    IdentityScansController,
     NightAuditEodReportsController,
     NightAuditPreviewController,
     NightAuditReservationUpdatesController,

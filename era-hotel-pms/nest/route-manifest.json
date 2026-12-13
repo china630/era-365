@@ -1098,6 +1098,14 @@
     },
     {
       "method": "GET",
+      "path": "/api/identity-scans"
+    },
+    {
+      "method": "POST",
+      "path": "/api/identity-scans"
+    },
+    {
+      "method": "GET",
       "path": "/api/guests/:id/documents"
     },
     {
@@ -1819,6 +1827,82 @@
     {
       "method": "POST",
       "path": "/api/migration/:id/submit"
+    },
+    {
+      "method": "GET",
+      "path": "/api/migration/ereg/addresses"
+    },
+    {
+      "method": "GET",
+      "path": "/api/migration/ereg/applications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/migration/ereg/applications/:id"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/migration/ereg/applications/:id"
+    },
+    {
+      "method": "POST",
+      "path": "/api/migration/ereg/applications/:id/cancel"
+    },
+    {
+      "method": "GET",
+      "path": "/api/migration/ereg/applications/:id/notification"
+    },
+    {
+      "method": "POST",
+      "path": "/api/migration/ereg/applications/:id/notification/confirm"
+    },
+    {
+      "method": "POST",
+      "path": "/api/migration/ereg/applications/:id/send"
+    },
+    {
+      "method": "POST",
+      "path": "/api/migration/ereg/applications/:id/terminate"
+    },
+    {
+      "method": "GET",
+      "path": "/api/migration/ereg/captcha"
+    },
+    {
+      "method": "POST",
+      "path": "/api/migration/ereg/catalogs/refresh"
+    },
+    {
+      "method": "POST",
+      "path": "/api/migration/ereg/search-by-document"
+    },
+    {
+      "method": "GET",
+      "path": "/api/migration/ereg/session"
+    },
+    {
+      "method": "GET",
+      "path": "/api/migration/ereg/settings"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/migration/ereg/settings"
+    },
+    {
+      "method": "POST",
+      "path": "/api/migration/ereg/sign-in"
+    },
+    {
+      "method": "POST",
+      "path": "/api/migration/ereg/sync"
+    },
+    {
+      "method": "POST",
+      "path": "/api/migration/ereg/two-factor"
+    },
+    {
+      "method": "POST",
+      "path": "/api/migration/ereg/two-factor/resend"
     },
     {
       "method": "POST",

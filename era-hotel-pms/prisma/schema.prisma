@@ -1283,6 +1283,7 @@ model Guest {
   loyaltyPointEntries GuestLoyaltyPointEntry[]
   medicalAlerts      MedicalAlert[]
   documents          GuestDocument[]
+  documentScans      GuestDocumentScan[]
   contacts           GuestContact[]
   addresses          GuestAddress[]
   loyaltyCards       GuestLoyaltyCard[]
@@ -1326,6 +1327,17 @@ enum MigrationRegistrationStatus {
   REJECTED
 }
 
+/// e-regv2 operator funnel. Separate from tourism-registry status and from GmsPhase.
+enum EregFunnelStatus {
+  TO_SEND
+  SUBMITTED
+  ACTIVE
+  REJECTED
+  NEEDS_TERMINATION
+  TERMINATED
+  CANCELLED
+}
+
 /// GMS (State Migration Service) portal phase. Separate from tourism-registry status.
 enum GmsPhase {
   AWAITING
@@ -1348,6 +1360,17 @@ model MigrationRegistration {
   registryResponseJson String? @db.Text
   submittedAt   DateTime?
   responseNote  String?
+  /// e-regv2 funnel. Null until the migration SKU queues the stay.
+  eregStatus           EregFunnelStatus?
+  portalStatusCode     Int?
+  portalRegistrationId String?
+  portalAppNumber      String?
+  validUntil           DateTime?
+  daysRemain           Int?
+  terminationDate      DateTime?
+  rejectionReason      String?
+  notificationHtmlKey  String?
+  eregFormJson         String?              @db.Text
   createdAt     DateTime                    @default(now())
   updatedAt     DateTime                    @updatedAt
   gmsEvents     GmsStatusEvent[]
@@ -1356,6 +1379,52 @@ model MigrationRegistration {
   @@index([status])
   @@index([organizationId])
   @@index([gmsPhase])
+  @@index([eregStatus])
+}
+
+/// Org credentials for e-regv2. Password is AES-GCM sealed and never returned.
+model HotelMigrationSettings {
+  id                   String   @id @default(uuid())
+  organizationId       String   @unique
+  usernameSeal         String   @db.Text
+  passwordSeal         String   @db.Text
+  portalAddressId      String?
+  portalAddressLabel   String?
+  stayPeriodDays       Int      @default(90)
+  arrivalReasonCode    String   @default("9")
+  applicantPersonCode  String   @default("2")
+  notificationLanguage String   @default("1")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([organizationId])
+}
+
+/// Sealed cookie jar for the portal. The raw cookies are never returned.
+model EregPortalSession {
+  id               String    @id @default(uuid())
+  organizationId   String
+  cookieJarSeal    String    @db.Text
+  csrfSeal         String?   @db.Text
+  signedInAt       DateTime?
+  twoFactorPending Boolean   @default(false)
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+
+  @@index([organizationId])
+  @@index([organizationId, expiresAt])
+}
+
+model EregCatalogCache {
+  id             String   @id @default(uuid())
+  organizationId String
+  catalogKey     String
+  payloadJson    String   @db.Text
+  fetchedAt      DateTime @default(now())
+
+  @@unique([organizationId, catalogKey])
+  @@index([organizationId])
 }
 
 /// One-time code challenge for the hotel mailbox. The code is stored only as a hash.
@@ -1720,6 +1789,28 @@ model GuestDocument {
 
   @@index([guestId])
   @@index([organizationId])
+}
+
+/// Compressed passport/visa page. Bytes live in object storage under mdm/identity-documents/.
+model GuestDocumentScan {
+  id              String   @id @default(uuid())
+  organizationId  String
+  guestId         String
+  guest           Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  guestDocumentId String?
+  globalPersonId  String?
+  mdmDocumentId   String?
+  pageIndex       Int      @default(0)
+  role            String   @default("PAGE")
+  storageKey      String
+  contentType     String
+  byteSize        Int
+  sha256          String
+  createdAt       DateTime @default(now())
+
+  @@index([guestId])
+  @@index([organizationId])
+  @@index([globalPersonId])
 }
 
 model GuestContact {
