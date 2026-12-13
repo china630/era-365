@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { getSecret } from "@era/satellite-kit/secrets";
 import { prisma } from "@/lib/prisma";
 import { createGmsSecretBox } from "@/lib/compliance/gms-otp";
 import { createIdentityObjectStore } from "@/lib/identity/object-store";
@@ -38,9 +39,25 @@ import {
 
 const state = globalThis as typeof globalThis & { __eraEregBox?: string };
 
+function isProduction(): boolean {
+  return (process.env.NODE_ENV ?? "").trim().toLowerCase() === "production";
+}
+
 function boxKey(): string {
-  const fromEnv = process.env.GMS_SESSION_KEY?.trim() || process.env.HOTEL_SECRET_BOX_KEY?.trim();
-  if (fromEnv) return fromEnv;
+  const session = process.env.GMS_SESSION_KEY?.trim();
+  if (session) return session;
+  let dedicated = "";
+  try {
+    dedicated = getSecret("HOTEL_SECRET_BOX_KEY").trim();
+  } catch (err) {
+    if (isProduction()) {
+      throw err instanceof Error ? err : new Error("HOTEL_SECRET_BOX_KEY is required in production");
+    }
+  }
+  if (dedicated) return dedicated;
+  if (isProduction()) {
+    throw new Error("HOTEL_SECRET_BOX_KEY is required in production");
+  }
   if (!state.__eraEregBox) state.__eraEregBox = randomBytes(32).toString("hex");
   return state.__eraEregBox;
 }

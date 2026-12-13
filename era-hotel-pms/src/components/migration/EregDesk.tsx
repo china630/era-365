@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Field, ModalShell, showApiError, showSuccess } from '@era/satellite-kit/ui';
+import { Field, FieldSelect, MODAL_CHECKBOX_CLASS, ModalShell, showApiError, showSuccess } from '@era/satellite-kit/ui';
 import { bakuDateDisplay, todayBakuYmd } from '@era/satellite-kit/time';
 import type { GmsWindowAssessment } from '@/lib/migration/gms-service-hours';
 import HotelModuleUpgradeBanner from '@/components/HotelModuleUpgradeBanner';
@@ -279,14 +279,11 @@ export function EregDesk() {
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
-        <label className="text-[13px]">
-          {t('status')}
-          <select className="ml-2 rounded border px-2 py-1" value={status} onChange={(e) => setStatus(e.target.value)}>
-            {STATUSES.map((item) => (
-              <option key={item || 'all'} value={item}>{item ? t(`ereg.status.${item}`) : t('ereg.status.all')}</option>
-            ))}
-          </select>
-        </label>
+        <FieldSelect label={t('status')} preset="select" value={status} onChange={(e) => setStatus(e.target.value)}>
+          {STATUSES.map((item) => (
+            <option key={item || 'all'} value={item}>{item ? t(`ereg.status.${item}`) : t('ereg.status.all')}</option>
+          ))}
+        </FieldSelect>
         <Field label={t('ereg.search')} preset="longText" value={q} onChange={(e) => setQ(e.target.value)} />
         <button type="button" className="self-end rounded border px-2 py-1 text-xs" onClick={() => void load()}>{tc('search')}</button>
       </div>
@@ -376,7 +373,7 @@ export function EregDesk() {
             <Field label={t('ereg.language')} preset="code" value={draft.language} onChange={(e) => patch('language', e.target.value)} />
             <Field label={t('ereg.addressId')} preset="code" value={draft.addressId} onChange={(e) => patch('addressId', e.target.value)} />
             <label className="flex items-center gap-2">
-              <input type="checkbox" checked={draft.hasVisa} onChange={(e) => patch('hasVisa', e.target.checked)} />
+              <input type="checkbox" className={MODAL_CHECKBOX_CLASS} checked={draft.hasVisa} onChange={(e) => patch('hasVisa', e.target.checked)} />
               {t('ereg.hasVisa')}
             </label>
             {draft.hasVisa ? (

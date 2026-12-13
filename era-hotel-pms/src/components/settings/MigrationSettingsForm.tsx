@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { CARD_CONTAINER_CLASS, Field, PageHeader, showApiError, showSuccess } from '@era/satellite-kit/ui';
+import { CARD_CONTAINER_CLASS, Field, FieldSelect, MODAL_CHECKBOX_CLASS, PageHeader, showApiError, showSuccess } from '@era/satellite-kit/ui';
 import HotelModuleUpgradeBanner from '@/components/HotelModuleUpgradeBanner';
 import {
   DEFAULT_GMS_SERVICE_HOURS,
@@ -138,43 +138,39 @@ export function MigrationSettingsForm() {
             {t('ereg.loadAddresses')}
           </button>
           {addresses.length > 0 ? (
-            <label className="flex flex-col gap-1">
-              {t('ereg.addressPick')}
-              <select
-                className="rounded border px-2 py-1"
-                value={form.portalAddressId}
-                onChange={(e) => {
-                  const id = e.target.value;
-                  const label = addresses.find((row) => row.id === id)?.label ?? '';
-                  setForm({ ...form, portalAddressId: id, portalAddressLabel: label });
-                }}
-              >
-                <option value="">{t('ereg.addressManual')}</option>
-                {addresses.map((row) => (
-                  <option key={row.id} value={row.id}>{row.label}</option>
-                ))}
-              </select>
-            </label>
+            <FieldSelect
+              label={t('ereg.addressPick')}
+              preset="selectWide"
+              value={form.portalAddressId}
+              onChange={(e) => {
+                const id = e.target.value;
+                const label = addresses.find((row) => row.id === id)?.label ?? '';
+                setForm({ ...form, portalAddressId: id, portalAddressLabel: label });
+              }}
+            >
+              <option value="">{t('ereg.addressManual')}</option>
+              {addresses.map((row) => (
+                <option key={row.id} value={row.id}>{row.label}</option>
+              ))}
+            </FieldSelect>
           ) : null}
         </div>
         <Field label={t('ereg.stayPeriod')} preset="code" value={String(form.stayPeriodDays)} onChange={(e) => setForm({ ...form, stayPeriodDays: Number(e.target.value) || 90 })} />
         <Field label={t('ereg.arrivalReason')} preset="code" value={form.arrivalReasonCode} onChange={(e) => setForm({ ...form, arrivalReasonCode: e.target.value })} />
         <p className="m-0 text-[#7F8C8D]">{t('ereg.arrivalHint')}</p>
         <Field label={t('ereg.applicant')} preset="code" value={form.applicantPersonCode} onChange={(e) => setForm({ ...form, applicantPersonCode: e.target.value })} />
-        <label className="flex flex-col gap-1">
-          {t('ereg.language')}
-          <select className="rounded border px-2 py-1" value={form.notificationLanguage} onChange={(e) => setForm({ ...form, notificationLanguage: e.target.value })}>
-            <option value="1">{t('ereg.langAz')}</option>
-            <option value="2">{t('ereg.langEn')}</option>
-            <option value="3">{t('ereg.langRu')}</option>
-          </select>
-        </label>
+        <FieldSelect label={t('ereg.language')} preset="select" value={form.notificationLanguage} onChange={(e) => setForm({ ...form, notificationLanguage: e.target.value })}>
+          <option value="1">{t('ereg.langAz')}</option>
+          <option value="2">{t('ereg.langEn')}</option>
+          <option value="3">{t('ereg.langRu')}</option>
+        </FieldSelect>
         <fieldset className="space-y-2 rounded border border-[#ECF0F1] p-3">
           <legend className="px-1 font-medium">{t('ereg.serviceHoursTitle')}</legend>
           <p className="m-0 text-[#7F8C8D]">{t('ereg.serviceHoursHint')}</p>
           <label className="flex items-center gap-2">
             <input
               type="checkbox"
+              className={MODAL_CHECKBOX_CLASS}
               checked={form.serviceHours.checkEnabled}
               onChange={(e) => setForm({ ...form, serviceHours: { ...form.serviceHours, checkEnabled: e.target.checked } })}
             />
@@ -191,29 +187,26 @@ export function MigrationSettingsForm() {
               <label className="flex min-w-36 items-center gap-2">
                 <input
                   type="checkbox"
+                  className={MODAL_CHECKBOX_CLASS}
                   checked={form.serviceHours.days[day].enabled}
                   onChange={(e) => patchDay(day, { enabled: e.target.checked })}
                 />
                 {t(`ereg.weekday.${day}`)}
               </label>
-              <label className="flex flex-col gap-1">
-                {t('ereg.serviceStart')}
-                <input
-                  type="time"
-                  className="rounded border px-2 py-1"
-                  value={form.serviceHours.days[day].start}
-                  onChange={(e) => patchDay(day, { start: e.target.value })}
-                />
-              </label>
-              <label className="flex flex-col gap-1">
-                {t('ereg.serviceEnd')}
-                <input
-                  type="time"
-                  className="rounded border px-2 py-1"
-                  value={form.serviceHours.days[day].end}
-                  onChange={(e) => patchDay(day, { end: e.target.value })}
-                />
-              </label>
+              <Field
+                label={t('ereg.serviceStart')}
+                preset="time"
+                type="time"
+                value={form.serviceHours.days[day].start}
+                onChange={(e) => patchDay(day, { start: e.target.value })}
+              />
+              <Field
+                label={t('ereg.serviceEnd')}
+                preset="time"
+                type="time"
+                value={form.serviceHours.days[day].end}
+                onChange={(e) => patchDay(day, { end: e.target.value })}
+              />
             </div>
           ))}
         </fieldset>
