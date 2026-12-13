@@ -1,3 +1,4 @@
+import { isPreArrivalStatus } from '@/lib/group-booking-patch';
 import { prisma } from '@/lib/prisma';
 import { addHotelDays, doorClashWindow, hotelDateKey, parseHotelNoon, stayCheckIn } from '@/lib/hotel-calendar';
 import { BusinessDateLagError } from '@/lib/business-date-lag';
@@ -190,6 +191,18 @@ function isChildAge(age?: number | null, birthDate?: string | null): boolean {
   return years >= 0 && years < 18;
 }
 
+/** Explicit payer wins. A company on the stay does not turn an explicit GUEST payer into COMPANY. */
+export function resolveCreateRoomPayer(
+  requested: 'GUEST' | 'AGENCY' | 'COMPANY' | undefined,
+  contractPayer: 'GUEST' | 'AGENCY' | 'COMPANY' | null,
+  companyId: string | undefined,
+): 'GUEST' | 'AGENCY' | 'COMPANY' {
+  if (requested) return requested;
+  if (contractPayer) return contractPayer;
+  if (companyId) return 'COMPANY';
+  return 'GUEST';
+}
+
 export async function createReservation(input: {
   roomTypeId: string;
   guestId: string;
@@ -229,6 +242,7 @@ export async function createReservation(input: {
   vipType?: string | null;
   tripReason?: string | null;
   booker?: string | null;
+  bookerGuestId?: string | null;
   guestRep?: string | null;
   paidBy?: string | null;
   voucherNo?: string | null;
@@ -316,13 +330,11 @@ export async function createReservation(input: {
     );
   }
 
-  const roomPayer =
-    input.roomPayer ??
-    (contractForDefaults
-      ? defaultRoomPayerFromContract(contractForDefaults)
-      : companyId
-        ? 'COMPANY'
-        : 'GUEST');
+  const roomPayer = resolveCreateRoomPayer(
+    input.roomPayer,
+    contractForDefaults ? defaultRoomPayerFromContract(contractForDefaults) : null,
+    companyId,
+  );
   if (roomPayer === 'AGENCY' && !agencyId) {
     throw new Error('AGENCY_REQUIRED_FOR_PAYER');
   }
@@ -653,6 +665,7 @@ export async function createReservation(input: {
         vipType: input.vipType ?? undefined,
         tripReason: input.tripReason ?? undefined,
         booker: input.booker ?? undefined,
+        bookerGuestId: input.bookerGuestId ?? undefined,
         guestRep: input.guestRep ?? undefined,
         paidBy: input.paidBy ?? undefined,
         voucherNo: input.voucherNo ?? undefined,
@@ -1462,8 +1475,8 @@ export async function cancelReservation(
   audit?: { userId?: string | null; request?: Request },
 ) {
   const reservation = await getReservation(id);
-  if (['CHECKED_OUT', 'CANCELLED'].includes(reservation.status)) {
-    throw new Error('Reservation already closed');
+  if (!isPreArrivalStatus(reservation.status)) {
+    throw new Error('CANCEL_NOT_PRE_ARRIVAL');
   }
   const cancelReason = reason?.trim() ?? '';
   if (!noShow && !cancelReason) throw new Error('CANCEL_REASON_REQUIRED');

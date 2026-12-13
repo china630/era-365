@@ -86,6 +86,13 @@ export async function addStayToBooking(input: {
   agencyId?: string;
   companyId?: string;
   salesContractId?: string;
+  roomPayer?: 'GUEST' | 'AGENCY' | 'COMPANY';
+  commissionBasis?: 'GROSS' | 'NET';
+  booker?: string | null;
+  bookerGuestId?: string | null;
+  guestRep?: string | null;
+  paidBy?: string | null;
+  contractRef?: string | null;
   sourceId?: string;
   adults?: number;
   audit?: ReservationAuditActor;
@@ -101,6 +108,13 @@ export async function addStayToBooking(input: {
     agencyId: input.agencyId ?? group.agencyId ?? undefined,
     companyId: input.companyId,
     salesContractId: input.salesContractId,
+    roomPayer: input.roomPayer,
+    commissionBasis: input.commissionBasis,
+    booker: input.booker,
+    bookerGuestId: input.bookerGuestId,
+    guestRep: input.guestRep,
+    paidBy: input.paidBy,
+    contractRef: input.contractRef,
     sourceId: input.sourceId,
     groupId: input.groupId,
     checkInDate: input.checkInDate,
@@ -157,60 +171,98 @@ export async function createGroupBookingWithStays(input: {
     input.code?.trim() ||
     `GRP-${todayBakuYmd().replace(/-/g, '')}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
 
-  const group = await prisma.reservationGroup.create({
-    data: {
-      code,
-      name: input.name.trim(),
-      agencyId: input.agencyId,
-      folioMode: input.folioMode ?? 'MASTER',
-      checkInDate: input.checkInDate,
-      checkOutDate: input.checkOutDate,
-    },
-  });
-
-  const stays = [];
-  for (const line of input.lines) {
-    const qty = Math.max(1, Math.floor(line.quantity));
-    const ratePlanId = line.ratePlanId || input.ratePlanId;
-    const stayIn = line.checkInDate ?? input.checkInDate;
-    const stayOut = line.checkOutDate ?? input.checkOutDate;
-    if (stayOut <= stayIn) throw new Error('Stay check-out must be after check-in');
-    for (let i = 0; i < qty; i++) {
-      const stay = await createReservation({
-        roomTypeId: line.roomTypeId,
-        guestId: input.guestId,
-        ratePlanId,
-        mealPlanId: input.mealPlanId,
+  let groupId: string | null = null;
+  try {
+    const group = await prisma.reservationGroup.create({
+      data: {
+        code,
+        name: input.name.trim(),
         agencyId: input.agencyId,
-        walkInProfileCode: input.walkInProfileCode ?? null,
-        salesContractId: input.salesContractId,
-        roomPayer: input.roomPayer,
-        commissionBasis: input.commissionBasis,
-        sourceId: input.sourceId,
-        companyId: input.companyId,
-        groupId: group.id,
-        checkInDate: stayIn,
-        checkOutDate: stayOut,
-        paymentMethod: input.paymentMethod ?? null,
-        adults: line.adults,
-        children11_6: line.children11_6,
-        children5_2: line.children5_2,
-        children1_0: line.children1_0,
-        restrictionOverride: input.restrictionOverride,
-        partyBillingMode: 'PRIMARY',
-        booker: input.booker,
-        guestRep: input.guestRep,
-        paidBy: input.paidBy,
-        contractRef: input.contractRef,
-        /** Booker is a hold on each room until FO fills real party names. */
-        copyGuestNameToPax: false,
-        audit: input.audit,
-      });
-      stays.push(stay);
-    }
-  }
+        folioMode: input.folioMode ?? 'MASTER',
+        checkInDate: input.checkInDate,
+        checkOutDate: input.checkOutDate,
+      },
+    });
+    groupId = group.id;
 
-  return { group, stays, stayCount: stays.length };
+    const stays = [];
+    for (const line of input.lines) {
+      const qty = Math.max(1, Math.floor(line.quantity));
+      const ratePlanId = line.ratePlanId || input.ratePlanId;
+      const stayIn = line.checkInDate ?? input.checkInDate;
+      const stayOut = line.checkOutDate ?? input.checkOutDate;
+      if (stayOut <= stayIn) throw new Error('Stay check-out must be after check-in');
+      for (let i = 0; i < qty; i++) {
+        const stay = await createReservation({
+          roomTypeId: line.roomTypeId,
+          guestId: input.guestId,
+          ratePlanId,
+          mealPlanId: input.mealPlanId,
+          agencyId: input.agencyId,
+          walkInProfileCode: input.walkInProfileCode ?? null,
+          salesContractId: input.salesContractId,
+          roomPayer: input.roomPayer,
+          commissionBasis: input.commissionBasis,
+          sourceId: input.sourceId,
+          companyId: input.companyId,
+          groupId: group.id,
+          checkInDate: stayIn,
+          checkOutDate: stayOut,
+          paymentMethod: input.paymentMethod ?? null,
+          adults: line.adults,
+          children11_6: line.children11_6,
+          children5_2: line.children5_2,
+          children1_0: line.children1_0,
+          restrictionOverride: input.restrictionOverride,
+          partyBillingMode: 'PRIMARY',
+          booker: input.booker,
+          guestRep: input.guestRep,
+          paidBy: input.paidBy,
+          contractRef: input.contractRef,
+          /** Booker is a hold on each room until FO fills real party names. */
+          copyGuestNameToPax: false,
+          audit: input.audit,
+        });
+        stays.push(stay);
+      }
+    }
+
+    return { group, stays, stayCount: stays.length };
+  } catch (err) {
+    if (groupId) {
+      try {
+        await rollbackPartialGroup(groupId);
+      } catch (rollbackErr) {
+        const reason = err instanceof Error ? err.message : 'GROUP_CREATE_FAILED';
+        const rollback = rollbackErr instanceof Error ? rollbackErr.message : 'ROLLBACK_FAILED';
+        throw new Error(`GROUP_CREATE_ROLLBACK_FAILED:${reason}:${rollback}`);
+      }
+    }
+    throw err;
+  }
+}
+
+/** Remove stays and the envelope when a later room fails, so a retry does not stack a partial group. */
+async function rollbackPartialGroup(groupId: string): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    const stays = await tx.reservation.findMany({
+      where: { groupId },
+      select: { id: true },
+    });
+    const ids = stays.map((row: { id: string }) => row.id);
+    if (ids.length > 0) {
+      await tx.reservationGuest.deleteMany({ where: { reservationId: { in: ids } } });
+      await tx.reservationDailyRate.deleteMany({ where: { reservationId: { in: ids } } });
+      await tx.reservationStaySlice.deleteMany({ where: { reservationId: { in: ids } } });
+      await tx.reservationNote.deleteMany({ where: { reservationId: { in: ids } } });
+      await tx.reservationPackageLine.deleteMany({ where: { reservationId: { in: ids } } });
+      await tx.satelliteAuditLog.deleteMany({
+        where: { entityType: 'Reservation', entityId: { in: ids } },
+      });
+      await tx.reservation.deleteMany({ where: { id: { in: ids } } });
+    }
+    await tx.reservationGroup.delete({ where: { id: groupId } });
+  });
 }
 
 /** Attach a lone RoomStay to a new Booking envelope (so FO can add more rooms). */
@@ -262,6 +314,13 @@ export async function addRoomStayFromReservation(
     agencyId: src.agencyId ?? undefined,
     companyId: src.companyId ?? undefined,
     salesContractId: src.salesContractId ?? undefined,
+    roomPayer: src.roomPayer,
+    commissionBasis: src.commissionBasis,
+    booker: src.booker,
+    bookerGuestId: src.bookerGuestId,
+    guestRep: src.guestRep,
+    paidBy: src.paidBy,
+    contractRef: src.contractRef,
     sourceId: src.sourceId ?? undefined,
     adults: src.adults,
     audit,

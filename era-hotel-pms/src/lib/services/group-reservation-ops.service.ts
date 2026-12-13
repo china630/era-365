@@ -8,16 +8,32 @@ import {
   type GroupDateSkipReason,
   type GroupDateStay,
 } from '@/lib/group-date-plan';
+import { isPreArrivalStatus } from '@/lib/group-booking-patch';
 import type { ReservationAuditActor } from '@/lib/reservation-audit';
 
 const CLOSED = new Set(['CHECKED_OUT', 'CANCELLED', 'NO_SHOW']);
+
+const POSTED_ROOM_ROLES = ['ROOM', 'CITY_TAX', 'PKG', 'RATE_ADJ'] as const;
+
+type PartySkip =
+  | 'AGENCY_REQUIRED_FOR_PAYER'
+  | 'COMPANY_REQUIRED_FOR_PAYER'
+  | 'CONTRACT_REQUIRED_FOR_PAYER'
+  | 'COMMERCIAL_AMEND_REQUIRED';
 
 export type GroupRoomResult = {
   reservationId: string;
   roomNumber: string | null;
   guestName: string | null;
   status: string;
-  reason?: GroupDateSkipReason | 'COMPANY_FOLIO_HAS_LINES' | 'AGENCY_FOLIO_HAS_LINES' | 'CLOSED';
+  reason?:
+    | GroupDateSkipReason
+    | 'COMPANY_FOLIO_HAS_LINES'
+    | 'AGENCY_FOLIO_HAS_LINES'
+    | 'CLOSED'
+    | 'IN_HOUSE'
+    | 'NOT_PRE_ARRIVAL'
+    | PartySkip;
   detail?: string;
   checkIn?: string;
   checkOut?: string;
@@ -45,6 +61,8 @@ type StayRow = {
   adults: number;
   agencyId: string | null;
   companyId: string | null;
+  roomPayer: 'GUEST' | 'AGENCY' | 'COMPANY';
+  salesContractId: string | null;
   booker: string | null;
   bookerGuestId: string | null;
   guest: { fullName: string; sex: string | null };
@@ -270,6 +288,10 @@ export async function cancelGroupReservations(
       skipped.push({ ...row, reason: 'CLOSED' });
       continue;
     }
+    if (stay.status === 'IN_HOUSE' || !isPreArrivalStatus(stay.status)) {
+      skipped.push({ ...row, reason: stay.status === 'IN_HOUSE' ? 'IN_HOUSE' : 'NOT_PRE_ARRIVAL' });
+      continue;
+    }
     try {
       await cancelReservation(stay.id, false, cancelReason, audit);
       updated.push(row);
@@ -282,6 +304,57 @@ export async function cancelGroupReservations(
     }
   }
   return summary(groupId, updated, skipped, picked.notSelected);
+}
+
+async function postedRoomCharges(reservationId: string): Promise<number> {
+  return prisma.folioCharge.count({
+    where: {
+      folio: { reservationId },
+      revenueCode: { systemRole: { in: [...POSTED_ROOM_ROLES] } },
+    },
+  });
+}
+
+async function loadContractParty(salesContractId: string | null): Promise<{
+  agencyId: string | null;
+  companyId: string | null;
+} | null> {
+  if (!salesContractId) return null;
+  return prisma.salesContract.findUnique({
+    where: { id: salesContractId },
+    select: { agencyId: true, companyId: true },
+  });
+}
+
+/**
+ * Agency/company edits must leave the same payer and contract shape as a stay card save.
+ * A failing room is skipped; the caller must not write the invalid party onto it.
+ */
+async function partyChangeBlock(
+  stay: StayRow,
+  nextAgencyId: string | null,
+  nextCompanyId: string | null,
+  agencyChanging: boolean,
+  companyChanging: boolean,
+): Promise<{ skip: PartySkip } | { disconnectContract: boolean }> {
+  if (await postedRoomCharges(stay.id)) return { skip: 'COMMERCIAL_AMEND_REQUIRED' };
+  const payer = stay.roomPayer ?? 'GUEST';
+  if (payer === 'AGENCY' && !nextAgencyId) return { skip: 'AGENCY_REQUIRED_FOR_PAYER' };
+  if (payer === 'COMPANY' && !nextCompanyId) return { skip: 'COMPANY_REQUIRED_FOR_PAYER' };
+  const contract = await loadContractParty(stay.salesContractId);
+  if (payer === 'AGENCY' || payer === 'COMPANY') {
+    const matches =
+      payer === 'AGENCY'
+        ? Boolean(contract?.agencyId) && contract?.agencyId === nextAgencyId
+        : Boolean(contract?.companyId) && contract?.companyId === nextCompanyId;
+    if (!matches) return { skip: 'CONTRACT_REQUIRED_FOR_PAYER' };
+    return { disconnectContract: false };
+  }
+  const stale =
+    Boolean(contract) &&
+    ((agencyChanging && Boolean(contract?.agencyId) && contract?.agencyId !== nextAgencyId) ||
+      (companyChanging && Boolean(contract?.companyId) && contract?.companyId !== nextCompanyId));
+  return { disconnectContract: stale };
 }
 
 async function folioBlocksPartyChange(
@@ -327,6 +400,8 @@ export async function updateGroupSharedMetadata(
   const updated: GroupRoomResult[] = [];
   const skipped: GroupRoomResult[] = [];
   const stayWrites: Array<{ id: string; data: Prisma.ReservationUpdateInput; row: GroupRoomResult }> = [];
+  let agencyTargets = 0;
+  let agencyWrites = 0;
 
   for (const stay of group.reservations) {
     const row: GroupRoomResult = {
@@ -340,19 +415,33 @@ export async function updateGroupSharedMetadata(
       continue;
     }
     const data: Prisma.ReservationUpdateInput = {};
-    if (input.agencyId !== undefined && input.agencyId !== stay.agencyId) {
-      if (stay.agencyId && (await folioBlocksPartyChange(stay.id, 'AGENCY'))) {
-        skipped.push({ ...row, reason: 'AGENCY_FOLIO_HAS_LINES' });
-        continue;
-      }
-      data.agency = input.agencyId ? { connect: { id: input.agencyId } } : { disconnect: true };
+    const agencyChanging = input.agencyId !== undefined && input.agencyId !== stay.agencyId;
+    const companyChanging = input.companyId !== undefined && input.companyId !== stay.companyId;
+    if (agencyChanging) agencyTargets += 1;
+    if (agencyChanging && stay.agencyId && (await folioBlocksPartyChange(stay.id, 'AGENCY'))) {
+      skipped.push({ ...row, reason: 'AGENCY_FOLIO_HAS_LINES' });
+      continue;
     }
-    if (input.companyId !== undefined && input.companyId !== stay.companyId) {
-      if (stay.companyId && (await folioBlocksPartyChange(stay.id, 'COMPANY'))) {
-        skipped.push({ ...row, reason: 'COMPANY_FOLIO_HAS_LINES' });
+    if (companyChanging && stay.companyId && (await folioBlocksPartyChange(stay.id, 'COMPANY'))) {
+      skipped.push({ ...row, reason: 'COMPANY_FOLIO_HAS_LINES' });
+      continue;
+    }
+    if (agencyChanging || companyChanging) {
+      const nextAgencyId = input.agencyId !== undefined ? input.agencyId : stay.agencyId;
+      const nextCompanyId = input.companyId !== undefined ? input.companyId : stay.companyId;
+      const party = await partyChangeBlock(stay, nextAgencyId, nextCompanyId, agencyChanging, companyChanging);
+      if ('skip' in party) {
+        skipped.push({ ...row, reason: party.skip });
         continue;
       }
-      data.company = input.companyId ? { connect: { id: input.companyId } } : { disconnect: true };
+      if (agencyChanging) {
+        data.agency = input.agencyId ? { connect: { id: input.agencyId } } : { disconnect: true };
+        agencyWrites += 1;
+      }
+      if (companyChanging) {
+        data.company = input.companyId ? { connect: { id: input.companyId } } : { disconnect: true };
+      }
+      if (party.disconnectContract) data.salesContract = { disconnect: true };
     }
     if (input.bookerGuestId !== undefined) {
       data.bookerGuest = input.bookerGuestId
@@ -363,13 +452,16 @@ export async function updateGroupSharedMetadata(
     stayWrites.push({ id: stay.id, data, row });
   }
 
+  const groupAgencyId =
+    input.agencyId === undefined ? undefined : agencyTargets === 0 || agencyWrites > 0 ? input.agencyId : undefined;
+
   const saved = await prisma.$transaction(async (tx) => {
     const next = await tx.reservationGroup.update({
       where: { id: groupId },
       data: {
         name: typeof input.name === 'string' ? input.name.trim() : undefined,
         notes: input.notes === undefined ? undefined : input.notes,
-        agencyId: input.agencyId === undefined ? undefined : input.agencyId,
+        agencyId: groupAgencyId,
       },
       select: { id: true, code: true, name: true, notes: true },
     });
