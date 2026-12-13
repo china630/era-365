@@ -3,54 +3,69 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { Plus } from 'lucide-react';
+import { bakuDateDisplay, todayBakuYmd } from '@era/satellite-kit/time';
 import {
   CatalogField,
   DatePicker,
   EraListFilterBar,
-  useDebouncedValue,
+  EraListWorkspace,
   Field,
+  FilterChips,
+  LIST_PAGE_SHELL_CLASS,
+  ListPaginationFooter,
   PageHeader,
   PRIMARY_BUTTON_CLASS,
+  TEXT_MUTED_CLASS,
   showApiError,
+  useDebouncedValue,
 } from '@era/satellite-kit/ui';
-import { hotelDateKey } from '@/lib/hotel-calendar';
 import { HotelDataGrid } from '@/components/HotelDataGrid';
-import { useAuth } from '@/hooks/useAuth';
-import { PERMISSIONS } from '@/lib/auth/permissions';
 import GroupBookingModal from '@/components/GroupBookingModal';
 import ReservationCardModal from '@/components/ReservationCardModal';
+import { useAuth } from '@/hooks/useAuth';
+import { useListPaginationLabels } from '@/hooks/useListPaginationLabels';
+import { PERMISSIONS } from '@/lib/auth/permissions';
+import {
+  GROUP_LIST_QUEUES,
+  groupMatchesQueue,
+  groupStayOverlapsRange,
+  presentGroupRow,
+  type GroupListQueue,
+  type GroupListSource,
+  type GroupListView,
+} from '@/lib/group-reservation-list';
 
-type GroupRow = {
-  id: string;
-  code: string;
-  name: string | null;
-  groupBalance?: number;
-  checkInDate?: string;
-  checkOutDate?: string;
-  agency: { code: string; name: string } | null;
-  reservations: Array<{
-    id: string;
-    checkInDate?: string;
-    checkOutDate?: string;
-    guest: { fullName: string };
-    room: { roomNumber: string } | null;
-  }>;
+const ROW_BG: Record<string, string> = {
+  IN_HOUSE: 'bg-amber-50',
+  CONFIRMED: 'bg-white',
+  OPTION: 'bg-slate-50',
+  CHECKED_OUT: 'bg-[#EBEDF0]',
+  CANCELLED: 'bg-rose-50/50',
+  NO_SHOW: 'bg-rose-50',
 };
 
 export default function GroupReservationsPage() {
   const { can } = useAuth();
   const t = useTranslations('groupReservations');
+  const tRes = useTranslations('reservationStatus');
   const tn = useTranslations('nav');
   const tc = useTranslations('common');
-  const [rows, setRows] = useState<GroupRow[]>([]);
-  const [createOpen, setCreateOpen] = useState(false);
-  const [cardId, setCardId] = useState<string | null>(null);
+  const paginationLabels = useListPaginationLabels();
   const searchParams = useSearchParams();
   const qFromUrl = searchParams.get('q') ?? '';
+  const [rows, setRows] = useState<GroupListSource[]>([]);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [cardId, setCardId] = useState<string | null>(null);
   const [q, setQ] = useState(qFromUrl);
   const [agency, setAgency] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+  const [queue, setQueue] = useState<GroupListQueue>('all');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(100);
+  const [sortKey, setSortKey] = useState('stay');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc' | ''>('asc');
   const debouncedQ = useDebouncedValue(q, 300);
 
   const load = useCallback(async () => {
@@ -87,143 +102,228 @@ export default function GroupReservationsPage() {
   }, [rows]);
 
   const filtered = useMemo(() => {
-    const q = debouncedQ.trim().toLowerCase();
-    return rows.filter((r) => {
-      if (agency && r.agency?.code !== agency) return false;
-      const stayStarts = r.reservations.map((stay) => (stay.checkInDate ? hotelDateKey(stay.checkInDate) : '')).filter(Boolean);
-      const stayEnds = r.reservations.map((stay) => (stay.checkOutDate ? hotelDateKey(stay.checkOutDate) : '')).filter(Boolean);
-      const start = (r.checkInDate ? hotelDateKey(r.checkInDate) : '') || stayStarts.sort()[0] || '';
-      const end = (r.checkOutDate ? hotelDateKey(r.checkOutDate) : '') || stayEnds.sort().at(-1) || start;
-      if ((dateFrom || dateTo) && !start) return false;
-      if (dateFrom && end < dateFrom) return false;
-      if (dateTo && start > dateTo) return false;
-      if (!q) return true;
-      const guests = r.reservations.map((stay) => `${stay.guest.fullName} ${stay.room?.roomNumber ?? ''}`).join(' ');
-      return `${r.code} ${r.name ?? ''} ${r.agency?.code ?? ''} ${r.agency?.name ?? ''} ${guests}`
-        .toLowerCase()
-        .includes(q);
+    const today = todayBakuYmd();
+    const needle = debouncedQ.trim().toLowerCase();
+    const views = rows
+      .filter((row) => {
+        if (agency && row.agency?.code !== agency) return false;
+        if (!groupMatchesQueue(row, queue, today)) return false;
+        return true;
+      })
+      .map((row) => presentGroupRow(row))
+      .filter((view) => groupStayOverlapsRange(view, dateFrom, dateTo))
+      .filter((view) => !needle || view.search.includes(needle));
+    if (!sortKey || !sortDir) return views;
+    const dir = sortDir === 'asc' ? 1 : -1;
+    const value = (view: GroupListView): string | number => {
+      if (sortKey === 'responsible') return view.responsible ?? '';
+      if (sortKey === 'party') return view.party;
+      if (sortKey === 'stay') return view.checkIn;
+      if (sortKey === 'rooms') return view.rooms;
+      if (sortKey === 'status') return view.status;
+      if (sortKey === 'balance') return view.balance ?? 0;
+      return view.title;
+    };
+    return [...views].sort((a, b) => {
+      const left = value(a);
+      const right = value(b);
+      if (typeof left === 'number' && typeof right === 'number') return (left - right) * dir;
+      return String(left).localeCompare(String(right)) * dir;
     });
-  }, [rows, debouncedQ, agency, dateFrom, dateTo]);
+  }, [rows, debouncedQ, agency, dateFrom, dateTo, queue, sortKey, sortDir]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedQ, agency, dateFrom, dateTo, queue]);
+
+  const pageRows = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   if (!can(PERMISSIONS.RESERVATIONS_READ)) {
-    return <p className="text-sm text-[#7F8C8D]">{tc('accessDenied')}</p>;
+    return <p className={`text-sm ${TEXT_MUTED_CLASS}`}>{tc('accessDenied')}</p>;
   }
 
   return (
-    <>
-      <PageHeader
-        title={t('title')}
-        actions={
-          can(PERMISSIONS.RESERVATIONS_WRITE) ? (
-            <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => setCreateOpen(true)}>
-              + {tn('groupBooking')}
-            </button>
-          ) : undefined
-        }
-      />
-      <EraListFilterBar
-        resetLabel={tc('filterReset')}
-        onReset={() => {
-          setQ('');
-          setAgency('');
-          setDateFrom('');
-          setDateTo('');
-        }}
-      >
-        <Field label={tc('search')} preset="longText" value={q} onChange={(e) => setQ(e.target.value)} />
-        <CatalogField
-          kind="SEARCHABLE"
-          label={t('agency')}
-          value={agency}
-          onChange={(v) => setAgency(String(Array.isArray(v) ? (v[0] ?? '') : v))}
-          options={agencyOptions}
-          emptyLabel={tc('all')}
-        />
-        <DatePicker
-          label={tc('from')}
-          value={dateFrom}
-          onChange={setDateFrom}
-          placeholder={tc('datePlaceholder')}
-          openCalendarLabel={tc('openCalendar')}
-        />
-        <DatePicker
-          label={tc('to')}
-          value={dateTo}
-          onChange={setDateTo}
-          placeholder={tc('datePlaceholder')}
-          openCalendarLabel={tc('openCalendar')}
-        />
-      </EraListFilterBar>
-      <HotelDataGrid<GroupRow & Record<string, unknown>>
-        columns={[
-          {
-            key: 'code',
-            header: t('code'),
-            sortable: true,
-            render: (r) => (
-              <button
-                type="button"
-                className="text-left font-mono text-[12px] text-[#2980B9] hover:underline"
-                title={t('openBooking')}
-                onClick={() => {
-                  const first = r.reservations[0];
-                  if (first) setCardId(first.id);
-                }}
-              >
-                {r.code}
+    <div className={LIST_PAGE_SHELL_CLASS}>
+      <div className="mb-4 shrink-0">
+        <PageHeader
+          title={t('title')}
+          actions={
+            can(PERMISSIONS.RESERVATIONS_WRITE) ? (
+              <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => setCreateOpen(true)}>
+                <Plus className="h-4 w-4" aria-hidden />
+                {tn('groupBooking')}
               </button>
-            ),
-          },
-          { key: 'name', header: t('name'), sortable: true, render: (r) => r.name ?? '—' },
-          {
-            key: 'agency',
-            header: t('agency'),
-            sortable: true,
-            sortValue: (r) => r.agency?.code ?? '',
-            render: (r) => r.agency?.code ?? '—',
-          },
-          {
-            key: 'rooms',
-            header: t('rooms'),
-            sortable: true,
-            sortValue: (r) => r.reservations.length,
-            render: (r) => String(r.reservations.length),
-          },
-          {
-            key: 'balance',
-            header: t('balance'),
-            sortable: true,
-            sortValue: (r) => r.groupBalance ?? 0,
-            render: (r) => (r.groupBalance != null ? r.groupBalance.toFixed(2) : '—'),
-          },
-          {
-            key: 'guests',
-            header: t('guests'),
-            sortable: true,
-            sortValue: (r) => r.reservations[0]?.guest.fullName ?? '',
-            render: (r) =>
-              r.reservations.length > 0 ? (
-                <div className="flex flex-col gap-1">
-                  {r.reservations.map((x) => (
-                    <button
-                      key={x.id}
-                      type="button"
-                      className="text-left font-mono text-[12px] text-[#2980B9] hover:underline"
-                      onClick={() => setCardId(x.id)}
-                    >
-                      {x.guest.fullName}
-                      {x.room ? ` · ${x.room.roomNumber}` : ''}
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                '—'
-              ),
-          },
-        ]}
-        rows={filtered as (GroupRow & Record<string, unknown>)[]}
-        rowKey={(r) => r.id}
-        emptyMessage={tc('empty')}
+            ) : undefined
+          }
+        />
+      </div>
+      <div className="mb-3 shrink-0">
+        <FilterChips
+          ariaLabel={t('queues')}
+          value={queue}
+          onChange={(code) => setQueue(code as GroupListQueue)}
+          items={GROUP_LIST_QUEUES.map((code) => ({
+            id: code,
+            label: t(`queue.${code}`),
+          }))}
+        />
+      </div>
+      <EraListWorkspace
+        filter={
+          <EraListFilterBar
+            resetLabel={tc('filterReset')}
+            onReset={() => {
+              setQ('');
+              setAgency('');
+              setDateFrom('');
+              setDateTo('');
+              setQueue('all');
+            }}
+          >
+            <Field label={tc('search')} preset="longText" value={q} onChange={(e) => setQ(e.target.value)} />
+            <CatalogField
+              kind="SEARCHABLE"
+              label={t('agency')}
+              value={agency}
+              onChange={(v) => setAgency(String(Array.isArray(v) ? (v[0] ?? '') : v))}
+              options={agencyOptions}
+              emptyLabel={tc('all')}
+            />
+            <DatePicker
+              label={tc('from')}
+              value={dateFrom}
+              onChange={setDateFrom}
+              placeholder={tc('datePlaceholder')}
+              openCalendarLabel={tc('openCalendar')}
+            />
+            <DatePicker
+              label={tc('to')}
+              value={dateTo}
+              onChange={setDateTo}
+              placeholder={tc('datePlaceholder')}
+              openCalendarLabel={tc('openCalendar')}
+            />
+          </EraListFilterBar>
+        }
+        table={
+          <div className="flex min-h-0 flex-1 flex-col">
+            <HotelDataGrid<GroupListView & Record<string, unknown>>
+              columns={[
+                {
+                  key: 'group',
+                  header: t('group'),
+                  sortable: true,
+                  sortValue: (row) => row.title,
+                  render: (row) => (
+                    <span className="inline-flex min-w-0 max-w-[18rem] items-baseline gap-2">
+                      <span className="truncate font-medium">{row.title}</span>
+                      {row.codeLine ? (
+                        <span className={`shrink-0 font-mono text-[11px] ${TEXT_MUTED_CLASS}`}>{row.codeLine}</span>
+                      ) : null}
+                    </span>
+                  ),
+                },
+                {
+                  key: 'responsible',
+                  header: t('responsible'),
+                  sortable: true,
+                  sortValue: (row) => row.responsible ?? '',
+                  className: 'max-w-[14rem] truncate whitespace-nowrap',
+                  render: (row) => (
+                    <span data-testid="group-responsible" className="truncate">
+                      {row.responsible ?? '—'}
+                    </span>
+                  ),
+                },
+                {
+                  key: 'party',
+                  header: t('party'),
+                  sortable: true,
+                  sortValue: (row) => row.party,
+                  className: 'max-w-[16rem] truncate whitespace-nowrap',
+                  render: (row) => row.party || '—',
+                },
+                {
+                  key: 'stay',
+                  header: t('stay'),
+                  sortable: true,
+                  sortValue: (row) => row.checkIn,
+                  className: 'whitespace-nowrap',
+                  render: (row) =>
+                    row.checkIn ? (
+                      <span>
+                        {bakuDateDisplay(row.checkIn)}
+                        {' – '}
+                        {bakuDateDisplay(row.checkOut || row.checkIn)}
+                        <span className={`ml-2 ${TEXT_MUTED_CLASS}`}>{t('nights', { count: row.nights })}</span>
+                      </span>
+                    ) : (
+                      '—'
+                    ),
+                },
+                {
+                  key: 'rooms',
+                  header: t('rooms'),
+                  sortable: true,
+                  sortValue: (row) => row.rooms,
+                  className: 'whitespace-nowrap tabular-nums',
+                  render: (row) => <span data-testid="group-rooms-count">{String(row.rooms)}</span>,
+                },
+                {
+                  key: 'status',
+                  header: t('status'),
+                  sortable: true,
+                  sortValue: (row) => row.status,
+                  className: 'whitespace-nowrap',
+                  render: (row) => tRes(row.status),
+                },
+                {
+                  key: 'balance',
+                  header: t('balance'),
+                  sortable: true,
+                  sortValue: (row) => row.balance ?? 0,
+                  className: 'whitespace-nowrap tabular-nums',
+                  render: (row) => (
+                    <span>
+                      {row.balance != null ? row.balance.toFixed(2) : '—'}
+                      {row.total != null ? (
+                        <span className={`ml-2 ${TEXT_MUTED_CLASS}`}>{row.total.toFixed(2)}</span>
+                      ) : null}
+                    </span>
+                  ),
+                },
+              ]}
+              rows={pageRows as (GroupListView & Record<string, unknown>)[]}
+              rowKey={(row) => row.id}
+              sort={sortKey && sortDir ? { key: sortKey, dir: sortDir } : null}
+              onSortChange={(next) => {
+                setSortKey(next.key);
+                setSortDir(next.dir);
+              }}
+              onRowClick={(row) => {
+                if (row.openStayId) setCardId(row.openStayId);
+              }}
+              emptyMessage={tc('empty')}
+              pagination={false}
+              paginationMode="server"
+              embedded
+              rowClassName={(row) => ROW_BG[row.status] ?? ''}
+            />
+          </div>
+        }
+        footer={
+          <ListPaginationFooter
+            page={page}
+            pageSize={pageSize}
+            total={filtered.length}
+            onPageChange={setPage}
+            onPageSizeChange={(size) => {
+              setPageSize(size);
+              setPage(1);
+            }}
+            labels={paginationLabels}
+          />
+        }
       />
       <GroupBookingModal
         open={createOpen}
@@ -236,11 +336,13 @@ export default function GroupReservationsPage() {
       <ReservationCardModal
         open={Boolean(cardId)}
         reservationId={cardId}
+        initialGroupMaster
+        onBookingChanged={() => void load()}
         onClose={() => {
           setCardId(null);
           void load();
         }}
       />
-    </>
+    </div>
   );
 }

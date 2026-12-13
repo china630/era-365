@@ -85,6 +85,42 @@ function me() {
   };
 }
 
+function groupReservationFixture() {
+  const reservations = Array.from({ length: 20 }, (_, index) => {
+    const n = String(index + 1).padStart(2, '0');
+    return {
+      id: index === 0 ? 'stay-g01' : `stay-g${n}`,
+      status: index === 0 ? 'IN_HOUSE' : 'CONFIRMED',
+      checkInDate: '2026-12-01T10:00:00.000Z',
+      checkOutDate: '2026-12-20T08:00:00.000Z',
+      booker: 'Booker One',
+      bookerGuest: { id: 'guest-booker', fullName: 'Booker One' },
+      bookerGuestId: 'guest-booker',
+      guest: { id: `guest-abv-${n}`, fullName: `ABV ${n}` },
+      room: { id: `room-${n}`, roomNumber: n },
+      roomType: { code: 'STD' },
+      paxGuests: [],
+      ratePlan: { code: 'BAR' },
+      company: { id: 'co-1', code: 'ACME', name: 'Acme Travel' },
+      companyId: 'co-1',
+      balance: 10,
+    };
+  });
+  return {
+    id: 'grp-20',
+    code: 'GRP-20',
+    name: 'Spring conference',
+    notes: 'Arrive together',
+    agencyId: 'ag-1',
+    checkInDate: '2026-12-01T10:00:00.000Z',
+    checkOutDate: '2026-12-20T08:00:00.000Z',
+    agency: { id: 'ag-1', code: 'AG', name: 'Atlas Agency' },
+    groupBalance: 200,
+    groupTotal: 400,
+    reservations,
+  };
+}
+
 function reservationFull(id: string) {
   const n = (id.match(/(\d{3})$/)?.[1] ?? '001');
   const row = reservationRows().find((item) => item.id === id) ?? reservationRows(1)[0];
@@ -172,10 +208,23 @@ function bodyFor(pathname: string): unknown {
   if (pathname === '/api/transfers' || pathname.startsWith('/api/transfers/')) {
     return { orders: [], vehicles: [], transfers: [], tours: [], data: { transfers: [], tours: [] } };
   }
+  if (pathname === '/api/reservations/stay-g01/full') {
+    return {
+      ...reservationFull('stay-g01'),
+      id: 'stay-g01',
+      status: 'IN_HOUSE',
+      groupId: 'grp-20',
+      group: { id: 'grp-20', code: 'GRP-20', name: 'Spring conference' },
+      guest: { id: 'guest-abv-01', fullName: 'ABV 01', sex: null },
+      room: { id: 'room-01', roomNumber: '01', status: 'OCCUPIED', hkCondition: 'DIRTY' },
+    };
+  }
   if (/^\/api\/reservations\/[^/]+\/full$/.test(pathname)) {
     return reservationFull(pathname.split('/')[3] ?? 'stay-001');
   }
   if (pathname === '/api/reservations') return reservationRows();
+  if (pathname === '/api/reservation-groups') return [groupReservationFixture()];
+  if (pathname === '/api/reservation-groups/grp-20') return groupReservationFixture();
   if (/^\/api\/guests\/[^/]+\/full$/.test(pathname)) return guestFull(pathname.split('/')[3] ?? 'guest-001');
   if (/^\/api\/guests\/[^/]+\/loyalty\/points$/.test(pathname)) return [];
   if (/^\/api\/guests\/[^/]+\/loyalty$/.test(pathname)) return { loyaltyTier: '', cards: [] };
