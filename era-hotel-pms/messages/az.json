@@ -2369,6 +2369,15 @@
     "mrzModuleOff": "Pasport MRZ skanı bu otelin planında yoxdur. Orchestrator billing-də «Pasport MRZ skanı» modulunu açın.",
     "mrzSettingOff": "Pasport skanı bu otel üçün söndürülüb. Otel admini onu Parametrlər → İnteqrasiya bölməsində açır.",
     "mrzCountry": "MRZ vətəndaşlığı ölkə koduna düşmədi",
+    "mrzExpiry": "Bitmə tarixi",
+    "mrzIssuingCountry": "Verən ölkə",
+    "mrzDocType": "Sənəd növü",
+    "mrzDocTypePassport": "Pasport",
+    "mrzDocTypeIdCard": "Şəxsiyyət vəsiqəsi",
+    "mrzExpired": "Sənədin müddəti bitib. Saxlamazdan əvvəl tarixi yoxlayın.",
+    "mrzConfirmBadCheck": "Yoxlama rəqəmi alınmadı. Saxlamazdan əvvəl sahələri təsdiqləyin.",
+    "mrzAcceptBadCheck": "Sahələri yoxladım və yenə də saxlamaq istəyirəm",
+    "mrzDocFail": "Sənəd saxlanılmadı",
     "satellite": {
       "notConfigured": "Satellite konfiqurasiya olunmayıb",
       "openExternal": "Xarici modulda aç"

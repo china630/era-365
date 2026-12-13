@@ -2,46 +2,81 @@ import type { Prisma } from '@prisma/client';
 import { GUEST_FIN_DOC_TYPES, GUEST_PASSPORT_DOC_TYPES } from '@/lib/guest-list-identity';
 import { requestOrganizationId } from '@/lib/request-organization';
 
-type DocClient = Pick<
-  Prisma.TransactionClient,
-  'guestDocument'
->;
+type DocClient = Pick<Prisma.TransactionClient, 'guestDocument'>;
 
-function docKey(value: string): string {
-  return value.replace(/\s+/g, '').toUpperCase();
+export function normalizeGuestDocNumber(value: string): string {
+  return value.replace(/[\s-]/g, '').toUpperCase();
 }
 
-async function upsertPassportDoc(
+export type GuestDocumentUpsert = {
+  docType: string;
+  docNumber: string;
+  serialNo?: string | null;
+  issuingAuthority?: string | null;
+  nationality?: string | null;
+  issuePlace?: string | null;
+  isPrimary?: boolean;
+  issuedAt?: Date | null;
+  expiresAt?: Date | null;
+  mrzNameField?: string | null;
+};
+
+/**
+ * One row per (guest, type, normalized number). A repeat scan updates expiry,
+ * issuing country, and the MRZ name field. It does not rewrite a different
+ * number's expiry. Becoming primary clears `isPrimary` on the other rows of
+ * the same type.
+ */
+export async function upsertGuestDocumentByNumber(
   tx: DocClient,
   guestId: string,
-  docNumber: string,
+  input: GuestDocumentUpsert,
 ) {
-  const existing = await tx.guestDocument.findFirst({
-    where: { guestId, docType: 'PASSPORT' },
+  const docType = input.docType.trim().toUpperCase();
+  const docNumber = input.docNumber.trim();
+  const key = normalizeGuestDocNumber(docNumber);
+  const rows = await tx.guestDocument.findMany({
+    where: { guestId, docType },
     orderBy: { createdAt: 'desc' },
   });
-  if (existing) {
-    await tx.guestDocument.update({
-      where: { id: existing.id },
-      data: { docNumber, isPrimary: true },
-    });
-    return;
+  const same = rows.find((row) => normalizeGuestDocNumber(row.docNumber) === key);
+  const makePrimary = input.isPrimary !== false;
+  if (makePrimary) {
+    for (const row of rows) {
+      if (row.id === same?.id || !row.isPrimary) continue;
+      await tx.guestDocument.update({
+        where: { id: row.id },
+        data: { isPrimary: false },
+      });
+    }
   }
-  await tx.guestDocument.create({
+  const data = {
+    docNumber,
+    isPrimary: makePrimary,
+    ...(input.serialNo !== undefined ? { serialNo: input.serialNo } : {}),
+    ...(input.issuingAuthority !== undefined ? { issuingAuthority: input.issuingAuthority } : {}),
+    ...(input.nationality !== undefined ? { nationality: input.nationality } : {}),
+    ...(input.issuePlace !== undefined ? { issuePlace: input.issuePlace } : {}),
+    ...(input.issuedAt !== undefined ? { issuedAt: input.issuedAt } : {}),
+    ...(input.expiresAt !== undefined ? { expiresAt: input.expiresAt } : {}),
+    ...(input.mrzNameField !== undefined ? { mrzNameField: input.mrzNameField } : {}),
+  };
+  if (same) {
+    return tx.guestDocument.update({ where: { id: same.id }, data });
+  }
+  return tx.guestDocument.create({
     data: {
       organizationId: requestOrganizationId(),
       guestId,
-      docType: 'PASSPORT',
-      docNumber,
-      isPrimary: true,
+      docType,
+      ...data,
     },
   });
 }
 
 /**
- * FIN is its own GuestDocument (`FIN`), which is in `GUEST_FIN_DOC_TYPES`.
- * An existing `ID_CARD` with a different number is the card serial and is left in place.
- * A row that already stores this FIN (any FIN type, ignoring case and spaces) is updated in place.
+ * FIN is its own GuestDocument (`FIN`). An `ID_CARD` serial is a different
+ * number and a different type, so it is never overwritten by a FIN.
  */
 async function upsertFinDoc(
   tx: DocClient,
@@ -49,35 +84,10 @@ async function upsertFinDoc(
   fin: string,
   isPrimary: boolean,
 ) {
-  const key = docKey(fin);
-  const rows = await tx.guestDocument.findMany({
-    where: { guestId, docType: { in: [...GUEST_FIN_DOC_TYPES] } },
-    orderBy: { createdAt: 'desc' },
-  });
-  const same = rows.find((row) => docKey(row.docNumber) === key);
-  if (same) {
-    await tx.guestDocument.update({
-      where: { id: same.id },
-      data: { docNumber: fin, isPrimary },
-    });
-    return;
-  }
-  const slot = rows.find((row) => row.docType === 'FIN' || row.docType === 'NATIONAL_ID');
-  if (slot) {
-    await tx.guestDocument.update({
-      where: { id: slot.id },
-      data: { docNumber: fin, isPrimary },
-    });
-    return;
-  }
-  await tx.guestDocument.create({
-    data: {
-      organizationId: requestOrganizationId(),
-      guestId,
-      docType: 'FIN',
-      docNumber: fin,
-      isPrimary,
-    },
+  await upsertGuestDocumentByNumber(tx, guestId, {
+    docType: 'FIN',
+    docNumber: fin,
+    isPrimary,
   });
 }
 
@@ -89,6 +99,9 @@ export async function syncGuestIdentityDocuments(
     nationalIdFin?: string | null;
     passportNumber?: string | null;
     nationality?: string;
+    passportExpiresAt?: Date | null;
+    passportMrzNameField?: string | null;
+    issuingCountry?: string | null;
   },
 ) {
   const fin = input.nationalIdFin?.trim();
@@ -97,7 +110,18 @@ export async function syncGuestIdentityDocuments(
     await upsertFinDoc(tx, guestId, fin, !passport);
   }
   if (passport) {
-    await upsertPassportDoc(tx, guestId, passport);
+    await upsertGuestDocumentByNumber(tx, guestId, {
+      docType: 'PASSPORT',
+      docNumber: passport,
+      isPrimary: true,
+      ...(input.nationality !== undefined || input.issuingCountry !== undefined
+        ? { nationality: input.issuingCountry ?? input.nationality ?? null }
+        : {}),
+      ...(input.passportExpiresAt !== undefined ? { expiresAt: input.passportExpiresAt } : {}),
+      ...(input.passportMrzNameField !== undefined
+        ? { mrzNameField: input.passportMrzNameField }
+        : {}),
+    });
   }
 }
 

@@ -1,4 +1,5 @@
-import { GUEST_FIN_DOC_TYPES, GUEST_PASSPORT_DOC_TYPES } from '@/lib/guest-list-identity';
+import { GUEST_PASSPORT_DOC_TYPES, isAzFinDocument } from '@/lib/guest-list-identity';
+import { isValidAzFin } from '@/lib/person-documents';
 import { isDepartedPartyRow, primaryIndexForParty } from '@/lib/party-departed-stamp';
 
 /** Person identifiers required to save a guest card. Sex, birth date and citizenship wait for check-in. */
@@ -117,12 +118,8 @@ export function operationalGaps(person: StayPersonInput, todayYmd: string): Oper
     );
   const documents = person.documents ?? [];
   const hasFin =
-    Boolean(person.idCardNo?.trim()) ||
-    documents.some(
-      (row) =>
-        GUEST_FIN_DOC_TYPES.has(String(row.docType ?? '').toUpperCase()) &&
-        Boolean(row.docNumber?.trim()),
-    );
+    isValidAzFin(person.idCardNo ?? '') ||
+    documents.some((row) => isAzFinDocument(row));
   const hasPassport =
     Boolean(person.passportNo?.trim()) ||
     documents.some(

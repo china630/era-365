@@ -1,8 +1,22 @@
 import { isValidAzFin } from '@/lib/person-documents';
 
-/** FIN / passport doc types on GuestDocument (see backfill-global-person-id). */
-export const GUEST_FIN_DOC_TYPES = new Set(['ID_CARD', 'FIN', 'NATIONAL_ID']);
+/**
+ * FIN document types. An AZ ID serial is `ID_CARD` and is not a FIN.
+ * Only `FIN` / `NATIONAL_ID` whose number passes the AZ FIN format may
+ * populate `nationalIdFin`, MDM `AZ_FIN`, or check-in `hasFin`.
+ */
+export const GUEST_FIN_DOC_TYPES = new Set(['FIN', 'NATIONAL_ID']);
 export const GUEST_PASSPORT_DOC_TYPES = new Set(['PASSPORT']);
+export const GUEST_TRAVEL_DOC_TYPES = new Set(['PASSPORT', 'ID_CARD']);
+
+export function isAzFinDocument(doc: {
+  docType?: string | null;
+  docNumber?: string | null;
+}): boolean {
+  const type = String(doc.docType ?? '').trim().toUpperCase();
+  if (!GUEST_FIN_DOC_TYPES.has(type)) return false;
+  return isValidAzFin(String(doc.docNumber ?? ''));
+}
 
 export type GuestDocumentSlice = {
   docType: string;
@@ -15,13 +29,14 @@ export function pickGuestDocNumber(
   types: Set<string>,
 ): string | null {
   const matches = documents.filter((d) => types.has(d.docType) && d.docNumber.trim());
-  const typed = matches.find((d) => d.docType === 'FIN' || d.docType === 'NATIONAL_ID');
-  if (typed) return typed.docNumber.trim();
-  const azFin = matches.find(
-    (d) => GUEST_FIN_DOC_TYPES.has(d.docType) && isValidAzFin(d.docNumber),
-  );
-  if (azFin) return azFin.docNumber.trim();
-  return matches[0]?.docNumber.trim() ?? null;
+  const finQuery = [...types].every((type) => GUEST_FIN_DOC_TYPES.has(type));
+  if (finQuery) {
+    const fins = matches.filter((d) => isValidAzFin(d.docNumber));
+    const fin = fins.find((d) => d.isPrimary) ?? fins[0];
+    return fin?.docNumber.trim() ?? null;
+  }
+  const primary = matches.find((d) => d.isPrimary) ?? matches[0];
+  return primary?.docNumber.trim() ?? null;
 }
 
 export function extractGuestIdentityDocs(documents: GuestDocumentSlice[]): {

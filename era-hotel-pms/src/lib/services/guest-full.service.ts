@@ -152,12 +152,20 @@ export async function patchGuestFull(
     if (gaps.length > 0) throw new GuestIdentityRequiredError(gaps);
   }
 
+  if (sex !== undefined) {
+    const { assertGuestGenderChangeAllowed } = await import(
+      '@/lib/services/share-assignment.service'
+    );
+    await assertGuestGenderChangeAllowed(id, sex);
+  }
+
+  const nextMiddle = middleName !== undefined ? middleName : existing?.middleName;
   const composedFullName =
     firstName !== undefined || middleName !== undefined || lastName !== undefined
       ? guestComposedFullName({
-          firstName: firstName ?? existing?.firstName,
-          middleName: middleName ?? existing?.middleName,
-          lastName: lastName ?? existing?.lastName,
+          firstName: firstName !== undefined ? firstName : existing?.firstName,
+          middleName: nextMiddle,
+          lastName: lastName !== undefined ? lastName : existing?.lastName,
           fullName: fullName ?? existing?.fullName,
         })
       : fullName;
@@ -196,15 +204,7 @@ export async function patchGuestFull(
     }
   }
 
-  if (sex !== undefined) {
-    const { assertGuestGenderChangeAllowed } = await import(
-      '@/lib/services/share-assignment.service'
-    );
-    await assertGuestGenderChangeAllowed(id, sex);
-  }
-
   const nextFirst = firstName !== undefined ? firstName : existing?.firstName;
-  const nextMiddle = middleName !== undefined ? middleName : existing?.middleName;
   const nextLast = lastName !== undefined ? lastName : existing?.lastName;
   const nameChanged = Boolean(
     existing &&
@@ -258,17 +258,24 @@ export async function patchGuestFull(
             : toDecimal(bonusPercent),
     },
   });
-  if (phoneOut !== undefined && phoneOut) {
+  if (phoneOut !== undefined) {
     const phoneKinds = ['MOBILE', 'PHONE', 'WHATSAPP'] as const;
-    const primary = await prisma.guestContact.findFirst({
-      where: { guestId: id, kind: { in: [...phoneKinds] } },
-      orderBy: { isPrimary: 'desc' },
-    });
-    if (primary && primary.value !== phoneOut) {
-      await prisma.guestContact.update({
-        where: { id: primary.id },
-        data: { value: phoneOut },
+    if (!phoneOut) {
+      await prisma.guestContact.updateMany({
+        where: { guestId: id, kind: { in: [...phoneKinds] } },
+        data: { value: '' },
       });
+    } else {
+      const primary = await prisma.guestContact.findFirst({
+        where: { guestId: id, kind: { in: [...phoneKinds] } },
+        orderBy: { isPrimary: 'desc' },
+      });
+      if (primary && primary.value !== phoneOut) {
+        await prisma.guestContact.update({
+          where: { id: primary.id },
+          data: { value: phoneOut },
+        });
+      }
     }
   }
 

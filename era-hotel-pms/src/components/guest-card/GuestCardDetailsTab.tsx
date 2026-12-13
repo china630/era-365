@@ -109,7 +109,7 @@ export function GuestCardDetailsTab({
           fin: transientIdentity.nationalIdFin?.trim() || undefined,
           passport: transientIdentity.passportNumber?.trim() || undefined,
           firstName: firstName.trim() || undefined,
-          middleName: middleName.trim() || undefined,
+          middleName: middleName.trim() ? middleName.trim() : null,
           lastName: lastName.trim() || undefined,
           fullName: name || undefined,
           phone: fields.phone?.trim() || undefined,
@@ -141,7 +141,7 @@ export function GuestCardDetailsTab({
           buildMdmPersonLookupBody({
             fin: targetFin,
             firstName: firstName.trim() || undefined,
-            middleName: middleName.trim() || undefined,
+            middleName: middleName.trim() ? middleName.trim() : null,
             lastName: lastName.trim() || undefined,
             fullName: fullName.trim() || undefined,
             nationality: nationality || undefined,
