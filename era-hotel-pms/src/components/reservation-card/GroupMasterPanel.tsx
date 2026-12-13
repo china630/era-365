@@ -28,6 +28,15 @@ import { BookerGuestField } from '@/components/BookerGuestField';
 import { EraModal, EraModalFooter } from '@/components/EraModal';
 import { hotelDateKey, stayNights } from '@/lib/hotel-calendar';
 import { bookerGuestsFromPayload, type BookerGuestOption } from '@/lib/booker-guest-quick-create';
+import {
+  cancelableRoomIds,
+  defaultBulkDateRoomIds,
+  GROUP_CLOSED_STATUSES,
+  groupDatePatch,
+  groupSharedMetadataPatch,
+  isPreArrivalStatus,
+  type GroupHeaderBaseline,
+} from '@/lib/group-booking-patch';
 
 type RoomRow = {
   id: string;
@@ -61,8 +70,6 @@ type BulkResult = {
   skipped?: Array<{ reservationId: string; roomNumber?: string | null; guestName?: string | null; reason?: string; detail?: string }>;
   notSelected?: number;
 };
-
-const CLOSED = new Set(['CHECKED_OUT', 'CANCELLED', 'NO_SHOW']);
 
 function ymd(value: string | null | undefined): string {
   if (!value) return '';
@@ -117,25 +124,45 @@ export function GroupMasterPanel({
   const [cancelReason, setCancelReason] = useState('');
   const [preview, setPreview] = useState<BulkResult | null>(null);
   const [summary, setSummary] = useState<BulkResult | null>(null);
+  const [baseline, setBaseline] = useState<(GroupHeaderBaseline & { checkIn: string; checkOut: string }) | null>(null);
 
   const rooms = useMemo(() => group?.reservations ?? [], [group]);
-  const eligibleIds = useMemo(
-    () => rooms.filter((row) => !CLOSED.has(row.status)).map((row) => row.id),
-    [rooms],
-  );
+  const eligibleIds = useMemo(() => defaultBulkDateRoomIds(rooms), [rooms]);
+  const cancelIds = useMemo(() => cancelableRoomIds(rooms, checked), [rooms, checked]);
+  const selectableIds = cancelOpen
+    ? rooms.filter((row) => isPreArrivalStatus(row.status)).map((row) => row.id)
+    : eligibleIds;
 
   function applyPayload(payload: GroupPayload) {
-    setGroup(payload);
-    setName(payload.name ?? '');
-    setNotes(payload.notes ?? '');
-    setAgencyId(payload.agencyId ?? payload.agency?.id ?? '');
-    const openStay = (payload.reservations ?? []).find((row) => !CLOSED.has(row.status)) ?? payload.reservations?.[0];
-    setCompanyId(openStay?.companyId ?? openStay?.company?.id ?? '');
+    const nextName = payload.name ?? '';
+    const nextNotes = payload.notes ?? '';
+    const nextAgency = payload.agencyId ?? payload.agency?.id ?? '';
+    const openStay =
+      (payload.reservations ?? []).find((row) => !GROUP_CLOSED_STATUSES.has(row.status)) ??
+      payload.reservations?.[0];
+    const nextCompany = openStay?.companyId ?? openStay?.company?.id ?? '';
     const booker = (payload.reservations ?? []).find((row) => row.bookerGuest?.id || row.bookerGuestId);
-    setBookerGuestId(booker?.bookerGuest?.id ?? booker?.bookerGuestId ?? '');
-    setCheckIn(ymd(payload.checkInDate) || ymd(openStay?.checkInDate));
-    setCheckOut(ymd(payload.checkOutDate) || ymd(openStay?.checkOutDate));
-    setChecked((payload.reservations ?? []).filter((row) => !CLOSED.has(row.status)).map((row) => row.id));
+    const nextBooker = booker?.bookerGuest?.id ?? booker?.bookerGuestId ?? '';
+    const nextIn = ymd(payload.checkInDate) || ymd(openStay?.checkInDate);
+    const nextOut = ymd(payload.checkOutDate) || ymd(openStay?.checkOutDate);
+    setGroup(payload);
+    setName(nextName);
+    setNotes(nextNotes);
+    setAgencyId(nextAgency);
+    setCompanyId(nextCompany);
+    setBookerGuestId(nextBooker);
+    setCheckIn(nextIn);
+    setCheckOut(nextOut);
+    setBaseline({
+      name: nextName,
+      notes: nextNotes,
+      agencyId: nextAgency,
+      companyId: nextCompany,
+      bookerGuestId: nextBooker,
+      checkIn: nextIn,
+      checkOut: nextOut,
+    });
+    setChecked(defaultBulkDateRoomIds(payload.reservations ?? []));
   }
 
   useEffect(() => {
@@ -178,6 +205,18 @@ export function GroupMasterPanel({
     if (code === 'GUEST_NOT_FOUND') return t('guestNotFound');
     if (code === 'GROUP_NOT_FOUND') return t('groupNotFound');
     if (code === 'CANCEL_REASON_REQUIRED') return t('cancelReason');
+    if (code === 'DATES_UNCHANGED') return t('datesUnchanged');
+    if (
+      code === 'AGENCY_REQUIRED_FOR_PAYER' ||
+      code === 'COMPANY_REQUIRED_FOR_PAYER' ||
+      code === 'CONTRACT_REQUIRED_FOR_PAYER' ||
+      code === 'COMMERCIAL_AMEND_REQUIRED' ||
+      code === 'CANCEL_NOT_PRE_ARRIVAL' ||
+      code === 'IN_HOUSE' ||
+      code === 'NOT_PRE_ARRIVAL'
+    ) {
+      return t(`skip.${code}` as 'skip.FAILED');
+    }
     return code;
   }
 
@@ -198,25 +237,31 @@ export function GroupMasterPanel({
   }
 
   async function saveMeta() {
+    if (!baseline) return;
+    const patch = groupSharedMetadataPatch(baseline, {
+      name,
+      notes,
+      agencyId,
+      companyId,
+      bookerGuestId,
+    });
+    if (Object.keys(patch).length === 0) {
+      showSuccess(t('saved'));
+      return;
+    }
     setBusy(true);
     try {
       const res = await fetch(`/api/reservation-groups/${groupId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: name.trim(),
-          notes: notes.trim() || null,
-          agencyId: agencyId || null,
-          companyId: companyId || null,
-          bookerGuestId: bookerGuestId || null,
-          booker: null,
-        }),
+        body: JSON.stringify(patch),
       });
-      const payload = await res.json();
+      const payload = (await res.json()) as BulkResult & { error?: string };
       if (!res.ok) {
         fail(payload);
         return;
       }
+      if ((payload.skipped?.length ?? 0) > 0) setSummary(payload);
       showSuccess(t('saved'));
       await reload();
     } finally {
@@ -229,8 +274,9 @@ export function GroupMasterPanel({
       showApiError({ error: t('nothingSelected') }, tc('failed'));
       return;
     }
-    if (!checkIn && !checkOut) {
-      showApiError({ error: t('dateRequired') }, tc('failed'));
+    const dates = baseline ? groupDatePatch(baseline, { checkIn, checkOut }) : {};
+    if (!dates.checkInDate && !dates.checkOutDate) {
+      showApiError({ error: t('datesUnchanged') }, tc('failed'));
       return;
     }
     setBusy(true);
@@ -241,8 +287,7 @@ export function GroupMasterPanel({
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            ...(checkIn ? { checkInDate: checkIn } : {}),
-            ...(checkOut ? { checkOutDate: checkOut } : {}),
+            ...dates,
             reservationIds: checked,
           }),
         },
@@ -267,7 +312,7 @@ export function GroupMasterPanel({
   }
 
   async function runCancel() {
-    if (checked.length === 0) {
+    if (cancelIds.length === 0) {
       showApiError({ error: t('nothingSelected') }, tc('failed'));
       return;
     }
@@ -276,7 +321,7 @@ export function GroupMasterPanel({
       const res = await fetch(`/api/reservation-groups/${groupId}/cancel`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reason: cancelReason.trim(), reservationIds: checked }),
+        body: JSON.stringify({ reason: cancelReason.trim(), reservationIds: cancelIds }),
       });
       const payload = (await res.json()) as BulkResult;
       if (!res.ok) {
@@ -291,7 +336,7 @@ export function GroupMasterPanel({
     }
   }
 
-  const allEligibleChecked = eligibleIds.length > 0 && eligibleIds.every((id) => checked.includes(id));
+  const allEligibleChecked = selectableIds.length > 0 && selectableIds.every((id) => checked.includes(id));
   const nights = checkIn && checkOut ? stayNights(checkIn, checkOut) : 0;
 
   function resultLines(result: BulkResult) {
@@ -405,6 +450,10 @@ export function GroupMasterPanel({
               className={DANGER_BUTTON_CLASS}
               disabled={busy}
               onClick={() => {
+                if (cancelIds.length === 0) {
+                  showApiError({ error: t('nothingSelected') }, tc('failed'));
+                  return;
+                }
                 setCancelReason('');
                 setSummary(null);
                 setCancelOpen(true);
@@ -427,7 +476,15 @@ export function GroupMasterPanel({
                     className={MODAL_CHECKBOX_CLASS}
                     checked={allEligibleChecked}
                     aria-label={t('selectAll')}
-                    onChange={() => setChecked(allEligibleChecked ? [] : eligibleIds)}
+                    onChange={() => {
+                      if (!cancelOpen) {
+                        setChecked(allEligibleChecked ? [] : eligibleIds);
+                        return;
+                      }
+                      const cancelable = selectableIds;
+                      const keptForDates = checked.filter((id) => !cancelable.includes(id));
+                      setChecked(allEligibleChecked ? keptForDates : [...keptForDates, ...cancelable]);
+                    }}
                   />
                 </th>
                 <th className={DATA_TABLE_TH_LEFT_CLASS}>{t('room')}</th>
@@ -442,7 +499,8 @@ export function GroupMasterPanel({
               {rooms.map((row) => {
                 const guest = row.guest?.fullName?.trim() || '—';
                 const roomNo = row.room?.roomNumber ? `№${row.room.roomNumber}` : '—';
-                const closed = CLOSED.has(row.status);
+                const closed = GROUP_CLOSED_STATUSES.has(row.status);
+                const cancelLocked = cancelOpen && !isPreArrivalStatus(row.status);
                 return (
                   <tr
                     key={row.id}
@@ -454,15 +512,16 @@ export function GroupMasterPanel({
                       <input
                         type="checkbox"
                         className={MODAL_CHECKBOX_CLASS}
-                        checked={checked.includes(row.id)}
-                        disabled={closed}
+                        checked={checked.includes(row.id) && !(cancelOpen && !isPreArrivalStatus(row.status))}
+                        disabled={closed || cancelLocked}
                         aria-label={t('selectRoom', { room: roomNo })}
                         onClick={(event) => event.stopPropagation()}
-                        onChange={() =>
+                        onChange={() => {
+                          if (closed || cancelLocked) return;
                           setChecked((prev) =>
                             prev.includes(row.id) ? prev.filter((id) => id !== row.id) : [...prev, row.id],
-                          )
-                        }
+                          );
+                        }}
                       />
                     </td>
                     <td className={`${DATA_TABLE_TD_CLASS} whitespace-nowrap`}>{roomNo}</td>
@@ -547,7 +606,7 @@ export function GroupMasterPanel({
           resultLines(summary)
         ) : (
           <div className="space-y-3">
-            <p className="m-0 text-[13px] text-[#34495E]">{t('cancelHint', { count: checked.length })}</p>
+            <p className="m-0 text-[13px] text-[#34495E]">{t('cancelHint', { count: cancelIds.length })}</p>
             <FieldTextarea
               label={t('cancelReason')}
               value={cancelReason}
@@ -560,7 +619,7 @@ export function GroupMasterPanel({
 
       <EraModal
         open={Boolean(summary) && !cancelOpen}
-        title={t('datesTitle')}
+        title={t('resultTitle')}
         overlayZClass="z-[260]"
         onClose={() => setSummary(null)}
         footer={
