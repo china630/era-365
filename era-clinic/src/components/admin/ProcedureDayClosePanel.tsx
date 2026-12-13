@@ -31,7 +31,7 @@ type Result = {
   unpaidMissed?: { marked?: number; ymd?: string };
 };
 
-export function ProcedureDayClosePanel() {
+export function ProcedureDayClosePanel({ embedded = false }: { embedded?: boolean }) {
   const t = useTranslations("procedureDayClose");
   const { auth } = useClinicAuth();
   const [busy, setBusy] = useState(false);
@@ -74,9 +74,13 @@ export function ProcedureDayClosePanel() {
     }
   }
 
+  const shell = embedded
+    ? "space-y-0"
+    : `${CARD_CONTAINER_CLASS} space-y-0 p-4`;
+
   return (
-    <section className={`${CARD_CONTAINER_CLASS} mt-6 p-4`}>
-      <h2 className="text-base font-semibold">{t("title")}</h2>
+    <section className={shell}>
+      <h3 className="text-sm font-semibold">{t("title")}</h3>
       <p className={`${TEXT_MUTED_CLASS} mt-1 text-sm`}>{t("hint")}</p>
       <label className="mt-3 flex items-center gap-2 text-sm">
         <input

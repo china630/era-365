@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — fiscal/HL7 STUB; pilot open  
+2026-12-13: `/admin/settings` is seven chips. `?chip=working-hours` opens procedures. Actor cells name the chip. No new Scaffold ✅. Rollup stays 🟡 (worst of UI, Demo, Pilot). Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
 2026-12-12: On-demand pixel diffs cover clinic key screens (`npm run test:ui:pixel`). No new Scaffold ✅. No new screen. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
 2026-12-12: UI geometry smoke checks clinic key forms (`npm run test:ui:geometry`). No new Scaffold ✅. No new screen. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
 2026-12-11: CLI-70 group-hold panel is on `/admin/settings` (procedures chip). `/sanatorium/resources/load` keeps the hatch only. AC-CLI-GROUP-HOLD stays 🟡. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).

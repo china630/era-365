@@ -19,7 +19,7 @@ function sweepHourOptions() {
   }));
 }
 
-export function CronNightJobsPanel() {
+export function CronNightJobsPanel({ embedded = false }: { embedded?: boolean }) {
   const t = useTranslations("cronNightJobs");
   const tc = useTranslations("common");
   const [enabled, setEnabled] = useState(false);
@@ -75,9 +75,9 @@ export function CronNightJobsPanel() {
     }
   }
 
-  return (
-    <section className={`${CARD_CONTAINER_CLASS} mt-6 p-4`}>
-      <h2 className="text-base font-semibold">{t("title")}</h2>
+  const body = (
+    <>
+      <h3 className="text-sm font-semibold">{t("title")}</h3>
       <p className={`${TEXT_MUTED_CLASS} mt-1 text-sm`}>{t("hint")}</p>
       <label className="mt-3 flex items-start gap-2 text-sm">
         <input
@@ -122,6 +122,10 @@ export function CronNightJobsPanel() {
           {tc("save")}
         </button>
       </div>
-    </section>
+    </>
   );
+
+  if (embedded) return <div className="space-y-0">{body}</div>;
+
+  return <section className={`${CARD_CONTAINER_CLASS} space-y-0 p-4`}>{body}</section>;
 }

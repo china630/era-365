@@ -8,6 +8,7 @@
     "build": "prisma generate && next build",
     "start": "next start -p 3203",
     "lint": "next lint",
+    "verify:i18n": "node scripts/verify-i18n-keys.mjs",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed:vnext": "npx tsx prisma/seed-vnext.ts",
