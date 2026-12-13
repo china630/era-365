@@ -22,6 +22,7 @@ import {
   operationalGapDetails,
   operationalGapLabelKey,
   operationalGaps,
+  reservationGuestIdForParty,
 } from '@/lib/guest-stay-requirements';
 import { addHotelDays, hotelDateKey, stayNights } from '@/lib/hotel-calendar';
 import { revenueRoleIn, STAY_NIGHT_ROLES } from '@/lib/revenue-code-match';
@@ -2415,8 +2416,13 @@ export function ReservationCardEditor({
     setChildren11_6(String(counts.children11_6));
     setChildren5_2(String(counts.children5_2));
     setChildren1_0(String(counts.children1_0));
+    const resolvedGuestId = reservationGuestIdForParty(
+      opts?.reservationGuestId ?? guestId,
+      next,
+    );
+    if (resolvedGuestId && resolvedGuestId !== guestId) setGuestId(resolvedGuestId);
     if (opts?.persist) {
-      void persistPartySnapshot(next, opts.reservationGuestId ?? guestId);
+      void persistPartySnapshot(next, resolvedGuestId ?? '');
     }
   }
 
@@ -2482,11 +2488,7 @@ export function ReservationCardEditor({
   async function persistPartySnapshot(rows: PaxRow[], nextGuestId: string) {
     if (!reservationId || isCreate || isLocked) return;
     const counts = countsFromPax(rows);
-    const primary =
-      nextGuestId ||
-      rows.find((row) => row.isPrimary && row.guestId)?.guestId ||
-      rows.find((row) => row.guestId)?.guestId ||
-      '';
+    const primary = reservationGuestIdForParty(nextGuestId, rows) ?? '';
     try {
       const res = await fetch(`/api/reservations/${reservationId}/full`, {
         method: 'PATCH',
@@ -2762,6 +2764,7 @@ export function ReservationCardEditor({
         }).catch(() => undefined);
       }
       let party = stampSoleMedicalPackage(pax);
+      const stayGuestId = reservationGuestIdForParty(guestId, party) ?? '';
       let partyAdults = Math.max(0, Number(adults) || 0);
       let partyC11 = Number(children11_6) || 0;
       let partyC5 = Number(children5_2) || 0;
@@ -2783,6 +2786,7 @@ export function ReservationCardEditor({
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          ...(stayGuestId ? { guestId: stayGuestId } : {}),
           checkInDate: mergeDateTime(checkIn, checkInTime),
           checkOutDate: mergeDateTime(checkOut, checkOutTime),
           paymentMethod: paymentMethod || null,
