@@ -98,6 +98,21 @@ test('program templates keep one quota editor open', async ({ page, baseURL }) =
   await geometry(page, capture);
 });
 
+test('bonus report groups a block and opens custom block settings', async ({ page, baseURL }) => {
+  const capture = await openApp(page, baseURL!, '/reports/bonus');
+  await heading(page, 'Bonus calculation');
+  await expect(page.getByText('Doctor One').first()).toBeVisible();
+  await expect(page.getByText('Doctors').first()).toBeVisible();
+  await openDialog(page, 'Settings');
+  const dialog = page.getByRole('dialog').last();
+  await expect(dialog.getByRole('button', { name: 'Add block' })).toBeVisible();
+  await expect(dialog.getByText('Ultrasound doctor')).toHaveCount(0);
+  await expect(dialog.getByText('Lab doctor')).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Add block' }).click();
+  await expect(dialog.getByPlaceholder('Block')).toBeVisible();
+  await geometry(page, capture);
+});
+
 test('lab patient board', async ({ page, baseURL }) => {
   const capture = await openApp(page, baseURL!, '/lis/patient-board');
   await heading(page, 'Lab patient board');

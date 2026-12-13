@@ -26,8 +26,13 @@ import {
   showSuccess,
 } from "@era/satellite-kit/ui";
 import { defaultReportRangeBaku } from "@/lib/baku-day";
-import type { BonusSchedule } from "@/domain/reports/bonus-schedule";
-import { BONUS_CATEGORIES, type BonusCategory } from "@/domain/reports/bonus-schedule";
+import type { BonusBlock, BonusSchedule } from "@/domain/reports/bonus-schedule";
+import {
+  BONUS_CATEGORIES,
+  type BonusCategory,
+  normalizeSchedule,
+  syncScheduleRoster,
+} from "@/domain/reports/bonus-schedule";
 import type { TurnoverByCategory } from "@/domain/reports/bonus-compute";
 import {
   compareReportNumber,
@@ -65,19 +70,13 @@ function emptyCats(): TurnoverByCategory {
   return Object.fromEntries(BONUS_CATEGORIES.map((key) => [key, 0])) as TurnoverByCategory;
 }
 
-function withDoctors(schedule: BonusSchedule): BonusSchedule {
-  const extra = [schedule.labPractitionerId, schedule.usPractitionerId].filter(
-    (id): id is string => Boolean(id) && !schedule.memberIds.includes(id as string),
-  );
-  if (extra.length === 0) return schedule;
-  return {
-    ...schedule,
-    memberIds: [...schedule.memberIds, ...extra],
-    coefficients: {
-      ...schedule.coefficients,
-      ...Object.fromEntries(extra.map((id) => [id, schedule.coefficients[id] ?? 100])),
-    },
-  };
+function blockTitle(block: BonusBlock, label: (key: string) => string): string {
+  const custom = block.name.trim();
+  if (custom) return custom;
+  if (block.nameKey === "doctors") return label("blockDoctors");
+  if (block.nameKey === "lab") return label("blockLab");
+  if (block.nameKey === "diagnostics") return label("blockDiagnostics");
+  return label("blockUntitled");
 }
 
 function normalizeLine(raw: Partial<MonthLine> & { practitionerId: string; name: string }): MonthLine {
@@ -109,7 +108,7 @@ export default function BonusReportPage() {
   const [busy, setBusy] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [draft, setDraft] = useState<BonusSchedule | null>(null);
-  const [pickId, setPickId] = useState("");
+  const [picks, setPicks] = useState<Record<string, string>>({});
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [sortKey, setSortKey] = useState<SortKey>("bonus");
@@ -125,7 +124,7 @@ export default function BonusReportPage() {
       return;
     }
     const data = body.data ?? body;
-    setSchedule(withDoctors(data.schedule));
+    setSchedule(normalizeSchedule(data.schedule));
     setPeople(data.people ?? []);
     const rawMonth = data.month;
     setMonth(
@@ -155,15 +154,15 @@ export default function BonusReportPage() {
 
   function openSettings() {
     if (!schedule) return;
-    setDraft(withDoctors(structuredClone(schedule)));
-    setPickId("");
+    setDraft(normalizeSchedule(structuredClone(schedule)));
+    setPicks({});
     setSettingsOpen(true);
   }
 
   function closeSettings() {
     setSettingsOpen(false);
     setDraft(null);
-    setPickId("");
+    setPicks({});
   }
 
   async function save() {
@@ -171,7 +170,7 @@ export default function BonusReportPage() {
     const res = await fetch("/api/reports/bonus", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(withDoctors(draft)),
+      body: JSON.stringify(syncScheduleRoster(draft)),
     });
     const body = await res.json();
     if (!res.ok) {
@@ -183,31 +182,53 @@ export default function BonusReportPage() {
     await load();
   }
 
-  function addMember() {
-    if (!draft || !pickId || draft.memberIds.includes(pickId)) return;
-    setDraft({
-      ...draft,
-      memberIds: [...draft.memberIds, pickId],
-      coefficients: { ...draft.coefficients, [pickId]: draft.coefficients[pickId] ?? 100 },
-    });
-    setPickId("");
-  }
-
-  function removeMember(id: string) {
+  function patchBlocks(blocks: BonusBlock[]) {
     if (!draft) return;
-    const coefficients = { ...draft.coefficients };
-    delete coefficients[id];
-    setDraft({
-      ...draft,
-      memberIds: draft.memberIds.filter((row) => row !== id),
-      coefficients,
-      labPractitionerId: draft.labPractitionerId === id ? null : draft.labPractitionerId,
-      usPractitionerId: draft.usPractitionerId === id ? null : draft.usPractitionerId,
-    });
+    setDraft(syncScheduleRoster({ ...draft, blocks }));
   }
 
-  const sortedLines = useMemo(() => {
-    const lines = month?.lines ?? [];
+  function addBlock() {
+    if (!draft) return;
+    const id = `b-${Math.random().toString(36).slice(2, 10)}`;
+    patchBlocks([
+      ...draft.blocks,
+      { id, name: "", nameKey: null, performCategory: null, memberIds: [] },
+    ]);
+  }
+
+  function addMember(blockId: string) {
+    if (!draft) return;
+    const personId = picks[blockId];
+    if (!personId) return;
+    const blocks = draft.blocks.map((block) =>
+      block.id === blockId && !block.memberIds.includes(personId)
+        ? { ...block, memberIds: [...block.memberIds, personId] }
+        : block,
+    );
+    setDraft(
+      syncScheduleRoster({
+        ...draft,
+        blocks,
+        coefficients: { ...draft.coefficients, [personId]: draft.coefficients[personId] ?? 100 },
+      }),
+    );
+    setPicks((current) => ({ ...current, [blockId]: "" }));
+  }
+
+  function removeMember(blockId: string, id: string) {
+    if (!draft) return;
+    const blocks = draft.blocks.map((block) =>
+      block.id === blockId
+        ? { ...block, memberIds: block.memberIds.filter((row) => row !== id) }
+        : block,
+    );
+    const stillUsed = blocks.some((block) => block.memberIds.includes(id));
+    const coefficients = { ...draft.coefficients };
+    if (!stillUsed) delete coefficients[id];
+    setDraft(syncScheduleRoster({ ...draft, blocks, coefficients }));
+  }
+
+  function sortLines(lines: MonthLine[]): MonthLine[] {
     const copy = [...lines];
     copy.sort((a, b) => {
       if (sortKey === "name") return compareReportText(a.name, b.name, sortDir);
@@ -221,9 +242,45 @@ export default function BonusReportPage() {
       );
     });
     return copy;
-  }, [month?.lines, sortKey, sortDir]);
+  }
 
-  const paged = sliceReportPage(sortedLines, page, pageSize);
+  const sortedLines = useMemo(() => sortLines(month?.lines ?? []), [month?.lines, sortKey, sortDir]);
+
+  const sheetRows = useMemo(() => {
+    const blocks = schedule?.blocks ?? [];
+    const rows: Array<
+      | { kind: "header"; key: string; title: string; hint: string | null }
+      | { kind: "line"; key: string; line: MonthLine }
+      | { kind: "subtotal"; key: string; lines: MonthLine[] }
+      | { kind: "empty"; key: string }
+    > = [];
+    const pushGroup = (key: string, title: string, hint: string | null, lines: MonthLine[]) => {
+      rows.push({ kind: "header", key: `${key}-h`, title, hint });
+      if (lines.length === 0) rows.push({ kind: "empty", key: `${key}-e` });
+      for (const line of lines) rows.push({ kind: "line", key: `${key}-${line.practitionerId}`, line });
+      rows.push({ kind: "subtotal", key: `${key}-s`, lines });
+    };
+    for (const block of blocks) {
+      const lines = sortedLines.filter((line) => block.memberIds.includes(line.practitionerId));
+      if (lines.length === 0) continue;
+      pushGroup(
+        block.id,
+        blockTitle(block, t),
+        block.performCategory === "lab"
+          ? t("performHintLab")
+          : block.performCategory === "func"
+            ? t("performHintFunc")
+            : null,
+        lines,
+      );
+    }
+    const assigned = new Set(blocks.flatMap((block) => block.memberIds));
+    const rest = sortedLines.filter((line) => !assigned.has(line.practitionerId));
+    if (rest.length > 0) pushGroup("unassigned", t("blockUnassigned"), null, rest);
+    return rows;
+  }, [schedule?.blocks, sortedLines, t]);
+
+  const pagedRows = sliceReportPage(sheetRows, page, pageSize);
 
   function onSort(key: SortKey) {
     const next = toggleReportSort(sortKey, sortDir, key, key === "name" ? "asc" : "desc");
@@ -233,10 +290,6 @@ export default function BonusReportPage() {
 
   const nameById = new Map(people.map((p) => [p.id, p.fullName]));
   const staffOptions = people.map((p) => ({ value: p.id, label: p.fullName }));
-  const sheet = draft ?? schedule;
-  const available = sheet
-    ? staffOptions.filter((p) => !sheet.memberIds.includes(p.value))
-    : staffOptions;
 
   const numTd = `${DATA_TABLE_TD_CLASS} tabular-nums`;
 
@@ -354,26 +407,77 @@ export default function BonusReportPage() {
                   </tr>
                 ) : (
                   <>
-                    {paged.map((line) => (
-                      <tr key={line.practitionerId} className={DATA_TABLE_TR_CLASS}>
-                        <td className={DATA_TABLE_TD_CLASS}>{line.name}</td>
-                        <td className={numTd}>{line.coefficient}</td>
-                        {BONUS_CATEGORIES.map((key) => {
-                          const value = line.turnoverByCategory[key] ?? 0;
-                          const empty = !(value > 0);
-                          return (
-                            <td
-                              key={key}
-                              className={`${numTd}${empty ? ` ${TEXT_MUTED_CLASS}` : ""}`}
-                            >
-                              {empty ? t("emptyCategoryCell") : value}
+                    {pagedRows.map((row) => {
+                      if (row.kind === "header") {
+                        return (
+                          <tr key={row.key} className={DATA_TABLE_TR_CLASS}>
+                            <td className={`${DATA_TABLE_TD_CLASS} font-semibold`} colSpan={COL_COUNT}>
+                              {row.title}
+                              {row.hint ? (
+                                <span className={`mt-0.5 block text-[12px] font-normal ${TEXT_MUTED_CLASS}`}>
+                                  {row.hint}
+                                </span>
+                              ) : null}
                             </td>
-                          );
-                        })}
-                        <td className={numTd}>{line.turnover}</td>
-                        <td className={numTd}>{line.bonus}</td>
-                      </tr>
-                    ))}
+                          </tr>
+                        );
+                      }
+                      if (row.kind === "empty") {
+                        return (
+                          <tr key={row.key} className={DATA_TABLE_TR_CLASS}>
+                            <td className={`${DATA_TABLE_TD_CLASS} ${TEXT_MUTED_CLASS}`} colSpan={COL_COUNT}>
+                              {t("emptyBlock")}
+                            </td>
+                          </tr>
+                        );
+                      }
+                      if (row.kind === "subtotal") {
+                        return (
+                          <tr key={row.key} className={DATA_TABLE_TR_CLASS}>
+                            <td className={`${DATA_TABLE_TD_CLASS} font-semibold`}>{t("blockSubtotal")}</td>
+                            <td className={numTd} />
+                            {BONUS_CATEGORIES.map((key) => {
+                              const sum = row.lines.reduce(
+                                (acc, line) => acc + (line.turnoverByCategory[key] ?? 0),
+                                0,
+                              );
+                              return (
+                                <td key={key} className={`${numTd} font-semibold`}>
+                                  {sum > 0 ? sum.toFixed(2) : t("emptyCategoryCell")}
+                                </td>
+                              );
+                            })}
+                            <td className={`${numTd} font-semibold`}>
+                              {row.lines.reduce((acc, line) => acc + line.turnover, 0).toFixed(2)}
+                            </td>
+                            <td className={`${numTd} font-semibold`}>
+                              {row.lines.reduce((acc, line) => acc + line.bonus, 0).toFixed(2)}
+                            </td>
+                          </tr>
+                        );
+                      }
+                      const line = row.line;
+                      return (
+                        <tr key={row.key} className={DATA_TABLE_TR_CLASS}>
+                          <td className={DATA_TABLE_TD_CLASS}>{line.name}</td>
+                          <td className={numTd}>{line.coefficient}</td>
+                          {BONUS_CATEGORIES.map((key) => {
+                            const value = line.turnoverByCategory[key] ?? 0;
+                            const empty = !(value > 0);
+                            return (
+                              <td
+                                key={key}
+                                className={`${numTd}${empty ? ` ${TEXT_MUTED_CLASS}` : ""}`}
+                              >
+                                {empty ? t("emptyCategoryCell") : value}
+                              </td>
+                            );
+                          })}
+                          <td className={numTd}>{line.turnover}</td>
+                          <td className={numTd}>{line.bonus}</td>
+                        </tr>
+                      );
+                    })}
                     <tr className={DATA_TABLE_TR_CLASS}>
                       <td className={DATA_TABLE_TD_CLASS}>{t("fundRow")}</td>
                       <td className={numTd} />
@@ -426,7 +530,7 @@ export default function BonusReportPage() {
           <ListPaginationFooter
             page={page}
             pageSize={pageSize}
-            total={sortedLines.length}
+            total={sheetRows.length}
             loading={busy}
             onPageChange={setPage}
             onPageSizeChange={(n) => {
@@ -492,96 +596,150 @@ export default function BonusReportPage() {
               </label>
             </section>
 
-            <section className="grid gap-3 sm:grid-cols-2">
-              <CatalogField
-                kind="SEARCHABLE"
-                label={t("labDoctor")}
-                value={draft.labPractitionerId ?? ""}
-                options={[{ value: "", label: t("none") }, ...staffOptions]}
-                onChange={(value) =>
-                  setDraft(withDoctors({ ...draft, labPractitionerId: String(value) || null }))
-                }
-              />
-              <CatalogField
-                kind="SEARCHABLE"
-                label={t("usDoctor")}
-                value={draft.usPractitionerId ?? ""}
-                options={[{ value: "", label: t("none") }, ...staffOptions]}
-                onChange={(value) =>
-                  setDraft(withDoctors({ ...draft, usPractitionerId: String(value) || null }))
-                }
-              />
-            </section>
-
-            <section className="space-y-2">
-              <div className="flex flex-wrap items-end gap-2">
-                <div className="min-w-64 flex-1">
-                  <CatalogField
-                    kind="SEARCHABLE"
-                    label={t("addMember")}
-                    value={pickId}
-                    options={[{ value: "", label: t("none") }, ...available]}
-                    onChange={(value) => setPickId(String(value ?? ""))}
-                  />
-                </div>
-                <button
-                  type="button"
-                  className={SECONDARY_BUTTON_CLASS}
-                  disabled={!pickId}
-                  onClick={addMember}
-                >
-                  {t("add")}
+            <section className="space-y-3">
+              <div className="flex justify-end">
+                <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={addBlock}>
+                  {t("addBlock")}
                 </button>
               </div>
-              <table className={`${DATA_TABLE_CLASS} w-full`}>
-                <thead>
-                  <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
-                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("name")}</th>
-                    <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("coef")}</th>
-                    <th className={DATA_TABLE_TH_LEFT_CLASS} />
-                  </tr>
-                </thead>
-                <tbody>
-                  {draft.memberIds.length === 0 ? (
-                    <tr className={DATA_TABLE_TR_CLASS}>
-                      <td className={`${DATA_TABLE_TD_CLASS} ${TEXT_MUTED_CLASS}`} colSpan={3}>
-                        {t("emptyRoster")}
-                      </td>
-                    </tr>
-                  ) : (
-                    draft.memberIds.map((id) => (
-                      <tr key={id} className={DATA_TABLE_TR_CLASS}>
-                        <td className={DATA_TABLE_TD_CLASS}>{nameById.get(id) ?? id}</td>
-                        <td className={DATA_TABLE_TD_CLASS}>
-                          <input
-                            className={`${MODAL_INPUT_CLASS} w-[6ch]`}
-                            type="number"
-                            value={draft.coefficients[id] ?? 100}
-                            onChange={(e) =>
-                              setDraft({
-                                ...draft,
-                                coefficients: {
-                                  ...draft.coefficients,
-                                  [id]: Number(e.target.value),
-                                },
-                              })
-                            }
-                          />
-                        </td>
-                        <td className={DATA_TABLE_TD_CLASS}>
-                          <button
-                            type="button"
-                            className={SECONDARY_BUTTON_CLASS}
-                            onClick={() => removeMember(id)}
-                          >
-                            {t("remove")}
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+              {draft.blocks.map((block, index) => {
+                const taken = new Set(block.memberIds);
+                const options = staffOptions.filter((person) => !taken.has(person.value));
+                return (
+                  <div key={block.id} className="space-y-2 rounded-lg border border-[#D5DADF] p-3">
+                    <div className="flex flex-wrap items-end gap-2">
+                      <label className="min-w-48 flex-1">
+                        <span className={MODAL_FIELD_LABEL_CLASS}>
+                          {t("blockName")} {index + 1}
+                        </span>
+                        <input
+                          className={MODAL_INPUT_CLASS}
+                          value={block.name}
+                          placeholder={blockTitle(block, t)}
+                          onChange={(e) =>
+                            patchBlocks(
+                              draft.blocks.map((row) =>
+                                row.id === block.id ? { ...row, name: e.target.value } : row,
+                              ),
+                            )
+                          }
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        className={SECONDARY_BUTTON_CLASS}
+                        disabled={index === 0}
+                        onClick={() => {
+                          const next = draft.blocks.slice();
+                          const [row] = next.splice(index, 1);
+                          if (!row) return;
+                          next.splice(index - 1, 0, row);
+                          patchBlocks(next);
+                        }}
+                      >
+                        {t("moveUp")}
+                      </button>
+                      <button
+                        type="button"
+                        className={SECONDARY_BUTTON_CLASS}
+                        disabled={index === draft.blocks.length - 1}
+                        onClick={() => {
+                          const next = draft.blocks.slice();
+                          const [row] = next.splice(index, 1);
+                          if (!row) return;
+                          next.splice(index + 1, 0, row);
+                          patchBlocks(next);
+                        }}
+                      >
+                        {t("moveDown")}
+                      </button>
+                      <button
+                        type="button"
+                        className={SECONDARY_BUTTON_CLASS}
+                        onClick={() => patchBlocks(draft.blocks.filter((row) => row.id !== block.id))}
+                      >
+                        {t("deleteBlock")}
+                      </button>
+                    </div>
+                    {block.performCategory === "lab" ? (
+                      <p className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("performHintLab")}</p>
+                    ) : null}
+                    {block.performCategory === "func" ? (
+                      <p className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("performHintFunc")}</p>
+                    ) : null}
+                    <div className="flex flex-wrap items-end gap-2">
+                      <div className="min-w-64 flex-1">
+                        <CatalogField
+                          kind="SEARCHABLE"
+                          label={`${t("addMember")} ${index + 1}`}
+                          value={picks[block.id] ?? ""}
+                          options={[{ value: "", label: t("none") }, ...options]}
+                          onChange={(value) =>
+                            setPicks((current) => ({ ...current, [block.id]: String(value ?? "") }))
+                          }
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        className={SECONDARY_BUTTON_CLASS}
+                        disabled={!picks[block.id]}
+                        onClick={() => addMember(block.id)}
+                      >
+                        {t("add")}
+                      </button>
+                    </div>
+                    <table className={`${DATA_TABLE_CLASS} w-full`}>
+                      <thead>
+                        <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
+                          <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("name")}</th>
+                          <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("coef")}</th>
+                          <th className={DATA_TABLE_TH_LEFT_CLASS} />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {block.memberIds.length === 0 ? (
+                          <tr className={DATA_TABLE_TR_CLASS}>
+                            <td className={`${DATA_TABLE_TD_CLASS} ${TEXT_MUTED_CLASS}`} colSpan={3}>
+                              {t("emptyBlock")}
+                            </td>
+                          </tr>
+                        ) : (
+                          block.memberIds.map((id) => (
+                            <tr key={id} className={DATA_TABLE_TR_CLASS}>
+                              <td className={DATA_TABLE_TD_CLASS}>{nameById.get(id) ?? id}</td>
+                              <td className={DATA_TABLE_TD_CLASS}>
+                                <input
+                                  className={`${MODAL_INPUT_CLASS} w-[6ch]`}
+                                  type="number"
+                                  value={draft.coefficients[id] ?? 100}
+                                  onChange={(e) =>
+                                    setDraft({
+                                      ...draft,
+                                      coefficients: {
+                                        ...draft.coefficients,
+                                        [id]: Number(e.target.value),
+                                      },
+                                    })
+                                  }
+                                />
+                              </td>
+                              <td className={DATA_TABLE_TD_CLASS}>
+                                <button
+                                  type="button"
+                                  className={SECONDARY_BUTTON_CLASS}
+                                  onClick={() => removeMember(block.id, id)}
+                                >
+                                  {t("remove")}
+                                </button>
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                );
+              })}
             </section>
 
             <section className="grid gap-4 lg:grid-cols-2">

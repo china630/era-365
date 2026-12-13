@@ -1,3 +1,5 @@
+import type { ProcedureOrderStatus } from "@prisma/client";
+
 /**
  * Nightly close of past paid-extras the guest never paid.
  *
@@ -64,15 +66,24 @@ export function shouldAutoCloseLab(row: LabCloseRow, todayStart: Date): boolean 
 /** Statuses that must not enter the owner hero, pending money, or Cəmi count. */
 export const DASHBOARD_MONEY_EXCLUDED_STATUSES = ["NO_SHOW", "CLOSED_UNPAID", "CANCELLED"] as const;
 
-/** Hero cash excludes these even when a paidAt stamp exists. */
+/**
+ * Never clinic cash, even when a stale paidAt remains.
+ * Folio storno sets CANCELLED and does not clear paidAt.
+ * PROPOSED is not in this list: Pay stamps paidAt before the seat exists.
+ */
 export const HERO_EXCLUDED_STATUSES = [
   "NO_SHOW",
   "CLOSED_UNPAID",
   "CANCELLED",
   "PENDING_PAY",
   "UNPAID_MISSED",
-  "PROPOSED",
 ] as const;
+
+/** Paid and already rendered. Cash window is paidAt, not completedAt. */
+export const PAID_COMPLETED_STATUSES = ["COMPLETED"] as const satisfies readonly ProcedureOrderStatus[];
+
+/** Collected and still open: future course seats, checked-in, or paid but not placed. */
+export const PREPAID_OPEN_STATUSES = ["SCHEDULED", "CHECKED_IN", "PROPOSED"] as const satisfies readonly ProcedureOrderStatus[];
 
 /** Still-open extras that can sit in «Ödəniş gözləyir» when the service date is today or later. */
 export const PENDING_OPEN_STATUSES = ["PENDING_PAY", "SCHEDULED", "CHECKED_IN", "PROPOSED"] as const;
@@ -81,13 +92,29 @@ export function countsTowardBlockTotal(status: string): boolean {
   return !(DASHBOARD_MONEY_EXCLUDED_STATUSES as readonly string[]).includes(status);
 }
 
-export function procedureHeroCashWhere(range: { gte: Date; lt: Date }) {
+/** Cash that is still revenue: paidAt in range, and a status that was not voided or never paid. */
+export function procedurePaidCashWhere(
+  range: { gte: Date; lt: Date },
+  statuses: readonly ProcedureOrderStatus[],
+) {
   return {
     inPackage: false as const,
     amountNet: { gt: 0 },
     paidAt: range,
-    status: { notIn: [...HERO_EXCLUDED_STATUSES] },
+    status: { in: [...statuses] },
   };
+}
+
+export function procedurePaidCompletedWhere(range: { gte: Date; lt: Date }) {
+  return procedurePaidCashWhere(range, PAID_COMPLETED_STATUSES);
+}
+
+export function procedurePrepaidWhere(range: { gte: Date; lt: Date }) {
+  return procedurePaidCashWhere(range, PREPAID_OPEN_STATUSES);
+}
+
+export function procedureHeroCashWhere(range: { gte: Date; lt: Date }) {
+  return procedurePaidCashWhere(range, [...PAID_COMPLETED_STATUSES, ...PREPAID_OPEN_STATUSES]);
 }
 
 /**

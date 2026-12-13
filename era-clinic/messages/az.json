@@ -1318,10 +1318,12 @@
     "capacityGuestEq": "Guest-eq",
     "capacitySlots": "planlanıb",
     "moneySectionTitle": "Sahibkar göstəriciləri",
-    "moneySectionHint": "Böyük AZN = kassa (paidAt). Tamamlanan və gözləyən ödəniş ayrıdır. Paket sayı pul deyil.",
+    "moneySectionHint": "Böyük AZN = kassada qalan ödəniş (paidAt): artıq tamamlanan + hələ planlı öncədən ödəniş. Ləğv, gəlməyib, ödənişsiz və PENDING_PAY daxil deyil. Aşağıdakı «xidmət günü» tamamlanan completedAt-ə görədir və kassa rəqəmi ilə üst-üstə düşməyə bilər.",
     "amountPaidOnly": "Kassada ödənilən əlavələr (paidAt dövründə)",
     "amountPaidHero": "Kassada · {count} əlavə",
-    "amountCompletedLabel": "Tamamlanan (əlavə AZN)",
+    "amountPaidCompletedLabel": "Kassada, artıq tamamlanıb",
+    "amountPrepaidLabel": "Kassada, hələ planlı",
+    "amountCompletedLabel": "Tamamlanan ödənişli (xidmət günü)",
     "amountPendingLabel": "Ödəniş gözləyir (əlavə AZN)"
   },
   "sanatorium": {
@@ -3298,7 +3300,22 @@
     "lab": "Laboratoriya",
     "func": "Funksional",
     "lfk": "Müalicəvi bədən tərbiyəsi",
-    "cosmo": "Kosmetologiya"
+    "cosmo": "Kosmetologiya",
+    "other": "Digər",
+    "blockDoctors": "Həkimlər",
+    "blockLab": "Laboratoriya",
+    "blockDiagnostics": "Diaqnostika",
+    "blockUnassigned": "Bloksuz",
+    "blockUntitled": "Blok",
+    "addBlock": "Blok əlavə et",
+    "blockName": "Blokun adı",
+    "deleteBlock": "Bloku sil",
+    "moveUp": "Yuxarı",
+    "moveDown": "Aşağı",
+    "blockSubtotal": "Blok cəmi",
+    "emptyBlock": "Bu blokda əməkdaş yoxdur",
+    "performHintLab": "Bu blok laboratoriya icraçısını saxlayır: bir nəfər olanda bütün lab sətirləri ona düşür.",
+    "performHintFunc": "Bu blok funksional və USM icraçısını saxlayır: bir nəfər olanda həmin sətirlər ona düşür."
   },
   "procedureReports": {
     "subtitle": "Paket və əlavə: təyin və tamamlanan. Məbləğ yalnız tamamlanan ödənişli əlavədə. Analiz və diaqnostika əlavələri aşağıda.",
