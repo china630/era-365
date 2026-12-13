@@ -522,8 +522,16 @@ export async function patchReservationFull(
       nextShareEligible = true;
       nextShareGender = resolvedGender ?? nextShareGender;
     }
-    const doorOk =
-      existing.status === 'IN_HOUSE'
+    // Check-in marks the occupied door DIRTY. The guest is already in that
+    // door, so a card save or a deferred move must not re-check its cleanliness.
+    // A different door (pre-arrival assign, or an in-house move onto a new
+    // number that was not put back) still has to pass. The target of a move is
+    // checked in requestRoomMove.
+    const alreadyStayingHere =
+      existing.status === 'IN_HOUSE' && effectiveRoomId === existing.roomId;
+    const doorOk = alreadyStayingHere
+      ? true
+      : existing.status === 'IN_HOUSE'
         ? roomStatusAllowedForShareAssign(room, joiningPool)
         : roomStatusAllowedForBooking(room, joiningPool);
     if (!doorOk) {
