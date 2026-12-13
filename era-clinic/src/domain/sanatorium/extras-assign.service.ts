@@ -22,7 +22,6 @@ import {
 import { countEpisodeCareDoctors } from "@/domain/sanatorium/episode-care-team.service";
 import { PackageAssignError } from "@/domain/sanatorium/package-assign.service";
 import {
-  PACKAGE_QUOTA_BURN_STATUSES,
   packageQuotaRemaining,
   type QuotaRemainingDetail,
 } from "@/domain/sanatorium/package-quota-remaining";
@@ -140,14 +139,10 @@ export async function openPackageQuota(
     seen.add(code);
     const line = instance.procedureLines.find((l) => l.procedureCode === code);
     if (!line || line.quotaTotal <= 0) continue;
-    const used = await prisma.procedureOrder.count({
-      where: {
-        clinicalEpisodeId: episodeId,
-        inPackage: true,
-        status: { in: [...PACKAGE_QUOTA_BURN_STATUSES] },
-        OR: [{ procedureCode: code }, { packageQuotaCode: code }],
-      },
-    });
+    const { countEntitlementUsage } = await import(
+      "@/domain/sanatorium/entitlement-usage.service"
+    );
+    const used = await countEntitlementUsage({ episodeId, quotaCode: code });
     const remaining = packageQuotaRemaining(line.quotaTotal, used);
     if (remaining > 0) {
       return { quotaCode: code, remaining, quotaTotal: line.quotaTotal };
@@ -903,20 +898,97 @@ export async function listPaidExtras(episodeId: string) {
   });
 }
 
-export async function deletePendingExtra(orderId: string): Promise<void> {
+/**
+ * Take a procedure off an open clinic bill. A paid local cheque with only this
+ * line is voided. Hotel folio and hub receipts stay — those reverse on the folio.
+ */
+export async function dropProcedureFromBills(orderId: string, actorUserId: string): Promise<void> {
+  const lines = await prisma.clinicReceiptLine.findMany({
+    where: { sourceType: "PROCEDURE", sourceId: orderId },
+    include: { receipt: true },
+  });
+  for (const line of lines) {
+    const receipt = line.receipt;
+    if (receipt.status === "VOID") continue;
+    if (receipt.channel === "HOTEL_FOLIO" || receipt.channel === "SETTLEMENT_HUB") continue;
+    const siblings = await prisma.clinicReceiptLine.count({
+      where: { receiptId: receipt.id, NOT: { id: line.id } },
+    });
+    if (receipt.status === "PAID" && siblings === 0) {
+      const { voidReceipt } = await import("@/domain/cashier/cashier-settle.service");
+      await voidReceipt({
+        receiptId: receipt.id,
+        reason: "procedure_cancelled",
+        userId: actorUserId,
+      });
+      continue;
+    }
+    if (receipt.status === "PAID" && receipt.fiscalReceiptId) continue;
+    await prisma.clinicReceiptLine.delete({ where: { id: line.id } });
+    const rest = await prisma.clinicReceiptLine.findMany({
+      where: { receiptId: receipt.id },
+      select: { amount: true },
+    });
+    const gross = rest.reduce((sum, row) => sum + Number(row.amount), 0);
+    await prisma.clinicReceipt.update({
+      where: { id: receipt.id },
+      data: { amountGross: gross, amountNet: Math.max(0, gross - Number(receipt.discountAmount)) },
+    });
+    await recordClinicAudit(
+      { userId: actorUserId },
+      "ClinicReceipt",
+      receipt.id,
+      "RECEIPT_LINE_REMOVED",
+      { sourceId: orderId, lineId: line.id },
+    );
+  }
+}
+
+export async function deletePendingExtra(
+  orderId: string,
+  scope: { episodeId: string; actorUserId?: string | null },
+): Promise<void> {
   const order = await prisma.procedureOrder.findUnique({ where: { id: orderId } });
   if (!order) throw new PackageAssignError("Not found", "NOT_FOUND", 404);
+  const org = requestOrganizationId();
+  if (
+    order.clinicalEpisodeId !== scope.episodeId ||
+    (org && order.organizationId !== org)
+  ) {
+    throw new PackageAssignError("Not found", "EPISODE_MISMATCH", 404);
+  }
   const abandonedProposed = order.status === "PROPOSED" && order.inPackage === false;
   if (order.status !== "PENDING_PAY" && !abandonedProposed) {
     throw new PackageAssignError(
-      "Only PENDING_PAY or abandoned unpaid PROPOSED can be deleted here",
+      "Only PENDING_PAY or abandoned unpaid PROPOSED can be cancelled here",
       "INVALID_STATUS",
       400,
     );
   }
+  const actor = scope.actorUserId?.trim() || "system:extras";
+  await dropProcedureFromBills(orderId, actor);
   await releaseProcedureOccupancy([orderId]);
-  await prisma.procedureOrderSite.deleteMany({ where: { procedureOrderId: orderId } });
-  await prisma.procedureOrder.delete({ where: { id: orderId } });
+  const cancelledAt = new Date();
+  await prisma.procedureOrder.update({
+    where: { id: orderId },
+    data: {
+      status: "CANCELLED",
+      resourceId: null,
+      cancelledAt,
+      cancelledByUserId: actor,
+      cancelReason: "pending_extra_cancel",
+    },
+  });
+  await recordClinicAudit(
+    { userId: actor },
+    "ProcedureOrder",
+    orderId,
+    "EXTRA_PENDING_CANCEL",
+    {
+      before: { status: order.status, episodeId: order.clinicalEpisodeId },
+      after: { status: "CANCELLED", cancelledAt: cancelledAt.toISOString(), cancelledByUserId: actor },
+    },
+  );
 }
 
 /** Drop unpaid sessions from the latest stay day backward. Started rows stay. */
@@ -1001,7 +1073,6 @@ export async function payAndScheduleExtras(
   }
 
   const orgId = resolveClinicCutoverOrgId(organizationId);
-  const receipt = await allocateClinicReceiptNo(orgId);
   enterSatelliteTenant({ organizationId: orgId });
 
   const requested = await prisma.procedureOrder.findMany({
@@ -1011,8 +1082,6 @@ export async function payAndScheduleExtras(
   const byId = new Map(requested.map((row) => [row.id, row]));
   const accepted: ExtraBatchLine[] = [];
   const rejected: ExtraBatchLine[] = [];
-  const chargedMeta: Array<{ orderId: string; amount: number; ticketId: string }> = [];
-
   const hotelOrganizationId = await getClinicHotelOrganizationId(orgId);
   const catalogNames = await loadCatalogDisplayNameMap(
     requested.map((row) => row.procedureCode),
@@ -1021,6 +1090,13 @@ export async function payAndScheduleExtras(
   const displayName = (order: { procedureCode: string; procedureName: string }) =>
     catalogNames.get(order.procedureCode) || order.procedureName;
 
+  type ReadyExtra = {
+    order: (typeof requested)[number];
+    amount: number;
+    name: string;
+    ticketId: string;
+  };
+  const ready: ReadyExtra[] = [];
   for (const id of orderIds) {
     const order = byId.get(id);
     if (!order || order.status !== "PENDING_PAY") {
@@ -1038,59 +1114,106 @@ export async function payAndScheduleExtras(
         rejected.push({ id: order.id, name: displayName(order), reason: "amount is 0" });
         continue;
       }
-      const ticketId = extraTicketIdForOrder(order.id);
-      const description = `${displayName(order)} · çek ${receipt}`;
-      if (order.patientOrigin === "IN_HOUSE") {
-        if (!order.reservationId) {
-          rejected.push({
-            id: order.id,
-            name: displayName(order),
-            reason: "no hotel reservation",
-          });
+      if (order.patientOrigin === "IN_HOUSE" && !order.reservationId) {
+        rejected.push({
+          id: order.id,
+          name: displayName(order),
+          reason: "no hotel reservation",
+        });
+        continue;
+      }
+      if (order.patientOrigin !== "IN_HOUSE") {
+        const sku = await tryResolveSellableSku(order.procedureCode);
+        if (!sku) {
+          rejected.push({ id: order.id, name: displayName(order), reason: "no SKU" });
           continue;
         }
-        await postProcedureFolioCharge({
-          hotelOrganizationId: hotelOrganizationId ?? undefined,
-          reservationId: order.reservationId,
-          amount,
-          description,
-          externalTicketId: ticketId,
-          procedureCode: order.procedureCode,
-          qty: order.quantity,
-        });
-        chargedMeta.push({ orderId: order.id, amount, ticketId });
-        accepted.push({ id: order.id, name: displayName(order) });
-        continue;
       }
-      const { postHotelSettlementPending } = await import("@/lib/settlement-hub-client");
-      const sku = await tryResolveSellableSku(order.procedureCode);
-      if (!sku) {
-        rejected.push({ id: order.id, name: displayName(order), reason: "no SKU" });
-        continue;
-      }
-      await postHotelSettlementPending({
-        sourceRef: order.id,
+      ready.push({
+        order,
         amount,
-        description,
-        payerLabel: order.patientRef.fullName,
-        idempotencyKey: ticketId,
-        sku,
-        qty: order.quantity,
-        revenueCode: await revenueCodeForServiceLine(order.procedureCode),
-      });
-      rejected.push({
-        id: order.id,
         name: displayName(order),
-        reason: "waiting for hotel payment",
+        ticketId: extraTicketIdForOrder(order.id),
       });
     } catch (err) {
       rejected.push({
-        id: order.id,
-        name: displayName(order),
+        id: order?.id ?? id,
+        name: order ? displayName(order) : id,
         reason: err instanceof Error ? err.message : "hotel rejected the line",
       });
     }
   }
+
+  if (ready.length === 0) {
+    return {
+      printPaths: [],
+      placed: 0,
+      orders: [],
+      paymentReceiptRef: "",
+      accepted,
+      rejected,
+    };
+  }
+
+  const charged = await prisma.$transaction(async () => {
+    const nextReceipt = await allocateClinicReceiptNo(orgId);
+    const meta: Array<{ orderId: string; amount: number; ticketId: string }> = [];
+    const ok: ExtraBatchLine[] = [];
+    const laterRejected: ExtraBatchLine[] = [];
+    let posted = 0;
+    for (const row of ready) {
+      const description = `${row.name} · çek ${nextReceipt}`;
+      try {
+        if (row.order.patientOrigin === "IN_HOUSE") {
+          await postProcedureFolioCharge({
+            hotelOrganizationId: hotelOrganizationId ?? undefined,
+            reservationId: row.order.reservationId!,
+            amount: row.amount,
+            description,
+            externalTicketId: row.ticketId,
+            procedureCode: row.order.procedureCode,
+            qty: row.order.quantity,
+          });
+          meta.push({ orderId: row.order.id, amount: row.amount, ticketId: row.ticketId });
+          ok.push({ id: row.order.id, name: row.name });
+          posted += 1;
+          continue;
+        }
+        const { postHotelSettlementPending } = await import("@/lib/settlement-hub-client");
+        const sku = await tryResolveSellableSku(row.order.procedureCode);
+        await postHotelSettlementPending({
+          sourceRef: row.order.id,
+          amount: row.amount,
+          description,
+          payerLabel: row.order.patientRef.fullName,
+          idempotencyKey: row.ticketId,
+          sku: sku ?? undefined,
+          qty: row.order.quantity,
+          revenueCode: await revenueCodeForServiceLine(row.order.procedureCode),
+        });
+        laterRejected.push({
+          id: row.order.id,
+          name: row.name,
+          reason: "waiting for hotel payment",
+        });
+        posted += 1;
+      } catch (err) {
+        laterRejected.push({
+          id: row.order.id,
+          name: row.name,
+          reason: err instanceof Error ? err.message : "hotel rejected the line",
+        });
+      }
+    }
+    if (posted === 0) {
+      throw new PackageAssignError("Nothing charged", "NOTHING_CHARGED", 409);
+    }
+    return { receipt: nextReceipt, meta, ok, laterRejected };
+  });
+  const receipt = charged.receipt;
+  const chargedMeta = charged.meta;
+  accepted.push(...charged.ok);
+  rejected.push(...charged.laterRejected);
 
   if (chargedMeta.length === 0) {
     return {
@@ -1325,11 +1448,13 @@ export async function cancelPaidExtraWithFolioReverse(
     }
   }
 
+  await dropProcedureFromBills(orderId, actorUserId);
   await prisma.procedureOrder.update({
     where: { id: orderId },
     data: {
       status: "CANCELLED",
       cancelledAt: new Date(),
+      cancelledByUserId: actorUserId,
       cancelReason: "clinic_extra_reverse",
     },
   });
@@ -1554,7 +1679,7 @@ export async function applyExtraRemovals(episodeId: string, removals: ExtraRemov
       for (const orderId of removal.orderIds) {
         notePackageAssignWrite();
         try {
-          await deletePendingExtra(orderId);
+          await deletePendingExtra(orderId, { episodeId });
         } catch (err) {
           if (err instanceof PackageAssignError && err.code === "NOT_FOUND") continue;
           throw err;

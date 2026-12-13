@@ -98,7 +98,7 @@ Closing the window is **not** retroactive: instances already pinned keep running
 | **No increment** | `useProcedureQuota` is read-only (`isOverEntitlementQuota`); never `quotaUsed: { increment }`. |
 | **Pool key** | Charge/over-quota resolve via `packageQuotaCode` (e.g. `PHYSIO_POOL`), not the bookable SKU alone. |
 | **4th same-day** | Strips `inPackage` / `packageQuotaCode` on the order and re-syncs COUNT (no decrement). |
-| **Status sets** | Procedure: SCHEDULED/CHECKED_IN/COMPLETED/NO_SHOW. Lab: ORDERED→COMPLETED (not CANCELLED). Visit: IN_PROGRESS/COMPLETED. |
+| **Status sets** | One function `packageQuotaStatusSets` (2026-12-14). FIXED: SCHEDULED/CHECKED_IN/COMPLETED, plus NO_SHOW unless `noShowBurnsQuota === false`. OPEN: CHECKED_IN/COMPLETED, plus NO_SHOW on the same switch — OPEN SCHEDULED does not burn. Card remaining, `syncEntitlementUsage`, and billing all use `countEntitlementUsage`. Save still caps live seats (`inCirculation + consumed`) at `quotaTotal`. Lab: ORDERED→COMPLETED (not CANCELLED). Visit: IN_PROGRESS/COMPLETED. |
 | **Snapshot** | `PackageBalanceRow.assignable` — treatment lines true; intake labs/exams false (read-only in assign UI). |
 
 ## Block axes + auto-apply (2026-09-08 W2)

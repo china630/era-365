@@ -305,6 +305,7 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 
 | Date | Change |
 |------|--------|
+| 2026-12-14 | Clinic CLI-57 money and card integrity: paid extra on a shorter stay is storno-cancelled; unpaid extra leaves the bill; foreign pending delete is 404; card and billing share the quota count; yesterday start completes the session; GET does not write. Stays **SCREEN**; not SHOW. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-12 | Hotel HOT-MRZ-01 stays **SCREEN**: passport preview zoom 100–500%, pan, MRZ box sampled from the source bitmap. Not SHOW. No new screen. Gate/Pilot/`hotel.yaml` untouched. |
 | 2026-12-12 | On-demand pixel diffs for the same hotel and clinic screens (`npm run test:ui:pixel`, workflow `ui-pixel.yml`). Not a PR gate. No screen appeared or vanished. Classes unchanged. Not SHOW. Gate/Pilot/`hotel.yaml`/`clinic.yaml` untouched. |
 | 2026-12-12 | UI geometry smoke for hotel and clinic key forms (`npm run test:ui:geometry`). Bounding boxes, not pixel diffs. No screen appeared or vanished. Classes unchanged. Not SHOW. Gate/Pilot/`hotel.yaml`/`clinic.yaml` untouched. |
