@@ -2,7 +2,8 @@ name: Build and push images
 
 on:
   push:
-    branches: [dev, master]
+    # Re-add dev once a dedicated staging droplet is provisioned.
+    branches: [master]
   workflow_dispatch:
     inputs:
       services:
