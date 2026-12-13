@@ -1,6 +1,14 @@
 /** Pre-arrival stays a group cancel may touch. In-house and closed stays are not cancelable. */
 export const PRE_ARRIVAL_STATUSES = new Set(['OPTION', 'CONFIRMED']);
 
+/** Closed stays are left out of bulk dates and out of cancel. In-house stays stay in the date selection. */
+export const GROUP_CLOSED_STATUSES = new Set(['CHECKED_OUT', 'CANCELLED', 'NO_SHOW']);
+
+/** Default ticks for bulk dates: every room that is still open, including in-house. */
+export function defaultBulkDateRoomIds(rooms: Array<{ id: string; status: string }>): string[] {
+  return rooms.filter((row) => !GROUP_CLOSED_STATUSES.has(row.status)).map((row) => row.id);
+}
+
 export function isPreArrivalStatus(status: string): boolean {
   return PRE_ARRIVAL_STATUSES.has(status);
 }

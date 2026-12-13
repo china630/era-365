@@ -1,5 +1,6 @@
 import {
   cancelableRoomIds,
+  defaultBulkDateRoomIds,
   groupDatePatch,
   groupSharedMetadataPatch,
   isPreArrivalStatus,
@@ -64,9 +65,12 @@ describe('group cancel selection', () => {
     { id: 'out', status: 'CHECKED_OUT' },
   ];
 
-  it('never treats an in-house room as cancelable', () => {
+  it('keeps an in-house room in the default date selection and out of cancel', () => {
     expect(isPreArrivalStatus('IN_HOUSE')).toBe(false);
     expect(isPreArrivalStatus('CONFIRMED')).toBe(true);
+    const dates = defaultBulkDateRoomIds(rooms);
+    expect(dates).toEqual(['opt', 'ok', 'in']);
+    expect(cancelableRoomIds(rooms, dates)).toEqual(['opt', 'ok']);
     expect(cancelableRoomIds(rooms, ['opt', 'in', 'out', 'ok'])).toEqual(['opt', 'ok']);
   });
 });

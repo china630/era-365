@@ -30,6 +30,8 @@ import { hotelDateKey, stayNights } from '@/lib/hotel-calendar';
 import { bookerGuestsFromPayload, type BookerGuestOption } from '@/lib/booker-guest-quick-create';
 import {
   cancelableRoomIds,
+  defaultBulkDateRoomIds,
+  GROUP_CLOSED_STATUSES,
   groupDatePatch,
   groupSharedMetadataPatch,
   isPreArrivalStatus,
@@ -68,8 +70,6 @@ type BulkResult = {
   skipped?: Array<{ reservationId: string; roomNumber?: string | null; guestName?: string | null; reason?: string; detail?: string }>;
   notSelected?: number;
 };
-
-const CLOSED = new Set(['CHECKED_OUT', 'CANCELLED', 'NO_SHOW']);
 
 function ymd(value: string | null | undefined): string {
   if (!value) return '';
@@ -127,10 +127,7 @@ export function GroupMasterPanel({
   const [baseline, setBaseline] = useState<(GroupHeaderBaseline & { checkIn: string; checkOut: string }) | null>(null);
 
   const rooms = useMemo(() => group?.reservations ?? [], [group]);
-  const eligibleIds = useMemo(
-    () => rooms.filter((row) => !CLOSED.has(row.status)).map((row) => row.id),
-    [rooms],
-  );
+  const eligibleIds = useMemo(() => defaultBulkDateRoomIds(rooms), [rooms]);
   const cancelIds = useMemo(() => cancelableRoomIds(rooms, checked), [rooms, checked]);
   const selectableIds = cancelOpen
     ? rooms.filter((row) => isPreArrivalStatus(row.status)).map((row) => row.id)
@@ -140,7 +137,9 @@ export function GroupMasterPanel({
     const nextName = payload.name ?? '';
     const nextNotes = payload.notes ?? '';
     const nextAgency = payload.agencyId ?? payload.agency?.id ?? '';
-    const openStay = (payload.reservations ?? []).find((row) => !CLOSED.has(row.status)) ?? payload.reservations?.[0];
+    const openStay =
+      (payload.reservations ?? []).find((row) => !GROUP_CLOSED_STATUSES.has(row.status)) ??
+      payload.reservations?.[0];
     const nextCompany = openStay?.companyId ?? openStay?.company?.id ?? '';
     const booker = (payload.reservations ?? []).find((row) => row.bookerGuest?.id || row.bookerGuestId);
     const nextBooker = booker?.bookerGuest?.id ?? booker?.bookerGuestId ?? '';
@@ -163,7 +162,7 @@ export function GroupMasterPanel({
       checkIn: nextIn,
       checkOut: nextOut,
     });
-    setChecked((payload.reservations ?? []).filter((row) => isPreArrivalStatus(row.status)).map((row) => row.id));
+    setChecked(defaultBulkDateRoomIds(payload.reservations ?? []));
   }
 
   useEffect(() => {
@@ -477,7 +476,15 @@ export function GroupMasterPanel({
                     className={MODAL_CHECKBOX_CLASS}
                     checked={allEligibleChecked}
                     aria-label={t('selectAll')}
-                    onChange={() => setChecked(allEligibleChecked ? [] : selectableIds)}
+                    onChange={() => {
+                      if (!cancelOpen) {
+                        setChecked(allEligibleChecked ? [] : eligibleIds);
+                        return;
+                      }
+                      const cancelable = selectableIds;
+                      const keptForDates = checked.filter((id) => !cancelable.includes(id));
+                      setChecked(allEligibleChecked ? keptForDates : [...keptForDates, ...cancelable]);
+                    }}
                   />
                 </th>
                 <th className={DATA_TABLE_TH_LEFT_CLASS}>{t('room')}</th>
@@ -492,7 +499,7 @@ export function GroupMasterPanel({
               {rooms.map((row) => {
                 const guest = row.guest?.fullName?.trim() || '—';
                 const roomNo = row.room?.roomNumber ? `№${row.room.roomNumber}` : '—';
-                const closed = CLOSED.has(row.status);
+                const closed = GROUP_CLOSED_STATUSES.has(row.status);
                 const cancelLocked = cancelOpen && !isPreArrivalStatus(row.status);
                 return (
                   <tr
