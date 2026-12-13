@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { getSecret } from "@era/satellite-kit/secrets";
+import { todayBakuYmd } from "@era/satellite-kit/time";
 import { prisma } from "@/lib/prisma";
 import { createGmsSecretBox } from "@/lib/compliance/gms-otp";
 import { createIdentityObjectStore } from "@/lib/identity/object-store";
@@ -424,7 +425,7 @@ export async function getEregDraft(id: string) {
     applicantPersonCode: settings?.applicantPersonCode ?? "2",
     language: settings?.notificationLanguage ?? "1",
     addressId: settings?.portalAddressId ?? "",
-    arrivalDate: new Date().toISOString().slice(0, 10),
+    arrivalDate: todayBakuYmd(),
     ...stored,
   };
   const scans = await prisma.guestDocumentScan.findMany({
