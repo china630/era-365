@@ -17,6 +17,7 @@ import {
   uniqueOrderedIds,
   type ProcedureSiteApplyModeCode,
 } from "@/domain/physio/physio-order-sites";
+import { MAX_PACKAGE_ASSIGN_LINES } from "@/domain/sanatorium/package-assign-limits";
 import { prisma } from "@/lib/prisma";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { addBakuDays, bakuDateKey, todayBakuYmd } from "@/lib/baku-day";
@@ -25,12 +26,7 @@ import {
   getSchedulingSettings,
 } from "@/domain/settings/scheduling-settings";
 
-/**
- * One Save is one row per regime, not a bulk import.
- * A Nafta course card stays well under 30 procedure rows plus one extras batch.
- * 40 rejects a runaway client before the episode transaction seats anything.
- */
-export const MAX_PACKAGE_ASSIGN_LINES = 40;
+export { MAX_PACKAGE_ASSIGN_LINES } from "@/domain/sanatorium/package-assign-limits";
 
 /** Planner bookkeeping. The client must not supply these; seating writes them. */
 const SERVER_PHYSIO_KEYS = ["seatMiss", "restYmds"] as const;

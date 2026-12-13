@@ -1,4 +1,4 @@
-import { MAX_PACKAGE_ASSIGN_LINES } from "@/domain/sanatorium/assign-line-guard";
+import { MAX_PACKAGE_ASSIGN_LINES } from "@/domain/sanatorium/package-assign-limits";
 
 /**
  * Server PackageAssignError.code → patientCard key (az/ru/en).
