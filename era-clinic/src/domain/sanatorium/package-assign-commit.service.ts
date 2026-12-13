@@ -1,4 +1,11 @@
 import { withEpisodeWriteLock } from "@/lib/episode-write-lock";
+import {
+  applyAssignLineGuards,
+  assertAssignLineCount,
+  assertPackageAssignStart,
+  AssignLineGuardError,
+} from "@/domain/sanatorium/assign-line-guard";
+import { PackageAssignError } from "@/domain/sanatorium/package-assign.service";
 import { parseBakuDateTime } from "@/lib/baku-day";
 import {
   adjustPackageAssign,
@@ -46,11 +53,24 @@ export async function commitPackageAssign(
   actorUserId?: string,
 ) {
   return withEpisodeWriteLock(episodeId, async () => {
-    await reconcilePackageAssignCard(episodeId);
+    const packageLines = input.lines ?? [];
+    const extraLinesEarly = input.extras?.lines ?? [];
     const startAt =
       input.startOn && input.startHour != null
         ? parseBakuDateTime(input.startOn, `${String(input.startHour).padStart(2, "0")}:00`)
         : null;
+    try {
+      assertAssignLineCount(packageLines.length + extraLinesEarly.length);
+      if (packageLines.length > 0) await assertPackageAssignStart(episodeId, startAt);
+      await applyAssignLineGuards(episodeId, packageLines);
+      await applyAssignLineGuards(episodeId, extraLinesEarly);
+    } catch (err) {
+      if (err instanceof AssignLineGuardError) {
+        throw new PackageAssignError(err.message, err.code, err.status);
+      }
+      throw err;
+    }
+    await reconcilePackageAssignCard(episodeId);
     const cancelled: number[] = [];
     for (const row of input.adjust ?? []) {
       const result = await adjustPackageAssign(episodeId, row);

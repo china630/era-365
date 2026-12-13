@@ -38,7 +38,6 @@ import {
   paramsLabelFromPhysio,
   stripLatinParamEcho,
 } from "@/components/physio/physio-params-label";
-import { regimeFingerprint } from "@/domain/sanatorium/regime-key";
 import {
   normalizeAssignGateBlock,
   packageAssignBlockText,
@@ -100,6 +99,8 @@ import {
 } from "@/components/sanatorium/AssignSaveOutcomePanel";
 import type { ProcedureLoadMatrix } from "@/domain/planning/procedure-load-matrix";
 import { addBakuDays, bakuDateKey, bakuDateDisplay, bakuHourMinute, todayBakuYmd } from "@/lib/baku-day";
+import { mergeDraft, regimeOfAssignRow as regimeOf } from "@/domain/sanatorium/package-assign-draft";
+import { mapPackageAssignError } from "@/domain/sanatorium/package-assign-error-i18n";
 
 export type PackageBalanceRow = {
   procedureCode: string;
@@ -116,6 +117,8 @@ export type PackageBalanceRow = {
   needsSkuPicker?: boolean;
   /** False when the block is hidden from the procedure menu. */
   assignable?: boolean;
+  /** False when the procedure type is inactive. Pools stay selectable. */
+  bookable?: boolean;
   fulfillment?: "PROCEDURE_ORDER" | "LAB_ORDER" | "VISIT";
   procedureOrder?: number;
   isTransfer?: boolean;
@@ -290,24 +293,6 @@ function assignedKey(row: PackageAssignedAgg): string {
   return `${row.procedureCode}|${row.packageQuotaCode ?? ""}|${row.regimeKey ?? ""}`;
 }
 
-function regimeOf(row: {
-  siteIds?: string[] | null;
-  siteLaterality?: Record<string, "LEFT" | "RIGHT" | "BOTH" | null> | null;
-  siteApplyMode?: "TURN" | "TOGETHER" | null;
-  physioFields?: Record<string, unknown> | null;
-  regimeKey?: string;
-}): string {
-  // Prefer live fingerprint when order shape is present (pending/draft/assigned).
-  // Paid list may carry only regimeKey from the API.
-  const hasShape =
-    row.physioFields !== undefined ||
-    row.siteIds !== undefined ||
-    row.siteApplyMode !== undefined ||
-    row.siteLaterality !== undefined;
-  if (hasShape) return regimeFingerprint(row);
-  return row.regimeKey || "";
-}
-
 function paramLinesOf(label?: string, lines?: string[]): string[] {
   const raw = lines && lines.length
     ? lines
@@ -328,31 +313,6 @@ function draftMatchesAssigned(
   return d.procedureCode === row.procedureCode && quota === rowQuota && regimeOf(d) === regimeOf(row);
 }
 
-function mergeDraft(prev: DraftLine[], line: Omit<DraftLine, "key">): DraftLine[] {
-  const same = prev.find(
-    (d) =>
-      d.procedureCode === line.procedureCode &&
-      (d.burnPoolCode ?? null) === (line.burnPoolCode ?? null) &&
-      regimeOf(d) === regimeOf(line),
-  );
-  if (same) {
-    return prev.map((d) =>
-      d.key === same.key
-        ? {
-            ...d,
-            qty: d.qty + line.qty,
-          }
-        : d,
-    );
-  }
-  return [
-    ...prev,
-    {
-      ...line,
-      key: `${line.procedureCode}-${Date.now()}`,
-    },
-  ];
-}
 export function PackageAssignModal({
   open,
   episodeId,
@@ -836,13 +796,13 @@ export function PackageAssignModal({
     blockReason === "NO_CARE_TEAM";
   const extraDraftTotal = extraDraft.reduce((sum, row) => sum + row.amountNet * row.qty, 0);
   const extraPendingTotal = extraPending.reduce((sum, row) => {
-    const stored = row.amountNet > 0 ? row.amountNet : unitOf(row.procedureCode);
-    return sum + stored;
+    const stored = row.amountNet > 0 ? row.amountNet : catalogPrice(row.procedureCode);
+    return sum + (stored ?? 0);
   }, 0) - Object.entries(extraPendingCut).reduce((sum, [key, qty]) => {
     if (qty < 1) return sum;
     const sample = extraPending.find((row) => extraCutKey(row.procedureCode, regimeOf(row)) === key);
-    const unit = sample && sample.amountNet > 0 ? sample.amountNet : unitOf(sample?.procedureCode || key);
-    return sum + unit * qty;
+    const unit = sample && sample.amountNet > 0 ? sample.amountNet : catalogPrice(sample?.procedureCode || key);
+    return sum + (unit ?? 0) * qty;
   }, 0);
   const masseurDirty = Object.keys({ ...masseurByCode, ...masseurSaved }).some((code) => {
     if (!masseurOptions[code]?.length) return false;
@@ -1307,7 +1267,7 @@ export function PackageAssignModal({
   } {
     if (!formCode) return { packageLine: null, paidExtra: null, paidOverflow: 0 };
     if (formLane === "extra") {
-      const unit = unitOf(formCode);
+      const unit = catalogPrice(formCode) ?? 0;
       return {
         packageLine: null,
         paidOverflow: 0,
@@ -1350,7 +1310,7 @@ export function PackageAssignModal({
     if (!formCode) return;
     if (refuseNoStayRoom(formCode)) return;
     const free = freeStayAddsForCode(formCode);
-    const unit = unitOf(formCode);
+    const unit = catalogPrice(formCode) ?? 0;
     const fill = formPhysio.physioFields?.naftalanFill;
     const fillCode =
       fill === "OTURAQ" || fill === "QURSAQ" || fill === "TAM" ? fill : "TAM";
@@ -1393,7 +1353,7 @@ export function PackageAssignModal({
     extra?: Partial<Omit<ExtraDraftLine, "key" | "procedureCode" | "procedureName" | "qty" | "amountNet">>,
   ) {
     if (qty < 1) return;
-    const unit = unitOf(code);
+    const unit = catalogPrice(code) ?? 0;
     const paramsLabel = extra?.paramsLabel ?? "";
     const regimeKey = regimeOf(extra ?? {});
     setExtraDraft((prev) => {
@@ -1675,8 +1635,11 @@ export function PackageAssignModal({
     }
     if (code === "LAB_ONE") return tPhysio("packageAssignLabOne");
     if (code === "REASON_REQUIRED") return replaceReasonToast();
-    if (code === "TRANSFER_NOT_SKU" || code === "TRANSFER_SKU_MISMATCH" || code === "UNKNOWN_TYPE") {
-      return tPhysio("packageAssignTransferNotSku");
+    {
+      const mapped = mapPackageAssignError(code, serverError, (key, values) =>
+        tPhysio(key as "packageAssignErrQuotaExceeded", values),
+      );
+      if (mapped) return mapped;
     }
     if (serverError) return code && code !== "PLACE_FAILED" && !serverError.includes(code)
       ? `${serverError} (${code})`
@@ -2504,7 +2467,7 @@ export function PackageAssignModal({
           }),
         },
       );
-      const d = await res.json();
+      const d = await res.json().catch(() => ({}));
       if (!res.ok) {
         showApiError({ error: assignSaveMessage(d) }, tc("failed"));
         return;
@@ -2566,14 +2529,21 @@ export function PackageAssignModal({
       setReplacePhysio(EMPTY_PHYSIO);
       await refreshBoard();
       onSaved();
+    } catch {
+      showApiError({ error: tc("failed") }, tc("failed"));
     } finally {
       setBusy(false);
     }
   }
 
-  function unitOf(code: string): number {
+  function catalogPrice(code: string): number | null {
     const n = extraPrices[code];
-    return Number.isFinite(n) && n > 0 ? n : 25;
+    return typeof n === "number" && Number.isFinite(n) && n > 0 ? n : null;
+  }
+
+  function formatAzn(amount: number | null): string {
+    if (amount == null) return "—";
+    return `${amount.toFixed(2)} AZN`;
   }
 
   function extraMinus(code: string, regimeKey: string) {
@@ -2861,8 +2831,12 @@ export function PackageAssignModal({
                           <button
                             type="button"
                             className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
-                            disabled={rem < 1 || busy || formSlotOpen}
-                            title={finishFormTitle}
+                            disabled={rem < 1 || busy || formSlotOpen || b.bookable === false}
+                            title={
+                              b.bookable === false
+                                ? tPhysio("packageAssignErrProcedureInactive")
+                                : finishFormTitle
+                            }
                             onClick={() => openForm(b.procedureCode)}
                           >
                             +
@@ -2973,7 +2947,7 @@ export function PackageAssignModal({
               targetQty: number;
               pkgLocked: boolean;
               extraQty: number;
-              extraUnit: number;
+              extraUnit: number | null;
               paidQty: number;
               regimeKey: string;
               physioFields?: Record<string, unknown> | null;
@@ -3036,7 +3010,10 @@ export function PackageAssignModal({
               const paid = takePaid(code, regimeKey);
               const unpaidQty = (extra?.qty ?? 0) + pending.length;
               if (factQty < 1 && targetQty < 1 && unpaidQty < 1 && paid.length < 1 && !assigned) return;
-              const unit = extra?.amountNet || pending[0]?.amountNet || unitOf(code);
+              const unit =
+                (extra?.amountNet && extra.amountNet > 0 ? extra.amountNet : null) ??
+                (pending[0]?.amountNet && pending[0].amountNet > 0 ? pending[0].amountNet : null) ??
+                catalogPrice(code);
               const source = detail ?? extra ?? pending[0];
               lanes.push({
                 key: assigned ? assignedKey(assigned) : pkgDraft?.key ?? `x:${code}:${regimeKey}`,
@@ -3278,9 +3255,9 @@ export function PackageAssignModal({
                         <span className={TEXT_MUTED_CLASS}>{tPhysio("extraLine")}</span>
                         <div className="flex items-center gap-3">
                           <span className="text-right text-[12px] tabular-nums whitespace-nowrap">
-                            {lane.extraUnit.toFixed(2)}
+                            {lane.extraUnit == null ? "—" : lane.extraUnit.toFixed(2)}
                             <span className={TEXT_MUTED_CLASS}> · </span>
-                            {(lane.extraUnit * lane.extraQty).toFixed(2)}
+                            {lane.extraUnit == null ? "—" : (lane.extraUnit * lane.extraQty).toFixed(2)}
                           </span>
                           <span
                             className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[#C0392B] px-1.5 text-[11px] font-semibold tabular-nums text-white ring-1 ring-white"
@@ -3404,10 +3381,14 @@ export function PackageAssignModal({
               ) : null}
               {formLane === "extra" && formCode ? (
                 <p className="mb-2 text-[13px] font-medium text-[#2C3E50]">
-                  {tPhysio("price")}: {unitOf(formCode).toFixed(2)} AZN
+                  {tPhysio("price")}: {formatAzn(catalogPrice(formCode))}
                   {" · "}
                   {tPhysio("extrasDraftTotal")}:{" "}
-                  {(unitOf(formCode) * Math.max(1, formQty)).toFixed(2)} AZN
+                  {formatAzn(
+                    catalogPrice(formCode) == null
+                      ? null
+                      : catalogPrice(formCode)! * Math.max(1, formQty),
+                  )}
                 </p>
               ) : null}
               {formCode && !formIsStudy ? (
@@ -3888,9 +3869,14 @@ export function PackageAssignModal({
           label={tPhysio("packageAssignStartDate")}
           value={startDate}
           onChange={(iso) => {
-            const yesterday = addBakuDays(todayBakuYmd(), -1);
+            const today = todayBakuYmd();
+            const yesterday = addBakuDays(today, -1);
             if (iso && iso < yesterday) {
-              setStartDate(yesterday);
+              showApiError({ error: tPhysio("packageAssignErrStartBeforeYesterday") });
+              return;
+            }
+            if (iso && iso < today && (courseStarted || assigned.length > 0)) {
+              showApiError({ error: tPhysio("packageAssignErrStartNotEmpty") });
               return;
             }
             setStartDate(iso);

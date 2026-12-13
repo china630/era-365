@@ -228,6 +228,20 @@ export function readPhysioFields(raw: unknown): PhysioOrderFields {
  * Write path: merge incoming onto existing, reject keys the type does not allow.
  * Negative path for W3 Scaffold — extra field → 400, not silent strip.
  */
+/** Split catalog keys from anything else. Unknown keys are not a physio field. */
+export function takeUnknownPhysioKeys(raw: Record<string, unknown>): {
+  known: Record<string, unknown>;
+  unknown: Record<string, unknown>;
+} {
+  const known: Record<string, unknown> = {};
+  const unknown: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (JSON_KEY_TO_FIELD[key]) known[key] = value;
+    else unknown[key] = value;
+  }
+  return { known, unknown };
+}
+
 export function sanitizePhysioFields(
   allowed: readonly string[],
   incoming: unknown,

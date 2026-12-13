@@ -1,0 +1,328 @@
+import {
+  contraindicatedBodyParts,
+  loadEpisodeBlockedBodyParts,
+} from "@/domain/sanatorium/contraindication-guard";
+import { inferPhysioTypeGate } from "@/domain/physio/physio-type-gate";
+import { BATH_FILL } from "@/domain/physio/physio-allowed-sites";
+import { PhysioCatalogError } from "@/domain/physio/physio-catalog";
+import {
+  assertLateralityAllowed,
+  parseSiteLateralityMap,
+  sanitizePhysioFields,
+  takeUnknownPhysioKeys,
+  type PhysioOrderFields,
+} from "@/domain/physio/physio-order-fields";
+import {
+  deriveCoarseBodyPart,
+  uniqueOrderedIds,
+  type ProcedureSiteApplyModeCode,
+} from "@/domain/physio/physio-order-sites";
+import { prisma } from "@/lib/prisma";
+import { requestOrganizationId } from "@/lib/request-organization";
+import { addBakuDays, bakuDateKey, todayBakuYmd } from "@/lib/baku-day";
+import {
+  defaultBathModeFromSettings,
+  getSchedulingSettings,
+} from "@/domain/settings/scheduling-settings";
+
+/**
+ * One Save is one row per regime, not a bulk import.
+ * A Nafta course card stays well under 30 procedure rows plus one extras batch.
+ * 40 rejects a runaway client before the episode transaction seats anything.
+ */
+export const MAX_PACKAGE_ASSIGN_LINES = 40;
+
+/** Planner bookkeeping. The client must not supply these; seating writes them. */
+const SERVER_PHYSIO_KEYS = ["seatMiss", "restYmds"] as const;
+
+export class AssignLineGuardError extends Error {
+  constructor(
+    message: string,
+    readonly code: string,
+    readonly status = 400,
+  ) {
+    super(message);
+    this.name = "AssignLineGuardError";
+  }
+}
+
+export function assertAssignLineCount(count: number): void {
+  if (count > MAX_PACKAGE_ASSIGN_LINES) {
+    throw new AssignLineGuardError(
+      `At most ${MAX_PACKAGE_ASSIGN_LINES} lines per save`,
+      "TOO_MANY_LINES",
+      400,
+    );
+  }
+}
+
+/**
+ * Yesterday is legal only on the first save of a course with no seated rows.
+ * Anything earlier is refused. A past start is never silently moved to today.
+ */
+export async function assertPackageAssignStart(
+  episodeId: string,
+  startAt: Date | null,
+): Promise<void> {
+  if (!startAt || Number.isNaN(startAt.getTime())) return;
+  const todayYmd = todayBakuYmd();
+  const yesterdayYmd = addBakuDays(todayYmd, -1);
+  const startYmd = bakuDateKey(startAt);
+  if (startYmd >= todayYmd) return;
+  if (startYmd < yesterdayYmd) {
+    throw new AssignLineGuardError(
+      "Start date is before yesterday",
+      "START_BEFORE_YESTERDAY",
+      400,
+    );
+  }
+  const alreadySeated = await prisma.procedureOrder.count({
+    where: {
+      clinicalEpisodeId: episodeId,
+      status: { in: ["SCHEDULED", "CHECKED_IN", "COMPLETED", "NO_SHOW"] },
+    },
+  });
+  if (alreadySeated > 0) {
+    throw new AssignLineGuardError(
+      "Yesterday is only the first save of an empty course",
+      "START_NOT_EMPTY",
+      400,
+    );
+  }
+}
+
+function normalizeApplyMode(
+  siteCount: number,
+  requested: string | null | undefined,
+  forceTogether: boolean,
+): ProcedureSiteApplyModeCode | null {
+  if (
+    requested != null &&
+    requested !== "" &&
+    requested !== "TURN" &&
+    requested !== "TOGETHER"
+  ) {
+    throw new AssignLineGuardError(
+      "siteApplyMode must be TOGETHER or TURN",
+      "SITE_APPLY_MODE",
+      400,
+    );
+  }
+  if (siteCount < 2) {
+    if (requested === "TURN" || requested === "TOGETHER") {
+      throw new AssignLineGuardError(
+        "siteApplyMode applies only when two or more sites are selected",
+        "SITE_APPLY_MODE",
+        400,
+      );
+    }
+    return null;
+  }
+  if (forceTogether && requested === "TURN") {
+    throw new AssignLineGuardError(
+      "This procedure applies sites together",
+      "SITE_APPLY_MODE",
+      400,
+    );
+  }
+  if (requested === "TURN" || requested === "TOGETHER") return requested;
+  return "TOGETHER";
+}
+
+function physioFailure(err: unknown): never {
+  const message = err instanceof Error ? err.message : "Invalid physio fields";
+  if (/laterality/i.test(message)) {
+    throw new AssignLineGuardError(message, "SITE_LATERALITY", 400);
+  }
+  if (/unknown physio site/i.test(message)) {
+    throw new AssignLineGuardError(message, "SITE_UNKNOWN", 400);
+  }
+  throw new AssignLineGuardError(message, "PHYSIO_FIELDS", 400);
+}
+
+async function assertListItem(
+  id: string | null | undefined,
+  listKind: "DEVICE_PROGRAM" | "SUBSTANCE",
+) {
+  if (!id) return;
+  const row = await prisma.physioListItem.findFirst({ where: { id } });
+  if (!row || row.listKind !== listKind || !row.active) {
+    throw new AssignLineGuardError(
+      `Unknown or inactive ${listKind.toLowerCase()}`,
+      "PHYSIO_FIELDS",
+      400,
+    );
+  }
+}
+
+export type GuardedAssignLine = {
+  procedureCode: string;
+  qty: number;
+  bodyPart?: string | null;
+  physioFields?: Record<string, unknown> | null;
+  siteIds?: string[];
+  siteApplyMode?: "TURN" | "TOGETHER" | null;
+  siteLaterality?: Record<string, "LEFT" | "RIGHT" | "BOTH" | null>;
+  /**
+   * Replace copies an already stored order. Unknown keys on that copy stay
+   * (except server bookkeeping). A client save never sets this.
+   */
+  preserveStoredPhysio?: boolean;
+};
+
+type ProcedureTypeRow = {
+  code: string;
+  name: string;
+  active: boolean;
+  bodyPart: string | null;
+  allowedSiteCodes: string[];
+  physioOrderFields: string[];
+};
+
+/**
+ * Read-only checks for new package lines and paid extras.
+ * Rewrites physioFields, sites, apply mode, laterality, and bodyPart on each line.
+ * Unknown codes are left for the diagnostics path. Inactive codes are refused.
+ */
+export async function applyAssignLineGuards(
+  episodeId: string,
+  lines: GuardedAssignLine[],
+): Promise<void> {
+  const pending = lines.filter((line) => line.qty >= 1);
+  if (pending.length === 0) return;
+  const codes = [...new Set(pending.map((line) => line.procedureCode))];
+  const types = await prisma.procedureType.findMany({
+    where: { code: { in: codes } },
+  });
+  const typeByCode = new Map(types.map((row) => [row.code, row as ProcedureTypeRow]));
+  const known = pending.filter((line) => typeByCode.has(line.procedureCode));
+  if (known.length === 0) return;
+
+  const organizationId = requestOrganizationId();
+  const blocked = await loadEpisodeBlockedBodyParts(episodeId);
+  const settings = await getSchedulingSettings();
+  const defaultDayBlock = defaultBathModeFromSettings(settings);
+  const siteIds = uniqueOrderedIds(known.flatMap((line) => line.siteIds ?? []));
+  const siteRows =
+    siteIds.length === 0
+      ? []
+      : await prisma.physioSite.findMany({
+          where: { id: { in: siteIds }, organizationId },
+        });
+  const siteById = new Map(siteRows.map((row) => [row.id, row]));
+
+  for (const line of known) {
+    const pt = typeByCode.get(line.procedureCode)!;
+    if (pt.active === false) {
+      throw new AssignLineGuardError(
+        `Procedure ${pt.code} is inactive`,
+        "PROCEDURE_INACTIVE",
+        409,
+      );
+    }
+    const orderedIds = uniqueOrderedIds(line.siteIds ?? []);
+    const ordered = [];
+    for (const id of orderedIds) {
+      const site = siteById.get(id);
+      if (!site || site.organizationId !== organizationId) {
+        throw new AssignLineGuardError("Unknown physio site", "SITE_UNKNOWN", 400);
+      }
+      if (!site.active) {
+        throw new AssignLineGuardError(
+          `Physio site is inactive: ${site.code}`,
+          "SITE_INACTIVE",
+          409,
+        );
+      }
+      ordered.push(site);
+    }
+    const gate = inferPhysioTypeGate(pt.code, pt.name);
+    const allowedCodes = pt.allowedSiteCodes ?? [];
+    for (const site of ordered) {
+      const fillChipOk =
+        gate.hideSitePicker && (BATH_FILL as readonly string[]).includes(site.code);
+      if (allowedCodes.length > 0 && !allowedCodes.includes(site.code) && !fillChipOk) {
+        throw new AssignLineGuardError(
+          `Physio site not allowed for this procedure type: ${site.code}`,
+          "SITE_NOT_ALLOWED",
+          400,
+        );
+      }
+    }
+    const siteApplyMode = normalizeApplyMode(
+      ordered.length,
+      line.siteApplyMode,
+      gate.forceSiteTogether,
+    );
+    let laterality: Record<string, "LEFT" | "RIGHT" | "BOTH" | null> = {};
+    try {
+      laterality = parseSiteLateralityMap(line.siteLaterality ?? {});
+      assertLateralityAllowed(
+        pt.physioOrderFields ?? [],
+        ordered.map((site) => ({ id: site.id, laterality: site.laterality })),
+        laterality,
+      );
+    } catch (err) {
+      if (err instanceof AssignLineGuardError) throw err;
+      if (err instanceof PhysioCatalogError || err instanceof Error) physioFailure(err);
+      throw err;
+    }
+    const rawFields =
+      line.physioFields && typeof line.physioFields === "object" && !Array.isArray(line.physioFields)
+        ? { ...line.physioFields }
+        : {};
+    const requestedDayBlock = rawFields.dayBlock;
+    delete rawFields.dayBlock;
+    for (const key of SERVER_PHYSIO_KEYS) delete rawFields[key];
+    const split = takeUnknownPhysioKeys(rawFields);
+    if (!line.preserveStoredPhysio && Object.keys(split.unknown).length > 0) {
+      const key = Object.keys(split.unknown)[0] ?? "field";
+      throw new AssignLineGuardError(`Unknown physio field: ${key}`, "PHYSIO_FIELDS", 400);
+    }
+    let fields: PhysioOrderFields;
+    try {
+      fields = sanitizePhysioFields(pt.physioOrderFields ?? [], split.known, null);
+      if (
+        (pt.physioOrderFields ?? []).includes("DAY_BLOCK") &&
+        typeof requestedDayBlock === "string" &&
+        requestedDayBlock.trim()
+      ) {
+        const parsed = sanitizePhysioFields(
+          pt.physioOrderFields ?? [],
+          { dayBlock: requestedDayBlock },
+          null,
+        );
+        if (parsed.dayBlock) fields.dayBlock = parsed.dayBlock;
+      }
+    } catch (err) {
+      if (err instanceof AssignLineGuardError) throw err;
+      physioFailure(err);
+    }
+    if (!fields.dayBlock) fields.dayBlock = defaultDayBlock;
+    await assertListItem(fields.deviceProgramId, "DEVICE_PROGRAM");
+    await assertListItem(fields.substanceId, "SUBSTANCE");
+
+    const parts = contraindicatedBodyParts({
+      typeBodyPart: pt.bodyPart,
+      siteCoarse: ordered.map((site) => site.coarse),
+      blocked,
+    });
+    if (parts.length > 0) {
+      throw new AssignLineGuardError(
+        `Contraindicated: ${parts.join(", ")}`,
+        "CONTRAINDICATED",
+        409,
+      );
+    }
+
+    line.siteIds = ordered.map((site) => site.id);
+    line.siteApplyMode = siteApplyMode;
+    line.siteLaterality = laterality;
+    line.physioFields = {
+      ...(fields as Record<string, unknown>),
+      ...(line.preserveStoredPhysio ? split.unknown : {}),
+    };
+    line.bodyPart =
+      ordered.length > 0 ? (deriveCoarseBodyPart(ordered) ?? pt.bodyPart ?? null) : (pt.bodyPart ?? null);
+  }
+}

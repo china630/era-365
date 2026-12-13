@@ -1,4 +1,5 @@
 import type { BodyPartCode } from "@/lib/body-part-codes";
+import { procedureBodyPartBlocked } from "@/domain/sanatorium/contraindication-guard";
 import { prisma } from "@/lib/prisma";
 
 export type SubstitutionResult = {
@@ -16,8 +17,7 @@ export async function resolveProcedureSubstitution(input: {
   bodyPart?: BodyPartCode | string | null;
   blockedParts: Set<string>;
 }): Promise<SubstitutionResult> {
-  const blocked =
-    input.bodyPart != null && input.blockedParts.has(input.bodyPart);
+  const blocked = procedureBodyPartBlocked(input.bodyPart, input.blockedParts);
   if (!blocked) {
     return { procedureCode: input.procedureCode, substituted: false };
   }
@@ -32,7 +32,7 @@ export async function resolveProcedureSubstitution(input: {
       where: { code: rule.substituteCode },
     });
     if (!subType) continue;
-    if (subType.bodyPart && input.blockedParts.has(subType.bodyPart)) continue;
+    if (procedureBodyPartBlocked(subType.bodyPart, input.blockedParts)) continue;
     return {
       procedureCode: rule.substituteCode,
       substituted: true,

@@ -6,6 +6,12 @@ import { regimeFromOrderSites } from "@/domain/sanatorium/regime-key";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { inEpisodeWrite, withEpisodeWriteLock } from "@/lib/episode-write-lock";
+import {
+  applyAssignLineGuards,
+  assertAssignLineCount,
+  assertPackageAssignStart,
+  AssignLineGuardError,
+} from "@/domain/sanatorium/assign-line-guard";
 import { notePackageAssignWrite, runAdjustWriteProbe } from "@/domain/sanatorium/package-assign-write-fault";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { placeConfirmedProcedures, type CabinScanBag } from "@/lib/treatment-planner.service";
@@ -248,7 +254,7 @@ export function resolvePackageQuotaSku(
 
   const types =
     typeMeta ??
-    [...typeCodes].map((code) => ({ code, name: code, active: true as boolean | null }));
+    [...typeCodes].map((code) => ({ code, name: code }));
   const eligible = eligibleSkusForQuotaAlias(c, types, sex);
   if (eligible.length === 0) return null;
 
@@ -515,6 +521,12 @@ export type PackageBalanceRow = {
    * Transfers stay assignable. Balances missing from the snapshot do not.
    */
   assignable: boolean;
+  /**
+   * False when this balance line is a ProcedureType with active=false.
+   * Pools and aliases stay bookable; their inactive members are omitted from the picker.
+   * Existing orders of an inactive type still show and can be completed.
+   */
+  bookable?: boolean;
   /** What Hamısı / + creates for this block. */
   fulfillment?: "PROCEDURE_ORDER" | "LAB_ORDER" | "VISIT";
   /** Order in the procedure list. */
@@ -970,7 +982,7 @@ export async function getPackageAssignSnapshot(
   const balanceCodes = instance.procedureLines.map((l) => l.procedureCode);
 
   const types = await prisma.procedureType.findMany({
-    select: { code: true, name: true, needsSite: true },
+    select: { code: true, name: true, needsSite: true, active: true },
   });
   const { loadCatalogDisplayNameMap } = await import(
     "@/domain/catalog/catalog-display-name.service"
@@ -982,7 +994,6 @@ export async function getPackageAssignSnapshot(
   const typeRows = types.map((t) => ({
     ...t,
     name: catalogNames.get(t.code) || t.name,
-    active: true as boolean | null,
   }));
   const patientSex = episode.patientRef?.sex ?? null;
   const snapByCode = new Map(
@@ -1070,6 +1081,11 @@ export async function getPackageAssignSnapshot(
       fulfillment,
       procedureOrder,
       allowReplace,
+      bookable:
+        isPool ||
+        isQuotaAlias ||
+        isBathTransferQuota(line.procedureCode) ||
+        types.find((row) => row.code === line.procedureCode)?.active !== false,
       isTransfer: isBathTransferQuota(line.procedureCode),
       transfers: (instance.quotaTransfers ?? [])
         .filter((row) => row.toQuotaCode === line.procedureCode)
@@ -1538,6 +1554,11 @@ export type AssignLineInput = {
   burnPoolCode?: string | null;
   /** Masseur for this procedure. Null or omitted keeps whoever is already stored. */
   preferredPractitionerId?: string | null;
+  /**
+   * Server-only. Replace sets this so an already stored physio object can be
+   * copied. The HTTP schemas do not include it, so a client cannot set it.
+   */
+  preserveStoredPhysio?: boolean;
 };
 
 /** Drop new rows that did not seat. Already seated siblings in this save stay. */
@@ -1937,6 +1958,14 @@ export async function assignPackageProcedures(
   if (!inEpisodeWrite()) {
     return withEpisodeWriteLock(episodeId, () => assignPackageProcedures(episodeId, lines, opts));
   }
+  try {
+    assertAssignLineCount(lines.length);
+  } catch (err) {
+    if (err instanceof AssignLineGuardError) {
+      throw new PackageAssignError(err.message, err.code, err.status);
+    }
+    throw err;
+  }
   const episode = await loadEpisodeForAssign(episodeId);
   const instance = episode.programInstance!;
   const packageSnap = await getPackageAssignSnapshot(episodeId);
@@ -1994,7 +2023,7 @@ export async function assignPackageProcedures(
         line.procedureCode,
         episode.patientRef?.sex,
         typeByCode.keys(),
-        types.map((t) => ({ code: t.code, name: t.name, active: true })),
+        types.map((t) => ({ code: t.code, name: t.name, active: t.active })),
       );
       if (!resolvedSku) {
         throw new PackageAssignError(
@@ -2018,7 +2047,7 @@ export async function assignPackageProcedures(
       quotaCode = burnQuota;
       const eligible = eligibleSkusForQuotaAlias(
         burnQuota,
-        types.map((t) => ({ code: t.code, name: t.name, active: true })),
+        types.map((t) => ({ code: t.code, name: t.name, active: t.active })),
         episode.patientRef?.sex,
       );
       if (!eligible.some((e) => e.code === line.procedureCode)) {
@@ -2047,13 +2076,13 @@ export async function assignPackageProcedures(
                 code: t.code,
                 name: t.name,
                 needsSite: t.needsSite,
-                active: true,
+                active: t.active,
               })),
               configured.length > 0 ? configured : null,
             )
           : eligibleSkusForQuotaAlias(
               burnQuota,
-              types.map((t) => ({ code: t.code, name: t.name, active: true })),
+              types.map((t) => ({ code: t.code, name: t.name, active: t.active })),
               episode.patientRef?.sex,
             );
       if (!eligible.some((e) => e.code === line.procedureCode)) {
@@ -2161,25 +2190,18 @@ export async function assignPackageProcedures(
   const orgId = requestOrganizationId();
   const rawStart =
     opts?.startAt && !Number.isNaN(opts.startAt.getTime()) ? opts.startAt : null;
-  const todayYmd = todayBakuYmd();
-  const yesterdayYmd = addBakuDays(todayYmd, -1);
-  const alreadySeated = rawStart
-    ? await prisma.procedureOrder.count({
-        where: {
-          clinicalEpisodeId: episodeId,
-          status: { in: ["SCHEDULED", "CHECKED_IN", "COMPLETED", "NO_SHOW"] },
-        },
-      })
-    : 0;
-  const startYmd = rawStart ? bakuDateKey(rawStart) : null;
-  const allowYesterday = alreadySeated === 0 && startYmd === yesterdayYmd;
-  const explicitStart =
-    rawStart && startYmd && startYmd < todayYmd && !allowYesterday
-      ? parseBakuDateTime(
-          todayYmd,
-          `${String(bakuHourMinute(rawStart).hour).padStart(2, "0")}:00`,
-        )
-      : rawStart;
+  try {
+    await assertPackageAssignStart(episodeId, rawStart);
+    await applyAssignLineGuards(episodeId, resolved);
+  } catch (err) {
+    if (err instanceof AssignLineGuardError) {
+      throw new PackageAssignError(err.message, err.code, err.status);
+    }
+    throw err;
+  }
+  const explicitStart = rawStart;
+  const allowYesterday =
+    explicitStart != null && bakuDateKey(explicitStart) === addBakuDays(todayBakuYmd(), -1);
   const priorHour = explicitStart ? null : await rememberedSaxlaHour(episodeId);
   const startAt = explicitStart ?? saxlaRepeatClock({
     now: new Date(),
@@ -2910,7 +2932,7 @@ export async function replacePackageProcedures(
   let inPackageTarget = pickerCodes.has(input.toCode);
   if (!inPackageTarget) {
     const types = await prisma.procedureType.findMany({
-      select: { code: true, name: true, needsSite: true },
+      select: { code: true, name: true, needsSite: true, active: true },
     });
     const blockMemberRows = await prisma.programTemplateBlockMember.findMany({
       where: { templateId: instance.templateId },
@@ -2929,12 +2951,12 @@ export async function replacePackageProcedures(
           ? eligibleSkusForPool(
               pool,
               balanceCodes,
-              types.map((t) => ({ ...t, active: true })),
+              types,
               configured.length > 0 ? configured : null,
             )
           : eligibleSkusForQuotaAlias(
               pool,
-              types.map((t) => ({ ...t, active: true })),
+              types,
               episode.patientRef?.sex,
             );
       if (eligible.some((e) => e.code === input.toCode)) {
@@ -3014,6 +3036,7 @@ export async function replacePackageProcedures(
           note: input.note ?? donor?.note,
           burnPoolCode,
           physioFields: donorFields,
+          preserveStoredPhysio: true,
           siteIds: donor?.sites.map((site) => site.siteId) ?? [],
           siteApplyMode: donor?.siteApplyMode ?? null,
           siteLaterality: Object.fromEntries(

@@ -41,28 +41,6 @@ import {
   type ScanOrder,
   type ScanStaff,
 } from "@/lib/procedure-slot-scan";
-import { resolveProcedureSubstitution } from "@/lib/procedure-substitution.service";
-import { sortLinesExamPrefixFirst } from "@/lib/sanatorium-day1";
-
-type PlannedSlot = {
-  procedureCode: string;
-  procedureName: string;
-  durationMin: number;
-  resourceCode?: string | null;
-  resourceKind?: "ROOM" | "EQUIPMENT" | null;
-  procedureTypeId?: string;
-  physicalRole: "LOCATION" | "EQUIPMENT";
-  bodyPart?: string | null;
-  afterLunchAllowed: boolean;
-  beforeLunchAllowed: boolean;
-  minGapMinutes: number;
-  sequenceIndex: number;
-  extendedStartHour?: number | null;
-  extendedEndHour?: number | null;
-  dayStartHour?: number | null;
-  dayEndHour?: number | null;
-};
-
 function bakuWallTime(ref: Date, hour: number, minute = 0): Date {
   const hh = String(hour).padStart(2, "0");
   const mm = String(minute).padStart(2, "0");
@@ -213,121 +191,10 @@ export async function nextWorkSlot(
   return d;
 }
 
-async function expandProposedSlots(instanceId: string): Promise<{
-  patientRefId: string;
-  patientOrigin: "WALK_IN" | "IN_HOUSE";
-  reservationId: string | null;
-  clinicalEpisodeId: string | null;
-  startsOn: Date;
-  slots: PlannedSlot[];
-}> {
-  const settings = await getSchedulingSettings();
-  const { schedulingSlotMinutes: slotMinutes } = settings;
-  const instance = await prisma.programInstance.findUnique({
-    where: { id: instanceId },
-    include: {
-      procedureLines: true,
-      episode: { include: { patientRef: true } },
-      template: { include: { procedures: true } },
-    },
-  });
-  if (!instance?.episode?.patientRefId) {
-    return {
-      patientRefId: "",
-      patientOrigin: "WALK_IN",
-      reservationId: null,
-      clinicalEpisodeId: null,
-      startsOn: new Date(),
-      slots: [],
-    };
-  }
-
-  const patientRefId = instance.episode.patientRefId;
-  const clinicalEpisodeId = instance.episodeId;
-  const contraindications = await prisma.patientContraindication.findMany({
-    where: { episodeId: clinicalEpisodeId },
-  });
-  const blockedParts = new Set(contraindications.map((c) => c.bodyPart));
-
-  const types = await prisma.procedureType.findMany({
-    include: { requirements: true },
-  });
-  const typeByCode = new Map(types.map((t) => [t.code, t]));
-
-  /** Wave C: exam/intake codes get lowest sequenceIndex so doctor can confirm first 2–3. */
-  const sortedLines = sortLinesExamPrefixFirst(instance.procedureLines);
-
-  const planned: PlannedSlot[] = [];
-  let seq = 0;
-  for (const line of sortedLines) {
-    const meta = instance.template.procedures.find(
-      (p: { procedureCode: string }) => p.procedureCode === line.procedureCode,
-    );
-    let code = line.procedureCode;
-    let pt = typeByCode.get(code);
-
-    const sub = await resolveProcedureSubstitution({
-      procedureCode: code,
-      bodyPart: pt?.bodyPart ?? null,
-      blockedParts,
-    });
-    if (sub.substituted) {
-      code = sub.procedureCode;
-      pt = typeByCode.get(code);
-    } else if (pt?.bodyPart && blockedParts.has(pt.bodyPart)) {
-      continue;
-    }
-    if (!pt) continue;
-
-    const physicalReq = pt.requirements.find(
-      (r) => r.role === "LOCATION" || r.role === "EQUIPMENT",
-    );
-    const physicalRole: "LOCATION" | "EQUIPMENT" =
-      physicalReq?.role === "LOCATION"
-        ? "LOCATION"
-        : physicalReq?.role === "EQUIPMENT"
-          ? "EQUIPMENT"
-          : pt.resourceKind === "ROOM"
-            ? "LOCATION"
-            : "EQUIPMENT";
-
-    for (let i = 0; i < line.quotaTotal; i++) {
-      planned.push({
-        procedureCode: code,
-        procedureName: meta?.procedureName ?? pt.name ?? code,
-        durationMin: alignDurationToSlotMinutes(pt.durationMin ?? slotMinutes, slotMinutes),
-        resourceCode: physicalReq?.resourceCode ?? pt.resourceCode,
-        resourceKind: physicalReq?.resourceKind ?? pt.resourceKind ?? null,
-        procedureTypeId: pt.id,
-        physicalRole,
-        bodyPart: pt.bodyPart ?? null,
-        afterLunchAllowed: pt.afterLunchAllowed ?? true,
-        beforeLunchAllowed: pt.beforeLunchAllowed ?? true,
-        minGapMinutes: effectiveProcedureGapMinutes(
-          meta?.minGapMinutes,
-          pt.patientRestMinutes ?? 15,
-        ),
-        sequenceIndex: seq++,
-        extendedStartHour: pt.extendedStartHour,
-        extendedEndHour: pt.extendedEndHour,
-        dayStartHour: pt.dayStartHour,
-        dayEndHour: pt.dayEndHour,
-      });
-    }
-  }
-
-  return {
-    patientRefId,
-    patientOrigin: instance.episode.patientOrigin,
-    reservationId: instance.reservationId,
-    clinicalEpisodeId,
-    startsOn: instance.startsOn,
-    slots: planned,
-  };
-}
 
 /**
  * @deprecated CLI-57 — do not pre-expand package into PROPOSED. Use package-assign API.
+ * Contraindication checks for manual assign and extras live in assign-line-guard.
  * Returns 0 and does not create orders.
  */
 export async function buildProposedPlan(_instanceId: string): Promise<number> {
