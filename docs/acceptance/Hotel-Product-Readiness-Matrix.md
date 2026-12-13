@@ -1,6 +1,6 @@
 # Hotel — Product Readiness Matrix (one screen)
 
-**Closeout (2026-12-13 removed companion check-in):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. No new screen. Check-in no longer asks for a guest who was removed from the stay. AC-HOT-FO stays ✅ and is not reopened. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (`mvp`, `pilot_ready: false`). `era-readiness-matrix` N/A.
+**Closeout (2026-12-13 removed companion check-in):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. No new screen. Check-in no longer asks for a guest who was removed from the stay. OpsUI reservation card only. SatAdmin / OrgOwner / SuperAdmin unchanged. AC-HOT-FO stays ✅ and is not reopened. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (`mvp`, `pilot_ready: false`). `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-12 group booker quick-create):** Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. HOT-BOOK-01 stays SHIPPED / SHOW deepen: the group booker field and allotment pickup add a missing guest without leaving the form. No new screen. OpsUI only. SatAdmin / OrgOwner / SuperAdmin unchanged. AC-HOT-FO stays ✅ and is not reopened. Rollup stays 🟡 because Pilot lab and Pilot field are the worst open layers. `hotel.yaml` untouched (`mvp`, `pilot_ready: false`). `era-readiness-matrix` N/A.
 
