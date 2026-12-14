@@ -101,5 +101,21 @@ describe("sample group key", () => {
     const c = sampleGroupKey({ sampleKey: "002767", deviceName: "mindray-hl7", receivedAt: day });
     expect(a).not.toBe(b);
     expect(a).not.toBe(c);
+    const withId = sampleGroupKey({
+      sampleKey: "002767",
+      lisDeviceId: "dev-m",
+      deviceName: "mythic-18-tcp",
+      connectorId: "conn-1",
+      receivedAt: day,
+    });
+    const withoutId = sampleGroupKey({
+      sampleKey: "002767",
+      lisDeviceId: null,
+      deviceName: "mythic-18-tcp",
+      connectorId: "conn-1",
+      receivedAt: day,
+    });
+    expect(withId).toBe(withoutId);
+    expect(withId).toBe(a);
   });
 });

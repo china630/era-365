@@ -59,6 +59,22 @@ export function rawResultDedupeKeyVariants(line: StoreRawResultLineInput): strin
   return keys;
 }
 
+/** A resend that still has no lisDeviceId must match the row backfill rewrote onto the device key. */
+function backfilledSiblingWhere(line: StoreRawResultLineInput): Prisma.LabRawResultWhereInput | null {
+  if (line.lisDeviceId || !line.connectorId || line.source === "MANUAL") return null;
+  return {
+    organizationId: line.organizationId,
+    connectorId: line.connectorId,
+    source: line.source,
+    sampleKey: line.sampleKey ?? null,
+    deviceCode: line.deviceCode,
+    valueRaw: line.valueRaw,
+    observedAt: line.observedAt,
+    lisDeviceId: { not: null },
+    supersededAt: null,
+  };
+}
+
 export function buildRawResultDedupeKey(line: StoreRawResultLineInput): string {
   if (line.idempotencyKey && line.source === "MANUAL") {
     const raw = `${line.organizationId}|manual|${line.idempotencyKey}|${line.deviceCode}`;
@@ -156,11 +172,16 @@ export async function storeRawResults(
         line.sampleKey,
       ));
     const variants = rawResultDedupeKeyVariants(line);
+    const siblingWhere = backfilledSiblingWhere(line);
     const already = await prisma.labRawResult.findMany({
-      where: { dedupeKey: { in: variants } },
+      where: siblingWhere
+        ? { OR: [{ dedupeKey: { in: variants } }, siblingWhere] }
+        : { dedupeKey: { in: variants } },
       select: { id: true, dedupeKey: true },
     });
-    if (already.some((row) => variants.includes(row.dedupeKey))) {
+    const keyHit = already.some((row) => variants.includes(row.dedupeKey));
+    const siblingHit = Boolean(siblingWhere) && already.some((row) => !variants.includes(row.dedupeKey));
+    if (keyHit || siblingHit) {
       skippedAsDuplicate += 1;
       continue;
     }

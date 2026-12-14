@@ -8,6 +8,7 @@ const prismaMock = {
     delete: jest.fn(),
   },
   labResult: { update: jest.fn() },
+  labDeviceResult: { update: jest.fn() },
   patientRef: { findFirst: jest.fn() },
   $transaction: jest.fn(),
 };
@@ -59,6 +60,14 @@ describe("recallAndMoveRawResult", () => {
       { ...prev, id: "raw-2", deviceCode: "RBC", labResultId: null },
       {
         ...prev,
+        id: "raw-stored",
+        deviceCode: "HGB",
+        labResultId: null,
+        distState: "STORED",
+        labDeviceResultId: "ldr-1",
+      },
+      {
+        ...prev,
         id: "raw-next-day",
         labResultId: null,
         observedAt: new Date("2026-12-09T08:00:00Z"),
@@ -69,6 +78,7 @@ describe("recallAndMoveRawResult", () => {
     prismaMock.labRawResult.update.mockResolvedValue({});
     prismaMock.labRawResult.create.mockResolvedValue({ id: "raw-2" });
     prismaMock.labResult.update.mockResolvedValue({});
+    prismaMock.labDeviceResult.update.mockResolvedValue({});
     prismaMock.patientRef.findFirst.mockResolvedValue({ id: "pat-right", refCode: "P-000222" });
   });
 
@@ -81,7 +91,7 @@ describe("recallAndMoveRawResult", () => {
       actorUserId: "user-1",
       idempotencyKey: "move-raw-1",
     });
-    expect(res.movedCount).toBe(2);
+    expect(res.movedCount).toBe(3);
     expect(res.createdId).toBe("raw-1");
     expect(prismaMock.labRawResult.create).not.toHaveBeenCalled();
     expect(prismaMock.$transaction).toHaveBeenCalled();
@@ -104,6 +114,12 @@ describe("recallAndMoveRawResult", () => {
     expect(prismaMock.labResult.update).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({ recallReason: "wrong patient on the analyzer" }),
+      }),
+    );
+    expect(prismaMock.labDeviceResult.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: "ldr-1" },
+        data: expect.objectContaining({ patientRefId: "pat-right" }),
       }),
     );
     expect(prismaMock.labRawResult.delete).not.toHaveBeenCalled();

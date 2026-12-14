@@ -274,28 +274,8 @@ func (s *ConnectorService) applyCachedConfigToEngine() {
 					Framer    string   `json:"framer"`
 				}
 				if json.Unmarshal(d.Config, &c) == nil {
-					if c.Addr != "" && !l.LocalOverride {
-						l.Addr = c.Addr
-						changed = true
-					}
-					if c.Transport != "" && !l.LocalOverride {
-						l.Transport = c.Transport
-						changed = true
-					}
-					if c.Allow != nil && !l.LocalOverride {
-						l.Allow = c.Allow
-						changed = true
-					}
-					if c.Ack != "" && !l.LocalOverride {
-						l.Ack = c.Ack
-						changed = true
-					}
-					if c.Encoding != "" && !l.LocalOverride {
-						l.Encoding = c.Encoding
-						changed = true
-					}
-					if c.Framer != "" && !l.LocalOverride {
-						l.Framer = c.Framer
+					// Addr and Ack stay on the listener. A bind must not move the port.
+					if applyServerListenerFields(l, c.Transport, c.Allow, c.Encoding, c.Framer) {
 						changed = true
 					}
 				}

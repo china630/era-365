@@ -209,6 +209,22 @@ export async function distributeForPatient(organizationId: string, patientRefId:
         where: { id: raw.lisDeviceId, organizationId },
         select: { id: true, vendor: true, model: true, protocol: true, deviceTypeId: true },
       });
+    } else if (raw.connectorId && raw.deviceName?.trim()) {
+      device = await prisma.lisDevice.findFirst({
+        where: {
+          organizationId,
+          connectorId: raw.connectorId,
+          name: { equals: raw.deviceName.trim(), mode: "insensitive" },
+        },
+        select: { id: true, vendor: true, model: true, protocol: true, deviceTypeId: true },
+      });
+      if (device) {
+        await prisma.labRawResult.update({
+          where: { id: raw.id },
+          data: { lisDeviceId: device.id },
+        });
+        raw.lisDeviceId = device.id;
+      }
     }
 
     let resolved = raw.lisDeviceId

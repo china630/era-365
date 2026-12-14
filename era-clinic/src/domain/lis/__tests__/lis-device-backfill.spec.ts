@@ -1,7 +1,7 @@
 const prismaMock = {
   lisConnector: { findFirst: jest.fn() },
   lisDevice: { findMany: jest.fn() },
-  labRawResult: { findMany: jest.fn(), update: jest.fn() },
+  labRawResult: { findMany: jest.fn(), findFirst: jest.fn(), update: jest.fn() },
 };
 
 jest.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
@@ -45,6 +45,7 @@ describe("backfillConnectorDevices", () => {
       raw,
       { ...raw, id: "raw-kept", distState: "DISTRIBUTED", labResultId: "lr-1", distReason: null },
     ]);
+    prismaMock.labRawResult.findFirst.mockResolvedValue(null);
     prismaMock.labRawResult.update.mockResolvedValue({});
   });
 
@@ -86,5 +87,34 @@ describe("backfillConnectorDevices", () => {
       }),
     );
     expect(distributeForPatient).toHaveBeenCalledWith("org-1", "pat-1");
+  });
+
+  it("dry-run reports a dedupeKey collision and does not assign that row", async () => {
+    prismaMock.labRawResult.findFirst.mockResolvedValue({ id: "already" });
+    const report = await backfillConnectorDevices({
+      organizationId: "org-1",
+      connectorId: "conn-1",
+      actorUserId: "admin",
+      dryRun: true,
+    });
+    expect(report.rawDedupeCollisions).toBe(1);
+    expect(report.rawRedistributed).toBe(0);
+    expect(prismaMock.labRawResult.update).not.toHaveBeenCalled();
+  });
+
+  it("apply skips a unique dedupeKey collision instead of aborting the batch", async () => {
+    prismaMock.lisDevice.findMany.mockResolvedValue([
+      { id: "dev-m", name: "mythic-18-tcp", deviceTypeId: "orphee.mythic18", vendor: "Orphee", model: "Mythic 18", protocol: "mythic-c2" },
+    ]);
+    prismaMock.labRawResult.findFirst.mockResolvedValue(null);
+    prismaMock.labRawResult.update.mockRejectedValue({ code: "P2002" });
+    const report = await backfillConnectorDevices({
+      organizationId: "org-1",
+      connectorId: "conn-1",
+      actorUserId: "admin",
+      dryRun: false,
+    });
+    expect(report.rawDedupeCollisions).toBe(1);
+    expect(distributeForPatient).not.toHaveBeenCalled();
   });
 });

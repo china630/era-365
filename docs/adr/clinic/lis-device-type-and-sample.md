@@ -18,7 +18,7 @@ The effective map is clinic `lis_code_map` over the device-type template. `GET /
 
 `POST /api/admin/lis-connectors/:id/backfill-devices` (permission `LIS_CONNECTOR_ADMIN`, body `{ "dryRun": true }` by default) writes nothing and returns:
 
-`dryRun`, `connectorId`, `devicesCreated`, `rawMatched`, `rawAmbiguous`, `rawUnmatched`, `rawRedistributed`, `rawSkipped`, `patients`.
+`dryRun`, `connectorId`, `devicesCreated`, `rawMatched`, `rawAmbiguous`, `rawUnmatched`, `rawRedistributed`, `rawSkipped`, `rawDedupeCollisions`, `patients`. A `dedupeKey` collision is counted and that row is skipped. Dry-run reports the same count and writes nothing.
 
 `dryRun: false` creates missing devices from observed `deviceName` values without a runtime config, sets `lisDeviceId`, and rewrites `dedupeKey` to the device-based key so a later resend of the same message is the same row. It re-queues `UNRECOGNIZED` rows whose reason is `NO_DEVICE` or `NO_CODE_MAP`. `DISTRIBUTED`, `RELEASED`, `RECALLED`, and rows that already point at a `LabResult` are not updated. The same function is `npx tsx scripts/lis-backfill-devices.ts --org <id> --connector <id>` (add `--apply` only after the dry-run counts look right).
 
@@ -34,7 +34,7 @@ Insert of a raw result treats the legacy connector-based dedupe key and the devi
 
 Clicking a sample id opens one sample card and filters Lövhə, Gələnlər and Uyğunsuz to that accession.
 
-On the patient board, a code the device-type map recognises fills the ordered panel. An unrecognised code is attached to the panel of the same sample, or to the hinted order, or to an open lab panel, so a sample whose every code is unrecognised is still on the board. Leftovers stay in `Sifarişsiz`. Open-order search for binding excludes `PUBLISHED` and non-lab orders.
+On the patient board, a code the device-type map recognises fills the ordered panel. An unrecognised code is attached only when that same sample already has a recognised row on a panel. A sample with no recognised code stays on Uyğunsuz and is not placed on a patient panel. The sample group uses the listener name (then the connector), so a row that already has `lisDeviceId` and a row that does not still share one group. The sample id is the operator note, otherwise the instrument sample reference, on the server and on all three connector tabs. Listener bind matches that name only. Server config never overwrites an existing listener port or ACK. A code-map template is applied only when the device row is created. Rematch of a null `lisDeviceId` resolves the listener by connector and name before distribution. A resend without `lisDeviceId` after backfill is the same message. Backfill reports a `dedupeKey` collision and skips that row. Moving a sample also moves the linked `lab_device_result` onto the new patient. Open-order search for binding excludes `PUBLISHED` and non-lab orders.
 
 ## Migration
 

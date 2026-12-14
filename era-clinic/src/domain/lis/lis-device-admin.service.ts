@@ -270,7 +270,8 @@ export type ListenerUpsertRow = {
  * An existing row keeps its runtime config (ports, ACK, allow list) and send mode.
  * Config is stored only when the row has none, and only from the listener payload
  * the connector itself sent, so a later config apply echoes the live listener.
- * A missing code map is filled from the device-type template. needsReview stays DRAFT.
+ * A code-map template is applied only when this call creates the device row.
+ * An existing device keeps an empty map until a person fills it. needsReview stays DRAFT.
  */
 export async function importDevicesFromListeners(
   organizationId: string,
@@ -378,8 +379,7 @@ export async function importDevicesFromListeners(
     }
 
     let codeMapApplied = false;
-    const mapCount = existing?._count.codeMaps ?? 0;
-    if (mapCount === 0 && type?.templateKey) {
+    if (wasCreated && type?.templateKey) {
       const { applyCodeMapTemplate } = await import("@/domain/lis/lis-code-map-template.service");
       await applyCodeMapTemplate({
         organizationId,

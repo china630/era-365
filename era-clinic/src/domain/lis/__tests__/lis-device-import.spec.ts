@@ -69,4 +69,26 @@ describe("importDevicesFromListeners", () => {
     expect(data.sendMode).toBeUndefined();
     expect(applyCodeMapTemplate).not.toHaveBeenCalled();
   });
+
+  it("does not apply a code-map template to an existing device with an empty map", async () => {
+    prismaMock.lisDevice.findFirst.mockResolvedValue({
+      id: "dev-empty",
+      config: JSON.stringify({ addr: "0.0.0.0:8002" }),
+      deviceTypeId: "orphee.mythic18",
+      vendor: "Orphee",
+      model: "Mythic 18",
+      protocol: "mythic-c2",
+      templateKey: "orphee.mythic18",
+      _count: { codeMaps: 0 },
+    });
+
+    const res = await importDevicesFromListeners("org-1", "conn-1", "user-1", [
+      { name: "mythic-18-tcp", driver: "mythic-c2" },
+    ]);
+
+    expect(res.created).toBe(0);
+    expect(res.devices[0]?.codeMapApplied).toBe(false);
+    expect(applyCodeMapTemplate).not.toHaveBeenCalled();
+    expect(prismaMock.lisDevice.update).not.toHaveBeenCalled();
+  });
 });

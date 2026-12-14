@@ -145,26 +145,27 @@ export async function rematchUnrecognizedAfterCodeMaps(
         connectorId: true,
       },
     });
-    const { inferDeviceTypeId } = await import("@/domain/lis/lis-device-type");
     const patients = candidates.filter((row) => {
       if (row.lisDeviceId === lisDeviceId) return true;
       if (!device || row.lisDeviceId) return false;
       const name = (row.deviceName ?? "").trim().toLowerCase();
-      if (name && name === device.name.trim().toLowerCase()) return true;
-      const typeId = inferDeviceTypeId({
-        name: row.deviceName,
-        vendor: row.vendor,
-        model: row.model,
-        protocol: row.protocol,
-        device: row.deviceName,
-      });
-      return Boolean(typeId && device.deviceTypeId && typeId === device.deviceTypeId);
+      return Boolean(name && device.name && name === device.name.trim().toLowerCase());
     });
     if (patients.length === 0) continue;
-    await prisma.labRawResult.updateMany({
-      where: { id: { in: patients.map((p) => p.id) } },
-      data: { distState: "PENDING", distReason: null },
-    });
+    const missingId = patients.filter((p) => !p.lisDeviceId).map((p) => p.id);
+    const bound = patients.filter((p) => p.lisDeviceId).map((p) => p.id);
+    if (missingId.length) {
+      await prisma.labRawResult.updateMany({
+        where: { id: { in: missingId } },
+        data: { lisDeviceId, distState: "PENDING", distReason: null },
+      });
+    }
+    if (bound.length) {
+      await prisma.labRawResult.updateMany({
+        where: { id: { in: bound } },
+        data: { distState: "PENDING", distReason: null },
+      });
+    }
     const { distributeForPatient } = await import("@/domain/lab/lab-distributor.service");
     const seen = new Set<string>();
     for (const p of patients) {

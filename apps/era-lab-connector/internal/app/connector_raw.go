@@ -74,9 +74,9 @@ func (s *ConnectorService) buildRawResultsPayload(
 			patientRaw = lines[0].PatientRaw
 		}
 	}
-	sampleKey := meta.Notes.SampleID
+	sampleKey := meta.SampleKey()
 	if sampleKey == "" && len(lines) > 0 {
-		sampleKey = lines[0].SampleRef
+		sampleKey = strings.TrimSpace(lines[0].SampleRef)
 	}
 	observedAt := meta.DeviceTime
 	if observedAt == "" && len(lines) > 0 {

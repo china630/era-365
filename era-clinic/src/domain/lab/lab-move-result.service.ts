@@ -25,6 +25,7 @@ type SampleRow = {
   patientRefId?: string | null;
   distState: string;
   labResultId: string | null;
+  labDeviceResultId?: string | null;
 };
 
 function sameSample(a: SampleRow, b: SampleRow): boolean {
@@ -99,6 +100,15 @@ export async function recallAndMoveRawResult(params: {
             recalledAt: now,
             recallReason: params.reason,
             recalledByUserId: params.actorUserId,
+          },
+        });
+      }
+      if (row.labDeviceResultId) {
+        await tx.labDeviceResult.update({
+          where: { id: row.labDeviceResultId },
+          data: {
+            patientRefId: patient.id,
+            sourceLabOrderId: params.labOrderId ?? null,
           },
         });
       }

@@ -15,6 +15,13 @@ export function isOperatorUnmatchedReason(reason: string | undefined | null): bo
   return OPERATOR_UNMATCHED.has(String(reason || '').trim());
 }
 
+/** Operator note, otherwise the instrument sample reference. Same rule as the server sampleKey. */
+export function packetSampleKey(p: { notes?: { sampleId?: string } | null; sampleRef?: string | null }): string {
+  const note = (p.notes?.sampleId || '').trim();
+  if (note) return note;
+  return (p.sampleRef || '').trim();
+}
+
 function inferStatusFromUnmatched(u: UnmatchedRow): IncomingStatus {
   if (u.autoArchived || u.status === 'archived' || u.closeReason === 'moved_to_board') return 'archive';
   if (u.closeReason && u.closeReason !== 'moved_to_board') return 'archive';
@@ -40,6 +47,7 @@ function mapUnmatched(u: UnmatchedRow, testsLabel: string): IncomingRow {
     deviceDisplayName: u.device,
     patientId: pid,
     patientRaw: u.patientRaw,
+    sampleKey: ((u as UnmatchedRow & { sampleKey?: string }).sampleKey || '').trim(),
     status: inferStatusFromUnmatched(u),
     preview: previewFromUnmatched(u, testsLabel),
     pipeline: {
@@ -108,7 +116,7 @@ function mapPacket(p: PacketMeta): IncomingRow | null {
     deviceDisplayName: p.device || p.listener,
     patientId: pid,
     patientRaw: p.patientRaw,
-    sampleKey: p.notes?.sampleId || '',
+    sampleKey: packetSampleKey(p),
     idReason: p.idReason,
     status,
     preview: previewParts.join(' · ') || (p.complete ? 'OK' : '…'),
@@ -138,6 +146,7 @@ export function mergeRows(
       byPacket.set(row.packetId, {
         ...existing,
         ...row,
+        sampleKey: row.sampleKey || existing.sampleKey,
         preview: row.preview || existing.preview,
         pipeline: { ...existing.pipeline, ...row.pipeline },
       });

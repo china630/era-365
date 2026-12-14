@@ -351,7 +351,7 @@ func ListUnmatched(lines []ResultLine, metas []PacketMeta) UnmatchedPage {
 		}
 		rows = append(rows, UnmatchedRow{
 			PacketID: m.ID, ReceivedAt: m.ReceivedAt, Device: devName,
-			Reason: reason, PatientRaw: m.PatientRaw, SampleKey: m.Notes.SampleID, Count: 1,
+			Reason: reason, PatientRaw: m.PatientRaw, SampleKey: m.SampleKey(), Count: 1,
 			Reviewed: m.Reviewed || strings.HasPrefix(m.Notes.Comment, "[reviewed] "),
 			ItemKind: "packet",
 		})
@@ -419,9 +419,9 @@ func ListUnmatched(lines []ResultLine, metas []PacketMeta) UnmatchedPage {
 		}
 		remaining := len(unk)
 		sent := knownByPkt[pktID]
-		sampleKey := ""
+		sampleKey := strings.TrimSpace(rl.SampleRef)
 		if m, ok := metaByID[pktID]; ok {
-			sampleKey = m.Notes.SampleID
+			sampleKey = m.SampleKey()
 		}
 		rows = append(rows, UnmatchedRow{
 			PacketID: pktID, ReceivedAt: rl.ReceivedAt, Device: devName,

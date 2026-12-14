@@ -457,7 +457,9 @@ export type SampleGroupInput = {
 export function sampleGroupKey(sampleKeyOrRow: string | null | undefined | SampleGroupInput): string {
   if (sampleKeyOrRow && typeof sampleKeyOrRow === "object") {
     const accession = sampleAccession(sampleKeyOrRow.sampleKey);
-    const device = (sampleKeyOrRow.lisDeviceId || sampleKeyOrRow.deviceName || sampleKeyOrRow.connectorId || "")
+    // Listener name (then connector) is shared by rows that already have lisDeviceId
+    // and rows that do not. The id alone would split one sample into two groups.
+    const device = (sampleKeyOrRow.deviceName || sampleKeyOrRow.connectorId || sampleKeyOrRow.lisDeviceId || "")
       .trim()
       .toLowerCase();
     const at = sampleKeyOrRow.receivedAt;

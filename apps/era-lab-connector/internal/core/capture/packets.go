@@ -66,6 +66,14 @@ func (m PacketMeta) IsControl() bool {
 	return m.IDReason == ReasonControl || m.Kind == "connect" || m.Kind == "startup"
 }
 
+// SampleKey is the operator note, otherwise the instrument sample reference.
+func (m PacketMeta) SampleKey() string {
+	if s := strings.TrimSpace(m.Notes.SampleID); s != "" {
+		return s
+	}
+	return strings.TrimSpace(m.SampleRef)
+}
+
 type PacketStore struct {
 	mu     sync.RWMutex
 	dir    string

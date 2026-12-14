@@ -15,6 +15,7 @@ export type BackfillReport = {
   rawUnmatched: number;
   rawRedistributed: number;
   rawSkipped: number;
+  rawDedupeCollisions: number;
   patients: number;
 };
 
@@ -170,6 +171,7 @@ export async function backfillConnectorDevices(params: {
   let rawUnmatched = 0;
   let rawRedistributed = 0;
   let rawSkipped = 0;
+  let rawDedupeCollisions = 0;
   const patients = new Set<string>();
   const assignments: Array<{
     id: string;
@@ -177,6 +179,7 @@ export async function backfillConnectorDevices(params: {
     patientRefId: string | null;
     requeue: boolean;
     raw: RawRow;
+    dedupeKey: string;
   }> = [];
 
   for (const raw of raws) {
@@ -205,32 +208,54 @@ export async function backfillConnectorDevices(params: {
     }
     const requeue = canRedistribute(raw) || (!raw.lisDeviceId && raw.distState === "UNRECOGNIZED");
     if (!requeue && raw.lisDeviceId) continue;
+    const nextKey = buildRawResultDedupeKey({
+      organizationId: params.organizationId,
+      source: raw.source === "MANUAL" ? "MANUAL" : "INSTRUMENT",
+      lisDeviceId: deviceId,
+      connectorId: raw.connectorId,
+      sampleKey: raw.sampleKey,
+      deviceCode: raw.deviceCode,
+      valueRaw: raw.valueRaw,
+      observedAt: raw.observedAt,
+    });
+    const clash = await prisma.labRawResult.findFirst({
+      where: {
+        organizationId: params.organizationId,
+        dedupeKey: nextKey,
+        NOT: { id: raw.id },
+      },
+      select: { id: true },
+    });
+    if (clash) {
+      rawDedupeCollisions += 1;
+      continue;
+    }
     if (requeue) rawRedistributed += 1;
     if (raw.patientRefId) patients.add(raw.patientRefId);
-    assignments.push({ id: raw.id, deviceId, patientRefId: raw.patientRefId, requeue, raw });
+    assignments.push({ id: raw.id, deviceId, patientRefId: raw.patientRefId, requeue, raw, dedupeKey: nextKey });
   }
 
   if (!params.dryRun) {
+    const distributedPatients = new Set<string>();
+    let assigned = 0;
     for (const row of assignments) {
-      await prisma.labRawResult.update({
-        where: { id: row.id },
-        data: {
-          lisDeviceId: row.deviceId,
-          dedupeKey: buildRawResultDedupeKey({
-            organizationId: params.organizationId,
-            source: row.raw.source === "MANUAL" ? "MANUAL" : "INSTRUMENT",
+      try {
+        await prisma.labRawResult.update({
+          where: { id: row.id },
+          data: {
             lisDeviceId: row.deviceId,
-            connectorId: row.raw.connectorId,
-            sampleKey: row.raw.sampleKey,
-            deviceCode: row.raw.deviceCode,
-            valueRaw: row.raw.valueRaw,
-            observedAt: row.raw.observedAt,
-          }),
-          ...(row.requeue ? { distState: "PENDING", distReason: null } : {}),
-        },
-      });
+            dedupeKey: row.dedupeKey,
+            ...(row.requeue ? { distState: "PENDING", distReason: null } : {}),
+          },
+        });
+        assigned += 1;
+        if (row.patientRefId && row.requeue) distributedPatients.add(row.patientRefId);
+      } catch (err) {
+        if (!isUniqueDedupeClash(err)) throw err;
+        rawDedupeCollisions += 1;
+      }
     }
-    if (assignments.length) {
+    if (assigned) {
       await recordClinicAudit(
         { userId: params.actorUserId },
         "LisConnector",
@@ -238,13 +263,14 @@ export async function backfillConnectorDevices(params: {
         "lis_device_backfill",
         {
           devicesCreated,
-          assigned: assignments.length,
-          redistributed: rawRedistributed,
+          assigned,
+          redistributed: distributedPatients.size,
+          dedupeCollisions: rawDedupeCollisions,
         },
       );
     }
     const { distributeForPatient } = await import("@/domain/lab/lab-distributor.service");
-    for (const patientRefId of patients) {
+    for (const patientRefId of distributedPatients) {
       await distributeForPatient(params.organizationId, patientRefId);
     }
   }
@@ -258,6 +284,11 @@ export async function backfillConnectorDevices(params: {
     rawUnmatched,
     rawRedistributed,
     rawSkipped,
+    rawDedupeCollisions,
     patients: patients.size,
   };
+}
+
+function isUniqueDedupeClash(err: unknown): boolean {
+  return typeof err === "object" && err !== null && "code" in err && (err as { code: string }).code === "P2002";
 }

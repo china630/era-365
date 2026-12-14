@@ -7,11 +7,20 @@ describe("pickUnrecognizedHost", () => {
     analytes: [{ rawResultId: "raw-wbc" }],
   };
 
-  it("puts a fully unrecognised sample on the open order panel", () => {
+  it("leaves a fully unrecognised sample off the open order panel", () => {
+    const host = pickUnrecognizedHost(
+      [open],
+      { sampleGroup: "002767\tmythic-18-tcp\t2026-12-07", labOrderIdHint: "ord-1" },
+      () => "other-sample",
+    );
+    expect(host).toBeNull();
+  });
+
+  it("keeps an unrecognised code on the panel that already holds the sample", () => {
     const host = pickUnrecognizedHost(
       [open],
       { sampleGroup: "002767\tmythic-18-tcp\t2026-12-07", labOrderIdHint: null },
-      () => "other-sample",
+      (id) => (id === "raw-wbc" ? "002767\tmythic-18-tcp\t2026-12-07" : "other-sample"),
     );
     expect(host).toBe(open);
   });

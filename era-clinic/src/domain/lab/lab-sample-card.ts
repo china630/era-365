@@ -18,27 +18,20 @@ export type UnrecognizedHostPanel = {
 };
 
 /**
- * Where an unrecognised raw is shown. A sample that already sits on a panel stays there.
- * Otherwise an order hint, then any open lab panel, so a fully unrecognised sample
- * with an order is still on the board.
+ * An unrecognised code stays on the panel that already holds a recognised row of the
+ * same sample. A sample with no recognised code is not placed on a patient panel.
  */
 export function pickUnrecognizedHost<P extends UnrecognizedHostPanel>(
   panels: P[],
   raw: { sampleGroup: string; labOrderIdHint?: string | null },
   sampleGroupOfRawId: (id: string) => string,
 ): P | null {
-  if (raw.sampleGroup) {
-    const same = panels.find((p) =>
+  if (!raw.sampleGroup) return null;
+  return (
+    panels.find((p) =>
       p.analytes.some((a) => a.rawResultId && sampleGroupOfRawId(a.rawResultId) === raw.sampleGroup),
-    );
-    if (same) return same;
-  }
-  if (raw.labOrderIdHint) {
-    const byOrder = panels.find((p) => p.orderId === raw.labOrderIdHint);
-    if (byOrder) return byOrder;
-  }
-  const open = panels.filter((p) => p.orderId && !p.readOnly && p.itemStatus !== "COMPLETED");
-  return open[0] ?? null;
+    ) ?? null
+  );
 }
 
 /** Orphans with the same sample key share one unordered card. */
