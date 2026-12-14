@@ -41,6 +41,8 @@ import { DiagnosticsAssignModal } from "@/components/sanatorium/DiagnosticsAssig
 import { ProcedureOrderTracePanel } from "@/components/sanatorium/ProcedureOrderTracePanel";
 import { packageAssignBlockText } from "@/lib/package-assign-block";
 import { useClinicAuth } from "@/hooks/useClinicAuth";
+import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
+import { labStatusTone } from "@/components/lab-status-tone";
 import {
   formatLateralityLabel,
   formatPhysioFieldsPrint,
@@ -133,6 +135,12 @@ type CardSummary = {
     kind: "lab" | "visit";
     title: string;
     code: string;
+    amountNet: number;
+    status: string;
+  }>;
+  closedUnpaidLabs?: Array<{
+    id: string;
+    title: string;
     amountNet: number;
     status: string;
   }>;
@@ -458,12 +466,16 @@ export function PatientCardClinicalSections({
   episodeClosed = false,
 }: Props) {
   const t = useTranslations("patientCard");
+  const tLab = useTranslations("labOrders");
   const ts = useTranslations("sanatorium");
   const tTrace = useTranslations("procedureTrace");
   const tc = useTranslations("common");
   const locale = useLocale();
   const { auth } = useClinicAuth();
   const isSuperAdmin = Boolean(auth?.isPlatformSuperAdmin);
+  const canReopenClosedUnpaid =
+    auth?.isPlatformSuperAdmin === true ||
+    (auth?.permissions.includes(CLINIC_PERMISSION.API_REOPEN_CLOSED_UNPAID) ?? false);
   const dayLocale = locale.startsWith("az") ? "az-AZ" : locale.startsWith("ru") ? "ru-RU" : "en-GB";
 
   const [summary, setSummary] = useState<CardSummary | null>(null);
@@ -856,6 +868,24 @@ export function PatientCardClinicalSections({
     }
   }
 
+  async function reopenClosedUnpaidLab(id: string, target: "AWAITING" | "PAID") {
+    if (!window.confirm(target === "PAID" ? tLab("reopenPaidConfirm") : tLab("reopenAwaitingConfirm"))) {
+      return;
+    }
+    const res = await fetch("/api/cashier/closed-unpaid/reopen", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind: "lab", id, target }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showApiError(data, tLab("reopenFailed"));
+      return;
+    }
+    showSuccess(tLab("reopenOk"));
+    await loadSummary();
+  }
+
   function labPrintHref(ev: TimelineEvent): string | null {
     const m = (ev.href || "").match(/lab-orders\/([^/?#]+)/);
     if (!m) return null;
@@ -869,6 +899,7 @@ export function PatientCardClinicalSections({
   const paidExtrasScale = summary.paidExtrasScale ?? [];
   const paidDiagnosticsScale = summary.paidDiagnosticsScale ?? [];
   const intakeChecklist = summary.intakeChecklist;
+  const closedUnpaidLabs = summary.closedUnpaidLabs ?? [];
 
   const showDiagnostics = !section || section === "diagnostics";
   const showPackage = !section || section === "package";
@@ -941,6 +972,52 @@ export function PatientCardClinicalSections({
             onExtrasPlus={() => setDiagnosticsModalOpen(true)}
           />
         </section>
+      ) : null}
+
+      {showDiagnostics && closedUnpaidLabs.length > 0 ? (
+        <FieldGroupBox title={tLab("orderStatus.CLOSED_UNPAID")}>
+          <ul className="space-y-1.5">
+            {closedUnpaidLabs.map((row) => {
+              const tone = labStatusTone(row.status);
+              return (
+                <li
+                  key={row.id}
+                  className={`${CARD_CONTAINER_CLASS} border border-slate-200 px-3 py-2 text-[13px]`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="font-medium">{row.title}</div>
+                      <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
+                        {Number(row.amountNet).toFixed(2)} AZN ·{" "}
+                        <span className={`font-medium ${tone.text}`}>
+                          {tLab("orderStatus.CLOSED_UNPAID")}
+                        </span>
+                      </p>
+                    </div>
+                    {canReopenClosedUnpaid ? (
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          className="px-2 text-[11px] font-semibold text-[#2980B9]"
+                          onClick={() => void reopenClosedUnpaidLab(row.id, "AWAITING")}
+                        >
+                          {tLab("reopenAwaiting")}
+                        </button>
+                        <button
+                          type="button"
+                          className="px-2 text-[11px] font-semibold text-[#27AE60]"
+                          onClick={() => void reopenClosedUnpaidLab(row.id, "PAID")}
+                        >
+                          {tLab("reopenPaid")}
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </FieldGroupBox>
       ) : null}
 
       {showDiagnostics && resultsPreview.length > 0 ? (

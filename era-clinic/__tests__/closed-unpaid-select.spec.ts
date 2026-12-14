@@ -81,6 +81,23 @@ describe("closed-unpaid selection", () => {
     expect(
       shouldAutoCloseLab({ ...lab, createdAt: new Date("2026-12-11T06:00:00.000Z") }, today),
     ).toBe(false);
+    expect(shouldAutoCloseLab({ ...lab, episodeOpen: false }, today)).toBe(true);
+    expect(shouldAutoCloseLab({ ...lab, episodeOpen: true }, today)).toBe(false);
+  });
+
+  it("keeps procedure close independent of an open episode", () => {
+    expect(
+      shouldAutoCloseProcedure(
+        {
+          inPackage: false,
+          paidAt: null,
+          amountNet: 40,
+          status: "SCHEDULED",
+          scheduledAt: new Date("2026-12-09T08:00:00.000Z"),
+        },
+        today,
+      ),
+    ).toBe(true);
   });
 
   it("hero cash excludes non-cash statuses; pending is today-or-later only", () => {
