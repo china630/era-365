@@ -94,5 +94,12 @@ describe("sample group key", () => {
   it("strips the old per-row suffix", () => {
     expect(sampleGroupKey("002767|relink:raw-1")).toBe("002767");
     expect(sampleGroupKey("002767")).toBe("002767");
+    const day = new Date("2026-12-07T08:00:00Z");
+    const next = new Date("2026-12-09T08:00:00Z");
+    const a = sampleGroupKey({ sampleKey: "002767", deviceName: "mythic-18-tcp", receivedAt: day });
+    const b = sampleGroupKey({ sampleKey: "002767", deviceName: "mythic-18-tcp", receivedAt: next });
+    const c = sampleGroupKey({ sampleKey: "002767", deviceName: "mindray-hl7", receivedAt: day });
+    expect(a).not.toBe(b);
+    expect(a).not.toBe(c);
   });
 });

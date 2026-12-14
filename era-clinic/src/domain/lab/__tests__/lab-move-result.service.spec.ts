@@ -9,7 +9,9 @@ const prismaMock = {
   },
   labResult: { update: jest.fn() },
   patientRef: { findFirst: jest.fn() },
+  $transaction: jest.fn(),
 };
+prismaMock.$transaction.mockImplementation(async (fn: (tx: typeof prismaMock) => Promise<unknown>) => fn(prismaMock));
 
 jest.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
 jest.mock("@/lib/satellite-audit", () => ({ recordClinicAudit: jest.fn() }));
@@ -55,6 +57,13 @@ describe("recallAndMoveRawResult", () => {
     prismaMock.labRawResult.findMany.mockResolvedValue([
       prev,
       { ...prev, id: "raw-2", deviceCode: "RBC", labResultId: null },
+      {
+        ...prev,
+        id: "raw-next-day",
+        labResultId: null,
+        observedAt: new Date("2026-12-09T08:00:00Z"),
+        receivedAt: new Date("2026-12-09T08:00:00Z"),
+      },
     ]);
     prismaMock.labRawResult.findUnique.mockResolvedValue(null);
     prismaMock.labRawResult.update.mockResolvedValue({});
@@ -75,6 +84,9 @@ describe("recallAndMoveRawResult", () => {
     expect(res.movedCount).toBe(2);
     expect(res.createdId).toBe("raw-1");
     expect(prismaMock.labRawResult.create).not.toHaveBeenCalled();
+    expect(prismaMock.$transaction).toHaveBeenCalled();
+    const updatedIds = prismaMock.labRawResult.update.mock.calls.map((c: [{ where: { id: string } }]) => c[0].where.id);
+    expect(updatedIds).not.toContain("raw-next-day");
     expect(prismaMock.labRawResult.update).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: "raw-1" },
@@ -88,7 +100,7 @@ describe("recallAndMoveRawResult", () => {
     const sampleKeys = prismaMock.labRawResult.update.mock.calls.map(
       (c: [{ data: { sampleKey?: string } }]) => c[0].data.sampleKey,
     );
-    expect(sampleKeys.every((k) => k === "0000123455" && !String(k).includes("|relink:"))).toBe(true);
+    expect(sampleKeys.every((k: string | undefined) => k === "0000123455" && !String(k).includes("|relink:"))).toBe(true);
     expect(prismaMock.labResult.update).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({ recallReason: "wrong patient on the analyzer" }),

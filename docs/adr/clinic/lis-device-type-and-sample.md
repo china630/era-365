@@ -16,15 +16,21 @@ The effective map is clinic `lis_code_map` over the device-type template. `GET /
 
 ## Backfill
 
-`POST /api/admin/lis-connectors/:id/backfill-devices` with `{ "dryRun": true }` (the default) reports counts and writes nothing. `--apply` / `dryRun: false` creates missing devices from observed `deviceName` values without a runtime config, sets `lisDeviceId` on raw rows that have none, and re-queues `UNRECOGNIZED` rows whose reason is `NO_DEVICE` or `NO_CODE_MAP`. `DISTRIBUTED` rows and rows that already point at a `LabResult` are not updated. The same function is `era-clinic/scripts/lis-backfill-devices.ts`.
+`POST /api/admin/lis-connectors/:id/backfill-devices` (permission `LIS_CONNECTOR_ADMIN`, body `{ "dryRun": true }` by default) writes nothing and returns:
 
-Saving a code map also re-queues those raw rows for that device and runs the distributor. `rematchUnrecognizedAfterCodeMaps` still updates `lab_device_result`.
+`dryRun`, `connectorId`, `devicesCreated`, `rawMatched`, `rawAmbiguous`, `rawUnmatched`, `rawRedistributed`, `rawSkipped`, `patients`.
+
+`dryRun: false` creates missing devices from observed `deviceName` values without a runtime config, sets `lisDeviceId`, and rewrites `dedupeKey` to the device-based key so a later resend of the same message is the same row. It re-queues `UNRECOGNIZED` rows whose reason is `NO_DEVICE` or `NO_CODE_MAP`. `DISTRIBUTED`, `RELEASED`, `RECALLED`, and rows that already point at a `LabResult` are not updated. The same function is `npx tsx scripts/lis-backfill-devices.ts --org <id> --connector <id>` (add `--apply` only after the dry-run counts look right).
+
+Saving a code map re-queues `lab_raw_result` rows for that `lisDeviceId` and, when the device has none, rows of the same connector whose listener name or device type matches and whose `lisDeviceId` is still null. `lab_device_result` is updated as before.
+
+Insert of a raw result treats the legacy connector-based dedupe key and the device-based key as the same message. A hit does not create a second row and does not enqueue another distribution.
 
 ## Sample
 
-`ID-ni dəyiş` and `Səhv nümunə` act on every current row of the sample. The sample key is kept (a historical `|relink:` suffix is removed). Rows are updated in place. They are not copied.
+`ID-ni dəyiş` and `Səhv nümunə` act on every current row of the sample in one transaction. The sample is the accession plus the device (or connector) plus the Asia/Baku received day, so a reused number on another day or another analyzer is left alone. The accession is kept (a historical `|relink:` suffix is removed). Rows are updated in place. They are not copied.
 
-On the patient board, a code the device-type map recognises fills the ordered panel. An unrecognised code on a sample that already matches an order stays on that panel. `Sifarişsiz` is only a recognised analyte with no ordered panel. Open-order search for binding excludes `PUBLISHED` and non-lab orders.
+On the patient board, a code the device-type map recognises fills the ordered panel. An unrecognised code is attached to the panel of the same sample, or to the hinted order, or to an open lab panel, so a sample whose every code is unrecognised is still on the board. Leftovers stay in `Sifarişsiz`. Open-order search for binding excludes `PUBLISHED` and non-lab orders.
 
 ## Migration
 

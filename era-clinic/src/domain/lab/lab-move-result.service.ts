@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { normalizePatientRefLookup, isClinicPatientRefCode } from "@/domain/patient/patient-ref-code";
 import { recordClinicAudit } from "@/lib/satellite-audit";
 import { distributeForPatient } from "@/domain/lab/lab-distributor.service";
-import { sampleGroupKey } from "@/domain/lis/lis-device-type";
+import { sampleAccession, sampleGroupKey } from "@/domain/lis/lis-device-type";
 
 export class LabMoveError extends Error {
   constructor(
@@ -14,7 +14,40 @@ export class LabMoveError extends Error {
   }
 }
 
-/** Recall the row on the wrong patient and copy it onto the right one. The old row is kept. */
+type SampleRow = {
+  id: string;
+  sampleKey: string | null;
+  lisDeviceId: string | null;
+  deviceName: string | null;
+  connectorId: string | null;
+  receivedAt?: Date | null;
+  observedAt?: Date | null;
+  patientRefId?: string | null;
+  distState: string;
+  labResultId: string | null;
+};
+
+function sameSample(a: SampleRow, b: SampleRow): boolean {
+  const at = (row: SampleRow) => row.receivedAt ?? row.observedAt ?? null;
+  return (
+    sampleGroupKey({
+      sampleKey: a.sampleKey,
+      lisDeviceId: a.lisDeviceId,
+      deviceName: a.deviceName,
+      connectorId: a.connectorId,
+      receivedAt: at(a),
+    }) ===
+    sampleGroupKey({
+      sampleKey: b.sampleKey,
+      lisDeviceId: b.lisDeviceId,
+      deviceName: b.deviceName,
+      connectorId: b.connectorId,
+      receivedAt: at(b),
+    })
+  );
+}
+
+/** Move every row of this sample onto the right patient. Rows are updated in place. */
 export async function recallAndMoveRawResult(params: {
   organizationId: string;
   rawResultId: string;
@@ -37,53 +70,57 @@ export async function recallAndMoveRawResult(params: {
   });
   if (!patient) throw new LabMoveError("patient_not_found", 404);
 
-  const group = sampleGroupKey(prev.sampleKey);
-  const rows = group
+  const accession = sampleAccession(prev.sampleKey);
+  const rows = accession
     ? await prisma.labRawResult.findMany({
         where: {
           organizationId: params.organizationId,
           supersededAt: null,
           distState: { not: "RECALLED" },
           ...(prev.patientRefId ? { patientRefId: prev.patientRefId } : { id: prev.id }),
-          OR: [{ sampleKey: group }, { sampleKey: { startsWith: `${group}|relink:` } }],
+          OR: [{ sampleKey: accession }, { sampleKey: { startsWith: `${accession}|relink:` } }],
         },
       })
     : [prev];
-  const todo = (rows.length ? rows : [prev]).filter((r) => r.patientRefId !== patient.id);
+  const todo = (rows.length ? rows : [prev]).filter(
+    (r) => sameSample(r, prev) && r.patientRefId !== patient.id,
+  );
   if (todo.length === 0) {
     return { recalledId: prev.id, createdId: prev.id, movedCount: 0, duplicate: true };
   }
 
   const now = new Date();
-  for (const row of todo) {
-    if (row.labResultId) {
-      await prisma.labResult.update({
-        where: { id: row.labResultId },
+  await prisma.$transaction(async (tx) => {
+    for (const row of todo) {
+      if (row.labResultId) {
+        await tx.labResult.update({
+          where: { id: row.labResultId },
+          data: {
+            recalledAt: now,
+            recallReason: params.reason,
+            recalledByUserId: params.actorUserId,
+          },
+        });
+      }
+      await tx.labRawResult.update({
+        where: { id: row.id },
         data: {
-          recalledAt: now,
-          recallReason: params.reason,
-          recalledByUserId: params.actorUserId,
+          patientIdRaw: ref,
+          patientRefId: patient.id,
+          sampleKey: accession || row.sampleKey,
+          labOrderIdHint: params.labOrderId ?? null,
+          labResultId: null,
+          distState: "PENDING",
+          distReason: null,
+          editReason: params.reason,
+          editedByUserId: params.actorUserId,
+          editedAt: now,
         },
       });
     }
-    await prisma.labRawResult.update({
-      where: { id: row.id },
-      data: {
-        patientIdRaw: ref,
-        patientRefId: patient.id,
-        sampleKey: group || row.sampleKey,
-        labOrderIdHint: params.labOrderId ?? null,
-        labResultId: null,
-        distState: "PENDING",
-        distReason: null,
-        editReason: params.reason,
-        editedByUserId: params.actorUserId,
-        editedAt: now,
-      },
-    });
-  }
+  });
   await recordClinicAudit({ userId: params.actorUserId }, "LabRawResult", prev.id, "sample_moved", {
-    sampleKey: group || null,
+    sampleKey: accession || null,
     rawResultIds: todo.map((r) => r.id),
     fromPatientRefId: prev.patientRefId,
     toPatientRef: ref,
@@ -109,47 +146,51 @@ export async function releaseRawResultToUnmatched(params: {
     where: { id: params.rawResultId, organizationId: params.organizationId },
   });
   if (!prev) throw new LabMoveError("not_found", 404);
-  const group = sampleGroupKey(prev.sampleKey);
-  const rows = group
+  const accession = sampleAccession(prev.sampleKey);
+  const rows = accession
     ? await prisma.labRawResult.findMany({
         where: {
           organizationId: params.organizationId,
           supersededAt: null,
           ...(prev.patientRefId ? { patientRefId: prev.patientRefId } : { id: prev.id }),
-          OR: [{ sampleKey: group }, { sampleKey: { startsWith: `${group}|relink:` } }],
+          OR: [{ sampleKey: accession }, { sampleKey: { startsWith: `${accession}|relink:` } }],
         },
       })
     : [prev];
-  const todo = (rows.length ? rows : [prev]).filter((r) => r.distState !== "UNMATCHED");
+  const todo = (rows.length ? rows : [prev]).filter(
+    (r) => sameSample(r, prev) && r.distState !== "UNMATCHED",
+  );
   const now = new Date();
-  for (const row of todo) {
-    if (row.labResultId) {
-      await prisma.labResult.update({
-        where: { id: row.labResultId },
+  await prisma.$transaction(async (tx) => {
+    for (const row of todo) {
+      if (row.labResultId) {
+        await tx.labResult.update({
+          where: { id: row.labResultId },
+          data: {
+            recalledAt: now,
+            recallReason: params.reason,
+            recalledByUserId: params.actorUserId,
+          },
+        });
+      }
+      await tx.labRawResult.update({
+        where: { id: row.id },
         data: {
-          recalledAt: now,
-          recallReason: params.reason,
-          recalledByUserId: params.actorUserId,
+          sampleKey: accession || row.sampleKey,
+          distState: "UNMATCHED",
+          distReason: "wrong_sample",
+          editReason: params.reason,
+          editedByUserId: params.actorUserId,
+          editedAt: now,
+          closeReason: `wrong_sample: ${params.reason}`,
+          closedByUserId: params.actorUserId,
+          labResultId: null,
         },
       });
     }
-    await prisma.labRawResult.update({
-      where: { id: row.id },
-      data: {
-        sampleKey: group || row.sampleKey,
-        distState: "UNMATCHED",
-        distReason: "wrong_sample",
-        editReason: params.reason,
-        editedByUserId: params.actorUserId,
-        editedAt: now,
-        closeReason: `wrong_sample: ${params.reason}`,
-        closedByUserId: params.actorUserId,
-        labResultId: null,
-      },
-    });
-  }
+  });
   await recordClinicAudit({ userId: params.actorUserId }, "LabRawResult", prev.id, "sample_to_unmatched", {
-    sampleKey: group || null,
+    sampleKey: accession || null,
     rawResultIds: todo.map((r) => r.id),
     reason: params.reason,
     code: "wrong_sample",

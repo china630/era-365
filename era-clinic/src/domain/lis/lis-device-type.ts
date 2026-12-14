@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { bakuDateKey } from "@/lib/baku-day";
 import path from "node:path";
 
 /**
@@ -434,9 +435,34 @@ export function matchRawToDevice(raw: RawDeviceMatch, devices: DeviceMatchCandid
   return { kind: "none" };
 }
 
-/** Sample key without the old per-row `|relink:` suffix. */
-export function sampleGroupKey(sampleKey: string | null | undefined): string {
+/** Sample accession without the old per-row `|relink:` suffix. */
+export function sampleAccession(sampleKey: string | null | undefined): string {
   const s = (sampleKey ?? "").trim();
   const i = s.indexOf("|relink:");
   return (i >= 0 ? s.slice(0, i) : s).trim();
+}
+
+export type SampleGroupInput = {
+  sampleKey?: string | null;
+  lisDeviceId?: string | null;
+  deviceName?: string | null;
+  connectorId?: string | null;
+  receivedAt?: Date | string | null;
+};
+
+/**
+ * A reused accession on another analyzer or another Asia/Baku day is a different sample.
+ * A plain string still returns only the accession (callers that already stripped the suffix).
+ */
+export function sampleGroupKey(sampleKeyOrRow: string | null | undefined | SampleGroupInput): string {
+  if (sampleKeyOrRow && typeof sampleKeyOrRow === "object") {
+    const accession = sampleAccession(sampleKeyOrRow.sampleKey);
+    const device = (sampleKeyOrRow.lisDeviceId || sampleKeyOrRow.deviceName || sampleKeyOrRow.connectorId || "")
+      .trim()
+      .toLowerCase();
+    const at = sampleKeyOrRow.receivedAt;
+    const day = at ? bakuDateKey(at instanceof Date ? at : new Date(at)) : "";
+    return [accession, device, day].join("\t");
+  }
+  return sampleAccession(sampleKeyOrRow);
 }
