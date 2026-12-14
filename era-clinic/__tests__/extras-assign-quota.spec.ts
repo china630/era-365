@@ -34,6 +34,8 @@ jest.mock("@/lib/prisma", () => ({
     episodeCareDoctor: { findMany: jest.fn() },
     procedureType: { findMany: jest.fn() },
     serviceCatalogCache: { findMany: jest.fn() },
+    labOrderItem: { count: jest.fn().mockResolvedValue(0) },
+    visitServiceLine: { count: jest.fn().mockResolvedValue(0) },
   },
 }));
 
@@ -131,7 +133,18 @@ describe("remainingPackageQuotaCode", () => {
     expect(mocked.procedureOrder.count).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({
-          status: { in: ["SCHEDULED", "CHECKED_IN", "COMPLETED", "NO_SHOW"] },
+          clinicalEpisodeId: "ep-1",
+          inPackage: true,
+          AND: expect.arrayContaining([
+            expect.objectContaining({
+              OR: expect.arrayContaining([
+                expect.objectContaining({
+                  schedulingMode: "FIXED",
+                  status: { in: ["SCHEDULED", "CHECKED_IN", "COMPLETED", "NO_SHOW"] },
+                }),
+              ]),
+            }),
+          ]),
         }),
       }),
     );
