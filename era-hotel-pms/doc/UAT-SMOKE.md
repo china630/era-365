@@ -111,7 +111,9 @@ Room plan UI (Wave C+ / EW palette):
 - [ ] Room numbers stay in the **left column** while scrolling dates
 - [ ] Bars show **blunt arrow tip** on the last night; **butt notch** on in-window starts; same-day turnover nests nose into butt
 - [ ] Guest names sit **right of the butt** (not clipped into the V)
-- [ ] Day-state colors match EW legend (reservation / expected arrival / in-house / expected departure / checkout / multiple / option)
+- [ ] Day-state colors match EW legend (reservation / expected arrival / in-house / expected departure / overdue departure / checkout / multiple / option)
+- [ ] Tarix opens on **yesterday** (Asia/Baku). Today’s column stays highlighted. Setting Tarix to today still shows a checkout that falls on that first day (half-bar, arrow at noon)
+- [ ] IN_HOUSE whose checkout day is already past stays on the door through today (dashed crimson). Free count treats that door as occupied today. The plan does not check the guest out
 - [ ] Date header: large day number + weekday under (weekends red)
 - [ ] Arrow **stroke** = exclusive / shared male / shared female (not HK squares)
 - [ ] OOO / OOS / repair doors are **absent** from the plan (HK owns dirty / OOO)
