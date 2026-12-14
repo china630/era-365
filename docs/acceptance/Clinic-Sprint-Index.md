@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — fiscal/HL7 STUB; pilot open  
+2026-12-14: CLI-57 money and card integrity (PR #118). Paid extra on a shorter stay is storno-cancelled; unpaid extra leaves the bill; card and billing share the quota count; yesterday start completes the session; card GET does not write. AC-CLI-ASSIGN stays 🟡. No new Scaffold ✅. CLI-57 stays SCREEN not SHOW. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged). `era-readiness-matrix` N/A.
 2026-12-13: `/admin/settings` is seven chips. `?chip=working-hours` opens procedures. Actor cells name the chip. No new Scaffold ✅. Rollup stays 🟡 (worst of UI, Demo, Pilot). Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
 2026-12-12: On-demand pixel diffs cover clinic key screens (`npm run test:ui:pixel`). No new Scaffold ✅. No new screen. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
 2026-12-12: UI geometry smoke checks clinic key forms (`npm run test:ui:geometry`). No new Scaffold ✅. No new screen. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).
