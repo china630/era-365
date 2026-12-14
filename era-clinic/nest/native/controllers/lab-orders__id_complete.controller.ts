@@ -56,6 +56,10 @@ export class LabOrdersIdCompleteController {
     });
 
     const completed = await markLabOrderCompleted(id);
+    const { writeDiagnosticOrderConsumables } = await import(
+      "@/domain/procedure/service-consumable-post"
+    );
+    await writeDiagnosticOrderConsumables(completed.id);
 
     const testCodes = order.items.length
       ? order.items.map((item: { serviceCode: string }) => item.serviceCode)

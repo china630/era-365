@@ -115,6 +115,42 @@ export function planProcedureOutboxRows(input: {
   return rows;
 }
 
+/** Same hotel payload as a procedure line. source stays `clinic` so night audit keeps purpose `procedure_consumable`. */
+export function planKeyedOutboxRows(input: {
+  clinicOrganizationId: string;
+  hotelOrganizationId: string | null;
+  businessDate: string | null;
+  hotelProblem: string | null;
+  rows: Array<{ sourceRef: string; sku: string; qty: number }>;
+}): ProcedureOutboxPlan[] {
+  const businessDate = departmentBusinessDate(input.businessDate);
+  const hotelOrganizationId = input.hotelOrganizationId?.trim() || null;
+  const flaggedReason = !hotelOrganizationId
+    ? input.hotelProblem || "hotelOrganizationId missing"
+    : !businessDate
+      ? input.hotelProblem || "hotel business date unavailable"
+      : null;
+  const status = flaggedReason ? OUTBOX_FLAGGED : OUTBOX_PENDING;
+  return input.rows
+    .filter((row) => row.sku.trim() && row.qty > 0 && row.sourceRef.trim())
+    .map((row) => ({
+      organizationId: input.clinicOrganizationId,
+      sourceRef: row.sourceRef,
+      status,
+      lastError: flaggedReason,
+      flaggedReason,
+      payloadJson: JSON.stringify({
+        organizationId: hotelOrganizationId ?? "",
+        clinicOrganizationId: input.clinicOrganizationId,
+        businessDate: businessDate ?? "",
+        sku: row.sku.trim(),
+        qty: row.qty,
+        source: "clinic",
+        sourceRef: row.sourceRef,
+      }),
+    }));
+}
+
 /**
  * Status update and outbox inserts share one transaction.
  * The hotel HTTP flush runs only after that transaction commits.

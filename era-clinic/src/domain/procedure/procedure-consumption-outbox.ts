@@ -8,6 +8,7 @@ import {
   OUTBOX_SENT,
   departmentBusinessDate,
   nextOutboxAttemptAt,
+  planKeyedOutboxRows,
   planProcedureOutboxRows,
   type ProcedureOutboxPlan,
 } from "@/domain/procedure/consumable-outbox-policy";
@@ -140,6 +141,45 @@ export async function planProcedureConsumableOutbox(
     businessDate,
     lines,
     hotelProblem,
+  });
+}
+
+/** Pre-keyed lines (lab specimen, diagnostic order). Night audit only. Does not throw. */
+export async function planKeyedConsumableOutbox(
+  label: string,
+  rows: Array<{ sourceRef: string; sku: string; qty: number }>,
+  delivery: ResolvedConsumableDelivery,
+): Promise<ProcedureOutboxPlan[]> {
+  const organizationId = requestOrganizationId();
+  if (!organizationId || delivery !== "NIGHT_AUDIT" || rows.length === 0) return [];
+  let hotelOrganizationId: string | null = null;
+  let hotelProblem: string | null = null;
+  try {
+    hotelOrganizationId = await getClinicHotelOrganizationId(organizationId);
+  } catch (err) {
+    hotelProblem = err instanceof Error ? err.message : "hotelOrganizationId lookup failed";
+  }
+  if (!hotelOrganizationId) {
+    hotelProblem = hotelProblem ?? "hotelOrganizationId missing";
+    logConsumable(`hotelOrganizationId missing org=${organizationId} ref=${label}`);
+  }
+  let businessDate: string | null = null;
+  if (hotelOrganizationId) {
+    try {
+      businessDate = await fetchHotelBusinessDate(hotelOrganizationId);
+    } catch (err) {
+      hotelProblem = err instanceof Error ? err.message : "hotel business date unavailable";
+      logConsumable(
+        `hotel business date unavailable org=${organizationId} hotelOrg=${hotelOrganizationId} ref=${label}`,
+      );
+    }
+  }
+  return planKeyedOutboxRows({
+    clinicOrganizationId: organizationId,
+    hotelOrganizationId,
+    businessDate,
+    hotelProblem,
+    rows,
   });
 }
 
