@@ -28,6 +28,8 @@ Every service kind uses the same delivery as procedures.
 
 `AUTO` is the current behaviour. `ClinicCutoverPolicy.consumableDeliveryMode` stores the setting (default `AUTO`). SatAdmin changes it at Settings → money, `PUT /api/admin/consumable-delivery`. Orchestrator cutover sync does not write this column, so a sync does not reset the mode.
 
+`NIGHT_AUDIT` posts stock only through the hotel outbox. The revenue event, when it is still published, carries an empty `lines` array so Finance does not write the same stock again. `DIRECT` on a department clinic does not un-silence the revenue event (the hotel day document still owns the charge). Stock goes out as `SATELLITE_CLINIC_CONSUMABLE_USED`, which is not a revenue event. Finance writes it with the same warn+skip `adjustStock` path (Dr 731 / Cr 201 or 204). A standalone `DIRECT` clinic keeps stock on the existing procedure event and does not emit the stock event as well.
+
 ### D2 — Generic BOM, procedures stay on the existing table
 
 `ServiceConsumableLine`: `serviceKind` `PROCEDURE|LAB|DIAGNOSTIC|VISIT`, `serviceId`, `sku`, `qty`, `lossCoefficient`, `basis` `PER_SERVICE|PER_COLLECTION` (default `PER_SERVICE`).

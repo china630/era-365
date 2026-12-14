@@ -69,12 +69,20 @@ export async function setConsumableDeliverySetting(
 }
 
 /** AUTO follows the department/standalone split. An explicit mode wins. */
-export async function resolveClinicConsumableDelivery(): Promise<ResolvedConsumableDelivery> {
+export async function resolveClinicConsumableContext(): Promise<{
+  delivery: ResolvedConsumableDelivery;
+  department: boolean;
+}> {
   const organizationId = requestOrganizationId();
-  if (!organizationId) return "DIRECT";
+  if (!organizationId) return { delivery: "DIRECT", department: false };
   const setting = await getConsumableDeliverySetting();
   const department = await departmentFinanceEventsSilenced(organizationId);
-  return resolveConsumableDeliveryMode(setting, department);
+  return { delivery: resolveConsumableDeliveryMode(setting, department), department };
+}
+
+export async function resolveClinicConsumableDelivery(): Promise<ResolvedConsumableDelivery> {
+  const ctx = await resolveClinicConsumableContext();
+  return ctx.delivery;
 }
 
 export async function writeConsumableUsageRows(

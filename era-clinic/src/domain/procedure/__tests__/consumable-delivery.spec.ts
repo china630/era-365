@@ -1,12 +1,26 @@
 import {
   planConsumableUsageRows,
+  procedureRevenueEventLines,
   resolveConsumableDeliveryMode,
+  shouldPublishDirectStockEvent,
 } from "../consumable-delivery";
 
 describe("consumable delivery mode", () => {
   it("keeps the historical split on AUTO", () => {
     expect(resolveConsumableDeliveryMode("AUTO", true)).toBe("NIGHT_AUDIT");
     expect(resolveConsumableDeliveryMode("AUTO", false)).toBe("DIRECT");
+  });
+
+  it("keeps stock off the revenue event when night audit owns it", () => {
+    expect(procedureRevenueEventLines("NIGHT_AUDIT", [{ sku: "A" }])).toEqual([]);
+    expect(procedureRevenueEventLines("DIRECT", [{ sku: "A" }])).toEqual([{ sku: "A" }]);
+  });
+
+  it("publishes the stock-only event only for a department on DIRECT", () => {
+    expect(shouldPublishDirectStockEvent("DIRECT", true, 1)).toBe(true);
+    expect(shouldPublishDirectStockEvent("DIRECT", false, 1)).toBe(false);
+    expect(shouldPublishDirectStockEvent("NIGHT_AUDIT", true, 1)).toBe(false);
+    expect(shouldPublishDirectStockEvent("DIRECT", true, 0)).toBe(false);
   });
 
   it("lets an explicit mode override the department split", () => {

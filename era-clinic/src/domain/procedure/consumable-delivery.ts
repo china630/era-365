@@ -8,6 +8,23 @@ export function parseConsumableDeliverySetting(value: string | null | undefined)
   return "AUTO";
 }
 
+/** Night audit owns stock. The revenue event must not carry the same lines. */
+export function procedureRevenueEventLines<T>(delivery: ResolvedConsumableDelivery, lines: T[]): T[] {
+  return delivery === "NIGHT_AUDIT" ? [] : lines;
+}
+
+/**
+ * Department clinics skip the revenue event. DIRECT still has to post stock,
+ * so it uses the stock-only event. Standalone DIRECT already posts stock on the revenue event.
+ */
+export function shouldPublishDirectStockEvent(
+  delivery: ResolvedConsumableDelivery,
+  department: boolean,
+  lineCount: number,
+): boolean {
+  return delivery === "DIRECT" && department && lineCount > 0;
+}
+
 /**
  * AUTO + department clinic → hotel night audit.
  * AUTO + standalone clinic → finance event.

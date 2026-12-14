@@ -1,6 +1,9 @@
 import type { Prisma } from "@prisma/client";
 import type { SatelliteTransactionClient } from "@era/satellite-kit";
-import { SATELLITE_CLINIC_PROCEDURE_COMPLETED } from "@era/contracts";
+import {
+  SATELLITE_CLINIC_CONSUMABLE_USED,
+  SATELLITE_CLINIC_PROCEDURE_COMPLETED,
+} from "@era/contracts";
 import { assertRevenueEventForPublish } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { dispatchSatelliteEvent } from "@/lib/dispatch-satellite-event";
@@ -87,14 +90,16 @@ export async function completeProcedureOrder(
 
   const { planProcedureConsumableOutbox, writeProcedureOutboxRows, flushConsumptionOutbox } =
     await import("@/domain/procedure/procedure-consumption-outbox");
-  const { resolveClinicConsumableDelivery, writeConsumableUsageRows } = await import(
+  const { resolveClinicConsumableContext, writeConsumableUsageRows } = await import(
     "@/domain/procedure/service-consumable-resolver"
   );
-  const { planConsumableUsageRows } = await import("@/domain/procedure/consumable-delivery");
+  const { planConsumableUsageRows, procedureRevenueEventLines, shouldPublishDirectStockEvent } =
+    await import("@/domain/procedure/consumable-delivery");
   const { procedureConsumableSourceRef, departmentBusinessDate } = await import(
     "@/domain/procedure/consumable-outbox-policy"
   );
-  const delivery = await resolveClinicConsumableDelivery();
+  const consumableCtx = await resolveClinicConsumableContext();
+  const delivery = consumableCtx.delivery;
   const outboxRows = await planProcedureConsumableOutbox(order.id, lines, delivery);
   const stamped = outboxRows
     .map((row) => {
@@ -208,12 +213,27 @@ export async function completeProcedureOrder(
       procedureCode: order.procedureCode,
       amountNet,
       currency: "AZN",
-      lines,
+      lines: procedureRevenueEventLines(delivery, lines),
       reservationId: order.reservationId ?? undefined,
       overQuota: charge.overQuota,
       procedureOrderId: order.id,
     },
   });
+  if (shouldPublishDirectStockEvent(delivery, consumableCtx.department, lines.length)) {
+    await dispatchSatelliteEvent({
+      type: SATELLITE_CLINIC_CONSUMABLE_USED,
+      correlationId: order.id,
+      payload: {
+        serviceKind: "PROCEDURE",
+        sourceEntityId: order.id,
+        lines: lines.map((line) => ({
+          sku: line.sku,
+          qty: line.qty,
+          ...(line.description ? { description: line.description } : {}),
+        })),
+      },
+    });
+  }
 
   const billingTarget = await resolveBillingTarget(order.patientOrigin);
   const shouldChargeFolio =
