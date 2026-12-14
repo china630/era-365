@@ -8,13 +8,17 @@ const prismaMock = {
 };
 
 jest.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
-jest.mock("@era/satellite-kit/time", () => ({
-  bakuDayBounds: (ymd: string) => ({
-    start: new Date(`${ymd}T00:00:00.000Z`),
-    end: new Date(`${ymd}T23:59:59.999Z`),
-  }),
-  todayBakuYmd: () => "2026-12-12",
-}));
+jest.mock("@era/satellite-kit/time", () => {
+  const actual = jest.requireActual<typeof import("@era/satellite-kit/time")>("@era/satellite-kit/time");
+  return {
+    ...actual,
+    bakuDayBounds: (ymd: string) => ({
+      start: new Date(`${ymd}T00:00:00.000Z`),
+      end: new Date(`${ymd}T23:59:59.999Z`),
+    }),
+    todayBakuYmd: () => "2026-12-12",
+  };
+});
 
 import { getPatientBoardDetail, listPatientBoardIndex } from "@/domain/lab/lab-patient-board.service";
 
