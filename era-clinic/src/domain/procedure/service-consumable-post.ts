@@ -75,7 +75,7 @@ function usageFromPlan(input: {
 export async function stageServiceConsumables(
   tx: Tx,
   input: {
-    serviceKind: "LAB" | "DIAGNOSTIC";
+    serviceKind: "LAB" | "DIAGNOSTIC" | "VISIT";
     sourceEntityType: string;
     sourceEntityId: string;
     lines: PlannedConsumableLine[];
@@ -172,6 +172,62 @@ export async function writeDiagnosticOrderConsumables(labOrderId: string) {
   } catch (err) {
     const message = err instanceof Error ? err.message : "diagnostic consumables failed";
     console.warn(`[clinic-consumable] diagnostic write-off failed: ${message}`);
+  }
+}
+
+export async function writeVisitConsumables(visit: {
+  id: string;
+  serviceLines: Array<{ id?: string; serviceCode: string }>;
+}) {
+  try {
+    const organizationId = requestOrganizationId();
+    if (!organizationId || visit.serviceLines.length === 0) return;
+    const codes = [...new Set(visit.serviceLines.map((line) => line.serviceCode.trim()).filter(Boolean))];
+    const services = await prisma.diagnosticService.findMany({
+      where: {
+        organizationId,
+        OR: [{ serviceCode: { in: codes } }, { code: { in: codes } }],
+      },
+      select: { id: true, code: true, serviceCode: true, kind: true, menuSurface: true },
+    });
+    const { isVisitConsumableService, planVisitCompletionLines } = await import(
+      "@/domain/procedure/service-consumable-basis"
+    );
+    const byCode = new Map<string, { id: string }>();
+    for (const service of services) {
+      if (!isVisitConsumableService(service)) continue;
+      if (service.serviceCode) byCode.set(service.serviceCode, service);
+      if (service.code) byCode.set(service.code, service);
+    }
+    const items = visit.serviceLines
+      .map((line) => {
+        const service = byCode.get(line.serviceCode.trim());
+        return service ? { itemId: line.id ?? line.serviceCode, serviceId: service.id } : null;
+      })
+      .filter((row): row is { itemId: string; serviceId: string } => row != null);
+    const bom = await bomLinesByService(
+      "VISIT",
+      items.map((item) => item.serviceId),
+    );
+    const lines = planVisitCompletionLines({ visitId: visit.id, items, linesByServiceId: bom });
+    if (lines.length === 0) return;
+    const stage = await prisma.$transaction((tx) =>
+      stageServiceConsumables(tx, {
+        serviceKind: "VISIT",
+        sourceEntityType: "VISIT",
+        sourceEntityId: visit.id,
+        lines,
+      }),
+    );
+    await finishServiceConsumableDelivery({
+      ...stage,
+      serviceKind: "VISIT",
+      sourceEntityId: visit.id,
+      correlationId: `clinic-visit:${visit.id}`,
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "visit consumables failed";
+    console.warn(`[clinic-consumable] visit write-off failed: ${message}`);
   }
 }
 

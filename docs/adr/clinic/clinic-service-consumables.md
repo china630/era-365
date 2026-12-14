@@ -79,7 +79,7 @@ Night-audit purpose `procedure_consumable` debits the operating-expense account 
 | Reliability + this ADR | D6, correlation ids, loss-coefficient field on procedure TTK | shipped in the reliability change |
 | Generic model | `ServiceConsumableLine`, `ConsumableUsage`, delivery mode; procedures write the journal without a behaviour change | this change |
 | Lab + diagnostics | BOM UI, collection write-off, `PER_COLLECTION` dedupe, recollection, diagnostic completion | this change |
-| Visits | same BOM, write-off on visit completion, empty by default | next |
+| Visits | same BOM, write-off on visit completion, empty by default | this change |
 
 ## Out of scope
 
@@ -87,4 +87,4 @@ Inpatient MAR and bed-day. Retail pharmacy / Rx. Clinic-local inventory as sourc
 
 ## COVERAGE
 
-`CLI-47` stays **API** (UAT open, not SHIPPED). `CLI-SVC-CONS-01` now includes lab collection write-off and diagnostic completion write-off. Visit BOM is still empty and not written off (not SHIPPED). Lab and diagnostic lines that travel through night audit keep `source: clinic`, so the day-document purpose stays `procedure_consumable` and an unknown hotel SKU still rejects the whole document.
+`CLI-47` stays **API** (UAT open, not SHIPPED). `CLI-SVC-CONS-01` now includes lab collection write-off and diagnostic completion write-off. Visit lines use the same BOM and write off on visit completion. The BOM stays empty until an admin adds a line (not SHIPPED). Lab and diagnostic lines that travel through night audit keep `source: clinic`, so the day-document purpose stays `procedure_consumable` and an unknown hotel SKU still rejects the whole document.

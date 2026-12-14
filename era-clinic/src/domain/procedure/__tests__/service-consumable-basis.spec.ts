@@ -1,6 +1,7 @@
 import {
   planDiagnosticCompletionLines,
   planLabCollectionLines,
+  planVisitCompletionLines,
   type ResolvedBomLine,
 } from "../service-consumable-basis";
 
@@ -47,6 +48,32 @@ describe("lab collection consumable basis", () => {
       linesByServiceId: lines,
     });
     expect(again[0]?.idempotencyKey).toBe("clinic-lab:spec-2:EDTA:GLOVE");
+  });
+});
+
+describe("visit completion consumables", () => {
+  it("returns nothing when the visit has no BOM", () => {
+    expect(
+      planVisitCompletionLines({
+        visitId: "visit-1",
+        items: [{ itemId: "line-1", serviceId: "consult" }],
+        linesByServiceId: new Map(),
+      }),
+    ).toEqual([]);
+  });
+
+  it("writes a per-service line when one was configured", () => {
+    const planned = planVisitCompletionLines({
+      visitId: "visit-1",
+      items: [{ itemId: "line-1", serviceId: "consult" }],
+      linesByServiceId: bom([{ serviceId: "consult", sku: "GLOVE", qty: 1, basis: "PER_SERVICE" }]),
+    });
+    expect(planned).toEqual([
+      expect.objectContaining({
+        idempotencyKey: "clinic-visit:visit-1:line-1:GLOVE",
+        qty: 1,
+      }),
+    ]);
   });
 });
 

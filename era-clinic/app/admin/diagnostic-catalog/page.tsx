@@ -96,11 +96,11 @@ type DiagnosticService = {
 function catalogConsumableKind(row: {
   kind: string;
   menuSurface?: string | null;
-}): "LAB" | "DIAGNOSTIC" | null {
+}): "LAB" | "DIAGNOSTIC" | "VISIT" | null {
   const surface = (row.menuSurface ?? "").trim().toUpperCase();
   if (surface === "DIAGNOSTIC") return "DIAGNOSTIC";
   if (surface === "LAB") return "LAB";
-  if (surface === "VISIT") return null;
+  if (surface === "VISIT" || row.kind === "visit") return "VISIT";
   if (row.kind === "lab_panel") return "LAB";
   if (row.kind === "imaging" || row.kind === "functional" || row.kind === "endoscopy") {
     return "DIAGNOSTIC";
@@ -268,7 +268,7 @@ export default function DiagnosticCatalogAdminPage() {
   const [analytesOpen, setAnalytesOpen] = useState(false);
   const [consumableTarget, setConsumableTarget] = useState<{
     id: string;
-    kind: "LAB" | "DIAGNOSTIC";
+    kind: "LAB" | "DIAGNOSTIC" | "VISIT";
     title: string;
   } | null>(null);
   const [fieldsOpen, setFieldsOpen] = useState(false);

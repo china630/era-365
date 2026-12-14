@@ -10,7 +10,7 @@ type Row = { sku: string; qty: string; loss: string; basis: Basis };
 export function ConsumableLinesModal(props: {
   open: boolean;
   serviceId: string | null;
-  serviceKind: "LAB" | "DIAGNOSTIC" | null;
+  serviceKind: "LAB" | "DIAGNOSTIC" | "VISIT" | null;
   title: string;
   onClose: () => void;
 }) {

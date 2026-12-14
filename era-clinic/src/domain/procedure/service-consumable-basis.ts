@@ -106,6 +106,54 @@ export function planDiagnosticCompletionLines(input: {
   return planned;
 }
 
+/** Visit completion. Empty BOM yields no rows. PER_COLLECTION dedupes by SKU on the visit. */
+export function planVisitCompletionLines(input: {
+  visitId: string;
+  items: Array<{ itemId: string; serviceId: string }>;
+  linesByServiceId: ReadonlyMap<string, ResolvedBomLine[]>;
+}): PlannedConsumableLine[] {
+  const seen = new Set<string>();
+  const planned: PlannedConsumableLine[] = [];
+  for (const item of input.items) {
+    const lines = input.linesByServiceId.get(item.serviceId) ?? [];
+    for (const line of lines) {
+      const sku = line.sku.trim();
+      if (!sku || !(line.qty > 0)) continue;
+      const basis = basisOf(line.basis);
+      if (basis === "PER_COLLECTION") {
+        if (seen.has(sku)) continue;
+        seen.add(sku);
+        planned.push({
+          idempotencyKey: `clinic-visit:${input.visitId}:shared:${sku}`,
+          serviceId: item.serviceId,
+          sku,
+          qty: line.qty,
+          basis,
+        });
+        continue;
+      }
+      planned.push({
+        idempotencyKey: `clinic-visit:${input.visitId}:${item.itemId}:${sku}`,
+        serviceId: item.serviceId,
+        sku,
+        qty: line.qty,
+        basis,
+      });
+    }
+  }
+  return planned;
+}
+
+export function isVisitConsumableService(service: {
+  kind?: string | null;
+  menuSurface?: string | null;
+} | null | undefined): boolean {
+  if (!service) return false;
+  const surface = (service.menuSurface ?? "").trim().toUpperCase();
+  if (surface === "VISIT") return true;
+  return (service.kind ?? "").trim() === "visit";
+}
+
 export function isLabConsumableService(service: {
   kind?: string | null;
   menuSurface?: string | null;

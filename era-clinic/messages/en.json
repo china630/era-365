@@ -2555,7 +2555,7 @@
     "manageAnalytes": "Analytes",
     "manageConsumables": "Consumables",
     "consumablesFor": "Consumables for {service}",
-    "consumablesHint": "Written off when a lab specimen is collected, or when a diagnostic study is completed. Loss coefficient 0.1 means 10% more. Per collection counts a SKU once per tube.",
+    "consumablesHint": "Lab lines write off at specimen collection. Diagnostic lines write off when the study is completed. Visit lines write off when the visit is completed and stay empty until you add them. Loss coefficient 0.1 means 10% more. Per collection counts a SKU once for that event.",
     "consumableSku": "SKU",
     "consumableQty": "Qty",
     "consumableLoss": "Loss coefficient",

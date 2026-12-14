@@ -19,6 +19,7 @@ jest.mock("@/lib/prisma", () => ({
     },
     diagnosticService: {
       findFirst: jest.fn().mockResolvedValue(null),
+      findMany: jest.fn().mockResolvedValue([]),
     },
     serviceCatalogCache: {
       findFirst: jest.fn().mockResolvedValue(null),

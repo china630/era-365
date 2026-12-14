@@ -2503,7 +2503,7 @@
     "manageAnalytes": "Analitlər",
     "manageConsumables": "Sərf materialları",
     "consumablesFor": "{service} üçün sərf materialları",
-    "consumablesHint": "Laboratoriya nümunəsi götürüləndə və ya diaqnostik müayinə bitəndə silinir. İtki əmsalı 0.1 — 10% çox. «Nümunəyə görə» SKU-nu bir sınaq qabı üçün bir dəfə sayır.",
+    "consumablesHint": "Laboratoriya nümunə götürüləndə silinir. Diaqnostika müayinə bitəndə silinir. Həkim qəbulu qəbul bitəndə silinir və sətir əlavə olunana qədər boşdur. İtki əmsalı 0.1 — 10% çox. «Nümunəyə görə» SKU-nu həmin hadisə üçün bir dəfə sayır.",
     "consumableSku": "SKU",
     "consumableQty": "Miqdar",
     "consumableLoss": "İtki əmsalı",

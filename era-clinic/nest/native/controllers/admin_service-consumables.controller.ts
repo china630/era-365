@@ -8,7 +8,7 @@ import { expressKitHeaders } from "../../express-kit-headers";
 import { prisma } from "@/lib/prisma";
 import { requestOrganizationId } from "@/lib/request-organization";
 
-const kindSchema = z.enum(["LAB", "DIAGNOSTIC"]);
+const kindSchema = z.enum(["LAB", "DIAGNOSTIC", "VISIT"]);
 const lineSchema = z.object({
   sku: z.string().min(1),
   qty: z.number().positive(),
