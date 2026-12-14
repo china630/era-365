@@ -1,11 +1,18 @@
 import {
-  DEFAULT_DAILY_PACKAGE_PROCEDURE_CAP,
   inPackageCodesOnBakuDay,
   capsByBlock,
   packageBlockIsFull,
   packageDayIsFullForNewCode,
 } from "@/domain/sanatorium/daily-package-cap";
-import { transferQuotaCode, capBlockOfQuota } from "@/domain/sanatorium/package-assign-quota";
+import { transferQuotaCode } from "@/domain/sanatorium/package-assign-quota";
+import {
+  blockByProcedureFromCourse,
+  dailyCapForQuota,
+  quotaForGuestDay,
+  type EpisodeDailyCaps,
+} from "@/domain/sanatorium/block-daily-cap";
+import { evaluateCandidateSlot, type ScanOrder } from "@/lib/procedure-slot-scan";
+import { parseBakuDateTime } from "@/lib/baku-day";
 
 describe("daily package procedure cap", () => {
   const day = new Date("2026-09-09T10:00:00+04:00");
@@ -88,14 +95,185 @@ describe("package block daily cap", () => {
     expect(caps.get("PHYSIO_POOL")).toBe(3);
   });
 
-  it("charges a physio replacement against the bath predecessor", () => {
-    const code = transferQuotaCode("NAFTALAN", "SVC-AMPLIPULSE");
-    expect(capBlockOfQuota(code, new Map())).toBe("NAFTALAN");
+  it("lets a second substitute of the same predecessor share the day on its own block", () => {
+    const loaded = substituteCaps();
+    const ozone = dailyCapForQuota(
+      loaded,
+      transferQuotaCode("PARAFFIN", "SVC-OZONTERAPIYA"),
+      "SVC-OZONTERAPIYA",
+    );
+    const lymph = dailyCapForQuota(
+      loaded,
+      transferQuotaCode("PARAFFIN", "SVC-LIMFODRENAJ"),
+      "SVC-LIMFODRENAJ",
+    );
+    expect(ozone).toEqual({ quotaKey: "FIZIO", dailyCap: 2, dailyUseCap: 4 });
+    expect(lymph).toEqual({ quotaKey: "FIZIO", dailyCap: 2, dailyUseCap: 4 });
+    expect(dailyCapForQuota(loaded, "PARAFFIN", "SVC-PARAFFIN")).toEqual({
+      quotaKey: "PARAFFIN",
+      dailyCap: 1,
+      dailyUseCap: 1,
+    });
     const slots = [
-      { code: "SVC-AMPLIPULSE", start: day, inPackage: true, quotaKey: "NAFTALAN" },
+      { code: "SVC-OZONTERAPIYA", start: day, inPackage: true, quotaKey: ozone.quotaKey },
     ];
     expect(
-      packageBlockIsFull({ slots, day, candidateCode: "SVC-MAGNET", quotaKey: "NAFTALAN", cap: 1 }),
+      packageBlockIsFull({
+        slots,
+        day,
+        candidateCode: "SVC-LIMFODRENAJ",
+        quotaKey: lymph.quotaKey,
+        cap: lymph.dailyCap ?? 1,
+      }),
+    ).toBe(false);
+    expect(
+      packageBlockIsFull({
+        slots,
+        day,
+        candidateCode: "SVC-LIMFODRENAJ",
+        quotaKey: lymph.quotaKey,
+        cap: 1,
+      }),
     ).toBe(true);
+    expect(
+      packageBlockIsFull({
+        slots: [{ code: "SVC-PARAFFIN", start: day, inPackage: true, quotaKey: "PARAFFIN" }],
+        day,
+        candidateCode: "SVC-LIMFODRENAJ",
+        quotaKey: lymph.quotaKey,
+        cap: 1,
+      }),
+    ).toBe(false);
+  });
+
+  it("blocks the same substitute SKU twice on one day", () => {
+    const start = parseBakuDateTime("2026-10-16", "10:00");
+    const verdict = evaluateCandidateSlot({
+      order: substituteOrder("SVC-OZONTERAPIYA"),
+      slotStart: start,
+      slotEnd: parseBakuDateTime("2026-10-16", "10:20"),
+      packageCap: 8,
+      closedYmds: new Set(),
+      staffByTypeAndYmd: new Map([
+        ["type-1|2026-10-16", [{ id: "nurse-1", fullName: "A", code: "N1" }]],
+      ]),
+      rules: [],
+      rotationRules: [],
+      compatibilityRules: [],
+      patientSlots: [
+        {
+          code: "SVC-OZONTERAPIYA",
+          start: parseBakuDateTime("2026-10-16", "09:00"),
+          end: parseBakuDateTime("2026-10-16", "09:20"),
+          patientRestMinutes: 0,
+          inPackage: true,
+          countsForRest: true,
+          quotaKey: "FIZIO",
+        },
+      ],
+      rotationContext: [],
+      allocations: [],
+    });
+    expect(verdict.ok).toBe(false);
+    if (!verdict.ok) expect(verdict.reason).toBe("same_day");
+  });
+
+  it("gives a substitute outside every block no block daily cap", () => {
+    const loaded = substituteCaps();
+    expect(
+      dailyCapForQuota(loaded, transferQuotaCode("PARAFFIN", "SVC-UNKNOWN"), "SVC-UNKNOWN"),
+    ).toEqual({ quotaKey: "SVC-UNKNOWN", dailyCap: null, dailyUseCap: null });
+    expect(
+      dailyCapForQuota(loaded, "XFER-SVC-LIMFODRENAJ", "SVC-LIMFODRENAJ").quotaKey,
+    ).toBe("FIZIO");
+  });
+
+  it("does not put a paid extra on a block cap", () => {
+    expect(
+      quotaForGuestDay(substituteCaps(), {
+        inPackage: false,
+        procedureCode: "SVC-LIMFODRENAJ",
+      }),
+    ).toEqual({
+      quotaKey: "SVC-LIMFODRENAJ",
+      dailyCap: null,
+      dailyUseCap: null,
+      shareGuestDayCap: false,
+    });
+  });
+
+  it("reads native blocks from the course snapshot", () => {
+    const snapshot = {
+      version: 1,
+      members: [{ blockCode: "FIZIO", procedureCode: "SVC-LIMFODRENAJ" }],
+      procedures: [],
+    };
+    const fromSnap = blockByProcedureFromCourse({
+      entitlementSnapshot: snapshot,
+      templateMembers: [{ blockCode: "PARAFFIN", procedureCode: "SVC-LIMFODRENAJ" }],
+    });
+    expect(fromSnap.get("SVC-LIMFODRENAJ")).toBe("FIZIO");
+    const emptySnap = blockByProcedureFromCourse({
+      entitlementSnapshot: { version: 1, members: [], procedures: [] },
+      templateMembers: [{ blockCode: "FIZIO", procedureCode: "SVC-LIMFODRENAJ" }],
+    });
+    expect(emptySnap.size).toBe(0);
+    const fromTemplate = blockByProcedureFromCourse({
+      entitlementSnapshot: null,
+      templateMembers: [{ blockCode: "FIZIO", procedureCode: "SVC-OZONTERAPIYA" }],
+    });
+    expect(fromTemplate.get("SVC-OZONTERAPIYA")).toBe("FIZIO");
   });
 });
+
+function substituteCaps(): EpisodeDailyCaps {
+  return {
+    caps: new Map([
+      ["PARAFFIN", 1],
+      ["FIZIO", 2],
+    ]),
+    useCaps: new Map([
+      ["PARAFFIN", 1],
+      ["FIZIO", 4],
+    ]),
+    blockByProcedure: new Map([
+      ["SVC-LIMFODRENAJ", "FIZIO"],
+      ["SVC-OZONTERAPIYA", "FIZIO"],
+    ]),
+  };
+}
+
+function substituteOrder(procedureCode: string): ScanOrder {
+  return {
+    id: procedureCode,
+    organizationId: "org",
+    procedureCode,
+    procedureName: procedureCode,
+    bodyPart: null,
+    inPackage: true,
+    quotaKey: "FIZIO",
+    dailyCap: 2,
+    durationMin: 20,
+    dayEndHour: 17,
+    patientRestMinutes: 0,
+    resourceGapMinutes: 0,
+    afterLunchAllowed: true,
+    beforeLunchAllowed: true,
+    typeHours: {
+      dayStartHour: 8,
+      dayEndHour: 17,
+      lunchStartHour: 13,
+      lunchEndHour: 14,
+      closedWeekdays: [0],
+      saturdayEndHour: 13,
+      shortenedDayStartHour: 9,
+      shortenedDayEndHour: 13,
+      peakModeEnabled: false,
+      peakDayEndHour: 17,
+    },
+    physicalRole: "LOCATION",
+    resources: [{ id: "cabin-1", capacity: 1, role: "LOCATION" }],
+    staffMode: "HARD",
+    procedureTypeId: "type-1",
+  };
+}

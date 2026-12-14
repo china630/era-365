@@ -10,6 +10,7 @@
 **Amended:** 2026-09-09 — block **kind** selects membership catalog + derives `fulfillment`; admin hides İcra  
 **Amended:** 2026-11-06 — `quotaMode` FIXED \| DAILY_RATE; daily rate = counted nights × `quotaPerNight` (+ optional Sunday); `dailyUseCap` day block separate from stay total  
 **Amended:** 2026-11-07 — per-block modes on dynamic packages (`blockQuotaMode` DAILY_RATE \| WEEKLY \| PER_STAY); fractional `quotaPerNight` with `ceil`; weekly `floor(nights/7)×quotaPerWeek`; **no** block-level KNOTS mode (knots belong to FIXED packages)  
+**Amended:** 2026-12-14 — a bath/paraffin substitute spends the target SKU's native block daily caps from the course snapshot. Predecessor and XFER remaining counts stay.  
 **Amended:** 2026-12-12 — FIXED and DAILY_RATE are both supported product modes. Nafta publishes its packages FIXED → DAILY_RATE; that does not retire FIXED for new or existing packages. The admin form shows one editor: the knot grid for FIXED, per-block rates for DAILY_RATE. Convert opens a separate dialog (`publish-daily`). Re-seed and the PDF knot import do not roll a DAILY_RATE package back or append knots.
 
 ## Decision
@@ -25,7 +26,7 @@
 3. Stay nights come from hotel check-in/out; `endsOn` follows checkout. Checkout morning is not a night.
 4. Package/night change → `recalcProgramQuotas`; **never** cancel `CHECKED_IN`/`COMPLETED`; drop orphan `PROPOSED`. **Amended 2026-09-04** ([clinic-episode-procedure-assign-modal.md](./clinic-episode-procedure-assign-modal.md)): when stay **shortens**, also cancel **future non-consumed** `SCHEDULED` past the new end and return unused quota (1 code/category/day sync). Do not silently delete COMPLETED; over-consumed vs new total → pay path. Admin **preview/apply** open-course adopt-current is `POST …/program-templates/[id]?action=preview-recalc|apply-recalc` (DAILY_RATE); floors `quotaTotal` at `quotaUsed`.
 5. Charging: in-quota `amountNet=0` when a balance line exists; over-quota = the catalog price (`ServiceCatalogCache.listAmount` when set, else `amount`); walk-in without instance always paid. Missing price → `priceMissing` (do not invent silent zeros as truth). See `entitlement-charge.service.ts` (W3). The catalog checkbox `packageIncluded` does not affect the charge.
-5a. Day caps (independent of stay total): `dailyDistinctCap` = distinct in-package SKUs of the block per Asia/Baku day; `dailyUseCap` (block DAILY_RATE) = units of the block per day. Same product `code` when publishing FIXED → DAILY_RATE via `?action=publish-daily` (new version; open courses stay pinned until recalc).
+5a. Day caps (independent of stay total): `dailyDistinctCap` = distinct in-package SKUs of the block per Asia/Baku day; `dailyUseCap` (block DAILY_RATE) = units of the block per day. A substitute (`XFER-{predecessor}--{sku}`, bath or paraffin) spends those caps on the target SKU's native block in the course snapshot. Two different substitutes of one predecessor may share a day when that native block still has room. The same SKU is still once per day. A target SKU in no snapshot block has no block daily cap. Remaining counts on the predecessor line and the XFER line stay. Same product `code` when publishing FIXED → DAILY_RATE via `?action=publish-daily` (new version; open courses stay pinned until recalc).
 
 ## Entitlement blocks (2026-09-07)
 
