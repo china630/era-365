@@ -1542,7 +1542,24 @@ exports.Prisma.OrganizationMembershipScalarFieldEnum = {
   deletedAt: 'deletedAt',
   deletedByUserId: 'deletedByUserId',
   deletedReason: 'deletedReason',
+  deactivationSource: 'deactivationSource',
   isHome: 'isHome'
+};
+
+exports.Prisma.OrganizationMembershipEventScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  userId: 'userId',
+  eventType: 'eventType',
+  actorUserId: 'actorUserId',
+  role: 'role',
+  previousRole: 'previousRole',
+  organizationRoleId: 'organizationRoleId',
+  source: 'source',
+  reason: 'reason',
+  inviteEmail: 'inviteEmail',
+  payload: 'payload',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.AccessRequestScalarFieldEnum = {
@@ -1910,6 +1927,79 @@ exports.Prisma.BuyerOrgGrantScalarFieldEnum = {
   revokedAt: 'revokedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.EraManagedSecretScalarFieldEnum = {
+  name: 'name',
+  ciphertext: 'ciphertext',
+  previousCiphertext: 'previousCiphertext',
+  previousValidUntil: 'previousValidUntil',
+  rotatedAt: 'rotatedAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SupportConversationScalarFieldEnum = {
+  id: 'id',
+  channel: 'channel',
+  externalThreadId: 'externalThreadId',
+  organizationId: 'organizationId',
+  userId: 'userId',
+  satellite: 'satellite',
+  pagePath: 'pagePath',
+  locale: 'locale',
+  status: 'status',
+  category: 'category',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SupportMessageScalarFieldEnum = {
+  id: 'id',
+  conversationId: 'conversationId',
+  senderType: 'senderType',
+  senderUserId: 'senderUserId',
+  body: 'body',
+  metadata: 'metadata',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.SupportItemScalarFieldEnum = {
+  id: 'id',
+  type: 'type',
+  title: 'title',
+  description: 'description',
+  satellite: 'satellite',
+  screenPath: 'screenPath',
+  status: 'status',
+  severity: 'severity',
+  impactScore: 'impactScore',
+  reportCount: 'reportCount',
+  orgCount: 'orgCount',
+  fingerprint: 'fingerprint',
+  firstSeenAt: 'firstSeenAt',
+  lastSeenAt: 'lastSeenAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SupportItemLinkScalarFieldEnum = {
+  id: 'id',
+  itemId: 'itemId',
+  conversationId: 'conversationId',
+  messageId: 'messageId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.SupportHourlyReportScalarFieldEnum = {
+  id: 'id',
+  periodStart: 'periodStart',
+  periodEnd: 'periodEnd',
+  summaryMarkdown: 'summaryMarkdown',
+  recommendationsJson: 'recommendationsJson',
+  newBugsCount: 'newBugsCount',
+  newFeaturesCount: 'newFeaturesCount',
+  criticalCount: 'criticalCount',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.SortOrder = {
@@ -2402,6 +2492,22 @@ exports.HoldingAccessRole = exports.$Enums.HoldingAccessRole = {
   VIEWER: 'VIEWER'
 };
 
+exports.MembershipDeactivationSource = exports.$Enums.MembershipDeactivationSource = {
+  MANUAL: 'MANUAL',
+  WORKFORCE_TERMINATION: 'WORKFORCE_TERMINATION'
+};
+
+exports.OrganizationMembershipEventType = exports.$Enums.OrganizationMembershipEventType = {
+  INVITED: 'INVITED',
+  JOINED: 'JOINED',
+  ROLE_CHANGED: 'ROLE_CHANGED',
+  ROLE_BINDING_GRANTED: 'ROLE_BINDING_GRANTED',
+  ROLE_BINDING_REVOKED: 'ROLE_BINDING_REVOKED',
+  DEACTIVATED: 'DEACTIVATED',
+  RESTORED: 'RESTORED',
+  OWNERSHIP_TRANSFERRED: 'OWNERSHIP_TRANSFERRED'
+};
+
 exports.AccessRequestStatus = exports.$Enums.AccessRequestStatus = {
   PENDING: 'PENDING',
   ACCEPTED: 'ACCEPTED',
@@ -2533,6 +2639,55 @@ exports.PlatformShipmentStatus = exports.$Enums.PlatformShipmentStatus = {
   CANCELLED: 'CANCELLED'
 };
 
+exports.SupportChannel = exports.$Enums.SupportChannel = {
+  IN_APP: 'IN_APP',
+  WHATSAPP: 'WHATSAPP',
+  TELEGRAM: 'TELEGRAM'
+};
+
+exports.SupportConversationStatus = exports.$Enums.SupportConversationStatus = {
+  OPEN: 'OPEN',
+  WAITING: 'WAITING',
+  RESOLVED: 'RESOLVED',
+  CLOSED: 'CLOSED'
+};
+
+exports.SupportCategory = exports.$Enums.SupportCategory = {
+  QUESTION: 'QUESTION',
+  BUG: 'BUG',
+  FEATURE: 'FEATURE',
+  CRITICAL_INCIDENT: 'CRITICAL_INCIDENT'
+};
+
+exports.SupportSenderType = exports.$Enums.SupportSenderType = {
+  USER: 'USER',
+  AI: 'AI',
+  AGENT: 'AGENT',
+  SYSTEM: 'SYSTEM'
+};
+
+exports.SupportItemType = exports.$Enums.SupportItemType = {
+  BUG: 'BUG',
+  FEATURE: 'FEATURE'
+};
+
+exports.SupportItemStatus = exports.$Enums.SupportItemStatus = {
+  NEW: 'NEW',
+  TRIAGED: 'TRIAGED',
+  PLANNED: 'PLANNED',
+  IN_PROGRESS: 'IN_PROGRESS',
+  DONE: 'DONE',
+  REJECTED: 'REJECTED',
+  DUPLICATE: 'DUPLICATE'
+};
+
+exports.SupportSeverity = exports.$Enums.SupportSeverity = {
+  LOW: 'LOW',
+  MEDIUM: 'MEDIUM',
+  HIGH: 'HIGH',
+  CRITICAL: 'CRITICAL'
+};
+
 exports.Prisma.ModelName = {
   TenantBilling: 'TenantBilling',
   OrganizationSubscription: 'OrganizationSubscription',
@@ -2639,6 +2794,7 @@ exports.Prisma.ModelName = {
   HoldingMembership: 'HoldingMembership',
   OrganizationRole: 'OrganizationRole',
   OrganizationMembership: 'OrganizationMembership',
+  OrganizationMembershipEvent: 'OrganizationMembershipEvent',
   AccessRequest: 'AccessRequest',
   OrganizationInvite: 'OrganizationInvite',
   Partner: 'Partner',
@@ -2668,7 +2824,13 @@ exports.Prisma.ModelName = {
   AgencyPortalAccount: 'AgencyPortalAccount',
   AgencyPropertyGrant: 'AgencyPropertyGrant',
   BuyerPortalAccount: 'BuyerPortalAccount',
-  BuyerOrgGrant: 'BuyerOrgGrant'
+  BuyerOrgGrant: 'BuyerOrgGrant',
+  EraManagedSecret: 'EraManagedSecret',
+  SupportConversation: 'SupportConversation',
+  SupportMessage: 'SupportMessage',
+  SupportItem: 'SupportItem',
+  SupportItemLink: 'SupportItemLink',
+  SupportHourlyReport: 'SupportHourlyReport'
 };
 
 /**
