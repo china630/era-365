@@ -9,6 +9,7 @@ import { UpdateConfirmModal } from './components/UpdateConfirmModal';
 import { AuditScreen } from './screens/Audit';
 import { clearShiftWorkRefs } from './lib/boardShiftWork';
 import { parseBinding } from './lib/parseBinding';
+import { buildCodeMapDrafts, filterAnalytes, type CodeMapDraft, type CodeMapSuggestion } from './lib/codeMapRows';
 import { patientIdPreview } from './lib/patientIdPreview';
 import { LoginScreen } from './screens/LoginScreen';
 import { QueueScreen } from './screens/Queue';
@@ -105,7 +106,7 @@ function App() {
   });
   const [tz, setTz] = useState('Asia/Baku');
   const [screen, setScreen] = useState<Screen>('patients');
-  const [version, setVersion] = useState('0.5.1');
+  const [version, setVersion] = useState('0.5.2');
   const [updateBanner, setUpdateBanner] = useState<any>({ visible: false });
   const [updateModal, setUpdateModal] = useState(false);
   const [updateToast, setUpdateToast] = useState('');
@@ -185,8 +186,10 @@ function App() {
   const [linkBusy, setLinkBusy] = useState(false);
   const [testMapRules, setTestMapRules] = useState<any[]>([]);
   const [testMapUnmapped, setTestMapUnmapped] = useState<any[]>([]);
-  const [codeMapModal, setCodeMapModal] = useState<null | { device: string; deviceCode: string }>(null);
-  const [codeMapForm, setCodeMapForm] = useState({ analyteCode: '', serviceCode: 'LAB-CBC', unitFactor: '' });
+  const [codeMapModal, setCodeMapModal] = useState<null | { device: string; rows: CodeMapDraft[] }>(null);
+  const [codeMapService, setCodeMapService] = useState('LAB-CBC');
+  const [sampleFocus, setSampleFocus] = useState<string | null>(null);
+  const [sampleCardOpen, setSampleCardOpen] = useState(false);
   const [analyteCatalogOptions, setAnalyteCatalogOptions] = useState<string[]>(CBC_ANALYTE_CODES);
   const [serviceCatalogOptions, setServiceCatalogOptions] = useState<string[]>(['LAB-CBC']);
   const [analyteCatalogBinding, setAnalyteCatalogBinding] = useState(false);
@@ -482,6 +485,8 @@ function App() {
       }
       if (e.key === 'Escape') {
         setModal(null);
+        setCodeMapModal(null);
+        setSampleCardOpen(false);
         if (pauseDialog) resolvePause(false);
         if (quitDialog) resolveQuit(false);
         if (logoutConfirm) setLogoutConfirm(false);
@@ -553,6 +558,41 @@ function App() {
     } finally {
       setLinkBusy(false);
     }
+  };
+
+  const openSample = (sampleId: string, next?: Screen) => {
+    const sample = sampleId.trim();
+    if (!sample) return;
+    setSampleFocus(sample);
+    setSampleCardOpen(true);
+    if (next) setScreen(next);
+  };
+
+  const openCodeMap = async (device: string, rawName: string) => {
+    let suggestions: CodeMapSuggestion[] = [];
+    try {
+      const cfgRaw = await ConnectorService.GetEraConfigCachedJSON();
+      const cfg = parseBinding<Record<string, unknown>>(cfgRaw);
+      const raw = cfg?.raw != null ? parseBinding<Record<string, unknown>>(cfg.raw as string) : cfg;
+      const devices = Array.isArray(raw?.devices) ? raw.devices : [];
+      const match = devices.find((row) => {
+        const name = String((row as { name?: string }).name || "");
+        return name.toLowerCase() === device.trim().toLowerCase();
+      }) as { codeMap?: Array<{ deviceCode?: string; analyteCode?: string; unitFactor?: number | null }> } | undefined;
+      suggestions = (match?.codeMap || [])
+        .filter((row) => row.deviceCode && row.analyteCode)
+        .map((row) => ({
+          deviceCode: String(row.deviceCode),
+          analyteCode: String(row.analyteCode),
+          unitFactor: row.unitFactor ?? null,
+        }));
+    } catch {
+      suggestions = [];
+    }
+    const rows = buildCodeMapDrafts(rawName, suggestions);
+    if (!rows.length) return;
+    setCodeMapService("LAB-CBC");
+    setCodeMapModal({ device, rows });
   };
 
   const saveSettingsNow = async () => {
@@ -929,6 +969,9 @@ function App() {
             refreshKey={boardRefreshKey}
             onCsvProvider={setCsvProvider}
             onOpenUnmatched={() => setScreen('unmatched')}
+            sampleFocus={sampleFocus}
+            onFocusSample={(id) => openSample(id)}
+            onClearSample={() => { setSampleFocus(null); setSampleCardOpen(false); }}
           />
         )}
 
@@ -939,6 +982,9 @@ function App() {
             fmtLocal={fmtLocal}
             search={boardSearch}
             dateYmd={boardDate}
+            sampleFocus={sampleFocus}
+            onFocusSample={(id) => openSample(id)}
+            onClearSample={() => { setSampleFocus(null); setSampleCardOpen(false); }}
             captureListeners={(captureCfg?.listeners || [])
               .map((l: { device?: string; driver?: string; name?: string }) =>
                 String(l.device || l.driver || l.name || '').trim(),
@@ -958,9 +1004,12 @@ function App() {
             onRefresh={refresh}
             setRows={(fn) => setUnmatched(fn)}
             onLinkOrder={(patientRaw, packetId) => void openLinkOrder(patientRaw, packetId)}
-            onAssignCode={(row) => setCodeMapModal({ device: String(row?.device || ''), deviceCode: String(row?.rawName || row?.deviceCode || '') })}
+            onAssignCode={(row) => void openCodeMap(String(row?.device || ''), String(row?.rawName || row?.deviceCode || ''))}
             onOpenBoard={() => setScreen('patients')}
             searchQ={boardSearch}
+            sampleFocus={sampleFocus}
+            onFocusSample={(id) => openSample(id)}
+            onClearSample={() => { setSampleFocus(null); setSampleCardOpen(false); }}
             onCsvProvider={setCsvProvider}
           />
         )}
@@ -1054,74 +1103,104 @@ function App() {
         <div className="modal-backdrop">
           <div className="modal confirm" onClick={(e) => e.stopPropagation()}>
             <h3>{tr('assignCode')}</h3>
+            <p className="muted">{tr('codeMap.oneRow')}</p>
             <label>{tr('testMapDevice')}
               <input value={codeMapModal.device} onChange={(e) => setCodeMapModal({ ...codeMapModal, device: e.target.value })} />
             </label>
-            <label>{tr('testMapCode')}
-              <input value={codeMapModal.deviceCode} onChange={(e) => setCodeMapModal({ ...codeMapModal, deviceCode: e.target.value })} />
-            </label>
-            <label>{tr('testMapEra')}
-              <select
-                value={codeMapForm.analyteCode}
-                onChange={(e) => setCodeMapForm({ ...codeMapForm, analyteCode: e.target.value })}
-              >
-                <option value="">{tr('selectAnalyte')}</option>
-                {codeMapForm.analyteCode
-                  && !analyteCatalogOptions.includes(codeMapForm.analyteCode) ? (
-                  <option value={codeMapForm.analyteCode}>{codeMapForm.analyteCode}</option>
-                ) : null}
-                {analyteCatalogOptions.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
-            </label>
+            {codeMapModal.rows.map((row, index) => {
+              const matched = filterAnalytes(analyteCatalogOptions, row.query);
+              const options = row.analyteCode && !matched.includes(row.analyteCode)
+                ? [row.analyteCode, ...matched]
+                : matched;
+              const patch = (next: Partial<CodeMapDraft>) => {
+                setCodeMapModal((current) => {
+                  if (!current) return current;
+                  const rows = current.rows.map((item, i) => (i === index ? { ...item, ...next } : item));
+                  return { ...current, rows };
+                });
+              };
+              return (
+                <div key={`${row.deviceCode}-${index}`}>
+                  <label>{tr('testMapCode')}
+                    <input value={row.deviceCode} readOnly />
+                  </label>
+                  <label>{tr('codeMap.search')}
+                    <input value={row.query} onChange={(e) => patch({ query: e.target.value })} />
+                  </label>
+                  <label>{tr('testMapEra')}
+                    <select value={row.analyteCode} onChange={(e) => patch({ analyteCode: e.target.value })}>
+                      <option value="">{tr('selectAnalyte')}</option>
+                      {options.map((code) => (
+                        <option key={code} value={code}>{code}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>{tr('unitFactor')}
+                    <input value={row.unitFactor} onChange={(e) => patch({ unitFactor: e.target.value })} placeholder="10" />
+                  </label>
+                </div>
+              );
+            })}
             {!analyteCatalogBinding ? (
               <p className="muted">{tr('codeMapCatalogNote')}</p>
             ) : null}
             <label>{tr('serviceCode')}
-              <select
-                value={codeMapForm.serviceCode}
-                onChange={(e) => setCodeMapForm({ ...codeMapForm, serviceCode: e.target.value })}
-              >
+              <select value={codeMapService} onChange={(e) => setCodeMapService(e.target.value)}>
                 {serviceCatalogOptions.map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
               </select>
-            </label>
-            <label>{tr('unitFactor')}
-              <input value={codeMapForm.unitFactor} onChange={(e) => setCodeMapForm({ ...codeMapForm, unitFactor: e.target.value })} placeholder="10" />
             </label>
             <div className="row">
               <Button type="button" onClick={() => setCodeMapModal(null)}>{tr('cancel')}</Button>
               <Button
                 type="button"
                 variant="primary"
-                disabled={!codeMapModal.deviceCode || !codeMapForm.analyteCode}
+                disabled={codeMapModal.rows.some((row) => !row.deviceCode || row.deviceCode.includes(',') || !row.analyteCode)}
                 onClick={() => {
-                  const factor = codeMapForm.unitFactor.trim() === '' ? null : Number(codeMapForm.unitFactor);
-                  void ConnectorService.UpsertCodeMapRule(
-                    codeMapModal.device,
-                    codeMapModal.deviceCode,
-                    codeMapForm.analyteCode,
-                    codeMapForm.serviceCode || '',
-                    Number.isFinite(factor as number) ? (factor as number) : null,
-                  ).then(async (res: any) => {
-                    if (res?.ok) {
-                      await ConnectorService.RematchAfterCodeMap();
-                      setMsg(res?.message ? `${tr('save')}: ${res.message}` : tr('save'));
-                      setCodeMapModal(null);
-                      const b = await loadTestMapBundle();
-                      setTestMapRules(b.rules);
-                      setTestMapUnmapped(b.unmapped);
-                      void refresh();
-                    } else {
-                      setMsg(res?.message || res?.code || tr('reason_send_failed'));
+                  const device = codeMapModal.device;
+                  const rows = codeMapModal.rows;
+                  void (async () => {
+                    for (const row of rows) {
+                      const factor = row.unitFactor.trim() === '' ? null : Number(row.unitFactor);
+                      const res = await ConnectorService.UpsertCodeMapRule(
+                        device,
+                        row.deviceCode,
+                        row.analyteCode,
+                        codeMapService || '',
+                        Number.isFinite(factor as number) ? (factor as number) : null,
+                      ) as { ok?: boolean; message?: string; code?: string };
+                      if (!res?.ok) {
+                        setMsg(res?.message || res?.code || tr('reason_send_failed'));
+                        return;
+                      }
                     }
-                  }).catch((e: any) => setMsg(String(e?.message || e)));
+                    await ConnectorService.RematchAfterCodeMap();
+                    setMsg(tr('save'));
+                    setCodeMapModal(null);
+                    const b = await loadTestMapBundle();
+                    setTestMapRules(b.rules);
+                    setTestMapUnmapped(b.unmapped);
+                    void refresh();
+                  })().catch((e: unknown) => setMsg(e instanceof Error ? e.message : String(e)));
                 }}
               >
                 {tr('save')}
               </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {sampleCardOpen && sampleFocus ? (
+        <div className="modal-backdrop">
+          <div className="modal confirm" onClick={(e) => e.stopPropagation()}>
+            <h3>{tr('sample.cardTitle')} {sampleFocus}</h3>
+            <div className="row">
+              <Button type="button" onClick={() => { setScreen('patients'); setSampleCardOpen(false); }}>{tr('tab.board')}</Button>
+              <Button type="button" onClick={() => { setScreen('incoming'); setSampleCardOpen(false); }}>{tr('tab.incoming')}</Button>
+              <Button type="button" onClick={() => { setScreen('unmatched'); setSampleCardOpen(false); }}>{tr('tab.unmatched')}</Button>
+              <Button type="button" onClick={() => { setSampleFocus(null); setSampleCardOpen(false); }}>{tr('sample.clear')}</Button>
             </div>
           </div>
         </div>
@@ -1937,7 +2016,7 @@ function App() {
                   type="button"
                   variant="ghost"
                   disabled={!service}
-                  onClick={() => setCodeMapModal({ device: String(u.device || ''), deviceCode: String(u.deviceCode || u.code || '') })}
+                  onClick={() => void openCodeMap(String(u.device || ''), String(u.deviceCode || u.code || ''))}
                 >
                   {tr('assignCode')}
                 </Button>

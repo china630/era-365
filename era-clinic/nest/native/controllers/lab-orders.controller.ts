@@ -196,10 +196,18 @@ export class LabOrdersController {
     }
     if (query.room?.trim()) {
       const room = query.room.trim();
+      const roomEq = { equals: room, mode: "insensitive" as const };
       conditions.push({
         OR: [
-          { episode: { roomNumber: { equals: room, mode: "insensitive" } } },
-          { visit: { roomNumber: { equals: room, mode: "insensitive" } } },
+          { episode: { roomNumber: roomEq } },
+          {
+            clinicalEpisodeId: null,
+            visit: { clinicalEpisode: { roomNumber: roomEq } },
+          },
+          {
+            clinicalEpisodeId: null,
+            visit: { clinicalEpisodeId: null, roomNumber: roomEq },
+          },
         ],
       });
     }

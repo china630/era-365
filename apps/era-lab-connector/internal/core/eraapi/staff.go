@@ -156,10 +156,11 @@ type LabOrdersFilter struct {
 }
 
 type ConnectorRegisterBody struct {
-	InstallID          string `json:"installId"`
-	MachineFingerprint string `json:"machineFingerprint"`
-	Hostname           string `json:"hostname"`
-	AppVersion         string `json:"appVersion"`
+	InstallID          string            `json:"installId"`
+	MachineFingerprint string            `json:"machineFingerprint"`
+	Hostname           string            `json:"hostname"`
+	AppVersion         string            `json:"appVersion"`
+	Listeners          []ListenerSyncRow `json:"listeners,omitempty"`
 }
 
 type ConnectorRegisterResult struct {

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import {
   assertTenantRawOrganizationId,
@@ -37,6 +38,19 @@ function containerKeyForItem(item: {
   return item.diagnosticService?.containerType?.trim() || DEFAULT_CONTAINER;
 }
 
+export function groupItemIdsByContainer(
+  items: { id: string; diagnosticService: { containerType: string | null } | null }[],
+): Map<string, string[]> {
+  const groups = new Map<string, string[]>();
+  for (const item of items) {
+    const key = containerKeyForItem(item);
+    const ids = groups.get(key) ?? [];
+    ids.push(item.id);
+    groups.set(key, ids);
+  }
+  return groups;
+}
+
 export async function createSpecimensForOrder(
   tx: Tx,
   params: {
@@ -48,17 +62,12 @@ export async function createSpecimensForOrder(
     }[];
     collectedByUserId?: string;
     patientRefCode?: string | null;
+    presetSpecimenIds?: Record<string, string>;
   },
 ): Promise<
   { specimenId: string; containerType: string; barcode: string; labelCode: string | null; itemIds: string[] }[]
 > {
-  const groups = new Map<string, string[]>();
-  for (const item of params.items) {
-    const key = containerKeyForItem(item);
-  const ids = groups.get(key) ?? [];
-    ids.push(item.id);
-    groups.set(key, ids);
-  }
+  const groups = groupItemIdsByContainer(params.items);
   const labelCode = patientRefCodeToLabelCode(params.patientRefCode);
   const out: {
     specimenId: string;
@@ -69,8 +78,10 @@ export async function createSpecimensForOrder(
   }[] = [];
   for (const [containerType, itemIds] of groups) {
     const barcode = await issueBarcode(params.organizationId, tx);
+    const presetId = params.presetSpecimenIds?.[containerType];
     const specimen = await tx.labSpecimen.create({
       data: {
+        ...(presetId ? { id: presetId } : {}),
         organizationId: params.organizationId,
         labOrderId: params.labOrderId,
         barcode,
@@ -97,7 +108,42 @@ export async function recollectSpecimen(params: {
   actorUserId: string;
   enqueuePrint?: boolean;
 }): Promise<{ oldId: string; newSpecimen: { id: string; barcode: string; containerType: string } }> {
-  return prisma.$transaction(async (tx) => {
+  const oldPreview = await prisma.labSpecimen.findFirst({
+    where: { id: params.specimenId, organizationId: params.organizationId },
+    include: {
+      orderItems: {
+        select: {
+          id: true,
+          diagnosticServiceId: true,
+          diagnosticService: { select: { kind: true, menuSurface: true } },
+        },
+      },
+    },
+  });
+  if (!oldPreview) throw new Error("Specimen not found");
+  const newSpecimenId = randomUUID();
+  const { isLabConsumableService, planLabCollectionLines } = await import(
+    "@/domain/procedure/service-consumable-basis"
+  );
+  const { bomLinesByService, stageServiceConsumables, finishServiceConsumableDelivery } =
+    await import("@/domain/procedure/service-consumable-post");
+  const labItems = oldPreview.orderItems.filter(
+    (item) => item.diagnosticServiceId && isLabConsumableService(item.diagnosticService),
+  );
+  const bom = await bomLinesByService(
+    "LAB",
+    labItems.map((item) => item.diagnosticServiceId as string),
+  );
+  const plannedLines = planLabCollectionLines({
+    specimenId: newSpecimenId,
+    containerType: oldPreview.containerType,
+    items: labItems.map((item) => ({
+      itemId: item.id,
+      serviceId: item.diagnosticServiceId as string,
+    })),
+    linesByServiceId: bom,
+  });
+  const result = await prisma.$transaction(async (tx) => {
     const old = await tx.labSpecimen.findFirst({
       where: { id: params.specimenId, organizationId: params.organizationId },
       include: {
@@ -114,6 +160,7 @@ export async function recollectSpecimen(params: {
     const labelCode = patientRefCodeToLabelCode(old.labOrder.patientRef?.refCode);
     const created = await tx.labSpecimen.create({
       data: {
+        id: newSpecimenId,
         organizationId: params.organizationId,
         labOrderId: old.labOrderId,
         barcode,
@@ -135,11 +182,25 @@ export async function recollectSpecimen(params: {
       "recollect",
       { reason: params.reason, newSpecimenId: created.id, barcode },
     );
+    const stage = await stageServiceConsumables(tx, {
+      serviceKind: "LAB",
+      sourceEntityType: "LAB_SPECIMEN",
+      sourceEntityId: created.id,
+      lines: plannedLines,
+    });
     return {
       oldId: old.id,
       newSpecimen: { id: created.id, barcode, containerType: created.containerType },
+      stage,
     };
-  }).then(async (result) => {
+  });
+  await finishServiceConsumableDelivery({
+    ...result.stage,
+    serviceKind: "LAB",
+    sourceEntityId: result.newSpecimen.id,
+    correlationId: result.newSpecimen.id,
+  });
+  return Promise.resolve(result).then(async (result) => {
     if (params.enqueuePrint) {
       await enqueueSpecimenPrintJob(prisma, {
         organizationId: params.organizationId,
@@ -193,6 +254,46 @@ export async function collectLabOrderWithSpecimens(
   opts: { userId: string; print?: boolean },
 ) {
   const organizationId = requestOrganizationId();
+  const preview = await prisma.labOrder.findFirst({
+    where: { id: labOrderId, organizationId },
+    include: {
+      items: {
+        include: {
+          diagnosticService: {
+            select: { id: true, containerType: true, kind: true, menuSurface: true },
+          },
+        },
+      },
+    },
+  });
+  if (!preview) throw new Error("Lab order not found");
+  const { isLabConsumableService, planLabCollectionLines } = await import(
+    "@/domain/procedure/service-consumable-basis"
+  );
+  const { bomLinesByService, stageServiceConsumables, finishServiceConsumableDelivery } =
+    await import("@/domain/procedure/service-consumable-post");
+  const groups = groupItemIdsByContainer(preview.items);
+  const presetSpecimenIds: Record<string, string> = {};
+  for (const container of groups.keys()) presetSpecimenIds[container] = randomUUID();
+  const labItems = preview.items.filter(
+    (item) => item.diagnosticServiceId && isLabConsumableService(item.diagnosticService),
+  );
+  const bom = await bomLinesByService(
+    "LAB",
+    labItems.map((item) => item.diagnosticServiceId as string),
+  );
+  const plannedBySpecimen = [...groups.entries()].map(([container, itemIds]) => ({
+    specimenId: presetSpecimenIds[container]!,
+    containerType: container,
+    lines: planLabCollectionLines({
+      specimenId: presetSpecimenIds[container]!,
+      containerType: container,
+      items: labItems
+        .filter((item) => itemIds.includes(item.id))
+        .map((item) => ({ itemId: item.id, serviceId: item.diagnosticServiceId as string })),
+      linesByServiceId: bom,
+    }),
+  }));
   const collected = await prisma.$transaction(async (tx) => {
     const order = await tx.labOrder.findFirst({
       where: { id: labOrderId, organizationId },
@@ -215,7 +316,23 @@ export async function collectLabOrderWithSpecimens(
       items: order.items,
       collectedByUserId: opts.userId,
       patientRefCode: order.patientRef?.refCode ?? null,
+      presetSpecimenIds,
     });
+    const deliveries = [];
+    for (const planned of plannedBySpecimen) {
+      const stage = await stageServiceConsumables(tx, {
+        serviceKind: "LAB",
+        sourceEntityType: "LAB_SPECIMEN",
+        sourceEntityId: planned.specimenId,
+        lines: planned.lines,
+      });
+      deliveries.push({
+        ...stage,
+        serviceKind: "LAB" as const,
+        sourceEntityId: planned.specimenId,
+        correlationId: planned.specimenId,
+      });
+    }
     await recordClinicAudit(
       { userId: opts.userId },
       "LabOrder",
@@ -223,8 +340,11 @@ export async function collectLabOrderWithSpecimens(
       "collect",
       { specimenCount: created.length },
     );
-    return { order, created };
+    return { order, created, deliveries };
   });
+  for (const delivery of collected.deliveries) {
+    await finishServiceConsumableDelivery(delivery);
+  }
 
   const specimens: {
     id: string;

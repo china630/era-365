@@ -4,7 +4,9 @@ import {
   foldPackageQuotaBurn,
   lanePlusStep,
   packageQuotaRemaining,
+  packageQuotaStatusSets,
   planPackageAdd,
+  quotaBurnedFromRows,
   recoverQuotaRemainingDraft,
   resolveSkuPackageQuota,
   takeWithinQuota,
@@ -113,5 +115,33 @@ describe("QUOTA_REMAINING message", () => {
       quotaTotal: 11,
     });
     expect(formatQuotaRemainingError(body, t)).toBe("packageAssignQuotaRemaining:Sollyuks:2");
+  });
+});
+
+describe("packageQuotaStatusSets — one burn list for card, sync, billing, cancelExcess", () => {
+  const rows = [
+    { status: "SCHEDULED", schedulingMode: "FIXED" },
+    { status: "NO_SHOW", schedulingMode: "FIXED" },
+    { status: "NO_SHOW", schedulingMode: "OPEN" },
+    { status: "SCHEDULED", schedulingMode: "OPEN" },
+    { status: "COMPLETED", schedulingMode: "OPEN" },
+    { status: "PROPOSED", schedulingMode: "FIXED" },
+  ];
+
+  it("counts NO_SHOW when the switch is on (default)", () => {
+    expect(packageQuotaStatusSets(true).locked).toEqual(["COMPLETED", "CHECKED_IN", "NO_SHOW"]);
+    expect(quotaBurnedFromRows(rows, true)).toBe(4);
+    const folded = { circ: 0, consumed: 0 };
+    foldPackageQuotaBurn("NO_SHOW", folded);
+    expect(folded.consumed).toBe(1);
+  });
+
+  it("spares NO_SHOW only when the switch is explicitly false", () => {
+    expect(packageQuotaStatusSets(false).fixedBurn).not.toContain("NO_SHOW");
+    expect(packageQuotaStatusSets(false).locked).toEqual(["COMPLETED", "CHECKED_IN"]);
+    expect(quotaBurnedFromRows(rows, false)).toBe(2);
+    const folded = { circ: 0, consumed: 0 };
+    foldPackageQuotaBurn("NO_SHOW", folded, { noShowBurnsQuota: false });
+    expect(folded).toEqual({ circ: 0, consumed: 0 });
   });
 });

@@ -145,28 +145,9 @@ export async function listExtrasAwaitingTicket(
     ? { clinicalEpisode: { status: "OPEN" as const, roomNumber: room } }
     : { clinicalEpisode: openEpisode };
   const labRoomFilter = room
-    ? {
-        AND: [
-          { episode: openEpisode },
-          {
-            OR: [{ roomNumber: room }, { episode: { roomNumber: room } }],
-          },
-        ],
-      }
+    ? { episode: { status: "OPEN" as const, roomNumber: room } }
     : { episode: openEpisode };
-  const visitRoomFilter = room
-    ? {
-        AND: [
-          { clinicalEpisode: openEpisode },
-          {
-            OR: [
-              { roomNumber: room },
-              { clinicalEpisode: { roomNumber: room } },
-            ],
-          },
-        ],
-      }
-    : { clinicalEpisode: openEpisode };
+  const visitRoomFilter = roomFilter;
   const qMode = "insensitive" as const;
   const patientNameQ = q
     ? [

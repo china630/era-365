@@ -103,6 +103,7 @@ Nurse board shows **Check-in** only on a today row whose window is open (no disa
 | Endpoint | Action |
 |----------|--------|
 | `POST /api/cron/procedure-auto-complete` | `CHECKED_IN` with `actualEndsAt` (else plan `endsAt`) `< now` → `COMPLETED` |
+| `POST /api/cron/consumption-outbox-flush` | Retry department consumable outbox rows that are due (`PENDING` / `FLAGGED`) |
 | `POST /api/cron/procedure-no-show-sweep` | stale FIXED `SCHEDULED` → `NO_SHOW` for the resolved civil day (before `dayStartHour` / configured HH:30 timer → **yesterday**; else today), then unpaid extras → `UNPAID_MISSED` for that ymd (see ADR clinic-extra-procedure-route). In-process timer ticks `:30` Asia/Baku; org hour = `noShowNightSweepHour` (default 0). **Requires** tenant `noShowNightSweepEnabled` (default off) — else per-org `night_sweep_disabled`. |
 | `POST /api/admin/procedure-day-close` | Platform SuperAdmin; session org; `mode` yesterday\|today\|backfill_past\|both + optional `dryRun` |
 | `POST /api/cron/episode-walkin-close` | idle `WALK_IN`+`OPEN` → `CLOSED` (CLI-55) |

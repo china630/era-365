@@ -41,6 +41,7 @@ Root files under `docs/adr/` that previously held this content are **stubs** poi
 - One clinical satellite `era-clinic`; no separate `industry_hospital` (D1).
 - Operation presets: `outpatient` / `inpatient_day` / `sanatorium_clinical` / `wellness`.
 - Sanatorium business = hotel + clinic compose, not a third MIS.
+- The guest door is `ClinicalEpisode.roomNumber` ([clinic-stay-room-source.md](./clinic-stay-room-source.md)). Header copies on `LabOrder` and `Visit` are not read.
 - Domain HTTP lives in `era-clinic/nest/native/controllers` registered via `ClinicNativeModule`; `nest/generated` is gone.
 - Kit bind / runtime-config / billing-status = `ClinicKitController`; guest-care = `GuestCareController`.
 - AZ gov integrations via port-adapter `disabled | manual | api` until public APIs exist.

@@ -9,6 +9,7 @@ import { handleRouteError, requireClinicPermission } from "@/lib/api-utils";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { completeProcedureOrder } from "@/domain/procedure/procedure-completion.service";
 import { mapAttendanceHttpStatus, ProcedureAttendanceError } from "@/domain/procedure/procedure-attendance.service";
+import { sessionHasClinicPermission } from "@/lib/auth/clinic-permission-check";
 
 @Controller()
 export class ProceduresIdCompleteController {
@@ -36,6 +37,11 @@ export class ProceduresIdCompleteController {
       id,
       { userId: session!.sub, canOverrideCheckIn: false },
       body,
+      {
+        allowConsumableOverride: session
+          ? sessionHasClinicPermission(session, CLINIC_PERMISSION.API_PROCEDURE_CONSUMABLE_OVERRIDE)
+          : false,
+      },
     );
     return result;
   } catch (err) {

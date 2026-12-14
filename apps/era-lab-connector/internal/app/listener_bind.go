@@ -7,11 +7,12 @@ import (
 )
 
 type eraBindDevice struct {
-	ID       string
-	Name     string
-	Vendor   string
-	Model    string
-	Protocol string
+	ID           string
+	Name         string
+	Vendor       string
+	Model        string
+	Protocol     string
+	DeviceTypeID string
 }
 
 func normBind(s string) string {
@@ -25,8 +26,9 @@ func uniqueDevice(rows []eraBindDevice) (eraBindDevice, bool) {
 	return rows[0], true
 }
 
-// autoBindListeners fills EraDeviceID when the server device list matches a listener
-// by name, vendor+model, or a unique protocol. Ambiguous listeners stay unbound.
+// autoBindListeners fills EraDeviceID only when the server device has the same
+// listener name. A shared device type, vendor, or protocol is not an identity.
+// Ambiguous names stay unbound. Port and ACK are not copied.
 func autoBindListeners(listeners []capture.ListenerConfig, devices []eraBindDevice) (out []capture.ListenerConfig, changed bool) {
 	out = append([]capture.ListenerConfig(nil), listeners...)
 	for i := range out {
@@ -59,37 +61,31 @@ func matchListenerDevice(l capture.ListenerConfig, devices []eraBindDevice) (str
 	if hit, ok := uniqueDevice(byName); ok {
 		return hit.ID, true
 	}
-	if len(byName) > 1 {
-		return "", false
-	}
-
-	vendor, model, _ := deviceVendorModel(l.Device)
-	wantVendor := normBind(vendor)
-	wantModel := normBind(model)
-	if wantVendor != "" && wantModel != "" && wantVendor != wantModel {
-		var byVM []eraBindDevice
-		for _, d := range devices {
-			if normBind(d.Vendor) == wantVendor && normBind(d.Model) == wantModel {
-				byVM = append(byVM, d)
-			}
-		}
-		if hit, ok := uniqueDevice(byVM); ok {
-			return hit.ID, true
-		}
-	}
-
-	protocol := normBind(listenerProtocol(l))
-	if protocol == "" {
-		return "", false
-	}
-	var byProto []eraBindDevice
-	for _, d := range devices {
-		if normBind(d.Protocol) == protocol {
-			byProto = append(byProto, d)
-		}
-	}
-	if hit, ok := uniqueDevice(byProto); ok {
-		return hit.ID, true
-	}
 	return "", false
+}
+
+// applyServerListenerFields copies transport, allow list, encoding, and framer.
+// The live port (Addr) and ACK are never replaced by the server copy.
+func applyServerListenerFields(l *capture.ListenerConfig, transport string, allow []string, encoding, framer string) bool {
+	if l.LocalOverride {
+		return false
+	}
+	changed := false
+	if transport != "" && l.Transport != transport {
+		l.Transport = transport
+		changed = true
+	}
+	if allow != nil {
+		l.Allow = append([]string(nil), allow...)
+		changed = true
+	}
+	if encoding != "" && l.Encoding != encoding {
+		l.Encoding = encoding
+		changed = true
+	}
+	if framer != "" && l.Framer != framer {
+		l.Framer = framer
+		changed = true
+	}
+	return changed
 }

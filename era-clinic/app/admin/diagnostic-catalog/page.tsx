@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, FlaskConical, Pencil, Plus, RotateCcw, TextCursorInput, Trash2 } from "lucide-react";
+import { Boxes, ChevronLeft, ChevronRight, FlaskConical, Pencil, Plus, RotateCcw, TextCursorInput, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { loadHotelRevenueCodes } from "@/lib/hotel-revenue-client";
 import {
@@ -45,6 +45,7 @@ import {
 import { localizedCatalogDescription } from "@era/clinic-domain";
 import type { CatalogFieldDef, L10n } from "@/domain/catalog/diagnostic-catalog-shared";
 import { pickL10n } from "@/domain/catalog/diagnostic-catalog-shared";
+import { ConsumableLinesModal } from "./consumable-lines-modal";
 import {
   CatalogFieldsEditor,
   parseCatalogFieldsJson,
@@ -91,6 +92,21 @@ type DiagnosticService = {
   fulfillRequiredCodesJson?: string | null;
   _count?: { analytes?: number };
 };
+
+function catalogConsumableKind(row: {
+  kind: string;
+  menuSurface?: string | null;
+}): "LAB" | "DIAGNOSTIC" | "VISIT" | null {
+  const surface = (row.menuSurface ?? "").trim().toUpperCase();
+  if (surface === "DIAGNOSTIC") return "DIAGNOSTIC";
+  if (surface === "LAB") return "LAB";
+  if (surface === "VISIT" || row.kind === "visit") return "VISIT";
+  if (row.kind === "lab_panel") return "LAB";
+  if (row.kind === "imaging" || row.kind === "functional" || row.kind === "endoscopy") {
+    return "DIAGNOSTIC";
+  }
+  return null;
+}
 
 type DiagnosticCategoryRow = {
   id: string;
@@ -250,6 +266,11 @@ export default function DiagnosticCatalogAdminPage() {
   const [favItems, setFavItems] = useState<FavoriteItem[]>([]);
   const [analyteEditOpen, setAnalyteEditOpen] = useState(false);
   const [analytesOpen, setAnalytesOpen] = useState(false);
+  const [consumableTarget, setConsumableTarget] = useState<{
+    id: string;
+    kind: "LAB" | "DIAGNOSTIC" | "VISIT";
+    title: string;
+  } | null>(null);
   const [fieldsOpen, setFieldsOpen] = useState(false);
   const [fieldsServiceId, setFieldsServiceId] = useState<string | null>(null);
   const [panelTitle, setPanelTitle] = useState("");
@@ -1366,6 +1387,20 @@ export default function DiagnosticCatalogAdminPage() {
                       </td>
                       <td className={DATA_TABLE_TD_CLASS}>
                         <div className="flex gap-1">
+                          {catalogConsumableKind(row) ? (
+                            <button
+                              type="button"
+                              className={TABLE_ROW_ICON_BTN_CLASS}
+                              aria-label={t("manageConsumables")}
+                              onClick={() => {
+                                const kind = catalogConsumableKind(row);
+                                if (!kind) return;
+                                setConsumableTarget({ id: row.id, kind, title: localeTitle(row) });
+                              }}
+                            >
+                              <Boxes className="h-3.5 w-3.5" aria-hidden />
+                            </button>
+                          ) : null}
                           {row.kind === "lab_panel" ? (
                             <button
                               type="button"
@@ -1956,6 +1991,13 @@ export default function DiagnosticCatalogAdminPage() {
         />
       </ModalShell>
 
+      <ConsumableLinesModal
+        open={consumableTarget != null}
+        serviceId={consumableTarget?.id ?? null}
+        serviceKind={consumableTarget?.kind ?? null}
+        title={consumableTarget?.title ?? ""}
+        onClose={() => setConsumableTarget(null)}
+      />
       <ModalShell
         open={analytesOpen}
         title={t("analytesFor", { service: panelTitle })}

@@ -142,4 +142,6 @@ Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
 
 **2026-12-05 (transfer manifest + FO guest icons):** HOT-XFER-01 stays SHIPPED/SCREEN with `TransferOrder` as trip header plus passenger rows across one person/family/group, one payer stay, booking-time vehicle type, dispatch-time concrete vehicle, board/driver sheet rooms+names, and whole-trip ASK on amend / early-out. HOT-UI-01 SHIPPED deepen: cake per guest with DOB tooltip; transfer icon per affected guest with pickup tooltip. Gate/Pilot/edition/Sell unchanged (`mvp`, `pilot_ready: false`); `hotel.yaml` untouched; `era-readiness-matrix` N/A.
 
+**2026-12-14 (clinic consumable business day):** `GET /api/internal/v1/business-date` plus the route manifest. Unknown SKU still rejects the day document. HOT-NA-01 stays SHIPPED. No new Scaffold ✅. Gate/Pilot/edition/Sell unchanged (`mvp`, `pilot_ready: false`); `hotel.yaml` untouched; `era-readiness-matrix` N/A.
+
 **2026-12-05 (transfer manifest second-pass):** HOT-UI-01 deepen — fallback segment keeps primary `guestId` for passenger-level transfer icons; HOT-XFER-01 deepen — driver sheet prints trip blocks by room + names. Gate/Pilot/edition/Sell unchanged; `hotel.yaml` untouched; `era-readiness-matrix` N/A.
