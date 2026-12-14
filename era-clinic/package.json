@@ -21,6 +21,7 @@
     "db:seed:icd10": "node prisma/load-icd10.cjs",
     "db:seed:nafta-prices": "node prisma/load-nafta-prices.cjs",
     "test": "jest --ci",
+    "test:integration": "jest --config jest.integration.config.cjs --ci --forceExit",
     "audit:admin-api-map": "node scripts/audit-admin-api-map.mjs",
     "db:seed:sanatorium-week": "node prisma/load-sanatorium-week.cjs",
     "db:seed:lab-usg": "node prisma/load-lab-usg-demo.cjs",

@@ -57,6 +57,22 @@ export function retainUnplacedDraft<
   return kept;
 }
 
+/**
+ * All-or-nothing Save. A failed commit wrote nothing, so cuts and the draft
+ * stay for one retry. Success clears cuts and keeps only lines the server
+ * returned in unplaced.
+ */
+export function packageAssignDraftAfterCommit<
+  T extends { procedureCode: string; qty: number; burnPoolCode?: string | null },
+>(input: {
+  ok: boolean;
+  lines: ReadonlyArray<T>;
+  unplaced: ReadonlyArray<{ procedureCode: string; qty: number; burnPoolCode?: string | null }>;
+}): { clearCuts: boolean; draft: T[] } {
+  if (!input.ok) return { clearCuts: false, draft: [...input.lines] };
+  return { clearCuts: true, draft: retainUnplacedDraft(input.lines, input.unplaced) };
+}
+
 export type AssignFormSlot = {
   formCode: string | null;
   formBurnPool: string | null;

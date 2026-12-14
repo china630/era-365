@@ -11,9 +11,9 @@ import { z } from "zod";
 import { jsonError, requireClinicPermission } from "@/lib/api-utils";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { assertEpisodeDataScope } from "@/lib/auth/clinic-data-scope";
-import { PackageAssignError, assignPackageMenuLines, getPackageAssignSnapshot, applyPreferredMasseurs, placeProposedOnCheckoutMorning, releaseUnseatedPackageOrders } from "@/domain/sanatorium/package-assign.service";
+import { PackageAssignError, getPackageAssignSnapshot, placeProposedOnCheckoutMorning, releaseUnseatedPackageOrders } from "@/domain/sanatorium/package-assign.service";
+import { commitPackageAssign } from "@/domain/sanatorium/package-assign-commit.service";
 import { readUiLocale } from "@/lib/request-locale";
-import { parseBakuDateTime } from "@/lib/baku-day";
 import { recordClinicAudit } from "@/lib/satellite-audit";
 
 
@@ -147,25 +147,30 @@ export class SanatoriumEpisodesIdPackageAssignController {
       await releaseUnseatedPackageOrders(id);
       return seated;
     }
-    const startAt =
-      body.startOn && body.startHour != null
-        ? parseBakuDateTime(body.startOn, `${String(body.startHour).padStart(2, "0")}:00`)
-        : null;
-    const result =
-      body.lines.length > 0
-        ? await assignPackageMenuLines(id, body.lines, {
-            confirmedByUserId: session.sub,
-            startAt,
-            bathLayout: body.bathLayout,
-          })
-        : { placed: 0, softWarn: null, orderIds: [] as string[], misses: [] as Array<{ ymd: string; procedureCode: string; procedureName: string; reason: string; staffName?: string }> };
-    if (body.staffPrefs && body.staffPrefs.length > 0) {
-      const applied = await applyPreferredMasseurs(id, body.staffPrefs, {
-        confirmedByUserId: session.sub,
-        startAt,
-      });
-      result.misses = [...(result.misses ?? []), ...applied.misses];
-    }
+    const committed = await commitPackageAssign(
+      id,
+      {
+        lines: body.lines,
+        staffPrefs: body.staffPrefs,
+        startOn: body.startOn,
+        startHour: body.startHour,
+        bathLayout: body.bathLayout,
+      },
+      session.sub,
+    );
+    const result = {
+      placed: committed.placed,
+      softWarn: committed.softWarn,
+      orderIds: committed.orderIds,
+      misses: committed.misses,
+      rememberedHour: committed.rememberedHour,
+      searchHour: committed.searchHour,
+      ...(committed.seatMisses && committed.seatMisses.length > 0
+        ? { seatMisses: committed.seatMisses }
+        : {}),
+      ...(committed.unplaced.length > 0 ? { unplaced: committed.unplaced } : {}),
+      ...(committed.unmoved.length > 0 ? { unmoved: committed.unmoved } : {}),
+    };
     if (body.lines.length > 0 || (body.staffPrefs?.length ?? 0) > 0) {
       await recordClinicAudit(
         { userId: session.sub, request: expressKitHeaders(httpReq) },

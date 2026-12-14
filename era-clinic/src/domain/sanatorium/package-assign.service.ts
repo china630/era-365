@@ -5,6 +5,8 @@ import { randomBytes } from "crypto";
 import { regimeFromOrderSites } from "@/domain/sanatorium/regime-key";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { inEpisodeWrite, withEpisodeWriteLock } from "@/lib/episode-write-lock";
+import { notePackageAssignWrite, runAdjustWriteProbe } from "@/domain/sanatorium/package-assign-write-fault";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { placeConfirmedProcedures, type CabinScanBag } from "@/lib/treatment-planner.service";
 import {
@@ -1549,6 +1551,9 @@ async function abandonCreatedPackageOrders(ids: string[]) {
  */
 /** Package rows that never received a day. They go back to the remaining quota. */
 export async function releaseUnseatedPackageOrders(episodeId: string): Promise<number> {
+  if (!inEpisodeWrite()) {
+    return withEpisodeWriteLock(episodeId, () => releaseUnseatedPackageOrders(episodeId));
+  }
   const still = await prisma.procedureOrder.findMany({
     where: {
       clinicalEpisodeId: episodeId,
@@ -1920,9 +1925,12 @@ export async function assignPackageProcedures(
       rule: number;
     };
   }>;
-  /** Lines that did not persist. Already SCHEDULED rows are not rolled back. */
+  /** Lines that did not persist. A thrown error rolls the whole episode transaction back. */
   unplaced?: UnplacedPackageLine[];
 }> {
+  if (!inEpisodeWrite()) {
+    return withEpisodeWriteLock(episodeId, () => assignPackageProcedures(episodeId, lines, opts));
+  }
   const episode = await loadEpisodeForAssign(episodeId);
   const instance = episode.programInstance!;
   const packageSnap = await getPackageAssignSnapshot(episodeId);
@@ -2077,6 +2085,21 @@ export async function assignPackageProcedures(
         400,
       );
     }
+    const { tryConsumePackageQuota } = await import(
+      "@/domain/sanatorium/entitlement-usage.service"
+    );
+    const reserved = await tryConsumePackageQuota({
+      instanceId: instance.id,
+      quotaCode,
+      qty: line.qty,
+    });
+    if (!reserved) {
+      throw new PackageAssignError(
+        `Qty ${line.qty} exceeds remaining ${bal.remaining} for ${quotaCode}`,
+        "QUOTA_EXCEEDED",
+        400,
+      );
+    }
     // Reserve remaining for multi-line same batch
     remByCode.set(quotaCode, {
       ...bal,
@@ -2174,19 +2197,8 @@ export async function assignPackageProcedures(
    */
   const seriesCreateAnchor = instance.endsOn ?? workStart;
   try {
-  await dropUnseatedInPackageOrders(
-    (
-      await prisma.procedureOrder.findMany({
-        where: {
-          clinicalEpisodeId: episodeId,
-          status: "PROPOSED",
-          inPackage: true,
-          resourceId: null,
-        },
-        select: { id: true },
-      })
-    ).map((row) => row.id),
-  );
+  // Opening the card and the start of Save are read-only for rows already
+  // stored. This save deletes only the unseated rows it created itself.
 
   for (const line of resolved) {
     const pt = typeByCode.get(line.procedureCode);
@@ -2251,6 +2263,7 @@ export async function assignPackageProcedures(
           })),
         });
       }
+      notePackageAssignWrite();
       createdIds.push(order.id);
     }
   }
@@ -2305,9 +2318,6 @@ export async function assignPackageProcedures(
   }> = [];
   const seatMisses: typeof misses = [];
   const placedIds: string[] = [];
-  const missingCabinNames: string[] = [];
-  let genericCabinOnly = true;
-  let genericTried = false;
   const { pinOpenAttendanceOrders } = await import(
     "@/domain/procedure/open-attendance"
   );
@@ -2408,7 +2418,6 @@ export async function assignPackageProcedures(
           cabinBag,
           layout: bathLayout,
         });
-        genericCabinOnly = false;
         for (const miss of seriesSeat.missed) {
           if (miss.orderId) holdStayMiss(miss.orderId, miss.reason, miss.hitAttemptCap);
         }
@@ -2437,7 +2446,6 @@ export async function assignPackageProcedures(
     }
   }
   for (const chunk of fixedChunks) {
-    genericTried = true;
     if (Date.now() >= seatingDeadlineMs) {
       misses.push(
         ...budgetMissRows(
@@ -2461,8 +2469,6 @@ export async function assignPackageProcedures(
         cabinBag,
         deadlineMs: seatingDeadlineMs,
       });
-      missingCabinNames.push(...placement.missingCabinNames);
-      if (placement.failures.some((row) => row.reason !== "no_cabin")) genericCabinOnly = false;
       for (const row of placement.failures) holdStayMiss(row.orderId, row.reason, row.hitAttemptCap);
       misses.push(
         ...placement.failures.map((row) => ({
@@ -2502,7 +2508,6 @@ export async function assignPackageProcedures(
     }
     if (!redispatchedFixedUsed.has(quotaKey) && tail.fixedIds.length > 0) {
       redispatchedFixedUsed.add(quotaKey);
-      genericTried = true;
       const placement = await placeConfirmedProcedures(tail.fixedIds, {
         confirmedByUserId: opts?.confirmedByUserId,
         scheduleBefore: instance.endsOn,
@@ -2510,10 +2515,6 @@ export async function assignPackageProcedures(
         cabinBag,
         deadlineMs: seatingDeadlineMs,
       });
-      missingCabinNames.push(...placement.missingCabinNames);
-      if (placement.failures.some((row) => row.reason !== "no_cabin")) {
-        genericCabinOnly = false;
-      }
       for (const row of placement.failures) holdStayMiss(row.orderId, row.reason, row.hitAttemptCap);
       placedIds.push(...placement.placedIds);
       misses.push(
@@ -2551,26 +2552,22 @@ export async function assignPackageProcedures(
           row.reason === "same_day" ||
           row.reason === "day_full"),
     );
-  if (placed < 1 && !stayFull && (misses.length > 0 || leftover.length > 0)) {
-    const onlyMissingCabin = genericTried && genericCabinOnly && misses.every((row) => row.reason === "no_cabin");
-    if (onlyMissingCabin) {
-      throw new PackageAssignError([...new Set(missingCabinNames)].join(", "), "NO_CABIN", 409);
-    }
-    if (misses.length > 0 && misses.every((row) => row.reason === "cabin_sex")) {
-      throw new PackageAssignError(
-        misses.map((miss) => miss.procedureName || miss.procedureCode).join(", "),
-        "CABIN_SEX",
-        409,
-        misses,
-      );
-    }
+  if (
+    placed < 1 &&
+    !stayFull &&
+    misses.length > 0 &&
+    misses.every((row) => row.reason === "cabin_sex")
+  ) {
     throw new PackageAssignError(
       misses.map((miss) => miss.procedureName || miss.procedureCode).join(", "),
-      "PLACE_FAILED",
+      "CABIN_SEX",
       409,
       misses,
     );
   }
+  // Slot misses are not a failed transaction: unseated rows of this save are
+  // already deleted, and the response lists them as unplaced. Throwing here
+  // would roll the delete back and leave PROPOSED without a cabin.
   try {
     const { invalidateProcedureLoadCache } = await import(
       "@/domain/planning/procedure-load.service"
@@ -2635,6 +2632,7 @@ export async function assignPackageProcedures(
     ...(unplaced.length > 0 ? { unplaced } : {}),
   };
   } catch (err) {
+    if (inEpisodeWrite()) throw err;
     const failure = assignFailure(err);
     const lineCodes = resolved.map((line) => line.procedureCode);
     let scheduledIds = new Set<string>();
@@ -2812,6 +2810,9 @@ export async function replacePackageProcedures(
   labOrderIds?: string[];
   visitIds?: string[];
 }> {
+  if (!inEpisodeWrite()) {
+    return withEpisodeWriteLock(episodeId, () => replacePackageProcedures(episodeId, input, opts));
+  }
   if (input.qty < 1) {
     throw new PackageAssignError("qty must be >= 1", "INVALID", 400);
   }
@@ -2943,6 +2944,7 @@ export async function replacePackageProcedures(
     },
     orderBy: { scheduledAt: "desc" },
     take: input.qty,
+    include: { sites: true },
   });
   if (active.length < input.qty) {
     throw new PackageAssignError(
@@ -2955,7 +2957,7 @@ export async function replacePackageProcedures(
   const fromQuotaCodes = [...new Set(active.map((o) => quotaCodeOf(o)))];
 
   await prisma.procedureOrder.updateMany({
-    where: { id: { in: active.map((o) => o.id) } },
+    where: { id: { in: active.map((o) => o.id) }, status: "SCHEDULED" },
     data: {
       status: "CANCELLED",
       cancelledAt: new Date(),
@@ -2968,14 +2970,25 @@ export async function replacePackageProcedures(
   }
 
   if (inPackageTarget) {
+    const donor = active[0];
+    const donorFields =
+      donor?.physioFields && typeof donor.physioFields === "object" && !Array.isArray(donor.physioFields)
+        ? (donor.physioFields as Record<string, unknown>)
+        : null;
     const result = await assignPackageProcedures(
       episodeId,
       [
         {
           procedureCode: input.toCode,
           qty: input.qty,
-          note: input.note,
+          note: input.note ?? donor?.note,
           burnPoolCode,
+          physioFields: donorFields,
+          siteIds: donor?.sites.map((site) => site.siteId) ?? [],
+          siteApplyMode: donor?.siteApplyMode ?? null,
+          siteLaterality: Object.fromEntries(
+            (donor?.sites ?? []).map((site) => [site.siteId, site.laterality]),
+          ),
         },
       ],
       { ...opts, reseatQuotaTail: true },
@@ -3326,6 +3339,9 @@ export async function adjustPackageAssign(
     cancelOrderIds?: string[];
   },
 ): Promise<{ cancelled: number }> {
+  if (!inEpisodeWrite()) {
+    return withEpisodeWriteLock(episodeId, () => adjustPackageAssign(episodeId, input));
+  }
   const episode = await loadEpisodeForAssign(episodeId);
   const instance = episode.programInstance!;
 
@@ -3343,20 +3359,28 @@ export async function adjustPackageAssign(
       select: { id: true, packageQuotaCode: true, procedureCode: true },
     });
     if (picked.length === 0) return { cancelled: 0 };
-    await prisma.procedureOrder.updateMany({
-      where: { id: { in: picked.map((row) => row.id) } },
+    await runAdjustWriteProbe();
+    const stillOpen = await prisma.procedureOrder.findMany({
+      where: {
+        id: { in: picked.map((row) => row.id) },
+        status: { in: [...ADJUSTABLE] },
+      },
+      select: { id: true },
+    });
+    const updated = await prisma.procedureOrder.updateMany({
+      where: { id: { in: stillOpen.map((row) => row.id) }, status: { in: [...ADJUSTABLE] } },
       data: {
         status: "CANCELLED",
         cancelledAt: new Date(),
         cancelReason: "package_assign_adjust",
       },
     });
-    await releaseProcedureOccupancy(picked.map((row) => row.id));
+    await releaseProcedureOccupancy(stillOpen.map((row) => row.id));
     const syncCodes = [...new Set(picked.map((row) => quotaCodeOf(row)))];
     for (const code of syncCodes) {
       await syncQuotaUsed(instance.id, episodeId, code);
     }
-    return { cancelled: picked.length };
+    return { cancelled: updated.count };
   }
 
   const where: Prisma.ProcedureOrderWhereInput = {
@@ -3387,21 +3411,26 @@ export async function adjustPackageAssign(
     return { cancelled: 0 };
   }
 
-  await prisma.procedureOrder.updateMany({
-    where: { id: { in: cancellable.map((o) => o.id) } },
+  await runAdjustWriteProbe();
+  const stillCancellable = await prisma.procedureOrder.findMany({
+    where: { id: { in: cancellable.map((o) => o.id) }, status: { in: [...ADJUSTABLE] } },
+    select: { id: true },
+  });
+  const updated = await prisma.procedureOrder.updateMany({
+    where: { id: { in: stillCancellable.map((o) => o.id) }, status: { in: [...ADJUSTABLE] } },
     data: {
       status: "CANCELLED",
       cancelledAt: new Date(),
       cancelReason: "package_assign_adjust",
     },
   });
-  await releaseProcedureOccupancy(cancellable.map((o) => o.id));
+  await releaseProcedureOccupancy(stillCancellable.map((o) => o.id));
 
   const syncCodes = [...new Set(cancellable.map((o) => quotaCodeOf(o)))];
   for (const code of syncCodes) {
     await syncQuotaUsed(instance.id, episodeId, code);
   }
-  return { cancelled: cancellable.length };
+  return { cancelled: updated.count };
 }
 
 /**
@@ -3414,6 +3443,14 @@ export async function cancelExcessPlannedSessions(instanceId: string): Promise<n
     select: { episodeId: true, procedureLines: { select: { procedureCode: true, quotaTotal: true } } },
   });
   if (!instance) return 0;
+  if (!inEpisodeWrite()) {
+    return withEpisodeWriteLock(instance.episodeId, () => cancelExcessPlannedSessions(instanceId));
+  }
+  const { getClinicSettings } = await import("@/domain/settings/settings.service");
+  const burnsNoShow = (await getClinicSettings()).noShowBurnsQuota !== false;
+  const lockedStatuses = burnsNoShow
+    ? (["COMPLETED", "CHECKED_IN", "NO_SHOW"] as const)
+    : (["COMPLETED", "CHECKED_IN"] as const);
   let cancelled = 0;
   for (const line of instance.procedureLines) {
     const codeWhere = {
@@ -3425,7 +3462,7 @@ export async function cancelExcessPlannedSessions(instanceId: string): Promise<n
       ],
     };
     const locked = await prisma.procedureOrder.count({
-      where: { ...codeWhere, status: { in: ["COMPLETED", "CHECKED_IN"] } },
+      where: { ...codeWhere, status: { in: [...lockedStatuses] } },
     });
     const keepPlanned = Math.max(0, line.quotaTotal - locked);
     const planned = await prisma.procedureOrder.findMany({
@@ -3434,17 +3471,22 @@ export async function cancelExcessPlannedSessions(instanceId: string): Promise<n
       select: { id: true },
     });
     const drop = planned.slice(0, Math.max(0, planned.length - keepPlanned));
-    if (drop.length === 0) continue;
-    await prisma.procedureOrder.updateMany({
-      where: { id: { in: drop.map((row) => row.id) } },
-      data: {
-        status: "CANCELLED",
-        cancelledAt: new Date(),
-        cancelReason: "package_quota_shrunk",
-      },
-    });
-    await releaseProcedureOccupancy(drop.map((row) => row.id));
-    cancelled += drop.length;
+    if (drop.length > 0) {
+      await prisma.procedureOrder.updateMany({
+        where: {
+          id: { in: drop.map((row) => row.id) },
+          status: { in: ["SCHEDULED", "PROPOSED"] },
+        },
+        data: {
+          status: "CANCELLED",
+          cancelledAt: new Date(),
+          cancelReason: "package_quota_shrunk",
+        },
+      });
+      await releaseProcedureOccupancy(drop.map((row) => row.id));
+      cancelled += drop.length;
+    }
+    await syncQuotaUsed(instanceId, instance.episodeId, line.procedureCode);
   }
   return cancelled;
 }
@@ -3499,6 +3541,11 @@ export async function placeProposedOnCheckoutMorning(
   placed: number;
   misses: Array<{ ymd: string; procedureCode: string; procedureName: string; reason: string }>;
 }> {
+  if (!inEpisodeWrite()) {
+    return withEpisodeWriteLock(episodeId, () =>
+      placeProposedOnCheckoutMorning(episodeId, confirmedByUserId),
+    );
+  }
   const episode = await prisma.clinicalEpisode.findUnique({
     where: { id: episodeId },
     select: { programInstance: { select: { endsOn: true } } },
@@ -3629,7 +3676,19 @@ export async function placeProposedOnCheckoutMorning(
  */
 const LIVE_MASSEUR_STATUS = ["PROPOSED", "SCHEDULED", "PENDING_PAY"] as const;
 
-/** Point every not-yet-started session of these procedures at the masseur, then seat them again. */
+export type MasseurUnmoved = {
+  orderId: string;
+  procedureCode: string;
+  procedureName: string;
+  ymd: string;
+  reason: string;
+};
+
+/**
+ * Move not-yet-started cabin sessions onto a masseur.
+ * manuallyAdjusted rows and sessions before today (Asia/Baku) stay.
+ * A session that cannot take the new masseur keeps its old masseur and slot.
+ */
 export async function applyPreferredMasseurs(
   episodeId: string,
   prefs: Array<{ procedureCode: string; practitionerId: string | null }>,
@@ -3642,7 +3701,11 @@ export async function applyPreferredMasseurs(
     reason: string;
     staffName?: string;
   }>;
+  unmoved: MasseurUnmoved[];
 }> {
+  if (!inEpisodeWrite()) {
+    return withEpisodeWriteLock(episodeId, () => applyPreferredMasseurs(episodeId, prefs, opts));
+  }
   await loadEpisodeForAssign(episodeId);
   const misses: Array<{
     ymd: string;
@@ -3651,12 +3714,15 @@ export async function applyPreferredMasseurs(
     reason: string;
     staffName?: string;
   }> = [];
+  const unmoved: MasseurUnmoved[] = [];
   const episode = await prisma.clinicalEpisode.findUnique({
     where: { id: episodeId },
     select: { programInstance: { select: { endsOn: true } } },
   });
   const endsOn = episode?.programInstance?.endsOn ?? undefined;
   const startAt = await resolvePackageStart(episodeId, opts?.startAt);
+  const todayStart = bakuDayBounds(todayBakuYmd()).start;
+  const { placeConfirmedProcedures } = await import("@/lib/treatment-planner.service");
   for (const pref of prefs) {
     const code = pref.procedureCode.trim();
     if (!code) continue;
@@ -3665,66 +3731,124 @@ export async function applyPreferredMasseurs(
       throw new PackageAssignError(`Unknown procedure type ${code}`, "UNKNOWN_TYPE", 400);
     }
     const wanted = await resolveMasseurId(pt.id, pref.practitionerId);
-    await prisma.procedureOrder.updateMany({
-      where: {
-        clinicalEpisodeId: episodeId,
-        procedureCode: code,
-        status: { in: [...LIVE_MASSEUR_STATUS] },
-        schedulingMode: "OPEN",
-        ...(wanted
-          ? { OR: [{ preferredPractitionerId: null }, { preferredPractitionerId: { not: wanted } }] }
-          : { preferredPractitionerId: { not: null } }),
-      },
-      data: { preferredPractitionerId: wanted },
-    });
     const orders = await prisma.procedureOrder.findMany({
       where: {
         clinicalEpisodeId: episodeId,
         procedureCode: code,
         status: { in: [...LIVE_MASSEUR_STATUS] },
-        schedulingMode: { not: "OPEN" },
       },
-      select: { id: true, preferredPractitionerId: true, inPackage: true, status: true },
+      include: { allocations: true, resourceBooking: true },
     });
-    const changed = orders.filter((row) => (row.preferredPractitionerId ?? null) !== wanted);
-    if (changed.length === 0) continue;
-    const ids = changed.map((row) => row.id);
-    await prisma.procedureAllocation.deleteMany({ where: { procedureOrderId: { in: ids } } });
-    await prisma.resourceBooking.deleteMany({ where: { procedureOrderId: { in: ids } } });
-    await prisma.procedureOrder.updateMany({
-      where: { id: { in: ids } },
-      data: { preferredPractitionerId: wanted, resourceId: null, status: "PROPOSED" },
-    });
-    const { placeConfirmedProcedures } = await import("@/lib/treatment-planner.service");
-    try {
-      const placement = await placeConfirmedProcedures(ids, {
-        confirmedByUserId: opts?.confirmedByUserId,
-        scheduleBefore: endsOn,
-        startAt,
-        deadlineMs: Date.now() + PLACE_CONFIRMED_BUDGET_MS,
-      });
-      misses.push(
-        ...placement.failures.map((row) => ({
-          ymd: row.ymd ?? "",
+    for (const row of orders) {
+      if ((row.preferredPractitionerId ?? null) === wanted) continue;
+      const ymd = bakuDateKey(row.scheduledAt);
+      if (row.manuallyAdjusted) {
+        unmoved.push({
+          orderId: row.id,
           procedureCode: row.procedureCode,
           procedureName: row.procedureName,
-          reason: row.reason,
-          staffName: row.staffName,
-          ...(row.hitAttemptCap ? { hitAttemptCap: true } : {}),
-        })),
-      );
-    } finally {
-      await dropUnseatedInPackageOrders(ids);
-      const extraIds = changed.filter((row) => row.status === "PENDING_PAY" && !row.inPackage).map((row) => row.id);
-      if (extraIds.length > 0) {
+          ymd,
+          reason: "manually_adjusted",
+        });
+        continue;
+      }
+      if (row.scheduledAt < todayStart) {
+        unmoved.push({
+          orderId: row.id,
+          procedureCode: row.procedureCode,
+          procedureName: row.procedureName,
+          ymd,
+          reason: "past",
+        });
+        continue;
+      }
+      if (row.schedulingMode === "OPEN") {
         await prisma.procedureOrder.updateMany({
-          where: { id: { in: extraIds }, status: { in: ["PROPOSED", "SCHEDULED"] } },
-          data: { status: "PENDING_PAY" },
+          where: { id: row.id, status: { in: [...LIVE_MASSEUR_STATUS] }, manuallyAdjusted: false },
+          data: { preferredPractitionerId: wanted },
+        });
+        continue;
+      }
+      await prisma.procedureAllocation.deleteMany({ where: { procedureOrderId: row.id } });
+      await prisma.resourceBooking.deleteMany({ where: { procedureOrderId: row.id } });
+      await prisma.procedureOrder.updateMany({
+        where: { id: row.id, status: { in: [...LIVE_MASSEUR_STATUS] }, manuallyAdjusted: false },
+        data: { preferredPractitionerId: wanted, resourceId: null, status: "PROPOSED" },
+      });
+      let placed = false;
+      let reason = "no_slot";
+      let staffName: string | undefined;
+      try {
+        const placement = await placeConfirmedProcedures([row.id], {
+          confirmedByUserId: opts?.confirmedByUserId,
+          scheduleBefore: endsOn,
+          startAt,
+          deadlineMs: Date.now() + PLACE_CONFIRMED_BUDGET_MS,
+        });
+        placed = placement.placedIds.includes(row.id);
+        const miss = placement.failures[0];
+        reason = miss?.reason ?? "no_slot";
+        staffName = miss?.staffName;
+      } catch {
+        placed = false;
+        reason = "no_slot";
+      }
+      if (placed) continue;
+      await prisma.procedureAllocation.deleteMany({ where: { procedureOrderId: row.id } });
+      await prisma.resourceBooking.deleteMany({ where: { procedureOrderId: row.id } });
+      await prisma.procedureOrder.update({
+        where: { id: row.id },
+        data: {
+          status: row.status,
+          resourceId: row.resourceId,
+          preferredPractitionerId: row.preferredPractitionerId,
+          scheduledAt: row.scheduledAt,
+          endsAt: row.endsAt,
+          manuallyAdjusted: row.manuallyAdjusted,
+        },
+      });
+      if (row.allocations.length > 0) {
+        await prisma.procedureAllocation.createMany({
+          data: row.allocations.map((alloc) => ({
+            organizationId: alloc.organizationId,
+            procedureOrderId: row.id,
+            role: alloc.role,
+            resourceId: alloc.resourceId,
+            practitionerId: alloc.practitionerId,
+            startsAt: alloc.startsAt,
+            endsAt: alloc.endsAt,
+          })),
         });
       }
+      if (row.resourceBooking) {
+        await prisma.resourceBooking.create({
+          data: {
+            organizationId: row.resourceBooking.organizationId,
+            resourceId: row.resourceBooking.resourceId,
+            practitionerId: row.resourceBooking.practitionerId,
+            procedureOrderId: row.id,
+            startsAt: row.resourceBooking.startsAt,
+            endsAt: row.resourceBooking.endsAt,
+          },
+        });
+      }
+      unmoved.push({
+        orderId: row.id,
+        procedureCode: row.procedureCode,
+        procedureName: row.procedureName,
+        ymd,
+        reason,
+      });
+      misses.push({
+        ymd,
+        procedureCode: row.procedureCode,
+        procedureName: row.procedureName,
+        reason,
+        ...(staffName ? { staffName } : {}),
+      });
     }
   }
-  return { misses };
+  return { misses, unmoved };
 }
 
 export async function assignPackageMenuLines(
@@ -3752,6 +3876,9 @@ export async function assignPackageMenuLines(
   seatMisses?: Awaited<ReturnType<typeof assignPackageProcedures>>["seatMisses"];
   unplaced?: UnplacedPackageLine[];
 }> {
+  if (!inEpisodeWrite()) {
+    return withEpisodeWriteLock(episodeId, () => assignPackageMenuLines(episodeId, lines, opts));
+  }
   const snap = await getPackageAssignSnapshot(episodeId);
   // Menu balances omit hidden lab/visit blocks; diagnostics burns those via studyBalances.
   const byCode = new Map(snap.balances.map((row) => [row.procedureCode, row]));
@@ -3815,6 +3942,7 @@ export async function assignPackageMenuLines(
   let searchHour: number | null | undefined;
   const seatMisses: NonNullable<Awaited<ReturnType<typeof assignPackageProcedures>>["seatMisses"]> = [];
   const unplaced: UnplacedPackageLine[] = [];
+  if (studies.length > 0) await preflightPackageStudies(episodeId, studies);
   if (procedures.length > 0) {
     const result = await assignPackageProcedures(episodeId, procedures, {
       ...opts,
@@ -3844,10 +3972,71 @@ export async function assignPackageMenuLines(
   };
 }
 
+async function preflightPackageStudies(
+  episodeId: string,
+  lines: Array<AssignLineInput & { fulfillment: "LAB_ORDER" | "VISIT" }>,
+): Promise<void> {
+  const episode = await loadEpisodeForAssign(episodeId);
+  const instance = episode.programInstance!;
+  const blockMemberRows = await prisma.programTemplateBlockMember.findMany({
+    where: { templateId: instance.templateId },
+    select: { blockCode: true, procedureCode: true },
+  });
+  const membersByBlock = resolveMembersByBlock({
+    entitlementSnapshot: instance.entitlementSnapshot,
+    templateMembers: blockMemberRows,
+  });
+  const doctor = await prisma.episodeCareDoctor.findFirst({
+    where: { episodeId },
+    orderBy: { assignedAt: "asc" },
+    select: { practitionerId: true },
+  });
+  const { freshBroughtInCodes } = await import("@/domain/lab/brought-in-result");
+  const broughtIn = await freshBroughtInCodes(episodeId);
+  for (const line of lines) {
+    const quota = line.burnPoolCode?.trim() || line.procedureCode;
+    const members = membersByBlock.get(quota) ?? [];
+    const picked = line.procedureCode !== quota ? line.procedureCode : "";
+    const serviceCode =
+      (picked && (members.length === 0 || members.includes(picked)) ? picked : "") ||
+      (members.length === 1 ? members[0] : "") ||
+      (members.includes(line.procedureCode) ? line.procedureCode : "");
+    if (!serviceCode || serviceCode.startsWith("BLK-")) {
+      throw new PackageAssignError(
+        `Block ${quota} has no catalog service to book`,
+        "NO_SERVICE",
+        400,
+      );
+    }
+    if (line.fulfillment === "LAB_ORDER" && line.qty > 1) {
+      throw new PackageAssignError(
+        "A lab block books one open order at a time",
+        "LAB_ONE",
+        400,
+      );
+    }
+    if (line.fulfillment === "VISIT" && !doctor?.practitionerId) {
+      throw new PackageAssignError(
+        "A care-team doctor is required to book a visit",
+        "NO_CARE_TEAM",
+        409,
+      );
+    }
+    if (line.fulfillment === "LAB_ORDER" && broughtIn.has(serviceCode)) {
+      throw new PackageAssignError(
+        "A fresh guest blank already covers this lab",
+        "LAB_BROUGHT_IN_COVERS",
+        409,
+      );
+    }
+  }
+}
+
 async function assignPackageStudies(
   episodeId: string,
   lines: Array<AssignLineInput & { fulfillment: "LAB_ORDER" | "VISIT" }>,
 ): Promise<number> {
+  await preflightPackageStudies(episodeId, lines);
   const episode = await loadEpisodeForAssign(episodeId);
   const instance = episode.programInstance!;
   const patientRefId = episode.patientRefId;
@@ -3970,6 +4159,7 @@ async function assignPackageStudies(
           },
         });
       }
+      notePackageAssignWrite();
       placed += 1;
     }
     touched.add(quota);

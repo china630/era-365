@@ -1,0 +1,54 @@
+name: clinic-integration
+
+on:
+  pull_request:
+  push:
+    branches: [dev, master]
+
+jobs:
+  clinic-package-assign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: clinic
+          POSTGRES_PASSWORD: clinic
+          POSTGRES_DB: era_clinic_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U clinic -d era_clinic_ci"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://clinic:clinic@127.0.0.1:5432/era_clinic_ci?schema=public
+      REDIS_URL: redis://127.0.0.1:6379
+      NODE_ENV: test
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Build shared packages
+        run: chmod +x scripts/ci-build-packages.sh && ./scripts/ci-build-packages.sh
+      - name: Clinic package-assign integration
+        working-directory: era-clinic
+        run: |
+          npm ci
+          npx prisma generate
+          npm run test:integration -- --maxWorkers=2
