@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale, useTranslations } from 'next-intl';
+import { todayBakuYmd } from '@era/satellite-kit/time';
 import { ColorLegend } from '@era/satellite-kit/ui';
 import { HkStatusBar } from '@/components/HkStatusMark';
 import { rackNumberTextClass } from '@/lib/room-rack-display';
@@ -97,6 +98,7 @@ const BAR_LEGEND_STATES: PlanBarDayState[] = [
   'expectedArrival',
   'inHouse',
   'expectedDeparture',
+  'overdueDeparture',
   'checkout',
   'multiple',
   'option',
@@ -147,15 +149,6 @@ type HoverCell = {
   clientX: number;
   clientY: number;
 };
-
-function bakuYmd(d = new Date()) {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Baku',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(d);
-}
 
 function isWeekendKey(ymd: string): boolean {
   const [y, m, d] = ymd.split('-').map(Number);
@@ -277,7 +270,11 @@ function TimelineCells({
           <div
             key={`${room.id}-d-${i}`}
             className={`border-r border-[#D5DADF]/50 ${
-              hoverDayIndex === i ? 'bg-[#2980B9]/10' : dayBg
+              hoverDayIndex === i
+                ? 'bg-[#2980B9]/10'
+                : todayIndex === i
+                  ? 'bg-[#FFF4E0]'
+                  : dayBg
             }`}
           />
         ))}
@@ -579,7 +576,7 @@ const RoomPlanGrid = forwardRef<
   }, [fromIso, days]);
 
   const todayIndex = useMemo(() => {
-    const idx = dateHeaders.indexOf(bakuYmd());
+    const idx = dateHeaders.indexOf(todayBakuYmd());
     return idx >= 0 ? idx : null;
   }, [dateHeaders]);
 
@@ -614,7 +611,9 @@ const RoomPlanGrid = forwardRef<
       state === 'expectedArrival'
         ? 'legendExpectedArrival'
         : state === 'expectedDeparture'
-          ? 'legendExpectedDeparture'
+        ? 'legendExpectedDeparture'
+        : state === 'overdueDeparture'
+          ? 'legendOverdueDeparture'
           : state === 'inHouse'
             ? 'legendInHouse'
             : state === 'checkout'
@@ -710,9 +709,11 @@ const RoomPlanGrid = forwardRef<
               className={`${stickyDateHeaderClass(
                 hover?.dayIndex === i
                   ? 'bg-[#EBF5FB] font-semibold text-[#2980B9]'
-                  : isWeekendKey(d)
-                    ? 'bg-[#FDECEC] text-[#C0392B]'
-                    : 'bg-[#F8FAFC] text-[#34495E]',
+                  : i === todayIndex
+                    ? 'bg-[#FFF4E0] font-semibold text-[#E67E22]'
+                    : isWeekendKey(d)
+                      ? 'bg-[#FDECEC] text-[#C0392B]'
+                      : 'bg-[#F8FAFC] text-[#34495E]',
               )} flex flex-col items-center justify-center px-1 py-0.5 text-center leading-tight`}
               style={{ minHeight: DATE_HEADER_H }}
             >

@@ -305,6 +305,7 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 
 | Date | Change |
 |------|--------|
+| 2026-12-14 | Hotel `/fo/room-plan`: default from yesterday (Asia/Baku); departure on the first visible day; overdue IN_HOUSE painted through today and counted occupied. Same screen. Not a new SHOW. Gate/Pilot/`hotel.yaml` untouched. |
 | 2026-12-12 | Hotel HOT-MRZ-01 stays **SCREEN**: passport preview zoom 100–500%, pan, MRZ box sampled from the source bitmap. Not SHOW. No new screen. Gate/Pilot/`hotel.yaml` untouched. |
 | 2026-12-12 | On-demand pixel diffs for the same hotel and clinic screens (`npm run test:ui:pixel`, workflow `ui-pixel.yml`). Not a PR gate. No screen appeared or vanished. Classes unchanged. Not SHOW. Gate/Pilot/`hotel.yaml`/`clinic.yaml` untouched. |
 | 2026-12-12 | UI geometry smoke for hotel and clinic key forms (`npm run test:ui:geometry`). Bounding boxes, not pixel diffs. No screen appeared or vanished. Classes unchanged. Not SHOW. Gate/Pilot/`hotel.yaml`/`clinic.yaml` untouched. |
