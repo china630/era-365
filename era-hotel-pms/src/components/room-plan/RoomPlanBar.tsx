@@ -45,10 +45,12 @@ function BarTooltip({
   bar,
   names,
   anchor,
+  overdue,
 }: {
   bar: RoomPlanReservationBar;
   names: string;
   anchor: DOMRect;
+  overdue: boolean;
 }) {
   const t = useTranslations('roomPlan');
   const tRes = useTranslations('reservationStatus');
@@ -83,6 +85,7 @@ function BarTooltip({
       </div>
       <dl className="grid grid-cols-[7.5rem_1fr] gap-x-3 gap-y-1 px-3 py-2">
         <Row label={t('tooltipStay')} value={`${stay} · ${pax}${meal}`} />
+        {overdue ? <Row label={t('tooltipOverdue')} value={t('tooltipOverdueCheckout')} /> : null}
         <Row
           label={t('tooltipRoom')}
           value={
@@ -283,7 +286,14 @@ export function RoomPlanBar({
           </span>
         ) : null}
       </button>
-      {hoverRect ? <BarTooltip bar={bar} names={names} anchor={hoverRect} /> : null}
+      {hoverRect ? (
+        <BarTooltip
+          bar={bar}
+          names={names}
+          anchor={hoverRect}
+          overdue={dayState === 'overdueDeparture'}
+        />
+      ) : null}
     </>
   );
 }

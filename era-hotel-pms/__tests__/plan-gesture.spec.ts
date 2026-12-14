@@ -38,6 +38,8 @@ describe('commitPlanGesture', () => {
       kind: 'apply',
       checkOut: '2026-10-25T08:00:00.000Z',
     });
+    expect(commitPlanGesture({ ...inHouse, mode: 'move', deltaDays: -3 }).kind).toBe('noop');
+    expect(commitPlanGesture({ ...inHouse, mode: 'start', deltaDays: -2 }).kind).toBe('noop');
     expect(commitPlanGesture({ ...inHouse, mode: 'move', deltaDays: 2, toRoomId: 'b' })).toEqual({
       kind: 'apply',
       reservationId: 'r1',
