@@ -22,7 +22,7 @@ The effective map is clinic `lis_code_map` over the device-type template. `GET /
 
 `dryRun: false` creates missing devices from observed `deviceName` values without a runtime config, sets `lisDeviceId`, and rewrites `dedupeKey` to the device-based key so a later resend of the same message is the same row. It re-queues `UNRECOGNIZED` rows whose reason is `NO_DEVICE` or `NO_CODE_MAP`. `DISTRIBUTED`, `RELEASED`, `RECALLED`, and rows that already point at a `LabResult` are not updated. The same function is `npx tsx scripts/lis-backfill-devices.ts --org <id> --connector <id>` (add `--apply` only after the dry-run counts look right).
 
-Saving a code map re-queues `lab_raw_result` rows for that `lisDeviceId` and, when the device has none, rows of the same connector whose listener name or device type matches and whose `lisDeviceId` is still null. `lab_device_result` is updated as before.
+Saving a code map re-queues `lab_raw_result` rows for that `lisDeviceId` and, when the device has none, rows of the same connector whose listener name matches and whose `lisDeviceId` is still null. Those rows receive the device id before distribution. `lab_device_result` is updated as before.
 
 Insert of a raw result treats the legacy connector-based dedupe key and the device-based key as the same message. A hit does not create a second row and does not enqueue another distribution.
 
