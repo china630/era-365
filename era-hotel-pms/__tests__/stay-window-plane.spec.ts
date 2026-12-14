@@ -1,4 +1,9 @@
-import { hotelStayDayGap, resolveStayWindowPlane, stayActionForPlane } from '@/lib/stay-window-plane';
+import {
+  hotelStayDayGap,
+  inHouseDeparturePlane,
+  resolveStayWindowPlane,
+  stayActionForPlane,
+} from '@/lib/stay-window-plane';
 
 describe('resolveStayWindowPlane', () => {
   const today = '2026-09-10';
@@ -35,6 +40,22 @@ describe('resolveStayWindowPlane', () => {
         todayKey: today,
       }),
     ).toBe('earlyCheckout');
+  });
+
+  it('uses the open business day when the wall calendar has already rolled', () => {
+    const stay = {
+      checkIn: '2026-12-13',
+      checkOut: '2026-12-14',
+      status: 'IN_HOUSE' as const,
+    };
+    // Business day 13, wall calendar 14, planned checkout 14 → early check-out.
+    expect(resolveStayWindowPlane({ ...stay, todayKey: '2026-12-13' })).toBe('earlyCheckout');
+    expect(stayActionForPlane('earlyCheckout')).toBe('earlyCheckOut');
+    expect(inHouseDeparturePlane(stay.checkOut, '2026-12-13')).toBe('earlyCheckout');
+    // Business day reaches checkout → confirm check-out. Wall calendar is not an input.
+    expect(resolveStayWindowPlane({ ...stay, todayKey: '2026-12-14' })).toBe('departure');
+    expect(stayActionForPlane('departure')).toBe('checkOut');
+    expect(inHouseDeparturePlane(stay.checkOut, '2026-12-14')).toBe('departure');
   });
 
   it('shows departure on the check-out date', () => {
