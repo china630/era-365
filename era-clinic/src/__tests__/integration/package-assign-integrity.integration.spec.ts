@@ -275,6 +275,13 @@ describe("package assign money and card integrity", () => {
       where: { sourceRef: { contains: done?.id ?? "missing" } },
     });
     expect(outbox?.payloadJson).toContain("SKU-TTK-IT");
+    const usage = await prisma.consumableUsage.findFirst({
+      where: { sourceEntityId: done?.id ?? "missing" },
+    });
+    expect(usage?.idempotencyKey).toBe(`clinic-proc:${done?.id}:0`);
+    expect(usage?.sku).toBe("SKU-TTK-IT");
+    expect(usage?.deliveryMode).toBe("NIGHT_AUDIT");
+    expect(usage?.status).toBe("RECORDED");
   });
 
   it("does not write when the card is read", async () => {

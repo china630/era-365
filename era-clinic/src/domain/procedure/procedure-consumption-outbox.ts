@@ -1,7 +1,4 @@
-import {
-  departmentFinanceEventsSilenced,
-  type SatelliteTransactionClient,
-} from "@era/satellite-kit";
+import { type SatelliteTransactionClient } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { getClinicHotelOrganizationId } from "@/domain/physio/clinic-cutover.service";
@@ -14,6 +11,7 @@ import {
   planProcedureOutboxRows,
   type ProcedureOutboxPlan,
 } from "@/domain/procedure/consumable-outbox-policy";
+import type { ResolvedConsumableDelivery } from "@/domain/procedure/consumable-delivery";
 
 type HotelPayload = {
   organizationId: string;
@@ -100,10 +98,16 @@ export async function fetchHotelBusinessDate(hotelOrganizationId: string): Promi
 export async function planProcedureConsumableOutbox(
   orderId: string,
   lines: Array<{ sku?: string | null; qty?: number | null }>,
+  delivery?: ResolvedConsumableDelivery,
 ): Promise<ProcedureOutboxPlan[]> {
   const organizationId = requestOrganizationId();
   if (!organizationId) return [];
-  if (!(await departmentFinanceEventsSilenced(organizationId))) return [];
+  const resolved =
+    delivery ??
+    (await (
+      await import("@/domain/procedure/service-consumable-resolver")
+    ).resolveClinicConsumableDelivery());
+  if (resolved !== "NIGHT_AUDIT") return [];
 
   let hotelOrganizationId: string | null = null;
   let hotelProblem: string | null = null;

@@ -1836,6 +1836,49 @@ model ProcedureConsumableLine {
   @@map("procedure_consumable_line")
 }
 
+/// BOM for lab, diagnostic, and visit services. Procedures stay on ProcedureConsumableLine.
+model ServiceConsumableLine {
+  id               String   @id @default(cuid())
+  organizationId   String   @map("organization_id")
+  /// PROCEDURE is unused here. LAB, DIAGNOSTIC, or VISIT.
+  serviceKind      String   @map("service_kind")
+  serviceId        String   @map("service_id")
+  sku              String
+  financeProductId String?  @map("finance_product_id")
+  qty              Decimal  @default(1) @db.Decimal(19, 4)
+  lossCoefficient  Decimal  @default(0) @map("loss_coefficient") @db.Decimal(19, 6)
+  /// PER_SERVICE (default) or PER_COLLECTION.
+  basis            String   @default("PER_SERVICE")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, serviceKind, serviceId, sku])
+  @@index([organizationId, serviceKind, serviceId])
+  @@map("service_consumable_line")
+}
+
+/// One row per idempotency key. Parallel journal; posting stays on the existing path.
+model ConsumableUsage {
+  id               String   @id @default(cuid())
+  organizationId   String   @map("organization_id")
+  idempotencyKey   String   @unique @map("idempotency_key")
+  serviceKind      String   @map("service_kind")
+  serviceId        String   @map("service_id")
+  sourceEntityType String   @map("source_entity_type")
+  sourceEntityId   String   @map("source_entity_id")
+  sku              String
+  qty              Decimal  @db.Decimal(19, 4)
+  basis            String   @default("PER_SERVICE")
+  /// NIGHT_AUDIT or DIRECT. Records the mode that was in force. Does not post by itself.
+  deliveryMode     String   @map("delivery_mode")
+  status           String   @default("RECORDED")
+  businessDate     String?  @map("business_date")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, sourceEntityType, sourceEntityId])
+  @@map("consumable_usage")
+}
+
 /// Monthly duty roster: which nurse (or lab tech) sits on which procedure/device.
 /// Distinct from PractitionerSkill (capability) and CLI-36 shifts (when they work).
 model StaffDutyRoster {
@@ -3760,6 +3803,8 @@ model ClinicCutoverPolicy {
   organizationId      String   @id
   elektrawebDualRun   Boolean  @default(false) @map("elektraweb_dual_run")
   hotelOrganizationId String?  @map("hotel_organization_id")
+  /// AUTO keeps today's split. NIGHT_AUDIT forces the hotel day document. DIRECT forces the finance event.
+  consumableDeliveryMode String @default("AUTO") @map("consumable_delivery_mode")
   createdAt           DateTime @default(now()) @map("created_at")
   updatedAt           DateTime @updatedAt @map("updated_at")
 

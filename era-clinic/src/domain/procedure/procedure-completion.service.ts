@@ -19,7 +19,7 @@ import {
   logProcedureCharge,
   postProcedureFolioCharge,
 } from "@/domain/procedure/procedure-charge.service";
-import { resolveProcedureConsumableLines } from "@/domain/master-data/master-data.service";
+import { resolveServiceConsumableLines } from "@/domain/procedure/service-consumable-resolver";
 import { isClinicElektrawebDualRun } from "@/domain/procedure/extra-ticket";
 import { commitProcedureCompletion, selectCompletionConsumables } from "@/domain/procedure/consumable-outbox-policy";
 
@@ -73,8 +73,9 @@ export async function completeProcedureOrder(
   const amountNet = body.amountNet ?? charge.amountNet;
   const { resolveBonusEligible } = await import("@/lib/doctor-bonus");
   const bonusEligible = resolveBonusEligible({ amountNet });
-  const ttk = await resolveProcedureConsumableLines({
-    procedureTypeId: order.procedureTypeId,
+  const ttk = await resolveServiceConsumableLines({
+    serviceKind: "PROCEDURE",
+    serviceId: order.procedureTypeId,
     procedureCode: order.procedureCode,
   });
   const selected = selectCompletionConsumables({
@@ -86,7 +87,34 @@ export async function completeProcedureOrder(
 
   const { planProcedureConsumableOutbox, writeProcedureOutboxRows, flushConsumptionOutbox } =
     await import("@/domain/procedure/procedure-consumption-outbox");
-  const outboxRows = await planProcedureConsumableOutbox(order.id, lines);
+  const { resolveClinicConsumableDelivery, writeConsumableUsageRows } = await import(
+    "@/domain/procedure/service-consumable-resolver"
+  );
+  const { planConsumableUsageRows } = await import("@/domain/procedure/consumable-delivery");
+  const { procedureConsumableSourceRef, departmentBusinessDate } = await import(
+    "@/domain/procedure/consumable-outbox-policy"
+  );
+  const delivery = await resolveClinicConsumableDelivery();
+  const outboxRows = await planProcedureConsumableOutbox(order.id, lines, delivery);
+  const stamped = outboxRows
+    .map((row) => {
+      const payload = JSON.parse(row.payloadJson) as { businessDate?: string };
+      return departmentBusinessDate(payload.businessDate);
+    })
+    .find((value) => value != null) ?? null;
+  const usageRows = requestOrganizationId()
+    ? planConsumableUsageRows({
+        organizationId: requestOrganizationId(),
+        serviceKind: "PROCEDURE",
+        serviceId: order.procedureTypeId ?? order.procedureCode,
+        sourceEntityType: "PROCEDURE_ORDER",
+        sourceEntityId: order.id,
+        deliveryMode: delivery,
+        businessDate: stamped,
+        lines,
+        keyForIndex: (index) => procedureConsumableSourceRef(order.id, index),
+      })
+    : [];
 
   // Fail-closed before COMPLETED — dispatch after update cannot roll back status.
   await assertRevenueEventForPublish({
@@ -133,6 +161,7 @@ export async function completeProcedureOrder(
     },
     writeOutbox: async (tx) => {
       await writeProcedureOutboxRows(tx, outboxRows);
+      await writeConsumableUsageRows(tx, usageRows);
     },
     flush: () => flushConsumptionOutbox(),
   });

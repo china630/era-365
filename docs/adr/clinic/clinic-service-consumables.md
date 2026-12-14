@@ -26,7 +26,7 @@ Every service kind uses the same delivery as procedures.
 | `NIGHT_AUDIT` | Forced | hotel path even for a standalone clinic (needs `hotelOrganizationId`) |
 | `DIRECT` | Forced | finance event even for a department |
 
-`AUTO` is the current behaviour. The column lands with the generic model. Until that column exists, code keeps today's branch: silenced department → outbox; otherwise the event.
+`AUTO` is the current behaviour. `ClinicCutoverPolicy.consumableDeliveryMode` stores the setting (default `AUTO`). SatAdmin changes it at Settings → money, `PUT /api/admin/consumable-delivery`. Orchestrator cutover sync does not write this column, so a sync does not reset the mode.
 
 ### D2 — Generic BOM, procedures stay on the existing table
 
@@ -74,8 +74,8 @@ Night-audit purpose `procedure_consumable` debits the operating-expense account 
 
 | Wave | Scope | Status |
 |------|--------|--------|
-| Reliability + this ADR | D6, correlation ids, loss-coefficient field on procedure TTK | this change |
-| Generic model | `ServiceConsumableLine`, `ConsumableUsage`, delivery mode; procedures write the journal without a behaviour change | next |
+| Reliability + this ADR | D6, correlation ids, loss-coefficient field on procedure TTK | shipped in the reliability change |
+| Generic model | `ServiceConsumableLine`, `ConsumableUsage`, delivery mode; procedures write the journal without a behaviour change | this change |
 | Lab + diagnostics | BOM UI, collection write-off, `PER_COLLECTION` dedupe, recollection, diagnostic completion | next |
 | Visits | same BOM, write-off on visit completion, empty by default | next |
 
@@ -85,4 +85,4 @@ Inpatient MAR and bed-day. Retail pharmacy / Rx. Clinic-local inventory as sourc
 
 ## COVERAGE
 
-`CLI-47` stays **API** (UAT open, not SHIPPED). `CLI-SVC-CONS-01` is the design row for the other kinds (not SHIPPED).
+`CLI-47` stays **API** (UAT open, not SHIPPED). `CLI-SVC-CONS-01` records the journal and the delivery-mode setting. Lab, diagnostic, and visit BOM write-off are still not built (not SHIPPED).
