@@ -5,3 +5,4 @@ bin/
 *.sha256
 frontend/e2e/report-mocked/
 portable.flag
+.task/

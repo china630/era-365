@@ -18,10 +18,27 @@ export function hotelStayDayGap(later: string, earlier: string): number {
   return Math.max(0, Math.round((a - b) / 86_400_000));
 }
 
+/**
+ * IN_HOUSE stay action for the open business day.
+ * `businessDayKey` is `HotelProfile.currentBusinessDate`. Callers pass the
+ * Asia/Baku calendar day only when that business day is not loaded.
+ * Before planned checkout → early check-out; on or after it → confirm check-out.
+ */
+export function inHouseDeparturePlane(
+  checkOut: string,
+  businessDayKey: string,
+): 'earlyCheckout' | 'departure' | null {
+  const co = dayKey(checkOut);
+  const today = dayKey(businessDayKey);
+  if (!co || !today) return null;
+  return today < co ? 'earlyCheckout' : 'departure';
+}
+
 export function resolveStayWindowPlane(input: {
   checkIn: string;
   checkOut: string;
   status?: string | null;
+  /** Open business day (`YYYY-MM-DD`). Omitted → Asia/Baku calendar day. */
   todayKey?: string;
 }): StayWindowPlaneKind | null {
   const ci = dayKey(input.checkIn);
@@ -31,7 +48,7 @@ export function resolveStayWindowPlane(input: {
   const status = input.status ?? '';
   if (status === 'CHECKED_OUT' || status === 'CANCELLED' || status === 'NO_SHOW') return null;
   if (status === 'IN_HOUSE') {
-    return today < co ? 'earlyCheckout' : 'departure';
+    return inHouseDeparturePlane(co, today);
   }
   if (status === 'CONFIRMED' || status === 'OPTION' || status === '') {
     return today < ci ? 'earlyArrival' : 'arrival';
