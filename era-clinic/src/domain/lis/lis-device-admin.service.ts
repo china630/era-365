@@ -253,6 +253,7 @@ export type ListenerUpsertInput = {
   encoding?: string;
   framer?: string;
   sendMode?: LisSendMode;
+  deviceTypeId?: string;
 };
 
 export type ListenerUpsertRow = {
@@ -300,11 +301,14 @@ export async function importDevicesFromListeners(
     };
     const err = validateRuntimeConfig(cfg);
     if (err) throw new Error(`${name}:${err}`);
-    const typeId = inferDeviceTypeId({
-      name,
-      device: l.device,
-      driver: l.driver,
-    });
+    const reported = (l.deviceTypeId || "").trim();
+    const typeId = getDeviceType(reported)
+      ? reported
+      : inferDeviceTypeId({
+          name,
+          device: l.device,
+          driver: l.driver,
+        });
     const type = getDeviceType(typeId);
     const existing = await prisma.lisDevice.findFirst({
       where: { organizationId, connectorId, name },

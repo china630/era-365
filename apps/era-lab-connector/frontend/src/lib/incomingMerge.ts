@@ -108,6 +108,7 @@ function mapPacket(p: PacketMeta): IncomingRow | null {
     deviceDisplayName: p.device || p.listener,
     patientId: pid,
     patientRaw: p.patientRaw,
+    sampleKey: p.notes?.sampleId || '',
     idReason: p.idReason,
     status,
     preview: previewParts.join(' · ') || (p.complete ? 'OK' : '…'),

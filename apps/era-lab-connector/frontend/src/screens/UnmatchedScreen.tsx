@@ -8,7 +8,9 @@ import { formatUnmatchedReason } from '../lib/unmatchedReason';
 import { useAction } from '../lib/useAction';
 import { useToast } from '../ui/Toast';
 import type { CsvTable } from '../lib/exportVisibleCsv';
+import { matchesSampleFocus } from '../lib/sampleFocus';
 import { Button } from '../ui/Button';
+import { SampleFocusBar } from '../ui/SampleFocusBar';
 import { Checkbox } from '../ui/Checkbox';
 import { patientidPreview } from '../lib/patientIdPreview';
 import { unmatchedTestsFraction } from '../lib/unmatchedTests';
@@ -37,11 +39,14 @@ type Props = {
   onOpenBoard?: () => void;
   searchQ?: string;
   onCsvProvider?: (fn: (() => CsvTable | null) | null) => void;
+  sampleFocus?: string | null;
+  onFocusSample?: (sampleId: string) => void;
+  onClearSample?: () => void;
 };
 
 const CLOSE_REASONS = ['qc', 'repeat', 'wrong_sample', 'other'] as const;
 
-export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, onLinkOrder, onAssignCode, onOpenBoard, searchQ, onCsvProvider }: Props) {
+export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, onLinkOrder, onAssignCode, onOpenBoard, searchQ, onCsvProvider, sampleFocus = null, onFocusSample, onClearSample }: Props) {
   const toast = useToast();
   const { busy, run } = useAction();
   const [tab, setTab] = useState<'open' | 'archive'>('open');
@@ -75,10 +80,11 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
   };
   const visibleOpen = useMemo(() => {
     const needle = searchQ?.trim().toLowerCase();
+    const bySample = rows.filter((u) => matchesSampleFocus(u.sampleKey, sampleFocus));
     const filtered = !needle
-      ? rows
-      : rows.filter((u) => {
-          const hay = `${u.device || ''} ${u.patientRaw || ''} ${u.pidCurrent || ''} ${u.reason || ''}`.toLowerCase();
+      ? bySample
+      : bySample.filter((u) => {
+          const hay = `${u.device || ''} ${u.patientRaw || ''} ${u.pidCurrent || ''} ${u.reason || ''} ${u.sampleKey || ''}`.toLowerCase();
           return hay.includes(needle);
         });
     return sortRows(filtered, sort, (u, key) => {
@@ -88,7 +94,7 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
       if (key === 'tests') return u.count ?? 0;
       return u.receivedAt || '';
     });
-  }, [rows, searchQ, sort]);
+  }, [rows, searchQ, sort, sampleFocus]);
 
   const visibleArchive = useMemo(() => {
     const needle = (archiveQ || searchQ || '').trim().toLowerCase();
@@ -133,6 +139,12 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
         <Button variant={tab === 'open' ? 'primary' : 'secondary'} onClick={() => setTab('open')}>{tr('unmatched.tabOpen')}</Button>
         <Button variant={tab === 'archive' ? 'primary' : 'secondary'} onClick={() => setTab('archive')}>{tr('archive.title')}</Button>
       </div>
+      <SampleFocusBar
+        sampleId={sampleFocus}
+        tr={tr}
+        onOpenCard={() => { if (sampleFocus) onFocusSample?.(sampleFocus); }}
+        onClear={() => onClearSample?.()}
+      />
 
       {tab === 'open' ? (
         <>
@@ -167,7 +179,14 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
                   {formatUnmatchedReason(u.reason, u.rawName, tr)}
                   {u.autoArchived ? <span className="tag-auto-archived">{tr('unmatched.autoClosed')}</span> : null}
                 </td>
-                <td>{u.patientRaw || '—'}</td>
+                <td>
+                  {u.sampleKey ? (
+                    <Button type="button" size="sm" variant="ghost" onClick={() => onFocusSample?.(u.sampleKey)}>
+                      {u.sampleKey}
+                    </Button>
+                  ) : null}{' '}
+                  {u.patientRaw || '—'}
+                </td>
                 <td title={tr('unmatched.testsHint' as MsgKey)}>{unmatchedTestsFraction(u)}</td>
                 <td className="unmatched-actions-col">
                   <UnmatchedActionsCell

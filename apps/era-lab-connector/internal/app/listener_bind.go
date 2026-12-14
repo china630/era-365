@@ -4,14 +4,16 @@ import (
 	"strings"
 
 	"era/lab-connector/internal/core/capture"
+	"era/lab-connector/internal/core/devicetype"
 )
 
 type eraBindDevice struct {
-	ID       string
-	Name     string
-	Vendor   string
-	Model    string
-	Protocol string
+	ID           string
+	Name         string
+	Vendor       string
+	Model        string
+	Protocol     string
+	DeviceTypeID string
 }
 
 func normBind(s string) string {
@@ -61,6 +63,19 @@ func matchListenerDevice(l capture.ListenerConfig, devices []eraBindDevice) (str
 	}
 	if len(byName) > 1 {
 		return "", false
+	}
+
+	wantType := devicetype.Infer(l.Name, l.Device, l.Driver)
+	if wantType != "" {
+		var byType []eraBindDevice
+		for _, d := range devices {
+			if d.DeviceTypeID == wantType {
+				byType = append(byType, d)
+			}
+		}
+		if hit, ok := uniqueDevice(byType); ok {
+			return hit.ID, true
+		}
 	}
 
 	vendor, model, _ := deviceVendorModel(l.Device)

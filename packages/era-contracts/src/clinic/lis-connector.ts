@@ -25,6 +25,7 @@ export const lisListenerSchema = z.object({
   encoding: z.string().optional(),
   framer: z.string().optional(),
   sendMode: lisSendModeSchema.optional(),
+  deviceTypeId: z.string().trim().min(1).max(80).optional(),
 });
 export type LisListener = z.infer<typeof lisListenerSchema>;
 
