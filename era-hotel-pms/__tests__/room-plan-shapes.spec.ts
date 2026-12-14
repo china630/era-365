@@ -126,4 +126,97 @@ describe('room plan bar shapes', () => {
     expect(hansStart).toBeCloseTo(6.5, 5);
     expect(hansEnd).toBeCloseTo(8.5, 5);
   });
+
+  it('draws a departure half-bar when checkout is the first visible day', () => {
+    const from = parseCalendarDate('2026-12-14');
+    const today = parseCalendarDate('2026-12-14');
+    const stay = bar('dep', '2026-12-06', '2026-12-14');
+    stay.status = 'IN_HOUSE';
+    const placed = computePlacedBars(from, 14, [stay], today);
+    expect(placed).toHaveLength(1);
+    const row = placed[0]!;
+    expect(row.overdueInHouse).toBe(false);
+    expect(row.clippedAtStart).toBe(true);
+    expect(row.clippedAtEnd).toBe(false);
+    expect(row.shape.leftConcave).toBe(false);
+    expect(row.shape.rightStyle).toBe('arrow');
+    const colUnit = 100 / 14;
+    expect(row.leftPct).toBeCloseTo(0, 5);
+    expect((row.leftPct + row.widthPct) / colUnit).toBeCloseTo(0.5, 5);
+  });
+
+  it('skips a stay whose checkout is before the window', () => {
+    const from = parseCalendarDate('2026-12-14');
+    const today = parseCalendarDate('2026-12-14');
+    const stay = bar('gone', '2026-12-01', '2026-12-13');
+    stay.status = 'CHECKED_OUT';
+    expect(computePlacedBars(from, 14, [stay], today)).toHaveLength(0);
+  });
+
+  it('clips a long stay that arrived before the window and is still inside it', () => {
+    const from = parseCalendarDate('2026-12-14');
+    const today = parseCalendarDate('2026-12-14');
+    const stay = bar('long', '2026-12-01', '2026-12-20');
+    stay.status = 'IN_HOUSE';
+    const placed = computePlacedBars(from, 14, [stay], today);
+    expect(placed).toHaveLength(1);
+    const row = placed[0]!;
+    expect(row.clippedAtStart).toBe(true);
+    expect(row.shape.leftConcave).toBe(false);
+    expect(row.shape.rightStyle).toBe('arrow');
+    expect(row.overdueInHouse).toBe(false);
+    const colUnit = 100 / 14;
+    expect(row.leftPct).toBeCloseTo(0, 5);
+    expect((row.leftPct + row.widthPct) / colUnit).toBeCloseTo(6.5, 5);
+  });
+
+  it('draws a same-day stay on the window start', () => {
+    const from = parseCalendarDate('2026-12-14');
+    const today = parseCalendarDate('2026-12-14');
+    const stay = bar('sd', '2026-12-14', '2026-12-14');
+    const placed = computePlacedBars(from, 14, [stay], today);
+    expect(placed).toHaveLength(1);
+    expect(placed[0]!.sameDayStay).toBe(true);
+    expect(placed[0]!.colStart).toBe(0);
+    expect(placed[0]!.shape.rightStyle).toBe('arrow');
+  });
+
+  it('draws an arrival on today when the window starts yesterday', () => {
+    const from = parseCalendarDate('2026-12-13');
+    const today = parseCalendarDate('2026-12-14');
+    const stay = bar('arr', '2026-12-14', '2026-12-18');
+    stay.status = 'CONFIRMED';
+    const placed = computePlacedBars(from, 14, [stay], today);
+    expect(placed).toHaveLength(1);
+    expect(placed[0]!.colStart).toBe(1);
+    expect(placed[0]!.clippedAtStart).toBe(false);
+    expect(placed[0]!.shape.leftConcave).toBe(true);
+    expect(placed[0]!.shape.rightStyle).toBe('arrow');
+  });
+
+  it('draws overdue IN_HOUSE through today when checkout is before the window', () => {
+    const from = parseCalendarDate('2026-12-13');
+    const today = parseCalendarDate('2026-12-14');
+    const stay = bar('304', '2026-12-06', '2026-12-12');
+    stay.status = 'IN_HOUSE';
+    const placed = computePlacedBars(from, 14, [stay], today);
+    expect(placed).toHaveLength(1);
+    const row = placed[0]!;
+    expect(row.overdueInHouse).toBe(true);
+    expect(row.clippedAtStart).toBe(true);
+    expect(row.clippedAtEnd).toBe(false);
+    expect(row.shape.leftConcave).toBe(false);
+    expect(row.shape.rightStyle).toBe('arrow');
+    const colUnit = 100 / 14;
+    expect(row.leftPct).toBeCloseTo(0, 5);
+    expect((row.leftPct + row.widthPct) / colUnit).toBeCloseTo(2, 5);
+  });
+
+  it('hides CHECKED_OUT when checkout is before the window', () => {
+    const from = parseCalendarDate('2026-12-13');
+    const today = parseCalendarDate('2026-12-14');
+    const stay = bar('out', '2026-12-06', '2026-12-12');
+    stay.status = 'CHECKED_OUT';
+    expect(computePlacedBars(from, 14, [stay], today)).toHaveLength(0);
+  });
 });

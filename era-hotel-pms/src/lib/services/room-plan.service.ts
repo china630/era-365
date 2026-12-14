@@ -14,6 +14,56 @@ import { roomPlanSpans } from '@/lib/services/room-plan-spans';
 export const PLAN_STATUSES = ['CONFIRMED', 'IN_HOUSE', 'OPTION', 'CHECKED_OUT'] as const;
 export const UNASSIGNED_STATUSES = ['CONFIRMED', 'IN_HOUSE', 'OPTION'] as const;
 
+/**
+ * Assigned stays in the window, plus IN_HOUSE whose checkout is already before
+ * `from` (guest still in the door). Other statuses stay on the window predicate.
+ * Does not write dates.
+ */
+export function assignedRoomPlanWhere(from: Date, to: Date) {
+  return {
+    AND: [
+      {
+        status: { in: [...PLAN_STATUSES] },
+        OR: [{ roomId: { not: null } }, { staySlices: { some: { roomId: { not: null } } } }],
+      },
+      {
+        OR: [
+          { checkInDate: { lt: to }, checkOutDate: { gte: from } },
+          { status: 'IN_HOUSE' as const, checkOutDate: { lt: from } },
+        ],
+      },
+    ],
+  };
+}
+
+/**
+ * Exclusive hotel-date end for occupancy. An overdue IN_HOUSE stay keeps the
+ * current door occupied through today (Baku). Past doors are not extended.
+ */
+export function planSpanOccupyEndKey(input: {
+  status: string;
+  checkOutKey: string;
+  spanToKey: string;
+  todayKey: string;
+  currentDoor: boolean;
+}): string {
+  if (input.currentDoor && input.status === 'IN_HOUSE' && input.checkOutKey < input.todayKey) {
+    const throughToday = addHotelDays(input.todayKey, 1);
+    return throughToday > input.spanToKey ? throughToday : input.spanToKey;
+  }
+  return input.spanToKey;
+}
+
+function currentDoorSpanKey(
+  reservationRoomId: string | null,
+  placed: { key: string; roomId: string; to: Date }[],
+): string | null {
+  if (placed.length === 0) return null;
+  const onRoom = reservationRoomId ? placed.filter((span) => span.roomId === reservationRoomId) : [];
+  const pool = onRoom.length > 0 ? onRoom : placed;
+  return pool.reduce((best, span) => (span.to.getTime() >= best.to.getTime() ? span : best)).key;
+}
+
 export async function getRoomPlan(input?: { from?: Date; days?: number }) {
   const { repairLiveStayDoors } = await import('@/lib/services/stay-slice.service');
   await repairLiveStayDoors().catch((error) => console.error('stay door repair', error));
@@ -36,13 +86,7 @@ export async function getRoomPlan(input?: { from?: Date; days?: number }) {
   });
 
   const reservations = await prisma.reservation.findMany({
-    where: {
-      status: { in: [...PLAN_STATUSES] },
-      checkInDate: { lt: to },
-      // gte: include same-noon departures on the window start day (EW departure / checkout bars).
-      checkOutDate: { gte: from },
-      OR: [{ roomId: { not: null } }, { staySlices: { some: { roomId: { not: null } } } }],
-    },
+    where: assignedRoomPlanWhere(from, to),
     include: {
       guest: { select: { fullName: true } },
       paxGuests: {
@@ -178,15 +222,33 @@ export async function getRoomPlan(input?: { from?: Date; days?: number }) {
     ]),
   );
 
+  const todayKey = hotelDateKey();
+  const occupyEndBySpan = new Map<string, string>();
   for (const r of reservations) {
-    const spans = (stayLayout.get(r.id)?.placed ?? []).map((span) => ({
-      roomId: span.roomId,
-      from: hotelDateKey(span.from),
-      to: hotelDateKey(span.to),
-    }));
+    const placed = stayLayout.get(r.id)?.placed ?? [];
+    const currentKey = currentDoorSpanKey(r.roomId, placed);
+    const checkOutKey = hotelDateKey(r.checkOutDate);
+    for (const span of placed) {
+      occupyEndBySpan.set(
+        span.key,
+        planSpanOccupyEndKey({
+          status: r.status,
+          checkOutKey,
+          spanToKey: hotelDateKey(span.to),
+          todayKey,
+          currentDoor: span.key === currentKey,
+        }),
+      );
+    }
+  }
+
+  for (const r of reservations) {
+    const spans = stayLayout.get(r.id)?.placed ?? [];
     for (const span of spans) {
+      const fromKey = hotelDateKey(span.from);
+      const toKey = occupyEndBySpan.get(span.key) ?? hotelDateKey(span.to);
       for (const dk of dateKeys) {
-        if (dk >= span.from && dk < span.to) {
+        if (dk >= fromKey && dk < toKey) {
           occupiedByDay.get(dk)?.add(span.roomId);
         }
       }
@@ -217,7 +279,7 @@ export async function getRoomPlan(input?: { from?: Date; days?: number }) {
       for (const span of stayLayout.get(r.id)?.placed ?? []) {
         if (!roomList.some((x) => x.id === span.roomId)) continue;
         const ciKey = hotelDateKey(span.from);
-        const coKey = hotelDateKey(span.to);
+        const coKey = occupyEndBySpan.get(span.key) ?? hotelDateKey(span.to);
         for (const dk of dateKeys) {
           if (dk >= ciKey && dk < coKey) {
             out[dk] = Math.max(0, (out[dk] ?? roomList.length) - 1);
@@ -254,11 +316,23 @@ export async function getRoomPlan(input?: { from?: Date; days?: number }) {
     rooms: rooms.map((room) => {
       const shareStays = reservations.flatMap((stay) => {
         if (!stay.shareEligible || !stay.shareGender || stay.adults !== 1) return [];
-        const spans = (stayLayout.get(stay.id)?.placed ?? []).map((span) => ({
-          roomId: span.roomId,
-          from: span.from,
-          to: span.to,
-        }));
+        const placedSpans = stayLayout.get(stay.id)?.placed ?? [];
+        const currentKey = currentDoorSpanKey(stay.roomId, placedSpans);
+        const spans = placedSpans.map((span) => {
+          const endKey = occupyEndBySpan.get(span.key);
+          const extended =
+            span.key === currentKey &&
+            stay.status === 'IN_HOUSE' &&
+            hotelDateKey(stay.checkOutDate) < todayKey &&
+            endKey
+              ? parseHotelNoon(endKey)
+              : span.to;
+          return {
+            roomId: span.roomId,
+            from: span.from,
+            to: extended,
+          };
+        });
         return spans
           .filter((span) => span.roomId === room.id)
           .map((span) => ({
