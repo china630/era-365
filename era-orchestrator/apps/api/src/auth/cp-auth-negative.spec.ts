@@ -63,4 +63,54 @@ describe("Platform AUTH negative paths (AC-CP-AUTH)", () => {
     ).rejects.toBeInstanceOf(UnauthorizedException);
     expect(prisma.user.findUnique).not.toHaveBeenCalled();
   });
+
+  it("rejects an access token whose org membership was deactivated", async () => {
+    const prisma = {
+      organizationMembership: {
+        findUnique: jest.fn().mockResolvedValue({
+          deletedAt: new Date("2026-12-01T00:00:00.000Z"),
+        }),
+      },
+    };
+    const svc = new AuthService(
+      prisma as never,
+      {} as never,
+      {} as never,
+      { get: () => undefined } as never,
+      {} as never,
+      {} as never,
+    );
+    await expect(
+      svc.assertMembershipStillActive({
+        sub: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        organizationId: "44444444-4444-4444-8444-444444444444",
+      }),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
+  it("leaves a token for another organization alone", async () => {
+    const prisma = {
+      organizationMembership: {
+        findUnique: jest.fn().mockResolvedValue({ deletedAt: null }),
+      },
+    };
+    const svc = new AuthService(
+      prisma as never,
+      {} as never,
+      {} as never,
+      { get: () => undefined } as never,
+      {} as never,
+      {} as never,
+    );
+    await expect(
+      svc.assertMembershipStillActive({
+        sub: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        organizationId: "55555555-5555-4555-8555-555555555555",
+      }),
+    ).resolves.toBeUndefined();
+    expect(
+      prisma.organizationMembership.findUnique.mock.calls[0][0].where
+        .userId_organizationId.organizationId,
+    ).toBe("55555555-5555-4555-8555-555555555555");
+  });
 });

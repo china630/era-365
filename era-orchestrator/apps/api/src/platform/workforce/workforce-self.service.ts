@@ -20,6 +20,8 @@ import {
   WorkforceTimesheetEntryStatus,
   WorkforceTimesheetStatus,
 } from "@era365/database";
+import { OrganizationMembershipEventType } from "@era365/database";
+import { appendMembershipEvent } from "../../organization/membership-history";
 import { CP_PERMISSION } from "../../auth/cp-permissions";
 import { PrismaService } from "../../prisma/prisma.service";
 import { MdmService } from "../../mdm/mdm.service";
@@ -714,17 +716,19 @@ export class WorkforceSelfService {
             organizationRoleId: role.id,
           },
         });
-      } else if (membership.deletedAt) {
-        await this.prisma.organizationMembership.update({
-          where: {
-            userId_organizationId: { userId, organizationId },
-          },
-          data: {
-            deletedAt: null,
-            role: UserRole.USER,
-            organizationRoleId: role.id,
-          },
+        await appendMembershipEvent(this.prisma, {
+          organizationId,
+          userId,
+          eventType: OrganizationMembershipEventType.JOINED,
+          actorUserId,
+          role: UserRole.USER,
+          organizationRoleId: role.id,
+          payload: { source: "workforce-cabinet" },
         });
+      } else if (membership.deletedAt) {
+        throw new BadRequestException(
+          "Organization access is deactivated. Restore the member from Team first.",
+        );
       } else if (!membership.organizationRoleId) {
         await this.prisma.organizationMembership.update({
           where: {

@@ -21,6 +21,24 @@ export class TransferOwnershipDto {
   newOwnerUserId!: string;
 }
 
+export class DeactivateMemberDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  reason?: string;
+}
+
+export class RestoreMemberDto {
+  @IsOptional()
+  @IsEnum(UserRole)
+  role?: UserRole;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  organizationRoleCode?: string;
+}
+
 export class CreateInviteDto {
   @IsEmail()
   email!: string;

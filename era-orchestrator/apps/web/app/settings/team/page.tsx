@@ -31,6 +31,41 @@ type Member = {
   isOwner: boolean;
 };
 
+type DeactivatedMember = {
+  userId: string;
+  email: string | null;
+  role: string;
+  deletedAt: string | null;
+  deletedByEmail: string | null;
+  reason: string | null;
+  source: "MANUAL" | "WORKFORCE_TERMINATION" | null;
+};
+
+type HistoryEvent = {
+  id: string;
+  eventType: string;
+  createdAt: string;
+  actorEmail: string | null;
+  role: string | null;
+  previousRole: string | null;
+  source: string | null;
+  reason: string | null;
+};
+
+function formatBaku(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Baku",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
 type OrgInvite = {
   id: string;
   email: string;
@@ -51,12 +86,20 @@ type OrgRoleOption = { code: string; name: string };
 
 export default function TeamSettingsPage() {
   const { ready } = useRequireAuth();
-  const { token } = useAuth();
+  const { token, user, can } = useAuth();
+  const canManage = can("api:org.members.write");
   const t = useTranslations("settings");
   const tTeam = useTranslations("settings.team");
   const tCommon = useTranslations("common");
 
   const [members, setMembers] = useState<Member[]>([]);
+  const [deactivated, setDeactivated] = useState<DeactivatedMember[]>([]);
+  const [historyOpen, setHistoryOpen] = useState<Member | DeactivatedMember | null>(null);
+  const [history, setHistory] = useState<HistoryEvent[]>([]);
+  const [removeTarget, setRemoveTarget] = useState<Member | null>(null);
+  const [removeReason, setRemoveReason] = useState("");
+  const [restoreTarget, setRestoreTarget] = useState<DeactivatedMember | null>(null);
+  const [restoreRole, setRestoreRole] = useState("USER");
   const [invites, setInvites] = useState<OrgInvite[]>([]);
   const [requests, setRequests] = useState<AccessRequest[]>([]);
   const [orgRoles, setOrgRoles] = useState<OrgRoleOption[]>([]);
@@ -85,13 +128,15 @@ export default function TeamSettingsPage() {
   const load = useCallback(async () => {
     if (!token) return;
     setError(null);
-    const [memRes, invRes, reqRes, rolesRes] = await Promise.all([
+    const [memRes, invRes, reqRes, rolesRes, offRes] = await Promise.all([
       orchFetch("/team/members", { token }),
       orchFetch("/team/invites", { token }),
       orchFetch("/team/access-requests", { token }),
       orchFetch("/platform/v1/access/roles", { token }),
+      orchFetch("/team/members/deactivated", { token }),
     ]);
     if (memRes.ok) setMembers((await memRes.json()) as Member[]);
+    if (offRes.ok) setDeactivated((await offRes.json()) as DeactivatedMember[]);
     if (invRes.ok) setInvites((await invRes.json()) as OrgInvite[]);
     if (reqRes.ok) setRequests((await reqRes.json()) as AccessRequest[]);
     if (rolesRes.ok) {
@@ -132,6 +177,71 @@ export default function TeamSettingsPage() {
     setInviteEmail("");
     setInviteRole("USER");
     await load();
+  }
+
+  function explain(body: string): string {
+    if (body.includes("CANNOT_DEACTIVATE_SELF")) return tTeam("removeSelf");
+    if (body.includes("CANNOT_DEACTIVATE_OWNER")) return tTeam("removeOwner");
+    if (body.includes("NOT_DEACTIVATED")) return tTeam("notDeactivated");
+    return tTeam("actionFailed");
+  }
+
+  async function confirmRemove(e: React.FormEvent) {
+    e.preventDefault();
+    if (!token || !removeTarget) return;
+    setBusy(true);
+    setFormError(null);
+    const res = await orchFetch(`/team/members/${removeTarget.userId}/deactivate`, {
+      method: "POST",
+      token,
+      body: JSON.stringify({ reason: removeReason.trim() || undefined }),
+    });
+    setBusy(false);
+    if (!res.ok) {
+      setFormError(explain(await res.text().catch(() => "")));
+      return;
+    }
+    setRemoveTarget(null);
+    setRemoveReason("");
+    await load();
+  }
+
+  async function confirmRestore(e: React.FormEvent) {
+    e.preventDefault();
+    if (!token || !restoreTarget) return;
+    setBusy(true);
+    setFormError(null);
+    const res = await orchFetch(`/team/members/${restoreTarget.userId}/restore`, {
+      method: "POST",
+      token,
+      body: JSON.stringify({
+        organizationRoleCode: restoreRole,
+        role: INVITE_ROLES.includes(restoreRole as (typeof INVITE_ROLES)[number])
+          ? restoreRole
+          : "USER",
+      }),
+    });
+    setBusy(false);
+    if (!res.ok) {
+      setFormError(explain(await res.text().catch(() => "")));
+      return;
+    }
+    setRestoreTarget(null);
+    await load();
+  }
+
+  async function openHistory(member: Member | DeactivatedMember) {
+    if (!token) return;
+    setHistoryOpen(member);
+    setHistory([]);
+    const res = await orchFetch(`/team/members/${member.userId}/history`, { token });
+    if (res.ok) setHistory((await res.json()) as HistoryEvent[]);
+  }
+
+  function sourceLabel(source: DeactivatedMember["source"]): string {
+    if (source === "MANUAL") return tTeam("sourceManual");
+    if (source === "WORKFORCE_TERMINATION") return tTeam("sourceWorkforce");
+    return tTeam("sourceUnknown");
   }
 
   async function revokeInvite(id: string) {
@@ -245,7 +355,81 @@ export default function TeamSettingsPage() {
                       <span className="rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[11px] font-medium text-[#475569]">
                         {roleLabel(m.role)}
                       </span>
+                      <button
+                        type="button"
+                        className={SECONDARY_BUTTON_CLASS}
+                        onClick={() => void openHistory(m)}
+                      >
+                        {tTeam("history")}
+                      </button>
+                      {canManage && !m.isOwner && m.userId !== user?.id ? (
+                        <button
+                          type="button"
+                          className={SECONDARY_BUTTON_CLASS}
+                          onClick={() => {
+                            setFormError(null);
+                            setRemoveReason("");
+                            setRemoveTarget(m);
+                          }}
+                        >
+                          {tTeam("remove")}
+                        </button>
+                      ) : null}
                     </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+
+        <section className={`${CARD_CONTAINER_CLASS} overflow-hidden`}>
+          <div className="flex items-center gap-2 border-b border-[#EBEDF0] px-4 py-3">
+            <h2 className="text-sm font-semibold text-[#34495E]">{tTeam("deactivatedTitle")}</h2>
+            <span className="ml-auto rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[11px] font-medium text-[#475569] tabular-nums">
+              {deactivated.length}
+            </span>
+          </div>
+          {deactivated.length === 0 ? (
+            <p className="p-4 text-sm text-[#7F8C8D]">{tTeam("noDeactivated")}</p>
+          ) : (
+            <ul className="divide-y divide-[#EBEDF0]">
+              {deactivated.map((m) => {
+                const label = m.email ?? m.userId.slice(0, 8);
+                return (
+                  <li key={m.userId} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-[#34495E]">{label}</p>
+                      <p className="text-xs text-[#7F8C8D]">
+                        {sourceLabel(m.source)}
+                        {m.deletedAt ? ` · ${formatBaku(m.deletedAt)}` : ""}
+                        {m.deletedByEmail ? ` · ${m.deletedByEmail}` : ""}
+                        {m.reason ? ` · ${m.reason}` : ""}
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-[#EBEDF0] px-2 py-0.5 text-[11px] font-medium text-[#475569]">
+                      {roleLabel(m.role)}
+                    </span>
+                    <button
+                      type="button"
+                      className={SECONDARY_BUTTON_CLASS}
+                      onClick={() => void openHistory(m)}
+                    >
+                      {tTeam("history")}
+                    </button>
+                    {canManage ? (
+                      <button
+                        type="button"
+                        className={PRIMARY_BUTTON_CLASS}
+                        onClick={() => {
+                          setFormError(null);
+                          setRestoreRole(m.role || "USER");
+                          setRestoreTarget(m);
+                        }}
+                      >
+                        {tTeam("restore")}
+                      </button>
+                    ) : null}
                   </li>
                 );
               })}
@@ -413,6 +597,118 @@ export default function TeamSettingsPage() {
             </button>
           </div>
         </form>
+      </ModalShell>
+
+      <ModalShell
+        open={removeTarget != null}
+        title={tTeam("removeTitle")}
+        subtitle={tTeam("removeSubtitle")}
+        onClose={() => setRemoveTarget(null)}
+        closeLabel={tCommon("close")}
+      >
+        <form onSubmit={(e) => void confirmRemove(e)} className="grid gap-3">
+          <p className="text-sm text-[#34495E]">{removeTarget?.email ?? removeTarget?.userId}</p>
+          <label className="block text-[13px] font-medium text-[#34495E]">
+            {tTeam("removeReason")}
+            <input
+              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+              value={removeReason}
+              onChange={(e) => setRemoveReason(e.target.value)}
+              maxLength={500}
+            />
+          </label>
+          {formError ? <p className="text-sm text-red-700">{formError}</p> : null}
+          <div className="flex justify-end gap-2 pt-1">
+            <button
+              type="button"
+              className={SECONDARY_BUTTON_CLASS}
+              onClick={() => setRemoveTarget(null)}
+            >
+              {tCommon("cancel")}
+            </button>
+            <button type="submit" className={PRIMARY_BUTTON_CLASS} disabled={busy}>
+              {busy ? tCommon("loading") : tTeam("remove")}
+            </button>
+          </div>
+        </form>
+      </ModalShell>
+
+      <ModalShell
+        open={restoreTarget != null}
+        title={tTeam("restoreTitle")}
+        subtitle={tTeam("restoreSubtitle")}
+        onClose={() => setRestoreTarget(null)}
+        closeLabel={tCommon("close")}
+      >
+        <form onSubmit={(e) => void confirmRestore(e)} className="grid gap-3">
+          {restoreTarget?.source === "WORKFORCE_TERMINATION" ? (
+            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              {tTeam("restoreTerminatedWarning")}
+            </p>
+          ) : null}
+          <label className="block text-[13px] font-medium text-[#34495E]">
+            {tTeam("restoreRole")}
+            <select
+              className="mt-1 block w-full rounded-lg border border-[#D5DADF] px-2 py-1.5 text-[13px]"
+              value={restoreRole}
+              onChange={(e) => setRestoreRole(e.target.value)}
+            >
+              {(orgRoles.length > 0
+                ? orgRoles
+                : INVITE_ROLES.map((r) => ({ code: r, name: roleLabel(r) }))
+              ).map((r) => (
+                <option key={r.code} value={r.code}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          {formError ? <p className="text-sm text-red-700">{formError}</p> : null}
+          <div className="flex justify-end gap-2 pt-1">
+            <button
+              type="button"
+              className={SECONDARY_BUTTON_CLASS}
+              onClick={() => setRestoreTarget(null)}
+            >
+              {tCommon("cancel")}
+            </button>
+            <button type="submit" className={PRIMARY_BUTTON_CLASS} disabled={busy}>
+              {busy ? tCommon("loading") : tTeam("restore")}
+            </button>
+          </div>
+        </form>
+      </ModalShell>
+
+      <ModalShell
+        open={historyOpen != null}
+        title={tTeam("historyTitle")}
+        subtitle={historyOpen?.email ?? historyOpen?.userId ?? ""}
+        onClose={() => setHistoryOpen(null)}
+        closeLabel={tCommon("close")}
+      >
+        {history.length === 0 ? (
+          <p className="text-sm text-[#7F8C8D]">{tTeam("historyEmpty")}</p>
+        ) : (
+          <ul className="max-h-80 divide-y divide-[#EBEDF0] overflow-y-auto">
+            {history.map((event) => (
+              <li key={event.id} className="py-2 text-sm">
+                <p className="font-medium text-[#34495E]">
+                  {tTeam(`events.${event.eventType}` as "events.JOINED")}
+                </p>
+                <p className="text-xs text-[#7F8C8D]">
+                  {formatBaku(event.createdAt)}
+                  {event.actorEmail ? ` · ${event.actorEmail}` : ""}
+                  {event.previousRole && event.role
+                    ? ` · ${roleLabel(event.previousRole)} → ${roleLabel(event.role)}`
+                    : event.role
+                      ? ` · ${roleLabel(event.role)}`
+                      : ""}
+                  {event.reason ? ` · ${event.reason}` : ""}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
       </ModalShell>
     </>
   );
