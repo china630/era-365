@@ -173,17 +173,25 @@ function StayDateFlightIcons({
   checkIn,
   checkOut,
   status,
+  todayKey,
   busy,
   onStayAction,
 }: {
   checkIn: string;
   checkOut: string;
   status?: string;
+  /** Open business day. Omitted → Asia/Baku calendar day inside the plane. */
+  todayKey?: string;
   busy?: boolean;
   onStayAction?: () => void;
 }) {
   const t = useTranslations('reservationCard');
-  const kind = resolveStayWindowPlane({ checkIn, checkOut, status });
+  const kind = resolveStayWindowPlane({
+    checkIn,
+    checkOut,
+    status,
+    ...(todayKey ? { todayKey } : {}),
+  });
   if (!kind) return <div className="h-9" data-testid="stay-flight-icons" />;
   const landing = kind === 'earlyArrival' || kind === 'arrival';
   const early = kind === 'earlyArrival' || kind === 'earlyCheckout';
@@ -250,6 +258,8 @@ export type ReservationCardLeftPanelProps = {
   checkInTime: string;
   checkOutTime: string;
   stayStatus?: string;
+  /** Open business day for the stay-window plane. Omitted → calendar fallback. */
+  stayTodayKey?: string;
   earlyStayCheckoutBusy?: boolean;
   onStayAction?: () => void;
   staySlices?: Array<{
@@ -598,6 +608,7 @@ export function ReservationCardLeftPanel(props: ReservationCardLeftPanelProps) {
               checkIn={props.checkIn}
               checkOut={props.checkOut}
               status={props.stayStatus}
+              todayKey={props.stayTodayKey}
               busy={props.earlyStayCheckoutBusy}
               onStayAction={props.onStayAction}
             />
