@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — fiscal/HL7 STUB; pilot open  
+2026-12-14: Stay room readers use `ClinicalEpisode.roomNumber` (visit copy only with no episode). CLI-63 / CLI-64 stay SCREEN. AC-CLI-ASSIGN-LEDGER / AC-CLI-REV stay 🟡. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged.
 2026-12-14: CLI-47 / CLI-SVC-CONS-01 service consumables stay API/SCREEN, not SHIPPED and not Scaffold ✅. S-7 stays [~]. Rollup stays 🟡 (worst of UI, Demo, Pilot). Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged). `era-readiness-matrix` N/A.
 2026-12-14: CLI-57 chief-doctor contraindication override (`api:contraindication.override` on seeded `CHIEF_DOCTOR` and `CLINIC_ADMIN`; one reason per save; audit on `SatelliteAuditLog`; no new table). AC-CLI-ASSIGN stays 🟡. Rollup, Gate, Pilot, and `clinic.yaml` unchanged.
 2026-12-14: CLI-57 clinical safety (contraindications, inactive catalog, site/physio validation, error i18n, line cap, refused past start, catalog extra price). No new Scaffold ✅. AC-CLI-ASSIGN stays 🟡. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged).

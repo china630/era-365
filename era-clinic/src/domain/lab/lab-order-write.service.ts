@@ -845,7 +845,12 @@ export async function createImportedLabOrder(params: {
 
 const labOrderListInclude = {
   patientRef: true,
-  visit: { include: { practitioner: { select: { fullName: true } } } },
+  visit: {
+    include: {
+      practitioner: { select: { fullName: true } },
+      clinicalEpisode: { select: { roomNumber: true } },
+    },
+  },
   episode: {
     select: {
       roomNumber: true,

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { bakuDayBounds } from "@/lib/baku-day";
+import { liveStayRoom } from "@/domain/stay/live-stay-room";
 import {
   resolveBillingTarget,
   type BillingTargetKind,
@@ -84,6 +85,7 @@ export async function buildUnifiedBill(visitId: string): Promise<UnifiedBill | n
     where: { id: visitId },
     include: {
       patientRef: { select: { id: true, refCode: true, fullName: true } },
+      clinicalEpisode: { select: { roomNumber: true } },
       serviceLines: true,
       receipts: { where: { status: "PAID" }, take: 1 },
       labOrders: {
@@ -192,7 +194,11 @@ export async function buildUnifiedBill(visitId: string): Promise<UnifiedBill | n
     channel,
     completedAt: visit.completedAt,
     reservationId: visit.reservationId,
-    roomNumber: visit.roomNumber,
+    roomNumber: liveStayRoom({
+      episode: visit.clinicalEpisode,
+      hasEpisode: Boolean(visit.clinicalEpisode || visit.clinicalEpisodeId),
+      visitRoom: visit.roomNumber,
+    }),
     lines,
     amountGross,
     discountAmount,
