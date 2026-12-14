@@ -14,7 +14,7 @@ import { PackageAssignError, packageAssignErrorBody } from "@/domain/sanatorium/
 import { regimeFromOrderSites } from "@/domain/sanatorium/regime-key";
 import { loadCatalogDisplayNameMap } from "@/domain/catalog/catalog-display-name.service";
 import { readUiLocale } from "@/lib/request-locale";
-import { applyExtraRemovals, listExtraUnitPrices, listPaidExtras, listPendingExtras, placeHeldExtrasOnCheckoutMorning, prescribeExtras, releaseHeldExtras } from "@/domain/sanatorium/extras-assign.service";
+import { applyExtraRemovals, deletePendingExtra, listExtraUnitPrices, listPaidExtras, listPendingExtras, placeHeldExtrasOnCheckoutMorning, prescribeExtras, releaseHeldExtras } from "@/domain/sanatorium/extras-assign.service";
 import { withEpisodeWriteLock } from "@/lib/episode-write-lock";
 import { deletePendingDiagnostic, listPendingDiagnostics } from "@/domain/sanatorium/diagnostics-extras.service";
 
@@ -222,7 +222,7 @@ export class SanatoriumEpisodesIdExtrasPrescribeController {
       return { ok: true };
     }
     try {
-      await deletePendingExtra(orderId);
+      await deletePendingExtra(orderId, { episodeId: id, actorUserId: session.sub });
     } catch (err) {
     if (err instanceof HttpException) throw err;
       if (err instanceof PackageAssignError && err.code === "NOT_FOUND") {

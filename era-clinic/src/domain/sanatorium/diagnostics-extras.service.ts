@@ -662,7 +662,6 @@ export async function payDiagnosticsExtras(
     throw new PackageAssignError("No diagnostics selected", "INVALID", 400);
   }
   const orgId = resolveClinicCutoverOrgId(organizationId);
-  const receipt = await allocateClinicReceiptNo(orgId);
   enterSatelliteTenant({ organizationId: orgId });
   const hotelOrganizationId = await getClinicHotelOrganizationId(orgId);
   const accepted: DiagnosticBatchLine[] = [];
@@ -690,6 +689,8 @@ export async function payDiagnosticsExtras(
   if (patientIds.size > 1) {
     throw new PackageAssignError("One cheque is one patient", "MIXED_PATIENT", 400);
   }
+
+  const receipt = await prisma.$transaction(async () => allocateClinicReceiptNo(orgId));
 
   for (const line of lines) {
     if (line.kind === "lab") {

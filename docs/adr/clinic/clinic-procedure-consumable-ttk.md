@@ -44,6 +44,10 @@ Retail HTTP stock-write-off **retired**. Tariff folio unchanged. TTK is cost, no
 | W2 | Finance write-off | **done** |
 | W3 | UAT → SHIPPED | pending |
 
+## Amendment 2026-12-14 — yesterday start uses the same completion
+
+A package save that is allowed to start yesterday completes those seated sessions with `completeProcedureOrder` (`allowScheduled`), not a status update. That path resolves the BOM, enqueues department consumables when the org routes revenue to the hotel, writes `completedByUserId`, and audits `PROCEDURE_COMPLETE` with `consumableSkus` and `bonusEligible`. An in-quota package line stays `amountNet` 0, so `bonusEligible` stays false.
+
 ## Out of scope
 
 Retail pharmacy / Rx reserve; clinic-local inventory SoT; folio line per pad; hold/preauth.

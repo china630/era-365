@@ -28,6 +28,7 @@ export async function completeProcedureOrder(
     amountNet?: number;
     confirmOverQuota?: boolean;
   },
+  opts?: { allowScheduled?: boolean },
 ) {
   const order = await prisma.procedureOrder.findUnique({
     where: { id: orderId },
@@ -44,7 +45,8 @@ export async function completeProcedureOrder(
       "INVALID_TRANSITION",
     );
   }
-  if (order.status !== "CHECKED_IN") {
+  const fromScheduled = opts?.allowScheduled === true && order.status === "SCHEDULED";
+  if (order.status !== "CHECKED_IN" && !fromScheduled) {
     throw new ProcedureAttendanceError(
       "Complete requires CHECKED_IN (guest must check in first)",
       "INVALID_TRANSITION",
@@ -106,7 +108,16 @@ export async function completeProcedureOrder(
     "ProcedureOrder",
     orderId,
     "PROCEDURE_COMPLETE",
-    { status: "COMPLETED", amountNet, overQuota: charge.overQuota, consumableLineCount: lines.length },
+    {
+      status: "COMPLETED",
+      amountNet,
+      overQuota: charge.overQuota,
+      bonusEligible,
+      consumableLineCount: lines.length,
+      consumableSkus: lines.map((line) => line.sku),
+      completedByUserId: actor.userId,
+      fromScheduled,
+    },
   );
 
   await dispatchSatelliteEvent({

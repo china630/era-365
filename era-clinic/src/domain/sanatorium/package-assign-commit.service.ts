@@ -4,6 +4,7 @@ import {
   adjustPackageAssign,
   applyPreferredMasseurs,
   assignPackageMenuLines,
+  reconcilePackageAssignCard,
   type AssignLineInput,
   type MasseurUnmoved,
 } from "@/domain/sanatorium/package-assign.service";
@@ -45,6 +46,7 @@ export async function commitPackageAssign(
   actorUserId?: string,
 ) {
   return withEpisodeWriteLock(episodeId, async () => {
+    await reconcilePackageAssignCard(episodeId);
     const startAt =
       input.startOn && input.startHour != null
         ? parseBakuDateTime(input.startOn, `${String(input.startHour).padStart(2, "0")}:00`)

@@ -3,7 +3,11 @@ import {
   parseEntitlementSnapshot,
   resolveMembersByBlock,
 } from "@/domain/sanatorium/program-template-admin";
-import { PACKAGE_QUOTA_BURN_STATUSES } from "@/domain/sanatorium/package-quota-remaining";
+import {
+  PACKAGE_QUOTA_BURN_STATUSES,
+  noShowBurnsQuotaEnabled,
+  packageQuotaStatusSets,
+} from "@/domain/sanatorium/package-quota-remaining";
 
 /** ProcedureOrder statuses that count toward package quota. PROPOSED does not. */
 export const PROCEDURE_ENTITLEMENT_STATUSES = PACKAGE_QUOTA_BURN_STATUSES;
@@ -77,16 +81,20 @@ export async function membersByBlockForInstance(instance: {
 export async function countEntitlementUsage(input: {
   episodeId: string;
   quotaCode: string;
+  /** Pass when the caller already loaded settings, so a card does not re-read per line. */
+  noShowBurnsQuota?: boolean;
 }): Promise<number> {
   const { episodeId, quotaCode } = input;
-  const { getClinicSettings } = await import("@/domain/settings/settings.service");
-  const burnsNoShow = (await getClinicSettings()).noShowBurnsQuota !== false;
-  const fixedStatuses = burnsNoShow
-    ? [...PROCEDURE_ENTITLEMENT_STATUSES]
-    : PROCEDURE_ENTITLEMENT_STATUSES.filter((status) => status !== "NO_SHOW");
-  const openStatuses = burnsNoShow
-    ? (["CHECKED_IN", "COMPLETED", "NO_SHOW"] as const)
-    : (["CHECKED_IN", "COMPLETED"] as const);
+  const burnsNoShow =
+    input.noShowBurnsQuota === undefined
+      ? await (async () => {
+          const { getClinicSettings } = await import("@/domain/settings/settings.service");
+          return noShowBurnsQuotaEnabled((await getClinicSettings()).noShowBurnsQuota);
+        })()
+      : noShowBurnsQuotaEnabled(input.noShowBurnsQuota);
+  const sets = packageQuotaStatusSets(burnsNoShow);
+  const fixedStatuses = sets.fixedBurn;
+  const openStatuses = sets.openBurn;
   const [procCount, labCount, visitCount] = await Promise.all([
     prisma.procedureOrder.count({
       where: {

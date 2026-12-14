@@ -647,6 +647,102 @@ async function loadEpisodeForAssign(
   return episode;
 }
 
+/**
+ * Stamp unstamped package labs and drop stray bath cards.
+ * Commit runs this under the episode lock. GET must not call it.
+ */
+export async function reconcilePackageAssignCard(episodeId: string): Promise<void> {
+  if (!inEpisodeWrite()) {
+    return withEpisodeWriteLock(episodeId, () => reconcilePackageAssignCard(episodeId));
+  }
+  const { repairUnpaidScheduledExtras } = await import(
+    "@/domain/sanatorium/extras-assign.service"
+  );
+  await repairUnpaidScheduledExtras(episodeId);
+  const { foldBathQuotaCards } = await import("@/domain/planning/bath-calendar.service");
+  let episode: Awaited<ReturnType<typeof loadEpisodeForAssign>> | null = null;
+  try {
+    episode = await loadEpisodeForAssign(episodeId, {
+      requireClinicalGates: false,
+      requireProgram: true,
+    });
+  } catch {
+    episode = null;
+  }
+  const instance = episode?.programInstance ?? null;
+  if (episode && instance) {
+    const snapMeta = parseEntitlementSnapshot(instance.entitlementSnapshot);
+    const {
+      healUnstampedPackageAutoLabs,
+      releaseExcludedAutoLabs,
+      resolveAutoBlockServiceCodes,
+      effectiveAutoFulfillment,
+      blockIncluded,
+    } = await import("@/domain/sanatorium/package-auto-apply.service");
+    const sex = episode.patientRef?.sex ?? null;
+    const snapProcs = snapMeta?.procedures ?? instance.template?.procedures ?? [];
+    const autoLabBlocks: Array<{ procedureCode: string; quotaTotal: number; serviceCode: string }> = [];
+    const excludedLabs: Array<{ procedureCode: string; serviceCode: string }> = [];
+    for (const raw of snapProcs) {
+      const block = {
+        ...raw,
+        fulfillment: effectiveAutoFulfillment(
+          {
+            procedureCode: raw.procedureCode,
+            fulfillment:
+              "fulfillment" in raw && typeof raw.fulfillment === "string"
+                ? raw.fulfillment
+                : "PROCEDURE_ORDER",
+            kind: "kind" in raw ? (raw.kind as string | null) : null,
+          },
+          sex,
+        ),
+      };
+      if (block.fulfillment !== "LAB_ORDER") continue;
+      const included = blockIncluded(
+        "includedInPackage" in raw
+          ? { includedInPackage: (raw as { includedInPackage?: boolean | null }).includedInPackage }
+          : {},
+      );
+      const serviceCodes = resolveAutoBlockServiceCodes(
+        block.procedureCode,
+        snapMeta?.members?.length
+          ? snapMeta.members
+          : snapMeta
+            ? []
+            : (instance.template?.blockMembers ?? []),
+      );
+      const quotaTotal = Math.max(
+        Number("quotaTotal" in raw ? (raw as { quotaTotal?: number }).quotaTotal : 1) || 1,
+        serviceCodes.length,
+      );
+      for (const serviceCode of serviceCodes) {
+        if (!included) {
+          excludedLabs.push({ procedureCode: block.procedureCode, serviceCode });
+          continue;
+        }
+        autoLabBlocks.push({ procedureCode: block.procedureCode, quotaTotal, serviceCode });
+      }
+    }
+    if (excludedLabs.length > 0) {
+      await releaseExcludedAutoLabs({
+        episodeId,
+        instanceId: instance.id,
+        blocks: excludedLabs,
+      });
+    }
+    if (autoLabBlocks.length > 0) {
+      await healUnstampedPackageAutoLabs({
+        episodeId,
+        instanceId: instance.id,
+        organizationId: episode.organizationId,
+        autoLabBlocks,
+      });
+    }
+  }
+  await foldBathQuotaCards(episodeId);
+}
+
 export async function getPackageAssignSnapshot(
   episodeId: string,
   locale = "az",
@@ -698,12 +794,6 @@ export async function getPackageAssignSnapshot(
   /** Working days in stay tail (today…checkout−1 inclusive). Caps Miqdar / Say / stepper with tail occupancy. */
   staySeatMax: number;
 }> {
-  // Heal leaked unpaid SCHEDULED extras before board/stay marks (dynamic import: avoid cycle).
-  const { repairUnpaidScheduledExtras } = await import(
-    "@/domain/sanatorium/extras-assign.service"
-  );
-  await repairUnpaidScheduledExtras(episodeId);
-
   let episode = await loadEpisodeForAssign(episodeId, {
     requireClinicalGates: false,
     requireProgram: false,
@@ -828,95 +918,6 @@ export async function getPackageAssignSnapshot(
   const careDenied = episodeCareTeamDenied(await countEpisodeCareDoctors(episodeId));
   const softWarnDay1 = careDenied ?? laneDeniedRow?.message ?? null;
 
-  // Heal auto analyses/diagnostics created without package stamp so the modal
-  // right column (assignedStudies) and left studyBalances stay honest.
-  {
-    const {
-      healUnstampedPackageAutoLabs,
-      releaseExcludedAutoLabs,
-      resolveAutoBlockServiceCodes,
-      effectiveAutoFulfillment,
-      blockIncluded,
-    } = await import("@/domain/sanatorium/package-auto-apply.service");
-    const sex = episode.patientRef?.sex ?? null;
-    const snapProcs = snapMeta?.procedures ?? instance.template?.procedures ?? [];
-    const autoLabBlocks: Array<{
-      procedureCode: string;
-      quotaTotal: number;
-      serviceCode: string;
-    }> = [];
-    const excludedLabs: Array<{ procedureCode: string; serviceCode: string }> = [];
-    for (const raw of snapProcs) {
-      const block = {
-        ...raw,
-        fulfillment: effectiveAutoFulfillment(
-          {
-            procedureCode: raw.procedureCode,
-            fulfillment:
-              "fulfillment" in raw && typeof raw.fulfillment === "string"
-                ? raw.fulfillment
-                : "PROCEDURE_ORDER",
-            kind: "kind" in raw ? (raw.kind as string | null) : null,
-          },
-          sex,
-        ),
-      };
-      if (block.fulfillment !== "LAB_ORDER") continue;
-      const included = blockIncluded(
-        "includedInPackage" in raw
-          ? { includedInPackage: (raw as { includedInPackage?: boolean | null }).includedInPackage }
-          : {},
-      );
-      const serviceCodes = resolveAutoBlockServiceCodes(
-        block.procedureCode,
-        snapMeta?.members?.length
-          ? snapMeta.members
-          : snapMeta
-            ? []
-            : (instance.template?.blockMembers ?? []),
-      );
-      const quotaTotal =
-        Math.max(
-          Number("quotaTotal" in raw ? (raw as { quotaTotal?: number }).quotaTotal : 1) || 1,
-          serviceCodes.length,
-        );
-      for (const serviceCode of serviceCodes) {
-        if (!included) {
-          excludedLabs.push({ procedureCode: block.procedureCode, serviceCode });
-          continue;
-        }
-        autoLabBlocks.push({
-          procedureCode: block.procedureCode,
-          quotaTotal,
-          serviceCode,
-        });
-      }
-    }
-    if (excludedLabs.length > 0) {
-      await releaseExcludedAutoLabs({
-        episodeId,
-        instanceId: instance.id,
-        blocks: excludedLabs,
-      });
-    }
-    if (autoLabBlocks.length > 0) {
-      await healUnstampedPackageAutoLabs({
-        episodeId,
-        instanceId: instance.id,
-        organizationId: episode.organizationId,
-        autoLabBlocks,
-      });
-      episode = await loadEpisodeForAssign(episodeId, {
-        requireClinicalGates: false,
-        requireProgram: true,
-      });
-      instance = episode.programInstance!;
-    }
-  }
-
-  const { foldBathQuotaCards } = await import("@/domain/planning/bath-calendar.service");
-  await foldBathQuotaCards(episodeId);
-
   const orders = await prisma.procedureOrder.findMany({
     where: {
       clinicalEpisodeId: episodeId,
@@ -952,12 +953,17 @@ export async function getPackageAssignSnapshot(
     orderBy: [{ createdAt: "asc" }, { scheduledAt: "asc" }],
   });
 
+  const { getClinicSettings } = await import("@/domain/settings/settings.service");
+  const { noShowBurnsQuotaEnabled } = await import("@/domain/sanatorium/package-quota-remaining");
+  const noShowBurnsQuota = noShowBurnsQuotaEnabled(
+    (await getClinicSettings()).noShowBurnsQuota,
+  );
   const counts = new Map<string, { circ: number; consumed: number }>();
   for (const o of orders) {
     const q = quotaCodeOf(o);
     const row = counts.get(q) ?? { circ: 0, consumed: 0 };
-    // PROPOSED (unseated / same_day hold) does not burn. Same list as extras.
-    foldPackageQuotaBurn(o.status, row);
+    // PROPOSED (unseated / same_day hold) does not burn. Same list as extras and billing.
+    foldPackageQuotaBurn(o.status, row, { noShowBurnsQuota });
     counts.set(q, row);
   }
 
@@ -986,9 +992,8 @@ export async function getPackageAssignSnapshot(
     (instance.template?.procedures ?? []).map((row) => [row.procedureCode, row]),
   );
 
-  const balances: PackageBalanceRow[] = instance.procedureLines.map((line) => {
+  const balances: PackageBalanceRow[] = await Promise.all(instance.procedureLines.map(async (line) => {
     const c = counts.get(line.procedureCode) ?? { circ: 0, consumed: 0 };
-    const procUsed = c.circ + c.consumed;
     const configured = membersByBlock.get(line.procedureCode) ?? [];
     const isPool = isEntitlementBucket(line.procedureCode, configured);
     const isQuotaAlias = isPackageQuotaAlias(line.procedureCode);
@@ -1018,11 +1023,15 @@ export async function getPackageAssignSnapshot(
       rawFulfillment === "LAB_ORDER" || rawFulfillment === "VISIT"
         ? rawFulfillment
         : "PROCEDURE_ORDER";
-    // Lab/visit burns live on LabOrder/Visit — procedure-order counts miss them; use synced quotaUsed.
-    const used =
-      fulfillment === "LAB_ORDER" || fulfillment === "VISIT"
-        ? Number(line.quotaUsed ?? 0)
-        : procUsed;
+    // Same COUNT as sync and billing (procedures + labs + visits, no-show switch included).
+    const { countEntitlementUsage } = await import(
+      "@/domain/sanatorium/entitlement-usage.service"
+    );
+    const used = await countEntitlementUsage({
+      episodeId,
+      quotaCode: line.procedureCode,
+      noShowBurnsQuota,
+    });
     const assignable = showsInProcedureMenu({
       isTransfer: isBathTransferQuota(line.procedureCode),
       inSnapshot,
@@ -1053,10 +1062,7 @@ export async function getPackageAssignSnapshot(
       quotaUsed: line.quotaUsed,
       remaining: Math.max(0, line.quotaTotal - used),
       inCirculation: c.circ,
-      consumed:
-        fulfillment === "LAB_ORDER" || fulfillment === "VISIT"
-          ? Math.min(Number(line.quotaUsed ?? 0), line.quotaTotal)
-          : c.consumed,
+      consumed: Math.min(c.consumed, line.quotaTotal),
       isPool,
       isQuotaAlias,
       needsSkuPicker,
@@ -1074,7 +1080,7 @@ export async function getPackageAssignSnapshot(
           fromCode: row.fromCode,
         })),
     };
-  });
+  }));
 
   const poolEligible: Record<string, PoolEligibleSku[]> = {};
   // Hidden blocks (show-in-procedures off) still list members. The menu hides
@@ -2078,9 +2084,16 @@ export async function assignPackageProcedures(
         );
       }
     }
-    if (line.qty > bal.remaining) {
+    // Displayed remaining matches billing (OPEN SCHEDULED does not burn).
+    // A live SCHEDULED seat still occupies a package unit, so Save cannot oversell it.
+    const seatsHeld = bal.inCirculation + bal.consumed;
+    const placeRemaining = Math.min(
+      bal.remaining,
+      Math.max(0, bal.quotaTotal - seatsHeld),
+    );
+    if (line.qty > placeRemaining) {
       throw new PackageAssignError(
-        `Qty ${line.qty} exceeds remaining ${bal.remaining} for ${quotaCode}`,
+        `Qty ${line.qty} exceeds remaining ${placeRemaining} for ${quotaCode}`,
         "QUOTA_EXCEEDED",
         400,
       );
@@ -2580,6 +2593,35 @@ export async function assignPackageProcedures(
   for (const code of codes) {
     await syncQuotaUsed(instance.id, episodeId, code);
   }
+  const yesterday = addBakuDays(todayBakuYmd(), -1);
+  if (allowYesterday && placedIds.length > 0) {
+    const { start, end } = bakuDayBounds(yesterday);
+    const due = await prisma.procedureOrder.findMany({
+      where: {
+        id: { in: placedIds },
+        status: "SCHEDULED",
+        scheduledAt: { gte: start, lt: end },
+      },
+      select: { id: true },
+    });
+    if (due.length > 0) {
+      const { completeProcedureOrder } = await import(
+        "@/domain/procedure/procedure-completion.service"
+      );
+      const actorUserId = opts?.confirmedByUserId?.trim() || "system:package-assign";
+      for (const row of due) {
+        await completeProcedureOrder(
+          row.id,
+          { userId: actorUserId, canOverrideCheckIn: true },
+          {},
+          { allowScheduled: true },
+        );
+      }
+      for (const code of codes) {
+        await syncQuotaUsed(instance.id, episodeId, code);
+      }
+    }
+  }
   const { compactOpenRegimeQueues } = await import("@/domain/procedure/open-attendance");
   const compactMisses = await compactOpenRegimeQueues(
     episodeId,
@@ -2594,18 +2636,6 @@ export async function assignPackageProcedures(
       reason: row.reason,
     })),
   );
-  const yesterday = addBakuDays(todayBakuYmd(), -1);
-  if (allowYesterday && placedIds.length > 0) {
-    const { start, end } = bakuDayBounds(yesterday);
-    await prisma.procedureOrder.updateMany({
-      where: {
-        id: { in: placedIds },
-        status: "SCHEDULED",
-        scheduledAt: { gte: start, lt: end },
-      },
-      data: { status: "COMPLETED", completedAt: new Date() },
-    });
-  }
 
   const reasonByProcedure = new Map<string, string>();
   for (const miss of misses) {
@@ -3048,6 +3078,9 @@ export async function transferBathQuota(
       400,
     );
   }
+  if (!inEpisodeWrite()) {
+    return withEpisodeWriteLock(episodeId, () => transferBathQuota(episodeId, input));
+  }
 
   const episode = await loadEpisodeForAssign(episodeId);
   const instance = episode.programInstance!;
@@ -3127,31 +3160,35 @@ export async function transferBathQuota(
         },
       });
     }
-    await tx.programProcedureBalance.update({
-      where: { id: fromLine.id },
-      data: { quotaTotal: fromLine.quotaTotal - qty },
-    });
-    const existing = await tx.programProcedureBalance.findUnique({
-      where: {
-        instanceId_procedureCode: { instanceId: instance.id, procedureCode: quotaCode },
-      },
-    });
-    if (existing) {
-      await tx.programProcedureBalance.update({
-        where: { id: existing.id },
-        data: { quotaTotal: existing.quotaTotal + qty },
-      });
-    } else {
-      await tx.programProcedureBalance.create({
-        data: {
-          instanceId: instance.id,
-          procedureCode: quotaCode,
-          quotaTotal: qty,
-          quotaUsed: 0,
-          organizationId: instance.organizationId,
-        },
-      });
+    const floor = consumed + checkedIn;
+    const decremented = await tx.$executeRaw`
+      UPDATE "ProgramProcedureBalance"
+      SET "quotaTotal" = "quotaTotal" - ${qty}
+      WHERE "id" = ${fromLine.id}
+        AND "quotaTotal" - ${qty} >= ${floor}
+    `;
+    if (Number(decremented) !== 1) {
+      throw new PackageAssignError(
+        "Only unused bath sessions can be transferred",
+        "INSUFFICIENT_UNUSED",
+        400,
+      );
     }
+    const { randomUUID } = await import("node:crypto");
+    await tx.$executeRaw`
+      INSERT INTO "ProgramProcedureBalance"
+        ("id", "organizationId", "instanceId", "procedureCode", "quotaTotal", "quotaUsed")
+      VALUES (
+        ${randomUUID()},
+        ${instance.organizationId},
+        ${instance.id},
+        ${quotaCode},
+        ${qty},
+        0
+      )
+      ON CONFLICT ("instanceId", "procedureCode")
+      DO UPDATE SET "quotaTotal" = "ProgramProcedureBalance"."quotaTotal" + ${qty}
+    `;
     await tx.programQuotaTransfer.create({
       data: {
         organizationId: instance.organizationId,
@@ -3163,6 +3200,15 @@ export async function transferBathQuota(
         reason,
       },
     });
+    const existingContra = await tx.patientContraindication.findFirst({
+      where: {
+        episodeId,
+        organizationId: episode.organizationId,
+        bodyPart: "FULL_BODY",
+        note: reason,
+      },
+    });
+    if (existingContra) return existingContra;
     return tx.patientContraindication.create({
       data: {
         patientRefId: episode.patientRefId,
@@ -3447,10 +3493,12 @@ export async function cancelExcessPlannedSessions(instanceId: string): Promise<n
     return withEpisodeWriteLock(instance.episodeId, () => cancelExcessPlannedSessions(instanceId));
   }
   const { getClinicSettings } = await import("@/domain/settings/settings.service");
-  const burnsNoShow = (await getClinicSettings()).noShowBurnsQuota !== false;
-  const lockedStatuses = burnsNoShow
-    ? (["COMPLETED", "CHECKED_IN", "NO_SHOW"] as const)
-    : (["COMPLETED", "CHECKED_IN"] as const);
+  const { noShowBurnsQuotaEnabled, packageQuotaStatusSets } = await import(
+    "@/domain/sanatorium/package-quota-remaining"
+  );
+  const lockedStatuses = packageQuotaStatusSets(
+    noShowBurnsQuotaEnabled((await getClinicSettings()).noShowBurnsQuota),
+  ).locked;
   let cancelled = 0;
   for (const line of instance.procedureLines) {
     const codeWhere = {
@@ -3491,42 +3539,145 @@ export async function cancelExcessPlannedSessions(instanceId: string): Promise<n
   return cancelled;
 }
 
+function extraPaymentLanded(order: {
+  inPackage: boolean;
+  status: string;
+  paidAt: Date | null;
+  paymentReceiptRef: string | null;
+}): boolean {
+  if (order.inPackage || order.status === "PENDING_PAY") return false;
+  return order.paidAt != null || Boolean(order.paymentReceiptRef?.trim());
+}
+
 /**
- * Cancel future SCHEDULED (not CHECKED_IN/COMPLETED) past endsOn; sync quotas.
+ * Cancel future sessions past endsOn and sync quotas.
+ * Package rows cancel as before. A paid extra is reversed through the folio
+ * storno. An unpaid extra is cancelled and taken off an open bill.
+ * CHECKED_IN and COMPLETED stay.
  */
 export async function cancelFutureScheduledPastEnd(
   instanceId: string,
   endsOn: Date,
+  actorUserId?: string | null,
 ): Promise<number> {
   const instance = await prisma.programInstance.findUnique({
     where: { id: instanceId },
     select: { episodeId: true, procedureLines: true },
   });
   if (!instance) return 0;
+  if (!inEpisodeWrite()) {
+    return withEpisodeWriteLock(instance.episodeId, () =>
+      cancelFutureScheduledPastEnd(instanceId, endsOn, actorUserId),
+    );
+  }
 
   const doomed = await prisma.procedureOrder.findMany({
     where: {
       clinicalEpisodeId: instance.episodeId,
-      status: "SCHEDULED",
       scheduledAt: { gte: endsOn },
+      OR: [
+        { status: "SCHEDULED" },
+        { status: "PENDING_PAY", inPackage: false },
+        { status: "PROPOSED", inPackage: false, paidAt: { not: null } },
+      ],
     },
-    select: { id: true },
   });
   if (doomed.length === 0) return 0;
-  const result = await prisma.procedureOrder.updateMany({
-    where: { id: { in: doomed.map((row) => row.id) } },
-    data: {
-      status: "CANCELLED",
-      cancelledAt: new Date(),
-      cancelReason: "stay_shortened",
-    },
-  });
-  await releaseProcedureOccupancy(doomed.map((row) => row.id));
+
+  const actor = actorUserId?.trim() || "system:stay-shorten";
+  const packageIds: string[] = [];
+  const paidIds: string[] = [];
+  const unpaidIds: string[] = [];
+  for (const order of doomed) {
+    if (order.inPackage) {
+      if (order.status === "SCHEDULED") packageIds.push(order.id);
+      continue;
+    }
+    if (extraPaymentLanded(order)) paidIds.push(order.id);
+    else if (order.status === "PENDING_PAY" || order.status === "SCHEDULED" || order.status === "PROPOSED") {
+      unpaidIds.push(order.id);
+    }
+  }
+
+  const { recordClinicAudit } = await import("@/lib/satellite-audit");
+  const {
+    cancelPaidExtraWithFolioReverse,
+    dropProcedureFromBills,
+  } = await import("@/domain/sanatorium/extras-assign.service");
+  let cancelled = 0;
+  if (packageIds.length > 0) {
+    const updated = await prisma.procedureOrder.updateMany({
+      where: { id: { in: packageIds }, status: "SCHEDULED" },
+      data: {
+        status: "CANCELLED",
+        cancelledAt: new Date(),
+        cancelledByUserId: actor,
+        cancelReason: "stay_shortened",
+      },
+    });
+    await releaseProcedureOccupancy(packageIds);
+    cancelled += updated.count;
+    for (const id of packageIds) {
+      await recordClinicAudit({ userId: actor }, "ProcedureOrder", id, "STAY_SHORTENED_CANCEL", {
+        inPackage: true,
+      });
+    }
+  }
+  for (const order of doomed.filter((row) => paidIds.includes(row.id))) {
+    if (Number(order.amountNet) > 0 && ["SCHEDULED", "PROPOSED"].includes(order.status)) {
+      await cancelPaidExtraWithFolioReverse(order.id, actor);
+    } else {
+      await dropProcedureFromBills(order.id, actor);
+      await prisma.procedureOrder.update({
+        where: { id: order.id },
+        data: {
+          status: "CANCELLED",
+          cancelledAt: new Date(),
+          cancelledByUserId: actor,
+          cancelReason: "clinic_extra_reverse",
+        },
+      });
+      await releaseProcedureOccupancy([order.id]);
+      await recordClinicAudit({ userId: actor }, "ProcedureOrder", order.id, "EXTRA_FOLIO_REVERSE", {
+        amount: Number(order.amountNet),
+      });
+    }
+    cancelled += 1;
+    await recordClinicAudit({ userId: actor }, "ProcedureOrder", order.id, "STAY_SHORTENED_STORNO", {
+      inPackage: false,
+      paidAt: order.paidAt?.toISOString() ?? null,
+    });
+  }
+  if (unpaidIds.length > 0) {
+    for (const id of unpaidIds) {
+      await dropProcedureFromBills(id, actor);
+    }
+    const updated = await prisma.procedureOrder.updateMany({
+      where: {
+        id: { in: unpaidIds },
+        status: { in: ["PENDING_PAY", "SCHEDULED", "PROPOSED"] },
+      },
+      data: {
+        status: "CANCELLED",
+        cancelledAt: new Date(),
+        cancelledByUserId: actor,
+        cancelReason: "stay_shortened_unpaid",
+        resourceId: null,
+      },
+    });
+    await releaseProcedureOccupancy(unpaidIds);
+    cancelled += updated.count;
+    for (const id of unpaidIds) {
+      await recordClinicAudit({ userId: actor }, "ProcedureOrder", id, "STAY_SHORTENED_UNPAID", {
+        inPackage: false,
+      });
+    }
+  }
 
   for (const line of instance.procedureLines) {
     await syncQuotaUsed(instanceId, instance.episodeId, line.procedureCode);
   }
-  return result.count;
+  return cancelled;
 }
 
 /**
