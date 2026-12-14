@@ -1,5 +1,7 @@
 # Clinic — Product Readiness Matrix (one screen)
 
+**Closeout (2026-12-14 CLOSED_UNPAID in-house labs):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. In-house unpaid labs stay awaiting payment until checkout. The episode card shows `CLOSED_UNPAID`. **Do not** lift Demo/Pilot/sell. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched. Playwright not run. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-13 settings chips):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Settings layout only. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). **Do not** lift Demo/Pilot/sell. `clinic.yaml` untouched. Playwright not run. `era-readiness-matrix` N/A (no API level or DELIVERY % change).
 
 **Closeout (2026-12-13 CLI-17/53 owner cash + bonus blocks):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Owner KPI splits collected cash into completed and still-scheduled; bonus settings are custom blocks. **Do not** lift Demo/Pilot/sell. CLI-53 stays SCREEN. Rollup stays 🟡. `clinic.yaml` untouched. Needs clinic image. `era-readiness-matrix` N/A.

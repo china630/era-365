@@ -83,6 +83,37 @@ describe("sweepClosedUnpaid", () => {
     expect(audit).not.toHaveBeenCalled();
   });
 
+  it("skips an open-episode lab and still closes a closed episode or an order with no episode", async () => {
+    procFind.mockResolvedValue([]);
+    const base = {
+      inPackage: false,
+      paidAt: null,
+      settledAt: null,
+      autoPaidStay: false,
+      amountNet: 20,
+      status: "ORDERED",
+      scheduledCollectionAt: null,
+      createdAt: new Date("2026-12-01T06:00:00.000Z"),
+      testCode: "LAB-BIOCHEM-INFECT",
+      items: [],
+    };
+    labFind
+      .mockResolvedValueOnce([
+        { ...base, id: "open-lab", episode: { status: "OPEN" } },
+        { ...base, id: "closed-lab", episode: { status: "CLOSED" } },
+        { ...base, id: "orphan-lab", episode: null },
+      ])
+      .mockResolvedValueOnce([]);
+
+    const result = await sweepClosedUnpaid(new Date("2026-12-10T20:30:00.000Z"));
+    expect(result.labs).toBe(2);
+    expect(result.procedures).toBe(0);
+    expect(labFind.mock.calls[0][0].where.NOT).toEqual({ episode: { status: "OPEN" } });
+    const closedIds = labUpdate.mock.calls.map((call) => call[0].where.id).sort();
+    expect(closedIds).toEqual(["closed-lab", "orphan-lab"]);
+    expect(labUpdate.mock.calls.some((call) => call[0].where.id === "open-lab")).toBe(false);
+  });
+
   it("is idempotent when nothing matches", async () => {
     procFind.mockResolvedValue([]);
     labFind.mockResolvedValue([]);
