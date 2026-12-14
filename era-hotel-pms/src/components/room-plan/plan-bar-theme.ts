@@ -14,6 +14,7 @@ export type PlanBarDayState =
   | 'expectedArrival'
   | 'inHouse'
   | 'expectedDeparture'
+  | 'overdueDeparture'
   | 'checkout'
   | 'multiple';
 
@@ -66,6 +67,14 @@ export const PLAN_BAR_COLORS: Record<PlanBarDayState, PlanBarTheme> = {
     text: '#FFFFFF',
     swatchBg: '#F06292',
     dashed: false,
+  },
+  /** IN_HOUSE past the planned checkout. Dashed crimson, not the pink same-day departure. */
+  overdueDeparture: {
+    fill: '#C62828',
+    stroke: '#B71C1C',
+    text: '#FFFFFF',
+    swatchBg: '#C62828',
+    dashed: true,
   },
   checkout: {
     fill: '#FFA000',
@@ -215,6 +224,7 @@ export function resolvePlanBarDayState(
     return ci <= todayKey ? 'expectedArrival' : 'reservation';
   }
   if (bar.status === 'IN_HOUSE') {
+    if (co < todayKey) return 'overdueDeparture';
     return co === todayKey ? 'expectedDeparture' : 'inHouse';
   }
   // CANCELLED / NO_SHOW should not appear on the plan feed.
