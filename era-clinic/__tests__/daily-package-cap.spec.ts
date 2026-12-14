@@ -6,7 +6,7 @@ import {
 } from "@/domain/sanatorium/daily-package-cap";
 import { transferQuotaCode } from "@/domain/sanatorium/package-assign-quota";
 import {
-  blockByProcedureFromCourse,
+  membershipsByProcedure,
   dailyCapForQuota,
   quotaForGuestDay,
   type EpisodeDailyCaps,
@@ -208,21 +208,77 @@ describe("package block daily cap", () => {
       members: [{ blockCode: "FIZIO", procedureCode: "SVC-LIMFODRENAJ" }],
       procedures: [],
     };
-    const fromSnap = blockByProcedureFromCourse({
+    const fromSnap = membershipsByProcedure({
       entitlementSnapshot: snapshot,
       templateMembers: [{ blockCode: "PARAFFIN", procedureCode: "SVC-LIMFODRENAJ" }],
     });
-    expect(fromSnap.get("SVC-LIMFODRENAJ")).toBe("FIZIO");
-    const emptySnap = blockByProcedureFromCourse({
+    expect(fromSnap.get("SVC-LIMFODRENAJ")).toEqual(["FIZIO"]);
+    const emptySnap = membershipsByProcedure({
       entitlementSnapshot: { version: 1, members: [], procedures: [] },
       templateMembers: [{ blockCode: "FIZIO", procedureCode: "SVC-LIMFODRENAJ" }],
     });
     expect(emptySnap.size).toBe(0);
-    const fromTemplate = blockByProcedureFromCourse({
+    const fromTemplate = membershipsByProcedure({
       entitlementSnapshot: null,
       templateMembers: [{ blockCode: "FIZIO", procedureCode: "SVC-OZONTERAPIYA" }],
     });
-    expect(fromTemplate.get("SVC-OZONTERAPIYA")).toBe("FIZIO");
+    expect(fromTemplate.get("SVC-OZONTERAPIYA")).toEqual(["FIZIO"]);
+  });
+
+  it("keeps the predecessor block when the substitute SKU is a member of it", () => {
+    const blocks = membershipsByProcedure({
+      entitlementSnapshot: {
+        version: 1,
+        members: [
+          { blockCode: "FIZIO", procedureCode: "SVC-LIMFODRENAJ" },
+          { blockCode: "PARAFFIN", procedureCode: "SVC-LIMFODRENAJ" },
+        ],
+        procedures: [],
+      },
+      templateMembers: [{ blockCode: "MASAJ", procedureCode: "SVC-LIMFODRENAJ" }],
+    });
+    expect(blocks.get("SVC-LIMFODRENAJ")).toEqual(["FIZIO", "PARAFFIN"]);
+    const loaded: EpisodeDailyCaps = {
+      caps: new Map([
+        ["FIZIO", 2],
+        ["PARAFFIN", 1],
+      ]),
+      useCaps: new Map([
+        ["FIZIO", 4],
+        ["PARAFFIN", 1],
+      ]),
+      blocksByProcedure: blocks,
+    };
+    expect(
+      dailyCapForQuota(loaded, transferQuotaCode("PARAFFIN", "SVC-LIMFODRENAJ"), "SVC-LIMFODRENAJ"),
+    ).toEqual({ quotaKey: "PARAFFIN", dailyCap: 1, dailyUseCap: 1 });
+  });
+
+  it("uses the first blockCode when the substitute is outside the predecessor block", () => {
+    const blocks = membershipsByProcedure({
+      entitlementSnapshot: null,
+      templateMembers: [
+        { blockCode: "MASAJ", procedureCode: "SVC-OZONTERAPIYA" },
+        { blockCode: "FIZIO", procedureCode: "SVC-OZONTERAPIYA" },
+      ],
+    });
+    expect(blocks.get("SVC-OZONTERAPIYA")).toEqual(["FIZIO", "MASAJ"]);
+    const loaded: EpisodeDailyCaps = {
+      caps: new Map([
+        ["FIZIO", 2],
+        ["MASAJ", 1],
+        ["PARAFFIN", 1],
+      ]),
+      useCaps: new Map([
+        ["FIZIO", null],
+        ["MASAJ", null],
+        ["PARAFFIN", null],
+      ]),
+      blocksByProcedure: blocks,
+    };
+    expect(
+      dailyCapForQuota(loaded, transferQuotaCode("PARAFFIN", "SVC-OZONTERAPIYA"), "SVC-OZONTERAPIYA"),
+    ).toEqual({ quotaKey: "FIZIO", dailyCap: 2, dailyUseCap: null });
   });
 });
 
@@ -236,9 +292,9 @@ function substituteCaps(): EpisodeDailyCaps {
       ["PARAFFIN", 1],
       ["FIZIO", 4],
     ]),
-    blockByProcedure: new Map([
-      ["SVC-LIMFODRENAJ", "FIZIO"],
-      ["SVC-OZONTERAPIYA", "FIZIO"],
+    blocksByProcedure: new Map([
+      ["SVC-LIMFODRENAJ", ["FIZIO"]],
+      ["SVC-OZONTERAPIYA", ["FIZIO"]],
     ]),
   };
 }

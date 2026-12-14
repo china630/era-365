@@ -998,9 +998,9 @@ describe("paraffin substitute daily cap", () => {
       ["PARAFFIN", 1],
       ["FIZIO", null],
     ]),
-    blockByProcedure: new Map([
-      ["SVC-LIMFODRENAJ", "FIZIO"],
-      ["SVC-OZONTERAPIYA", "FIZIO"],
+    blocksByProcedure: new Map([
+      ["SVC-LIMFODRENAJ", ["FIZIO"]],
+      ["SVC-OZONTERAPIYA", ["FIZIO"]],
     ]),
   };
   const start = parseBakuDateTime("2026-10-16", "10:00");

@@ -7,27 +7,36 @@ export type EpisodeDailyCaps = {
   caps: Map<string, number | null>;
   /** DAILY_RATE unit cap per Baku day (sessions), keyed by block code. */
   useCaps: Map<string, number | null>;
-  /** Procedure SKU → native package block from the course snapshot (template if no snapshot). */
-  blockByProcedure: Map<string, string>;
+  /**
+   * Procedure SKU → package blocks from the course snapshot (template if no snapshot).
+   * Block codes are unique and sorted ascending.
+   */
+  blocksByProcedure: Map<string, string[]>;
 };
 
 /**
- * SKU → block for daily-cap attribution.
+ * SKU → blocks for daily-cap attribution.
  * A present snapshot wins, including an empty member list.
- * The first membership wins when a SKU is listed twice.
+ * Memberships are sorted by blockCode, then procedureCode.
  */
-export function blockByProcedureFromCourse(input: {
+export function membershipsByProcedure(input: {
   entitlementSnapshot: unknown;
   templateMembers: Array<{ blockCode: string; procedureCode: string }>;
-}): Map<string, string> {
+}): Map<string, string[]> {
   const snap = parseEntitlementSnapshot(input.entitlementSnapshot);
-  const rows = snap ? snap.members : input.templateMembers;
-  const map = new Map<string, string>();
+  const rows = [...(snap ? snap.members : input.templateMembers)].sort((a, b) => {
+    const byBlock = a.blockCode.trim().localeCompare(b.blockCode.trim());
+    if (byBlock !== 0) return byBlock;
+    return a.procedureCode.trim().localeCompare(b.procedureCode.trim());
+  });
+  const map = new Map<string, string[]>();
   for (const member of rows) {
     const sku = member.procedureCode.trim();
     const block = member.blockCode.trim();
-    if (!sku || !block || map.has(sku)) continue;
-    map.set(sku, block);
+    if (!sku || !block) continue;
+    const list = map.get(sku) ?? [];
+    if (!list.includes(block)) list.push(block);
+    map.set(sku, list);
   }
   return map;
 }
@@ -51,7 +60,10 @@ export async function loadEpisodeDailyCaps(episodeId: string): Promise<EpisodeDa
                   dailyUseCap: true,
                 },
               },
-              blockMembers: { select: { blockCode: true, procedureCode: true } },
+              blockMembers: {
+                select: { blockCode: true, procedureCode: true },
+                orderBy: [{ blockCode: "asc" }, { procedureCode: "asc" }],
+              },
             },
           },
         },
@@ -77,7 +89,7 @@ export async function loadEpisodeDailyCaps(episodeId: string): Promise<EpisodeDa
       dailyUseCap: row.dailyUseCap ?? prior?.dailyUseCap ?? null,
     });
   }
-  const blockByProcedure = blockByProcedureFromCourse({
+  const blocksByProcedure = membershipsByProcedure({
     entitlementSnapshot: episode?.programInstance?.entitlementSnapshot,
     templateMembers: episode?.programInstance?.template?.blockMembers ?? [],
   });
@@ -93,7 +105,7 @@ export async function loadEpisodeDailyCaps(episodeId: string): Promise<EpisodeDa
   return {
     caps: capsByBlock([...byCode.values()]),
     useCaps,
-    blockByProcedure,
+    blocksByProcedure,
   };
 }
 
@@ -136,7 +148,7 @@ export function dailyCapForQuota(
   procedureCode: string,
 ): { quotaKey: string; dailyCap: number | null; dailyUseCap: number | null } {
   const quota = (packageQuotaCode || procedureCode).trim();
-  const block = capBlockOfQuota(quota, loaded.blockByProcedure, procedureCode);
+  const block = capBlockOfQuota(quota, loaded.blocksByProcedure, procedureCode);
   if (!block) {
     return { quotaKey: procedureCode, dailyCap: null, dailyUseCap: null };
   }

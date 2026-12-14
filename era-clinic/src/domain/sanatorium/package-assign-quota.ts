@@ -42,20 +42,25 @@ export function parseTransferQuota(
 
 /**
  * Block whose daily cap this quota line spends.
- * A transfer spends the target SKU's native package block (`blockByProcedure`).
+ * A transfer spends one package block of the target SKU.
+ * When the SKU is in several blocks, the predecessor block wins if the SKU
+ * belongs to it; otherwise the first blockCode (list already sorted).
  * A target SKU that is not a member of any block returns null (no block daily cap).
- * The predecessor code stays on the quota key and is not a cap key.
  */
 export function capBlockOfQuota(
   quotaCode: string,
-  blockByProcedure?: ReadonlyMap<string, string>,
+  blocksByProcedure?: ReadonlyMap<string, readonly string[]>,
   procedureCode?: string,
 ): string | null {
   const parsed = parseTransferQuota(quotaCode);
   if (!parsed) return quotaCode;
   const sku = (parsed.sku || procedureCode || "").trim();
   if (!sku) return null;
-  return blockByProcedure?.get(sku) ?? null;
+  const blocks = blocksByProcedure?.get(sku) ?? [];
+  if (blocks.length === 0) return null;
+  const from = parsed.fromCode.trim();
+  if (from && blocks.includes(from)) return from;
+  return blocks[0] ?? null;
 }
 
 /** How many PROPOSED/SCHEDULED XFER seats to cancel when shrinking quotaTotal to nextTotal. */
