@@ -15,6 +15,7 @@ import { regimeFromOrderSites } from "@/domain/sanatorium/regime-key";
 import { loadCatalogDisplayNameMap } from "@/domain/catalog/catalog-display-name.service";
 import { readUiLocale } from "@/lib/request-locale";
 import { applyExtraRemovals, deletePendingExtra, listExtraUnitPrices, listPaidExtras, listPendingExtras, placeHeldExtrasOnCheckoutMorning, prescribeExtras, releaseHeldExtras } from "@/domain/sanatorium/extras-assign.service";
+import { contraindicationOverrideFromSession } from "@/domain/sanatorium/contraindication-override";
 import { withEpisodeWriteLock } from "@/lib/episode-write-lock";
 import { deletePendingDiagnostic, listPendingDiagnostics } from "@/domain/sanatorium/diagnostics-extras.service";
 
@@ -37,6 +38,7 @@ const prescribeSchema = z.object({
   lines: z.array(lineSchema).max(40).default([]),
   checkoutMorning: z.boolean().optional(),
   releaseHeld: z.boolean().optional(),
+  contraindicationOverride: z.object({ reason: z.string().max(500) }).optional(),
   removals: z
     .array(
       z.object({
@@ -175,7 +177,12 @@ export class SanatoriumEpisodesIdExtrasPrescribeController {
     const result = await withEpisodeWriteLock(id, async () => {
       if (removals.length > 0) await applyExtraRemovals(id, removals);
       return body.lines.length > 0
-        ? await prescribeExtras(id, body.lines, session.sub)
+        ? await prescribeExtras(
+            id,
+            body.lines,
+            session.sub,
+            contraindicationOverrideFromSession(session, body.contraindicationOverride),
+          )
         : { orderIds: [] as string[], labOrderIds: [] as string[], visitIds: [] as string[], misses: [] as Array<{ orderId: string; procedureCode: string; procedureName: string; reason: string; ymd?: string }> };
     });
     for (const line of body.lines) touched.add(line.procedureCode);

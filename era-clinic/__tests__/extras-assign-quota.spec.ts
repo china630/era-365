@@ -33,10 +33,18 @@ jest.mock("@/lib/prisma", () => ({
     practitioner: { findFirst: jest.fn() },
     episodeCareDoctor: { findMany: jest.fn() },
     procedureType: { findMany: jest.fn() },
-    serviceCatalogCache: { findMany: jest.fn() },
+    serviceCatalogCache: { findMany: jest.fn(), findFirst: jest.fn() },
+    patientContraindication: { findMany: jest.fn().mockResolvedValue([]) },
+    physioSite: { findMany: jest.fn().mockResolvedValue([]) },
+    physioListItem: { findFirst: jest.fn().mockResolvedValue(null) },
     labOrderItem: { count: jest.fn().mockResolvedValue(0) },
     visitServiceLine: { count: jest.fn().mockResolvedValue(0) },
   },
+}));
+
+jest.mock("@/domain/settings/scheduling-settings", () => ({
+  getSchedulingSettings: jest.fn().mockResolvedValue({ defaultBathMode: "3" }),
+  defaultBathModeFromSettings: () => "3",
 }));
 
 jest.mock("@/lib/request-organization", () => ({

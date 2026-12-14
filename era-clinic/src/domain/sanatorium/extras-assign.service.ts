@@ -7,7 +7,12 @@ import { prisma } from "@/lib/prisma";
 import { inEpisodeWrite, withEpisodeWriteLock } from "@/lib/episode-write-lock";
 import { notePackageAssignWrite } from "@/domain/sanatorium/package-assign-write-fault";
 import type { Prisma } from "@prisma/client";
-import { DEFAULT_OVER_QUOTA_AZN } from "@/domain/sanatorium/entitlement-charge.service";
+import {
+  applyAssignLineGuards,
+  assertAssignLineCount,
+} from "@/domain/sanatorium/assign-line-guard";
+import type { ContraindicationOverride } from "@/domain/sanatorium/contraindication-override";
+import { rethrowAssignGuard } from "@/domain/sanatorium/package-assign.service";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { placeConfirmedProcedures } from "@/lib/treatment-planner.service";
 import {
@@ -84,18 +89,22 @@ async function loadEpisode(episodeId: string) {
   return episode;
 }
 
-/** Extras are always paid, so they take the catalog price (quota does not apply). */
+/** Extras take the catalog list price. A missing price is a refusal, not 25 AZN. */
 async function listPriceForCode(procedureCode: string): Promise<number> {
-  const { applyPriceMissingFallback, resolveEntitlementCharge } = await import(
+  const { resolveEntitlementCharge } = await import(
     "@/domain/sanatorium/entitlement-charge.service"
   );
-  const charge = applyPriceMissingFallback(
-    await resolveEntitlementCharge({
-      patientOrigin: "WALK_IN",
-      serviceCode: procedureCode,
-    }),
-    { serviceCode: procedureCode, where: "extras" },
-  );
+  const charge = await resolveEntitlementCharge({
+    patientOrigin: "WALK_IN",
+    serviceCode: procedureCode,
+  });
+  if (charge.priceMissing || !(charge.amountNet > 0)) {
+    throw new PackageAssignError(
+      `No catalog price for ${procedureCode}`,
+      "PRICE_MISSING",
+      409,
+    );
+  }
   return charge.amountNet;
 }
 
@@ -178,6 +187,7 @@ export async function prescribeExtras(
   episodeId: string,
   lines: ExtraPrescribeLine[],
   actorUserId?: string | null,
+  override?: ContraindicationOverride | null,
 ): Promise<{
   orderIds: string[];
   labOrderIds: string[];
@@ -191,9 +201,17 @@ export async function prescribeExtras(
   }>;
 }> {
   if (!inEpisodeWrite()) {
-    return withEpisodeWriteLock(episodeId, () => prescribeExtras(episodeId, lines, actorUserId));
+    return withEpisodeWriteLock(episodeId, () =>
+      prescribeExtras(episodeId, lines, actorUserId, override),
+    );
   }
   const episode = await loadEpisode(episodeId);
+  try {
+    assertAssignLineCount(lines.length);
+    await applyAssignLineGuards(episodeId, lines, override);
+  } catch (err) {
+    rethrowAssignGuard(err);
+  }
   const planFirst = plansExtraBeforePay((await getClinicSettings()).extraProcedureRoute);
   await purgeAbandonedExtraProposals(episodeId);
   const types = await prisma.procedureType.findMany();
@@ -264,6 +282,11 @@ export async function prescribeExtras(
         );
       }
       stayUsedInRequest.set(line.procedureCode, already + line.qty);
+    }
+    for (const line of lines) {
+      if (line.qty < 1) continue;
+      if (!typeByCode.has(line.procedureCode)) continue;
+      await listPriceForCode(line.procedureCode);
     }
   }
 
@@ -877,7 +900,6 @@ export async function listExtraUnitPrices(): Promise<Record<string, number>> {
     const n = catalogUnitPrice(r);
     if (!r.code) continue;
     if (n > 0) out[r.code] = n;
-    else if (!(out[r.code] > 0)) out[r.code] = DEFAULT_OVER_QUOTA_AZN;
   }
   return out;
 }

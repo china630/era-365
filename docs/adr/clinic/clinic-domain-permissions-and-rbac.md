@@ -221,3 +221,7 @@ Phase B (CP matrix sync) still later.
 ### D-entity grid (2026-11-10)
 
 `/admin/access` is an entity × View / Change / Operate / Admin grid. Catalog version `2` on `Role.permissionCatalogVersion` copies read keys once from the wide key and splits legacy `screen:admin.master_data` into practitioners, rooms, resources, procedure types, and catalog favorites. Settings stays on `/admin/settings` and `/admin/links`. Working hours, workforce policy, and ops wipe have their own keys. Users and logins use `admin:access_manage`. An empty grant list only bumps the version. AC-CLI-RBAC stays yellow until field UAT.
+
+### D-contraindication override (2026-12-14)
+
+Catalog key `api:contraindication.override` (entity grid: procedures / operate). Catalog version 8 grants it to an existing `CLINIC_ADMIN` matrix and, when the stored list is non-empty, to custom role `CHIEF_DOCTOR`. `ensureSystemClinicRoles` creates `CHIEF_DOCTOR` if the org has none (not a system role: doctor defaults + `scope:episodes.all` + `screen:patients` + this key). `DOCTOR` does not receive it. Enforcement is `permissionsForUser`, not a role-name check. Org owner and platform super-admin still bypass, as for every other key.

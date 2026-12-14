@@ -9,6 +9,7 @@ import {
 import {
   CLINIC_PERMISSION,
   CLINIC_PERMISSION_CATALOG_VERSION,
+  DEFAULT_ROLE_PERMISSIONS,
   type ClinicPermission,
   expandClinicCatalog,
   parseRolePermissions,
@@ -16,6 +17,9 @@ import {
   permissionsJsonNeedsTemplate,
   serializeRolePermissions,
 } from "@/lib/auth/clinic-permissions";
+
+/** Custom role the access screen documents as chief doctor. Not a system role. */
+export const CHIEF_DOCTOR_ROLE_CODE = "CHIEF_DOCTOR";
 
 type RoleDb = Pick<PrismaClient, "role">;
 
@@ -34,6 +38,7 @@ export async function ensureSystemClinicRoles(
   for (const code of SYSTEM_CLINIC_ROLES) {
     await upsertSystemRole(db, orgId, code);
   }
+  await upsertChiefDoctorRole(db, orgId);
 
   const findMany = (db.role as { findMany?: (args: object) => Promise<Array<{
     id: string;
@@ -51,7 +56,14 @@ export async function ensureSystemClinicRoles(
       permissionCatalogVersion: CLINIC_PERMISSION_CATALOG_VERSION,
     };
     if (current.length > 0) {
-      data.permissionsJson = serializeRolePermissions(expandClinicCatalog(current));
+      const grant = [...current];
+      if (
+        row.code === CHIEF_DOCTOR_ROLE_CODE &&
+        !grant.includes(CLINIC_PERMISSION.API_CONTRAINDICATION_OVERRIDE)
+      ) {
+        grant.push(CLINIC_PERMISSION.API_CONTRAINDICATION_OVERRIDE);
+      }
+      data.permissionsJson = serializeRolePermissions(expandClinicCatalog(grant));
     }
     await db.role.update({ where: { id: row.id }, data });
   }
@@ -147,6 +159,12 @@ async function upsertSystemRole(
       }
       if (
         code === CLINIC_ROLE.CLINIC_ADMIN &&
+        !current.includes(CLINIC_PERMISSION.API_CONTRAINDICATION_OVERRIDE)
+      ) {
+        grant.push(CLINIC_PERMISSION.API_CONTRAINDICATION_OVERRIDE);
+      }
+      if (
+        code === CLINIC_ROLE.CLINIC_ADMIN &&
         !current.includes(CLINIC_PERMISSION.API_GROUP_HOLD_MANAGE)
       ) {
         grant.push(CLINIC_PERMISSION.API_GROUP_HOLD_MANAGE);
@@ -172,6 +190,39 @@ async function upsertSystemRole(
   await db.role.update({
     where: { id: existing.id },
     data: patch,
+  });
+}
+
+export function chiefDoctorPermissions(): ClinicPermission[] {
+  return expandClinicCatalog([
+    ...DEFAULT_ROLE_PERMISSIONS[CLINIC_ROLE.DOCTOR],
+    CLINIC_PERMISSION.SCOPE_EPISODES_ALL,
+    CLINIC_PERMISSION.SCREEN_PATIENTS,
+    CLINIC_PERMISSION.API_CONTRAINDICATION_OVERRIDE,
+  ]);
+}
+
+/**
+ * Creates CHIEF_DOCTOR when the org has none: doctor grants, all episodes,
+ * the patient list, and the contraindication override. A valid permissions
+ * array already stored (including intentional empty) is not replaced.
+ */
+async function upsertChiefDoctorRole(db: RoleDb, organizationId: string): Promise<void> {
+  const existing = await db.role.findFirst({
+    where: { organizationId, code: CHIEF_DOCTOR_ROLE_CODE },
+  });
+  if (existing) return;
+  await db.role.create({
+    data: {
+      organizationId,
+      code: CHIEF_DOCTOR_ROLE_CODE,
+      name: "Chief doctor",
+      isSystem: false,
+      staffKind: "DOCTOR",
+      cloneFromCode: CLINIC_ROLE.DOCTOR,
+      permissionsJson: serializeRolePermissions(chiefDoctorPermissions()),
+      permissionCatalogVersion: CLINIC_PERMISSION_CATALOG_VERSION,
+    },
   });
 }
 

@@ -141,7 +141,7 @@ Rules:
 23. **One instance per order.** `resolveProcedureCharge` resolves the instance from the order's own `clinicalEpisodeId` (reservation lookup only as legacy fallback) so sync and pricing cannot diverge across a re-opened episode.
 24. **VISIT implies a doctor.** `Visit.practitionerId` is non-null, so a `VISIT` block waits for the care team regardless of `requiresDoctor`; the axis only frees `LAB_ORDER` blocks. A `CANCELLED` lab no longer blocks auto-apply retry.
 25. **Over-quota labs respect `procedureOverQuotaPolicy`.** `BLOCK` rejects creation with `LAB_OVER_QUOTA_BLOCKED` (409); other policies charge list price and warn.
-26. **Extras use the paid lane.** `extras-assign` prices through `resolveEntitlementCharge` at the catalog price; the extras modal shows `—` for an unpriced SKU instead of a made-up 25 AZN.
+26. **Extras use the paid lane.** `extras-assign` and the package-assign card take the catalog price (`catalogUnitPrice`: `listAmount` when set, else `amount`). A missing or zero price is 409 `PRICE_MISSING` and writes nothing. The assign card and the extras modal show `—` for an unpriced SKU. They do not invent 25 AZN. Point 21 still applies `DEFAULT_OVER_QUOTA_AZN` to the other paid lanes (procedures, labs, intake). **2026-12-14.**
 
 ## Related
 

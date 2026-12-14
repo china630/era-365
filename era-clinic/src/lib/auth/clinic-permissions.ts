@@ -100,6 +100,11 @@ export const CLINIC_PERMISSION = {
   API_PROCEDURES_CONFIRM: "api:procedures.confirm",
   /** FO desk manager: out-of-package replace / concessions (CLI-57). */
   API_PROCEDURES_FO_MANAGER: "api:procedures.fo_manager",
+  /**
+   * Assign a procedure the episode contraindicates, with a written reason.
+   * Seeded on CLINIC_ADMIN and on the CHIEF_DOCTOR role. Not on DOCTOR.
+   */
+  API_CONTRAINDICATION_OVERRIDE: "api:contraindication.override",
   API_INPATIENT: "api:inpatient",
   API_INPATIENT_READ: "api:inpatient.read",
   API_VISITS: "api:visits",
@@ -426,7 +431,7 @@ export function isClinicPermission(value: string): value is ClinicPermission {
 const LEGACY_SCREEN_ADMIN_MASTER_DATA = "screen:admin.master_data";
 
 /** Bump when expandClinicCatalog gains new implications (roles re-expand on boot). */
-export const CLINIC_PERMISSION_CATALOG_VERSION = 7;
+export const CLINIC_PERMISSION_CATALOG_VERSION = 8;
 
 /** GET/HEAD uses the read key. The original key stays on writes. */
 export const READ_OF_WRITE: Readonly<Partial<Record<ClinicPermission, ClinicPermission>>> = {
@@ -588,6 +593,7 @@ export const ENTITY_ACCESS_MATRIX: {
         CLINIC_PERMISSION.API_PROCEDURES_CONFIRM,
         CLINIC_PERMISSION.API_PROCEDURES_ISSUE_TICKET_WRITE,
         CLINIC_PERMISSION.API_PROCEDURES_FO_MANAGER,
+        CLINIC_PERMISSION.API_CONTRAINDICATION_OVERRIDE,
       ],
     },
   },

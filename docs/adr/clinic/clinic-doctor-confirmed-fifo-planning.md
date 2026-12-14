@@ -6,6 +6,8 @@ Accepted — 2026-07-21
 
 Related: [clinic-multi-resource-scheduling.md](./clinic-multi-resource-scheduling.md) · [clinic-procedure-day-ops.md](./clinic-procedure-day-ops.md) · [clinic-scheduling-time-layers.md](./clinic-scheduling-time-layers.md) · [sanatorium-vnext.md](./sanatorium-vnext.md)
 
+Amended 2026-12-14 — manual package assign and extras use `contraindication-guard.ts` and hard-refuse `CONTRAINDICATED` unless the caller holds `api:contraindication.override` and a written reason (see the assign-modal amendment). They do not substitute and do not skip. `ProcedureSubstitutionRule` stays on the autoplanner. `expandProposedSlots` is removed; `buildProposedPlan` stays a no-op.
+
 Amended 2026-08-21 — consecutive patient gap is layer 3 (patient rest), not cabin turnover.
 
 Amended 2026-08-30 (Wave C / Nafta): first-day confirm is a **FIFO prefix of 2–3** procedures (exam/intake sorted first). **Confirm all** removed from sanatorium UI and patient card. Soft hint only — do not hard-block >3. Nafta keeps `AFTER_CHECKUP` (exposed in `/admin/settings`). Same-day 4th in-package procedure charges list price and does not consume knot. Package-quota codes cannot be manually POSTed to SCHEDULED.
