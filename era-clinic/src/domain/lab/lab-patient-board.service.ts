@@ -20,6 +20,7 @@ import {
   UNKNOWN_LIS_DEVICE_DISPLAY_NAME,
   type LisDeviceNameRow,
 } from "@/domain/lab/lab-device-display-name";
+import { classifyDeviceCode, sampleGroupKey } from "@/domain/lis/lis-device-type";
 
 export { UNKNOWN_LIS_DEVICE_DISPLAY_NAME };
 
@@ -39,7 +40,6 @@ const OPEN_ORDER_STATUSES: LabOrderStatus[] = [
   "COLLECTED",
   "IN_PROGRESS",
   "RESULT_READY",
-  "PUBLISHED",
 ];
 
 export type { PanelStatusCounts };
@@ -815,9 +815,17 @@ export async function getPatientBoardDetail(params: {
     })),
   );
 
+  const resolvedCode = (r: RawLite): string | null => {
+    if (r.analyteCode) return r.analyteCode;
+    const hit = classifyDeviceCode(
+      { vendor: r.vendor, model: r.model, protocol: r.protocol, name: r.deviceName, device: r.deviceName },
+      r.deviceCode,
+    );
+    return hit.ignored ? null : hit.analyteCode;
+  };
   const rawAssign: RawAssignRow[] = rawLite.map((r) => ({
     id: r.id,
-    analyteCode: r.analyteCode,
+    analyteCode: resolvedCode(r),
     deviceCode: r.deviceCode,
     distState: r.distState,
     supersededAt: r.supersededAt,
@@ -1065,13 +1073,54 @@ export async function getPatientBoardDetail(params: {
     }
   }
 
+  for (const r of rawLite) {
+    if (r.supersededAt || resolvedCode(r)) continue;
+    const sample = sampleGroupKey(r.sampleKey) || "none";
+    const host = panels.find((p) =>
+      p.analytes.some((a) => {
+        const raw = rawLite.find((row) => row.id === a.rawResultId);
+        return raw ? (sampleGroupKey(raw.sampleKey) || "none") === sample : false;
+      }),
+    );
+    if (!host) continue;
+    host.analytes.push({
+      code: r.deviceCode,
+      labelEn: r.deviceCode,
+      labelRu: r.deviceCode,
+      labelAz: r.deviceCode,
+      unit: r.unitRaw,
+      sortOrder: 1000,
+      section: null,
+      decimals: null,
+      value: r.valueRaw,
+      unitDisplay: r.unitRaw,
+      source: r.source,
+      distState: r.distState,
+      rawResultId: r.id,
+      observedAt: r.observedAt.toISOString(),
+      labResultId: r.labResultId,
+      ...enrichAnalyte(r.deviceCode.toUpperCase(), r, undefined, r.deviceCode),
+    });
+  }
+
   const orderAnalyteCodes = new Set(
     panels.flatMap((p) => p.analytes.map((a) => a.code.toUpperCase())),
   );
+  const matchedSamples = new Set<string>();
+  for (const r of rawLite) {
+    if (r.supersededAt) continue;
+    const code = (resolvedCode(r) ?? "").toUpperCase();
+    const sample = sampleGroupKey(r.sampleKey) || "none";
+    if ((code && orderAnalyteCodes.has(code)) || r.labOrderIdHint) matchedSamples.add(sample);
+  }
   const orphanRaws = rawLite.filter((r) => {
     if (r.supersededAt) return false;
-    const code = (r.analyteCode ?? r.deviceCode).toUpperCase();
-    return code && !orderAnalyteCodes.has(code);
+    const code = (resolvedCode(r) ?? r.deviceCode).toUpperCase();
+    if (code && orderAnalyteCodes.has(code)) return false;
+    const recognised = Boolean(resolvedCode(r));
+    const sample = sampleGroupKey(r.sampleKey) || "none";
+    if (!recognised && matchedSamples.has(sample)) return false;
+    return recognised;
   });
   const unordered: PatientBoardPanel[] = [];
   const orphanGroups = groupOrphansBySample(orphanRaws);
@@ -1176,21 +1225,39 @@ export async function listOpenLabOrdersForPatient(params: {
     },
     include: {
       items: {
-        select: { serviceCode: true, diagnosticService: { select: { code: true } } },
+        select: {
+          serviceCode: true,
+          results: { select: { id: true } },
+          diagnosticService: {
+            select: {
+              code: true,
+              menuSurface: true,
+              kind: true,
+              modality: { select: { kind: true } },
+            },
+          },
+        },
       },
     },
     orderBy: { createdAt: "desc" },
     take: 50,
   });
 
-  const mapped = orders.map((o) => ({
-    orderId: o.id,
-    status: o.status,
-    testCode: o.testCode,
-    serviceCodes: o.items.map((i) => i.diagnosticService?.code ?? i.serviceCode),
-    createdAt: o.createdAt.toISOString(),
-    collectedAt: o.collectedAt?.toISOString() ?? null,
-  }));
+  const mapped = orders
+    .map((o) => {
+      const labItems = o.items.filter((i) => isLabBoardItem(i));
+      return {
+        orderId: o.id,
+        status: o.status,
+        testCode: o.testCode,
+        serviceCodes: labItems.map((i) => i.diagnosticService?.code ?? i.serviceCode),
+        createdAt: o.createdAt.toISOString(),
+        collectedAt: o.collectedAt?.toISOString() ?? null,
+        labItemCount: labItems.length,
+      };
+    })
+    .filter((o) => o.labItemCount > 0)
+    .map(({ labItemCount: _n, ...o }) => o);
 
   const filtered =
     codeFilter.length === 0

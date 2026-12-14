@@ -5,6 +5,11 @@ import { resolveLoginOrganizationId } from "@era/satellite-kit";
 import { effectiveSendMode, parseProfileBody } from "@/domain/lis/lis-profile-merge";
 import { resolveMergedProfile } from "@/domain/lis/lis-profile-template.service";
 import { buildOrgSendPolicySnapshot } from "@/domain/lab/lab-send-policy";
+import {
+  deviceTypeDefaultCodes,
+  inferDeviceTypeId,
+  mergeEffectiveCodeMap,
+} from "@/domain/lis/lis-device-type";
 
 export async function buildConnectorConfig(
   organizationId: string,
@@ -50,19 +55,18 @@ export async function buildConnectorConfig(
       .toLowerCase();
     const resultReleaseMode: "confirm" | "auto" =
       releaseModeRaw === "auto" ? "auto" : "confirm";
-    mapped.push({
-      id: d.id,
-      name: d.name,
-      profileVersion: d.profileVersion,
-      profileJson: profile,
-      sendMode,
-      resultReleaseMode,
-      hostQueryEnabled: d.hostQueryEnabled,
-      templateKey: d.templateKey ?? undefined,
-      templateVersion: d.templateVersion ?? undefined,
-      profileStatus: d.profileStatus,
-      config: runtimeConfig,
-      codeMap: d.codeMaps.map((m) => {
+    const deviceRow = d as typeof d & { deviceTypeId?: string | null; vendor?: string | null; model?: string | null; protocol?: string | null };
+    const deviceTypeId =
+      deviceRow.deviceTypeId ||
+      inferDeviceTypeId({
+        name: d.name,
+        vendor: deviceRow.vendor,
+        model: deviceRow.model,
+        protocol: deviceRow.protocol,
+      });
+    const effectiveMap = mergeEffectiveCodeMap(
+      deviceTypeDefaultCodes(deviceTypeId),
+      d.codeMaps.map((m) => {
         const rec = m as typeof m & {
           deviceUnit?: string | null;
           deviceName?: string | null;
@@ -81,6 +85,35 @@ export async function buildConnectorConfig(
           orderable: m.orderable,
         };
       }),
+    );
+    mapped.push({
+      id: d.id,
+      name: d.name,
+      deviceTypeId: deviceTypeId ?? undefined,
+      vendor: deviceRow.vendor ?? undefined,
+      model: deviceRow.model ?? undefined,
+      protocol: deviceRow.protocol ?? undefined,
+      profileVersion: d.profileVersion,
+      profileJson: profile,
+      sendMode,
+      resultReleaseMode,
+      hostQueryEnabled: d.hostQueryEnabled,
+      templateKey: d.templateKey ?? undefined,
+      templateVersion: d.templateVersion ?? undefined,
+      profileStatus: d.profileStatus,
+      config: runtimeConfig,
+      codeMap: effectiveMap.map((m) => ({
+        deviceCode: m.deviceCode,
+        analyteCode: m.analyteCode,
+        serviceCode: m.serviceCode,
+        unitFactor: m.unitFactor,
+        unitOffset: m.unitOffset,
+        deviceUnit: m.deviceUnit,
+        deviceName: m.deviceName,
+        needsReview: m.needsReview,
+        ignored: m.ignored,
+        orderable: m.orderable !== false,
+      })),
     });
   }
 

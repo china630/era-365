@@ -4,6 +4,10 @@
 
 Portable Windows agent: `apps/era-lab-connector` (Go + Wails v3 + React/Vite). Pairs with clinic LIS (`era-clinic` `/lis/*`). Specs: `docs/era-lis-v0.4-spec.md`, `docs/era-lab-connector-v0.4.6-send-and-ui-cursor-prompt.md`, glossary `docs/era-lis-ui-glossary.md`, UAT `docs/UAT-APP-V0.4.6.md` and `docs/UAT-APP-V0.4.7.md`. Local mock UI: `VITE_MOCK=1` on Vite **9245**; `npm run qa:ui -- --project=lab-connector`.
 
+## Shell (0.5.2 server)
+
+Clinic serves `deviceTypeId` and the effective code map (clinic overrides, then the device-type template) on `GET /api/lis/v1/config`. `POST /api/lis/v1/listeners` upserts listeners without rewriting an existing port or ACK config. Sample move and unmatch update every row of the sample in place. ADR `docs/adr/clinic/lis-device-type-and-sample.md`. Connector UI for the sample card and the per-code dialog follows in the connector PRs.
+
 ## Shell (0.5.1)
 
 Version `0.5.1` (`ConnectorService.Version`, user-agent `ERA-Lab-Connector/0.5.1`). The toolbar date is the start of a window through today (`YYYY-MM-DD/YYYY-MM-DD` on `PatientsBoardJSON` → clinic `dateFrom`/`dateTo`). The board filters on clinic `receivedAt`. Lövhə headers sort. A completed panel is dimmed and has no send button. Unordered raws render on the patient card. Link-to-order uses `openForPatient` on the existing lab-orders binding, which calls `GET /api/lis/patients/:ref/open-orders`. Unmatched summary counts the same rows as the open list. HL7 text is decoded before parse so latin1 µ stays `µmol/L`. Packet size is set from the wire and is not overwritten with 0. Incoming status stays pending until the outbox says BUFFERED or APPLIED. Release notes `apps/era-lab-connector/release-notes/0.5.1.md`. UAT `docs/UAT-APP-V0.5.1.md`.

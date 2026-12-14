@@ -20,6 +20,7 @@ import {
   lisConnectorApproveBodySchema,
   lisConnectorRejectBodySchema,
   lisConnectorRevokeBodySchema,
+  lisDeviceBackfillBodySchema,
 } from "@era/contracts";
 import {
   importDevicesFromListeners,
@@ -38,6 +39,7 @@ import {
   setSystemConfig,
 } from "@/domain/lis/lis-update.service";
 import { prisma } from "@/lib/prisma";
+import { backfillConnectorDevices } from "@/domain/lis/lis-device-backfill.service";
 
 const createSchema = z.object({ name: z.string().min(2).max(80) });
 const sendModeSchema = z.enum(["AUTO_SEND", "TECH_REVIEW", "CAPTURE_ONLY", "AUTO_PUBLISH"]);
@@ -355,6 +357,29 @@ export class AdminLisConnectorsController {
         );
       } catch (e) {
         throw toLisHttpException(e, "import failed");
+      }
+    });
+  }
+
+  @UseGuards(ClinicApiGuard)
+  @Post("api/admin/lis-connectors/:id/backfill-devices")
+  @HttpCode(200)
+  async backfillDevices(@Req() httpReq: Request, @Body() body: unknown) {
+    const session = readClinicSession(httpReq);
+    return withClinicStaff(httpReq, session, async () => {
+      const denied = await requireClinicPermission(session, CLINIC_PERMISSION.LIS_CONNECTOR_ADMIN);
+      if (denied) return denied;
+      const parsed = lisDeviceBackfillBodySchema.safeParse(body ?? {});
+      if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
+      try {
+        return await backfillConnectorDevices({
+          organizationId: session.organizationId,
+          connectorId: String(httpReq.params.id),
+          actorUserId: session.sub,
+          dryRun: parsed.data.dryRun,
+        });
+      } catch (e) {
+        throw toLisHttpException(e, "backfill failed");
       }
     });
   }

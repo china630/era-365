@@ -115,6 +115,31 @@ export async function rematchUnrecognizedAfterCodeMaps(
       },
     });
     updated += res.count;
+    const patients = await prisma.labRawResult.findMany({
+      where: {
+        organizationId,
+        lisDeviceId,
+        deviceCode,
+        distState: "UNRECOGNIZED",
+        distReason: { in: ["NO_CODE_MAP", "NO_DEVICE"] },
+        labResultId: null,
+        supersededAt: null,
+      },
+      select: { id: true, patientRefId: true },
+    });
+    if (patients.length === 0) continue;
+    await prisma.labRawResult.updateMany({
+      where: { id: { in: patients.map((p) => p.id) } },
+      data: { distState: "PENDING", distReason: null },
+    });
+    const { distributeForPatient } = await import("@/domain/lab/lab-distributor.service");
+    const seen = new Set<string>();
+    for (const p of patients) {
+      if (!p.patientRefId || seen.has(p.patientRefId)) continue;
+      seen.add(p.patientRefId);
+      await distributeForPatient(organizationId, p.patientRefId);
+    }
+    updated += patients.length;
   }
   return updated;
 }

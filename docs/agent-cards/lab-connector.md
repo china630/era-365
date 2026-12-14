@@ -18,7 +18,7 @@ Other satellites, `packages/*` unless this card owns them or the task says so, `
 ## Entry points
 UI `frontend/src`. Go `internal/app`, `internal/core`. Embed needs `frontend/dist/index.html`.
 ## Contracts
-Talks to clinic HTTP and orchestrator `GET /v1/connector/resolve`. ADR `docs/adr/clinic/lis-connector.md`.
+Talks to clinic HTTP and orchestrator `GET /v1/connector/resolve`. ADR `docs/adr/clinic/lis-device-type-and-sample.md`.
 ## Commands
 Frontend: `npm test` and `npx tsc --noEmit` in `frontend`. Go: `go vet ./...` and `go test ./internal/... -p 2 -parallel 2` (needs GTK4 and WebKitGTK). Mocked UI from repo root: `npm run qa:ui -- --project=lab-connector`. Cloud profile `none`.
 ## Invariants

@@ -1,6 +1,7 @@
 const prismaMock = {
   labRawResult: {
     findFirst: jest.fn(),
+    findMany: jest.fn(),
     findUnique: jest.fn(),
     update: jest.fn(),
     create: jest.fn(),
@@ -51,6 +52,10 @@ describe("recallAndMoveRawResult", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     prismaMock.labRawResult.findFirst.mockResolvedValue(prev);
+    prismaMock.labRawResult.findMany.mockResolvedValue([
+      prev,
+      { ...prev, id: "raw-2", deviceCode: "RBC", labResultId: null },
+    ]);
     prismaMock.labRawResult.findUnique.mockResolvedValue(null);
     prismaMock.labRawResult.update.mockResolvedValue({});
     prismaMock.labRawResult.create.mockResolvedValue({ id: "raw-2" });
@@ -58,7 +63,7 @@ describe("recallAndMoveRawResult", () => {
     prismaMock.patientRef.findFirst.mockResolvedValue({ id: "pat-right", refCode: "P-000222" });
   });
 
-  it("marks the wrong patient recalled and copies the value, without deleting", async () => {
+  it("moves every row of the sample in place and does not split the sample key", async () => {
     const res = await recallAndMoveRawResult({
       organizationId: "org-1",
       rawResultId: "raw-1",
@@ -67,24 +72,29 @@ describe("recallAndMoveRawResult", () => {
       actorUserId: "user-1",
       idempotencyKey: "move-raw-1",
     });
-    expect(res.recalledId).toBe("raw-1");
-    expect(res.createdId).toBe("raw-2");
+    expect(res.movedCount).toBe(2);
+    expect(res.createdId).toBe("raw-1");
+    expect(prismaMock.labRawResult.create).not.toHaveBeenCalled();
     expect(prismaMock.labRawResult.update).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ distState: "RECALLED" }),
+        where: { id: "raw-1" },
+        data: expect.objectContaining({
+          patientRefId: "pat-right",
+          sampleKey: "0000123455",
+          distState: "PENDING",
+        }),
       }),
     );
+    const sampleKeys = prismaMock.labRawResult.update.mock.calls.map(
+      (c: [{ data: { sampleKey?: string } }]) => c[0].data.sampleKey,
+    );
+    expect(sampleKeys.every((k) => k === "0000123455" && !String(k).includes("|relink:"))).toBe(true);
     expect(prismaMock.labResult.update).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({ recallReason: "wrong patient on the analyzer" }),
       }),
     );
     expect(prismaMock.labRawResult.delete).not.toHaveBeenCalled();
-    expect(prismaMock.labRawResult.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ patientRefId: "pat-right", valueRaw: "5.1", distState: "PENDING" }),
-      }),
-    );
     expect(recordClinicAudit).toHaveBeenCalled();
   });
 });
@@ -93,6 +103,7 @@ describe("releaseRawResultToUnmatched", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     prismaMock.labRawResult.findFirst.mockResolvedValue(prev);
+    prismaMock.labRawResult.findMany.mockResolvedValue([prev]);
     prismaMock.labRawResult.update.mockResolvedValue({});
     prismaMock.labResult.update.mockResolvedValue({});
   });

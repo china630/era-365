@@ -197,12 +197,17 @@ export async function distributeForPatient(organizationId: string, patientRefId:
   if (!patient) return;
 
   for (const raw of pending) {
-    let device: { id: string; vendor: string | null; model: string | null; protocol: string | null } | null =
-      null;
+    let device: {
+      id: string;
+      vendor: string | null;
+      model: string | null;
+      protocol: string | null;
+      deviceTypeId: string | null;
+    } | null = null;
     if (raw.lisDeviceId) {
       device = await prisma.lisDevice.findFirst({
         where: { id: raw.lisDeviceId, organizationId },
-        select: { id: true, vendor: true, model: true, protocol: true },
+        select: { id: true, vendor: true, model: true, protocol: true, deviceTypeId: true },
       });
     }
 
@@ -210,11 +215,13 @@ export async function distributeForPatient(organizationId: string, patientRefId:
       ? await resolveAnalyteCode({
           organizationId,
           orgDeviceId: raw.lisDeviceId,
-        vendor: raw.vendor ?? device?.vendor,
-        model: raw.model ?? device?.model,
-        firmware: raw.firmware,
-        protocol: raw.protocol ?? device?.protocol,
-        deviceCode: raw.deviceCode,
+          vendor: raw.vendor ?? device?.vendor,
+          model: raw.model ?? device?.model,
+          firmware: raw.firmware,
+          protocol: raw.protocol ?? device?.protocol,
+          deviceTypeId: device?.deviceTypeId,
+          deviceKey: raw.deviceName,
+          deviceCode: raw.deviceCode,
           deviceName: raw.deviceObxName ?? raw.deviceName,
           unit: raw.unitRaw,
         })

@@ -18,7 +18,7 @@ Other satellites, `packages/*` unless this card owns them or the task says so, `
 ## Entry points
 Pages in `app/`. Handlers in `nest/generated` and `nest/native` when present. i18n `messages/az.json`, `messages/ru.json`, `messages/en.json`. Prisma names: Tenant, Outlet, PatientRef, Practitioner, PractitionerScheduleRule.
 ## Contracts
-LIS and lab orders stay in this app. Connector bootstrap uses orchestrator resolve. ADR `docs/adr/clinic/lis-connector.md`.
+LIS and lab orders stay in this app. Connector bootstrap uses orchestrator resolve. ADR `docs/adr/clinic/lis-device-type-and-sample.md`.
 ## Commands
 `npm test`, `npm run lint`, `npm run build`, `npm run db:generate`. Mocked UI from repo root: `npm run qa:ui -- --project=clinic`. Cloud profile `clinic` or `none`.
 ## Invariants

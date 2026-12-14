@@ -14,12 +14,27 @@ export const lisSendModeSchema = z.enum([
 ]);
 export type LisSendMode = z.infer<typeof lisSendModeSchema>;
 
+export const lisListenerSchema = z.object({
+  name: z.string().min(1).max(80),
+  device: z.string().optional(),
+  driver: z.string().optional(),
+  transport: z.string().optional(),
+  addr: z.string().optional(),
+  allow: z.array(z.string()).optional(),
+  ack: z.string().optional(),
+  encoding: z.string().optional(),
+  framer: z.string().optional(),
+  sendMode: lisSendModeSchema.optional(),
+});
+export type LisListener = z.infer<typeof lisListenerSchema>;
+
 /** Desktop self-registration (session auth, not machine token). Idempotent per (org, installId). */
 export const lisConnectorRegisterRequestSchema = z.object({
   installId: z.string().trim().min(8).max(128),
   machineFingerprint: z.string().trim().min(16).max(128),
   hostname: z.string().trim().min(1).max(128),
   appVersion: z.string().trim().min(1).max(64),
+  listeners: z.array(lisListenerSchema).max(40).optional(),
 });
 export type LisConnectorRegisterRequest = z.infer<typeof lisConnectorRegisterRequestSchema>;
 
@@ -45,24 +60,20 @@ export type LisConnectorMeResponse = z.infer<typeof lisConnectorMeResponseSchema
 export const lisConnectorApproveBodySchema = z.object({
   name: z.string().trim().min(2).max(80).optional(),
   sendMode: lisSendModeSchema.optional(),
-  listeners: z
-    .array(
-      z.object({
-        name: z.string().min(1).max(80),
-        device: z.string().optional(),
-        transport: z.string().optional(),
-        addr: z.string().optional(),
-        allow: z.array(z.string()).optional(),
-        ack: z.string().optional(),
-        encoding: z.string().optional(),
-        framer: z.string().optional(),
-        sendMode: lisSendModeSchema.optional(),
-      }),
-    )
-    .max(40)
-    .optional(),
+  listeners: z.array(lisListenerSchema).max(40).optional(),
 });
 export type LisConnectorApproveBody = z.infer<typeof lisConnectorApproveBodySchema>;
+
+/** `POST /api/lis/v1/listeners` — connector reports capture.yaml listeners. Idempotent. */
+export const lisListenerSyncBodySchema = z.object({
+  listeners: z.array(lisListenerSchema).min(1).max(40),
+});
+export type LisListenerSyncBody = z.infer<typeof lisListenerSyncBodySchema>;
+
+export const lisDeviceBackfillBodySchema = z.object({
+  dryRun: z.boolean().default(true),
+});
+export type LisDeviceBackfillBody = z.infer<typeof lisDeviceBackfillBodySchema>;
 
 export const lisConnectorRejectBodySchema = z.object({
   reason: z.string().trim().min(1).max(500),
@@ -91,6 +102,10 @@ export const lisCodeMapUpsertBodySchema = z
   .refine((v) => Boolean(v.deviceId || v.listenerName), {
     message: "deviceId or listenerName required",
     path: ["deviceId"],
+  })
+  .refine((v) => !v.deviceCode.includes(","), {
+    message: "Save one device code at a time",
+    path: ["deviceCode"],
   });
 export type LisCodeMapUpsertBody = z.infer<typeof lisCodeMapUpsertBodySchema>;
 
@@ -176,6 +191,11 @@ export type LisResultReleaseMode = z.infer<typeof lisResultReleaseModeSchema>;
 export const lisDeviceConfigSchema = z.object({
   id: z.string(),
   name: z.string(),
+  /** Stable equipment type (`orphee.mythic18`). Optional for agents older than 0.5.2. */
+  deviceTypeId: z.string().optional(),
+  vendor: z.string().optional(),
+  model: z.string().optional(),
+  protocol: z.string().optional(),
   profileVersion: z.number().int().positive(),
   profileJson: z.unknown(),
   sendMode: lisSendModeSchema,
