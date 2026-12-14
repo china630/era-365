@@ -48,6 +48,17 @@ export type StoreRawResultLineInput = {
   patientRefId?: string | null;
 };
 
+/** Device-based key plus the legacy connector-based key used before lisDeviceId was stored. */
+export function rawResultDedupeKeyVariants(line: StoreRawResultLineInput): string[] {
+  const primary = buildRawResultDedupeKey(line);
+  const keys = [primary];
+  if (line.lisDeviceId && line.connectorId) {
+    const legacy = buildRawResultDedupeKey({ ...line, lisDeviceId: null });
+    if (legacy !== primary) keys.push(legacy);
+  }
+  return keys;
+}
+
 export function buildRawResultDedupeKey(line: StoreRawResultLineInput): string {
   if (line.idempotencyKey && line.source === "MANUAL") {
     const raw = `${line.organizationId}|manual|${line.idempotencyKey}|${line.deviceCode}`;
@@ -133,6 +144,7 @@ export async function storeRawResults(
   const organizationId = lines[0]!.organizationId;
   const rows: Prisma.LabRawResultCreateManyInput[] = [];
   const patientIds = new Set<string>();
+  let skippedAsDuplicate = 0;
 
   for (const line of lines) {
     const patientRefId =
@@ -143,6 +155,15 @@ export async function storeRawResults(
         line.labOrderIdHint,
         line.sampleKey,
       ));
+    const variants = rawResultDedupeKeyVariants(line);
+    const already = await prisma.labRawResult.findMany({
+      where: { dedupeKey: { in: variants } },
+      select: { id: true, dedupeKey: true },
+    });
+    if (already.some((row) => variants.includes(row.dedupeKey))) {
+      skippedAsDuplicate += 1;
+      continue;
+    }
     if (patientRefId) patientIds.add(patientRefId);
     rows.push({
       organizationId,
@@ -175,12 +196,16 @@ export async function storeRawResults(
     });
   }
 
-  const create = await prisma.labRawResult.createMany({ data: rows, skipDuplicates: true });
+  const create = rows.length
+    ? await prisma.labRawResult.createMany({ data: rows, skipDuplicates: true })
+    : { count: 0 };
   const dedupeKeys = rows.map((r) => r.dedupeKey);
-  const stored = await prisma.labRawResult.findMany({
-    where: { dedupeKey: { in: dedupeKeys } },
-    select: { id: true, patientRefId: true, dedupeKey: true },
-  });
+  const stored = rows.length
+    ? await prisma.labRawResult.findMany({
+        where: { dedupeKey: { in: dedupeKeys } },
+        select: { id: true, patientRefId: true, dedupeKey: true },
+      })
+    : [];
 
   for (const pid of patientIds) {
     await enqueueDistributionJob(organizationId, { patientRefId: pid, reason: "insert" });
@@ -195,7 +220,7 @@ export async function storeRawResults(
 
   return {
     accepted: create.count,
-    duplicates: lines.length - create.count,
+    duplicates: skippedAsDuplicate + (rows.length - create.count),
     ids: stored.map((s) => s.id),
   };
 }

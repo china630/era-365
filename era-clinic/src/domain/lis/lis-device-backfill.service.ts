@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { recordClinicAudit } from "@/lib/satellite-audit";
 import { getDeviceType, inferDeviceTypeId, matchRawToDevice } from "@/domain/lis/lis-device-type";
 import { importDevicesFromListeners } from "@/domain/lis/lis-device-admin.service";
+import { buildRawResultDedupeKey } from "@/domain/lab/lab-raw-results.service";
 
 const REDISTRIBUTE_REASONS = ["NO_DEVICE", "NO_CODE_MAP"] as const;
 
@@ -28,6 +29,12 @@ type RawRow = {
   distState: string;
   distReason: string | null;
   labResultId: string | null;
+  source: string;
+  sampleKey: string | null;
+  deviceCode: string;
+  valueRaw: string;
+  observedAt: Date;
+  connectorId: string | null;
 };
 
 function canRedistribute(row: RawRow): boolean {
@@ -71,6 +78,12 @@ export async function backfillConnectorDevices(params: {
       distState: true,
       distReason: true,
       labResultId: true,
+      source: true,
+      sampleKey: true,
+      deviceCode: true,
+      valueRaw: true,
+      observedAt: true,
+      connectorId: true,
     },
   })) as RawRow[];
 
@@ -158,7 +171,13 @@ export async function backfillConnectorDevices(params: {
   let rawRedistributed = 0;
   let rawSkipped = 0;
   const patients = new Set<string>();
-  const assignments: Array<{ id: string; deviceId: string; patientRefId: string | null; requeue: boolean }> = [];
+  const assignments: Array<{
+    id: string;
+    deviceId: string;
+    patientRefId: string | null;
+    requeue: boolean;
+    raw: RawRow;
+  }> = [];
 
   for (const raw of raws) {
     if (
@@ -188,7 +207,7 @@ export async function backfillConnectorDevices(params: {
     if (!requeue && raw.lisDeviceId) continue;
     if (requeue) rawRedistributed += 1;
     if (raw.patientRefId) patients.add(raw.patientRefId);
-    assignments.push({ id: raw.id, deviceId, patientRefId: raw.patientRefId, requeue });
+    assignments.push({ id: raw.id, deviceId, patientRefId: raw.patientRefId, requeue, raw });
   }
 
   if (!params.dryRun) {
@@ -197,6 +216,16 @@ export async function backfillConnectorDevices(params: {
         where: { id: row.id },
         data: {
           lisDeviceId: row.deviceId,
+          dedupeKey: buildRawResultDedupeKey({
+            organizationId: params.organizationId,
+            source: row.raw.source === "MANUAL" ? "MANUAL" : "INSTRUMENT",
+            lisDeviceId: row.deviceId,
+            connectorId: row.raw.connectorId,
+            sampleKey: row.raw.sampleKey,
+            deviceCode: row.raw.deviceCode,
+            valueRaw: row.raw.valueRaw,
+            observedAt: row.raw.observedAt,
+          }),
           ...(row.requeue ? { distState: "PENDING", distReason: null } : {}),
         },
       });

@@ -28,6 +28,12 @@ const raw = {
   distState: "UNRECOGNIZED",
   distReason: "NO_DEVICE",
   labResultId: null,
+  source: "INSTRUMENT",
+  sampleKey: "002767",
+  deviceCode: "WBC",
+  valueRaw: "5.1",
+  observedAt: new Date("2026-12-07T08:00:00Z"),
+  connectorId: "conn-1",
 };
 
 describe("backfillConnectorDevices", () => {

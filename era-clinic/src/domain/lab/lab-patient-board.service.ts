@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { normalizePatientRefLookup } from "@/domain/patient/patient-ref-code";
 import { bakuDayBounds, todayBakuYmd } from "@era/satellite-kit/time";
 import { isLabBoardItem } from "@/domain/lab/lab-order-lane";
-import { groupOrphansBySample } from "@/domain/lab/lab-sample-card";
+import { groupOrphansBySample, pickUnrecognizedHost } from "@/domain/lab/lab-sample-card";
 import {
   instanceNumberForItem,
   type RawAssignRow,
@@ -1073,16 +1073,27 @@ export async function getPatientBoardDetail(params: {
     }
   }
 
+  const rawGroup = (r: RawLite) =>
+    sampleGroupKey({
+      sampleKey: r.sampleKey,
+      lisDeviceId: r.lisDeviceId,
+      deviceName: r.deviceName,
+      connectorId: r.connectorId,
+      receivedAt: r.receivedAt ?? r.observedAt,
+    });
+  const placedUnrecognized = new Set<string>();
   for (const r of rawLite) {
     if (r.supersededAt || resolvedCode(r)) continue;
-    const sample = sampleGroupKey(r.sampleKey) || "none";
-    const host = panels.find((p) =>
-      p.analytes.some((a) => {
-        const raw = rawLite.find((row) => row.id === a.rawResultId);
-        return raw ? (sampleGroupKey(raw.sampleKey) || "none") === sample : false;
-      }),
+    const host = pickUnrecognizedHost(
+      panels,
+      { sampleGroup: rawGroup(r), labOrderIdHint: r.labOrderIdHint },
+      (id) => {
+        const raw = rawLite.find((row) => row.id === id);
+        return raw ? rawGroup(raw) : "";
+      },
     );
     if (!host) continue;
+    placedUnrecognized.add(r.id);
     host.analytes.push({
       code: r.deviceCode,
       labelEn: r.deviceCode,
@@ -1114,13 +1125,14 @@ export async function getPatientBoardDetail(params: {
     if ((code && orderAnalyteCodes.has(code)) || r.labOrderIdHint) matchedSamples.add(sample);
   }
   const orphanRaws = rawLite.filter((r) => {
-    if (r.supersededAt) return false;
+    if (r.supersededAt || placedUnrecognized.has(r.id)) return false;
     const code = (resolvedCode(r) ?? r.deviceCode).toUpperCase();
     if (code && orderAnalyteCodes.has(code)) return false;
     const recognised = Boolean(resolvedCode(r));
-    const sample = sampleGroupKey(r.sampleKey) || "none";
-    if (!recognised && matchedSamples.has(sample)) return false;
-    return recognised;
+    if (!recognised) return true;
+    const sample = rawGroup(r);
+    if (matchedSamples.has(sample)) return false;
+    return true;
   });
   const unordered: PatientBoardPanel[] = [];
   const orphanGroups = groupOrphansBySample(orphanRaws);

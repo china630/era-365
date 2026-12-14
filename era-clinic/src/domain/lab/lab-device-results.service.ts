@@ -115,17 +115,50 @@ export async function rematchUnrecognizedAfterCodeMaps(
       },
     });
     updated += res.count;
-    const patients = await prisma.labRawResult.findMany({
+    const device = await prisma.lisDevice.findFirst({
+      where: { id: lisDeviceId, organizationId },
+      select: { id: true, name: true, connectorId: true, deviceTypeId: true, vendor: true, model: true, protocol: true },
+    });
+    const candidates = await prisma.labRawResult.findMany({
       where: {
         organizationId,
-        lisDeviceId,
         deviceCode,
         distState: "UNRECOGNIZED",
         distReason: { in: ["NO_CODE_MAP", "NO_DEVICE"] },
         labResultId: null,
         supersededAt: null,
+        OR: [
+          { lisDeviceId },
+          ...(device
+            ? [{ lisDeviceId: null, connectorId: device.connectorId }]
+            : []),
+        ],
       },
-      select: { id: true, patientRefId: true },
+      select: {
+        id: true,
+        patientRefId: true,
+        lisDeviceId: true,
+        deviceName: true,
+        vendor: true,
+        model: true,
+        protocol: true,
+        connectorId: true,
+      },
+    });
+    const { inferDeviceTypeId } = await import("@/domain/lis/lis-device-type");
+    const patients = candidates.filter((row) => {
+      if (row.lisDeviceId === lisDeviceId) return true;
+      if (!device || row.lisDeviceId) return false;
+      const name = (row.deviceName ?? "").trim().toLowerCase();
+      if (name && name === device.name.trim().toLowerCase()) return true;
+      const typeId = inferDeviceTypeId({
+        name: row.deviceName,
+        vendor: row.vendor,
+        model: row.model,
+        protocol: row.protocol,
+        device: row.deviceName,
+      });
+      return Boolean(typeId && device.deviceTypeId && typeId === device.deviceTypeId);
     });
     if (patients.length === 0) continue;
     await prisma.labRawResult.updateMany({
