@@ -40,7 +40,7 @@ AC-CLI-ASSIGN (CLI-57): **2026-12-14** substitute daily cap — `__tests__/daily
 
 AC-CLI-LAB paid-diagnostics money: `__tests__/diagnostics-package-money.spec.ts` + heal/pending filters; auto LAB stamp/heal unit in `package-auto-apply.spec.ts` (labs without a doctor, no duplicate on the next pass); course create calls that apply (`cli-san-negative.spec.ts`); ops Scaffold ✅ unchanged; list lanes `__tests__/lab-order-lane.spec.ts` (2026-11-04: unlinked ECG/US/endoscopy off analyses; open duplicate blocked per patient (an older open order wins over a newer completed one) in `lab-order-conflict` + `lab-order-cancel.spec.ts`; `repairOpenLabDuplicates` cancels every extra open row of the same code, linked or not; not run — no local clinic DB); home day-summary uses the same two lanes; field diagnostics UX UAT still open. **2026-12-02** reception nurse-sheets board (+ second-pass home cabin on print / printable-only select): `__tests__/nurse-sheets-day.spec.ts` (ids parse only) + UAT-SMOKE «Reception nurse day sheets» (UI open) — does **not** reopen Scaffold.
 
-AC-CLI-ASSIGN-LEDGER (CLI-64): unit `__tests__/patient-assignment-ledger.spec.ts` (amount/completion helpers). UI path UAT-SMOKE «Patient assignment ledger (CLI-64)» open → AC stays 🟡; not Scaffold ✅.
+AC-CLI-ASSIGN-LEDGER (CLI-64): unit `__tests__/patient-assignment-ledger.spec.ts` (amount/completion helpers; stale lab room 711 shows episode 511 and filter 511 keeps the row; visit with no episode falls back to the visit door). UI path UAT-SMOKE «Patient assignment ledger (CLI-64)» open → AC stays 🟡; not Scaffold ✅.
 
 ## Forbidden as sole proof
 

@@ -143,13 +143,13 @@ Prerequisite: preset `sanatorium_clinical`; hotel guest with medical rate plan c
 1. **`/reports/procedures`** + **`/reports/procedures-by-doctor`** — period + filters; sortable column headers (↕/▲/▼); paging. By-doctor keeps doctor×SKU pivot.
 2. **`/reports/diagnoses`** (+ by-doctor) — same filters; all data columns sortable; paging.
 3. **`/reports/patients-by-country`** — from–to; nights prefer hotel stay when reservation linked (else episode dates); extras = clinic paid out-of-package; sortable. Walk-in page nights stay 0.
-4. **`/reports/paid-punches`** + **`/reports/revenue`** — sortable headers; revenue footer grand total.
+4. **`/reports/paid-punches`** + **`/reports/revenue`** — sortable headers; revenue footer grand total. After a guest moves rooms, a paid lab row shows the new episode door (not the room copied onto the order).
 5. **`/reports/bonus`** — subtitle says COMPLETED×Settings (≠ procedure Yekun / ≠ Owner KPI cash); header COMPLETED turnover → fund → payout; empty category cells show `0`; reconcile line vs procedure extras; columns staff → Pay % → categories → Dövriyyə → Bonus; Settings = wide modal. SCREEN — not SHIPPED.
 6. **`/reports/insurance`** — visible on OUTPATIENT preset only; sortable; empty state + SCREEN/manual ITS honesty. Sanatorium nav must not list it.
 
 ### Patient assignment ledger (CLI-64)
 
-1. **`/reports/patient-assignments`** — pick patient → one episode; table shows kind/code/name/status/package/assigned/completed/when/room/amount; unpaid incomplete rows count as assigned only; footer totals; Print opens `/print/patient-assignments/[episodeId]` (same filters). SCREEN — not SHIPPED.
+1. **`/reports/patient-assignments`** — pick patient → one episode; table shows kind/code/name/status/package/assigned/completed/when/room/amount; unpaid incomplete rows count as assigned only; footer totals; Print opens `/print/patient-assignments/[episodeId]` (same filters). Move the guest to another room: the lab row, the room filter, and the print show the new episode door (a stale copy on the order must not hide the row). SCREEN — not SHIPPED.
 
 ### Diagnostic catalog DB + lab registry (CLI-32)
 

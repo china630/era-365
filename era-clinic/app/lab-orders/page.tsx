@@ -54,6 +54,7 @@ import {
   type LabListLane,
 } from "@/domain/lab/lab-order-lane";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
+import { liveStayRoom } from "@/domain/stay/live-stay-room";
 import { useClinicAuth } from "@/hooks/useClinicAuth";
 
 type ModalityRef = { code: string; titleEn: string; titleRu: string; titleAz: string };
@@ -82,11 +83,17 @@ type LabOrder = {
   resultDate?: string | null;
   visitId?: string | null;
   patientRef: { id: string; refCode: string; fullName: string };
+  clinicalEpisodeId?: string | null;
   episode?: {
     roomNumber?: string | null;
     careDoctors?: Array<{ practitioner?: { fullName: string } | null }>;
   } | null;
-  visit?: { roomNumber?: string | null; practitioner?: { fullName: string } | null } | null;
+  visit?: {
+    roomNumber?: string | null;
+    clinicalEpisodeId?: string | null;
+    clinicalEpisode?: { roomNumber?: string | null } | null;
+    practitioner?: { fullName: string } | null;
+  } | null;
   items?: LabOrderItem[];
 };
 
@@ -578,14 +585,31 @@ export default function LabOrdersPage() {
         id,
         name: order.patientRef.fullName,
         refCode: order.patientRef.refCode,
-        room: order.episode?.roomNumber || order.visit?.roomNumber || "",
+        room: liveStayRoom({
+          episode: order.episode,
+          hasEpisode: Boolean(order.episode || order.clinicalEpisodeId),
+          visitEpisode: order.visit?.clinicalEpisode,
+          visitHasEpisode: Boolean(order.visit?.clinicalEpisode || order.visit?.clinicalEpisodeId),
+          visitRoom: order.visit?.roomNumber,
+        }) ?? "",
         doctor:
           order.episode?.careDoctors?.[0]?.practitioner?.fullName ||
           order.visit?.practitioner?.fullName ||
           "",
         items: [],
       };
-      if (!row.room) row.room = order.episode?.roomNumber || order.visit?.roomNumber || "";
+      if (!row.room) {
+        row.room =
+          liveStayRoom({
+            episode: order.episode,
+            hasEpisode: Boolean(order.episode || order.clinicalEpisodeId),
+            visitEpisode: order.visit?.clinicalEpisode,
+            visitHasEpisode: Boolean(
+              order.visit?.clinicalEpisode || order.visit?.clinicalEpisodeId,
+            ),
+            visitRoom: order.visit?.roomNumber,
+          }) ?? "";
+      }
       if (!row.doctor) {
         row.doctor =
           order.episode?.careDoctors?.[0]?.practitioner?.fullName ||

@@ -16,6 +16,7 @@ import { printLabel } from "@/domain/print/print-labels";
 import { formatIcdLabel, normalizeIcdLocale } from "@/domain/icd/icd-catalog";
 import type { PrintBranding, PrintLang, PrintPatientStrip } from "@/domain/print/print-types";
 import { composePrintPatientStrip, loadPrintEpisodeStay } from "@/domain/print/print-patient-strip";
+import { liveStayRoom } from "@/domain/stay/live-stay-room";
 import { bakuDateKey } from "@/lib/baku-day";
 
 export type VisitExamPrintRow = {
@@ -235,7 +236,11 @@ export async function buildVisitExamPrint(
       date: bakuDateKey(entry.createdAt),
       stay,
       doctorName,
-      roomNumber: entry.visit.roomNumber ?? stay.roomNumber,
+      roomNumber: liveStayRoom({
+        episode: entry.visit.clinicalEpisodeId ? { roomNumber: stay.roomNumber } : null,
+        hasEpisode: Boolean(entry.visit.clinicalEpisodeId),
+        visitRoom: entry.visit.roomNumber,
+      }),
     }),
     title: pickPayloadTitle(payload, lang, titleFallback),
     diagnoses,
