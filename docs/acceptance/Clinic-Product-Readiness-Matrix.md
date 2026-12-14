@@ -1,5 +1,7 @@
 # Clinic — Product Readiness Matrix (one screen)
 
+**Closeout (2026-12-14 CLI-23 connector 0.5.2):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Device types, dry-run backfill, per-code map, and the shared sample card are SCREEN deepen on the existing connector and `/lis/*` — **do not** lift Demo/Pilot/sell. CLI-23 stays API/SCREEN not SHOW (`docs/UAT-APP-V0.5.2.md` field open). Rollup stays 🟡 (worst of UI/Demo/Pilot). `clinic.yaml` untouched. Release workflow not dispatched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-14 CLI-47 / CLI-SVC-CONS-01):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Procedure TTK and the catalog consumables block are SCREEN, not SHOW (Playwright not run, UAT open). Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched. `era-readiness-matrix` N/A (no DELIVERY % change).
 
 **Closeout (2026-12-14 CLI-57 clinical safety):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Contraindications, inactive catalog, site and physio validation, error-code i18n, line cap 40, refused past start, catalog price on extras. **Do not** lift Demo/Pilot/sell. CLI-57 stays SCREEN not SHOW. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A. Chief-doctor override requires `api:contraindication.override` and a written reason; the default is still a hard refusal.

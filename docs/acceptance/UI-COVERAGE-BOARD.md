@@ -305,6 +305,7 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 
 | Date | Change |
 |------|--------|
+| 2026-12-14 | Clinic CLI-23 connector 0.5.2 (device types, per-code map, sample card on Lövhə / Gələnlər / Uyğunsuz). Stays **SCREEN**/API; not SHOW. Field UAT open (`docs/UAT-APP-V0.5.2.md`). No screen appeared or vanished. Gate/Pilot/`clinic.yaml` untouched. Release workflow not dispatched. |
 | 2026-12-14 | Clinic CLI-57 clinical safety: contraindications, inactive catalog, site/physio checks, az/ru/en error codes, 40-line cap, refused past start, catalog extra price. Stays **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-14 | Clinic CLI-57 money and card integrity: paid extra on a shorter stay is storno-cancelled; unpaid extra leaves the bill; foreign pending delete is 404; card and billing share the quota count; yesterday start completes the session; GET does not write. Stays **SCREEN**; not SHOW. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-14 | Hotel `/fo/room-plan`: default from yesterday (Asia/Baku); departure on the first visible day; overdue IN_HOUSE painted through today and counted occupied. Same screen. Not a new SHOW. Gate/Pilot/`hotel.yaml` untouched. |
