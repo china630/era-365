@@ -1,6 +1,6 @@
 # Clinic — Product Readiness Matrix (one screen)
 
-**Closeout (2026-12-14 CLI-57 clinical safety):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Contraindications, inactive catalog, site and physio validation, error-code i18n, line cap 40, refused past start, catalog price on extras. **Do not** lift Demo/Pilot/sell. CLI-57 stays SCREEN not SHOW. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A. No electronic physician override.
+**Closeout (2026-12-14 CLI-57 clinical safety):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Contraindications, inactive catalog, site and physio validation, error-code i18n, line cap 40, refused past start, catalog price on extras. **Do not** lift Demo/Pilot/sell. CLI-57 stays SCREEN not SHOW. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A. Chief-doctor override requires `api:contraindication.override` and a written reason; the default is still a hard refusal.
 
 **Closeout (2026-12-14 CLI-57 money and card integrity):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Stay shorten, pending-extra cancel, quota remaining, yesterday completion, read-only card GET, bath transfer, and receipt numbers. **Do not** lift Demo/Pilot/sell. CLI-57 stays SCREEN not SHOW. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A.
 

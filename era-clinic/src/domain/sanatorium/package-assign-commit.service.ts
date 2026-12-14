@@ -3,9 +3,9 @@ import {
   applyAssignLineGuards,
   assertAssignLineCount,
   assertPackageAssignStart,
-  AssignLineGuardError,
 } from "@/domain/sanatorium/assign-line-guard";
-import { PackageAssignError } from "@/domain/sanatorium/package-assign.service";
+import type { ContraindicationOverride } from "@/domain/sanatorium/contraindication-override";
+import { rethrowAssignGuard } from "@/domain/sanatorium/package-assign.service";
 import { parseBakuDateTime } from "@/lib/baku-day";
 import {
   adjustPackageAssign,
@@ -41,6 +41,7 @@ export type PackageAssignCommitInput = {
   startOn?: string;
   startHour?: number;
   bathLayout?: "continue" | "fresh";
+  contraindicationOverride?: ContraindicationOverride | null;
 };
 
 /**
@@ -59,16 +60,15 @@ export async function commitPackageAssign(
       input.startOn && input.startHour != null
         ? parseBakuDateTime(input.startOn, `${String(input.startHour).padStart(2, "0")}:00`)
         : null;
+    const override = input.contraindicationOverride ?? null;
+    const innerOverride = override ? { ...override, audit: "skip" as const } : null;
     try {
       assertAssignLineCount(packageLines.length + extraLinesEarly.length);
       if (packageLines.length > 0) await assertPackageAssignStart(episodeId, startAt);
-      await applyAssignLineGuards(episodeId, packageLines);
-      await applyAssignLineGuards(episodeId, extraLinesEarly);
+      await applyAssignLineGuards(episodeId, packageLines, override);
+      await applyAssignLineGuards(episodeId, extraLinesEarly, override);
     } catch (err) {
-      if (err instanceof AssignLineGuardError) {
-        throw new PackageAssignError(err.message, err.code, err.status);
-      }
-      throw err;
+      rethrowAssignGuard(err);
     }
     await reconcilePackageAssignCard(episodeId);
     const cancelled: number[] = [];
@@ -84,6 +84,7 @@ export async function commitPackageAssign(
             confirmedByUserId: actorUserId,
             startAt,
             bathLayout: input.bathLayout,
+            contraindicationOverride: innerOverride,
           })
         : null;
     let unmoved: MasseurUnmoved[] = [];
@@ -109,7 +110,7 @@ export async function commitPackageAssign(
     if (removals.length > 0) await applyExtraRemovals(episodeId, removals);
     const extras =
       extraLines.length > 0
-        ? await prescribeExtras(episodeId, extraLines, actorUserId)
+        ? await prescribeExtras(episodeId, extraLines, actorUserId, innerOverride)
         : null;
     const unplaced: UnplacedPackageLine[] = assigned?.unplaced ?? [];
     const extraMisses = (extras?.misses ?? []).map((row) => ({

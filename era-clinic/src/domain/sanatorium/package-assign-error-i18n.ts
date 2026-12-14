@@ -48,6 +48,8 @@ export const PACKAGE_ASSIGN_ERROR_KEYS = {
   NO_PREDECESSOR: "packageAssignErrNoPredecessor",
   NO_PRICE: "labExtraNoPrice",
   CONTRAINDICATED: "packageAssignErrContraindicated",
+  CONTRAINDICATION_OVERRIDE_FORBIDDEN: "packageAssignErrContraOverrideForbidden",
+  CONTRAINDICATION_OVERRIDE_REASON_REQUIRED: "packageAssignErrContraOverrideReason",
   PROCEDURE_INACTIVE: "packageAssignErrProcedureInactive",
   SITE_UNKNOWN: "packageAssignErrSiteUnknown",
   SITE_NOT_ALLOWED: "packageAssignErrSiteNotAllowed",

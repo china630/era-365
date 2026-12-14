@@ -9,6 +9,7 @@ import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { assertEpisodeDataScope } from "@/lib/auth/clinic-data-scope";
 import { PackageAssignError } from "@/domain/sanatorium/package-assign.service";
 import { commitPackageAssign } from "@/domain/sanatorium/package-assign-commit.service";
+import { contraindicationOverrideFromSession } from "@/domain/sanatorium/contraindication-override";
 import { recordClinicAudit } from "@/lib/satellite-audit";
 
 const lineSchema = z.object({
@@ -63,6 +64,7 @@ const commitSchema = z.object({
   startOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   startHour: z.number().int().min(0).max(23).optional(),
   bathLayout: z.enum(["continue", "fresh"]).optional(),
+  contraindicationOverride: z.object({ reason: z.string().max(500) }).optional(),
 });
 
 @Controller()
@@ -81,7 +83,15 @@ export class SanatoriumEpisodesIdPackageAssignCommitController {
         const scopeDenied = await assertEpisodeDataScope(session, id);
         if (scopeDenied) return clinicBody(scopeDenied);
         const body = commitSchema.parse(httpReq.body);
-        const result = await commitPackageAssign(id, body, session.sub);
+        const { contraindicationOverride: rawOverride, ...commitBody } = body;
+        const result = await commitPackageAssign(
+          id,
+          {
+            ...commitBody,
+            contraindicationOverride: contraindicationOverrideFromSession(session, rawOverride),
+          },
+          session.sub,
+        );
         await recordClinicAudit(
           { userId: session.sub, request: expressKitHeaders(httpReq) },
           "ClinicalEpisode",
@@ -107,7 +117,13 @@ export class SanatoriumEpisodesIdPackageAssignCommitController {
       } catch (err) {
         if (err instanceof HttpException) throw err;
         if (err instanceof PackageAssignError) {
-          return clinicBody(jsonError(err.message, err.status, { code: err.code, misses: err.misses }));
+          return clinicBody(jsonError(err.message, err.status, {
+            code: err.code,
+            misses: err.misses,
+            ...(err.contraindications.length > 0
+              ? { contraindications: err.contraindications }
+              : {}),
+          }));
         }
         return clinicBody(handleRouteError(err));
       }

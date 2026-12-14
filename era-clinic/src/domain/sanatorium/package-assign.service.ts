@@ -12,6 +12,7 @@ import {
   assertPackageAssignStart,
   AssignLineGuardError,
 } from "@/domain/sanatorium/assign-line-guard";
+import type { ContraindicationHit, ContraindicationOverride } from "@/domain/sanatorium/contraindication-override";
 import { notePackageAssignWrite, runAdjustWriteProbe } from "@/domain/sanatorium/package-assign-write-fault";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { placeConfirmedProcedures, type CabinScanBag } from "@/lib/treatment-planner.service";
@@ -107,11 +108,26 @@ export class PackageAssignError extends Error {
       procedureName?: string;
     }> = [],
     quota?: QuotaRemainingDetail[],
+    public contraindications: ContraindicationHit[] = [],
   ) {
     super(message);
     this.name = "PackageAssignError";
     if (quota && quota.length > 0) this.quota = quota;
   }
+}
+
+export function rethrowAssignGuard(err: unknown): never {
+  if (err instanceof AssignLineGuardError) {
+    throw new PackageAssignError(
+      err.message,
+      err.code,
+      err.status,
+      [],
+      undefined,
+      err.contraindications,
+    );
+  }
+  throw err;
 }
 
 /** 409 body for QUOTA_REMAINING: procedure name plus how many package sessions remain. */
@@ -122,6 +138,7 @@ export function packageAssignErrorBody(err: PackageAssignError): Record<string, 
     error: err.message,
     code: err.code,
     ...(err.misses.length > 0 ? { misses: err.misses } : {}),
+    ...(err.contraindications.length > 0 ? { contraindications: err.contraindications } : {}),
     ...(first
       ? {
           procedureCode: first.procedureCode,
@@ -1905,6 +1922,7 @@ export async function assignPackageProcedures(
     reseatQuotaTail?: boolean;
     /** Day-series calendar: continue after last bath, or fresh replan across holes. */
     bathLayout?: "continue" | "fresh";
+    contraindicationOverride?: ContraindicationOverride | null;
   },
 ): Promise<{
   placed: number;
@@ -1961,10 +1979,7 @@ export async function assignPackageProcedures(
   try {
     assertAssignLineCount(lines.length);
   } catch (err) {
-    if (err instanceof AssignLineGuardError) {
-      throw new PackageAssignError(err.message, err.code, err.status);
-    }
-    throw err;
+    rethrowAssignGuard(err);
   }
   const episode = await loadEpisodeForAssign(episodeId);
   const instance = episode.programInstance!;
@@ -2192,12 +2207,9 @@ export async function assignPackageProcedures(
     opts?.startAt && !Number.isNaN(opts.startAt.getTime()) ? opts.startAt : null;
   try {
     await assertPackageAssignStart(episodeId, rawStart);
-    await applyAssignLineGuards(episodeId, resolved);
+    await applyAssignLineGuards(episodeId, resolved, opts?.contraindicationOverride);
   } catch (err) {
-    if (err instanceof AssignLineGuardError) {
-      throw new PackageAssignError(err.message, err.code, err.status);
-    }
-    throw err;
+    rethrowAssignGuard(err);
   }
   const explicitStart = rawStart;
   const allowYesterday =
@@ -2854,7 +2866,11 @@ export async function replacePackageProcedures(
     assignBatchId?: string | null;
     note?: string | null;
   },
-  opts?: { confirmedByUserId?: string; allowOutOfPackage?: boolean },
+  opts?: {
+    confirmedByUserId?: string;
+    allowOutOfPackage?: boolean;
+    contraindicationOverride?: ContraindicationOverride | null;
+  },
 ): Promise<{
   cancelled: number;
   mode: "in_package" | "extra_pending_pay";
@@ -3044,7 +3060,7 @@ export async function replacePackageProcedures(
           ),
         },
       ],
-      { ...opts, reseatQuotaTail: true },
+      { ...opts, reseatQuotaTail: true, contraindicationOverride: opts?.contraindicationOverride },
     );
     return {
       cancelled: active.length,
@@ -3059,6 +3075,7 @@ export async function replacePackageProcedures(
     episodeId,
     [{ procedureCode: input.toCode, qty: input.qty, note: input.note }],
     opts?.confirmedByUserId,
+    opts?.contraindicationOverride,
   );
   return {
     cancelled: active.length,
@@ -4033,6 +4050,7 @@ export async function assignPackageMenuLines(
     softWarnOnly?: boolean;
     startAt?: Date | null;
     bathLayout?: "continue" | "fresh";
+    contraindicationOverride?: ContraindicationOverride | null;
   },
 ): Promise<{
   placed: number;

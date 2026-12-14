@@ -2,6 +2,7 @@
  * PR C: contraindications, inactive catalog, sites, physio whitelist,
  * line cap and catalog price on the live assign path.
  */
+import { randomBytes } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../lib/prisma";
 import { enterRequestTenant } from "../../lib/request-organization";
@@ -11,6 +12,11 @@ import { prescribeExtras } from "../../domain/sanatorium/extras-assign.service";
 import { completeProcedureOrder } from "../../domain/procedure/procedure-completion.service";
 import { countOrders, seedClinicEpisode } from "./seed-clinic-episode";
 import { addBakuDays, todayBakuYmd } from "@/lib/baku-day";
+import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
+import {
+  armPackageAssignWriteFault,
+  clearPackageAssignWriteFault,
+} from "@/domain/sanatorium/package-assign-write-fault";
 
 function ymdAt(ymd: string, hour: number): Date {
   return new Date(`${ymd}T${String(hour).padStart(2, "0")}:00:00+04:00`);
@@ -292,5 +298,134 @@ describe("package assign clinical safety (postgres)", () => {
       where: { clinicalEpisodeId: seed.episodeId, procedureCode: seed.extraCode },
     });
     expect(Number(row?.amountNet)).toBe(18);
+  });
+
+  async function seedActor(organizationId: string, permissions: string[]) {
+    const tag = randomBytes(3).toString("hex");
+    const role = await prisma.role.create({
+      data: {
+        organizationId,
+        code: `IT-ROLE-${tag}`,
+        name: "Integration actor",
+        permissionsJson: JSON.stringify(permissions),
+        isSystem: false,
+        staffKind: "DOCTOR",
+      },
+    });
+    const user = await prisma.user.create({
+      data: {
+        organizationId,
+        login: `it-${tag}`,
+        fullName: "Integration actor",
+        passwordHash: randomBytes(16).toString("hex"),
+        roleId: role.id,
+      },
+    });
+    return user.id;
+  }
+
+  async function blockBack(seed: Awaited<ReturnType<typeof seedClinicEpisode>>) {
+    await prisma.procedureType.update({
+      where: { id: seed.openTypeId },
+      data: { bodyPart: "BACK" },
+    });
+    await prisma.procedureType.update({
+      where: { id: seed.replaceTypeId },
+      data: { bodyPart: "BACK" },
+    });
+    await prisma.patientContraindication.create({
+      data: {
+        organizationId: seed.organizationId,
+        patientRefId: seed.patientRefId,
+        episodeId: seed.episodeId,
+        bodyPart: "BACK",
+      },
+    });
+  }
+
+  function override(actorUserId: string, reason: string) {
+    return {
+      reason,
+      actorUserId,
+      sessionBypass: false as const,
+    };
+  }
+
+  it("refuses an override without the permission and without a reason", async () => {
+    const seed = await seedClinicEpisode();
+    await blockBack(seed);
+    const doctorId = await seedActor(seed.organizationId, [CLINIC_PERMISSION.API_PROCEDURES_CONFIRM]);
+    const chiefId = await seedActor(seed.organizationId, [
+      CLINIC_PERMISSION.API_CONTRAINDICATION_OVERRIDE,
+    ]);
+    const line = { lines: [{ procedureCode: seed.openCode, qty: 1 }] };
+    await rejectCommit(
+      seed,
+      { ...line, contraindicationOverride: override(doctorId, "Chief accepts this risk today") },
+      "CONTRAINDICATION_OVERRIDE_FORBIDDEN",
+    );
+    await rejectCommit(
+      seed,
+      { ...line, contraindicationOverride: override(chiefId, "too short") },
+      "CONTRAINDICATION_OVERRIDE_REASON_REQUIRED",
+    );
+    expect(
+      await prisma.satelliteAuditLog.count({
+        where: { entityId: seed.episodeId, action: "CONTRAINDICATION_OVERRIDE" },
+      }),
+    ).toBe(0);
+  });
+
+  it("writes the order and the audit row when the chief doctor overrides", async () => {
+    const seed = await seedClinicEpisode();
+    await blockBack(seed);
+    const chiefId = await seedActor(seed.organizationId, [
+      CLINIC_PERMISSION.API_CONTRAINDICATION_OVERRIDE,
+    ]);
+    await commitPackageAssign(seed.episodeId, {
+      lines: [{ procedureCode: seed.openCode, qty: 1 }],
+      contraindicationOverride: override(chiefId, "Chief accepts this risk today"),
+    });
+    expect(await countOrders(seed.episodeId, seed.openCode)).toBe(1);
+    const audits = await prisma.satelliteAuditLog.findMany({
+      where: { entityId: seed.episodeId, action: "CONTRAINDICATION_OVERRIDE" },
+    });
+    expect(audits).toHaveLength(1);
+    expect(audits[0]?.userId).toBe(chiefId);
+    const changes = JSON.parse(audits[0]?.changesJson ?? "{}") as {
+      procedureCode?: string;
+      bodyParts?: string[];
+      reason?: string;
+      patientRefId?: string;
+    };
+    expect(changes.procedureCode).toBe(seed.openCode);
+    expect(changes.bodyParts).toContain("BACK");
+    expect(changes.patientRefId).toBe(seed.patientRefId);
+    expect(changes.reason).toBe("Chief accepts this risk today");
+  });
+
+  it("rolls the override audit back when a later line fails", async () => {
+    const seed = await seedClinicEpisode();
+    await blockBack(seed);
+    const chiefId = await seedActor(seed.organizationId, [
+      CLINIC_PERMISSION.API_CONTRAINDICATION_OVERRIDE,
+    ]);
+    armPackageAssignWriteFault(1);
+    await expect(
+      commitPackageAssign(seed.episodeId, {
+        lines: [
+          { procedureCode: seed.openCode, qty: 1 },
+          { procedureCode: seed.replaceCode, qty: 1 },
+        ],
+        contraindicationOverride: override(chiefId, "Chief accepts this risk today"),
+      }),
+    ).rejects.toThrow(/INJECTED_WRITE_FAULT/);
+    clearPackageAssignWriteFault();
+    expect(await countOrders(seed.episodeId)).toBe(0);
+    expect(
+      await prisma.satelliteAuditLog.count({
+        where: { entityId: seed.episodeId, action: "CONTRAINDICATION_OVERRIDE" },
+      }),
+    ).toBe(0);
   });
 });

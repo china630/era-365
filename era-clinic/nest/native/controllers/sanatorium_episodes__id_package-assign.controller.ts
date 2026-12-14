@@ -13,6 +13,7 @@ import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { assertEpisodeDataScope } from "@/lib/auth/clinic-data-scope";
 import { PackageAssignError, getPackageAssignSnapshot, placeProposedOnCheckoutMorning, releaseUnseatedPackageOrders } from "@/domain/sanatorium/package-assign.service";
 import { commitPackageAssign } from "@/domain/sanatorium/package-assign-commit.service";
+import { contraindicationOverrideFromSession } from "@/domain/sanatorium/contraindication-override";
 import { readUiLocale } from "@/lib/request-locale";
 import { recordClinicAudit } from "@/lib/satellite-audit";
 
@@ -47,6 +48,7 @@ const assignSchema = z
     startOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     startHour: z.number().int().min(0).max(23).optional(),
     bathLayout: z.enum(["continue", "fresh"]).optional(),
+    contraindicationOverride: z.object({ reason: z.string().max(500) }).optional(),
   })
   .refine(
     (body) =>
@@ -59,7 +61,11 @@ const assignSchema = z
 
 function mapAssignError(err: unknown) {
   if (err instanceof PackageAssignError) {
-    return jsonError(err.message, err.status, { code: err.code, misses: err.misses });
+    return jsonError(err.message, err.status, {
+      code: err.code,
+      misses: err.misses,
+      ...(err.contraindications.length > 0 ? { contraindications: err.contraindications } : {}),
+    });
   }
   return null;
 }
@@ -155,6 +161,10 @@ export class SanatoriumEpisodesIdPackageAssignController {
         startOn: body.startOn,
         startHour: body.startHour,
         bathLayout: body.bathLayout,
+        contraindicationOverride: contraindicationOverrideFromSession(
+          session,
+          body.contraindicationOverride,
+        ),
       },
       session.sub,
     );

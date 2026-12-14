@@ -5,3 +5,6 @@
  * Client-safe: the assign card imports this number for the error text.
  */
 export const MAX_PACKAGE_ASSIGN_LINES = 40;
+
+/** Trimmed reason a head doctor must type to assign over a contraindication. */
+export const MIN_CONTRAINDICATION_OVERRIDE_REASON = 10;

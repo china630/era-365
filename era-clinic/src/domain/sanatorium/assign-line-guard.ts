@@ -1,7 +1,4 @@
-import {
-  contraindicatedBodyParts,
-  loadEpisodeBlockedBodyParts,
-} from "@/domain/sanatorium/contraindication-guard";
+import { contraindicatedBodyParts } from "@/domain/sanatorium/contraindication-guard";
 import { inferPhysioTypeGate } from "@/domain/physio/physio-type-gate";
 import { BATH_FILL } from "@/domain/physio/physio-allowed-sites";
 import { PhysioCatalogError } from "@/domain/physio/physio-catalog";
@@ -18,6 +15,13 @@ import {
   type ProcedureSiteApplyModeCode,
 } from "@/domain/physio/physio-order-sites";
 import { MAX_PACKAGE_ASSIGN_LINES } from "@/domain/sanatorium/package-assign-limits";
+import {
+  actorMayOverrideContraindication,
+  overrideReasonTooShort,
+  writeContraindicationOverrideAudit,
+  type ContraindicationHit,
+  type ContraindicationOverride,
+} from "@/domain/sanatorium/contraindication-override";
 import { prisma } from "@/lib/prisma";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { addBakuDays, bakuDateKey, todayBakuYmd } from "@/lib/baku-day";
@@ -36,6 +40,7 @@ export class AssignLineGuardError extends Error {
     message: string,
     readonly code: string,
     readonly status = 400,
+    readonly contraindications: ContraindicationHit[] = [],
   ) {
     super(message);
     this.name = "AssignLineGuardError";
@@ -183,6 +188,7 @@ type ProcedureTypeRow = {
 export async function applyAssignLineGuards(
   episodeId: string,
   lines: GuardedAssignLine[],
+  override?: ContraindicationOverride | null,
 ): Promise<void> {
   const pending = lines.filter((line) => line.qty >= 1);
   if (pending.length === 0) return;
@@ -195,7 +201,16 @@ export async function applyAssignLineGuards(
   if (known.length === 0) return;
 
   const organizationId = requestOrganizationId();
-  const blocked = await loadEpisodeBlockedBodyParts(episodeId);
+  const contraindicationRows = await prisma.patientContraindication.findMany({
+    where: { episodeId },
+    select: { id: true, bodyPart: true },
+  });
+  const blocked = new Set<string>();
+  for (const row of contraindicationRows) {
+    const code = row.bodyPart.trim().toUpperCase();
+    if (code) blocked.add(code);
+  }
+  const refusals: ContraindicationHit[] = [];
   const settings = await getSchedulingSettings();
   const defaultDayBlock = defaultBathModeFromSettings(settings);
   const siteIds = uniqueOrderedIds(known.flatMap((line) => line.siteIds ?? []));
@@ -304,11 +319,15 @@ export async function applyAssignLineGuards(
       blocked,
     });
     if (parts.length > 0) {
-      throw new AssignLineGuardError(
-        `Contraindicated: ${parts.join(", ")}`,
-        "CONTRAINDICATED",
-        409,
-      );
+      const matchedIds = contraindicationRows
+        .filter((row) => parts.includes(row.bodyPart.trim().toUpperCase()))
+        .map((row) => row.id);
+      refusals.push({
+        procedureCode: pt.code,
+        procedureName: pt.name,
+        bodyParts: parts,
+        contraindicationIds: matchedIds,
+      });
     }
 
     line.siteIds = ordered.map((site) => site.id);
@@ -321,4 +340,32 @@ export async function applyAssignLineGuards(
     line.bodyPart =
       ordered.length > 0 ? (deriveCoarseBodyPart(ordered) ?? pt.bodyPart ?? null) : (pt.bodyPart ?? null);
   }
+
+  if (refusals.length === 0) return;
+  const partList = [...new Set(refusals.flatMap((row) => row.bodyParts))].join(", ");
+  if (!override) {
+    throw new AssignLineGuardError(
+      `Contraindicated: ${partList}`,
+      "CONTRAINDICATED",
+      409,
+      refusals,
+    );
+  }
+  if (!(await actorMayOverrideContraindication(override))) {
+    throw new AssignLineGuardError(
+      `Contraindicated: ${partList}`,
+      "CONTRAINDICATION_OVERRIDE_FORBIDDEN",
+      403,
+      refusals,
+    );
+  }
+  if (overrideReasonTooShort(override.reason)) {
+    throw new AssignLineGuardError(
+      "Contraindication override needs a reason of at least 10 characters",
+      "CONTRAINDICATION_OVERRIDE_REASON_REQUIRED",
+      400,
+      refusals,
+    );
+  }
+  await writeContraindicationOverrideAudit(episodeId, override, refusals);
 }

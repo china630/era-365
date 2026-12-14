@@ -10,8 +10,9 @@ import type { Prisma } from "@prisma/client";
 import {
   applyAssignLineGuards,
   assertAssignLineCount,
-  AssignLineGuardError,
 } from "@/domain/sanatorium/assign-line-guard";
+import type { ContraindicationOverride } from "@/domain/sanatorium/contraindication-override";
+import { rethrowAssignGuard } from "@/domain/sanatorium/package-assign.service";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { placeConfirmedProcedures } from "@/lib/treatment-planner.service";
 import {
@@ -186,6 +187,7 @@ export async function prescribeExtras(
   episodeId: string,
   lines: ExtraPrescribeLine[],
   actorUserId?: string | null,
+  override?: ContraindicationOverride | null,
 ): Promise<{
   orderIds: string[];
   labOrderIds: string[];
@@ -199,17 +201,16 @@ export async function prescribeExtras(
   }>;
 }> {
   if (!inEpisodeWrite()) {
-    return withEpisodeWriteLock(episodeId, () => prescribeExtras(episodeId, lines, actorUserId));
+    return withEpisodeWriteLock(episodeId, () =>
+      prescribeExtras(episodeId, lines, actorUserId, override),
+    );
   }
   const episode = await loadEpisode(episodeId);
   try {
     assertAssignLineCount(lines.length);
-    await applyAssignLineGuards(episodeId, lines);
+    await applyAssignLineGuards(episodeId, lines, override);
   } catch (err) {
-    if (err instanceof AssignLineGuardError) {
-      throw new PackageAssignError(err.message, err.code, err.status);
-    }
-    throw err;
+    rethrowAssignGuard(err);
   }
   const planFirst = plansExtraBeforePay((await getClinicSettings()).extraProcedureRoute);
   await purgeAbandonedExtraProposals(episodeId);

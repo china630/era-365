@@ -1,6 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useClinicAuth } from "@/hooks/useClinicAuth";
+import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
+import { MIN_CONTRAINDICATION_OVERRIDE_REASON } from "@/domain/sanatorium/package-assign-limits";
 import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -323,6 +326,10 @@ export function PackageAssignModal({
   const locale = useLocale();
   const tPhysio = useTranslations("patientCard");
   const tc = useTranslations("common");
+  const { auth } = useClinicAuth();
+  const canOverrideContra =
+    auth?.isPlatformSuperAdmin === true ||
+    (auth?.permissions.includes(CLINIC_PERMISSION.API_CONTRAINDICATION_OVERRIDE) ?? false);
   const physioLabels = useMemo(() => buildPhysioChipsLabels(tPhysio), [tPhysio]);
   const cancelLabel =
     labels.cancel && !labels.cancel.includes(".") ? labels.cancel : tc("cancel");
@@ -339,6 +346,11 @@ export function PackageAssignModal({
   /** Sync lock — React busy state alone can miss a double-click before re-render. */
   const saveLockRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
+  const contraReasonRef = useRef("");
+  const [contraAsk, setContraAsk] = useState<{
+    hits: Array<{ procedureCode: string; procedureName: string; bodyParts: string[] }>;
+    reason: string;
+  } | null>(null);
   const [startOpen, setStartOpen] = useState(false);
   const [startDate, setStartDate] = useState("");
   const [startHour, setStartHour] = useState("9");
@@ -1847,6 +1859,9 @@ export function PackageAssignModal({
             : {}),
           ...(start ? { startOn: start.date, startHour: Number(start.hour) } : {}),
           ...(bathLayout === "fresh" ? { bathLayout: "fresh" } : {}),
+          ...(contraReasonRef.current.trim().length >= MIN_CONTRAINDICATION_OVERRIDE_REASON
+            ? { contraindicationOverride: { reason: contraReasonRef.current.trim() } }
+            : {}),
         }),
       });
       const commitBody = await res.json().catch(() => ({}));
@@ -1928,6 +1943,25 @@ export function PackageAssignModal({
             });
           }
         }
+        if (code === "CONTRAINDICATED" && canOverrideContra) {
+          const raw = commitBody?.contraindications;
+          const hits = Array.isArray(raw)
+            ? raw.flatMap((row: { procedureCode?: unknown; procedureName?: unknown; bodyParts?: unknown }) => {
+                if (!row || typeof row.procedureCode !== "string") return [];
+                const bodyParts = Array.isArray(row.bodyParts)
+                  ? row.bodyParts.filter((part): part is string => typeof part === "string")
+                  : [];
+                return [{
+                  procedureCode: row.procedureCode,
+                  procedureName: typeof row.procedureName === "string" ? row.procedureName : row.procedureCode,
+                  bodyParts,
+                }];
+              })
+            : [];
+          setContraAsk({ hits, reason: "" });
+          setError(assignSaveMessage(commitBody));
+          return;
+        }
         showApiError(
           {
             error:
@@ -1957,6 +1991,8 @@ export function PackageAssignModal({
         );
         return;
       }
+      contraReasonRef.current = "";
+      setContraAsk(null);
       const missRows: AssignToastMiss[] = Array.isArray(payload.misses) ? payload.misses : [];
       if (sendLines) {
         outcomeRequested.push(
@@ -2626,6 +2662,52 @@ export function PackageAssignModal({
         </p>
       ) : null}
       {error ? <p role="alert" className="mb-2 text-sm text-red-600">{error}</p> : null}
+      {contraAsk && canOverrideContra ? (
+        <div className="mb-2 rounded border border-amber-300 bg-amber-50 p-2 text-sm text-[#1E293B]">
+          <p className="m-0 font-medium">{tPhysio("packageAssignContraOverrideTitle")}</p>
+          <ul className="my-1 list-disc pl-4">
+            {(contraAsk.hits.length > 0 ? contraAsk.hits : [{ procedureCode: "", procedureName: "—", bodyParts: [] }]).map((hit) => (
+              <li key={`${hit.procedureCode}-${hit.bodyParts.join(",")}`}>
+                {hit.procedureName}
+                {hit.bodyParts.length > 0 ? ` — ${hit.bodyParts.join(", ")}` : ""}
+              </li>
+            ))}
+          </ul>
+          <label className="block text-xs text-[#64748B]" htmlFor="contra-override-reason">
+            {tPhysio("packageAssignContraOverrideReason")}
+          </label>
+          <textarea
+            id="contra-override-reason"
+            className={`${MODAL_INPUT_CLASS} mt-1 min-h-16 w-full`}
+            value={contraAsk.reason}
+            onChange={(event) => setContraAsk({ ...contraAsk, reason: event.target.value })}
+          />
+          <div className="mt-2 flex gap-2">
+            <button
+              type="button"
+              className={PRIMARY_BUTTON_CLASS}
+              disabled={contraAsk.reason.trim().length < MIN_CONTRAINDICATION_OVERRIDE_REASON || busy}
+              onClick={() => {
+                contraReasonRef.current = contraAsk.reason.trim();
+                setContraAsk(null);
+                void save();
+              }}
+            >
+              {tPhysio("packageAssignContraOverrideSubmit")}
+            </button>
+            <button
+              type="button"
+              className={SECONDARY_BUTTON_CLASS}
+              onClick={() => {
+                contraReasonRef.current = "";
+                setContraAsk(null);
+              }}
+            >
+              {cancelLabel}
+            </button>
+          </div>
+        </div>
+      ) : null}
       {staffNotice ? (
         <p role="alert" className="mb-2 whitespace-pre-line text-sm text-amber-900">
           {staffNotice}
