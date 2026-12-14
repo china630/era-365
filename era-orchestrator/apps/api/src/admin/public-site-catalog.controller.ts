@@ -1,4 +1,11 @@
-import { Controller, Get, Logger, Param, Query } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  HttpException,
+  Logger,
+  Param,
+  Query,
+} from "@nestjs/common";
 import { Public } from "../auth/decorators/public.decorator";
 import { SiteCatalogService } from "./site-catalog.service";
 
@@ -47,6 +54,20 @@ export class PublicSiteCatalogController {
     @Query("pageKey") pageKey?: string,
     @Query("locale") locale?: string,
   ) {
-    return this.catalog.getPublicPageMeta(pageKey ?? "", locale);
+    try {
+      return await this.catalog.getPublicPageMeta(pageKey ?? "", locale);
+    } catch (e) {
+      if (e instanceof HttpException) throw e;
+      this.logger.warn(
+        `public site-catalog page-meta fallback: ${e instanceof Error ? e.message : String(e)}`,
+      );
+      return {
+        pageKey: pageKey ?? "",
+        locale: (locale ?? "").toLowerCase(),
+        title: "",
+        description: "",
+        unavailable: true as const,
+      };
+    }
   }
 }

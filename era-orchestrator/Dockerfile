@@ -77,27 +77,16 @@ COPY --from=builder --chown=era:nodejs /workspace/packages/i18n-common /packages
 COPY --from=builder --chown=era:nodejs /workspace/packages/era-storage /packages/era-storage
 COPY --from=builder --chown=era:nodejs /workspace/packages/era-fiscal /packages/era-fiscal
 COPY --from=builder --chown=era:nodejs /workspace/packages/satellite-kit /packages/satellite-kit
-RUN printf '%s\n' \
-    '"use strict";' \
-    'const c=require("./generated/client");' \
-    'const s=require("./runtime-cjs/core/pricing-module-seed");' \
-    'const b=require("./runtime-cjs/core/pricing-bundle-seed");' \
-    'const k=require("./runtime-cjs/core/pricing-module-keys");' \
-    'const h=require("./runtime-cjs/core/hotel-module-keys");' \
-    'const canon=require("./runtime-cjs/core/pricing-catalog-canon");' \
-    'module.exports=Object.assign({},c,s,b,k,h,canon);' \
-    > /app/packages/database/index.cjs \
-  && node -e "\
-const fs=require('fs');\
-const pkgPath='/app/packages/database/package.json';\
-const p=JSON.parse(fs.readFileSync(pkgPath,'utf8'));\
-p.main='./index.cjs';\
-p.type='commonjs';\
-p.exports={\
-  '.':{types:'./generated/client/index.d.ts',default:'./index.cjs'},\
-  './generated/client':{types:'./generated/client/index.d.ts',default:'./generated/client/index.js'},\
-};\
-fs.writeFileSync(pkgPath,JSON.stringify(p,null,2));"
+# Keep packages/database/index.cjs from the repo. A previous inline stub
+# omitted site-catalog seeds, so public reads threw
+# "seedSiteContentV4 is not a function" and the site rendered empty menus.
+RUN node -e "\
+const db=require('./packages/database');\
+const need=['seedSiteContentV4','seedSiteCatalog','seedSiteArchitectureEdges','seedSiteIndustryPresets','ensureAutoArchitectureEdges','seedLandingModuleMarketing','SITE_SYSTEM_CONFIG_DEFAULTS','PrismaClient'];\
+for (const k of need) {\
+  if (db[k] == null) { console.error('index.cjs missing '+k); process.exit(1); }\
+}\
+"
 RUN chmod +x /app/docker-entrypoint.sh && sed -i 's/\r$//' /app/docker-entrypoint.sh
 
 USER era
