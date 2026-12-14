@@ -3772,13 +3772,20 @@ model ConsumptionOutbox {
   organizationId String    @map("organization_id")
   sourceRef      String    @unique @map("source_ref")
   payloadJson    String    @map("payload_json")
+  /// PENDING, SENT, or FLAGGED (hotel org or business day not resolved yet).
   status         String    @default("PENDING")
   attempts       Int       @default(0)
   lastError      String?   @map("last_error")
+  /// Set while status is FLAGGED so a retry can tell a config gap from a transport error.
+  flaggedReason  String?   @map("flagged_reason")
+  /// Null means the row is due. Set after a failed attempt (exponential backoff).
+  nextAttemptAt  DateTime? @map("next_attempt_at")
   createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
   sentAt         DateTime? @map("sent_at")
 
   @@index([organizationId, status])
+  @@index([status, nextAttemptAt])
   @@map("consumption_outbox")
 }
 

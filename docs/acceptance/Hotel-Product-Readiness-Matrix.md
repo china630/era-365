@@ -182,6 +182,8 @@
 
 **Closeout (2026-11-04 folio chrome):** The reservation folio tab no longer shows the ERA Finance boundary banner. Deep links stay on invoice report, agency ledger, company ledger, unsettled departures, and stock. Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. Sprint-Index and `hotel.yaml` untouched.
 
+**Closeout (2026-12-14 clinic consumable business day):** `GET /api/internal/v1/business-date` is the open day clinic stamps on consumables. Unknown SKU still rejects the day document. Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged.
+
 **Closeout (2026-11-04 City Ledger night handoff):** Checkout leaves company/agency debt `PENDING_AR`. Night audit transfers only when Finance already has the VÖEN card; otherwise it queues a card request. Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. Sprint-Index and `hotel.yaml` untouched.
 
 ---

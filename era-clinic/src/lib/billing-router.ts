@@ -147,6 +147,7 @@ export async function completeVisitBilling(visitId: string) {
   await dispatchSatelliteEvent({
     type: SATELLITE_CLINIC_VISIT_COMPLETED,
     globalPersonId: visit.patientRef.globalPersonId ?? undefined,
+    correlationId: visit.id,
     payload: {
       visitId: visit.id,
       patientRef: visit.patientRef.refCode,

@@ -230,10 +230,10 @@ Validated on orchestrator ingress by `isSatelliteEvent()` in [`packages/era-cont
 
 **Integrations wave (2026-11-25):** message/call/lead-captured event constants in `@era/contracts`; inbound webhooks on CRM `/api/integrations/hooks/:provider/:publicId` (not orch notifications webhook). ADR [crm/01-integrations-architecture.md](./adr/crm/01-integrations-architecture.md).
 | `SATELLITE_AUTO_WORK_ORDER_COMPLETED` | era-auto-service | `handleAutoSto` | GL + draft invoice |
-| `SATELLITE_CLINIC_VISIT_COMPLETED` | era-clinic | `handleClinicVisit` | GL + draft invoice for a standalone clinic. A Nafta department is skipped |
-| `SATELLITE_CLINIC_PROCEDURE_COMPLETED` | era-clinic (auto-complete at `endsAt`, not at check-in) | procedure / folio dispatch | Standalone: tariff and TTK lines to Finance. A Nafta department is skipped; stock moves with the hotel day document. Retail HTTP write-off does not publish an event |
+| `SATELLITE_CLINIC_VISIT_COMPLETED` | era-clinic | `handleClinicVisit` | GL + draft invoice for a standalone clinic. A Nafta department is skipped. `correlationId` is the visit id |
+| `SATELLITE_CLINIC_PROCEDURE_COMPLETED` | era-clinic (auto-complete at `endsAt`, not at check-in) | procedure / folio dispatch | Standalone: tariff and TTK lines to Finance. A Nafta department is skipped; stock moves with the hotel day document on the hotel business day (outbox + retry). `correlationId` is the procedure order id. Retail HTTP write-off does not publish an event. Design for lab/diagnostic/visit stock: [clinic-service-consumables.md](./adr/clinic/clinic-service-consumables.md) |
 | `SATELLITE_CLINIC_WARD_DAY_CHARGE` | era-clinic cron | `handleClinicWardDayCharge` | GL + draft invoice for a standalone clinic. A Nafta department is skipped |
-| `SATELLITE_CLINIC_LAB_ORDER_COMPLETED` | era-clinic | `handleClinicLabOrder` | GL + draft invoice for a standalone clinic. A Nafta department is skipped |
+| `SATELLITE_CLINIC_LAB_ORDER_COMPLETED` | era-clinic | `handleClinicLabOrder` | GL + draft invoice for a standalone clinic. A Nafta department is skipped. `correlationId` is the lab order id. Lab consumable stock is the collection event, not this completion (see the service-consumables ADR) |
 | `SATELLITE_WHOLESALE_ORDER_CONFIRMED` | era-wholesale | `handleWholesaleOrder` | GL + draft invoice |
 
 **Hotel outbound only** (custom ERP webhooks on `HotelProfile.integrationSettingsJson`; not in `isSatelliteEvent`): `SATELLITE_HOTEL_FOLIO_CHARGE_POSTED`, `SATELLITE_HOTEL_FOLIO_PAYMENT_RECEIVED`, `SATELLITE_HOTEL_FOLIO_CHARGE_VOIDED`, `SATELLITE_HOTEL_MASTER_DATA_SYNC`, `SATELLITE_HOTEL_PAYMENT_FISCALIZED`. See [HOSPITALITY_FINANCE_BOUNDARY.md](./HOSPITALITY_FINANCE_BOUNDARY.md).

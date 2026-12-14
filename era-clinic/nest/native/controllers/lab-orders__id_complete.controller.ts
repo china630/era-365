@@ -63,6 +63,7 @@ export class LabOrdersIdCompleteController {
 
     await dispatchSatelliteEvent({
       type: SATELLITE_CLINIC_LAB_ORDER_COMPLETED,
+      correlationId: completed.id,
       payload: {
         labOrderId: completed.id,
         orderId: completed.id,

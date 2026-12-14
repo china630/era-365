@@ -348,11 +348,13 @@ Record result in signoff **Live pool smoke** section. Live smoke ≠ field; stil
 
 **Status:** API landed (W1+W2). Sign-off required before SHIPPED. ADR: [clinic-procedure-consumable-ttk.md](../../docs/adr/clinic/clinic-procedure-consumable-ttk.md).
 
-1. SatAdmin → `/admin/master-data` → Procedure types → edit type → **Procedure TTK**: search Finance product, set qty per session, save.
+1. SatAdmin → `/admin/master-data` → Procedure types → edit type → **Procedure TTK**: search Finance product, set qty per session, set **loss coefficient** (0.1 = 10% more), save. The value is `wasteFactor`.
 2. Empty BOM: complete a procedure → event `lines=[]`; Finance shows no stock movement for that order id.
-3. With BOM: nurse check-in → wait/auto-complete (or complete) → Finance `/inventory` stock OUT for those SKUs (corr = procedure order id). Shortage does **not** block nurse (warn+post).
-4. Replay same correlationId → Finance idempotent skip (no double write-off).
-5. Out of this UAT: retail pharmacy, Rx reserve, guest folio line per pad.
+3. With BOM: nurse check-in → wait/auto-complete (or complete) → Finance `/inventory` stock OUT for those SKUs (corr = procedure order id). Shortage does **not** block nurse (warn+post). A department clinic posts the hotel **open business day**, not the wall-clock Baku date. Completion still succeeds when `hotelOrganizationId` is missing: the outbox row is `FLAGGED` and the nurse is not blocked.
+4. Replay same correlationId → Finance idempotent skip (no double write-off). `POST /api/cron/consumption-outbox-flush` retries an unsent row; the hotel `sourceRef` does not double-post.
+5. Complete with `consumableLines` and without `api:procedure.consumable.override` uses the TTK and audits `CONSUMABLE_LINES_IGNORED`. With the permission, the passed lines are used and audited `CONSUMABLE_OVERRIDE`.
+6. Lab complete correlation id is the lab order id. Visit complete correlation id is the visit id. Lab and visit stock BOMs are not in this UAT yet (ADR clinic-service-consumables).
+7. Out of this UAT: retail pharmacy, Rx reserve, guest folio line per pad, inpatient MAR.
 
 ## Nafta cutover import
 

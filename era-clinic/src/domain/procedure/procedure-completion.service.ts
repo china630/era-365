@@ -1,3 +1,5 @@
+import type { Prisma } from "@prisma/client";
+import type { SatelliteTransactionClient } from "@era/satellite-kit";
 import { SATELLITE_CLINIC_PROCEDURE_COMPLETED } from "@era/contracts";
 import { assertRevenueEventForPublish } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
@@ -19,6 +21,7 @@ import {
 } from "@/domain/procedure/procedure-charge.service";
 import { resolveProcedureConsumableLines } from "@/domain/master-data/master-data.service";
 import { isClinicElektrawebDualRun } from "@/domain/procedure/extra-ticket";
+import { commitProcedureCompletion, selectCompletionConsumables } from "@/domain/procedure/consumable-outbox-policy";
 
 export async function completeProcedureOrder(
   orderId: string,
@@ -28,7 +31,7 @@ export async function completeProcedureOrder(
     amountNet?: number;
     confirmOverQuota?: boolean;
   },
-  opts?: { allowScheduled?: boolean },
+  opts?: { allowScheduled?: boolean; allowConsumableOverride?: boolean },
 ) {
   const order = await prisma.procedureOrder.findUnique({
     where: { id: orderId },
@@ -70,18 +73,20 @@ export async function completeProcedureOrder(
   const amountNet = body.amountNet ?? charge.amountNet;
   const { resolveBonusEligible } = await import("@/lib/doctor-bonus");
   const bonusEligible = resolveBonusEligible({ amountNet });
-  // Explicit caller lines win; else resolve TTK BOM. Empty BOM → [] (never PROC-{code}).
-  const lines =
-    body.consumableLines ??
-    (await resolveProcedureConsumableLines({
-      procedureTypeId: order.procedureTypeId,
-      procedureCode: order.procedureCode,
-    }));
+  const ttk = await resolveProcedureConsumableLines({
+    procedureTypeId: order.procedureTypeId,
+    procedureCode: order.procedureCode,
+  });
+  const selected = selectCompletionConsumables({
+    ttk,
+    manual: body.consumableLines,
+    overrideAllowed: opts?.allowConsumableOverride === true,
+  });
+  const lines = selected.lines;
 
-  const { enqueueProcedureConsumables } = await import(
-    "@/domain/procedure/procedure-consumption-outbox"
-  );
-  await enqueueProcedureConsumables(order.id, lines);
+  const { planProcedureConsumableOutbox, writeProcedureOutboxRows, flushConsumptionOutbox } =
+    await import("@/domain/procedure/procedure-consumption-outbox");
+  const outboxRows = await planProcedureConsumableOutbox(order.id, lines);
 
   // Fail-closed before COMPLETED — dispatch after update cannot roll back status.
   await assertRevenueEventForPublish({
@@ -91,16 +96,45 @@ export async function completeProcedureOrder(
   });
 
   const now = new Date();
-  const updated = await prisma.procedureOrder.update({
-    where: { id: orderId },
-    data: {
-      status: "COMPLETED",
-      amountNet,
-      bonusEligible,
-      completedAt: now,
-      completedByUserId: actor.userId,
+  const updated = await commitProcedureCompletion<
+    SatelliteTransactionClient,
+    Prisma.ProcedureOrderGetPayload<{ include: { patientRef: true } }>
+  >({
+    transaction: (fn) => prisma.$transaction(fn),
+    markCompleted: async (tx) => {
+      const changed = await tx.procedureOrder.updateMany({
+        where: {
+          id: orderId,
+          status: fromScheduled ? { in: ["CHECKED_IN", "SCHEDULED"] } : "CHECKED_IN",
+        },
+        data: {
+          status: "COMPLETED",
+          amountNet,
+          bonusEligible,
+          completedAt: now,
+          completedByUserId: actor.userId,
+        },
+      });
+      if (changed.count !== 1) {
+        const current = await tx.procedureOrder.findUnique({
+          where: { id: orderId },
+          include: { patientRef: true },
+        });
+        if (current?.status === "COMPLETED") return current;
+        throw new ProcedureAttendanceError(
+          "Complete requires CHECKED_IN (guest must check in first)",
+          "INVALID_TRANSITION",
+        );
+      }
+      return tx.procedureOrder.findUniqueOrThrow({
+        where: { id: orderId },
+        include: { patientRef: true },
+      });
     },
-    include: { patientRef: true },
+    writeOutbox: async (tx) => {
+      await writeProcedureOutboxRows(tx, outboxRows);
+    },
+    flush: () => flushConsumptionOutbox(),
   });
 
   await recordClinicAudit(
@@ -115,10 +149,24 @@ export async function completeProcedureOrder(
       bonusEligible,
       consumableLineCount: lines.length,
       consumableSkus: lines.map((line) => line.sku),
+      consumableOverride: selected.override,
+      consumableOverrideIgnored: selected.ignoredManual,
       completedByUserId: actor.userId,
       fromScheduled,
     },
   );
+  if (selected.override || selected.ignoredManual) {
+    await recordClinicAudit(
+      { userId: actor.userId },
+      "ProcedureOrder",
+      orderId,
+      selected.override ? "CONSUMABLE_OVERRIDE" : "CONSUMABLE_LINES_IGNORED",
+      {
+        consumableSkus: lines.map((line) => line.sku),
+        manualSkus: body.consumableLines?.map((line) => line.sku) ?? [],
+      },
+    );
+  }
 
   await dispatchSatelliteEvent({
     type: SATELLITE_CLINIC_PROCEDURE_COMPLETED,

@@ -139,6 +139,7 @@
     "api:nurse.qr_scan",
     "api:ops.day_summary",
     "api:patients",
+    "api:procedure.consumable.override",
     "api:procedures.check_in",
     "api:procedures.complete",
     "api:procedures.confirm",

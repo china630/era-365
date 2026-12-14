@@ -165,6 +165,12 @@ async function upsertSystemRole(
       }
       if (
         code === CLINIC_ROLE.CLINIC_ADMIN &&
+        !current.includes(CLINIC_PERMISSION.API_PROCEDURE_CONSUMABLE_OVERRIDE)
+      ) {
+        grant.push(CLINIC_PERMISSION.API_PROCEDURE_CONSUMABLE_OVERRIDE);
+      }
+      if (
+        code === CLINIC_ROLE.CLINIC_ADMIN &&
         !current.includes(CLINIC_PERMISSION.API_GROUP_HOLD_MANAGE)
       ) {
         grant.push(CLINIC_PERMISSION.API_GROUP_HOLD_MANAGE);
