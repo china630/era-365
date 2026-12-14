@@ -33,6 +33,12 @@ export type LabCloseRow = {
   status: string;
   scheduledCollectionAt?: Date | null;
   createdAt: Date | null;
+  /**
+   * Linked sanatorium/clinic episode is still OPEN (guest in-house).
+   * Night close skips the row; checkout closes it. Missing or closed episode
+   * keeps the date rule. Procedure orders do not use this flag.
+   */
+  episodeOpen?: boolean;
 };
 
 /** Asia/Baku 00:30. Not the 02:00–02:45 deploy window or the 03:30 backup. */
@@ -52,6 +58,7 @@ export function shouldAutoCloseProcedure(row: ProcedureCloseRow, todayStart: Dat
 }
 
 export function shouldAutoCloseLab(row: LabCloseRow, todayStart: Date): boolean {
+  if (row.episodeOpen === true) return false;
   if (row.inPackage) return false;
   if (row.autoPaidStay === true) return false;
   if (row.paidAt || row.settledAt) return false;

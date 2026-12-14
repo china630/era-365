@@ -466,7 +466,7 @@ export async function listPendingDiagnostics(
         amountNet: { gt: 0 },
         settledAt: null,
         inPackage: false,
-        status: { not: "CANCELLED" },
+        status: { notIn: ["CANCELLED", "CLOSED_UNPAID"] },
       },
       include: {
         items: {
@@ -540,25 +540,37 @@ export async function closeUnpaidDiagnostics(
     scope.clinicalEpisodeId != null
       ? { clinicalEpisodeId: scope.clinicalEpisodeId }
       : {};
-  const { sweepClosedUnpaid } = await import("@/domain/ops/closed-unpaid-sweep.service");
+  const { sweepClosedUnpaid, closeCheckoutUnpaidLabs } = await import(
+    "@/domain/ops/closed-unpaid-sweep.service"
+  );
   // Past unpaid labs/diagnostics keep a closed-unpaid row instead of CANCELLED.
+  // An OPEN episode is left awaiting payment; checkout writes CLOSED_UNPAID.
   await sweepClosedUnpaid(new Date());
-  const labs = await prisma.labOrder.updateMany({
-    where: {
-      ...created,
-      ...episode,
-      amountNet: { gt: 0 },
-      settledAt: null,
-      inPackage: false,
-      autoPaidStay: false,
-      status: "ORDERED",
-    },
-    data: {
-      status: "CANCELLED",
-      cancelledAt: new Date(),
-      cancelReason: reason,
-    },
-  });
+  const labs =
+    reason === "unpaid_checkout"
+      ? {
+          count: await closeCheckoutUnpaidLabs({
+            ...created,
+            ...episode,
+          }),
+        }
+      : await prisma.labOrder.updateMany({
+          where: {
+            ...created,
+            ...episode,
+            amountNet: { gt: 0 },
+            settledAt: null,
+            inPackage: false,
+            autoPaidStay: false,
+            status: "ORDERED",
+            NOT: { episode: { status: "OPEN" } },
+          },
+          data: {
+            status: "CANCELLED",
+            cancelledAt: new Date(),
+            cancelReason: reason,
+          },
+        });
   const visits = await prisma.visit.updateMany({
     where: {
       ...created,

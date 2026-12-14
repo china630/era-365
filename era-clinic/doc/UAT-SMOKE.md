@@ -32,8 +32,9 @@
 4. `POST /api/lab-orders/[id]/results` with `{ lines: [{ code, value }] }` → `RESULT_READY`
 5. `POST /api/lab-orders/[id]/publish` → `PUBLISHED`, `publishedAt` set; if patient `phone` is email-shaped → orchestrator notification (EMAIL) when `CONTROL_PLANE_URL` + token configured
 6. `POST /api/lab-orders/[id]/complete` → `COMPLETED` + `SATELLITE_CLINIC_LAB_ORDER_COMPLETED` event
-7. **`/lab-orders`** — DATA_TABLE list (services Name (CODE) / patient / modality / status / amount / date=`collectedAt`), filter bar order: **patient free-text (q)** → status → modality → date from/to; critical only; `ListPaginationFooter`. Delete (trash) only while `ORDERED`. Create: OPEN duplicate → message + no create; COMPLETED duplicate → Yes/No repeat (`confirmRepeat`). Row opens workflow modal.
+7. **`/lab-orders`** — DATA_TABLE list (services Name (CODE) / patient / modality / status / amount / date=`collectedAt`), filter bar order: **patient free-text (q)** → status → modality → date from/to; critical only; `ListPaginationFooter`. Delete (trash) only while `ORDERED`. Create: OPEN duplicate → message + no create; COMPLETED duplicate → Yes/No repeat (`confirmRepeat`). Row opens workflow modal. `CLOSED_UNPAID` shows «Ödənilmədən bağlanıb» (ru/en equivalents) and, with `api:procedures.reopen_closed_unpaid`, the same reopen actions.
 8. **`/lab-orders/[id]`** / workflow modal — title `Name (CODE) — patient`; structural results table; cancel if ORDERED; results re-editable while `RESULT_READY` (before publish); read-only once `PUBLISHED`/`COMPLETED`; Print lab **and** USM use Name (CODE); step chips show role hint
+9. **In-house paid lab extra** — while the course is `OPEN`, the 00:30 sweep does not move an unpaid `ORDERED`/`COLLECTED` lab or imaging extra (`inPackage` false, `autoPaidStay` false, no `paidAt`/`settledAt`, `amountNet` > 0) to `CLOSED_UNPAID`. The episode card Diaqnostika list shows that status after checkout (or when the episode is already closed / missing). Checkout closes those rows. Procedure night-close is unchanged.
 
 ## K2b — Appointment notifications (Nafta W0)
 
