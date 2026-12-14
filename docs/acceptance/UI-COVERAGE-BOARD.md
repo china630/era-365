@@ -162,7 +162,7 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 | CP-BILL-OWNER-01 | Platform | invoices / orders + workspace module toggles | Y | `/settings/subscription\|invoices\|orders`; `/workspace` modules modal | **SCREEN** | UAT-SMOKE-PLATFORM § E-C.7 open; Status=API | TIER_3; auto-Sync; `synced:false` on modal/workforce/connect; F&B CP-first (array required); not SHOW / not SHIPPED |
 | HOT-FO-03 | Hotel | shared twin assign | Y | card Assignment + `/fo/room-plan` + rack badge | **SCREEN** | UAT §30 not signed; Status=API on COVERAGE | In-house suggestions use today (Asia/Baku) through checkout. FO SHOW rollup unchanged |
 | HOT-FO-04 | Hotel | stay amendment / in-house door move | Y | card, chessboard, `/fo/room-plan` | **SCREEN** | UAT §35 not signed; Status=API on COVERAGE | Clash is today through checkout. **Room no.** = Given\|\|Room type only (`WRONG_TYPE`). Card save, Elektra, and an OTA modify move the slice plan from the first open night. AC-HOT-AMEND stays 🟡. FO SHOW rollup unchanged |
-| HOT-BOOK-04 | Hotel | reservation card IA | Y | header snapshot + Stay Details regroup | **SCREEN** | UAT open; Status=API | ADR hotel-reservation-card-and-party-ops |
+| HOT-BOOK-04 | Hotel | reservation card IA | Y | header snapshot + Stay Details regroup | **SCREEN** | UAT open; Status=API | ADR hotel-reservation-card-and-party-ops. Stay action uses the open business day. Class stays SCREEN |
 | HOT-BOOK-06…09 | Hotel | card right-pane density | Y | Guests/Pricing/Folio/Notes tabs | **SCREEN** | UAT §45–§48 open | no Opera windows |
 | HOT-FO-05 | Hotel | Depart guest | Y | Guests ⋮ + DepartGuestModal | **SCREEN** | UAT §43 open | stay IN_HOUSE; a closed folio on a departed guest is not recreated; stay save keeps the departure |
 | HOT-FO-06/07 | Hotel | Move guest / Swap rooms | Y | move dialog on Guests; swap in the card ⋮ menu | **SCREEN** | UAT §44 open for move | Move stays inside one booking. Swap is any two in-house doors (no shared group, no empty room). Class difference asks who pays on the swap dialog. Copy az/ru/en. AC-HOT-AMEND stays 🟡 |
@@ -305,6 +305,7 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 
 | Date | Change |
 |------|--------|
+| 2026-12-14 | Hotel reservation card stay action uses the open business day for early vs confirm check-out. Same card. Not a new SHOW. Gate/Pilot/`hotel.yaml` untouched. |
 | 2026-12-14 | Hotel `/fo/room-plan`: default from yesterday (Asia/Baku); departure on the first visible day; overdue IN_HOUSE painted through today and counted occupied. Same screen. Not a new SHOW. Gate/Pilot/`hotel.yaml` untouched. |
 | 2026-12-12 | Hotel HOT-MRZ-01 stays **SCREEN**: passport preview zoom 100–500%, pan, MRZ box sampled from the source bitmap. Not SHOW. No new screen. Gate/Pilot/`hotel.yaml` untouched. |
 | 2026-12-12 | On-demand pixel diffs for the same hotel and clinic screens (`npm run test:ui:pixel`, workflow `ui-pixel.yml`). Not a PR gate. No screen appeared or vanished. Classes unchanged. Not SHOW. Gate/Pilot/`hotel.yaml`/`clinic.yaml` untouched. |
