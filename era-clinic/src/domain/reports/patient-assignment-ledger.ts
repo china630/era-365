@@ -4,6 +4,7 @@
  */
 import { bakuDateTimeDisplay } from "@/lib/baku-day";
 import { prisma } from "@/lib/prisma";
+import { liveStayRoom } from "@/domain/stay/live-stay-room";
 
 export type AssignmentKind = "procedure" | "lab" | "visit";
 
@@ -158,7 +159,6 @@ export async function loadPatientAssignmentLedger(input: {
             amountNet: true,
             inPackage: true,
             settledAt: true,
-            roomNumber: true,
             scheduledCollectionAt: true,
             createdAt: true,
             items: {
@@ -182,7 +182,6 @@ export async function loadPatientAssignmentLedger(input: {
             status: true,
             amountNet: true,
             settledAt: true,
-            roomNumber: true,
             createdAt: true,
             appointment: { select: { scheduledAt: true } },
             serviceLines: {
@@ -200,7 +199,10 @@ export async function loadPatientAssignmentLedger(input: {
   const allRows: AssignmentLedgerRow[] = [];
 
   for (const order of procedures) {
-    const room = episode.roomNumber;
+    const room = liveStayRoom({
+      hasEpisode: true,
+      episode: { roomNumber: episode.roomNumber },
+    });
     const completed = isProcedureCompleted(order.status) ? 1 : 0;
     const amount = amountForLedgerRow({
       completed: completed === 1,
@@ -226,7 +228,10 @@ export async function loadPatientAssignmentLedger(input: {
   }
 
   for (const order of labs) {
-    const room = order.roomNumber ?? episode.roomNumber;
+    const room = liveStayRoom({
+      hasEpisode: true,
+      episode: { roomNumber: episode.roomNumber },
+    });
     const completed = isLabCompleted(order.status) ? 1 : 0;
     const item = order.items[0];
     const when = order.scheduledCollectionAt ?? order.createdAt;
@@ -260,7 +265,12 @@ export async function loadPatientAssignmentLedger(input: {
   }
 
   for (const visit of visits) {
-    const room = visit.roomNumber ?? episode.roomNumber;
+    // Rows here are loaded for this episode. A visit with no episode uses visit.roomNumber
+    // via liveStayRoom in reports that are not course-scoped.
+    const room = liveStayRoom({
+      hasEpisode: true,
+      episode: { roomNumber: episode.roomNumber },
+    });
     const completed = isVisitCompleted(visit.status) ? 1 : 0;
     const inPackage = visitLinesAreInPackage(visit.serviceLines);
     const lineAmount = visit.serviceLines.reduce((s, l) => s + Number(l.amount), 0);

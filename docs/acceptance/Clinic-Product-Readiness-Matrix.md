@@ -1,5 +1,7 @@
 # Clinic — Product Readiness Matrix (one screen)
 
+**Closeout (2026-12-14 stay room):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Reports and desks show the episode door after a room move. **Do not** lift Demo/Pilot/sell. CLI-63 and CLI-64 stay SCREEN not SHOW. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-14 CLI-23 connector 0.5.2):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Device types, dry-run backfill, per-code map, and the shared sample card are SCREEN deepen on the existing connector and `/lis/*` — **do not** lift Demo/Pilot/sell. CLI-23 stays API/SCREEN not SHOW (`docs/UAT-APP-V0.5.2.md` field open). Rollup stays 🟡 (worst of UI/Demo/Pilot). `clinic.yaml` untouched. Release workflow not dispatched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-14 CLI-47 / CLI-SVC-CONS-01):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Procedure TTK and the catalog consumables block are SCREEN, not SHOW (Playwright not run, UAT open). Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched. `era-readiness-matrix` N/A (no DELIVERY % change).
@@ -537,8 +539,8 @@
 | Local staff password (CLI-WF-PWD-01) | `/account/password` | 🟡 SCREEN (UAT listed; not SHOW / not GA) |
 | Doctor first-day confirm (CLI-52 / Wave C) | `/sanatorium` + card proposed; `/admin/settings?chip=procedures` scheduling mode | 🟡 SCREEN (no Confirm all; FIFO kept; UAT open; not SHIPPED) |
 | Doctor bonus extras (CLI-53 / Wave D) | `/reports/procedures` (+ lab/diag) + `/reports/procedures-by-doctor` (+ lab/diag); `/reports/bonus` | 🟡 SCREEN (paid-extras-only base = Yekun; Tamamlanan card; category AZN footers; empty `0`; Pay %; wide settings; care-doctor fallback; UAT open; not SHIPPED) |
-| Paid revenue by code (CLI-63) | `/reports/revenue` + `/reports/paid-punches` | 🟡 SCREEN (BE hotel catalog `name`/`label` fail-soft + footer grand total; paid-punches doctor care-doctor fallback; UAT open; not SHIPPED) |
-| Patient assignment ledger (CLI-64) | `/reports/patient-assignments` + print | 🟡 SCREEN (status/inPackage columns + R0 chrome; UAT open — not SHOW / not Pilot) |
+| Paid revenue by code (CLI-63) | `/reports/revenue` + `/reports/paid-punches` | 🟡 SCREEN (BE hotel catalog `name`/`label` fail-soft + footer grand total; paid-punches doctor care-doctor fallback; room is the episode door; UAT open; not SHIPPED) |
+| Patient assignment ledger (CLI-64) | `/reports/patient-assignments` + print | 🟡 SCREEN (status/inPackage columns + R0 chrome; room is the episode door; UAT open — not SHOW / not Pilot) |
 | One stay two episodes (CLI-54 / Wave E) | `/sanatorium` multi-row same room | 🟡 SCREEN (same surname stays two rows; 1-click select / 2-click open Guest; nationality code, first doctor, hotel checkout; UAT open; not SHIPPED) |
 | Episode as care course (CLI-55) | `/patients/[id]` one course: Personal + Course boxes; other courses on `/patients` | 🟡 SCREEN (built; in-house room change and stay-product room write the door on open episodes; UAT open — not SHOW / not Pilot) |
 | Role access matrix (CLI-RBAC-01) | `/admin/access` entity grid | 🟡 SCREEN (catalog v2; UAT listed; not SHOW / not Pilot) |

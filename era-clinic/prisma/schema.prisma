@@ -812,6 +812,7 @@ model Visit {
   /// Clinic user who punched the cheque. Null when the hotel confirmed without a clinic user.
   paidByUserId        String?              @map("paid_by_user_id")
   reservationId       String?
+  /// @deprecated read ClinicalEpisode.roomNumber
   roomNumber          String?
   amountNet           Decimal              @default(0) @db.Decimal(12, 2)
   completedAt         DateTime?
@@ -904,6 +905,7 @@ model LabOrder {
   /// Created by the paid-on-open flag. Day-end cheque skip stays. Checkout cancels an ORDERED row.
   autoPaidStay          Boolean          @default(false) @map("auto_paid_stay")
   reservationId         String?          @map("reservation_id")
+  /// @deprecated read ClinicalEpisode.roomNumber
   roomNumber            String?          @map("room_number")
   patientOrigin         PatientOrigin    @default(WALK_IN) @map("patient_origin")
   patientRef            PatientRef       @relation(fields: [patientRefId], references: [id])
