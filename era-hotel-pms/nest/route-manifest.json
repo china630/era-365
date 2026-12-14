@@ -1565,6 +1565,10 @@
       "path": "/api/internal/v1/agency-commission/commission-paid"
     },
     {
+      "method": "GET",
+      "path": "/api/internal/v1/business-date"
+    },
+    {
       "method": "POST",
       "path": "/api/internal/v1/city-ledger/payment-applied"
     },
