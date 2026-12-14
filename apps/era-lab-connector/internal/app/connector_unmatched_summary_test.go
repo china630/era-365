@@ -74,19 +74,12 @@ func TestUnmatchedSummaryMatchesListUnmatched(t *testing.T) {
 	if sum.Open != page.Total || sum.Open != len(page.Items) {
 		t.Fatalf("summary open %d list %d items %d", sum.Open, page.Total, len(page.Items))
 	}
-	if sum.Open != sqlSum.Open+1 {
-		t.Fatalf("summary %d want sql %d plus the unknown_test row", sum.Open, sqlSum.Open)
+	if sum.Open != sqlSum.Open {
+		t.Fatalf("summary %d want sql %d; a named patient is not Uyğunsuz", sum.Open, sqlSum.Open)
 	}
-	var sawUnknown bool
 	for _, row := range page.Items {
 		if row.Reason == "unknown_test" && row.PacketID == "pkt-unknown" {
-			sawUnknown = true
-			if row.SentCount != 5 || row.RemainingCount != 1 {
-				t.Fatalf("counts sent %d remaining %d", row.SentCount, row.RemainingCount)
-			}
+			t.Fatal("unknown tests with a patient id must stay off Uyğunsuz")
 		}
-	}
-	if !sawUnknown {
-		t.Fatal("unknown_test row missing from ListUnmatched")
 	}
 }

@@ -131,6 +131,7 @@ export type PatientBoardPanel = {
   laneKind?: string;
   catalogUndefined?: boolean;
   sampleNotMarked?: boolean;
+  sampleKey?: string | null;
   ambiguous?: boolean;
   /** Closed order kept on the board so stored results stay visible. Not sendable. */
   readOnly?: boolean;
@@ -160,6 +161,7 @@ export type PatientBoardDetail = {
     observedAt: string;
     receivedAt: string;
     labOrderIdHint: string | null;
+    sampleKey: string | null;
     deviceDisplayName: string | null;
     enteredBy: string | null;
     flag: string | null;
@@ -283,6 +285,7 @@ function buildDedupedRawResults(
       observedAt: r.observedAt.toISOString(),
       receivedAt: r.receivedAt.toISOString(),
       labOrderIdHint: r.labOrderIdHint,
+      sampleKey: sampleGroupKey(r.sampleKey) || null,
       deviceDisplayName: displayNameForRaw(r, devices),
       enteredBy: actorId ? userNames.get(actorId) ?? null : null,
       flag: null,
@@ -1169,6 +1172,16 @@ export async function getPatientBoardDetail(params: {
       receivedCount: orphanAnalytes.length,
       analytes: orphanAnalytes,
     });
+  }
+
+  for (const panel of [...panels, ...unordered]) {
+    const keys = new Set<string>();
+    for (const a of panel.analytes) {
+      const raw = rawLite.find((row) => row.id === a.rawResultId);
+      const key = sampleGroupKey(raw?.sampleKey);
+      if (key) keys.add(key);
+    }
+    panel.sampleKey = keys.size === 1 ? [...keys][0] : null;
   }
 
   panels.sort(

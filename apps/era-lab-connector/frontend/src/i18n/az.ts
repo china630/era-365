@@ -598,7 +598,7 @@ const dict = {
   "board.correction": "Düzəliş",
   "board.sendCorrection": "Düzəliş göndər",
   "board.unordered": "Sifarişsiz",
-  "board.unorderedHint": "Sifariş yoxdur — Uyğunsuz siyahısına düşür",
+  "board.unorderedHint": "Tanınan analiz, bu paneldə sifariş yoxdur",
   "board.openUnmatched": "Uyğunsuz-da aç",
   "board.partialConfirmTitle": "Panel tam deyil",
   "board.partialConfirmBody": "Panel tam deyil: çatışmır {missing}. Yenə də göndərilsin?",

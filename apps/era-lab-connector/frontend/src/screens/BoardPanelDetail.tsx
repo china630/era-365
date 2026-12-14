@@ -281,7 +281,40 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
                   {badge ? tr(badge) : '—'}
                 </span>
                 <span className="muted"> {panelFraction(panel)}</span>
+                {panel.sampleKey ? (
+                  <span className="badge">{tr('incoming.notes.sampleId' as MsgKey)} {panel.sampleKey}</span>
+                ) : null}
               </div>
+              {(() => {
+                const sampleRawId = (panel.analytes || []).find((a) => a.rawResultId)?.rawResultId;
+                if (!sampleRawId) return null;
+                return (
+                  <>
+                    <Button type="button" size="sm" onClick={() => setMoveRawId(sampleRawId)}>
+                      {tr('act.changeId')}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        const reason = window.prompt(tr('incoming.reason')) || '';
+                        const pin = window.prompt(tr('relink.pin')) || '';
+                        if (reason.trim().length < 3) return;
+                        void ConnectorService.MoveResultToUnmatchedJSON(sampleRawId, reason.trim(), pin).then((res) => {
+                          if (!res?.ok) {
+                            setErr(res?.message || res?.code || tr('toast.error'));
+                            return;
+                          }
+                          setMoveMsg(tr('board.moveUnmatchedDone'));
+                          onSent();
+                        });
+                      }}
+                    >
+                      {tr('closeReason.wrongSample')}
+                    </Button>
+                  </>
+                );
+              })()}
               {closed ? null : (
               <Button
                 type="button"
@@ -336,32 +369,6 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
                           <Button type="button" size="sm" onClick={() => setCorrectTarget({ analyte: a, panel })}>
                             {tr('board.sendCorrection' as MsgKey)}
                           </Button>
-                        ) : null}
-                        {a.rawResultId ? (
-                          <>
-                            <Button type="button" size="sm" onClick={() => setMoveRawId(a.rawResultId || null)}>
-                              {tr('act.changeId')}
-                            </Button>
-                            <Button
-                              type="button"
-                              size="sm"
-                              onClick={() => {
-                                const reason = window.prompt(tr('incoming.reason')) || '';
-                                const pin = window.prompt(tr('relink.pin')) || '';
-                                if (reason.trim().length < 3 || !a.rawResultId) return;
-                                void ConnectorService.MoveResultToUnmatchedJSON(a.rawResultId, reason.trim(), pin).then((res) => {
-                                  if (!res?.ok) {
-                                    setErr(res?.message || res?.code || tr('toast.error'));
-                                    return;
-                                  }
-                                  setMoveMsg(tr('board.moveUnmatchedDone'));
-                                  onSent();
-                                });
-                              }}
-                            >
-                              {tr('closeReason.wrongSample')}
-                            </Button>
-                          </>
                         ) : null}
                       </td>
                     </tr>

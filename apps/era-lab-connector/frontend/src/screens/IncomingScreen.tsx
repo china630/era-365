@@ -36,6 +36,7 @@ export type IncomingRow = {
   deviceDisplayName?: string;
   patientId: string;
   patientRaw?: string;
+  sampleKey?: string;
   status: IncomingStatus;
   preview?: string;
   patientName?: string;
@@ -553,6 +554,9 @@ export function IncomingScreen({
                   <td>{fmtLocal(row.receivedAt, tz)}</td>
                   <td>{incomingDeviceLabel(row, tr)}</td>
                   <td>
+                    {row.sampleKey ? (
+                      <span className="badge">{tr('incoming.notes.sampleId' as MsgKey)} {row.sampleKey}</span>
+                    ) : null}{' '}
                     {row.idReason === 'suspicious_short_id'
                       ? tr('incoming.shortId')
                       : (row.patientId || row.patientRaw || tr('noId'))}

@@ -167,7 +167,10 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
                   {formatUnmatchedReason(u.reason, u.rawName, tr)}
                   {u.autoArchived ? <span className="tag-auto-archived">{tr('unmatched.autoClosed')}</span> : null}
                 </td>
-                <td>{u.patientRaw || '—'}</td>
+                <td>
+                  {u.sampleKey ? <span className="badge">{u.sampleKey}</span> : null}{' '}
+                  {u.patientRaw || '—'}
+                </td>
                 <td title={tr('unmatched.testsHint' as MsgKey)}>{unmatchedTestsFraction(u)}</td>
                 <td className="unmatched-actions-col">
                   <UnmatchedActionsCell

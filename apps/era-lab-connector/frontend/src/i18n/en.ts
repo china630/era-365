@@ -598,7 +598,7 @@ const dict = {
   "board.correction": "Correction",
   "board.sendCorrection": "Send correction",
   "board.unordered": "Unordered",
-  "board.unorderedHint": "No order — goes to Unmatched",
+  "board.unorderedHint": "Recognised analyte with no order on this panel",
   "board.openUnmatched": "Open in Unmatched",
   "board.partialConfirmTitle": "Panel incomplete",
   "board.partialConfirmBody": "Panel incomplete: missing {missing}. Send anyway?",

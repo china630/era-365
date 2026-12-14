@@ -598,7 +598,7 @@ const dict = {
   "board.correction": "Исправление",
   "board.sendCorrection": "Отправить исправление",
   "board.unordered": "Без заказа",
-  "board.unorderedHint": "Нет заказа — попадёт в Несопоставленные",
+  "board.unorderedHint": "Анализ распознан, в этой панели заказа нет",
   "board.openUnmatched": "Открыть в Несопоставленных",
   "board.partialConfirmTitle": "Панель неполная",
   "board.partialConfirmBody": "Панель неполная: не хватает {missing}. Всё равно отправить?",

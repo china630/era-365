@@ -78,11 +78,15 @@ func (s *ConnectorService) registerAfterLogin() {
 	client := eraapi.NewStaffClient(s.apiBase(), tok)
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
+	s.mu.RLock()
+	listeners := listenerSyncPayload(s.captureCfg.Listeners)
+	s.mu.RUnlock()
 	res, err := client.RegisterConnector(ctx, eraapi.ConnectorRegisterBody{
 		InstallID:          installID,
 		MachineFingerprint: fp,
 		Hostname:           host,
 		AppVersion:         s.Version(),
+		Listeners:          listeners,
 	})
 	if err != nil {
 		slog.Warn("connector register", "err", err)
