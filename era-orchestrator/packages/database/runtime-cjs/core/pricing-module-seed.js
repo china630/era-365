@@ -1060,6 +1060,7 @@ async function syncPricingModuleCatalog(prisma) {
             },
         },
     });
-    // Public marketing profiles / industries — idempotent; never wipes human texts.
+    // Public marketing structure (profiles / industries). JSON content sync is
+    // seedSiteContentV4 at API startup, not this catalog align.
     await (0, site_catalog_seed_1.seedSiteCatalog)(prisma);
 }
