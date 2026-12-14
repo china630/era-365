@@ -63,6 +63,8 @@ export const CLINIC_PERMISSION = {
   API_PROCEDURES_READ: "api:procedures.read",
   API_PROCEDURES_CHECK_IN: "api:procedures.check_in",
   API_PROCEDURES_COMPLETE: "api:procedures.complete",
+  /** Manual consumable lines on procedure complete. Without it, the TTK is used. */
+  API_PROCEDURE_CONSUMABLE_OVERRIDE: "api:procedure.consumable.override",
   API_PROCEDURES_NO_SHOW: "api:procedures.no_show",
   /** Move CLOSED_UNPAID back to awaiting payment or paid. */
   API_REOPEN_CLOSED_UNPAID: "api:procedures.reopen_closed_unpaid",
@@ -431,7 +433,7 @@ export function isClinicPermission(value: string): value is ClinicPermission {
 const LEGACY_SCREEN_ADMIN_MASTER_DATA = "screen:admin.master_data";
 
 /** Bump when expandClinicCatalog gains new implications (roles re-expand on boot). */
-export const CLINIC_PERMISSION_CATALOG_VERSION = 8;
+export const CLINIC_PERMISSION_CATALOG_VERSION = 9;
 
 /** GET/HEAD uses the read key. The original key stays on writes. */
 export const READ_OF_WRITE: Readonly<Partial<Record<ClinicPermission, ClinicPermission>>> = {
@@ -586,6 +588,7 @@ export const ENTITY_ACCESS_MATRIX: {
       operate: [
         CLINIC_PERMISSION.API_PROCEDURES_CHECK_IN,
         CLINIC_PERMISSION.API_PROCEDURES_COMPLETE,
+        CLINIC_PERMISSION.API_PROCEDURE_CONSUMABLE_OVERRIDE,
         CLINIC_PERMISSION.API_PROCEDURES_NO_SHOW,
         CLINIC_PERMISSION.API_PROCEDURES_RECEPTION,
         CLINIC_PERMISSION.API_REOPEN_CLOSED_UNPAID,

@@ -1,6 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import {
   isSatelliteAutoWorkOrderCompleted,
+  isSatelliteClinicConsumableUsed,
   isSatelliteClinicLabOrderCompleted,
   isSatelliteClinicPrescriptionIssued,
   isSatelliteClinicProcedureCompleted,
@@ -40,6 +41,7 @@ import {
   isSatelliteWorkforceTimesheetApproved,
   satelliteStaffClockBatchSchema,
   satelliteAutoWorkOrderCompletedSchema,
+  satelliteClinicConsumableUsedSchema,
   satelliteClinicLabOrderCompletedSchema,
   satelliteClinicPrescriptionIssuedSchema,
   satelliteClinicProcedureCompletedSchema,
@@ -276,6 +278,10 @@ export class SatelliteEventDispatchService {
     if (isSatelliteClinicProcedureCompleted(data)) {
       const event = satelliteClinicProcedureCompletedSchema.parse(data);
       return this.handleClinicProcedure(organizationId, event);
+    }
+    if (isSatelliteClinicConsumableUsed(data)) {
+      const event = satelliteClinicConsumableUsedSchema.parse(data);
+      return this.handleClinicConsumableUsed(organizationId, event);
     }
     if (isSatelliteClinicPrescriptionIssued(data)) {
       const event = satelliteClinicPrescriptionIssuedSchema.parse(data);
@@ -2101,9 +2107,10 @@ export class SatelliteEventDispatchService {
         },
       };
     }
-    const ttk = await this.writeOffClinicProcedureConsumables(
+    const ttk = await this.writeOffClinicConsumableLines(
       organizationId,
-      event,
+      event.correlationId,
+      event.payload.lines ?? [],
     );
 
     if (event.payload.patientOrigin === "IN_HOUSE") {
@@ -2141,12 +2148,38 @@ export class SatelliteEventDispatchService {
   }
 
   /**
-   * CLI-47: write off procedure TTK to Finance warehouse (warn+post).
-   * Empty lines → no-op. Unknown SKU / missing warehouse → warn, skip line.
+   * Stock-only path for DIRECT department clinics and later service kinds.
+   * Does not post revenue and does not stop because the org is a department.
+   * Unknown SKU is warn+skip, same as the procedure event.
    */
-  private async writeOffClinicProcedureConsumables(
+  private async handleClinicConsumableUsed(
     organizationId: string,
-    event: ReturnType<typeof satelliteClinicProcedureCompletedSchema.parse>,
+    event: ReturnType<typeof satelliteClinicConsumableUsedSchema.parse>,
+  ): Promise<SatelliteDispatchResult> {
+    const ttk = await this.writeOffClinicConsumableLines(
+      organizationId,
+      event.correlationId,
+      event.payload.lines,
+    );
+    return {
+      meta: {
+        serviceKind: event.payload.serviceKind,
+        sourceEntityId: event.payload.sourceEntityId,
+        lineCount: event.payload.lines.length,
+        ttk,
+      },
+    };
+  }
+
+  /**
+   * CLI-47: write off consumable lines to Finance warehouse (warn+post).
+   * Empty lines → no-op. Unknown SKU / missing warehouse → warn, skip line.
+   * Dr 731 / Cr 201 or 204 via adjustStock.
+   */
+  private async writeOffClinicConsumableLines(
+    organizationId: string,
+    correlationId: string,
+    lines: Array<{ sku?: string | null; qty: number }>,
   ): Promise<{
     writtenOff: number;
     skipped: number;
@@ -2154,7 +2187,6 @@ export class SatelliteEventDispatchService {
     warehouseId: string | null;
   }> {
     const warnings: string[] = [];
-    const lines = event.payload.lines ?? [];
     if (lines.length === 0) {
       return { writtenOff: 0, skipped: 0, warnings, warehouseId: null };
     }
@@ -2163,7 +2195,7 @@ export class SatelliteEventDispatchService {
     if (!warehouseId) {
       warnings.push("No default warehouse — TTK write-off skipped");
       this.logger.warn(
-        `Clinic TTK skip (no warehouse) org=${organizationId} corr=${event.correlationId}`,
+        `Clinic TTK skip (no warehouse) org=${organizationId} corr=${correlationId}`,
       );
       return { writtenOff: 0, skipped: lines.length, warnings, warehouseId: null };
     }
@@ -2175,7 +2207,7 @@ export class SatelliteEventDispatchService {
     if (!warehouse?.inventoryAccountCode) {
       warnings.push("Warehouse missing inventory account — TTK write-off skipped");
       this.logger.warn(
-        `Clinic TTK skip (no inventory account) org=${organizationId} corr=${event.correlationId}`,
+        `Clinic TTK skip (no inventory account) org=${organizationId} corr=${correlationId}`,
       );
       return { writtenOff: 0, skipped: lines.length, warnings, warehouseId };
     }
@@ -2185,7 +2217,7 @@ export class SatelliteEventDispatchService {
         `Warehouse inventory account ${inventoryAccountCode} is not a stock account — TTK write-off skipped`,
       );
       this.logger.warn(
-        `Clinic TTK skip (inventory account ${inventoryAccountCode}) org=${organizationId} corr=${event.correlationId}`,
+        `Clinic TTK skip (inventory account ${inventoryAccountCode}) org=${organizationId} corr=${correlationId}`,
       );
       return { writtenOff: 0, skipped: lines.length, warnings, warehouseId };
     }
@@ -2210,9 +2242,7 @@ export class SatelliteEventDispatchService {
       if (!product) {
         skipped += 1;
         warnings.push(`Unknown SKU ${sku}`);
-        this.logger.warn(
-          `Clinic TTK unknown SKU=${sku} corr=${event.correlationId}`,
-        );
+        this.logger.warn(`Clinic TTK unknown SKU=${sku} corr=${correlationId}`);
         continue;
       }
       try {
@@ -2230,7 +2260,7 @@ export class SatelliteEventDispatchService {
         const msg = err instanceof Error ? err.message : "write-off failed";
         warnings.push(`SKU ${sku}: ${msg}`);
         this.logger.warn(
-          `Clinic TTK write-off failed sku=${sku} corr=${event.correlationId}: ${msg}`,
+          `Clinic TTK write-off failed sku=${sku} corr=${correlationId}: ${msg}`,
         );
       }
     }

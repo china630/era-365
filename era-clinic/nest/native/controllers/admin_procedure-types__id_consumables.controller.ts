@@ -16,6 +16,7 @@ const lineSchema = z.object({
   financeProductId: z.string().nullable().optional(),
   qtyPerSession: z.number().positive().optional(),
   wasteFactor: z.number().min(0).optional(),
+  lossCoefficient: z.number().min(0).optional(),
 });
 
 const putSchema = z.object({
@@ -53,7 +54,13 @@ export class AdminProcedureTypesIdConsumablesController {
     const existing = await getProcedureTypeById(id);
     if (!existing) throw new HttpException({ error: "Not found" }, 404);
     const body = putSchema.parse(httpReq.body);
-    const rows = await replaceProcedureConsumableLines(id, body.lines);
+    const rows = await replaceProcedureConsumableLines(
+      id,
+      body.lines.map((line) => ({
+        ...line,
+        wasteFactor: line.lossCoefficient ?? line.wasteFactor,
+      })),
+    );
     await auditMasterChange(
       { userId: guard.session.sub, request: expressKitHeaders(httpReq) },
       "procedureConsumableLine",

@@ -138,6 +138,7 @@ type ConsumableRow = {
   financeProductId?: string | null;
   qtyPerSession: number;
   wasteFactor?: number;
+  lossText?: string;
   label?: string;
 };
 
@@ -1812,6 +1813,31 @@ export default function MasterDataPage() {
                           ),
                         )
                       }
+                    />
+                    <Field
+                      label={t("lossCoefficient")}
+                      preset="shortText"
+                      value={line.lossText ?? String(line.wasteFactor ?? 0)}
+                      onChange={(e) => {
+                        const raw = e.target.value.replace(",", ".");
+                        if (raw !== "" && !/^\d*\.?\d*$/.test(raw)) return;
+                        const parsed = Number(raw);
+                        setConsumables((prev) =>
+                          prev.map((row, i) =>
+                            i === index
+                              ? {
+                                  ...row,
+                                  lossText: raw,
+                                  wasteFactor:
+                                    raw === "" || raw === "." || !Number.isFinite(parsed)
+                                      ? 0
+                                      : parsed,
+                                }
+                              : row,
+                          ),
+                        );
+                      }}
+                      hint={t("lossCoefficientHint")}
                     />
                     <button
                       type="button"

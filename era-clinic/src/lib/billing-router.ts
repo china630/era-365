@@ -89,6 +89,8 @@ export async function completeVisitBilling(visitId: string) {
     include: { patientRef: true, serviceLines: true },
   });
   if (!visit) throw new Error("Visit not found");
+  const { writeVisitConsumables } = await import("@/domain/procedure/service-consumable-post");
+  await writeVisitConsumables(visit);
 
   const amountNet = Number(visit.amountNet);
   const target: BillingTargetKind =
@@ -147,6 +149,7 @@ export async function completeVisitBilling(visitId: string) {
   await dispatchSatelliteEvent({
     type: SATELLITE_CLINIC_VISIT_COMPLETED,
     globalPersonId: visit.patientRef.globalPersonId ?? undefined,
+    correlationId: visit.id,
     payload: {
       visitId: visit.id,
       patientRef: visit.patientRef.refCode,

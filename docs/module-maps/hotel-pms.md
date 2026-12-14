@@ -141,6 +141,7 @@ Env: `ERA_HOTEL_GUEST_MDM_STRICT=true` in production templates (see `docs/ECOSYS
 | (clinic cutover glue) | `GET /api/internal/v1/stays/by-external-ref` | Clinic `#21` — Elektraweb RESID/RESNAMEID → `Guest.globalPersonId` (Bearer event token) |
 | (revenue catalog) | `GET /api/internal/v1/revenue-codes` | Active `RevenueCode` `code` + `name` for department satellites (Bearer event token) |
 | (consumption journal) | `POST /api/internal/v1/consumption` | Clinic consumables for the night-audit quantity lines. Same bearer token. A closed business date lands on the open day. |
+| (open business day) | `GET /api/internal/v1/business-date?organizationId=` | Open hotel business day for department-clinic consumables. Same bearer token. |
 | (folio received) | `POST /api/internal/v1/folio-charges/received` | Clinic check-in marks the existing folio line received. Lookup accepts the shared key and an old `pay-` prefix |
 | (clinic checkout) | `GET /api/reservations/[id]/clinic-checkout` | Medical rate only. Proxies clinic stay procedures; planned paid lines block checkout |
 | (checked-out fact) | `POST /api/internal/v1/reservations/checked-out` | Clinic cron asks which reservation ids are already CHECKED_OUT |
