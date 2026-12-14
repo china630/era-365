@@ -1271,10 +1271,14 @@ model InstrumentAnalyteAlias {
   sourceRef      String?  @map("source_ref")
   note           String?
   supersededById String?  @map("superseded_by_id")
+  /// Stable equipment type. Null on rows written before the registry backfill.
+  deviceTypeId   String?  @map("device_type_id")
+  deviceType     LisDeviceType? @relation(fields: [deviceTypeId], references: [id], onDelete: SetNull)
   createdAt      DateTime @default(now()) @map("created_at")
   updatedAt      DateTime @updatedAt @map("updated_at")
 
   @@unique([vendor, model, protocol, keyKind, deviceCode, deviceNameNorm, firmwareFrom], map: "instrument_analyte_alias_unique_key")
+  @@index([deviceTypeId])
   @@index([vendor, model, protocol, keyKind, deviceCode, deviceNameNorm, firmwareFrom], map: "instrument_analyte_alias_lookup_idx")
   @@map("instrument_analyte_alias")
 }
@@ -3422,6 +3426,9 @@ model LisDevice {
   profileStatus    LisProfileTemplateStatus @default(UNVERIFIED) @map("profile_status")
   /// Runtime connector listener settings (transport/port/allow/ack/encoding). Create-only column.
   config           String?                  @map("config") @db.Text
+  /// Global equipment type (`orphee.mythic18`, …). Null until sync or backfill.
+  deviceTypeId     String?                  @map("device_type_id")
+  deviceType       LisDeviceType?           @relation(fields: [deviceTypeId], references: [id], onDelete: SetNull)
   active           Boolean                  @default(true)
   codeMaps         LisCodeMap[]
   inboundResultSets LisInboundResultSet[]
@@ -3431,7 +3438,25 @@ model LisDevice {
   @@index([organizationId])
   @@index([connectorId])
   @@index([templateKey, templateVersion])
+  @@index([deviceTypeId])
   @@map("lis_device")
+}
+
+/// Global analyzer dictionary. Ids are stable (`orphee.mythic18`). No organizationId.
+model LisDeviceType {
+  id          String   @id
+  vendor      String
+  model       String
+  driver      String
+  protocol    String
+  templateKey String?  @map("template_key")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  devices     LisDevice[]
+  aliases     InstrumentAnalyteAlias[]
+
+  @@map("lis_device_type")
 }
 
 /// Global ERA analyzer profile catalog (no organizationId).

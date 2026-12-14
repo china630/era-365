@@ -45,6 +45,7 @@ export class LisConnectorsSessionController {
           machineFingerprint: parsed.data.machineFingerprint,
           hostname: parsed.data.hostname,
           appVersion: parsed.data.appVersion,
+          listeners: parsed.data.listeners,
         });
       } catch (e) {
         throw toLisHttpException(e, "register failed");

@@ -8,6 +8,8 @@ import { Button } from '../ui/Button';
 import { BoardPanelDetail } from './BoardPanelDetail';
 import { ManualEntryDialog } from './ManualEntryDialog';
 import type { BoardPanel } from '../lib/boardPanels';
+import { matchesSampleFocus } from '../lib/sampleFocus';
+import { SampleFocusBar } from '../ui/SampleFocusBar';
 import { addShiftWorkRef, readShiftWorkRefs } from '../lib/boardShiftWork';
 import { SortHeader } from '../lib/SortHeader';
 import { cycleSort, loadSort, saveSort, sortRows, type SortState } from '../lib/tableSort';
@@ -29,6 +31,9 @@ type Props = {
   onRefresh?: () => void;
   onCsvProvider?: (fn: (() => CsvTable | null) | null) => void;
   onOpenUnmatched?: () => void;
+  sampleFocus?: string | null;
+  onFocusSample?: (sampleId: string) => void;
+  onClearSample?: () => void;
 };
 
 type BoardListRow = {
@@ -68,6 +73,9 @@ export function PatientBoardScreen({
   onRefresh,
   onCsvProvider,
   onOpenUnmatched,
+  sampleFocus = null,
+  onFocusSample,
+  onClearSample,
 }: Props) {
   const [internalDateYmd, setInternalDateYmd] = useState(todayYmd);
   const dateYmd = dateYmdProp ?? internalDateYmd;
@@ -329,6 +337,12 @@ export function PatientBoardScreen({
       {!paired && awaitingApproval ? (
         <p className="warn">{tr('connectorPending')}</p>
       ) : null}
+      <SampleFocusBar
+        sampleId={sampleFocus}
+        tr={tr}
+        onOpenCard={() => { if (sampleFocus) onFocusSample?.(sampleFocus); }}
+        onClear={() => onClearSample?.()}
+      />
       {!paired && !awaitingApproval ? (
         <p className="muted">{tr('notPaired')}</p>
       ) : null}
@@ -444,9 +458,14 @@ export function PatientBoardScreen({
               tz={tz}
               fmtLocal={fmtLocal}
               patientRef={selectedRef}
-              board={board}
+              board={{
+                ...board,
+                panels: (board.panels || []).filter((panel) => matchesSampleFocus(panel.sampleKey, sampleFocus)),
+                unordered: (board.unordered || []).filter((panel) => matchesSampleFocus(panel.sampleKey, sampleFocus)),
+              }}
               onSent={() => void loadDetail(displayId(selectedRef))}
               onOpenUnmatched={onOpenUnmatched}
+              onFocusSample={onFocusSample}
             />
           ) : null}
         </div>

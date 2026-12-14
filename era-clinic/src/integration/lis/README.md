@@ -62,6 +62,6 @@ Shared Zod types: `packages/era-contracts/src/clinic/lis-connector.ts` (+ `__fix
 
 ## Related
 
-- `docs/adr/clinic/lis-connector.md`
+- `docs/adr/clinic/lis-device-type-and-sample.md`
 - `docs/era-lab-connector-spec.md` §9, §13
 - `apps/era-lab-connector` (desktop agent — `0.3.2` unmatched store + Button/Toast; `0.3.1` register/approve, codeMap, CRC hold)

@@ -46,6 +46,7 @@ export type BoardPanel = {
   laneKind?: string;
   catalogUndefined?: boolean;
   sampleNotMarked?: boolean;
+  sampleKey?: string | null;
   ambiguous?: boolean;
   readOnly?: boolean;
   analytes?: BoardAnalyteRow[];
@@ -116,6 +117,7 @@ export type BoardRawResultRow = {
   observedAt?: string;
   receivedAt?: string;
   deviceDisplayName?: string | null;
+  sampleKey?: string | null;
 };
 
 export type UnorderedDisplayRow = {
@@ -128,18 +130,16 @@ export type UnorderedDisplayRow = {
   at: string;
 };
 
-/** Rows operators can read for results that are not on an open order panel. */
+/** Recognised analytes the server already placed on an unordered panel. Raw rows are not appended. */
 export function unorderedDisplayRows(
   unordered: BoardPanel[] | undefined,
-  rawResults: BoardRawResultRow[] | undefined,
+  _rawResults: BoardRawResultRow[] | undefined,
   lang: 'az' | 'ru' | 'en',
 ): UnorderedDisplayRow[] {
   const rows: UnorderedDisplayRow[] = [];
-  const seen = new Set<string>();
   for (const panel of unordered || []) {
     for (const a of panel.analytes || []) {
       const id = a.rawResultId || '';
-      if (id) seen.add(id);
       const name = (lang === 'az' ? a.labelAz : lang === 'ru' ? a.labelRu : a.labelEn) || a.code || '—';
       rows.push({
         key: id || `${panel.key || 'unordered'}:${a.code || name}`,
@@ -151,19 +151,6 @@ export function unorderedDisplayRows(
         at: String(a.observedAt || '').trim(),
       });
     }
-  }
-  for (const raw of rawResults || []) {
-    if (raw.id && seen.has(raw.id)) continue;
-    const code = String(raw.analyteCode || raw.deviceCode || '').trim();
-    rows.push({
-      key: raw.id || `raw:${code}:${raw.receivedAt || ''}`,
-      name: code || '—',
-      value: String(raw.valueRaw ?? '').trim() || '—',
-      unit: String(raw.unitRaw ?? '').trim(),
-      device: String(raw.deviceDisplayName || '').trim() || '—',
-      state: String(raw.distState || '').trim() || '—',
-      at: String(raw.observedAt || raw.receivedAt || '').trim(),
-    });
   }
   return rows;
 }

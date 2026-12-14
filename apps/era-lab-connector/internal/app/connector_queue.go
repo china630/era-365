@@ -318,6 +318,7 @@ func (s *ConnectorService) RefreshEraConfig() ActionResult {
 		return ActionResult{OK: false, Code: "not_paired"}
 	}
 	client := eraapi.NewMachineClient(s.apiBase(), conn.Token)
+	s.syncListenersFromServer(client)
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	etag := ""
