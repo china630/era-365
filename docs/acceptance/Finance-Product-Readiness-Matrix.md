@@ -30,7 +30,7 @@
 
 **Closeout (2026-11-25 finance Sync body):** The droplet still returns 400 on `placementFreeze`. AC-FIN-CFG stays Scaffold ✅ on the 401 and short-SSO negatives. Gate / BE ✅ / UI 🟡 / Demo ❌ / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup stays the existing worst layer. `finance.yaml` untouched. `era-readiness-matrix` N/A. Not SHIPPED.
 
-**Closeout (2026-12-14 clinic consumables):** Department clinic stock still arrives on the hotel day document (`procedure_consumable`, Dr 731 / Cr 201 or 204). A missing catalog SKU still rejects that document. Standalone `adjustStock` still skips an unknown SKU. No Gate / BE / Pilot / Sell change.
+**Closeout (2026-12-14 clinic consumables):** Department clinic stock still arrives on the hotel day document (`procedure_consumable`, Dr 731 / Cr 201 or 204). A missing catalog SKU still rejects that document. Standalone and `SATELLITE_CLINIC_CONSUMABLE_USED` use `adjustStock` and skip an unknown SKU. No new Scaffold ✅. Gate ✅ / BE ✅ / UI 🟡 / Demo ❌ / Pilot [ ] / Sell unchanged. Rollup stays Demo ❌ (worst layer). `finance.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-11-10):** Bank, ƏMAS, and e-taxes reads can take the organization key from the platform access tab. Missing bank key does not call the bank. ASAN ID is no longer edited in finance settings. Gate / BE / UI / Demo / Pilot / edition `mvp` / Sell unchanged. Not SHIPPED.
 

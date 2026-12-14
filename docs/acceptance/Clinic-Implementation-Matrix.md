@@ -1,5 +1,7 @@
 # Clinic — Implementation Matrix (AC / Scaffold BE)
 
+**Closeout (2026-12-14 CLI-47 / CLI-SVC-CONS-01):** No new Scaffold ✅. There is no PRD AC sentence for service consumables. Unit negatives: `consumable-delivery.spec.ts` (AUTO split, night-audit lines stay off the revenue event, DIRECT stock event only for a department), `service-consumable-basis.spec.ts` (PER_COLLECTION dedupe, recollect key, empty visit BOM). Postgres: `package-assign-integrity.integration.spec.ts` still completes a department procedure and writes `ConsumableUsage`. Missing hotel org is FLAGGED and does not block the nurse. Unknown hotel SKU still rejects the whole day document. CLI-47 and CLI-SVC-CONS-01 stay 🟡 and out of the Scaffold BE rollup. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-14 CLI-57 clinical safety):** No new Scaffold ✅. AC-CLI-ASSIGN stays 🟡. Commit and extras refuse a contraindicated zone before any write. An inactive catalog procedure cannot be newly assigned; an existing order still shows and completes. Sites and physio fields are checked on the server. One save is at most 40 lines. A past start is refused (yesterday stays legal only on the first save of an empty course). An extra with no catalog price is `PRICE_MISSING`. Card error codes are az/ru/en. Postgres: `package-assign-safety.integration.spec.ts`. No field UAT → not Scaffold ✅. Chief-doctor override is `api:contraindication.override` plus a reason; everyone else still gets a hard refusal. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-14 CLI-57 money and card integrity):** No new Scaffold ✅. AC-CLI-ASSIGN stays 🟡. Paid extras past a shorter checkout are cancelled with the existing folio reverse; unpaid extras leave the open bill. `deletePendingExtra` on another episode is 404 `EPISODE_MISMATCH` and does not delete. Card remaining and billing use `countEntitlementUsage` (`noShowBurnsQuota !== false`). A yesterday start completes through `completeProcedureOrder`. Card GET does not write. Bath quota transfer is a conditional increment. A rejected extra batch does not take a receipt number. Postgres: `package-assign-integrity.integration.spec.ts`. No field UAT → not Scaffold ✅. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
@@ -554,7 +556,7 @@ Do not call this table «product readiness».
 | Pilot lab / field | UAT signoff / customer | Out of BE plan | Owned by UI/lab plan |
 | AC-CLI-TENANT | Live SHARED pool + field isolation UAT | Out of BE rollup | Wave 5 lab + Wave 9 live-smoke + Wave 10 cron discover; Scaffold ✅ still needs field pass |
 | CLI-47 | Procedure TTK → Finance inventory | Out of BE plan | ADR `clinic-procedure-consumable-ttk` + `clinic-service-consumables`; API W1+W2; 2026-12-14 atomic outbox, cron flush, hotel business day, flagged missing hotel org, TTK-only complete unless `api:procedure.consumable.override`, loss coefficient on the form. UAT open. Not Scaffold ✅ |
-| CLI-SVC-CONS-01 | Service consumables | API | Lab collection, diagnostic completion, visit completion. Visit BOM empty by default. Catalog UI. Not Scaffold ✅ |
+| CLI-SVC-CONS-01 | Service consumables | 🟡 Out of BE plan | Lab collection, diagnostic completion, visit completion. Visit BOM empty by default. Catalog UI. Unit negatives only. No PRD sentence and no field UAT. Not Scaffold ✅ |
 | CLI-49 | Physio S + program/substance catalogs | Out of BE plan | Nafta card wave: Solyuks/`belinə`/`NAFTALAN_FILL`; empty-catalog UX; `#23` always `replaceSites`; satellite templates + copy-if-empty (ADR clinic-catalog-template-overlay); UAT open until droplet proof |
 | CLI-32 / CLI-34 / CLI-25 | Nafta intake checklist + Baku slots | Out of BE plan | `PKG-NAFTA-INTAKE` card/print + live instantiate; `#23` `parseBakuDateTime(+04:00)` + PLAN/now `gte now` — UAT punch in `UAT-SMOKE.md`. 2026-11-04 lab norms (`normText*`/`boundKind`/sex; urine align; droplet script) deepen SHIPPED only — do not move Scaffold |
 | Dual-run extra tickets | Nafta Elektraweb SPA outbox | Out of BE plan | `/reception/extra-tickets`; HOT-06 HEADLESS; Wave 9 field runbook [`reports/hot06-field-runbook.md`](../../reports/hot06-field-runbook.md). Not Scaffold / not SHIPPED. |
@@ -570,6 +572,8 @@ Do not call this table «product readiness».
 
 | Suite | AC |
 |-------|----|
+| `era-clinic/src/domain/procedure/__tests__/consumable-delivery.spec.ts` | CLI-47 / CLI-SVC-CONS-01 (mode, no double stock) |
+| `era-clinic/src/domain/procedure/__tests__/service-consumable-basis.spec.ts` | CLI-SVC-CONS-01 (PER_COLLECTION, recollect, empty visit) |
 | `era-clinic/__tests__/cli-ops-negative.spec.ts` | AC-CLI-OPS |
 | `era-clinic/__tests__/cli-pt-negative.spec.ts` | AC-CLI-PT |
 | `era-clinic/__tests__/cli-md-negative.spec.ts` | AC-CLI-MD |
