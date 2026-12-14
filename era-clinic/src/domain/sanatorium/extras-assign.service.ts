@@ -1547,6 +1547,16 @@ export async function closeUnpaidExtras(
   where: Prisma.ProcedureOrderWhereInput,
   reason: string,
 ): Promise<number> {
+  let labClosed = 0;
+  if (reason === "unpaid_checkout") {
+    const scope = labCheckoutScope(where);
+    if (scope) {
+      const { closeCheckoutUnpaidLabs } = await import(
+        "@/domain/ops/closed-unpaid-sweep.service"
+      );
+      labClosed = await closeCheckoutUnpaidLabs(scope);
+    }
+  }
   const rows = await prisma.procedureOrder.findMany({
     where: { ...where, status: "PENDING_PAY", inPackage: false },
     select: {
@@ -1559,7 +1569,7 @@ export async function closeUnpaidExtras(
       completedAt: true,
     },
   });
-  if (rows.length === 0) return 0;
+  if (rows.length === 0) return labClosed;
   const { bakuDayBounds, todayBakuYmd } = await import("@/lib/baku-day");
   const { shouldAutoCloseProcedure } = await import("@/domain/ops/closed-unpaid");
   const { recordClinicAudit } = await import("@/lib/satellite-audit");
@@ -1593,7 +1603,7 @@ export async function closeUnpaidExtras(
       });
     }
   }
-  if (freeIds.length === 0) return closed;
+  if (freeIds.length === 0) return closed + labClosed;
   await releaseProcedureOccupancy(freeIds);
   const freed = await prisma.procedureOrder.updateMany({
     where: { id: { in: freeIds }, status: "PENDING_PAY" },
@@ -1604,7 +1614,24 @@ export async function closeUnpaidExtras(
       cancelReason: reason,
     },
   });
-  return closed + freed.count;
+  return closed + freed.count + labClosed;
+}
+
+/** Episode / stay scope from a checkout `closeUnpaidExtras` where. Procedure-only filters are ignored. */
+function labCheckoutScope(
+  where: Prisma.ProcedureOrderWhereInput,
+): Prisma.LabOrderWhereInput | null {
+  const src = where as {
+    clinicalEpisodeId?: Prisma.LabOrderWhereInput["clinicalEpisodeId"];
+    reservationId?: Prisma.LabOrderWhereInput["reservationId"];
+    OR?: Prisma.LabOrderWhereInput[];
+  };
+  if (Array.isArray(src.OR) && src.OR.length > 0) return { OR: src.OR };
+  const out: Prisma.LabOrderWhereInput = {};
+  if (src.clinicalEpisodeId != null) out.clinicalEpisodeId = src.clinicalEpisodeId;
+  if (src.reservationId != null) out.reservationId = src.reservationId;
+  if (out.clinicalEpisodeId == null && out.reservationId == null) return null;
+  return out;
 }
 
 /** Reception drops one unpaid row. It does not return to the pay basket. */

@@ -343,6 +343,49 @@ export async function getPatientCardSummary(
     ? await listPendingDiagnostics(checklistEpisodeId)
     : [];
 
+  const closedUnpaidLabOrders = checklistEpisodeId
+    ? await prisma.labOrder.findMany({
+        where: {
+          patientRefId,
+          clinicalEpisodeId: checklistEpisodeId,
+          status: "CLOSED_UNPAID",
+        },
+        orderBy: { createdAt: "desc" },
+        take: 40,
+        include: {
+          items: {
+            orderBy: { sortOrder: "asc" },
+            take: 1,
+            include: {
+              diagnosticService: {
+                select: { titleAz: true, titleRu: true, titleEn: true },
+              },
+            },
+          },
+        },
+      })
+    : [];
+  const cardLocale = opts?.locale ?? "az";
+  const closedUnpaidLabs = closedUnpaidLabOrders.map((order) => {
+    const item = order.items[0];
+    const svc = item?.diagnosticService;
+    const code = item?.serviceCode || order.testCode;
+    const az = svc?.titleAz?.trim() || "";
+    const ru = svc?.titleRu?.trim() || "";
+    const en = svc?.titleEn?.trim() || "";
+    const title = cardLocale.startsWith("ru")
+      ? ru || az || en || code
+      : cardLocale.startsWith("en")
+        ? en || az || ru || code
+        : az || ru || en || code;
+    return {
+      id: order.id,
+      title,
+      amountNet: Number(order.amountNet),
+      status: order.status,
+    };
+  });
+
   const paidExtraOrders = checklistEpisodeId
     ? await prisma.procedureOrder.findMany({
         where: {
@@ -567,6 +610,7 @@ export async function getPatientCardSummary(
       amountNet: row.amountNet,
       status: row.status,
     })),
+    closedUnpaidLabs,
     paidExtrasScale: [...paidExtrasByCode.values()],
     paidDiagnosticsScale: [...paidDiagnosticsByCode.values()],
     intakeChecklist,

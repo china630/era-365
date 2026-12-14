@@ -45,7 +45,11 @@ async function fetchSitePageMetaRaw(
     const res = await fetch(url, { next: { revalidate: 120 } });
     if (res.status === 404) return null;
     if (!res.ok) return null;
-    return (await res.json()) as PublicSitePageMeta;
+    const body = (await res.json()) as PublicSitePageMeta & {
+      unavailable?: boolean;
+    };
+    if (body.unavailable) return null;
+    return body;
   } catch {
     return null;
   }

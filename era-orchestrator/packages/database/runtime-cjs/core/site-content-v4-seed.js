@@ -7,7 +7,6 @@ exports.seedSiteContentV4 = seedSiteContentV4;
 const node_fs_1 = __importDefault(require("node:fs"));
 const node_path_1 = __importDefault(require("node:path"));
 const pricing_catalog_canon_1 = require("./pricing-catalog-canon");
-const DATA_FILE = node_path_1.default.join(__dirname, "../../data/site-content-v4.json");
 const CAPACITY_UNIT_LABEL = {
     room: { az: "otaq", ru: "номер", en: "room" },
     pos: { az: "POS", ru: "POS", en: "POS" },
@@ -45,31 +44,49 @@ function mergeLocaleMap(existing, incoming) {
     if (!incoming || localeMapEmpty(incoming))
         return undefined;
     const cur = (existing ?? {});
-    const patch = {};
+    // Prisma replaces the JSON column. Keep locales that already have text.
+    const patch = { ...cur };
+    let changed = false;
     for (const key of ["az", "ru", "en"]) {
-        if (!cur[key] && incoming[key])
+        if (!cur[key] && incoming[key]) {
             patch[key] = incoming[key];
+            changed = true;
+        }
     }
-    return Object.keys(patch).length > 0 ? patch : undefined;
+    return changed ? patch : undefined;
 }
 function mergeLocaleListMap(existing, incoming) {
     if (!incoming || isJsonEmpty(incoming))
         return undefined;
     const cur = (existing ?? {});
-    const patch = {};
+    const patch = { ...cur };
+    let changed = false;
     for (const key of ["az", "ru", "en"]) {
         const curList = cur[key] ?? [];
         const incList = incoming[key] ?? [];
-        if (curList.length === 0 && incList.length > 0)
+        if (curList.length === 0 && incList.length > 0) {
             patch[key] = incList;
+            changed = true;
+        }
     }
-    return Object.keys(patch).length > 0 ? patch : undefined;
+    return changed ? patch : undefined;
+}
+/** Source tree and compiled runtime-cjs live at different depths. */
+function resolveContentFile() {
+    const candidates = [
+        // prisma/lib/core → prisma/data
+        node_path_1.default.join(__dirname, "../../data/site-content-v4.json"),
+        // runtime-cjs/core → packages/database/prisma/data
+        node_path_1.default.join(__dirname, "../../prisma/data/site-content-v4.json"),
+    ];
+    for (const candidate of candidates) {
+        if (node_fs_1.default.existsSync(candidate))
+            return candidate;
+    }
+    throw new Error(`site-content-v4.json missing: ${candidates.join(" | ")}`);
 }
 function loadContentFile() {
-    if (!node_fs_1.default.existsSync(DATA_FILE)) {
-        throw new Error(`site-content-v4.json missing: ${DATA_FILE}`);
-    }
-    const raw = node_fs_1.default.readFileSync(DATA_FILE, "utf8");
+    const raw = node_fs_1.default.readFileSync(resolveContentFile(), "utf8");
     return JSON.parse(raw);
 }
 function capacityNoteFromCanon(moduleKey, satelliteKey) {
