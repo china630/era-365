@@ -411,8 +411,10 @@ func ListUnmatched(lines []ResultLine, metas []PacketMeta) UnmatchedPage {
 		if patient == "" {
 			patient = strings.TrimSpace(rl.PatientID)
 		}
-		// A packet that already names a patient belongs on the board, not Uyğunsuz.
-		if patient != "" {
+		// Recognised rows of this packet are already on the patient board, which also
+		// shows the unrecognised siblings. A packet whose every code is unrecognised
+		// stays on Uyğunsuz even when it names a patient, so it is not invisible.
+		if patient != "" && knownByPkt[pktID] > 0 {
 			continue
 		}
 		remaining := len(unk)

@@ -8,6 +8,10 @@ Portable Windows agent: `apps/era-lab-connector` (Go + Wails v3 + React/Vite). P
 
 Clinic serves `deviceTypeId` and the effective code map (clinic overrides, then the device-type template) on `GET /api/lis/v1/config`. `POST /api/lis/v1/listeners` upserts listeners without rewriting an existing port or ACK config. Sample move and unmatch update every row of the sample in place. ADR `docs/adr/clinic/lis-device-type-and-sample.md`. The connector reports each listener (`deviceTypeId`, live addr, ACK) on register and on every config refresh, stores the returned `lisDeviceId`, and sends it on raw results. It does not send `sendMode` and does not apply a different port. Unknown tests that already have a patient id stay off Uyğunsuz. Change ID and wrong-sample sit on the sample header. The per-code dialog follows in the next connector PR.
 
+## Shell (0.5.2)
+
+Version `0.5.2` (`ConnectorService.Version`, user-agent `ERA-Lab-Connector/0.5.2`). «Kod təyin et» is one row per instrument code, with analyte search prefilled from the server map. Clicking a sample id opens one sample card and filters Lövhə, Gələnlər and Uyğunsuz to that sample. A fully unrecognised packet that names a patient stays on Uyğunsuz. Release notes `apps/era-lab-connector/release-notes/0.5.2.md`. UAT `docs/UAT-APP-V0.5.2.md`.
+
 ## Shell (0.5.1)
 
 Version `0.5.1` (`ConnectorService.Version`, user-agent `ERA-Lab-Connector/0.5.1`). The toolbar date is the start of a window through today (`YYYY-MM-DD/YYYY-MM-DD` on `PatientsBoardJSON` → clinic `dateFrom`/`dateTo`). The board filters on clinic `receivedAt`. Lövhə headers sort. A completed panel is dimmed and has no send button. Unordered raws render on the patient card. Link-to-order uses `openForPatient` on the existing lab-orders binding, which calls `GET /api/lis/patients/:ref/open-orders`. Unmatched summary counts the same rows as the open list. HL7 text is decoded before parse so latin1 µ stays `µmol/L`. Packet size is set from the wire and is not overwritten with 0. Incoming status stays pending until the outbox says BUFFERED or APPLIED. Release notes `apps/era-lab-connector/release-notes/0.5.1.md`. UAT `docs/UAT-APP-V0.5.1.md`.

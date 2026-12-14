@@ -40,6 +40,7 @@ type Props = {
   board: BoardDetail;
   onSent: () => void;
   onOpenUnmatched?: () => void;
+  onFocusSample?: (sampleId: string) => void;
 };
 
 async function enqueueSendPanel(patientRef: string, body: Record<string, unknown>) {
@@ -136,7 +137,7 @@ function valueCell(
   return { text: `${labDisp.displayValue}${unit}`, warn: labDisp.warn, hint: labDisp.unitHint, locked };
 }
 
-export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, onSent, onOpenUnmatched }: Props) {
+export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, onSent, onOpenUnmatched, onFocusSample }: Props) {
   const panels = useMemo(() => sortPanels(board.panels || []), [board.panels]);
   const unordered = board.unordered || [];
   const unorderedRows = useMemo(
@@ -282,7 +283,9 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
                 </span>
                 <span className="muted"> {panelFraction(panel)}</span>
                 {panel.sampleKey ? (
-                  <span className="badge">{tr('incoming.notes.sampleId' as MsgKey)} {panel.sampleKey}</span>
+                  <Button type="button" size="sm" variant="ghost" onClick={() => onFocusSample?.(panel.sampleKey || '')}>
+                    {tr('incoming.notes.sampleId' as MsgKey)} {panel.sampleKey}
+                  </Button>
                 ) : null}
               </div>
               {(() => {

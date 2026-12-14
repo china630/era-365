@@ -30,6 +30,10 @@ Insert of a raw result treats the legacy connector-based dedupe key and the devi
 
 `ID-ni dəyiş` and `Səhv nümunə` act on every current row of the sample in one transaction. The sample is the accession plus the device (or connector) plus the Asia/Baku received day, so a reused number on another day or another analyzer is left alone. The accession is kept (a historical `|relink:` suffix is removed). Rows are updated in place. They are not copied.
 
+«Kod təyin et» on the connector splits a comma-joined raw name into one row per instrument code. Each row picks an analyte (search, prefilled from the effective code map, otherwise the Mythic dictionary). The server, the connector and the contract still reject a comma inside a single device code.
+
+Clicking a sample id opens one sample card and filters Lövhə, Gələnlər and Uyğunsuz to that accession.
+
 On the patient board, a code the device-type map recognises fills the ordered panel. An unrecognised code is attached to the panel of the same sample, or to the hinted order, or to an open lab panel, so a sample whose every code is unrecognised is still on the board. Leftovers stay in `Sifarişsiz`. Open-order search for binding excludes `PUBLISHED` and non-lab orders.
 
 ## Migration
