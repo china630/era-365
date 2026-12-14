@@ -305,6 +305,8 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 
 | Date | Change |
 |------|--------|
+| 2026-12-14 | Clinic CLI-57 substitute block tie-break: predecessor block when the SKU is a member, otherwise the first blockCode. Same assign modal. Stays **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
+| 2026-12-14 | Clinic CLI-57 substitute daily cap: `packageAssignMissDayFull` (az/ru/en) says a replacement burns its own package block. Same assign modal. Stays **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-14 | Clinic CLI-23 review: bind by listener name, local port and ACK, fully unrecognised sample stays on Uyğunsuz. Stays **SCREEN**/API; not SHOW. No screen appeared or vanished. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-14 | Clinic stay room: assignment ledger, paid punches, lab list, and extra-ticket room filter show the episode door. Stays **SCREEN**; not SHOW. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-14 | Clinic CLI-23 connector 0.5.2 (device types, per-code map, sample card on Lövhə / Gələnlər / Uyğunsuz). Stays **SCREEN**/API; not SHOW. Field UAT open (`docs/UAT-APP-V0.5.2.md`). No screen appeared or vanished. Gate/Pilot/`clinic.yaml` untouched. Release workflow not dispatched. |

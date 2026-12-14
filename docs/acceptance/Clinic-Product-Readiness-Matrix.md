@@ -8,6 +8,8 @@
 
 **Closeout (2026-12-14 CLI-47 / CLI-SVC-CONS-01):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Procedure TTK and the catalog consumables block are SCREEN, not SHOW (Playwright not run, UAT open). Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched. `era-readiness-matrix` N/A (no DELIVERY % change).
 
+**Closeout (2026-12-14 CLI-57 substitute daily cap):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. The day-full toast names the substitute's own package block. Several memberships: predecessor block when the SKU is in it, otherwise the first `blockCode`. **Do not** lift Demo/Pilot/sell. CLI-57 stays SCREEN not SHOW. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-14 CLI-57 clinical safety):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Contraindications, inactive catalog, site and physio validation, error-code i18n, line cap 40, refused past start, catalog price on extras. **Do not** lift Demo/Pilot/sell. CLI-57 stays SCREEN not SHOW. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A. Chief-doctor override requires `api:contraindication.override` and a written reason; the default is still a hard refusal.
 
 **Closeout (2026-12-14 CLI-57 money and card integrity):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Stay shorten, pending-extra cancel, quota remaining, yesterday completion, read-only card GET, bath transfer, and receipt numbers. **Do not** lift Demo/Pilot/sell. CLI-57 stays SCREEN not SHOW. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A.
