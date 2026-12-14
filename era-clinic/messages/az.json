@@ -3114,7 +3114,7 @@
     "packageAssignErrPriceMissing": "Kataloqda bu prosedurun qiyməti yoxdur",
     "labExtraNoPrice": "Bu analizin qiyməti yoxdur — pullu təyin etmək olmaz",
     "labBroughtInCovers": "Bu analiz üçün artıq öz blankı qəbul edilib",
-    "packageAssignMissDayFull": "paket blokunun gün limiti dolub (əvəz əvvəlki blokun limitini yandırır — məs. vanna/parafin)",
+    "packageAssignMissDayFull": "paket blokunun gün limiti dolub (əvəz öz paket blokunun gün limitini yandırır)",
     "packageAssignMissSameDay": "eyni prosedur artıq bu günə yazılıb (bütün XFER + paket bir SKU sayılır)",
     "packageAssignMissBusy": "gün çox doludur — yer axtarışı vaxtında bitmədi",
     "replaceInfo": "Əvəz",
