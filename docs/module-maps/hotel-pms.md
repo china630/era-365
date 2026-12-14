@@ -213,6 +213,8 @@ Env: `FNB_POS_URL`, `CLINIC_URL` for settlement-confirmed callbacks. ADR: `docs/
 
 **UAT:** `doc/UAT-SMOKE.md` §27 P5 FO money. Unused-nights refund: §33.
 
+**Check-out day axis:** the reservation-card stay action (plane and footer) and the early-versus-regular window inside `checkoutReservation` use the open business day (`HotelProfile.currentBusinessDate`). The Asia/Baku calendar is used only when that day is missing. Unused-nights refund (`GET …/early-checkout-preview`) still uses the wall calendar.
+
 ADR: `docs/adr/hotel-city-ledger-and-fo-money.md`. Early leave: `docs/adr/hotel-early-checkout-unused-nights.md`. Boundary: `docs/HOSPITALITY_FINANCE_BOUNDARY.md`.
 See also: `doc/BACKLOG-PRODUCTION.md` § P5 · `docs/COVERAGE_MATRIX.md` HOT-CASH/CO/CL/NA/AG/UI.
 
