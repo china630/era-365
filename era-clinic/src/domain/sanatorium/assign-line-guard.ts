@@ -92,7 +92,8 @@ export async function assertPackageAssignStart(
   }
 }
 
-function normalizeApplyMode(
+/** Exported for unit tests. */
+export function normalizeApplyMode(
   siteCount: number,
   requested: string | null | undefined,
   forceTogether: boolean,
@@ -109,16 +110,10 @@ function normalizeApplyMode(
       400,
     );
   }
-  if (siteCount < 2) {
-    if (requested === "TURN" || requested === "TOGETHER") {
-      throw new AssignLineGuardError(
-        "siteApplyMode applies only when two or more sites are selected",
-        "SITE_APPLY_MODE",
-        400,
-      );
-    }
-    return null;
-  }
+  // Fewer than two sites: the mode has no meaning. The card may still send a
+  // stale or hidden TOGETHER/TURN (naftalan bath, or zones deselected to one),
+  // so drop it instead of refusing the save.
+  if (siteCount < 2) return null;
   if (forceTogether && requested === "TURN") {
     throw new AssignLineGuardError(
       "This procedure applies sites together",
