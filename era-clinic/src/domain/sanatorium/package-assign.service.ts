@@ -3123,7 +3123,7 @@ export async function transferBathQuota(
     qty: number;
     reason: string;
   },
-): Promise<{ transferred: number; quotaCode: string; contraindicationId: string }> {
+): Promise<{ transferred: number; quotaCode: string; contraindicationId: null }> {
   const qty = input.qty;
   const reason = input.reason.trim();
   if (qty < 1) {
@@ -3214,7 +3214,7 @@ export async function transferBathQuota(
   const cancel = drop.slice(0, cancelNeed);
   const quotaCode = transferQuotaCode(input.fromCode, input.toCode);
 
-  const contra = await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx) => {
     if (cancel.length > 0) {
       await tx.procedureOrder.updateMany({
         where: { id: { in: cancel.map((o) => o.id) } },
@@ -3265,24 +3265,6 @@ export async function transferBathQuota(
         reason,
       },
     });
-    const existingContra = await tx.patientContraindication.findFirst({
-      where: {
-        episodeId,
-        organizationId: episode.organizationId,
-        bodyPart: "FULL_BODY",
-        note: reason,
-      },
-    });
-    if (existingContra) return existingContra;
-    return tx.patientContraindication.create({
-      data: {
-        patientRefId: episode.patientRefId,
-        episodeId,
-        bodyPart: "FULL_BODY",
-        note: reason,
-        organizationId: episode.organizationId,
-      },
-    });
   });
 
   if (cancel.length > 0) {
@@ -3290,7 +3272,9 @@ export async function transferBathQuota(
   }
   await syncQuotaUsed(instance.id, episodeId, input.fromCode);
   await syncQuotaUsed(instance.id, episodeId, quotaCode);
-  return { transferred: qty, quotaCode, contraindicationId: contra.id };
+  // Owner decision 2026-12-15: a quota transfer never writes a contraindication row;
+  // the reason stays on ProgramQuotaTransfer. contraindicationId kept (null) for API compatibility.
+  return { transferred: qty, quotaCode, contraindicationId: null };
 }
 
 /**

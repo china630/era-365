@@ -144,6 +144,10 @@ Rules:
 25. **Over-quota labs respect `procedureOverQuotaPolicy`.** `BLOCK` rejects creation with `LAB_OVER_QUOTA_BLOCKED` (409); other policies charge list price and warn.
 26. **Extras use the paid lane.** `extras-assign` and the package-assign card take the catalog price (`catalogUnitPrice`: `listAmount` when set, else `amount`). A missing or zero price is 409 `PRICE_MISSING` and writes nothing. The assign card and the extras modal show `—` for an unpriced SKU. They do not invent 25 AZN. Point 21 still applies `DEFAULT_OVER_QUOTA_AZN` to the other paid lanes (procedures, labs, intake). **2026-12-14.**
 
+## Amendment 2026-12-15 — quota transfer writes no contraindication (hotfix)
+
+A bath/paraffin substitute (`XFER-{from}--{sku}`) no longer writes a `PatientContraindication` `FULL_BODY`. Quota counts, the XFER line, and the daily caps are unchanged; the reason stays on `ProgramQuotaTransfer`. See [assign modal ADR](./clinic-episode-procedure-assign-modal.md).
+
 ## Amendment 2026-12-15 — package card remaining counts live seats (hotfix)
 
 Case 1004 (PKG-DERMA v4, `SVC_FIZIO_POOL`, quota 64): the card showed 10 remaining while Save refused a new procedure with `QUOTA_EXCEEDED`. Since 2026-12-14 the card showed the burn remaining, and 10 unmarked OPEN `SCHEDULED` rows (UFB, bükm) were on the grid but did not burn. Owner decision: the card was wrong. `getPackageAssignSnapshot` now returns, for procedure and bath-transfer lines, `remaining = packageCardRemainingByLiveSeats(...)` = min(burn remaining, `quotaTotal` − (`inCirculation` + `consumed`)). `assignPackageProcedures` uses the same helper for its `QUOTA_EXCEEDED` check, so the card and Save cannot diverge. Billing burn and charging, `quotaUsed` sync, and the Save check itself are unchanged. Unit: `era-clinic/__tests__/package-quota-remaining.spec.ts`. No schema change. Not SHIPPED.

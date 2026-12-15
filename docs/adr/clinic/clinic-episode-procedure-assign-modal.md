@@ -312,7 +312,7 @@ Unused **bath / naftalan / application** remaining (`quotaTotal − consumed −
 
 - Does **not** auto-seat. Staff add from left block **Əvəz edilmiş prosedurlar** and Save as usual.
 - COMPLETED / CHECKED_IN / IN_PROGRESS baths cannot be written off; only leftover + SCHEDULED/PROPOSED (cancelled when needed).
-- Mandatory contraindication: `PatientContraindication` `FULL_BODY` + reason note + `createdAt`. A chief-doctor override is electronic only with `api:contraindication.override` and a written reason (amendment below). Everyone else is still a hard refusal.
+- ~~Mandatory contraindication: `PatientContraindication` `FULL_BODY` + reason note + `createdAt`.~~ **Superseded 2026-12-15 (amendment at the end of this section): a transfer writes no contraindication.** The reason stays on `ProgramQuotaTransfer`. A chief-doctor override of a contraindication that a doctor set explicitly is electronic only with `api:contraindication.override` and a written reason (amendment below). Everyone else is still a hard refusal.
 - Not a folio extra and not admin naftalan→iod-brom substitution.
 - Route: `POST /api/sanatorium/episodes/[id]/package-assign/transfer`.
 - Night package recalc must not shrink `XFER-*` lines. Paid extras refuse while `XFER-{sku}` remaining exists (`QUOTA_REMAINING`).
@@ -463,7 +463,7 @@ Unified PackageAssign card:
 3. **One burn count.** `packageQuotaStatusSets` / `countEntitlementUsage` is the remaining number for the card, `quotaUsed` sync, and billing. `noShowBurnsQuota !== false` counts `NO_SHOW` (default on). OPEN `SCHEDULED` still does not burn, so the card and billing show the same remaining. Save still refuses a second live seat when `inCirculation + consumed` would pass `quotaTotal` (two commits cannot oversell). *(Superseded for the card by the 2026-12-15 amendment below: the card now shows remaining by live seats, like Save; billing is unchanged.)* `cancelExcess` locks `COMPLETED`, `CHECKED_IN`, and `NO_SHOW` only when the switch is on.
 4. **Start yesterday.** The first save of an empty course may start yesterday (Asia/Baku). Those seated rows are completed with `completeProcedureOrder` (`allowScheduled`) before the open-attendance compact moves them onto today: quota burn, TTK consumables, `bonusEligible` (false while `amountNet` is 0), `completedByUserId`, and `PROCEDURE_COMPLETE` audit. No direct status update.
 5. **GET does not write.** Lab stamp/heal, stray bath fold, and unpaid `SCHEDULED` → `PENDING_PAY` repair run in `reconcilePackageAssignCard` at the start of commit (under the episode lock), not in `getPackageAssignSnapshot`.
-6. **Bath transfer.** `transferBathQuota` takes the episode lock, decrements `quotaTotal` only when the unused floor still holds, and inserts the destination line with `ON CONFLICT` add. The same contraindication note is not inserted twice.
+6. **Bath transfer.** `transferBathQuota` takes the episode lock, decrements `quotaTotal` only when the unused floor still holds, and inserts the destination line with `ON CONFLICT` add. It writes no `PatientContraindication` (amendment 2026-12-15); the reason is kept on `ProgramQuotaTransfer` only.
 7. **Receipt number.** `payAndScheduleExtras` allocates `ClinicReceiptSeq` only after every line has passed validation, inside the charge transaction. A batch that rejects every line does not take a number. `payDiagnosticsExtras` allocates after the mixed-patient check.
 8. **Tests.** Postgres: `package-assign-integrity.integration.spec.ts`. Units: `package-quota-remaining`. Not SHIPPED. AC-CLI-ASSIGN stays 🟡. No field UAT. No schema change.
 
@@ -483,6 +483,14 @@ Stacked on the money amendment above. Not SHIPPED. AC-CLI-ASSIGN stays 🟡. No 
 8. **Line cap.** One save accepts at most **40** lines (`MAX_PACKAGE_ASSIGN_LINES`, 400 `TOO_MANY_LINES`), counted as package lines plus extra lines on commit, and again on each write path. A Nafta card is one row per regime and stays under 30 procedure rows plus one extras batch. 40 rejects a runaway client before seating. The HTTP commit schema already capped each array at 40; the domain cap is the sum, so 30 + 30 is refused.
 9. **Extra price.** The assign card and `prescribeExtras` use the catalog price (`catalogUnitPrice`: `listAmount` when set, else `amount`). A missing or zero catalog price is 409 `PRICE_MISSING` and nothing is written. The card shows an em dash, not 25 AZN. `DEFAULT_OVER_QUOTA_AZN` still applies to the other paid lanes in knots point 21 (procedures, labs, intake). It is not the extras assign price.
 10. **Tests.** Postgres: `package-assign-safety.integration.spec.ts` (contraindication, inactive plus completion, foreign and disallowed site, forged physio, 41 lines, start before yesterday, missing catalog price). Units: `package-assign-safety.spec.ts` (every mapped code has az/ru/en text, `mergeDraft` notes, inactive pool member, contraindication predicate). The atomic and integrity suites stay green. Not SHIPPED.
+
+## Amendment 2026-12-15 — quota transfer writes no contraindication (hotfix)
+
+Case: Valeriy (P-002809, room 303). Staff pressed **Əvəz et** on paraffin (11 sessions to magnetotherapy, reason «əks göstəriş»). `transferBathQuota` also wrote a `PatientContraindication` `FULL_BODY` with that reason. Since #120 (2026-12-14) `applyAssignLineGuards` reads contraindications, so the naftalan bath (body part `FULL_BODY`) was refused with 409 `CONTRAINDICATED` — a red toast for a doctor, the chief-doctor override dialog for a super-admin. Undoing the transfer did not help: `returnTransferQuota` never removed the row.
+
+Owner decision (2026-12-15): replacing a procedure is not a clinical contraindication. A quota transfer **must not** create a `PatientContraindication`. The reason (≥7 chars) stays on `ProgramQuotaTransfer` and in the Əvəz et info line. A doctor records a contraindication explicitly and separately (patient contraindication UI/API, `patient.service.ts`). The response keeps `contraindicationId` for compatibility and it is always `null`. The contraindication guard, its override, and the audit are unchanged. No data migration in code: the legacy auto-created rows (10 on prod on 2026-12-15) are removed by ops separately after owner approval.
+
+Tests: `package-assign-integrity.integration.spec.ts` (parallel transfers keep quota and create no contraindication), `transfer-no-contraindication.spec.ts` (unit, the transfer module no longer touches `patientContraindication`).
 
 ## Amendment 2026-12-15 — package card remaining counts live seats (hotfix)
 

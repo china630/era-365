@@ -324,7 +324,7 @@ describe("package assign money and card integrity", () => {
     expect(still.status).toBe("SCHEDULED");
   });
 
-  it("does not lose parallel bath quota increments and does not duplicate the contraindication", async () => {
+  it("does not lose parallel bath quota increments and a transfer writes no contraindication", async () => {
     const seed = await seedClinicEpisode({ quotaTotal: 4 });
     const reason = "rash after bath";
     await Promise.all([
@@ -352,11 +352,15 @@ describe("package assign money and card integrity", () => {
     });
     expect(source.quotaTotal).toBe(2);
     expect(moved.quotaTotal).toBe(2);
+    // Owner decision 2026-12-15: a quota transfer never writes a contraindication.
     expect(
-      await prisma.patientContraindication.count({
-        where: { episodeId: seed.episodeId, bodyPart: "FULL_BODY", note: reason },
+      await prisma.patientContraindication.count({ where: { episodeId: seed.episodeId } }),
+    ).toBe(0);
+    expect(
+      await prisma.programQuotaTransfer.count({
+        where: { episodeId: seed.episodeId, reason },
       }),
-    ).toBe(1);
+    ).toBe(2);
   });
 
   it("does not spend a receipt number when every line fails validation", async () => {

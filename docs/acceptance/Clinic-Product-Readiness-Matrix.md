@@ -1,5 +1,6 @@
 # Clinic — Product Readiness Matrix (one screen)
 
+**Closeout (2026-12-15 CLI-57 hotfix, quota transfer contraindication):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. A quota transfer no longer blocks later FULL_BODY procedures. **Do not** lift Demo/Pilot/sell. CLI-57 stays SCREEN not SHOW. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A.
 **Closeout (2026-12-15 CLI-57 hotfix, ambulatory walk-in extras):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Ambulatory walk-in can add extra procedures again (no-program snapshot counts days to `plannedEndsOn`). **Do not** lift Demo/Pilot/sell. CLI-57 stays SCREEN not SHOW. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-15 CLI-57 hotfix, package card remaining):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. The procedure card remaining now matches the Save check (live seats). **Do not** lift Demo/Pilot/sell. CLI-57 stays SCREEN not SHOW. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A.
