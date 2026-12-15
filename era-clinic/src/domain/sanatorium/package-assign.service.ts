@@ -81,6 +81,7 @@ import {
 } from "@/domain/sanatorium/package-assign-seat-settle";
 import {
   foldPackageQuotaBurn,
+  packageCardRemainingByLiveSeats,
   takeWithinQuota,
   type QuotaRemainingDetail,
 } from "@/domain/sanatorium/package-quota-remaining";
@@ -677,6 +678,15 @@ async function loadEpisodeForAssign(
 }
 
 /**
+ * Snapshot staySeatMax when the episode has no ProgramInstance (ambulatory WALK_IN: no package, extras only).
+ * Same horizon as the server extras path (plannedEndsOn fallback), never a hard-coded 0.
+ */
+export async function countNoProgramStaySeatMax(episodeId: string): Promise<number> {
+  const { countRemainingStayWorkingDays } = await import("@/domain/sanatorium/stay-seat-cap");
+  return countRemainingStayWorkingDays(episodeId);
+}
+
+/**
  * Stamp unstamped package labs and drop stray bath cards.
  * Commit runs this under the episode lock. GET must not call it.
  */
@@ -851,7 +861,8 @@ export async function getPackageAssignSnapshot(
         stayPlan: { days: [], checkoutYmd: null, closedDays: [], marks: [] },
         daySeriesCodes: [],
         courseStarted: false,
-        staySeatMax: 0,
+        // No ProgramInstance (ambulatory walk-in): days up to plannedEndsOn, not 0, so extras "+" is not refused.
+        staySeatMax: await countNoProgramStaySeatMax(episodeId),
       };
     }
     const { tryOpenProgramAfterTherapistStage } = await import(
@@ -917,7 +928,8 @@ export async function getPackageAssignSnapshot(
         stayPlan: { days: [], checkoutYmd: null, closedDays: [], marks: [] },
         daySeriesCodes: [],
         courseStarted: false,
-        staySeatMax: 0,
+        // No ProgramInstance (ambulatory walk-in): days up to plannedEndsOn, not 0, so extras "+" is not refused.
+        staySeatMax: await countNoProgramStaySeatMax(episodeId),
       };
     }
   }
@@ -1088,7 +1100,17 @@ export async function getPackageAssignSnapshot(
       procedureName: displayName,
       quotaTotal: line.quotaTotal,
       quotaUsed: line.quotaUsed,
-      remaining: Math.max(0, line.quotaTotal - used),
+      remaining:
+        // 2026-12-15: procedure card remaining = live seats, same as the Save check.
+        // Labs / visits keep the burn remaining (diagnostics has no OPEN seats).
+        fulfillment === "PROCEDURE_ORDER" || isBathTransferQuota(line.procedureCode)
+          ? packageCardRemainingByLiveSeats({
+              burnRemaining: Math.max(0, line.quotaTotal - used),
+              quotaTotal: line.quotaTotal,
+              inCirculation: c.circ,
+              consumed: Math.min(c.consumed, line.quotaTotal),
+            })
+          : Math.max(0, line.quotaTotal - used),
       inCirculation: c.circ,
       consumed: Math.min(c.consumed, line.quotaTotal),
       isPool,
@@ -2131,11 +2153,13 @@ export async function assignPackageProcedures(
     }
     // Displayed remaining matches billing (OPEN SCHEDULED does not burn).
     // A live SCHEDULED seat still occupies a package unit, so Save cannot oversell it.
-    const seatsHeld = bal.inCirculation + bal.consumed;
-    const placeRemaining = Math.min(
-      bal.remaining,
-      Math.max(0, bal.quotaTotal - seatsHeld),
-    );
+    // Same helper as the card remaining, so card and Save cannot diverge.
+    const placeRemaining = packageCardRemainingByLiveSeats({
+      burnRemaining: bal.remaining,
+      quotaTotal: bal.quotaTotal,
+      inCirculation: bal.inCirculation,
+      consumed: bal.consumed,
+    });
     if (line.qty > placeRemaining) {
       throw new PackageAssignError(
         `Qty ${line.qty} exceeds remaining ${placeRemaining} for ${quotaCode}`,
@@ -3099,7 +3123,7 @@ export async function transferBathQuota(
     qty: number;
     reason: string;
   },
-): Promise<{ transferred: number; quotaCode: string; contraindicationId: string }> {
+): Promise<{ transferred: number; quotaCode: string; contraindicationId: null }> {
   const qty = input.qty;
   const reason = input.reason.trim();
   if (qty < 1) {
@@ -3190,7 +3214,7 @@ export async function transferBathQuota(
   const cancel = drop.slice(0, cancelNeed);
   const quotaCode = transferQuotaCode(input.fromCode, input.toCode);
 
-  const contra = await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx) => {
     if (cancel.length > 0) {
       await tx.procedureOrder.updateMany({
         where: { id: { in: cancel.map((o) => o.id) } },
@@ -3241,24 +3265,6 @@ export async function transferBathQuota(
         reason,
       },
     });
-    const existingContra = await tx.patientContraindication.findFirst({
-      where: {
-        episodeId,
-        organizationId: episode.organizationId,
-        bodyPart: "FULL_BODY",
-        note: reason,
-      },
-    });
-    if (existingContra) return existingContra;
-    return tx.patientContraindication.create({
-      data: {
-        patientRefId: episode.patientRefId,
-        episodeId,
-        bodyPart: "FULL_BODY",
-        note: reason,
-        organizationId: episode.organizationId,
-      },
-    });
   });
 
   if (cancel.length > 0) {
@@ -3266,7 +3272,9 @@ export async function transferBathQuota(
   }
   await syncQuotaUsed(instance.id, episodeId, input.fromCode);
   await syncQuotaUsed(instance.id, episodeId, quotaCode);
-  return { transferred: qty, quotaCode, contraindicationId: contra.id };
+  // Owner decision 2026-12-15: a quota transfer never writes a contraindication row;
+  // the reason stays on ProgramQuotaTransfer. contraindicationId kept (null) for API compatibility.
+  return { transferred: qty, quotaCode, contraindicationId: null };
 }
 
 /**

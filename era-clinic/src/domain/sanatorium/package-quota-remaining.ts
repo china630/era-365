@@ -89,6 +89,22 @@ export function foldPackageQuotaBurn(
   else if (status === "COMPLETED" || status === "NO_SHOW") row.consumed += 1;
 }
 
+/**
+ * Card remaining (2026-12-15 hotfix). The package card shows what Save can still
+ * place: min(burn remaining, quotaTotal - live seats), where live seats =
+ * inCirculation + consumed. An OPEN SCHEDULED row holds a seat before it burns.
+ * Billing keeps burning OPEN only on CHECKED_IN / COMPLETED / NO_SHOW.
+ */
+export function packageCardRemainingByLiveSeats(input: {
+  burnRemaining: number;
+  quotaTotal: number;
+  inCirculation: number;
+  consumed: number;
+}): number {
+  const seatsHeld = input.inCirculation + input.consumed;
+  return Math.min(input.burnRemaining, Math.max(0, input.quotaTotal - seatsHeld));
+}
+
 export function packageQuotaRemaining(quotaTotal: number, burned: number): number {
   return Math.max(0, quotaTotal - Math.max(0, burned));
 }
