@@ -305,6 +305,7 @@ Only rows a human must show/edit, plus explicit by-design exclusions.
 
 | Date | Change |
 |------|--------|
+| 2026-12-15 | Clinic CLI-57 hotfix: ambulatory walk-in (no package) extras «+» is no longer refused with «Quyruqda boş günlər: 0»; the no-program snapshot counts days to `plannedEndsOn`. Same assign modal. Stays **SCREEN**; not SHOW. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-15 | Clinic CLI-57 hotfix: procedure package card «Qalıq» counts live seats like the Save check (unmarked OPEN SCHEDULED holds a place; case 1004 shows 0). Server-only; billing unchanged. Stays **SCREEN**; not SHOW. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-14 | Clinic CLI-57 substitute block tie-break: predecessor block when the SKU is a member, otherwise the first blockCode. Same assign modal. Stays **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-14 | Clinic CLI-57 substitute daily cap: `packageAssignMissDayFull` (az/ru/en) says a replacement burns its own package block. Same assign modal. Stays **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
