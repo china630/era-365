@@ -1,6 +1,7 @@
 # Clinic — Implementation Matrix (AC / Scaffold BE)
 
 **Closeout (2026-12-15 CLI-57 hotfix, quota transfer contraindication):** No new Scaffold ✅. AC-CLI-ASSIGN stays 🟡. `Əvəz et` (`transferBathQuota`) no longer writes a `FULL_BODY` `PatientContraindication`; the reason stays on `ProgramQuotaTransfer`. Guard and override unchanged. Unit `transfer-no-contraindication` + integrity integration. No field UAT → not Scaffold ✅. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
+**Closeout (2026-12-15 CLI-57 hotfix, ambulatory walk-in extras):** No new Scaffold ✅. AC-CLI-ASSIGN and AC-CLI-COURSE-NOROOM stay 🟡. The no-program assign snapshot returns `staySeatMax` = working days to `plannedEndsOn` instead of 0, so the modal no longer refuses every extra for an ambulatory walk-in (no package by design). Server extras checks and billing are unchanged. Unit `walkin-no-program-stay-seat`. No field UAT → not Scaffold ✅. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-15 CLI-57 hotfix, package card remaining):** No new Scaffold ✅. AC-CLI-ASSIGN stays 🟡. The procedure package card remaining counts live seats (`packageCardRemainingByLiveSeats`, shared with the Save check), so an unmarked OPEN `SCHEDULED` row holds a place on the card (case 1004). Billing burn and `quotaUsed` sync are unchanged. Unit `package-quota-remaining`. No field UAT → not Scaffold ✅. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
