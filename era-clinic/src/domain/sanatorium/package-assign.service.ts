@@ -81,6 +81,7 @@ import {
 } from "@/domain/sanatorium/package-assign-seat-settle";
 import {
   foldPackageQuotaBurn,
+  packageCardRemainingByLiveSeats,
   takeWithinQuota,
   type QuotaRemainingDetail,
 } from "@/domain/sanatorium/package-quota-remaining";
@@ -1088,7 +1089,17 @@ export async function getPackageAssignSnapshot(
       procedureName: displayName,
       quotaTotal: line.quotaTotal,
       quotaUsed: line.quotaUsed,
-      remaining: Math.max(0, line.quotaTotal - used),
+      remaining:
+        // 2026-12-15: procedure card remaining = live seats, same as the Save check.
+        // Labs / visits keep the burn remaining (diagnostics has no OPEN seats).
+        fulfillment === "PROCEDURE_ORDER" || isBathTransferQuota(line.procedureCode)
+          ? packageCardRemainingByLiveSeats({
+              burnRemaining: Math.max(0, line.quotaTotal - used),
+              quotaTotal: line.quotaTotal,
+              inCirculation: c.circ,
+              consumed: Math.min(c.consumed, line.quotaTotal),
+            })
+          : Math.max(0, line.quotaTotal - used),
       inCirculation: c.circ,
       consumed: Math.min(c.consumed, line.quotaTotal),
       isPool,
@@ -2131,11 +2142,13 @@ export async function assignPackageProcedures(
     }
     // Displayed remaining matches billing (OPEN SCHEDULED does not burn).
     // A live SCHEDULED seat still occupies a package unit, so Save cannot oversell it.
-    const seatsHeld = bal.inCirculation + bal.consumed;
-    const placeRemaining = Math.min(
-      bal.remaining,
-      Math.max(0, bal.quotaTotal - seatsHeld),
-    );
+    // Same helper as the card remaining, so card and Save cannot diverge.
+    const placeRemaining = packageCardRemainingByLiveSeats({
+      burnRemaining: bal.remaining,
+      quotaTotal: bal.quotaTotal,
+      inCirculation: bal.inCirculation,
+      consumed: bal.consumed,
+    });
     if (line.qty > placeRemaining) {
       throw new PackageAssignError(
         `Qty ${line.qty} exceeds remaining ${placeRemaining} for ${quotaCode}`,
