@@ -99,7 +99,7 @@ Closing the window is **not** retroactive: instances already pinned keep running
 | **No increment** | `useProcedureQuota` is read-only (`isOverEntitlementQuota`); never `quotaUsed: { increment }`. |
 | **Pool key** | Charge/over-quota resolve via `packageQuotaCode` (e.g. `PHYSIO_POOL`), not the bookable SKU alone. |
 | **4th same-day** | Strips `inPackage` / `packageQuotaCode` on the order and re-syncs COUNT (no decrement). |
-| **Status sets** | One function `packageQuotaStatusSets` (2026-12-14). FIXED: SCHEDULED/CHECKED_IN/COMPLETED, plus NO_SHOW unless `noShowBurnsQuota === false`. OPEN: CHECKED_IN/COMPLETED, plus NO_SHOW on the same switch — OPEN SCHEDULED does not burn. Card remaining, `syncEntitlementUsage`, and billing all use `countEntitlementUsage`. Save still caps live seats (`inCirculation + consumed`) at `quotaTotal`. Lab: ORDERED→COMPLETED (not CANCELLED). Visit: IN_PROGRESS/COMPLETED. |
+| **Status sets** | One function `packageQuotaStatusSets` (2026-12-14). FIXED: SCHEDULED/CHECKED_IN/COMPLETED, plus NO_SHOW unless `noShowBurnsQuota === false`. OPEN: CHECKED_IN/COMPLETED, plus NO_SHOW on the same switch — OPEN SCHEDULED does not burn. Card remaining, `syncEntitlementUsage`, and billing all use `countEntitlementUsage`. Save still caps live seats (`inCirculation + consumed`) at `quotaTotal`. **Amended 2026-12-15:** the procedure card remaining is now `packageCardRemainingByLiveSeats` = min(burn remaining, `quotaTotal` − live seats), the same helper as the Save check, so an unmarked OPEN `SCHEDULED` row holds a place on the card. `quotaUsed` sync and billing are unchanged (OPEN burns only on CHECKED_IN / COMPLETED / NO_SHOW). Lab / visit study balances keep the burn remaining. Lab: ORDERED→COMPLETED (not CANCELLED). Visit: IN_PROGRESS/COMPLETED. |
 | **Snapshot** | `PackageBalanceRow.assignable` — treatment lines true; intake labs/exams false (read-only in assign UI). |
 
 ## Block axes + auto-apply (2026-09-08 W2)
@@ -143,6 +143,10 @@ Rules:
 24. **VISIT implies a doctor.** `Visit.practitionerId` is non-null, so a `VISIT` block waits for the care team regardless of `requiresDoctor`; the axis only frees `LAB_ORDER` blocks. A `CANCELLED` lab no longer blocks auto-apply retry.
 25. **Over-quota labs respect `procedureOverQuotaPolicy`.** `BLOCK` rejects creation with `LAB_OVER_QUOTA_BLOCKED` (409); other policies charge list price and warn.
 26. **Extras use the paid lane.** `extras-assign` and the package-assign card take the catalog price (`catalogUnitPrice`: `listAmount` when set, else `amount`). A missing or zero price is 409 `PRICE_MISSING` and writes nothing. The assign card and the extras modal show `—` for an unpriced SKU. They do not invent 25 AZN. Point 21 still applies `DEFAULT_OVER_QUOTA_AZN` to the other paid lanes (procedures, labs, intake). **2026-12-14.**
+
+## Amendment 2026-12-15 — package card remaining counts live seats (hotfix)
+
+Case 1004 (PKG-DERMA v4, `SVC_FIZIO_POOL`, quota 64): the card showed 10 remaining while Save refused a new procedure with `QUOTA_EXCEEDED`. Since 2026-12-14 the card showed the burn remaining, and 10 unmarked OPEN `SCHEDULED` rows (UFB, bükm) were on the grid but did not burn. Owner decision: the card was wrong. `getPackageAssignSnapshot` now returns, for procedure and bath-transfer lines, `remaining = packageCardRemainingByLiveSeats(...)` = min(burn remaining, `quotaTotal` − (`inCirculation` + `consumed`)). `assignPackageProcedures` uses the same helper for its `QUOTA_EXCEEDED` check, so the card and Save cannot diverge. Billing burn and charging, `quotaUsed` sync, and the Save check itself are unchanged. Unit: `era-clinic/__tests__/package-quota-remaining.spec.ts`. No schema change. Not SHIPPED.
 
 ## Related
 
