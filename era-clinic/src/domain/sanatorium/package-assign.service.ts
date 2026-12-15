@@ -678,6 +678,15 @@ async function loadEpisodeForAssign(
 }
 
 /**
+ * Snapshot staySeatMax when the episode has no ProgramInstance (ambulatory WALK_IN: no package, extras only).
+ * Same horizon as the server extras path (plannedEndsOn fallback), never a hard-coded 0.
+ */
+export async function countNoProgramStaySeatMax(episodeId: string): Promise<number> {
+  const { countRemainingStayWorkingDays } = await import("@/domain/sanatorium/stay-seat-cap");
+  return countRemainingStayWorkingDays(episodeId);
+}
+
+/**
  * Stamp unstamped package labs and drop stray bath cards.
  * Commit runs this under the episode lock. GET must not call it.
  */
@@ -852,7 +861,8 @@ export async function getPackageAssignSnapshot(
         stayPlan: { days: [], checkoutYmd: null, closedDays: [], marks: [] },
         daySeriesCodes: [],
         courseStarted: false,
-        staySeatMax: 0,
+        // No ProgramInstance (ambulatory walk-in): days up to plannedEndsOn, not 0, so extras "+" is not refused.
+        staySeatMax: await countNoProgramStaySeatMax(episodeId),
       };
     }
     const { tryOpenProgramAfterTherapistStage } = await import(
@@ -918,7 +928,8 @@ export async function getPackageAssignSnapshot(
         stayPlan: { days: [], checkoutYmd: null, closedDays: [], marks: [] },
         daySeriesCodes: [],
         courseStarted: false,
-        staySeatMax: 0,
+        // No ProgramInstance (ambulatory walk-in): days up to plannedEndsOn, not 0, so extras "+" is not refused.
+        staySeatMax: await countNoProgramStaySeatMax(episodeId),
       };
     }
   }
