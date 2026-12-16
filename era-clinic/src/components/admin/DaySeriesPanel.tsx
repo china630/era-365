@@ -23,6 +23,7 @@ type Series = {
   fillsRestDays: boolean;
   modeCode?: string | null;
   weeklyCap?: number | null;
+  rhythmGroup?: string | null;
   afternoonPinRetry?: boolean;
   members: Member[];
 };
@@ -62,6 +63,7 @@ export function DaySeriesPanel({ procedureOptions }: { procedureOptions: Array<{
   const [fillsRestDays, setFillsRestDays] = useState(false);
   const [modeCode, setModeCode] = useState<string>("");
   const [weeklyCap, setWeeklyCap] = useState<string>("");
+  const [rhythmGroup, setRhythmGroup] = useState<string>("");
   const [afternoonPinRetry, setAfternoonPinRetry] = useState(true);
   const [memberCodes, setMemberCodes] = useState<string[]>([]);
   const [memberMarks, setMemberMarks] = useState<Record<string, string>>({});
@@ -123,6 +125,7 @@ export function DaySeriesPanel({ procedureOptions }: { procedureOptions: Array<{
     setFillsRestDays(row.fillsRestDays);
     setModeCode(row.modeCode?.trim() ? String(row.modeCode).toUpperCase() : "");
     setWeeklyCap(row.weeklyCap == null ? "" : String(row.weeklyCap));
+    setRhythmGroup(row.rhythmGroup ?? "");
     setAfternoonPinRetry(row.afternoonPinRetry !== false);
     setMemberCodes(row.members.map((member) => member.procedureCode));
     setMemberMarks(
@@ -138,6 +141,7 @@ export function DaySeriesPanel({ procedureOptions }: { procedureOptions: Array<{
     setFillsRestDays(false);
     setModeCode("");
     setWeeklyCap("");
+    setRhythmGroup("");
     setAfternoonPinRetry(true);
     setMemberCodes([]);
     setMemberMarks({});
@@ -179,6 +183,7 @@ export function DaySeriesPanel({ procedureOptions }: { procedureOptions: Array<{
           fillsRestDays,
           modeCode: modeCode.trim() ? modeCode.trim().toUpperCase() : null,
           weeklyCap: weeklyCap.trim() === "" ? null : Number(weeklyCap),
+          rhythmGroup: rhythmGroup.trim() ? rhythmGroup.trim().toUpperCase() : null,
           afternoonPinRetry,
           members,
         }),
@@ -309,6 +314,11 @@ export function DaySeriesPanel({ procedureOptions }: { procedureOptions: Array<{
                 {row.modeCode ? (
                   <span className="rounded bg-[#EEF2F5] px-1.5 py-0.5 text-xs">{row.modeCode}</span>
                 ) : null}
+                {row.rhythmGroup ? (
+                  <span className="rounded bg-[#EEF2F5] px-1.5 py-0.5 text-xs">
+                    {t("daySeriesRhythmBadge", { group: row.rhythmGroup })}
+                  </span>
+                ) : null}
                 {row.weeklyCap != null ? (
                   <span className="rounded bg-[#EEF2F5] px-1.5 py-0.5 text-xs">
                     {t("daySeriesCapBadge", { n: row.weeklyCap })}
@@ -376,6 +386,14 @@ export function DaySeriesPanel({ procedureOptions }: { procedureOptions: Array<{
                 onChange={(e) => setWeeklyCap(e.target.value)}
                 placeholder={t("daySeriesWeeklyCapHint")}
                 hint={t("daySeriesWeeklyCapHint")}
+              />
+              <Field
+                preset="code"
+                label={t("daySeriesRhythmGroup")}
+                value={rhythmGroup}
+                onChange={(e) => setRhythmGroup(e.target.value)}
+                placeholder={t("daySeriesRhythmGroupHint")}
+                hint={t("daySeriesRhythmGroupHint")}
               />
             </div>
             <CatalogField

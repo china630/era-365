@@ -1196,21 +1196,28 @@ describe("paraffin substitute daily cap", () => {
     });
   }
 
-  it("seats limfodrenaj beside ozonterapiya from the same paraffin transfer", () => {
+  it("bug 609: refuses limfodrenaj when the replaced paraffin block is full", () => {
     const ozone = xferOrder("SVC-OZONTERAPIYA");
     const lymph = xferOrder("SVC-LIMFODRENAJ");
-    expect(ozone.quotaKey).toBe("FIZIO");
-    expect(lymph.quotaKey).toBe("FIZIO");
-    expect(lymph.dailyCap).toBe(2);
+    expect(ozone.quotaKey).toBe("PARAFFIN");
+    expect(lymph.quotaKey).toBe("PARAFFIN");
+    expect(lymph.dailyCap).toBe(1);
     const verdict = judge(lymph, [seated("SVC-OZONTERAPIYA", ozone.quotaKey!)]);
-    expect(verdict.ok).toBe(true);
-  });
-
-  it("refuses limfodrenaj when the native physio block is already full", () => {
-    const lymph = { ...xferOrder("SVC-LIMFODRENAJ"), dailyCap: 1 };
-    const verdict = judge(lymph, [seated("SVC-OZONTERAPIYA", "FIZIO")]);
     expect(verdict.ok).toBe(false);
     if (!verdict.ok) expect(verdict.reason).toBe("day_full");
+  });
+
+  it("bug 501: a seated paraffin is day_full for the substitute, not same_day", () => {
+    const lymph = xferOrder("SVC-LIMFODRENAJ");
+    const verdict = judge(lymph, [seated("SVC-PARAFFIN", "PARAFFIN")]);
+    expect(verdict.ok).toBe(false);
+    if (!verdict.ok) expect(verdict.reason).toBe("day_full");
+  });
+
+  it("does not fill the substitute from a seat on its own block", () => {
+    const lymph = xferOrder("SVC-LIMFODRENAJ");
+    const verdict = judge(lymph, [seated("SVC-MASAJ", "FIZIO")]);
+    expect(verdict.ok).toBe(true);
   });
 
   it("refuses a second ozonterapiya the same day", () => {

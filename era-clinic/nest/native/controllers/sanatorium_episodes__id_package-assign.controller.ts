@@ -188,17 +188,20 @@ export class SanatoriumEpisodesIdPackageAssignController {
         "ClinicalEpisode",
         id,
         "package_assign",
-        packageAssignAuditPayload({
-          startOn: body.startOn ?? null,
-          startHour: body.startHour ?? result.rememberedHour ?? null,
-          searchHour: result.searchHour ?? null,
-          lineCount: body.lines.length,
-          placed: result.placed,
-          staffPrefCount: body.staffPrefs?.length ?? 0,
-          misses: result.misses,
-          seatMisses: result.seatMisses ?? [],
-          unplaced: "unplaced" in result && Array.isArray(result.unplaced) ? result.unplaced : [],
-        }),
+        {
+          source: "autoplan",
+          ...packageAssignAuditPayload({
+            startOn: body.startOn ?? null,
+            startHour: body.startHour ?? result.rememberedHour ?? null,
+            searchHour: result.searchHour ?? null,
+            lineCount: body.lines.length,
+            placed: result.placed,
+            staffPrefCount: body.staffPrefs?.length ?? 0,
+            misses: result.misses,
+            seatMisses: result.seatMisses ?? [],
+            unplaced: "unplaced" in result && Array.isArray(result.unplaced) ? result.unplaced : [],
+          }),
+        },
       );
     }
     return result;
@@ -225,7 +228,7 @@ export class SanatoriumEpisodesIdPackageAssignController {
           "ClinicalEpisode",
           id,
           "package_assign_failed",
-          { code, reason, lines },
+          { source: "autoplan", code, reason, lines },
         );
       }
     } catch {

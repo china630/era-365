@@ -1356,7 +1356,7 @@ export async function payAndScheduleExtras(
     "ProcedureOrder",
     chargedMeta[0]!.orderId,
     "EXTRA_PAY_AND_SCHEDULE",
-    { orderIds, placed, printPaths, paymentReceiptRef: receipt, accepted, rejected },
+    { source: "autoplan", orderIds, placed, printPaths, paymentReceiptRef: receipt, accepted, rejected },
   );
 
   try {

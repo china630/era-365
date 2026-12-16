@@ -98,14 +98,17 @@ export class SanatoriumEpisodesIdPackageAssignCommitController {
           "ClinicalEpisode",
           id,
           "package_assign",
-          packageAssignAuditPayload({
-            lineCount: body.lines.length,
-            placed: result.placed,
-            cancelled: result.cancelled,
-            misses: result.misses,
-            unplaced: result.unplaced,
-            unmoved: result.unmoved,
-          }),
+          {
+            source: "autoplan",
+            ...packageAssignAuditPayload({
+              lineCount: body.lines.length,
+              placed: result.placed,
+              cancelled: result.cancelled,
+              misses: result.misses,
+              unplaced: result.unplaced,
+              unmoved: result.unmoved,
+            }),
+          },
         );
         return result;
       } catch (err) {
