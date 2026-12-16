@@ -23,9 +23,12 @@ import {
   eregSignIn,
   eregSyncStatuses,
   deferEregUntilWindow,
+  editEregApplication,
   getEregDraft,
   getMigrationSettingsView,
+  listEregHistory,
   listEregQueue,
+  pollEregPortal,
   loadEregNotification,
   quietPortalResult,
   readServiceWindow,
@@ -65,7 +68,11 @@ const settingsSchema = z.object({
         sun: dayWindowSchema,
       }),
     })
-    .optional(),
+      .optional(),
+  pollIntervalMinutes: z.coerce.number().int().min(5).max(240).optional(),
+  registrationDeadlineDays: z.coerce.number().int().min(1).max(90).optional(),
+  registrationDeadlineKind: z.enum(["CALENDAR", "WORKING"]).optional(),
+  portalPageSize: z.coerce.number().int().optional(),
 });
 
 const draftSchema = z.object({
@@ -242,6 +249,16 @@ export class MigrationEregController {
     });
   }
 
+  @Post("api/migration/ereg/poll")
+  @HttpCode(200)
+  poll(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+      await this.gate(session, false);
+      const force = z.object({ force: z.boolean().optional() }).parse(httpReq.body ?? {}).force === true;
+      return serialize(await pollEregPortal(force));
+    });
+  }
+
   @Post("api/migration/ereg/sync")
   @HttpCode(200)
   sync(@Staff() session: SatelliteStaffSessionPayload) {
@@ -266,11 +283,12 @@ export class MigrationEregController {
 
   @Post("api/migration/ereg/send-queued")
   @HttpCode(200)
-  sendQueued(@Staff() session: SatelliteStaffSessionPayload) {
+  sendQueued(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
     return withHotelTenant(session, async () => {
       await this.gate(session, true);
+      const ids = z.object({ ids: z.array(z.string().min(1).max(80)).max(50).optional() }).parse(httpReq.body ?? {}).ids;
       try {
-        return serialize(await sendQueuedApplications());
+        return serialize(await sendQueuedApplications(ids));
       } catch (err) {
         return serialize(await quietOrFail(err));
       }
@@ -292,8 +310,9 @@ export class MigrationEregController {
     return withHotelTenant(session, async () => {
       await this.gate(session, false);
       const status = typeof httpReq.query.status === "string" ? httpReq.query.status : undefined;
+      const tab = typeof httpReq.query.tab === "string" ? httpReq.query.tab : undefined;
       const q = typeof httpReq.query.q === "string" ? httpReq.query.q : undefined;
-      return serialize(await listEregQueue({ status, q }));
+      return serialize(await listEregQueue({ status, tab, q }));
     });
   }
 
@@ -320,6 +339,28 @@ export class MigrationEregController {
         return serialize(await saveEregDraft(asId(httpReq.params.id), { ...DEFAULT_EREG_DRAFT, ...draft }));
       } catch (err) {
         fail(err);
+      }
+    });
+  }
+
+  @Get("api/migration/ereg/applications/:id/history")
+  @HttpCode(200)
+  history(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+      await this.gate(session, false);
+      return serialize(await listEregHistory(asId(httpReq.params.id)));
+    });
+  }
+
+  @Post("api/migration/ereg/applications/:id/edit")
+  @HttpCode(200)
+  edit(@Req() httpReq: Request, @Staff() session: SatelliteStaffSessionPayload) {
+    return withHotelTenant(session, async () => {
+      await this.gate(session, true);
+      try {
+        return serialize(await editEregApplication(asId(httpReq.params.id)));
+      } catch (err) {
+        return serialize(await quietOrFail(err));
       }
     });
   }

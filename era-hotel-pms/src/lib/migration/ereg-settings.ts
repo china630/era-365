@@ -1,4 +1,5 @@
 import { createGmsSecretBox, type GmsSecretBox } from "@/lib/compliance/gms-otp";
+import { PORTAL_PAGE_SIZES, type PortalPageSize } from "@/lib/migration/ereg-list-html";
 import type { GmsServiceHours } from "@/lib/migration/gms-service-hours";
 
 export type MigrationSettingsInput = {
@@ -13,6 +14,24 @@ export type MigrationSettingsInput = {
   notificationLanguage: string;
   /** Omitted keeps the saved hotel schedule. */
   serviceHours?: GmsServiceHours;
+  pollIntervalMinutes?: number;
+  registrationDeadlineDays?: number;
+  registrationDeadlineKind?: "CALENDAR" | "WORKING";
+  portalPageSize?: number;
+};
+
+export type MigrationDeskPolicy = {
+  pollIntervalMinutes: number;
+  registrationDeadlineDays: number;
+  registrationDeadlineKind: "CALENDAR" | "WORKING";
+  portalPageSize: PortalPageSize;
+};
+
+export const DEFAULT_DESK_POLICY: MigrationDeskPolicy = {
+  pollIntervalMinutes: 15,
+  registrationDeadlineDays: 15,
+  registrationDeadlineKind: "CALENDAR",
+  portalPageSize: 20,
 };
 
 export type MigrationSettingsSecrets = {
@@ -38,6 +57,45 @@ export type MigrationSettingsPublic = {
 };
 
 const LANGUAGES = new Set(["1", "2", "3"]);
+
+function clampInt(value: number | undefined, fallback: number, min: number, max: number): number {
+  if (value == null || !Number.isFinite(value)) return fallback;
+  const whole = Math.trunc(value);
+  if (whole < min) return min;
+  if (whole > max) return max;
+  return whole;
+}
+
+type DeskPolicyInput = {
+  pollIntervalMinutes?: number;
+  registrationDeadlineDays?: number;
+  registrationDeadlineKind?: string;
+  portalPageSize?: number;
+};
+
+/** Art. 21.2 default is 15 calendar days. A hotel can switch to working days. */
+export function normalizeDeskPolicy(
+  input: DeskPolicyInput | undefined,
+  previous?: DeskPolicyInput | null,
+): MigrationDeskPolicy {
+  const base = { ...DEFAULT_DESK_POLICY, ...previous };
+  const size = input?.portalPageSize ?? base.portalPageSize;
+  const pageSize = PORTAL_PAGE_SIZES.includes(size as PortalPageSize)
+    ? (size as PortalPageSize)
+    : DEFAULT_DESK_POLICY.portalPageSize;
+  const kind = input?.registrationDeadlineKind ?? base.registrationDeadlineKind;
+  return {
+    pollIntervalMinutes: clampInt(input?.pollIntervalMinutes ?? base.pollIntervalMinutes, 15, 5, 240),
+    registrationDeadlineDays: clampInt(
+      input?.registrationDeadlineDays ?? base.registrationDeadlineDays,
+      15,
+      1,
+      90,
+    ),
+    registrationDeadlineKind: kind === "WORKING" ? "WORKING" : "CALENDAR",
+    portalPageSize: pageSize,
+  };
+}
 
 export function migrationSettingsBox(keyMaterial: string): GmsSecretBox {
   return createGmsSecretBox(keyMaterial);

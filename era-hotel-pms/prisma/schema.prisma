@@ -1338,6 +1338,12 @@ enum EregFunnelStatus {
   CANCELLED
 }
 
+/// Filing clock for place-of-stay registration. CALENDAR is Migration Code art. 21.2 (15 days).
+enum RegistrationDeadlineKind {
+  CALENDAR
+  WORKING
+}
+
 /// GMS (State Migration Service) portal phase. Separate from tourism-registry status.
 enum GmsPhase {
   AWAITING
@@ -1374,6 +1380,7 @@ model MigrationRegistration {
   createdAt     DateTime                    @default(now())
   updatedAt     DateTime                    @updatedAt
   gmsEvents     GmsStatusEvent[]
+  statusHistory EregStatusHistory[]
 
   @@index([guestId])
   @@index([status])
@@ -1399,6 +1406,14 @@ model HotelMigrationSettings {
   serviceTimeZone      String   @default("Asia/Baku")
   /// Per-weekday windows edited on Settings → Migration. Not a code constant at runtime.
   serviceHoursJson     String   @default("{\"mon\":{\"enabled\":true,\"start\":\"09:00\",\"end\":\"18:00\"},\"tue\":{\"enabled\":true,\"start\":\"09:00\",\"end\":\"18:00\"},\"wed\":{\"enabled\":true,\"start\":\"09:00\",\"end\":\"18:00\"},\"thu\":{\"enabled\":true,\"start\":\"09:00\",\"end\":\"18:00\"},\"fri\":{\"enabled\":true,\"start\":\"09:00\",\"end\":\"18:00\"},\"sat\":{\"enabled\":true,\"start\":\"09:00\",\"end\":\"13:00\"},\"sun\":{\"enabled\":false,\"start\":\"09:00\",\"end\":\"13:00\"}}") @db.Text
+  /// Read-only portal list poll. Does not sign in.
+  pollIntervalMinutes  Int      @default(15)
+  /// Migration Code art. 21.2: 15 calendar days from arrival. Art. 21.9 (5 working days) is a setting, not the default.
+  registrationDeadlineDays Int  @default(15)
+  registrationDeadlineKind RegistrationDeadlineKind @default(CALENDAR)
+  /// Portal list page size: 10, 20, 50, or 100.
+  portalPageSize       Int      @default(20)
+  lastPortalPollAt     DateTime?
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
 
@@ -1433,6 +1448,25 @@ model EregCatalogCache {
 }
 
 /// One-time code challenge for the hotel mailbox. The code is stored only as a hash.
+/// Our copy of portal status changes. The portal has no history and no webhooks.
+model EregStatusHistory {
+  id               String            @id @default(uuid())
+  organizationId   String
+  registrationId   String
+  registration     MigrationRegistration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  fromStatus       EregFunnelStatus?
+  toStatus         EregFunnelStatus
+  fromPortalCode   Int?
+  toPortalCode     Int?
+  seenAt           DateTime
+  rejectionReason  String?
+  rawJson          String            @db.Text
+  createdAt        DateTime          @default(now())
+
+  @@index([organizationId])
+  @@index([registrationId, seenAt])
+}
+
 model GmsOtpChallenge {
   id              String    @id @default(uuid())
   organizationId  String

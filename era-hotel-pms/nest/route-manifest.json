@@ -1861,6 +1861,14 @@
       "path": "/api/migration/ereg/applications/:id/notification/confirm"
     },
     {
+      "method": "GET",
+      "path": "/api/migration/ereg/applications/:id/history"
+    },
+    {
+      "method": "POST",
+      "path": "/api/migration/ereg/applications/:id/edit"
+    },
+    {
       "method": "POST",
       "path": "/api/migration/ereg/applications/:id/send"
     },
@@ -1903,6 +1911,10 @@
     {
       "method": "POST",
       "path": "/api/migration/ereg/sign-in"
+    },
+    {
+      "method": "POST",
+      "path": "/api/migration/ereg/poll"
     },
     {
       "method": "POST",

@@ -21,6 +21,10 @@ type View = {
   applicantPersonCode: string;
   notificationLanguage: string;
   serviceHours: GmsServiceHours;
+  pollIntervalMinutes: number;
+  registrationDeadlineDays: number;
+  registrationDeadlineKind: 'CALENDAR' | 'WORKING';
+  portalPageSize: number;
 };
 
 const EMPTY: View = {
@@ -33,6 +37,10 @@ const EMPTY: View = {
   applicantPersonCode: '2',
   notificationLanguage: '1',
   serviceHours: DEFAULT_GMS_SERVICE_HOURS,
+  pollIntervalMinutes: 15,
+  registrationDeadlineDays: 15,
+  registrationDeadlineKind: 'CALENDAR',
+  portalPageSize: 20,
 };
 
 export function MigrationSettingsForm() {
@@ -72,6 +80,10 @@ export function MigrationSettingsForm() {
           applicantPersonCode: form.applicantPersonCode,
           notificationLanguage: form.notificationLanguage,
           serviceHours: form.serviceHours,
+          pollIntervalMinutes: form.pollIntervalMinutes,
+          registrationDeadlineDays: form.registrationDeadlineDays,
+          registrationDeadlineKind: form.registrationDeadlineKind,
+          portalPageSize: form.portalPageSize,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -210,6 +222,17 @@ export function MigrationSettingsForm() {
             </div>
           ))}
         </fieldset>
+        <Field label={t('ereg.pollInterval')} preset="code" value={String(form.pollIntervalMinutes)} onChange={(e) => setForm({ ...form, pollIntervalMinutes: Number(e.target.value) || 15 })} />
+        <p className="m-0 text-[#7F8C8D]">{t('ereg.pollIntervalHint')}</p>
+        <Field label={t('ereg.deadlineDays')} preset="code" value={String(form.registrationDeadlineDays)} onChange={(e) => setForm({ ...form, registrationDeadlineDays: Number(e.target.value) || 15 })} />
+        <FieldSelect label={t('ereg.deadlineKind')} preset="select" value={form.registrationDeadlineKind} onChange={(e) => setForm({ ...form, registrationDeadlineKind: e.target.value === 'WORKING' ? 'WORKING' : 'CALENDAR' })}>
+          <option value="CALENDAR">{t('ereg.deadlineCalendar')}</option>
+          <option value="WORKING">{t('ereg.deadlineWorking')}</option>
+        </FieldSelect>
+        <p className="m-0 text-[#7F8C8D]">{t('ereg.deadlineHint')}</p>
+        <FieldSelect label={t('ereg.portalPageSize')} preset="select" value={String(form.portalPageSize)} onChange={(e) => setForm({ ...form, portalPageSize: Number(e.target.value) })}>
+          {[10, 20, 50, 100].map((size) => <option key={size} value={size}>{size}</option>)}
+        </FieldSelect>
         <button type="button" className="rounded bg-[#2980B9] px-3 py-1.5 text-xs text-white disabled:opacity-50" disabled={busy || !form.username.trim()} title={form.username.trim() ? t('ereg.save') : t('ereg.usernameRequired')} onClick={() => void save()}>
           {t('ereg.save')}
         </button>

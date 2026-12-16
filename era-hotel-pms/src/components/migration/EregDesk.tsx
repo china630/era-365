@@ -10,30 +10,53 @@ import type { EregDraft } from '@/lib/migration/ereg-payload';
 
 type QueueRow = {
   id: string;
+  registrationId: string | null;
+  localOnly?: boolean;
   eregStatus: string | null;
   guestName: string;
+  documentNumber: string | null;
+  portalAppNumber: string | null;
   portalRegistrationId: string | null;
   validUntil: string | null;
   daysRemain: number | null;
   rejectionReason: string | null;
   needsTermination: boolean;
+  missingPassportScan: boolean;
+  deadlineDaysLeft: number | null;
+  deadlineOverdue: boolean;
+  inHouse: boolean;
 };
 
 type SessionView = {
   signedIn: boolean;
   twoFactorPending: boolean;
   expiresAt: string | null;
+  pollIntervalMinutes?: number;
   serviceWindow?: GmsWindowAssessment;
 };
 
-const STATUSES = ['', 'TO_SEND', 'SUBMITTED', 'ACTIVE', 'REJECTED', 'NEEDS_TERMINATION', 'TERMINATED', 'CANCELLED'] as const;
+const TABS = ['new', 'waiting', 'confirmed', 'rejected', 'archive'] as const;
+type Tab = (typeof TABS)[number];
+type Confirm =
+  | { kind: 'send'; id: string }
+  | { kind: 'batch' }
+  | { kind: 'terminate'; id: string }
+  | { kind: 'cancel'; id: string }
+  | { kind: 'edit'; id: string };
 
 export function EregDesk() {
   const t = useTranslations('migration');
   const tc = useTranslations('common');
   const [rows, setRows] = useState<QueueRow[]>([]);
-  const [status, setStatus] = useState('');
+  const [tab, setTab] = useState<Tab>('new');
   const [q, setQ] = useState('');
+  const [picked, setPicked] = useState<string[]>([]);
+  const [pageSize, setPageSize] = useState(20);
+  const [page, setPage] = useState(1);
+  const [onPortal, setOnPortal] = useState(false);
+  const [confirm, setConfirm] = useState<Confirm | null>(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
+  const [history, setHistory] = useState<{ id: string; lines: Array<{ id: string; fromStatus: string | null; toStatus: string; seenAt: string; rejectionReason: string | null }> } | null>(null);
   const [session, setSession] = useState<SessionView | null>(null);
   const [captcha, setCaptcha] = useState('');
   const [captchaImage, setCaptchaImage] = useState('');
@@ -48,7 +71,7 @@ export function EregDesk() {
 
   const load = useCallback(async () => {
     const params = new URLSearchParams();
-    if (status) params.set('status', status);
+    params.set('tab', tab);
     if (q.trim()) params.set('q', q.trim());
     const res = await fetch(`/api/migration/ereg/applications?${params.toString()}`);
     const data = await res.json().catch(() => ({}));
@@ -57,7 +80,7 @@ export function EregDesk() {
       return;
     }
     setRows(Array.isArray(data) ? data : []);
-  }, [q, status, t]);
+  }, [q, tab, t]);
 
   const loadSession = useCallback(async () => {
     const res = await fetch('/api/migration/ereg/session');
@@ -73,6 +96,29 @@ export function EregDesk() {
     void load();
     void loadSession();
   }, [load, loadSession]);
+
+  const poll = useCallback(async (force: boolean) => {
+    const res = await fetch('/api/migration/ereg/poll', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ force }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showApiError(data, t('ereg.pollFailed'));
+      return;
+    }
+    setSessionExpired(Boolean(data.sessionExpired));
+    if (data.serviceWindow) setWindowView(data.serviceWindow);
+    if (data.kind === 'polled') await load();
+  }, [load, t]);
+
+  useEffect(() => {
+    if (!session?.signedIn) return;
+    const minutes = session.pollIntervalMinutes && session.pollIntervalMinutes >= 5 ? session.pollIntervalMinutes : 15;
+    const timer = setInterval(() => { void poll(false); }, minutes * 60_000);
+    return () => clearInterval(timer);
+  }, [poll, session?.pollIntervalMinutes, session?.signedIn]);
 
   async function run(id: string, action: () => Promise<void>) {
     setBusy(id);
@@ -187,6 +233,7 @@ export function EregDesk() {
         return;
       }
       setDraftId(id);
+      setOnPortal(Boolean(data.portalAppNumber || data.portalRegistrationId));
       setDraft(data.draft as EregDraft);
     });
   }
@@ -194,6 +241,91 @@ export function EregDesk() {
   function patch<K extends keyof EregDraft>(key: K, value: EregDraft[K]) {
     setDraft((row) => (row ? { ...row, [key]: value } : row));
   }
+
+  async function applyConfirm() {
+    if (!confirm) return;
+    const action = confirm;
+    setConfirm(null);
+    if (action.kind === 'batch') {
+      await run('batch', async () => {
+        const res = await fetch('/api/migration/ereg/send-queued', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ids: picked }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (data.informational) {
+          setQuiet(true);
+          if (data.serviceWindow) setWindowView(data.serviceWindow);
+          await load();
+          return;
+        }
+        if (!res.ok) {
+          showApiError(data, t('ereg.sendFailed'));
+          return;
+        }
+        setPicked([]);
+        showSuccess(t('ereg.batchSent', { count: Number(data.sent ?? 0) }));
+        await load();
+      });
+      return;
+    }
+    if (action.kind === 'edit') {
+      if (!draft || draftId !== action.id) return;
+      await run(action.id, async () => {
+        const saved = await fetch(`/api/migration/ereg/applications/${action.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(draft),
+        });
+        const savedBody = await saved.json().catch(() => ({}));
+        if (!saved.ok) {
+          showApiError(savedBody, t('ereg.draftFailed'));
+          return;
+        }
+        if (!onPortal) {
+          showSuccess(t('ereg.draftSaved'));
+          return;
+        }
+        const res = await fetch(`/api/migration/ereg/applications/${action.id}/edit`, { method: 'POST' });
+        const data = await res.json().catch(() => ({}));
+        if (data.informational) {
+          setQuiet(true);
+          if (data.serviceWindow) setWindowView(data.serviceWindow);
+          return;
+        }
+        if (!res.ok) showApiError(data, t('ereg.editFailed'));
+        else {
+          showSuccess(t('ereg.edited'));
+          await load();
+        }
+      });
+      return;
+    }
+    await run(action.id, async () => {
+      const path = action.kind === 'send' ? 'send' : action.kind === 'terminate' ? 'terminate' : 'cancel';
+      const res = await fetch(`/api/migration/ereg/applications/${action.id}/${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: action.kind === 'terminate' ? JSON.stringify({ terminationDate: todayBakuYmd() }) : '{}',
+      });
+      const data = await res.json().catch(() => ({}));
+      if (data.informational) {
+        setQuiet(true);
+        if (data.serviceWindow) setWindowView(data.serviceWindow);
+        return;
+      }
+      if (!res.ok) {
+        showApiError(data, t(action.kind === 'send' ? 'ereg.sendFailed' : action.kind === 'terminate' ? 'ereg.terminateFailed' : 'ereg.cancelFailed'));
+        return;
+      }
+      showSuccess(t(action.kind === 'send' ? 'ereg.sent' : action.kind === 'terminate' ? 'ereg.terminated' : 'ereg.cancelled'));
+      await load();
+    });
+  }
+
+  const visible = rows.slice((page - 1) * pageSize, page * pageSize);
+  const pages = Math.max(1, Math.ceil(rows.length / pageSize));
 
   return (
     <div className="mb-4 space-y-3">
@@ -210,6 +342,11 @@ export function EregDesk() {
             {t('ereg.queueKept', {
               count: rows.filter((row) => row.eregStatus === 'TO_SEND' || row.eregStatus === 'NEEDS_TERMINATION').length,
             })}
+          </p>
+        ) : null}
+        {sessionExpired ? (
+          <p className="m-0 mt-2 rounded border border-[#D5D8DC] bg-[#F8F9F9] px-3 py-2 text-[#1A5276]" role="status">
+            {t('ereg.sessionExpiredBanner')}
           </p>
         ) : null}
         <div className="mt-2 flex flex-wrap items-end gap-2">
@@ -236,24 +373,9 @@ export function EregDesk() {
           <button
             type="button"
             className="rounded border px-2 py-1 text-xs disabled:opacity-50"
-            disabled={busy != null || !session?.signedIn || !rows.some((row) => row.eregStatus === 'TO_SEND')}
+            disabled={busy != null || !session?.signedIn || tab !== 'new' || picked.length === 0}
             title={session?.signedIn ? t('ereg.batchSend') : t('ereg.batchSendLocked')}
-            onClick={() => void run('batch', async () => {
-              const res = await fetch('/api/migration/ereg/send-queued', { method: 'POST' });
-              const data = await res.json().catch(() => ({}));
-              if (data.informational) {
-                setQuiet(true);
-                if (data.serviceWindow) setWindowView(data.serviceWindow);
-                await load();
-                return;
-              }
-              if (!res.ok) {
-                showApiError(data, t('ereg.sendFailed'));
-                return;
-              }
-              showSuccess(t('ereg.batchSent', { count: Number(data.sent ?? 0) }));
-              await load();
-            })}
+            onClick={() => setConfirm({ kind: 'batch' })}
           >
             {t('ereg.batchSend')}
           </button>
@@ -276,84 +398,99 @@ export function EregDesk() {
           })}>
             {t('ereg.sync')}
           </button>
+          <button type="button" className="rounded border px-2 py-1 text-xs" disabled={busy != null} onClick={() => void poll(true)}>
+            {t('ereg.poll')}
+          </button>
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
-        <FieldSelect label={t('status')} preset="select" value={status} onChange={(e) => setStatus(e.target.value)}>
-          {STATUSES.map((item) => (
-            <option key={item || 'all'} value={item}>{item ? t(`ereg.status.${item}`) : t('ereg.status.all')}</option>
-          ))}
-        </FieldSelect>
+        {TABS.map((item) => (
+          <button
+            key={item}
+            type="button"
+            className={`rounded border px-2 py-1 text-xs ${tab === item ? 'border-[#2980B9] bg-[#EAF6FB] text-[#1A5276]' : ''}`}
+            onClick={() => { setTab(item); setPage(1); setPicked([]); }}
+          >
+            {t(`ereg.tabs.${item}`)}
+          </button>
+        ))}
         <Field label={t('ereg.search')} preset="longText" value={q} onChange={(e) => setQ(e.target.value)} />
+        <FieldSelect label={t('ereg.pageSize')} preset="select" value={String(pageSize)} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>
+          {[10, 20, 50, 100].map((size) => <option key={size} value={size}>{size}</option>)}
+        </FieldSelect>
         <button type="button" className="self-end rounded border px-2 py-1 text-xs" onClick={() => void load()}>{tc('search')}</button>
       </div>
       <table className="w-full border-collapse text-[13px]">
         <thead>
           <tr className="border-b text-left text-[#7F8C8D]">
+            <th className="py-2 pr-2" />
             <th className="py-2 pr-2">{t('guest')}</th>
+            <th className="py-2 pr-2">{t('ereg.documentNumber')}</th>
             <th className="py-2 pr-2">{t('ereg.funnel')}</th>
+            <th className="py-2 pr-2">{t('ereg.deadline')}</th>
             <th className="py-2 pr-2">{t('ereg.registrationId')}</th>
-            <th className="py-2 pr-2">{t('ereg.validUntil')}</th>
             <th className="py-2">{t('actions')}</th>
           </tr>
         </thead>
         <tbody>
-          {rows.length === 0 ? (
-            <tr><td colSpan={5} className="py-3 text-[#7F8C8D]">{t('ereg.empty')}</td></tr>
-          ) : rows.map((row) => (
+          {visible.length === 0 ? (
+            <tr><td colSpan={7} className="py-3 text-[#7F8C8D]">{t('ereg.empty')}</td></tr>
+          ) : visible.map((row) => {
+            const canPick = tab === 'new' && row.eregStatus === 'TO_SEND' && !row.missingPassportScan && !row.localOnly;
+            return (
             <tr key={row.id} className={`border-b border-[#ECF0F1] ${row.needsTermination ? 'bg-amber-50' : ''}`}>
-              <td className="py-2 pr-2">{row.guestName}</td>
               <td className="py-2 pr-2">
-                {row.eregStatus ? t(`ereg.status.${row.eregStatus}`) : '—'}
+                {tab === 'new' ? (
+                  <input
+                    type="checkbox"
+                    className={MODAL_CHECKBOX_CLASS}
+                    checked={picked.includes(row.id)}
+                    disabled={!canPick}
+                    title={row.missingPassportScan ? t('ereg.noPassportScan') : t('ereg.batchSend')}
+                    onChange={(e) => setPicked((current) => e.target.checked ? [...current, row.id] : current.filter((id) => id !== row.id))}
+                  />
+                ) : null}
+              </td>
+              <td className="py-2 pr-2">
+                {row.guestName}
+                {row.missingPassportScan ? <span className="ml-1 text-red-700">{t('ereg.noPassportScan')}</span> : null}
+                {!row.inHouse && row.needsTermination ? <span className="ml-1 text-[#B9770E]">{t('ereg.status.NEEDS_TERMINATION')}</span> : null}
+              </td>
+              <td className="py-2 pr-2">{row.documentNumber ?? '—'}</td>
+              <td className="py-2 pr-2">
+                {row.eregStatus ? t(`ereg.status.${row.eregStatus}`) : t('ereg.status.TO_SEND')}
                 {row.rejectionReason ? <span className="ml-1 text-red-700">{row.rejectionReason}</span> : null}
               </td>
-              <td className="py-2 pr-2">{row.portalRegistrationId ?? '—'}</td>
               <td className="py-2 pr-2">
-                {row.validUntil ? bakuDateDisplay(row.validUntil) : '—'}
-                {row.daysRemain != null ? ` (${row.daysRemain})` : ''}
+                {row.deadlineDaysLeft == null ? '—' : row.deadlineOverdue
+                  ? t('ereg.deadlineOverdue', { days: Math.abs(row.deadlineDaysLeft) })
+                  : t('ereg.deadlineLeft', { days: row.deadlineDaysLeft })}
               </td>
+              <td className="py-2 pr-2">{row.portalAppNumber ?? row.portalRegistrationId ?? '—'}</td>
               <td className="py-2">
                 <div className="flex flex-wrap gap-1">
-                  <button type="button" className="rounded border px-2 py-1 text-xs" disabled={busy === row.id} onClick={() => void openDraft(row.id)}>{t('ereg.open')}</button>
-                  <button type="button" className="rounded bg-[#2980B9] px-2 py-1 text-xs text-white disabled:opacity-50" disabled={busy === row.id || row.eregStatus !== 'TO_SEND'} title={row.eregStatus === 'TO_SEND' ? t('ereg.send') : t('ereg.sendLocked')} onClick={() => void run(row.id, async () => {
-                    const res = await fetch(`/api/migration/ereg/applications/${row.id}/send`, { method: 'POST' });
-                    const data = await res.json().catch(() => ({}));
-                    if (data.informational) {
-                      setQuiet(true);
-                      if (data.serviceWindow) setWindowView(data.serviceWindow);
-                      return;
-                    }
-                    if (!res.ok) showApiError(data, t('ereg.sendFailed'));
-                    else { showSuccess(t('ereg.sent')); await load(); }
-                  })}>{t('ereg.send')}</button>
-                  <button type="button" className="rounded border px-2 py-1 text-xs" disabled={busy === row.id} onClick={() => void run(row.id, async () => {
-                    const res = await fetch(`/api/migration/ereg/applications/${row.id}/terminate`, {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ terminationDate: todayBakuYmd() }),
-                    });
-                    const data = await res.json().catch(() => ({}));
-                    if (!res.ok) showApiError(data, t('ereg.terminateFailed'));
-                    else { showSuccess(t('ereg.terminated')); await load(); }
-                  })}>{t('ereg.terminate')}</button>
-                  <button type="button" className="rounded border px-2 py-1 text-xs" disabled={busy === row.id} onClick={() => void run(row.id, async () => {
-                    const res = await fetch(`/api/migration/ereg/applications/${row.id}/cancel`, { method: 'POST' });
-                    const data = await res.json().catch(() => ({}));
-                    if (!res.ok) showApiError(data, t('ereg.cancelFailed'));
-                    else { showSuccess(t('ereg.cancelled')); await load(); }
-                  })}>{t('ereg.cancel')}</button>
-                  <button type="button" className="rounded border px-2 py-1 text-xs" disabled={busy === row.id} onClick={() => void run(row.id, async () => {
-                    const res = await fetch(`/api/migration/ereg/applications/${row.id}/notification`);
-                    const data = await res.json().catch(() => ({}));
-                    if (!res.ok) showApiError(data, t('ereg.noticeFailed'));
-                    else setNotice({ id: row.id, html: typeof data.html === 'string' ? data.html : '' });
-                  })}>{t('ereg.notice')}</button>
+                  <button type="button" className="rounded border px-2 py-1 text-xs" disabled={busy === row.id || row.localOnly} title={row.localOnly ? t('ereg.sendLocked') : t('ereg.open')} onClick={() => void openDraft(row.id)}>{t('ereg.open')}</button>
+                  <button type="button" className="rounded bg-[#2980B9] px-2 py-1 text-xs text-white disabled:opacity-50" disabled={busy === row.id || row.eregStatus !== 'TO_SEND' || row.missingPassportScan || row.localOnly} title={row.missingPassportScan ? t('ereg.noPassportScan') : row.eregStatus === 'TO_SEND' ? t('ereg.send') : t('ereg.sendLocked')} onClick={() => setConfirm({ kind: 'send', id: row.id })}>{t('ereg.send')}</button>
+                  <button type="button" className="rounded border px-2 py-1 text-xs" disabled={busy === row.id || row.localOnly} onClick={() => setConfirm({ kind: 'terminate', id: row.id })}>{t('ereg.terminate')}</button>
+                  <button type="button" className="rounded border px-2 py-1 text-xs" disabled={busy === row.id || row.localOnly} onClick={() => setConfirm({ kind: 'cancel', id: row.id })}>{t('ereg.cancel')}</button>
+                  <button type="button" className="rounded border px-2 py-1 text-xs" disabled={busy === row.id || row.localOnly} onClick={() => void run(row.id, async () => {
+                    const res = await fetch(`/api/migration/ereg/applications/${row.id}/history`);
+                    const data = await res.json().catch(() => ([]));
+                    if (!res.ok) showApiError(data, t('ereg.historyFailed'));
+                    else setHistory({ id: row.id, lines: Array.isArray(data) ? data : [] });
+                  })}>{t('ereg.history')}</button>
                 </div>
               </td>
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
+      <div className="flex items-center gap-2 text-xs text-[#7F8C8D]">
+        <button type="button" className="rounded border px-2 py-1" disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>{t('ereg.pagePrev')}</button>
+        <span>{page} / {pages}</span>
+        <button type="button" className="rounded border px-2 py-1" disabled={page >= pages} onClick={() => setPage((current) => current + 1)}>{t('ereg.pageNext')}</button>
+      </div>
       {draft && draftId ? (
         <ModalShell title={t('ereg.formTitle')} subtitle={t('ereg.formSubtitle')} onClose={() => { setDraft(null); setDraftId(null); }} closeLabel={tc('close')}>
           <div className="grid gap-2 text-[13px] md:grid-cols-2">
@@ -421,16 +558,7 @@ export function EregDesk() {
                 </div>
               ))}
             </div>
-            <button type="button" className="rounded bg-[#2980B9] px-3 py-1.5 text-xs text-white" onClick={() => void run(draftId, async () => {
-              const res = await fetch(`/api/migration/ereg/applications/${draftId}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(draft),
-              });
-              const data = await res.json().catch(() => ({}));
-              if (!res.ok) showApiError(data, t('ereg.draftFailed'));
-              else showSuccess(t('ereg.draftSaved'));
-            })}>{t('ereg.saveDraft')}</button>
+            <button type="button" className="rounded bg-[#2980B9] px-3 py-1.5 text-xs text-white" onClick={() => setConfirm({ kind: 'edit', id: draftId })}>{onPortal ? t('ereg.edit') : t('ereg.saveDraft')}</button>
           </div>
         </ModalShell>
       ) : null}
@@ -441,6 +569,31 @@ export function EregDesk() {
             void fetch(`/api/migration/ereg/applications/${notice.id}/notification/confirm`, { method: 'POST' });
             setNotice(null);
           }}>{t('ereg.noticeSeen')}</button>
+        </ModalShell>
+      ) : null}
+      {confirm ? (
+        <ModalShell title={t('ereg.confirmTitle')} onClose={() => setConfirm(null)} closeLabel={tc('close')}>
+          <p className="m-0 text-[13px]">
+            {confirm.kind === 'send' ? t('ereg.confirmSend') : confirm.kind === 'batch' ? t('ereg.confirmBatch') : confirm.kind === 'terminate' ? t('ereg.confirmTerminate') : confirm.kind === 'cancel' ? t('ereg.confirmCancel') : t('ereg.confirmEdit')}
+          </p>
+          <div className="mt-3 flex gap-2">
+            <button type="button" className="rounded bg-[#2980B9] px-3 py-1.5 text-xs text-white" onClick={() => void applyConfirm()}>{t('ereg.confirmYes')}</button>
+            <button type="button" className="rounded border px-3 py-1.5 text-xs" onClick={() => setConfirm(null)}>{t('ereg.confirmNo')}</button>
+          </div>
+        </ModalShell>
+      ) : null}
+      {history ? (
+        <ModalShell title={t('ereg.history')} onClose={() => setHistory(null)} closeLabel={tc('close')}>
+          {history.lines.length === 0 ? <p className="m-0 text-[13px] text-[#7F8C8D]">{t('ereg.historyEmpty')}</p> : (
+            <ul className="m-0 list-none space-y-1 p-0 text-[13px]">
+              {history.lines.map((line) => (
+                <li key={line.id}>
+                  {(line.fromStatus ? t(`ereg.status.${line.fromStatus}`) : '—')} → {t(`ereg.status.${line.toStatus}`)} · {bakuDateDisplay(line.seenAt)}
+                  {line.rejectionReason ? <span className="text-red-700"> · {line.rejectionReason}</span> : null}
+                </li>
+              ))}
+            </ul>
+          )}
         </ModalShell>
       ) : null}
     </div>
