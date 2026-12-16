@@ -49,8 +49,11 @@ import {
 import {
   buildPackageAssignPlacedLines,
   formatPackageAssignMissLines,
+  formatAssignDayVerdicts,
   isPackageAssignNoonHold,
+  readAssignDayVerdicts,
   toastPackageAssignOutcome,
+  type AssignDayVerdict,
   type AssignToastLine,
   type AssignToastMiss,
 } from "@/lib/package-assign-toasts";
@@ -1728,6 +1731,7 @@ export function PackageAssignModal({
       qty: number;
       reason?: string;
       burnPoolCode?: string | null;
+      days?: AssignDayVerdict[];
     }> = [];
     const openForm = readOpenFormContribution();
     if (openForm.paidOverflow > 0 && formCode && formLane !== "extra") {
@@ -1879,12 +1883,14 @@ export function PackageAssignModal({
             qty: number;
             reason?: string;
             burnPoolCode?: string | null;
+            days?: unknown;
           }) => ({
             procedureCode: row.procedureCode,
             procedureName: row.procedureName,
             qty: row.qty,
             reason: row.reason,
             burnPoolCode: row.burnPoolCode ?? null,
+            days: readAssignDayVerdicts(row.days),
           }),
         );
       const after = packageAssignDraftAfterCommit({
@@ -2020,6 +2026,7 @@ export function PackageAssignModal({
             procedureName: row.procedureName,
             reason: row.reason,
             qty: row.qty,
+            days: row.days,
           })),
         );
       } else {
@@ -2052,13 +2059,14 @@ export function PackageAssignModal({
               reason,
             });
           }),
-          ...packageUnplaced.map((row) =>
-            tPhysio("packageAssignUnplacedLine", {
+          ...packageUnplaced.map((row) => {
+            const dayText = formatAssignDayVerdicts(row.days, (key, values) => tPhysio(key, values));
+            return tPhysio("packageAssignUnplacedLine", {
               name: row.procedureName || row.procedureCode,
               qty: String(row.qty),
-              reason: row.reason || "",
-            }),
-          ),
+              reason: dayText || row.reason || "",
+            });
+          }),
         ];
         const title = unmoved.length > 0 ? tPhysio("packageAssignUnmovedTitle") : tPhysio("packageAssignUnplacedTitle");
         setStaffNotice([title, ...linesNotice].join("\n"));
