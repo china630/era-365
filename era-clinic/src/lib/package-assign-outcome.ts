@@ -10,6 +10,14 @@ export type AssignOutcomeMissInput = {
   reason?: string;
   staffName?: string;
   hitAttemptCap?: boolean;
+  days?: Array<{
+    ymd: string;
+    reason: string;
+    block?: string;
+    limit?: number;
+    used?: number;
+    codes?: string[];
+  }>;
 };
 
 export type AssignOutcomeRequested = {
@@ -27,6 +35,7 @@ export type AssignOutcomeMissRow = {
   staffName?: string;
   hitAttemptCap?: boolean;
   count: number;
+  days?: AssignOutcomeMissInput["days"];
 };
 
 export type AssignSaveOutcome = {
@@ -64,6 +73,7 @@ export function buildAssignSaveOutcome(
       prev.count += 1;
       // Prefer no_day copy when both horizon reasons fire for the same SKU+day.
       if (miss.reason === "no_day" && prev.reason === "no_slot") prev.reason = "no_day";
+      if (miss.days?.length) prev.days = mergeOutcomeDays(prev.days, miss.days);
       continue;
     }
     groups.set(key, {
@@ -75,12 +85,26 @@ export function buildAssignSaveOutcome(
       staffName: miss.staffName,
       hitAttemptCap: miss.hitAttemptCap === true,
       count: 1,
+      ...(miss.days?.length ? { days: miss.days.map((day) => ({ ...day })) } : {}),
     });
   }
   const missRows = [...groups.values()];
   const missQty = missList.length;
   const placedQty = Math.max(0, requestedQty - missQty);
   return { requestedQty, placedQty, missQty, misses: missRows };
+}
+
+function mergeOutcomeDays(
+  left: AssignOutcomeMissInput["days"],
+  right: NonNullable<AssignOutcomeMissInput["days"]>,
+): NonNullable<AssignOutcomeMissInput["days"]> {
+  const out = [...(left ?? [])];
+  for (const day of right) {
+    if (out.some((row) => row.ymd === day.ymd && row.reason === day.reason)) continue;
+    out.push({ ...day });
+  }
+  out.sort((a, b) => a.ymd.localeCompare(b.ymd));
+  return out;
 }
 
 /** i18n key under patientCard.* for a short fix hint. */

@@ -26,7 +26,7 @@ import {
 import { cabinMatchesGuest } from "@/domain/procedure/resource-sex";
 import { replaceProcedureAllocations } from "@/domain/procedure/procedure-allocation.service";
 import { orderCountsForWallClockRest } from "@/domain/procedure/open-attendance";
-import { guestDayOccupancyStatusOr } from "@/domain/planning/guest-day-occupancy";
+import { guestDayOccupancyStatusOr, orderOccupiesSameDay } from "@/domain/planning/guest-day-occupancy";
 import type { RotationContextSlot } from "@/lib/procedure-rotation.service";
 import {
   evaluateCandidateSlot,
@@ -321,6 +321,10 @@ export async function placeManualProcedureSlot(input: {
     countsForRest: orderCountsForWallClockRest({
       status: row.status,
       schedulingMode: row.schedulingMode,
+      resourceId: row.resourceId,
+    }),
+    occupiesSameDay: orderOccupiesSameDay({
+      status: row.status,
       resourceId: row.resourceId,
     }),
     holdsGuestDay: false,
