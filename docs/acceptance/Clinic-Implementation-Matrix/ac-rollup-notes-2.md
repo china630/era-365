@@ -1,3 +1,4 @@
+2026-12-16 super-admin assign v3 (settings, in-place session params, preview/commit, window) does not lift AC-CLI-ASSIGN: no field negative path.
 
 **Edition / wave rollup (BE only)** = worst(Scaffold of in-scope ACs except AC-CLI-TENANT, AC-CLI-SAN-PKG, AC-CLI-SAN-QUOTA, AC-CLI-SAN-DAY1, AC-CLI-ASSIGN, AC-CLI-BONUS, AC-CLI-REV, AC-CLI-ASSIGN-LEDGER, AC-CLI-SAN-PAX, AC-CLI-EPISODE, AC-CLI-RBAC, AC-CLI-WALKIN-PARTY, AC-CLI-OPEN-ATTEND, AC-CLI-NOTE, AC-CLI-DOCTOR-DESK, AC-CLI-BOOKING, AC-CLI-INP, AC-CLI-PORTAL, AC-CLI-TELEHEALTH, AC-CLI-INS, AC-CLI-RX, AC-CLI-FORMS, AC-CLI-CARE-PLAN, AC-CLI-DIET, AC-CLI-WAITLIST, AC-CLI-KPI) → **✅**.
 AC-CLI-TENANT is 🟡 (Nafta clinic placement is SHARED; schema+filter) and stays **out of Scaffold BE rollup** until field isolation UAT.

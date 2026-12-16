@@ -1,3 +1,5 @@
+**Closeout (2026-12-16 CLI-57 super-admin assign v3):** No new Scaffold ✅. AC-CLI-ASSIGN stays 🟡. Settings `allowPaidSameDayRepeat` and `paidPlacementMode` are stored only. `v3/session-params` edits future unstarted zones in place and creates no `PatientContraindication`. Preview writes nothing. Commit names only the orders in the plan. Series rhythm is one counter per `seriesId` (no `rhythmGroup` column). The super-admin window sits beside +. There is no field negative path and no UAT punch → not Scaffold ✅. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-16 CLI-57 hotfix, quota recalc keeps transfers):** No new Scaffold ✅. AC-CLI-ASSIGN stays 🟡. `recalcProgramQuotas` writes each source line as `max(knotTotal − netTransferredOut, quotaUsed)` (ProgramQuotaTransfer out minus returns). XFER lines stay. `transferBathQuota` refuses `INSUFFICIENT_UNUSED` past that remainder. Card envelope is source quota plus XFER children. Unit `program-quota` + Postgres `package-assign-integrity`. No field UAT → not Scaffold ✅. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A. No data migration.
 
 
