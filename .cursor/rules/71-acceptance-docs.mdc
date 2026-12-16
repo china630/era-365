@@ -1,9 +1,10 @@
 ---
-description: acceptance docs, COVERAGE_MATRIX, Product-Readiness vs Implementation-Matrix, documentation upkeep
+description: acceptance docs, per-satellite coverage, Product-Readiness vs Implementation-Matrix, documentation upkeep
 globs:
   - docs/DOC_UPKEEP_MAP.md
   - docs/acceptance/**
   - docs/COVERAGE_MATRIX.md
+  - docs/coverage/**
   - docs/READINESS_MATRIX.md
   - docs/products/**
   - docs/editions/**
@@ -19,7 +20,7 @@ globs:
 - Forbidden: answering sell with Implementation-Matrix or COVERAGE SHIPPED alone. Scaffold-Green ≠ product acceptance. SHIPPED ≠ Pilot-ready.
 
 ## Closeout (same change as code)
-1. COVERAGE_MATRIX actor rows. 2. Implementation-Matrix. 3. Product-Readiness. 4. Bank inventory if boundary changed. 5. editions yaml if sell claim. 6. `npm run check:acceptance`.
+1. The satellite's own `docs/coverage/<satellite>.md` actor rows (index only: `docs/COVERAGE_MATRIX.md`). 2. That product's Implementation-Matrix. 3. Product-Readiness. 4. Bank inventory if boundary changed. 5. editions yaml if sell claim. 6. `npm run check:acceptance`.
 
 ## Coverage status
 SHIPPED needs Doc+API+UI+UAT-SMOKE UI path. API=[~], STUB=[s], HEADLESS=[h]+ADR. No `[x]` on master data without SatAdmin CRUD.

@@ -234,7 +234,7 @@ patch(
 
 // COVERAGE
 patch(
-  "docs/COVERAGE_MATRIX.md",
+  "docs/coverage/bank.md",
   `| BANK-FEE-01 | Fee tariff assess post | BE roadmap | Y | — | — | — | — | API | UI deferred |
 | BANK-CASH-01 | Vault/till cash movements | BE roadmap | Y | — | — | — | — | API | banking_cash |
 | BANK-COLL-01 | Collections recovery SoD | BE roadmap | Y | — | — | — | — | API | banking_collections |

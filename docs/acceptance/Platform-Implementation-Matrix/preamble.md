@@ -1,0 +1,46 @@
+# Platform — Implementation Matrix (AC / Scaffold BE)
+
+**Canon:** [`ERA-Acceptance-Standard.md`](../../products/ERA-Acceptance-Standard.md) §3.2  
+**Not readiness:** for sell/show/UI use [`Platform-Product-Readiness-Matrix.md`](../Platform-Product-Readiness-Matrix.md)  
+**Coverage facts:** [`COVERAGE_MATRIX.md`](../../COVERAGE_MATRIX.md)
+
+**Closeout (2026-12-11 omnichannel support):** AC-CP-SUPPORT is Scaffold **🟡** and **out of BE rollup**. Unit negatives exist (`support-classify.spec.ts` hides another organization; `support-webhook.spec.ts` rejects a bad signature and keeps outbound mock until live; `support-redact.spec.ts` strips secrets before the model call; kit `support-chat-widget.contract.test.ts` keeps the header free of the widget). No PRD AC sentence and no field UAT, so not Scaffold ✅. WhatsApp and Telegram delivery stay mock. AC-CP-SA stays ✅ and is not reopened. Pilot [ ] unchanged. Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 boot before import):** AC-CP-SECRETS stays Scaffold **🟡** and **out of BE rollup**. `getSecret` and `cachedSecret` run inside the function that uses the value. A module-level call throws `… is required in production` before the snapshot exists, so the gate `scripts/check-managed-secret-reads.mjs` rejects it. Every Nest entrypoint awaits `bootManagedSecrets` before `NestFactory.create`. Next and Nest do not share the snapshot. No PRD AC sentence and no HTTP 403, so not Scaffold ✅. AC-CP-CFG stays Scaffold ✅ and is not reopened. Pilot [ ] unchanged. Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 OTP pepper seed):** AC-CP-SECRETS stays Scaffold **🟡** and **out of BE rollup**. Seed generates `BANK_DBO_OTP_PEPPER` when the bank-core container value is empty and never generates `PII_ENCRYPTION_KEY`, `PII_BLIND_INDEX_KEY`, or `AUDIT_HASH_SECRET`. `ERA_GUEST_QR_SECRET` stays derived from `ERA_GUEST_IDENTITY_SECRET` before generate. No PRD sentence and no HTTP 403, so not Scaffold ✅. AC-CP-CFG stays Scaffold ✅ and is not reopened. Pilot [ ] unchanged. Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 managed secret store):** AC-CP-SECRETS is Scaffold **🟡** and **out of BE rollup**. Production reads the nine names only from `era_managed_secrets` and names the key when the row is missing; env is ignored there. Dev/test/CI still use env then ConfigService. Kit negatives: production ignores a set env value; keyring names refuse manual rotate. No PRD AC sentence and no HTTP 403 suite, and the cutover is field-intent, so not Scaffold ✅. The pg reader is `@era/satellite-kit/secrets/store` only (not on the client barrel). Phase 2 adds twelve names (JWT, service tokens, bridge secrets, guest QR, hotel secret box) with the same production rule. `HOTEL_SECRET_BOX_KEY` is not rotated here. That does not add a PRD sentence or an HTTP 403, so the color stays 🟡. AC-CP-CFG stays Scaffold ✅ on `cp-cfg-negative.spec.ts` and is not reopened. Pilot [ ] unchanged. Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A (no API level or DELIVERY %).
+
+**Closeout (2026-12-10 production token isolation):** AC-CP-CFG stays Scaffold ✅. In production the process reads only its own key (`SATELLITE_EVENT_SERVICE_TOKEN`, `MDM_INTERNAL_SERVICE_TOKEN`, `CONTROL_PLANE_SERVICE_TOKEN`, `ERA_GUEST_QR_SECRET`) and throws naming the missing key. Dev/test may still alias. Existing negative `cp-cfg-negative.spec.ts` still covers a missing Bearer and a folklore omit. **No new Scaffold ✅.** Pilot [ ] unchanged. Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-06 folklore SSO filter):** AC-CP-CFG stays Scaffold ✅. `isComposeFolkloreSecret` treats `CHANGE_ME` with `_` or `-` in any case as folklore, so those values stay out of Sync and desired-state. A non-placeholder SSO and event token still copy through. Negative: `cp-cfg-negative.spec.ts` (omit + include). **No new Scaffold ✅.** Pilot [ ] unchanged. Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-11-30 Platform org shell UI unify + second-pass):** SuperAdmin `platform-web` org tabs shared chrome (`OrgTabFrame` / section / list-row); sat-label parity channels↔connections; payments ModalShell `Field`. AC-CP-PAY-METHODS / AC-CP-ACCESS / AC-CP-CHANNELS residuals **unchanged** 🟡 (UI polish only; no new negatives → not Scaffold ✅). Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-11-30 Control Home deepen):** Owner `POST /v1/structure/departments` + structure negatives; AC-CP-HOME residual deepen only (not Scaffold ✅). Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-11-29 first-org multi-tenant):** AC-CP-AUTH / AC-CP-BIND / AC-CP-CFG stay Scaffold ✅ (existing negatives). Deepen only: SHARED Connect → pool `SatelliteEndpoint` + honest `synced`; launch-url `system_config`; empty workspace until Connect; Finance `cp-provision` claims-org (unit tests). **No new Scaffold ✅.** Pilot [ ] unchanged. Gate/edition/`platform.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-11-26 Sync code on dev):** AC-CP-CFG stays Scaffold ✅. Kit `writeFrom` and the finance DTO are in `f51cf7c`. Not a new Scaffold ✅. The droplet still runs the previous images. Gate/edition unchanged. `platform.yaml` untouched.
+
+**Closeout (2026-11-25 clinic Sync headers):** AC-CP-CFG stays Scaffold ✅ (existing negatives). Clinic Nest on `dev-c32960d` reads the Sync POST without a missing kit export. Finance droplet still 400 on `placementFreeze`. Not a new Scaffold ✅. Not Pilot. Gate/edition unchanged. `platform.yaml` untouched. `READINESS_MATRIX` N/A.
+
+**Closeout (2026-11-11 guest app frame):** AC-CP-GUEST-APP 🟡 out of BE rollup. CP-GUEST-APP-01 API/SCREEN. Brand is not letterhead. Phone shell is `apps/guest-app` (empty rows, no guest journey). Gate/Pilot/edition unchanged. `platform.yaml` untouched. `READINESS_MATRIX` N/A. Not Scaffold ✅. Not SHIPPED.
+
+**Closeout (2026-11-11 guest app catalog):** AC-CP-GUEST-APP-CATALOG 🟡 out of BE rollup. CP-GUEST-APP-02 API/SCREEN. Owner catalog/offers/lead-alert. Gate/Pilot/edition unchanged. `platform.yaml` untouched. Not Scaffold ✅.
+
+**Closeout (2026-11-11 guest app preview):** AC-CP-GUEST-APP-PREVIEW 🟡 out of BE rollup. CP-GUEST-APP-03 SCREEN. Live form-state phone chrome. Gate/Pilot/edition/`platform.yaml` untouched. Not Scaffold ✅. Not SHIPPED.
+
+**Closeout (2026-11-11 guest phone product polish):** Hotel phone UI deepen; CP-GUEST-APP-01…03 / AC-CP-GUEST-APP* unchanged 🟡. Gate/Pilot/edition/`platform.yaml` untouched. Not Scaffold ✅. Not SHIPPED.
+
+**Closeout (2026-11-12 guest phone chrome + exchange):** Hotel phone overlay escape + Nest exchange import; CP-GUEST-APP-01 shell note only. AC-CP-GUEST-APP* stay 🟡. Gate/Pilot/edition/`platform.yaml` untouched. Not Scaffold ✅. Not SHIPPED.
+
+**Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
+**Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
+
+**BE deepen (2026-08-17):** Green Scaffold BE Wave 7 — `era-orchestrator/apps/api/src/**/cp-*-negative.spec.ts` (AUTH/BILL/MDM/WF/SA/INT/BIND/CFG).  
+**Night-audit enqueue (2026-10-31):** BullMQ job id replaces `:`, including clinic and staff fan-out. Not a new AC row and not Scaffold ✅. FIN-02 stays HEADLESS. Does not change the BE rollup.  
+**Wave 8 (2026-08-18):** TOPO briefly excluded; **reverted same day** — owner: TOPO stays **in** BE rollup as 🟡. Playbook: [BE-OPEN-AND-TOPO-RETURN.md](../BE-OPEN-AND-TOPO-RETURN.md).
+
+---

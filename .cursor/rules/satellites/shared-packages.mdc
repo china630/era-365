@@ -11,6 +11,8 @@ globs: ["packages/satellite-kit/**","packages/era-contracts/**","packages/era-fi
 - Before editing matched paths, read `docs/ECOSYSTEM_LAWS.md`.
 - i18n: az / ru / en. Auth: local staff + SSO owner where applicable.
 
+- Coverage rows: `docs/coverage/platform.md` only. Do not read the whole matrix or `docs/archive/`.
+
 ## Never
 - Stay inside the paths in the card's `agent-scope` block; changes outside go in the PR description as a flagged exception.
 - Kit behaviour in satellite-kit.

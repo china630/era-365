@@ -1,0 +1,3 @@
+**Closeout (2026-12-03 OPEN pin STAFF + roster orphan OPEN):** No new Scaffold ✅. `pinOpenAttendanceOrders` writes plan STAFF (roster/skill; miss `staff_missing`); Approve creates STAFF on orphan OPEN; mine/print/sheets unpaid OPEN+STAFF; unit duty/unposted path + override. AC-CLI-OPEN-ATTEND 🟡; AC-CLI-OPS ✅ / CLI-38 SHIPPED deepen only. UAT §11b open — not Scaffold ✅. Gate/Pilot unchanged. `clinic.yaml` untouched. Needs clinic image. Ops backfill dry-run/apply: `scripts/ops/backfill-open-attendance-staff.mjs`.
+**Ops (2026-12-03 droplet):** `--apply --from=2026-12-03 --to=2027-12-31` → **184** STAFF created; **15** `SVC-KARBOKSITERAPIYA` left without nurse (miss). Does not lift Scaffold.
+

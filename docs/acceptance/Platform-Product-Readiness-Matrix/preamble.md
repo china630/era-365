@@ -1,0 +1,57 @@
+# Platform — Product Readiness Matrix (one screen)
+
+**Canon:** [`ERA-Acceptance-Standard.md`](../../products/ERA-Acceptance-Standard.md) §3.4  
+**Purpose:** answer «readiness / can we show / sell?».  
+**Not the same as** [`Platform-Implementation-Matrix.md`](../Platform-Implementation-Matrix.md) (= Scaffold BE / AC only).  
+**Not** [`READINESS_MATRIX.md`](../../READINESS_MATRIX.md) (engineering API/DELIVERY %).
+
+**Sources:** Sprint-Index · Implementation-Matrix · UAT-SMOKE · COVERAGE · Pilot · [`docs/editions/platform.yaml`](../../editions/platform.yaml)
+
+**Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
+**Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.  
+**Closeout (2026-12-11 omnichannel support):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. `platform-web` `/support` and the shell launcher are SCREEN and do not lift UI or Demo to ✅. AC-CP-SUPPORT stays 🟡 and out of the BE rollup, so BE stays 🟡 from TOPO and is not darkened by this row. Rollup stays 🟡. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 boot before import):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Rollup stays 🟡 (worst of TOPO BE, UI, Demo, Pilot). No new screen. Loading the snapshot in the Nest process does not lift UI or Demo. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 OTP pepper seed):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Rollup stays 🟡 (worst of TOPO BE, UI, Demo, Pilot). No new screen. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 managed secret store):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot lab [ ] / Pilot field [ ] / Edition `mvp` / Sell unchanged. Rollup stays 🟡 (worst of TOPO BE, UI, Demo, Pilot). SuperAdmin `/settings/secrets` is SCREEN (name, source, date; no value) and does not lift UI or Demo to ✅. The server-only pg reader does not add a show screen. `platform.yaml` untouched (`pilot_ready: false`). `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-10 production token isolation):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup stays 🟡 (TOPO). No new screen. Production does not borrow another service token. `platform.yaml` untouched. `era-readiness-matrix` N/A.
+**Closeout (2026-12-06 billing webhook secret):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup stays 🟡 (TOPO). No new screen. `PAYMENT_WEBHOOK_SECRET` is wiring only. `platform.yaml` untouched. `era-readiness-matrix` N/A.
+**Closeout (2026-12-06 folklore SSO filter):** Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Placeholder SSO and event token stay out of the payload; real values still sync. No new show screen. Rollup stays 🟡. `platform.yaml` untouched. `era-readiness-matrix` N/A.
+**Closeout (2026-11-30 Platform org shell UI unify + second-pass):** SA `platform…/orgs/[id]/*` channels-style chrome; sat-label helper; payments Field modals; tab message auto-dismiss. CP-SA-CONSOLE / PAY-METHODS / ACCESS / CHANNELS stay API/SCREEN. Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. `platform.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-11-30 Control Home deepen):** Owner Add department on Structure; Platform apps shell (profile/structure/billing/comms/documents); grouped org switcher; Home context strip + F&B/Retail outlets hint. CP-HOME/STRUCTURE stay API/SCREEN. Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. `platform.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-11-29 first-org multi-tenant):** Register → empty workspace until Connect; SHARED Connect writes pool `SatelliteEndpoint` + honest Sync; Finance SSO provisions CP org UUID (no Nafta oldest-org); CRM/thin launch origins; hotel/clinic request-tenant. Lab path fixed; edition remains `mvp` / not Pilot. Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. CP-LAUNCH/CP-BIND stay API. `platform.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-11-26 Sync code on dev):** `writeFrom` and the finance `placementFreeze` allow-list are in `dev` `f51cf7c`. The running images are still the previous ones until that SHA is deployed. CP-CFG-01 stays API. Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup stays 🟡. `platform.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-11-25 clinic Sync headers):** CP-CFG-01 stays API. AC-CP-CFG stays Scaffold ✅. Clinic image `dev-c32960d` accepts the Sync POST. Finance image still 400 on `placementFreeze`. Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup stays 🟡. `platform.yaml` untouched. `era-readiness-matrix` N/A. Not SHIPPED. Not a SHARED pool.
+
+**Closeout (2026-11-25 Nafta cadre rules ops seed):** staging IR + kadrlar-suallar → position regime/hours, dual-stavka siblings, unit managers (SPA→Baş həkim), shift types/cycles. CP-WF-ORG/JOB/POS stay **API**; AC-CP-WF-JOB 🟡. Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. `platform.yaml` untouched. `era-readiness-matrix` N/A (no DELIVERY % / consumer API level).
+
+**Closeout (2026-11-18 construction staff fan-out):** CP-WF-HIRE hire/Login & access includes `industry_construction`; fan-out `CONSTRUCTION_API_URL` → CN-STAFF-01. Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. `platform.yaml` untouched. `era-readiness-matrix` N/A.
+
+**Closeout (2026-11-11):** guest app frame. AC-CP-GUEST-APP 🟡 out of BE rollup. CP-GUEST-APP-01 API/SCREEN. Gate ✅ / BE 🟡 / UI 🟡 / Demo ❌ / Pilot [ ] / Edition `mvp` / Sell unchanged. `platform.yaml` untouched. `READINESS_MATRIX` N/A. The line rollup stays the existing worst layer.
+
+**Closeout (2026-11-11 catalog):** AC-CP-GUEST-APP-CATALOG 🟡 out of BE rollup. CP-GUEST-APP-02 API/SCREEN. Gate/Sell/`platform.yaml` unchanged. `era-readiness-matrix` N/A.
+
+**Closeout (2026-11-11 guest app preview):** AC-CP-GUEST-APP-PREVIEW 🟡. CP-GUEST-APP-03 SCREEN. Gate ✅ / BE 🟡 / UI 🟡 / Demo ❌ / Pilot [ ] / Edition `mvp` / Sell unchanged. `platform.yaml` untouched.
+
+**Closeout (2026-11-11 guest phone product polish):** Hotel `apps/guest-app` shell deepen only. CP-GUEST-APP-01…03 stay API/SCREEN; AC-CP-GUEST-APP* stay 🟡. Gate/BE/UI/Demo/Pilot/Edition/Sell/`platform.yaml` unchanged.
+
+**Closeout (2026-11-12 guest phone chrome + exchange):** Hotel shell overlay escape; CP-GUEST-APP-01…03 stay API/SCREEN; AC-CP-GUEST-APP* stay 🟡. Gate/BE/UI/Demo/Pilot/Edition/Sell/`platform.yaml` unchanged.
+
+**Closeout (2026-11-11 catalog):** AC-CP-GUEST-APP-CATALOG 🟡. CP-GUEST-APP-02 API. Gate/BE/UI/Demo/Pilot/Edition/Sell unchanged. `platform.yaml` untouched.
+
+**Closeout (2026-11-10 d):** org access keys tab. AC-CP-ACCESS 🟡 out of BE rollup. ORCH-ACCESS-01 API/SCREEN. Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. `platform.yaml` untouched. `READINESS_MATRIX` N/A.
+
+**Closeout (2026-11-10 c):** CP-DOC-01 cycle 4 reply-to, file text, template step edit, ALL waiting list, return-to-step. AC-CP-DOC stays 🟡 out of BE rollup. Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. `platform.yaml` untouched. `READINESS_MATRIX` N/A.
+
+**Closeout (2026-11-09):** CP-DOC-01 document register API+SCREEN. AC-CP-DOC 🟡 out of BE rollup. Gate ✅ / BE 🟡 / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. `platform.yaml` untouched. `READINESS_MATRIX` N/A.
+
+**Closeout (2026-10-31):** night-audit correlation ids enqueue. FIN-02 stays HEADLESS. Gate / BE / UI / Demo / Pilot / Sell unchanged. Edition stays `mvp`.
+
+---

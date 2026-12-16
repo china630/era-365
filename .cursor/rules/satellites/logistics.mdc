@@ -11,6 +11,8 @@ globs: ["era-logistics/**"]
 - Before editing matched paths, read `docs/module-maps/logistics.md`.
 - i18n: az / ru / en. Auth: local staff + SSO owner where applicable.
 
+- Coverage rows: `docs/coverage/logistics.md` only. Do not read the whole matrix or `docs/archive/`.
+
 ## Never
 - Stay inside the paths in the card's `agent-scope` block; changes outside go in the PR description as a flagged exception.
 - Map: logistics.md.
