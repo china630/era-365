@@ -2007,6 +2007,9 @@ model ProcedureDaySeries {
   modeCode       String?                    @map("mode_code")
   /// Per-series weekly cap for !fillsRestDays members; null = tenant weeklyNaftalanCap; 0 = off.
   weeklyCap      Int?                       @map("weekly_cap")
+  /// Shared hard-series rhythm across active series in the org. Null = this series alone.
+  /// Weekly cap stays on the series. fillsRestDays series ignore the group.
+  rhythmGroup    String?                    @map("rhythm_group")
   /// Morning miss retries from lunch end before shifting the pin day.
   afternoonPinRetry Boolean                 @default(true) @map("afternoon_pin_retry")
   sortOrder      Int                        @default(0) @map("sort_order")

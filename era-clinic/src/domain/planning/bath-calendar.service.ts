@@ -24,6 +24,8 @@ import {
   planBathSeries,
   parseBathDayModes,
   resolveDefaultBathMode,
+  rhythmCohortCodes,
+  seriesRhythmKey,
   saxlaDayTaken,
   saxlaSameSkuKeptForSaxla,
   saxlaSeatKept,
@@ -140,6 +142,7 @@ type SeatPinnedOpts = {
       afternoonPinRetry: boolean;
       seriesCode: string;
       procedureCode: string;
+      rhythmKey: string;
     }
   >;
 };
@@ -307,7 +310,21 @@ async function seatPinnedOrders(
         afternoonPinRetry: true,
         seriesCode: procedureCode,
         procedureCode,
+        rhythmKey: seriesRhythmKey({ seriesCode: procedureCode, fillsRestDays: false }),
       } as const);
+    const cohortYmds = [
+      ...new Set(
+        Object.entries(pinMap)
+          .filter(([id, ymd]) => {
+            if (!ymd || failIds.has(id)) return false;
+            const row = seatOpts.seriesByOrderId?.get(id);
+            if (!row || row.fillsRestDays) return false;
+            return row.rhythmKey === meta.rhythmKey;
+          })
+          .map(([, ymd]) => ymd)
+          .concat(placedYmds),
+      ),
+    ].sort();
 
     const usedYmds = new Set(
       Object.entries(pinMap)
@@ -315,11 +332,12 @@ async function seatPinnedOrders(
         .map(([, ymd]) => ymd),
     );
     for (const id of placedHere) usedYmds.add(pinMap[id]!);
+    for (const ymd of cohortYmds) usedYmds.add(ymd);
 
     const firstFail = failedHere[0]!;
     const fromYmd = addBakuDays(pinMap[firstFail] ?? first, 1);
-    const anchorYmd = placedYmds[0] ?? null;
-    const weekBathYmds = [...usedYmds];
+    const anchorYmd = cohortYmds[0] ?? null;
+    const weekBathYmds = placedYmds;
     const next = nextLegalSeriesDay({
       days: clinicDays,
       fromYmd,
@@ -330,6 +348,7 @@ async function seatPinnedOrders(
       usedYmds,
       weeklyCap: meta.weeklyCap,
       weekBathYmds,
+      countYmds: new Set(cohortYmds),
       fillsRestDays: meta.fillsRestDays,
       stayEndYmd,
     });
@@ -348,22 +367,34 @@ async function seatPinnedOrders(
           qty: placedHere.length + remainingIds.length,
           fillsRestDays: meta.fillsRestDays,
           weeklyCap: meta.weeklyCap,
+          rhythmKey: meta.rhythmKey,
         },
       ],
-      kept: placedYmds.map((ymd) => ({
-        ymd,
-        procedureCode,
-        locked: true,
-      })),
+      kept: [
+        ...placedYmds.map((ymd) => ({
+          ymd,
+          procedureCode,
+          locked: true as const,
+          rhythmKey: meta.rhythmKey,
+        })),
+        ...cohortYmds
+          .filter((ymd) => !placedYmds.includes(ymd))
+          .map((ymd) => ({
+            ymd,
+            procedureCode: `__rhythm__${ymd}`,
+            locked: true as const,
+            rhythmKey: meta.rhythmKey,
+          })),
+      ],
       layout: "continue",
       modes,
       notBeforeYmd: next,
       policy: { ...policy, weeklyNaftalanCap: meta.weeklyCap },
     }).filter((cell) => {
-      if (placedYmds.includes(cell.ymd)) return false;
+      if (placedYmds.includes(cell.ymd) || cohortYmds.includes(cell.ymd)) return false;
       if (meta.fillsRestDays) return true;
       const illegal = illegalHardSeriesBathYmds({
-        bathYmds: [...placedYmds, cell.ymd],
+        bathYmds: [...cohortYmds, cell.ymd],
         days: clinicDays,
         mode: meta.mode,
         modes,
@@ -589,6 +620,40 @@ export async function saveBathCalendar(input: {
     series.weeklyCap === null || series.weeklyCap === undefined
       ? null
       : clampWeeklyNaftalanCap(series.weeklyCap);
+  const rhythmKey = seriesRhythmKey({
+    seriesCode: series.code,
+    rhythmGroup: series.rhythmGroup,
+    fillsRestDays: series.fillsRestDays,
+  });
+  const rhythmOf = (procedureCode: string): string | undefined => {
+    const row = snapshot.series.find((item) =>
+      item.members.some((memberRow) => memberRow.procedureCode === procedureCode),
+    );
+    if (!row || row.fillsRestDays) return undefined;
+    return seriesRhythmKey({
+      seriesCode: row.code,
+      rhythmGroup: row.rhythmGroup,
+      fillsRestDays: false,
+    });
+  };
+  const keptWithRhythm = kept.map((cell) => {
+    const key = rhythmOf(cell.procedureCode);
+    return key ? { ...cell, rhythmKey: key } : cell;
+  });
+  const cohortCatalog = snapshot.series.flatMap((row) =>
+    row.members.map((memberRow) => ({
+      procedureCode: memberRow.procedureCode,
+      seriesCode: row.code,
+      rhythmGroup: row.rhythmGroup,
+      fillsRestDays: row.fillsRestDays,
+    })),
+  );
+  const cohortCodes = rhythmCohortCodes(cohortCatalog, {
+    procedureCode: input.procedureCode,
+    seriesCode: series.code,
+    rhythmGroup: series.rhythmGroup,
+    fillsRestDays: series.fillsRestDays,
+  });
   const planned = planBathSeries({
     days: snapshot.days,
     series: [
@@ -601,9 +666,10 @@ export async function saveBathCalendar(input: {
         fillsRestDays: series.fillsRestDays,
         weeklyCap,
         sitzThenFull: input.bathSequence === "SITZ_THEN_FULL",
+        rhythmKey,
       },
     ],
-    kept,
+    kept: keptWithRhythm,
     layout,
     modes: snapshot.modes,
     notBeforeYmd: today,
@@ -611,8 +677,13 @@ export async function saveBathCalendar(input: {
   }).filter((cell) => {
     if (cell.procedureCode !== input.procedureCode) return false;
     if (series.fillsRestDays || cell.locked) return true;
-    const lockedYmds = kept
-      .filter((row) => row.procedureCode === input.procedureCode && row.locked && !row.manualRest)
+    const lockedYmds = keptWithRhythm
+      .filter(
+        (row) =>
+          row.locked &&
+          !row.manualRest &&
+          (row.procedureCode === input.procedureCode || cohortCodes.has(row.procedureCode)),
+      )
       .map((row) => row.ymd);
     const illegal = illegalHardSeriesBathYmds({
       bathYmds: [...lockedYmds, cell.ymd],
@@ -637,6 +708,7 @@ export async function saveBathCalendar(input: {
       afternoonPinRetry: boolean;
       seriesCode: string;
       procedureCode: string;
+      rhythmKey: string;
     }
   >();
   const pinWeeklyCap =
@@ -683,6 +755,7 @@ export async function saveBathCalendar(input: {
       afternoonPinRetry: series.afternoonPinRetry !== false,
       seriesCode: series.code,
       procedureCode: input.procedureCode,
+      rhythmKey,
     });
   }
   const seated = await seatPinnedOrders(pins, {
@@ -840,6 +913,7 @@ export async function seatDaySeriesOrders(
       modeCode: string | null;
       weeklyCap: number | null;
       afternoonPinRetry: boolean;
+      rhythmGroup: string | null;
     }
   >();
   for (const row of series) {
@@ -851,9 +925,21 @@ export async function seatDaySeriesOrders(
         modeCode: row.modeCode ?? null,
         weeklyCap: row.weeklyCap ?? null,
         afternoonPinRetry: row.afternoonPinRetry !== false,
+        rhythmGroup: row.rhythmGroup ?? null,
       });
     }
   }
+  const rhythmCatalog = [...memberByCode.entries()].map(([procedureCode, meta]) => ({
+    procedureCode,
+    seriesCode: meta.seriesCode,
+    rhythmGroup: meta.rhythmGroup,
+    fillsRestDays: meta.fillsRestDays,
+  }));
+  const rhythmKeyFor = (procedureCode: string): string | undefined => {
+    const meta = memberByCode.get(procedureCode);
+    if (!meta || meta.fillsRestDays) return undefined;
+    return seriesRhythmKey(meta);
+  };
   const handled = orders.filter((order) => memberByCode.has(order.procedureCode) && order.clinicalEpisodeId);
   if (handled.length === 0) return { handledIds: [], placedIds: [], missed: [], seatMisses: [] };
 
@@ -887,7 +973,10 @@ export async function seatDaySeriesOrders(
   const kept: KeptCell[] = [
     ...saxlaSeatKept(snapshot.orders, seatingIds, seatingCodes),
     ...saxlaSameSkuKeptForSaxla(snapshot.orders, seatingIds, seatingCodes, layout, notBeforeYmd),
-  ];
+  ].map((cell) => {
+    const key = rhythmKeyFor(cell.procedureCode);
+    return key ? { ...cell, rhythmKey: key } : cell;
+  });
   for (const order of snapshot.orders) {
     if (seatingIds.has(order.id) || !seatingCodes.has(order.procedureCode)) continue;
     for (const ymd of restYmdsFromFields(order.physioFields)) {
@@ -899,8 +988,15 @@ export async function seatDaySeriesOrders(
       .length;
   const resolveMode = (procedureCode: string, fields: unknown) => {
     const meta = memberByCode.get(procedureCode)!;
+    const cohort = rhythmCohortCodes(rhythmCatalog, { ...meta, procedureCode });
+    const neighborMode = snapshot.orders
+      .filter((row) => cohort.has(row.procedureCode))
+      .sort((a, b) => a.ymd.localeCompare(b.ymd))
+      .map((row) => bathModeOf(row.physioFields))
+      .find((mode): mode is string => Boolean(mode));
     return (
       bathModeOf(fields) ??
+      neighborMode ??
       (meta.modeCode ? resolveDefaultBathMode(meta.modeCode, snapshot.modes) : null) ??
       defaultMode
     );
@@ -918,6 +1014,8 @@ export async function seatDaySeriesOrders(
       mode: resolveMode(procedureCode, sampleFields),
       fillsRestDays: meta.fillsRestDays,
       weeklyCap: meta.weeklyCap,
+      rhythmGroup: meta.rhythmGroup,
+      rhythmKey: seriesRhythmKey(meta),
     };
   });
   /**
@@ -956,9 +1054,15 @@ export async function seatDaySeriesOrders(
     if (!meta || meta.fillsRestDays) return true;
     const mode =
       seriesInputs.find((row) => row.procedureCode === cell.procedureCode)?.mode ?? defaultMode;
-    const existing = kept
-      .filter((row) => row.procedureCode === cell.procedureCode && row.locked && !row.manualRest)
-      .map((row) => row.ymd);
+    const cohort = rhythmCohortCodes(rhythmCatalog, { ...meta, procedureCode: cell.procedureCode });
+    const existing = [
+      ...kept
+        .filter(
+          (row) => cohort.has(row.procedureCode) && row.locked && !row.manualRest,
+        )
+        .map((row) => row.ymd),
+      ...plannedRaw.filter((row) => cohort.has(row.procedureCode)).map((row) => row.ymd),
+    ];
     const illegal = new Set(
       illegalHardSeriesBathYmds({
         bathYmds: [...existing, cell.ymd],
@@ -971,42 +1075,47 @@ export async function seatDaySeriesOrders(
     );
     return !illegal.has(cell.ymd);
   });
-  /** Mode rest days for hard series — stamp on physioFields (calendar path already does). */
+  /** Mode rest days for hard series — one list per rhythm cohort, stamped on each code. */
   const restByCode = new Map<string, string[]>();
-  for (const [procedureCode, group] of byCode) {
+  const restSeen = new Set<string>();
+  for (const [procedureCode] of byCode) {
     const meta = memberByCode.get(procedureCode);
     if (!meta || meta.fillsRestDays) {
       restByCode.set(procedureCode, []);
       continue;
     }
+    const rhythmKey = seriesRhythmKey(meta);
+    if (restSeen.has(rhythmKey)) continue;
+    restSeen.add(rhythmKey);
+    const cohort = rhythmCohortCodes(rhythmCatalog, { ...meta, procedureCode });
     const mode =
-      seriesInputs.find((row) => row.procedureCode === procedureCode)?.mode ?? defaultMode;
+      seriesInputs.find((row) => cohort.has(row.procedureCode))?.mode ?? defaultMode;
     const bathYmds = new Set<string>([
       ...kept
-        .filter((cell) => cell.procedureCode === procedureCode && cell.locked && !cell.manualRest)
+        .filter((cell) => cohort.has(cell.procedureCode) && cell.locked && !cell.manualRest)
         .map((cell) => cell.ymd),
-      ...planned.filter((cell) => cell.procedureCode === procedureCode).map((cell) => cell.ymd),
+      ...planned.filter((cell) => cohort.has(cell.procedureCode)).map((cell) => cell.ymd),
     ]);
-    for (const order of group) {
-      for (const ymd of restYmdsFromFields(order.physioFields)) bathYmds.delete(ymd);
+    for (const [code, rows] of byCode) {
+      if (!cohort.has(code)) continue;
+      for (const order of rows) {
+        for (const ymd of restYmdsFromFields(order.physioFields)) bathYmds.delete(ymd);
+      }
     }
     const sorted = [...bathYmds].sort();
-    const anchor = sorted[0];
-    if (!anchor) {
-      restByCode.set(procedureCode, []);
-      continue;
+    const rests = sorted[0]
+      ? bathSeriesRestYmds({
+          days: daysForPlan,
+          anchorYmd: sorted[0],
+          mode,
+          modes: snapshot.modes,
+          policy,
+          countYmds: bathYmds,
+        })
+      : [];
+    for (const code of cohort) {
+      if (byCode.has(code)) restByCode.set(code, rests);
     }
-    restByCode.set(
-      procedureCode,
-      bathSeriesRestYmds({
-        days: daysForPlan,
-        anchorYmd: anchor,
-        mode,
-        modes: snapshot.modes,
-        policy,
-        countYmds: bathYmds,
-      }),
-    );
   }
   const queues = new Map<string, typeof handled>();
   for (const [procedureCode, group] of byCode) {
@@ -1022,6 +1131,7 @@ export async function seatDaySeriesOrders(
       afternoonPinRetry: boolean;
       seriesCode: string;
       procedureCode: string;
+      rhythmKey: string;
     }
   >();
   let firstNew = true;
@@ -1073,6 +1183,7 @@ export async function seatDaySeriesOrders(
       afternoonPinRetry: meta.afternoonPinRetry,
       seriesCode: meta.seriesCode,
       procedureCode: cell.procedureCode,
+      rhythmKey: seriesRhythmKey(meta),
     });
     firstNew = false;
   }

@@ -5,6 +5,8 @@ import {
   naftalanWeekIsFull,
   nextLegalSeriesDay,
   planBathSeries,
+  rhythmCohortCodes,
+  seriesRhythmKey,
   saxlaBlockedDays,
   saxlaDayTaken,
   saxlaSameSkuKept,
@@ -1013,5 +1015,166 @@ describe("stable hard-series rhythm (rhythm > qty / stay end)", () => {
     expect(over).toEqual(fit);
     expect(over).toEqual(["2026-03-02", "2026-03-03", "2026-03-05", "2026-03-06"]);
     expect(hardSeriesMaxWorkingStreak(over, days)).toBeLessThanOrEqual(2);
+  });
+});
+
+describe("shared series rhythm", () => {
+  const hard = (
+    seriesCode: string,
+    procedureCode: string,
+    qty: number,
+    extra?: { rhythmGroup?: string; weeklyCap?: number },
+  ) => ({
+    seriesCode,
+    procedureCode,
+    mark: procedureCode.slice(0, 1),
+    mode: "3",
+    qty,
+    fillsRestDays: false,
+    ...extra,
+  });
+
+  it("allows the 3rd day and rests the 4th when two series share a rhythm group", () => {
+    const cells = planBathSeries({
+      days: week(),
+      series: [
+        hard("NAFTALAN", "SVC-A", 2, { rhythmGroup: "NAFTALAN_BATH" }),
+        hard("KAMERA", "SVC-B", 3, { rhythmGroup: "NAFTALAN_BATH" }),
+      ],
+      kept: [],
+    });
+    expect(cells.filter((cell) => cell.procedureCode === "SVC-A").map((cell) => cell.ymd)).toEqual([
+      "2026-10-05",
+      "2026-10-06",
+    ]);
+    expect(cells.filter((cell) => cell.procedureCode === "SVC-B").map((cell) => cell.ymd)).toEqual([
+      "2026-10-07",
+      "2026-10-09",
+      "2026-10-10",
+    ]);
+    expect(cells.map((cell) => cell.ymd)).not.toContain("2026-10-08");
+    expect(
+      illegalHardSeriesBathYmds({
+        bathYmds: ["2026-10-05", "2026-10-06", "2026-10-07", "2026-10-08"],
+        days: week(),
+        mode: "3",
+      }),
+    ).toContain("2026-10-08");
+  });
+
+  it("shares one rhythm across two codes of a series with no group", () => {
+    const cells = planBathSeries({
+      days: week(),
+      series: [hard("NAFTALAN", "SVC-A", 2), hard("NAFTALAN", "SVC-B", 3)],
+      kept: [],
+    });
+    expect(cells.map((cell) => `${cell.procedureCode}:${cell.ymd}`)).toEqual([
+      "SVC-A:2026-10-05",
+      "SVC-A:2026-10-06",
+      "SVC-B:2026-10-07",
+      "SVC-B:2026-10-09",
+      "SVC-B:2026-10-10",
+    ]);
+  });
+
+  it("keeps series in different rhythm groups independent", () => {
+    const cells = planBathSeries({
+      days: week(),
+      series: [
+        hard("NAFTALAN", "SVC-A", 2, { rhythmGroup: "NAFTALAN_BATH" }),
+        hard("OTHER", "SVC-B", 2, { rhythmGroup: "OTHER_BATH" }),
+      ],
+      kept: [],
+    });
+    expect(cells.filter((cell) => cell.procedureCode === "SVC-A").map((cell) => cell.ymd)).toEqual([
+      "2026-10-05",
+      "2026-10-06",
+    ]);
+    // Other group still breaks the streak (one hard bath per day) but does not share 3+1,
+    // so the 4th calendar day is a legal bath of B.
+    expect(cells.filter((cell) => cell.procedureCode === "SVC-B").map((cell) => cell.ymd)).toEqual([
+      "2026-10-07",
+      "2026-10-08",
+    ]);
+  });
+
+  it("continues a seated cohort when only the second code is planned", () => {
+    const cells = planBathSeries({
+      days: week(),
+      series: [hard("KAMERA", "SVC-B", 2, { rhythmGroup: "NAFTALAN_BATH" })],
+      kept: [
+        {
+          ymd: "2026-10-05",
+          procedureCode: "SVC-A",
+          locked: true,
+          rhythmKey: "group:NAFTALAN_BATH",
+        },
+        {
+          ymd: "2026-10-06",
+          procedureCode: "SVC-A",
+          locked: true,
+          rhythmKey: "group:NAFTALAN_BATH",
+        },
+      ],
+    });
+    expect(cells.filter((cell) => cell.procedureCode === "SVC-B").map((cell) => cell.ymd)).toEqual([
+      "2026-10-07",
+      "2026-10-09",
+    ]);
+  });
+
+  it("does not spend the other series weekly cap", () => {
+    const cells = planBathSeries({
+      days: week(),
+      series: [
+        hard("NAFTALAN", "SVC-A", 2, { rhythmGroup: "NAFTALAN_BATH", weeklyCap: 2 }),
+        hard("KAMERA", "SVC-B", 2, { rhythmGroup: "NAFTALAN_BATH", weeklyCap: 5 }),
+      ],
+      kept: [],
+    });
+    expect(cells.filter((cell) => cell.procedureCode === "SVC-A")).toHaveLength(2);
+    expect(cells.filter((cell) => cell.procedureCode === "SVC-B").map((cell) => cell.ymd)).toEqual([
+      "2026-10-07",
+      "2026-10-09",
+    ]);
+  });
+
+  it("still lets a fillsRestDays series take the shared rest day", () => {
+    const cells = planBathSeries({
+      days: week(),
+      series: [
+        hard("NAFTALAN", "SVC-A", 2, { rhythmGroup: "NAFTALAN_BATH" }),
+        hard("KAMERA", "SVC-B", 1, { rhythmGroup: "NAFTALAN_BATH" }),
+        {
+          seriesCode: "IODINE",
+          procedureCode: "SVC-IODINE",
+          mark: "I",
+          mode: "3",
+          qty: 1,
+          fillsRestDays: true,
+        },
+      ],
+      kept: [],
+    });
+    expect(cells.find((cell) => cell.procedureCode === "SVC-IODINE")?.ymd).toBe("2026-10-08");
+  });
+
+  it("resolves cohort codes by group, by series, and leaves fills alone", () => {
+    const catalog = [
+      { procedureCode: "A1", seriesCode: "NAFTALAN", rhythmGroup: "NAFTALAN_BATH", fillsRestDays: false },
+      { procedureCode: "A2", seriesCode: "VANNA", rhythmGroup: "NAFTALAN_BATH", fillsRestDays: false },
+      { procedureCode: "B1", seriesCode: "OTHER", rhythmGroup: "OTHER", fillsRestDays: false },
+      { procedureCode: "C1", seriesCode: "PAIR", rhythmGroup: null, fillsRestDays: false },
+      { procedureCode: "C2", seriesCode: "PAIR", rhythmGroup: null, fillsRestDays: false },
+      { procedureCode: "H1", seriesCode: "HYDRO", rhythmGroup: "NAFTALAN_BATH", fillsRestDays: true },
+    ];
+    expect(seriesRhythmKey(catalog[0]!)).toBe("group:NAFTALAN_BATH");
+    expect(seriesRhythmKey({ seriesCode: "PAIR", fillsRestDays: false })).toBe("series:PAIR");
+    expect(seriesRhythmKey({ seriesCode: "HYDRO", rhythmGroup: "NAFTALAN_BATH", fillsRestDays: true })).toBe(
+      "fill:HYDRO",
+    );
+    expect([...rhythmCohortCodes(catalog, catalog[0]!)].sort()).toEqual(["A1", "A2"]);
+    expect([...rhythmCohortCodes(catalog, catalog[3]!)].sort()).toEqual(["C1", "C2"]);
+    expect([...rhythmCohortCodes(catalog, catalog[5]!)]).toEqual(["H1"]);
   });
 });
