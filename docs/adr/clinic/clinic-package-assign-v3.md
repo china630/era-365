@@ -1,0 +1,22 @@
+# Clinic — package assign v3 preview and commit
+
+## Status
+
+Accepted, 2026-12-16. Super-admin API only. Not SHIPPED / not Pilot. The current modal does not call it.
+
+## Decision
+
+`POST /api/sanatorium/episodes/:id/package-assign/v3/preview` and `…/commit` are platform super-admin only.
+
+- Preview builds a plan and writes nothing, including no `PatientContraindication`.
+- Commit writes only the orders the plan names: cancel, move (time only, same cabin), and create. A stale `baseVersion` is `STALE_BOARD` (409) and writes nothing.
+- Series rhythm counts every bath that shares `seriesId`. A gap at least as long as the mode's rest days resets the streak. No `rhythmGroup` column is added here.
+- A package stepper never creates a paid seat. A full package day is skipped. A remainder is a miss with a per-day reason. Minus removes the farthest future unpaid paid seat of that code before a package seat, and skips an already-paid seat.
+- A replacement is judged on that procedure's own blocked zones, not the predecessor's.
+- Unplaced paid days are `unplacedPaidAdds` (one day, or every miss day when `ymd` is omitted) and only after confirmation. `unplacedPackageContinue` places one later package seat when a legal day exists.
+- Checkout morning is an ask. No new hold is written on the checkout day unless the answer is `place`. Existing holds stay.
+- Audit `package_assign` records the action source of each placed row (`stepper`, `autoplan`, `click`, `reschedule`).
+
+## Consequences
+
+`DAY_TIME_MANUAL` still lets the stepper pick the time. An explicit click time outside the offered windows is refused. New orders are created without a cabin id; the existing seating pass assigns the cabin. This route does not move sessions the plan did not name.
