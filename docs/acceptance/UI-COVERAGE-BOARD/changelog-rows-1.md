@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-16 | Clinic CLI-58 rhythm cohort: `ProcedureDaySeries.rhythmGroup` shares hard-series streak across active series; empty group shares the series members; weekly cap stays per series; fills-rest unchanged. Day-series field (az/ru/en). Audit `source` on autoplan and reschedule. Stays **SCREEN**; not SHOW. Gate/Pilot/`clinic.yaml` untouched. Migration `20261216120000_procedure_day_series_rhythm_group` is additive and does not backfill. |
 | 2026-12-15 | Clinic CLI-57 hotfix: Əvəz et (quota transfer) writes no `FULL_BODY` contraindication; naftalan bath stays assignable after a paraffin transfer. Server-only; guard/override unchanged. Stays **SCREEN**; not SHOW. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-15 | Clinic CLI-57 hotfix: ambulatory walk-in (no package) extras «+» is no longer refused with «Quyruqda boş günlər: 0»; the no-program snapshot counts days to `plannedEndsOn`. Same assign modal. Stays **SCREEN**; not SHOW. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-15 | Clinic CLI-57 hotfix: procedure package card «Qalıq» counts live seats like the Save check (unmarked OPEN SCHEDULED holds a place; case 1004 shows 0). Server-only; billing unchanged. Stays **SCREEN**; not SHOW. Gate/Pilot/`clinic.yaml` untouched. |

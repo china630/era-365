@@ -1,3 +1,6 @@
+**Closeout (2026-12-16 CLI-58 bath rhythm cohort):** No new Scaffold ✅. AC-CLI-ASSIGN stays 🟡. Hard-series streak, rest, anchor, gap reset, and neighbor mode use `rhythmGroup` when set, otherwise every member of the series. `weeklyCap` stays per series. `fillsRestDays` stays per code. Unit `bath-calendar` shared series rhythm. No field UAT → not Scaffold ✅. Gate/Pilot/`clinic.yaml` untouched. Migration `20261216120000_procedure_day_series_rhythm_group` adds nullable `rhythm_group` and does not update rows. `era-readiness-matrix` N/A.
+
+
 **Closeout (2026-12-16 CLI-57 hotfix, quota recalc keeps transfers):** No new Scaffold ✅. AC-CLI-ASSIGN stays 🟡. `recalcProgramQuotas` writes each source line as `max(knotTotal − netTransferredOut, quotaUsed)` (ProgramQuotaTransfer out minus returns). XFER lines stay. `transferBathQuota` refuses `INSUFFICIENT_UNUSED` past that remainder. Card envelope is source quota plus XFER children. Unit `program-quota` + Postgres `package-assign-integrity`. No field UAT → not Scaffold ✅. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A. No data migration.
 
 

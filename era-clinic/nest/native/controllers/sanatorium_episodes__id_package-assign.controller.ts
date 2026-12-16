@@ -188,6 +188,7 @@ export class SanatoriumEpisodesIdPackageAssignController {
         id,
         "package_assign",
         {
+          source: "autoplan",
           startOn: body.startOn ?? null,
           startHour: body.startHour ?? result.rememberedHour ?? null,
           searchHour: result.searchHour ?? null,
@@ -237,7 +238,7 @@ export class SanatoriumEpisodesIdPackageAssignController {
           "ClinicalEpisode",
           id,
           "package_assign_failed",
-          { code, reason, lines },
+          { source: "autoplan", code, reason, lines },
         );
       }
     } catch {

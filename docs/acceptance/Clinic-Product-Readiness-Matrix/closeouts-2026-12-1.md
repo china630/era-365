@@ -1,3 +1,6 @@
+**Closeout (2026-12-16 CLI-58 bath rhythm cohort):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Shared hard-series rhythm is a Day series field and a planner/reschedule rule. **Do not** lift Demo/Pilot/sell. CLI-58 stays SCREEN not SHOW. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A. No data backfill.
+
+
 **Closeout (2026-12-16 CLI-57 hotfix, quota recalc keeps transfers):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. A stay extend or package recalc no longer returns transferred bath/paraffin units to the source line. **Do not** lift Demo/Pilot/sell. CLI-57 stays SCREEN not SHOW. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
 

@@ -98,6 +98,7 @@ export class SanatoriumEpisodesIdPackageAssignCommitController {
           id,
           "package_assign",
           {
+            source: "autoplan",
             lineCount: body.lines.length,
             placed: result.placed,
             cancelled: result.cancelled,

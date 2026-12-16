@@ -17,6 +17,7 @@ const bodySchema = z.object({
   fillsRestDays: z.boolean().default(false),
   modeCode: z.string().max(16).nullable().optional(),
   weeklyCap: z.number().int().min(0).max(14).nullable().optional(),
+  rhythmGroup: z.string().max(32).nullable().optional(),
   afternoonPinRetry: z.boolean().optional(),
   members: z.array(z.object({ procedureCode: z.string().min(1), shortMark: z.string().min(1) })).default([]),
 });
