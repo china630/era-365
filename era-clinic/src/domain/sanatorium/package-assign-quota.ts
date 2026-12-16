@@ -68,6 +68,20 @@ export function transferReturnCancelNeed(liveCount: number, nextTotal: number): 
   return Math.max(0, liveCount - Math.max(0, nextTotal));
 }
 
+/**
+ * Card envelope «Konvert: used/max». Max is the source line plus its XFER children.
+ * After recalc those two totals sum to the original knot (a transferred unit is not on both).
+ */
+export function bathTransferEnvelope(input: {
+  sourceQuotaTotal: number;
+  sourceRemaining: number;
+  childQuotaTotals: readonly number[];
+}): { max: number; used: number; childTotal: number } {
+  const childTotal = input.childQuotaTotals.reduce((sum, qty) => sum + qty, 0);
+  const max = input.sourceQuotaTotal + childTotal;
+  return { max, used: max - input.sourceRemaining, childTotal };
+}
+
 export function isParaffinQuotaLine(code: string, name?: string | null): boolean {
   if (isBathTransferQuota(code)) return false;
   return /parafin|paraffin/.test(foldHay(`${code} ${name ?? ""}`));

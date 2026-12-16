@@ -316,6 +316,85 @@ Unused **bath / naftalan / application** remaining (`quotaTotal − consumed −
 - Not a folio extra and not admin naftalan→iod-brom substitution.
 - Route: `POST /api/sanatorium/episodes/[id]/package-assign/transfer`.
 - Night package recalc must not shrink `XFER-*` lines. Paid extras refuse while `XFER-{sku}` remaining exists (`QUOTA_REMAINING`).
+- **2026-12-16.** Recalc (`recalcProgramQuotas`: stay extend/shorten, `MANUAL_RETRY` / package apply, course window, admin adopt-current preview and apply) sets each **template source** line to `max(knotTotal − netTransferredOut, quotaUsed)`, never below 0. `netTransferredOut` is `ProgramQuotaTransfer.qty` leaving that source minus qty returned onto it. A return is stored with `fromCode` = the XFER code and `toQuotaCode` = the source (`returnTransferQuota`). XFER lines are left as they are, so a transferred unit does not reappear on the source. `transferBathQuota` (still under the episode lock) refuses `INSUFFICIENT_UNUSED` when qty exceeds the unused seats on the line **or** `knotTotal − netTransferredOut` minus consumed and checked-in seats. The card envelope is source `quotaTotal` plus that source's XFER children; after this recalc those sum to the knot (12, not 12+10). This change does not rewrite rows by itself and does not change daily-cap attribution. Courses already inflated on production are listed by the read-only query below (source `quotaTotal` + XFER children above the template knot column). Knot pick is exact stay nights in Asia/Baku, else the greatest knot nights at or below the stay, else the smallest column — not linear interpolation.
+
+```sql
+-- Read-only. Lists courses where source quotaTotal + XFER children exceed the knot column.
+WITH stay AS (
+  SELECT
+    pi.id AS instance_id,
+    pi."episodeId",
+    pi."programCode",
+    pi."templateId",
+    GREATEST(
+      0,
+      ((pi."endsOn" AT TIME ZONE 'Asia/Baku')::date
+        - (pi."startsOn" AT TIME ZONE 'Asia/Baku')::date)
+    ) AS nights
+  FROM "ProgramInstance" pi
+),
+xfer AS (
+  SELECT
+    b."instanceId",
+    split_part(substr(b."procedureCode", 6), '--', 1) AS source_code,
+    SUM(b."quotaTotal")::int AS xfer_total
+  FROM "ProgramProcedureBalance" b
+  WHERE b."procedureCode" LIKE 'XFER-%--%'
+  GROUP BY b."instanceId", split_part(substr(b."procedureCode", 6), '--', 1)
+),
+src AS (
+  SELECT
+    s.instance_id,
+    s."episodeId",
+    e."roomNumber",
+    s."programCode",
+    s."templateId",
+    s.nights,
+    x.source_code,
+    srcb."quotaTotal" AS source_total,
+    srcb."quotaUsed" AS source_used,
+    x.xfer_total
+  FROM xfer x
+  JOIN stay s ON s.instance_id = x."instanceId"
+  JOIN "ProgramProcedureBalance" srcb
+    ON srcb."instanceId" = x."instanceId"
+   AND srcb."procedureCode" = x.source_code
+  LEFT JOIN "ClinicalEpisode" e ON e.id = s."episodeId"
+),
+picked AS (
+  SELECT
+    src.*,
+    (
+      SELECT k.qty
+      FROM "ProgramTemplateQuotaKnot" k
+      WHERE k."templateId" = src."templateId"
+        AND k."procedureCode" = src.source_code
+      ORDER BY
+        (k.nights = src.nights) DESC,
+        (k.nights <= src.nights) DESC,
+        CASE WHEN k.nights <= src.nights THEN k.nights END DESC NULLS LAST,
+        k.nights ASC
+      LIMIT 1
+    ) AS knot_qty
+  FROM src
+)
+SELECT
+  instance_id,
+  "episodeId",
+  "roomNumber",
+  "programCode",
+  source_code,
+  nights,
+  source_total,
+  source_used,
+  xfer_total,
+  knot_qty,
+  source_total + xfer_total AS source_plus_xfer
+FROM picked
+WHERE knot_qty IS NOT NULL
+  AND source_total + xfer_total > knot_qty
+ORDER BY "programCode", source_code;
+```
 
 Not SHIPPED — UAT open (`era-clinic/doc/UAT-SMOKE.md` § CLI-57).
 
@@ -463,7 +542,7 @@ Unified PackageAssign card:
 3. **One burn count.** `packageQuotaStatusSets` / `countEntitlementUsage` is the remaining number for the card, `quotaUsed` sync, and billing. `noShowBurnsQuota !== false` counts `NO_SHOW` (default on). OPEN `SCHEDULED` still does not burn, so the card and billing show the same remaining. Save still refuses a second live seat when `inCirculation + consumed` would pass `quotaTotal` (two commits cannot oversell). *(Superseded for the card by the 2026-12-15 amendment below: the card now shows remaining by live seats, like Save; billing is unchanged.)* `cancelExcess` locks `COMPLETED`, `CHECKED_IN`, and `NO_SHOW` only when the switch is on.
 4. **Start yesterday.** The first save of an empty course may start yesterday (Asia/Baku). Those seated rows are completed with `completeProcedureOrder` (`allowScheduled`) before the open-attendance compact moves them onto today: quota burn, TTK consumables, `bonusEligible` (false while `amountNet` is 0), `completedByUserId`, and `PROCEDURE_COMPLETE` audit. No direct status update.
 5. **GET does not write.** Lab stamp/heal, stray bath fold, and unpaid `SCHEDULED` → `PENDING_PAY` repair run in `reconcilePackageAssignCard` at the start of commit (under the episode lock), not in `getPackageAssignSnapshot`.
-6. **Bath transfer.** `transferBathQuota` takes the episode lock, decrements `quotaTotal` only when the unused floor still holds, and inserts the destination line with `ON CONFLICT` add. It writes no `PatientContraindication` (amendment 2026-12-15); the reason is kept on `ProgramQuotaTransfer` only.
+6. **Bath transfer.** `transferBathQuota` takes the episode lock, decrements `quotaTotal` only when the unused floor still holds, and inserts the destination line with `ON CONFLICT` add. It writes no `PatientContraindication` (amendment 2026-12-15); the reason is kept on `ProgramQuotaTransfer` only. **2026-12-16:** the same lock also caps the move at `knotTotal − netTransferredOut`. Recalc keeps those transferred units off the source line (`applyQuotaRecalc` with the net from `ProgramQuotaTransfer`); XFER lines stay.
 7. **Receipt number.** `payAndScheduleExtras` allocates `ClinicReceiptSeq` only after every line has passed validation, inside the charge transaction. A batch that rejects every line does not take a number. `payDiagnosticsExtras` allocates after the mixed-patient check.
 8. **Tests.** Postgres: `package-assign-integrity.integration.spec.ts`. Units: `package-quota-remaining`. Not SHIPPED. AC-CLI-ASSIGN stays 🟡. No field UAT. No schema change.
 
