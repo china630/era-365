@@ -235,6 +235,43 @@ export class MdmController {
     return this.mdm.upsertIdentityDocument(personId, orgId, body);
   }
 
+  @Post("persons/:personId/identity-documents/ensure")
+  ensureIdentityDocument(
+    @Param("personId") personId: string,
+    @Query("organizationId") organizationId: string | undefined,
+    @Body() body: { kind?: "ID_CARD" | "PASSPORT" },
+    @Headers("authorization") auth?: string,
+    @Headers("x-service-token") xToken?: string,
+  ) {
+    this.guard(auth, xToken);
+    const orgId = organizationId?.trim();
+    if (!orgId) throw new BadRequestException("organizationId query required");
+    return this.mdm.ensureCurrentIdentityDocument(personId, orgId, body?.kind ?? "PASSPORT");
+  }
+
+  @Post("persons/:personId/identity-documents/:documentId/scans")
+  attachIdentityScan(
+    @Param("personId") personId: string,
+    @Param("documentId") documentId: string,
+    @Query("organizationId") organizationId: string | undefined,
+    @Body()
+    body: {
+      pageIndex?: number;
+      role?: string;
+      storageKey: string;
+      contentType: string;
+      byteSize: number;
+      sha256: string;
+    },
+    @Headers("authorization") auth?: string,
+    @Headers("x-service-token") xToken?: string,
+  ) {
+    this.guard(auth, xToken);
+    const orgId = organizationId?.trim();
+    if (!orgId) throw new BadRequestException("organizationId query required");
+    return this.mdm.attachIdentityDocumentScan(personId, documentId, orgId, body);
+  }
+
   @Post("persons")
   upsertPerson(
     @Body()

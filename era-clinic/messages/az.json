@@ -3143,6 +3143,8 @@
     "labBroughtInCovers": "Bu analiz üçün artıq öz blankı qəbul edilib",
     "packageAssignMissDayFull": "paket blokunun gün limiti dolub (əvəz öz paket blokunun gün limitini yandırır)",
     "packageAssignMissSameDay": "eyni prosedur artıq bu günə yazılıb (bütün XFER + paket bir SKU sayılır)",
+    "packageAssignDayLine": "{date} — {reason}",
+    "packageAssignMissDayFullDetail": "{block} blokunun limiti dolub ({used}/{limit}){codes}",
     "packageAssignMissBusy": "gün çox doludur — yer axtarışı vaxtında bitmədi",
     "replaceInfo": "Əvəz",
     "packageAssignMissRule": "boş vaxtı plan qaydası bağlayır",

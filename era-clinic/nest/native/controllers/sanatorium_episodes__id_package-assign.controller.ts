@@ -16,6 +16,7 @@ import { commitPackageAssign } from "@/domain/sanatorium/package-assign-commit.s
 import { contraindicationOverrideFromSession } from "@/domain/sanatorium/contraindication-override";
 import { readUiLocale } from "@/lib/request-locale";
 import { recordClinicAudit } from "@/lib/satellite-audit";
+import { packageAssignAuditPayload } from "@/domain/sanatorium/package-assign-audit";
 
 
 const lineSchema = z.object({
@@ -187,30 +188,17 @@ export class SanatoriumEpisodesIdPackageAssignController {
         "ClinicalEpisode",
         id,
         "package_assign",
-        {
+        packageAssignAuditPayload({
           startOn: body.startOn ?? null,
           startHour: body.startHour ?? result.rememberedHour ?? null,
           searchHour: result.searchHour ?? null,
           lineCount: body.lines.length,
           placed: result.placed,
-          missCount: result.misses?.length ?? 0,
           staffPrefCount: body.staffPrefs?.length ?? 0,
-          /** Full miss list (code / day / reason) — seatMisses alone is bath-only and incomplete. */
-          misses: (result.misses ?? []).map((row) => ({
-            ymd: row.ymd ?? "",
-            procedureCode: row.procedureCode,
-            procedureName: row.procedureName,
-            reason: row.reason,
-            ...(row.staffName ? { staffName: row.staffName } : {}),
-            ...(row.hitAttemptCap ? { hitAttemptCap: true } : {}),
-          })),
+          misses: result.misses,
           seatMisses: result.seatMisses ?? [],
-          unplaced: ("unplaced" in result && Array.isArray(result.unplaced) ? result.unplaced : []).map((row) => ({
-            procedureCode: row.procedureCode,
-            qty: row.qty,
-            reason: row.reason,
-          })),
-        },
+          unplaced: "unplaced" in result && Array.isArray(result.unplaced) ? result.unplaced : [],
+        }),
       );
     }
     return result;

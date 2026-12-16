@@ -9,6 +9,7 @@ import { serialize } from '@/lib/serialize';
 import { submitMigrationToRegistry, exportMigrationPayload } from '@/lib/services/tourism-registry.service';
 import { assertPermission } from '@/lib/auth/require';
 import { PERMISSIONS } from '@/lib/auth/permissions';
+import { requireHotelModule } from '@/lib/hotel-module-gate';
 
 
 @Controller()
@@ -22,6 +23,7 @@ export class MigrationIdSubmitController {
 
   
     assertPermission(session, PERMISSIONS.MIGRATION_REG_WRITE);
+    await requireHotelModule('hotel_migration_pro', session.organizationId);
     const { id } = httpReq.params;
     return serialize(await submitMigrationToRegistry(id));
     });
@@ -35,6 +37,7 @@ export class MigrationIdSubmitController {
 
   
     assertPermission(session, PERMISSIONS.MIGRATION_REG_READ);
+    await requireHotelModule('hotel_migration_pro', session.organizationId);
     const { id } = httpReq.params;
     return serialize(await exportMigrationPayload(id));
     });

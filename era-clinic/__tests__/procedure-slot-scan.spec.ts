@@ -512,6 +512,151 @@ describe("evaluateCandidateSlot", () => {
     expect(result.failures[0]?.attempts).toBe(1);
   });
 
+  it("bug 501 keeps a separate verdict for every checked day", () => {
+    const probe = {
+      ...order(),
+      id: "miss-501",
+      patientRestMinutes: 0,
+      durationMin: 20,
+    };
+    const sameDay = "2026-10-16";
+    const closedDay = "2026-10-17";
+    const busyDay = "2026-10-18";
+    const result = scanProcedureSlots({
+      orders: [probe],
+      now: parseBakuDateTime(sameDay, "09:00"),
+      slotMinutes: 5,
+      packageCap: 8,
+      horizonEndYmd: "2026-10-19",
+      closedYmds: new Set([closedDay]),
+      staffByTypeAndYmd: new Map([
+        [`type-1|${sameDay}`, [{ id: "nurse-1", fullName: "A", code: "N1" }]],
+        [`type-1|${busyDay}`, [{ id: "nurse-1", fullName: "A", code: "N1" }]],
+      ]),
+      rules: [],
+      rotationRules: [],
+      compatibilityRules: [],
+      patientSlots: [
+        {
+          code: probe.procedureCode,
+          start: parseBakuDateTime(sameDay, "09:00"),
+          end: parseBakuDateTime(sameDay, "09:20"),
+          patientRestMinutes: 0,
+          inPackage: true,
+          countsForRest: true,
+          occupiesSameDay: true,
+        },
+      ],
+      rotationContext: [],
+      allocations: [
+        {
+          role: "LOCATION",
+          resourceId: "cabin-1",
+          practitionerId: null,
+          startsAt: parseBakuDateTime(busyDay, "08:00"),
+          endsAt: parseBakuDateTime(busyDay, "18:00"),
+          procedureOrderId: "busy",
+          resourceGapMinutes: 0,
+        },
+      ],
+    });
+    expect(result.planned).toEqual([]);
+    const days = result.failures[0]?.days ?? [];
+    expect(days.map((day) => ({ ymd: day.ymd, reason: day.reason }))).toEqual([
+      { ymd: sameDay, reason: "same_day" },
+      { ymd: closedDay, reason: "closed" },
+      { ymd: busyDay, reason: "cabin_busy" },
+    ]);
+    expect(JSON.stringify(days)).not.toMatch(/window/i);
+    expect(result.failures[0]?.ymd).not.toBe(sameDay);
+  });
+
+  it("puts block, limit, and seated codes on a day_full verdict", () => {
+    const probe = {
+      ...order(),
+      id: "cap-detail",
+      procedureCode: "SVC-NEW",
+      procedureName: "New",
+      patientRestMinutes: 0,
+      durationMin: 20,
+      quotaKey: "BATH",
+      dailyCap: 1,
+      pinYmd: "2026-10-16",
+    };
+    const result = scanProcedureSlots({
+      orders: [probe],
+      now: parseBakuDateTime("2026-10-16", "09:00"),
+      slotMinutes: 5,
+      packageCap: 8,
+      horizonEndYmd: "2026-10-18",
+      closedYmds: new Set(),
+      staffByTypeAndYmd: new Map([
+        ["type-1|2026-10-16", [{ id: "nurse-1", fullName: "A", code: "N1" }]],
+      ]),
+      rules: [],
+      rotationRules: [],
+      compatibilityRules: [],
+      patientSlots: [
+        {
+          code: "SVC-OLD",
+          start: parseBakuDateTime("2026-10-16", "09:00"),
+          end: parseBakuDateTime("2026-10-16", "09:20"),
+          patientRestMinutes: 0,
+          inPackage: true,
+          countsForRest: true,
+          occupiesSameDay: true,
+          quotaKey: "BATH",
+        },
+      ],
+      rotationContext: [],
+      allocations: [],
+    });
+    const day = result.failures[0]?.days?.[0];
+    expect(day).toMatchObject({
+      ymd: "2026-10-16",
+      reason: "day_full",
+      block: "BATH",
+      limit: 1,
+      used: 1,
+      codes: ["SVC-OLD"],
+    });
+    expect(day && "windows" in day).toBe(false);
+  });
+
+  it("does not treat an unseated PROPOSED hold as same_day", () => {
+    const start = parseBakuDateTime("2026-10-16", "10:00");
+    const hold = {
+      code: "SVC-PARA",
+      start: parseBakuDateTime("2026-10-16", "09:00"),
+      end: parseBakuDateTime("2026-10-16", "09:20"),
+      patientRestMinutes: 0,
+      inPackage: true,
+      countsForRest: false,
+      occupiesSameDay: false,
+    };
+    const base = {
+      order: { ...order(), patientRestMinutes: 0 },
+      slotStart: start,
+      slotEnd: parseBakuDateTime("2026-10-16", "10:30"),
+      packageCap: 8,
+      closedYmds: new Set<string>(),
+      staffByTypeAndYmd: new Map([["type-1|2026-10-16", [{ id: "nurse-1", fullName: "A", code: "N1" }]]]),
+      rules: [],
+      rotationRules: [],
+      compatibilityRules: [],
+      rotationContext: [],
+      allocations: [],
+    };
+    const held = evaluateCandidateSlot({ ...base, patientSlots: [hold] });
+    expect(held.ok).toBe(true);
+    const seated = evaluateCandidateSlot({
+      ...base,
+      patientSlots: [{ ...hold, countsForRest: true, occupiesSameDay: true }],
+    });
+    expect(seated.ok).toBe(false);
+    if (!seated.ok) expect(seated.reason).toBe("same_day");
+  });
+
   it("pin same_day fails in one attempt without walking the grid", () => {
     const bath = {
       ...order(),
