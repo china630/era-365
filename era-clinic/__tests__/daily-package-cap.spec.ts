@@ -95,7 +95,7 @@ describe("package block daily cap", () => {
     expect(caps.get("PHYSIO_POOL")).toBe(3);
   });
 
-  it("lets a second substitute of the same predecessor share the day on its own block", () => {
+  it("bug 609: a substitute spends the replaced block, not its own", () => {
     const loaded = substituteCaps();
     const ozone = dailyCapForQuota(
       loaded,
@@ -107,32 +107,23 @@ describe("package block daily cap", () => {
       transferQuotaCode("PARAFFIN", "SVC-LIMFODRENAJ"),
       "SVC-LIMFODRENAJ",
     );
-    expect(ozone).toEqual({ quotaKey: "FIZIO", dailyCap: 2, dailyUseCap: 4 });
-    expect(lymph).toEqual({ quotaKey: "FIZIO", dailyCap: 2, dailyUseCap: 4 });
+    expect(ozone).toEqual({ quotaKey: "PARAFFIN", dailyCap: 1, dailyUseCap: 1 });
+    expect(lymph).toEqual({ quotaKey: "PARAFFIN", dailyCap: 1, dailyUseCap: 1 });
     expect(dailyCapForQuota(loaded, "PARAFFIN", "SVC-PARAFFIN")).toEqual({
       quotaKey: "PARAFFIN",
       dailyCap: 1,
       dailyUseCap: 1,
     });
-    const slots = [
+    const substituteSeat = [
       { code: "SVC-OZONTERAPIYA", start: day, inPackage: true, quotaKey: ozone.quotaKey },
     ];
     expect(
       packageBlockIsFull({
-        slots,
+        slots: substituteSeat,
         day,
         candidateCode: "SVC-LIMFODRENAJ",
         quotaKey: lymph.quotaKey,
         cap: lymph.dailyCap ?? 1,
-      }),
-    ).toBe(false);
-    expect(
-      packageBlockIsFull({
-        slots,
-        day,
-        candidateCode: "SVC-LIMFODRENAJ",
-        quotaKey: lymph.quotaKey,
-        cap: 1,
       }),
     ).toBe(true);
     expect(
@@ -142,6 +133,15 @@ describe("package block daily cap", () => {
         candidateCode: "SVC-LIMFODRENAJ",
         quotaKey: lymph.quotaKey,
         cap: 1,
+      }),
+    ).toBe(true);
+    expect(
+      packageBlockIsFull({
+        slots: substituteSeat,
+        day,
+        candidateCode: "SVC-MASAJ",
+        quotaKey: "FIZIO",
+        cap: 2,
       }),
     ).toBe(false);
   });
@@ -182,7 +182,7 @@ describe("package block daily cap", () => {
     const loaded = substituteCaps();
     expect(
       dailyCapForQuota(loaded, transferQuotaCode("PARAFFIN", "SVC-UNKNOWN"), "SVC-UNKNOWN"),
-    ).toEqual({ quotaKey: "SVC-UNKNOWN", dailyCap: null, dailyUseCap: null });
+    ).toEqual({ quotaKey: "PARAFFIN", dailyCap: 1, dailyUseCap: 1 });
     expect(
       dailyCapForQuota(loaded, "XFER-SVC-LIMFODRENAJ", "SVC-LIMFODRENAJ").quotaKey,
     ).toBe("FIZIO");
@@ -254,7 +254,7 @@ describe("package block daily cap", () => {
     ).toEqual({ quotaKey: "PARAFFIN", dailyCap: 1, dailyUseCap: 1 });
   });
 
-  it("uses the first blockCode when the substitute is outside the predecessor block", () => {
+  it("bug 609: spends the replaced block when the substitute is not a member of it", () => {
     const blocks = membershipsByProcedure({
       entitlementSnapshot: null,
       templateMembers: [
@@ -278,7 +278,7 @@ describe("package block daily cap", () => {
     };
     expect(
       dailyCapForQuota(loaded, transferQuotaCode("PARAFFIN", "SVC-OZONTERAPIYA"), "SVC-OZONTERAPIYA"),
-    ).toEqual({ quotaKey: "FIZIO", dailyCap: 2, dailyUseCap: null });
+    ).toEqual({ quotaKey: "PARAFFIN", dailyCap: 1, dailyUseCap: null });
   });
 });
 

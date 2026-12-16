@@ -111,8 +111,8 @@ export async function loadEpisodeDailyCaps(episodeId: string): Promise<EpisodeDa
 
 /**
  * Package lines spend their block's daily cap.
- * A bath or paraffin substitute spends the target SKU's native block
- * (`dailyDistinctCap` and `dailyUseCap`). Quota remaining is unchanged.
+ * A bath or paraffin substitute (`XFER-{from}--{sku}`) spends the replaced
+ * block (`from`). Quota remaining is unchanged.
  * A paid extra does not spend a block cap, even when its SKU is also on the package.
  * The same procedure code still cannot repeat that day.
  */
