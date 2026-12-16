@@ -1710,7 +1710,7 @@ export type RedispatchedBlockTail = {
 /**
  * Unseat unfinished same-block SCHEDULED rows from today onward so Saxla can refill
  * daily-cap holes with new modal lines. The block key is `dailyCapForQuota`
- * (a substitute uses the target SKU's native block). CHECKED_IN / COMPLETED stay. Baths excluded.
+ * (a substitute uses the replaced block, `fromCode`). CHECKED_IN / COMPLETED stay. Baths excluded.
  */
 export async function unseatUnfinishedBlockTail(
   episodeId: string,

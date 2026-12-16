@@ -21,7 +21,7 @@ export function bathTransferSku(code: string): string {
   return parsed ? parsed.sku : code;
 }
 
-/** `XFER-{from}--{sku}`. `from` is quota accounting only; the daily cap uses the target SKU's native block. */
+/** `XFER-{from}--{sku}`. `from` is the replaced block; the daily cap spends that block. */
 export function transferQuotaCode(fromCode: string, sku: string): string {
   return `${BATH_TRANSFER_PREFIX}${fromCode.trim()}--${sku.trim()}`;
 }
@@ -42,10 +42,10 @@ export function parseTransferQuota(
 
 /**
  * Block whose daily cap this quota line spends.
- * A transfer spends one package block of the target SKU.
- * When the SKU is in several blocks, the predecessor block wins if the SKU
- * belongs to it; otherwise the first blockCode (list already sorted).
- * A target SKU that is not a member of any block returns null (no block daily cap).
+ * `XFER-{from}--{sku}` returns `from` (the replaced block), even when the
+ * substitute SKU is not a member of that block.
+ * A legacy `XFER-{sku}` with no predecessor uses the target SKU's first block.
+ * A non-transfer line spends its own code.
  */
 export function capBlockOfQuota(
   quotaCode: string,
@@ -54,12 +54,11 @@ export function capBlockOfQuota(
 ): string | null {
   const parsed = parseTransferQuota(quotaCode);
   if (!parsed) return quotaCode;
+  const from = parsed.fromCode.trim();
+  if (from) return from;
   const sku = (parsed.sku || procedureCode || "").trim();
   if (!sku) return null;
   const blocks = blocksByProcedure?.get(sku) ?? [];
-  if (blocks.length === 0) return null;
-  const from = parsed.fromCode.trim();
-  if (from && blocks.includes(from)) return from;
   return blocks[0] ?? null;
 }
 
