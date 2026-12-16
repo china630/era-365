@@ -10,7 +10,7 @@ Accepted, 2026-12-16. Super-admin API only. Not SHIPPED / not Pilot. The current
 
 - Preview builds a plan and writes nothing, including no `PatientContraindication`.
 - Commit writes only the orders the plan names: cancel, move (time only, same cabin), and create. A stale `baseVersion` is `STALE_BOARD` (409) and writes nothing.
-- Series rhythm counts every bath that shares `seriesId`. A gap at least as long as the mode's rest days resets the streak. No `rhythmGroup` column is added here.
+- Series rhythm counts every bath in the cohort: `rhythmGroup` when set, otherwise `seriesId`. A gap at least as long as the mode's rest days resets the streak. This planner does not add the column; it reads `rhythmGroup` from the day series. `fillsRestDays` stays on its own series.
 - A package stepper never creates a paid seat. A full package day is skipped. A remainder is a miss with a per-day reason. Minus removes the farthest future unpaid paid seat of that code before a package seat, and skips an already-paid seat.
 - A replacement is judged on that procedure's own blocked zones, not the predecessor's.
 - Unplaced paid days are `unplacedPaidAdds` (one day, or every miss day when `ymd` is omitted) and only after confirmation. `unplacedPackageContinue` places one later package seat when a legal day exists.

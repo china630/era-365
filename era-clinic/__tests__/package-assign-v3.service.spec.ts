@@ -63,6 +63,43 @@ describe("package assign v3 service", () => {
     expect(db.patientContraindication.create).not.toHaveBeenCalled();
   });
 
+  it("shares bath rhythm across two series in one rhythmGroup", async () => {
+    db.programInstance.findUnique.mockResolvedValue({
+      startsOn: new Date("2026-12-14T00:00:00.000Z"),
+      endsOn: new Date("2026-12-20T00:00:00.000Z"),
+    });
+    db.procedureType.findMany.mockResolvedValue([
+      { code: "NAFTALAN", name: "Naftalan", blockCategory: "BATH", allowPaidSameDayRepeat: false },
+      { code: "VANNA", name: "Vanna", blockCategory: "BATH", allowPaidSameDayRepeat: false },
+    ]);
+    db.procedureDaySeriesMember.findMany.mockResolvedValue([
+      { procedureCode: "NAFTALAN", seriesId: "series-naftalan", series: { rhythmGroup: "NAFTALAN_BATH", fillsRestDays: false } },
+      { procedureCode: "VANNA", seriesId: "series-vanna", series: { rhythmGroup: "naftalan_bath", fillsRestDays: false } },
+    ]);
+    db.procedureOrder.findMany.mockResolvedValue(
+      ["2026-12-14", "2026-12-15", "2026-12-16"].map((ymd, index) => ({
+        id: `bath-${index}`,
+        procedureCode: "NAFTALAN",
+        procedureName: "Naftalan",
+        scheduledAt: new Date(`${ymd}T08:00:00.000Z`),
+        resourceId: null,
+        preferredPractitionerId: null,
+        inPackage: true,
+        paidAt: null,
+        status: "SCHEDULED",
+        checkedInAt: null,
+        bodyPart: null,
+      })),
+    );
+    const plan = await previewPackageAssignV3(
+      "ep",
+      { lanes: [{ procedureCode: "VANNA", autoTarget: 1, kind: "package" }] },
+      new Date("2026-12-14T08:00:00.000Z"),
+    );
+    expect(plan.placed.map((row) => row.ymd)).toEqual(["2026-12-18"]);
+    expect(db.procedureOrder.create).not.toHaveBeenCalled();
+  });
+
   it("commit of a replacement does not create a contraindication row", async () => {
     db.procedureType.findMany.mockResolvedValue([
       { code: "NAFTALAN", name: "Naftalan", blockCategory: null, allowPaidSameDayRepeat: false },

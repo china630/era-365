@@ -7,6 +7,7 @@ import {
   type V3Request,
   type V3Seat,
 } from "@/domain/sanatorium/package-assign-v3-plan";
+import { normalizeRhythmGroup } from "@/domain/planning/bath-calendar";
 import { parsePaidPlacementMode } from "@/domain/sanatorium/paid-placement-mode";
 import { prisma } from "@/lib/prisma";
 import { bakuDateKey, parseBakuDateTime, todayBakuYmd } from "@/lib/baku-day";
@@ -36,6 +37,15 @@ function addDays(ymd: string, days: number): string {
   const date = new Date(Date.UTC(y, (m ?? 1) - 1, d ?? 1));
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
+}
+
+/** Shared streak key. A non-empty rhythm group links every series in it; otherwise the series stands alone. fillsRestDays stays on its own series. */
+function rhythmCohortKey(member: {
+  seriesId: string;
+  series: { rhythmGroup?: string | null; fillsRestDays?: boolean } | null;
+}): string {
+  if (member.series?.fillsRestDays) return member.seriesId;
+  return normalizeRhythmGroup(member.series?.rhythmGroup) ?? member.seriesId;
 }
 
 function versionOf(seats: readonly V3Seat[]): string {
@@ -68,7 +78,7 @@ export async function loadAssignV3Board(episodeId: string, now = new Date()): Pr
       include: { series: true },
     }),
   ]);
-  const seriesByCode = new Map(members.map((member) => [member.procedureCode, member.seriesId]));
+  const seriesByCode = new Map(members.map((member) => [member.procedureCode, rhythmCohortKey(member)]));
   const start = program ? bakuDateKey(program.startsOn) : todayBakuYmd(now);
   const end = program ? bakuDateKey(program.endsOn) : addDays(start, 7);
   const closed = new Set(tenant?.closedWeekdays ?? [0]);
