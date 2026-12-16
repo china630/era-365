@@ -3174,6 +3174,8 @@
     "labBroughtInCovers": "A fresh guest blank already covers this lab",
     "packageAssignMissDayFull": "this package block daily limit is full (a replacement burns its own package block's daily limit)",
     "packageAssignMissSameDay": "same procedure already on this day (all XFER + package count as one SKU)",
+    "packageAssignDayLine": "{date} — {reason}",
+    "packageAssignMissDayFullDetail": "block {block} is full ({used}/{limit}){codes}",
     "packageAssignMissBusy": "the day was too full to finish the seating search in time",
     "replaceInfo": "Replacement",
     "packageAssignMissRule": "a scheduling rule blocks the open times",

@@ -1464,6 +1464,10 @@ export async function checkInReservation(
       fields: [{ key: 'status', from: reservation.status, to: 'IN_HOUSE' }],
     });
     await publishOpenStay('reservation.checked_in', result);
+    const { enqueueMigrationOnCheckIn } = await import('@/lib/migration/ereg-queue.service');
+    void enqueueMigrationOnCheckIn(id).catch((e) =>
+      console.error('Migration queue on check-in failed', e),
+    );
     return result;
   });
 }

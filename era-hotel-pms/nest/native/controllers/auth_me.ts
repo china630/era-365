@@ -7,7 +7,7 @@ import { withHotelTenant } from "../tenant";
 import { userPermissions } from '@/lib/services/user.service';
 import { isPlatformSuperAdminUser } from '@/lib/auth/platform-super-admin';
 import { canRunHotelImport } from '@/lib/import/auth';
-import { fetchControlPlaneOrganizationName } from '@era/satellite-kit';
+import { fetchControlPlaneOrganizationName, getRuntimeConfigMemory } from '@era/satellite-kit';
 import { ALL_PERMISSIONS } from '@/lib/auth/permissions';
 import { hasHotelPermissionBypass } from '@/lib/auth/permission-check';
 import { ensureHotelRolesForOrganization, loadHotelProfileSummary, loadUserWithRole } from '@/lib/services/hotel-auth.service';
@@ -77,6 +77,7 @@ export class AuthMeController {
       onlineCheckInEnabled: guestModules.onlineCheckInEnabled,
       clinicCapacityAlarmEnabled: guestModules.clinicCapacityAlarmEnabled,
       hotelWebsiteBuilderEnabled: guestModules.hotelWebsiteBuilderEnabled,
+      activeModules: getRuntimeConfigMemory().activeModules ?? [],
     };
     });
   }

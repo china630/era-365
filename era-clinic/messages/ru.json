@@ -3122,6 +3122,8 @@
     "labBroughtInCovers": "Уже принят свой бланк по этому анализу",
     "packageAssignMissDayFull": "дневной лимит блока пакета исчерпан (замена жжёт дневной лимит своего блока пакета)",
     "packageAssignMissSameDay": "эта процедура уже стоит в этот день (все XFER + пакет — один SKU)",
+    "packageAssignDayLine": "{date} — {reason}",
+    "packageAssignMissDayFullDetail": "лимит блока {block} исчерпан ({used}/{limit}){codes}",
     "packageAssignMissBusy": "день слишком плотный — поиск слота не успел завершиться",
     "replaceInfo": "Замена",
     "packageAssignMissRule": "свободное время закрывает правило расписания",
