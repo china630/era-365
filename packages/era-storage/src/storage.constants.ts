@@ -1,6 +1,7 @@
 const PREFIX_RETENTION_DAYS: Array<{ prefix: string; days: number }> = [
   { prefix: "invoices/pdf/", days: 7 * 365 },
   { prefix: "evidence/", days: 7 * 365 },
+  { prefix: "mdm/identity-documents/", days: 7 * 365 },
   { prefix: "attachments/", days: 365 },
   { prefix: "snapshots/", days: 365 },
 ];

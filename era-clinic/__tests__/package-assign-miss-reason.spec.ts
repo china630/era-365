@@ -3,7 +3,11 @@ jest.mock("@era/satellite-kit/ui", () => ({
   showSuccess: jest.fn(),
 }));
 
-import { isPackageAssignNoonHold, packageAssignMissReasonText } from "@/lib/package-assign-toasts";
+import {
+  formatAssignDayVerdicts,
+  isPackageAssignNoonHold,
+  packageAssignMissReasonText,
+} from "@/lib/package-assign-toasts";
 import { packageAssignBlockText } from "@/lib/package-assign-block";
 
 describe("package assign failure text", () => {
@@ -39,6 +43,33 @@ describe("package assign failure text", () => {
     );
     expect(keys).toEqual(["packageAssignMissBusy"]);
     expect(text).toBe("packageAssignMissBusy");
+  });
+
+  it("lists a reason for each day instead of one rolled-up phrase", () => {
+    const text = formatAssignDayVerdicts(
+      [
+        { ymd: "2026-12-18", reason: "same_day" },
+        {
+          ymd: "2026-12-19",
+          reason: "day_full",
+          block: "BATH",
+          limit: 1,
+          used: 1,
+          codes: ["SVC-A"],
+        },
+      ],
+      (key, values) => {
+        if (key === "packageAssignDayLine") return `${values?.date} — ${values?.reason}`;
+        if (key === "packageAssignMissDayFullDetail") {
+          return `block ${values?.block} ${values?.used}/${values?.limit}${values?.codes}`;
+        }
+        return key;
+      },
+    );
+    expect(text).toBe(
+      "18.12 — packageAssignMissSameDay; 19.12 — block BATH 1/1: SVC-A",
+    );
+    expect(text).not.toBe("packageAssignMissSameDay");
   });
 
   it("does not treat attempt-cap no_slot as checkout-morning hold", () => {

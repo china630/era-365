@@ -88,6 +88,8 @@ CLOSED episode: care team read-only.
 
 **Amended 2026-11-02:** Auto labs, imaging, and visits are created in one place, `applyPackageAutoBlocks`, and only after `ProgramInstance` exists. `instantiateProgramFromTemplate` calls it with `CARE_TEAM` as soon as the course is saved. Episode open does not call it: there is no course yet, so the old `OPEN` hook only returned `NO_PROGRAM`. If the care team is empty, visits stay `PENDING_DOCTOR` and labs are still created. Assigning the first doctor retries `CARE_TEAM` and logs a failure instead of discarding it. Opening the package still requires anamnesis, one complaint, and one ICD-10. `linkExistingAutoOrdersToPackage` only stamps orders that already exist. `MANUAL_RETRY` (patient-card «recalculate this course») refreshes quotas and creates the same missing auto blocks.
 
+**Amended 2026-12-16:** The card button and `POST /api/sanatorium/episodes/:id/package-apply` are platform super-admin only. `api:procedures.confirm` and `api:patients` do not grant the retry. The bulk route `POST /api/sanatorium/package-apply-open` was already super-admin only and is unchanged.
+
 ### D6 — Appointments (deferred design)
 
 Not wired yet. Intended later: reception books appointment with a doctor → appointment auto-links to the episode → doctor check-in starts episode life. Until then `/appointments` stays Pattern B ambulatory SoT; sanatorium ops start from `/sanatorium` + care team.

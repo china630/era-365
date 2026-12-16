@@ -6,6 +6,15 @@ export type AssignToastLine = {
   qty: number;
 };
 
+export type AssignDayVerdict = {
+  ymd: string;
+  reason: string;
+  block?: string;
+  limit?: number;
+  used?: number;
+  codes?: string[];
+};
+
 export type AssignToastMiss = {
   procedureCode?: string;
   procedureName?: string;
@@ -17,7 +26,76 @@ export type AssignToastMiss = {
   schedulingMode?: "OPEN" | "FIXED" | string;
   /** Aggregated unplaced sessions. Omitted means one session. */
   qty?: number;
+  /** One verdict per checked day. Shown instead of the rolled-up reason. */
+  days?: AssignDayVerdict[];
 };
+
+/** `YYYY-MM-DD` → `DD.MM` for a day line the doctor reads. */
+export function assignDayLabel(ymd: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
+  if (!match) return ymd;
+  return `${match[3]}.${match[2]}`;
+}
+
+export function readAssignDayVerdicts(value: unknown): AssignDayVerdict[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const days: AssignDayVerdict[] = [];
+  for (const row of value) {
+    if (!row || typeof row !== "object") continue;
+    const day = row as {
+      ymd?: unknown;
+      reason?: unknown;
+      block?: unknown;
+      limit?: unknown;
+      used?: unknown;
+      codes?: unknown;
+    };
+    if (typeof day.ymd !== "string" || typeof day.reason !== "string") continue;
+    const codes = Array.isArray(day.codes)
+      ? day.codes.filter((code): code is string => typeof code === "string" && code.length > 0)
+      : [];
+    days.push({
+      ymd: day.ymd,
+      reason: day.reason,
+      ...(typeof day.block === "string" && day.block ? { block: day.block } : {}),
+      ...(typeof day.limit === "number" ? { limit: day.limit } : {}),
+      ...(typeof day.used === "number" ? { used: day.used } : {}),
+      ...(codes.length > 0 ? { codes } : {}),
+    });
+  }
+  return days.length > 0 ? days : undefined;
+}
+
+type DayText = (key: string, values?: Record<string, string | number>) => string;
+
+/** Doctor-facing text: one reason per checked day, no free-window list. */
+export function formatAssignDayVerdicts(
+  days: AssignDayVerdict[] | undefined,
+  t: DayText,
+  opts?: { hitAttemptCap?: boolean },
+): string {
+  if (!days?.length) return "";
+  return days
+    .map((day) => {
+      let reason = packageAssignMissReasonText(day.reason, (key) => t(key), opts);
+      if (
+        day.reason === "day_full" &&
+        day.block &&
+        day.limit != null &&
+        day.used != null
+      ) {
+        const codes = day.codes && day.codes.length > 0 ? `: ${day.codes.join(", ")}` : "";
+        reason = t("packageAssignMissDayFullDetail", {
+          block: day.block,
+          used: day.used,
+          limit: day.limit,
+          codes,
+        });
+      }
+      return t("packageAssignDayLine", { date: assignDayLabel(day.ymd), reason });
+    })
+    .join("; ");
+}
 
 function missUnits(miss: AssignToastMiss): number {
   if (typeof miss.qty === "number" && Number.isFinite(miss.qty) && miss.qty > 0) {
@@ -75,29 +153,40 @@ export function packageAssignMissReasonText(
 
 export function formatPackageAssignMissLines(
   misses: AssignToastMiss[] | undefined,
-  t: (key: string, values?: { date: string; reason: string; name?: string }) => string,
+  t: (key: string, values?: Record<string, string | number>) => string,
 ): string {
   if (!misses?.length) return "";
   return misses
     .map((miss) => {
-      const reasonText = packageAssignMissReasonText(miss.reason, (key) => t(key), {
+      const dayText = formatAssignDayVerdicts(miss.days, t, {
         hitAttemptCap: miss.hitAttemptCap === true,
       });
-      const reason = miss.staffName?.trim()
+      const reasonText =
+        dayText ||
+        packageAssignMissReasonText(miss.reason, (key) => t(key), {
+          hitAttemptCap: miss.hitAttemptCap === true,
+        });
+      const reason = miss.staffName?.trim() && !dayText
         ? t("packageAssignMissNamed", { date: "", reason: reasonText, name: miss.staffName.trim() })
         : reasonText;
       const who = miss.procedureName || miss.procedureCode;
-      if (who) return `${who}${miss.ymd ? ` (${miss.ymd})` : ""}: ${reason}`;
+      if (who && !dayText) return `${who}${miss.ymd ? ` (${miss.ymd})` : ""}: ${reason}`;
+      if (who && dayText) return `${who}: ${dayText}`;
       return t("packageAssignMiss", { date: miss.ymd || "—", reason });
     })
     .filter((line, index, all) => all.indexOf(line) === index)
     .join("; ");
 }
 
-type ToastT = (
-  key: string,
-  values?: { count: number; name: string; date?: string; reason?: string },
-) => string;
+type ToastT = (key: string, values?: Record<string, string | number>) => string;
+
+function mergeDayVerdicts(into: AssignDayVerdict[], extra: AssignDayVerdict[] | undefined): void {
+  for (const day of extra ?? []) {
+    if (into.some((row) => row.ymd === day.ymd && row.reason === day.reason)) continue;
+    into.push(day);
+  }
+  into.sort((a, b) => a.ymd.localeCompare(b.ymd));
+}
 
 function toastBody(lines: string[], t: ToastT): string {
   if (lines.length <= PACKAGE_ASSIGN_TOAST_LINE_CAP) return lines.join("\n");
@@ -148,6 +237,7 @@ export function buildPackageAssignMissToastLines(
     reasonKey: string | undefined;
     staffName: string;
     hitAttemptCap: boolean;
+    days: AssignDayVerdict[];
   };
   const groups = new Map<string, Acc>();
   for (const miss of misses) {
@@ -162,20 +252,27 @@ export function buildPackageAssignMissToastLines(
     if (prev) {
       prev.count += units;
       if (miss.reason === "no_day" && prev.reasonKey === "no_slot") prev.reasonKey = "no_day";
+      mergeDayVerdicts(prev.days, miss.days);
       continue;
     }
+    const days: AssignDayVerdict[] = [];
+    mergeDayVerdicts(days, miss.days);
     groups.set(key, {
       name,
       count: units,
       reasonKey: miss.reason,
       staffName: miss.staffName?.trim() ?? "",
       hitAttemptCap: miss.hitAttemptCap === true,
+      days,
     });
   }
   return [...groups.values()].map((row) => {
-    const reasonText = packageAssignMissReasonText(row.reasonKey, (key) => t(key, { count: 0, name: "" }), {
-      hitAttemptCap: row.hitAttemptCap,
-    });
+    const dayText = formatAssignDayVerdicts(row.days, t, { hitAttemptCap: row.hitAttemptCap });
+    const reasonText =
+      dayText ||
+      packageAssignMissReasonText(row.reasonKey, (key) => t(key, { count: 0, name: "" }), {
+        hitAttemptCap: row.hitAttemptCap,
+      });
     const reason = row.staffName
       ? t("packageAssignMissNamed", {
           count: 0,

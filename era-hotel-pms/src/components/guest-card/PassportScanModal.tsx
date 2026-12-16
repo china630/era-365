@@ -30,6 +30,7 @@ import { isPdfFile, isSupportedScanFile, rasterizePdfFirstPage } from '@/lib/mrz
 import { layoutToNaturalScale } from '@/lib/mrz/preview-geometry';
 import { orientCropForOcr, sampleRotatedCrop, scaleCanvasForMrzOcr } from '@/lib/mrz/sample-rotated-crop';
 import { PassportScanPreview } from '@/components/guest-card/PassportScanPreview';
+import { bytesToBase64, compressBrowserScan } from '@/lib/identity/compress-browser';
 
 type Parsed = {
   lastName: string;
@@ -87,6 +88,9 @@ export function PassportScanModal({
   const tc = useTranslations('common');
   const imgRef = useRef<HTMLImageElement | null>(null);
   const srcRef = useRef<string | null>(null);
+  const pagesRef = useRef<Blob[]>([]);
+  const [pdfNote, setPdfNote] = useState<string | null>(null);
+  const [pageCount, setPageCount] = useState(0);
   const [src, setSrc] = useState<string | null>(null);
   const [imageReady, setImageReady] = useState(false);
   const [drag, setDrag] = useState<CropRect | null>(null);
@@ -113,6 +117,9 @@ export function PassportScanModal({
 
   function reset() {
     revokeSrc();
+    pagesRef.current = [];
+    setPageCount(0);
+    setPdfNote(null);
     setSrc(null);
     setImageReady(false);
     setDrag(null);
@@ -120,6 +127,32 @@ export function PassportScanModal({
     setMatch(null);
     setCurrentSnap(null);
     setAcceptBadCheck(false);
+  }
+
+  async function persistScanBlobs(guestId: string, blobs: Blob[]) {
+    if (!blobs.length) return;
+    const pages = [];
+    for (let index = 0; index < blobs.length; index += 1) {
+      const jpeg = await compressBrowserScan(blobs[index]!);
+      const bytes = new Uint8Array(await jpeg.arrayBuffer());
+      pages.push({
+        contentType: 'image/jpeg',
+        base64: bytesToBase64(bytes),
+        pageIndex: index,
+        role: 'PAGE' as const,
+      });
+    }
+    const res = await fetch('/api/identity-scans', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ guestId, pages }),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showApiError(json, t('mrzScanFailed'));
+      return;
+    }
+    showSuccess(t('mrzScanSaved'));
   }
 
   useEffect(() => {
@@ -187,11 +220,18 @@ export function PassportScanModal({
     }
     setBusy(true);
     try {
+      let blob: Blob = file;
       if (isPdfFile(file)) {
-        const blob = await rasterizePdfFirstPage(file);
-        replaceSrc(URL.createObjectURL(blob));
+        blob = await rasterizePdfFirstPage(file);
+        setPdfNote(t('mrzPdfPortal'));
       } else {
-        replaceSrc(URL.createObjectURL(file));
+        setPdfNote(null);
+      }
+      pagesRef.current = [...pagesRef.current, blob];
+      setPageCount(pagesRef.current.length);
+      replaceSrc(URL.createObjectURL(blob));
+      if (currentGuestId) {
+        await persistScanBlobs(currentGuestId, [blob]);
       }
     } catch {
       showApiError({ error: isPdfFile(file) ? t('mrzPdfFail') : t('mrzFileFail') });
@@ -316,6 +356,9 @@ export function PassportScanModal({
       const older = match?.kind === 'identity' && match.expiry === 'older';
       const saved = await saveScannedDocument(id, !older);
       if (!saved) return;
+      if (!currentGuestId && pagesRef.current.length) {
+        await persistScanBlobs(id, pagesRef.current);
+      }
       showSuccess(t('mrzSaved'));
       onDone({
         id,
@@ -441,13 +484,13 @@ export function PassportScanModal({
         <div className="space-y-3">
           <input
             type="file"
+            multiple
             accept="image/jpeg,image/png,image/webp,application/pdf,.pdf"
             disabled={busy}
             onChange={(e) => {
-              const file = e.target.files?.[0];
+              const files = [...(e.target.files ?? [])];
               e.target.value = '';
-              if (!file) return;
-              void loadScanFile(file);
+              for (const file of files) void loadScanFile(file);
             }}
           />
           {src ? (
@@ -466,6 +509,10 @@ export function PassportScanModal({
             />
           ) : null}
           <p className="text-[13px] text-[#7F8C8D]">{t('mrzHint')}</p>
+          {pdfNote ? <p className="text-[13px] text-[#B9770E]">{pdfNote}</p> : null}
+          {pageCount > 1 ? (
+            <p className="text-[13px] text-[#7F8C8D]">{t('mrzPages', { count: pageCount })}</p>
+          ) : null}
           {isUsableCrop(drag) ? (
             <label className="flex flex-col gap-1 text-[13px] text-[#2C3E50]">
               {t('mrzAngle', { deg: drag.angleDeg })}
