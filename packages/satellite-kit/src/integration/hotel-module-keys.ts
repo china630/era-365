@@ -76,6 +76,7 @@ export const HOTEL_MODULE_BY_ROUTE: Record<string, string> = {
   "/api/service": "hotel_service",
   "/migration": "hotel_migration_pro",
   "/api/migration": "hotel_migration_pro",
+  "/settings/migration": "hotel_migration_pro",
   "/api/import": "hotel_migration_pro",
   "/distribution": "hotel_distribution",
   "/channel": "hotel_distribution",

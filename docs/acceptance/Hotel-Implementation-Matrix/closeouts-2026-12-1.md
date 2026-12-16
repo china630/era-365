@@ -1,3 +1,8 @@
+**Closeout (2026-12-16 e-reg queue poll):** No new Scaffold ✅. AC-HOT-EREG stays 🟡 and **out of Scaffold BE rollup**. There is no PRD AC sentence and no field UAT on the live portal. Negatives: `__tests__/ereg-queue-poll.spec.ts` (tabs, AZE excluded, in-house only, missing scan, 15 calendar days, working days with a holiday, Bildiriş history, poll does not run outside the window or without a session and does not sign in). OpsUI `/migration`. SatAdmin `/settings/migration`. OrgOwner and SuperAdmin —. Gate/Pilot/`hotel.yaml` sell claim unchanged. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-13 e-regv2):** No new Scaffold ✅. AC-HOT-EREG stays 🟡 and **out of Scaffold BE rollup**. There is no PRD AC sentence and no field UAT. Negatives: `__tests__/ereg-funnel.spec.ts` (SKU off does not enqueue; AZ is not foreign; check-out of TO_SEND stays TO_SEND), `__tests__/gms-service-hours.spec.ts` (Saturday 13:00 and Sunday are outside the saved window; a hotel Sunday window is honored; a timeout outside the window is informational and the queue array is kept), `__tests__/ereg-v2-client.spec.ts` (portal field error; empty manual code). OpsUI `/migration`. SatAdmin `/settings/migration`. OrgOwner and SuperAdmin —. Does not reopen AC-HOT-GMS 🟡 or AC-HOT-FO ✅. Gate/Pilot unchanged. `hotel.yaml` sell claim unchanged. `era-readiness-matrix` N/A.
+
+
 **Closeout (2026-12-14 night-audit zero price wording):** No new Scaffold ✅. HOT-NA-01 stays SHIPPED and is not reopened. `stopIfZeroNightPrice` defaults on: the preview stops, the screen shows «Gecə qiyməti — N» and the room numbers, and Günü bağla stays disabled. COMP and HOUSE are skipped. Policy off: the run names the stay and continues. Docs only. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
 

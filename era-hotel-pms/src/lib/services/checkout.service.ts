@@ -508,6 +508,10 @@ export async function checkoutReservation(
   await createFiscalDocumentsOnCheckout(id);
   const { submitTourismCheckOut } = await import('@/lib/services/tourism.service');
   void submitTourismCheckOut(id).catch((e) => console.error('Tourism check-out failed', e));
+  const { markMigrationNeedsTermination } = await import('@/lib/migration/ereg-queue.service');
+  void markMigrationNeedsTermination(id).catch((e) =>
+    console.error('Migration termination flag failed', e),
+  );
   const reservation = await getReservation(id);
   const { recordReservationAudit } = await import('@/lib/reservation-audit');
   await recordReservationAudit(id, 'CHECK_OUT', {
