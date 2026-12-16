@@ -14,6 +14,7 @@ import type {
   ProcedureCheckInMode,
 } from "@prisma/client";
 import { parseExtraProcedureRoute } from "@/domain/sanatorium/extra-procedure-route";
+import { parsePaidPlacementMode } from "@/domain/sanatorium/paid-placement-mode";
 import { normalizeLaneGate, type LaneGatePolicy } from "@/domain/sanatorium/lane-gates";
 import {
   DEFAULT_CRITICAL_PCT,
@@ -133,6 +134,9 @@ export async function getClinicSettings() {
     capacityGuestCriticalEq: clampGuestEq(tenant.capacityGuestCriticalEq),
     capacityGuestEqMode: parseGuestEqMode(tenant.capacityGuestEqMode),
     extraProcedureRoute: parseExtraProcedureRoute(tenant.extraProcedureRoute),
+    paidPlacementMode: parsePaidPlacementMode(
+      (tenant as { paidPlacementMode?: string | null }).paidPlacementMode,
+    ),
     laneGate: normalizeLaneGate(tenant.laneGateJson),
     procedurePrintExtraLang:
       tenant.procedurePrintExtraLang === "az" ||
@@ -239,6 +243,7 @@ export async function updateClinicSettings(input: {
   capacityGuestCriticalEq?: number | null;
   capacityGuestEqMode?: CapacityGuestEqMode | string;
   extraProcedureRoute?: string | null;
+  paidPlacementMode?: string | null;
   procedurePrintExtraLang?: string | null;
   laneGate?: LaneGatePolicy;
   labStabilityDefaultHours?: number;
@@ -518,6 +523,9 @@ export async function updateClinicSettings(input: {
         : {}),
       ...(input.extraProcedureRoute
         ? { extraProcedureRoute: parseExtraProcedureRoute(input.extraProcedureRoute) }
+        : {}),
+      ...(input.paidPlacementMode
+        ? { paidPlacementMode: parsePaidPlacementMode(input.paidPlacementMode) }
         : {}),
       ...(input.laneGate
         ? { laneGateJson: JSON.stringify(normalizeLaneGate(input.laneGate)) }

@@ -242,6 +242,7 @@ export async function createProcedureType(data: {
   extendedStartHour?: number | null;
   extendedEndHour?: number | null;
   needsSite?: boolean;
+  allowPaidSameDayRepeat?: boolean;
   openAttendance?: boolean;
   blockCategory?: "PHYSIO" | "BATH" | "PARAFFIN" | null;
   usageContour?: "GUEST" | "INTERNAL";
@@ -329,6 +330,7 @@ export async function updateProcedureType(
     extendedStartHour?: number | null;
     extendedEndHour?: number | null;
     needsSite?: boolean;
+    allowPaidSameDayRepeat?: boolean;
     openAttendance?: boolean;
   blockCategory?: "PHYSIO" | "BATH" | "PARAFFIN" | null;
   usageContour?: "GUEST" | "INTERNAL";

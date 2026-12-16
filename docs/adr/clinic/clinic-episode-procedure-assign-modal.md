@@ -1,6 +1,6 @@
 # ADR: Episode procedure assign (package balance menu + paid extras)
 
-**Status:** Accepted — implementing **SCREEN** (CLI-57). Not SHIPPED / not Pilot-ready.
+**Status:** Accepted — implementing **SCREEN** (CLI-57). Not SHIPPED / not Pilot-ready. **2026-12-16:** paid same-day repeat and clinic paid-placement mode are stored only ([clinic-paid-placement-settings.md](./clinic-paid-placement-settings.md)); the current modal does not read them.
 
 **Date:** 2026-09-04
 
