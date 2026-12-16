@@ -8,6 +8,7 @@ shared_read_only:
 allow_with_note:
   - docs/module-maps/construction.md
   - docs/acceptance/**
+  - docs/coverage/construction.md
 -->
 ## Identity
 `era-construction` · public **3206** · Nest **13206** · Next **23206** · DB `era_construction` · projects and estimates.
@@ -31,3 +32,4 @@ SSO and events through `@era/satellite-kit` and `@era/contracts`. No imports of 
 - `app/api` route modules are gone; tests call `nest/generated`.
 ## Long map
 `docs/module-maps/construction.md`: Platform billing status.
+Coverage rows: `docs/coverage/construction.md` (this satellite only; index `docs/COVERAGE_MATRIX.md`).

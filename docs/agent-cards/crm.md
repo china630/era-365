@@ -9,6 +9,7 @@ shared_read_only:
 allow_with_note:
   - docs/module-maps/crm.md
   - docs/acceptance/**
+  - docs/coverage/crm.md
 -->
 ## Identity
 `era-crm` · public **3207** · Nest **13207** · Next **23207** · DB `era_crm` · CRM.
@@ -32,3 +33,4 @@ SSO and events through `@era/satellite-kit` and `@era/contracts`. No imports of 
 - `app/api` route modules are gone; tests call `nest/generated`.
 ## Long map
 `docs/module-maps/crm.md`: Platform billing status.
+Coverage rows: `docs/coverage/crm.md` (this satellite only; index `docs/COVERAGE_MATRIX.md`).

@@ -7,6 +7,8 @@ shared_read_only:
 allow_with_note:
   - docs/ECOSYSTEM_LAWS.md
   - docs/acceptance/**
+  - docs/coverage/platform.md
+  - docs/coverage/shared.md
 -->
 ## Identity
 `packages/*` · no listen port · shared libraries built before apps.
@@ -28,3 +30,4 @@ Apps import these packages. They must not import `era-*` apps.
 - Do not add phone-home or client literals.
 ## Long map
 `docs/ECOSYSTEM_LAWS.md` (laws, not a module map).
+Coverage rows: `docs/coverage/platform.md` (this satellite only; index `docs/COVERAGE_MATRIX.md`).

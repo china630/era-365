@@ -1,0 +1,2 @@
+**Closeout (2026-12-12 package editors):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. FIXED and DAILY_RATE are both supported. The form shows one editor; convert to dynamic is a separate dialog. Re-seed does not roll DAILY_RATE back to FIXED knots. CLI-51 stays SCREEN. AC-CLI-SAN-QUOTA stays 🟡. No Demo/Pilot/edition lift. `clinic.yaml` untouched (`pilot_ready: false`).
+

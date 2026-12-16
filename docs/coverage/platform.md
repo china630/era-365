@@ -1,0 +1,40 @@
+# Coverage — platform
+
+Update **this** file when a platform capability changes. Index: [`docs/COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md).
+
+## Industry satellites · FX (indirect)
+
+
+---
+
+## Production calendar (reference data)
+
+
+---
+
+## Industry VÖEN preview (platform gateway target; legacy Finance BFF pre-W2)
+
+| ID | Capability | OpsUI | SatAdmin | Status | Blocker |
+|----|------------|-------|----------|--------|---------|
+| IND-VOEN-01 | VoenLookupField + `/api/counterparties/voen-preview` | Y | Y | SHIPPED | DH-006 hub; live e-taxes BLOCKED. **2026-12-10** the hotel route is native Nest and still passes the request URL into the preview helper. Stays SHIPPED. |
+
+### era-crm v3.0
+
+
+### era-crm integrations & sales hygiene (planned wave)
+
+
+ADR index: [docs/adr/crm/README.md](../adr/crm/README.md) · party: [crm/crm-lead-party-model-and-prospect-import](../adr/crm/crm-lead-party-model-and-prospect-import.md)
+
+---
+
+## Other industry satellites
+
+Modal CRUD audit (LOCAL_UAT §5): **Partial** for FB, Ret, Log, Con, CRM, Auto, Cli (pre-this-PR), Who. See per-app DELIVERY `[~]` rows.
+
+**era-bank-core:** L1 kernel = **HEADLESS** (no UI). **era-bank** ops satellite UI = **API / playbook 🟡** (teller back-office, BFF-only — no local ledger; not product GA). **era-bank-dbo** = customer channel (separate UX standard).
+
+### Variant A access matrix (industry satellites)
+
+
+---

@@ -1,0 +1,24 @@
+# Coverage — wholesale
+
+Update **this** file when a wholesale capability changes. Index: [`docs/COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md).
+
+## Industry satellites · FX (indirect)
+| ID | Capability | OpsUI | SatAdmin | Status | Blocker |
+|----|------------|-------|----------|--------|---------|
+| WS-FX-01 | Wholesale import PO foreign currency | Y `/admin/import-orders` | Y | SHIPPED | — |
+
+## Production calendar (reference data)
+| ID | Capability | OpsUI | SatAdmin | OrgOwner | Status | Blocker |
+|----|------------|-------|----------|----------|--------|---------|
+| WS-CAL-01 | Wholesale payment terms business days | — | Y | — | SHIPPED | `/admin/import-orders` |
+
+## Industry VÖEN preview (platform gateway target; legacy Finance BFF pre-W2)
+| ID | Capability | OpsUI | SatAdmin | Status | Blocker |
+|----|------------|-------|----------|--------|---------|
+| WS-VOEN-01 | Wholesale import PO supplier VÖEN | Y | Y | SHIPPED | — |
+
+## Other industry satellites
+### Variant A access matrix (industry satellites)
+| ID | Capability | OpsUI | SatAdmin | Status | Notes |
+|----|------------|-------|----------|--------|-------|
+| WS-RBAC-01 | Wholesale role×permission matrix + custom roles (Variant A): system packages, clone, Reset, assign; page + API grant doors (import orders, settings, access) | OpsUI nav by grant | SatAdmin `/admin/access` (`WHOLESALE_MANAGER`) | API | UI class SCREEN; ADR wholesale-domain-permissions-and-rbac; AC-WHS-RBAC 🟡; UAT-SMOKE WS-RBAC-01 open — not SHIPPED. Catalog v2: entity grid. Orders, pick lists, and waves split into read and write; GET uses the read key. A missing screen grant opens `/access-denied`; the session stays. |

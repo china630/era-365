@@ -35,6 +35,15 @@ This file only adds what is specific to **Cursor cloud agents**. Everything belo
 Screenshot baselines are per platform (`snapshots/<app>/linux/`). Generate or refresh Linux baselines only here, never on the PC:
 `UPDATE_BASELINE=1 npm run qa:ui -- --project=<name>`, then show the diff in the PR.
 
+### Token economy
+
+1. Read only your satellite's agent card plus the specific ADR or file the task names. Search with `rg` instead of reading a large doc whole. Never read `docs/archive/` unless a person asked.
+2. Keep a running change checklist in the PR description. Update the documentation chain once, at the end of the PR, not after every fix. Coverage edits go to `docs/coverage/<satellite>.md`, not the whole matrix.
+3. One task = one agent = one branch. Follow-ups go to the same agent. Batch small fixes of one satellite into one PR.
+4. Merge `dev` into your branch only on a conflict, when the task depends on code already in `dev`, or when CI or branch protection requires it.
+5. Do not re-run full test suites repeatedly. Run targeted tests while iterating, and the full suite of the package you touched once before finishing.
+6. Do not paste large command outputs or logs into context. Filter with `rg` or the tail of the failing section.
+
 ### Git and delivery (differs from the PC rules)
 - Work on a branch `cursor/<satellite>-<topic>`, commit with Conventional Commits using the prefixes in `.cursor/skills/era-git-ship/manifests.yaml`, push the branch, and open a PR **into `dev`** (never `master`).
 - Never push to `dev`/`master`, never force-push, never merge, never run `era-ship.ps1 -Publish*`, never touch GitHub settings, workflows' secrets, or deployments. A human reviews and merges.

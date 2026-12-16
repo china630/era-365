@@ -8,6 +8,7 @@ shared_read_only:
 allow_with_note:
   - docs/module-maps/fnb-pos.md
   - docs/acceptance/**
+  - docs/coverage/fnb.md
 -->
 ## Identity
 `era-fnb-pos` · public **3202** · Nest **13202** · Next **23202** · DB `era_fnb_pos` · food and beverage POS.
@@ -31,3 +32,4 @@ SSO and events through `@era/satellite-kit` and `@era/contracts`. No imports of 
 - `app/api` route modules are gone; tests call `nest/generated`.
 ## Long map
 `docs/module-maps/fnb-pos.md`: Platform billing status.
+Coverage rows: `docs/coverage/fnb.md` (this satellite only; index `docs/COVERAGE_MATRIX.md`).

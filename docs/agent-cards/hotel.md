@@ -9,6 +9,8 @@ allow_with_note:
   - docs/module-maps/hotel-pms.md
   - docs/module-maps/hotel-ui.md
   - docs/acceptance/**
+  - docs/coverage/hotel.md
+  - docs/module-maps/hotel-pms/**
 -->
 ## Identity
 `era-hotel-pms` · public **3201** · Nest **13201** · Next **23201** · DB `era_hotel_pms` · property management.
@@ -32,3 +34,4 @@ Front-office and housekeeping ops. SSO via kit. ADR `docs/adr/hotel-booking-hier
 - `app/api` route modules are gone; tests call `nest/generated`.
 ## Long map
 `docs/module-maps/hotel-pms.md`: Menu IA canon; hotel_housekeeping (tenant deepen — coded, not SHIPPED); Front office chain; hotel_distribution (H-BL-30).
+Coverage rows: `docs/coverage/hotel.md` (this satellite only; index `docs/COVERAGE_MATRIX.md`).

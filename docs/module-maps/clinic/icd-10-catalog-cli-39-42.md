@@ -1,0 +1,3 @@
+## ICD-10 catalog (CLI-39…42)
+
+Global WHO ICD-10 (2019) table `IcdCode` — **no** `organizationId`. Search `GET /api/icd` (selectable CATEGORY/LEAF only; not `/api/icd10`). ADR: [clinic-icd10-catalog.md](../../adr/clinic/clinic-icd10-catalog.md). Optional sync from orchestrator `GET /platform/v1/catalog/icd10` (in-process, not data-hub). Data = original sources only (`packages/satellite-kit/icd10/catalog.cjs`, `sources/SOURCES.md`); missing RU/AZ titles are `NULL` → `icdTitle` fallback. `prisma/load-icd10.cjs` upserts by code, deletes only unreferenced non-catalog rows, never deletes diagnoses.

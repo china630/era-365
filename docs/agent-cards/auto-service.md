@@ -8,6 +8,7 @@ shared_read_only:
 allow_with_note:
   - docs/module-maps/auto-service.md
   - docs/acceptance/**
+  - docs/coverage/auto-service.md
 -->
 ## Identity
 `era-auto-service` · public **3208** · Nest **13208** · Next **23208** · DB `era_auto_service` · workshop orders.
@@ -31,3 +32,4 @@ SSO and events through `@era/satellite-kit` and `@era/contracts`. No imports of 
 - `app/api` route modules are gone; tests call `nest/generated`.
 ## Long map
 `docs/module-maps/auto-service.md`: Platform billing status.
+Coverage rows: `docs/coverage/auto-service.md` (this satellite only; index `docs/COVERAGE_MATRIX.md`).

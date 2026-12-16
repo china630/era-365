@@ -8,6 +8,7 @@ allow_with_note:
   - docs/module-maps/lab-connector.md
   - e2e/mocked/**
   - docs/acceptance/**
+  - docs/coverage/lab-connector.md
 -->
 ## Identity
 `apps/era-lab-connector` · Vite mock UI **9245** · Go/Wails desktop agent. No Postgres of its own.
@@ -29,3 +30,4 @@ Frontend: `npm test` and `npx tsc --noEmit` in `frontend`. Go: `go vet ./...` an
 - Snapshots live in `e2e/mocked/snapshots/lab-connector/<platform>/`.
 ## Long map
 `docs/module-maps/lab-connector.md`: Shell (0.5.2); Capture / fixtures; Build.
+Coverage rows: `docs/coverage/lab-connector.md` (this satellite only; index `docs/COVERAGE_MATRIX.md`).
