@@ -1265,14 +1265,18 @@ export class MdmService {
         sex: true,
         birthDate: true,
         identifiers: { select: { type: true, valueCipher: true, issuingCountry: true } },
-        identityDocuments: { select: { kind: true, numberCipher: true, issuingCountry: true } },
+        identityDocuments: {
+          select: { kind: true, numberCipher: true, issuingCountry: true, isCurrent: true },
+        },
       },
     });
     const people: MdmDedupPerson[] = rows.map((row) => {
       const names = this.decryptPersonNameParts(row);
       const finFromIdent = row.identifiers.find((item) => item.type === "AZ_FIN");
       const passportIdent = row.identifiers.find((item) => item.type === "PASSPORT");
-      const passportDoc = row.identityDocuments.find((item) => item.kind === "PASSPORT");
+      const passportDoc =
+        row.identityDocuments.find((item) => item.kind === "PASSPORT" && item.isCurrent) ??
+        row.identityDocuments.find((item) => item.kind === "PASSPORT");
       return {
         id: row.id,
         firstName: names.firstName ?? "",
@@ -2072,7 +2076,7 @@ export class MdmService {
     const allowed = grants.map((g) => g.personId);
     if (allowed.length === 0) return out;
     const rows = await this.mdm.personIdentityDocument.findMany({
-      where: { personId: { in: allowed }, kind: "ID_CARD" },
+      where: { personId: { in: allowed }, kind: "ID_CARD", isCurrent: true },
     });
     for (const row of rows) {
       out[row.personId] = {
@@ -2099,7 +2103,8 @@ export class MdmService {
     }
     const rows = await this.mdm.personIdentityDocument.findMany({
       where: { personId: canonical },
-      orderBy: { kind: "asc" },
+      orderBy: [{ isCurrent: "desc" }, { createdAt: "desc" }],
+      include: { scans: { orderBy: [{ role: "asc" }, { pageIndex: "asc" }] } },
     });
     return {
       globalPersonId: canonical,
@@ -2116,9 +2121,12 @@ export class MdmService {
       series?: string | null;
       number?: string | null;
       issuedBy?: string | null;
+      issuingOrganisation?: string | null;
       issuedOn?: string | null;
       expiresOn?: string | null;
       issuingCountry?: string | null;
+      birthCountry?: string | null;
+      livingCountry?: string | null;
     },
   ) {
     const canonical = await this.resolveCanonicalPersonId(personId);
@@ -2132,12 +2140,16 @@ export class MdmService {
     const series = body.series?.trim() || "";
     const number = body.number?.trim() || "";
     const issuedBy = body.issuedBy?.trim() || "";
+    const issuingOrganisation = body.issuingOrganisation?.trim() || "";
     const issuedOn = parseDocDate(body.issuedOn);
     const expiresOn = parseDocDate(body.expiresOn);
     const issuingCountry = (body.issuingCountry?.trim() || "AZ").toUpperCase();
-    if (!series && !number && !issuedBy && !issuedOn && !expiresOn) {
-      await this.mdm.personIdentityDocument.deleteMany({
-        where: { personId: canonical, kind: body.kind },
+    const birthCountry = country2(body.birthCountry);
+    const livingCountry = country2(body.livingCountry);
+    if (!series && !number && !issuedBy && !issuingOrganisation && !issuedOn && !expiresOn) {
+      await this.mdm.personIdentityDocument.updateMany({
+        where: { personId: canonical, kind: body.kind, isCurrent: true },
+        data: { isCurrent: false, supersededAt: new Date() },
       });
       return { globalPersonId: canonical, document: null };
     }
@@ -2145,45 +2157,184 @@ export class MdmService {
       seriesCipher: series ? encryptText(series) : null,
       numberCipher: number ? encryptText(number) : null,
       issuedByCipher: issuedBy ? encryptText(issuedBy) : null,
+      issuingOrganisationCipher: issuingOrganisation ? encryptText(issuingOrganisation) : null,
       issuedOn,
       expiresOn,
       issuingCountry,
+      birthCountry,
+      livingCountry,
+      isCurrent: true,
+      supersededAt: null,
     };
-    const row = await this.mdm.personIdentityDocument.upsert({
-      where: { personId_kind: { personId: canonical, kind: body.kind } },
-      create: { personId: canonical, kind: body.kind, ...data },
-      update: data,
+    const row = await this.mdm.$transaction(async (tx) => {
+      await tx.personIdentityDocument.updateMany({
+        where: { personId: canonical, kind: body.kind, isCurrent: true },
+        data: { isCurrent: false, supersededAt: new Date() },
+      });
+      return tx.personIdentityDocument.create({
+        data: { personId: canonical, kind: body.kind, ...data },
+        include: { scans: true },
+      });
     });
     await this.mdm.personAccessLog.create({
       data: {
         personId: canonical,
         actorOrgId: gate.orgId,
         action: "IDENTITY_DOCUMENT_UPSERT",
-        metaJson: JSON.stringify({ kind: body.kind }),
+        metaJson: JSON.stringify({ kind: body.kind, archivedPrevious: true }),
       },
     });
     return { globalPersonId: canonical, document: this.presentIdentityDocument(row) };
   }
 
+  async ensureCurrentIdentityDocument(
+    personId: string,
+    requesterOrgId: string,
+    kind: "ID_CARD" | "PASSPORT",
+  ) {
+    const canonical = await this.resolveCanonicalPersonId(personId);
+    const gate = await this.assertPersonAccessGrant(canonical, requesterOrgId);
+    if (gate.accessDenied) throw new BadRequestException("Person access denied");
+    if (kind !== "ID_CARD" && kind !== "PASSPORT") {
+      throw new BadRequestException("Unknown document kind");
+    }
+    const existing = await this.mdm.personIdentityDocument.findFirst({
+      where: { personId: canonical, kind, isCurrent: true },
+      include: { scans: true },
+    });
+    if (existing) {
+      return { globalPersonId: canonical, document: this.presentIdentityDocument(existing) };
+    }
+    const row = await this.mdm.personIdentityDocument.create({
+      data: { personId: canonical, kind, isCurrent: true, issuingCountry: "AZ" },
+      include: { scans: true },
+    });
+    return { globalPersonId: canonical, document: this.presentIdentityDocument(row) };
+  }
+
+  async attachIdentityDocumentScan(
+    personId: string,
+    documentId: string,
+    requesterOrgId: string,
+    body: {
+      pageIndex?: number;
+      role?: string;
+      storageKey: string;
+      contentType: string;
+      byteSize: number;
+      sha256: string;
+    },
+  ) {
+    const canonical = await this.resolveCanonicalPersonId(personId);
+    const gate = await this.assertPersonAccessGrant(canonical, requesterOrgId);
+    if (gate.accessDenied) throw new BadRequestException("Person access denied");
+    const key = body.storageKey?.trim() ?? "";
+    const contentType = (body.contentType ?? "").toLowerCase().split(";")[0]?.trim() ?? "";
+    if (!key.startsWith("mdm/identity-documents/")) {
+      throw new BadRequestException("Scan key must use the MDM document prefix");
+    }
+    if (!body.byteSize || body.byteSize > 5 * 1024 * 1024) {
+      throw new BadRequestException("Scan must be at most 5 MB");
+    }
+    if (contentType !== "image/jpeg" && contentType !== "image/webp") {
+      throw new BadRequestException("Scan must be image/jpeg or image/webp");
+    }
+    const doc = await this.mdm.personIdentityDocument.findFirst({
+      where: { id: documentId, personId: canonical },
+    });
+    if (!doc) throw new BadRequestException("Document not found");
+    const pageIndex = Number.isFinite(body.pageIndex) ? Math.max(0, Math.trunc(body.pageIndex!)) : 0;
+    const role = body.role === "VISA" ? "VISA" : "PAGE";
+    await this.mdm.personIdentityDocumentScan.deleteMany({
+      where: { documentId: doc.id, role, pageIndex },
+    });
+    const scan = await this.mdm.personIdentityDocumentScan.create({
+      data: {
+        documentId: doc.id,
+        pageIndex,
+        role,
+        storageKey: key,
+        contentType,
+        byteSize: body.byteSize,
+        sha256: body.sha256.trim(),
+      },
+    });
+    await this.mdm.personAccessLog.create({
+      data: {
+        personId: canonical,
+        actorOrgId: gate.orgId,
+        action: "IDENTITY_DOCUMENT_SCAN",
+        metaJson: JSON.stringify({ documentId: doc.id, pageIndex, role, byteSize: body.byteSize }),
+      },
+    });
+    return {
+      globalPersonId: canonical,
+      documentId: doc.id,
+      scan: {
+        id: scan.id,
+        pageIndex: scan.pageIndex,
+        role: scan.role,
+        storageKey: scan.storageKey,
+        contentType: scan.contentType,
+        byteSize: scan.byteSize,
+      },
+    };
+  }
+
   private presentIdentityDocument(row: {
+    id?: string;
     kind: string;
     seriesCipher: string | null;
     numberCipher: string | null;
     issuedByCipher: string | null;
+    issuingOrganisationCipher?: string | null;
     issuedOn: Date | null;
     expiresOn: Date | null;
     issuingCountry: string;
+    birthCountry?: string | null;
+    livingCountry?: string | null;
+    isCurrent?: boolean;
+    scans?: Array<{
+      pageIndex: number;
+      role: string;
+      storageKey: string;
+      contentType: string;
+      byteSize: number;
+    }>;
   }) {
     return {
+      id: row.id ?? "",
       kind: row.kind,
+      isCurrent: row.isCurrent !== false,
       series: row.seriesCipher ? decryptText(row.seriesCipher) : "",
       number: row.numberCipher ? decryptText(row.numberCipher) : "",
       issuedBy: row.issuedByCipher ? decryptText(row.issuedByCipher) : "",
+      issuingOrganisation: row.issuingOrganisationCipher
+        ? decryptText(row.issuingOrganisationCipher)
+        : "",
       issuedOn: row.issuedOn ? row.issuedOn.toISOString().slice(0, 10) : "",
       expiresOn: row.expiresOn ? row.expiresOn.toISOString().slice(0, 10) : "",
       issuingCountry: row.issuingCountry,
+      birthCountry: row.birthCountry ?? "",
+      livingCountry: row.livingCountry ?? "",
+      scans: (row.scans ?? []).map((scan) => ({
+        pageIndex: scan.pageIndex,
+        role: scan.role,
+        storageKey: scan.storageKey,
+        contentType: scan.contentType,
+        byteSize: scan.byteSize,
+      })),
     };
   }
+}
+
+function country2(value: string | null | undefined): string | null {
+  const raw = value?.trim().toUpperCase() ?? "";
+  if (!raw) return null;
+  if (!/^[A-Z]{2}$/.test(raw)) {
+    throw new BadRequestException("Invalid country code");
+  }
+  return raw;
 }
 
 function parseDocDate(value: string | null | undefined): Date | null {

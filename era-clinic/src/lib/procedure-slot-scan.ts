@@ -104,6 +104,11 @@ export type ScanPatientSlot = {
   quotaKey?: string;
   /** NO_SHOW blocks a second session the same day and does not create a rest gap. */
   countsForRest: boolean;
+  /**
+   * False = hold that is not seated (PROPOSED without a cabin). It must not
+   * produce same_day. Unset means the row occupies the day (seated, or a fixture).
+   */
+  occupiesSameDay?: boolean;
   /** Seated paid extra counts toward the block cap. */
   holdsGuestDay?: boolean;
 };
@@ -186,12 +191,27 @@ export type PlacementBlockCounts = {
   rule: number;
 };
 
+/** One civil day's verdict. No free cabin or staff windows — codes and the block cap only. */
+export type PlacementDayVerdict = {
+  ymd: string;
+  reason: PlacementFailureReason;
+  /** Package block whose daily cap rejected the day. */
+  block?: string;
+  limit?: number;
+  used?: number;
+  /** Codes already seated in that block that day. */
+  codes?: string[];
+};
+
 export type PlacementFailure = {
   orderId: string;
   procedureCode: string;
   procedureName: string;
+  /** Legacy rollup for checkout-morning classification. Doctors read `days`. */
   reason: PlacementFailureReason;
   ymd?: string;
+  /** Every civil day this search checked, each with its own verdict. */
+  days?: PlacementDayVerdict[];
   /** Named masseur who could not be seated. */
   staffName?: string;
   /** Baku clock the pin search started from, `YYYY-MM-DD HH:00`. */
@@ -531,7 +551,12 @@ function pickStaffAndResource(
 
 function sameProcedureThatDay(slots: ScanPatientSlot[], code: string, day: Date): boolean {
   const key = bakuDateKey(day);
-  return slots.some((slot) => slot.code === code && bakuDateKey(slot.start) === key);
+  return slots.some(
+    (slot) =>
+      slot.occupiesSameDay !== false &&
+      slot.code === code &&
+      bakuDateKey(slot.start) === key,
+  );
 }
 
 /**
@@ -646,6 +671,10 @@ export function evaluateCandidateSlot(
   if (!order.afterLunchAllowed && startHm.hour >= order.typeHours.lunchEndHour) return fail("lunch");
   if (!order.beforeLunchAllowed && startHm.hour < order.typeHours.lunchEndHour) return fail("lunch");
 
+  if (sameProcedureThatDay(input.patientSlots, order.procedureCode, slotStart)) {
+    return fail("same_day");
+  }
+
   const shareCap = order.inPackage || order.shareGuestDayCap === true;
   const daySlots = input.dayCapSlots ?? buildDayCapSlotViews(input.patientSlots);
   if (shareCap && order.quotaKey && order.dailyUseCap != null) {
@@ -680,10 +709,6 @@ export function evaluateCandidateSlot(
         return fail("day_full");
       }
     }
-  }
-
-  if (sameProcedureThatDay(input.patientSlots, order.procedureCode, slotStart)) {
-    return fail("same_day");
   }
 
   const rotation = evaluateRotationRules({
@@ -853,6 +878,94 @@ function emptyBlockCounts(): PlacementBlockCounts {
     staff_busy: 0,
     rule: 0,
   };
+}
+
+type DayScanAcc = {
+  blocks: PlacementBlockCounts;
+  sawStaff: boolean;
+  opened: boolean;
+  dayFull?: Pick<PlacementDayVerdict, "block" | "limit" | "used" | "codes">;
+};
+
+function snapshotDayFull(
+  order: ScanOrder,
+  slots: ScanPatientSlot[],
+  day: Date,
+  packageCap: number,
+): DayScanAcc["dayFull"] {
+  const key = bakuDateKey(day);
+  const block = order.quotaKey || order.procedureCode;
+  const inBlock = slots.filter((slot) => {
+    if (bakuDateKey(slot.start) !== key) return false;
+    if (!(slot.inPackage || slot.holdsGuestDay === true)) return false;
+    return (slot.quotaKey || slot.code) === block;
+  });
+  const codes = [...new Set(inBlock.map((slot) => slot.code))].sort();
+  const useFull = order.dailyUseCap != null && inBlock.length >= order.dailyUseCap;
+  if (useFull) {
+    return { block, limit: order.dailyUseCap!, used: inBlock.length, codes };
+  }
+  const limit = order.dailyCap === undefined ? packageCap : order.dailyCap ?? undefined;
+  return {
+    block,
+    ...(limit != null ? { limit } : {}),
+    used: codes.length,
+    codes,
+  };
+}
+
+function noteScanDay(
+  acc: Map<string, DayScanAcc>,
+  ymd: string,
+  reason: PlacementFailureReason,
+  sawStaff: boolean,
+  dayFull?: DayScanAcc["dayFull"],
+): void {
+  if (!ymd) return;
+  let row = acc.get(ymd);
+  if (!row) {
+    row = { blocks: emptyBlockCounts(), sawStaff: false, opened: true };
+    acc.set(ymd, row);
+  }
+  if (sawStaff) row.sawStaff = true;
+  bumpBlockCount(row.blocks, reason);
+  if (reason === "day_full" && dayFull && !row.dayFull) row.dayFull = dayFull;
+}
+
+function fillClosedScanDays(
+  acc: Map<string, DayScanAcc>,
+  fromYmd: string,
+  toYmd: string,
+  closed: Set<string>,
+): void {
+  if (!fromYmd || !toYmd) return;
+  let cursor = fromYmd <= toYmd ? fromYmd : toYmd;
+  const end = fromYmd <= toYmd ? toYmd : fromYmd;
+  while (cursor <= end) {
+    if (closed.has(cursor)) {
+      noteScanDay(acc, cursor, "closed", false);
+    }
+    if (cursor === end) break;
+    const next = addBakuDays(cursor, 1);
+    if (next === cursor) break;
+    cursor = next;
+  }
+}
+
+function verdictsFromScanDays(acc: Map<string, DayScanAcc>): PlacementDayVerdict[] {
+  return [...acc.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([ymd, row]) => {
+      const reason = placementBlockReason(row.opened, row.sawStaff, row.blocks);
+      const verdict: PlacementDayVerdict = { ymd, reason };
+      if (reason === "day_full" && row.dayFull) {
+        if (row.dayFull.block) verdict.block = row.dayFull.block;
+        if (row.dayFull.limit != null) verdict.limit = row.dayFull.limit;
+        if (row.dayFull.used != null) verdict.used = row.dayFull.used;
+        if (row.dayFull.codes && row.dayFull.codes.length > 0) verdict.codes = row.dayFull.codes;
+      }
+      return verdict;
+    });
 }
 
 /** Saxla / extras seating wall budget (whole save). Large multi-SKU saves need headroom past 12s. */
@@ -1167,6 +1280,7 @@ export function scanProcedureSlots(input: {
     let sawStaffPool = false;
     let lastYmd = "";
     const blocks = emptyBlockCounts();
+    const dayAcc = new Map<string, DayScanAcc>();
     const opened = slotStart != null;
     const daySpanHours = Math.max(
       1,
@@ -1212,6 +1326,15 @@ export function scanProcedureSlots(input: {
         if (pre.sawStaffPool) sawStaffPool = true;
         bumpBlockCount(blocks, pre.reason);
         lastYmd = order.pinYmd;
+        noteScanDay(
+          dayAcc,
+          order.pinYmd,
+          pre.reason,
+          pre.sawStaffPool,
+          pre.reason === "day_full"
+            ? snapshotDayFull(order, input.patientSlots, preStart, input.packageCap)
+            : undefined,
+        );
         attempt = 1;
         slotStart = null;
       }
@@ -1255,6 +1378,15 @@ export function scanProcedureSlots(input: {
       if (!verdict.ok) {
         if (verdict.sawStaffPool) sawStaffPool = true;
         bumpBlockCount(blocks, verdict.reason);
+        noteScanDay(
+          dayAcc,
+          lastYmd,
+          verdict.reason,
+          verdict.sawStaffPool,
+          verdict.reason === "day_full"
+            ? snapshotDayFull(order, input.patientSlots, slotStart, input.packageCap)
+            : undefined,
+        );
         // Day-invariant on pin: answer does not change with +5 min — miss now.
         if (order.pinYmd && isDayInvariantPinMiss(verdict.reason)) {
           slotStart = null;
@@ -1371,6 +1503,9 @@ export function scanProcedureSlots(input: {
     else {
       if (attempt >= attemptCap && !placed) hitAttemptCap = true;
       const searchHm = bakuHourMinute(searchFrom);
+      const searchYmd = bakuDateKey(searchFrom);
+      fillClosedScanDays(dayAcc, searchYmd, lastYmd || order.pinYmd || searchYmd, input.closedYmds);
+      const days = verdictsFromScanDays(dayAcc);
       failures.push({
         orderId: order.id,
         procedureCode: order.procedureCode,
@@ -1379,6 +1514,7 @@ export function scanProcedureSlots(input: {
           ? "no_slot"
           : placementBlockReason(opened, sawStaffPool, blocks),
         ymd: lastYmd || order.pinYmd || undefined,
+        ...(days.length > 0 ? { days } : {}),
         staffName: order.preferredStaffName?.trim() || undefined,
         searchFrom: `${bakuDateKey(searchFrom)} ${String(searchHm.hour).padStart(2, "0")}:${String(searchHm.minute).padStart(2, "0")}`,
         counts: { ...blocks },

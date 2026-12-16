@@ -24,6 +24,7 @@ import { updateProcedureOrderIfPresent } from "@/domain/procedure/procedure-orde
 import { orderCountsForWallClockRest } from "@/domain/procedure/open-attendance";
 import {
   guestDayOccupancyStatusOr,
+  orderOccupiesSameDay,
   occupancyNotInIds,
 } from "@/domain/planning/guest-day-occupancy";
 import { isAbsentOnYmd, resolveDutyCandidates } from "@/domain/staff/staff-kind";
@@ -359,6 +360,10 @@ export async function placeConfirmedProcedures(
       countsForRest: orderCountsForWallClockRest({
         status: row.status,
         schedulingMode: row.schedulingMode,
+        resourceId: row.resourceId,
+      }),
+      occupiesSameDay: orderOccupiesSameDay({
+        status: row.status,
         resourceId: row.resourceId,
       }),
       holdsGuestDay: false,
