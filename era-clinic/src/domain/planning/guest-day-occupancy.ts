@@ -6,8 +6,10 @@ import type { Prisma } from "@prisma/client";
  * extras count the same way package PROPOSED already did — otherwise a second
  * Save stacks placeholders on today.
  *
- * PROPOSED *does* block same_day. Day-series Save must park or exclude leftover
- * stubs before seating pinned siblings on the same Baku day.
+ * Rows are still loaded for block caps and rest. same_day itself uses
+ * `orderOccupiesSameDay`: a PROPOSED hold without a cabin is not a placement
+ * (bug 501). Day-series Save still parks leftover stubs so they cannot fill
+ * the block cap of a pin on the same Baku day.
  */
 export function guestDayOccupancyStatusOr(): Prisma.ProcedureOrderWhereInput[] {
   return [
@@ -19,6 +21,18 @@ export function guestDayOccupancyStatusOr(): Prisma.ProcedureOrderWhereInput[] {
     { status: "PENDING_PAY" },
     { status: "PROPOSED" },
   ];
+}
+
+/**
+ * same_day counts a code only where it is actually seated.
+ * PROPOSED without a cabin is a hold, not a placement.
+ */
+export function orderOccupiesSameDay(input: {
+  status: string;
+  resourceId?: string | null;
+}): boolean {
+  if (input.status === "PROPOSED" && !input.resourceId) return false;
+  return true;
 }
 
 /** Ids omitted from guest-day occupancy while seating a pin batch. */
