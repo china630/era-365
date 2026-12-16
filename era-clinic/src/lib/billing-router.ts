@@ -18,6 +18,7 @@ import { prisma } from "@/lib/prisma";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { postHotelSettlementPending } from "@/lib/settlement-hub-client";
 import { getClinicHotelOrganizationId } from "@/domain/physio/clinic-cutover.service";
+import { liveStayRoom } from "@/domain/stay/live-stay-room";
 import { getDefaultTenant } from "@/domain/settings/settings.service";
 
 export type BillingTargetKind = "FINANCE" | "HOTEL_FOLIO" | "SETTLEMENT_HUB";
@@ -86,9 +87,15 @@ export async function tryResolveSellableSku(serviceCode: string): Promise<string
 export async function completeVisitBilling(visitId: string) {
   const visit = await prisma.visit.findUnique({
     where: { id: visitId },
-    include: { patientRef: true, serviceLines: true },
+    include: {
+      patientRef: true,
+      serviceLines: true,
+      clinicalEpisode: { select: { roomNumber: true } },
+    },
   });
   if (!visit) throw new Error("Visit not found");
+  const { writeVisitConsumables } = await import("@/domain/procedure/service-consumable-post");
+  await writeVisitConsumables(visit);
 
   const amountNet = Number(visit.amountNet);
   const target: BillingTargetKind =
@@ -102,7 +109,12 @@ export async function completeVisitBilling(visitId: string) {
     await postClinicHotelLines({
       kind: "folio",
       reservationId: visit.reservationId,
-      roomNumber: visit.roomNumber ?? undefined,
+      roomNumber:
+        liveStayRoom({
+          episode: visit.clinicalEpisode,
+          hasEpisode: Boolean(visit.clinicalEpisode || visit.clinicalEpisodeId),
+          visitRoom: visit.roomNumber,
+        }) ?? undefined,
       sourceRef: visit.id,
       idempotencyPrefix: `clinic-visit-${visit.id}`,
       payerLabel: visit.patientRef.refCode,
@@ -147,6 +159,7 @@ export async function completeVisitBilling(visitId: string) {
   await dispatchSatelliteEvent({
     type: SATELLITE_CLINIC_VISIT_COMPLETED,
     globalPersonId: visit.patientRef.globalPersonId ?? undefined,
+    correlationId: visit.id,
     payload: {
       visitId: visit.id,
       patientRef: visit.patientRef.refCode,

@@ -72,19 +72,35 @@ describe('board panel helpers', () => {
     expect(panelRowAwaitingResult(waiting, { code: 'WBC', valueRaw: '5' })).toBe(false);
   });
 
-  it('lists unordered raw rows that are not already on a panel', () => {
+  it('shows the server unordered panel and does not append every raw result', () => {
     const rows = unorderedDisplayRows(
-      [],
+      [
+        {
+          key: 'unordered:002767',
+          sampleKey: '002767',
+          analytes: [
+            {
+              code: 'IGE-TOT',
+              rawResultId: 'raw-1',
+              valueRaw: '12',
+              unitDisplay: 'IU/mL',
+              distState: 'STORED',
+              deviceDisplayName: 'Finecare',
+            },
+          ],
+        },
+      ],
       [
         {
           id: 'raw-1',
           deviceCode: '70',
           analyteCode: 'IGE-TOT',
           valueRaw: '12',
-          unitRaw: 'IU/mL',
-          distState: 'STORED',
-          receivedAt: '2026-12-11T10:00:00.000Z',
-          deviceDisplayName: 'Finecare',
+        },
+        {
+          id: 'raw-2',
+          deviceCode: 'WBC',
+          valueRaw: '5',
         },
       ],
       'en',

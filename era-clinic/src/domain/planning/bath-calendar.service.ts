@@ -158,6 +158,7 @@ async function seatPinnedOrders(
     searchFrom?: string;
     counts?: BathSeatMiss["counts"];
     hitAttemptCap?: boolean;
+    days?: BathSeatMiss["days"];
   }>;
   /** Pin-day refusals kept even after a later day accepts the order. */
   seatMisses: BathSeatMiss[];
@@ -196,6 +197,7 @@ async function seatPinnedOrders(
     searchFrom?: string;
     hitAttemptCap?: boolean;
     counts?: BathSeatMiss["counts"];
+    days?: BathSeatMiss["days"];
   };
   let failures: PinFail[] = [];
   const mergePlace = (pass: { placedIds: string[]; failures: PinFail[] }) => {
@@ -265,6 +267,7 @@ async function seatPinnedOrders(
     searchFrom: fail.searchFrom,
     counts: fail.counts,
     ...(fail.hitAttemptCap ? { hitAttemptCap: true } : {}),
+    ...(fail.days && fail.days.length > 0 ? { days: fail.days } : {}),
   }));
   if (failures.length === 0) return { placedIds, failures: [], seatMisses };
   if (await tryAfternoon(pinMap)) {
@@ -780,6 +783,15 @@ export type BathSeatMiss = {
   };
   /** Set when a rejected pin day was seated on another day. */
   movedTo?: string;
+  /** One verdict per civil day the search checked. */
+  days?: Array<{
+    ymd: string;
+    reason: string;
+    block?: string;
+    limit?: number;
+    used?: number;
+    codes?: string[];
+  }>;
 };
 
 function bathModeOf(fields: unknown): string | null {
@@ -1143,6 +1155,7 @@ export async function seatDaySeriesOrders(
       searchFrom: fail.searchFrom,
       counts: fail.counts,
       ...(fail.hitAttemptCap ? { hitAttemptCap: true } : {}),
+      ...(fail.days && fail.days.length > 0 ? { days: fail.days } : {}),
     });
   }
   const seatMisses = seated.seatMisses;

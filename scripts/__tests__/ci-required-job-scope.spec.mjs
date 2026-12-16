@@ -41,6 +41,7 @@ describe("jobShouldRun", () => {
     assert.equal(forcesFullCi(".github/workflows/deploy-one-button.yml"), false);
     assert.equal(forcesFullCi(".github/workflows/restore-clinic-db.yml"), false);
     assert.equal(forcesFullCi(".github/workflows/ui-pixel.yml"), false);
+    assert.equal(forcesFullCi(".github/workflows/clinic-integration.yml"), false);
   });
 
   it("keeps ui pixel off pull_request and push", () => {

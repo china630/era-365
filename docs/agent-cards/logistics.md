@@ -8,6 +8,7 @@ shared_read_only:
 allow_with_note:
   - docs/module-maps/logistics.md
   - docs/acceptance/**
+  - docs/coverage/logistics.md
 -->
 ## Identity
 `era-logistics` · public **3205** · Nest **13205** · Next **23205** · DB `era_logistics` · trips, POD, fleet.
@@ -31,3 +32,4 @@ SSO and events through `@era/satellite-kit` and `@era/contracts`. No imports of 
 - `app/api` route modules are gone; tests call `nest/generated`.
 ## Long map
 `docs/module-maps/logistics.md`: Platform billing status.
+Coverage rows: `docs/coverage/logistics.md` (this satellite only; index `docs/COVERAGE_MATRIX.md`).

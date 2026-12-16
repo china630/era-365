@@ -8,6 +8,8 @@ shared_read_only:
 allow_with_note:
   - docs/module-maps/clinic.md
   - docs/acceptance/**
+  - docs/coverage/clinic.md
+  - docs/module-maps/clinic/**
 -->
 ## Identity
 `era-clinic` · public **3203** · Nest **13203** · Next **23203** · DB `era_clinic` · clinical operations.
@@ -18,7 +20,7 @@ Other satellites, `packages/*` unless this card owns them or the task says so, `
 ## Entry points
 Pages in `app/`. Handlers in `nest/generated` and `nest/native` when present. i18n `messages/az.json`, `messages/ru.json`, `messages/en.json`. Prisma names: Tenant, Outlet, PatientRef, Practitioner, PractitionerScheduleRule.
 ## Contracts
-LIS and lab orders stay in this app. Connector bootstrap uses orchestrator resolve. ADR `docs/adr/clinic/lis-connector.md`.
+LIS and lab orders stay in this app. Connector bootstrap uses orchestrator resolve. ADR `docs/adr/clinic/lis-device-type-and-sample.md`.
 ## Commands
 `npm test`, `npm run lint`, `npm run build`, `npm run db:generate`. Mocked UI from repo root: `npm run qa:ui -- --project=clinic`. Cloud profile `clinic` or `none`.
 ## Invariants
@@ -31,3 +33,4 @@ LIS and lab orders stay in this app. Connector bootstrap uses orchestrator resol
 - `app/api` route modules are gone; tests call `nest/generated`.
 ## Long map
 `docs/module-maps/clinic.md`: Sidebar navigation (role + preset lens); Ops (preset `outpatient`); Preset `sanatorium_clinical`; Preset `inpatient_day`.
+Coverage rows: `docs/coverage/clinic.md` (this satellite only; index `docs/COVERAGE_MATRIX.md`).

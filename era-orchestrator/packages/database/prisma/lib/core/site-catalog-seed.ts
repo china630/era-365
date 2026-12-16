@@ -4,8 +4,6 @@ import {
   seedSiteArchitectureEdges,
 } from "./site-architecture-edges-seed";
 import { seedSiteIndustryPresets } from "./site-industry-presets-seed";
-import { seedSiteContentV4 } from "./site-content-v4-seed";
-
 type LocaleMap = { az?: string; ru?: string; en?: string };
 
 /** Prisma JSON-safe capacity bag for public calculator prefill. */
@@ -742,7 +740,11 @@ export async function seedSiteSystemConfigDefaults(
   }
 }
 
-/** Full idempotent site catalog seed (call after satellites + pricing modules exist). */
+/**
+ * Structure seed (profiles, industries, edges, presets, site.* defaults).
+ * Does not sync marketing JSON. `seedSiteContentV4` runs at API startup
+ * and `POST /v1/admin/site-catalog/sync-content`, never on a public read.
+ */
 export async function seedSiteCatalog(prisma: PrismaClient): Promise<void> {
   await ensurePlatformSiteSatellites(prisma);
   await seedSatellitePublicProfiles(prisma);
@@ -752,7 +754,6 @@ export async function seedSiteCatalog(prisma: PrismaClient): Promise<void> {
   await ensureAutoArchitectureEdges(prisma);
   await seedSiteIndustryPresets(prisma);
   await seedSiteSystemConfigDefaults(prisma);
-  await seedSiteContentV4(prisma);
 }
 
 /** Idempotent site catalog + architecture edges (safe on running envs). */

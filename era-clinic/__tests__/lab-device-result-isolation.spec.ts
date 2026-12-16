@@ -19,6 +19,8 @@ const WHITELIST = new Set([
   "domain/lab/lab-move-result.service.ts",
   // Reads dist state of raw rows to report closed orders to the connector (read-only).
   "domain/lab/lab-closed-order.ts",
+  // Admin backfill sets lisDeviceId and requeues UNRECOGNIZED raw rows. It does not delete them.
+  "domain/lis/lis-device-backfill.service.ts",
 ]);
 
 describe("labRawResult import isolation", () => {

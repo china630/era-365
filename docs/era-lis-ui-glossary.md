@@ -4,6 +4,8 @@ Canonical i18n keys shared by **era-lab-connector** (`frontend/src/i18n`) and **
 
 **Rule:** Do not use the verb «bağla» in Azerbaijani action buttons or action titles (ambiguous with «close»). Close windows with ✕ and `aria.windowClose` only.
 
+**0.5.2:** Change ID and wrong-sample act on the whole sample (one sample key, no `|relink:` split). A device code saved from «Kod təyin et» is one code; a comma-separated list is rejected. Device types use stable ids (`orphee.mythic18`). ADR `docs/adr/clinic/lis-device-type-and-sample.md`.
+
 ## Actions
 
 | Meaning | i18n key | az | ru | en |

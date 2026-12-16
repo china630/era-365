@@ -11,7 +11,6 @@ exports.seedSiteCatalog = seedSiteCatalog;
 exports.ensureSiteCatalogSeeded = ensureSiteCatalogSeeded;
 const site_architecture_edges_seed_1 = require("./site-architecture-edges-seed");
 const site_industry_presets_seed_1 = require("./site-industry-presets-seed");
-const site_content_v4_seed_1 = require("./site-content-v4-seed");
 /** Site-facing satellite rows that must exist but stay out of INDUSTRY_SATELLITE_KEYS / Connect. */
 exports.PLATFORM_SITE_SATELLITES = [
     {
@@ -672,7 +671,11 @@ async function seedSiteSystemConfigDefaults(prisma) {
         });
     }
 }
-/** Full idempotent site catalog seed (call after satellites + pricing modules exist). */
+/**
+ * Structure seed (profiles, industries, edges, presets, site.* defaults).
+ * Does not sync marketing JSON. `seedSiteContentV4` runs at API startup
+ * and `POST /v1/admin/site-catalog/sync-content`, never on a public read.
+ */
 async function seedSiteCatalog(prisma) {
     await ensurePlatformSiteSatellites(prisma);
     await seedSatellitePublicProfiles(prisma);
@@ -682,7 +685,6 @@ async function seedSiteCatalog(prisma) {
     await (0, site_architecture_edges_seed_1.ensureAutoArchitectureEdges)(prisma);
     await (0, site_industry_presets_seed_1.seedSiteIndustryPresets)(prisma);
     await seedSiteSystemConfigDefaults(prisma);
-    await (0, site_content_v4_seed_1.seedSiteContentV4)(prisma);
 }
 /** Idempotent site catalog + architecture edges (safe on running envs). */
 async function ensureSiteCatalogSeeded(prisma) {

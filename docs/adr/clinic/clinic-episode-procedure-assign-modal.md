@@ -64,7 +64,7 @@ Single modal; **no nested second modal**.
 1. **Left:** package lines from `ProgramProcedureBalance` (and template names): procedure name, remaining count, `+`. Not an expanded session list.
 2. **Right:** one card per SKU + quota + regime (sites, laterality, apply mode, physio fields — not the translated label or the note). The same regime from the package and from paid extras shares that card; the paid count is its own row. A different regime is another card, ordered by the first session of that regime. Title is `Name ×qty (draft)`; that regime's params sit under the title. Finished sessions stay on the same card as a done count. Minus peels not-yet-started / unpaid only (stops at kept/done). Plus stays while stay free days remain — even on a consumed/locked card — growing package rem first, then paid extras. Card actions are compact icons (+ / − / replace / delete).
 3. **`+` or edit:** form **overlays the right column** (drawer/panel inside the same modal) — type-gated physio fields, sites, note, **quantity**. [Done] on the form only updates **draft** on the right.
-4. **Save (modal):** single commit — create/adjust orders, run placement, refresh balances and card schedule. **Cancel:** discard draft; DB unchanged.
+4. **Save (modal):** one `POST /api/sanatorium/episodes/:id/package-assign/commit` — adjust, package lines, staff prefs, and extras in one database transaction under an episode lock. **Cancel:** discard draft; DB unchanged. Opening the card is GET only.
 5. **Reopen:** right side shows last committed state. Doctor may increase qty on an active right row, or use **All** (fill remaining for that line / selection), then Save → planner **incrementally** places only the delta (does not move fixed history).
 
 ### D3 — Quantity and field semantics
@@ -93,16 +93,16 @@ For **in-package** treatment lines:
 - SatAdmin sets it on `/admin/program-templates`. The entitlement snapshot stores the same field for the open stay.
 - Guest balance on a new course and on recalc (one course, all open courses, and a stay-date change) caps a per-night block at non-Sunday stay nights × that daily number, and never above the package knot. Per-stay blocks (labs, exams) keep the knot.
 - When the stay days are full, Save asks whether leftover package rows go on checkout morning and leaves the modal open — **except** when checkout is Sunday or clinic-closed (`isCheckoutMorningSoftEligible`): then no ask, noon-hold PROPOSED is released, quota returns. Timed rows must finish by 12:00. Open attendance takes that calendar day and is not moved onto a cabin. Paid extras with the same horizon miss share that checkout-morning answer. **Amendment 2026-12-04:** horizon leftovers include `same_day` and `day_full` (not only `no_slot` / `no_day`) — Saxla must not red-toast those when the ask opens; PROPOSED stay held for pin. A package row that still has no day after that answer is deleted and the quota returns to the remaining balance. The modal keeps a fixed height. The right half is a stay-day grid (one row per regime). Columns are sized for 23 days (max stay plus one day before check-in and one after checkout) and do not stretch when the stay is shorter. The header shows the stay month name centered over its days, then the day number, then a short weekday. Assign cards and grid params omit planner day-block («N gün»). There is no Saxla №1 order-hint banner (№ badge only). Dates and dots are centered. Today is a thin rule on both sides of that column. The modal split is 40% assign and 60% grid. Gray cells are days outside the stay, Sundays, and checkout. Past working days of the stay, including a past Saturday, are pale pink. Saturday stays the short working day. Today has a thin mark. A click anywhere on the row focuses that procedure. A dot is the saved plan only: package, paid (amber), or done. Labs and visits are not on that grid.
-- A massage procedure (a type that has an active masseur skill) shows one masseur field on that line. Empty means any free skilled person. A surname keeps the pool to that person and the planner keeps searching later hours. Package sessions and paid sessions of the same procedure share the surname. Changing or clearing it reseats cabin rows in PROPOSED, SCHEDULED, and PENDING_PAY, including rows reception already moved. Open attendance keeps its day and only stores the name. A day where that masseur is absent is skipped. COMPLETED, CHECKED_IN, NO_SHOW, and CANCELLED stay.
+- A massage procedure (a type that has an active masseur skill) shows one masseur field on that line. Empty means any free skilled person. A surname keeps the pool to that person and the planner keeps searching later hours. Package sessions and paid sessions of the same procedure share the surname. Changing or clearing it reseats only sessions that are not before today (Asia/Baku) and not `manuallyAdjusted`. If the new masseur has no free slot, that session stays with the previous masseur and the previous slot; the response lists it in `unmoved` and the modal shows an alert (az/ru/en). Open attendance that is still today or later only stores the name. COMPLETED, CHECKED_IN, NO_SHOW, and CANCELLED stay.
 - A paid extra does not spend the block's daily cap. The same procedure code still cannot be seated twice on one Baku day.
-- A bath or paraffin **Əvəz et** writes `XFER-{predecessor}--{sku}` and spends the **predecessor** block's daily cap.
+- A bath or paraffin **Əvəz et** writes `XFER-{predecessor}--{sku}`. The substitute spends `dailyDistinctCap` and `dailyUseCap` of the target SKU's native package block in the course snapshot. When the SKU is a member of more than one block, the predecessor block is used if the SKU belongs to it; otherwise the first `blockCode` in ascending order (snapshot members and template `blockMembers`, both ordered by `blockCode` then procedure code). Two different substitutes of the same predecessor may share a day when each native block still has room. The same SKU stays once per Baku day. A target SKU that is not a member of any snapshot block has no block daily cap. Remaining counts on the predecessor and on the XFER line stay as they are. Unseat and reseat of an unfinished block tail use that same block.
 
 ### D5 — Stay ↔ burn sync (max one per category per day)
 
 Planner constraint for package (and default for extras unless overridden later):
 
 - **At most one session per procedure code (category) per calendar day** (Asia/Baku) for the episode.
-- **Daily in-package cap:** distinct in-package SKUs **of that block** on a Baku day (`dailyDistinctCap`; empty = 1). Paid extras (`inPackage: false`) do **not** count and may still land today. When the stay days are full, Save asks once whether leftover package rows and paid extras go on checkout morning until 12:00. Same-code collision jumps the **whole next work day**, not +5 minutes.
+- **Daily in-package cap:** distinct in-package SKUs **of that block** on a Baku day (`dailyDistinctCap`; empty = 1). A substitute counts in the target SKU's native block (predecessor block when the SKU is a member of it, otherwise the first `blockCode`). Paid extras (`inPackage: false`) do **not** count and may still land today. When the stay days are full, Save asks once whether leftover package rows and paid extras go on checkout morning until 12:00. Same-code collision jumps the **whole next work day**, not +5 minutes.
 
 Consequences:
 
@@ -285,9 +285,9 @@ Exact enum names are implementation choice; semantics required:
 | `inPackage` | Explicit boolean on `ProcedureOrder` (not `amountNet <= 0`) for package vs paid |
 | Pay | All-or-nothing selected extras; one system receipt `yyyymmdd-xxx` per Pay click (not typed) |
 | Walk-in | Hide package assign when there is **no** `ProgramInstance` (ambulatory extras-only). Staff benefit / any WALK_IN with an instance shows package assign — [clinic-course-without-room.md](./clinic-course-without-room.md) |
-| Replace | Bath leftover → in-package `XFER-*` + contraindication (`/transfer`). Seated in-package swap still `/replace`. Out-of-package seated swap → `PENDING_PAY` (FO manager) |
+| Replace | Seated in-package swap is one transaction (`replacePackageProcedures`: cancel `SCHEDULED`, create the new line, copy sites and physio fields). The modal does not call `/transfer` plus `/assign` for that swap. Bath leftover that is not a seated swap still uses `/transfer` (`XFER-*`). Out-of-package seated swap → `PENDING_PAY` (FO manager) |
 | Physio | Form overlay (package **and** extras) with sites/fields/**laterality**; params under names in modal + print |
-| Qty | Right column `+1` (draft) and `−1` / delete → `adjust` `targetActiveQty` / `cancelAllActive` |
+| Qty | Right column `+1` / `−1` stays draft until Save. Save sends `cancelOrderIds` inside the commit. `updateMany` matches only `PROPOSED` and `SCHEDULED`, so `CHECKED_IN` and `COMPLETED` are not overwritten. `cancelExcessPlannedSessions` counts `NO_SHOW` as locked when `noShowBurnsQuota` is not false, then syncs `quotaUsed` |
 | CHECKED_IN | Locked in snapshot + API (`CHECKED_IN_LOCKED`); grey like COMPLETED for modal delete/qty↓ |
 | Nurse | `mine=1` shows in-package or ticketed only; check-in `TICKET_REQUIRED` when `inPackage=false` |
 | 4th same-day | Reception UI confirm → paid folio, `inPackage: false`, no package quota burn |
@@ -312,10 +312,89 @@ Unused **bath / naftalan / application** remaining (`quotaTotal − consumed −
 
 - Does **not** auto-seat. Staff add from left block **Əvəz edilmiş prosedurlar** and Save as usual.
 - COMPLETED / CHECKED_IN / IN_PROGRESS baths cannot be written off; only leftover + SCHEDULED/PROPOSED (cancelled when needed).
-- Mandatory contraindication: `PatientContraindication` `FULL_BODY` + reason note + `createdAt`. Chief-doctor consent stays paper-only.
+- ~~Mandatory contraindication: `PatientContraindication` `FULL_BODY` + reason note + `createdAt`.~~ **Superseded 2026-12-15 (amendment at the end of this section): a transfer writes no contraindication.** The reason stays on `ProgramQuotaTransfer`. A chief-doctor override of a contraindication that a doctor set explicitly is electronic only with `api:contraindication.override` and a written reason (amendment below). Everyone else is still a hard refusal.
 - Not a folio extra and not admin naftalan→iod-brom substitution.
 - Route: `POST /api/sanatorium/episodes/[id]/package-assign/transfer`.
 - Night package recalc must not shrink `XFER-*` lines. Paid extras refuse while `XFER-{sku}` remaining exists (`QUOTA_REMAINING`).
+- **2026-12-16.** Recalc (`recalcProgramQuotas`: stay extend/shorten, `MANUAL_RETRY` / package apply, course window, admin adopt-current preview and apply) sets each **template source** line to `max(knotTotal − netTransferredOut, quotaUsed)`, never below 0. `netTransferredOut` is `ProgramQuotaTransfer.qty` leaving that source minus qty returned onto it. A return is stored with `fromCode` = the XFER code and `toQuotaCode` = the source (`returnTransferQuota`). XFER lines are left as they are, so a transferred unit does not reappear on the source. `transferBathQuota` (still under the episode lock) refuses `INSUFFICIENT_UNUSED` when qty exceeds the unused seats on the line **or** `knotTotal − netTransferredOut` minus consumed and checked-in seats. The card envelope is source `quotaTotal` plus that source's XFER children; after this recalc those sum to the knot (12, not 12+10). This change does not rewrite rows by itself and does not change daily-cap attribution. Courses already inflated on production are listed by the read-only query below (source `quotaTotal` + XFER children above the template knot column). Knot pick is exact stay nights in Asia/Baku, else the greatest knot nights at or below the stay, else the smallest column — not linear interpolation.
+
+```sql
+-- Read-only. Lists courses where source quotaTotal + XFER children exceed the knot column.
+WITH stay AS (
+  SELECT
+    pi.id AS instance_id,
+    pi."episodeId",
+    pi."programCode",
+    pi."templateId",
+    GREATEST(
+      0,
+      ((pi."endsOn" AT TIME ZONE 'Asia/Baku')::date
+        - (pi."startsOn" AT TIME ZONE 'Asia/Baku')::date)
+    ) AS nights
+  FROM "ProgramInstance" pi
+),
+xfer AS (
+  SELECT
+    b."instanceId",
+    split_part(substr(b."procedureCode", 6), '--', 1) AS source_code,
+    SUM(b."quotaTotal")::int AS xfer_total
+  FROM "ProgramProcedureBalance" b
+  WHERE b."procedureCode" LIKE 'XFER-%--%'
+  GROUP BY b."instanceId", split_part(substr(b."procedureCode", 6), '--', 1)
+),
+src AS (
+  SELECT
+    s.instance_id,
+    s."episodeId",
+    e."roomNumber",
+    s."programCode",
+    s."templateId",
+    s.nights,
+    x.source_code,
+    srcb."quotaTotal" AS source_total,
+    srcb."quotaUsed" AS source_used,
+    x.xfer_total
+  FROM xfer x
+  JOIN stay s ON s.instance_id = x."instanceId"
+  JOIN "ProgramProcedureBalance" srcb
+    ON srcb."instanceId" = x."instanceId"
+   AND srcb."procedureCode" = x.source_code
+  LEFT JOIN "ClinicalEpisode" e ON e.id = s."episodeId"
+),
+picked AS (
+  SELECT
+    src.*,
+    (
+      SELECT k.qty
+      FROM "ProgramTemplateQuotaKnot" k
+      WHERE k."templateId" = src."templateId"
+        AND k."procedureCode" = src.source_code
+      ORDER BY
+        (k.nights = src.nights) DESC,
+        (k.nights <= src.nights) DESC,
+        CASE WHEN k.nights <= src.nights THEN k.nights END DESC NULLS LAST,
+        k.nights ASC
+      LIMIT 1
+    ) AS knot_qty
+  FROM src
+)
+SELECT
+  instance_id,
+  "episodeId",
+  "roomNumber",
+  "programCode",
+  source_code,
+  nights,
+  source_total,
+  source_used,
+  xfer_total,
+  knot_qty,
+  source_total + xfer_total AS source_plus_xfer
+FROM picked
+WHERE knot_qty IS NOT NULL
+  AND source_total + xfer_total > knot_qty
+ORDER BY "programCode", source_code;
+```
 
 Not SHIPPED — UAT open (`era-clinic/doc/UAT-SMOKE.md` § CLI-57).
 
@@ -443,3 +522,70 @@ Unified PackageAssign card:
 4. **`QUOTA_REMAINING` is actionable.** `POST …/extras-prescribe` (and paid diagnostics) 409 includes `procedureCode`, `procedureName`, `quotaCode`, `remaining`, `quotaTotal`, and `quotaLines` when more than one line still has package quota. az/ru/en name the procedure and the remaining count. A rejected paid draft is removed; up to `remaining` moves back onto the package draft.
 5. **Checkout morning.** `placeProposedOnCheckoutMorning` seats only as many held rows as `quotaTotal − burned` still allows and drops the rest.
 6. Units: `package-quota-remaining`, `extras-assign-quota`. Not SHIPPED — no field UAT. AC-CLI-ASSIGN stays 🟡.
+
+## Amendment 2026-12-13 — one commit, episode lock, unplaced not stored
+
+1. **Commit.** `POST /api/sanatorium/episodes/:id/package-assign/commit` accepts adjust, package lines, `staffPrefs`, and extras add/remove. `commitPackageAssign` runs them in one `prisma.$transaction` with `pg_advisory_xact_lock` on the episode id and `SELECT … FOR UPDATE` on `ClinicalEpisode`. Validations (labs/visits, masseur skill, cabin sex, quota, stay qty) run before writes. Any error rolls the transaction back. The older `package-assign`, `adjust`, `replace`, and `extras-prescribe` routes stay and take the same lock when they write.
+2. **Unplaced is not a row.** A session with no cabin, masseur, or time is deleted before commit and returned in `unplaced[]` with a reason. The modal shows that list (az/ru/en). Checkout-morning holds (`no_slot` / `no_day` / `same_day` / `day_full` on a timed row) are still stored as `PROPOSED` so the existing ask can place them. A cabin-sex miss is still 409 `CABIN_SEX`. A failed Save writes nothing, so the in-memory draft (amendment 2026-12-02) is still the right retry.
+3. **Open is read-only.** The modal no longer posts `releaseUnseated` when it opens, and Save no longer deletes every in-package `PROPOSED` with a null cabin. Only leftovers of this Save are dropped. Old hanging FIXED in-package `PROPOSED` rows with no cabin and a date before today are removed by `era-clinic/scripts/purge-unseated-package-proposed.ts` (`PURGE_UNSEATED_PACKAGE_PROPOSED=1`). Do not run that script on production from CI.
+4. **Quota.** Remaining is checked under the episode lock. `tryConsumePackageQuota` increments `quotaUsed` only when `quotaUsed + qty <= quotaTotal`. The end of the transaction still syncs `quotaUsed` from the burn count. Two commits on one episode cannot both take the last unit.
+5. **Masseur.** Resolves the 2026-10-19 sentence that reseated reception-moved rows. `manuallyAdjusted` and sessions before today (Asia/Baku) stay. A miss keeps the old masseur and the old slot. `unmoved[]` is shown as an alert.
+6. **Extras.** Removals run after preflight in the same transaction. Lab and visit removals require `orderIds` (no tail slice). A fault on a later line rolls back earlier lines, including `HOLD_UNTIL_PAY` (`PENDING_PAY` does not remain).
+7. **Modal cuts.** `pendingCut` / `pendingCancel` clear only after the commit succeeds (`packageAssignDraftAfterCommit`). A failed Save does not apply a cut twice on retry.
+8. **Replace and adjust.** See the 2026-09-04 rows above, updated for this amendment.
+9. **Tests.** Postgres: `era-clinic/src/__tests__/integration/package-assign-atomic.integration.spec.ts`. Clinic migration history cannot bootstrap an empty database (the first SQL alters `PatientRef`). The integration setup applies a baseline generated from `schema.prisma`, stamps the migration folders, then runs `prisma migrate deploy`. Not SHIPPED. AC-CLI-ASSIGN stays 🟡. No field UAT.
+
+## Amendment 2026-12-14 — money and card integrity
+
+1. **Stay shorten.** `cancelFutureScheduledPastEnd` still cancels in-package `SCHEDULED` rows after the new checkout (`stay_shortened`). A paid extra (`inPackage=false`, `paidAt` or `paymentReceiptRef`, not `PENDING_PAY`) is not dropped silently: it goes through `cancelPaidExtraWithFolioReverse` (negative hotel room charge when `reservationId` is set; local open bill lines drop; a sole-line local PAID receipt is voided). Unpaid extras (`PENDING_PAY`) are cancelled and taken off the open bill. Audit: `STAY_SHORTENED_CANCEL`, `EXTRA_FOLIO_REVERSE`, `STAY_SHORTENED_UNPAID`. Same episode transaction.
+2. **Pending extra delete.** `DELETE …/extras-prescribe` checks the order belongs to the URL episode and the request tenant. A foreign episode is 404 `EPISODE_MISMATCH` and the row stays. The cancel writes `cancelledByUserId`, `cancelReason=pending_extra_cancel`, and `EXTRA_PENDING_CANCEL`. An open bill line for that order is removed.
+3. **One burn count.** `packageQuotaStatusSets` / `countEntitlementUsage` is the remaining number for the card, `quotaUsed` sync, and billing. `noShowBurnsQuota !== false` counts `NO_SHOW` (default on). OPEN `SCHEDULED` still does not burn, so the card and billing show the same remaining. Save still refuses a second live seat when `inCirculation + consumed` would pass `quotaTotal` (two commits cannot oversell). *(Superseded for the card by the 2026-12-15 amendment below: the card now shows remaining by live seats, like Save; billing is unchanged.)* `cancelExcess` locks `COMPLETED`, `CHECKED_IN`, and `NO_SHOW` only when the switch is on.
+4. **Start yesterday.** The first save of an empty course may start yesterday (Asia/Baku). Those seated rows are completed with `completeProcedureOrder` (`allowScheduled`) before the open-attendance compact moves them onto today: quota burn, TTK consumables, `bonusEligible` (false while `amountNet` is 0), `completedByUserId`, and `PROCEDURE_COMPLETE` audit. No direct status update.
+5. **GET does not write.** Lab stamp/heal, stray bath fold, and unpaid `SCHEDULED` → `PENDING_PAY` repair run in `reconcilePackageAssignCard` at the start of commit (under the episode lock), not in `getPackageAssignSnapshot`.
+6. **Bath transfer.** `transferBathQuota` takes the episode lock, decrements `quotaTotal` only when the unused floor still holds, and inserts the destination line with `ON CONFLICT` add. It writes no `PatientContraindication` (amendment 2026-12-15); the reason is kept on `ProgramQuotaTransfer` only. **2026-12-16:** the same lock also caps the move at `knotTotal − netTransferredOut`. Recalc keeps those transferred units off the source line (`applyQuotaRecalc` with the net from `ProgramQuotaTransfer`); XFER lines stay.
+7. **Receipt number.** `payAndScheduleExtras` allocates `ClinicReceiptSeq` only after every line has passed validation, inside the charge transaction. A batch that rejects every line does not take a number. `payDiagnosticsExtras` allocates after the mixed-patient check.
+8. **Tests.** Postgres: `package-assign-integrity.integration.spec.ts`. Units: `package-quota-remaining`. Not SHIPPED. AC-CLI-ASSIGN stays 🟡. No field UAT. No schema change.
+
+## Amendment 2026-12-14 — clinical safety, validation, i18n (PR C)
+
+Stacked on the money amendment above. Not SHIPPED. AC-CLI-ASSIGN stays 🟡. No field UAT. No schema change.
+
+1. **Contraindications on the live path.** `PatientContraindication` for the episode is checked in `applyAssignLineGuards` before `reconcilePackageAssignCard`, before extras purge, and before any create. The same predicate (`procedureBodyPartBlocked` / `contraindicatedBodyParts` in `contraindication-guard.ts`) is what the substitution service uses. A hit is 409 `CONTRAINDICATED` and the transaction writes nothing, unless the save carries `contraindicationOverride: { reason }` and the authenticated user holds `api:contraindication.override`. Match is the procedure type's body part, or any coarse body part of a selected site. `FULL_BODY` blocks only a `FULL_BODY` part, not every local zone. The manual path does **not** substitute and does **not** skip. `ProcedureSubstitutionRule` stays on the autoplanner only. `expandProposedSlots` was unused (`buildProposedPlan` is a no-op) and is removed.
+
+   **Chief-doctor override (2026-12-14).** There is no system role named chief doctor. `ensureSystemClinicRoles` creates custom role `CHIEF_DOCTOR` when the org has none: doctor defaults, `scope:episodes.all`, `screen:patients`, and `api:contraindication.override`. `CLINIC_ADMIN` receives the same key from the catalog (version 8 fills an existing admin matrix). `DOCTOR` does not. SatAdmin can grant or remove the key on `/admin/access`. The client flag is not trusted: the controller builds the override from `session.sub` and `hasClinicPermissionBypass` (org owner and platform super-admin only). The domain then re-reads `permissionsForUser`. One reason covers the whole save (commit, package assign, extras, replace) because the card is one decision; each matched line gets its own `SatelliteAuditLog` row, action `CONTRAINDICATION_OVERRIDE`, entity the episode, `changesJson` holding patient, procedure, body parts, contraindication ids, and the trimmed reason. Reason under 10 characters is 400 `CONTRAINDICATION_OVERRIDE_REASON_REQUIRED`. A user without the permission is 403 `CONTRAINDICATION_OVERRIDE_FORBIDDEN` and nothing is written. The audit insert is inside the episode transaction, so a later line failure removes it. No new table. The card shows «Назначить под ответственность главврача» only when `/api/auth/me` lists the permission.
+2. **`ProcedureType.active`.** A new package line or extra for `active=false` is 409 `PROCEDURE_INACTIVE`. The left-menu `+` for that balance line is disabled. Pool and alias pickers omit inactive members. An order that was created while the type was active still appears on the card and still completes through `completeProcedureOrder`. Completion does not re-check `active`.
+3. **Sites and physio.** `siteIds` must be this tenant's `PhysioSite` rows (`SITE_UNKNOWN` for a missing or foreign id, `SITE_INACTIVE`, `SITE_NOT_ALLOWED` when `allowedSiteCodes` is non-empty and the code is absent, bath-fill chips excepted as on PATCH). `siteApplyMode` matters only with two or more sites; **2026-12-15 hotfix:** with fewer than two sites a sent `siteApplyMode` (`TURN`/`TOGETHER`, e.g. the naftalan bath or a mode left after deselecting zones) is ignored and normalized to `null`, not refused as `SITE_APPLY_MODE`; omitted with two or more becomes `TOGETHER`; `forceSiteTogether` plus client `TURN` is `SITE_APPLY_MODE`. Laterality uses the existing catalog check (`SITE_LATERALITY`). Client `physioFields` are not stored as sent. `seatMiss` and `restYmds` are dropped. Any other key that is not in the physio field whitelist is 400 `PHYSIO_FIELDS` and nothing is written. A known field the procedure type does not allow is the same refusal. `dayBlock` is kept only when the type allows `DAY_BLOCK`; otherwise the server stamps the tenant default bath mode. `bodyPart` is recomputed from the sites, else the type default. **Replace** of an already stored order sets `preserveStoredPhysio` inside the server (the HTTP schemas do not accept that flag) so a previously stored non-catalog key such as a legacy note field can still be copied. Server bookkeeping keys are still dropped on that copy.
+4. **Error text.** `assignSaveMessage` maps each `PackageAssignError` code through `packageAssignErrorKey` to a `patientCard` string in az, ru, and en. `QUOTA_REMAINING`, `STAY_QTY_EXCEEDED`, and `NO_CABIN` stay on their existing formatters (the map returns null for those three). `CONTRAINDICATED` fills `{part}`. `TOO_MANY_LINES` fills `{max}`.
+5. **Draft merge.** Two rows of the same regime keep both notes when the notes differ (joined by a newline). An empty note does not erase the other. The note is not part of the regime fingerprint.
+6. **Replace errors.** `submitReplace` shows the failed toast when the response is not JSON (including 502). It does not fail silently.
+7. **Start day.** Yesterday remains legal only on the first save of a course with no seated rows (`SCHEDULED` / `CHECKED_IN` / `COMPLETED` / `NO_SHOW`), and those rows are still completed as in the money amendment. A start before yesterday is 400 `START_BEFORE_YESTERDAY`. Yesterday when the course already has a seated row is 400 `START_NOT_EMPTY`. The server does not snap either case to today. The date picker shows the same texts and does not change the date.
+8. **Line cap.** One save accepts at most **40** lines (`MAX_PACKAGE_ASSIGN_LINES`, 400 `TOO_MANY_LINES`), counted as package lines plus extra lines on commit, and again on each write path. A Nafta card is one row per regime and stays under 30 procedure rows plus one extras batch. 40 rejects a runaway client before seating. The HTTP commit schema already capped each array at 40; the domain cap is the sum, so 30 + 30 is refused.
+9. **Extra price.** The assign card and `prescribeExtras` use the catalog price (`catalogUnitPrice`: `listAmount` when set, else `amount`). A missing or zero catalog price is 409 `PRICE_MISSING` and nothing is written. The card shows an em dash, not 25 AZN. `DEFAULT_OVER_QUOTA_AZN` still applies to the other paid lanes in knots point 21 (procedures, labs, intake). It is not the extras assign price.
+10. **Tests.** Postgres: `package-assign-safety.integration.spec.ts` (contraindication, inactive plus completion, foreign and disallowed site, forged physio, 41 lines, start before yesterday, missing catalog price). Units: `package-assign-safety.spec.ts` (every mapped code has az/ru/en text, `mergeDraft` notes, inactive pool member, contraindication predicate). The atomic and integrity suites stay green. Not SHIPPED.
+
+## Amendment 2026-12-15 — quota transfer writes no contraindication (hotfix)
+
+Case: Valeriy (P-002809, room 303). Staff pressed **Əvəz et** on paraffin (11 sessions to magnetotherapy, reason «əks göstəriş»). `transferBathQuota` also wrote a `PatientContraindication` `FULL_BODY` with that reason. Since #120 (2026-12-14) `applyAssignLineGuards` reads contraindications, so the naftalan bath (body part `FULL_BODY`) was refused with 409 `CONTRAINDICATED` — a red toast for a doctor, the chief-doctor override dialog for a super-admin. Undoing the transfer did not help: `returnTransferQuota` never removed the row.
+
+Owner decision (2026-12-15): replacing a procedure is not a clinical contraindication. A quota transfer **must not** create a `PatientContraindication`. The reason (≥7 chars) stays on `ProgramQuotaTransfer` and in the Əvəz et info line. A doctor records a contraindication explicitly and separately (patient contraindication UI/API, `patient.service.ts`). The response keeps `contraindicationId` for compatibility and it is always `null`. The contraindication guard, its override, and the audit are unchanged. No data migration in code: the legacy auto-created rows (10 on prod on 2026-12-15) are removed by ops separately after owner approval.
+
+Tests: `package-assign-integrity.integration.spec.ts` (parallel transfers keep quota and create no contraindication), `transfer-no-contraindication.spec.ts` (unit, the transfer module no longer touches `patientContraindication`).
+
+## Amendment 2026-12-15 — package card remaining counts live seats (hotfix)
+
+The procedure card remaining («Qalıq») must equal what Save can still place. For procedure and bath-transfer balances, `getPackageAssignSnapshot` returns `remaining = packageCardRemainingByLiveSeats` = min(burn remaining from `countEntitlementUsage`, `quotaTotal` − (`inCirculation` + `consumed`)). An unmarked OPEN `SCHEDULED` row holds a place on the card, and a `CANCELLED` row does not. The Save check in `assignPackageProcedures` calls the same helper, so the two cannot diverge; its result is unchanged. Billing burn and charging, and `quotaUsed` sync, still follow `packageQuotaStatusSets`: OPEN burns only on CHECKED_IN / COMPLETED / NO_SHOW. Lab / visit study balances keep the burn remaining. Reason: case 1004 showed 10 on the card while Save refused with `QUOTA_EXCEEDED`, because 10 unmarked OPEN rows held seats. Unit: `era-clinic/__tests__/package-quota-remaining.spec.ts`. No schema change. Not SHIPPED. AC-CLI-ASSIGN stays 🟡.
+
+## Amendment 2026-12-15 — ambulatory walk-in extras are not refused by zero stay days (hotfix)
+
+An ambulatory `WALK_IN` has no `ProgramInstance` by design (see `clinic-course-without-room`), so the extras «+» opens this modal on a no-program snapshot. Both no-program returns of `getPackageAssignSnapshot` (`NO_PROGRAM_CODE` and the `NO_PROGRAM` / gate reasons) used to return a hard-coded `staySeatMax: 0`, and `refuseNoStayRoom` then refused every extra on the client («Quyruqda boş günlər: 0») before any request was sent. They now return `countRemainingStayWorkingDays(episodeId)`: working days today … day before `plannedEndsOn` (the `ProgramInstance.endsOn ?? plannedEndsOn` fallback of the server extras path). No `plannedEndsOn`, or one in the past, stays 0. `NO_PROGRAM_CODE` is not a clinical lock, so extras still post through the existing `package-assign/commit` `extras` block; the package lines stay blocked. Server extras checks and billing are unchanged. Unit: `era-clinic/__tests__/walkin-no-program-stay-seat.spec.ts`. No schema change. Stays SCREEN; AC-CLI-ASSIGN stays 🟡.
+
+## Amendment 2026-12-16 — per-day miss reasons (bug 501)
+
+A package session that does not seat returns one verdict for every civil day the search checked (`days[]`: `ymd` + reason code). The doctor-facing list is that per-day text (az/ru/en), not one rolled-up phrase and not the last checked day alone. `reason` on the miss stays only so checkout-morning classification (`no_slot` / `no_day` / `same_day` / `day_full`) is unchanged.
+
+1. **same_day.** `orderOccupiesSameDay`: a `PROPOSED` row with no cabin does not occupy the day. A seated row (including `PROPOSED` that already has a cabin, `SCHEDULED`, `NO_SHOW`) still does. Block caps and rest still load those holds. `same_day` is checked before `day_full` on a candidate slot.
+2. **day_full detail.** The verdict may carry `block`, `limit`, `used`, and the codes already seated in that block. It does not carry free cabin or staff windows.
+3. **Audit.** `POST …/package-assign/commit` writes `package_assign` with `missCount` and `misses[]` (including `days`), same shape as the older package-assign route (`packageAssignAuditPayload`).
+4. **Old modal.** The unplaced notice, outcome panel, and miss toast render `packageAssignDayLine` per day. A `day_full` day with block data uses `packageAssignMissDayFullDetail`. No new modal.
+5. **Tests.** `__tests__/procedure-slot-scan.spec.ts` (bug 501 days, PROPOSED hold, day_full detail), `__tests__/guest-day-occupancy.spec.ts`, `__tests__/package-assign-seat-settle.spec.ts`, `__tests__/package-assign-miss-reason.spec.ts`, `__tests__/package-assign-audit-misses.spec.ts`. No schema change. Not SHIPPED. AC-CLI-ASSIGN stays 🟡. No field UAT.
+

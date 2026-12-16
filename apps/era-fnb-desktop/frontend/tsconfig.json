@@ -20,5 +20,6 @@
       "vitest": ["./node_modules/vitest"]
     }
   },
-  "include": ["src", "../../../packages/era-desktop-shell/react/src"]
+  "include": ["src", "../../../packages/era-desktop-shell/react/src"],
+  "exclude": ["src/**/*.spec.ts", "src/**/*.spec.tsx", "../../../packages/era-desktop-shell/react/src/**/*.spec.ts", "../../../packages/era-desktop-shell/react/src/**/*.spec.tsx"]
 }

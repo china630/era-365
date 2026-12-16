@@ -234,6 +234,7 @@ import { InternalV1AgencyCommissionCommissionOffsetAppliedController } from "./c
 import { InternalV1AgencyCommissionCommissionPaidController } from "./controllers/internal_v1_agency-commission_commission-paid";
 import { InternalV1CityLedgerPaymentAppliedController } from "./controllers/internal_v1_city-ledger_payment-applied";
 import { InternalV1ConsumptionController } from "./controllers/internal_v1_consumption";
+import { InternalV1BusinessDateController } from "./controllers/internal_v1_business-date";
 import { InternalV1FolioChargesReceivedController } from "./controllers/internal_v1_folio-charges_received";
 import { InternalV1GuestsByIdentityController } from "./controllers/internal_v1_guests_by-identity";
 import { InternalV1PlacementExportSliceController } from "./controllers/internal_v1_placement_export-slice";
@@ -653,6 +654,7 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     InternalV1AgencyCommissionCommissionPaidController,
     InternalV1CityLedgerPaymentAppliedController,
     InternalV1ConsumptionController,
+    InternalV1BusinessDateController,
     InternalV1FolioChargesReceivedController,
     InternalV1GuestsByIdentityController,
     InternalV1PlacementExportSliceController,

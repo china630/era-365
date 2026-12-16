@@ -7,7 +7,9 @@ import { SortHeader } from '../lib/SortHeader';
 import { cycleSort, loadSort, saveSort, sortRows, type SortState } from '../lib/tableSort';
 import { parseBinding } from '../lib/parseBinding';
 import type { CsvTable } from '../lib/exportVisibleCsv';
+import { matchesSampleFocus } from '../lib/sampleFocus';
 import { Button } from '../ui/Button';
+import { SampleFocusBar } from '../ui/SampleFocusBar';
 import { ChangeIdDialog } from './ChangeIdDialog';
 import '../shell/shell.css';
 
@@ -36,6 +38,7 @@ export type IncomingRow = {
   deviceDisplayName?: string;
   patientId: string;
   patientRaw?: string;
+  sampleKey?: string;
   status: IncomingStatus;
   preview?: string;
   patientName?: string;
@@ -56,6 +59,9 @@ type Props = {
   onCsvProvider?: (fn: (() => CsvTable | null) | null) => void;
   onFix?: (row: IncomingRow) => void;
   onOpenBoard?: (row: IncomingRow) => void;
+  sampleFocus?: string | null;
+  onFocusSample?: (sampleId: string) => void;
+  onClearSample?: () => void;
 };
 
 const STATUS_KEYS: Record<IncomingStatus, MsgKey> = {
@@ -297,6 +303,9 @@ export function IncomingScreen({
   onCsvProvider,
   onFix,
   onOpenBoard,
+  sampleFocus = null,
+  onFocusSample,
+  onClearSample,
 }: Props) {
   const [localRows, setLocalRows] = useState<IncomingRow[]>([]);
   const [loading, setLoading] = useState(false);
@@ -386,7 +395,8 @@ export function IncomingScreen({
     const q = search.trim().toLowerCase();
     const idQ = idFilter.trim().toLowerCase();
     const rows = sourceRows.filter((r) => {
-      if (effectiveDate && ymdInTz(r.receivedAt, tz) !== effectiveDate) return false;
+      if (!matchesSampleFocus(r.sampleKey, sampleFocus)) return false;
+      if (!sampleFocus && effectiveDate && ymdInTz(r.receivedAt, tz) !== effectiveDate) return false;
       if (deviceFilter && incomingDeviceLabel(r, tr) !== deviceFilter) return false;
       if (statusFilter && r.status !== statusFilter) return false;
       if (idQ && !(r.patientId || r.patientRaw || '').toLowerCase().includes(idQ)) return false;
@@ -403,7 +413,7 @@ export function IncomingScreen({
       if (key === 'test') return r.preview || '';
       return r.receivedAt || '';
     });
-  }, [sourceRows, search, effectiveDate, tz, deviceFilter, statusFilter, idFilter, tr, sort]);
+  }, [sourceRows, search, effectiveDate, tz, deviceFilter, statusFilter, idFilter, tr, sort, sampleFocus]);
 
   useEffect(() => {
     if (!onCsvProvider) return;
@@ -459,6 +469,12 @@ export function IncomingScreen({
 
   return (
     <section className="shell-incoming flat-panel">
+      <SampleFocusBar
+        sampleId={sampleFocus}
+        tr={tr}
+        onOpenCard={() => { if (sampleFocus) onFocusSample?.(sampleFocus); }}
+        onClear={() => onClearSample?.()}
+      />
       {!shellToolbarDate ? (
         <header className="row" style={{ padding: '8px 10px', alignItems: 'center' }}>
           <h2 style={{ margin: 0, fontSize: '14px' }}>{tr('term.incoming')}</h2>
@@ -553,6 +569,13 @@ export function IncomingScreen({
                   <td>{fmtLocal(row.receivedAt, tz)}</td>
                   <td>{incomingDeviceLabel(row, tr)}</td>
                   <td>
+                    {row.sampleKey ? (
+                      <span onClick={(e) => e.stopPropagation()}>
+                        <Button type="button" size="sm" variant="ghost" onClick={() => onFocusSample?.(row.sampleKey || '')}>
+                          {tr('incoming.notes.sampleId' as MsgKey)} {row.sampleKey}
+                        </Button>
+                      </span>
+                    ) : null}{' '}
                     {row.idReason === 'suspicious_short_id'
                       ? tr('incoming.shortId')
                       : (row.patientId || row.patientRaw || tr('noId'))}

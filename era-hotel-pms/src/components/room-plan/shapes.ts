@@ -1,3 +1,4 @@
+import { todayBakuYmd } from '@era/satellite-kit/time';
 import { CHEVRON_PX } from './plan-bar-theme';
 import type { RoomPlanReservationBar } from './types';
 
@@ -39,6 +40,11 @@ export type PlacedBar = {
   sameDayStay: boolean;
   clippedAtStart: boolean;
   clippedAtEnd: boolean;
+  /**
+   * IN_HOUSE whose planned checkout (Baku day) is already before today.
+   * The bar is paint-only: it runs through today and does not rewrite dates.
+   */
+  overdueInHouse: boolean;
 };
 
 export { CHEVRON_PX };
@@ -165,7 +171,10 @@ export function computePlacedBars(
   from: Date,
   days: number,
   roomBars: RoomPlanReservationBar[],
+  today?: Date,
 ): PlacedBar[] {
+  const todayKey = today ? calendarDateKey(today.toISOString()) : todayBakuYmd();
+  const todayCol = daysBetween(from, parseCalendarDate(todayKey));
   const out: PlacedBar[] = [];
   for (const r of roomBars) {
     const ci = parseCalendarDate(r.checkInDate);
@@ -173,45 +182,72 @@ export function computePlacedBars(
     const ciKey = calendarDateKey(r.checkInDate);
     const coKey = calendarDateKey(r.checkOutDate);
     const sameDayStay = ciKey === coKey;
+    // Planned checkout already passed and the guest was not checked out.
+    const overdueInHouse = r.status === 'IN_HOUSE' && coKey < todayKey;
 
     // Column of the check-in day and of the check-out (departure) day.
     const rawColStart = daysBetween(from, ci);
     const checkoutCol = daysBetween(from, co);
 
     const clippedAtStart = rawColStart < 0;
-    const clippedAtEnd = checkoutCol >= days;
+    let clippedAtEnd = checkoutCol >= days;
     const colStart = Math.max(0, rawColStart);
 
     // Drop stays that fall entirely outside the visible window.
-    if (colStart >= days) continue;
-    if (!sameDayStay && checkoutCol <= 0) continue;
+    // checkoutCol === 0 is a departure ON the first visible day (in window).
+    // checkoutCol < 0 is fully before the window, except an overdue IN_HOUSE
+    // stay, which still occupies the door through today.
+    if (overdueInHouse) {
+      if (todayCol < 0 || rawColStart >= days) continue;
+    } else if (colStart >= days || checkoutCol < 0) {
+      continue;
+    }
+
+    // Overdue paint ends at the far edge of today's column (guest still here).
+    // A checkout inside the window still ends at noon of the checkout column.
+    let rightEdgeCol = checkoutCol;
+    if (overdueInHouse) {
+      if (todayCol >= days) {
+        clippedAtEnd = true;
+        rightEdgeCol = days;
+      } else {
+        clippedAtEnd = false;
+        rightEdgeCol = todayCol + 1;
+      }
+    }
+
+    const paintSameDay = sameDayStay && !overdueInHouse;
 
     // Nights inside the window (informational; column math uses edges below).
-    const visEndCol = clippedAtEnd ? days : checkoutCol;
+    const visEndCol = clippedAtEnd ? days : overdueInHouse ? rightEdgeCol : checkoutCol;
     const span = Math.max(1, visEndCol - colStart);
 
     const turnoverStart = hasSameDayTurnoverStart(r, roomBars, { clippedAtStart });
-    const turnoverEnd = hasSameDayTurnoverEnd(r, roomBars, { clippedAtEnd });
+    const turnoverEnd = hasSameDayTurnoverEnd(r, roomBars, { clippedAtEnd: clippedAtEnd || overdueInHouse });
 
     // Half-day (noon) offset model: a stay occupies from mid check-in column to
     // mid check-out column. Clipped edges snap to the window boundary.
+    // Overdue IN_HOUSE fills through the end of today (not noon of a past checkout).
     const half = 0.5 / days;
     let leftFrac: number;
     let rightFrac: number;
-    if (sameDayStay) {
+    if (paintSameDay) {
       // Day-use / 0-night booking: a small centered chip inside its day.
       leftFrac = (colStart + 0.25) / days;
       rightFrac = (colStart + 0.75) / days;
+    } else if (overdueInHouse && !clippedAtEnd) {
+      leftFrac = clippedAtStart ? 0 : (colStart + 0.5) / days;
+      rightFrac = rightEdgeCol / days;
     } else {
       leftFrac = clippedAtStart ? 0 : (colStart + 0.5) / days;
       rightFrac = clippedAtEnd ? 1 : (checkoutCol + 0.5) / days;
     }
     const widthFrac = Math.max(rightFrac - leftFrac, half * 0.5);
 
-    // Right tip whenever checkout is in-window (incl. turnover). Flat only if clipped.
+    // Right tip whenever the painted departure is in-window. Flat only if clipped.
     const rightStyle: BarEdgeStyle = clippedAtEnd ? 'flat' : 'arrow';
     // EW butt notch on any in-window arrival (not only turnover); chip stays blunt.
-    const leftConcave = !clippedAtStart && !sameDayStay;
+    const leftConcave = !clippedAtStart && !paintSameDay;
 
     out.push({
       leftPct: leftFrac * 100,
@@ -222,9 +258,10 @@ export function computePlacedBars(
       span,
       turnoverStart,
       turnoverEnd,
-      sameDayStay,
+      sameDayStay: paintSameDay,
       clippedAtStart,
       clippedAtEnd,
+      overdueInHouse,
     });
   }
   return out;

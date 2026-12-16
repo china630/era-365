@@ -57,7 +57,7 @@ Hotel-owned episodes (`reservationId` set): refuse clinic `PATCH …/course-wind
 
 ### D4 — Ambulatory = no package + window
 
-Register stamps `courseKind=AMBULATORY`, `noPackageConfirmedAt`, and `plannedEndsOn` from `courseDays` (Asia/Baku). Package assign stays **hidden** (extras only). Money: existing walk-in extras → settlement hub / hotel cashier.
+Register stamps `courseKind=AMBULATORY`, `noPackageConfirmedAt`, and `plannedEndsOn` from `courseDays` (Asia/Baku). Package assign stays **hidden** (extras only). The no-program assign snapshot counts `staySeatMax` as working days to `plannedEndsOn` (2026-12-15 hotfix), so ambulatory extras are not refused by «Quyruqda boş günlər: 0». Money: existing walk-in extras → settlement hub / hotel cashier.
 
 ### D5 — Staff = Workforce picker + Standart
 

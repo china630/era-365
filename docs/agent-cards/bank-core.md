@@ -6,6 +6,7 @@ shared_read_only:
   - packages/era-contracts/**
 allow_with_note:
   - docs/acceptance/**
+  - docs/coverage/bank-core.md
 -->
 ## Identity
 `era-bank-core` · API **4300** · DB `era_bank_core` · headless posting engine. No public web port.
@@ -27,3 +28,4 @@ Called by `era-bank` BFF. Not a full retail bank product. ADR under `docs/adr/` 
 - Do not describe this engine as a complete commercial bank.
 ## Long map
 No long module map: `docs/module-maps/bank-core.md` is a stub. Use the code under `era-bank-core/`.
+Coverage rows: `docs/coverage/bank-core.md` (this satellite only; index `docs/COVERAGE_MATRIX.md`).

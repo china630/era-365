@@ -1657,9 +1657,11 @@ export function ReservationCardEditor({
     return lines;
   }
 
+  const stayPlaneToday = pricingBusinessDate || todayBakuYmd();
+
   function requestStayAction() {
     const kind = stayActionForPlane(
-      resolveStayWindowPlane({ checkIn, checkOut, status, todayKey: todayBakuYmd() }),
+      resolveStayWindowPlane({ checkIn, checkOut, status, todayKey: stayPlaneToday }),
     );
     if (!kind || !reservationId) return;
     if (kind === 'earlyCheckIn' || kind === 'checkIn') {
@@ -3280,7 +3282,7 @@ export function ReservationCardEditor({
   const stayActionKind = isCreate
     ? null
     : stayActionForPlane(
-        resolveStayWindowPlane({ checkIn, checkOut, status, todayKey: todayBakuYmd() }),
+        resolveStayWindowPlane({ checkIn, checkOut, status, todayKey: stayPlaneToday }),
       );
   const stayActionLabel =
     stayActionKind === 'earlyCheckIn'
@@ -3487,11 +3489,11 @@ export function ReservationCardEditor({
           <p className="m-0">
             {pendingStayAction === 'earlyCheckIn'
               ? t('stayActionEarlyIn', {
-                  days: String(hotelStayDayGap(checkIn, todayBakuYmd())),
+                  days: String(hotelStayDayGap(checkIn, stayPlaneToday)),
                 })
               : pendingStayAction === 'earlyCheckOut'
                 ? t('stayActionEarlyOut', {
-                    days: String(hotelStayDayGap(checkOut, todayBakuYmd())),
+                    days: String(hotelStayDayGap(checkOut, stayPlaneToday)),
                   })
                 : pendingStayAction === 'checkOut'
                   ? t('stayActionCheckOut')
@@ -3675,6 +3677,7 @@ export function ReservationCardEditor({
             unusedAmount={stayPair.unused}
             billingRoutingSummary={billingRoutingSummary}
             stayStatus={status}
+            stayTodayKey={stayPlaneToday}
             earlyStayCheckoutBusy={busy}
             onStayAction={isCreate ? undefined : requestStayAction}
             onFolioRouting={

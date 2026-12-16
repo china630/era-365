@@ -8,6 +8,7 @@ shared_read_only:
 allow_with_note:
   - docs/module-maps/bank-dbo.md
   - docs/acceptance/**
+  - docs/coverage/bank-dbo.md
 -->
 ## Identity
 `era-bank-dbo` · public **3211** · Nest **13211** · Next **23211** · DB `era_bank_dbo` · customer self-service.
@@ -31,3 +32,4 @@ SSO and events through `@era/satellite-kit` and `@era/contracts`. No imports of 
 - `app/api` route modules are gone; tests call `nest/generated`.
 ## Long map
 `docs/module-maps/bank-dbo.md`: Public; Customer (authenticated); Internal (orchestrator Sync); BFF (`app/api`).
+Coverage rows: `docs/coverage/bank-dbo.md` (this satellite only; index `docs/COVERAGE_MATRIX.md`).

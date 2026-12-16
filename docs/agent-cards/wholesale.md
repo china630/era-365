@@ -8,6 +8,7 @@ shared_read_only:
 allow_with_note:
   - docs/module-maps/wholesale.md
   - docs/acceptance/**
+  - docs/coverage/wholesale.md
 -->
 ## Identity
 `era-wholesale` · public **3209** · Nest **13209** · Next **23209** · DB `era_wholesale` · wholesale orders.
@@ -31,3 +32,4 @@ SSO and events through `@era/satellite-kit` and `@era/contracts`. No imports of 
 - `app/api` route modules are gone; tests call `nest/generated`.
 ## Long map
 `docs/module-maps/wholesale.md`: Platform billing status.
+Coverage rows: `docs/coverage/wholesale.md` (this satellite only; index `docs/COVERAGE_MATRIX.md`).

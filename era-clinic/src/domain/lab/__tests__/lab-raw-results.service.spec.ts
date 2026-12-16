@@ -89,4 +89,57 @@ describe("storeRawResults", () => {
     expect(stored.observedAt.toISOString()).toBe("2026-12-10T08:00:00.000Z");
     expect(JSON.parse(stored.rawFrame)).toEqual({ deviceObservedAt });
   });
+
+  it("does not insert or enqueue when the same message was stored under the connector key", async () => {
+    const observedAt = new Date("2026-12-07T08:00:00Z");
+    const line = {
+      organizationId: "org-1",
+      source: "INSTRUMENT" as const,
+      connectorId: "conn-1",
+      lisDeviceId: "dev-m",
+      sampleKey: "002767",
+      deviceCode: "WBC",
+      valueRaw: "5.1",
+      observedAt,
+      patientIdRaw: "P-000111",
+    };
+    const legacy = buildRawResultDedupeKey({ ...line, lisDeviceId: null });
+    prismaMock.patientRef.findFirst.mockResolvedValue({ id: "pat-1" });
+    prismaMock.labRawResult.findMany.mockImplementation(async (args: { where?: { dedupeKey?: { in?: string[] } } }) => {
+      const keys = args?.where?.dedupeKey?.in ?? [];
+      if (keys.includes(legacy)) return [{ id: "old", dedupeKey: legacy, patientRefId: "pat-1" }];
+      return [];
+    });
+    const result = await storeRawResults([line]);
+    expect(result.accepted).toBe(0);
+    expect(result.duplicates).toBe(1);
+    expect(result.ids).toEqual([]);
+    expect(prismaMock.labRawResult.createMany).not.toHaveBeenCalled();
+    expect(prismaMock.labDistributionJob.create).not.toHaveBeenCalled();
+  });
+
+  it("does not insert a resend that has no lisDeviceId after backfill stored the device key", async () => {
+    const observedAt = new Date("2026-12-07T08:00:00Z");
+    const line = {
+      organizationId: "org-1",
+      source: "INSTRUMENT" as const,
+      connectorId: "conn-1",
+      sampleKey: "002767",
+      deviceCode: "WBC",
+      valueRaw: "5.1",
+      observedAt,
+      patientIdRaw: "P-000111",
+    };
+    const deviceKey = buildRawResultDedupeKey({ ...line, lisDeviceId: "dev-m" });
+    prismaMock.patientRef.findFirst.mockResolvedValue({ id: "pat-1" });
+    prismaMock.labRawResult.findMany.mockImplementation(async (args: { where?: { OR?: unknown[] } }) => {
+      if (args?.where?.OR) return [{ id: "backfilled", dedupeKey: deviceKey }];
+      return [];
+    });
+    const result = await storeRawResults([line]);
+    expect(result.accepted).toBe(0);
+    expect(result.duplicates).toBe(1);
+    expect(prismaMock.labRawResult.createMany).not.toHaveBeenCalled();
+    expect(prismaMock.labDistributionJob.create).not.toHaveBeenCalled();
+  });
 });

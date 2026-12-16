@@ -1,4 +1,6 @@
 import { bakuDateKey, bakuHourMinute, parseBakuDateTime } from "@/lib/baku-day";
+import { dailyCapForQuota, type EpisodeDailyCaps } from "@/domain/sanatorium/block-daily-cap";
+import { transferQuotaCode } from "@/domain/sanatorium/package-assign-quota";
 import {
   evaluateCandidateSlot,
   isDayInvariantPinMiss,
@@ -510,6 +512,151 @@ describe("evaluateCandidateSlot", () => {
     expect(result.failures[0]?.attempts).toBe(1);
   });
 
+  it("bug 501 keeps a separate verdict for every checked day", () => {
+    const probe = {
+      ...order(),
+      id: "miss-501",
+      patientRestMinutes: 0,
+      durationMin: 20,
+    };
+    const sameDay = "2026-10-16";
+    const closedDay = "2026-10-17";
+    const busyDay = "2026-10-18";
+    const result = scanProcedureSlots({
+      orders: [probe],
+      now: parseBakuDateTime(sameDay, "09:00"),
+      slotMinutes: 5,
+      packageCap: 8,
+      horizonEndYmd: "2026-10-19",
+      closedYmds: new Set([closedDay]),
+      staffByTypeAndYmd: new Map([
+        [`type-1|${sameDay}`, [{ id: "nurse-1", fullName: "A", code: "N1" }]],
+        [`type-1|${busyDay}`, [{ id: "nurse-1", fullName: "A", code: "N1" }]],
+      ]),
+      rules: [],
+      rotationRules: [],
+      compatibilityRules: [],
+      patientSlots: [
+        {
+          code: probe.procedureCode,
+          start: parseBakuDateTime(sameDay, "09:00"),
+          end: parseBakuDateTime(sameDay, "09:20"),
+          patientRestMinutes: 0,
+          inPackage: true,
+          countsForRest: true,
+          occupiesSameDay: true,
+        },
+      ],
+      rotationContext: [],
+      allocations: [
+        {
+          role: "LOCATION",
+          resourceId: "cabin-1",
+          practitionerId: null,
+          startsAt: parseBakuDateTime(busyDay, "08:00"),
+          endsAt: parseBakuDateTime(busyDay, "18:00"),
+          procedureOrderId: "busy",
+          resourceGapMinutes: 0,
+        },
+      ],
+    });
+    expect(result.planned).toEqual([]);
+    const days = result.failures[0]?.days ?? [];
+    expect(days.map((day) => ({ ymd: day.ymd, reason: day.reason }))).toEqual([
+      { ymd: sameDay, reason: "same_day" },
+      { ymd: closedDay, reason: "closed" },
+      { ymd: busyDay, reason: "cabin_busy" },
+    ]);
+    expect(JSON.stringify(days)).not.toMatch(/window/i);
+    expect(result.failures[0]?.ymd).not.toBe(sameDay);
+  });
+
+  it("puts block, limit, and seated codes on a day_full verdict", () => {
+    const probe = {
+      ...order(),
+      id: "cap-detail",
+      procedureCode: "SVC-NEW",
+      procedureName: "New",
+      patientRestMinutes: 0,
+      durationMin: 20,
+      quotaKey: "BATH",
+      dailyCap: 1,
+      pinYmd: "2026-10-16",
+    };
+    const result = scanProcedureSlots({
+      orders: [probe],
+      now: parseBakuDateTime("2026-10-16", "09:00"),
+      slotMinutes: 5,
+      packageCap: 8,
+      horizonEndYmd: "2026-10-18",
+      closedYmds: new Set(),
+      staffByTypeAndYmd: new Map([
+        ["type-1|2026-10-16", [{ id: "nurse-1", fullName: "A", code: "N1" }]],
+      ]),
+      rules: [],
+      rotationRules: [],
+      compatibilityRules: [],
+      patientSlots: [
+        {
+          code: "SVC-OLD",
+          start: parseBakuDateTime("2026-10-16", "09:00"),
+          end: parseBakuDateTime("2026-10-16", "09:20"),
+          patientRestMinutes: 0,
+          inPackage: true,
+          countsForRest: true,
+          occupiesSameDay: true,
+          quotaKey: "BATH",
+        },
+      ],
+      rotationContext: [],
+      allocations: [],
+    });
+    const day = result.failures[0]?.days?.[0];
+    expect(day).toMatchObject({
+      ymd: "2026-10-16",
+      reason: "day_full",
+      block: "BATH",
+      limit: 1,
+      used: 1,
+      codes: ["SVC-OLD"],
+    });
+    expect(day && "windows" in day).toBe(false);
+  });
+
+  it("does not treat an unseated PROPOSED hold as same_day", () => {
+    const start = parseBakuDateTime("2026-10-16", "10:00");
+    const hold = {
+      code: "SVC-PARA",
+      start: parseBakuDateTime("2026-10-16", "09:00"),
+      end: parseBakuDateTime("2026-10-16", "09:20"),
+      patientRestMinutes: 0,
+      inPackage: true,
+      countsForRest: false,
+      occupiesSameDay: false,
+    };
+    const base = {
+      order: { ...order(), patientRestMinutes: 0 },
+      slotStart: start,
+      slotEnd: parseBakuDateTime("2026-10-16", "10:30"),
+      packageCap: 8,
+      closedYmds: new Set<string>(),
+      staffByTypeAndYmd: new Map([["type-1|2026-10-16", [{ id: "nurse-1", fullName: "A", code: "N1" }]]]),
+      rules: [],
+      rotationRules: [],
+      compatibilityRules: [],
+      rotationContext: [],
+      allocations: [],
+    };
+    const held = evaluateCandidateSlot({ ...base, patientSlots: [hold] });
+    expect(held.ok).toBe(true);
+    const seated = evaluateCandidateSlot({
+      ...base,
+      patientSlots: [{ ...hold, countsForRest: true, occupiesSameDay: true }],
+    });
+    expect(seated.ok).toBe(false);
+    if (!seated.ok) expect(seated.reason).toBe("same_day");
+  });
+
   it("pin same_day fails in one attempt without walking the grid", () => {
     const bath = {
       ...order(),
@@ -983,5 +1130,92 @@ describe("orderScarceSeriesFirst", () => {
     });
 
     expect(ordered.map((row) => row.id)).toEqual(["tight-1", "pinned-1", "tight-2", "loose-1"]);
+  });
+});
+
+describe("paraffin substitute daily cap", () => {
+  const loaded: EpisodeDailyCaps = {
+    caps: new Map([
+      ["PARAFFIN", 1],
+      ["FIZIO", 2],
+    ]),
+    useCaps: new Map([
+      ["PARAFFIN", 1],
+      ["FIZIO", null],
+    ]),
+    blocksByProcedure: new Map([
+      ["SVC-LIMFODRENAJ", ["FIZIO"]],
+      ["SVC-OZONTERAPIYA", ["FIZIO"]],
+    ]),
+  };
+  const start = parseBakuDateTime("2026-10-16", "10:00");
+  const end = parseBakuDateTime("2026-10-16", "10:20");
+
+  function xferOrder(sku: string): ScanOrder {
+    const cap = dailyCapForQuota(loaded, transferQuotaCode("PARAFFIN", sku), sku);
+    return {
+      ...order(),
+      id: sku,
+      procedureCode: sku,
+      procedureName: sku,
+      patientRestMinutes: 0,
+      quotaKey: cap.quotaKey,
+      dailyCap: cap.dailyCap,
+      dailyUseCap: cap.dailyUseCap,
+    };
+  }
+
+  function seated(code: string, quotaKey: string) {
+    return {
+      code,
+      start: parseBakuDateTime("2026-10-16", "09:00"),
+      end: parseBakuDateTime("2026-10-16", "09:20"),
+      patientRestMinutes: 0,
+      inPackage: true,
+      countsForRest: true,
+      quotaKey,
+    };
+  }
+
+  function judge(candidate: ScanOrder, patientSlots: ReturnType<typeof seated>[]) {
+    return evaluateCandidateSlot({
+      order: candidate,
+      slotStart: start,
+      slotEnd: end,
+      packageCap: 1,
+      closedYmds: new Set(),
+      staffByTypeAndYmd: new Map([
+        ["type-1|2026-10-16", [{ id: "nurse-1", fullName: "A", code: "N1" }]],
+      ]),
+      rules: [],
+      rotationRules: [],
+      compatibilityRules: [],
+      patientSlots,
+      rotationContext: [],
+      allocations: [],
+    });
+  }
+
+  it("seats limfodrenaj beside ozonterapiya from the same paraffin transfer", () => {
+    const ozone = xferOrder("SVC-OZONTERAPIYA");
+    const lymph = xferOrder("SVC-LIMFODRENAJ");
+    expect(ozone.quotaKey).toBe("FIZIO");
+    expect(lymph.quotaKey).toBe("FIZIO");
+    expect(lymph.dailyCap).toBe(2);
+    const verdict = judge(lymph, [seated("SVC-OZONTERAPIYA", ozone.quotaKey!)]);
+    expect(verdict.ok).toBe(true);
+  });
+
+  it("refuses limfodrenaj when the native physio block is already full", () => {
+    const lymph = { ...xferOrder("SVC-LIMFODRENAJ"), dailyCap: 1 };
+    const verdict = judge(lymph, [seated("SVC-OZONTERAPIYA", "FIZIO")]);
+    expect(verdict.ok).toBe(false);
+    if (!verdict.ok) expect(verdict.reason).toBe("day_full");
+  });
+
+  it("refuses a second ozonterapiya the same day", () => {
+    const verdict = judge(xferOrder("SVC-OZONTERAPIYA"), [seated("SVC-OZONTERAPIYA", "FIZIO")]);
+    expect(verdict.ok).toBe(false);
+    if (!verdict.ok) expect(verdict.reason).toBe("same_day");
   });
 });

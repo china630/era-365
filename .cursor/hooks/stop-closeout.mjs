@@ -48,7 +48,7 @@ function isRelevantPath(rel) {
   if (p.startsWith("docs/acceptance/")) return true;
   if (p.startsWith("docs/adr/")) return true;
   if (p.startsWith("docs/editions/")) return true;
-  if (p === "docs/COVERAGE_MATRIX.md" || p.startsWith("docs/COVERAGE_MATRIX")) {
+  if (p === "docs/COVERAGE_MATRIX.md" || p.startsWith("docs/coverage/")) {
     return true;
   }
   if (p === "docs/READINESS_MATRIX.md") return true;
@@ -186,7 +186,7 @@ function writeBaselineMap(map) {
 
 const FOLLOWUP = [
   "Closeout checklist (ERA Acceptance Standard):",
-  "1) Update docs/COVERAGE_MATRIX.md actor rows for touched capabilities",
+  "1) Update docs/coverage/<satellite>.md actor rows for touched capabilities (index: docs/COVERAGE_MATRIX.md)",
   "2) Implementation-Matrix: Scaffold ✅ only with PRD wording + negative path; else 🟡",
   "3) Product-Readiness-Matrix: update BE/UI/Demo/Pilot; rollup = worst layers",
   "4) Sync Sprint-Index / docs/editions/*.yaml if gate or sell claim changed",

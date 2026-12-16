@@ -71,6 +71,7 @@ type UnmatchedRow struct {
 	Device         string `json:"device"`
 	Reason         string `json:"reason"` // no_id|bad_format|unknown_test|…
 	PatientRaw     string `json:"patientRaw"`
+	SampleKey      string `json:"sampleKey,omitempty"`
 	PidCurrent     string `json:"pidCurrent,omitempty"`
 	RawName        string `json:"rawName,omitempty"`
 	Count          int    `json:"count"`
@@ -350,7 +351,7 @@ func ListUnmatched(lines []ResultLine, metas []PacketMeta) UnmatchedPage {
 		}
 		rows = append(rows, UnmatchedRow{
 			PacketID: m.ID, ReceivedAt: m.ReceivedAt, Device: devName,
-			Reason: reason, PatientRaw: m.PatientRaw, Count: 1,
+			Reason: reason, PatientRaw: m.PatientRaw, SampleKey: m.SampleKey(), Count: 1,
 			Reviewed: m.Reviewed || strings.HasPrefix(m.Notes.Comment, "[reviewed] "),
 			ItemKind: "packet",
 		})
@@ -406,11 +407,25 @@ func ListUnmatched(lines []ResultLine, metas []PacketMeta) UnmatchedPage {
 				names = append(names, u.RawCode)
 			}
 		}
+		patient := strings.TrimSpace(rl.PatientRaw)
+		if patient == "" {
+			patient = strings.TrimSpace(rl.PatientID)
+		}
+		// Recognised rows of this packet are already on the patient board, which also
+		// shows the unrecognised siblings. A packet whose every code is unrecognised
+		// stays on Uyğunsuz even when it names a patient, so it is not invisible.
+		if patient != "" && knownByPkt[pktID] > 0 {
+			continue
+		}
 		remaining := len(unk)
 		sent := knownByPkt[pktID]
+		sampleKey := strings.TrimSpace(rl.SampleRef)
+		if m, ok := metaByID[pktID]; ok {
+			sampleKey = m.SampleKey()
+		}
 		rows = append(rows, UnmatchedRow{
 			PacketID: pktID, ReceivedAt: rl.ReceivedAt, Device: devName,
-			Reason: "unknown_test", PatientRaw: rl.PatientRaw, RawName: strings.Join(names, ","),
+			Reason: "unknown_test", PatientRaw: rl.PatientRaw, SampleKey: sampleKey, RawName: strings.Join(names, ","),
 			Count: remaining, SentCount: sent, RemainingCount: remaining,
 			Reviewed: reviewed, ItemKind: "packet",
 		})

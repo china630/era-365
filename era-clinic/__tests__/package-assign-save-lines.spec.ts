@@ -2,6 +2,7 @@ import {
   cancelAssignFormSlot,
   linesForPackageSave,
   openAssignFormSlot,
+  packageAssignDraftAfterCommit,
   retainUnplacedDraft,
 } from "@/domain/sanatorium/package-assign-save-lines";
 
@@ -100,5 +101,19 @@ describe("package Saxla lines", () => {
       { procedureCode: "SVC-IR", qty: 12, burnPoolCode: null },
     ]);
     expect(kept.map((row) => row.procedureCode)).toEqual(["SVC-MAGNET", "SVC-IR"]);
+  });
+
+  it("keeps pending cuts when the commit fails and clears them only after success", () => {
+    const lines = [darsonval, bath];
+    const failed = packageAssignDraftAfterCommit({ ok: false, lines, unplaced: [] });
+    expect(failed.clearCuts).toBe(false);
+    expect(failed.draft).toEqual(lines);
+    const saved = packageAssignDraftAfterCommit({
+      ok: true,
+      lines,
+      unplaced: [{ procedureCode: "SVC-BATH-4", qty: 10, burnPoolCode: "BATH_POOL" }],
+    });
+    expect(saved.clearCuts).toBe(true);
+    expect(saved.draft.map((row) => row.procedureCode)).toEqual(["SVC-BATH-4"]);
   });
 });

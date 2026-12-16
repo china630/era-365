@@ -14,6 +14,7 @@ shared_read_only:
 allow_with_note:
   - docs/module-maps/data-hub.md
   - docs/acceptance/**
+  - docs/coverage/data-hub.md
 -->
 ## Identity
 `era-data-hub` · API **4200** · DB `era_data_hub` · reference catalogs (FX, calendar).
@@ -34,3 +35,4 @@ Consumers use `@era/contracts` reference types and kit clients. ADR `docs/adr/er
 - Install finance database package before this app (`file:` link).
 ## Long map
 `docs/module-maps/data-hub.md`.
+Coverage rows: `docs/coverage/data-hub.md` (this satellite only; index `docs/COVERAGE_MATRIX.md`).

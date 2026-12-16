@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PacketMeta, UnmatchedRow } from '../../bindings/era/lab-connector/internal/core/capture';
-import { mergeRows } from './incomingMerge';
+import { mergeRows, packetSampleKey } from './incomingMerge';
 
 describe('mergeRows packetId dedupe', () => {
   it('keeps one row per packetId and prefers unmatched overlay', () => {
@@ -151,5 +151,27 @@ describe('mergeRows packetId dedupe', () => {
     ];
     const rows = mergeRows([], packets, 'tests');
     expect(rows.map((r) => r.packetId)).toEqual(['first']);
+  });
+
+  it('uses the operator note, otherwise the instrument sample reference', () => {
+    expect(packetSampleKey({ notes: { sampleId: '002767' }, sampleRef: 'SID-9' })).toBe('002767');
+    expect(packetSampleKey({ notes: {}, sampleRef: 'SID-9' })).toBe('SID-9');
+    const packets: PacketMeta[] = [
+      {
+        id: 'sid',
+        listener: 'mythic-18-tcp',
+        device: 'mythic',
+        transport: 'tcp',
+        remoteIp: '127.0.0.1',
+        size: 10,
+        protocol: 'mythic',
+        receivedAt: '2026-12-07T08:00:00.000Z',
+        notes: {},
+        complete: true,
+        sampleRef: 'SID-9',
+      },
+    ];
+    const rows = mergeRows([], packets, 'tests');
+    expect(rows[0]?.sampleKey).toBe('SID-9');
   });
 });

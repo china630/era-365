@@ -4,6 +4,8 @@
  * Those rows still exist for the checkout question and for same-day occupancy.
  */
 
+import type { ProcedureOrderStatus } from "@prisma/client";
+
 import { bathTransferSku, isBathTransferQuota } from "@/domain/sanatorium/package-assign-quota";
 
 export const PACKAGE_QUOTA_BURN_STATUSES = [
@@ -19,13 +21,88 @@ export function procedureStatusBurnsPackageQuota(status: string): boolean {
   return (PACKAGE_QUOTA_BURN_STATUSES as readonly string[]).includes(status);
 }
 
+/** Tenant switch. Missing or true burns a no-show. Only an explicit false spares it. */
+export function noShowBurnsQuotaEnabled(value: boolean | null | undefined): boolean {
+  return value !== false;
+}
+
+export type PackageQuotaStatusSets = {
+  /** FIXED cabin rows that consume a package unit. */
+  fixedBurn: ProcedureOrderStatus[];
+  /** OPEN day-bucket rows that consume a package unit. SCHEDULED does not. */
+  openBurn: ProcedureOrderStatus[];
+  /** Realized rows cancelExcess must keep. SCHEDULED stays cancellable. */
+  locked: ProcedureOrderStatus[];
+};
+
+/**
+ * One list of which statuses burn package quota.
+ * Card remaining, quotaUsed sync, billing, and cancelExcess all read this.
+ */
+export function packageQuotaStatusSets(noShowBurnsQuota: boolean): PackageQuotaStatusSets {
+  const burns = noShowBurnsQuotaEnabled(noShowBurnsQuota);
+  const fixedBurn: ProcedureOrderStatus[] = burns
+    ? [...PACKAGE_QUOTA_BURN_STATUSES]
+    : PACKAGE_QUOTA_BURN_STATUSES.filter((status) => status !== "NO_SHOW");
+  const openBurn: ProcedureOrderStatus[] = burns
+    ? ["CHECKED_IN", "COMPLETED", "NO_SHOW"]
+    : ["CHECKED_IN", "COMPLETED"];
+  const locked: ProcedureOrderStatus[] = burns
+    ? ["COMPLETED", "CHECKED_IN", "NO_SHOW"]
+    : ["COMPLETED", "CHECKED_IN"];
+  return { fixedBurn, openBurn, locked };
+}
+
+export function procedureRowBurnsPackageQuota(input: {
+  status: string;
+  schedulingMode?: string | null;
+  noShowBurnsQuota: boolean;
+}): boolean {
+  const sets = packageQuotaStatusSets(input.noShowBurnsQuota);
+  const allowed = input.schedulingMode === "OPEN" ? sets.openBurn : sets.fixedBurn;
+  return (allowed as readonly string[]).includes(input.status);
+}
+
+/** How many of these rows the card, sync, and billing must count. */
+export function quotaBurnedFromRows(
+  rows: ReadonlyArray<{ status: string; schedulingMode?: string | null }>,
+  noShowBurnsQuota: boolean,
+): number {
+  return rows.filter((row) =>
+    procedureRowBurnsPackageQuota({
+      status: row.status,
+      schedulingMode: row.schedulingMode,
+      noShowBurnsQuota,
+    }),
+  ).length;
+}
+
 /** Circulation vs finished, ignoring PROPOSED / PENDING_PAY / CANCELLED. */
 export function foldPackageQuotaBurn(
   status: string,
   row: { circ: number; consumed: number },
+  opts?: { noShowBurnsQuota?: boolean },
 ): void {
+  const burns = noShowBurnsQuotaEnabled(opts?.noShowBurnsQuota);
+  if (status === "NO_SHOW" && !burns) return;
   if (status === "SCHEDULED" || status === "CHECKED_IN") row.circ += 1;
   else if (status === "COMPLETED" || status === "NO_SHOW") row.consumed += 1;
+}
+
+/**
+ * Card remaining (2026-12-15 hotfix). The package card shows what Save can still
+ * place: min(burn remaining, quotaTotal - live seats), where live seats =
+ * inCirculation + consumed. An OPEN SCHEDULED row holds a seat before it burns.
+ * Billing keeps burning OPEN only on CHECKED_IN / COMPLETED / NO_SHOW.
+ */
+export function packageCardRemainingByLiveSeats(input: {
+  burnRemaining: number;
+  quotaTotal: number;
+  inCirculation: number;
+  consumed: number;
+}): number {
+  const seatsHeld = input.inCirculation + input.consumed;
+  return Math.min(input.burnRemaining, Math.max(0, input.quotaTotal - seatsHeld));
 }
 
 export function packageQuotaRemaining(quotaTotal: number, burned: number): number {
