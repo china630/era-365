@@ -261,6 +261,7 @@ cd era-hotel-pms && npm test -- --testPathPattern=saas-wave6-hot06-lab
 
 **Status:** SCREEN — not SHIPPED / not Pilot. ADR `docs/adr/clinic/clinic-episode-procedure-assign-modal.md`.
 
+0a4. **Assign v3 window (2026-12-16, super-admin):** the button beside + opens the new window. A paid dot reverses only with the existing ticket right and a reason of at least 7 characters. Super-admin reschedule lists only legal days.
 0a3. **Assign v3 (2026-12-16, super-admin API, not in the current window):** preview and commit. A 3+1 bath series does not place a fourth bath in a row. A full package day stays a miss. Preview creates no contraindication and no order.
 0a2. **Session parameters (2026-12-16, super-admin API, not in the current window):** a future unstarted session can change zones with a reason of at least 7 characters. A contraindicated new zone is refused and no contraindication row is created. The time and cabin stay. A body-part clash with the adjacent day, or a bath-mode change beside another bath, keeps the old parameters.
 0a. **Paid placement settings (2026-12-16, storage only):** SatAdmin → procedure type has **Allow a paid repeat on the same day** (off by default). Settings → **Paid session placement** is **Day and time automatic** / doctor picks the day / doctor picks day and time (automatic by default). Saving them does not move any seated session and does not change the current procedure window.

@@ -1,5 +1,12 @@
 import { Prisma, ProcedureOrderStatus } from "@prisma/client";
-import { planAssignV3, type V3PlanInput, type V3Request, type V3Seat } from "@/domain/sanatorium/package-assign-v3-plan";
+import {
+  legalMoveTargets,
+  planAssignV3,
+  type V3Plan,
+  type V3PlanInput,
+  type V3Request,
+  type V3Seat,
+} from "@/domain/sanatorium/package-assign-v3-plan";
 import { parsePaidPlacementMode } from "@/domain/sanatorium/paid-placement-mode";
 import { prisma } from "@/lib/prisma";
 import { bakuDateKey, parseBakuDateTime, todayBakuYmd } from "@/lib/baku-day";
@@ -113,12 +120,36 @@ export async function loadAssignV3Board(episodeId: string, now = new Date()): Pr
   };
 }
 
+function present(board: V3PlanInput, plan: V3Plan) {
+  return {
+    ...plan,
+    todayYmd: board.todayYmd,
+    days: board.days,
+    windows: board.windows,
+    catalog: board.catalog,
+    paidPlacementMode: board.paidPlacementMode,
+  };
+}
+
 export async function previewPackageAssignV3(episodeId: string, request: V3Request, now = new Date()) {
   const board = await loadAssignV3Board(episodeId, now);
   if (request.baseVersion && request.baseVersion !== board.version) {
     throw new PackageAssignV3Error("Board is stale", "STALE_BOARD", 409, board);
   }
-  return planAssignV3(board, request);
+  return present(board, planAssignV3(board, request));
+}
+
+export async function rescheduleOptionsV3(episodeId: string, orderId: string, now = new Date()) {
+  const board = await loadAssignV3Board(episodeId, now);
+  const slots = legalMoveTargets(board, orderId);
+  const reasons: Array<{ ymd: string; reason: string }> = [];
+  for (const day of board.days) {
+    if (day.ymd < board.todayYmd || slots.some((slot) => slot.ymd === day.ymd)) continue;
+    const probe = planAssignV3(board, { moves: [{ orderId, toYmd: day.ymd, time: board.windows[0] ?? "09:00" }] });
+    const kept = probe.keptOld.find((row) => row.orderId === orderId);
+    if (kept) reasons.push({ ymd: day.ymd, reason: kept.reason });
+  }
+  return { version: board.version, slots, reasons };
 }
 
 export async function commitPackageAssignV3(
@@ -131,7 +162,7 @@ export async function commitPackageAssignV3(
   if (request.baseVersion && request.baseVersion !== board.version) {
     throw new PackageAssignV3Error("Board is stale", "STALE_BOARD", 409, board);
   }
-  const plan = planAssignV3(board, request);
+  const plan = present(board, planAssignV3(board, request));
   await prisma.$transaction(async (tx) => {
     for (const orderId of plan.cancelled) {
       if (orderId.startsWith("new:")) continue;

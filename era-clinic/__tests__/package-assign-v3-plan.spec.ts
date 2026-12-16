@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   consecutiveSeriesDays,
+  legalMoveTargets,
   planAssignV3,
   replacementContraindicated,
   type V3CatalogRow,
@@ -246,5 +247,20 @@ describe("package assign v3 plan", () => {
       expect.objectContaining({ kind: "addAsPaid", procedureCode: "PHY", ymd: "2026-12-14" }),
     ]);
     expect(plan.placed).toEqual([]);
+  });
+
+  it("offers no rest-day slot when moving a bath", () => {
+    const input = board(
+      [
+        seat({ orderId: "a", procedureCode: "4-KAMERA-VANNA", ymd: "2026-12-14" }),
+        seat({ orderId: "b", procedureCode: "4-KAMERA-VANNA", ymd: "2026-12-15" }),
+        seat({ orderId: "c", procedureCode: "4-KAMERA-VANNA", ymd: "2026-12-16" }),
+        seat({ orderId: "d", procedureCode: "4-KAMERA-VANNA", ymd: "2026-12-18" }),
+      ],
+      [bath("4-KAMERA-VANNA", "Chamber")],
+    );
+    const slots = legalMoveTargets(input, "d");
+    expect(slots.some((slot) => slot.ymd === "2026-12-17")).toBe(false);
+    expect(slots.some((slot) => slot.ymd === "2026-12-18")).toBe(true);
   });
 });

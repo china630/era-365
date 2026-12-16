@@ -37,6 +37,7 @@ import {
   EpisodeAssignBlocks,
 } from "@/components/sanatorium/EpisodeAssignChrome";
 import { PackageAssignModal } from "@/components/sanatorium/PackageAssignModal";
+import { PackageAssignV3Modal } from "@/components/sanatorium/PackageAssignV3Modal";
 import { DiagnosticsAssignModal } from "@/components/sanatorium/DiagnosticsAssignModal";
 import { ProcedureOrderTracePanel } from "@/components/sanatorium/ProcedureOrderTracePanel";
 import { packageAssignBlockText } from "@/lib/package-assign-block";
@@ -504,6 +505,10 @@ export function PatientCardClinicalSections({
   const [rescheduleTime, setRescheduleTime] = useState("10:00");
   const [cancelAskId, setCancelAskId] = useState<string | null>(null);
   const [packageModalOpen, setPackageModalOpen] = useState(false);
+  const [v3ModalOpen, setV3ModalOpen] = useState(false);
+  const [legalSlots, setLegalSlots] = useState<Array<{ ymd: string; time: string }>>([]);
+  const [legalReasons, setLegalReasons] = useState<Array<{ ymd: string; reason: string }>>([]);
+  const [legalVersion, setLegalVersion] = useState("");
   const [diagnosticsModalOpen, setDiagnosticsModalOpen] = useState(false);
   const [diagnosticsPendingBusy, setDiagnosticsPendingBusy] = useState(false);
   const [unpaidDeleteAsk, setUnpaidDeleteAsk] = useState<
@@ -789,6 +794,40 @@ export function PatientCardClinicalSections({
     return [...map.values()];
   }, [summary?.pendingDiagnostics]);
 
+  useEffect(() => {
+    if (!rescheduleId || !isSuperAdmin || !episodeId) {
+      setLegalSlots([]);
+      setLegalReasons([]);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      const res = await fetch(`/api/sanatorium/episodes/${episodeId}/package-assign/v3/reschedule-options`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: rescheduleId }),
+      });
+      const raw = await res.json().catch(() => ({}));
+      const data = (raw?.data ?? raw) as {
+        version?: string;
+        slots?: Array<{ ymd: string; time: string }>;
+        reasons?: Array<{ ymd: string; reason: string }>;
+      };
+      if (cancelled || !res.ok) return;
+      setLegalVersion(data.version ?? "");
+      setLegalSlots(data.slots ?? []);
+      setLegalReasons(data.reasons ?? []);
+      const first = data.slots?.[0];
+      if (first) {
+        setRescheduleDate(first.ymd);
+        setRescheduleTime(first.time);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [rescheduleId, isSuperAdmin, episodeId]);
+
   if (loading || !summary) {
     return <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>;
   }
@@ -838,6 +877,35 @@ export function PatientCardClinicalSections({
 
   async function submitPlanReschedule() {
     if (!rescheduleId) return;
+    if (isSuperAdmin) {
+      const allowed = legalSlots.some((slot) => slot.ymd === rescheduleDate && slot.time === rescheduleTime);
+      if (!allowed) {
+        showApiError({ error: t("packageAssignNoLegalSlot") }, tc("failed"));
+        return;
+      }
+      setPlanBusy(true);
+      try {
+        const res = await fetch(`/api/sanatorium/episodes/${episodeId}/package-assign/v3/commit`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            baseVersion: legalVersion,
+            moves: [{ orderId: rescheduleId, toYmd: rescheduleDate, time: rescheduleTime }],
+          }),
+        });
+        const raw = await res.json().catch(() => ({}));
+        const data = (raw?.data ?? raw) as { keptOld?: Array<{ reason: string }>; error?: string };
+        if (!res.ok || (data.keptOld?.length ?? 0) > 0) {
+          showApiError({ error: data.error ?? t("packageAssignNoLegalSlot") }, tc("failed"));
+          return;
+        }
+        setRescheduleId(null);
+        await loadPlan(true);
+      } finally {
+        setPlanBusy(false);
+      }
+      return;
+    }
     const day = rescheduleDate;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^\d{2}:\d{2}$/.test(rescheduleTime)) {
       showApiError({ error: tc("failed") }, tc("failed"));
@@ -1207,6 +1275,15 @@ export function PatientCardClinicalSections({
           >
             +
           </button>
+          {isSuperAdmin ? (
+            <button
+              type="button"
+              className={SECONDARY_BUTTON_CLASS}
+              onClick={() => setV3ModalOpen(true)}
+            >
+              {t("packageAssignOpenNewModal")}
+            </button>
+          ) : null}
         </CardTabActions>
       ) : null}
 
@@ -1641,6 +1718,12 @@ export function PatientCardClinicalSections({
 
       {studiesUnlocked && episodeId ? (
         <>
+          <PackageAssignV3Modal
+            open={v3ModalOpen}
+            episodeId={episodeId}
+            onClose={() => setV3ModalOpen(false)}
+            onSaved={() => void loadPlan(true)}
+          />
           <PackageAssignModal
             open={packageModalOpen}
             episodeId={episodeId}
@@ -1770,26 +1853,59 @@ export function PatientCardClinicalSections({
       >
         <div className="grid grid-cols-1 items-end gap-2">
           <p className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>{ts("rescheduleSameDayHint")}</p>
-          <DatePicker
-            label={tc("date")}
-            value={rescheduleDate}
-            onChange={setRescheduleDate}
-            placeholder="dd.mm.yyyy"
-          />
-          <CatalogField
-            kind="SEARCHABLE"
-            label={ts("procedureTime")}
-            value={rescheduleTime}
-            emptyLabel={null}
-            options={Array.from({ length: ((21 - 8) * 60) / 5 }, (_, index) => {
-              const total = 8 * 60 + index * 5;
-              const hh = String(Math.floor(total / 60)).padStart(2, "0");
-              const mm = String(total % 60).padStart(2, "0");
-              const label = `${hh}:${mm}`;
-              return { value: label, label };
-            })}
-            onChange={(value) => setRescheduleTime(String(value ?? "09:00"))}
-          />
+          {isSuperAdmin ? (
+            legalSlots.length === 0 ? (
+              <div>
+                <p className={`m-0 text-[13px] ${TEXT_MUTED_CLASS}`}>{t("packageAssignNoLegalSlot")}</p>
+                {legalReasons.map((row) => (
+                  <p key={row.ymd} className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>
+                    {row.ymd}: {row.reason}
+                  </p>
+                ))}
+              </div>
+            ) : (
+              <CatalogField
+                kind="SEARCHABLE"
+                label={ts("procedureTime")}
+                value={`${rescheduleDate} ${rescheduleTime}`}
+                emptyLabel={null}
+                options={legalSlots.map((slot) => ({
+                  value: `${slot.ymd} ${slot.time}`,
+                  label: `${slot.ymd} ${slot.time}`,
+                }))}
+                onChange={(value) => {
+                  const [ymd, time] = String(value ?? "").split(" ");
+                  if (ymd && time) {
+                    setRescheduleDate(ymd);
+                    setRescheduleTime(time);
+                  }
+                }}
+              />
+            )
+          ) : (
+            <>
+              <DatePicker
+                label={tc("date")}
+                value={rescheduleDate}
+                onChange={setRescheduleDate}
+                placeholder="dd.mm.yyyy"
+              />
+              <CatalogField
+                kind="SEARCHABLE"
+                label={ts("procedureTime")}
+                value={rescheduleTime}
+                emptyLabel={null}
+                options={Array.from({ length: ((21 - 8) * 60) / 5 }, (_, index) => {
+                  const total = 8 * 60 + index * 5;
+                  const hh = String(Math.floor(total / 60)).padStart(2, "0");
+                  const mm = String(total % 60).padStart(2, "0");
+                  const label = `${hh}:${mm}`;
+                  return { value: label, label };
+                })}
+                onChange={(value) => setRescheduleTime(String(value ?? "09:00"))}
+              />
+            </>
+          )}
         </div>
       </ModalShell>
       <ModalShell

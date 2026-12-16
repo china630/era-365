@@ -595,6 +595,26 @@ export function consecutiveSeriesDays(seats: readonly V3Seat[], seriesId: string
   return best;
 }
 
+/** Days and windows that keep series rhythm, day caps, and checkout rules. */
+export function legalMoveTargets(
+  input: V3PlanInput,
+  orderId: string,
+): Array<{ ymd: string; time: string }> {
+  const seat = input.seats.find((row) => row.orderId === orderId);
+  if (!seat || seat.started) return [];
+  const slots: Array<{ ymd: string; time: string }> = [];
+  for (const day of input.days) {
+    if (day.ymd < input.todayYmd || day.closed) continue;
+    for (const time of input.windows) {
+      const plan = planAssignV3(input, { moves: [{ orderId, toYmd: day.ymd, time }] });
+      if (plan.moved.some((row) => row.orderId === orderId && row.ymd === day.ymd && row.time === time)) {
+        slots.push({ ymd: day.ymd, time });
+      }
+    }
+  }
+  return slots;
+}
+
 /** Replacement is judged on its own body part, never the predecessor's. */
 export function replacementContraindicated(row: V3CatalogRow, bodyPart: string | null): boolean {
   return contraindicated(row, bodyPart);
