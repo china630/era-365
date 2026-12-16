@@ -47,6 +47,12 @@ import {
   isWoProcedureCode,
 } from "@/lib/import/seed-catalog-match";
 import { addBakuDays, bakuDateKey, bakuDayBounds, bakuHourMinute, bakuTimeLabel, parseBakuDateTime, todayBakuYmd } from "@/lib/baku-day";
+import {
+  netQuotaTransferredOut,
+  nightsBetween,
+  QuotaBelowMinError,
+  transferableBathUnits,
+} from "@/lib/program-quota";
 import { saxlaRepeatClock } from "@/domain/planning/clinic-day";
 import {
   dailyCapForQuota,
@@ -3194,7 +3200,15 @@ export async function transferBathQuota(
   });
   const consumed = live.filter((o) => o.status === "COMPLETED" || o.status === "NO_SHOW").length;
   const checkedIn = live.filter((o) => o.status === "CHECKED_IN").length;
-  const transferable = fromLine.quotaTotal - consumed - checkedIn;
+  const netOut = netQuotaTransferredOut(input.fromCode, instance.quotaTransfers);
+  const knotTotal = await sourceKnotTotal(instance, input.fromCode, fromLine.quotaTotal, netOut);
+  const transferable = transferableBathUnits({
+    lineQuotaTotal: fromLine.quotaTotal,
+    consumed,
+    checkedIn,
+    knotTotal,
+    netTransferredOut: netOut,
+  });
   if (qty > transferable) {
     throw new PackageAssignError(
       `Only ${Math.max(0, transferable)} unused bath sessions can be transferred`,
@@ -3389,6 +3403,63 @@ export async function returnTransferQuota(
     await syncQuotaUsed(instance.id, episodeId, input.quotaCode);
   }
   return { returned: qty, fromCode, quotaCode: input.quotaCode };
+}
+
+/**
+ * Knot (or rate) total recalc would write for this source line, before subtracting transfers.
+ * When the block is gone from the template, or the stay is under the package minimum,
+ * fall back to the line plus units already moved so the guard matches the old line cap.
+ */
+async function sourceKnotTotal(
+  instance: {
+    templateId: string;
+    startsOn: Date;
+    endsOn: Date;
+    template: {
+      id: string;
+      quotaMode: string | null;
+      countSunday: boolean | null;
+      minNights: number | null;
+      maxNights: number | null;
+      procedures: Array<{
+        procedureCode: string;
+        quotaTotal: number;
+        kind?: string | null;
+        quotaBasis?: string | null;
+        blockQuotaMode?: string | null;
+        quotaPerNight?: unknown;
+        quotaPerWeek?: number | null;
+        dailyDistinctCap?: number | null;
+      }>;
+    } | null;
+  },
+  fromCode: string,
+  lineQuotaTotal: number,
+  netOut: number,
+): Promise<number> {
+  const procedure = instance.template?.procedures.find((row) => row.procedureCode === fromCode);
+  if (!procedure || !instance.template) return lineQuotaTotal + netOut;
+  const knots = await prisma.programTemplateQuotaKnot.findMany({
+    where: { templateId: instance.templateId },
+    select: { nights: true, procedureCode: true, qty: true },
+  });
+  try {
+    const { resolveBlockQuotaTotal } = await import("@/lib/sanatorium-scheduler.service");
+    return resolveBlockQuotaTotal({
+      quotaMode: instance.template.quotaMode === "DAILY_RATE" ? "DAILY_RATE" : "FIXED",
+      countSunday: Boolean(instance.template.countSunday),
+      nights: nightsBetween(instance.startsOn, instance.endsOn),
+      checkIn: instance.startsOn,
+      endsOn: instance.endsOn,
+      procedure,
+      knots,
+      minNights: instance.template.minNights,
+      maxNights: instance.template.maxNights,
+    });
+  } catch (err) {
+    if (!(err instanceof QuotaBelowMinError)) throw err;
+    return lineQuotaTotal + netOut;
+  }
 }
 
 const ADJUSTABLE = ["PROPOSED", "SCHEDULED"] as const;

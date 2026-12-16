@@ -1,5 +1,7 @@
 # Clinic — Implementation Matrix (AC / Scaffold BE)
 
+**Closeout (2026-12-16 CLI-57 hotfix, quota recalc keeps transfers):** No new Scaffold ✅. AC-CLI-ASSIGN stays 🟡. `recalcProgramQuotas` writes each source line as `max(knotTotal − netTransferredOut, quotaUsed)` (ProgramQuotaTransfer out minus returns). XFER lines stay. `transferBathQuota` refuses `INSUFFICIENT_UNUSED` past that remainder. Card envelope is source quota plus XFER children. Unit `program-quota` + Postgres `package-assign-integrity`. No field UAT → not Scaffold ✅. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A. No data migration.
+
 **Closeout (2026-12-15 CLI-57 hotfix, quota transfer contraindication):** No new Scaffold ✅. AC-CLI-ASSIGN stays 🟡. `Əvəz et` (`transferBathQuota`) no longer writes a `FULL_BODY` `PatientContraindication`; the reason stays on `ProgramQuotaTransfer`. Guard and override unchanged. Unit `transfer-no-contraindication` + integrity integration. No field UAT → not Scaffold ✅. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
 **Closeout (2026-12-15 CLI-57 hotfix, ambulatory walk-in extras):** No new Scaffold ✅. AC-CLI-ASSIGN and AC-CLI-COURSE-NOROOM stay 🟡. The no-program assign snapshot returns `staySeatMax` = working days to `plannedEndsOn` instead of 0, so the modal no longer refuses every extra for an ambulatory walk-in (no package by design). Server extras checks and billing are unchanged. Unit `walkin-no-program-stay-seat`. No field UAT → not Scaffold ✅. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
