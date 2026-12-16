@@ -6,6 +6,7 @@ import {
   getPackageAssignSnapshot,
   transferBathQuota,
 } from "@/domain/sanatorium/package-assign.service";
+import { recalcProgramQuotas } from "@/lib/sanatorium-scheduler.service";
 import { commitPackageAssign } from "@/domain/sanatorium/package-assign-commit.service";
 import { deletePendingExtra, payAndScheduleExtras } from "@/domain/sanatorium/extras-assign.service";
 import {
@@ -361,6 +362,76 @@ describe("package assign money and card integrity", () => {
         where: { episodeId: seed.episodeId, reason },
       }),
     ).toBe(2);
+  });
+
+  it("keeps transferred units off the source after recalc and refuses a transfer past the knot", async () => {
+    const seed = await seedClinicEpisode({ quotaTotal: 12 });
+    const instance = await prisma.programInstance.findUniqueOrThrow({
+      where: { id: seed.instanceId },
+      select: { templateId: true, startsOn: true, endsOn: true },
+    });
+    await prisma.programTemplateQuotaKnot.create({
+      data: {
+        organizationId: seed.organizationId,
+        templateId: instance.templateId,
+        nights: 14,
+        procedureCode: seed.openCode,
+        qty: 12,
+      },
+    });
+    const reason = "paraffin moved out";
+    const xferCode = `XFER-${seed.openCode}--${seed.extraCode}`;
+    await transferBathQuota(seed.episodeId, {
+      fromCode: seed.openCode,
+      toCode: seed.extraCode,
+      qty: 10,
+      reason,
+    });
+    await recalcProgramQuotas(seed.instanceId, {
+      nights: 14,
+      startsOn: instance.startsOn,
+      endsOn: instance.endsOn,
+    });
+    const sourceAfterRecalc = await prisma.programProcedureBalance.findFirstOrThrow({
+      where: { instanceId: seed.instanceId, procedureCode: seed.openCode },
+    });
+    const movedAfterRecalc = await prisma.programProcedureBalance.findFirstOrThrow({
+      where: { instanceId: seed.instanceId, procedureCode: xferCode },
+    });
+    expect(sourceAfterRecalc.quotaTotal).toBe(2);
+    expect(movedAfterRecalc.quotaTotal).toBe(10);
+
+    await expect(
+      transferBathQuota(seed.episodeId, {
+        fromCode: seed.openCode,
+        toCode: seed.extraCode,
+        qty: 3,
+        reason,
+      }),
+    ).rejects.toMatchObject({ code: "INSUFFICIENT_UNUSED" });
+    const sourceHeld = await prisma.programProcedureBalance.findFirstOrThrow({
+      where: { instanceId: seed.instanceId, procedureCode: seed.openCode },
+    });
+    const movedHeld = await prisma.programProcedureBalance.findFirstOrThrow({
+      where: { instanceId: seed.instanceId, procedureCode: xferCode },
+    });
+    expect(sourceHeld.quotaTotal).toBe(2);
+    expect(movedHeld.quotaTotal).toBe(10);
+
+    await transferBathQuota(seed.episodeId, {
+      fromCode: seed.openCode,
+      toCode: seed.extraCode,
+      qty: 2,
+      reason,
+    });
+    const sourceDone = await prisma.programProcedureBalance.findFirstOrThrow({
+      where: { instanceId: seed.instanceId, procedureCode: seed.openCode },
+    });
+    const movedDone = await prisma.programProcedureBalance.findFirstOrThrow({
+      where: { instanceId: seed.instanceId, procedureCode: xferCode },
+    });
+    expect(sourceDone.quotaTotal).toBe(0);
+    expect(movedDone.quotaTotal).toBe(12);
   });
 
   it("does not spend a receipt number when every line fails validation", async () => {

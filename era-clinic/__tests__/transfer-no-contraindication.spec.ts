@@ -35,4 +35,10 @@ describe("quota transfer writes no contraindication", () => {
   it("return-transfer stays free of contraindication writes too", () => {
     expect(functionBody(src, "returnTransferQuota")).not.toMatch(/patientContraindication/i);
   });
+
+  it("stores a return as leaving the XFER code and arriving on the source", () => {
+    const body = functionBody(src, "returnTransferQuota");
+    expect(body).toContain("fromCode: input.quotaCode");
+    expect(body).toContain("toQuotaCode: fromCode");
+  });
 });

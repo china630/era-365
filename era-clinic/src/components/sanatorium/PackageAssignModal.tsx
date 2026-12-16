@@ -55,6 +55,7 @@ import {
   type AssignToastMiss,
 } from "@/lib/package-assign-toasts";
 import {
+  bathTransferEnvelope,
   isBathTransferQuota,
   isReplaceableQuotaLine,
   bathTransferSku,
@@ -2735,8 +2736,11 @@ export function PackageAssignModal({
                   const parsed = parseTransferQuota(xfer.procedureCode);
                   return parsed?.fromCode === b.procedureCode;
                 });
-                const childSpent = childTransfers.reduce((n, x) => n + x.quotaTotal, 0);
-                const envelopeTotal = b.quotaTotal + childSpent;
+                const envelope = bathTransferEnvelope({
+                  sourceQuotaTotal: b.quotaTotal,
+                  sourceRemaining: rem,
+                  childQuotaTotals: childTransfers.map((xfer) => xfer.quotaTotal),
+                });
                 return (
                   <li
                     key={b.procedureCode}
@@ -2747,8 +2751,8 @@ export function PackageAssignModal({
                       <div className="truncate font-medium leading-tight">{b.procedureName}</div>
                       <p className={`text-[11px] leading-tight ${TEXT_MUTED_CLASS}`}>
                         {labels.remaining}: {rem} / {b.quotaTotal}
-                        {childSpent > 0
-                          ? ` · ${tPhysio("replaceEnvelopeHint", { used: envelopeTotal - rem, max: envelopeTotal })}`
+                        {envelope.childTotal > 0
+                          ? ` · ${tPhysio("replaceEnvelopeHint", { used: envelope.used, max: envelope.max })}`
                           : ""}
                         {b.isPool
                           ? ` · ${tPhysio("packageAssignPoolHint")}`

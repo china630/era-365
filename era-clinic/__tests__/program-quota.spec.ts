@@ -1,10 +1,13 @@
 import {
   applyQuotaRecalc,
+  netQuotaTransferredOut,
   nightsBetween,
   quotaFor,
   QuotaBelowMinError,
   resolveQuotaChargeAmount,
+  transferableBathUnits,
 } from "@/lib/program-quota";
+import { bathTransferEnvelope } from "@/domain/sanatorium/package-assign-quota";
 
 /** Representative PDF knots (Standart baths / Premium baths). */
 const STANDART_BATHS = [
@@ -179,6 +182,68 @@ describe("program-quota recalc", () => {
     const r = applyQuotaRecalc(2, 6);
     expect(r.quotaTotal).toBe(6);
     expect(r.remaining).toBe(4);
+  });
+});
+
+describe("recalc keeps transferred units off the source", () => {
+  const paraffin = "PARAFFIN";
+  const xfer = "XFER-PARAFFIN--MAGNET";
+
+  it("transfer 10 then recalc leaves the source at 2", () => {
+    const net = netQuotaTransferredOut(paraffin, [
+      { fromCode: paraffin, toQuotaCode: xfer, qty: 10 },
+    ]);
+    expect(net).toBe(10);
+    expect(applyQuotaRecalc(0, 12, net)).toEqual({ quotaTotal: 2, remaining: 2 });
+  });
+
+  it("transfer then return then recalc restores only the returned units", () => {
+    const net = netQuotaTransferredOut(paraffin, [
+      { fromCode: paraffin, toQuotaCode: xfer, qty: 10 },
+      { fromCode: xfer, toQuotaCode: paraffin, qty: 4 },
+    ]);
+    expect(net).toBe(6);
+    expect(applyQuotaRecalc(0, 12, net)).toEqual({ quotaTotal: 6, remaining: 6 });
+  });
+
+  it("floors at quotaUsed when used exceeds the units still on the source", () => {
+    expect(applyQuotaRecalc(5, 12, 10)).toEqual({ quotaTotal: 5, remaining: 0 });
+  });
+
+  it("does not go negative when more was transferred than the new knot", () => {
+    expect(applyQuotaRecalc(0, 8, 10)).toEqual({ quotaTotal: 0, remaining: 0 });
+  });
+
+  it("refuses a transfer past knot minus net out even if the line was inflated", () => {
+    expect(
+      transferableBathUnits({
+        lineQuotaTotal: 12,
+        consumed: 0,
+        checkedIn: 0,
+        knotTotal: 12,
+        netTransferredOut: 10,
+      }),
+    ).toBe(2);
+    expect(
+      transferableBathUnits({
+        lineQuotaTotal: 2,
+        consumed: 0,
+        checkedIn: 0,
+        knotTotal: 12,
+        netTransferredOut: 10,
+      }),
+    ).toBe(2);
+  });
+});
+
+describe("bath transfer envelope", () => {
+  it("sums the source and its XFER children to the original knot once balances are consistent", () => {
+    const envelope = bathTransferEnvelope({
+      sourceQuotaTotal: 2,
+      sourceRemaining: 2,
+      childQuotaTotals: [10],
+    });
+    expect(envelope).toEqual({ max: 12, used: 10, childTotal: 10 });
   });
 });
 
