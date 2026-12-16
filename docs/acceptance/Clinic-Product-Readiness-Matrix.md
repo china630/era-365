@@ -499,6 +499,8 @@
 
 **Closeout (2026-11-02 nurse list + lab clicks):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. `docs/editions/clinic.yaml` unchanged. Nurse list and print are the same `/nurse` surface (not a new sell screen). Lab click and lab-tech room filter do not lift Demo or Pilot.
 
+**Closeout (2026-12-16 stay reconcile boot tenant):** CLI-54 stays SCREEN. AC-CLI-SAN-PAX stays 🟡. The in-process stay reconcile now runs each pool organization inside `runWithSatelliteTenant`; the boot pass no longer fails with `SatelliteOrganizationUnboundError` on SHARED. Gate / Pilot / Edition / Sell unchanged. `docs/editions/clinic.yaml` unchanged.
+
 **Closeout (2026-11-02 stay reconcile):** CLI-54 stays SCREEN. AC-CLI-SAN-PAX stays 🟡. Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. `docs/editions/clinic.yaml` unchanged. The reconcile is HEADLESS (no new screen).
 
 ---

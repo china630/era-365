@@ -12,6 +12,8 @@ The in-process drain (every 15s) must not use the tenant-extended Prisma client 
 
 The clinic process calls the stay reconcile at 06:00 and 18:00 Asia/Baku, and once 20 seconds after boot. `POST /api/cron/episode-hotel-checkout` runs the same pass.
 
+The in-process passes (boot and 06:00/18:00) run outside any HTTP request. On SHARED the process organization bind is cleared at boot, so `reconcileClinicStays` runs each pool organization inside `runWithSatelliteTenant({ organizationId })`, the same as the cron route does through `runCronForEachTenant`. Before this, the first tenant-scoped read (`clinicCutoverPolicy.findUnique`) had no tenant and threw `SatelliteOrganizationUnboundError`, so the boot pass was lost on every start (`clinic stay reconcile failed`). Regression: `era-clinic/__tests__/stay-reconcile-boot-tenant.spec.ts`.
+
 The hotel snapshot lists in-house guests who have a medical package, and which of the clinic's open reservation ids are already `CHECKED_OUT`. The clinic opens a missing course, closes a checked-out or departed guest, and copies package, room, name, sex, and birth date onto an open course. A guest without a medical package is not created. The planned departure date does not close a course.
 
 ## Consequences
