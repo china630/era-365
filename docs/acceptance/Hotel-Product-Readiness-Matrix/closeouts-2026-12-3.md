@@ -1,0 +1,2 @@
+**Closeout (2026-12-14 clinic consumable business day):** `GET /api/internal/v1/business-date` is the open day clinic stamps on consumables. The route is in `nest/route-manifest.json`. Unknown SKU still rejects the day document. No new Scaffold ✅. Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup stays Pilot open (worst layer). `hotel.yaml` untouched. `era-readiness-matrix` N/A.
+

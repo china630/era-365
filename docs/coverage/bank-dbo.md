@@ -1,0 +1,11 @@
+# Coverage — bank-dbo
+
+Update **this** file when a bank-dbo capability changes. Index: [`docs/COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md).
+
+## era-clinic (`CLI-*`)
+### MDM natural-person identity
+| ID | Capability | Doc | API | OpsUI | SatAdmin | OrgOwner | SuperAdmin | Status | Blocker |
+|----|------------|-----|-----|-------|----------|----------|------------|--------|---------|
+| BANK-DBO-OTP-01 | DBO customer OTP | [ADR](../adr/bank-dbo-customer-auth.md) | Y `POST /dbo/auth/otp/*` HMAC, 5 attempts, lock, uniform 202/401, prod 503. **2026-12-10** production reads `BANK_DBO_OTP_PEPPER` only from `era_managed_secrets`. A missing row still makes OTP unavailable. Seed generates the pepper when `era-bank-core` has none (`otpPepper()` returns 503 before insert, so an empty pepper writes no `code_hash`; rows expire in 5 minutes). Dev/test still use ConfigService. OpsUI stays Y `/login`. SatAdmin / OrgOwner / SuperAdmin stay — | Y `/login` (code not returned) | — | — | — | STUB | Live SMS needs `BANK_OTP_MODE=live` + provider env. Lab stub is in-memory. SEC-AUTH-01/02. Not SHIPPED |
+| BANK-ASAN-01 | DBO ASAN İmza / SİMA adapter | [ADR](../adr/bank-dbo-customer-auth.md) | Y `createAsanSimaAdapter` / `BANK_ASAN_MODE`; single-use identifier+channel binding | Y DBO auth | — | — | — | STUB | Live complete calls the partner and rejects without `verified`+FIN (no stub success). YC-E3. SEC-AUTH-03 |
+| BANK-OB-01 | Open Banking consent SCA lab | gap P1-5 | Y consent + `scaChallengeId` | — | — | — | — | API | CAP-DBO-OB PARTIAL; no CBAR gateway; AC-DBO-OPEN 🟡 |

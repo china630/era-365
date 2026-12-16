@@ -1,0 +1,23 @@
+## MDM guest identity (W4)
+
+| Route | API | Role |
+|-------|-----|------|
+| Guest card Details tab | `GET /api/mdm/person-ops-profile?globalPersonId=` | Masked FIN/passport from MDM |
+| Guest card merge | `POST /api/mdm/person-merge` | Foreigner → citizen FIN merge |
+| Guest create/edit | `POST /api/guests`, `PATCH /api/guests/:id/full`, `POST /api/guests/:id/contacts` | Transient identity → `linkPersonIdentity`; no local FIN/passport columns. `nationalIdFin` and `passportNumber` are stored on `GuestDocument` (`FIN` / `PASSPORT`) by `syncGuestIdentityDocuments`. Phone polish via kit `normalizePersonPhone` (nationality region; Guest.phone + MOBILE/PHONE/WHATSAPP; nationality-only PATCH re-polishes; clearing `Guest.phone` clears those contacts). An empty patronymic is stored as null and leaves `fullName`. Gender changes are refused before any MDM or document write. |
+| Passport MRZ | `POST /api/guests/mrz-match` | Staff with `api:guests.mrz` when Settings → Integration enables MRZ and paid module `hotel_passport_scan` is on the org. Otherwise the button is disabled (module off does not bypass billing). Platform super-admin still scans when the module is on. Enabling the setting grants the key to Hotel_Admin and Receptionist. OCR is in-browser Tesseract (no provider key). Photo or PDF (first page via pdfjs → `/pdf.worker.min.mjs`; Docker builder/dev run `scripts/copy-pdf-worker.mjs` because deps use `--ignore-scripts`). Crop on guest card and stay guest row (pointer draw, move, and resize; skew angle −45…+45; min 8px; img not draggable). Preview fits the scan at 100% and zooms to 500% (buttons and mouse wheel); scroll bars and Move pan it. The box is in image layout pixels and the OCR canvas is cut from `naturalWidth`/`naturalHeight`, then clamped toward a 1600–2400px strip. See [ADR](../../adr/hotel-mrz-preview-zoom.md). `GuestDocument.mrzNameField` stores raw ICAO name. TD1, TD2, and TD3; OCR filler and numeric repair; personal numbers only for AZ, KZ, UZ, TR, and GE. ICAO alpha-3 maps to ISO-2 (`D`→`DE`; `UTO`/`XXA`/`XXB`/`XXC`/`XXX`→`XX`). Match runs only when check digits pass, and the guest query is filtered: exact FIN on `FIN`/`NATIONAL_ID` → raw MRZ on passport or ID card → that document number → exact name → translit/typo/metaphone confirm-only. An AZ ID serial is not a FIN and is not copied into `passportNo`. A scan upserts `(guest, type, number)` (expiry, issuing country, MRZ name) and does not insert a second passport. A failed check digit needs an explicit confirm. See [ADR](../../adr/hotel-mrz-az-fin.md). Use is audit-logged as `MrzScan` / `MRZ_MATCH` |
+| Guest app link | `POST /api/guest-app/reservations/:id/pax/:paxId/link`, `…/unlink`, `POST /api/guest-app/exchange`, `GET /api/guest-app/trip` | Nest guest routes (`nest/guest-app-routes.ts`). Desk QR / 6-digit, 2 min, one use; one device; trip pack booking+transfer. HOT-GUEST-APP-01 |
+| Guest questionnaire | `GET /api/guest-app/reservations/:id/questionnaire`, `PATCH /api/guest-app/questionnaire` | Same check-in gaps; locked after IN_HOUSE. Live MRZ frame on Guests tab (`MrzLiveFrame`). HOT-GUEST-APP-02 |
+| Guest booking request | `POST/GET /api/guest-app/booking-requests`, staff answer + `/fo/guest-requests` | Request only (not live rate sale). HOT-GUEST-APP-03 |
+| Guest stay orders | `POST/GET /api/guest-app/orders`, staff patch status | HOUSEKEEPING…ARRIVAL_TIME; offline QUEUED. HOT-GUEST-APP-04 |
+| Guest Care proxy | `GET /api/guest-app/care/timetable|results|episodes` | Hotel Nest → clinic S2S; empty when unconfigured. HOT-GUEST-APP-05/06 |
+| Guest family grant | `POST /api/guest-app/family-grants`, staff confirm | Timetable only after desk confirm; no results. HOT-GUEST-APP-07 |
+| Guest phone OTP | `POST /api/guest-app/auth/phone/start|verify`, `…/auth/confirmation` | GuestNotifyAdapter; SMS/WA STUB; limited confirmation pack. HOT-GUEST-APP-08 |
+| Guest folio / board | `GET /api/guest-app/folio`, `GET /api/guest-app/board` | Own folio lines (open/settled); meal entitlements. HOT-GUEST-APP-04/10 |
+| Guest bell inbox | `GET/PATCH /api/guest-app/messages`, staff `POST …/pax/:paxId/messages` | RECEPTION/CLINIC/MARKETING; mute marketing on phone. HOT-GUEST-APP-09 |
+| Guest transfers | `GET /api/guest-app/transfers` | Open transfers for the stay session |
+| Guest laundry | `GET/POST /api/guest-app/laundry` | Active price list and a ticket on the stay room |
+| Guest tours | `GET/POST /api/guest-app/tours` | Open departures in the stay window and a booking |
+| Guest list | `GET /api/guests?q=&page=&pageSize=` | Paged `{ items, total, page, pageSize }`; UI `EraListWorkspace` |
+
+Env: `ERA_HOTEL_GUEST_MDM_STRICT=true` in production templates (see `docs/ECOSYSTEM_URLS.md`).

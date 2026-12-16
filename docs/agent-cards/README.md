@@ -1,6 +1,6 @@
 # Agent cards
 
-Short scope for a pinned cloud agent. The long module map stays the source for product detail.
+Short scope for a pinned cloud agent. The long module map is an index when it was split; open one section file. Coverage rows are `docs/coverage/<id>.md`, not the whole matrix.
 
 | id | dir | port | card | long map |
 |---|---|---|---|---|
