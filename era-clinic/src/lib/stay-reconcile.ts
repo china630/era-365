@@ -165,8 +165,18 @@ export async function reconcileClinicStays(): Promise<{ byOrganization: unknown[
     const { fetchClinicPoolOrganizationIds } = await import("@/lib/cron-organization-ids");
     const orgs = await fetchClinicPoolOrganizationIds();
     const byOrganization = [];
+    const { runWithSatelliteTenant } = await import(
+      /* webpackIgnore: true */ "@era/satellite-kit"
+    );
     for (const organizationId of orgs) {
-      byOrganization.push(await reconcileClinicStayOrganization(organizationId));
+      // In-process timer (boot + 06:00/18:00) has no request tenant; on SHARED the
+      // process bind is cleared, so each org must run inside its own ALS tenant,
+      // the same way POST /api/cron/episode-hotel-checkout does via runCronForEachTenant.
+      byOrganization.push(
+        await runWithSatelliteTenant({ organizationId }, () =>
+          reconcileClinicStayOrganization(organizationId),
+        ),
+      );
     }
     return { byOrganization };
   } finally {
