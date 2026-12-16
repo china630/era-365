@@ -108,6 +108,7 @@ scopes:
       - .env.example
       - .cursorrules
       - docs/COVERAGE_MATRIX.md
+      - docs/coverage/
       - docs/READINESS_MATRIX.md
       - docs/ECOSYSTEM_URLS.md
       - docs/INTEGRATION_SSO_EVENTS.md

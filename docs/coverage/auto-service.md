@@ -1,0 +1,19 @@
+# Coverage — auto-service
+
+Update **this** file when a auto-service capability changes. Index: [`docs/COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md).
+
+## Production calendar (reference data)
+| ID | Capability | OpsUI | SatAdmin | OrgOwner | Status | Blocker |
+|----|------------|-------|----------|----------|--------|---------|
+| AS-CAL-01 | Auto appointment working days | Y `/appointments` | Y | — | SHIPPED | calendar snap + cron |
+
+## Industry VÖEN preview (platform gateway target; legacy Finance BFF pre-W2)
+| ID | Capability | OpsUI | SatAdmin | Status | Blocker |
+|----|------------|-------|----------|--------|---------|
+| AS-VOEN-01 | Auto work-order corporate VÖEN | Y | Y | SHIPPED | — |
+
+## Other industry satellites
+### Variant A access matrix (industry satellites)
+| ID | Capability | OpsUI | SatAdmin | Status | Notes |
+|----|------------|-------|----------|--------|-------|
+| AS-RBAC-01 | Auto role×permission matrix + custom roles (Variant A): system packages, clone, Reset, assign; page + API grant doors (settings, access; cron stays on its secret) | OpsUI nav by grant | SatAdmin `/admin/access` (`STO_MANAGER`) | API | UI class SCREEN; ADR auto-domain-permissions-and-rbac; AC-AUT-RBAC 🟡; UAT-SMOKE AS-RBAC-01 open — not SHIPPED. Catalog v2: entity grid. Work orders, appointments, vehicles, parts, tools, and the bay calendar split into read and write; GET uses the read key. A missing screen grant opens `/access-denied`; the session stays. |

@@ -50,6 +50,7 @@
     "cloud:verify": "bash scripts/cloud/era-cloud-verify.sh",
     "cloud:db": "bash scripts/cloud/era-cloud-db.sh",
     "check:acceptance": "node scripts/check-acceptance-consistency.mjs",
+    "verify:coverage-split": "node scripts/verify-coverage-split.mjs",
     "check:acceptance:strict": "node scripts/check-acceptance-consistency.mjs --strict",
     "smoke:pool-self-url": "node scripts/era-pool-self-url-smoke.mjs",
     "check:satellite-raw-sql": "node scripts/check-satellite-raw-sql.mjs",

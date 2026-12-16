@@ -8,6 +8,7 @@ shared_read_only:
 allow_with_note:
   - docs/module-maps/retail-pos.md
   - docs/acceptance/**
+  - docs/coverage/retail.md
 -->
 ## Identity
 `era-retail-pos` · public **3204** · Nest **13204** · Next **23204** · DB `era_retail_pos` · retail POS.
@@ -31,3 +32,4 @@ SSO and events through `@era/satellite-kit` and `@era/contracts`. No imports of 
 - `app/api` route modules are gone; tests call `nest/generated`.
 ## Long map
 `docs/module-maps/retail-pos.md`: Platform billing status.
+Coverage rows: `docs/coverage/retail.md` (this satellite only; index `docs/COVERAGE_MATRIX.md`).

@@ -11,6 +11,8 @@ globs: ["era-data-hub/**"]
 - Before editing matched paths, read `docs/module-maps/data-hub.md`.
 - i18n: az / ru / en. Auth: local staff + SSO owner where applicable.
 
+- Coverage rows: `docs/coverage/data-hub.md` only. Do not read the whole matrix or `docs/archive/`.
+
 ## Never
 - Stay inside the paths in the card's `agent-scope` block; changes outside go in the PR description as a flagged exception.
 - API-only Nest.

@@ -24,7 +24,7 @@ description: Refresh ERA readiness matrix from DELIVERY checkboxes and code-leve
    node scripts/delivery-readiness.mjs
    node scripts/readiness-strict-delivery.mjs
    ```
-2. Update [docs/COVERAGE_MATRIX.md](docs/COVERAGE_MATRIX.md) actor rows for touched capabilities (CLI-*, HOT-*, etc.).
+2. Update the touched satellite's `docs/coverage/<satellite>.md` actor rows (CLI-*, HOT-*, etc.). [`docs/COVERAGE_MATRIX.md`](docs/COVERAGE_MATRIX.md) is the index.
 3. Run cross-app coverage (§4.1 / §4.2 source):
    ```bash
    node scripts/readiness-coverage.mjs
@@ -51,7 +51,7 @@ description: Refresh ERA readiness matrix from DELIVERY checkboxes and code-leve
 ## Rules
 
 - DELIVERY % ≠ production readiness; **strict %** excludes `[~]`/`[s]`/`[h]` tags.
-- SHIPPED requires COVERAGE_MATRIX actor UI columns — see [era-coverage-definition.mdc](../../rules/era-coverage-definition.mdc).
+- SHIPPED requires that satellite's `docs/coverage/<satellite>.md` actor UI columns — see [era-coverage-definition.mdc](../../rules/era-coverage-definition.mdc).
 - §4 consumer hooks: grep must find **calling** `create*` (not re-export only). Fin is N/A for booking/portal/loyalty/domains/delivery. Hotel↔FB bridge = **2/2 roles**, not 2/11 apps.
 - Do not edit `.cursor/plans/*` unless asked.
 - 13 ingress event types: `@era/contracts` → Finance `SatelliteEventDispatchService`.

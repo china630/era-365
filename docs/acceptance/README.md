@@ -25,7 +25,7 @@ On-demand hotel/clinic pixel diffs (`npm run test:ui:pixel`) are not a sell, sho
 
 ## Closeout (6 steps)
 
-1. Update COVERAGE_MATRIX row(s) for touched capabilities.  
+1. Update `docs/coverage/<satellite>.md` for touched capabilities (index: [`COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md)).  
 2. Update Implementation-Matrix (Scaffold ✅ only per canon §3.2).  
 3. Update Product-Readiness-Matrix (rollup = worst layers).  
 4. If UI class changed (NONE/SCREEN/SHOW): update [`UI-COVERAGE-BOARD.md`](./UI-COVERAGE-BOARD.md).  
@@ -57,7 +57,7 @@ Scaffold BE program (2026-08): Implementation-Matrix Residual register separates
 
 ## Fact sources (do not duplicate)
 
-- Capabilities (Doc/API/UI actors): [`COVERAGE_MATRIX.md`](../COVERAGE_MATRIX.md)  
+- Capabilities (Doc/API/UI actors): [`docs/coverage/<satellite>.md`](../COVERAGE_MATRIX.md) (index at COVERAGE_MATRIX.md)  
 - Bank scope boundary (IN/PARTIAL/DECLARED/OUT): [`Bank-Capability-Inventory.md`](./Bank-Capability-Inventory.md)  
 - Engineering API %: [`READINESS_MATRIX.md`](../READINESS_MATRIX.md)  
 - Checklists: `era-*/doc/DELIVERY*.md`  

@@ -11,6 +11,8 @@ globs: ["era-auto-service/**"]
 - Before editing matched paths, read `docs/module-maps/auto-service.md`.
 - i18n: az / ru / en. Auth: local staff + SSO owner where applicable.
 
+- Coverage rows: `docs/coverage/auto-service.md` only. Do not read the whole matrix or `docs/archive/`.
+
 ## Never
 - Stay inside the paths in the card's `agent-scope` block; changes outside go in the PR description as a flagged exception.
 - Map: auto-service.md.
