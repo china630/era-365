@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { EraModal } from '@/components/EraModal';
-import { bakuDateDisplay } from '@era/satellite-kit/time';
+import { bakuDateDisplay, todayBakuYmd } from '@era/satellite-kit/time';
 import {
   MODAL_INPUT_CLASS,
   PRIMARY_BUTTON_CLASS,
@@ -11,8 +11,14 @@ import {
   showApiError,
   showSuccess,
 } from '@era/satellite-kit/ui';
-import { guestComposedFullName } from '@/lib/guest-identity.shared';
-import { mapNationalityToIso } from '@/lib/person-documents';
+import { parseMrzDetailed } from '@/lib/mrz/parse';
+import {
+  mrzDocumentExpired,
+  mrzGuestPatch,
+  mrzParseRank,
+  mrzTravelDocumentBody,
+  type MrzScanFields,
+} from '@/lib/mrz/scan-payload';
 import {
   isUsableCrop,
   MRZ_CROP_ANGLE_MAX,
@@ -92,6 +98,7 @@ export function PassportScanModal({
   const [match, setMatch] = useState<Match | null>(null);
   const [currentSnap, setCurrentSnap] = useState<Hit | null>(null);
   const [busy, setBusy] = useState(false);
+  const [acceptBadCheck, setAcceptBadCheck] = useState(false);
 
   function revokeSrc() {
     if (srcRef.current) {
@@ -119,6 +126,7 @@ export function PassportScanModal({
     setParsed(null);
     setMatch(null);
     setCurrentSnap(null);
+    setAcceptBadCheck(false);
   }
 
   async function persistScanBlobs(guestId: string, blobs: Blob[]) {
@@ -245,7 +253,7 @@ export function PassportScanModal({
       );
       const sample = scaleCanvasForMrzOcr(sampleRotatedCrop(image, drag, scaleX, scaleY));
       const canvases = orientCropForOcr(sample, drag);
-      let best: { text: string; parsed: Parsed | null } | null = null;
+      let winner: { text: string; rank: number } | null = null;
       const { createWorker, PSM } = await import('tesseract.js');
       const worker = await createWorker('eng');
       await worker.setParameters({
@@ -258,32 +266,34 @@ export function PassportScanModal({
       for (const canvas of canvases) {
         const { data } = await worker.recognize(canvas);
         const text = data.text.toUpperCase().replace(/[‹«〈]/g, '<');
-        const res = await fetch('/api/guests/mrz-match', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text, currentGuestId: currentGuestId ?? null }),
-        });
-        const json = await res.json();
-        if (!res.ok) {
-          if (json?.code === 'MRZ_MODULE_INACTIVE') showApiError({ error: t('mrzModuleOff') });
-          else if (json?.code === 'MRZ_SETTING_OFF') showApiError({ error: t('mrzSettingOff') });
-          else showApiError(json);
-          await worker.terminate();
-          return;
-        }
-        const next = json.parsed as Parsed | null;
-        if (next?.checksOk) {
-          best = { text: data.text, parsed: next };
-          setMatch(json.match as Match);
-          break;
-        }
-        if (!best) best = { text: data.text, parsed: next };
-        setMatch(json.match as Match);
+        const detailed = parseMrzDetailed(text);
+        if (!detailed) continue;
+        const rank = mrzParseRank(detailed.doc.checksOk, detailed.score);
+        if (!winner || rank > winner.rank) winner = { text, rank };
       }
       await worker.terminate();
-      setParsed(best?.parsed ?? null);
-      if (best?.parsed) await loadCurrentSnap(currentGuestId);
-      if (!best?.parsed) showApiError({ error: t('mrzNone') });
+      if (!winner) {
+        showApiError({ error: t('mrzNone') });
+        return;
+      }
+      const res = await fetch('/api/guests/mrz-match', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: winner.text, currentGuestId: currentGuestId ?? null }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        if (json?.code === 'MRZ_MODULE_INACTIVE') showApiError({ error: t('mrzModuleOff') });
+        else if (json?.code === 'MRZ_SETTING_OFF') showApiError({ error: t('mrzSettingOff') });
+        else showApiError(json);
+        return;
+      }
+      const next = json.parsed as Parsed | null;
+      setMatch(json.match as Match);
+      setAcceptBadCheck(false);
+      setParsed(next);
+      if (next) await loadCurrentSnap(currentGuestId);
+      else showApiError({ error: t('mrzNone') });
     } catch (err) {
       showApiError({ error: err instanceof Error ? err.message : t('mrzNone') });
     } finally {
@@ -291,35 +301,46 @@ export function PassportScanModal({
     }
   }
 
+  function badCheckBlocksSave(): boolean {
+    if (!parsed || parsed.checksOk || acceptBadCheck) return false;
+    showApiError({ error: t('mrzConfirmBadCheck') });
+    return true;
+  }
+
+  async function postDocument(id: string, body: Record<string, string | boolean>): Promise<boolean> {
+    const res = await fetch(`/api/guests/${id}/documents`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showApiError(json?.error ? json : { error: t('mrzDocFail') });
+      return false;
+    }
+    return true;
+  }
+
+  async function saveScannedDocument(id: string, isPrimary: boolean): Promise<boolean> {
+    if (!parsed) return false;
+    const body = mrzTravelDocumentBody(parsed as MrzScanFields, isPrimary);
+    if (!body) {
+      showApiError({ error: t('mrzCountry') });
+      return false;
+    }
+    return postDocument(id, body);
+  }
+
   async function writeGuest(mode: 'create' | 'replace', guestId?: string) {
     if (!parsed) return;
+    if (badCheckBlocksSave()) return;
+    const body = mrzGuestPatch(parsed as MrzScanFields);
+    if (!body) {
+      showApiError({ error: t('mrzCountry') });
+      return;
+    }
     setBusy(true);
     try {
-      const nationality =
-        mapNationalityToIso(parsed.nationality) || mapNationalityToIso(parsed.issuingCountry);
-      if (!nationality) {
-        showApiError({ error: t('mrzCountry') });
-        setBusy(false);
-        return;
-      }
-      const fullName = guestComposedFullName({
-        firstName: parsed.firstName,
-        middleName: parsed.middleName,
-        lastName: parsed.lastName,
-      });
-      const docType = parsed.docType === 'ID_CARD' ? 'ID_CARD' : 'PASSPORT';
-      const fin = parsed.personalNumber?.trim() || '';
-      const body = {
-        fullName,
-        firstName: parsed.firstName,
-        middleName: parsed.middleName || null,
-        lastName: parsed.lastName,
-        sex: parsed.sex || null,
-        birthDate: parsed.birthDate || null,
-        nationality,
-        nationalIdFin: fin || null,
-        passportNumber: docType === 'PASSPORT' ? parsed.documentNumber : null,
-      };
       const url = mode === 'create' ? '/api/guests' : `/api/guests/${guestId}/full`;
       const res = await fetch(url, {
         method: mode === 'create' ? 'POST' : 'PATCH',
@@ -332,20 +353,9 @@ export function PassportScanModal({
         return;
       }
       const id = mode === 'create' ? String(json.id) : guestId!;
-      const older =
-        match?.kind === 'identity' && match.expiry === 'older';
-      await fetch(`/api/guests/${id}/documents`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          docType,
-          docNumber: parsed.documentNumber,
-          nationality,
-          isPrimary: !older,
-          expiresAt: parsed.expiryDate || undefined,
-          mrzNameField: parsed.nameFieldRaw || null,
-        }),
-      });
+      const older = match?.kind === 'identity' && match.expiry === 'older';
+      const saved = await saveScannedDocument(id, !older);
+      if (!saved) return;
       if (!currentGuestId && pagesRef.current.length) {
         await persistScanBlobs(id, pagesRef.current);
       }
@@ -362,13 +372,66 @@ export function PassportScanModal({
     }
   }
 
+  async function confirmMatchedGuest(guestId: string) {
+    if (!parsed) return;
+    if (badCheckBlocksSave()) return;
+    const older = match?.kind === 'identity' && match.expiry === 'older';
+    setBusy(true);
+    try {
+      const fin = mrzGuestPatch(parsed as MrzScanFields)?.nationalIdFin;
+      if (fin) {
+        const res = await fetch(`/api/guests/${guestId}/full`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nationalIdFin: fin }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showApiError(json);
+          return;
+        }
+      }
+      const saved = await saveScannedDocument(guestId, !older);
+      if (!saved) return;
+      showSuccess(t('mrzSaved'));
+      const guest =
+        match && 'guest' in match
+          ? match.guest
+          : match && 'guests' in match
+            ? match.guests[0]
+            : null;
+      onDone({
+        id: guestId,
+        firstName: guest?.firstName ?? parsed.firstName,
+        lastName: guest?.lastName ?? parsed.lastName,
+        birthDate: (guest?.birthDate ?? parsed.birthDate) || undefined,
+      });
+      close();
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function setField(key: keyof Parsed, value: string) {
     setParsed((row) => (row ? { ...row, [key]: value } : row));
   }
 
   const fields = parsed ? (
     <div className="grid gap-2 text-[13px]">
-      {parsed.checksOk ? null : <p className="m-0 text-red-700">{t('mrzBadCheck')}</p>}
+      {parsed.checksOk ? null : (
+        <div className="space-y-1">
+          <p className="m-0 text-red-700">{t('mrzBadCheck')}</p>
+          <label className="flex items-start gap-2 text-[13px]">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={acceptBadCheck}
+              onChange={(e) => setAcceptBadCheck(e.target.checked)}
+            />
+            <span>{t('mrzAcceptBadCheck')}</span>
+          </label>
+        </div>
+      )}
       <label className="flex flex-col gap-1">{t('mrzLast')}
         <input className={MODAL_INPUT_CLASS} value={parsed.lastName} onChange={(e) => setField('lastName', e.target.value)} />
       </label>
@@ -387,9 +450,28 @@ export function PassportScanModal({
       <label className="flex flex-col gap-1">{t('mrzCitizenship')}
         <input className={MODAL_INPUT_CLASS} value={parsed.nationality} onChange={(e) => setField('nationality', e.target.value)} />
       </label>
+      <label className="flex flex-col gap-1">{t('mrzIssuingCountry')}
+        <input className={MODAL_INPUT_CLASS} value={parsed.issuingCountry} onChange={(e) => setField('issuingCountry', e.target.value)} />
+      </label>
+      <label className="flex flex-col gap-1">{t('mrzDocType')}
+        <select
+          className={MODAL_INPUT_CLASS}
+          value={parsed.docType ?? 'PASSPORT'}
+          onChange={(e) => setField('docType', e.target.value)}
+        >
+          <option value="PASSPORT">{t('mrzDocTypePassport')}</option>
+          <option value="ID_CARD">{t('mrzDocTypeIdCard')}</option>
+        </select>
+      </label>
       <label className="flex flex-col gap-1">{t('mrzNumber')}
         <input className={MODAL_INPUT_CLASS} value={parsed.documentNumber} onChange={(e) => setField('documentNumber', e.target.value)} />
       </label>
+      <label className="flex flex-col gap-1">{t('mrzExpiry')}
+        <input className={MODAL_INPUT_CLASS} type="date" value={parsed.expiryDate} onChange={(e) => setField('expiryDate', e.target.value)} />
+      </label>
+      {mrzDocumentExpired(parsed.expiryDate, todayBakuYmd()) ? (
+        <p className="m-0 text-red-700">{t('mrzExpired')}</p>
+      ) : null}
       <label className="flex flex-col gap-1">{t('mrzFin')}
         <input className={MODAL_INPUT_CLASS} value={parsed.personalNumber ?? ''} onChange={(e) => setField('personalNumber', e.target.value)} />
       </label>
@@ -531,40 +613,20 @@ export function PassportScanModal({
               <button
                 type="button"
                 className={PRIMARY_BUTTON_CLASS}
-                disabled={busy}
+                disabled={busy || (!parsed.checksOk && !acceptBadCheck)}
                 onClick={() => {
                   const guest =
                     match.kind === 'passport' || match.kind === 'mrz' || match.kind === 'fin'
                       ? match.guest
                       : match.guests[0]!;
-                  if (match.kind === 'passport' || match.kind === 'mrz' || match.kind === 'fin') {
-                    onDone({
-                      id: guest.id,
-                      firstName: guest.firstName ?? parsed.firstName,
-                      lastName: guest.lastName ?? parsed.lastName,
-                      birthDate: guest.birthDate ?? parsed.birthDate,
-                    });
-                    close();
-                    return;
-                  }
-                  if (match.kind === 'identity' && match.expiry !== 'older') {
-                    void writeGuest('replace', guest.id);
-                    return;
-                  }
-                  onDone({
-                    id: guest.id,
-                    firstName: guest.firstName ?? '',
-                    lastName: guest.lastName ?? '',
-                    birthDate: guest.birthDate ?? undefined,
-                  });
-                  close();
+                  void confirmMatchedGuest(guest.id);
                 }}
               >
                 {t('mrzConfirm')}
               </button>
             ) : null}
             {match?.kind === 'none' || match?.kind === 'similar' || !parsed.checksOk ? (
-              <button type="button" className={PRIMARY_BUTTON_CLASS} disabled={busy} onClick={() => void writeGuest(currentGuestId ? 'replace' : 'create', currentGuestId ?? undefined)}>
+              <button type="button" className={PRIMARY_BUTTON_CLASS} disabled={busy || (!parsed.checksOk && !acceptBadCheck)} onClick={() => void writeGuest(currentGuestId ? 'replace' : 'create', currentGuestId ?? undefined)}>
                 {currentGuestId ? t('mrzReplace') : t('mrzCreate')}
               </button>
             ) : null}

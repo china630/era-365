@@ -36,6 +36,7 @@ const RELEASE_ONLY_WORKFLOWS = new Set([
   ".github/workflows/deploy-one-button.yml",
   ".github/workflows/restore-clinic-db.yml",
   ".github/workflows/ui-pixel.yml",
+  ".github/workflows/clinic-integration.yml",
 ]);
 
 export function forcesFullCi(file) {

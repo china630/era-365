@@ -31,6 +31,7 @@ import RoomPlanGrid, {
 import { useAuth } from '@/hooks/useAuth';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { matchesCodeNameQuery } from '@/lib/list-filter';
+import { defaultRoomPlanFromKey } from '@/lib/room-plan-window';
 
 interface ReservationBar {
   id: string;
@@ -71,15 +72,6 @@ interface RoomPlanData {
 
 type GroupMode = 'flat' | 'type' | 'floor';
 
-function bakuYmd(d = new Date()) {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Baku',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(d);
-}
-
 function roomMatches(room: RoomPlanRoom, q: string): boolean {
   if (!q.trim()) return true;
   return matchesCodeNameQuery(
@@ -98,7 +90,7 @@ export default function RoomPlanPage() {
   const t = useTranslations('roomPlan');
   const tCard = useTranslations('reservationCard');
   const tc = useTranslations('common');
-  const [fromDate, setFromDate] = useState(() => bakuYmd());
+  const [fromDate, setFromDate] = useState(() => defaultRoomPlanFromKey());
   const [days, setDays] = useState(14);
   const [groupMode, setGroupMode] = useState<GroupMode>('type');
   const [roomFilter, setRoomFilter] = useState('');

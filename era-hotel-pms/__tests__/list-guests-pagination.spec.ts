@@ -92,7 +92,7 @@ describe('listGuests pagination', () => {
             {
               documents: {
                 some: {
-                  docType: { in: expect.arrayContaining(['ID_CARD']) },
+                  docType: { in: ['FIN', 'NATIONAL_ID'] },
                   docNumber: { contains: 'ABC1234', mode: 'insensitive' },
                 },
               },

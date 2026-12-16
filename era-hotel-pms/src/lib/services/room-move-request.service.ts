@@ -159,6 +159,19 @@ export async function requestRoomMove(
     await applyRoomMoveNow(reservationId, toRoomId, { ...input, effectiveDate: effectiveYmd });
     return { pending: false, planId: null };
   }
+  if (!preArrival && !scheduledForLater) {
+    const occupiedByOther = await prisma.reservation.findFirst({
+      where: { roomId: toRoomId, status: 'IN_HOUSE', id: { not: reservationId } },
+      select: { id: true },
+    });
+    // A vacant door that is not Clean or Inspected cannot be taken now.
+    // Another in-house guest on that door, or a future effective date, still waits.
+    if (!occupiedByOther && !(await doorReadyForMove(toRoomId, reservationId))) {
+      throw new Error(
+        `Room ${door.roomNumber} is ${door.status}; must be AVAILABLE, CLEAN, or INSPECTED to assign`,
+      );
+    }
+  }
   const ready =
     !scheduledForLater && (await doorReadyForMove(toRoomId, reservationId));
   if (ready) {

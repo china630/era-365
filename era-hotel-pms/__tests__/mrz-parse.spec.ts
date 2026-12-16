@@ -1,4 +1,4 @@
-import { parseMrz, mrzCheckDigit } from '@/lib/mrz/parse';
+import { parseMrz, parseMrzDetailed, mrzCheckDigit, td1DocumentNumber } from '@/lib/mrz/parse';
 import { isValidKzIin, isValidTrTckn, isValidUzPinfl } from '@/lib/mrz/personal-number';
 import { normalizeNameKey, titleCaseMrzName } from '@/lib/mrz/names';
 import { isSimilarPersonName, latinMetaphone, namesClearlyDiffer, sameMetaphoneName } from '@/lib/guest-name-match';
@@ -35,11 +35,11 @@ describe('mrz parse', () => {
     expect(mrzCheckDigit('L898902C3')).toBe(6);
   });
 
-  it('reads the optional personal number on the TD3 sample', () => {
+  it('does not treat a specimen optional field as a personal number', () => {
     const doc = parseMrz(TD3);
     expect(doc?.format).toBe('TD3');
     expect(doc?.docType).toBe('PASSPORT');
-    expect(doc?.personalNumber).toBe('ZE184226B');
+    expect(doc?.personalNumber).toBe('');
   });
 });
 
@@ -176,7 +176,7 @@ describe('AZ ID and OCR', () => {
 
   it('marks a name line that cannot be split as doubtful', () => {
     const [line1, line2] = AZ_TD1.split('\n');
-    const doc = parseMrz([line1, line2, padLine('SHIRINOVCHINGIZ', 30)].join('\n'));
+    const doc = parseMrz([line1, line2, 'SHIRINOVCHINGIZXXXXXXXXXXXXXXX'].join('\n'));
     expect(doc?.checksOk).toBe(false);
     expect(doc?.documentNumber).toBe('AB2216647');
   });
@@ -294,6 +294,121 @@ describe('AZ ID and OCR', () => {
     expect(doc?.checksOk).toBe(true);
     expect(doc?.personalNumber).toBe('');
   });
+
+  it('accepts a mononym when the check digits pass', () => {
+    const doc = parseMrz(
+      td3({
+        issuer: 'IDN',
+        number: 'A12345678',
+        nat: 'IDN',
+        birth: '210621',
+        sex: 'M',
+        expiry: '300101',
+        optional: '',
+        name: 'SUKARNO',
+      }),
+    );
+    expect(doc?.checksOk).toBe(true);
+    expect(doc?.lastName).toBe('Sukarno');
+    expect(doc?.firstName).toBe('');
+    expect(doc?.personalNumber).toBe('');
+  });
+
+  it('keeps a trailing KK on a max-length name field', () => {
+    const name = 'XSHIRINOV<<CHINGIZOVICHAMALIKK';
+    expect(name).toHaveLength(30);
+    const doc = parseMrz(
+      td1({
+        issuer: 'AZE',
+        number: 'AB2216647',
+        optional1: '0YXFST6',
+        birth: '840708',
+        sex: 'M',
+        expiry: '361119',
+        nat: 'AZE',
+        name,
+      }),
+    );
+    expect(doc?.checksOk).toBe(true);
+    expect(doc?.lastName).toBe('Xshirinov');
+    expect(doc?.firstName?.toLowerCase()).toContain('malikk');
+  });
+
+  it('repairs O/I/L/B and spaces in numeric cells when the check digit then passes', () => {
+    const clean = td3({
+      issuer: 'D<<',
+      number: 'C01X00T47',
+      nat: 'D<<',
+      birth: '800101',
+      sex: 'F',
+      expiry: '300101',
+      optional: '',
+      name: 'MUSTERMANN<<ERIKA',
+    });
+    const ocr = clean.replace('800101', '8OO1O1');
+    expect(parseMrz(ocr)?.checksOk).toBe(true);
+    expect(parseMrz(ocr)?.birthDate).toBe('1980-01-01');
+    expect(parseMrz(ocr)?.issuingCountry).toBe('D');
+    const [line1, line2] = clean.split('\n') as [string, string];
+    const spacedName = line1.replace(/</g, ' ');
+    expect(parseMrz(`${spacedName}\n${line2}`)?.lastName).toBe('Mustermann');
+    expect(parseMrzDetailed(ocr)!.score).toBeGreaterThan(0);
+  });
+
+  it('pivots a future birth year back a century and rejects an impossible day', () => {
+    const future = parseMrz(
+      td3({
+        issuer: 'FRA',
+        number: '12AB34567',
+        nat: 'FRA',
+        birth: '301231',
+        sex: 'M',
+        expiry: '300101',
+        optional: 'NOTAFIN',
+        name: 'MARTIN<<JEAN',
+      }),
+    );
+    expect(future?.birthDate).toBe('1930-12-31');
+    expect(future?.checksOk).toBe(true);
+    expect(future?.personalNumber).toBe('');
+
+    const impossible = parseMrz(
+      td3({
+        issuer: 'FRA',
+        number: '12AB34567',
+        nat: 'FRA',
+        birth: '841332',
+        sex: 'M',
+        expiry: '300101',
+        optional: '',
+        name: 'MARTIN<<JEAN',
+      }),
+    );
+    expect(impossible?.birthDate).toBe('');
+    expect(impossible?.checksOk).toBe(false);
+  });
+
+  it('reads a TD1 document number that overflows into optional data', () => {
+    const head = 'AB1234567';
+    const extra = '8';
+    const numCd = String(mrzCheckDigit(head + extra));
+    const opt = `${extra}${numCd}0YXFST6`.padEnd(15, '<').slice(0, 15);
+    const line1 = `I<AZE${head}<${opt}`;
+    expect(line1).toHaveLength(30);
+    expect(td1DocumentNumber(line1)).toEqual({ number: 'AB12345678', checkOk: true });
+    const birth = '840708';
+    const expiry = '361119';
+    const bcd = String(mrzCheckDigit(birth));
+    const ecd = String(mrzCheckDigit(expiry));
+    const opt2 = ''.padEnd(11, '<');
+    const composite = mrzCheckDigit(line1.slice(5) + birth + bcd + expiry + ecd + opt2);
+    const line2 = `${birth}${bcd}M${expiry}${ecd}AZE${opt2}${composite}`;
+    const line3 = 'SHIRINOV<<CHINGIZ'.padEnd(30, '<');
+    const doc = parseMrz([line1, line2, line3].join('\n'));
+    expect(doc?.checksOk).toBe(true);
+    expect(doc?.documentNumber).toBe('AB12345678');
+    expect(doc?.docType).toBe('ID_CARD');
+  });
 });
 
 describe('name keys', () => {
@@ -324,7 +439,28 @@ describe('name keys', () => {
   it('maps common MRZ alpha-3 nationality codes to guest ISO alpha-2', () => {
     expect(mapNationalityToIso('AZE')).toBe('AZ');
     expect(mapNationalityToIso('DEU')).toBe('DE');
+    expect(mapNationalityToIso('D')).toBe('DE');
+    expect(mapNationalityToIso('D<<')).toBe('DE');
     expect(mapNationalityToIso('GBR')).toBe('GB');
+    expect(mapNationalityToIso('GBD')).toBe('GB');
+    expect(mapNationalityToIso('GBN')).toBe('GB');
+    expect(mapNationalityToIso('GBO')).toBe('GB');
+    expect(mapNationalityToIso('GBP')).toBe('GB');
+    expect(mapNationalityToIso('GBS')).toBe('GB');
+    expect(mapNationalityToIso('RKS')).toBe('XK');
+    expect(mapNationalityToIso('CAN')).toBe('CA');
+    expect(mapNationalityToIso('JPN')).toBe('JP');
+    expect(mapNationalityToIso('SAU')).toBe('SA');
+    expect(mapNationalityToIso('PAK')).toBe('PK');
+    expect(mapNationalityToIso('IRL')).toBe('IE');
+    expect(mapNationalityToIso('PRT')).toBe('PT');
+    expect(mapNationalityToIso('DNK')).toBe('DK');
+    expect(mapNationalityToIso('UTO')).toBe('XX');
+    expect(mapNationalityToIso('XXA')).toBe('XX');
+    expect(mapNationalityToIso('XXB')).toBe('XX');
+    expect(mapNationalityToIso('XXC')).toBe('XX');
+    expect(mapNationalityToIso('XXX')).toBe('XX');
+    expect(mapNationalityToIso('Narnia')).toBeNull();
   });
 
   it('matches Jean / Жан via transliteration without gluing Paul and Pierre', () => {

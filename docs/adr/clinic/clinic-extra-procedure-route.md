@@ -41,6 +41,11 @@ Package lines and `XFER-` leftovers are not this setting. A paid extra that belo
 
 The print-language dialog uses three radio chips (Azerbaijani, Russian, English). The selected language still opens the print URL with `lang` and `autoprint=1`.
 
+## Amendment 2026-12-14 — cancel is not a silent delete
+
+1. **Shorten the stay.** Paid extras after the new checkout (`paidAt` or `paymentReceiptRef`, not `PENDING_PAY`) cancel through `cancelPaidExtraWithFolioReverse`: a hotel folio reversal when `reservationId` is set, otherwise cancel plus `EXTRA_FOLIO_REVERSE` audit with `paidAt` kept. Unpaid `PENDING_PAY` extras cancel and leave the open bill (`stay_shortened_unpaid`).
+2. **Delete pending.** The order must belong to the episode in the URL and the tenant. Otherwise 404 `EPISODE_MISMATCH`. The row is cancelled (`pending_extra_cancel`, `cancelledByUserId`), not hard-deleted. An open receipt line for that procedure is removed.
+
 ## Consequences
 
 Admin → Settings saves the route. Existing `SHOW_ON_PLAN` rows read as plan-before-pay. HOT-06 and CLI-57 stay SCREEN, not SHIPPED. The nurse board lists a seated `PENDING_PAY` row and does not check it in.

@@ -20,6 +20,11 @@ import { SiteCatalogService } from "./site-catalog.service";
 export class AdminSiteCatalogController {
   constructor(private readonly catalog: SiteCatalogService) {}
 
+  @Post("sync-content")
+  syncContent() {
+    return this.catalog.syncSiteContentFromRepo();
+  }
+
   @Get("satellites")
   listSatellites() {
     return this.catalog.listAdminSatellites();

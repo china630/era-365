@@ -2,6 +2,7 @@
  * Cutover / EW identity helpers: FIN vs passport, ISO nationality, FIO order.
  * MDM stores one fullNameCipher — patronymic lives in that string (given + patronymic + surname).
  */
+import { icaoNationalityToIso } from '@/lib/icao-nationality';
 
 const FIN_RE = /^[0-9A-HJ-NP-Za-hj-np-z]{7}$/;
 
@@ -105,6 +106,8 @@ export function mapNationalityToIso(raw: string | null | undefined): string | nu
     .replace(/[^A-Z]/g, "");
   if (!folded) return null;
   if (NATIONALITY_TO_ISO[folded]) return NATIONALITY_TO_ISO[folded];
+  const icao = icaoNationalityToIso(folded);
+  if (icao) return icao;
   if (/^[A-Z]{2}$/.test(folded)) return folded;
   return null;
 }

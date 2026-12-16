@@ -225,6 +225,7 @@ export default function ClinicAdminSettingsPage() {
   const tc = useTranslations("common");
   const tNav = useTranslations("nav");
   const [clinicName, setClinicName] = useState("");
+  const [deliveryMode, setDeliveryMode] = useState<"AUTO" | "NIGHT_AUDIT" | "DIRECT">("AUTO");
   const [enabledPresets, setEnabledPresets] = useState<ClinicPresetCode[]>([
     CLINIC_PRESET.OUTPATIENT,
   ]);
@@ -271,6 +272,16 @@ export default function ClinicAdminSettingsPage() {
       router.replace(`/admin/settings?${params.toString()}`, { scroll: false });
     }
   }, [router, searchParams]);
+
+  useEffect(() => {
+    void fetch("/api/admin/consumable-delivery")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((row) => {
+        const mode = row?.mode ?? row?.data?.mode;
+        if (mode === "AUTO" || mode === "NIGHT_AUDIT" || mode === "DIRECT") setDeliveryMode(mode);
+      })
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     void fetch("/api/admin/settings")
@@ -1013,6 +1024,27 @@ export default function ClinicAdminSettingsPage() {
           {chip === "money" ? (
           <>
           {revenueNotice ? <p className="text-sm text-[#B7950B]">{revenueNotice}</p> : null}
+          <label className="flex flex-col gap-1 text-[13px]">
+            <span className="text-sm opacity-80">{t("consumableDeliveryMode")}</span>
+            <select
+              value={deliveryMode}
+              onChange={(e) => {
+                const next = e.target.value as "AUTO" | "NIGHT_AUDIT" | "DIRECT";
+                setDeliveryMode(next);
+                void fetch("/api/admin/consumable-delivery", {
+                  method: "PUT",
+                  headers: { "content-type": "application/json" },
+                  body: JSON.stringify({ mode: next }),
+                });
+              }}
+              className="w-56 rounded border px-2 py-1"
+            >
+              <option value="AUTO">{t("consumableDeliveryAuto")}</option>
+              <option value="NIGHT_AUDIT">{t("consumableDeliveryNightAudit")}</option>
+              <option value="DIRECT">{t("consumableDeliveryDirect")}</option>
+            </select>
+            <span className="text-xs opacity-70">{t("consumableDeliveryHint")}</span>
+          </label>
           <CatalogField
             kind="SEARCHABLE"
             label={t("hotelFolioRevenueCode")}

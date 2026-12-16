@@ -69,7 +69,7 @@ describe('matchMrzGuest FIN priority', () => {
         lastName: 'Shirinov',
         mrzNameField: 'SHIRINOV<<CHINGIZ',
       }),
-      guest('fin-guest', 'ID_CARD', '0 yxfst6', {
+      guest('fin-guest', 'FIN', '0 yxfst6', {
         firstName: 'Someone',
         lastName: 'Else',
       }),
@@ -91,5 +91,45 @@ describe('matchMrzGuest FIN priority', () => {
     if (match.kind === 'list') {
       expect(match.guests.map((row) => row.id).sort()).toEqual(['a', 'b']);
     }
+  });
+
+  it('does not match a FIN until the check digits pass, and filters the guest query', async () => {
+    prisma.guest.findMany.mockResolvedValue([
+      guest('fin-guest', 'FIN', '0YXFST6'),
+    ]);
+    const broken = parseMrz(AZ.replace('AB22166479', 'AB22166470'));
+    expect(broken?.checksOk).toBe(false);
+    expect(await matchMrzGuest(broken!)).toEqual({ kind: 'none' });
+    expect(prisma.guest.findMany).not.toHaveBeenCalled();
+  });
+
+  it('matches an ID card by number and does not treat the serial as a FIN', async () => {
+    prisma.guest.findMany.mockResolvedValue([
+      guest('card-guest', 'ID_CARD', 'AB2216647', {
+        firstName: 'Other',
+        lastName: 'Person',
+        mrzNameField: null,
+      }),
+    ]);
+    const doc = parseMrz(AZ);
+    expect(doc?.checksOk).toBe(true);
+    expect(doc?.personalNumber).toBe('0YXFST6');
+    const byNumber = await matchMrzGuest(doc!);
+    expect(byNumber.kind).toBe('passport');
+    if (byNumber.kind === 'passport') expect(byNumber.guest.id).toBe('card-guest');
+    expect(prisma.guest.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: expect.objectContaining({ OR: expect.any(Array) }) }),
+    );
+  });
+
+  it('matches an ID card by the stored MRZ name field', async () => {
+    prisma.guest.findMany.mockResolvedValue([
+      guest('card-guest', 'ID_CARD', 'ZZ0000000', {
+        mrzNameField: 'SHIRINOV<<CHINGIZ',
+      }),
+    ]);
+    const match = await matchMrzGuest(parseMrz(AZ)!);
+    expect(match.kind).toBe('mrz');
+    if (match.kind === 'mrz') expect(match.guest.id).toBe('card-guest');
   });
 });

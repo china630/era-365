@@ -1,4 +1,6 @@
 import { bakuDateKey, bakuHourMinute, parseBakuDateTime } from "@/lib/baku-day";
+import { dailyCapForQuota, type EpisodeDailyCaps } from "@/domain/sanatorium/block-daily-cap";
+import { transferQuotaCode } from "@/domain/sanatorium/package-assign-quota";
 import {
   evaluateCandidateSlot,
   isDayInvariantPinMiss,
@@ -983,5 +985,92 @@ describe("orderScarceSeriesFirst", () => {
     });
 
     expect(ordered.map((row) => row.id)).toEqual(["tight-1", "pinned-1", "tight-2", "loose-1"]);
+  });
+});
+
+describe("paraffin substitute daily cap", () => {
+  const loaded: EpisodeDailyCaps = {
+    caps: new Map([
+      ["PARAFFIN", 1],
+      ["FIZIO", 2],
+    ]),
+    useCaps: new Map([
+      ["PARAFFIN", 1],
+      ["FIZIO", null],
+    ]),
+    blocksByProcedure: new Map([
+      ["SVC-LIMFODRENAJ", ["FIZIO"]],
+      ["SVC-OZONTERAPIYA", ["FIZIO"]],
+    ]),
+  };
+  const start = parseBakuDateTime("2026-10-16", "10:00");
+  const end = parseBakuDateTime("2026-10-16", "10:20");
+
+  function xferOrder(sku: string): ScanOrder {
+    const cap = dailyCapForQuota(loaded, transferQuotaCode("PARAFFIN", sku), sku);
+    return {
+      ...order(),
+      id: sku,
+      procedureCode: sku,
+      procedureName: sku,
+      patientRestMinutes: 0,
+      quotaKey: cap.quotaKey,
+      dailyCap: cap.dailyCap,
+      dailyUseCap: cap.dailyUseCap,
+    };
+  }
+
+  function seated(code: string, quotaKey: string) {
+    return {
+      code,
+      start: parseBakuDateTime("2026-10-16", "09:00"),
+      end: parseBakuDateTime("2026-10-16", "09:20"),
+      patientRestMinutes: 0,
+      inPackage: true,
+      countsForRest: true,
+      quotaKey,
+    };
+  }
+
+  function judge(candidate: ScanOrder, patientSlots: ReturnType<typeof seated>[]) {
+    return evaluateCandidateSlot({
+      order: candidate,
+      slotStart: start,
+      slotEnd: end,
+      packageCap: 1,
+      closedYmds: new Set(),
+      staffByTypeAndYmd: new Map([
+        ["type-1|2026-10-16", [{ id: "nurse-1", fullName: "A", code: "N1" }]],
+      ]),
+      rules: [],
+      rotationRules: [],
+      compatibilityRules: [],
+      patientSlots,
+      rotationContext: [],
+      allocations: [],
+    });
+  }
+
+  it("seats limfodrenaj beside ozonterapiya from the same paraffin transfer", () => {
+    const ozone = xferOrder("SVC-OZONTERAPIYA");
+    const lymph = xferOrder("SVC-LIMFODRENAJ");
+    expect(ozone.quotaKey).toBe("FIZIO");
+    expect(lymph.quotaKey).toBe("FIZIO");
+    expect(lymph.dailyCap).toBe(2);
+    const verdict = judge(lymph, [seated("SVC-OZONTERAPIYA", ozone.quotaKey!)]);
+    expect(verdict.ok).toBe(true);
+  });
+
+  it("refuses limfodrenaj when the native physio block is already full", () => {
+    const lymph = { ...xferOrder("SVC-LIMFODRENAJ"), dailyCap: 1 };
+    const verdict = judge(lymph, [seated("SVC-OZONTERAPIYA", "FIZIO")]);
+    expect(verdict.ok).toBe(false);
+    if (!verdict.ok) expect(verdict.reason).toBe("day_full");
+  });
+
+  it("refuses a second ozonterapiya the same day", () => {
+    const verdict = judge(xferOrder("SVC-OZONTERAPIYA"), [seated("SVC-OZONTERAPIYA", "FIZIO")]);
+    expect(verdict.ok).toBe(false);
+    if (!verdict.ok) expect(verdict.reason).toBe("same_day");
   });
 });

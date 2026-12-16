@@ -1,6 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useClinicAuth } from "@/hooks/useClinicAuth";
+import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
+import { MIN_CONTRAINDICATION_OVERRIDE_REASON } from "@/domain/sanatorium/package-assign-limits";
 import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -38,7 +41,6 @@ import {
   paramsLabelFromPhysio,
   stripLatinParamEcho,
 } from "@/components/physio/physio-params-label";
-import { regimeFingerprint } from "@/domain/sanatorium/regime-key";
 import {
   normalizeAssignGateBlock,
   packageAssignBlockText,
@@ -53,6 +55,7 @@ import {
   type AssignToastMiss,
 } from "@/lib/package-assign-toasts";
 import {
+  bathTransferEnvelope,
   isBathTransferQuota,
   isReplaceableQuotaLine,
   bathTransferSku,
@@ -70,7 +73,7 @@ import {
   cancelAssignFormSlot,
   linesForPackageSave,
   openAssignFormSlot,
-  retainUnplacedDraft,
+  packageAssignDraftAfterCommit,
 } from "@/domain/sanatorium/package-assign-save-lines";
 import { StayDayGrid } from "@/components/sanatorium/StayDayGrid";
 import { isCheckoutMorningSoftEligible } from "@/domain/sanatorium/checkout-morning";
@@ -100,6 +103,8 @@ import {
 } from "@/components/sanatorium/AssignSaveOutcomePanel";
 import type { ProcedureLoadMatrix } from "@/domain/planning/procedure-load-matrix";
 import { addBakuDays, bakuDateKey, bakuDateDisplay, bakuHourMinute, todayBakuYmd } from "@/lib/baku-day";
+import { mergeDraft, regimeOfAssignRow as regimeOf } from "@/domain/sanatorium/package-assign-draft";
+import { mapPackageAssignError } from "@/domain/sanatorium/package-assign-error-i18n";
 
 export type PackageBalanceRow = {
   procedureCode: string;
@@ -116,6 +121,8 @@ export type PackageBalanceRow = {
   needsSkuPicker?: boolean;
   /** False when the block is hidden from the procedure menu. */
   assignable?: boolean;
+  /** False when the procedure type is inactive. Pools stay selectable. */
+  bookable?: boolean;
   fulfillment?: "PROCEDURE_ORDER" | "LAB_ORDER" | "VISIT";
   procedureOrder?: number;
   isTransfer?: boolean;
@@ -290,24 +297,6 @@ function assignedKey(row: PackageAssignedAgg): string {
   return `${row.procedureCode}|${row.packageQuotaCode ?? ""}|${row.regimeKey ?? ""}`;
 }
 
-function regimeOf(row: {
-  siteIds?: string[] | null;
-  siteLaterality?: Record<string, "LEFT" | "RIGHT" | "BOTH" | null> | null;
-  siteApplyMode?: "TURN" | "TOGETHER" | null;
-  physioFields?: Record<string, unknown> | null;
-  regimeKey?: string;
-}): string {
-  // Prefer live fingerprint when order shape is present (pending/draft/assigned).
-  // Paid list may carry only regimeKey from the API.
-  const hasShape =
-    row.physioFields !== undefined ||
-    row.siteIds !== undefined ||
-    row.siteApplyMode !== undefined ||
-    row.siteLaterality !== undefined;
-  if (hasShape) return regimeFingerprint(row);
-  return row.regimeKey || "";
-}
-
 function paramLinesOf(label?: string, lines?: string[]): string[] {
   const raw = lines && lines.length
     ? lines
@@ -328,31 +317,6 @@ function draftMatchesAssigned(
   return d.procedureCode === row.procedureCode && quota === rowQuota && regimeOf(d) === regimeOf(row);
 }
 
-function mergeDraft(prev: DraftLine[], line: Omit<DraftLine, "key">): DraftLine[] {
-  const same = prev.find(
-    (d) =>
-      d.procedureCode === line.procedureCode &&
-      (d.burnPoolCode ?? null) === (line.burnPoolCode ?? null) &&
-      regimeOf(d) === regimeOf(line),
-  );
-  if (same) {
-    return prev.map((d) =>
-      d.key === same.key
-        ? {
-            ...d,
-            qty: d.qty + line.qty,
-          }
-        : d,
-    );
-  }
-  return [
-    ...prev,
-    {
-      ...line,
-      key: `${line.procedureCode}-${Date.now()}`,
-    },
-  ];
-}
 export function PackageAssignModal({
   open,
   episodeId,
@@ -363,6 +327,10 @@ export function PackageAssignModal({
   const locale = useLocale();
   const tPhysio = useTranslations("patientCard");
   const tc = useTranslations("common");
+  const { auth } = useClinicAuth();
+  const canOverrideContra =
+    auth?.isPlatformSuperAdmin === true ||
+    (auth?.permissions.includes(CLINIC_PERMISSION.API_CONTRAINDICATION_OVERRIDE) ?? false);
   const physioLabels = useMemo(() => buildPhysioChipsLabels(tPhysio), [tPhysio]);
   const cancelLabel =
     labels.cancel && !labels.cancel.includes(".") ? labels.cancel : tc("cancel");
@@ -379,6 +347,11 @@ export function PackageAssignModal({
   /** Sync lock — React busy state alone can miss a double-click before re-render. */
   const saveLockRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
+  const contraReasonRef = useRef("");
+  const [contraAsk, setContraAsk] = useState<{
+    hits: Array<{ procedureCode: string; procedureName: string; bodyParts: string[] }>;
+    reason: string;
+  } | null>(null);
   const [startOpen, setStartOpen] = useState(false);
   const [startDate, setStartDate] = useState("");
   const [startHour, setStartHour] = useState("9");
@@ -467,6 +440,7 @@ export function PackageAssignModal({
   const [loadMatrix, setLoadMatrix] = useState<ProcedureLoadMatrix | null>(null);
   /** After Saxla with misses: replaces heat until dismissed. Quota already returned. */
   const [saveOutcome, setSaveOutcome] = useState<AssignSaveOutcomeState | null>(null);
+  const [staffNotice, setStaffNotice] = useState<string | null>(null);
   const [stayPlan, setStayPlan] = useState<StayPlan>({ days: [], checkoutYmd: null, closedDays: [], marks: [] });
   /** Working days in stay tail (today…checkout−1). 0 until load — never invent 40. */
   const [staySeatMax, setStaySeatMax] = useState(0);
@@ -711,12 +685,6 @@ export function PackageAssignModal({
     setPaidExtras([]);
     let cancelled = false;
     void (async () => {
-      await fetch(`/api/sanatorium/episodes/${episodeId}/package-assign`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ releaseUnseated: true, lines: [] }),
-      }).catch(() => undefined);
-      if (cancelled) return;
       await Promise.all([
         loadRef.current(),
         loadExtrasBoardRef.current({ alive: () => !cancelled }),
@@ -841,13 +809,13 @@ export function PackageAssignModal({
     blockReason === "NO_CARE_TEAM";
   const extraDraftTotal = extraDraft.reduce((sum, row) => sum + row.amountNet * row.qty, 0);
   const extraPendingTotal = extraPending.reduce((sum, row) => {
-    const stored = row.amountNet > 0 ? row.amountNet : unitOf(row.procedureCode);
-    return sum + stored;
+    const stored = row.amountNet > 0 ? row.amountNet : catalogPrice(row.procedureCode);
+    return sum + (stored ?? 0);
   }, 0) - Object.entries(extraPendingCut).reduce((sum, [key, qty]) => {
     if (qty < 1) return sum;
     const sample = extraPending.find((row) => extraCutKey(row.procedureCode, regimeOf(row)) === key);
-    const unit = sample && sample.amountNet > 0 ? sample.amountNet : unitOf(sample?.procedureCode || key);
-    return sum + unit * qty;
+    const unit = sample && sample.amountNet > 0 ? sample.amountNet : catalogPrice(sample?.procedureCode || key);
+    return sum + (unit ?? 0) * qty;
   }, 0);
   const masseurDirty = Object.keys({ ...masseurByCode, ...masseurSaved }).some((code) => {
     if (!masseurOptions[code]?.length) return false;
@@ -1312,7 +1280,7 @@ export function PackageAssignModal({
   } {
     if (!formCode) return { packageLine: null, paidExtra: null, paidOverflow: 0 };
     if (formLane === "extra") {
-      const unit = unitOf(formCode);
+      const unit = catalogPrice(formCode) ?? 0;
       return {
         packageLine: null,
         paidOverflow: 0,
@@ -1355,7 +1323,7 @@ export function PackageAssignModal({
     if (!formCode) return;
     if (refuseNoStayRoom(formCode)) return;
     const free = freeStayAddsForCode(formCode);
-    const unit = unitOf(formCode);
+    const unit = catalogPrice(formCode) ?? 0;
     const fill = formPhysio.physioFields?.naftalanFill;
     const fillCode =
       fill === "OTURAQ" || fill === "QURSAQ" || fill === "TAM" ? fill : "TAM";
@@ -1398,7 +1366,7 @@ export function PackageAssignModal({
     extra?: Partial<Omit<ExtraDraftLine, "key" | "procedureCode" | "procedureName" | "qty" | "amountNet">>,
   ) {
     if (qty < 1) return;
-    const unit = unitOf(code);
+    const unit = catalogPrice(code) ?? 0;
     const paramsLabel = extra?.paramsLabel ?? "";
     const regimeKey = regimeOf(extra ?? {});
     setExtraDraft((prev) => {
@@ -1680,8 +1648,11 @@ export function PackageAssignModal({
     }
     if (code === "LAB_ONE") return tPhysio("packageAssignLabOne");
     if (code === "REASON_REQUIRED") return replaceReasonToast();
-    if (code === "TRANSFER_NOT_SKU" || code === "TRANSFER_SKU_MISMATCH" || code === "UNKNOWN_TYPE") {
-      return tPhysio("packageAssignTransferNotSku");
+    {
+      const mapped = mapPackageAssignError(code, serverError, (key, values) =>
+        tPhysio(key as "packageAssignErrQuotaExceeded", values),
+      );
+      if (mapped) return mapped;
     }
     if (serverError) return code && code !== "PLACE_FAILED" && !serverError.includes(code)
       ? `${serverError} (${code})`
@@ -1797,7 +1768,7 @@ export function PackageAssignModal({
           procedureCode: sample?.procedureCode || key.split("|")[0] || key,
           qty,
           kind: sample?.kind ?? "procedure",
-          orderIds: (sample?.kind === "lab" || sample?.kind === "visit") ? undefined : matches.slice(0, qty).map((row) => row.id),
+          orderIds: matches.slice(0, qty).map((row) => row.id),
         };
       });
     if (lines.length === 0 && !hasAdjust && extras.length === 0 && extraRemovals.length === 0 && prefs.length === 0) {
@@ -1835,8 +1806,8 @@ export function PackageAssignModal({
     let releaseExtrasHold = false;
     const outcomeRequested: AssignToastLine[] = [];
     const outcomeMisses: AssignToastMiss[] = [];
-    let packageOk = false;
     try {
+      const adjust: Array<{ procedureCode: string; cancelOrderIds: string[] }> = [];
       for (const row of assigned) {
         if (row.locked) continue;
         const key = assignedKey(row);
@@ -1846,79 +1817,185 @@ export function PackageAssignModal({
         const movable = row.movableOrderIds ?? [];
         const drop = cancelAll || cut >= movable.length ? movable : movable.slice(0, cut);
         if (drop.length === 0) continue;
-        const res = await fetch(
-          `/api/sanatorium/episodes/${episodeId}/package-assign/adjust`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              procedureCode: row.procedureCode,
-              cancelOrderIds: drop,
-            }),
-          },
-        );
-        if (!res.ok) {
-          const d = await res.json().catch(() => ({}));
-          showApiError({ error: assignSaveMessage(d) }, tc("failed"));
-          // Prior adjust rows in this Saxla may already have landed.
-          await refreshBoard();
-          onSaved();
-          return;
-        }
+        adjust.push({ procedureCode: row.procedureCode, cancelOrderIds: drop });
       }
-
-      if ((lines.length > 0 || prefs.length > 0) && !blockReason) {
-        const res = await fetch(`/api/sanatorium/episodes/${episodeId}/package-assign`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            lines: lines.map((d) => ({
-              procedureCode: d.procedureCode,
-              qty: d.qty,
-              note: d.note || null,
-              physioFields: bathFields(d.procedureCode, d.physioFields),
-              siteIds: d.siteIds ?? [],
-              siteApplyMode: d.siteApplyMode ?? null,
-              siteLaterality: d.siteLaterality ?? {},
-              burnPoolCode: d.burnPoolCode ?? null,
-              preferredPractitionerId: masseurIdFor(d.procedureCode),
-            })),
-            ...(prefs.length > 0 ? { staffPrefs: prefs } : {}),
-            ...(start ? { startOn: start.date, startHour: Number(start.hour) } : {}),
-            ...(bathLayout === "fresh" ? { bathLayout: "fresh" } : {}),
+      const sendLines = lines.length > 0 && !blockReason;
+      const sendPrefs = prefs.length > 0 && !blockReason;
+      const sendExtras = (extras.length > 0 || extraRemovals.length > 0) && !clinicalLock;
+      const res = await fetch(`/api/sanatorium/episodes/${episodeId}/package-assign/commit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lines: sendLines
+            ? lines.map((d) => ({
+                procedureCode: d.procedureCode,
+                qty: d.qty,
+                note: d.note || null,
+                physioFields: bathFields(d.procedureCode, d.physioFields),
+                siteIds: d.siteIds ?? [],
+                siteApplyMode: d.siteApplyMode ?? null,
+                siteLaterality: d.siteLaterality ?? {},
+                burnPoolCode: d.burnPoolCode ?? null,
+                preferredPractitionerId: masseurIdFor(d.procedureCode),
+              }))
+            : [],
+          ...(sendPrefs ? { staffPrefs: prefs } : {}),
+          ...(adjust.length > 0 ? { adjust } : {}),
+          ...(sendExtras
+            ? {
+                extras: {
+                  lines: extras.map((row) => ({
+                    procedureCode: row.procedureCode,
+                    qty: row.qty,
+                    note: row.note || null,
+                    physioFields: row.physioFields ?? null,
+                    siteIds: row.siteIds ?? [],
+                    siteApplyMode: row.siteApplyMode ?? null,
+                    siteLaterality: row.siteLaterality ?? {},
+                    preferredPractitionerId: masseurIdFor(row.procedureCode),
+                  })),
+                  ...(extraRemovals.length > 0 ? { removals: extraRemovals } : {}),
+                },
+              }
+            : {}),
+          ...(start ? { startOn: start.date, startHour: Number(start.hour) } : {}),
+          ...(bathLayout === "fresh" ? { bathLayout: "fresh" } : {}),
+          ...(contraReasonRef.current.trim().length >= MIN_CONTRAINDICATION_OVERRIDE_REASON
+            ? { contraindicationOverride: { reason: contraReasonRef.current.trim() } }
+            : {}),
+        }),
+      });
+      const commitBody = await res.json().catch(() => ({}));
+      const payload = commitBody.data ?? commitBody;
+      packageUnplaced = (Array.isArray(payload.unplaced) ? payload.unplaced : [])
+        .filter(
+          (row: { procedureCode?: unknown; qty?: unknown }) =>
+            typeof row?.procedureCode === "string" && typeof row?.qty === "number" && row.qty > 0,
+        )
+        .map(
+          (row: {
+            procedureCode: string;
+            procedureName?: string;
+            qty: number;
+            reason?: string;
+            burnPoolCode?: string | null;
+          }) => ({
+            procedureCode: row.procedureCode,
+            procedureName: row.procedureName,
+            qty: row.qty,
+            reason: row.reason,
+            burnPoolCode: row.burnPoolCode ?? null,
           }),
-        });
-        const d = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          showApiError({ error: assignSaveMessage(d) }, tc("saveFailed"));
-          // Cuts above may already be applied — sync board before bail.
-          await refreshBoard();
-          onSaved();
+        );
+      const after = packageAssignDraftAfterCommit({
+        ok: res.ok,
+        lines,
+        unplaced: packageUnplaced,
+      });
+      if (!res.ok) {
+        const code = typeof commitBody?.code === "string" ? commitBody.code : null;
+        if (!after.clearCuts) {
+          // Nothing was written. Keep pendingCut / pendingCancel for a single retry.
+        }
+        await refreshBoard();
+        onSaved();
+        if (code === "QUOTA_REMAINING") {
+          const failures = readQuotaRemainingLines(commitBody);
+          const recovered = recoverQuotaRemainingDraft({
+            extraDraft: extras,
+            failures: failures.map((row) => ({
+              procedureCode: row.procedureCode,
+              remaining: row.remaining,
+            })),
+          });
+          setExtraDraft(recovered.extras);
+          if (recovered.packageMoves.length > 0) {
+            setDraft((prev) => {
+              let next = prev;
+              for (const move of recovered.packageMoves) {
+                const source = extras.find((row) => row.procedureCode === move.procedureCode);
+                const detailLine = failures.find((row) => row.procedureCode === move.procedureCode);
+                if (!source) continue;
+                const burn =
+                  detailLine && detailLine.quotaCode !== source.procedureCode
+                    ? detailLine.quotaCode
+                    : null;
+                next = mergeDraft(next, {
+                  procedureCode: source.procedureCode,
+                  procedureName: detailLine?.procedureName || source.procedureName,
+                  qty: move.qty,
+                  note: source.note ?? "",
+                  physioFields: source.physioFields ?? null,
+                  siteIds: source.siteIds ?? [],
+                  siteApplyMode: source.siteApplyMode ?? null,
+                  siteLaterality: source.siteLaterality,
+                  paramsLabel: source.paramsLabel,
+                  fingerprint: JSON.stringify({
+                    note: source.note ?? "",
+                    siteApplyMode: source.siteApplyMode ?? "",
+                    physioFields: source.physioFields ?? {},
+                    siteIds: [...(source.siteIds ?? [])].sort(),
+                    siteLaterality: source.siteLaterality ?? {},
+                  }),
+                  burnPoolCode: burn,
+                });
+              }
+              return next;
+            });
+          }
+        }
+        if (code === "CONTRAINDICATED" && canOverrideContra) {
+          const raw = commitBody?.contraindications;
+          const hits = Array.isArray(raw)
+            ? raw.flatMap((row: { procedureCode?: unknown; procedureName?: unknown; bodyParts?: unknown }) => {
+                if (!row || typeof row.procedureCode !== "string") return [];
+                const bodyParts = Array.isArray(row.bodyParts)
+                  ? row.bodyParts.filter((part): part is string => typeof part === "string")
+                  : [];
+                return [{
+                  procedureCode: row.procedureCode,
+                  procedureName: typeof row.procedureName === "string" ? row.procedureName : row.procedureCode,
+                  bodyParts,
+                }];
+              })
+            : [];
+          setContraAsk({ hits, reason: "" });
+          setError(assignSaveMessage(commitBody));
           return;
         }
-        packageOk = true;
-        const payload = d.data ?? d;
-        const missRows: AssignToastMiss[] = Array.isArray(payload.misses) ? payload.misses : [];
-        packageUnplaced = (Array.isArray(payload.unplaced) ? payload.unplaced : [])
-          .filter(
-            (row: { procedureCode?: unknown; qty?: unknown }) =>
-              typeof row?.procedureCode === "string" && typeof row?.qty === "number" && row.qty > 0,
-          )
-          .map(
-            (row: {
-              procedureCode: string;
-              procedureName?: string;
-              qty: number;
-              reason?: string;
-              burnPoolCode?: string | null;
-            }) => ({
-              procedureCode: row.procedureCode,
-              procedureName: row.procedureName,
-              qty: row.qty,
-              reason: row.reason,
-              burnPoolCode: row.burnPoolCode ?? null,
-            }),
-          );
+        showApiError(
+          {
+            error:
+              code === "QUOTA_REMAINING"
+                ? formatQuotaRemainingError(commitBody, (key, values) => tPhysio(key, values))
+                : code === "STAY_QTY_EXCEEDED"
+                  ? tPhysio("staySeatMaxExceeded", {
+                      max: String(
+                        (() => {
+                          const m =
+                            typeof commitBody?.error === "string"
+                              ? /remaining stay days \((\d+)\)/i.exec(commitBody.error)
+                              : null;
+                          return m?.[1] ?? Math.max(0, staySeatMax);
+                        })(),
+                      ),
+                    })
+                  : code === "NO_PRICE"
+                    ? tPhysio("labExtraNoPrice")
+                  : code === "CABIN_SEX"
+                    ? tPhysio("packageAssignMissCabinSex")
+                  : code === "MASSEUR_NOT_SKILLED"
+                    ? tPhysio("masseurNotSkilled")
+                  : assignSaveMessage(commitBody),
+          },
+          tc("saveFailed"),
+        );
+        return;
+      }
+      contraReasonRef.current = "";
+      setContraAsk(null);
+      const missRows: AssignToastMiss[] = Array.isArray(payload.misses) ? payload.misses : [];
+      if (sendLines) {
         outcomeRequested.push(
           ...lines.map((row) => ({
             procedureCode: row.procedureCode,
@@ -1926,176 +2003,76 @@ export function PackageAssignModal({
             qty: row.qty,
           })),
         );
-        if (packageUnplaced.length > 0) {
-          outcomeMisses.push(
-            ...packageUnplaced.map((row) => ({
-              procedureCode: row.procedureCode,
-              procedureName: row.procedureName,
-              reason: row.reason,
-              qty: row.qty,
-            })),
-          );
-        } else {
-          outcomeMisses.push(...missRows);
-        }
-        const noonNames = noonMissNames(missRows);
-        if (noonNames.length > 0) {
-          if (checkoutMorningAskAllowed()) {
-            pendingCheckout = { names: noonNames, package: true, extras: false };
-          } else {
-            releasePackageHold = true;
-          }
-        }
-        if (payload.softWarn) setSoftWarn(String(payload.softWarn));
-        setCourseStarted(true);
       }
-      if ((extras.length > 0 || extraRemovals.length > 0) && !clinicalLock) {
-        const res = await fetch(
-          `/api/sanatorium/episodes/${episodeId}/extras-prescribe`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              lines: extras.map((row) => ({
-                procedureCode: row.procedureCode,
-                qty: row.qty,
-                note: row.note || null,
-                physioFields: row.physioFields ?? null,
-                siteIds: row.siteIds ?? [],
-                siteApplyMode: row.siteApplyMode ?? null,
-                siteLaterality: row.siteLaterality ?? {},
-                preferredPractitionerId: masseurIdFor(row.procedureCode),
-              })),
-              ...(extraRemovals.length > 0 ? { removals: extraRemovals } : {}),
-            }),
-          },
+      if (sendExtras && extras.length > 0) {
+        outcomeRequested.push(
+          ...extras.map((row) => ({
+            procedureCode: row.procedureCode,
+            procedureName: row.procedureName,
+            qty: row.qty,
+          })),
         );
-        const extraBody = await res.json().catch(() => ({}));
-        const extraPayload = extraBody.data ?? extraBody;
-        if (res.ok) {
-          const extraMisses: AssignToastMiss[] = Array.isArray(extraPayload.misses)
-            ? extraPayload.misses
-            : [];
-          if (extras.length > 0) {
-            outcomeRequested.push(
-              ...extras.map((row) => ({
-                procedureCode: row.procedureCode,
-                procedureName: row.procedureName,
-                qty: row.qty,
-              })),
-            );
-            outcomeMisses.push(...extraMisses);
-          }
-          const extraNoon = noonMissNames(extraMisses);
-          if (extraNoon.length > 0) {
-            if (checkoutMorningAskAllowed()) {
-              const names = [...new Set([...(pendingCheckout?.names ?? []), ...extraNoon])];
-              pendingCheckout = {
-                names,
-                package: pendingCheckout?.package === true,
-                extras: true,
-              };
-            } else {
-              releaseExtrasHold = true;
-            }
-          }
-          setCourseStarted(true);
-        } else {
-          const code = typeof extraBody?.code === "string" ? extraBody.code : null;
-          if (outcomeRequested.length > 0) {
-            publishAssignOutcome(outcomeRequested, outcomeMisses);
-          }
-          setStartOpen(false);
-          if (packageOk) {
-            const kept = retainUnplacedDraft(lines, packageUnplaced);
-            setDraft(kept);
-            setLaneTarget({});
-            if (kept.length === 0) clearPackageAssignDraft(episodeId);
-          }
-          await refreshBoard();
-          onSaved();
-          if (code === "QUOTA_REMAINING") {
-            const failures = readQuotaRemainingLines(extraBody);
-            const recovered = recoverQuotaRemainingDraft({
-              extraDraft: extras,
-              failures: failures.map((row) => ({
-                procedureCode: row.procedureCode,
-                remaining: row.remaining,
-              })),
-            });
-            setExtraDraft(recovered.extras);
-            if (recovered.packageMoves.length > 0) {
-              setDraft((prev) => {
-                let next = prev;
-                for (const move of recovered.packageMoves) {
-                  const source = extras.find((row) => row.procedureCode === move.procedureCode);
-                  const detailLine = failures.find((row) => row.procedureCode === move.procedureCode);
-                  if (!source) continue;
-                  const burn =
-                    detailLine && detailLine.quotaCode !== source.procedureCode
-                      ? detailLine.quotaCode
-                      : null;
-                  next = mergeDraft(next, {
-                    procedureCode: source.procedureCode,
-                    procedureName: detailLine?.procedureName || source.procedureName,
-                    qty: move.qty,
-                    note: source.note ?? "",
-                    physioFields: source.physioFields ?? null,
-                    siteIds: source.siteIds ?? [],
-                    siteApplyMode: source.siteApplyMode ?? null,
-                    siteLaterality: source.siteLaterality,
-                    paramsLabel: source.paramsLabel,
-                    fingerprint: JSON.stringify({
-                      note: source.note ?? "",
-                      siteApplyMode: source.siteApplyMode ?? "",
-                      physioFields: source.physioFields ?? {},
-                      siteIds: [...(source.siteIds ?? [])].sort(),
-                      siteLaterality: source.siteLaterality ?? {},
-                    }),
-                    burnPoolCode: burn,
-                  });
-                }
-                return next;
-              });
-            }
-          }
-          showApiError(
-            {
-              error:
-                code === "QUOTA_REMAINING"
-                  ? formatQuotaRemainingError(extraBody, (key, values) => tPhysio(key, values))
-                  : code === "STAY_QTY_EXCEEDED"
-                    ? tPhysio("staySeatMaxExceeded", {
-                        max: String(
-                          (() => {
-                            const m =
-                              typeof extraBody?.error === "string"
-                                ? /remaining stay days \((\d+)\)/i.exec(extraBody.error)
-                                : null;
-                            return m?.[1] ?? Math.max(0, staySeatMax);
-                          })(),
-                        ),
-                      })
-                  : code === "NO_PRICE"
-                    ? tPhysio("labExtraNoPrice")
-                  : code === "CABIN_SEX"
-                    ? tPhysio("packageAssignMissCabinSex")
-                  : code === "MASSEUR_NOT_SKILLED"
-                    ? tPhysio("masseurNotSkilled")
-                  : assignSaveMessage(extraBody),
-            },
-          );
-          return;
+      }
+      if (packageUnplaced.length > 0) {
+        outcomeMisses.push(
+          ...packageUnplaced.map((row) => ({
+            procedureCode: row.procedureCode,
+            procedureName: row.procedureName,
+            reason: row.reason,
+            qty: row.qty,
+          })),
+        );
+      } else {
+        outcomeMisses.push(...missRows);
+      }
+      const noonNames = noonMissNames(missRows);
+      if (noonNames.length > 0) {
+        if (checkoutMorningAskAllowed()) {
+          pendingCheckout = { names: noonNames, package: sendLines, extras: sendExtras };
+        } else if (sendLines) {
+          releasePackageHold = true;
+        } else if (sendExtras) {
+          releaseExtrasHold = true;
         }
       }
+      const unmoved = Array.isArray(payload.unmoved) ? payload.unmoved : [];
+      if (unmoved.length > 0 || packageUnplaced.length > 0) {
+        const linesNotice = [
+          ...unmoved.map((row: { procedureName?: string; procedureCode?: string; ymd?: string; reason?: string }) => {
+            const name = row.procedureName || row.procedureCode || "";
+            const reason =
+              row.reason === "past"
+                ? tPhysio("packageAssignUnmovedPast")
+                : row.reason === "manually_adjusted"
+                  ? tPhysio("packageAssignUnmovedManual")
+                  : tPhysio("packageAssignUnmovedSlot");
+            return tPhysio("packageAssignUnmovedLine", {
+              name,
+              date: row.ymd || "",
+              reason,
+            });
+          }),
+          ...packageUnplaced.map((row) =>
+            tPhysio("packageAssignUnplacedLine", {
+              name: row.procedureName || row.procedureCode,
+              qty: String(row.qty),
+              reason: row.reason || "",
+            }),
+          ),
+        ];
+        const title = unmoved.length > 0 ? tPhysio("packageAssignUnmovedTitle") : tPhysio("packageAssignUnplacedTitle");
+        setStaffNotice([title, ...linesNotice].join("\n"));
+      } else {
+        setStaffNotice(null);
+      }
+      if (payload.softWarn) setSoftWarn(String(payload.softWarn));
+      if (sendLines || sendExtras) setCourseStarted(true);
       if (outcomeRequested.length > 0) {
-        // Checkout-morning ask owns noon-hold / same_day / day_full leftovers — do not also red-toast them.
         const missesForPanel = pendingCheckout
           ? outcomeMisses.filter((row) => !isPackageAssignNoonHold(row))
           : outcomeMisses;
         publishAssignOutcome(outcomeRequested, missesForPanel);
       }
-      // Soft checkout impossible (Sunday/closed): drop noon-hold PROPOSED like ask→No.
       if (!pendingCheckout && releasePackageHold) {
         await fetch(`/api/sanatorium/episodes/${episodeId}/package-assign`, {
           method: "POST",
@@ -2110,11 +2087,9 @@ export function PackageAssignModal({
           body: JSON.stringify({ releaseHeld: true, lines: [] }),
         });
       }
-      // Saved lines leave the form. Unplaced lines stay so the next Saxla retries them.
-      // Refresh package + paid/pending extras BEFORE parent onSaved (avoids empty
-      // paid rows / stepper drop until modal close-reopen).
       setStartOpen(false);
-      setDraft(retainUnplacedDraft(lines, packageUnplaced));
+      setDraft(after.draft);
+
       setExtraDraft([]);
       setExtraPendingCut({});
       setPendingCancel(new Set());
@@ -2529,7 +2504,7 @@ export function PackageAssignModal({
           }),
         },
       );
-      const d = await res.json();
+      const d = await res.json().catch(() => ({}));
       if (!res.ok) {
         showApiError({ error: assignSaveMessage(d) }, tc("failed"));
         return;
@@ -2591,14 +2566,21 @@ export function PackageAssignModal({
       setReplacePhysio(EMPTY_PHYSIO);
       await refreshBoard();
       onSaved();
+    } catch {
+      showApiError({ error: tc("failed") }, tc("failed"));
     } finally {
       setBusy(false);
     }
   }
 
-  function unitOf(code: string): number {
+  function catalogPrice(code: string): number | null {
     const n = extraPrices[code];
-    return Number.isFinite(n) && n > 0 ? n : 25;
+    return typeof n === "number" && Number.isFinite(n) && n > 0 ? n : null;
+  }
+
+  function formatAzn(amount: number | null): string {
+    if (amount == null) return "—";
+    return `${amount.toFixed(2)} AZN`;
   }
 
   function extraMinus(code: string, regimeKey: string) {
@@ -2680,7 +2662,58 @@ export function PackageAssignModal({
           {tPhysio("packageAssignPinnedVersion", { pin: packagePin })}
         </p>
       ) : null}
-      {error ? <p className="mb-2 text-sm text-red-600">{error}</p> : null}
+      {error ? <p role="alert" className="mb-2 text-sm text-red-600">{error}</p> : null}
+      {contraAsk && canOverrideContra ? (
+        <div className="mb-2 rounded border border-amber-300 bg-amber-50 p-2 text-sm text-[#1E293B]">
+          <p className="m-0 font-medium">{tPhysio("packageAssignContraOverrideTitle")}</p>
+          <ul className="my-1 list-disc pl-4">
+            {(contraAsk.hits.length > 0 ? contraAsk.hits : [{ procedureCode: "", procedureName: "—", bodyParts: [] }]).map((hit) => (
+              <li key={`${hit.procedureCode}-${hit.bodyParts.join(",")}`}>
+                {hit.procedureName}
+                {hit.bodyParts.length > 0 ? ` — ${hit.bodyParts.join(", ")}` : ""}
+              </li>
+            ))}
+          </ul>
+          <label className="block text-xs text-[#64748B]" htmlFor="contra-override-reason">
+            {tPhysio("packageAssignContraOverrideReason")}
+          </label>
+          <textarea
+            id="contra-override-reason"
+            className={`${MODAL_INPUT_CLASS} mt-1 min-h-16 w-full`}
+            value={contraAsk.reason}
+            onChange={(event) => setContraAsk({ ...contraAsk, reason: event.target.value })}
+          />
+          <div className="mt-2 flex gap-2">
+            <button
+              type="button"
+              className={PRIMARY_BUTTON_CLASS}
+              disabled={contraAsk.reason.trim().length < MIN_CONTRAINDICATION_OVERRIDE_REASON || busy}
+              onClick={() => {
+                contraReasonRef.current = contraAsk.reason.trim();
+                setContraAsk(null);
+                void save();
+              }}
+            >
+              {tPhysio("packageAssignContraOverrideSubmit")}
+            </button>
+            <button
+              type="button"
+              className={SECONDARY_BUTTON_CLASS}
+              onClick={() => {
+                contraReasonRef.current = "";
+                setContraAsk(null);
+              }}
+            >
+              {cancelLabel}
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {staffNotice ? (
+        <p role="alert" className="mb-2 whitespace-pre-line text-sm text-amber-900">
+          {staffNotice}
+        </p>
+      ) : null}
       {softWarn ? (
         <p className="mb-2 text-[12px] text-amber-700">
           {labels.softWarnPrefix}: {softWarn}
@@ -2703,8 +2736,11 @@ export function PackageAssignModal({
                   const parsed = parseTransferQuota(xfer.procedureCode);
                   return parsed?.fromCode === b.procedureCode;
                 });
-                const childSpent = childTransfers.reduce((n, x) => n + x.quotaTotal, 0);
-                const envelopeTotal = b.quotaTotal + childSpent;
+                const envelope = bathTransferEnvelope({
+                  sourceQuotaTotal: b.quotaTotal,
+                  sourceRemaining: rem,
+                  childQuotaTotals: childTransfers.map((xfer) => xfer.quotaTotal),
+                });
                 return (
                   <li
                     key={b.procedureCode}
@@ -2715,8 +2751,8 @@ export function PackageAssignModal({
                       <div className="truncate font-medium leading-tight">{b.procedureName}</div>
                       <p className={`text-[11px] leading-tight ${TEXT_MUTED_CLASS}`}>
                         {labels.remaining}: {rem} / {b.quotaTotal}
-                        {childSpent > 0
-                          ? ` · ${tPhysio("replaceEnvelopeHint", { used: envelopeTotal - rem, max: envelopeTotal })}`
+                        {envelope.childTotal > 0
+                          ? ` · ${tPhysio("replaceEnvelopeHint", { used: envelope.used, max: envelope.max })}`
                           : ""}
                         {b.isPool
                           ? ` · ${tPhysio("packageAssignPoolHint")}`
@@ -2881,8 +2917,12 @@ export function PackageAssignModal({
                           <button
                             type="button"
                             className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
-                            disabled={rem < 1 || busy || formSlotOpen}
-                            title={finishFormTitle}
+                            disabled={rem < 1 || busy || formSlotOpen || b.bookable === false}
+                            title={
+                              b.bookable === false
+                                ? tPhysio("packageAssignErrProcedureInactive")
+                                : finishFormTitle
+                            }
                             onClick={() => openForm(b.procedureCode)}
                           >
                             +
@@ -2993,7 +3033,7 @@ export function PackageAssignModal({
               targetQty: number;
               pkgLocked: boolean;
               extraQty: number;
-              extraUnit: number;
+              extraUnit: number | null;
               paidQty: number;
               regimeKey: string;
               physioFields?: Record<string, unknown> | null;
@@ -3056,7 +3096,10 @@ export function PackageAssignModal({
               const paid = takePaid(code, regimeKey);
               const unpaidQty = (extra?.qty ?? 0) + pending.length;
               if (factQty < 1 && targetQty < 1 && unpaidQty < 1 && paid.length < 1 && !assigned) return;
-              const unit = extra?.amountNet || pending[0]?.amountNet || unitOf(code);
+              const unit =
+                (extra?.amountNet && extra.amountNet > 0 ? extra.amountNet : null) ??
+                (pending[0]?.amountNet && pending[0].amountNet > 0 ? pending[0].amountNet : null) ??
+                catalogPrice(code);
               const source = detail ?? extra ?? pending[0];
               lanes.push({
                 key: assigned ? assignedKey(assigned) : pkgDraft?.key ?? `x:${code}:${regimeKey}`,
@@ -3298,9 +3341,9 @@ export function PackageAssignModal({
                         <span className={TEXT_MUTED_CLASS}>{tPhysio("extraLine")}</span>
                         <div className="flex items-center gap-3">
                           <span className="text-right text-[12px] tabular-nums whitespace-nowrap">
-                            {lane.extraUnit.toFixed(2)}
+                            {lane.extraUnit == null ? "—" : lane.extraUnit.toFixed(2)}
                             <span className={TEXT_MUTED_CLASS}> · </span>
-                            {(lane.extraUnit * lane.extraQty).toFixed(2)}
+                            {lane.extraUnit == null ? "—" : (lane.extraUnit * lane.extraQty).toFixed(2)}
                           </span>
                           <span
                             className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[#C0392B] px-1.5 text-[11px] font-semibold tabular-nums text-white ring-1 ring-white"
@@ -3424,10 +3467,14 @@ export function PackageAssignModal({
               ) : null}
               {formLane === "extra" && formCode ? (
                 <p className="mb-2 text-[13px] font-medium text-[#2C3E50]">
-                  {tPhysio("price")}: {unitOf(formCode).toFixed(2)} AZN
+                  {tPhysio("price")}: {formatAzn(catalogPrice(formCode))}
                   {" · "}
                   {tPhysio("extrasDraftTotal")}:{" "}
-                  {(unitOf(formCode) * Math.max(1, formQty)).toFixed(2)} AZN
+                  {formatAzn(
+                    catalogPrice(formCode) == null
+                      ? null
+                      : catalogPrice(formCode)! * Math.max(1, formQty),
+                  )}
                 </p>
               ) : null}
               {formCode && !formIsStudy ? (
@@ -3908,9 +3955,14 @@ export function PackageAssignModal({
           label={tPhysio("packageAssignStartDate")}
           value={startDate}
           onChange={(iso) => {
-            const yesterday = addBakuDays(todayBakuYmd(), -1);
+            const today = todayBakuYmd();
+            const yesterday = addBakuDays(today, -1);
             if (iso && iso < yesterday) {
-              setStartDate(yesterday);
+              showApiError({ error: tPhysio("packageAssignErrStartBeforeYesterday") });
+              return;
+            }
+            if (iso && iso < today && (courseStarted || assigned.length > 0)) {
+              showApiError({ error: tPhysio("packageAssignErrStartNotEmpty") });
               return;
             }
             setStartDate(iso);

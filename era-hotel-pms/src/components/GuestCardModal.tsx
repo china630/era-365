@@ -25,6 +25,7 @@ import { mrzScanTitleKey } from '@/lib/mrz/scan-access';
 import { guestComposedFullName, splitStoredFullName } from '@/lib/guest-identity.shared';
 import { guestIdentityGaps, type IdentityField } from '@/lib/guest-stay-requirements';
 import { pickPrimaryContact, pickPrimaryDocument } from '@/lib/guest-card-primary';
+import { isValidAzFin } from '@/lib/person-documents';
 import { applyGuestPhonePolish } from '@/lib/guest-phone-polish';
 import type { GuestStats, GuestTabId } from '@/components/guest-card/types';
 
@@ -491,7 +492,10 @@ export default function GuestCardModal({
       const composed = guestComposedFullName({ firstName, middleName, lastName, fullName });
       const phoneFromList = pickPrimaryContact(contacts, ['MOBILE', 'PHONE', 'WHATSAPP']);
       const emailFromList = pickPrimaryContact(contacts, ['EMAIL']);
-      const finFromList = pickPrimaryDocument(documents, ['ID_CARD', 'FIN', 'NATIONAL_ID']);
+      const finFromList = pickPrimaryDocument(
+        documents.filter((row) => isValidAzFin(row.docNumber)),
+        ['FIN', 'NATIONAL_ID'],
+      );
       const passFromList = pickPrimaryDocument(documents, ['PASSPORT']);
       const phoneOut = polishPhoneForSave(
         phoneFromList || detailFields.phone || phone || null,

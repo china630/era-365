@@ -22,6 +22,12 @@ Product rule: **one day axis = hotel business day**. Wall fact time stays factua
 
 While business day **D** is open, every CI/CO belongs to **D**, even if wall clock already shows D+1. After night audit advances to D+1, a later CI/CO is late on **D+1**.
 
+### Reservation card stay action
+
+The footer button and the stay-window plane (`resolveStayWindowPlane` / `inHouseDeparturePlane`) compare planned check-in and check-out to the open business day. The card reads that day from `pricingBusinessDate` on the stay payload (`getCurrentBusinessDate()`). While **D** is still before planned checkout, an in-house stay shows early check-out even when the Baku wall calendar has already reached the checkout date. On or after **D** the button is confirm check-out. The same key chooses early check-in versus check-in. If the payload has no business day, the card falls back to the Asia/Baku calendar.
+
+`checkoutReservation` uses the same comparison to shorten the stay, drop future nights, and release tours and transfers. `Stay.checkOutBusinessDate` remains the open business day. The unused-nights refund preview stays on the wall calendar ([hotel-early-checkout-unused-nights.md](./hotel-early-checkout-unused-nights.md) D1) and can disagree with the button when the business day lags the wall clock. That refund is not switched onto the business day.
+
 ### Read paths
 
 | Surface | Realized “today” |

@@ -154,6 +154,49 @@ describe('restriction bulk edit', () => {
     ).resolves.toBeUndefined();
   });
 
+  it('ignores stop-sell on nights the save did not add', () => {
+    const cells = [
+      cell('2026-04-06', { stopSell: true }),
+      cell('2026-04-07', { stopSell: false }),
+    ];
+    expect(
+      evaluateStayRestrictions({
+        checkIn: '2026-04-06',
+        checkOut: '2026-04-08',
+        cells,
+        onlyNights: ['2026-04-07'],
+        enforceArrival: false,
+        enforceDeparture: false,
+        enforceLength: false,
+      }),
+    ).toBeNull();
+    expect(
+      evaluateStayRestrictions({
+        checkIn: '2026-04-06',
+        checkOut: '2026-04-08',
+        cells: [cell('2026-04-07', { stopSell: true })],
+        onlyNights: ['2026-04-07'],
+        enforceArrival: false,
+        enforceDeparture: false,
+        enforceLength: false,
+      })?.code,
+    ).toBe('RATE_STOP_SELL');
+  });
+
+  it('skips closed-to-arrival when the arrival day did not change', () => {
+    expect(
+      evaluateStayRestrictions({
+        checkIn: '2026-04-06',
+        checkOut: '2026-04-08',
+        cells: [cell('2026-04-06', { closedToArrival: true, minStayArrival: 5 })],
+        onlyNights: [],
+        enforceArrival: false,
+        enforceDeparture: false,
+        enforceLength: false,
+      }),
+    ).toBeNull();
+  });
+
   it('raises a coded error when the arrival night is closed', async () => {
     findManyRates.mockResolvedValue([
       {

@@ -1,5 +1,5 @@
 import { paxHasRealName } from '@/lib/reservation-names';
-import { GUEST_FIN_DOC_TYPES } from '@/lib/guest-list-identity';
+import { isAzFinDocument } from '@/lib/guest-list-identity';
 import type { PaxRow } from './types';
 
 /** Party row with no display name — fillable slot (may still have guestId from TBA/hold). */
@@ -469,9 +469,7 @@ function passportFromGuest(guest: LinkedGuestDemographics | null | undefined): s
 function finFromGuest(guest: LinkedGuestDemographics | null | undefined): string {
   if (!guest) return '';
   const docs = guest.documents ?? [];
-  const fin = docs.find(
-    (d) => GUEST_FIN_DOC_TYPES.has(String(d.docType ?? '').toUpperCase()) && d.docNumber?.trim(),
-  );
+  const fin = docs.find((d) => isAzFinDocument(d));
   return fin?.docNumber?.trim() ?? '';
 }
 

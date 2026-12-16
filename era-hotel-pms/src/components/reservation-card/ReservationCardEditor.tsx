@@ -21,10 +21,20 @@ import {
   isPreArrivalStatus,
   operationalGapDetails,
   operationalGapLabelKey,
-  operationalGaps,
   reservationGuestIdForParty,
 } from '@/lib/guest-stay-requirements';
 import { addHotelDays, hotelDateKey, stayNights } from '@/lib/hotel-calendar';
+import {
+  cardFormFingerprint,
+  checkInErrorShouldReload,
+  checkInNeedsSave,
+  choiceForSaveRetry,
+  commercialAmendSaveArgs,
+  guestOverlapRequest,
+  mergeCommercialAmend,
+  mergeHotelDateTime,
+  partyPersonGaps,
+} from '@/components/reservation-card/card-save-flow';
 import { revenueRoleIn, STAY_NIGHT_ROLES } from '@/lib/revenue-code-match';
 import { parsePackageNight, parseRoomChargeNote } from '@/lib/folio-charge-note';
 import { CatalogField, FieldTextarea } from '@era/satellite-kit/ui';
@@ -144,9 +154,7 @@ import { previewOccupancyAfterDepart } from '@/lib/occupancy-party';
 import { catalogLabel, type LocalizedCatalogRow } from '@/lib/catalog-label';
 
 function mergeDateTime(date: string, time: string): string | undefined {
-  if (!date) return undefined;
-  const t = time || '14:00';
-  return new Date(`${date}T${t}:00`).toISOString();
+  return mergeHotelDateTime(date, time);
 }
 
 function timeFromIso(iso?: string): string {
@@ -181,6 +189,7 @@ function warnOperationalGaps(
 
 function personDocLine(
   row: {
+    id?: string;
     firstName: string;
     lastName: string;
     sex?: string;
@@ -196,29 +205,14 @@ function personDocLine(
     sex?: string | null;
     nationality?: string | null;
     phone?: string | null;
+    birthDate?: string | Date | null;
     documents?: Array<{ docType?: string | null; docNumber?: string | null }>;
+    contacts?: Array<{ kind?: string | null; value?: string | null }>;
   } | null,
   today: string,
   t: (key: string) => string,
 ): string | null {
-  if (row.departedAt) return null;
-  if (!(row.firstName.trim() || row.lastName.trim())) return null;
-  const sex = row.sex?.trim() || profile?.sex?.trim() || '';
-  const nationality = row.nationality?.trim() || profile?.nationality?.trim() || '';
-  const gaps = operationalGaps(
-    {
-      name: [row.firstName, row.lastName].filter((part) => part.trim()).join(' '),
-      sex: sex || null,
-      nationality: nationality || null,
-      birthDate: row.birthDate || null,
-      age: row.age.trim() ? Number(row.age) : null,
-      phone: profile?.phone ?? null,
-      documents: profile?.documents,
-      idCardNo: row.idCardNo,
-      passportNo: row.passportNo,
-    },
-    today,
-  );
+  const gaps = partyPersonGaps(row, profile, today);
   if (gaps.length === 0) return null;
   const name = [row.firstName, row.lastName].filter((part) => part.trim()).join(' ');
   return `${name}: ${gaps.map((gap) => t(operationalGapLabelKey(gap))).join(', ')}`;
@@ -418,6 +412,10 @@ export function ReservationCardEditor({
   const [commercialAmendOpen, setCommercialAmendOpen] = useState(false);
   const [transferAmendOpen, setTransferAmendOpen] = useState(false);
   const transferDecisionsRef = useRef<TransferStayDecision[] | null>(null);
+  const pendingMoveChoice = useRef<CardRoomMoveChoice | undefined>(undefined);
+  const dirtyRef = useRef(false);
+  const suppressDirty = useRef(0);
+  const baselineRef = useRef<string | null>(null);
   const [mobility, setMobility] = useState<{
     transfers: Array<{ id: string; direction: string; pickupAt: string }>;
     tours: Array<{ id: string; date: string; agenda: string; status: string }>;
@@ -637,6 +635,7 @@ export function ReservationCardEditor({
   const { openSubModal, subModalProps } = useReservationSubModals(reservationId);
 
   const applyJson = useCallback((json: Record<string, unknown>) => {
+    suppressDirty.current += 1;
     setData(json);
     setCheckIn(String(json.checkInDate ?? '').slice(0, 10));
     setCheckOut(String(json.checkOutDate ?? '').slice(0, 10));
@@ -1034,6 +1033,26 @@ export function ReservationCardEditor({
       if (seq === loadSeq.current) setLoading(false);
     }
   }, [reservationId, tc, applyJson, loadMobility]);
+
+  useEffect(() => {
+    const snap = cardFormFingerprint({
+      checkIn,
+      checkOut,
+      checkInTime,
+      checkOutTime,
+      voucherNo,
+      adults,
+      notes,
+      pax,
+    });
+    if (suppressDirty.current > 0) {
+      suppressDirty.current -= 1;
+      dirtyRef.current = false;
+      baselineRef.current = snap;
+      return;
+    }
+    dirtyRef.current = baselineRef.current != null && snap !== baselineRef.current;
+  }, [checkIn, checkOut, checkInTime, checkOutTime, voucherNo, adults, notes, pax]);
 
   useEffect(() => {
     const checkoutAsk =
@@ -1606,7 +1625,9 @@ export function ReservationCardEditor({
           sex?: string | null;
           nationality?: string | null;
           phone?: string | null;
+          birthDate?: string | Date | null;
           documents?: Array<{ docType?: string | null; docNumber?: string | null }>;
+          contacts?: Array<{ kind?: string | null; value?: string | null }>;
         }
       | undefined;
     const loaded =
@@ -1618,7 +1639,9 @@ export function ReservationCardEditor({
               sex?: string | null;
               nationality?: string | null;
               phone?: string | null;
+              birthDate?: string | Date | null;
               documents?: Array<{ docType?: string | null; docNumber?: string | null }>;
+              contacts?: Array<{ kind?: string | null; value?: string | null }>;
             } | null;
           }>
         | undefined) ?? [];
@@ -1634,9 +1657,11 @@ export function ReservationCardEditor({
     return lines;
   }
 
+  const stayPlaneToday = pricingBusinessDate || todayBakuYmd();
+
   function requestStayAction() {
     const kind = stayActionForPlane(
-      resolveStayWindowPlane({ checkIn, checkOut, status, todayKey: todayBakuYmd() }),
+      resolveStayWindowPlane({ checkIn, checkOut, status, todayKey: stayPlaneToday }),
     );
     if (!kind || !reservationId) return;
     if (kind === 'earlyCheckIn' || kind === 'checkIn') {
@@ -1871,13 +1896,22 @@ export function ReservationCardEditor({
   }
 
   async function warnGuestOverlaps(): Promise<boolean> {
-    const url = reservationId
-      ? `/api/reservations/${reservationId}/guest-overlaps`
-      : guestId && checkIn && checkOut
-        ? `/api/reservations/guest-overlaps?guestId=${encodeURIComponent(guestId)}&checkIn=${encodeURIComponent(checkIn)}&checkOut=${encodeURIComponent(checkOut)}`
-        : null;
-    if (!url) return true;
-    const res = await fetch(url);
+    const request = guestOverlapRequest({
+      reservationId,
+      guestId,
+      checkIn,
+      checkOut,
+      adults: Number(adults) || 1,
+      guestFullName: (data?.guest as { fullName?: string } | undefined)?.fullName ?? null,
+      pax,
+    });
+    if (!request) return true;
+    const res = await fetch(request.url, {
+      method: request.method,
+      ...(request.body
+        ? { headers: { 'Content-Type': 'application/json' }, body: request.body }
+        : {}),
+    });
     if (!res.ok) return true;
     const body = (await res.json()) as
       | Array<{ roomNumber: string; checkIn: string; checkOut: string }>
@@ -1940,7 +1974,13 @@ export function ReservationCardEditor({
       showWarning(t('checkInNeedList', { details: lines.join('; ') }));
       return;
     }
-    if (!(await warnGuestOverlaps())) return;
+    const dirty = dirtyRef.current;
+    if (checkInNeedsSave(dirty)) {
+      const saved = await save(choiceForSaveRetry(undefined, pendingMoveChoice.current), { quiet: true });
+      if (!saved) return;
+    } else if (!(await warnGuestOverlaps())) {
+      return;
+    }
     setBusy(true);
     try {
       const res = await fetch(`/api/reservations/${reservationId}/check-in`, {
@@ -1971,7 +2011,7 @@ export function ReservationCardEditor({
             tc('failed'),
           );
         }
-        await load();
+        if (checkInErrorShouldReload(json?.code)) await load();
         return;
       }
       showSuccess(early ? t('earlyCheckInDone') : t('checkInDone'));
@@ -2577,7 +2617,16 @@ export function ReservationCardEditor({
     }
   }
 
-  async function save(choice?: CardRoomMoveChoice) {
+  async function save(
+    choice?: CardRoomMoveChoice,
+    opts?: {
+      commercialAmendMode?: 'NEXT_NIGHTS' | 'MOVE_POSTED';
+      commercialAmendReason?: string;
+      quiet?: boolean;
+    },
+  ): Promise<boolean | void> {
+    const moveChoice = choiceForSaveRetry(choice, pendingMoveChoice.current);
+    if (choice) pendingMoveChoice.current = choice;
     const serverRoomId = typeof data?.roomId === 'string' ? data.roomId : '';
     const pendingForMove = pendingRoomForCardSave({
       serverRoomId,
@@ -2593,7 +2642,7 @@ export function ReservationCardEditor({
       chargedRoomTypeId: roomTypeId,
       givenRoomTypeId,
       doorRoomTypeId: targetDoor?.roomTypeId,
-      choice,
+      choice: moveChoice,
     });
     if (move.openModal) {
       setCardMoveAsk({ askReason: move.askReason, askSettlement: move.askSettlement });
@@ -2810,7 +2859,7 @@ export function ReservationCardEditor({
       const res = await fetch(`/api/reservations/${reservationId}/full`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: JSON.stringify(mergeCommercialAmend({
           ...(stayGuestId ? { guestId: stayGuestId } : {}),
           checkInDate: mergeDateTime(checkIn, checkInTime),
           checkOutDate: mergeDateTime(checkOut, checkOutTime),
@@ -2910,7 +2959,12 @@ export function ReservationCardEditor({
               ? p.medicalPackageCode.trim().toUpperCase()
               : null,
           })),
-        }),
+        }, opts?.commercialAmendMode
+          ? {
+              commercialAmendMode: opts.commercialAmendMode,
+              commercialAmendReason: opts.commercialAmendReason,
+            }
+          : undefined)),
       });
       const json = await res.json();
       if (!res.ok) {
@@ -2958,12 +3012,14 @@ export function ReservationCardEditor({
         return;
       }
       transferDecisionsRef.current = null;
-      showSuccess(json.movePending ? t('splitStayPlanned') : tc('success'));
+      pendingMoveChoice.current = undefined;
+      if (!opts?.quiet) showSuccess(json.movePending ? t('splitStayPlanned') : tc('success'));
       if (isPreArrivalStatus(String(json.status ?? ''))) {
         warnOperationalGaps(json.operationalGaps, t);
       }
       applyJson(json);
       void loadMobility(reservationId);
+      return true;
     } finally {
       setBusy(false);
     }
@@ -3226,7 +3282,7 @@ export function ReservationCardEditor({
   const stayActionKind = isCreate
     ? null
     : stayActionForPlane(
-        resolveStayWindowPlane({ checkIn, checkOut, status, todayKey: todayBakuYmd() }),
+        resolveStayWindowPlane({ checkIn, checkOut, status, todayKey: stayPlaneToday }),
       );
   const stayActionLabel =
     stayActionKind === 'earlyCheckIn'
@@ -3241,34 +3297,19 @@ export function ReservationCardEditor({
 
   async function saveWithCommercialAmend(mode: 'NEXT_NIGHTS' | 'MOVE_POSTED') {
     if (!reservationId) return;
-    if (mode === 'MOVE_POSTED' && !commercialAmendReason.trim()) {
+    const amend = commercialAmendSaveArgs({ mode, reason: commercialAmendReason });
+    if (!amend.ok) {
       showApiError({ error: t('moveReasonRequired') }, tc('failed'));
       return;
     }
+    setCommercialAmendOpen(false);
+    setCommercialAmendReason('');
     setCommercialAmendBusy(true);
     try {
-      const res = await fetch(`/api/reservations/${reservationId}/full`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          roomPayer,
-          commissionBasis,
-          agencyId: agencyId || null,
-          companyId: companyId || null,
-          salesContractId: salesContractId || null,
-          commercialAmendMode: mode,
-          commercialAmendReason: commercialAmendReason.trim() || undefined,
-        }),
+      await save(choiceForSaveRetry(undefined, pendingMoveChoice.current), {
+        commercialAmendMode: amend.commercialAmendMode,
+        commercialAmendReason: amend.commercialAmendReason,
       });
-      const json = await res.json();
-      if (!res.ok) {
-        reportApiError(json, tc('failed'));
-        return;
-      }
-      setCommercialAmendOpen(false);
-      setCommercialAmendReason('');
-      showSuccess(tc('success'));
-      applyJson(json);
     } finally {
       setCommercialAmendBusy(false);
     }
@@ -3448,11 +3489,11 @@ export function ReservationCardEditor({
           <p className="m-0">
             {pendingStayAction === 'earlyCheckIn'
               ? t('stayActionEarlyIn', {
-                  days: String(hotelStayDayGap(checkIn, todayBakuYmd())),
+                  days: String(hotelStayDayGap(checkIn, stayPlaneToday)),
                 })
               : pendingStayAction === 'earlyCheckOut'
                 ? t('stayActionEarlyOut', {
-                    days: String(hotelStayDayGap(checkOut, todayBakuYmd())),
+                    days: String(hotelStayDayGap(checkOut, stayPlaneToday)),
                   })
                 : pendingStayAction === 'checkOut'
                   ? t('stayActionCheckOut')
@@ -3636,6 +3677,7 @@ export function ReservationCardEditor({
             unusedAmount={stayPair.unused}
             billingRoutingSummary={billingRoutingSummary}
             stayStatus={status}
+            stayTodayKey={stayPlaneToday}
             earlyStayCheckoutBusy={busy}
             onStayAction={isCreate ? undefined : requestStayAction}
             onFolioRouting={
@@ -4225,7 +4267,7 @@ export function ReservationCardEditor({
           onConfirm={(decisions) => {
             transferDecisionsRef.current = decisions;
             setTransferAmendOpen(false);
-            void save();
+            void save(choiceForSaveRetry(undefined, pendingMoveChoice.current));
           }}
         />
       ) : null}

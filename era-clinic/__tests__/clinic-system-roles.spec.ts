@@ -5,7 +5,7 @@ import {
   serializeRolePermissions,
   parseRolePermissions,
 } from "@/lib/auth/clinic-permissions";
-import { ensureSystemClinicRoles } from "@/lib/auth/ensure-system-clinic-roles";
+import { chiefDoctorPermissions, ensureSystemClinicRoles } from "@/lib/auth/ensure-system-clinic-roles";
 import { CLINIC_ROLE, SYSTEM_CLINIC_ROLES } from "@/lib/clinic-roles";
 
 describe("ensureSystemClinicRoles", () => {
@@ -62,10 +62,12 @@ describe("ensureSystemClinicRoles", () => {
     };
   }
 
-  it("creates all six system roles when empty", async () => {
+  it("creates all six system roles and the chief-doctor role when empty", async () => {
     const db = makeDb([]);
     await ensureSystemClinicRoles(db, "org-1");
-    expect(db.role.create).toHaveBeenCalledTimes(SYSTEM_CLINIC_ROLES.length);
+    expect(db.role.create).toHaveBeenCalledTimes(SYSTEM_CLINIC_ROLES.length + 1);
+    expect(db.store.has("CHIEF_DOCTOR")).toBe(true);
+    expect(db.store.get("CHIEF_DOCTOR")!.isSystem).toBe(false);
     for (const code of SYSTEM_CLINIC_ROLES) {
       expect(db.store.has(code)).toBe(true);
       expect(db.store.get(code)!.isSystem).toBe(true);
@@ -118,19 +120,20 @@ describe("defaultPermissionsForRole / chief doctor model", () => {
     expect(perms).not.toContain(CLINIC_PERMISSION.API_CASHIER);
   });
 
-  it("chief doctor = doctor defaults + scope all + patients", () => {
-    const chief = new Set([
+  it("chief doctor = doctor defaults + scope all + patients + contraindication override", () => {
+    const chief = chiefDoctorPermissions();
+    expect(chief).toEqual(expect.arrayContaining([
       ...DEFAULT_ROLE_PERMISSIONS[CLINIC_ROLE.DOCTOR],
       CLINIC_PERMISSION.SCOPE_EPISODES_ALL,
       CLINIC_PERMISSION.SCREEN_PATIENTS,
-    ]);
-    expect(chief.has(CLINIC_PERMISSION.SCOPE_EPISODES_ALL)).toBe(true);
-    expect(chief.has(CLINIC_PERMISSION.SCREEN_DOCTOR)).toBe(true);
-    expect(
-      DEFAULT_ROLE_PERMISSIONS[CLINIC_ROLE.DOCTOR].includes(
-        CLINIC_PERMISSION.SCOPE_EPISODES_ALL,
-      ),
-    ).toBe(false);
+      CLINIC_PERMISSION.API_CONTRAINDICATION_OVERRIDE,
+    ]));
+    expect(DEFAULT_ROLE_PERMISSIONS[CLINIC_ROLE.DOCTOR]).not.toContain(
+      CLINIC_PERMISSION.API_CONTRAINDICATION_OVERRIDE,
+    );
+    expect(DEFAULT_ROLE_PERMISSIONS[CLINIC_ROLE.CLINIC_ADMIN]).toContain(
+      CLINIC_PERMISSION.API_CONTRAINDICATION_OVERRIDE,
+    );
   });
 
   it("FO manager is permission-only (no CLINIC_ADMIN role bypass in catalog)", () => {

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { bakuDayBounds } from "@/lib/baku-day";
+import { liveStayRoom } from "@/domain/stay/live-stay-room";
 
 export type PaidPunchKind = "procedure" | "lab" | "diagnostic";
 
@@ -125,16 +126,7 @@ export async function loadPaidPunchReport(query: PaidPunchQuery): Promise<{
                   { paidAt: null, settledAt: { gte: start, lt: end } },
                 ],
               },
-              ...(room
-                ? [
-                    {
-                      OR: [
-                        { roomNumber: { contains: room, mode: "insensitive" as const } },
-                        { episode: roomWhere },
-                      ],
-                    },
-                  ]
-                : []),
+              ...(room ? [{ episode: roomWhere }] : []),
             ],
           },
           select: {
@@ -143,7 +135,6 @@ export async function loadPaidPunchReport(query: PaidPunchQuery): Promise<{
             amountNet: true,
             paidAt: true,
             settledAt: true,
-            roomNumber: true,
             paidByUserId: true,
             prescribedByPractitionerId: true,
             patientRef: { select: { fullName: true } },
@@ -188,8 +179,11 @@ export async function loadPaidPunchReport(query: PaidPunchQuery): Promise<{
                 ? [
                     {
                       OR: [
-                        { roomNumber: { contains: room, mode: "insensitive" as const } },
                         { clinicalEpisode: roomWhere },
+                        {
+                          clinicalEpisodeId: null,
+                          roomNumber: { contains: room, mode: "insensitive" as const },
+                        },
                       ],
                     },
                   ]
@@ -307,7 +301,11 @@ export async function loadPaidPunchReport(query: PaidPunchQuery): Promise<{
       ymd: bakuYmd(when),
       code: serviceCode,
       name: titleOf(serviceCode, serviceCode),
-      room: row.roomNumber || row.episode?.roomNumber || "",
+      room:
+        liveStayRoom({
+          episode: row.episode,
+          hasEpisode: Boolean(row.episode),
+        }) ?? "",
       guest: row.patientRef.fullName,
       doctor:
         row.prescribedByPractitioner?.fullName?.trim() ||
@@ -330,7 +328,12 @@ export async function loadPaidPunchReport(query: PaidPunchQuery): Promise<{
       ymd: bakuYmd(when),
       code: line.serviceCode,
       name: titleOf(line.serviceCode, line.description),
-      room: row.roomNumber || row.clinicalEpisode?.roomNumber || "",
+      room:
+        liveStayRoom({
+          episode: row.clinicalEpisode,
+          hasEpisode: Boolean(row.clinicalEpisode),
+          visitRoom: row.roomNumber,
+        }) ?? "",
       guest: row.patientRef.fullName,
       doctor: row.practitioner.fullName ?? "",
       cashier: row.paidByUserId ? cashierName.get(row.paidByUserId) ?? "" : "",

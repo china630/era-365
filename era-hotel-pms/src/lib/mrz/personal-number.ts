@@ -63,8 +63,9 @@ function softenTrailingFillers(raw: string): string {
 
 /**
  * Personal number / FIN from one MRZ optional field.
- * Country rules apply to nationality, then the issuer. Any other country keeps
- * a non-empty alphanumeric value after fillers are removed.
+ * Only AZ, KZ, UZ, TR, and GE optional data becomes a personal number.
+ * Any other country, including ICAO specimens, stays empty so it cannot be
+ * written into `nationalIdFin`.
  */
 export function personalNumberFromMrzField(
   raw: string,
@@ -79,7 +80,7 @@ export function personalNumberFromMrzField(
   if (country === 'UZ') return isValidUzPinfl(cleaned) ? cleaned : '';
   if (country === 'TR') return isValidTrTckn(cleaned) ? cleaned : '';
   if (country === 'GE') return isValidGePersonalNumber(cleaned) ? cleaned : '';
-  return cleaned;
+  return '';
 }
 
 export function personalNumberFromFields(

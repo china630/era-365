@@ -88,6 +88,14 @@ Bottom “Packages” sub-modal (folio package lines) is **not** where FO picks 
 
 Inventory/FO chain above does **not** include cash close. City Ledger transfer, deposit@checkout, refunds, NA polish: [hotel-city-ledger-and-fo-money.md](./hotel-city-ledger-and-fo-money.md) · coverage `HOT-CASH-*` / `HOT-CL-*` · backlog P5 `H-BL-40…48`.
 
+## Room plan window and overdue in-house
+
+The room plan answers who is in which door. The default window starts on **yesterday's Asia/Baku calendar day** (`defaultRoomPlanFromKey`), so today's departures and the previous turnover are both visible. Tarix still sends any `from`. There is no app-level Today control; setting Tarix to today is the shortcut, and today's column stays highlighted either way (`todayBakuYmd`).
+
+A checkout that falls on the first visible column is inside the window: half-day bar, flat left edge when arrival is earlier, arrow at noon of that column. Checkout before the window is omitted.
+
+An **IN_HOUSE** stay whose checkout day is already before today is still on the door. The query also returns those rows (`checkOutDate < from`), regardless of window start. The bar runs from max(arrival, window start) through the end of today and uses the dashed crimson `overdueDeparture` token. Availability counts that door occupied through today. Nothing is checked out and no date is written. CHECKED_OUT stays whose checkout is before the window stay hidden.
+
 ## Realized arrivals / departures (business day)
 
 List chips «arrived/departed today» and FO Status realized tabs attribute to the open **business day** stamped on `Stay` at check-in/out — not wall civil day of `actual*`. Giriş/Çıxış columns on those surfaces show the same stamps when present (else planned). Fact timestamps stay wall clock. Canon: [hotel-fo-business-day-checkin-out.md](./hotel-fo-business-day-checkin-out.md).

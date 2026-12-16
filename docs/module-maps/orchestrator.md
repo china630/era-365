@@ -15,7 +15,7 @@
 | `/register-org` | `app/register-org/page.tsx` | Fallback org registration (modal preferred) |
 | `/pricing` | `app/pricing/**` | Public catalog (TOC, meters, SKU constructor); prefer `/{locale}/pricing` |
 | `/calc` | `app/calc/**` | Public subscription calculator (unprefixed; owns `?q=`). Linked from SiteHeader, industries, pricing |
-| `/{az\|ru\|en}` | `app/[locale]/**` | Marketing IA: home, satellites, industries, pricing, demo, contact, calculator hub; SiteHeader/Footer from DB `site-catalog` |
+| `/{az\|ru\|en}` | `app/[locale]/**` | Marketing IA: home, satellites, industries, pricing, demo, contact, calculator hub; SiteHeader/Footer from DB `site-catalog` (public reads do not seed; ADR `docs/adr/public-site-catalog-read-path.md`) |
 | `/satellites`, `/satellites/[slug]` | `app/satellites/**` | Legacy unprefixed → middleware 308 to `/{locale}/satellites…` |
 | `/demo`, `/contact`, `/api/demo-request` | `app/[locale]/demo`, `contact`, `app/api/demo-request` | Demo → CRM `form_generic`; contacts from `system_config` site.* |
 | `/help`, `/terms`, `/partner` | `app/help`, `app/terms`, `app/partner` | Public |
@@ -56,7 +56,7 @@ Canonical SuperAdmin UI. Session keys `era_platform_*` (not shared with `app`). 
 | `/billing/**` | `apps/platform-web/app/(console)/billing/**` | Pricing, addons, quotas, packages, trial-allowlist, settings |
 | `/orgs`, `/orgs/[orgId]`, `…/structure`, `…/subscription`, `…/modules`, `…/connections`, `…/payments`, `…/access`, `…/channels`, `…/cutover`, `…/placement` | `apps/platform-web/app/(console)/orgs/**` + `components/orgs/{org-tab-frame,org-section-card,org-list-row}` | Org shell: shared tab chrome (`OrgTabFrame` / section / list-row, channels-style). Card read-only overview; structure mode/depts; license; modules; app URLs + Sync; payments/KKM; access keys; channels; Elektraweb cutover (hotel/clinic); placement Start→DONE. Payment methods `GET/POST/PUT/DELETE /v1/admin/orgs/:orgId/payment-methods`. Access `GET/PUT/POST /v1/admin/orgs/:orgId/access` |
 | `/mdm`, `/mdm/companies`, `/mdm/persons`, `/mdm/persons/dedup` | `apps/platform-web/app/(console)/mdm/**` | MDM overview, directories, suspected-person queue |
-| `/reference`, `/early-access`, `/referrals`, `/landing`, `/site-catalog`, `/security`, `/support`, `/vendors/channex` | matching `app/(console)/*` | Landing hub cards; **Site catalog** pick-from-system overlay on deployed `satellites`/`pricing_modules` + industries + `site.*` settings (no invent SKUs). `/support` is the omnichannel inbox, bug/feature tracker, and hourly reports (ADR `docs/adr/cp-ai-support-center.md`) |
+| `/reference`, `/early-access`, `/referrals`, `/landing`, `/site-catalog`, `/security`, `/support`, `/vendors/channex` | matching `app/(console)/*` | Landing hub cards; **Site catalog** pick-from-system overlay on deployed `satellites`/`pricing_modules` + industries + `site.*` settings (no invent SKUs). Content JSON sync is API startup and `POST /v1/admin/site-catalog/sync-content`, not a public GET. `/support` is the omnichannel inbox, bug/feature tracker, and hourly reports (ADR `docs/adr/cp-ai-support-center.md`) |
 
 ## Shared web components
 

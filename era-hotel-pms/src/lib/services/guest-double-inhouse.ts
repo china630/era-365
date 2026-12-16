@@ -10,7 +10,7 @@
 import { Prisma } from '@prisma/client';
 import { isDepartedPartyRow } from '@/lib/party-departed-stamp';
 import { hotelDateKey, staysOverlap } from '@/lib/hotel-calendar';
-import { GUEST_FIN_DOC_TYPES, GUEST_PASSPORT_DOC_TYPES } from '@/lib/guest-list-identity';
+import { GUEST_PASSPORT_DOC_TYPES, isAzFinDocument } from '@/lib/guest-list-identity';
 import { identifierBlindLabel, type PersonIdentifierTypeKey } from '@era/satellite-kit/security/pii-labels';
 import { assertTenantRawOrganizationId } from '@era/satellite-kit/tenancy';
 import { requestOrganizationId } from '@/lib/request-organization';
@@ -44,7 +44,7 @@ export function identityDocumentKey(doc: DocSlice): string | null {
   const type = String(doc.docType ?? '').trim().toUpperCase();
   let kind: PersonIdentifierTypeKey | null = null;
   if (GUEST_PASSPORT_DOC_TYPES.has(type)) kind = 'PASSPORT';
-  else if (GUEST_FIN_DOC_TYPES.has(type)) kind = 'AZ_FIN';
+  else if (isAzFinDocument(doc)) kind = 'AZ_FIN';
   if (!kind) return null;
   const country = (doc.nationality ?? '').trim().toUpperCase();
   return identifierBlindLabel(kind, country.length === 2 ? country : 'AZ', number);

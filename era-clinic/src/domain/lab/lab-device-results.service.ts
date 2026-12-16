@@ -115,6 +115,65 @@ export async function rematchUnrecognizedAfterCodeMaps(
       },
     });
     updated += res.count;
+    const device = await prisma.lisDevice.findFirst({
+      where: { id: lisDeviceId, organizationId },
+      select: { id: true, name: true, connectorId: true, deviceTypeId: true, vendor: true, model: true, protocol: true },
+    });
+    const candidates = await prisma.labRawResult.findMany({
+      where: {
+        organizationId,
+        deviceCode,
+        distState: "UNRECOGNIZED",
+        distReason: { in: ["NO_CODE_MAP", "NO_DEVICE"] },
+        labResultId: null,
+        supersededAt: null,
+        OR: [
+          { lisDeviceId },
+          ...(device
+            ? [{ lisDeviceId: null, connectorId: device.connectorId }]
+            : []),
+        ],
+      },
+      select: {
+        id: true,
+        patientRefId: true,
+        lisDeviceId: true,
+        deviceName: true,
+        vendor: true,
+        model: true,
+        protocol: true,
+        connectorId: true,
+      },
+    });
+    const patients = candidates.filter((row) => {
+      if (row.lisDeviceId === lisDeviceId) return true;
+      if (!device || row.lisDeviceId) return false;
+      const name = (row.deviceName ?? "").trim().toLowerCase();
+      return Boolean(name && device.name && name === device.name.trim().toLowerCase());
+    });
+    if (patients.length === 0) continue;
+    const missingId = patients.filter((p) => !p.lisDeviceId).map((p) => p.id);
+    const bound = patients.filter((p) => p.lisDeviceId).map((p) => p.id);
+    if (missingId.length) {
+      await prisma.labRawResult.updateMany({
+        where: { id: { in: missingId } },
+        data: { lisDeviceId, distState: "PENDING", distReason: null },
+      });
+    }
+    if (bound.length) {
+      await prisma.labRawResult.updateMany({
+        where: { id: { in: bound } },
+        data: { distState: "PENDING", distReason: null },
+      });
+    }
+    const { distributeForPatient } = await import("@/domain/lab/lab-distributor.service");
+    const seen = new Set<string>();
+    for (const p of patients) {
+      if (!p.patientRefId || seen.has(p.patientRefId)) continue;
+      seen.add(p.patientRefId);
+      await distributeForPatient(organizationId, p.patientRefId);
+    }
+    updated += patients.length;
   }
   return updated;
 }

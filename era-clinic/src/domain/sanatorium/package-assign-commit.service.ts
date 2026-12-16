@@ -1,0 +1,136 @@
+import { withEpisodeWriteLock } from "@/lib/episode-write-lock";
+import {
+  applyAssignLineGuards,
+  assertAssignLineCount,
+  assertPackageAssignStart,
+} from "@/domain/sanatorium/assign-line-guard";
+import type { ContraindicationOverride } from "@/domain/sanatorium/contraindication-override";
+import { rethrowAssignGuard } from "@/domain/sanatorium/package-assign.service";
+import { parseBakuDateTime } from "@/lib/baku-day";
+import {
+  adjustPackageAssign,
+  applyPreferredMasseurs,
+  assignPackageMenuLines,
+  reconcilePackageAssignCard,
+  type AssignLineInput,
+  type MasseurUnmoved,
+} from "@/domain/sanatorium/package-assign.service";
+import type { UnplacedPackageLine } from "@/domain/sanatorium/package-assign-seat-settle";
+import {
+  applyExtraRemovals,
+  prescribeExtras,
+  type ExtraRemoval,
+} from "@/domain/sanatorium/extras-assign.service";
+
+export type PackageAssignAdjustInput = {
+  procedureCode: string;
+  assignBatchId?: string | null;
+  targetActiveQty?: number;
+  cancelAllActive?: boolean;
+  cancelOrderIds?: string[];
+};
+
+export type PackageAssignCommitInput = {
+  lines?: AssignLineInput[];
+  staffPrefs?: Array<{ procedureCode: string; practitionerId: string | null }>;
+  adjust?: PackageAssignAdjustInput[];
+  extras?: {
+    lines?: AssignLineInput[];
+    removals?: ExtraRemoval[];
+  };
+  startOn?: string;
+  startHour?: number;
+  bathLayout?: "continue" | "fresh";
+  contraindicationOverride?: ContraindicationOverride | null;
+};
+
+/**
+ * One Save for the assign card: adjust, package lines, masseur prefs, extras.
+ * Validations run before writes. Any throw rolls the episode transaction back.
+ */
+export async function commitPackageAssign(
+  episodeId: string,
+  input: PackageAssignCommitInput,
+  actorUserId?: string,
+) {
+  return withEpisodeWriteLock(episodeId, async () => {
+    const packageLines = input.lines ?? [];
+    const extraLinesEarly = input.extras?.lines ?? [];
+    const startAt =
+      input.startOn && input.startHour != null
+        ? parseBakuDateTime(input.startOn, `${String(input.startHour).padStart(2, "0")}:00`)
+        : null;
+    const override = input.contraindicationOverride ?? null;
+    const innerOverride = override ? { ...override, audit: "skip" as const } : null;
+    try {
+      assertAssignLineCount(packageLines.length + extraLinesEarly.length);
+      if (packageLines.length > 0) await assertPackageAssignStart(episodeId, startAt);
+      await applyAssignLineGuards(episodeId, packageLines, override);
+      await applyAssignLineGuards(episodeId, extraLinesEarly, override);
+    } catch (err) {
+      rethrowAssignGuard(err);
+    }
+    await reconcilePackageAssignCard(episodeId);
+    const cancelled: number[] = [];
+    for (const row of input.adjust ?? []) {
+      const result = await adjustPackageAssign(episodeId, row);
+      cancelled.push(result.cancelled);
+    }
+    const lines = input.lines ?? [];
+    const prefs = input.staffPrefs ?? [];
+    const assigned =
+      lines.length > 0
+        ? await assignPackageMenuLines(episodeId, lines, {
+            confirmedByUserId: actorUserId,
+            startAt,
+            bathLayout: input.bathLayout,
+            contraindicationOverride: innerOverride,
+          })
+        : null;
+    let unmoved: MasseurUnmoved[] = [];
+    const masseurMisses: MasseurUnmoved[] = [];
+    if (prefs.length > 0) {
+      const applied = await applyPreferredMasseurs(episodeId, prefs, {
+        confirmedByUserId: actorUserId,
+        startAt,
+      });
+      unmoved = applied.unmoved;
+      masseurMisses.push(
+        ...applied.misses.map((row) => ({
+          orderId: "",
+          procedureCode: row.procedureCode,
+          procedureName: row.procedureName,
+          ymd: row.ymd,
+          reason: row.reason,
+        })),
+      );
+    }
+    const extraLines = input.extras?.lines ?? [];
+    const removals = input.extras?.removals ?? [];
+    if (removals.length > 0) await applyExtraRemovals(episodeId, removals);
+    const extras =
+      extraLines.length > 0
+        ? await prescribeExtras(episodeId, extraLines, actorUserId, innerOverride)
+        : null;
+    const unplaced: UnplacedPackageLine[] = assigned?.unplaced ?? [];
+    const extraMisses = (extras?.misses ?? []).map((row) => ({
+      ymd: row.ymd ?? "",
+      procedureCode: row.procedureCode,
+      procedureName: row.procedureName,
+      reason: row.reason,
+    }));
+    return {
+      cancelled: cancelled.reduce((sum, n) => sum + n, 0),
+      placed: assigned?.placed ?? 0,
+      orderIds: assigned?.orderIds ?? [],
+      misses: [...(assigned?.misses ?? []), ...masseurMisses, ...extraMisses],
+      unplaced,
+      unmoved,
+      rememberedHour: assigned?.rememberedHour ?? null,
+      searchHour: assigned?.searchHour ?? null,
+      seatMisses: assigned?.seatMisses,
+      softWarn: assigned?.softWarn ?? null,
+      extras,
+    };
+  });
+}

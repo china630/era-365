@@ -14,7 +14,9 @@ import { PackageAssignError, packageAssignErrorBody } from "@/domain/sanatorium/
 import { regimeFromOrderSites } from "@/domain/sanatorium/regime-key";
 import { loadCatalogDisplayNameMap } from "@/domain/catalog/catalog-display-name.service";
 import { readUiLocale } from "@/lib/request-locale";
-import { deletePendingExtra, dropPendingExtrasFromTail, listExtraUnitPrices, listPaidExtras, listPendingExtras, placeHeldExtrasOnCheckoutMorning, prescribeExtras, releaseHeldExtras } from "@/domain/sanatorium/extras-assign.service";
+import { applyExtraRemovals, deletePendingExtra, listExtraUnitPrices, listPaidExtras, listPendingExtras, placeHeldExtrasOnCheckoutMorning, prescribeExtras, releaseHeldExtras } from "@/domain/sanatorium/extras-assign.service";
+import { contraindicationOverrideFromSession } from "@/domain/sanatorium/contraindication-override";
+import { withEpisodeWriteLock } from "@/lib/episode-write-lock";
 import { deletePendingDiagnostic, listPendingDiagnostics } from "@/domain/sanatorium/diagnostics-extras.service";
 
 
@@ -36,6 +38,7 @@ const prescribeSchema = z.object({
   lines: z.array(lineSchema).max(40).default([]),
   checkoutMorning: z.boolean().optional(),
   releaseHeld: z.boolean().optional(),
+  contraindicationOverride: z.object({ reason: z.string().max(500) }).optional(),
   removals: z
     .array(
       z.object({
@@ -170,38 +173,18 @@ export class SanatoriumEpisodesIdExtrasPrescribeController {
       throw new HttpException({ error: "Nothing to save" }, 400);
     }
     const touched = new Set<string>();
-    for (const removal of removals) {
-      touched.add(removal.procedureCode);
-      if (removal.kind === "lab" || removal.kind === "visit") {
-        const { listPendingDiagnostics, deletePendingDiagnostic } = await import(
-          "@/domain/sanatorium/diagnostics-extras.service"
-        );
-        const pending = await listPendingDiagnostics(id);
-        const matches = pending.filter(
-          (row) => row.kind === removal.kind && row.serviceCode === removal.procedureCode,
-        );
-        const drop = matches.slice(-removal.qty);
-        for (const row of drop) await deletePendingDiagnostic(removal.kind, row.id);
-        continue;
-      }
-      if (removal.orderIds && removal.orderIds.length > 0) {
-        for (const orderId of removal.orderIds) {
-          try {
-            await deletePendingExtra(orderId);
-          } catch (err) {
-    if (err instanceof HttpException) throw err;
-            if (err instanceof PackageAssignError && err.code === "NOT_FOUND") continue;
-            throw err;
-          }
-        }
-      } else {
-        await dropPendingExtrasFromTail(id, removal.procedureCode, removal.qty);
-      }
-    }
-    const result =
-      body.lines.length > 0
-        ? await prescribeExtras(id, body.lines, session.sub)
-        : { orderIds: [], labOrderIds: [], visitIds: [], misses: [] };
+    for (const removal of removals) touched.add(removal.procedureCode);
+    const result = await withEpisodeWriteLock(id, async () => {
+      if (removals.length > 0) await applyExtraRemovals(id, removals);
+      return body.lines.length > 0
+        ? await prescribeExtras(
+            id,
+            body.lines,
+            session.sub,
+            contraindicationOverrideFromSession(session, body.contraindicationOverride),
+          )
+        : { orderIds: [] as string[], labOrderIds: [] as string[], visitIds: [] as string[], misses: [] as Array<{ orderId: string; procedureCode: string; procedureName: string; reason: string; ymd?: string }> };
+    });
     for (const line of body.lines) touched.add(line.procedureCode);
     const { compactOpenRegimeQueues } = await import("@/domain/procedure/open-attendance");
     const repackMisses = await compactOpenRegimeQueues(id, [...touched], {
@@ -246,7 +229,7 @@ export class SanatoriumEpisodesIdExtrasPrescribeController {
       return { ok: true };
     }
     try {
-      await deletePendingExtra(orderId);
+      await deletePendingExtra(orderId, { episodeId: id, actorUserId: session.sub });
     } catch (err) {
     if (err instanceof HttpException) throw err;
       if (err instanceof PackageAssignError && err.code === "NOT_FOUND") {

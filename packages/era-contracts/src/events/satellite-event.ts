@@ -3,6 +3,7 @@ import {
   isSatelliteClinicCapacityChanged,
   isSatelliteClinicLabOrderCompleted,
   isSatelliteClinicPrescriptionIssued,
+  isSatelliteClinicConsumableUsed,
   isSatelliteClinicProcedureCompleted,
   isSatelliteClinicVisitCompleted,
 } from "./clinic.events";
@@ -93,6 +94,7 @@ export function isSatelliteEvent(data: unknown): data is KnownSatelliteEvent & {
     isSatelliteAutoWorkOrderCompleted(data) ||
     isSatelliteClinicVisitCompleted(data) ||
     isSatelliteClinicLabOrderCompleted(data) ||
+    isSatelliteClinicConsumableUsed(data) ||
     isSatelliteClinicProcedureCompleted(data) ||
     isSatelliteClinicPrescriptionIssued(data) ||
     isSatelliteClinicCapacityChanged(data) ||

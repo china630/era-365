@@ -7,10 +7,39 @@ export type EpisodeDailyCaps = {
   caps: Map<string, number | null>;
   /** DAILY_RATE unit cap per Baku day (sessions), keyed by block code. */
   useCaps: Map<string, number | null>;
-  predecessorByQuota: Map<string, string>;
-  /** Procedure SKU → package block whose daily cap it shares. */
-  blockByProcedure: Map<string, string>;
+  /**
+   * Procedure SKU → package blocks from the course snapshot (template if no snapshot).
+   * Block codes are unique and sorted ascending.
+   */
+  blocksByProcedure: Map<string, string[]>;
 };
+
+/**
+ * SKU → blocks for daily-cap attribution.
+ * A present snapshot wins, including an empty member list.
+ * Memberships are sorted by blockCode, then procedureCode.
+ */
+export function membershipsByProcedure(input: {
+  entitlementSnapshot: unknown;
+  templateMembers: Array<{ blockCode: string; procedureCode: string }>;
+}): Map<string, string[]> {
+  const snap = parseEntitlementSnapshot(input.entitlementSnapshot);
+  const rows = [...(snap ? snap.members : input.templateMembers)].sort((a, b) => {
+    const byBlock = a.blockCode.trim().localeCompare(b.blockCode.trim());
+    if (byBlock !== 0) return byBlock;
+    return a.procedureCode.trim().localeCompare(b.procedureCode.trim());
+  });
+  const map = new Map<string, string[]>();
+  for (const member of rows) {
+    const sku = member.procedureCode.trim();
+    const block = member.blockCode.trim();
+    if (!sku || !block) continue;
+    const list = map.get(sku) ?? [];
+    if (!list.includes(block)) list.push(block);
+    map.set(sku, list);
+  }
+  return map;
+}
 
 type CapRow = BlockCapSource & { dailyUseCap?: number | null };
 
@@ -31,10 +60,12 @@ export async function loadEpisodeDailyCaps(episodeId: string): Promise<EpisodeDa
                   dailyUseCap: true,
                 },
               },
-              blockMembers: { select: { blockCode: true, procedureCode: true } },
+              blockMembers: {
+                select: { blockCode: true, procedureCode: true },
+                orderBy: [{ blockCode: "asc" }, { procedureCode: "asc" }],
+              },
             },
           },
-          quotaTransfers: { select: { fromCode: true, toQuotaCode: true, createdAt: true } },
         },
       },
     },
@@ -58,15 +89,10 @@ export async function loadEpisodeDailyCaps(episodeId: string): Promise<EpisodeDa
       dailyUseCap: row.dailyUseCap ?? prior?.dailyUseCap ?? null,
     });
   }
-  const predecessorByQuota = new Map<string, string>();
-  const transfers = [...(episode?.programInstance?.quotaTransfers ?? [])].sort(
-    (a, b) => a.createdAt.getTime() - b.createdAt.getTime(),
-  );
-  for (const row of transfers) predecessorByQuota.set(row.toQuotaCode, row.fromCode);
-  const blockByProcedure = new Map<string, string>();
-  for (const member of episode?.programInstance?.template?.blockMembers ?? []) {
-    blockByProcedure.set(member.procedureCode, member.blockCode);
-  }
+  const blocksByProcedure = membershipsByProcedure({
+    entitlementSnapshot: episode?.programInstance?.entitlementSnapshot,
+    templateMembers: episode?.programInstance?.template?.blockMembers ?? [],
+  });
   const useCaps = new Map<string, number | null>();
   for (const row of byCode.values()) {
     useCaps.set(
@@ -79,14 +105,16 @@ export async function loadEpisodeDailyCaps(episodeId: string): Promise<EpisodeDa
   return {
     caps: capsByBlock([...byCode.values()]),
     useCaps,
-    predecessorByQuota,
-    blockByProcedure,
+    blocksByProcedure,
   };
 }
 
 /**
- * Package lines spend their block's daily cap. A paid extra does not, even when its SKU
- * is also listed on the package block. The same procedure code still cannot repeat that day.
+ * Package lines spend their block's daily cap.
+ * A bath or paraffin substitute spends the target SKU's native block
+ * (`dailyDistinctCap` and `dailyUseCap`). Quota remaining is unchanged.
+ * A paid extra does not spend a block cap, even when its SKU is also on the package.
+ * The same procedure code still cannot repeat that day.
  */
 export function quotaForGuestDay(
   loaded: EpisodeDailyCaps | null,
@@ -120,10 +148,11 @@ export function dailyCapForQuota(
   procedureCode: string,
 ): { quotaKey: string; dailyCap: number | null; dailyUseCap: number | null } {
   const quota = (packageQuotaCode || procedureCode).trim();
-  const quotaKey = capBlockOfQuota(quota, loaded.predecessorByQuota);
-  const dailyCap = loaded.caps.has(quotaKey) ? (loaded.caps.get(quotaKey) ?? null) : null;
-  const dailyUseCap = loaded.useCaps.has(quotaKey)
-    ? (loaded.useCaps.get(quotaKey) ?? null)
-    : null;
-  return { quotaKey, dailyCap, dailyUseCap };
+  const block = capBlockOfQuota(quota, loaded.blocksByProcedure, procedureCode);
+  if (!block) {
+    return { quotaKey: procedureCode, dailyCap: null, dailyUseCap: null };
+  }
+  const dailyCap = loaded.caps.has(block) ? (loaded.caps.get(block) ?? null) : null;
+  const dailyUseCap = loaded.useCaps.has(block) ? (loaded.useCaps.get(block) ?? null) : null;
+  return { quotaKey: block, dailyCap, dailyUseCap };
 }
