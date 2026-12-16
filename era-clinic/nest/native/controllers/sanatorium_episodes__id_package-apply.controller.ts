@@ -5,16 +5,15 @@ import {
   withClinicStaff,
   clinicBody,
 } from "../../bridge";
-import { requireClinicPermission } from "@/lib/api-utils";
-import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { assertEpisodeDataScope } from "@/lib/auth/clinic-data-scope";
+import { canRecalculateCourse } from "@/domain/sanatorium/course-recalc-access";
 import { applyPackageAutoBlocks } from "@/domain/sanatorium/package-auto-apply.service";
 import { findEpisodePatientDisplayName } from "@/domain/sanatorium/episode-resolve";
 
 
 /**
- * Super-admin: move the course onto the current package version, then create missing auto visits and labs.
- * Permission: api:procedures.confirm
+ * Platform super-admin only: move the course onto the current package version,
+ * then create missing auto visits and labs. Clinic permissions do not grant this.
  */
 
 @Controller()
@@ -33,17 +32,8 @@ export class SanatoriumEpisodesIdPackageApplyController {
   const { id } = httpReq.params;
   try {
     if (!session) throw new HttpException({ error: "Unauthorized" }, 401);
-    // Card "recalculate this course" — procedures.confirm OR patient write.
-    const confirmDenied = await requireClinicPermission(
-      session,
-      CLINIC_PERMISSION.API_PROCEDURES_CONFIRM,
-    );
-    if (confirmDenied) {
-      const patientDenied = await requireClinicPermission(
-        session,
-        CLINIC_PERMISSION.API_PATIENTS,
-      );
-      if (patientDenied) return confirmDenied;
+    if (!canRecalculateCourse(session)) {
+      throw new HttpException({ error: "Forbidden" }, 403);
     }
     const scopeDenied = await assertEpisodeDataScope(session, id);
     if (scopeDenied) return clinicBody(scopeDenied);

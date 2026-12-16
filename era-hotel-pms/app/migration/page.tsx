@@ -13,6 +13,7 @@ import {
   showSuccess,
 } from '@era/satellite-kit/ui';
 import { bakuDateTimeDisplay } from '@era/satellite-kit/time';
+import { EregDesk } from '@/components/migration/EregDesk';
 
 type Row = {
   id: string;
@@ -224,6 +225,7 @@ export default function MigrationQueuePage() {
   return (
     <>
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
+      <EregDesk />
       <div className="mb-3 flex flex-wrap items-center gap-2 text-[13px]">
         <button
           type="button"

@@ -181,23 +181,49 @@ model PersonKinContact {
 }
 
 /// Identity card or passport held on the person. Series, number, and issuer are ciphered.
+/// History: many rows per kind. Exactly one row per kind has isCurrent (partial unique index).
 model PersonIdentityDocument {
-  id             String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  personId       String              @map("person_id") @db.Uuid
-  kind           PersonDocumentKind
-  seriesCipher   String?             @map("series_cipher")
-  numberCipher   String?             @map("number_cipher")
-  issuedByCipher String?             @map("issued_by_cipher")
-  issuedOn       DateTime?           @map("issued_on") @db.Date
-  expiresOn      DateTime?           @map("expires_on") @db.Date
-  issuingCountry String              @default("AZ") @map("issuing_country") @db.VarChar(2)
-  createdAt      DateTime            @default(now()) @map("created_at")
-  updatedAt      DateTime            @updatedAt @map("updated_at")
-  person         GlobalNaturalPerson @relation(fields: [personId], references: [id], onDelete: Cascade)
+  id                        String                       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  personId                  String                       @map("person_id") @db.Uuid
+  kind                      PersonDocumentKind
+  seriesCipher              String?                      @map("series_cipher")
+  numberCipher              String?                      @map("number_cipher")
+  issuedByCipher            String?                      @map("issued_by_cipher")
+  /// Issuing organisation when it differs from the authority line.
+  issuingOrganisationCipher String?                      @map("issuing_organisation_cipher")
+  issuedOn                  DateTime?                    @map("issued_on") @db.Date
+  expiresOn                 DateTime?                    @map("expires_on") @db.Date
+  issuingCountry            String                       @default("AZ") @map("issuing_country") @db.VarChar(2)
+  birthCountry              String?                      @map("birth_country") @db.VarChar(2)
+  livingCountry             String?                      @map("living_country") @db.VarChar(2)
+  isCurrent                 Boolean                      @default(true) @map("is_current")
+  supersededAt              DateTime?                    @map("superseded_at")
+  createdAt                 DateTime                     @default(now()) @map("created_at")
+  updatedAt                 DateTime                     @updatedAt @map("updated_at")
+  person                    GlobalNaturalPerson          @relation(fields: [personId], references: [id], onDelete: Cascade)
+  scans                     PersonIdentityDocumentScan[]
 
-  @@unique([personId, kind])
-  @@index([personId])
+  @@index([personId, kind])
+  @@index([personId, isCurrent])
   @@map("person_identity_documents")
+}
+
+/// Compressed scan in object storage. The row stores the key, never the bytes.
+model PersonIdentityDocumentScan {
+  id          String                 @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  documentId  String                 @map("document_id") @db.Uuid
+  pageIndex   Int                    @default(0) @map("page_index")
+  role        String                 @default("PAGE")
+  storageKey  String                 @map("storage_key")
+  contentType String                 @map("content_type")
+  byteSize    Int                    @map("byte_size")
+  sha256      String
+  createdAt   DateTime               @default(now()) @map("created_at")
+  document    PersonIdentityDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, role, pageIndex])
+  @@index([documentId])
+  @@map("person_identity_document_scans")
 }
 
 /// Pair marked "not the same people" on the MDM dedup queue. Order is low id then high id.

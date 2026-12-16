@@ -579,3 +579,13 @@ The procedure card remaining («Qalıq») must equal what Save can still place. 
 
 An ambulatory `WALK_IN` has no `ProgramInstance` by design (see `clinic-course-without-room`), so the extras «+» opens this modal on a no-program snapshot. Both no-program returns of `getPackageAssignSnapshot` (`NO_PROGRAM_CODE` and the `NO_PROGRAM` / gate reasons) used to return a hard-coded `staySeatMax: 0`, and `refuseNoStayRoom` then refused every extra on the client («Quyruqda boş günlər: 0») before any request was sent. They now return `countRemainingStayWorkingDays(episodeId)`: working days today … day before `plannedEndsOn` (the `ProgramInstance.endsOn ?? plannedEndsOn` fallback of the server extras path). No `plannedEndsOn`, or one in the past, stays 0. `NO_PROGRAM_CODE` is not a clinical lock, so extras still post through the existing `package-assign/commit` `extras` block; the package lines stay blocked. Server extras checks and billing are unchanged. Unit: `era-clinic/__tests__/walkin-no-program-stay-seat.spec.ts`. No schema change. Stays SCREEN; AC-CLI-ASSIGN stays 🟡.
 
+## Amendment 2026-12-16 — per-day miss reasons (bug 501)
+
+A package session that does not seat returns one verdict for every civil day the search checked (`days[]`: `ymd` + reason code). The doctor-facing list is that per-day text (az/ru/en), not one rolled-up phrase and not the last checked day alone. `reason` on the miss stays only so checkout-morning classification (`no_slot` / `no_day` / `same_day` / `day_full`) is unchanged.
+
+1. **same_day.** `orderOccupiesSameDay`: a `PROPOSED` row with no cabin does not occupy the day. A seated row (including `PROPOSED` that already has a cabin, `SCHEDULED`, `NO_SHOW`) still does. Block caps and rest still load those holds. `same_day` is checked before `day_full` on a candidate slot.
+2. **day_full detail.** The verdict may carry `block`, `limit`, `used`, and the codes already seated in that block. It does not carry free cabin or staff windows.
+3. **Audit.** `POST …/package-assign/commit` writes `package_assign` with `missCount` and `misses[]` (including `days`), same shape as the older package-assign route (`packageAssignAuditPayload`).
+4. **Old modal.** The unplaced notice, outcome panel, and miss toast render `packageAssignDayLine` per day. A `day_full` day with block data uses `packageAssignMissDayFullDetail`. No new modal.
+5. **Tests.** `__tests__/procedure-slot-scan.spec.ts` (bug 501 days, PROPOSED hold, day_full detail), `__tests__/guest-day-occupancy.spec.ts`, `__tests__/package-assign-seat-settle.spec.ts`, `__tests__/package-assign-miss-reason.spec.ts`, `__tests__/package-assign-audit-misses.spec.ts`. No schema change. Not SHIPPED. AC-CLI-ASSIGN stays 🟡. No field UAT.
+

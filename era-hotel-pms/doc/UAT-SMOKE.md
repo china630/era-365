@@ -753,3 +753,14 @@ Record result in signoff **Live pool smoke** section. Live smoke ≠ field; stil
 8. Uncheck `api:import.elektraweb` (keep SKU), Save → `/settings/import` and `/api/import` **403**; re-check restores (SKU still required). Strip must survive the next login (`ensure` must not re-add).
 9. Sign in as **Housekeeper** → open `/spa` by URL → redirected forbidden (middleware).
 10. `/settings/policies` is the settings screen (not the HK prefix). Old `/settings/hk-policy` redirects. Staff bridge JWT after grant strip → 403 without re-mint.
+
+## 50. e-regv2 queue (HOT-EREG-01)
+
+**Status:** Engineering SCREEN — field UAT on the live portal is open (not SHOW / not SHIPPED). AC-HOT-EREG stays 🟡.
+
+1. Sign in with the migration SKU on. `/migration` opens five tabs: New, Waiting, Confirmed, Rejected, Archive. An in-house guest with a non-AZE passport is listed. An AZE passport is not. A guest with no scan shows “no passport scan” and Send stays disabled.
+2. New: check rows and send the batch only after the confirm dialog. Waiting matches portal Yeni and Gözlənilir. Confirmed matches Aktiv. Rejected shows the Bildiriş line. Archive matches Bitirilib, Ləğv edilib, and Aktiv deyil when the portal sends that code.
+3. Poll runs only inside the saved GMS window. If the manual session has expired, the calm banner is shown and the desk does not sign in by itself.
+4. Bitirmək, Ləğv et, and Redaktə each ask before they change the portal. Status history on the row is ours.
+5. `/settings/migration`: poll interval, page size 10/20/50/100, and the filing clock. Default is 15 calendar days (Migration Code art. 21.2). Switching to working days uses the production calendar.
+6. Live check still required: the HTML of `/Main/Index` and the Ətraflı page on `e-regv2.migration.gov.az` matches the fixture (columns, Bildiriş, paging).

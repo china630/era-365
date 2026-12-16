@@ -10,6 +10,7 @@ import { PatientCardClinicalSections } from "@/components/PatientCardClinicalSec
 import { PatientCardDiagnoses } from "@/components/patients/PatientCardDiagnoses";
 import { PatientCardComplaints } from "@/components/patients/PatientCardComplaints";
 import { PatientCardAnamnesis } from "@/components/patients/PatientCardAnamnesis";
+import { showCourseRecalcButton } from "@/domain/sanatorium/course-recalc-button";
 import { day1ProgramToast } from "@/lib/day1-program-toast";
 import {
   NAFTA_LANE_GATE,
@@ -646,18 +647,18 @@ export function PatientCardBody({
                     <Printer className="h-4 w-4 text-[#2980B9]" aria-hidden />
                   </button>
                 ) : null}
-                {selectedEpisode?.status === "OPEN" ? (
+                {showCourseRecalcButton(selectedEpisode?.status, isSuperAdmin) ? (
                   <button
                     type="button"
                     className={TABLE_ROW_ICON_BTN_CLASS}
                     aria-label={t("retryPackageApply")}
                     title={t("retryPackageApply")}
-                    onClick={() => void retryPackageApply()}
+                    onClick={() => {
+                      if (!isSuperAdmin) return;
+                      void retryPackageApply();
+                    }}
                   >
-                    <RefreshCw
-                      className={`h-4 w-4 ${isSuperAdmin ? "text-[#E74C3C]" : "text-[#2980B9]"}`}
-                      aria-hidden
-                    />
+                    <RefreshCw className="h-4 w-4 text-[#E74C3C]" aria-hidden />
                   </button>
                 ) : null}
               </div>
