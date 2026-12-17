@@ -19,7 +19,11 @@ import {
   type PhysioLateralityCode,
   type PhysioOrderFields,
 } from "./physio-order-fields";
-import { inferPhysioTypeGate } from "./physio-type-gate";
+import {
+  effectiveAllowedSiteCodes,
+  effectivePhysioOrderFields,
+  inferPhysioTypeGate,
+} from "./physio-type-gate";
 import { BATH_FILL } from "./physio-allowed-sites";
 
 export const PROCEDURE_PHYSIO_INCLUDE = {
@@ -81,14 +85,24 @@ export function toPhysioOrderPayload(order: {
   } | null;
   sites: Array<{ siteId: string; laterality?: ProcedureSiteLaterality | null }>;
 }): PhysioOrderPayload {
-  const gate = inferPhysioTypeGate(
-    order.procedureType?.code ?? "",
-    order.procedureType?.name ?? "",
+  const code = order.procedureType?.code ?? "";
+  const name = order.procedureType?.name ?? "";
+  const gate = inferPhysioTypeGate(code, name);
+  const siteAllow = effectiveAllowedSiteCodes(
+    order.procedureType?.allowedSiteCodes,
+    code,
+    name,
   );
   return {
     needsSite: order.procedureType?.needsSite !== false,
-    physioOrderFields: order.procedureType?.physioOrderFields ?? [],
-    allowedSiteCodes: order.procedureType?.allowedSiteCodes ?? [],
+    physioOrderFields: effectivePhysioOrderFields(
+      order.procedureType?.physioOrderFields,
+      code,
+      name,
+    ),
+    allowedSiteCodes: siteAllow.enforce
+      ? siteAllow.codes
+      : (order.procedureType?.allowedSiteCodes ?? []),
     forceSiteTogether: gate.forceSiteTogether,
     hideSitePicker: gate.hideSitePicker,
     sitesHintKey: gate.sitesHintKey,
@@ -139,7 +153,13 @@ export async function patchProcedureOrderPhysio(
   }
 
   const organizationId = requestOrganizationId();
-  const allowed = existing.procedureType?.physioOrderFields ?? [];
+  const typeCode = existing.procedureType?.code ?? "";
+  const typeName = existing.procedureType?.name ?? "";
+  const allowed = effectivePhysioOrderFields(
+    existing.procedureType?.physioOrderFields,
+    typeCode,
+    typeName,
+  );
   const existingFields = readPhysioFields(existing.physioFields);
   const nextFields =
     input.physioFields !== undefined
@@ -166,10 +186,11 @@ export async function patchProcedureOrderPhysio(
     }
     const byId = new Map(rows.map((r) => [r.id, r]));
     const ordered = siteIds.map((id) => byId.get(id)!);
-    const allowedCodes = existing.procedureType?.allowedSiteCodes ?? [];
-    const gateForSites = inferPhysioTypeGate(
-      existing.procedureType?.code ?? "",
-      existing.procedureType?.name ?? "",
+    const gateForSites = inferPhysioTypeGate(typeCode, typeName);
+    const siteAllow = effectiveAllowedSiteCodes(
+      existing.procedureType?.allowedSiteCodes,
+      typeCode,
+      typeName,
     );
     for (const site of ordered) {
       if (!site.active) {
@@ -177,7 +198,7 @@ export async function patchProcedureOrderPhysio(
       }
       const fillChipOk =
         gateForSites.hideSitePicker && (BATH_FILL as readonly string[]).includes(site.code);
-      if (allowedCodes.length > 0 && !allowedCodes.includes(site.code) && !fillChipOk) {
+      if (siteAllow.enforce && !siteAllow.codes.includes(site.code) && !fillChipOk) {
         throw new PhysioCatalogError(
           `Physio site not allowed for this procedure type: ${site.code}`,
           400,
