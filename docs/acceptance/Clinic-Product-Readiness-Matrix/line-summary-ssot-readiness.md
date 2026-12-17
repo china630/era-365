@@ -2,6 +2,6 @@
 
 | Edition | Gate | Scaffold BE | UI | Demo / TE | Pilot lab | Pilot field | Edition | Sell / show |
 |---------|------|-------------|----|-----------|-----------|-------------|---------|-------------|
-| **Clinic** | ✅ | ✅ | 🟡 | 🟡 | [ ] | [ ] | `mvp` | do not claim GA — fiscal STUB; CLI-23 LIS **API**/`/lis/*` SCREEN + agent `0.4.8` sleep/wake TCP (live analyzer External; `UAT-APP-V0.4.7.md` field open); pilot open. DatePicker on package start, shifts, and same-day-until does not move this rollup. Day-series rhythm group (2026-12-16) does not move this rollup. Package assign v3 production layout (2026-12-17) does not move this rollup. Compact assigned rows, dashed block dividers, a fixed 23-slot stay pane, and one gray total stepper (2026-12-17) do not move this rollup |
+| **Clinic** | ✅ | ✅ | 🟡 | 🟡 | [ ] | [ ] | `mvp` | do not claim GA — fiscal STUB; CLI-23 LIS **API**/`/lis/*` SCREEN + agent `0.4.8` sleep/wake TCP (live analyzer External; `UAT-APP-V0.4.7.md` field open); pilot open. DatePicker on package start, shifts, and same-day-until does not move this rollup. Day-series rhythm group (2026-12-16) does not move this rollup. Package assign v3 production layout (2026-12-17) does not move this rollup. Compact assigned rows, dashed block dividers, a fixed 23-slot stay pane, one gray total stepper, and the 440px stay-dot card (2026-12-17) do not move this rollup |
 
 ---
