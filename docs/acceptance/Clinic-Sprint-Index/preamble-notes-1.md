@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — fiscal/HL7 STUB; pilot open  
+2026-12-17: CLI-57 paid-extra preflight from #170 stays beside the v3 window. AC-CLI-ASSIGN stays 🟡. CLI-57 stays SCREEN not SHOW. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged). `era-readiness-matrix` N/A.
 2026-12-17: CLI-57 v3 seat card is a nested ModalShell. Footer buttons use outline, primary, and danger tokens. AC-CLI-ASSIGN stays 🟡. CLI-57 stays SCREEN not SHOW. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged). `era-readiness-matrix` N/A.
 2026-12-17: CLI-57 v3 stay dots open a 440px card. Move slot is limited to super-admin, contraindication override, and the FO manager. AC-CLI-ASSIGN stays 🟡. CLI-57 stays SCREEN not SHOW. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged). `era-readiness-matrix` N/A.
 2026-12-17: CLI-57 v3 assigned cards use one gray stepper of the total. The border is blue, gray, or red. AC-CLI-ASSIGN stays 🟡. CLI-57 stays SCREEN not SHOW. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged). `era-readiness-matrix` N/A.
