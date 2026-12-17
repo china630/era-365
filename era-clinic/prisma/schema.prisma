@@ -133,6 +133,8 @@ model Tenant {
   noShowBurnsQuota               Boolean                  @default(true) @map("no_show_burns_quota")
   /// Unpaid extra: seat before pay (default) or hide until pay/folio.
   extraProcedureRoute            ExtraProcedureRoute      @default(PLAN_BEFORE_PAY) @map("extra_procedure_route")
+  /// Doctor-added paid sessions: who picks the day and the time. Default AUTO. Assign v3 reads this; the current modal does not.
+  paidPlacementMode              PaidPlacementMode        @default(AUTO) @map("paid_placement_mode")
   /// Extra catalog language on the guest procedure sheet. Empty = sheet language only.
   procedurePrintExtraLang        String?                  @map("procedure_print_extra_lang")
   /// Blank signer name per diagnostic modality code. JSON object, empty = use the result author.
@@ -429,6 +431,16 @@ enum ExtraProcedureRoute {
   HOLD_UNTIL_PAY
   /// Planner seats each extra on its own day and cabin before payment.
   PLAN_BEFORE_PAY
+}
+
+/// Where a doctor-added paid session gets its day and time. Stored only until assign v3.
+enum PaidPlacementMode {
+  /// Day and time are chosen by the planner. Default.
+  AUTO
+  /// Doctor picks the day. The planner picks the time.
+  DAY_MANUAL
+  /// Doctor picks the day and the time.
+  DAY_TIME_MANUAL
 }
 
 enum ClinicReceiptStatus {
@@ -1767,6 +1779,8 @@ model ProcedureType {
   bodyPart           String?
   /// When false, doctor does not pick S (ozone, inhalation, IV). Seeded from SKU; SatAdmin can override.
   needsSite          Boolean                    @default(true) @map("needs_site")
+  /// Paid repeat of this code on a day that already has it. Default off. Assign v3 reads this; the current modal does not.
+  allowPaidSameDayRepeat Boolean               @default(false) @map("allow_paid_same_day_repeat")
   /// Day-bucket attendance: no rigid cabin clock until nurse seat (CLI-62).
   openAttendance     Boolean                    @default(false) @map("open_attendance")
   /// Package block family. Null until classified; the picker falls back to the name heuristic.

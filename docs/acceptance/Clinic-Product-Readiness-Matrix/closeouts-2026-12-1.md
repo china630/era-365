@@ -1,5 +1,6 @@
-**Closeout (2026-12-16 CLI-58 bath rhythm cohort):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Shared hard-series rhythm is a Day series field and a planner/reschedule rule. **Do not** lift Demo/Pilot/sell. CLI-58 stays SCREEN not SHOW. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A. No data backfill.
+**Closeout (2026-12-16 CLI-57 super-admin assign v3):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Super-admin gets a second procedure window; everyone else keeps the current modal. The v3 bath streak follows `rhythmGroup` when set, otherwise `seriesId`. **Do not** lift Demo/Pilot/sell. CLI-57 stays SCREEN not SHOW. Rollup stays 🟡 (worst of UI/Demo/Pilot). `clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
+**Closeout (2026-12-16 CLI-58 bath rhythm cohort):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Shared hard-series rhythm is a Day series field and a planner/reschedule rule. **Do not** lift Demo/Pilot/sell. CLI-58 stays SCREEN not SHOW. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A. No data backfill.
 
 **Closeout (2026-12-16 CLI-57 hotfix, quota recalc keeps transfers):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. A stay extend or package recalc no longer returns transferred bath/paraffin units to the source line. **Do not** lift Demo/Pilot/sell. CLI-57 stays SCREEN not SHOW. Rollup stays 🟡. `clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
