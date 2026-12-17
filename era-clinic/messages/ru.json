@@ -3063,6 +3063,7 @@
     "packageAssignV3Source": "Исходные процедуры",
     "packageAssignV3Assigned": "Назначенные процедуры",
     "packageAssignV3Board": "Таблица заезда",
+    "packageAssignV3Day": "День",
     "packageAssignV3OutOfPackage": "Вне пакета",
     "packageAssignV3Quota": "{used}/{limit}",
     "packageAssignV3Time": "Время",

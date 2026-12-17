@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Minus, Plus } from "lucide-react";
+import { ChevronDown, Minus, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   CARD_CONTAINER_CLASS,
+  CatalogField,
   MODAL_INPUT_CLASS,
   ModalFooter,
   ModalShell,
@@ -14,11 +15,12 @@ import {
   TEXT_DANGER_CLASS,
   TEXT_MUTED_CLASS,
   showApiError,
+  showSuccess,
 } from "@era/satellite-kit/ui";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { useClinicAuth } from "@/hooks/useClinicAuth";
-import { ProcedureLoadMatrixView } from "@/components/sanatorium/ProcedureLoadMatrixView";
 import type { ProcedureLoadMatrix } from "@/domain/planning/procedure-load-matrix";
+import { procedureLoadLevelColor } from "@/domain/planning/procedure-load-matrix";
 import {
   PhysioSiteChips,
   type PhysioCatalogListItem,
@@ -27,7 +29,10 @@ import {
 } from "@/components/physio/PhysioSiteChips";
 import { buildPhysioChipsLabels } from "@/components/physio/physio-chips-labels";
 import { inferPhysioTypeGate } from "@/domain/physio/physio-type-gate";
-import { stayWeekdayShort } from "@/domain/sanatorium/stay-day-axis";
+import { isBakuSundayYmd, stayMonthSpans, stayMonthTitle, stayWeekdayShort, stayWindowDays } from "@/domain/sanatorium/stay-day-axis";
+import { bathTransferEnvelope, bathTransferSku, isBathTransferQuota, parseTransferQuota } from "@/domain/sanatorium/package-assign-quota";
+import { dayColumnTone, extraDepartmentGroups, paidOnlyCard, unpaidAmountDue } from "@/domain/sanatorium/package-assign-v3-view";
+import { STAY_PLAN_DONE_RING_CLASS, STAY_PLAN_MONEY_DOT_CLASS, stayPlanDotClass } from "@/components/sanatorium/stay-plan-mark-tone";
 
 const MODAL_FULL_FILL_CLASS =
   "max-w-[min(99vw,1680px)] w-full !min-h-[min(92vh,56rem)] h-[min(92vh,56rem)] max-h-[96vh]";
@@ -97,7 +102,19 @@ type BalanceRow = {
   procedureName: string;
   quotaTotal: number;
   remaining: number;
+  isPool?: boolean;
+  isQuotaAlias?: boolean;
+  needsSkuPicker?: boolean;
+  assignable?: boolean;
+  bookable?: boolean;
+  fulfillment?: string;
+  procedureOrder?: number;
+  isTransfer?: boolean;
+  allowReplace?: boolean;
+  transfers?: Array<{ createdAt: string; qty: number; reason: string; fromCode: string }>;
 };
+
+type DeptRow = { code: string; name: string; departmentName: string };
 
 type RequestBody = {
   baseVersion?: string;
@@ -199,6 +216,13 @@ export function PackageAssignV3Modal({
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [balances, setBalances] = useState<BalanceRow[]>([]);
+  const [deptRows, setDeptRows] = useState<DeptRow[]>([]);
+  const [openDepts, setOpenDepts] = useState<Set<string>>(new Set());
+  const [stayDays, setStayDays] = useState<string[]>([]);
+  const [checkoutYmd, setCheckoutYmd] = useState<string | null>(null);
+  const [packagePin, setPackagePin] = useState<string | null>(null);
+  const [replaceDraft, setReplaceDraft] = useState<{ from: string; to: string; qty: number; reason: string } | null>(null);
+  const [skuPick, setSkuPick] = useState<{ block: string; mode: "one" | "all" } | null>(null);
   const [typeNames, setTypeNames] = useState<Record<string, string>>({});
   const [sites, setSites] = useState<PhysioCatalogSite[]>([]);
   const [programs, setPrograms] = useState<PhysioCatalogListItem[]>([]);
@@ -211,6 +235,50 @@ export function PackageAssignV3Modal({
     (path: string) => `/api/sanatorium/episodes/${episodeId}/package-assign/v3/${path}?locale=${encodeURIComponent(locale)}`,
     [episodeId, locale],
   );
+
+  const refreshAssign = useCallback(async () => {
+    const assignRes = await fetch(
+      `/api/sanatorium/episodes/${episodeId}/package-assign?locale=${encodeURIComponent(locale)}`,
+    );
+    if (!assignRes.ok) return;
+    const body = await assignRes.json().catch(() => ({}));
+    const payload = (body?.data ?? body) as {
+      balances?: BalanceRow[];
+      stayPlan?: { days?: string[]; checkoutYmd?: string | null };
+      packageCode?: string;
+      packageVersion?: number | string | null;
+    };
+    setBalances(
+      Array.isArray(payload?.balances)
+        ? payload.balances.map((row) => ({
+            procedureCode: row.procedureCode,
+            procedureName: row.procedureName,
+            quotaTotal: Number(row.quotaTotal) || 0,
+            remaining: Number(row.remaining) || 0,
+            isPool: Boolean(row.isPool),
+            isQuotaAlias: Boolean(row.isQuotaAlias),
+            needsSkuPicker: Boolean(row.needsSkuPicker),
+            assignable: row.assignable,
+            bookable: row.bookable,
+            fulfillment: row.fulfillment,
+            procedureOrder: row.procedureOrder,
+            isTransfer: Boolean(row.isTransfer) || isBathTransferQuota(row.procedureCode),
+            allowReplace: Boolean(row.allowReplace),
+            transfers: row.transfers,
+          }))
+        : [],
+    );
+    const planDays = Array.isArray(payload?.stayPlan?.days)
+      ? payload.stayPlan.days.filter((day): day is string => typeof day === "string")
+      : [];
+    setStayDays(planDays);
+    setCheckoutYmd(typeof payload?.stayPlan?.checkoutYmd === "string" ? payload.stayPlan.checkoutYmd : null);
+    setPackagePin(
+      payload?.packageCode
+        ? `${payload.packageCode}${payload.packageVersion != null && payload.packageVersion !== "" ? ` · v${payload.packageVersion}` : ""}`
+        : null,
+    );
+  }, [episodeId, locale]);
 
   const preview = useCallback(
     async (next: RequestBody) => {
@@ -236,37 +304,31 @@ export function PackageAssignV3Modal({
     setForm(null);
     let cancelled = false;
     void preview({});
+    void refreshAssign();
     void (async () => {
-      const [assignRes, typesRes, catRes, loadRes] = await Promise.all([
-        fetch(`/api/sanatorium/episodes/${episodeId}/package-assign?locale=${encodeURIComponent(locale)}`),
+      const [typesRes, catRes, loadRes] = await Promise.all([
         fetch(`/api/procedure-types?locale=${encodeURIComponent(locale)}`),
         fetch("/api/physio-catalog"),
         fetch(`/api/sanatorium/procedure-load?locale=${encodeURIComponent(locale)}&bust=${Date.now()}`),
       ]);
       if (cancelled) return;
-      if (assignRes.ok) {
-        const body = await assignRes.json().catch(() => ({}));
-        const payload = body?.data ?? body;
-        setBalances(
-          Array.isArray(payload?.balances)
-            ? payload.balances.map((row: BalanceRow) => ({
-                procedureCode: row.procedureCode,
-                procedureName: row.procedureName,
-                quotaTotal: row.quotaTotal,
-                remaining: row.remaining,
-              }))
-            : [],
-        );
-      }
       if (typesRes.ok) {
         const body = await typesRes.json().catch(() => ({}));
-        const rows = (body?.data ?? body?.items ?? body) as Array<{ code?: string; name?: string }>;
+        const rows = (body?.data ?? body?.items ?? body) as Array<{ code?: string; name?: string; departmentName?: string }>;
         if (Array.isArray(rows)) {
           const next: Record<string, string> = {};
+          const depts: DeptRow[] = [];
           for (const row of rows) {
-            if (row?.code && row.name) next[row.code] = row.name;
+            if (!row?.code || !row.name) continue;
+            next[row.code] = row.name;
+            depts.push({
+              code: row.code,
+              name: row.name,
+              departmentName: typeof row.departmentName === "string" ? row.departmentName : "",
+            });
           }
           setTypeNames(next);
+          setDeptRows(depts);
         }
       }
       if (catRes.ok) {
@@ -284,7 +346,7 @@ export function PackageAssignV3Modal({
     return () => {
       cancelled = true;
     };
-  }, [open, episodeId, locale, preview, v3]);
+  }, [open, episodeId, locale, preview, refreshAssign, v3]);
 
   const days = plan?.days ?? [];
   const catalog = useMemo(
@@ -294,22 +356,6 @@ export function PackageAssignV3Modal({
         name: typeNames[row.code] || row.name,
       })),
     [plan, typeNames],
-  );
-
-  const blocks = useMemo(() => {
-    const groups = new Map<string, { code: string; name: string; order: number; rows: CatalogRow[] }>();
-    for (const row of catalog) {
-      const current = groups.get(row.blockCode) ?? { code: row.blockCode, name: row.blockName, order: row.blockOrder, rows: [] };
-      current.rows.push({ ...row, name: typeNames[row.code] || row.name });
-      groups.set(row.blockCode, current);
-    }
-    return [...groups.values()].sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
-  }, [catalog, typeNames]);
-
-  const needle = query.trim().toLowerCase();
-  const matches = useCallback(
-    (name: string, code: string) => !needle || name.toLowerCase().includes(needle) || code.toLowerCase().includes(needle),
-    [needle],
   );
 
   function countOf(code: string, inPackage: boolean): number {
@@ -324,19 +370,128 @@ export function PackageAssignV3Modal({
     return typeNames[code] || rowOf(code)?.name || fallback || code;
   }
 
-  function quotaLabel(blockCode: string): string | null {
-    const fromPlan = (plan?.quotas ?? []).find((row) => row.code === blockCode);
-    if (fromPlan && fromPlan.limit > 0) return t("packageAssignV3Quota", { used: fromPlan.used, limit: fromPlan.limit });
-    const balance = balances.find((row) => row.procedureCode === blockCode);
-    if (!balance || balance.quotaTotal <= 0) return null;
-    const used = Math.max(0, balance.quotaTotal - balance.remaining);
-    return t("packageAssignV3Quota", { used, limit: balance.quotaTotal });
-  }
-
   function setTarget(code: string, nextCount: number) {
     const lanes = (request.lanes ?? []).filter((lane) => !(lane.procedureCode === code && lane.kind === "package"));
     lanes.push({ procedureCode: code, autoTarget: Math.max(0, nextCount), kind: "package" });
     void preview({ ...request, lanes });
+  }
+
+  function setPaidTarget(code: string, nextCount: number) {
+    const lanes = (request.lanes ?? []).filter((lane) => !(lane.procedureCode === code && lane.kind === "paid"));
+    lanes.push({ procedureCode: code, autoTarget: Math.max(0, nextCount), kind: "paid" });
+    void preview({ ...request, lanes });
+  }
+
+  function poolMembers(blockCode: string): CatalogRow[] {
+    return catalog.filter((row) => row.blockCode === blockCode && row.inPackageMenu && row.code !== blockCode);
+  }
+
+  function concreteCode(balance: BalanceRow): string | null {
+    if (isBathTransferQuota(balance.procedureCode)) {
+      const sku = bathTransferSku(balance.procedureCode);
+      return sku || null;
+    }
+    if (balance.isPool || balance.needsSkuPicker || balance.isQuotaAlias) return null;
+    return balance.procedureCode;
+  }
+
+  function placePackage(code: string, delta: number) {
+    setTarget(code, countOf(code, true) + delta);
+  }
+
+  function liveRemaining(balance: BalanceRow): number {
+    const dbUsed = Math.max(0, balance.quotaTotal - balance.remaining);
+    const code = concreteCode(balance);
+    const seated = code
+      ? countOf(code, true)
+      : (plan?.seats ?? []).filter((seat) => seat.inPackage && seat.blockCode === balance.procedureCode).length;
+    return Math.max(0, balance.remaining - Math.max(0, seated - dbUsed));
+  }
+
+  function onBalancePlus(balance: BalanceRow) {
+    if (liveRemaining(balance) < 1) return;
+    const code = concreteCode(balance);
+    if (!code) {
+      setSkuPick({ block: balance.procedureCode, mode: "one" });
+      return;
+    }
+    placePackage(code, 1);
+  }
+
+  function onBalanceAll(balance: BalanceRow) {
+    const rem = liveRemaining(balance);
+    if (rem < 1) return;
+    const code = concreteCode(balance);
+    if (!code) {
+      setSkuPick({ block: balance.procedureCode, mode: "all" });
+      return;
+    }
+    placePackage(code, rem);
+  }
+
+  async function submitReplace() {
+    if (!replaceDraft || busy || !replaceDraft.to || replaceDraft.qty < 1) return;
+    const reason = replaceDraft.reason.trim();
+    if (reason.length < 7) {
+      showApiError({ error: t("replaceBathsReasonHint") });
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/sanatorium/episodes/${episodeId}/package-assign/transfer`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fromCode: replaceDraft.from,
+          toCode: replaceDraft.to,
+          qty: replaceDraft.qty,
+          reason,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showApiError({ error: (data?.error ?? data?.data?.error) as string | undefined }, tc("failed"));
+        return;
+      }
+      const toCode = replaceDraft.to;
+      const qty = replaceDraft.qty;
+      setReplaceDraft(null);
+      await refreshAssign();
+      placePackage(toCode, qty);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function returnTransfer(quotaCode: string) {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/sanatorium/episodes/${episodeId}/package-assign/transfer-return`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quotaCode }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showApiError({ error: (data?.error ?? data?.data?.error) as string | undefined }, tc("failed"));
+        return;
+      }
+      showSuccess(t("replaceReturnOk"));
+      await refreshAssign();
+      void preview({ ...request });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function canMinusPaid(code: string): boolean {
+    const today = plan?.todayYmd ?? "";
+    return (plan?.seats ?? []).some(
+      (seat) => seat.procedureCode === code && !seat.inPackage && !seat.paid && !seat.started && seat.ymd >= today,
+    );
   }
 
   function canMinus(code: string): boolean {
@@ -543,6 +698,54 @@ export function PackageAssignV3Modal({
     void preview({ ...request, answers: { ...request.answers, ...patch } });
   }
 
+  const columnDays = useMemo(() => {
+    if (stayDays.length > 0) return stayWindowDays({ days: stayDays, checkoutYmd });
+    return (plan?.days ?? []).map((day) => day.ymd);
+  }, [stayDays, checkoutYmd, plan?.days]);
+
+  const menuBalances = useMemo(
+    () =>
+      balances
+        .filter((row) => row.assignable !== false && !row.isTransfer && !isBathTransferQuota(row.procedureCode))
+        .sort(
+          (a, b) =>
+            (a.procedureOrder ?? 0) - (b.procedureOrder ?? 0) || a.procedureName.localeCompare(b.procedureName),
+        ),
+    [balances],
+  );
+
+  const unpaidDue = unpaidAmountDue(plan?.seats ?? [], (code) => rowOf(code)?.price ?? null);
+
+  function siteTitle(siteId: string): string {
+    const site = sites.find((item) => item.id === siteId);
+    if (!site) return "";
+    if (locale.startsWith("ru")) return site.titleRu || site.titleAz;
+    if (locale.startsWith("en")) return site.titleEn || site.titleAz;
+    return site.titleAz;
+  }
+
+  function cardNote(code: string): string | null {
+    const seat = (plan?.seats ?? []).find(
+      (item) => item.procedureCode === code && (item.note || (item.siteIds?.length ?? 0) > 0),
+    );
+    if (!seat) return null;
+    const zone = (seat.siteIds ?? []).map((id) => siteTitle(id)).filter(Boolean).join(", ");
+    const text = [zone, seat.note].filter(Boolean).join(" · ");
+    return text || null;
+  }
+
+  function toneOf(ymd: string): "closed" | "past" | "open" {
+    const meta = (plan?.days ?? []).find((day) => day.ymd === ymd);
+    const inStay = stayDays.length === 0 || stayDays.includes(ymd);
+    return dayColumnTone({
+      ymd,
+      todayYmd: plan?.todayYmd ?? "",
+      checkoutYmd,
+      closed: Boolean(meta?.closed) || !inStay,
+      sunday: isBakuSundayYmd(ymd),
+    });
+  }
+
   const assignedCodes = useMemo(() => {
     const codes = new Set<string>();
     for (const seat of plan?.seats ?? []) codes.add(seat.procedureCode);
@@ -550,11 +753,14 @@ export function PackageAssignV3Modal({
     return [...codes];
   }, [plan, request.lanes]);
 
-  const paidRows = catalog.filter((row) => countOf(row.code, false) > 0);
-  const inPackageBlocks = blocks
-    .map((block) => ({ ...block, rows: block.rows.filter((row) => row.inPackageMenu && matches(row.name, row.code)) }))
-    .filter((block) => block.rows.length > 0);
-  const outside = catalog.filter((row) => !row.inPackageMenu && matches(row.name, row.code));
+  const monthSpans = useMemo(() => stayMonthSpans(columnDays), [columnDays]);
+  const loadRows = useMemo(() => {
+    const taken = new Set(assignedCodes);
+    return (loadMatrix?.rows ?? []).filter(
+      (row) => !taken.has(row.procedureCode) && (row.total > 0 || row.cells.some((cell) => cell.count > 0)),
+    );
+  }, [assignedCodes, loadMatrix]);
+
   const seatInForm = form?.orderId ? (plan?.seats ?? []).find((seat) => seat.orderId === form.orderId) : null;
   const timeChoices = form?.orderId
     ? form.slots.filter((slot) => !form.ymd || slot.ymd === form.ymd).map((slot) => slot.time)
@@ -566,7 +772,7 @@ export function PackageAssignV3Modal({
       <div className="mb-2 grid gap-2 sm:grid-cols-2">
         {!form.orderId ? (
           <label className="text-[12px]">
-            {t("packageAssignV3Board")}
+            {t("packageAssignV3Day")}
             <select
               className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
               value={form.ymd}
@@ -583,7 +789,7 @@ export function PackageAssignV3Modal({
           </label>
         ) : (
           <label className="text-[12px]">
-            {t("packageAssignV3Board")}
+            {t("packageAssignV3Day")}
             <select
               className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
               value={form.ymd}
@@ -805,121 +1011,365 @@ export function PackageAssignV3Modal({
       <div className="grid h-full min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div className="grid min-h-0 grid-cols-1 gap-3 overflow-hidden md:grid-cols-2">
           <div className="min-h-0 space-y-3 overflow-y-auto pr-1">
-            <h4 className="text-sm font-medium">{t("packageAssignV3Source")}</h4>
-            <input
-              className={`${MODAL_INPUT_CLASS} w-full`}
-              value={query}
-              placeholder={tc("search")}
-              aria-label={tc("search")}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-            {inPackageBlocks.map((block) => (
-              <div key={block.code}>
-                <p className="m-0 text-[13px] font-semibold">
-                  {block.name}
-                  {quotaLabel(block.code) ? <span className={`ml-2 font-normal ${TEXT_MUTED_CLASS}`}>{quotaLabel(block.code)}</span> : null}
-                </p>
-                <ul className="mt-1 space-y-1">
-                  {block.rows.map((row) => (
-                    <li key={row.code} className="flex items-center justify-between gap-2 border-b border-slate-100 py-1 text-[13px]">
-                      <span className="min-w-0 truncate">{row.name}</span>
+            <h4 className="text-sm font-medium">{t("packageBalanceTitle")}</h4>
+            {packagePin ? <p className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("packageAssignPinnedVersion", { pin: packagePin })}</p> : null}
+            <ul className="space-y-1">
+              {menuBalances.map((balance) => {
+                const childTransfers = balances.filter((row) => {
+                  if (!row.isTransfer && !isBathTransferQuota(row.procedureCode)) return false;
+                  return parseTransferQuota(row.procedureCode)?.fromCode === balance.procedureCode;
+                });
+                const rem = liveRemaining(balance);
+                const envelope = bathTransferEnvelope({
+                  sourceQuotaTotal: balance.quotaTotal,
+                  sourceRemaining: rem,
+                  childQuotaTotals: childTransfers.map((row) => row.quotaTotal),
+                });
+                const poolHint = balance.isPool || balance.needsSkuPicker || balance.isQuotaAlias;
+                const members = poolMembers(balance.procedureCode);
+                return (
+                  <li key={balance.procedureCode} className="border-b border-slate-100 px-1 py-1.5 text-[13px]">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="truncate font-medium leading-tight">{balance.procedureName}</div>
+                        <p className={`text-[11px] leading-tight ${TEXT_MUTED_CLASS}`}>
+                          {t("remaining")}: {rem} / {balance.quotaTotal}
+                          {envelope.childTotal > 0 ? ` · ${t("replaceEnvelopeHint", { used: envelope.used, max: envelope.max })}` : ""}
+                          {poolHint ? ` · ${t("packageAssignPoolHint")}` : ""}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 gap-1">
+                        {balance.allowReplace ? (
+                          <button
+                            type="button"
+                            className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
+                            disabled={busy || rem < 1}
+                            onClick={() =>
+                              setReplaceDraft({
+                                from: balance.procedureCode,
+                                to: "",
+                                qty: 1,
+                                reason: "",
+                              })
+                            }
+                          >
+                            {t("replaceBaths")}
+                          </button>
+                        ) : null}
+                        {balance.fulfillment === "LAB_ORDER" ? null : (
+                          <button
+                            type="button"
+                            className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
+                            disabled={busy || rem < 1}
+                            onClick={() => onBalanceAll(balance)}
+                          >
+                            {tc("all")}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
+                          disabled={busy || rem < 1}
+                          aria-label={tc("add")}
+                          onClick={() => onBalancePlus(balance)}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                    {skuPick?.block === balance.procedureCode ? (
+                      <ul className="mt-1 space-y-1">
+                        {members.map((member) => (
+                          <li key={member.code}>
+                            <button
+                              type="button"
+                              className="text-left text-[12px] text-[#1F4E79]"
+                              disabled={busy}
+                              onClick={() => {
+                                placePackage(member.code, skuPick.mode === "all" ? rem : 1);
+                                setSkuPick(null);
+                              }}
+                            >
+                              {member.name}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    {replaceDraft?.from === balance.procedureCode ? (
+                      <div className="mt-2 grid gap-1">
+                        <label className="text-[12px]">
+                          {t("replaceBathsTo")}
+                          <select
+                            className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
+                            value={replaceDraft.to}
+                            onChange={(event) => setReplaceDraft({ ...replaceDraft, to: event.target.value })}
+                          >
+                            <option value="">{tc("select")}</option>
+                            {catalog
+                              .filter((row) => row.inPackageMenu && row.code !== balance.procedureCode)
+                              .map((row) => (
+                                <option key={row.code} value={row.code}>
+                                  {row.name}
+                                </option>
+                              ))}
+                          </select>
+                        </label>
+                        <label className="text-[12px]">
+                          {t("replaceBathsQty")}
+                          <input
+                            type="number"
+                            min={1}
+                            max={rem}
+                            className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
+                            value={replaceDraft.qty}
+                            onChange={(event) =>
+                              setReplaceDraft({
+                                ...replaceDraft,
+                                qty: Math.max(1, Math.min(rem, Number(event.target.value) || 1)),
+                              })
+                            }
+                          />
+                        </label>
+                        <label className="text-[12px]">
+                          {t("packageAssignReason")}
+                          <input
+                            className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
+                            value={replaceDraft.reason}
+                            onChange={(event) => setReplaceDraft({ ...replaceDraft, reason: event.target.value })}
+                          />
+                        </label>
+                        <div className="flex gap-1">
+                          <button type="button" className={PRIMARY_BUTTON_CLASS} disabled={busy} onClick={() => void submitReplace()}>
+                            {tc("save")}
+                          </button>
+                          <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => setReplaceDraft(null)}>
+                            {tc("cancel")}
+                          </button>
+                        </div>
+                      </div>
+                    ) : null}
+                    {childTransfers.length > 0 ? (
+                      <ul className="mt-1 space-y-1 border-l-2 border-amber-200 pl-2">
+                        {childTransfers.map((xfer) => {
+                          const xRem = liveRemaining(xfer);
+                          return (
+                          <li key={xfer.procedureCode} className="flex items-center justify-between gap-2 py-1 text-[12px]">
+                            <div className="min-w-0">
+                              <div className="truncate font-medium leading-tight">{xfer.procedureName || bathTransferSku(xfer.procedureCode)}</div>
+                              <p className={`text-[11px] leading-tight ${TEXT_MUTED_CLASS}`}>
+                                {t("remaining")}: {xRem} / {xfer.quotaTotal}
+                              </p>
+                            </div>
+                            <div className="flex shrink-0 gap-1">
+                              <button
+                                type="button"
+                                className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[11px]`}
+                                disabled={busy || xRem < 1}
+                                title={t("replaceReturnUnused")}
+                                onClick={() => void returnTransfer(xfer.procedureCode)}
+                              >
+                                {t("replaceReturn")}
+                              </button>
+                              <button
+                                type="button"
+                                className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[11px]`}
+                                disabled={busy || xRem < 1}
+                                onClick={() => onBalanceAll(xfer)}
+                              >
+                                {tc("all")}
+                              </button>
+                              <button
+                                type="button"
+                                className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[11px]`}
+                                disabled={busy || xRem < 1}
+                                aria-label={tc("add")}
+                                onClick={() => onBalancePlus(xfer)}
+                              >
+                                +
+                              </button>
+                            </div>
+                          </li>
+                          );
+                        })}
+                      </ul>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="pt-3">
+              <h4 className="mb-2 text-sm font-medium">{t("extraProceduresTitle")}</h4>
+              <div className="mb-2">
+                <CatalogField
+                  kind="FREE_TEXT"
+                  label={t("catalogSearch")}
+                  value={query}
+                  onChange={(value) => {
+                    const next = String(value ?? "");
+                    setQuery(next);
+                    if (!next.trim()) setOpenDepts(new Set());
+                  }}
+                  options={[]}
+                  widthPreset="select"
+                />
+              </div>
+              {(() => {
+                const q = query.trim().toLocaleLowerCase(locale);
+                const groups = extraDepartmentGroups(deptRows, t("departmentOther"))
+                  .map((group) => {
+                    const visible =
+                      !q || group.department.toLocaleLowerCase(locale).includes(q)
+                        ? group.rows
+                        : group.rows.filter(
+                            (item) =>
+                              item.name.toLocaleLowerCase(locale).includes(q) ||
+                              item.code.toLocaleLowerCase(locale).includes(q),
+                          );
+                    return { department: group.department, rows: visible };
+                  })
+                  .filter((group) => group.rows.length > 0);
+                if (q && groups.length === 0) return <p className={TEXT_MUTED_CLASS}>{t("catalogSearchEmpty")}</p>;
+                return groups.map((group) => {
+                  const deptOpen = q.length > 0 || openDepts.has(group.department);
+                  return (
+                    <div key={group.department} className="mb-2">
                       <button
                         type="button"
-                        className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
-                        disabled={busy}
-                        aria-label={tc("add")}
-                        onClick={() => setTarget(row.code, countOf(row.code, true) + 1)}
+                        className="flex w-full items-center justify-between gap-2 py-1 text-left text-[12px] font-semibold text-[#1F4E79]"
+                        onClick={() =>
+                          setOpenDepts((prev) => {
+                            const next = new Set(prev);
+                            if (next.has(group.department)) next.delete(group.department);
+                            else next.add(group.department);
+                            return next;
+                          })
+                        }
                       >
-                        <Plus className="h-3.5 w-3.5" aria-hidden />
+                        <span>{group.department}</span>
+                        <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform ${deptOpen ? "rotate-180" : ""}`} aria-hidden />
                       </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-            <div>
-              <h4 className="text-sm font-medium">{t("packageAssignV3OutOfPackage")}</h4>
-              <ul className="mt-1 space-y-1">
-                {outside.map((row) => (
-                  <li key={row.code} className="flex items-center justify-between gap-2 border-b border-slate-100 py-1 text-[13px]">
-                    <span className="min-w-0 truncate">{row.name}</span>
-                    <button
-                      type="button"
-                      className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
-                      disabled={busy}
-                      aria-label={tc("add")}
-                      onClick={() => openForm("cell", row.code)}
-                    >
-                      <Plus className="h-3.5 w-3.5" aria-hidden />
-                    </button>
-                  </li>
-                ))}
-              </ul>
+                      {deptOpen ? (
+                        <ul className="space-y-1">
+                          {group.rows.map((item) => (
+                            <li key={item.code} className="flex items-center justify-between gap-2 border-b border-slate-100 px-1 py-1.5 text-[13px]">
+                              <span className="min-w-0 truncate font-medium">{item.name}</span>
+                              <button
+                                type="button"
+                                className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
+                                disabled={busy}
+                                aria-label={tc("add")}
+                                onClick={() => openForm("cell", item.code)}
+                              >
+                                +
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </div>
+                  );
+                });
+              })()}
             </div>
           </div>
           <div className="relative min-h-0 space-y-3 overflow-y-auto pr-1">
-            <h4 className="text-sm font-medium">{t("packageAssignV3Assigned")}</h4>
-            {blocks.map((block) => {
-              const rows = block.rows.filter((row) => assignedCodes.includes(row.code) && row.inPackageMenu);
-              if (rows.length === 0) return null;
-              return (
-                <div key={block.code}>
-                  <p className="m-0 text-[13px] font-semibold">
-                    {block.name}
-                    {quotaLabel(block.code) ? <span className={`ml-2 font-normal ${TEXT_MUTED_CLASS}`}>{quotaLabel(block.code)}</span> : null}
-                  </p>
-                  <ul className="mt-1 space-y-1">
-                    {rows.map((row) => {
-                      const qty = countOf(row.code, true);
-                      return (
-                        <li key={row.code} className={`${CARD_CONTAINER_CLASS} flex items-center justify-between gap-2 px-2 py-1.5 text-[13px]`}>
-                          <button type="button" className="min-w-0 truncate text-left font-medium" onClick={() => openForm("procedure", row.code, "", (plan?.seats ?? []).find((seat) => seat.procedureCode === row.code && !seat.started)?.orderId ?? null)}>
-                            {row.name}
-                          </button>
-                          <div className="flex shrink-0 items-center gap-1 text-[#2980B9]">
-                            <button
-                              type="button"
-                              className={TABLE_ROW_ICON_BTN_CLASS}
-                              aria-label={t("packageAssignByPackage")}
-                              disabled={busy || !canMinus(row.code)}
-                              onClick={() => setTarget(row.code, qty - 1)}
-                            >
-                              <Minus className="h-3.5 w-3.5" />
-                            </button>
-                            <span className="min-w-4 text-center tabular-nums">{qty}</span>
-                            <button
-                              type="button"
-                              className={TABLE_ROW_ICON_BTN_CLASS}
-                              aria-label={t("packageAssignByPackage")}
-                              disabled={busy}
-                              onClick={() => setTarget(row.code, qty + 1)}
-                            >
-                              <Plus className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              );
-            })}
-            {paidRows.length > 0 ? (
-              <div>
-                <p className="m-0 font-semibold text-[#E74C3C]">{t("packageAssignPaidOverLimit")}</p>
-                <p className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("packageAssignFromPackageBlock")}</p>
-                {paidRows.map((row) => (
-                  <button
-                    key={row.code}
-                    type="button"
-                    className="mt-1 block text-left text-[13px] text-[#E74C3C]"
-                    onClick={() => openForm("procedure", row.code, "", (plan?.seats ?? []).find((seat) => seat.procedureCode === row.code && !seat.inPackage && !seat.started)?.orderId ?? null)}
+            <h4 className="text-sm font-medium">{t("assignedReceiptTitle")}</h4>
+            <ul className="space-y-2">
+              {assignedCodes.map((code) => {
+                const packageSeats = countOf(code, true);
+                const extraSeats = (plan?.seats ?? []).filter((seat) => seat.procedureCode === code && !seat.inPackage && !seat.paid).length;
+                const paidSeats = (plan?.seats ?? []).filter((seat) => seat.procedureCode === code && !seat.inPackage && seat.paid).length;
+                const done = (plan?.seats ?? []).filter((seat) => seat.procedureCode === code && seat.started).length;
+                const seated = packageSeats + extraSeats + paidSeats;
+                const red = paidOnlyCard({ packageSeats, extraSeats: extraSeats + paidSeats });
+                const stepperCount = red ? extraSeats + paidSeats : packageSeats;
+                const price = rowOf(code)?.price ?? null;
+                const note = cardNote(code);
+                return (
+                  <li
+                    key={code}
+                    className={`${CARD_CONTAINER_CLASS} px-3 py-2 text-[13px] ${red ? "!border-[#E74C3C] bg-[#FDEDEC]" : ""}`}
                   >
-                    {row.name} {t("packageAssignPaidCount", { count: countOf(row.code, false) })}
-                  </button>
-                ))}
-              </div>
-            ) : null}
+                    <div className="mb-1 flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <button
+                          type="button"
+                          className="truncate text-left font-medium"
+                          onClick={() =>
+                            openForm(
+                              "procedure",
+                              code,
+                              "",
+                              (plan?.seats ?? []).find((seat) => seat.procedureCode === code && !seat.started)?.orderId ?? null,
+                            )
+                          }
+                        >
+                          {displayName(code)}
+                        </button>
+                        {note ? <p className={`text-[12px] leading-snug ${TEXT_MUTED_CLASS}`}>{note}</p> : null}
+                        {done > 0 ? <p className={`text-[12px] leading-snug ${TEXT_MUTED_CLASS}`}>{t("doneOnCard", { count: done })}</p> : null}
+                      </div>
+                      <span
+                        className={`inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums ${red ? "bg-[#E74C3C] text-white" : `bg-[#E8EEF4] ${TEXT_MUTED_CLASS}`}`}
+                        title={t("packageAssignOnPlan")}
+                        aria-label={t("packageAssignFactAria", { count: seated })}
+                      >
+                        {seated}
+                      </span>
+                    </div>
+                    <div className={`flex items-center justify-end gap-1 py-1 ${red ? "text-[#C0392B]" : "text-[#1F4E79]"}`}>
+                      <button
+                        type="button"
+                        className={TABLE_ROW_ICON_BTN_CLASS}
+                        aria-label={red ? t("extraLine") : t("packageAssignByPackage")}
+                        disabled={busy || (red ? !canMinusPaid(code) : !canMinus(code))}
+                        onClick={() => (red ? setPaidTarget(code, stepperCount - 1) : setTarget(code, stepperCount - 1))}
+                      >
+                        <Minus className="h-3.5 w-3.5" />
+                      </button>
+                      <span className="min-w-4 text-center tabular-nums">{stepperCount}</span>
+                      <button
+                        type="button"
+                        className={TABLE_ROW_ICON_BTN_CLASS}
+                        aria-label={red ? t("extraLine") : t("packageAssignByPackage")}
+                        disabled={busy}
+                        onClick={() => (red ? setPaidTarget(code, stepperCount + 1) : setTarget(code, stepperCount + 1))}
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                      </button>
+                      {paidSeats > 0 ? (
+                        <span
+                          className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[#D4A017] px-1.5 text-[11px] font-semibold tabular-nums text-[#1A1A1A] ring-1 ring-[#1F4E79]/40"
+                          title={t("stayPlanPaid")}
+                        >
+                          {paidSeats}
+                        </span>
+                      ) : null}
+                    </div>
+                    <div className={`flex items-center justify-between gap-2 py-0.5 text-[12px] ${TEXT_MUTED_CLASS}`}>
+                      <span>{t("fromPackage")}</span>
+                      <span className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[#1F4E79] px-1.5 text-[11px] font-semibold tabular-nums text-white">
+                        {packageSeats}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 py-1">
+                      <span className={TEXT_MUTED_CLASS}>{t("extraLine")}</span>
+                      <div className="flex items-center gap-3">
+                        <span className="text-right text-[12px] tabular-nums whitespace-nowrap">
+                          {price == null ? "—" : price.toFixed(2)}
+                          <span className={TEXT_MUTED_CLASS}> · </span>
+                          {price == null ? "—" : (price * extraSeats).toFixed(2)}
+                        </span>
+                        <span className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[#C0392B] px-1.5 text-[11px] font-semibold tabular-nums text-white">
+                          {extraSeats}
+                        </span>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
             {(plan?.misses ?? []).length > 0 ? <h4 className="text-sm font-medium">{t("packageAssignV3Unplaced")}</h4> : null}
             {(plan?.misses ?? []).map((miss) => (
               <div key={miss.procedureCode} className="rounded border border-[#E5E7EB] p-2">
@@ -974,64 +1424,95 @@ export function PackageAssignV3Modal({
                 </div>
               </div>
             ))}
+            <p className="sticky bottom-0 bg-white pt-2 text-right text-[13px] font-semibold tabular-nums">
+              {t("amountDue")}: {unpaidDue.toFixed(2)} AZN
+            </p>
             {form && form.mode === "procedure" ? formPanel : null}
           </div>
         </div>
         <div className="relative flex min-h-0 flex-1 flex-col">
-          <h4 className="mb-1 text-sm font-medium">{t("packageAssignV3Board")}</h4>
           <div className="min-h-0 flex-1 overflow-auto">
-            <table className="w-full border-collapse text-[12px]">
+            <table className="w-full table-fixed border-collapse text-[12px]">
               <thead>
                 <tr>
-                  <th className="sticky left-0 bg-white p-1 text-left" />
-                  {days.map((day) => (
-                    <th key={day.ymd} className={`p-1 text-center font-semibold tabular-nums ${day.closed ? TEXT_MUTED_CLASS : "text-[#2C3E50]"}`}>
-                      {day.ymd.slice(8)}
-                      {day.checkout ? <span className="block text-[10px] font-medium">{t("packageAssignV3Checkout")}</span> : null}
-                      {day.closed ? <span className="block text-[10px] font-medium">{t("packageAssignV3Weekend")}</span> : null}
+                  <th className="sticky left-0 z-10 w-36 bg-white px-1 py-1 text-left" />
+                  {monthSpans.map((group) => (
+                    <th key={group.ymd.slice(0, 7)} colSpan={group.span} className="px-0.5 py-0.5 text-center text-[12px] font-semibold text-[#2C3E50]">
+                      {stayMonthTitle(group.ymd, locale)}
                     </th>
                   ))}
                 </tr>
                 <tr>
-                  <th className="sticky left-0 bg-white" />
-                  {days.map((day) => (
-                    <th key={`wd-${day.ymd}`} className={`pb-1 text-center text-[10px] font-medium ${TEXT_MUTED_CLASS}`}>
-                      {stayWeekdayShort(day.ymd, locale)}
+                  <th className="sticky left-0 z-10 w-36 bg-white px-1 py-1 text-left" />
+                  {columnDays.map((ymd) => (
+                    <th key={ymd} className={`px-0.5 py-1 text-center font-normal tabular-nums ${toneOf(ymd) === "open" ? "text-[#2C3E50]" : TEXT_MUTED_CLASS}`}>
+                      {ymd.slice(8)}
+                    </th>
+                  ))}
+                </tr>
+                <tr>
+                  <th className="sticky left-0 z-10 w-36 bg-white px-1 py-0 text-left" />
+                  {columnDays.map((ymd) => (
+                    <th key={`wd-${ymd}`} className={`px-0.5 pb-1 text-center text-[10px] font-medium leading-none ${TEXT_MUTED_CLASS}`}>
+                      {stayWeekdayShort(ymd, locale)}
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {assignedCodes.map((code) => (
-                  <tr key={code}>
-                    <th className="sticky left-0 max-w-36 truncate bg-white px-1 py-1 text-left font-medium">{displayName(code)}</th>
-                    {days.map((day) => {
-                      const seats = (plan?.seats ?? []).filter((seat) => seat.procedureCode === code && seat.ymd === day.ymd);
-                      const future = day.ymd >= (plan?.todayYmd ?? "");
+                {assignedCodes.map((code) => {
+                  const note = cardNote(code);
+                  return (
+                    <tr key={code}>
+                      <th className="sticky left-0 z-10 w-36 max-w-36 bg-white px-1 py-1 text-left font-medium">
+                        <div className="truncate">{displayName(code)}</div>
+                        {note ? <div className={`truncate text-[10px] font-normal ${TEXT_MUTED_CLASS}`}>{note}</div> : null}
+                      </th>
+                      {columnDays.map((ymd) => {
+                        const tone = toneOf(ymd);
+                        const seats = (plan?.seats ?? []).filter((seat) => seat.procedureCode === code && seat.ymd === ymd);
+                        const future = tone === "open";
+                        const bg = tone === "closed" ? "bg-slate-100" : tone === "past" ? "bg-rose-50" : "";
+                        const checkoutMark = checkoutYmd === ymd ? "shadow-[inset_2px_0_0_0_#1F4E79]" : "";
+                        return (
+                          <td key={ymd} className={`p-0.5 text-center align-middle ${bg} ${checkoutMark}`}>
+                            {seats.map((seat) => (
+                              <button
+                                key={seat.orderId}
+                                type="button"
+                                aria-label={seat.time}
+                                disabled={!future || seat.started}
+                                onClick={() => openForm("seat", code, ymd, seat.orderId)}
+                                className={`mx-0.5 inline-block h-2.5 w-2.5 rounded-full ${stayPlanDotClass({ done: seat.started, paid: seat.paid, inPackage: seat.inPackage })}`}
+                              />
+                            ))}
+                            {seats.length === 0 && future ? (
+                              <button type="button" className="h-4 w-4" aria-label={displayName(code)} onClick={() => openForm("cell", code, ymd)} />
+                            ) : null}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  );
+                })}
+                {loadRows.map((row) => (
+                  <tr key={`load-${row.procedureCode}`}>
+                    <th className="sticky left-0 z-10 w-36 max-w-36 truncate bg-white px-1 py-1 text-left font-normal">{row.procedureName}</th>
+                    {columnDays.map((ymd) => {
+                      const tone = toneOf(ymd);
+                      const cell = row.cells.find((item) => item.ymd === ymd);
+                      const pctLabel = cell && cell.pct != null ? `${Math.round(cell.pct * 100)}%` : "";
+                      const label = cell && cell.count > 0 ? pctLabel : "";
+                      const bg = tone === "closed" ? "bg-slate-100" : tone === "past" ? "bg-rose-50" : "";
+                      const checkoutMark = checkoutYmd === ymd ? "shadow-[inset_2px_0_0_0_#1F4E79]" : "";
                       return (
-                        <td key={day.ymd} className={`p-1 text-center ${day.closed ? "bg-slate-100" : ""}`}>
-                          {seats.map((seat) => (
-                            <button
-                              key={seat.orderId}
-                              type="button"
-                              aria-label={seat.time}
-                              disabled={!future || seat.started}
-                              onClick={() => openForm("seat", code, day.ymd, seat.orderId)}
-                              className="mx-0.5 inline-block h-3 w-3 rounded-full"
-                              style={{
-                                background: seat.started ? "transparent" : seat.inPackage ? "#2980B9" : "#E74C3C",
-                                border: seat.started ? "1px solid #7F8C8D" : "none",
-                              }}
-                            />
-                          ))}
-                          {seats.length === 0 && future && !day.closed ? (
-                            <button
-                              type="button"
-                              className="h-4 w-4"
-                              aria-label={displayName(code)}
-                              onClick={() => openForm("cell", code, day.ymd)}
-                            />
-                          ) : null}
+                        <td
+                          key={ymd}
+                          className={`px-0.5 py-1 text-center text-[10px] tabular-nums text-[#1A1A1A] ${bg} ${checkoutMark}`}
+                          style={cell && cell.count > 0 ? { backgroundColor: procedureLoadLevelColor(cell.level) } : undefined}
+                          title={cell && cell.capacity != null ? `${cell.count}/${cell.capacity}` : undefined}
+                        >
+                          {label}
                         </td>
                       );
                     })}
@@ -1039,18 +1520,37 @@ export function PackageAssignV3Modal({
                 ))}
               </tbody>
             </table>
-            <div className="mt-3">
-              <ProcedureLoadMatrixView
-                matrix={loadMatrix}
-                dayColumns={days.map((day) => day.ymd)}
-                ownScroll={false}
-                showLegend
-                legendPlacement="below"
-                emptyLabel={t("procedureLoadEmpty")}
-                legendLow={t("procedureLoadLow")}
-                legendHigh={t("procedureLoadHigh")}
-              />
+            {loadMatrix && loadRows.length === 0 ? <p className={`mt-2 ${TEXT_MUTED_CLASS}`}>{t("procedureLoadAllAssigned")}</p> : null}
+            {!loadMatrix ? <p className={`mt-2 ${TEXT_MUTED_CLASS}`}>{t("procedureLoadEmpty")}</p> : null}
+          </div>
+          <div className="mt-2 flex shrink-0 flex-col gap-1.5 text-[12px] text-[#1E293B]">
+            <div className={`flex items-center gap-2 text-[11px] tabular-nums ${TEXT_MUTED_CLASS}`}>
+              <span>{t("procedureLoadLow")}</span>
+              <div className="flex h-2 flex-1 overflow-hidden rounded">
+                {Array.from({ length: 10 }, (_, index) => (
+                  <div key={index} className="flex-1" style={{ background: procedureLoadLevelColor(index) }} />
+                ))}
+              </div>
+              <span>{t("procedureLoadHigh")}</span>
             </div>
+            <p className="m-0 flex flex-wrap gap-3">
+              <span className="inline-flex items-center gap-1">
+                <span className={`inline-block h-2.5 w-2.5 rounded-full ${STAY_PLAN_MONEY_DOT_CLASS.package}`} />
+                {t("stayPlanPackage")}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className={`inline-block h-2.5 w-2.5 rounded-full ${STAY_PLAN_MONEY_DOT_CLASS.unpaidExtra}`} />
+                {t("stayPlanUnpaidExtra")}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className={`inline-block h-2.5 w-2.5 rounded-full ${STAY_PLAN_MONEY_DOT_CLASS.paid}`} />
+                {t("stayPlanPaid")}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className={`inline-block h-2.5 w-2.5 rounded-full ${STAY_PLAN_MONEY_DOT_CLASS.package} ${STAY_PLAN_DONE_RING_CLASS}`} />
+                {t("stayPlanDone")}
+              </span>
+            </p>
           </div>
           {form && form.mode !== "procedure" ? formPanel : null}
         </div>

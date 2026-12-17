@@ -3115,6 +3115,7 @@
     "packageAssignV3Source": "Source procedures",
     "packageAssignV3Assigned": "Assigned procedures",
     "packageAssignV3Board": "Stay board",
+    "packageAssignV3Day": "Day",
     "packageAssignV3OutOfPackage": "Outside the package",
     "packageAssignV3Quota": "{used}/{limit}",
     "packageAssignV3Time": "Time",
