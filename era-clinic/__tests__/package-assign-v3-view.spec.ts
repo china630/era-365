@@ -2,6 +2,7 @@ import {
   assignCardState,
   assignMinusKind,
   assignPlusKind,
+  extraPriceLine,
   dayColumnTone,
   extraDepartmentGroups,
   paidOnlyCard,
@@ -80,6 +81,10 @@ describe("package assign v3 view", () => {
       assignMinusKind({ state: "mixed", canMinusPaid: false, canMinusPackage: true }),
     ).toBe("package");
     expect(assignMinusKind({ state: "package", canMinusPaid: false, canMinusPackage: false })).toBeNull();
+    expect(extraPriceLine({ unitPrice: 35, count: 2 })).toBe("35.00 × 2 = 70.00 AZN");
+    expect(extraPriceLine({ unitPrice: 18, count: 2 })).toBe("18.00 × 2 = 36.00 AZN");
+    expect(extraPriceLine({ unitPrice: null, count: 2 })).toBeNull();
+    expect(extraPriceLine({ unitPrice: 10, count: 0 })).toBeNull();
     const due = unpaidAmountDue(
       [
         { procedureCode: "A", inPackage: true, paid: false },

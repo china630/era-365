@@ -57,6 +57,15 @@ export function assignPlusKind(input: { state: AssignCardState; packageRoom: num
   return "package";
 }
 
+/** Unit × count = total. Null when the price is unknown or the count is zero. */
+export function extraPriceLine(input: { unitPrice: number | null; count: number }): string | null {
+  if (input.count <= 0) return null;
+  const unit = input.unitPrice;
+  if (unit == null || !Number.isFinite(unit)) return null;
+  const total = Math.round(unit * input.count * 100) / 100;
+  return `${unit.toFixed(2)} × ${input.count} = ${total.toFixed(2)} AZN`;
+}
+
 /** Minus peels an unpaid extra first, then a package seat. */
 export function assignMinusKind(input: {
   state: AssignCardState;

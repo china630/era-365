@@ -36,6 +36,7 @@ import {
   assignCardState,
   assignMinusKind,
   assignPlusKind,
+  extraPriceLine,
   dayColumnTone,
   extraDepartmentGroups,
   unpaidAmountDue,
@@ -1331,16 +1332,15 @@ export function PackageAssignV3Modal({
                 const state = assignCardState({ packageSeats, extraSeats });
                 if (!state) return null;
                 const total = packageSeats + extraSeats;
-                const stepperCount = state === "mixed" ? total : state === "paid" ? extraSeats : packageSeats;
                 const minusKind = assignMinusKind({
                   state,
                   canMinusPaid: canMinusPaid(code),
                   canMinusPackage: canMinus(code),
                 });
                 const plusKind = assignPlusKind({ state, packageRoom: packageRoom(code) });
-                const accent =
-                  state === "paid" ? "text-[#C0392B]" : state === "mixed" ? "text-slate-600" : "text-[#1F4E79]";
-                const price = rowOf(code)?.price;
+                const border =
+                  state === "paid" ? "!border-[#E74C3C]" : state === "package" ? "!border-[#2E86C1]" : "!border-[#D5D8DC]";
+                const priceLine = extraPriceLine({ unitPrice: rowOf(code)?.price ?? null, count: extraSeats });
                 const openCard = () =>
                   openForm(
                     "procedure",
@@ -1349,19 +1349,16 @@ export function PackageAssignV3Modal({
                     (plan?.seats ?? []).find((seat) => seat.procedureCode === code && !seat.started)?.orderId ?? null,
                   );
                 return (
-                  <li
-                    key={code}
-                    className={`${CARD_CONTAINER_CLASS} px-2 text-[13px] ${state === "paid" ? "!border-[#E74C3C] bg-[#FDEDEC]" : ""}`}
-                  >
+                  <li key={code} className={`${CARD_CONTAINER_CLASS} px-2 pb-1 text-[13px] ${border}`}>
                     <div className="flex h-12 items-center gap-2">
                       <button type="button" className="min-w-0 flex-1 truncate text-left font-medium" onClick={openCard}>
                         {displayName(code)}
                       </button>
-                      <div className={`flex shrink-0 items-center gap-1 ${accent}`}>
+                      <div className="flex shrink-0 items-center gap-1 text-slate-600">
                         <button
                           type="button"
                           className={TABLE_ROW_ICON_BTN_CLASS}
-                          aria-label={state === "paid" ? t("extraLine") : t("packageAssignByPackage")}
+                          aria-label={minusKind === "paid" ? t("extraLine") : t("packageAssignByPackage")}
                           disabled={busy || minusKind == null}
                           onClick={() =>
                             minusKind === "paid"
@@ -1371,7 +1368,7 @@ export function PackageAssignV3Modal({
                         >
                           <Minus className="h-3.5 w-3.5" />
                         </button>
-                        <span className="min-w-4 text-center tabular-nums">{stepperCount}</span>
+                        <span className="min-w-4 text-center tabular-nums">{total}</span>
                         <button
                           type="button"
                           className={TABLE_ROW_ICON_BTN_CLASS}
@@ -1387,19 +1384,19 @@ export function PackageAssignV3Modal({
                         </button>
                       </div>
                     </div>
-                    {state === "mixed" ? (
-                      <div className="pb-1">
-                        <div className="flex h-5 items-center justify-between gap-2 text-[11px] leading-none text-[#1F4E79]">
-                          <span className="min-w-0 truncate">{t("fromPackage")}</span>
-                          <span className="rounded-full bg-[#1F4E79] px-1.5 py-0.5 text-white tabular-nums">{packageSeats}</span>
-                        </div>
-                        <div className="flex h-5 items-center justify-between gap-2 text-[11px] leading-none text-[#C0392B]">
-                          <span className="min-w-0 truncate">
-                            {t("extraLine")}
-                            {price != null && Number.isFinite(price) ? ` · ${price.toFixed(2)} AZN` : ""}
-                          </span>
-                          <span className="rounded-full bg-[#C0392B] px-1.5 py-0.5 text-white tabular-nums">{extraSeats}</span>
-                        </div>
+                    {state !== "paid" ? (
+                      <div className="flex h-5 items-center justify-between gap-2 text-[11px] leading-none text-[#1F4E79]">
+                        <span className="min-w-0 truncate">{t("fromPackage")}</span>
+                        <span className="rounded-full bg-[#1F4E79] px-1.5 py-0.5 text-white tabular-nums">{packageSeats}</span>
+                      </div>
+                    ) : null}
+                    {state !== "package" ? (
+                      <div className="flex h-5 items-center justify-between gap-2 text-[11px] leading-none text-[#C0392B]">
+                        <span className="min-w-0 truncate">
+                          {t("extraLine")}
+                          {priceLine ? ` · ${priceLine}` : ""}
+                        </span>
+                        <span className="rounded-full bg-[#C0392B] px-1.5 py-0.5 text-white tabular-nums">{extraSeats}</span>
                       </div>
                     ) : null}
                   </li>
