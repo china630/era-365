@@ -1,10 +1,11 @@
 import { Controller, HttpCode, Post, Req, UseGuards, HttpException } from "@nestjs/common";
 import { ClinicApiGuard, readClinicSession } from "../clinic-api.guard";
 import type { Request } from "express";
-import { withClinicStaff, clinicBody } from "../../bridge";
+import { withClinicStaff, clinicBody, clinicRoute } from "../../bridge";
 import { z } from "zod";
 import { assertEpisodeDataScope } from "@/lib/auth/clinic-data-scope";
 import { isPlatformSuperAdminUser } from "@/lib/auth/platform-super-admin";
+import { readUiLocale } from "@/lib/request-locale";
 import {
   commitPackageAssignV3,
   PackageAssignV3Error,
@@ -34,6 +35,8 @@ const schema = z.object({
         ymd: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
         time: z.string().regex(/^\d{2}:\d{2}$/).optional(),
         confirmedPaid: z.boolean().optional(),
+        cabinId: z.string().min(1).optional(),
+        staffId: z.string().min(1).nullable().optional(),
       }),
     )
     .max(40)
@@ -44,6 +47,18 @@ const schema = z.object({
         orderId: z.string().min(1),
         toYmd: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
         time: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+        cabinId: z.string().min(1).optional(),
+        staffId: z.string().min(1).nullable().optional(),
+      }),
+    )
+    .max(40)
+    .optional(),
+  seatEdits: z
+    .array(
+      z.object({
+        orderId: z.string().min(1),
+        cabinId: z.string().min(1).optional(),
+        staffId: z.string().min(1).nullable().optional(),
       }),
     )
     .max(40)
@@ -92,8 +107,9 @@ export class SanatoriumEpisodesIdPackageAssignV3Controller {
       const gated = await gate(httpReq);
       if (gated.scopeDenied) return clinicBody(gated.scopeDenied);
       const body = schema.parse(httpReq.body) as V3Request;
+      const locale = await readUiLocale(clinicRoute(httpReq));
       try {
-        return await previewPackageAssignV3(gated.id, body);
+        return await previewPackageAssignV3(gated.id, body, new Date(), locale);
       } catch (err) {
         if (err instanceof PackageAssignV3Error) {
           throw new HttpException({ error: err.message, code: err.code, board: err.board }, err.status);
@@ -112,8 +128,9 @@ export class SanatoriumEpisodesIdPackageAssignV3Controller {
       const gated = await gate(httpReq);
       if (gated.scopeDenied) return clinicBody(gated.scopeDenied);
       const body = schema.parse(httpReq.body) as V3Request;
+      const locale = await readUiLocale(clinicRoute(httpReq));
       try {
-        return await commitPackageAssignV3(gated.id, body, gated.session.sub);
+        return await commitPackageAssignV3(gated.id, body, gated.session.sub, new Date(), locale);
       } catch (err) {
         if (err instanceof PackageAssignV3Error) {
           throw new HttpException({ error: err.message, code: err.code, board: err.board }, err.status);
@@ -132,8 +149,9 @@ export class SanatoriumEpisodesIdPackageAssignV3Controller {
       const gated = await gate(httpReq);
       if (gated.scopeDenied) return clinicBody(gated.scopeDenied);
       const body = z.object({ orderId: z.string().min(1) }).parse(httpReq.body);
+      const locale = await readUiLocale(clinicRoute(httpReq));
       try {
-        return await rescheduleOptionsV3(gated.id, body.orderId);
+        return await rescheduleOptionsV3(gated.id, body.orderId, new Date(), locale);
       } catch (err) {
         if (err instanceof PackageAssignV3Error) {
           throw new HttpException({ error: err.message, code: err.code }, err.status);

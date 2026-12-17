@@ -7,6 +7,14 @@ jest.mock("@/lib/prisma", () => {
     patientContraindication: { findMany: jest.fn(), create: jest.fn(), update: jest.fn(), upsert: jest.fn() },
     procedureType: { findMany: jest.fn() },
     procedureDaySeriesMember: { findMany: jest.fn() },
+    programTemplate: { findUnique: jest.fn() },
+    programProcedureBalance: { findMany: jest.fn() },
+    procedureTypePrice: { findMany: jest.fn() },
+    resource: { findMany: jest.fn() },
+    practitioner: { findMany: jest.fn() },
+    physioSite: { findMany: jest.fn() },
+    serviceCatalogCache: { findMany: jest.fn() },
+    serviceDepartment: { findMany: jest.fn() },
     $transaction: jest.fn(),
   };
   prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<unknown>) => fn(prisma));
@@ -25,6 +33,13 @@ const db = prisma as unknown as {
   patientContraindication: { findMany: jest.Mock; create: jest.Mock };
   procedureType: { findMany: jest.Mock };
   procedureDaySeriesMember: { findMany: jest.Mock };
+  programTemplate: { findUnique: jest.Mock };
+  programProcedureBalance: { findMany: jest.Mock };
+  procedureTypePrice: { findMany: jest.Mock };
+  resource: { findMany: jest.Mock };
+  practitioner: { findMany: jest.Mock };
+  physioSite: { findMany: jest.Mock };
+  serviceCatalogCache: { findMany: jest.Mock };
 };
 
 describe("package assign v3 service", () => {
@@ -51,6 +66,13 @@ describe("package assign v3 service", () => {
       },
     ]);
     db.procedureDaySeriesMember.findMany.mockResolvedValue([]);
+    db.programTemplate.findUnique.mockResolvedValue(null);
+    db.programProcedureBalance.findMany.mockResolvedValue([]);
+    db.procedureTypePrice.findMany.mockResolvedValue([]);
+    db.resource.findMany.mockResolvedValue([]);
+    db.practitioner.findMany.mockResolvedValue([]);
+    db.physioSite.findMany.mockResolvedValue([]);
+    db.serviceCatalogCache.findMany.mockResolvedValue([]);
   });
 
   it("preview reads contraindications and writes nothing", async () => {
@@ -114,5 +136,81 @@ describe("package assign v3 service", () => {
     const data = db.procedureOrder.create.mock.calls[0][0].data;
     expect(data.procedureCode).toBe("NAFTALAN");
     expect(data).not.toHaveProperty("resourceId");
+  });
+
+  it("returns the org catalog, the block day cap, the price, and the clinic windows", async () => {
+    db.programInstance.findUnique.mockResolvedValue({
+      id: "inst",
+      templateId: "tpl",
+      startsOn: new Date("2026-12-14T00:00:00.000Z"),
+      endsOn: new Date("2026-12-18T00:00:00.000Z"),
+    });
+    db.programTemplate.findUnique.mockResolvedValue({
+      procedures: [
+        {
+          procedureCode: "PHYSIO_POOL",
+          procedureName: "PHYSIO",
+          kind: "PHYSIO",
+          sortOrder: 1,
+          procedureOrder: 1,
+          showInProcedures: true,
+          includedInPackage: true,
+          fulfillment: "PROCEDURE_ORDER",
+          blockQuotaMode: "FIXED",
+          dailyDistinctCap: 3,
+          dailyUseCap: null,
+        },
+      ],
+      blockMembers: [{ blockCode: "PHYSIO_POOL", procedureCode: "DARSONVAL" }],
+    });
+    db.programProcedureBalance.findMany.mockResolvedValue([
+      { procedureCode: "PHYSIO_POOL", quotaTotal: 12, quotaUsed: 9 },
+    ]);
+    db.procedureType.findMany.mockResolvedValue([
+      { id: "t1", code: "DARSONVAL", name: "Darsonval", blockCategory: "PHYSIO", allowPaidSameDayRepeat: false, active: true },
+      { id: "t2", code: "AMPLIPULSE", name: "Amplipulse", blockCategory: "PHYSIO", allowPaidSameDayRepeat: true, active: true },
+    ]);
+    db.procedureTypePrice.findMany.mockResolvedValue([
+      { procedureTypeId: "t2", amount: 15, effectiveFrom: new Date("2026-01-01T00:00:00.000Z") },
+    ]);
+    db.serviceCatalogCache.findMany.mockResolvedValue([
+      {
+        code: "PHYSIO_POOL",
+        description: "Physio block",
+        descriptionAz: "Fizioterapiya bloku",
+        descriptionRu: "Блок физио",
+        descriptionEn: "Physio block",
+        departmentCode: null,
+      },
+    ]);
+    db.resource.findMany.mockResolvedValue([{ id: "cab-1", code: "C1", name: "Cabin 1" }]);
+    db.tenant.findFirst.mockResolvedValue({
+      closedWeekdays: [],
+      paidPlacementMode: "AUTO",
+      dayStartHour: 9,
+      dayEndHour: 11,
+      lunchStartHour: 13,
+      lunchEndHour: 14,
+      schedulingSlotMinutes: 60,
+      defaultBathMode: "3",
+      bathDayModesJson: null,
+    });
+    const plan = await previewPackageAssignV3("ep", {}, new Date("2026-12-14T08:00:00.000Z"), "ru");
+    const where = db.procedureType.findMany.mock.calls.at(-1)?.[0].where;
+    expect(where.organizationId).toBe("org");
+    expect(where.code).toBeUndefined();
+    expect(plan.catalog.map((row) => row.code).sort()).toEqual(["AMPLIPULSE", "DARSONVAL"]);
+    const darsonval = plan.catalog.find((row) => row.code === "DARSONVAL");
+    expect(darsonval?.dayCap).toBe(3);
+    expect(darsonval?.inPackageMenu).toBe(true);
+    expect(darsonval?.blockName).toBe("Блок физио");
+    expect(darsonval?.blockCode).toBe("PHYSIO_POOL");
+    const extra = plan.catalog.find((row) => row.code === "AMPLIPULSE");
+    expect(extra?.inPackageMenu).toBe(false);
+    expect(extra?.price).toBe(15);
+    expect(extra?.blockName).toBe("Физиотерапия");
+    expect(plan.windows).toEqual(["09:00", "10:00"]);
+    expect(plan.quotas).toEqual([{ code: "PHYSIO_POOL", name: "Блок физио", used: 9, limit: 12 }]);
+    expect(plan.cabins).toEqual([{ id: "cab-1", code: "C1", name: "Cabin 1" }]);
   });
 });
