@@ -36,9 +36,39 @@ export function extraDepartmentGroups<
     }));
 }
 
+export type AssignCardState = "package" | "paid" | "mixed";
+
+/** One stepper card: package (blue), paid-only (red), or both (gray total). */
+export function assignCardState(input: { packageSeats: number; extraSeats: number }): AssignCardState | null {
+  if (input.packageSeats > 0 && input.extraSeats > 0) return "mixed";
+  if (input.packageSeats === 0 && input.extraSeats > 0) return "paid";
+  if (input.packageSeats > 0) return "package";
+  return null;
+}
+
 /** Paid / over-limit card: same fields as a package card, red accent. */
 export function paidOnlyCard(input: { packageSeats: number; extraSeats: number }): boolean {
-  return input.packageSeats === 0 && input.extraSeats > 0;
+  return assignCardState(input) === "paid";
+}
+
+/** Plus adds a paid seat when the package quota for this code is already full. */
+export function assignPlusKind(input: { state: AssignCardState; packageRoom: number }): "package" | "paid" {
+  if (input.state === "paid" || input.packageRoom <= 0) return "paid";
+  return "package";
+}
+
+/** Minus peels an unpaid extra first, then a package seat. */
+export function assignMinusKind(input: {
+  state: AssignCardState;
+  canMinusPaid: boolean;
+  canMinusPackage: boolean;
+}): "paid" | "package" | null {
+  if (input.state === "paid") return input.canMinusPaid ? "paid" : null;
+  if (input.state === "mixed") {
+    if (input.canMinusPaid) return "paid";
+    return input.canMinusPackage ? "package" : null;
+  }
+  return input.canMinusPackage ? "package" : null;
 }
 
 export function unpaidAmountDue(

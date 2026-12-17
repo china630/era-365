@@ -32,13 +32,20 @@ import { inferPhysioTypeGate } from "@/domain/physio/physio-type-gate";
 import { isBakuSundayYmd, stayMonthSpans, stayMonthTitle, stayWeekdayShort, stayWindowDays } from "@/domain/sanatorium/stay-day-axis";
 import { sortStayPlanRows, stayPlanRowStartsBlock } from "@/domain/sanatorium/stay-plan-row-order";
 import { bathTransferEnvelope, bathTransferSku, isBathTransferQuota, parseTransferQuota } from "@/domain/sanatorium/package-assign-quota";
-import { dayColumnTone, extraDepartmentGroups, paidOnlyCard, unpaidAmountDue } from "@/domain/sanatorium/package-assign-v3-view";
+import {
+  assignCardState,
+  assignMinusKind,
+  assignPlusKind,
+  dayColumnTone,
+  extraDepartmentGroups,
+  unpaidAmountDue,
+} from "@/domain/sanatorium/package-assign-v3-view";
 import { STAY_PLAN_DONE_RING_CLASS, STAY_PLAN_MONEY_DOT_CLASS, stayPlanDotClass } from "@/components/sanatorium/stay-plan-mark-tone";
 
 const MODAL_FULL_FILL_CLASS =
   "max-w-[min(99vw,1680px)] w-full !min-h-[min(92vh,56rem)] h-[min(92vh,56rem)] max-h-[96vh]";
 
-/** Square day cell. 23 of these plus the 9rem label stay inside the stay pane. */
+/** Square day cell. The right pane is always 23 of these plus the 9rem label (742px). */
 const STAY_DAY_CELL_PX = 26;
 
 type CatalogRow = {
@@ -401,6 +408,17 @@ export function PackageAssignV3Modal({
 
   function placePackage(code: string, delta: number) {
     setTarget(code, countOf(code, true) + delta);
+  }
+
+  function packageRoom(code: string): number {
+    const direct = menuBalances.find((row) => row.procedureCode === code);
+    if (direct) return liveRemaining(direct);
+    const block = rowOf(code)?.blockCode;
+    if (block && block !== code) {
+      const pool = menuBalances.find((row) => row.procedureCode === block);
+      if (pool) return liveRemaining(pool);
+    }
+    return 0;
   }
 
   function liveRemaining(balance: BalanceRow): number {
@@ -1039,7 +1057,7 @@ export function PackageAssignV3Modal({
           </div>
         </div>
       ))}
-      <div className="grid h-full min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,max-content)]">
+      <div className="grid h-full min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_calc(9rem+598px)]">
         <div className="grid min-h-0 grid-cols-1 gap-3 overflow-hidden md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="min-h-0 space-y-3 overflow-y-auto pr-1">
             <h4 className="text-sm font-medium">{t("packageBalanceTitle")}</h4>
@@ -1310,48 +1328,80 @@ export function PackageAssignV3Modal({
               {assignedCodes.map((code) => {
                 const packageSeats = countOf(code, true);
                 const extraSeats = (plan?.seats ?? []).filter((seat) => seat.procedureCode === code && !seat.inPackage).length;
-                const red = paidOnlyCard({ packageSeats, extraSeats });
-                const stepperCount = red ? extraSeats : packageSeats;
+                const state = assignCardState({ packageSeats, extraSeats });
+                if (!state) return null;
+                const total = packageSeats + extraSeats;
+                const stepperCount = state === "mixed" ? total : state === "paid" ? extraSeats : packageSeats;
+                const minusKind = assignMinusKind({
+                  state,
+                  canMinusPaid: canMinusPaid(code),
+                  canMinusPackage: canMinus(code),
+                });
+                const plusKind = assignPlusKind({ state, packageRoom: packageRoom(code) });
+                const accent =
+                  state === "paid" ? "text-[#C0392B]" : state === "mixed" ? "text-slate-600" : "text-[#1F4E79]";
+                const price = rowOf(code)?.price;
+                const openCard = () =>
+                  openForm(
+                    "procedure",
+                    code,
+                    "",
+                    (plan?.seats ?? []).find((seat) => seat.procedureCode === code && !seat.started)?.orderId ?? null,
+                  );
                 return (
                   <li
                     key={code}
-                    className={`${CARD_CONTAINER_CLASS} flex h-12 items-center gap-2 px-2 text-[13px] ${red ? "!border-[#E74C3C] bg-[#FDEDEC]" : ""}`}
+                    className={`${CARD_CONTAINER_CLASS} px-2 text-[13px] ${state === "paid" ? "!border-[#E74C3C] bg-[#FDEDEC]" : ""}`}
                   >
-                    <button
-                      type="button"
-                      className="min-w-0 flex-1 truncate text-left font-medium"
-                      onClick={() =>
-                        openForm(
-                          "procedure",
-                          code,
-                          "",
-                          (plan?.seats ?? []).find((seat) => seat.procedureCode === code && !seat.started)?.orderId ?? null,
-                        )
-                      }
-                    >
-                      {displayName(code)}
-                    </button>
-                    <div className={`flex shrink-0 items-center gap-1 ${red ? "text-[#C0392B]" : "text-[#1F4E79]"}`}>
-                      <button
-                        type="button"
-                        className={TABLE_ROW_ICON_BTN_CLASS}
-                        aria-label={red ? t("extraLine") : t("packageAssignByPackage")}
-                        disabled={busy || (red ? !canMinusPaid(code) : !canMinus(code))}
-                        onClick={() => (red ? setPaidTarget(code, stepperCount - 1) : setTarget(code, stepperCount - 1))}
-                      >
-                        <Minus className="h-3.5 w-3.5" />
+                    <div className="flex h-12 items-center gap-2">
+                      <button type="button" className="min-w-0 flex-1 truncate text-left font-medium" onClick={openCard}>
+                        {displayName(code)}
                       </button>
-                      <span className="min-w-4 text-center tabular-nums">{stepperCount}</span>
-                      <button
-                        type="button"
-                        className={TABLE_ROW_ICON_BTN_CLASS}
-                        aria-label={red ? t("extraLine") : t("packageAssignByPackage")}
-                        disabled={busy}
-                        onClick={() => (red ? setPaidTarget(code, stepperCount + 1) : setTarget(code, stepperCount + 1))}
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                      </button>
+                      <div className={`flex shrink-0 items-center gap-1 ${accent}`}>
+                        <button
+                          type="button"
+                          className={TABLE_ROW_ICON_BTN_CLASS}
+                          aria-label={state === "paid" ? t("extraLine") : t("packageAssignByPackage")}
+                          disabled={busy || minusKind == null}
+                          onClick={() =>
+                            minusKind === "paid"
+                              ? setPaidTarget(code, extraSeats - 1)
+                              : setTarget(code, packageSeats - 1)
+                          }
+                        >
+                          <Minus className="h-3.5 w-3.5" />
+                        </button>
+                        <span className="min-w-4 text-center tabular-nums">{stepperCount}</span>
+                        <button
+                          type="button"
+                          className={TABLE_ROW_ICON_BTN_CLASS}
+                          aria-label={plusKind === "paid" ? t("extraLine") : t("packageAssignByPackage")}
+                          disabled={busy}
+                          onClick={() =>
+                            plusKind === "paid"
+                              ? setPaidTarget(code, extraSeats + 1)
+                              : setTarget(code, packageSeats + 1)
+                          }
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
+                    {state === "mixed" ? (
+                      <div className="pb-1">
+                        <div className="flex h-5 items-center justify-between gap-2 text-[11px] leading-none text-[#1F4E79]">
+                          <span className="min-w-0 truncate">{t("fromPackage")}</span>
+                          <span className="rounded-full bg-[#1F4E79] px-1.5 py-0.5 text-white tabular-nums">{packageSeats}</span>
+                        </div>
+                        <div className="flex h-5 items-center justify-between gap-2 text-[11px] leading-none text-[#C0392B]">
+                          <span className="min-w-0 truncate">
+                            {t("extraLine")}
+                            {price != null && Number.isFinite(price) ? ` · ${price.toFixed(2)} AZN` : ""}
+                          </span>
+                          <span className="rounded-full bg-[#C0392B] px-1.5 py-0.5 text-white tabular-nums">{extraSeats}</span>
+                        </div>
+                      </div>
+                    ) : null}
                   </li>
                 );
               })}
@@ -1416,7 +1466,7 @@ export function PackageAssignV3Modal({
             {form && form.mode === "procedure" ? formPanel : null}
           </div>
         </div>
-        <div className="relative flex min-h-0 w-max max-w-full flex-col">
+        <div className="relative flex min-h-0 min-w-0 flex-col overflow-hidden">
           <div className="min-h-0 flex-1 overflow-auto">
             <div style={{ width: `calc(9rem + ${columnDays.length} * ${STAY_DAY_CELL_PX}px)` }}>
             <table className="w-full table-fixed border-separate border-spacing-0 text-[12px]">

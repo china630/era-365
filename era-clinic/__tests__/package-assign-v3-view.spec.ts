@@ -1,4 +1,7 @@
 import {
+  assignCardState,
+  assignMinusKind,
+  assignPlusKind,
   dayColumnTone,
   extraDepartmentGroups,
   paidOnlyCard,
@@ -59,10 +62,24 @@ describe("package assign v3 view", () => {
     expect(groups[1]?.rows.map((row) => row.code)).toEqual(["Z"]);
   });
 
-  it("marks only extra-only cards as the red card and sums unpaid extras", () => {
+  it("marks package, paid, and mixed cards and sums unpaid extras", () => {
+    expect(assignCardState({ packageSeats: 8, extraSeats: 0 })).toBe("package");
+    expect(assignCardState({ packageSeats: 0, extraSeats: 2 })).toBe("paid");
+    expect(assignCardState({ packageSeats: 8, extraSeats: 1 })).toBe("mixed");
+    expect(assignCardState({ packageSeats: 0, extraSeats: 0 })).toBeNull();
     expect(paidOnlyCard({ packageSeats: 2, extraSeats: 1 })).toBe(false);
     expect(paidOnlyCard({ packageSeats: 0, extraSeats: 1 })).toBe(true);
-    expect(paidOnlyCard({ packageSeats: 0, extraSeats: 0 })).toBe(false);
+    expect(assignPlusKind({ state: "package", packageRoom: 1 })).toBe("package");
+    expect(assignPlusKind({ state: "package", packageRoom: 0 })).toBe("paid");
+    expect(assignPlusKind({ state: "mixed", packageRoom: 0 })).toBe("paid");
+    expect(assignPlusKind({ state: "paid", packageRoom: 0 })).toBe("paid");
+    expect(
+      assignMinusKind({ state: "mixed", canMinusPaid: true, canMinusPackage: true }),
+    ).toBe("paid");
+    expect(
+      assignMinusKind({ state: "mixed", canMinusPaid: false, canMinusPackage: true }),
+    ).toBe("package");
+    expect(assignMinusKind({ state: "package", canMinusPaid: false, canMinusPackage: false })).toBeNull();
     const due = unpaidAmountDue(
       [
         { procedureCode: "A", inPackage: true, paid: false },
