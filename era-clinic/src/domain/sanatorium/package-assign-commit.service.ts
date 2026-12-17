@@ -47,6 +47,8 @@ export type PackageAssignCommitInput = {
 /**
  * One Save for the assign card: adjust, package lines, masseur prefs, extras.
  * Validations run before writes. Any throw rolls the episode transaction back.
+ * Extras run after adjust and package lines so paid-extra preflight sees seats
+ * this save freed or filled. It does not skip the quota check.
  */
 export async function commitPackageAssign(
   episodeId: string,

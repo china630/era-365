@@ -5,6 +5,8 @@ import {
 } from "@/domain/sanatorium/program-template-admin";
 import {
   PACKAGE_QUOTA_BURN_STATUSES,
+  PACKAGE_QUOTA_LIVE_SEAT_STATUSES,
+  foldPackageQuotaBurn,
   noShowBurnsQuotaEnabled,
   packageQuotaStatusSets,
 } from "@/domain/sanatorium/package-quota-remaining";
@@ -149,6 +151,42 @@ export async function countEntitlementUsage(input: {
     }),
   ]);
   return procCount + labCount + visitCount;
+}
+
+/**
+ * Live seats on one balance line, folded the same way as the assign card.
+ * OPEN `SCHEDULED` holds a seat here. It does not belong in `countEntitlementUsage`
+ * (billing burns OPEN only on check-in, complete, and no-show).
+ */
+export async function countPackageLiveSeats(input: {
+  episodeId: string;
+  quotaCode: string;
+  noShowBurnsQuota?: boolean;
+}): Promise<{ circ: number; consumed: number }> {
+  const burns =
+    input.noShowBurnsQuota === undefined
+      ? await (async () => {
+          const { getClinicSettings } = await import("@/domain/settings/settings.service");
+          return noShowBurnsQuotaEnabled((await getClinicSettings()).noShowBurnsQuota);
+        })()
+      : noShowBurnsQuotaEnabled(input.noShowBurnsQuota);
+  const orders = await prisma.procedureOrder.findMany({
+    where: {
+      clinicalEpisodeId: input.episodeId,
+      inPackage: true,
+      status: { in: [...PACKAGE_QUOTA_LIVE_SEAT_STATUSES] },
+      OR: [
+        { packageQuotaCode: input.quotaCode },
+        { packageQuotaCode: null, procedureCode: input.quotaCode },
+      ],
+    },
+    select: { status: true },
+  });
+  const row = { circ: 0, consumed: 0 };
+  for (const order of orders) {
+    foldPackageQuotaBurn(order.status, row, { noShowBurnsQuota: burns });
+  }
+  return row;
 }
 
 const LAB_DONE_STATUSES = ["RESULT_READY", "PUBLISHED", "COMPLETED"] as const;
