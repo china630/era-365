@@ -195,6 +195,9 @@ export async function seedPhysioNafta(
     where: { organizationId },
     select: { id: true, code: true, name: true },
   });
+  // Fresh catalog seed writes the live gate. Runtime guards still union any
+  // SatAdmin extras that remain on the row (`effectivePhysioOrderFields`).
+  // `ensurePlanningDefaults` does not touch these columns.
   for (const row of types) {
     const gate = inferPhysioTypeGate(row.code, row.name);
     await prisma.procedureType.update({

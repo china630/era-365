@@ -1,5 +1,9 @@
 import { contraindicatedBodyParts } from "@/domain/sanatorium/contraindication-guard";
-import { inferPhysioTypeGate } from "@/domain/physio/physio-type-gate";
+import {
+  effectiveAllowedSiteCodes,
+  effectivePhysioOrderFields,
+  inferPhysioTypeGate,
+} from "@/domain/physio/physio-type-gate";
 import { BATH_FILL } from "@/domain/physio/physio-allowed-sites";
 import { PhysioCatalogError } from "@/domain/physio/physio-catalog";
 import {
@@ -243,11 +247,12 @@ export async function applyAssignLineGuards(
       ordered.push(site);
     }
     const gate = inferPhysioTypeGate(pt.code, pt.name);
-    const allowedCodes = pt.allowedSiteCodes ?? [];
+    const allowedFields = effectivePhysioOrderFields(pt.physioOrderFields, pt.code, pt.name);
+    const siteAllow = effectiveAllowedSiteCodes(pt.allowedSiteCodes, pt.code, pt.name);
     for (const site of ordered) {
       const fillChipOk =
         gate.hideSitePicker && (BATH_FILL as readonly string[]).includes(site.code);
-      if (allowedCodes.length > 0 && !allowedCodes.includes(site.code) && !fillChipOk) {
+      if (siteAllow.enforce && !siteAllow.codes.includes(site.code) && !fillChipOk) {
         throw new AssignLineGuardError(
           `Physio site not allowed for this procedure type: ${site.code}`,
           "SITE_NOT_ALLOWED",
@@ -264,7 +269,7 @@ export async function applyAssignLineGuards(
     try {
       laterality = parseSiteLateralityMap(line.siteLaterality ?? {});
       assertLateralityAllowed(
-        pt.physioOrderFields ?? [],
+        allowedFields,
         ordered.map((site) => ({ id: site.id, laterality: site.laterality })),
         laterality,
       );
@@ -287,14 +292,14 @@ export async function applyAssignLineGuards(
     }
     let fields: PhysioOrderFields;
     try {
-      fields = sanitizePhysioFields(pt.physioOrderFields ?? [], split.known, null);
+      fields = sanitizePhysioFields(allowedFields, split.known, null);
       if (
-        (pt.physioOrderFields ?? []).includes("DAY_BLOCK") &&
+        allowedFields.includes("DAY_BLOCK") &&
         typeof requestedDayBlock === "string" &&
         requestedDayBlock.trim()
       ) {
         const parsed = sanitizePhysioFields(
-          pt.physioOrderFields ?? [],
+          allowedFields,
           { dayBlock: requestedDayBlock },
           null,
         );

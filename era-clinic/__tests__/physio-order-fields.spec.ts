@@ -4,7 +4,12 @@ import {
   sanitizePhysioFields,
   assertLateralityAllowed,
 } from "@/domain/physio/physio-order-fields";
-import { inferPhysioTypeGate, siteCodeForNaftalanFill } from "@/domain/physio/physio-type-gate";
+import {
+  effectiveAllowedSiteCodes,
+  effectivePhysioOrderFields,
+  inferPhysioTypeGate,
+  siteCodeForNaftalanFill,
+} from "@/domain/physio/physio-type-gate";
 import { matchProcedureToSeed } from "@/lib/import/seed-catalog-match";
 
 describe("physio type-gated fields (CLI-49 W3)", () => {
@@ -314,6 +319,19 @@ describe("physio type-gated fields (CLI-49 W3)", () => {
     expect(inferPhysioTypeGate("SVC-BUKME", "Bükmə").allowedSiteCodes).toEqual(["ZONE-FULL-BODY"]);
   });
 
+  it("accepts substanceId and substanceText only when SUBSTANCE_OR_ADDITIVE is allowed", () => {
+    expect(
+      sanitizePhysioFields(
+        ["SUBSTANCE_OR_ADDITIVE"],
+        { substanceId: "sub-1", substanceText: "naftalan" },
+        {},
+      ),
+    ).toEqual({ substanceId: "sub-1", substanceText: "naftalan" });
+    expect(() =>
+      sanitizePhysioFields(["LATERALITY"], { substanceText: "naftalan" }, {}),
+    ).toThrow(/SUBSTANCE_OR_ADDITIVE/);
+  });
+
   it("rejects a field the procedure type does not allow (negative path)", () => {
     expect(() =>
       sanitizePhysioFields(
@@ -343,6 +361,33 @@ describe("physio type-gated fields (CLI-49 W3)", () => {
     expect(() =>
       assertLateralityAllowed(["LATERALITY"], [{ id: "s1", laterality: false }], { s1: "LEFT" }),
     ).toThrow(/not allowed on site/);
+  });
+
+  it("unions a stale DB field list with the live gate and keeps admin extras", () => {
+    const code = "SVC-4-KAMERALI-HIDROQALVANIZASIYA";
+    const name = "4 kameralı hidroqalvanizasiya";
+    const effective = effectivePhysioOrderFields(["LATERALITY", "INTENSITY", "NOT_A_FIELD"], code, name);
+    expect(effective).toContain("SUBSTANCE_OR_ADDITIVE");
+    expect(effective).toContain("LATERALITY");
+    expect(effective).toContain("INTENSITY");
+    expect(effective).not.toContain("NOT_A_FIELD");
+    expect(inferPhysioTypeGate(code, name).fields).not.toContain("LATERALITY");
+    expect(inferPhysioTypeGate(code, name).fields).not.toContain("INTENSITY");
+  });
+
+  it("does not infer fields when the procedure type has no code or name", () => {
+    expect(effectivePhysioOrderFields(["DAY_BLOCK"], "", "")).toEqual(["DAY_BLOCK"]);
+    expect(effectivePhysioOrderFields(null, "  ", "")).toEqual([]);
+  });
+
+  it("keeps an empty site allowlist unrestricted and unions a stale non-empty list with the gate", () => {
+    const code = "SVC-4-KAMERALI-HIDROQALVANIZASIYA";
+    const name = "4 kameralı hidroqalvanizasiya";
+    expect(effectiveAllowedSiteCodes([], code, name).enforce).toBe(false);
+    const stale = effectiveAllowedSiteCodes(["ZONE-KNEE"], code, name);
+    expect(stale.enforce).toBe(true);
+    expect(stale.codes).toContain("ZONE-FOUR-CHAMBER");
+    expect(stale.codes).toContain("ZONE-KNEE");
   });
 
   it("parses SatAdmin field list and rejects unknown codes", () => {
