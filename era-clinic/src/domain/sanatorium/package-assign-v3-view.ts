@@ -57,6 +57,32 @@ export function assignPlusKind(input: { state: AssignCardState; packageRoom: num
   return "package";
 }
 
+/** Hover delay before the seat-dot popover. Stays inside 350–400ms. */
+export const SEAT_DOT_HOVER_MS = 380;
+
+export type SeatFact = "done" | "started" | "missed" | "planned";
+
+/** Past or already started seats open a read-only card. A future unstarted seat stays editable. */
+export function seatFact(input: { ymd: string; todayYmd: string; started: boolean }): SeatFact {
+  if (input.started && input.todayYmd && input.ymd < input.todayYmd) return "done";
+  if (input.started) return "started";
+  if (input.todayYmd && input.ymd < input.todayYmd) return "missed";
+  return "planned";
+}
+
+export function seatDetailReadOnly(fact: SeatFact): boolean {
+  return fact !== "planned";
+}
+
+/** Move-slot is super-admin, chief doctor / clinic admin override, or the FO manager. A plain doctor does not get it. */
+export function canMoveSeatSlot(input: {
+  isPlatformSuperAdmin: boolean;
+  canOverride: boolean;
+  isFoManager: boolean;
+}): boolean {
+  return input.isPlatformSuperAdmin || input.canOverride || input.isFoManager;
+}
+
 /** Unit × count = total. Null when the price is unknown or the count is zero. */
 export function extraPriceLine(input: { unitPrice: number | null; count: number }): string | null {
   if (input.count <= 0) return null;

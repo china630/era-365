@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Minus, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -33,10 +33,14 @@ import { isBakuSundayYmd, stayMonthSpans, stayMonthTitle, stayWeekdayShort, stay
 import { sortStayPlanRows, stayPlanRowStartsBlock } from "@/domain/sanatorium/stay-plan-row-order";
 import { bathTransferEnvelope, bathTransferSku, isBathTransferQuota, parseTransferQuota } from "@/domain/sanatorium/package-assign-quota";
 import {
+  SEAT_DOT_HOVER_MS,
   assignCardState,
   assignMinusKind,
   assignPlusKind,
+  canMoveSeatSlot,
   extraPriceLine,
+  seatDetailReadOnly,
+  seatFact,
   dayColumnTone,
   extraDepartmentGroups,
   unpaidAmountDue,
@@ -221,7 +225,13 @@ export function PackageAssignV3Modal({
   const locale = useLocale();
   const physioLabels = useMemo(() => buildPhysioChipsLabels(t), [t]);
   const { auth } = useClinicAuth();
-  const canStorno = Boolean(auth?.permissions?.includes(CLINIC_PERMISSION.API_PROCEDURES_ISSUE_TICKET_WRITE));
+  const permissions = auth?.permissions ?? [];
+  const canStorno = permissions.includes(CLINIC_PERMISSION.API_PROCEDURES_ISSUE_TICKET_WRITE);
+  const canMove = canMoveSeatSlot({
+    isPlatformSuperAdmin: auth?.isPlatformSuperAdmin === true,
+    canOverride: permissions.includes(CLINIC_PERMISSION.API_CONTRAINDICATION_OVERRIDE),
+    isFoManager: permissions.includes(CLINIC_PERMISSION.API_PROCEDURES_FO_MANAGER),
+  });
   const [plan, setPlan] = useState<Plan | null>(null);
   const [request, setRequest] = useState<RequestBody>({});
   const [busy, setBusy] = useState(false);
@@ -242,6 +252,10 @@ export function PackageAssignV3Modal({
   const [loadMatrix, setLoadMatrix] = useState<ProcedureLoadMatrix | null>(null);
   const [form, setForm] = useState<FormState | null>(null);
   const [stornoReason, setStornoReason] = useState("");
+  const [moveOpen, setMoveOpen] = useState(false);
+  const [hoverSeatId, setHoverSeatId] = useState<string | null>(null);
+  const [hoverBox, setHoverBox] = useState<{ top: number; left: number } | null>(null);
+  const hoverTimer = useRef<number | null>(null);
 
   const v3 = useCallback(
     (path: string) => `/api/sanatorium/episodes/${episodeId}/package-assign/v3/${path}?locale=${encodeURIComponent(locale)}`,
@@ -531,11 +545,30 @@ export function PackageAssignV3Modal({
     return used >= row.dayCap;
   }
 
+  function clearSeatHover() {
+    if (hoverTimer.current != null) window.clearTimeout(hoverTimer.current);
+    hoverTimer.current = null;
+    setHoverSeatId(null);
+    setHoverBox(null);
+  }
+
+  function armSeatHover(orderId: string, target: HTMLElement) {
+    if (hoverTimer.current != null) window.clearTimeout(hoverTimer.current);
+    const box = target.getBoundingClientRect();
+    hoverTimer.current = window.setTimeout(() => {
+      hoverTimer.current = null;
+      setHoverSeatId(orderId);
+      setHoverBox({ top: box.bottom + 4, left: box.left });
+    }, SEAT_DOT_HOVER_MS);
+  }
+
   function openForm(mode: FormMode, code: string, ymd = "", orderId: string | null = null) {
     const row = rowOf(code);
     const seat = orderId ? (plan?.seats ?? []).find((item) => item.orderId === orderId) ?? null : null;
     const name = displayName(code, seat?.procedureName);
     setStornoReason("");
+    setMoveOpen(false);
+    clearSeatHover();
     setForm({
       mode,
       procedureCode: code,
@@ -998,6 +1031,211 @@ export function PackageAssignV3Modal({
     </div>
   ) : null;
 
+  const seatReadOnly = seatInForm
+    ? seatDetailReadOnly(seatFact({ ymd: seatInForm.ymd, todayYmd: plan?.todayYmd ?? "", started: seatInForm.started }))
+    : false;
+  const seatStatusLabel = (fact: ReturnType<typeof seatFact>) => {
+    if (fact === "done") return t("packageAssignV3SeatDone");
+    if (fact === "started") return t("packageAssignV3SeatStarted");
+    if (fact === "missed") return t("packageAssignV3SeatMissed");
+    return t("packageAssignV3SeatPlanned");
+  };
+  const siteLabel = (siteId: string) => {
+    const site = sites.find((item) => item.id === siteId);
+    if (!site) return siteId;
+    if (locale.startsWith("ru")) return site.titleRu || site.titleAz || site.code;
+    if (locale.startsWith("en")) return site.titleEn || site.titleAz || site.code;
+    return site.titleAz || site.code;
+  };
+  const hoverSeat = hoverSeatId ? (plan?.seats ?? []).find((seat) => seat.orderId === hoverSeatId) ?? null : null;
+
+  const seatDialog =
+    form && form.mode === "seat" && seatInForm ? (
+      <div className="absolute left-1/2 top-6 z-30 w-[440px] max-w-[calc(100%-1rem)] -translate-x-1/2 overflow-y-auto rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
+        <h4 className="m-0 text-[14px] font-medium">{form.procedureName}</h4>
+        <p className="m-0 mt-1 text-[12px] text-[#1E293B]">
+          {seatStatusLabel(seatFact({ ymd: seatInForm.ymd, todayYmd: plan?.todayYmd ?? "", started: seatInForm.started }))}
+          {" · "}
+          {seatInForm.inPackage
+            ? t("fromPackage")
+            : `${t("extraLine")}${rowOf(seatInForm.procedureCode)?.price != null ? ` · ${Number(rowOf(seatInForm.procedureCode)?.price).toFixed(2)} AZN` : ""}`}
+        </p>
+        <p className="m-0 mt-1 text-[12px] text-[#1E293B]">
+          {seatInForm.ymd} · {seatInForm.time || "—"} · {seatInForm.cabin || "—"} · {seatInForm.staff || "—"}
+        </p>
+        {(seatInForm.siteIds ?? []).length > 0 ? (
+          <p className="m-0 mt-1 text-[12px]">{(seatInForm.siteIds ?? []).map(siteLabel).join(", ")}</p>
+        ) : null}
+        {seatInForm.note ? <p className="m-0 mt-1 text-[12px]">{seatInForm.note}</p> : null}
+        {seatReadOnly ? (
+          <div className="mt-3 flex justify-end">
+            <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => setForm(null)}>
+              {tc("close")}
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="mt-2">
+              <PhysioSiteChips
+                value={form.physio}
+                catalog={sites}
+                programs={programs}
+                substances={substances}
+                locale={locale}
+                editable
+                compact
+                labels={physioLabels}
+                onSitesChange={(siteIds) => setForm((current) => (current ? { ...current, physio: { ...current.physio, siteIds } } : current))}
+                onModeChange={(siteApplyMode) =>
+                  setForm((current) => (current ? { ...current, physio: { ...current.physio, siteApplyMode } } : current))
+                }
+                onNoteBlur={(note) => setForm((current) => (current ? { ...current, physio: { ...current.physio, note } } : current))}
+                onLateralityChange={(siteId, laterality) =>
+                  setForm((current) =>
+                    current
+                      ? { ...current, physio: { ...current.physio, siteLaterality: { ...current.physio.siteLaterality, [siteId]: laterality } } }
+                      : current,
+                  )
+                }
+                onFieldsChange={(physioFields) =>
+                  setForm((current) => (current ? { ...current, physio: { ...current.physio, physioFields } } : current))
+                }
+              />
+            </div>
+            <div className="mt-2 grid gap-2">
+              <label className="text-[12px]">
+                {t("packageAssignV3ScopeThis")}
+                <select
+                  className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
+                  value={form.scope}
+                  onChange={(event) => setForm({ ...form, scope: event.target.value === "fromDay" ? "fromDay" : "this" })}
+                >
+                  <option value="this">{t("packageAssignV3ScopeThis")}</option>
+                  <option value="fromDay">{t("packageAssignV3ScopeFromDay")}</option>
+                </select>
+              </label>
+              <label className="text-[12px]">
+                {t("packageAssignReason")}
+                <input
+                  className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
+                  value={form.reason}
+                  onChange={(event) => setForm({ ...form, reason: event.target.value })}
+                />
+              </label>
+            </div>
+            {canMove ? (
+              <div className="mt-2 border-t border-slate-200 pt-2">
+                <button type="button" className={`${SECONDARY_BUTTON_CLASS} text-[12px]`} onClick={() => setMoveOpen((open) => !open)}>
+                  {t("packageAssignV3MoveSlot")}
+                </button>
+                {moveOpen ? (
+                  <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                    <label className="text-[12px]">
+                      {t("packageAssignV3Day")}
+                      <select
+                        className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
+                        value={form.ymd}
+                        onChange={(event) => {
+                          const ymd = event.target.value;
+                          const slot = form.slots.find((item) => item.ymd === ymd);
+                          setForm({ ...form, ymd, time: slot?.time ?? form.time });
+                        }}
+                      >
+                        {[...new Set(form.slots.map((slot) => slot.ymd))].map((ymd) => (
+                          <option key={ymd} value={ymd}>
+                            {ymd}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="text-[12px]">
+                      {t("packageAssignV3Time")}
+                      <select
+                        className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
+                        value={form.time}
+                        onChange={(event) => setForm({ ...form, time: event.target.value })}
+                      >
+                        {timeChoices.length === 0 ? <option value="">{t("packageAssignNoLegalSlot")}</option> : null}
+                        {timeChoices.map((time) => (
+                          <option key={time} value={time}>
+                            {time}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="text-[12px]">
+                      {t("packageAssignV3Cabin")}
+                      <select
+                        className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
+                        value={form.cabinId}
+                        onChange={(event) => setForm({ ...form, cabinId: event.target.value })}
+                      >
+                        <option value="">{tc("select")}</option>
+                        {(plan?.cabins ?? []).map((cabin) => (
+                          <option key={cabin.id} value={cabin.id}>
+                            {cabin.name || cabin.code}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="text-[12px]">
+                      {t("packageAssignV3Staff")}
+                      <select
+                        className={`${MODAL_INPUT_CLASS} mt-1 w-full`}
+                        value={form.staffId}
+                        onChange={(event) => setForm({ ...form, staffId: event.target.value })}
+                      >
+                        <option value="">{tc("select")}</option>
+                        {(plan?.staff ?? []).map((person) => (
+                          <option key={person.id} value={person.id}>
+                            {person.fullName}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+            <div className="mt-3 flex flex-wrap justify-end gap-2">
+              {!seatInForm.paid && !seatInForm.started ? (
+                <button
+                  type="button"
+                  className={SECONDARY_BUTTON_CLASS}
+                  onClick={() => {
+                    const orderId = form.orderId;
+                    setForm(null);
+                    if (orderId) void preview({ ...request, cancels: [...(request.cancels ?? []), { orderId }] });
+                  }}
+                >
+                  {tc("delete")}
+                </button>
+              ) : null}
+              <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => setForm(null)}>
+                {tc("cancel")}
+              </button>
+              <button type="button" className={PRIMARY_BUTTON_CLASS} disabled={busy} onClick={() => void applyForm()}>
+                {t("packageAssignV3ApplyParams")}
+              </button>
+            </div>
+          </>
+        )}
+        {seatInForm.paid && canStorno ? (
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-3">
+            <input
+              className={`${MODAL_INPUT_CLASS} min-w-48 flex-1`}
+              value={stornoReason}
+              onChange={(event) => setStornoReason(event.target.value)}
+              placeholder={t("packageAssignReason")}
+            />
+            <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => void storno(seatInForm.orderId)}>
+              {t("packageAssignStorno")}
+            </button>
+          </div>
+        ) : null}
+      </div>
+    ) : null;
+
   return (
     <ModalShell
       open={open}
@@ -1325,7 +1563,7 @@ export function PackageAssignV3Modal({
           </div>
           <div className="relative min-h-0 space-y-3 overflow-y-auto pr-1">
             <h4 className="text-sm font-medium">{t("assignedReceiptTitle")}</h4>
-            <ul className="space-y-1">
+            <ul className="space-y-1 pb-10">
               {assignedCodes.map((code) => {
                 const packageSeats = countOf(code, true);
                 const extraSeats = (plan?.seats ?? []).filter((seat) => seat.procedureCode === code && !seat.inPackage).length;
@@ -1517,8 +1755,12 @@ export function PackageAssignV3Modal({
                                 key={seat.orderId}
                                 type="button"
                                 aria-label={seat.time}
-                                disabled={!future || seat.started}
-                                onClick={() => openForm("seat", code, ymd, seat.orderId)}
+                                onMouseEnter={(event) => armSeatHover(seat.orderId, event.currentTarget)}
+                                onMouseLeave={clearSeatHover}
+                                onClick={() => {
+                                  clearSeatHover();
+                                  openForm("seat", code, ymd, seat.orderId);
+                                }}
                                 className={`mx-0.5 inline-block h-2.5 w-2.5 rounded-full ${stayPlanDotClass({ done: seat.started, paid: seat.paid, inPackage: seat.inPackage })}`}
                               />
                             ))}
@@ -1589,9 +1831,33 @@ export function PackageAssignV3Modal({
               </span>
             </p>
           </div>
-          {form && form.mode !== "procedure" ? formPanel : null}
+          {form && form.mode === "cell" ? formPanel : null}
+          {seatDialog}
         </div>
       </div>
+      {hoverSeat && hoverBox ? (
+        <div
+          className="pointer-events-none fixed z-40 max-w-56 rounded border border-slate-200 bg-white px-2 py-1 text-[11px] leading-snug text-[#1E293B] shadow"
+          style={{ top: hoverBox.top, left: hoverBox.left }}
+        >
+          <p className="m-0 font-medium">{displayName(hoverSeat.procedureCode, hoverSeat.procedureName)}</p>
+          <p className="m-0">
+            {seatStatusLabel(seatFact({ ymd: hoverSeat.ymd, todayYmd: plan?.todayYmd ?? "", started: hoverSeat.started }))}
+          </p>
+          <p className="m-0">
+            {hoverSeat.inPackage
+              ? t("fromPackage")
+              : `${t("extraLine")}${rowOf(hoverSeat.procedureCode)?.price != null ? ` · ${Number(rowOf(hoverSeat.procedureCode)?.price).toFixed(2)} AZN` : ""}`}
+          </p>
+          <p className="m-0">
+            {hoverSeat.ymd} · {hoverSeat.time || "—"}
+          </p>
+          {hoverSeat.cabin ? <p className="m-0">{hoverSeat.cabin}</p> : null}
+          {hoverSeat.staff ? <p className="m-0">{hoverSeat.staff}</p> : null}
+          {(hoverSeat.siteIds ?? []).length > 0 ? <p className="m-0">{(hoverSeat.siteIds ?? []).map(siteLabel).join(", ")}</p> : null}
+          {hoverSeat.note ? <p className="m-0">{hoverSeat.note}</p> : null}
+        </div>
+      ) : null}
     </ModalShell>
   );
 }

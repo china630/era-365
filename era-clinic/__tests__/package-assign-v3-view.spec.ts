@@ -2,7 +2,11 @@ import {
   assignCardState,
   assignMinusKind,
   assignPlusKind,
+  SEAT_DOT_HOVER_MS,
+  canMoveSeatSlot,
   extraPriceLine,
+  seatDetailReadOnly,
+  seatFact,
   dayColumnTone,
   extraDepartmentGroups,
   paidOnlyCard,
@@ -85,6 +89,24 @@ describe("package assign v3 view", () => {
     expect(extraPriceLine({ unitPrice: 18, count: 2 })).toBe("18.00 × 2 = 36.00 AZN");
     expect(extraPriceLine({ unitPrice: null, count: 2 })).toBeNull();
     expect(extraPriceLine({ unitPrice: 10, count: 0 })).toBeNull();
+    expect(SEAT_DOT_HOVER_MS).toBeGreaterThanOrEqual(350);
+    expect(SEAT_DOT_HOVER_MS).toBeLessThanOrEqual(400);
+    const past = seatFact({ ymd: "2026-12-01", todayYmd: "2026-12-17", started: false });
+    const started = seatFact({ ymd: "2026-12-17", todayYmd: "2026-12-17", started: true });
+    const done = seatFact({ ymd: "2026-12-01", todayYmd: "2026-12-17", started: true });
+    const planned = seatFact({ ymd: "2026-12-20", todayYmd: "2026-12-17", started: false });
+    expect(past).toBe("missed");
+    expect(started).toBe("started");
+    expect(done).toBe("done");
+    expect(planned).toBe("planned");
+    expect(seatDetailReadOnly(past)).toBe(true);
+    expect(seatDetailReadOnly(started)).toBe(true);
+    expect(seatDetailReadOnly(done)).toBe(true);
+    expect(seatDetailReadOnly(planned)).toBe(false);
+    expect(canMoveSeatSlot({ isPlatformSuperAdmin: false, canOverride: false, isFoManager: false })).toBe(false);
+    expect(canMoveSeatSlot({ isPlatformSuperAdmin: true, canOverride: false, isFoManager: false })).toBe(true);
+    expect(canMoveSeatSlot({ isPlatformSuperAdmin: false, canOverride: true, isFoManager: false })).toBe(true);
+    expect(canMoveSeatSlot({ isPlatformSuperAdmin: false, canOverride: false, isFoManager: true })).toBe(true);
     const due = unpaidAmountDue(
       [
         { procedureCode: "A", inPackage: true, paid: false },
