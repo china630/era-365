@@ -12,7 +12,7 @@ import { cancelProcedureOrder, mapAttendanceHttpStatus, ProcedureAttendanceError
 import { evaluateAndPublishCapacity } from "@/lib/capacity.service";
 import { getProcedureOrderSummary } from "@/domain/procedure/procedure-order.service";
 import { cancelPaidExtraWithFolioReverse, cancelUnpaidExtra } from "@/domain/sanatorium/extras-assign.service";
-import { PackageAssignError } from "@/domain/sanatorium/package-assign.service";
+import { PackageAssignError, packageAssignErrorBody } from "@/domain/sanatorium/package-assign.service";
 
 
 const schema = z.object({
@@ -66,7 +66,7 @@ export class ProceduresIdCancelController {
       throw new HttpException({ error: err.message, ...{ code: err.code } }, mapAttendanceHttpStatus(err));
     }
     if (err instanceof PackageAssignError) {
-      throw new HttpException({ error: err.message, ...{ code: err.code } }, err.status);
+      throw new HttpException(packageAssignErrorBody(err), err.status);
     }
     return clinicBody(handleRouteError(err));
   }

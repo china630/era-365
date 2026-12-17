@@ -7,7 +7,7 @@ import { z } from "zod";
 import { jsonError, requireClinicPermission } from "@/lib/api-utils";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { assertEpisodeDataScope } from "@/lib/auth/clinic-data-scope";
-import { PackageAssignError } from "@/domain/sanatorium/package-assign.service";
+import { PackageAssignError, packageAssignErrorBody } from "@/domain/sanatorium/package-assign.service";
 import { commitPackageAssign } from "@/domain/sanatorium/package-assign-commit.service";
 import { contraindicationOverrideFromSession } from "@/domain/sanatorium/contraindication-override";
 import { recordClinicAudit } from "@/lib/satellite-audit";
@@ -114,13 +114,7 @@ export class SanatoriumEpisodesIdPackageAssignCommitController {
       } catch (err) {
         if (err instanceof HttpException) throw err;
         if (err instanceof PackageAssignError) {
-          return clinicBody(jsonError(err.message, err.status, {
-            code: err.code,
-            misses: err.misses,
-            ...(err.contraindications.length > 0
-              ? { contraindications: err.contraindications }
-              : {}),
-          }));
+          return clinicBody(jsonError(err.message, err.status, packageAssignErrorBody(err)));
         }
         return clinicBody(handleRouteError(err));
       }

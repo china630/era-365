@@ -6,7 +6,11 @@
 
 import type { ProcedureOrderStatus } from "@prisma/client";
 
-import { bathTransferSku, isBathTransferQuota } from "@/domain/sanatorium/package-assign-quota";
+import {
+  BATH_TRANSFER_PREFIX,
+  bathTransferSku,
+  isBathTransferQuota,
+} from "@/domain/sanatorium/package-assign-quota";
 
 export const PACKAGE_QUOTA_BURN_STATUSES = [
   "SCHEDULED",
@@ -105,6 +109,37 @@ export function packageCardRemainingByLiveSeats(input: {
   return Math.min(input.burnRemaining, Math.max(0, input.quotaTotal - seatsHeld));
 }
 
+/**
+ * Free package units a paid extra may not skip.
+ * Procedure lines and bath transfers use live seats (OPEN SCHEDULED holds a place).
+ * Labs and visits keep burn remaining. Billing burn is the `burned` input, unchanged.
+ */
+export function packageLineFreeForPaidExtra(input: {
+  quotaTotal: number;
+  burned: number;
+  inCirculation: number;
+  consumed: number;
+  liveSeats: boolean;
+}): number {
+  const burnRemaining = packageQuotaRemaining(input.quotaTotal, input.burned);
+  if (!input.liveSeats) return burnRemaining;
+  return packageCardRemainingByLiveSeats({
+    burnRemaining,
+    quotaTotal: input.quotaTotal,
+    inCirculation: input.inCirculation,
+    consumed: Math.min(input.consumed, input.quotaTotal),
+  });
+}
+
+/** Statuses the assign card loads before folding live seats. PROPOSED does not hold a seat. */
+export const PACKAGE_QUOTA_LIVE_SEAT_STATUSES = [
+  "PROPOSED",
+  "SCHEDULED",
+  "CHECKED_IN",
+  "COMPLETED",
+  "NO_SHOW",
+] as const;
+
 export function packageQuotaRemaining(quotaTotal: number, burned: number): number {
   return Math.max(0, quotaTotal - Math.max(0, burned));
 }
@@ -125,11 +160,44 @@ export type SkuQuotaBalance = {
 };
 
 /**
+ * Quota lines that can still cover this SKU, in the order the assign modal spends them.
+ * An open `XFER-*` whose target SKU matches (legacy `XFER-{sku}` and `XFER-{from}--{sku}`)
+ * wins first, then the SKU's own line, then every block that lists the SKU — including a
+ * block hidden from the procedure menu. A line with remaining 0 does not hide a later line.
+ */
+export function quotaCodesBlockingPaidExtra(input: {
+  code: string;
+  balanceCodes: readonly string[];
+  membersByBlock: ReadonlyMap<string, readonly string[]> | Readonly<Record<string, readonly string[]>>;
+}): string[] {
+  const code = input.code.trim();
+  if (!code) return [];
+  const members = new Map<string, readonly string[]>(
+    input.membersByBlock instanceof Map
+      ? input.membersByBlock
+      : Object.entries(input.membersByBlock),
+  );
+  const blockCodes: string[] = [];
+  for (const [block, skus] of members) {
+    if (skus.some((sku) => sku === code)) blockCodes.push(block);
+  }
+  const xferCodes = input.balanceCodes.filter(
+    (quota) => isBathTransferQuota(quota) && bathTransferSku(quota) === code,
+  );
+  const ordered = [...xferCodes, code, `${BATH_TRANSFER_PREFIX}${code}`, ...blockCodes];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const quota of ordered) {
+    if (seen.has(quota)) continue;
+    seen.add(quota);
+    out.push(quota);
+  }
+  return out;
+}
+
+/**
  * Remaining package quota for a bookable SKU.
- * Order matches extras preflight: own line, exact XFER-{sku}, other XFER lines
- * for that SKU, then every block that lists the SKU — including a block hidden
- * from the procedure menu.
- * A line with remaining 0 does not hide a later block that still has quota.
+ * Same line order as paid-extra preflight (`quotaCodesBlockingPaidExtra`).
  */
 export function resolveSkuPackageQuota(input: {
   code: string;
@@ -139,23 +207,11 @@ export function resolveSkuPackageQuota(input: {
   const code = input.code.trim();
   if (!code) return { rem: 0, burnPool: null };
   const byCode = new Map(input.balances.map((row) => [row.procedureCode, row]));
-  const members = new Map<string, readonly string[]>(
-    input.membersByBlock instanceof Map
-      ? input.membersByBlock
-      : Object.entries(input.membersByBlock),
-  );
-  const blockCodes: string[] = [];
-  for (const [block, skus] of members) {
-    if (skus.some((sku: string) => sku === code)) blockCodes.push(block);
-  }
-  const xferCodes = input.balances
-    .map((row) => row.procedureCode)
-    .filter((quota) => isBathTransferQuota(quota) && bathTransferSku(quota) === code);
-  const ordered = [code, `XFER-${code}`, ...xferCodes, ...blockCodes];
-  const seen = new Set<string>();
-  for (const quota of ordered) {
-    if (seen.has(quota)) continue;
-    seen.add(quota);
+  for (const quota of quotaCodesBlockingPaidExtra({
+    code,
+    balanceCodes: input.balances.map((row) => row.procedureCode),
+    membersByBlock: input.membersByBlock,
+  })) {
     const line = byCode.get(quota);
     if (!line || line.remaining <= 0) continue;
     const ownDirect = quota === code && line.isPool !== true && line.isQuotaAlias !== true;
