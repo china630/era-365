@@ -11,6 +11,7 @@ import { PackageAssignError } from "@/domain/sanatorium/package-assign.service";
 import { commitPackageAssign } from "@/domain/sanatorium/package-assign-commit.service";
 import { contraindicationOverrideFromSession } from "@/domain/sanatorium/contraindication-override";
 import { recordClinicAudit } from "@/lib/satellite-audit";
+import { packageAssignAuditPayload } from "@/domain/sanatorium/package-assign-audit";
 
 const lineSchema = z.object({
   procedureCode: z.string().min(1),
@@ -98,19 +99,15 @@ export class SanatoriumEpisodesIdPackageAssignCommitController {
           id,
           "package_assign",
           {
-            lineCount: body.lines.length,
-            placed: result.placed,
-            cancelled: result.cancelled,
-            unplaced: result.unplaced.map((row) => ({
-              procedureCode: row.procedureCode,
-              qty: row.qty,
-              reason: row.reason,
-            })),
-            unmoved: result.unmoved.map((row) => ({
-              orderId: row.orderId,
-              procedureCode: row.procedureCode,
-              reason: row.reason,
-            })),
+            source: "autoplan",
+            ...packageAssignAuditPayload({
+              lineCount: body.lines.length,
+              placed: result.placed,
+              cancelled: result.cancelled,
+              misses: result.misses,
+              unplaced: result.unplaced,
+              unmoved: result.unmoved,
+            }),
           },
         );
         return result;

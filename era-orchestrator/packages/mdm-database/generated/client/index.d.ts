@@ -36,8 +36,14 @@ export type PersonKinContact = $Result.DefaultSelection<Prisma.$PersonKinContact
 /**
  * Model PersonIdentityDocument
  * Identity card or passport held on the person. Series, number, and issuer are ciphered.
+ * History: many rows per kind. Exactly one row per kind has isCurrent (partial unique index).
  */
 export type PersonIdentityDocument = $Result.DefaultSelection<Prisma.$PersonIdentityDocumentPayload>
+/**
+ * Model PersonIdentityDocumentScan
+ * Compressed scan in object storage. The row stores the key, never the bytes.
+ */
+export type PersonIdentityDocumentScan = $Result.DefaultSelection<Prisma.$PersonIdentityDocumentScanPayload>
 /**
  * Model PersonDedupDismissal
  * Pair marked "not the same people" on the MDM dedup queue. Order is low id then high id.
@@ -398,6 +404,16 @@ export class PrismaClient<
     * ```
     */
   get personIdentityDocument(): Prisma.PersonIdentityDocumentDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.personIdentityDocumentScan`: Exposes CRUD operations for the **PersonIdentityDocumentScan** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PersonIdentityDocumentScans
+    * const personIdentityDocumentScans = await prisma.personIdentityDocumentScan.findMany()
+    * ```
+    */
+  get personIdentityDocumentScan(): Prisma.PersonIdentityDocumentScanDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.personDedupDismissal`: Exposes CRUD operations for the **PersonDedupDismissal** model.
@@ -897,6 +913,7 @@ export namespace Prisma {
     PersonAddress: 'PersonAddress',
     PersonKinContact: 'PersonKinContact',
     PersonIdentityDocument: 'PersonIdentityDocument',
+    PersonIdentityDocumentScan: 'PersonIdentityDocumentScan',
     PersonDedupDismissal: 'PersonDedupDismissal',
     PersonIdentifier: 'PersonIdentifier',
     GlobalLegalEntity: 'GlobalLegalEntity',
@@ -918,7 +935,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "globalNaturalPerson" | "personHrProfile" | "personAddress" | "personKinContact" | "personIdentityDocument" | "personDedupDismissal" | "personIdentifier" | "globalLegalEntity" | "personAccessRequest" | "personAccessGrant" | "personAccessLog"
+      modelProps: "globalNaturalPerson" | "personHrProfile" | "personAddress" | "personKinContact" | "personIdentityDocument" | "personIdentityDocumentScan" | "personDedupDismissal" | "personIdentifier" | "globalLegalEntity" | "personAccessRequest" | "personAccessGrant" | "personAccessLog"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1289,6 +1306,80 @@ export namespace Prisma {
           count: {
             args: Prisma.PersonIdentityDocumentCountArgs<ExtArgs>
             result: $Utils.Optional<PersonIdentityDocumentCountAggregateOutputType> | number
+          }
+        }
+      }
+      PersonIdentityDocumentScan: {
+        payload: Prisma.$PersonIdentityDocumentScanPayload<ExtArgs>
+        fields: Prisma.PersonIdentityDocumentScanFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PersonIdentityDocumentScanFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonIdentityDocumentScanPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PersonIdentityDocumentScanFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonIdentityDocumentScanPayload>
+          }
+          findFirst: {
+            args: Prisma.PersonIdentityDocumentScanFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonIdentityDocumentScanPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PersonIdentityDocumentScanFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonIdentityDocumentScanPayload>
+          }
+          findMany: {
+            args: Prisma.PersonIdentityDocumentScanFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonIdentityDocumentScanPayload>[]
+          }
+          create: {
+            args: Prisma.PersonIdentityDocumentScanCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonIdentityDocumentScanPayload>
+          }
+          createMany: {
+            args: Prisma.PersonIdentityDocumentScanCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PersonIdentityDocumentScanCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonIdentityDocumentScanPayload>[]
+          }
+          delete: {
+            args: Prisma.PersonIdentityDocumentScanDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonIdentityDocumentScanPayload>
+          }
+          update: {
+            args: Prisma.PersonIdentityDocumentScanUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonIdentityDocumentScanPayload>
+          }
+          deleteMany: {
+            args: Prisma.PersonIdentityDocumentScanDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PersonIdentityDocumentScanUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PersonIdentityDocumentScanUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonIdentityDocumentScanPayload>[]
+          }
+          upsert: {
+            args: Prisma.PersonIdentityDocumentScanUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonIdentityDocumentScanPayload>
+          }
+          aggregate: {
+            args: Prisma.PersonIdentityDocumentScanAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePersonIdentityDocumentScan>
+          }
+          groupBy: {
+            args: Prisma.PersonIdentityDocumentScanGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PersonIdentityDocumentScanGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PersonIdentityDocumentScanCountArgs<ExtArgs>
+            result: $Utils.Optional<PersonIdentityDocumentScanCountAggregateOutputType> | number
           }
         }
       }
@@ -1849,6 +1940,7 @@ export namespace Prisma {
     personAddress?: PersonAddressOmit
     personKinContact?: PersonKinContactOmit
     personIdentityDocument?: PersonIdentityDocumentOmit
+    personIdentityDocumentScan?: PersonIdentityDocumentScanOmit
     personDedupDismissal?: PersonDedupDismissalOmit
     personIdentifier?: PersonIdentifierOmit
     globalLegalEntity?: GlobalLegalEntityOmit
@@ -2039,6 +2131,37 @@ export namespace Prisma {
    */
   export type GlobalNaturalPersonCountOutputTypeCountDedupDismissHighArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PersonDedupDismissalWhereInput
+  }
+
+
+  /**
+   * Count Type PersonIdentityDocumentCountOutputType
+   */
+
+  export type PersonIdentityDocumentCountOutputType = {
+    scans: number
+  }
+
+  export type PersonIdentityDocumentCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    scans?: boolean | PersonIdentityDocumentCountOutputTypeCountScansArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * PersonIdentityDocumentCountOutputType without action
+   */
+  export type PersonIdentityDocumentCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonIdentityDocumentCountOutputType
+     */
+    select?: PersonIdentityDocumentCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * PersonIdentityDocumentCountOutputType without action
+   */
+  export type PersonIdentityDocumentCountOutputTypeCountScansArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PersonIdentityDocumentScanWhereInput
   }
 
 
@@ -6961,9 +7084,14 @@ export namespace Prisma {
     seriesCipher: string | null
     numberCipher: string | null
     issuedByCipher: string | null
+    issuingOrganisationCipher: string | null
     issuedOn: Date | null
     expiresOn: Date | null
     issuingCountry: string | null
+    birthCountry: string | null
+    livingCountry: string | null
+    isCurrent: boolean | null
+    supersededAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -6975,9 +7103,14 @@ export namespace Prisma {
     seriesCipher: string | null
     numberCipher: string | null
     issuedByCipher: string | null
+    issuingOrganisationCipher: string | null
     issuedOn: Date | null
     expiresOn: Date | null
     issuingCountry: string | null
+    birthCountry: string | null
+    livingCountry: string | null
+    isCurrent: boolean | null
+    supersededAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -6989,9 +7122,14 @@ export namespace Prisma {
     seriesCipher: number
     numberCipher: number
     issuedByCipher: number
+    issuingOrganisationCipher: number
     issuedOn: number
     expiresOn: number
     issuingCountry: number
+    birthCountry: number
+    livingCountry: number
+    isCurrent: number
+    supersededAt: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -7005,9 +7143,14 @@ export namespace Prisma {
     seriesCipher?: true
     numberCipher?: true
     issuedByCipher?: true
+    issuingOrganisationCipher?: true
     issuedOn?: true
     expiresOn?: true
     issuingCountry?: true
+    birthCountry?: true
+    livingCountry?: true
+    isCurrent?: true
+    supersededAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -7019,9 +7162,14 @@ export namespace Prisma {
     seriesCipher?: true
     numberCipher?: true
     issuedByCipher?: true
+    issuingOrganisationCipher?: true
     issuedOn?: true
     expiresOn?: true
     issuingCountry?: true
+    birthCountry?: true
+    livingCountry?: true
+    isCurrent?: true
+    supersededAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -7033,9 +7181,14 @@ export namespace Prisma {
     seriesCipher?: true
     numberCipher?: true
     issuedByCipher?: true
+    issuingOrganisationCipher?: true
     issuedOn?: true
     expiresOn?: true
     issuingCountry?: true
+    birthCountry?: true
+    livingCountry?: true
+    isCurrent?: true
+    supersededAt?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -7120,9 +7273,14 @@ export namespace Prisma {
     seriesCipher: string | null
     numberCipher: string | null
     issuedByCipher: string | null
+    issuingOrganisationCipher: string | null
     issuedOn: Date | null
     expiresOn: Date | null
     issuingCountry: string
+    birthCountry: string | null
+    livingCountry: string | null
+    isCurrent: boolean
+    supersededAt: Date | null
     createdAt: Date
     updatedAt: Date
     _count: PersonIdentityDocumentCountAggregateOutputType | null
@@ -7151,12 +7309,19 @@ export namespace Prisma {
     seriesCipher?: boolean
     numberCipher?: boolean
     issuedByCipher?: boolean
+    issuingOrganisationCipher?: boolean
     issuedOn?: boolean
     expiresOn?: boolean
     issuingCountry?: boolean
+    birthCountry?: boolean
+    livingCountry?: boolean
+    isCurrent?: boolean
+    supersededAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     person?: boolean | GlobalNaturalPersonDefaultArgs<ExtArgs>
+    scans?: boolean | PersonIdentityDocument$scansArgs<ExtArgs>
+    _count?: boolean | PersonIdentityDocumentCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["personIdentityDocument"]>
 
   export type PersonIdentityDocumentSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -7166,9 +7331,14 @@ export namespace Prisma {
     seriesCipher?: boolean
     numberCipher?: boolean
     issuedByCipher?: boolean
+    issuingOrganisationCipher?: boolean
     issuedOn?: boolean
     expiresOn?: boolean
     issuingCountry?: boolean
+    birthCountry?: boolean
+    livingCountry?: boolean
+    isCurrent?: boolean
+    supersededAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     person?: boolean | GlobalNaturalPersonDefaultArgs<ExtArgs>
@@ -7181,9 +7351,14 @@ export namespace Prisma {
     seriesCipher?: boolean
     numberCipher?: boolean
     issuedByCipher?: boolean
+    issuingOrganisationCipher?: boolean
     issuedOn?: boolean
     expiresOn?: boolean
     issuingCountry?: boolean
+    birthCountry?: boolean
+    livingCountry?: boolean
+    isCurrent?: boolean
+    supersededAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     person?: boolean | GlobalNaturalPersonDefaultArgs<ExtArgs>
@@ -7196,16 +7371,23 @@ export namespace Prisma {
     seriesCipher?: boolean
     numberCipher?: boolean
     issuedByCipher?: boolean
+    issuingOrganisationCipher?: boolean
     issuedOn?: boolean
     expiresOn?: boolean
     issuingCountry?: boolean
+    birthCountry?: boolean
+    livingCountry?: boolean
+    isCurrent?: boolean
+    supersededAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type PersonIdentityDocumentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "personId" | "kind" | "seriesCipher" | "numberCipher" | "issuedByCipher" | "issuedOn" | "expiresOn" | "issuingCountry" | "createdAt" | "updatedAt", ExtArgs["result"]["personIdentityDocument"]>
+  export type PersonIdentityDocumentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "personId" | "kind" | "seriesCipher" | "numberCipher" | "issuedByCipher" | "issuingOrganisationCipher" | "issuedOn" | "expiresOn" | "issuingCountry" | "birthCountry" | "livingCountry" | "isCurrent" | "supersededAt" | "createdAt" | "updatedAt", ExtArgs["result"]["personIdentityDocument"]>
   export type PersonIdentityDocumentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     person?: boolean | GlobalNaturalPersonDefaultArgs<ExtArgs>
+    scans?: boolean | PersonIdentityDocument$scansArgs<ExtArgs>
+    _count?: boolean | PersonIdentityDocumentCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type PersonIdentityDocumentIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     person?: boolean | GlobalNaturalPersonDefaultArgs<ExtArgs>
@@ -7218,6 +7400,7 @@ export namespace Prisma {
     name: "PersonIdentityDocument"
     objects: {
       person: Prisma.$GlobalNaturalPersonPayload<ExtArgs>
+      scans: Prisma.$PersonIdentityDocumentScanPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -7226,9 +7409,17 @@ export namespace Prisma {
       seriesCipher: string | null
       numberCipher: string | null
       issuedByCipher: string | null
+      /**
+       * Issuing organisation when it differs from the authority line.
+       */
+      issuingOrganisationCipher: string | null
       issuedOn: Date | null
       expiresOn: Date | null
       issuingCountry: string
+      birthCountry: string | null
+      livingCountry: string | null
+      isCurrent: boolean
+      supersededAt: Date | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["personIdentityDocument"]>
@@ -7626,6 +7817,7 @@ export namespace Prisma {
   export interface Prisma__PersonIdentityDocumentClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     person<T extends GlobalNaturalPersonDefaultArgs<ExtArgs> = {}>(args?: Subset<T, GlobalNaturalPersonDefaultArgs<ExtArgs>>): Prisma__GlobalNaturalPersonClient<$Result.GetResult<Prisma.$GlobalNaturalPersonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    scans<T extends PersonIdentityDocument$scansArgs<ExtArgs> = {}>(args?: Subset<T, PersonIdentityDocument$scansArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PersonIdentityDocumentScanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -7661,9 +7853,14 @@ export namespace Prisma {
     readonly seriesCipher: FieldRef<"PersonIdentityDocument", 'String'>
     readonly numberCipher: FieldRef<"PersonIdentityDocument", 'String'>
     readonly issuedByCipher: FieldRef<"PersonIdentityDocument", 'String'>
+    readonly issuingOrganisationCipher: FieldRef<"PersonIdentityDocument", 'String'>
     readonly issuedOn: FieldRef<"PersonIdentityDocument", 'DateTime'>
     readonly expiresOn: FieldRef<"PersonIdentityDocument", 'DateTime'>
     readonly issuingCountry: FieldRef<"PersonIdentityDocument", 'String'>
+    readonly birthCountry: FieldRef<"PersonIdentityDocument", 'String'>
+    readonly livingCountry: FieldRef<"PersonIdentityDocument", 'String'>
+    readonly isCurrent: FieldRef<"PersonIdentityDocument", 'Boolean'>
+    readonly supersededAt: FieldRef<"PersonIdentityDocument", 'DateTime'>
     readonly createdAt: FieldRef<"PersonIdentityDocument", 'DateTime'>
     readonly updatedAt: FieldRef<"PersonIdentityDocument", 'DateTime'>
   }
@@ -8067,6 +8264,30 @@ export namespace Prisma {
   }
 
   /**
+   * PersonIdentityDocument.scans
+   */
+  export type PersonIdentityDocument$scansArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonIdentityDocumentScan
+     */
+    select?: PersonIdentityDocumentScanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonIdentityDocumentScan
+     */
+    omit?: PersonIdentityDocumentScanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonIdentityDocumentScanInclude<ExtArgs> | null
+    where?: PersonIdentityDocumentScanWhereInput
+    orderBy?: PersonIdentityDocumentScanOrderByWithRelationInput | PersonIdentityDocumentScanOrderByWithRelationInput[]
+    cursor?: PersonIdentityDocumentScanWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PersonIdentityDocumentScanScalarFieldEnum | PersonIdentityDocumentScanScalarFieldEnum[]
+  }
+
+  /**
    * PersonIdentityDocument without action
    */
   export type PersonIdentityDocumentDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -8082,6 +8303,1159 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: PersonIdentityDocumentInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PersonIdentityDocumentScan
+   */
+
+  export type AggregatePersonIdentityDocumentScan = {
+    _count: PersonIdentityDocumentScanCountAggregateOutputType | null
+    _avg: PersonIdentityDocumentScanAvgAggregateOutputType | null
+    _sum: PersonIdentityDocumentScanSumAggregateOutputType | null
+    _min: PersonIdentityDocumentScanMinAggregateOutputType | null
+    _max: PersonIdentityDocumentScanMaxAggregateOutputType | null
+  }
+
+  export type PersonIdentityDocumentScanAvgAggregateOutputType = {
+    pageIndex: number | null
+    byteSize: number | null
+  }
+
+  export type PersonIdentityDocumentScanSumAggregateOutputType = {
+    pageIndex: number | null
+    byteSize: number | null
+  }
+
+  export type PersonIdentityDocumentScanMinAggregateOutputType = {
+    id: string | null
+    documentId: string | null
+    pageIndex: number | null
+    role: string | null
+    storageKey: string | null
+    contentType: string | null
+    byteSize: number | null
+    sha256: string | null
+    createdAt: Date | null
+  }
+
+  export type PersonIdentityDocumentScanMaxAggregateOutputType = {
+    id: string | null
+    documentId: string | null
+    pageIndex: number | null
+    role: string | null
+    storageKey: string | null
+    contentType: string | null
+    byteSize: number | null
+    sha256: string | null
+    createdAt: Date | null
+  }
+
+  export type PersonIdentityDocumentScanCountAggregateOutputType = {
+    id: number
+    documentId: number
+    pageIndex: number
+    role: number
+    storageKey: number
+    contentType: number
+    byteSize: number
+    sha256: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type PersonIdentityDocumentScanAvgAggregateInputType = {
+    pageIndex?: true
+    byteSize?: true
+  }
+
+  export type PersonIdentityDocumentScanSumAggregateInputType = {
+    pageIndex?: true
+    byteSize?: true
+  }
+
+  export type PersonIdentityDocumentScanMinAggregateInputType = {
+    id?: true
+    documentId?: true
+    pageIndex?: true
+    role?: true
+    storageKey?: true
+    contentType?: true
+    byteSize?: true
+    sha256?: true
+    createdAt?: true
+  }
+
+  export type PersonIdentityDocumentScanMaxAggregateInputType = {
+    id?: true
+    documentId?: true
+    pageIndex?: true
+    role?: true
+    storageKey?: true
+    contentType?: true
+    byteSize?: true
+    sha256?: true
+    createdAt?: true
+  }
+
+  export type PersonIdentityDocumentScanCountAggregateInputType = {
+    id?: true
+    documentId?: true
+    pageIndex?: true
+    role?: true
+    storageKey?: true
+    contentType?: true
+    byteSize?: true
+    sha256?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type PersonIdentityDocumentScanAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PersonIdentityDocumentScan to aggregate.
+     */
+    where?: PersonIdentityDocumentScanWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PersonIdentityDocumentScans to fetch.
+     */
+    orderBy?: PersonIdentityDocumentScanOrderByWithRelationInput | PersonIdentityDocumentScanOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PersonIdentityDocumentScanWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PersonIdentityDocumentScans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PersonIdentityDocumentScans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PersonIdentityDocumentScans
+    **/
+    _count?: true | PersonIdentityDocumentScanCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PersonIdentityDocumentScanAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PersonIdentityDocumentScanSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PersonIdentityDocumentScanMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PersonIdentityDocumentScanMaxAggregateInputType
+  }
+
+  export type GetPersonIdentityDocumentScanAggregateType<T extends PersonIdentityDocumentScanAggregateArgs> = {
+        [P in keyof T & keyof AggregatePersonIdentityDocumentScan]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePersonIdentityDocumentScan[P]>
+      : GetScalarType<T[P], AggregatePersonIdentityDocumentScan[P]>
+  }
+
+
+
+
+  export type PersonIdentityDocumentScanGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PersonIdentityDocumentScanWhereInput
+    orderBy?: PersonIdentityDocumentScanOrderByWithAggregationInput | PersonIdentityDocumentScanOrderByWithAggregationInput[]
+    by: PersonIdentityDocumentScanScalarFieldEnum[] | PersonIdentityDocumentScanScalarFieldEnum
+    having?: PersonIdentityDocumentScanScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PersonIdentityDocumentScanCountAggregateInputType | true
+    _avg?: PersonIdentityDocumentScanAvgAggregateInputType
+    _sum?: PersonIdentityDocumentScanSumAggregateInputType
+    _min?: PersonIdentityDocumentScanMinAggregateInputType
+    _max?: PersonIdentityDocumentScanMaxAggregateInputType
+  }
+
+  export type PersonIdentityDocumentScanGroupByOutputType = {
+    id: string
+    documentId: string
+    pageIndex: number
+    role: string
+    storageKey: string
+    contentType: string
+    byteSize: number
+    sha256: string
+    createdAt: Date
+    _count: PersonIdentityDocumentScanCountAggregateOutputType | null
+    _avg: PersonIdentityDocumentScanAvgAggregateOutputType | null
+    _sum: PersonIdentityDocumentScanSumAggregateOutputType | null
+    _min: PersonIdentityDocumentScanMinAggregateOutputType | null
+    _max: PersonIdentityDocumentScanMaxAggregateOutputType | null
+  }
+
+  type GetPersonIdentityDocumentScanGroupByPayload<T extends PersonIdentityDocumentScanGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PersonIdentityDocumentScanGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PersonIdentityDocumentScanGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PersonIdentityDocumentScanGroupByOutputType[P]>
+            : GetScalarType<T[P], PersonIdentityDocumentScanGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PersonIdentityDocumentScanSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    documentId?: boolean
+    pageIndex?: boolean
+    role?: boolean
+    storageKey?: boolean
+    contentType?: boolean
+    byteSize?: boolean
+    sha256?: boolean
+    createdAt?: boolean
+    document?: boolean | PersonIdentityDocumentDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["personIdentityDocumentScan"]>
+
+  export type PersonIdentityDocumentScanSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    documentId?: boolean
+    pageIndex?: boolean
+    role?: boolean
+    storageKey?: boolean
+    contentType?: boolean
+    byteSize?: boolean
+    sha256?: boolean
+    createdAt?: boolean
+    document?: boolean | PersonIdentityDocumentDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["personIdentityDocumentScan"]>
+
+  export type PersonIdentityDocumentScanSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    documentId?: boolean
+    pageIndex?: boolean
+    role?: boolean
+    storageKey?: boolean
+    contentType?: boolean
+    byteSize?: boolean
+    sha256?: boolean
+    createdAt?: boolean
+    document?: boolean | PersonIdentityDocumentDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["personIdentityDocumentScan"]>
+
+  export type PersonIdentityDocumentScanSelectScalar = {
+    id?: boolean
+    documentId?: boolean
+    pageIndex?: boolean
+    role?: boolean
+    storageKey?: boolean
+    contentType?: boolean
+    byteSize?: boolean
+    sha256?: boolean
+    createdAt?: boolean
+  }
+
+  export type PersonIdentityDocumentScanOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "documentId" | "pageIndex" | "role" | "storageKey" | "contentType" | "byteSize" | "sha256" | "createdAt", ExtArgs["result"]["personIdentityDocumentScan"]>
+  export type PersonIdentityDocumentScanInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    document?: boolean | PersonIdentityDocumentDefaultArgs<ExtArgs>
+  }
+  export type PersonIdentityDocumentScanIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    document?: boolean | PersonIdentityDocumentDefaultArgs<ExtArgs>
+  }
+  export type PersonIdentityDocumentScanIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    document?: boolean | PersonIdentityDocumentDefaultArgs<ExtArgs>
+  }
+
+  export type $PersonIdentityDocumentScanPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PersonIdentityDocumentScan"
+    objects: {
+      document: Prisma.$PersonIdentityDocumentPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      documentId: string
+      pageIndex: number
+      role: string
+      storageKey: string
+      contentType: string
+      byteSize: number
+      sha256: string
+      createdAt: Date
+    }, ExtArgs["result"]["personIdentityDocumentScan"]>
+    composites: {}
+  }
+
+  type PersonIdentityDocumentScanGetPayload<S extends boolean | null | undefined | PersonIdentityDocumentScanDefaultArgs> = $Result.GetResult<Prisma.$PersonIdentityDocumentScanPayload, S>
+
+  type PersonIdentityDocumentScanCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PersonIdentityDocumentScanFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PersonIdentityDocumentScanCountAggregateInputType | true
+    }
+
+  export interface PersonIdentityDocumentScanDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PersonIdentityDocumentScan'], meta: { name: 'PersonIdentityDocumentScan' } }
+    /**
+     * Find zero or one PersonIdentityDocumentScan that matches the filter.
+     * @param {PersonIdentityDocumentScanFindUniqueArgs} args - Arguments to find a PersonIdentityDocumentScan
+     * @example
+     * // Get one PersonIdentityDocumentScan
+     * const personIdentityDocumentScan = await prisma.personIdentityDocumentScan.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PersonIdentityDocumentScanFindUniqueArgs>(args: SelectSubset<T, PersonIdentityDocumentScanFindUniqueArgs<ExtArgs>>): Prisma__PersonIdentityDocumentScanClient<$Result.GetResult<Prisma.$PersonIdentityDocumentScanPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PersonIdentityDocumentScan that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PersonIdentityDocumentScanFindUniqueOrThrowArgs} args - Arguments to find a PersonIdentityDocumentScan
+     * @example
+     * // Get one PersonIdentityDocumentScan
+     * const personIdentityDocumentScan = await prisma.personIdentityDocumentScan.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PersonIdentityDocumentScanFindUniqueOrThrowArgs>(args: SelectSubset<T, PersonIdentityDocumentScanFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PersonIdentityDocumentScanClient<$Result.GetResult<Prisma.$PersonIdentityDocumentScanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PersonIdentityDocumentScan that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PersonIdentityDocumentScanFindFirstArgs} args - Arguments to find a PersonIdentityDocumentScan
+     * @example
+     * // Get one PersonIdentityDocumentScan
+     * const personIdentityDocumentScan = await prisma.personIdentityDocumentScan.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PersonIdentityDocumentScanFindFirstArgs>(args?: SelectSubset<T, PersonIdentityDocumentScanFindFirstArgs<ExtArgs>>): Prisma__PersonIdentityDocumentScanClient<$Result.GetResult<Prisma.$PersonIdentityDocumentScanPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PersonIdentityDocumentScan that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PersonIdentityDocumentScanFindFirstOrThrowArgs} args - Arguments to find a PersonIdentityDocumentScan
+     * @example
+     * // Get one PersonIdentityDocumentScan
+     * const personIdentityDocumentScan = await prisma.personIdentityDocumentScan.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PersonIdentityDocumentScanFindFirstOrThrowArgs>(args?: SelectSubset<T, PersonIdentityDocumentScanFindFirstOrThrowArgs<ExtArgs>>): Prisma__PersonIdentityDocumentScanClient<$Result.GetResult<Prisma.$PersonIdentityDocumentScanPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PersonIdentityDocumentScans that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PersonIdentityDocumentScanFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PersonIdentityDocumentScans
+     * const personIdentityDocumentScans = await prisma.personIdentityDocumentScan.findMany()
+     * 
+     * // Get first 10 PersonIdentityDocumentScans
+     * const personIdentityDocumentScans = await prisma.personIdentityDocumentScan.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const personIdentityDocumentScanWithIdOnly = await prisma.personIdentityDocumentScan.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PersonIdentityDocumentScanFindManyArgs>(args?: SelectSubset<T, PersonIdentityDocumentScanFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PersonIdentityDocumentScanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PersonIdentityDocumentScan.
+     * @param {PersonIdentityDocumentScanCreateArgs} args - Arguments to create a PersonIdentityDocumentScan.
+     * @example
+     * // Create one PersonIdentityDocumentScan
+     * const PersonIdentityDocumentScan = await prisma.personIdentityDocumentScan.create({
+     *   data: {
+     *     // ... data to create a PersonIdentityDocumentScan
+     *   }
+     * })
+     * 
+     */
+    create<T extends PersonIdentityDocumentScanCreateArgs>(args: SelectSubset<T, PersonIdentityDocumentScanCreateArgs<ExtArgs>>): Prisma__PersonIdentityDocumentScanClient<$Result.GetResult<Prisma.$PersonIdentityDocumentScanPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PersonIdentityDocumentScans.
+     * @param {PersonIdentityDocumentScanCreateManyArgs} args - Arguments to create many PersonIdentityDocumentScans.
+     * @example
+     * // Create many PersonIdentityDocumentScans
+     * const personIdentityDocumentScan = await prisma.personIdentityDocumentScan.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PersonIdentityDocumentScanCreateManyArgs>(args?: SelectSubset<T, PersonIdentityDocumentScanCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many PersonIdentityDocumentScans and returns the data saved in the database.
+     * @param {PersonIdentityDocumentScanCreateManyAndReturnArgs} args - Arguments to create many PersonIdentityDocumentScans.
+     * @example
+     * // Create many PersonIdentityDocumentScans
+     * const personIdentityDocumentScan = await prisma.personIdentityDocumentScan.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many PersonIdentityDocumentScans and only return the `id`
+     * const personIdentityDocumentScanWithIdOnly = await prisma.personIdentityDocumentScan.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PersonIdentityDocumentScanCreateManyAndReturnArgs>(args?: SelectSubset<T, PersonIdentityDocumentScanCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PersonIdentityDocumentScanPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a PersonIdentityDocumentScan.
+     * @param {PersonIdentityDocumentScanDeleteArgs} args - Arguments to delete one PersonIdentityDocumentScan.
+     * @example
+     * // Delete one PersonIdentityDocumentScan
+     * const PersonIdentityDocumentScan = await prisma.personIdentityDocumentScan.delete({
+     *   where: {
+     *     // ... filter to delete one PersonIdentityDocumentScan
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PersonIdentityDocumentScanDeleteArgs>(args: SelectSubset<T, PersonIdentityDocumentScanDeleteArgs<ExtArgs>>): Prisma__PersonIdentityDocumentScanClient<$Result.GetResult<Prisma.$PersonIdentityDocumentScanPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PersonIdentityDocumentScan.
+     * @param {PersonIdentityDocumentScanUpdateArgs} args - Arguments to update one PersonIdentityDocumentScan.
+     * @example
+     * // Update one PersonIdentityDocumentScan
+     * const personIdentityDocumentScan = await prisma.personIdentityDocumentScan.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PersonIdentityDocumentScanUpdateArgs>(args: SelectSubset<T, PersonIdentityDocumentScanUpdateArgs<ExtArgs>>): Prisma__PersonIdentityDocumentScanClient<$Result.GetResult<Prisma.$PersonIdentityDocumentScanPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PersonIdentityDocumentScans.
+     * @param {PersonIdentityDocumentScanDeleteManyArgs} args - Arguments to filter PersonIdentityDocumentScans to delete.
+     * @example
+     * // Delete a few PersonIdentityDocumentScans
+     * const { count } = await prisma.personIdentityDocumentScan.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PersonIdentityDocumentScanDeleteManyArgs>(args?: SelectSubset<T, PersonIdentityDocumentScanDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PersonIdentityDocumentScans.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PersonIdentityDocumentScanUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PersonIdentityDocumentScans
+     * const personIdentityDocumentScan = await prisma.personIdentityDocumentScan.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PersonIdentityDocumentScanUpdateManyArgs>(args: SelectSubset<T, PersonIdentityDocumentScanUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PersonIdentityDocumentScans and returns the data updated in the database.
+     * @param {PersonIdentityDocumentScanUpdateManyAndReturnArgs} args - Arguments to update many PersonIdentityDocumentScans.
+     * @example
+     * // Update many PersonIdentityDocumentScans
+     * const personIdentityDocumentScan = await prisma.personIdentityDocumentScan.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more PersonIdentityDocumentScans and only return the `id`
+     * const personIdentityDocumentScanWithIdOnly = await prisma.personIdentityDocumentScan.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PersonIdentityDocumentScanUpdateManyAndReturnArgs>(args: SelectSubset<T, PersonIdentityDocumentScanUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PersonIdentityDocumentScanPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one PersonIdentityDocumentScan.
+     * @param {PersonIdentityDocumentScanUpsertArgs} args - Arguments to update or create a PersonIdentityDocumentScan.
+     * @example
+     * // Update or create a PersonIdentityDocumentScan
+     * const personIdentityDocumentScan = await prisma.personIdentityDocumentScan.upsert({
+     *   create: {
+     *     // ... data to create a PersonIdentityDocumentScan
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PersonIdentityDocumentScan we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PersonIdentityDocumentScanUpsertArgs>(args: SelectSubset<T, PersonIdentityDocumentScanUpsertArgs<ExtArgs>>): Prisma__PersonIdentityDocumentScanClient<$Result.GetResult<Prisma.$PersonIdentityDocumentScanPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PersonIdentityDocumentScans.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PersonIdentityDocumentScanCountArgs} args - Arguments to filter PersonIdentityDocumentScans to count.
+     * @example
+     * // Count the number of PersonIdentityDocumentScans
+     * const count = await prisma.personIdentityDocumentScan.count({
+     *   where: {
+     *     // ... the filter for the PersonIdentityDocumentScans we want to count
+     *   }
+     * })
+    **/
+    count<T extends PersonIdentityDocumentScanCountArgs>(
+      args?: Subset<T, PersonIdentityDocumentScanCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PersonIdentityDocumentScanCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PersonIdentityDocumentScan.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PersonIdentityDocumentScanAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PersonIdentityDocumentScanAggregateArgs>(args: Subset<T, PersonIdentityDocumentScanAggregateArgs>): Prisma.PrismaPromise<GetPersonIdentityDocumentScanAggregateType<T>>
+
+    /**
+     * Group by PersonIdentityDocumentScan.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PersonIdentityDocumentScanGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PersonIdentityDocumentScanGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PersonIdentityDocumentScanGroupByArgs['orderBy'] }
+        : { orderBy?: PersonIdentityDocumentScanGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PersonIdentityDocumentScanGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPersonIdentityDocumentScanGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PersonIdentityDocumentScan model
+   */
+  readonly fields: PersonIdentityDocumentScanFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PersonIdentityDocumentScan.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PersonIdentityDocumentScanClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    document<T extends PersonIdentityDocumentDefaultArgs<ExtArgs> = {}>(args?: Subset<T, PersonIdentityDocumentDefaultArgs<ExtArgs>>): Prisma__PersonIdentityDocumentClient<$Result.GetResult<Prisma.$PersonIdentityDocumentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PersonIdentityDocumentScan model
+   */
+  interface PersonIdentityDocumentScanFieldRefs {
+    readonly id: FieldRef<"PersonIdentityDocumentScan", 'String'>
+    readonly documentId: FieldRef<"PersonIdentityDocumentScan", 'String'>
+    readonly pageIndex: FieldRef<"PersonIdentityDocumentScan", 'Int'>
+    readonly role: FieldRef<"PersonIdentityDocumentScan", 'String'>
+    readonly storageKey: FieldRef<"PersonIdentityDocumentScan", 'String'>
+    readonly contentType: FieldRef<"PersonIdentityDocumentScan", 'String'>
+    readonly byteSize: FieldRef<"PersonIdentityDocumentScan", 'Int'>
+    readonly sha256: FieldRef<"PersonIdentityDocumentScan", 'String'>
+    readonly createdAt: FieldRef<"PersonIdentityDocumentScan", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PersonIdentityDocumentScan findUnique
+   */
+  export type PersonIdentityDocumentScanFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonIdentityDocumentScan
+     */
+    select?: PersonIdentityDocumentScanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonIdentityDocumentScan
+     */
+    omit?: PersonIdentityDocumentScanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonIdentityDocumentScanInclude<ExtArgs> | null
+    /**
+     * Filter, which PersonIdentityDocumentScan to fetch.
+     */
+    where: PersonIdentityDocumentScanWhereUniqueInput
+  }
+
+  /**
+   * PersonIdentityDocumentScan findUniqueOrThrow
+   */
+  export type PersonIdentityDocumentScanFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonIdentityDocumentScan
+     */
+    select?: PersonIdentityDocumentScanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonIdentityDocumentScan
+     */
+    omit?: PersonIdentityDocumentScanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonIdentityDocumentScanInclude<ExtArgs> | null
+    /**
+     * Filter, which PersonIdentityDocumentScan to fetch.
+     */
+    where: PersonIdentityDocumentScanWhereUniqueInput
+  }
+
+  /**
+   * PersonIdentityDocumentScan findFirst
+   */
+  export type PersonIdentityDocumentScanFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonIdentityDocumentScan
+     */
+    select?: PersonIdentityDocumentScanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonIdentityDocumentScan
+     */
+    omit?: PersonIdentityDocumentScanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonIdentityDocumentScanInclude<ExtArgs> | null
+    /**
+     * Filter, which PersonIdentityDocumentScan to fetch.
+     */
+    where?: PersonIdentityDocumentScanWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PersonIdentityDocumentScans to fetch.
+     */
+    orderBy?: PersonIdentityDocumentScanOrderByWithRelationInput | PersonIdentityDocumentScanOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PersonIdentityDocumentScans.
+     */
+    cursor?: PersonIdentityDocumentScanWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PersonIdentityDocumentScans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PersonIdentityDocumentScans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PersonIdentityDocumentScans.
+     */
+    distinct?: PersonIdentityDocumentScanScalarFieldEnum | PersonIdentityDocumentScanScalarFieldEnum[]
+  }
+
+  /**
+   * PersonIdentityDocumentScan findFirstOrThrow
+   */
+  export type PersonIdentityDocumentScanFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonIdentityDocumentScan
+     */
+    select?: PersonIdentityDocumentScanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonIdentityDocumentScan
+     */
+    omit?: PersonIdentityDocumentScanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonIdentityDocumentScanInclude<ExtArgs> | null
+    /**
+     * Filter, which PersonIdentityDocumentScan to fetch.
+     */
+    where?: PersonIdentityDocumentScanWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PersonIdentityDocumentScans to fetch.
+     */
+    orderBy?: PersonIdentityDocumentScanOrderByWithRelationInput | PersonIdentityDocumentScanOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PersonIdentityDocumentScans.
+     */
+    cursor?: PersonIdentityDocumentScanWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PersonIdentityDocumentScans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PersonIdentityDocumentScans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PersonIdentityDocumentScans.
+     */
+    distinct?: PersonIdentityDocumentScanScalarFieldEnum | PersonIdentityDocumentScanScalarFieldEnum[]
+  }
+
+  /**
+   * PersonIdentityDocumentScan findMany
+   */
+  export type PersonIdentityDocumentScanFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonIdentityDocumentScan
+     */
+    select?: PersonIdentityDocumentScanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonIdentityDocumentScan
+     */
+    omit?: PersonIdentityDocumentScanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonIdentityDocumentScanInclude<ExtArgs> | null
+    /**
+     * Filter, which PersonIdentityDocumentScans to fetch.
+     */
+    where?: PersonIdentityDocumentScanWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PersonIdentityDocumentScans to fetch.
+     */
+    orderBy?: PersonIdentityDocumentScanOrderByWithRelationInput | PersonIdentityDocumentScanOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PersonIdentityDocumentScans.
+     */
+    cursor?: PersonIdentityDocumentScanWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PersonIdentityDocumentScans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PersonIdentityDocumentScans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PersonIdentityDocumentScans.
+     */
+    distinct?: PersonIdentityDocumentScanScalarFieldEnum | PersonIdentityDocumentScanScalarFieldEnum[]
+  }
+
+  /**
+   * PersonIdentityDocumentScan create
+   */
+  export type PersonIdentityDocumentScanCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonIdentityDocumentScan
+     */
+    select?: PersonIdentityDocumentScanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonIdentityDocumentScan
+     */
+    omit?: PersonIdentityDocumentScanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonIdentityDocumentScanInclude<ExtArgs> | null
+    /**
+     * The data needed to create a PersonIdentityDocumentScan.
+     */
+    data: XOR<PersonIdentityDocumentScanCreateInput, PersonIdentityDocumentScanUncheckedCreateInput>
+  }
+
+  /**
+   * PersonIdentityDocumentScan createMany
+   */
+  export type PersonIdentityDocumentScanCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PersonIdentityDocumentScans.
+     */
+    data: PersonIdentityDocumentScanCreateManyInput | PersonIdentityDocumentScanCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PersonIdentityDocumentScan createManyAndReturn
+   */
+  export type PersonIdentityDocumentScanCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonIdentityDocumentScan
+     */
+    select?: PersonIdentityDocumentScanSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonIdentityDocumentScan
+     */
+    omit?: PersonIdentityDocumentScanOmit<ExtArgs> | null
+    /**
+     * The data used to create many PersonIdentityDocumentScans.
+     */
+    data: PersonIdentityDocumentScanCreateManyInput | PersonIdentityDocumentScanCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonIdentityDocumentScanIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * PersonIdentityDocumentScan update
+   */
+  export type PersonIdentityDocumentScanUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonIdentityDocumentScan
+     */
+    select?: PersonIdentityDocumentScanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonIdentityDocumentScan
+     */
+    omit?: PersonIdentityDocumentScanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonIdentityDocumentScanInclude<ExtArgs> | null
+    /**
+     * The data needed to update a PersonIdentityDocumentScan.
+     */
+    data: XOR<PersonIdentityDocumentScanUpdateInput, PersonIdentityDocumentScanUncheckedUpdateInput>
+    /**
+     * Choose, which PersonIdentityDocumentScan to update.
+     */
+    where: PersonIdentityDocumentScanWhereUniqueInput
+  }
+
+  /**
+   * PersonIdentityDocumentScan updateMany
+   */
+  export type PersonIdentityDocumentScanUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PersonIdentityDocumentScans.
+     */
+    data: XOR<PersonIdentityDocumentScanUpdateManyMutationInput, PersonIdentityDocumentScanUncheckedUpdateManyInput>
+    /**
+     * Filter which PersonIdentityDocumentScans to update
+     */
+    where?: PersonIdentityDocumentScanWhereInput
+    /**
+     * Limit how many PersonIdentityDocumentScans to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PersonIdentityDocumentScan updateManyAndReturn
+   */
+  export type PersonIdentityDocumentScanUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonIdentityDocumentScan
+     */
+    select?: PersonIdentityDocumentScanSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonIdentityDocumentScan
+     */
+    omit?: PersonIdentityDocumentScanOmit<ExtArgs> | null
+    /**
+     * The data used to update PersonIdentityDocumentScans.
+     */
+    data: XOR<PersonIdentityDocumentScanUpdateManyMutationInput, PersonIdentityDocumentScanUncheckedUpdateManyInput>
+    /**
+     * Filter which PersonIdentityDocumentScans to update
+     */
+    where?: PersonIdentityDocumentScanWhereInput
+    /**
+     * Limit how many PersonIdentityDocumentScans to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonIdentityDocumentScanIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * PersonIdentityDocumentScan upsert
+   */
+  export type PersonIdentityDocumentScanUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonIdentityDocumentScan
+     */
+    select?: PersonIdentityDocumentScanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonIdentityDocumentScan
+     */
+    omit?: PersonIdentityDocumentScanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonIdentityDocumentScanInclude<ExtArgs> | null
+    /**
+     * The filter to search for the PersonIdentityDocumentScan to update in case it exists.
+     */
+    where: PersonIdentityDocumentScanWhereUniqueInput
+    /**
+     * In case the PersonIdentityDocumentScan found by the `where` argument doesn't exist, create a new PersonIdentityDocumentScan with this data.
+     */
+    create: XOR<PersonIdentityDocumentScanCreateInput, PersonIdentityDocumentScanUncheckedCreateInput>
+    /**
+     * In case the PersonIdentityDocumentScan was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PersonIdentityDocumentScanUpdateInput, PersonIdentityDocumentScanUncheckedUpdateInput>
+  }
+
+  /**
+   * PersonIdentityDocumentScan delete
+   */
+  export type PersonIdentityDocumentScanDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonIdentityDocumentScan
+     */
+    select?: PersonIdentityDocumentScanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonIdentityDocumentScan
+     */
+    omit?: PersonIdentityDocumentScanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonIdentityDocumentScanInclude<ExtArgs> | null
+    /**
+     * Filter which PersonIdentityDocumentScan to delete.
+     */
+    where: PersonIdentityDocumentScanWhereUniqueInput
+  }
+
+  /**
+   * PersonIdentityDocumentScan deleteMany
+   */
+  export type PersonIdentityDocumentScanDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PersonIdentityDocumentScans to delete
+     */
+    where?: PersonIdentityDocumentScanWhereInput
+    /**
+     * Limit how many PersonIdentityDocumentScans to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PersonIdentityDocumentScan without action
+   */
+  export type PersonIdentityDocumentScanDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonIdentityDocumentScan
+     */
+    select?: PersonIdentityDocumentScanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonIdentityDocumentScan
+     */
+    omit?: PersonIdentityDocumentScanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonIdentityDocumentScanInclude<ExtArgs> | null
   }
 
 
@@ -14600,14 +15974,34 @@ export namespace Prisma {
     seriesCipher: 'seriesCipher',
     numberCipher: 'numberCipher',
     issuedByCipher: 'issuedByCipher',
+    issuingOrganisationCipher: 'issuingOrganisationCipher',
     issuedOn: 'issuedOn',
     expiresOn: 'expiresOn',
     issuingCountry: 'issuingCountry',
+    birthCountry: 'birthCountry',
+    livingCountry: 'livingCountry',
+    isCurrent: 'isCurrent',
+    supersededAt: 'supersededAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
 
   export type PersonIdentityDocumentScalarFieldEnum = (typeof PersonIdentityDocumentScalarFieldEnum)[keyof typeof PersonIdentityDocumentScalarFieldEnum]
+
+
+  export const PersonIdentityDocumentScanScalarFieldEnum: {
+    id: 'id',
+    documentId: 'documentId',
+    pageIndex: 'pageIndex',
+    role: 'role',
+    storageKey: 'storageKey',
+    contentType: 'contentType',
+    byteSize: 'byteSize',
+    sha256: 'sha256',
+    createdAt: 'createdAt'
+  };
+
+  export type PersonIdentityDocumentScanScalarFieldEnum = (typeof PersonIdentityDocumentScanScalarFieldEnum)[keyof typeof PersonIdentityDocumentScanScalarFieldEnum]
 
 
   export const PersonDedupDismissalScalarFieldEnum: {
@@ -14854,6 +16248,27 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'Boolean'
+   */
+  export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+  /**
+   * Reference to a field of type 'Int'
+   */
+  export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
+
+  /**
+   * Reference to a field of type 'Int[]'
+   */
+  export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+  /**
    * Reference to a field of type 'PersonIdentifierType'
    */
   export type EnumPersonIdentifierTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PersonIdentifierType'>
@@ -14882,13 +16297,6 @@ export namespace Prisma {
 
 
   /**
-   * Reference to a field of type 'Boolean'
-   */
-  export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
-    
-
-
-  /**
    * Reference to a field of type 'PersonAccessRequestStatus'
    */
   export type EnumPersonAccessRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PersonAccessRequestStatus'>
@@ -14903,16 +16311,16 @@ export namespace Prisma {
 
 
   /**
-   * Reference to a field of type 'Int'
+   * Reference to a field of type 'Float'
    */
-  export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+  export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
     
 
 
   /**
-   * Reference to a field of type 'Int[]'
+   * Reference to a field of type 'Float[]'
    */
-  export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+  export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
   /**
    * Deep Input Types
@@ -15298,12 +16706,18 @@ export namespace Prisma {
     seriesCipher?: StringNullableFilter<"PersonIdentityDocument"> | string | null
     numberCipher?: StringNullableFilter<"PersonIdentityDocument"> | string | null
     issuedByCipher?: StringNullableFilter<"PersonIdentityDocument"> | string | null
+    issuingOrganisationCipher?: StringNullableFilter<"PersonIdentityDocument"> | string | null
     issuedOn?: DateTimeNullableFilter<"PersonIdentityDocument"> | Date | string | null
     expiresOn?: DateTimeNullableFilter<"PersonIdentityDocument"> | Date | string | null
     issuingCountry?: StringFilter<"PersonIdentityDocument"> | string
+    birthCountry?: StringNullableFilter<"PersonIdentityDocument"> | string | null
+    livingCountry?: StringNullableFilter<"PersonIdentityDocument"> | string | null
+    isCurrent?: BoolFilter<"PersonIdentityDocument"> | boolean
+    supersededAt?: DateTimeNullableFilter<"PersonIdentityDocument"> | Date | string | null
     createdAt?: DateTimeFilter<"PersonIdentityDocument"> | Date | string
     updatedAt?: DateTimeFilter<"PersonIdentityDocument"> | Date | string
     person?: XOR<GlobalNaturalPersonScalarRelationFilter, GlobalNaturalPersonWhereInput>
+    scans?: PersonIdentityDocumentScanListRelationFilter
   }
 
   export type PersonIdentityDocumentOrderByWithRelationInput = {
@@ -15313,17 +16727,22 @@ export namespace Prisma {
     seriesCipher?: SortOrderInput | SortOrder
     numberCipher?: SortOrderInput | SortOrder
     issuedByCipher?: SortOrderInput | SortOrder
+    issuingOrganisationCipher?: SortOrderInput | SortOrder
     issuedOn?: SortOrderInput | SortOrder
     expiresOn?: SortOrderInput | SortOrder
     issuingCountry?: SortOrder
+    birthCountry?: SortOrderInput | SortOrder
+    livingCountry?: SortOrderInput | SortOrder
+    isCurrent?: SortOrder
+    supersededAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     person?: GlobalNaturalPersonOrderByWithRelationInput
+    scans?: PersonIdentityDocumentScanOrderByRelationAggregateInput
   }
 
   export type PersonIdentityDocumentWhereUniqueInput = Prisma.AtLeast<{
     id?: string
-    personId_kind?: PersonIdentityDocumentPersonIdKindCompoundUniqueInput
     AND?: PersonIdentityDocumentWhereInput | PersonIdentityDocumentWhereInput[]
     OR?: PersonIdentityDocumentWhereInput[]
     NOT?: PersonIdentityDocumentWhereInput | PersonIdentityDocumentWhereInput[]
@@ -15332,13 +16751,19 @@ export namespace Prisma {
     seriesCipher?: StringNullableFilter<"PersonIdentityDocument"> | string | null
     numberCipher?: StringNullableFilter<"PersonIdentityDocument"> | string | null
     issuedByCipher?: StringNullableFilter<"PersonIdentityDocument"> | string | null
+    issuingOrganisationCipher?: StringNullableFilter<"PersonIdentityDocument"> | string | null
     issuedOn?: DateTimeNullableFilter<"PersonIdentityDocument"> | Date | string | null
     expiresOn?: DateTimeNullableFilter<"PersonIdentityDocument"> | Date | string | null
     issuingCountry?: StringFilter<"PersonIdentityDocument"> | string
+    birthCountry?: StringNullableFilter<"PersonIdentityDocument"> | string | null
+    livingCountry?: StringNullableFilter<"PersonIdentityDocument"> | string | null
+    isCurrent?: BoolFilter<"PersonIdentityDocument"> | boolean
+    supersededAt?: DateTimeNullableFilter<"PersonIdentityDocument"> | Date | string | null
     createdAt?: DateTimeFilter<"PersonIdentityDocument"> | Date | string
     updatedAt?: DateTimeFilter<"PersonIdentityDocument"> | Date | string
     person?: XOR<GlobalNaturalPersonScalarRelationFilter, GlobalNaturalPersonWhereInput>
-  }, "id" | "personId_kind">
+    scans?: PersonIdentityDocumentScanListRelationFilter
+  }, "id">
 
   export type PersonIdentityDocumentOrderByWithAggregationInput = {
     id?: SortOrder
@@ -15347,9 +16772,14 @@ export namespace Prisma {
     seriesCipher?: SortOrderInput | SortOrder
     numberCipher?: SortOrderInput | SortOrder
     issuedByCipher?: SortOrderInput | SortOrder
+    issuingOrganisationCipher?: SortOrderInput | SortOrder
     issuedOn?: SortOrderInput | SortOrder
     expiresOn?: SortOrderInput | SortOrder
     issuingCountry?: SortOrder
+    birthCountry?: SortOrderInput | SortOrder
+    livingCountry?: SortOrderInput | SortOrder
+    isCurrent?: SortOrder
+    supersededAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: PersonIdentityDocumentCountOrderByAggregateInput
@@ -15367,11 +16797,94 @@ export namespace Prisma {
     seriesCipher?: StringNullableWithAggregatesFilter<"PersonIdentityDocument"> | string | null
     numberCipher?: StringNullableWithAggregatesFilter<"PersonIdentityDocument"> | string | null
     issuedByCipher?: StringNullableWithAggregatesFilter<"PersonIdentityDocument"> | string | null
+    issuingOrganisationCipher?: StringNullableWithAggregatesFilter<"PersonIdentityDocument"> | string | null
     issuedOn?: DateTimeNullableWithAggregatesFilter<"PersonIdentityDocument"> | Date | string | null
     expiresOn?: DateTimeNullableWithAggregatesFilter<"PersonIdentityDocument"> | Date | string | null
     issuingCountry?: StringWithAggregatesFilter<"PersonIdentityDocument"> | string
+    birthCountry?: StringNullableWithAggregatesFilter<"PersonIdentityDocument"> | string | null
+    livingCountry?: StringNullableWithAggregatesFilter<"PersonIdentityDocument"> | string | null
+    isCurrent?: BoolWithAggregatesFilter<"PersonIdentityDocument"> | boolean
+    supersededAt?: DateTimeNullableWithAggregatesFilter<"PersonIdentityDocument"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"PersonIdentityDocument"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"PersonIdentityDocument"> | Date | string
+  }
+
+  export type PersonIdentityDocumentScanWhereInput = {
+    AND?: PersonIdentityDocumentScanWhereInput | PersonIdentityDocumentScanWhereInput[]
+    OR?: PersonIdentityDocumentScanWhereInput[]
+    NOT?: PersonIdentityDocumentScanWhereInput | PersonIdentityDocumentScanWhereInput[]
+    id?: UuidFilter<"PersonIdentityDocumentScan"> | string
+    documentId?: UuidFilter<"PersonIdentityDocumentScan"> | string
+    pageIndex?: IntFilter<"PersonIdentityDocumentScan"> | number
+    role?: StringFilter<"PersonIdentityDocumentScan"> | string
+    storageKey?: StringFilter<"PersonIdentityDocumentScan"> | string
+    contentType?: StringFilter<"PersonIdentityDocumentScan"> | string
+    byteSize?: IntFilter<"PersonIdentityDocumentScan"> | number
+    sha256?: StringFilter<"PersonIdentityDocumentScan"> | string
+    createdAt?: DateTimeFilter<"PersonIdentityDocumentScan"> | Date | string
+    document?: XOR<PersonIdentityDocumentScalarRelationFilter, PersonIdentityDocumentWhereInput>
+  }
+
+  export type PersonIdentityDocumentScanOrderByWithRelationInput = {
+    id?: SortOrder
+    documentId?: SortOrder
+    pageIndex?: SortOrder
+    role?: SortOrder
+    storageKey?: SortOrder
+    contentType?: SortOrder
+    byteSize?: SortOrder
+    sha256?: SortOrder
+    createdAt?: SortOrder
+    document?: PersonIdentityDocumentOrderByWithRelationInput
+  }
+
+  export type PersonIdentityDocumentScanWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    documentId_role_pageIndex?: PersonIdentityDocumentScanDocumentIdRolePageIndexCompoundUniqueInput
+    AND?: PersonIdentityDocumentScanWhereInput | PersonIdentityDocumentScanWhereInput[]
+    OR?: PersonIdentityDocumentScanWhereInput[]
+    NOT?: PersonIdentityDocumentScanWhereInput | PersonIdentityDocumentScanWhereInput[]
+    documentId?: UuidFilter<"PersonIdentityDocumentScan"> | string
+    pageIndex?: IntFilter<"PersonIdentityDocumentScan"> | number
+    role?: StringFilter<"PersonIdentityDocumentScan"> | string
+    storageKey?: StringFilter<"PersonIdentityDocumentScan"> | string
+    contentType?: StringFilter<"PersonIdentityDocumentScan"> | string
+    byteSize?: IntFilter<"PersonIdentityDocumentScan"> | number
+    sha256?: StringFilter<"PersonIdentityDocumentScan"> | string
+    createdAt?: DateTimeFilter<"PersonIdentityDocumentScan"> | Date | string
+    document?: XOR<PersonIdentityDocumentScalarRelationFilter, PersonIdentityDocumentWhereInput>
+  }, "id" | "documentId_role_pageIndex">
+
+  export type PersonIdentityDocumentScanOrderByWithAggregationInput = {
+    id?: SortOrder
+    documentId?: SortOrder
+    pageIndex?: SortOrder
+    role?: SortOrder
+    storageKey?: SortOrder
+    contentType?: SortOrder
+    byteSize?: SortOrder
+    sha256?: SortOrder
+    createdAt?: SortOrder
+    _count?: PersonIdentityDocumentScanCountOrderByAggregateInput
+    _avg?: PersonIdentityDocumentScanAvgOrderByAggregateInput
+    _max?: PersonIdentityDocumentScanMaxOrderByAggregateInput
+    _min?: PersonIdentityDocumentScanMinOrderByAggregateInput
+    _sum?: PersonIdentityDocumentScanSumOrderByAggregateInput
+  }
+
+  export type PersonIdentityDocumentScanScalarWhereWithAggregatesInput = {
+    AND?: PersonIdentityDocumentScanScalarWhereWithAggregatesInput | PersonIdentityDocumentScanScalarWhereWithAggregatesInput[]
+    OR?: PersonIdentityDocumentScanScalarWhereWithAggregatesInput[]
+    NOT?: PersonIdentityDocumentScanScalarWhereWithAggregatesInput | PersonIdentityDocumentScanScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"PersonIdentityDocumentScan"> | string
+    documentId?: UuidWithAggregatesFilter<"PersonIdentityDocumentScan"> | string
+    pageIndex?: IntWithAggregatesFilter<"PersonIdentityDocumentScan"> | number
+    role?: StringWithAggregatesFilter<"PersonIdentityDocumentScan"> | string
+    storageKey?: StringWithAggregatesFilter<"PersonIdentityDocumentScan"> | string
+    contentType?: StringWithAggregatesFilter<"PersonIdentityDocumentScan"> | string
+    byteSize?: IntWithAggregatesFilter<"PersonIdentityDocumentScan"> | number
+    sha256?: StringWithAggregatesFilter<"PersonIdentityDocumentScan"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"PersonIdentityDocumentScan"> | Date | string
   }
 
   export type PersonDedupDismissalWhereInput = {
@@ -16178,12 +17691,18 @@ export namespace Prisma {
     seriesCipher?: string | null
     numberCipher?: string | null
     issuedByCipher?: string | null
+    issuingOrganisationCipher?: string | null
     issuedOn?: Date | string | null
     expiresOn?: Date | string | null
     issuingCountry?: string
+    birthCountry?: string | null
+    livingCountry?: string | null
+    isCurrent?: boolean
+    supersededAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     person: GlobalNaturalPersonCreateNestedOneWithoutIdentityDocumentsInput
+    scans?: PersonIdentityDocumentScanCreateNestedManyWithoutDocumentInput
   }
 
   export type PersonIdentityDocumentUncheckedCreateInput = {
@@ -16193,11 +17712,17 @@ export namespace Prisma {
     seriesCipher?: string | null
     numberCipher?: string | null
     issuedByCipher?: string | null
+    issuingOrganisationCipher?: string | null
     issuedOn?: Date | string | null
     expiresOn?: Date | string | null
     issuingCountry?: string
+    birthCountry?: string | null
+    livingCountry?: string | null
+    isCurrent?: boolean
+    supersededAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    scans?: PersonIdentityDocumentScanUncheckedCreateNestedManyWithoutDocumentInput
   }
 
   export type PersonIdentityDocumentUpdateInput = {
@@ -16206,12 +17731,18 @@ export namespace Prisma {
     seriesCipher?: NullableStringFieldUpdateOperationsInput | string | null
     numberCipher?: NullableStringFieldUpdateOperationsInput | string | null
     issuedByCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    issuingOrganisationCipher?: NullableStringFieldUpdateOperationsInput | string | null
     issuedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     expiresOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     issuingCountry?: StringFieldUpdateOperationsInput | string
+    birthCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    livingCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    isCurrent?: BoolFieldUpdateOperationsInput | boolean
+    supersededAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     person?: GlobalNaturalPersonUpdateOneRequiredWithoutIdentityDocumentsNestedInput
+    scans?: PersonIdentityDocumentScanUpdateManyWithoutDocumentNestedInput
   }
 
   export type PersonIdentityDocumentUncheckedUpdateInput = {
@@ -16221,11 +17752,17 @@ export namespace Prisma {
     seriesCipher?: NullableStringFieldUpdateOperationsInput | string | null
     numberCipher?: NullableStringFieldUpdateOperationsInput | string | null
     issuedByCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    issuingOrganisationCipher?: NullableStringFieldUpdateOperationsInput | string | null
     issuedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     expiresOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     issuingCountry?: StringFieldUpdateOperationsInput | string
+    birthCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    livingCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    isCurrent?: BoolFieldUpdateOperationsInput | boolean
+    supersededAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    scans?: PersonIdentityDocumentScanUncheckedUpdateManyWithoutDocumentNestedInput
   }
 
   export type PersonIdentityDocumentCreateManyInput = {
@@ -16235,9 +17772,14 @@ export namespace Prisma {
     seriesCipher?: string | null
     numberCipher?: string | null
     issuedByCipher?: string | null
+    issuingOrganisationCipher?: string | null
     issuedOn?: Date | string | null
     expiresOn?: Date | string | null
     issuingCountry?: string
+    birthCountry?: string | null
+    livingCountry?: string | null
+    isCurrent?: boolean
+    supersededAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -16248,9 +17790,14 @@ export namespace Prisma {
     seriesCipher?: NullableStringFieldUpdateOperationsInput | string | null
     numberCipher?: NullableStringFieldUpdateOperationsInput | string | null
     issuedByCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    issuingOrganisationCipher?: NullableStringFieldUpdateOperationsInput | string | null
     issuedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     expiresOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     issuingCountry?: StringFieldUpdateOperationsInput | string
+    birthCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    livingCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    isCurrent?: BoolFieldUpdateOperationsInput | boolean
+    supersededAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -16262,11 +17809,99 @@ export namespace Prisma {
     seriesCipher?: NullableStringFieldUpdateOperationsInput | string | null
     numberCipher?: NullableStringFieldUpdateOperationsInput | string | null
     issuedByCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    issuingOrganisationCipher?: NullableStringFieldUpdateOperationsInput | string | null
     issuedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     expiresOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     issuingCountry?: StringFieldUpdateOperationsInput | string
+    birthCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    livingCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    isCurrent?: BoolFieldUpdateOperationsInput | boolean
+    supersededAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PersonIdentityDocumentScanCreateInput = {
+    id?: string
+    pageIndex?: number
+    role?: string
+    storageKey: string
+    contentType: string
+    byteSize: number
+    sha256: string
+    createdAt?: Date | string
+    document: PersonIdentityDocumentCreateNestedOneWithoutScansInput
+  }
+
+  export type PersonIdentityDocumentScanUncheckedCreateInput = {
+    id?: string
+    documentId: string
+    pageIndex?: number
+    role?: string
+    storageKey: string
+    contentType: string
+    byteSize: number
+    sha256: string
+    createdAt?: Date | string
+  }
+
+  export type PersonIdentityDocumentScanUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    pageIndex?: IntFieldUpdateOperationsInput | number
+    role?: StringFieldUpdateOperationsInput | string
+    storageKey?: StringFieldUpdateOperationsInput | string
+    contentType?: StringFieldUpdateOperationsInput | string
+    byteSize?: IntFieldUpdateOperationsInput | number
+    sha256?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    document?: PersonIdentityDocumentUpdateOneRequiredWithoutScansNestedInput
+  }
+
+  export type PersonIdentityDocumentScanUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    documentId?: StringFieldUpdateOperationsInput | string
+    pageIndex?: IntFieldUpdateOperationsInput | number
+    role?: StringFieldUpdateOperationsInput | string
+    storageKey?: StringFieldUpdateOperationsInput | string
+    contentType?: StringFieldUpdateOperationsInput | string
+    byteSize?: IntFieldUpdateOperationsInput | number
+    sha256?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PersonIdentityDocumentScanCreateManyInput = {
+    id?: string
+    documentId: string
+    pageIndex?: number
+    role?: string
+    storageKey: string
+    contentType: string
+    byteSize: number
+    sha256: string
+    createdAt?: Date | string
+  }
+
+  export type PersonIdentityDocumentScanUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    pageIndex?: IntFieldUpdateOperationsInput | number
+    role?: StringFieldUpdateOperationsInput | string
+    storageKey?: StringFieldUpdateOperationsInput | string
+    contentType?: StringFieldUpdateOperationsInput | string
+    byteSize?: IntFieldUpdateOperationsInput | number
+    sha256?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PersonIdentityDocumentScanUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    documentId?: StringFieldUpdateOperationsInput | string
+    pageIndex?: IntFieldUpdateOperationsInput | number
+    role?: StringFieldUpdateOperationsInput | string
+    storageKey?: StringFieldUpdateOperationsInput | string
+    contentType?: StringFieldUpdateOperationsInput | string
+    byteSize?: IntFieldUpdateOperationsInput | number
+    sha256?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type PersonDedupDismissalCreateInput = {
@@ -17220,9 +18855,19 @@ export namespace Prisma {
     not?: NestedEnumPersonDocumentKindFilter<$PrismaModel> | $Enums.PersonDocumentKind
   }
 
-  export type PersonIdentityDocumentPersonIdKindCompoundUniqueInput = {
-    personId: string
-    kind: $Enums.PersonDocumentKind
+  export type BoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
+  export type PersonIdentityDocumentScanListRelationFilter = {
+    every?: PersonIdentityDocumentScanWhereInput
+    some?: PersonIdentityDocumentScanWhereInput
+    none?: PersonIdentityDocumentScanWhereInput
+  }
+
+  export type PersonIdentityDocumentScanOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type PersonIdentityDocumentCountOrderByAggregateInput = {
@@ -17232,9 +18877,14 @@ export namespace Prisma {
     seriesCipher?: SortOrder
     numberCipher?: SortOrder
     issuedByCipher?: SortOrder
+    issuingOrganisationCipher?: SortOrder
     issuedOn?: SortOrder
     expiresOn?: SortOrder
     issuingCountry?: SortOrder
+    birthCountry?: SortOrder
+    livingCountry?: SortOrder
+    isCurrent?: SortOrder
+    supersededAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -17246,9 +18896,14 @@ export namespace Prisma {
     seriesCipher?: SortOrder
     numberCipher?: SortOrder
     issuedByCipher?: SortOrder
+    issuingOrganisationCipher?: SortOrder
     issuedOn?: SortOrder
     expiresOn?: SortOrder
     issuingCountry?: SortOrder
+    birthCountry?: SortOrder
+    livingCountry?: SortOrder
+    isCurrent?: SortOrder
+    supersededAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -17260,9 +18915,14 @@ export namespace Prisma {
     seriesCipher?: SortOrder
     numberCipher?: SortOrder
     issuedByCipher?: SortOrder
+    issuingOrganisationCipher?: SortOrder
     issuedOn?: SortOrder
     expiresOn?: SortOrder
     issuingCountry?: SortOrder
+    birthCountry?: SortOrder
+    livingCountry?: SortOrder
+    isCurrent?: SortOrder
+    supersededAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -17275,6 +18935,98 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumPersonDocumentKindFilter<$PrismaModel>
     _max?: NestedEnumPersonDocumentKindFilter<$PrismaModel>
+  }
+
+  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
+  }
+
+  export type IntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
+  }
+
+  export type PersonIdentityDocumentScalarRelationFilter = {
+    is?: PersonIdentityDocumentWhereInput
+    isNot?: PersonIdentityDocumentWhereInput
+  }
+
+  export type PersonIdentityDocumentScanDocumentIdRolePageIndexCompoundUniqueInput = {
+    documentId: string
+    role: string
+    pageIndex: number
+  }
+
+  export type PersonIdentityDocumentScanCountOrderByAggregateInput = {
+    id?: SortOrder
+    documentId?: SortOrder
+    pageIndex?: SortOrder
+    role?: SortOrder
+    storageKey?: SortOrder
+    contentType?: SortOrder
+    byteSize?: SortOrder
+    sha256?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PersonIdentityDocumentScanAvgOrderByAggregateInput = {
+    pageIndex?: SortOrder
+    byteSize?: SortOrder
+  }
+
+  export type PersonIdentityDocumentScanMaxOrderByAggregateInput = {
+    id?: SortOrder
+    documentId?: SortOrder
+    pageIndex?: SortOrder
+    role?: SortOrder
+    storageKey?: SortOrder
+    contentType?: SortOrder
+    byteSize?: SortOrder
+    sha256?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PersonIdentityDocumentScanMinOrderByAggregateInput = {
+    id?: SortOrder
+    documentId?: SortOrder
+    pageIndex?: SortOrder
+    role?: SortOrder
+    storageKey?: SortOrder
+    contentType?: SortOrder
+    byteSize?: SortOrder
+    sha256?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PersonIdentityDocumentScanSumOrderByAggregateInput = {
+    pageIndex?: SortOrder
+    byteSize?: SortOrder
+  }
+
+  export type IntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
   }
 
   export type PersonDedupDismissalPersonIdLowPersonIdHighCompoundUniqueInput = {
@@ -17315,11 +19067,6 @@ export namespace Prisma {
     in?: $Enums.IdentifierTrust[] | ListEnumIdentifierTrustFieldRefInput<$PrismaModel>
     notIn?: $Enums.IdentifierTrust[] | ListEnumIdentifierTrustFieldRefInput<$PrismaModel>
     not?: NestedEnumIdentifierTrustFilter<$PrismaModel> | $Enums.IdentifierTrust
-  }
-
-  export type BoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
   export type PersonIdentifierTypeIssuingCountryBlindIndexCompoundUniqueInput = {
@@ -17382,14 +19129,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumIdentifierTrustFilter<$PrismaModel>
     _max?: NestedEnumIdentifierTrustFilter<$PrismaModel>
-  }
-
-  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type GlobalLegalEntityCountOrderByAggregateInput = {
@@ -18090,8 +19829,26 @@ export namespace Prisma {
     connect?: GlobalNaturalPersonWhereUniqueInput
   }
 
+  export type PersonIdentityDocumentScanCreateNestedManyWithoutDocumentInput = {
+    create?: XOR<PersonIdentityDocumentScanCreateWithoutDocumentInput, PersonIdentityDocumentScanUncheckedCreateWithoutDocumentInput> | PersonIdentityDocumentScanCreateWithoutDocumentInput[] | PersonIdentityDocumentScanUncheckedCreateWithoutDocumentInput[]
+    connectOrCreate?: PersonIdentityDocumentScanCreateOrConnectWithoutDocumentInput | PersonIdentityDocumentScanCreateOrConnectWithoutDocumentInput[]
+    createMany?: PersonIdentityDocumentScanCreateManyDocumentInputEnvelope
+    connect?: PersonIdentityDocumentScanWhereUniqueInput | PersonIdentityDocumentScanWhereUniqueInput[]
+  }
+
+  export type PersonIdentityDocumentScanUncheckedCreateNestedManyWithoutDocumentInput = {
+    create?: XOR<PersonIdentityDocumentScanCreateWithoutDocumentInput, PersonIdentityDocumentScanUncheckedCreateWithoutDocumentInput> | PersonIdentityDocumentScanCreateWithoutDocumentInput[] | PersonIdentityDocumentScanUncheckedCreateWithoutDocumentInput[]
+    connectOrCreate?: PersonIdentityDocumentScanCreateOrConnectWithoutDocumentInput | PersonIdentityDocumentScanCreateOrConnectWithoutDocumentInput[]
+    createMany?: PersonIdentityDocumentScanCreateManyDocumentInputEnvelope
+    connect?: PersonIdentityDocumentScanWhereUniqueInput | PersonIdentityDocumentScanWhereUniqueInput[]
+  }
+
   export type EnumPersonDocumentKindFieldUpdateOperationsInput = {
     set?: $Enums.PersonDocumentKind
+  }
+
+  export type BoolFieldUpdateOperationsInput = {
+    set?: boolean
   }
 
   export type GlobalNaturalPersonUpdateOneRequiredWithoutIdentityDocumentsNestedInput = {
@@ -18100,6 +19857,56 @@ export namespace Prisma {
     upsert?: GlobalNaturalPersonUpsertWithoutIdentityDocumentsInput
     connect?: GlobalNaturalPersonWhereUniqueInput
     update?: XOR<XOR<GlobalNaturalPersonUpdateToOneWithWhereWithoutIdentityDocumentsInput, GlobalNaturalPersonUpdateWithoutIdentityDocumentsInput>, GlobalNaturalPersonUncheckedUpdateWithoutIdentityDocumentsInput>
+  }
+
+  export type PersonIdentityDocumentScanUpdateManyWithoutDocumentNestedInput = {
+    create?: XOR<PersonIdentityDocumentScanCreateWithoutDocumentInput, PersonIdentityDocumentScanUncheckedCreateWithoutDocumentInput> | PersonIdentityDocumentScanCreateWithoutDocumentInput[] | PersonIdentityDocumentScanUncheckedCreateWithoutDocumentInput[]
+    connectOrCreate?: PersonIdentityDocumentScanCreateOrConnectWithoutDocumentInput | PersonIdentityDocumentScanCreateOrConnectWithoutDocumentInput[]
+    upsert?: PersonIdentityDocumentScanUpsertWithWhereUniqueWithoutDocumentInput | PersonIdentityDocumentScanUpsertWithWhereUniqueWithoutDocumentInput[]
+    createMany?: PersonIdentityDocumentScanCreateManyDocumentInputEnvelope
+    set?: PersonIdentityDocumentScanWhereUniqueInput | PersonIdentityDocumentScanWhereUniqueInput[]
+    disconnect?: PersonIdentityDocumentScanWhereUniqueInput | PersonIdentityDocumentScanWhereUniqueInput[]
+    delete?: PersonIdentityDocumentScanWhereUniqueInput | PersonIdentityDocumentScanWhereUniqueInput[]
+    connect?: PersonIdentityDocumentScanWhereUniqueInput | PersonIdentityDocumentScanWhereUniqueInput[]
+    update?: PersonIdentityDocumentScanUpdateWithWhereUniqueWithoutDocumentInput | PersonIdentityDocumentScanUpdateWithWhereUniqueWithoutDocumentInput[]
+    updateMany?: PersonIdentityDocumentScanUpdateManyWithWhereWithoutDocumentInput | PersonIdentityDocumentScanUpdateManyWithWhereWithoutDocumentInput[]
+    deleteMany?: PersonIdentityDocumentScanScalarWhereInput | PersonIdentityDocumentScanScalarWhereInput[]
+  }
+
+  export type PersonIdentityDocumentScanUncheckedUpdateManyWithoutDocumentNestedInput = {
+    create?: XOR<PersonIdentityDocumentScanCreateWithoutDocumentInput, PersonIdentityDocumentScanUncheckedCreateWithoutDocumentInput> | PersonIdentityDocumentScanCreateWithoutDocumentInput[] | PersonIdentityDocumentScanUncheckedCreateWithoutDocumentInput[]
+    connectOrCreate?: PersonIdentityDocumentScanCreateOrConnectWithoutDocumentInput | PersonIdentityDocumentScanCreateOrConnectWithoutDocumentInput[]
+    upsert?: PersonIdentityDocumentScanUpsertWithWhereUniqueWithoutDocumentInput | PersonIdentityDocumentScanUpsertWithWhereUniqueWithoutDocumentInput[]
+    createMany?: PersonIdentityDocumentScanCreateManyDocumentInputEnvelope
+    set?: PersonIdentityDocumentScanWhereUniqueInput | PersonIdentityDocumentScanWhereUniqueInput[]
+    disconnect?: PersonIdentityDocumentScanWhereUniqueInput | PersonIdentityDocumentScanWhereUniqueInput[]
+    delete?: PersonIdentityDocumentScanWhereUniqueInput | PersonIdentityDocumentScanWhereUniqueInput[]
+    connect?: PersonIdentityDocumentScanWhereUniqueInput | PersonIdentityDocumentScanWhereUniqueInput[]
+    update?: PersonIdentityDocumentScanUpdateWithWhereUniqueWithoutDocumentInput | PersonIdentityDocumentScanUpdateWithWhereUniqueWithoutDocumentInput[]
+    updateMany?: PersonIdentityDocumentScanUpdateManyWithWhereWithoutDocumentInput | PersonIdentityDocumentScanUpdateManyWithWhereWithoutDocumentInput[]
+    deleteMany?: PersonIdentityDocumentScanScalarWhereInput | PersonIdentityDocumentScanScalarWhereInput[]
+  }
+
+  export type PersonIdentityDocumentCreateNestedOneWithoutScansInput = {
+    create?: XOR<PersonIdentityDocumentCreateWithoutScansInput, PersonIdentityDocumentUncheckedCreateWithoutScansInput>
+    connectOrCreate?: PersonIdentityDocumentCreateOrConnectWithoutScansInput
+    connect?: PersonIdentityDocumentWhereUniqueInput
+  }
+
+  export type IntFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type PersonIdentityDocumentUpdateOneRequiredWithoutScansNestedInput = {
+    create?: XOR<PersonIdentityDocumentCreateWithoutScansInput, PersonIdentityDocumentUncheckedCreateWithoutScansInput>
+    connectOrCreate?: PersonIdentityDocumentCreateOrConnectWithoutScansInput
+    upsert?: PersonIdentityDocumentUpsertWithoutScansInput
+    connect?: PersonIdentityDocumentWhereUniqueInput
+    update?: XOR<XOR<PersonIdentityDocumentUpdateToOneWithWhereWithoutScansInput, PersonIdentityDocumentUpdateWithoutScansInput>, PersonIdentityDocumentUncheckedUpdateWithoutScansInput>
   }
 
   export type GlobalNaturalPersonCreateNestedOneWithoutDedupDismissLowInput = {
@@ -18142,10 +19949,6 @@ export namespace Prisma {
 
   export type EnumIdentifierTrustFieldUpdateOperationsInput = {
     set?: $Enums.IdentifierTrust
-  }
-
-  export type BoolFieldUpdateOperationsInput = {
-    set?: boolean
   }
 
   export type GlobalNaturalPersonUpdateOneRequiredWithoutIdentifiersNestedInput = {
@@ -18495,6 +20298,11 @@ export namespace Prisma {
     not?: NestedEnumPersonDocumentKindFilter<$PrismaModel> | $Enums.PersonDocumentKind
   }
 
+  export type NestedBoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
   export type NestedEnumPersonDocumentKindWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.PersonDocumentKind | EnumPersonDocumentKindFieldRefInput<$PrismaModel>
     in?: $Enums.PersonDocumentKind[] | ListEnumPersonDocumentKindFieldRefInput<$PrismaModel>
@@ -18503,6 +20311,41 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumPersonDocumentKindFilter<$PrismaModel>
     _max?: NestedEnumPersonDocumentKindFilter<$PrismaModel>
+  }
+
+  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
+  }
+
+  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
+  export type NestedFloatFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatFilter<$PrismaModel> | number
   }
 
   export type NestedEnumPersonIdentifierTypeFilter<$PrismaModel = never> = {
@@ -18517,11 +20360,6 @@ export namespace Prisma {
     in?: $Enums.IdentifierTrust[] | ListEnumIdentifierTrustFieldRefInput<$PrismaModel>
     notIn?: $Enums.IdentifierTrust[] | ListEnumIdentifierTrustFieldRefInput<$PrismaModel>
     not?: NestedEnumIdentifierTrustFilter<$PrismaModel> | $Enums.IdentifierTrust
-  }
-
-  export type NestedBoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
   export type NestedEnumPersonIdentifierTypeWithAggregatesFilter<$PrismaModel = never> = {
@@ -18542,14 +20380,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumIdentifierTrustFilter<$PrismaModel>
     _max?: NestedEnumIdentifierTrustFilter<$PrismaModel>
-  }
-
-  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type NestedEnumPersonAccessRequestStatusFilter<$PrismaModel = never> = {
@@ -18774,11 +20604,17 @@ export namespace Prisma {
     seriesCipher?: string | null
     numberCipher?: string | null
     issuedByCipher?: string | null
+    issuingOrganisationCipher?: string | null
     issuedOn?: Date | string | null
     expiresOn?: Date | string | null
     issuingCountry?: string
+    birthCountry?: string | null
+    livingCountry?: string | null
+    isCurrent?: boolean
+    supersededAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    scans?: PersonIdentityDocumentScanCreateNestedManyWithoutDocumentInput
   }
 
   export type PersonIdentityDocumentUncheckedCreateWithoutPersonInput = {
@@ -18787,11 +20623,17 @@ export namespace Prisma {
     seriesCipher?: string | null
     numberCipher?: string | null
     issuedByCipher?: string | null
+    issuingOrganisationCipher?: string | null
     issuedOn?: Date | string | null
     expiresOn?: Date | string | null
     issuingCountry?: string
+    birthCountry?: string | null
+    livingCountry?: string | null
+    isCurrent?: boolean
+    supersededAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    scans?: PersonIdentityDocumentScanUncheckedCreateNestedManyWithoutDocumentInput
   }
 
   export type PersonIdentityDocumentCreateOrConnectWithoutPersonInput = {
@@ -19219,9 +21061,14 @@ export namespace Prisma {
     seriesCipher?: StringNullableFilter<"PersonIdentityDocument"> | string | null
     numberCipher?: StringNullableFilter<"PersonIdentityDocument"> | string | null
     issuedByCipher?: StringNullableFilter<"PersonIdentityDocument"> | string | null
+    issuingOrganisationCipher?: StringNullableFilter<"PersonIdentityDocument"> | string | null
     issuedOn?: DateTimeNullableFilter<"PersonIdentityDocument"> | Date | string | null
     expiresOn?: DateTimeNullableFilter<"PersonIdentityDocument"> | Date | string | null
     issuingCountry?: StringFilter<"PersonIdentityDocument"> | string
+    birthCountry?: StringNullableFilter<"PersonIdentityDocument"> | string | null
+    livingCountry?: StringNullableFilter<"PersonIdentityDocument"> | string | null
+    isCurrent?: BoolFilter<"PersonIdentityDocument"> | boolean
+    supersededAt?: DateTimeNullableFilter<"PersonIdentityDocument"> | Date | string | null
     createdAt?: DateTimeFilter<"PersonIdentityDocument"> | Date | string
     updatedAt?: DateTimeFilter<"PersonIdentityDocument"> | Date | string
   }
@@ -19851,6 +21698,38 @@ export namespace Prisma {
     create: XOR<GlobalNaturalPersonCreateWithoutIdentityDocumentsInput, GlobalNaturalPersonUncheckedCreateWithoutIdentityDocumentsInput>
   }
 
+  export type PersonIdentityDocumentScanCreateWithoutDocumentInput = {
+    id?: string
+    pageIndex?: number
+    role?: string
+    storageKey: string
+    contentType: string
+    byteSize: number
+    sha256: string
+    createdAt?: Date | string
+  }
+
+  export type PersonIdentityDocumentScanUncheckedCreateWithoutDocumentInput = {
+    id?: string
+    pageIndex?: number
+    role?: string
+    storageKey: string
+    contentType: string
+    byteSize: number
+    sha256: string
+    createdAt?: Date | string
+  }
+
+  export type PersonIdentityDocumentScanCreateOrConnectWithoutDocumentInput = {
+    where: PersonIdentityDocumentScanWhereUniqueInput
+    create: XOR<PersonIdentityDocumentScanCreateWithoutDocumentInput, PersonIdentityDocumentScanUncheckedCreateWithoutDocumentInput>
+  }
+
+  export type PersonIdentityDocumentScanCreateManyDocumentInputEnvelope = {
+    data: PersonIdentityDocumentScanCreateManyDocumentInput | PersonIdentityDocumentScanCreateManyDocumentInput[]
+    skipDuplicates?: boolean
+  }
+
   export type GlobalNaturalPersonUpsertWithoutIdentityDocumentsInput = {
     update: XOR<GlobalNaturalPersonUpdateWithoutIdentityDocumentsInput, GlobalNaturalPersonUncheckedUpdateWithoutIdentityDocumentsInput>
     create: XOR<GlobalNaturalPersonCreateWithoutIdentityDocumentsInput, GlobalNaturalPersonUncheckedCreateWithoutIdentityDocumentsInput>
@@ -19920,6 +21799,129 @@ export namespace Prisma {
     mergedFrom?: GlobalNaturalPersonUncheckedUpdateManyWithoutMergedIntoNestedInput
     dedupDismissLow?: PersonDedupDismissalUncheckedUpdateManyWithoutPersonLowNestedInput
     dedupDismissHigh?: PersonDedupDismissalUncheckedUpdateManyWithoutPersonHighNestedInput
+  }
+
+  export type PersonIdentityDocumentScanUpsertWithWhereUniqueWithoutDocumentInput = {
+    where: PersonIdentityDocumentScanWhereUniqueInput
+    update: XOR<PersonIdentityDocumentScanUpdateWithoutDocumentInput, PersonIdentityDocumentScanUncheckedUpdateWithoutDocumentInput>
+    create: XOR<PersonIdentityDocumentScanCreateWithoutDocumentInput, PersonIdentityDocumentScanUncheckedCreateWithoutDocumentInput>
+  }
+
+  export type PersonIdentityDocumentScanUpdateWithWhereUniqueWithoutDocumentInput = {
+    where: PersonIdentityDocumentScanWhereUniqueInput
+    data: XOR<PersonIdentityDocumentScanUpdateWithoutDocumentInput, PersonIdentityDocumentScanUncheckedUpdateWithoutDocumentInput>
+  }
+
+  export type PersonIdentityDocumentScanUpdateManyWithWhereWithoutDocumentInput = {
+    where: PersonIdentityDocumentScanScalarWhereInput
+    data: XOR<PersonIdentityDocumentScanUpdateManyMutationInput, PersonIdentityDocumentScanUncheckedUpdateManyWithoutDocumentInput>
+  }
+
+  export type PersonIdentityDocumentScanScalarWhereInput = {
+    AND?: PersonIdentityDocumentScanScalarWhereInput | PersonIdentityDocumentScanScalarWhereInput[]
+    OR?: PersonIdentityDocumentScanScalarWhereInput[]
+    NOT?: PersonIdentityDocumentScanScalarWhereInput | PersonIdentityDocumentScanScalarWhereInput[]
+    id?: UuidFilter<"PersonIdentityDocumentScan"> | string
+    documentId?: UuidFilter<"PersonIdentityDocumentScan"> | string
+    pageIndex?: IntFilter<"PersonIdentityDocumentScan"> | number
+    role?: StringFilter<"PersonIdentityDocumentScan"> | string
+    storageKey?: StringFilter<"PersonIdentityDocumentScan"> | string
+    contentType?: StringFilter<"PersonIdentityDocumentScan"> | string
+    byteSize?: IntFilter<"PersonIdentityDocumentScan"> | number
+    sha256?: StringFilter<"PersonIdentityDocumentScan"> | string
+    createdAt?: DateTimeFilter<"PersonIdentityDocumentScan"> | Date | string
+  }
+
+  export type PersonIdentityDocumentCreateWithoutScansInput = {
+    id?: string
+    kind: $Enums.PersonDocumentKind
+    seriesCipher?: string | null
+    numberCipher?: string | null
+    issuedByCipher?: string | null
+    issuingOrganisationCipher?: string | null
+    issuedOn?: Date | string | null
+    expiresOn?: Date | string | null
+    issuingCountry?: string
+    birthCountry?: string | null
+    livingCountry?: string | null
+    isCurrent?: boolean
+    supersededAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    person: GlobalNaturalPersonCreateNestedOneWithoutIdentityDocumentsInput
+  }
+
+  export type PersonIdentityDocumentUncheckedCreateWithoutScansInput = {
+    id?: string
+    personId: string
+    kind: $Enums.PersonDocumentKind
+    seriesCipher?: string | null
+    numberCipher?: string | null
+    issuedByCipher?: string | null
+    issuingOrganisationCipher?: string | null
+    issuedOn?: Date | string | null
+    expiresOn?: Date | string | null
+    issuingCountry?: string
+    birthCountry?: string | null
+    livingCountry?: string | null
+    isCurrent?: boolean
+    supersededAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PersonIdentityDocumentCreateOrConnectWithoutScansInput = {
+    where: PersonIdentityDocumentWhereUniqueInput
+    create: XOR<PersonIdentityDocumentCreateWithoutScansInput, PersonIdentityDocumentUncheckedCreateWithoutScansInput>
+  }
+
+  export type PersonIdentityDocumentUpsertWithoutScansInput = {
+    update: XOR<PersonIdentityDocumentUpdateWithoutScansInput, PersonIdentityDocumentUncheckedUpdateWithoutScansInput>
+    create: XOR<PersonIdentityDocumentCreateWithoutScansInput, PersonIdentityDocumentUncheckedCreateWithoutScansInput>
+    where?: PersonIdentityDocumentWhereInput
+  }
+
+  export type PersonIdentityDocumentUpdateToOneWithWhereWithoutScansInput = {
+    where?: PersonIdentityDocumentWhereInput
+    data: XOR<PersonIdentityDocumentUpdateWithoutScansInput, PersonIdentityDocumentUncheckedUpdateWithoutScansInput>
+  }
+
+  export type PersonIdentityDocumentUpdateWithoutScansInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: EnumPersonDocumentKindFieldUpdateOperationsInput | $Enums.PersonDocumentKind
+    seriesCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    numberCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    issuedByCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    issuingOrganisationCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    issuedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiresOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    issuingCountry?: StringFieldUpdateOperationsInput | string
+    birthCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    livingCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    isCurrent?: BoolFieldUpdateOperationsInput | boolean
+    supersededAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    person?: GlobalNaturalPersonUpdateOneRequiredWithoutIdentityDocumentsNestedInput
+  }
+
+  export type PersonIdentityDocumentUncheckedUpdateWithoutScansInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    personId?: StringFieldUpdateOperationsInput | string
+    kind?: EnumPersonDocumentKindFieldUpdateOperationsInput | $Enums.PersonDocumentKind
+    seriesCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    numberCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    issuedByCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    issuingOrganisationCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    issuedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiresOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    issuingCountry?: StringFieldUpdateOperationsInput | string
+    birthCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    livingCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    isCurrent?: BoolFieldUpdateOperationsInput | boolean
+    supersededAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type GlobalNaturalPersonCreateWithoutDedupDismissLowInput = {
@@ -20799,9 +22801,14 @@ export namespace Prisma {
     seriesCipher?: string | null
     numberCipher?: string | null
     issuedByCipher?: string | null
+    issuingOrganisationCipher?: string | null
     issuedOn?: Date | string | null
     expiresOn?: Date | string | null
     issuingCountry?: string
+    birthCountry?: string | null
+    livingCountry?: string | null
+    isCurrent?: boolean
+    supersededAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -21008,11 +23015,17 @@ export namespace Prisma {
     seriesCipher?: NullableStringFieldUpdateOperationsInput | string | null
     numberCipher?: NullableStringFieldUpdateOperationsInput | string | null
     issuedByCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    issuingOrganisationCipher?: NullableStringFieldUpdateOperationsInput | string | null
     issuedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     expiresOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     issuingCountry?: StringFieldUpdateOperationsInput | string
+    birthCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    livingCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    isCurrent?: BoolFieldUpdateOperationsInput | boolean
+    supersededAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    scans?: PersonIdentityDocumentScanUpdateManyWithoutDocumentNestedInput
   }
 
   export type PersonIdentityDocumentUncheckedUpdateWithoutPersonInput = {
@@ -21021,11 +23034,17 @@ export namespace Prisma {
     seriesCipher?: NullableStringFieldUpdateOperationsInput | string | null
     numberCipher?: NullableStringFieldUpdateOperationsInput | string | null
     issuedByCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    issuingOrganisationCipher?: NullableStringFieldUpdateOperationsInput | string | null
     issuedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     expiresOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     issuingCountry?: StringFieldUpdateOperationsInput | string
+    birthCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    livingCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    isCurrent?: BoolFieldUpdateOperationsInput | boolean
+    supersededAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    scans?: PersonIdentityDocumentScanUncheckedUpdateManyWithoutDocumentNestedInput
   }
 
   export type PersonIdentityDocumentUncheckedUpdateManyWithoutPersonInput = {
@@ -21034,9 +23053,14 @@ export namespace Prisma {
     seriesCipher?: NullableStringFieldUpdateOperationsInput | string | null
     numberCipher?: NullableStringFieldUpdateOperationsInput | string | null
     issuedByCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    issuingOrganisationCipher?: NullableStringFieldUpdateOperationsInput | string | null
     issuedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     expiresOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     issuingCountry?: StringFieldUpdateOperationsInput | string
+    birthCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    livingCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    isCurrent?: BoolFieldUpdateOperationsInput | boolean
+    supersededAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -21153,6 +23177,50 @@ export namespace Prisma {
   export type PersonDedupDismissalUncheckedUpdateManyWithoutPersonHighInput = {
     id?: StringFieldUpdateOperationsInput | string
     personIdLow?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PersonIdentityDocumentScanCreateManyDocumentInput = {
+    id?: string
+    pageIndex?: number
+    role?: string
+    storageKey: string
+    contentType: string
+    byteSize: number
+    sha256: string
+    createdAt?: Date | string
+  }
+
+  export type PersonIdentityDocumentScanUpdateWithoutDocumentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    pageIndex?: IntFieldUpdateOperationsInput | number
+    role?: StringFieldUpdateOperationsInput | string
+    storageKey?: StringFieldUpdateOperationsInput | string
+    contentType?: StringFieldUpdateOperationsInput | string
+    byteSize?: IntFieldUpdateOperationsInput | number
+    sha256?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PersonIdentityDocumentScanUncheckedUpdateWithoutDocumentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    pageIndex?: IntFieldUpdateOperationsInput | number
+    role?: StringFieldUpdateOperationsInput | string
+    storageKey?: StringFieldUpdateOperationsInput | string
+    contentType?: StringFieldUpdateOperationsInput | string
+    byteSize?: IntFieldUpdateOperationsInput | number
+    sha256?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PersonIdentityDocumentScanUncheckedUpdateManyWithoutDocumentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    pageIndex?: IntFieldUpdateOperationsInput | number
+    role?: StringFieldUpdateOperationsInput | string
+    storageKey?: StringFieldUpdateOperationsInput | string
+    contentType?: StringFieldUpdateOperationsInput | string
+    byteSize?: IntFieldUpdateOperationsInput | number
+    sha256?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 

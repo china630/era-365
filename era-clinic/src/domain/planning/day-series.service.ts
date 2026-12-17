@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { requestOrganizationId } from "@/lib/request-organization";
-import { clampWeeklyNaftalanCap } from "@/domain/planning/bath-calendar";
+import { clampWeeklyNaftalanCap, normalizeRhythmGroup } from "@/domain/planning/bath-calendar";
 
 export async function listDaySeries() {
   return prisma.procedureDaySeries.findMany({
@@ -16,6 +16,7 @@ export async function saveDaySeries(input: {
   fillsRestDays: boolean;
   modeCode?: string | null;
   weeklyCap?: number | null;
+  rhythmGroup?: string | null;
   afternoonPinRetry?: boolean;
   members: Array<{ procedureCode: string; shortMark: string }>;
 }) {
@@ -29,6 +30,7 @@ export async function saveDaySeries(input: {
       ? null
       : clampWeeklyNaftalanCap(input.weeklyCap);
   const afternoonPinRetry = input.afternoonPinRetry !== false;
+  const rhythmGroup = normalizeRhythmGroup(input.rhythmGroup);
   const existing = input.id
     ? await prisma.procedureDaySeries.findUnique({ where: { id: input.id } })
     : await prisma.procedureDaySeries.findFirst({ where: { code } });
@@ -41,6 +43,7 @@ export async function saveDaySeries(input: {
           fillsRestDays: input.fillsRestDays,
           modeCode,
           weeklyCap,
+          rhythmGroup,
           afternoonPinRetry,
           active: true,
         },
@@ -53,6 +56,7 @@ export async function saveDaySeries(input: {
           fillsRestDays: input.fillsRestDays,
           modeCode,
           weeklyCap,
+          rhythmGroup,
           afternoonPinRetry,
           active: true,
         },

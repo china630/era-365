@@ -6,6 +6,8 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — fiscal/HL7 STUB; pilot open  
+2026-12-16: CLI-58 hard-series rhythm is the cohort (`rhythmGroup`, else every member of the series). AC-CLI-ASSIGN stays 🟡. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged). `era-readiness-matrix` N/A.
+2026-12-16: CLI-57 super-admin assign v3 (stored paid-placement settings, in-place session params, preview/commit, window beside +). AC-CLI-ASSIGN stays 🟡. CLI-57 stays SCREEN not SHOW. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged. `era-readiness-matrix` N/A.
 2026-12-16: CLI-57 quota recalc keeps transferred bath/paraffin units off the source line. AC-CLI-ASSIGN stays 🟡. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged.
 2026-12-14: CLI-23 review (bind by listener name, port and ACK stay local, template only on a new device, fully unrecognised sample stays on Uyğunsuz). Stays 🟡 External residual — not Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged). `era-readiness-matrix` N/A.
 2026-12-14: Stay room readers use `ClinicalEpisode.roomNumber` (visit copy only with no episode). CLI-63 / CLI-64 stay SCREEN. AC-CLI-ASSIGN-LEDGER / AC-CLI-REV stay 🟡. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged.

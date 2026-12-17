@@ -1,6 +1,7 @@
 import {
   guestDayOccupancyStatusOr,
   occupancyNotInIds,
+  orderOccupiesSameDay,
 } from "@/domain/planning/guest-day-occupancy";
 import { unpaidExtraVisibleOnPlanWhere } from "@/domain/sanatorium/extra-procedure-route";
 
@@ -14,6 +15,16 @@ describe("guestDayOccupancyStatusOr", () => {
       ]),
     );
     expect(or.some((row) => "resourceId" in row)).toBe(false);
+  });
+});
+
+describe("orderOccupiesSameDay", () => {
+  it("ignores a PROPOSED hold that has no cabin", () => {
+    expect(orderOccupiesSameDay({ status: "PROPOSED", resourceId: null })).toBe(false);
+    expect(orderOccupiesSameDay({ status: "PROPOSED" })).toBe(false);
+    expect(orderOccupiesSameDay({ status: "PROPOSED", resourceId: "cabin-1" })).toBe(true);
+    expect(orderOccupiesSameDay({ status: "SCHEDULED", resourceId: "cabin-1" })).toBe(true);
+    expect(orderOccupiesSameDay({ status: "NO_SHOW", resourceId: null })).toBe(true);
   });
 });
 

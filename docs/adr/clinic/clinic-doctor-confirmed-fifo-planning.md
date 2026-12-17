@@ -6,7 +6,7 @@ Accepted — 2026-07-21
 
 Related: [clinic-multi-resource-scheduling.md](./clinic-multi-resource-scheduling.md) · [clinic-procedure-day-ops.md](./clinic-procedure-day-ops.md) · [clinic-scheduling-time-layers.md](./clinic-scheduling-time-layers.md) · [sanatorium-vnext.md](./sanatorium-vnext.md)
 
-Amended 2026-12-14 — a bath/paraffin substitute spends the daily cap of the target SKU's native package block in the course snapshot. This supersedes the replacement sentence in the 2026-10-19 amendment. Quota remaining is unchanged.
+Amended 2026-12-16 — a bath/paraffin substitute (`XFER-{from}--{sku}`) spends the daily cap of the replaced block (`fromCode`), not the substitute SKU's own block. This supersedes the 2026-12-14 native-block sentence. Quota remaining is unchanged.
 
 Amended 2026-12-14 — manual package assign and extras use `contraindication-guard.ts` and hard-refuse `CONTRAINDICATED` unless the caller holds `api:contraindication.override` and a written reason (see the assign-modal amendment). They do not substitute and do not skip. `ProcedureSubstitutionRule` stays on the autoplanner. `expandProposedSlots` is removed; `buildProposedPlan` stays a no-op.
 

@@ -1,4 +1,5 @@
 import {
+  collectMissDaysByProcedure,
   packageAssignFailureKind,
   seatLinesFromCreated,
   unplacedPackageLines,
@@ -65,5 +66,35 @@ describe("package assign seating settle", () => {
         reason: "no_slot",
       },
     ]);
+  });
+
+  it("keeps a verdict for each checked day instead of one phrase", () => {
+    const days = collectMissDaysByProcedure([
+      {
+        procedureCode: "SVC-IR",
+        ymd: "2026-12-19",
+        reason: "cabin_busy",
+        days: [
+          { ymd: "2026-12-18", reason: "same_day" },
+          { ymd: "2026-12-19", reason: "cabin_busy" },
+        ],
+      },
+    ]);
+    const unplaced = unplacedPackageLines({
+      lines: seatLinesFromCreated(
+        [{ procedureCode: "SVC-IR", qty: 1, quotaCode: "SVC-IR" }],
+        ["i1"],
+        names,
+      ),
+      savedIds: new Set(),
+      fallbackReason: "no_slot",
+      reasonByProcedure: new Map([["SVC-IR", "cabin_busy"]]),
+      daysByProcedure: days,
+    });
+    expect(unplaced[0]?.days).toEqual([
+      { ymd: "2026-12-18", reason: "same_day" },
+      { ymd: "2026-12-19", reason: "cabin_busy" },
+    ]);
+    expect(unplaced[0]?.reason).toBe("cabin_busy");
   });
 });

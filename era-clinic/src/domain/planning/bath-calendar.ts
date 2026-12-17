@@ -226,6 +226,56 @@ export type StayDay = {
   working: boolean;
 };
 
+/** Empty / invalid → null. Stored and compared in upper case. */
+export function normalizeRhythmGroup(raw: string | null | undefined): string | null {
+  const text = String(raw ?? "").trim().toUpperCase().slice(0, 32);
+  if (!/^[0-9A-Z][0-9A-Z_-]{0,31}$/.test(text)) return null;
+  return text;
+}
+
+/**
+ * Hard-series rhythm bucket.
+ * fillsRestDays stays on its own series and does not join a shared streak.
+ * A rhythm group links every active series that carries that group.
+ * Otherwise every member code of this series shares one streak (not one code).
+ */
+export function seriesRhythmKey(input: {
+  seriesCode: string;
+  rhythmGroup?: string | null;
+  fillsRestDays?: boolean;
+}): string {
+  if (input.fillsRestDays) return `fill:${input.seriesCode}`;
+  const group = normalizeRhythmGroup(input.rhythmGroup);
+  if (group) return `group:${group}`;
+  return `series:${input.seriesCode}`;
+}
+
+/** Procedure codes that share a hard-series streak with `self`. fillsRestDays → that code only. */
+export function rhythmCohortCodes(
+  catalog: ReadonlyArray<{
+    procedureCode: string;
+    seriesCode: string;
+    rhythmGroup?: string | null;
+    fillsRestDays: boolean;
+  }>,
+  self: {
+    procedureCode: string;
+    seriesCode: string;
+    rhythmGroup?: string | null;
+    fillsRestDays: boolean;
+  },
+): Set<string> {
+  if (self.fillsRestDays) return new Set([self.procedureCode]);
+  const key = seriesRhythmKey(self);
+  const codes = new Set<string>();
+  for (const row of catalog) {
+    if (row.fillsRestDays) continue;
+    if (seriesRhythmKey(row) === key) codes.add(row.procedureCode);
+  }
+  if (codes.size === 0) codes.add(self.procedureCode);
+  return codes;
+}
+
 export type SeriesPlanInput = {
   seriesCode: string;
   procedureCode: string;
@@ -238,6 +288,9 @@ export type SeriesPlanInput = {
   weeklyCap?: number | null;
   /** First kept-or-placed session is sitting fill, the rest are full. Same series. */
   sitzThenFull?: boolean;
+  /** When set, overrides `rhythmGroup` (already resolved). */
+  rhythmKey?: string;
+  rhythmGroup?: string | null;
 };
 
 /**
@@ -257,6 +310,11 @@ export function nextLegalSeriesDay(input: {
   weeklyCap: number;
   /** Other hard-series bath YMDs already counting toward the week. */
   weekBathYmds: string[];
+  /**
+   * YMDs that advance the hard streak. Omit to keep the previous rule
+   * (week baths, else every used day). Weekly cap still uses `weekBathYmds`.
+   */
+  countYmds?: ReadonlySet<string>;
   fillsRestDays: boolean;
   /** Exclusive stay end YMD (checkout). */
   stayEndYmd?: string | null;
@@ -269,10 +327,10 @@ export function nextLegalSeriesDay(input: {
           mode: input.mode,
           modes: input.modes,
           policy: input.policy,
-          // Own hard-series baths only — do not treat foreign occupied days as streak baths.
-          countYmds: new Set(
-            input.weekBathYmds.length > 0 ? input.weekBathYmds : [...input.usedYmds],
-          ),
+          // Cohort baths advance the streak. A foreign occupied day does not.
+          countYmds:
+            input.countYmds ??
+            new Set(input.weekBathYmds.length > 0 ? input.weekBathYmds : [...input.usedYmds]),
         })
       : [],
   );
@@ -347,6 +405,8 @@ export type KeptCell = {
   anchor?: boolean;
   /** Doctor cleared this day. It is the rest. The mode does not change. */
   manualRest?: boolean;
+  /** Hard-series rhythm of this cell when the code is not in the series list being laid. */
+  rhythmKey?: string;
 };
 
 const SAXLA_PINNED_STATUSES = new Set(["CHECKED_IN", "COMPLETED"]);
@@ -527,22 +587,30 @@ export function planBathSeries(input: {
   };
   const placed: PlannedBath[] = [];
   const bathDays = new Set<string>();
+  /** Hard-series rhythm already seated on a civil day (cohort counts as one streak). */
+  const rhythmByYmd = new Map<string, string>();
+  const rhythmKeyOf = (series: SeriesPlanInput) =>
+    series.rhythmKey?.trim() || seriesRhythmKey(series);
   const ownCodes = new Set(input.series.map((row) => row.procedureCode));
   for (const cell of input.kept) {
-    if (cell.locked && !cell.manualRest && hardSeriesByCode.has(cell.procedureCode)) {
-      bumpNaftalanWeek(cell.ymd, cell.procedureCode);
-    }
-    if (!ownCodes.has(cell.procedureCode) && cell.locked && !cell.manualRest) {
-      bathDays.add(cell.ymd);
-    }
+    if (!(cell.locked && !cell.manualRest)) continue;
+    const owner = hardSeriesByCode.get(cell.procedureCode);
+    if (owner) bumpNaftalanWeek(cell.ymd, cell.procedureCode);
+    const key = cell.rhythmKey ?? (owner ? rhythmKeyOf(owner) : undefined);
+    if (key && !key.startsWith("fill:")) rhythmByYmd.set(cell.ymd, key);
+    // Not laid in this pass: the day is taken. A cohort key still advances that streak.
+    if (!owner) bathDays.add(cell.ymd);
   }
   for (const block of input.blockedDays ?? []) {
     bathDays.add(block.ymd);
     bumpNaftalanWeek(block.ymd, block.procedureCode);
+    const owner = hardSeriesByCode.get(block.procedureCode);
+    if (owner) rhythmByYmd.set(block.ymd, rhythmKeyOf(owner));
   }
 
   const ordered = [...input.series].sort((a, b) => Number(a.fillsRestDays) - Number(b.fillsRestDays));
   for (const series of ordered) {
+    const rhythmKey = rhythmKeyOf(series);
     const ownKept = input.kept.filter((cell) => cell.procedureCode === series.procedureCode);
     const keptBaths = ownKept.filter((cell) => cell.locked && !cell.manualRest);
     const restDays = new Set(ownKept.filter((cell) => cell.manualRest).map((cell) => cell.ymd));
@@ -566,6 +634,7 @@ export function planBathSeries(input: {
           locked: true,
         });
         bathDays.add(cell.ymd);
+        if (!series.fillsRestDays) rhythmByYmd.set(cell.ymd, rhythmKey);
         used += 1;
       }
     }
@@ -606,7 +675,11 @@ export function planBathSeries(input: {
         streak = 0;
         return;
       }
-      if (blockedOwn.has(day.ymd) || keptByDay.has(day.ymd)) {
+      if (
+        blockedOwn.has(day.ymd) ||
+        keptByDay.has(day.ymd) ||
+        (!series.fillsRestDays && rhythmByYmd.get(day.ymd) === rhythmKey)
+      ) {
         finishBlock();
         return;
       }
@@ -632,6 +705,7 @@ export function planBathSeries(input: {
               locked: true,
             });
             bathDays.add(day.ymd);
+            if (!series.fillsRestDays) rhythmByYmd.set(day.ymd, rhythmKey);
             if (!pastPin) {
               used += 1;
               finishBlock();
@@ -675,9 +749,12 @@ export function planBathSeries(input: {
         finishBlock();
         continue;
       }
-      if (bathDays.has(day.ymd)) {
-        // Foreign bath breaks hard-series streak only; fills-rest just skips the day.
-        if (!series.fillsRestDays) breakHardStreak();
+      const sameRhythm = !series.fillsRestDays && rhythmByYmd.get(day.ymd) === rhythmKey;
+      if (bathDays.has(day.ymd) || sameRhythm) {
+        // Same rhythm (other member code or other series in the group) advances the streak.
+        // A different hard series or a fillsRestDays day breaks it. fillsRestDays only skips.
+        if (sameRhythm) finishBlock();
+        else if (!series.fillsRestDays) breakHardStreak();
         continue;
       }
       if (keptByDay.has(day.ymd)) continue;
@@ -691,6 +768,7 @@ export function planBathSeries(input: {
         locked: false,
       });
       bathDays.add(day.ymd);
+      if (!series.fillsRestDays) rhythmByYmd.set(day.ymd, rhythmKey);
       bumpNaftalanWeek(day.ymd, series.procedureCode);
       used += 1;
       finishBlock();

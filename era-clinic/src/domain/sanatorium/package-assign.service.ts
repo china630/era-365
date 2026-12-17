@@ -80,9 +80,12 @@ import {
   transferReturnCancelNeed,
 } from "@/domain/sanatorium/package-assign-quota";
 import {
+  collectMissDaysByProcedure,
+  copyMissDays,
   packageAssignFailureKind,
   seatLinesFromCreated,
   unplacedPackageLines,
+  type UnplacedDayVerdict,
   type UnplacedPackageLine,
 } from "@/domain/sanatorium/package-assign-seat-settle";
 import {
@@ -1710,7 +1713,7 @@ export type RedispatchedBlockTail = {
 /**
  * Unseat unfinished same-block SCHEDULED rows from today onward so Saxla can refill
  * daily-cap holes with new modal lines. The block key is `dailyCapForQuota`
- * (a substitute uses the target SKU's native block). CHECKED_IN / COMPLETED stay. Baths excluded.
+ * (a substitute uses the replaced block, `fromCode`). CHECKED_IN / COMPLETED stay. Baths excluded.
  */
 export async function unseatUnfinishedBlockTail(
   episodeId: string,
@@ -1974,6 +1977,7 @@ export async function assignPackageProcedures(
       staff_busy: number;
       rule: number;
     };
+    days?: UnplacedDayVerdict[];
     movedTo?: string;
   }>;
   /** Hour the next save should remember. Explicit dialog hour, else the previous one. */
@@ -1998,6 +2002,7 @@ export async function assignPackageProcedures(
       staff_busy: number;
       rule: number;
     };
+    days?: UnplacedDayVerdict[];
   }>;
   /** Lines that did not persist. A thrown error rolls the whole episode transaction back. */
   unplaced?: UnplacedPackageLine[];
@@ -2393,6 +2398,7 @@ export async function assignPackageProcedures(
     movedTo?: string;
     hitAttemptCap?: boolean;
     schedulingMode?: "OPEN" | "FIXED";
+    days?: UnplacedDayVerdict[];
   }> = [];
   const seatMisses: typeof misses = [];
   const placedIds: string[] = [];
@@ -2445,6 +2451,7 @@ export async function assignPackageProcedures(
           procedureName: row.procedureName,
           reason: row.reason,
           schedulingMode: "OPEN" as const,
+          ...copyMissDays(row),
         })),
       );
       placedIds.push(...openSeat.placedIds);
@@ -2509,6 +2516,7 @@ export async function assignPackageProcedures(
             counts: miss.counts,
             movedTo: miss.movedTo,
             ...(miss.hitAttemptCap ? { hitAttemptCap: true } : {}),
+            ...copyMissDays(miss),
           })),
         );
         seatMisses.push(
@@ -2556,6 +2564,7 @@ export async function assignPackageProcedures(
           reason: row.reason,
           staffName: row.staffName,
           ...(row.hitAttemptCap ? { hitAttemptCap: true } : {}),
+          ...copyMissDays(row),
         })),
       );
       placedIds.push(...placement.placedIds);
@@ -2581,6 +2590,7 @@ export async function assignPackageProcedures(
           procedureName: row.procedureName,
           reason: row.reason,
           schedulingMode: "OPEN" as const,
+          ...copyMissDays(row),
         })),
       );
     }
@@ -2603,6 +2613,7 @@ export async function assignPackageProcedures(
           reason: row.reason,
           staffName: row.staffName,
           ...(row.hitAttemptCap ? { hitAttemptCap: true } : {}),
+          ...copyMissDays(row),
         })),
       );
     }
@@ -2714,6 +2725,7 @@ export async function assignPackageProcedures(
     savedIds,
     fallbackReason: "no_slot",
     reasonByProcedure,
+    daysByProcedure: collectMissDaysByProcedure(misses),
   });
 
   return {
@@ -2790,10 +2802,11 @@ export async function assignPackageProcedures(
         unplaced,
         misses: unplaced.flatMap((row) =>
           Array.from({ length: row.qty }, () => ({
-            ymd: "",
+            ymd: row.days?.[0]?.ymd ?? "",
             procedureCode: row.procedureCode,
             procedureName: row.procedureName,
             reason: row.reason,
+            ...copyMissDays(row),
           })),
         ),
       };
@@ -3893,7 +3906,14 @@ export async function placeProposedOnCheckoutMorning(
   const { compactOpenRegimeQueues } = await import("@/domain/procedure/open-attendance");
   const { placeConfirmedProcedures } = await import("@/lib/treatment-planner.service");
   let placed = 0;
-  const misses: Array<{ ymd: string; procedureCode: string; procedureName: string; reason: string }> = [];
+  const misses: Array<{
+    ymd: string;
+    procedureCode: string;
+    procedureName: string;
+    reason: string;
+    hitAttemptCap?: boolean;
+    days?: UnplacedDayVerdict[];
+  }> = [];
   if (openOrders.length > 0) {
     const openMisses = await compactOpenRegimeQueues(
       episodeId,
@@ -3907,6 +3927,7 @@ export async function placeProposedOnCheckoutMorning(
         procedureCode: row.procedureCode,
         procedureName: row.procedureName,
         reason: row.reason,
+        ...copyMissDays(row),
       })),
     );
   }
@@ -3933,6 +3954,7 @@ export async function placeProposedOnCheckoutMorning(
         procedureName: row.procedureName,
         reason: row.reason,
         ...(row.hitAttemptCap ? { hitAttemptCap: true } : {}),
+        ...copyMissDays(row),
       })),
     );
     return { placed, misses };

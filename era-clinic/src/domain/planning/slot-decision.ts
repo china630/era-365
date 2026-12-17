@@ -2,6 +2,8 @@ import { prisma } from "@/lib/prisma";
 import {
   bathSeriesRestYmds,
   illegalHardSeriesBathYmds,
+  normalizeRhythmGroup,
+  seriesRhythmKey,
   naftalanWeekIsFull,
   parseBathDayModes,
   bakuMondayYmd,
@@ -26,7 +28,7 @@ import {
 import { cabinMatchesGuest } from "@/domain/procedure/resource-sex";
 import { replaceProcedureAllocations } from "@/domain/procedure/procedure-allocation.service";
 import { orderCountsForWallClockRest } from "@/domain/procedure/open-attendance";
-import { guestDayOccupancyStatusOr } from "@/domain/planning/guest-day-occupancy";
+import { guestDayOccupancyStatusOr, orderOccupiesSameDay } from "@/domain/planning/guest-day-occupancy";
 import type { RotationContextSlot } from "@/lib/procedure-rotation.service";
 import {
   evaluateCandidateSlot,
@@ -323,6 +325,10 @@ export async function placeManualProcedureSlot(input: {
       schedulingMode: row.schedulingMode,
       resourceId: row.resourceId,
     }),
+    occupiesSameDay: orderOccupiesSameDay({
+      status: row.status,
+      resourceId: row.resourceId,
+    }),
     holdsGuestDay: false,
   }));
   const rotationContext: RotationContextSlot[] = existing
@@ -414,6 +420,37 @@ export async function placeManualProcedureSlot(input: {
   return updated;
 }
 
+/** Active hard-series member codes that share a streak with this procedure. */
+async function loadRhythmCohortCodes(input: {
+  procedureCode: string;
+  seriesCode: string;
+  rhythmGroup: string | null;
+  fillsRestDays: boolean;
+  organizationId: string;
+}): Promise<Set<string>> {
+  if (input.fillsRestDays) return new Set([input.procedureCode]);
+  const group = normalizeRhythmGroup(input.rhythmGroup);
+  const key = seriesRhythmKey({
+    seriesCode: input.seriesCode,
+    rhythmGroup: group,
+    fillsRestDays: false,
+  });
+  const rows = await prisma.procedureDaySeriesMember.findMany({
+    where: {
+      series: {
+        active: true,
+        organizationId: input.organizationId,
+        fillsRestDays: false,
+        ...(key.startsWith("group:") ? { rhythmGroup: group } : { code: input.seriesCode }),
+      },
+    },
+    select: { procedureCode: true },
+  });
+  const codes = new Set(rows.map((row) => row.procedureCode));
+  codes.add(input.procedureCode);
+  return codes;
+}
+
 async function assertBathSeriesMove(input: {
   procedureCode: string;
   originYmd: string;
@@ -431,29 +468,42 @@ async function assertBathSeriesMove(input: {
           modeCode: true,
           weeklyCap: true,
           code: true,
+          rhythmGroup: true,
+          organizationId: true,
         },
       },
     },
   });
   if (!member) return;
 
-  const sameSku = input.others.filter((row) => row.procedureCode === input.procedureCode);
+  const cohortCodes = await loadRhythmCohortCodes({
+    procedureCode: input.procedureCode,
+    seriesCode: member.series.code,
+    rhythmGroup: member.series.rhythmGroup,
+    fillsRestDays: member.series.fillsRestDays,
+    organizationId: member.series.organizationId,
+  });
+  const cohort = input.others.filter((row) => cohortCodes.has(row.procedureCode));
   const stored = new Set<string>([
     ...storedRestYmds(input.ownFields),
-    ...sameSku.flatMap((row) => storedRestYmds(row.physioFields)),
+    ...cohort.flatMap((row) => storedRestYmds(row.physioFields)),
   ]);
   if (stored.has(input.targetYmd)) throw new SlotDecisionError("bath_rest");
 
   const modes = parseBathDayModes(input.settings.bathDayModesJson);
+  const neighborMode = [...cohort]
+    .sort((a, b) => a.ymd.localeCompare(b.ymd))
+    .map((row) => storedBathMode(row.physioFields))
+    .find((value): value is string => Boolean(value));
   const mode =
     storedBathMode(input.ownFields) ??
-    storedBathMode(sameSku[0]?.physioFields) ??
+    neighborMode ??
     (member.series.modeCode
       ? resolveDefaultBathMode(member.series.modeCode, modes)
       : defaultBathModeFromSettings(input.settings));
   const policy = bathPolicyFromSettings(input.settings);
 
-  const anchorRow = [...sameSku].sort((a, b) => a.ymd.localeCompare(b.ymd))[0];
+  const anchorRow = [...cohort].sort((a, b) => a.ymd.localeCompare(b.ymd))[0];
   if (anchorRow && input.targetYmd >= anchorRow.ymd) {
     const end = input.targetYmd > anchorRow.ymd ? input.targetYmd : anchorRow.ymd;
     const days = await listClinicDays(anchorRow.ymd, addBakuDays(end, 1));
@@ -463,15 +513,15 @@ async function assertBathSeriesMove(input: {
       mode,
       modes,
       policy,
-      countYmds: new Set(sameSku.map((row) => row.ymd)),
+      countYmds: new Set(cohort.map((row) => row.ymd)),
     });
     if (rest.includes(input.targetYmd)) throw new SlotDecisionError("bath_rest");
   }
 
-  if (!member.series.fillsRestDays && sameSku.length > 0) {
+  if (!member.series.fillsRestDays && cohort.length > 0) {
     let replaced = false;
-    const bathYmds = sameSku.map((row) => {
-      if (!replaced && row.ymd === input.originYmd) {
+    const bathYmds = cohort.map((row) => {
+      if (!replaced && row.ymd === input.originYmd && row.procedureCode === input.procedureCode) {
         replaced = true;
         return input.targetYmd;
       }
