@@ -21,6 +21,7 @@ jest.mock("@/lib/prisma", () => ({
   prisma: {
     programInstance: { findFirst: jest.fn() },
     programTemplateBlockMember: { findMany: jest.fn() },
+    programTemplateProcedure: { findMany: jest.fn() },
     procedureOrder: {
       count: jest.fn(),
       create: jest.fn(),
@@ -87,6 +88,7 @@ const mockRemainingUnified = remainingUnifiedStayQty as jest.Mock;
 const mocked = prisma as unknown as {
   programInstance: { findFirst: jest.Mock };
   programTemplateBlockMember: { findMany: jest.Mock };
+  programTemplateProcedure: { findMany: jest.Mock };
   procedureOrder: { count: jest.Mock; create: jest.Mock; findMany: jest.Mock };
   clinicalEpisode: { findUnique: jest.Mock };
   practitioner: { findFirst: jest.Mock };
@@ -117,6 +119,8 @@ describe("remainingPackageQuotaCode", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mocked.programTemplateBlockMember.findMany.mockResolvedValue([]);
+    mocked.programTemplateProcedure.findMany.mockResolvedValue([]);
+    mocked.procedureOrder.findMany.mockResolvedValue([]);
   });
 
   it("returns code when quota remaining > 0", async () => {
@@ -131,10 +135,14 @@ describe("remainingPackageQuotaCode", () => {
 
   it("counts a shared block even when the SKU has no own line", async () => {
     mocked.programInstance.findFirst.mockResolvedValue({
+      id: "inst-1",
       templateId: "tpl-1",
+      entitlementSnapshot: null,
       procedureLines: [{ procedureCode: "PHYSIO_POOL", quotaTotal: 11 }],
     });
-    mocked.programTemplateBlockMember.findMany.mockResolvedValue([{ blockCode: "PHYSIO_POOL" }]);
+    mocked.programTemplateBlockMember.findMany.mockResolvedValue([
+      { blockCode: "PHYSIO_POOL", procedureCode: "SOLLYUKS" },
+    ]);
     mocked.procedureOrder.count.mockResolvedValue(9);
     const code = await remainingPackageQuotaCode("ep-1", "SOLLYUKS");
     expect(code).toBe("PHYSIO_POOL");
@@ -158,6 +166,91 @@ describe("remainingPackageQuotaCode", () => {
     );
   });
 
+  it("uses the pinned snapshot and ignores a live template member", async () => {
+    mocked.programInstance.findFirst.mockResolvedValue({
+      id: "inst-1",
+      templateId: "tpl-1",
+      entitlementSnapshot: {
+        version: 1,
+        templateId: "tpl-1",
+        code: "PKG",
+        procedures: [],
+        knots: [],
+        members: [],
+      },
+      procedureLines: [{ procedureCode: "LIVE_ONLY", quotaTotal: 4 }],
+    });
+    mocked.programTemplateBlockMember.findMany.mockResolvedValue([
+      { blockCode: "LIVE_ONLY", procedureCode: "SOLLYUKS" },
+    ]);
+    mocked.procedureOrder.count.mockResolvedValue(0);
+    const code = await remainingPackageQuotaCode("ep-1", "SOLLYUKS");
+    expect(code).toBeNull();
+    expect(mocked.programTemplateBlockMember.findMany).not.toHaveBeenCalled();
+  });
+
+  it("counts a pinned hidden block from entitlementSnapshot", async () => {
+    mocked.programInstance.findFirst.mockResolvedValue({
+      id: "inst-1",
+      templateId: "tpl-1",
+      entitlementSnapshot: {
+        version: 1,
+        templateId: "tpl-1",
+        code: "PKG",
+        procedures: [
+          {
+            procedureCode: "HIDDEN",
+            procedureName: "Hidden",
+            quotaTotal: 4,
+            assignMode: "MANUAL",
+            fulfillment: "PROCEDURE_ORDER",
+            fulfillmentExplicit: true,
+            quotaBasis: "PER_STAY",
+            requiresDoctor: false,
+          },
+        ],
+        knots: [],
+        members: [{ blockCode: "HIDDEN", procedureCode: "SOLLYUKS" }],
+      },
+      procedureLines: [{ procedureCode: "HIDDEN", quotaTotal: 4 }],
+    });
+    mocked.procedureOrder.count.mockResolvedValue(1);
+    const code = await remainingPackageQuotaCode("ep-1", "SOLLYUKS");
+    expect(code).toBe("HIDDEN");
+    expect(mocked.programTemplateBlockMember.findMany).not.toHaveBeenCalled();
+  });
+
+  it("counts XFER-{from}--{sku} before a paid extra", async () => {
+    mocked.programInstance.findFirst.mockResolvedValue({
+      id: "inst-1",
+      templateId: "tpl-1",
+      entitlementSnapshot: null,
+      procedureLines: [
+        { procedureCode: "SVC-BATH", quotaTotal: 8 },
+        { procedureCode: "XFER-SVC-BATH--SVC-MASSAGE", quotaTotal: 3 },
+      ],
+    });
+    mocked.procedureOrder.count.mockResolvedValue(1);
+    const code = await remainingPackageQuotaCode("ep-1", "SVC-MASSAGE");
+    expect(code).toBe("XFER-SVC-BATH--SVC-MASSAGE");
+  });
+
+  it("does not treat OPEN SCHEDULED seats on an XFER line as free", async () => {
+    mocked.programInstance.findFirst.mockResolvedValue({
+      id: "inst-1",
+      templateId: "tpl-1",
+      entitlementSnapshot: null,
+      procedureLines: [{ procedureCode: "XFER-SVC-BATH--SVC-MASSAGE", quotaTotal: 2 }],
+    });
+    mocked.procedureOrder.count.mockResolvedValue(0);
+    mocked.procedureOrder.findMany.mockResolvedValue([
+      { status: "SCHEDULED" },
+      { status: "SCHEDULED" },
+    ]);
+    const code = await remainingPackageQuotaCode("ep-1", "SVC-MASSAGE");
+    expect(code).toBeNull();
+  });
+
   it("returns null when quota is fully used (rem=0)", async () => {
     mocked.programInstance.findFirst.mockResolvedValue({
       templateId: "tpl-1",
@@ -173,6 +266,7 @@ describe("prescribeExtras package-first gate", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mocked.programTemplateBlockMember.findMany.mockResolvedValue([]);
+    mocked.programTemplateProcedure.findMany.mockResolvedValue([]);
     stubEpisodeMocks();
   });
 
@@ -194,6 +288,68 @@ describe("prescribeExtras package-first gate", () => {
           quotaCode: "SVC-MASSAGE",
           remaining: 2,
           quotaTotal: 3,
+        },
+      ],
+    });
+    expect(mocked.procedureOrder.create).not.toHaveBeenCalled();
+  });
+
+  it("allows a paid extra when OPEN SCHEDULED seats fill the pool", async () => {
+    mocked.programInstance.findFirst.mockResolvedValue({
+      id: "inst-1",
+      templateId: "tpl-1",
+      entitlementSnapshot: null,
+      procedureLines: [{ procedureCode: "SVC-MASSAGE", quotaTotal: 72 }],
+    });
+    mocked.procedureType.findMany.mockResolvedValue([
+      {
+        id: "pt-1",
+        code: "SVC-MASSAGE",
+        name: "Massage",
+        durationMin: 30,
+        openAttendance: true,
+        bodyPart: null,
+      },
+    ]);
+    mocked.procedureOrder.count.mockResolvedValue(0);
+    mocked.procedureOrder.findMany.mockImplementation(async (args: { where?: { inPackage?: boolean } }) => {
+      if (args?.where?.inPackage === true) {
+        return Array.from({ length: 72 }, () => ({ status: "SCHEDULED" }));
+      }
+      return [];
+    });
+    mocked.procedureOrder.create.mockResolvedValue({ id: "ord-new", schedulingMode: "OPEN" });
+    await expect(
+      prescribeExtras("ep-1", [{ procedureCode: "SVC-MASSAGE", qty: 1 }]),
+    ).resolves.toBeDefined();
+    expect(mocked.procedureOrder.create).toHaveBeenCalled();
+  });
+
+  it("QUOTA_REMAINING names the procedure when OPEN seats leave a real remainder", async () => {
+    mocked.programInstance.findFirst.mockResolvedValue({
+      id: "inst-1",
+      templateId: "tpl-1",
+      entitlementSnapshot: null,
+      procedureLines: [{ procedureCode: "SVC-MASSAGE", quotaTotal: 72 }],
+    });
+    mocked.procedureOrder.count.mockResolvedValue(0);
+    mocked.procedureOrder.findMany.mockImplementation(async (args: { where?: { inPackage?: boolean } }) => {
+      if (args?.where?.inPackage === true) {
+        return Array.from({ length: 70 }, () => ({ status: "SCHEDULED" }));
+      }
+      return [];
+    });
+    await expect(
+      prescribeExtras("ep-1", [{ procedureCode: "SVC-MASSAGE", qty: 1 }]),
+    ).rejects.toMatchObject({
+      code: "QUOTA_REMAINING",
+      quota: [
+        {
+          procedureCode: "SVC-MASSAGE",
+          procedureName: "Massage",
+          quotaCode: "SVC-MASSAGE",
+          remaining: 2,
+          quotaTotal: 72,
         },
       ],
     });

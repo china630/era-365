@@ -91,6 +91,8 @@ import {
 import {
   foldPackageQuotaBurn,
   packageCardRemainingByLiveSeats,
+  packageLineFreeForPaidExtra,
+  PACKAGE_QUOTA_LIVE_SEAT_STATUSES,
   takeWithinQuota,
   type QuotaRemainingDetail,
 } from "@/domain/sanatorium/package-quota-remaining";
@@ -971,7 +973,7 @@ export async function getPackageAssignSnapshot(
   const orders = await prisma.procedureOrder.findMany({
     where: {
       clinicalEpisodeId: episodeId,
-      status: { in: ["PROPOSED", ...IN_CIRCULATION, ...CONSUMED] },
+      status: { in: [...PACKAGE_QUOTA_LIVE_SEAT_STATUSES] },
       inPackage: true,
     },
     select: {
@@ -1109,17 +1111,14 @@ export async function getPackageAssignSnapshot(
       procedureName: displayName,
       quotaTotal: line.quotaTotal,
       quotaUsed: line.quotaUsed,
-      remaining:
-        // 2026-12-15: procedure card remaining = live seats, same as the Save check.
-        // Labs / visits keep the burn remaining (diagnostics has no OPEN seats).
-        fulfillment === "PROCEDURE_ORDER" || isBathTransferQuota(line.procedureCode)
-          ? packageCardRemainingByLiveSeats({
-              burnRemaining: Math.max(0, line.quotaTotal - used),
-              quotaTotal: line.quotaTotal,
-              inCirculation: c.circ,
-              consumed: Math.min(c.consumed, line.quotaTotal),
-            })
-          : Math.max(0, line.quotaTotal - used),
+      remaining: packageLineFreeForPaidExtra({
+        quotaTotal: line.quotaTotal,
+        burned: used,
+        inCirculation: c.circ,
+        consumed: c.consumed,
+        // Labs / visits keep burn remaining (diagnostics has no OPEN seats).
+        liveSeats: fulfillment === "PROCEDURE_ORDER" || isBathTransferQuota(line.procedureCode),
+      }),
       inCirculation: c.circ,
       consumed: Math.min(c.consumed, line.quotaTotal),
       isPool,

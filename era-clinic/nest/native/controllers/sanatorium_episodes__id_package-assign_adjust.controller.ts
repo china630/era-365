@@ -9,7 +9,7 @@ import { z } from "zod";
 import { requireClinicPermission } from "@/lib/api-utils";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { assertEpisodeDataScope } from "@/lib/auth/clinic-data-scope";
-import { PackageAssignError, adjustPackageAssign } from "@/domain/sanatorium/package-assign.service";
+import { PackageAssignError, packageAssignErrorBody, adjustPackageAssign } from "@/domain/sanatorium/package-assign.service";
 
 
 const adjustSchema = z.object({
@@ -47,7 +47,7 @@ export class SanatoriumEpisodesIdPackageAssignAdjustController {
   } catch (err) {
     if (err instanceof HttpException) throw err;
     if (err instanceof PackageAssignError) {
-      throw new HttpException({ error: err.message, ...{ code: err.code } }, err.status);
+      throw new HttpException(packageAssignErrorBody(err), err.status);
     }
     return clinicBody(handleRouteError(err));
   }

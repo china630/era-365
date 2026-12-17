@@ -4,6 +4,7 @@ import {
   foldPackageQuotaBurn,
   lanePlusStep,
   packageCardRemainingByLiveSeats,
+  packageLineFreeForPaidExtra,
   packageQuotaRemaining,
   packageQuotaStatusSets,
   planPackageAdd,
@@ -42,6 +43,19 @@ describe("package quota remaining — snapshot and extras share one burn list", 
         membersByBlock: { PHYSIO_POOL: ["AMPLIPULS", "SOLLYUKS"] },
       }),
     ).toEqual({ rem: 4, burnPool: "PHYSIO_POOL" });
+  });
+
+  it("spends an open cross-block XFER before the SKU's own balance", () => {
+    expect(
+      resolveSkuPackageQuota({
+        code: "SVC-MASSAGE",
+        balances: [
+          { procedureCode: "SVC-MASSAGE", remaining: 4 },
+          { procedureCode: "XFER-SVC-BATH--SVC-MASSAGE", remaining: 2 },
+        ],
+        membersByBlock: {},
+      }),
+    ).toEqual({ rem: 2, burnPool: "XFER-SVC-BATH--SVC-MASSAGE" });
   });
 
   it("returns 0 when the hidden block is exhausted too", () => {
@@ -177,6 +191,15 @@ describe("package card remaining counts live seats like the Save check (2026-12-
     );
     expect(cardRemaining).toBe(saveRemaining);
     expect(cardRemaining).toBe(1);
+    expect(
+      packageLineFreeForPaidExtra({
+        quotaTotal,
+        burned: quotaBurnedFromRows(live, true),
+        inCirculation: fold.circ,
+        consumed: fold.consumed,
+        liveSeats: true,
+      }),
+    ).toBe(1);
   });
 
   it("case 1004: 10 unmarked OPEN SCHEDULED rows → card remaining 0", () => {
