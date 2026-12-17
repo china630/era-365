@@ -8,6 +8,7 @@ import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { assertEpisodeDataScope } from "@/lib/auth/clinic-data-scope";
 import {
   PackageAssignError,
+  packageAssignErrorBody,
   returnTransferQuota,
 } from "@/domain/sanatorium/package-assign.service";
 
@@ -39,7 +40,7 @@ export class SanatoriumEpisodesIdPackageAssignTransferReturnController {
       } catch (err) {
         if (err instanceof HttpException) throw err;
         if (err instanceof PackageAssignError) {
-          throw new HttpException({ error: err.message, code: err.code }, err.status);
+          throw new HttpException(packageAssignErrorBody(err), err.status);
         }
         throw err;
       }

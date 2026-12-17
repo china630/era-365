@@ -9,7 +9,7 @@ import { z } from "zod";
 import { handleRouteError, requireClinicPermission } from "@/lib/api-utils";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { cancelPaidExtraWithFolioReverse } from "@/domain/sanatorium/extras-assign.service";
-import { PackageAssignError } from "@/domain/sanatorium/package-assign.service";
+import { PackageAssignError, packageAssignErrorBody } from "@/domain/sanatorium/package-assign.service";
 
 
 const schema = z.object({
@@ -42,7 +42,7 @@ export class ProceduresExtraReverseController {
   } catch (err) {
     if (err instanceof HttpException) throw err;
     if (err instanceof PackageAssignError) {
-      throw new HttpException({ error: err.message, ...{ code: err.code } }, err.status);
+      throw new HttpException(packageAssignErrorBody(err), err.status);
     }
     return clinicBody(handleRouteError(err));
   }

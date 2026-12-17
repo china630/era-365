@@ -11,7 +11,7 @@ import { z } from "zod";
 import { jsonError, requireClinicPermission } from "@/lib/api-utils";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { assertEpisodeDataScope } from "@/lib/auth/clinic-data-scope";
-import { PackageAssignError, getPackageAssignSnapshot, placeProposedOnCheckoutMorning, releaseUnseatedPackageOrders } from "@/domain/sanatorium/package-assign.service";
+import { PackageAssignError, packageAssignErrorBody, getPackageAssignSnapshot, placeProposedOnCheckoutMorning, releaseUnseatedPackageOrders } from "@/domain/sanatorium/package-assign.service";
 import { commitPackageAssign } from "@/domain/sanatorium/package-assign-commit.service";
 import { contraindicationOverrideFromSession } from "@/domain/sanatorium/contraindication-override";
 import { readUiLocale } from "@/lib/request-locale";
@@ -62,11 +62,7 @@ const assignSchema = z
 
 function mapAssignError(err: unknown) {
   if (err instanceof PackageAssignError) {
-    return jsonError(err.message, err.status, {
-      code: err.code,
-      misses: err.misses,
-      ...(err.contraindications.length > 0 ? { contraindications: err.contraindications } : {}),
-    });
+    return jsonError(err.message, err.status, packageAssignErrorBody(err));
   }
   return null;
 }

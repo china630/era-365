@@ -9,7 +9,7 @@ import { z } from "zod";
 import { requireClinicPermission } from "@/lib/api-utils";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { assertEpisodeDataScope } from "@/lib/auth/clinic-data-scope";
-import { PackageAssignError, replacePackageProcedures } from "@/domain/sanatorium/package-assign.service";
+import { PackageAssignError, packageAssignErrorBody, replacePackageProcedures } from "@/domain/sanatorium/package-assign.service";
 import { contraindicationOverrideFromSession } from "@/domain/sanatorium/contraindication-override";
 import { sessionHasClinicPermission } from "@/lib/auth/clinic-permission-check";
 
@@ -67,12 +67,7 @@ export class SanatoriumEpisodesIdPackageAssignReplaceController {
   } catch (err) {
     if (err instanceof HttpException) throw err;
     if (err instanceof PackageAssignError) {
-      throw new HttpException({
-        error: err.message,
-        code: err.code,
-        misses: err.misses,
-        ...(err.contraindications.length > 0 ? { contraindications: err.contraindications } : {}),
-      }, err.status);
+      throw new HttpException(packageAssignErrorBody(err), err.status);
     }
     return clinicBody(handleRouteError(err));
   }
