@@ -6,6 +6,9 @@ import { useLocale, useTranslations } from "next-intl";
 import {
   CARD_CONTAINER_CLASS,
   CatalogField,
+  DANGER_BUTTON_CLASS,
+  MODAL_FOOTER_OUTLINE_CLASS,
+  MODAL_FOOTER_PRIMARY_CLASS,
   MODAL_INPUT_CLASS,
   ModalFooter,
   ModalShell,
@@ -994,11 +997,11 @@ export function PackageAssignV3Modal({
           </label>
         </div>
       ) : null}
-      <div className="mt-3 flex flex-wrap justify-end gap-2">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         {form.orderId && seatInForm && !seatInForm.paid && !seatInForm.started ? (
           <button
             type="button"
-            className={SECONDARY_BUTTON_CLASS}
+            className={`${DANGER_BUTTON_CLASS} h-9 min-h-9 text-[13px]`}
             onClick={() => {
               const orderId = form.orderId;
               setForm(null);
@@ -1007,13 +1010,17 @@ export function PackageAssignV3Modal({
           >
             {tc("delete")}
           </button>
-        ) : null}
-        <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => setForm(null)}>
-          {tc("cancel")}
-        </button>
-        <button type="button" className={PRIMARY_BUTTON_CLASS} disabled={busy} onClick={() => void applyForm()}>
-          {form.orderId ? t("packageAssignV3ApplyParams") : t("packageAssignV3AddSession")}
-        </button>
+        ) : (
+          <span />
+        )}
+        <div className="flex gap-2">
+          <button type="button" className={MODAL_FOOTER_OUTLINE_CLASS} onClick={() => setForm(null)}>
+            {tc("cancel")}
+          </button>
+          <button type="button" className={MODAL_FOOTER_PRIMARY_CLASS} disabled={busy} onClick={() => void applyForm()}>
+            {form.orderId ? t("packageAssignV3ApplyParams") : t("packageAssignV3AddSession")}
+          </button>
+        </div>
       </div>
       {seatInForm?.paid && canStorno ? (
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-3">
@@ -1023,7 +1030,7 @@ export function PackageAssignV3Modal({
             onChange={(event) => setStornoReason(event.target.value)}
             placeholder={t("packageAssignReason")}
           />
-          <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => void storno(seatInForm.orderId)}>
+          <button type="button" className={`${DANGER_BUTTON_CLASS} h-9 min-h-9 text-[13px]`} onClick={() => void storno(seatInForm.orderId)}>
             {t("packageAssignStorno")}
           </button>
         </div>
@@ -1051,9 +1058,52 @@ export function PackageAssignV3Modal({
 
   const seatDialog =
     form && form.mode === "seat" && seatInForm ? (
-      <div className="absolute left-1/2 top-6 z-30 w-[440px] max-w-[calc(100%-1rem)] -translate-x-1/2 overflow-y-auto rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
-        <h4 className="m-0 text-[14px] font-medium">{form.procedureName}</h4>
-        <p className="m-0 mt-1 text-[12px] text-[#1E293B]">
+      <ModalShell
+        open
+        title={form.procedureName}
+        titleId="package-assign-v3-seat-title"
+        onClose={() => setForm(null)}
+        closeLabel={tc("close")}
+        maxWidthClass="max-w-[440px]"
+        overlayZClass="z-[240]"
+        bodyClassName="mt-3 min-h-0 overflow-y-auto"
+        footer={
+          seatReadOnly ? (
+            <div className="mt-4 flex justify-end">
+              <button type="button" className={MODAL_FOOTER_OUTLINE_CLASS} onClick={() => setForm(null)}>
+                {tc("close")}
+              </button>
+            </div>
+          ) : (
+            <div className="mt-4 flex items-center justify-between gap-2">
+              {!seatInForm.paid && !seatInForm.started ? (
+                <button
+                  type="button"
+                  className={`${DANGER_BUTTON_CLASS} h-9 min-h-9 text-[13px]`}
+                  onClick={() => {
+                    const orderId = form.orderId;
+                    setForm(null);
+                    if (orderId) void preview({ ...request, cancels: [...(request.cancels ?? []), { orderId }] });
+                  }}
+                >
+                  {tc("delete")}
+                </button>
+              ) : (
+                <span />
+              )}
+              <div className="flex gap-2">
+                <button type="button" className={MODAL_FOOTER_OUTLINE_CLASS} onClick={() => setForm(null)}>
+                  {tc("cancel")}
+                </button>
+                <button type="button" className={MODAL_FOOTER_PRIMARY_CLASS} disabled={busy} onClick={() => void applyForm()}>
+                  {t("packageAssignV3ApplyParams")}
+                </button>
+              </div>
+            </div>
+          )
+        }
+      >
+        <p className="m-0 text-[12px] text-[#1E293B]">
           {seatStatusLabel(seatFact({ ymd: seatInForm.ymd, todayYmd: plan?.todayYmd ?? "", started: seatInForm.started }))}
           {" · "}
           {seatInForm.inPackage
@@ -1067,13 +1117,7 @@ export function PackageAssignV3Modal({
           <p className="m-0 mt-1 text-[12px]">{(seatInForm.siteIds ?? []).map(siteLabel).join(", ")}</p>
         ) : null}
         {seatInForm.note ? <p className="m-0 mt-1 text-[12px]">{seatInForm.note}</p> : null}
-        {seatReadOnly ? (
-          <div className="mt-3 flex justify-end">
-            <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => setForm(null)}>
-              {tc("close")}
-            </button>
-          </div>
-        ) : (
+        {seatReadOnly ? null : (
           <>
             <div className="mt-2">
               <PhysioSiteChips
@@ -1125,7 +1169,7 @@ export function PackageAssignV3Modal({
             </div>
             {canMove ? (
               <div className="mt-2 border-t border-slate-200 pt-2">
-                <button type="button" className={`${SECONDARY_BUTTON_CLASS} text-[12px]`} onClick={() => setMoveOpen((open) => !open)}>
+                <button type="button" className={MODAL_FOOTER_OUTLINE_CLASS} onClick={() => setMoveOpen((open) => !open)}>
                   {t("packageAssignV3MoveSlot")}
                 </button>
                 {moveOpen ? (
@@ -1197,27 +1241,6 @@ export function PackageAssignV3Modal({
                 ) : null}
               </div>
             ) : null}
-            <div className="mt-3 flex flex-wrap justify-end gap-2">
-              {!seatInForm.paid && !seatInForm.started ? (
-                <button
-                  type="button"
-                  className={SECONDARY_BUTTON_CLASS}
-                  onClick={() => {
-                    const orderId = form.orderId;
-                    setForm(null);
-                    if (orderId) void preview({ ...request, cancels: [...(request.cancels ?? []), { orderId }] });
-                  }}
-                >
-                  {tc("delete")}
-                </button>
-              ) : null}
-              <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => setForm(null)}>
-                {tc("cancel")}
-              </button>
-              <button type="button" className={PRIMARY_BUTTON_CLASS} disabled={busy} onClick={() => void applyForm()}>
-                {t("packageAssignV3ApplyParams")}
-              </button>
-            </div>
           </>
         )}
         {seatInForm.paid && canStorno ? (
@@ -1228,12 +1251,12 @@ export function PackageAssignV3Modal({
               onChange={(event) => setStornoReason(event.target.value)}
               placeholder={t("packageAssignReason")}
             />
-            <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => void storno(seatInForm.orderId)}>
+            <button type="button" className={`${DANGER_BUTTON_CLASS} h-9 min-h-9 text-[13px]`} onClick={() => void storno(seatInForm.orderId)}>
               {t("packageAssignStorno")}
             </button>
           </div>
         ) : null}
-      </div>
+      </ModalShell>
     ) : null;
 
   return (
@@ -1265,30 +1288,30 @@ export function PackageAssignV3Modal({
           <div className="mt-2 flex flex-wrap gap-2">
             {ask.kind === "checkoutMorning" ? (
               <>
-                <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => answer({ checkoutMorning: "place" })}>
+                <button type="button" className={MODAL_FOOTER_PRIMARY_CLASS} onClick={() => answer({ checkoutMorning: "place" })}>
                   {t("packageAssignCheckoutAskYes")}
                 </button>
-                <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => answer({ checkoutMorning: "skip" })}>
+                <button type="button" className={MODAL_FOOTER_OUTLINE_CLASS} onClick={() => answer({ checkoutMorning: "skip" })}>
                   {t("packageAssignCheckoutAskNo")}
                 </button>
               </>
             ) : null}
             {ask.kind === "addAsPaid" ? (
               <>
-                <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={() => answer({ addAsPaid: "paid" })}>
+                <button type="button" className={MODAL_FOOTER_PRIMARY_CLASS} onClick={() => answer({ addAsPaid: "paid" })}>
                   {t("packageAssignAddPaidOnAllDays")}
                 </button>
-                <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => answer({ addAsPaid: "skip" })}>
+                <button type="button" className={MODAL_FOOTER_OUTLINE_CLASS} onClick={() => answer({ addAsPaid: "skip" })}>
                   {tc("cancel")}
                 </button>
               </>
             ) : null}
             {ask.kind === "holes" ? (
               <>
-                <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => answer({ holes: "continue" })}>
+                <button type="button" className={MODAL_FOOTER_OUTLINE_CLASS} onClick={() => answer({ holes: "continue" })}>
                   {t("packageAssignHolesContinue")}
                 </button>
-                <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => answer({ holes: "fresh" })}>
+                <button type="button" className={MODAL_FOOTER_OUTLINE_CLASS} onClick={() => answer({ holes: "fresh" })}>
                   {t("packageAssignHolesFresh")}
                 </button>
               </>
@@ -1427,12 +1450,12 @@ export function PackageAssignV3Modal({
                             onChange={(event) => setReplaceDraft({ ...replaceDraft, reason: event.target.value })}
                           />
                         </label>
-                        <div className="flex gap-1">
-                          <button type="button" className={PRIMARY_BUTTON_CLASS} disabled={busy} onClick={() => void submitReplace()}>
-                            {tc("save")}
-                          </button>
-                          <button type="button" className={SECONDARY_BUTTON_CLASS} onClick={() => setReplaceDraft(null)}>
+                        <div className="flex justify-end gap-2">
+                          <button type="button" className={MODAL_FOOTER_OUTLINE_CLASS} onClick={() => setReplaceDraft(null)}>
                             {tc("cancel")}
+                          </button>
+                          <button type="button" className={MODAL_FOOTER_PRIMARY_CLASS} disabled={busy} onClick={() => void submitReplace()}>
+                            {tc("save")}
                           </button>
                         </div>
                       </div>
@@ -1561,9 +1584,10 @@ export function PackageAssignV3Modal({
               })()}
             </div>
           </div>
-          <div className="relative min-h-0 space-y-3 overflow-y-auto pr-1">
+          <div className="relative flex min-h-0 flex-col overflow-hidden">
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
             <h4 className="text-sm font-medium">{t("assignedReceiptTitle")}</h4>
-            <ul className="space-y-1 pb-10">
+            <ul className="space-y-1">
               {assignedCodes.map((code) => {
                 const packageSeats = countOf(code, true);
                 const extraSeats = (plan?.seats ?? []).filter((seat) => seat.procedureCode === code && !seat.inPackage).length;
@@ -1653,7 +1677,7 @@ export function PackageAssignV3Modal({
                     {day.reason === "day_full" ? <span className={TEXT_MUTED_CLASS}>{t("packageAssignPaidOnlyConsequence")}</span> : null}
                     <button
                       type="button"
-                      className={SECONDARY_BUTTON_CLASS}
+                      className={MODAL_FOOTER_PRIMARY_CLASS}
                       onClick={() =>
                         void preview({
                           ...request,
@@ -1668,7 +1692,7 @@ export function PackageAssignV3Modal({
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button
                     type="button"
-                    className={SECONDARY_BUTTON_CLASS}
+                    className={MODAL_FOOTER_PRIMARY_CLASS}
                     onClick={() =>
                       void preview({
                         ...request,
@@ -1680,7 +1704,7 @@ export function PackageAssignV3Modal({
                   </button>
                   <button
                     type="button"
-                    className={SECONDARY_BUTTON_CLASS}
+                    className={MODAL_FOOTER_OUTLINE_CLASS}
                     disabled={!miss.packageContinueAvailable}
                     title={miss.packageContinueAvailable ? undefined : t("packageAssignContinueFreeDisabled")}
                     onClick={() =>
@@ -1695,10 +1719,11 @@ export function PackageAssignV3Modal({
                 </div>
               </div>
             ))}
-            <p className="sticky bottom-0 bg-white pt-2 text-right text-[13px] font-semibold tabular-nums">
+            {form && form.mode === "procedure" ? formPanel : null}
+          </div>
+            <p className="shrink-0 border-t border-[#D5DADF] bg-white pt-2 text-right text-[13px] font-semibold tabular-nums">
               {t("amountDue")}: {unpaidDue.toFixed(2)} AZN
             </p>
-            {form && form.mode === "procedure" ? formPanel : null}
           </div>
         </div>
         <div className="relative flex min-h-0 min-w-0 flex-col overflow-hidden">
@@ -1832,7 +1857,6 @@ export function PackageAssignV3Modal({
             </p>
           </div>
           {form && form.mode === "cell" ? formPanel : null}
-          {seatDialog}
         </div>
       </div>
       {hoverSeat && hoverBox ? (
@@ -1858,6 +1882,7 @@ export function PackageAssignV3Modal({
           {hoverSeat.note ? <p className="m-0">{hoverSeat.note}</p> : null}
         </div>
       ) : null}
+      {seatDialog}
     </ModalShell>
   );
 }
