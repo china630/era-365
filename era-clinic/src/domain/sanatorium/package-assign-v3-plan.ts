@@ -23,6 +23,12 @@ export type V3Seat = {
   blockCode: string;
   seriesId: string | null;
   bodyPart: string | null;
+  /** Explicit cabin the doctor already chose. The planner does not assign one. */
+  cabinId?: string;
+  /** Explicit staff the doctor already chose. */
+  staffId?: string;
+  siteIds?: string[];
+  note?: string | null;
 };
 
 export type V3CatalogRow = {
@@ -65,8 +71,23 @@ export type V3Lane = {
 export type V3Request = {
   baseVersion?: string;
   lanes?: V3Lane[];
-  cellAdds?: Array<{ procedureCode: string; ymd: string; time?: string; confirmedPaid?: boolean }>;
-  moves?: Array<{ orderId: string; toYmd: string; time?: string }>;
+  cellAdds?: Array<{
+    procedureCode: string;
+    ymd: string;
+    time?: string;
+    confirmedPaid?: boolean;
+    cabinId?: string;
+    staffId?: string | null;
+  }>;
+  moves?: Array<{
+    orderId: string;
+    toYmd: string;
+    time?: string;
+    cabinId?: string;
+    staffId?: string | null;
+  }>;
+  /** Cabin or staff on an existing order. Does not move the clock. */
+  seatEdits?: Array<{ orderId: string; cabinId?: string; staffId?: string | null }>;
   cancels?: Array<{ orderId: string }>;
   /** Paid sessions on miss days. Omit ymd to take every paid-only miss day. */
   unplacedPaidAdds?: Array<{ procedureCode: string; ymd?: string; confirmed?: boolean }>;

@@ -6,7 +6,7 @@ Accepted, 2026-12-16. Super-admin only. Not SHIPPED / not Pilot. The previous wi
 
 ## Decision
 
-A button beside `+` opens `PackageAssignV3Modal` only when `isPlatformSuperAdmin` is true.
+A button beside `+` opens `PackageAssignV3Modal` only when `isPlatformSuperAdmin` is true. The window is the same full-screen three-column shell as the current modal (`MODAL_FULL_FILL_CLASS`). The left column loads package blocks and quotas from `GET …/package-assign`, the procedure catalog from `GET /api/procedure-types`, and zones from `GET /api/physio-catalog`. The middle column is the assigned list (package stepper, paid rows, unplaced days). The right column is the stay grid plus `GET /api/sanatorium/procedure-load`. Block titles come from the locale catalog, not the raw kind code. The footer cancel label is the locale string.
 
 - One stepper per procedure sets the package count. Paid seats are a separate red count. A full package day is not turned into a paid seat by the stepper.
 - Empty future cells take a click. A dot opens move, delete, or, for a paid dot, reverse-with-refund.

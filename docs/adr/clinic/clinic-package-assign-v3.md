@@ -19,4 +19,4 @@ Accepted, 2026-12-16. Super-admin API only. Not SHIPPED / not Pilot. The current
 
 ## Consequences
 
-`DAY_TIME_MANUAL` still lets the stepper pick the time. An explicit click time outside the offered windows is refused. New orders are created without a cabin id; the existing seating pass assigns the cabin. This route does not move sessions the plan did not name.
+`DAY_TIME_MANUAL` still lets the stepper pick the time. An explicit click time outside the offered windows is refused. Stepper-created orders still have no cabin id; the existing seating pass assigns the cabin. A click or a seat edit that names `cabinId` / `staffId` stores that choice. Offered windows, block day caps, prices, and catalog names come from clinic settings, the package block, and the locale catalog — not from a fixed six-slot list. This route does not move sessions the plan did not name.
