@@ -1008,8 +1008,8 @@ export function PackageAssignV3Modal({
           </div>
         </div>
       ))}
-      <div className="grid h-full min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <div className="grid min-h-0 grid-cols-1 gap-3 overflow-hidden md:grid-cols-2">
+      <div className="grid h-full min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,42rem)]">
+        <div className="grid min-h-0 grid-cols-1 gap-3 overflow-hidden md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <div className="min-h-0 space-y-3 overflow-y-auto pr-1">
             <h4 className="text-sm font-medium">{t("packageBalanceTitle")}</h4>
             {packagePin ? <p className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("packageAssignPinnedVersion", { pin: packagePin })}</p> : null}
@@ -1275,50 +1275,32 @@ export function PackageAssignV3Modal({
           </div>
           <div className="relative min-h-0 space-y-3 overflow-y-auto pr-1">
             <h4 className="text-sm font-medium">{t("assignedReceiptTitle")}</h4>
-            <ul className="space-y-2">
+            <ul className="space-y-1">
               {assignedCodes.map((code) => {
                 const packageSeats = countOf(code, true);
-                const extraSeats = (plan?.seats ?? []).filter((seat) => seat.procedureCode === code && !seat.inPackage && !seat.paid).length;
-                const paidSeats = (plan?.seats ?? []).filter((seat) => seat.procedureCode === code && !seat.inPackage && seat.paid).length;
-                const done = (plan?.seats ?? []).filter((seat) => seat.procedureCode === code && seat.started).length;
-                const seated = packageSeats + extraSeats + paidSeats;
-                const red = paidOnlyCard({ packageSeats, extraSeats: extraSeats + paidSeats });
-                const stepperCount = red ? extraSeats + paidSeats : packageSeats;
-                const price = rowOf(code)?.price ?? null;
-                const note = cardNote(code);
+                const extraSeats = (plan?.seats ?? []).filter((seat) => seat.procedureCode === code && !seat.inPackage).length;
+                const red = paidOnlyCard({ packageSeats, extraSeats });
+                const stepperCount = red ? extraSeats : packageSeats;
                 return (
                   <li
                     key={code}
-                    className={`${CARD_CONTAINER_CLASS} px-3 py-2 text-[13px] ${red ? "!border-[#E74C3C] bg-[#FDEDEC]" : ""}`}
+                    className={`${CARD_CONTAINER_CLASS} flex h-12 items-center gap-2 px-2 text-[13px] ${red ? "!border-[#E74C3C] bg-[#FDEDEC]" : ""}`}
                   >
-                    <div className="mb-1 flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <button
-                          type="button"
-                          className="truncate text-left font-medium"
-                          onClick={() =>
-                            openForm(
-                              "procedure",
-                              code,
-                              "",
-                              (plan?.seats ?? []).find((seat) => seat.procedureCode === code && !seat.started)?.orderId ?? null,
-                            )
-                          }
-                        >
-                          {displayName(code)}
-                        </button>
-                        {note ? <p className={`text-[12px] leading-snug ${TEXT_MUTED_CLASS}`}>{note}</p> : null}
-                        {done > 0 ? <p className={`text-[12px] leading-snug ${TEXT_MUTED_CLASS}`}>{t("doneOnCard", { count: done })}</p> : null}
-                      </div>
-                      <span
-                        className={`inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums ${red ? "bg-[#E74C3C] text-white" : `bg-[#E8EEF4] ${TEXT_MUTED_CLASS}`}`}
-                        title={t("packageAssignOnPlan")}
-                        aria-label={t("packageAssignFactAria", { count: seated })}
-                      >
-                        {seated}
-                      </span>
-                    </div>
-                    <div className={`flex items-center justify-end gap-1 py-1 ${red ? "text-[#C0392B]" : "text-[#1F4E79]"}`}>
+                    <button
+                      type="button"
+                      className="min-w-0 flex-1 truncate text-left font-medium"
+                      onClick={() =>
+                        openForm(
+                          "procedure",
+                          code,
+                          "",
+                          (plan?.seats ?? []).find((seat) => seat.procedureCode === code && !seat.started)?.orderId ?? null,
+                        )
+                      }
+                    >
+                      {displayName(code)}
+                    </button>
+                    <div className={`flex shrink-0 items-center gap-1 ${red ? "text-[#C0392B]" : "text-[#1F4E79]"}`}>
                       <button
                         type="button"
                         className={TABLE_ROW_ICON_BTN_CLASS}
@@ -1338,33 +1320,6 @@ export function PackageAssignV3Modal({
                       >
                         <Plus className="h-3.5 w-3.5" />
                       </button>
-                      {paidSeats > 0 ? (
-                        <span
-                          className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[#D4A017] px-1.5 text-[11px] font-semibold tabular-nums text-[#1A1A1A] ring-1 ring-[#1F4E79]/40"
-                          title={t("stayPlanPaid")}
-                        >
-                          {paidSeats}
-                        </span>
-                      ) : null}
-                    </div>
-                    <div className={`flex items-center justify-between gap-2 py-0.5 text-[12px] ${TEXT_MUTED_CLASS}`}>
-                      <span>{t("fromPackage")}</span>
-                      <span className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[#1F4E79] px-1.5 text-[11px] font-semibold tabular-nums text-white">
-                        {packageSeats}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between gap-2 py-1">
-                      <span className={TEXT_MUTED_CLASS}>{t("extraLine")}</span>
-                      <div className="flex items-center gap-3">
-                        <span className="text-right text-[12px] tabular-nums whitespace-nowrap">
-                          {price == null ? "—" : price.toFixed(2)}
-                          <span className={TEXT_MUTED_CLASS}> · </span>
-                          {price == null ? "—" : (price * extraSeats).toFixed(2)}
-                        </span>
-                        <span className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[#C0392B] px-1.5 text-[11px] font-semibold tabular-nums text-white">
-                          {extraSeats}
-                        </span>
-                      </div>
                     </div>
                   </li>
                 );
@@ -1432,7 +1387,13 @@ export function PackageAssignV3Modal({
         </div>
         <div className="relative flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1 overflow-auto">
-            <table className="w-full table-fixed border-collapse text-[12px]">
+            <table className="w-max border-collapse text-[12px]">
+              <colgroup>
+                <col className="w-36" />
+                {columnDays.map((ymd) => (
+                  <col key={ymd} className="w-7" />
+                ))}
+              </colgroup>
               <thead>
                 <tr>
                   <th className="sticky left-0 z-10 w-36 bg-white px-1 py-1 text-left" />
@@ -1445,7 +1406,7 @@ export function PackageAssignV3Modal({
                 <tr>
                   <th className="sticky left-0 z-10 w-36 bg-white px-1 py-1 text-left" />
                   {columnDays.map((ymd) => (
-                    <th key={ymd} className={`px-0.5 py-1 text-center font-normal tabular-nums ${toneOf(ymd) === "open" ? "text-[#2C3E50]" : TEXT_MUTED_CLASS}`}>
+                    <th key={ymd} className={`w-7 min-w-7 max-w-7 px-0 py-1 text-center font-normal tabular-nums ${toneOf(ymd) === "open" ? "text-[#2C3E50]" : TEXT_MUTED_CLASS}`}>
                       {ymd.slice(8)}
                     </th>
                   ))}
@@ -1453,7 +1414,7 @@ export function PackageAssignV3Modal({
                 <tr>
                   <th className="sticky left-0 z-10 w-36 bg-white px-1 py-0 text-left" />
                   {columnDays.map((ymd) => (
-                    <th key={`wd-${ymd}`} className={`px-0.5 pb-1 text-center text-[10px] font-medium leading-none ${TEXT_MUTED_CLASS}`}>
+                    <th key={`wd-${ymd}`} className={`w-7 min-w-7 max-w-7 px-0 pb-1 text-center text-[10px] font-medium leading-none ${TEXT_MUTED_CLASS}`}>
                       {stayWeekdayShort(ymd, locale)}
                     </th>
                   ))}
@@ -1475,7 +1436,7 @@ export function PackageAssignV3Modal({
                         const bg = tone === "closed" ? "bg-slate-100" : tone === "past" ? "bg-rose-50" : "";
                         const checkoutMark = checkoutYmd === ymd ? "shadow-[inset_2px_0_0_0_#1F4E79]" : "";
                         return (
-                          <td key={ymd} className={`p-0.5 text-center align-middle ${bg} ${checkoutMark}`}>
+                          <td key={ymd} className={`w-7 min-w-7 max-w-7 px-0 py-0.5 text-center align-middle ${bg} ${checkoutMark}`}>
                             {seats.map((seat) => (
                               <button
                                 key={seat.orderId}
@@ -1508,7 +1469,7 @@ export function PackageAssignV3Modal({
                       return (
                         <td
                           key={ymd}
-                          className={`px-0.5 py-1 text-center text-[10px] tabular-nums text-[#1A1A1A] ${bg} ${checkoutMark}`}
+                          className={`w-7 min-w-7 max-w-7 px-0 py-1 text-center text-[10px] leading-none tabular-nums text-[#1A1A1A] ${bg} ${checkoutMark}`}
                           style={cell && cell.count > 0 ? { backgroundColor: procedureLoadLevelColor(cell.level) } : undefined}
                           title={cell && cell.capacity != null ? `${cell.count}/${cell.capacity}` : undefined}
                         >
