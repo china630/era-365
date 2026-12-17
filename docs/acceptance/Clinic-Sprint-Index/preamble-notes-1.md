@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — fiscal/HL7 STUB; pilot open  
+2026-12-17: CLI-57 v3 stay pane is fixed at 23 slots, and the assigned card has one stepper (blue package, red paid, gray total when mixed). AC-CLI-ASSIGN stays 🟡. CLI-57 stays SCREEN not SHOW. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged). `era-readiness-matrix` N/A.
 2026-12-17: CLI-57 v3 stay table restores dashed procedure-block dividers and 26px square day cells (23 slots). AC-CLI-ASSIGN stays 🟡. CLI-57 stays SCREEN not SHOW. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged). `era-readiness-matrix` N/A.
 2026-12-17: CLI-57 v3 assigned rows are compact (name and stepper) and day cells are 26px squares with dashed block dividers. AC-CLI-ASSIGN stays 🟡. CLI-57 stays SCREEN not SHOW. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged). `era-readiness-matrix` N/A.
 2026-12-17: CLI-57 super-admin v3 window matches the production assign layout. AC-CLI-ASSIGN stays 🟡. CLI-57 stays SCREEN not SHOW. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged). `era-readiness-matrix` N/A.
