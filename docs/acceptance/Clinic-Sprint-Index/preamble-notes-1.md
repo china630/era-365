@@ -6,7 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — fiscal/HL7 STUB; pilot open  
-2026-12-17: CLI-57 v3 assigned rows are compact (name and stepper) and day columns are 28px. AC-CLI-ASSIGN stays 🟡. CLI-57 stays SCREEN not SHOW. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged). `era-readiness-matrix` N/A.
+2026-12-17: CLI-57 v3 assigned rows are compact (name and stepper) and day cells are 26px squares with dashed block dividers. AC-CLI-ASSIGN stays 🟡. CLI-57 stays SCREEN not SHOW. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged). `era-readiness-matrix` N/A.
 2026-12-17: CLI-57 super-admin v3 window matches the production assign layout. AC-CLI-ASSIGN stays 🟡. CLI-57 stays SCREEN not SHOW. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged). `era-readiness-matrix` N/A.
 2026-12-16: CLI-58 hard-series rhythm is the cohort (`rhythmGroup`, else every member of the series). AC-CLI-ASSIGN stays 🟡. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged (sell claim unchanged). `era-readiness-matrix` N/A.
 2026-12-16: CLI-57 super-admin assign v3 (stored paid-placement settings, in-place session params, preview/commit, window beside +). AC-CLI-ASSIGN stays 🟡. CLI-57 stays SCREEN not SHOW. No new Scaffold ✅. Rollup, Gate, Pilot, and `clinic.yaml` unchanged. `era-readiness-matrix` N/A.

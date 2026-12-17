@@ -1,4 +1,4 @@
-**Closeout (2026-12-17 CLI-57 v3 compact cards):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Assigned rows are compact; day columns are 28px. **Do not** lift Demo/Pilot/sell. CLI-57 stays SCREEN not SHOW. Rollup stays 🟡 (worst of UI/Demo/Pilot). `clinic.yaml` untouched. `era-readiness-matrix` N/A.
+**Closeout (2026-12-17 CLI-57 v3 compact cards):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Assigned rows are compact; day cells are 26px squares with dashed block dividers. **Do not** lift Demo/Pilot/sell. CLI-57 stays SCREEN not SHOW. Rollup stays 🟡 (worst of UI/Demo/Pilot). `clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-17 CLI-57 v3 window layout):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. The super-admin window uses the production assign layout (balance, accordion, one stay table, compact paid rows in red). Everyone else keeps the current modal. **Do not** lift Demo/Pilot/sell. CLI-57 stays SCREEN not SHOW. Rollup stays 🟡 (worst of UI/Demo/Pilot). `clinic.yaml` untouched. `era-readiness-matrix` N/A.
 

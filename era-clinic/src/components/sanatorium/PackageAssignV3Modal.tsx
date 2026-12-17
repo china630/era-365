@@ -30,12 +30,16 @@ import {
 import { buildPhysioChipsLabels } from "@/components/physio/physio-chips-labels";
 import { inferPhysioTypeGate } from "@/domain/physio/physio-type-gate";
 import { isBakuSundayYmd, stayMonthSpans, stayMonthTitle, stayWeekdayShort, stayWindowDays } from "@/domain/sanatorium/stay-day-axis";
+import { sortStayPlanRows, stayPlanRowStartsBlock } from "@/domain/sanatorium/stay-plan-row-order";
 import { bathTransferEnvelope, bathTransferSku, isBathTransferQuota, parseTransferQuota } from "@/domain/sanatorium/package-assign-quota";
 import { dayColumnTone, extraDepartmentGroups, paidOnlyCard, unpaidAmountDue } from "@/domain/sanatorium/package-assign-v3-view";
 import { STAY_PLAN_DONE_RING_CLASS, STAY_PLAN_MONEY_DOT_CLASS, stayPlanDotClass } from "@/components/sanatorium/stay-plan-mark-tone";
 
 const MODAL_FULL_FILL_CLASS =
   "max-w-[min(99vw,1680px)] w-full !min-h-[min(92vh,56rem)] h-[min(92vh,56rem)] max-h-[96vh]";
+
+/** Square day cell. 23 of these plus the 9rem label stay inside the stay pane. */
+const STAY_DAY_CELL_PX = 26;
 
 type CatalogRow = {
   code: string;
@@ -753,6 +757,33 @@ export function PackageAssignV3Modal({
     return [...codes];
   }, [plan, request.lanes]);
 
+  const gridRows = useMemo(() => {
+    const seats = plan?.seats ?? [];
+    const rows = assignedCodes.map((code) => {
+      const mine = seats.filter((seat) => seat.procedureCode === code);
+      const inPackage = mine.some((seat) => seat.inPackage);
+      const stamped =
+        mine.find((seat) => seat.inPackage && seat.blockCode)?.blockCode ||
+        catalog.find((row) => row.code === code)?.blockCode ||
+        code;
+      return {
+        key: code,
+        procedureCode: code,
+        inPackage,
+        packageQuotaCode: inPackage ? stamped : null,
+      };
+    });
+    const firstAt = new Map<string, number>();
+    seats.forEach((seat, index) => {
+      if (!firstAt.has(seat.procedureCode)) firstAt.set(seat.procedureCode, index);
+    });
+    return sortStayPlanRows(
+      rows,
+      menuBalances.map((row) => ({ code: row.procedureCode, order: row.procedureOrder ?? 0 })),
+      firstAt,
+    );
+  }, [assignedCodes, catalog, menuBalances, plan?.seats]);
+
   const monthSpans = useMemo(() => stayMonthSpans(columnDays), [columnDays]);
   const loadRows = useMemo(() => {
     const taken = new Set(assignedCodes);
@@ -1008,8 +1039,8 @@ export function PackageAssignV3Modal({
           </div>
         </div>
       ))}
-      <div className="grid h-full min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,42rem)]">
-        <div className="grid min-h-0 grid-cols-1 gap-3 overflow-hidden md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div className="grid h-full min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,max-content)]">
+        <div className="grid min-h-0 grid-cols-1 gap-3 overflow-hidden md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="min-h-0 space-y-3 overflow-y-auto pr-1">
             <h4 className="text-sm font-medium">{t("packageBalanceTitle")}</h4>
             {packagePin ? <p className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>{t("packageAssignPinnedVersion", { pin: packagePin })}</p> : null}
@@ -1385,15 +1416,10 @@ export function PackageAssignV3Modal({
             {form && form.mode === "procedure" ? formPanel : null}
           </div>
         </div>
-        <div className="relative flex min-h-0 flex-1 flex-col">
+        <div className="relative flex min-h-0 w-max max-w-full flex-col">
           <div className="min-h-0 flex-1 overflow-auto">
-            <table className="w-max border-collapse text-[12px]">
-              <colgroup>
-                <col className="w-36" />
-                {columnDays.map((ymd) => (
-                  <col key={ymd} className="w-7" />
-                ))}
-              </colgroup>
+            <div style={{ width: `calc(9rem + ${columnDays.length} * ${STAY_DAY_CELL_PX}px)` }}>
+            <table className="w-full table-fixed border-separate border-spacing-0 text-[12px]">
               <thead>
                 <tr>
                   <th className="sticky left-0 z-10 w-36 bg-white px-1 py-1 text-left" />
@@ -1406,7 +1432,7 @@ export function PackageAssignV3Modal({
                 <tr>
                   <th className="sticky left-0 z-10 w-36 bg-white px-1 py-1 text-left" />
                   {columnDays.map((ymd) => (
-                    <th key={ymd} className={`w-7 min-w-7 max-w-7 px-0 py-1 text-center font-normal tabular-nums ${toneOf(ymd) === "open" ? "text-[#2C3E50]" : TEXT_MUTED_CLASS}`}>
+                    <th key={ymd} className={`h-[26px] w-[26px] px-0 text-center text-[13px] font-semibold leading-none tabular-nums ${toneOf(ymd) === "open" ? "text-[#2C3E50]" : TEXT_MUTED_CLASS}`}>
                       {ymd.slice(8)}
                     </th>
                   ))}
@@ -1414,20 +1440,22 @@ export function PackageAssignV3Modal({
                 <tr>
                   <th className="sticky left-0 z-10 w-36 bg-white px-1 py-0 text-left" />
                   {columnDays.map((ymd) => (
-                    <th key={`wd-${ymd}`} className={`w-7 min-w-7 max-w-7 px-0 pb-1 text-center text-[10px] font-medium leading-none ${TEXT_MUTED_CLASS}`}>
+                    <th key={`wd-${ymd}`} className={`h-[26px] w-[26px] px-0 text-center text-[10px] font-medium leading-none ${TEXT_MUTED_CLASS}`}>
                       {stayWeekdayShort(ymd, locale)}
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {assignedCodes.map((code) => {
+                {gridRows.map((row, index) => {
+                  const code = row.procedureCode;
                   const note = cardNote(code);
+                  const blockStart = stayPlanRowStartsBlock(row, index > 0 ? gridRows[index - 1]! : null);
+                  const blockLine = blockStart ? "border-t border-dashed border-slate-300" : "";
                   return (
                     <tr key={code}>
-                      <th className="sticky left-0 z-10 w-36 max-w-36 bg-white px-1 py-1 text-left font-medium">
+                      <th title={note || displayName(code)} className={`sticky left-0 z-10 h-[26px] w-36 max-w-36 overflow-hidden bg-white px-1 text-left font-medium ${blockLine}`}>
                         <div className="truncate">{displayName(code)}</div>
-                        {note ? <div className={`truncate text-[10px] font-normal ${TEXT_MUTED_CLASS}`}>{note}</div> : null}
                       </th>
                       {columnDays.map((ymd) => {
                         const tone = toneOf(ymd);
@@ -1436,7 +1464,7 @@ export function PackageAssignV3Modal({
                         const bg = tone === "closed" ? "bg-slate-100" : tone === "past" ? "bg-rose-50" : "";
                         const checkoutMark = checkoutYmd === ymd ? "shadow-[inset_2px_0_0_0_#1F4E79]" : "";
                         return (
-                          <td key={ymd} className={`w-7 min-w-7 max-w-7 px-0 py-0.5 text-center align-middle ${bg} ${checkoutMark}`}>
+                          <td key={ymd} className={`h-[26px] w-[26px] px-0 text-center align-middle ${bg} ${checkoutMark} ${blockLine}`}>
                             {seats.map((seat) => (
                               <button
                                 key={seat.orderId}
@@ -1458,7 +1486,7 @@ export function PackageAssignV3Modal({
                 })}
                 {loadRows.map((row) => (
                   <tr key={`load-${row.procedureCode}`}>
-                    <th className="sticky left-0 z-10 w-36 max-w-36 truncate bg-white px-1 py-1 text-left font-normal">{row.procedureName}</th>
+                    <th className="sticky left-0 z-10 h-[26px] w-36 max-w-36 truncate bg-white px-1 text-left font-normal">{row.procedureName}</th>
                     {columnDays.map((ymd) => {
                       const tone = toneOf(ymd);
                       const cell = row.cells.find((item) => item.ymd === ymd);
@@ -1469,7 +1497,7 @@ export function PackageAssignV3Modal({
                       return (
                         <td
                           key={ymd}
-                          className={`w-7 min-w-7 max-w-7 px-0 py-1 text-center text-[10px] leading-none tabular-nums text-[#1A1A1A] ${bg} ${checkoutMark}`}
+                          className={`h-[26px] w-[26px] px-0 text-center text-[10px] leading-none tabular-nums text-[#1A1A1A] ${bg} ${checkoutMark}`}
                           style={cell && cell.count > 0 ? { backgroundColor: procedureLoadLevelColor(cell.level) } : undefined}
                           title={cell && cell.capacity != null ? `${cell.count}/${cell.capacity}` : undefined}
                         >
@@ -1481,6 +1509,7 @@ export function PackageAssignV3Modal({
                 ))}
               </tbody>
             </table>
+            </div>
             {loadMatrix && loadRows.length === 0 ? <p className={`mt-2 ${TEXT_MUTED_CLASS}`}>{t("procedureLoadAllAssigned")}</p> : null}
             {!loadMatrix ? <p className={`mt-2 ${TEXT_MUTED_CLASS}`}>{t("procedureLoadEmpty")}</p> : null}
           </div>
