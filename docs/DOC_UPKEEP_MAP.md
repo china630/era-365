@@ -206,7 +206,7 @@ Runs `run:quality-gates` plus scoped `npm test` / `npm run build` for touched `e
 | What | Where |
 |------|-------|
 | Hooks | `.cursor/hooks.json` |
-| Skills | `.cursor/skills/acceptance-closeout`, `quality-gates`, `era-git-ship` |
+| Skills | `.cursor/skills/acceptance-closeout`, `quality-gates`, `era-git-ship`, `.cursor/skills/brief-grill/SKILL.md` |
 | Ship pre-push | `scripts/era-ship-prepush.mjs` (`npm run ship:prepush`) |
 | Consistency | `scripts/check-acceptance-consistency.mjs` |
 | Config | `kit-config.yaml` |

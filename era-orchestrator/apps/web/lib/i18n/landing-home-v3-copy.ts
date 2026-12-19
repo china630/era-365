@@ -24,7 +24,13 @@ export type LandingHomeV3Copy = {
   };
   proof: {
     title: string;
-    placeholder: string;
+    clients: {
+      name: string;
+      href: string;
+      siteLabel: string;
+      location: string;
+      sector: string;
+    }[];
   };
   pricingValue: {
     kicker: string;
@@ -84,7 +90,15 @@ const RU: LandingHomeV3Copy = {
   },
   proof: {
     title: "Кто уже с нами",
-    placeholder: "Нужны реальные данные от Чингиза",
+    clients: [
+      {
+        name: "Санаторий-отель Nafta",
+        href: "https://nafta.az",
+        siteLabel: "NAFTA.az",
+        location: "Нафталан, Азербайджан",
+        sector: "Санаторий-отель и медицинская клиника",
+      },
+    ],
   },
   pricingValue: {
     kicker: "Цены",
@@ -131,7 +145,18 @@ const AZ: LandingHomeV3Copy = {
       { title: "Məhsul bağlantısı", body: "Otel və POS hadisələri uçota düşür." },
     ],
   },
-  proof: { title: "Bizimlə kimlər", placeholder: "Çingizdən real məlumat lazımdır" },
+  proof: {
+    title: "Bizimlə kimlər",
+    clients: [
+      {
+        name: "Nafta Sanatoriyası",
+        href: "https://nafta.az",
+        siteLabel: "NAFTA.az",
+        location: "Naftalan, Azərbaycan",
+        sector: "Sanatoriya-otel və tibb klinikası",
+      },
+    ],
+  },
   pricingValue: {
     kicker: "Qiymət",
     title: "İstifadə etdiyinizə görə ödəyin",
@@ -176,7 +201,18 @@ const EN: LandingHomeV3Copy = {
       { title: "Product links", body: "Events from satellites flow into accounting." },
     ],
   },
-  proof: { title: "Who works with us", placeholder: "Real customer data needed from Chingiz" },
+  proof: {
+    title: "Who works with us",
+    clients: [
+      {
+        name: "Nafta Sanatorium Hotel",
+        href: "https://nafta.az",
+        siteLabel: "NAFTA.az",
+        location: "Naftalan, Azerbaijan",
+        sector: "Sanatorium hotel and medical clinic",
+      },
+    ],
+  },
   pricingValue: {
     kicker: "Pricing",
     title: "Pay for what you use",

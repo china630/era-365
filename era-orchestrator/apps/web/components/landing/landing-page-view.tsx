@@ -15,7 +15,7 @@ import { LandingBottomCta } from "./landing-bottom-cta";
 import { LandingIndustryTiles } from "./landing-industry-tiles";
 import { LandingHowItWorks } from "./landing-how-it-works";
 import { LandingCoreBenefits } from "./landing-core-benefits";
-import { LandingProofPlaceholder } from "./landing-proof-placeholder";
+import { LandingProof } from "./landing-proof";
 import { LandingPricingValue } from "./landing-pricing-value";
 
 const FAQ_LABELS = {
@@ -64,7 +64,7 @@ export function LandingPageView({
           <LandingIndustryTiles locale={locale} industries={catalog.industries} />
           <LandingHowItWorks locale={locale} catalog={catalog} />
           <LandingCoreBenefits locale={locale} />
-          <LandingProofPlaceholder locale={locale} />
+          <LandingProof locale={locale} />
           <LandingPricingValue
             locale={locale}
             foundationAzn={foundationAzn}
