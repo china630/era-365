@@ -10,7 +10,7 @@ describe("orch-web shell contract", () => {
     expect(layout).toContain("text-[13px]");
     expect(css).toContain('font-family: "Segoe UI", system-ui, sans-serif');
     expect(css).toContain("font-size: 13px");
-    expect(css).toMatch(/h1\s*\{[^}]*line-height:\s*28px\s*!important/s);
+    expect(css).toMatch(/h1\s*\{[^}]*line-height:\s*28px\s*!important/);
     expect(css).toContain("align-self: flex-start");
   });
 
