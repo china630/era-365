@@ -4,7 +4,7 @@
 
 | Route | API | Role |
 |-------|-----|------|
-| `/floor` | tickets, lines qty, pay, void, tables, outlets, sold-out | Cashier till with two switchable modes. Default **Elektra**: full-screen hall chessboard, then a 3-column order screen (categories, dish photos, check). **Classic** keeps the previous 3-column single page (tables, menu, check). Mode is stored per device in `localStorage` (`era.fnb.pos.uiMode`). |
+| `/floor` | tickets, lines qty, pay, void, tables, outlets, sold-out | Cashier till with two switchable modes. Default **Elektra**: full-screen hall chessboard, then a 3-column order screen (categories, dish photos, check). **Classic** keeps the previous 3-column single page (tables, menu, check). Mode is stored per device in `localStorage` (`era.fnb.pos.uiMode`). On shelled pages the toggle is in the left header slot; Elektra hall and order keep it in their own header. |
 | `/floor/hall` | `GET /api/tables`, `POST /api/tables` | Hall grid for `hallMode` outlets. Occupied cell: check, waiter, covers, total, Baku time. New table is `api:tables.manage` |
 | `/reports/x` | `GET /api/reports/x`, `GET /api/reports/handover` | X report (open till line, hideable blocks) plus room handover and one cash act per outlet |
 | `/reports/journal` | `GET /api/reports/journal` | Manager day journal. White till, yellow room, purple limit. `screen:sales` |
