@@ -1,4 +1,4 @@
-import type { DesktopApi, Snapshot } from "./types";
+import type { DesktopApi, FloorView, PrintJobView, Snapshot } from "./types";
 
 type GoService = {
   Snapshot: () => Promise<Snapshot>;
@@ -11,6 +11,22 @@ type GoService = {
   SetManualServerURL: (url: string) => Promise<void>;
   PrintTestPage: (name: string, widthMm: number, codePage: string) => Promise<void>;
   RetryOutbox: () => Promise<void>;
+  GetFloor: () => Promise<FloorView>;
+  OpenTable: (tableId: string, guests: number) => Promise<string>;
+  QuickCheck: () => Promise<string>;
+  AddLine: (ticketId: string, plu: string, qty: number, portionPrice: number, modifiersJson: string, notes: string, seat: number, course: number) => Promise<void>;
+  FireCourse: (ticketId: string, course: number) => Promise<void>;
+  VoidLine: (ticketId: string, lineId: string, reason: string) => Promise<void>;
+  Discount: (ticketId: string, percent: number) => Promise<void>;
+  MoveTable: (ticketId: string, tableId: string) => Promise<void>;
+  MergeTables: (targetId: string, sourceId: string) => Promise<void>;
+  BindLocalPrinter: (name: string, widthMm: number) => Promise<void>;
+  PreviewPrecheck: (ticketId: string) => Promise<string>;
+  PrintPrecheck: (ticketId: string, printerName: string, reprint: boolean) => Promise<PrintJobView>;
+  ListPrintJobs: () => Promise<PrintJobView[]>;
+  ListStaff: () => Promise<{ id: string; staffCode: string; fullName: string; pinRole: string }[]>;
+  SwitchWaiterPIN: (staffId: string, pin: string) => Promise<void>;
+  UnlockManagerPIN: (staffId: string, pin: string) => Promise<void>;
 };
 
 function service(): GoService {
@@ -30,4 +46,21 @@ export const api: DesktopApi = {
   setManualServerURL: (url) => service().SetManualServerURL(url),
   printTestPage: (name, widthMm, codePage) => service().PrintTestPage(name, widthMm, codePage),
   retryOutbox: () => service().RetryOutbox(),
+  getFloor: () => service().GetFloor(),
+  openTable: (tableId, guests) => service().OpenTable(tableId, guests),
+  quickCheck: () => service().QuickCheck(),
+  addLine: (ticketId, plu, qty, portionPrice, modifiersJson, notes, seat, course) =>
+    service().AddLine(ticketId, plu, qty, portionPrice, modifiersJson, notes, seat, course),
+  fireCourse: (ticketId, course) => service().FireCourse(ticketId, course),
+  voidLine: (ticketId, lineId, reason) => service().VoidLine(ticketId, lineId, reason),
+  discount: (ticketId, percent) => service().Discount(ticketId, percent),
+  moveTable: (ticketId, tableId) => service().MoveTable(ticketId, tableId),
+  mergeTables: (targetId, sourceId) => service().MergeTables(targetId, sourceId),
+  bindLocalPrinter: (name, widthMm) => service().BindLocalPrinter(name, widthMm),
+  previewPrecheck: (ticketId) => service().PreviewPrecheck(ticketId),
+  printPrecheck: (ticketId, printerName, reprint) => service().PrintPrecheck(ticketId, printerName, reprint),
+  listPrintJobs: () => service().ListPrintJobs(),
+  listStaff: () => service().ListStaff(),
+  switchWaiterPin: (staffId, pin) => service().SwitchWaiterPIN(staffId, pin),
+  unlockManagerPin: (staffId, pin) => service().UnlockManagerPIN(staffId, pin),
 };

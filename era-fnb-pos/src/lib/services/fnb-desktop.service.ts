@@ -281,6 +281,8 @@ export function buildPolicy(input: {
       "payments.allowedSplitCombos": input.switches["payments.allowedSplitCombos"],
     },
     offline: { maxMinutes: 240, maxUnsentAmount: "0" },
+    printRoutes: { ADISYON: "LOCAL", PRECHECK: "LOCAL" },
+    printerBinding: null as null | { printerId: string; windowsPrinterName: string },
   };
 }
 

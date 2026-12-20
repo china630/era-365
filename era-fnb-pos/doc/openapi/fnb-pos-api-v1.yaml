@@ -257,13 +257,43 @@ paths:
       responses:
         "200":
           description: Snapshot
+  /api/fnb/desktop/v1/floor:
+    get:
+      tags: [admin]
+      summary: Open halls, tables, and checks for the device outlet
+      responses:
+        "200":
+          description: Floor snapshot
+  /api/fnb/desktop/v1/staff:
+    get:
+      tags: [admin]
+      summary: Active staff names for PIN switch. PIN hashes are never returned.
+      responses:
+        "200":
+          description: Staff list
+  /api/fnb/desktop/v1/pin:
+    post:
+      tags: [admin]
+      summary: Switch the desktop staff session by PIN
+      responses:
+        "200":
+          description: Staff token
+  /api/fnb/desktop/v1/printer-binding:
+    post:
+      tags: [admin]
+      summary: Bind this device to a Windows spooler printer name
+      responses:
+        "200":
+          description: Binding saved
   /api/fnb/desktop/v1/ops:
     post:
       tags: [admin]
-      summary: Idempotent client op (ping in 0.1.0) via FnbClientOp
+      summary: Idempotent desktop mutation via FnbClientOp. Ticket ops need X-Fnb-Staff.
       responses:
         "200":
           description: Applied or replayed
+        "409":
+          description: Table conflict
   /api/admin/desktop-devices:
     get:
       tags: [admin]
