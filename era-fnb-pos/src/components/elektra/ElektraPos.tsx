@@ -14,6 +14,7 @@ import TicketPaymentsPanel from "@/components/TicketPaymentsPanel";
 import { fireTicketCourse } from "@/lib/api/tickets";
 import { fnbCan } from "@/lib/auth/permission-check";
 import { PERMISSIONS } from "@/lib/auth/permissions";
+import { MODAL_INPUT_CLASS } from "@/lib/design-system";
 import { elektraTableTone, elapsedMinutes } from "@/lib/elektra-table-status";
 import { DishPhoto } from "./DishPhoto";
 
@@ -447,11 +448,11 @@ export default function ElektraPos() {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <input
+                className={`${MODAL_INPUT_CLASS} min-w-[12rem] flex-1`}
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t("searchTable")}
-                className="h-9 min-w-[12rem] flex-1 rounded-lg border border-[#D5DADF] px-3 text-[13px]"
               />
               {canManageTables ? (
                 <button
@@ -606,11 +607,11 @@ export default function ElektraPos() {
               {ticket?.waiterLabel || staffName}
             </span>
             <input
+              className={`${MODAL_INPUT_CLASS} min-w-[10rem] flex-1`}
               type="search"
               value={menuQuery}
               onChange={(e) => setMenuQuery(e.target.value)}
               placeholder={floor("menuSearch")}
-              className="h-9 min-w-[10rem] flex-1 rounded-lg border border-[#D5DADF] px-3 text-[13px]"
             />
             <button
               type="button"
@@ -866,11 +867,11 @@ export default function ElektraPos() {
             </div>
             <div className="mt-3 flex gap-2">
               <input
+                className={`${MODAL_INPUT_CLASS} flex-1`}
                 type="number"
                 min={1}
                 value={customGuests}
                 onChange={(e) => setCustomGuests(e.target.value)}
-                className="h-10 flex-1 rounded-lg border px-3"
                 aria-label={t("customGuests")}
               />
               <button
