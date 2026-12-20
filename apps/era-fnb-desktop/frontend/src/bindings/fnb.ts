@@ -1,4 +1,4 @@
-import type { DesktopApi, FloorView, PrintJobView, Snapshot } from "./types";
+import type { DesktopApi, FloorView, GuestHit, PaymentMethod, PrintJobView, Snapshot, Ticket } from "./types";
 
 type GoService = {
   Snapshot: () => Promise<Snapshot>;
@@ -27,6 +27,18 @@ type GoService = {
   ListStaff: () => Promise<{ id: string; staffCode: string; fullName: string; pinRole: string }[]>;
   SwitchWaiterPIN: (staffId: string, pin: string) => Promise<void>;
   UnlockManagerPIN: (staffId: string, pin: string) => Promise<void>;
+  ListPaymentMethods: () => Promise<PaymentMethod[]>;
+  PrepareCard: (amount: number) => Promise<string>;
+  PayAndClose: (ticketId: string, linesJson: string) => Promise<PrintJobView>;
+  PreviewReceipt: (ticketId: string) => Promise<string>;
+  DeferToHub: (ticketId: string) => Promise<void>;
+  SearchInHouse: (query: string) => Promise<GuestHit[]>;
+  RoomCharge: (ticketId: string, reservationId: string, roomNumber: string, guestName: string, signaturePng: string, paper: boolean) => Promise<void>;
+  ListClosedChecks: () => Promise<Ticket[]>;
+  ChangeTender: (ticketId: string, paymentsJson: string, pin: string, reason: string) => Promise<void>;
+  TransferPaidToRoom: (ticketId: string, reservationId: string, roomNumber: string, pin: string, reason: string) => Promise<void>;
+  RefundClosed: (ticketId: string, paymentId: string, refundMethod: string, pin: string, reason: string) => Promise<PrintJobView>;
+  RetryFiscal: (ticketId: string, pin: string) => Promise<void>;
 };
 
 function service(): GoService {
@@ -63,4 +75,19 @@ export const api: DesktopApi = {
   listStaff: () => service().ListStaff(),
   switchWaiterPin: (staffId, pin) => service().SwitchWaiterPIN(staffId, pin),
   unlockManagerPin: (staffId, pin) => service().UnlockManagerPIN(staffId, pin),
+  listPaymentMethods: () => service().ListPaymentMethods(),
+  prepareCard: (amount) => service().PrepareCard(amount),
+  payAndClose: (ticketId, linesJson) => service().PayAndClose(ticketId, linesJson),
+  previewReceipt: (ticketId) => service().PreviewReceipt(ticketId),
+  deferToHub: (ticketId) => service().DeferToHub(ticketId),
+  searchInHouse: (query) => service().SearchInHouse(query),
+  roomCharge: (ticketId, reservationId, roomNumber, guestName, signaturePng, paper) =>
+    service().RoomCharge(ticketId, reservationId, roomNumber, guestName, signaturePng, paper),
+  listClosedChecks: () => service().ListClosedChecks(),
+  changeTender: (ticketId, paymentsJson, pin, reason) => service().ChangeTender(ticketId, paymentsJson, pin, reason),
+  transferPaidToRoom: (ticketId, reservationId, roomNumber, pin, reason) =>
+    service().TransferPaidToRoom(ticketId, reservationId, roomNumber, pin, reason),
+  refundClosed: (ticketId, paymentId, refundMethod, pin, reason) =>
+    service().RefundClosed(ticketId, paymentId, refundMethod, pin, reason),
+  retryFiscal: (ticketId, pin) => service().RetryFiscal(ticketId, pin),
 };

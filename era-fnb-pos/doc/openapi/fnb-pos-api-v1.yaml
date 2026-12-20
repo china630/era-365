@@ -285,6 +285,27 @@ paths:
       responses:
         "200":
           description: Binding saved
+  /api/fnb/desktop/v1/payment-methods:
+    get:
+      tags: [admin]
+      summary: Org payment methods for the desktop tender window
+      responses:
+        "200":
+          description: Tender list
+  /api/fnb/desktop/v1/in-house:
+    get:
+      tags: [admin]
+      summary: In-house room and guest search through the F&B hotel bridge
+      responses:
+        "200":
+          description: Guest hits with credit flags from hotel-pms
+  /api/fnb/desktop/v1/closed-checks:
+    get:
+      tags: [admin]
+      summary: Recently closed and hotel-pending checks for the desktop payments tab
+      responses:
+        "200":
+          description: Closed checks with fiscal status
   /api/fnb/desktop/v1/ops:
     post:
       tags: [admin]

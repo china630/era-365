@@ -57,53 +57,68 @@ type Snapshot struct {
 	VersionMismatch  bool              `json:"versionMismatch"`
 	ServerOlder      bool              `json:"serverOlder"`
 	Switches         map[string]string `json:"switches"`
+	PaymentMethods   []PaymentMethod   `json:"paymentMethods"`
 	OutletName       string            `json:"outletName"`
 	DeviceID         string            `json:"deviceId"`
+	Permissions      []string          `json:"permissions"`
+	FiscalWarning    string            `json:"fiscalWarning"`
+	ShiftFiscalNote  string            `json:"shiftFiscalNote"`
+}
+
+// PaymentMethod is one tender from org payment methods.
+type PaymentMethod struct {
+	Code       string `json:"code"`
+	Label      string `json:"label"`
+	FiscalHint string `json:"fiscalHint"`
 }
 
 // PrinterView is one cached printer.
 type PrinterView struct {
-	ID       string `json:"id"`
-	Name     string `json:"name"`
-	Kind     string `json:"kind"`
-	WidthMm  int    `json:"widthMm"`
-	CodePage string `json:"codePage"`
-	Host     string `json:"host"`
-	Port     int    `json:"port"`
-	Status   string `json:"status"`
+	ID        string `json:"id"`
+	Name      string `json:"name"`
+	Kind      string `json:"kind"`
+	WidthMm   int    `json:"widthMm"`
+	CodePage  string `json:"codePage"`
+	Host      string `json:"host"`
+	Port      int    `json:"port"`
+	Status    string `json:"status"`
+	DrawerPin *int   `json:"drawerPin"`
 }
 
 // Service is the desktop session, cache, and outbox.
 type Service struct {
-	mu           sync.Mutex
-	quitFlag     quit.Flag
-	settings     config.Settings
-	secrets      *secrets.Store
-	out          *outbox.Queue
-	cache        *cache.Store
-	printQ       *print.Queue
-	spool        print.Spooler
-	http         *http.Client
-	layoutRoot   string
-	settingsP    string
-	now          func() time.Time
-	orgCode      string
-	baseURL      string
-	profile      string
-	kiosk        bool
-	managerOK    bool
-	offline      bool
-	policy       policyDoc
-	policyAt     string
-	journal      []audit.Event
-	installID    string
-	staffName    string
-	permissions  []string
-	floor        pos.Floor
-	catalog      pos.Catalog
-	printJobs    []PrintJobView
-	localPrinter string
-	localWidth   int
+	mu              sync.Mutex
+	quitFlag        quit.Flag
+	settings        config.Settings
+	secrets         *secrets.Store
+	out             *outbox.Queue
+	cache           *cache.Store
+	printQ          *print.Queue
+	spool           print.Spooler
+	http            *http.Client
+	layoutRoot      string
+	settingsP       string
+	now             func() time.Time
+	orgCode         string
+	baseURL         string
+	profile         string
+	kiosk           bool
+	managerOK       bool
+	offline         bool
+	policy          policyDoc
+	policyAt        string
+	journal         []audit.Event
+	installID       string
+	staffName       string
+	permissions     []string
+	floor           pos.Floor
+	catalog         pos.Catalog
+	printJobs       []PrintJobView
+	localPrinter    string
+	localWidth      int
+	fiscalWarning   string
+	shiftFiscalNote string
+	closed          []pos.Ticket
 }
 
 type policyDoc struct {
@@ -113,6 +128,7 @@ type policyDoc struct {
 	FiscalRoute      string            `json:"fiscalRoute"`
 	Printers         []PrinterView     `json:"printers"`
 	Switches         map[string]string `json:"switches"`
+	PaymentMethods   []PaymentMethod   `json:"paymentMethods"`
 	OutletName       string            `json:"outletName"`
 	Profile          string            `json:"profile"`
 	DeviceStatus     string            `json:"deviceStatus"`
@@ -660,7 +676,8 @@ func (s *Service) Snapshot() Snapshot {
 		MinClientVersion: s.policy.MinClientVersion, VersionMismatch: mismatch,
 		ServerOlder: serverOlder, Switches: switches, OutletName: s.policy.OutletName,
 		DeviceID: dev.DeviceID, Printers: printers, Journal: audit.GroupRepeats(append([]audit.Event(nil), s.journal...)),
-		PrintUnknown: unknown, LocalPrinter: s.localPrinter,
+		PrintUnknown: unknown, LocalPrinter: s.localPrinter, PaymentMethods: s.policy.PaymentMethods,
+		Permissions: append([]string(nil), s.permissions...), FiscalWarning: s.fiscalWarning, ShiftFiscalNote: s.shiftFiscalNote,
 	}
 }
 

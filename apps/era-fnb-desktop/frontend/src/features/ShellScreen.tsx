@@ -12,10 +12,13 @@ import { menusFor } from "./menus";
 import { HallBoard } from "./HallBoard";
 import { TicketPanel } from "./TicketPanel";
 import { ChecksTable } from "./ChecksTable";
+import { PaymentPanel } from "./PaymentPanel";
+import { ClosedCheckPanel } from "./ClosedCheckPanel";
+import { PaymentsBoard } from "./PaymentsBoard";
 import type { FloorView, TableView, Ticket } from "../bindings/types";
 
 const empty: Snapshot = {
-  version: "0.1.1",
+  version: "0.1.2",
   language: "az",
   phase: "connect",
   orgCode: "",
@@ -69,6 +72,8 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
   const [pin, setPin] = useState("");
   const [staffId, setStaffId] = useState("");
   const [staff, setStaff] = useState<{ id: string; fullName: string }[]>([]);
+  const [paying, setPaying] = useState(false);
+  const [previewKind, setPreviewKind] = useState<"precheck" | "receipt">("precheck");
   const searchRef = { current: null as HTMLInputElement | null };
 
   async function reload() {
@@ -175,7 +180,15 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
         {snap.phase === "ready" && !snap.kiosk ? (
           <>
             <Toolbar items={[{ id: "printers", label: tr("shell.settings.printers"), onClick: () => setDialog("settings.printers") }]} />
-            <ShellTabs tabs={tabs} active={tab} onChange={setTab} />
+            <ShellTabs
+              tabs={tabs}
+              active={tab}
+              onChange={(id) => {
+                setTab(id);
+                setTicketId("");
+                setPaying(false);
+              }}
+            />
           </>
         ) : null}
         <main className="desk-main desk-panel" role="tabpanel" id={`panel-${tab}`}>
@@ -221,9 +234,45 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
           {snap.phase === "pending" ? <h1>{tr("pending.title")}</h1> : null}
           {snap.phase === "ready" && floor ? (
             ticketId && floor.tickets.find((row) => row.id === ticketId) ? (
+              (() => {
+                const current = floor.tickets.find((row) => row.id === ticketId) as Ticket;
+                if (current.status !== "OPEN") {
+                  return (
+                    <ClosedCheckPanel
+                      api={api}
+                      snap={snap}
+                      ticket={current}
+                      tr={tr}
+                      onDone={reload}
+                      onUnbound={() => {
+                        setPreviewKind("receipt");
+                        setDialog("printer.unbound");
+                      }}
+                    />
+                  );
+                }
+                if (paying) {
+                  return (
+                    <PaymentPanel
+                      api={api}
+                      snap={snap}
+                      ticket={current}
+                      tr={tr}
+                      onDone={async () => {
+                        setPaying(false);
+                        await reload();
+                      }}
+                      onUnbound={() => {
+                        setPreviewKind("receipt");
+                        setDialog("printer.unbound");
+                      }}
+                    />
+                  );
+                }
+                return (
               <TicketPanel
                 floor={floor}
-                ticket={floor.tickets.find((row) => row.id === ticketId) as Ticket}
+                ticket={current}
                 kiosk={snap.kiosk}
                 tr={tr}
                 onAdd={async (item, qty, mods, notes, seat, course, portion) => {
@@ -242,7 +291,7 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
                   await api.discount(ticketId, percent);
                   await reload();
                 }}
-                onPrecheck={() => startPrecheck(ticketId, Boolean(floor.tickets.find((row) => row.id === ticketId)?.precheck))}
+                onPrecheck={() => startPrecheck(ticketId, Boolean(current.precheck))}
                 onMove={async (tableId) => {
                   if (!tableId) return;
                   await api.moveTable(ticketId, tableId);
@@ -253,7 +302,10 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
                   await api.mergeTables(ticketId, sourceId);
                   await reload();
                 }}
+                onPay={() => setPaying(true)}
               />
+                );
+              })()
             ) : tab === "checks" && !snap.kiosk ? (
               <div>
                 <input
@@ -286,6 +338,14 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
                   <option value="PRECHECK">{tr("table.PRECHECK")}</option>
                 </select>
                 <ChecksTable tickets={floor.tickets} hall={hallFilter} waiter={waiterFilter} status={statusFilter} query={search} tr={tr} onOpen={(ticket) => setTicketId(ticket.id)} />
+              </div>
+            ) : tab === "payments" && !snap.kiosk ? (
+              <PaymentsBoard tickets={floor.tickets} tr={tr} onOpen={(ticket) => setTicketId(ticket.id)} />
+            ) : tab === "shift" && !snap.kiosk ? (
+              <div>
+                <p>{`${tr("status.fiscal")}: ${snap.fiscal}`}</p>
+                {snap.shiftFiscalNote ? <p>{`${tr("pay.shiftNote")}: ${snap.shiftFiscalNote}`}</p> : null}
+                {snap.fiscalWarning ? <p role="status">{tr("pay.fiscalWarn")}</p> : null}
               </div>
             ) : (
               <div>
@@ -411,7 +471,11 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
           <button type="button" className="shell-btn" onClick={() => void api.bindLocalPrinter("Adisyon", 80).then(() => (ticketId ? startPrecheck(ticketId, false) : undefined))}>
             {tr("print.other")}
           </button>
-          <button type="button" className="shell-btn" onClick={() => void api.previewPrecheck(ticketId).then(setPreview)}>
+          <button
+            type="button"
+            className="shell-btn"
+            onClick={() => void (previewKind === "receipt" ? api.previewReceipt(ticketId) : api.previewPrecheck(ticketId)).then(setPreview)}
+          >
             {tr("print.preview")}
           </button>
           {preview ? <pre>{preview}</pre> : null}

@@ -58,24 +58,42 @@ type Line struct {
 	Modifiers     []Modifier `json:"modifiers"`
 }
 
+// Payment is one local tender. Card numbers are never stored.
+type Payment struct {
+	ID           string  `json:"id"`
+	Method       string  `json:"method"`
+	AmountAzn    float64 `json:"amountAzn"`
+	CashTendered float64 `json:"cashTendered"`
+	RRN          string  `json:"rrn,omitempty"`
+	AuthCode     string  `json:"authCode,omitempty"`
+	Status       string  `json:"status"`
+}
+
 // Ticket is one open check.
 type Ticket struct {
-	ID              string  `json:"id"`
-	TableID         string  `json:"tableId"`
-	TableCode       string  `json:"tableCode"`
-	HallID          string  `json:"hallId"`
-	Status          string  `json:"status"`
-	Waiter          string  `json:"waiter"`
-	Guests          int     `json:"guests"`
-	GuestName       string  `json:"guestName"`
-	OpenedAt        string  `json:"openedAt"`
-	DiscountPercent float64 `json:"discountPercent"`
-	SubtotalAzn     float64 `json:"subtotalAzn"`
-	TotalAzn        float64 `json:"totalAzn"`
-	Precheck        bool    `json:"precheck"`
-	AwaitingPay     bool    `json:"awaitingPay"`
-	Quick           bool    `json:"quick"`
-	Lines           []Line  `json:"lines"`
+	ID              string    `json:"id"`
+	TableID         string    `json:"tableId"`
+	TableCode       string    `json:"tableCode"`
+	HallID          string    `json:"hallId"`
+	Status          string    `json:"status"`
+	Waiter          string    `json:"waiter"`
+	Guests          int       `json:"guests"`
+	GuestName       string    `json:"guestName"`
+	OpenedAt        string    `json:"openedAt"`
+	DiscountPercent float64   `json:"discountPercent"`
+	SubtotalAzn     float64   `json:"subtotalAzn"`
+	TotalAzn        float64   `json:"totalAzn"`
+	Precheck        bool      `json:"precheck"`
+	AwaitingPay     bool      `json:"awaitingPay"`
+	Quick           bool      `json:"quick"`
+	FiscalRoute     string    `json:"fiscalRoute"`
+	FiscalStatus    string    `json:"fiscalStatus"`
+	HotelPending    bool      `json:"hotelPending"`
+	ChangeAzn       float64   `json:"changeAzn"`
+	RoomNumber      string    `json:"roomNumber"`
+	ReservationID   string    `json:"reservationId"`
+	Payments        []Payment `json:"payments"`
+	Lines           []Line    `json:"lines"`
 }
 
 // Conflict is two versions of one table after an offline clash.

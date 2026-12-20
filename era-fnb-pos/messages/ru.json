@@ -427,6 +427,8 @@
       "cardRrnPattern": "Шаблон проверки RRN",
       "bankRefHiddenHint": "Скрыто в UI оплаты, когда выключено.",
       "cashlessManual": "Ручной tender",
+      "cashlessEcrDirect": "Прямой ECR (ещё нет)",
+      "cashlessSmartpos": "SmartPOS (ещё нет)",
       "cashlessTerminalLinked": "Связано с терминалом",
       "reconcileDailyTotal": "Итог за день",
       "reconcilePerSlip": "По слипу"

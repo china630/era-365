@@ -13,6 +13,7 @@ export function TicketPanel({
   onPrecheck,
   onMove,
   onMerge,
+  onPay,
 }: {
   floor: FloorView;
   ticket: Ticket;
@@ -25,6 +26,7 @@ export function TicketPanel({
   onPrecheck: () => Promise<void>;
   onMove: (tableId: string) => Promise<void>;
   onMerge: (sourceId: string) => Promise<void>;
+  onPay: () => void;
 }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(floor.catalog.categories[0]?.id ?? "");
@@ -206,6 +208,9 @@ export function TicketPanel({
         </button>
         <button type="button" onClick={() => void onPrecheck()}>
           {tr("ticket.precheck")}
+        </button>
+        <button type="button" className="shell-btn shell-btn--primary" onClick={onPay}>
+          {tr("ticket.pay")}
         </button>
         <button type="button" onClick={() => void onMove(floor.tables.find((table) => !table.ticketId)?.id ?? "")}>
           {tr("ticket.move")}

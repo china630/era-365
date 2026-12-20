@@ -149,7 +149,12 @@ describe("fnb desktop device", () => {
     expect(policy.printers).toEqual([]);
     expect(policy.switches["payments.bankRefFieldsEnabled"]).toBe("false");
     expect(policy.fiscalRoute).toBe("NOT_CONFIGURED");
-    expect(policy.printRoutes).toEqual({ ADISYON: "LOCAL", PRECHECK: "LOCAL" });
+    expect(policy.printRoutes).toEqual({
+      ADISYON: "LOCAL",
+      PRECHECK: "LOCAL",
+      PAYMENT_RECEIPT: "LOCAL",
+      REFUND_SLIP: "LOCAL",
+    });
     expect(policy.printerBinding).toBeNull();
   });
 

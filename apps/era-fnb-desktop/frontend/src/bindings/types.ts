@@ -1,4 +1,8 @@
-export type PrinterView = { id: string; name: string; kind: string; widthMm: number; codePage: string; host: string; port: number; status: string };
+export type PrinterView = { id: string; name: string; kind: string; widthMm: number; codePage: string; host: string; port: number; status: string; drawerPin?: number | null };
+export type PaymentMethod = { code: string; label: string; fiscalHint: string };
+export type TicketPayment = { id: string; method: string; amountAzn: number; cashTendered: number; rrn?: string; authCode?: string; status: string };
+export type GuestHit = { reservationId: string; roomNumber: string; guestName: string; allowRoomCharge: boolean; creditLimit?: number | null; denyReason?: string };
+export type PayLine = { method: string; amount: number; cashTendered?: number; rrn?: string; authCode?: string };
 
 export type Modifier = { modifierId: string; name: string; priceDeltaAzn: number; qty: number };
 export type TicketLine = {
@@ -26,6 +30,14 @@ export type Ticket = {
   totalAzn: number;
   precheck: boolean;
   quick: boolean;
+  fiscalRoute?: string;
+  fiscalStatus?: string;
+  hotelPending?: boolean;
+  changeAzn?: number;
+  roomNumber?: string;
+  reservationId?: string;
+  guestName?: string;
+  payments?: TicketPayment[];
   lines: TicketLine[];
 };
 export type TableView = {
@@ -96,6 +108,10 @@ export type Snapshot = {
   journal?: { code: string; count: number; message: string }[];
   printUnknown?: boolean;
   localPrinter?: string;
+  paymentMethods?: PaymentMethod[];
+  permissions?: string[];
+  fiscalWarning?: string;
+  shiftFiscalNote?: string;
 };
 
 export type DesktopApi = {
@@ -125,4 +141,16 @@ export type DesktopApi = {
   listStaff: () => Promise<{ id: string; staffCode: string; fullName: string; pinRole: string }[]>;
   switchWaiterPin: (staffId: string, pin: string) => Promise<void>;
   unlockManagerPin: (staffId: string, pin: string) => Promise<void>;
+  listPaymentMethods: () => Promise<PaymentMethod[]>;
+  prepareCard: (amount: number) => Promise<string>;
+  payAndClose: (ticketId: string, linesJson: string) => Promise<PrintJobView>;
+  previewReceipt: (ticketId: string) => Promise<string>;
+  deferToHub: (ticketId: string) => Promise<void>;
+  searchInHouse: (query: string) => Promise<GuestHit[]>;
+  roomCharge: (ticketId: string, reservationId: string, roomNumber: string, guestName: string, signaturePng: string, paper: boolean) => Promise<void>;
+  listClosedChecks: () => Promise<Ticket[]>;
+  changeTender: (ticketId: string, paymentsJson: string, pin: string, reason: string) => Promise<void>;
+  transferPaidToRoom: (ticketId: string, reservationId: string, roomNumber: string, pin: string, reason: string) => Promise<void>;
+  refundClosed: (ticketId: string, paymentId: string, refundMethod: string, pin: string, reason: string) => Promise<PrintJobView>;
+  retryFiscal: (ticketId: string, pin: string) => Promise<void>;
 };

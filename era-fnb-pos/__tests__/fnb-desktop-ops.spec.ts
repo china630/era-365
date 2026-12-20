@@ -10,6 +10,9 @@ jest.mock("@/lib/ticket.service", () => ({}));
 jest.mock("@/lib/services/ticket-merge.service", () => ({}));
 jest.mock("@/lib/ticket-helpers", () => ({}));
 jest.mock("@/lib/satellite-audit", () => ({ recordFbAudit: async () => undefined }));
+jest.mock("@/lib/services/fnb-desktop-pay.service", () => ({
+  applyDesktopPayOp: async () => null,
+}));
 
 describe("desktop ops permissions", () => {
   it("rejects a ticket mutation without a staff session", async () => {

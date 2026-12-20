@@ -15,6 +15,7 @@ import {
 import { mergeTicketsIntoTarget } from "@/lib/services/ticket-merge.service";
 import { recalculateTicketTotals } from "@/lib/ticket-helpers";
 import { recordFbAudit } from "@/lib/satellite-audit";
+import { applyDesktopPayOp } from "@/lib/services/fnb-desktop-pay.service";
 
 export type DesktopOpResult =
   | { ok: true; status: number; body: Record<string, unknown> }
@@ -266,6 +267,9 @@ export async function applyDesktopOp(input: {
     });
     return { ok: true, status: 200, body: { printJobId: created.id, replayed: false } };
   }
+
+  const paid = await applyDesktopPayOp(input);
+  if (paid) return paid;
 
   return { ok: false, status: 400, body: { error: "Unknown op", kind } };
 }

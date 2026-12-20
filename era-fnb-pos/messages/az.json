@@ -428,6 +428,8 @@
       "bankRefHiddenHint": "Sönük olanda ödəniş UI-da gizlənir.",
       "cashlessManual": "Əl ilə tender",
       "cashlessTerminalLinked": "Terminal bağlı",
+      "cashlessEcrDirect": "Birbaşa ECR (hələ yoxdur)",
+      "cashlessSmartpos": "SmartPOS (hələ yoxdur)",
       "reconcileDailyTotal": "Günlük cəm",
       "reconcilePerSlip": "Slip üzrə"
     },

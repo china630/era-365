@@ -25,6 +25,9 @@ export type InHouseGuest = {
   roomNumber: string;
   guestName: string;
   allowRoomCharge: boolean;
+  creditLimit?: number | null;
+  denyReason?: string | null;
+  balanceHint?: number;
 };
 
 function bridgeHeaders(organizationId?: string): Record<string, string> {
@@ -258,6 +261,8 @@ export async function listInHouseGuests(query?: string): Promise<InHouseGuest[]>
         roomNumber: query.replace(/\D/g, "") || query,
         guestName: "Stub Guest",
         allowRoomCharge: true,
+        creditLimit: 500,
+        denyReason: null,
       },
     ];
   }
