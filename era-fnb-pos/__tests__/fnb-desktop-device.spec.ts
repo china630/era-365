@@ -154,7 +154,11 @@ describe("fnb desktop device", () => {
       PRECHECK: "LOCAL",
       PAYMENT_RECEIPT: "LOCAL",
       REFUND_SLIP: "LOCAL",
+      KITCHEN_TICKET: "NETWORK",
+      BAR_TICKET: "NETWORK",
     });
+    expect(policy.kitchenRoutes).toEqual([]);
+    expect(policy.kdsWarnMin).toBe(10);
     expect(policy.printerBinding).toBeNull();
   });
 

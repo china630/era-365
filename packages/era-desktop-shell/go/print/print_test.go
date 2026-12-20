@@ -32,10 +32,22 @@ func TestFakeSpoolerTestPage(t *testing.T) {
 	if len(spool.Writes["Adisyon"]) != 1 {
 		t.Fatal("duplicate print")
 	}
-	raw := string(spool.Writes["Adisyon"][0])
-	if !contains(raw, "BITMAP:U+0259") {
+	raw := spool.Writes["Adisyon"][0]
+	if !HasBitmapFallback(raw) {
 		t.Fatalf("missing bitmap fallback for schwa: %q", raw)
 	}
+	if !contains(string(raw), "\xA7") && !bytesContain(raw, 0xA7) {
+		t.Fatalf("CP857 g-breve missing: %q", raw)
+	}
+}
+
+func bytesContain(b []byte, v byte) bool {
+	for _, x := range b {
+		if x == v {
+			return true
+		}
+	}
+	return false
 }
 
 func TestTCPAndStubs(t *testing.T) {
@@ -83,6 +95,26 @@ func TestUnknownDoesNotAutoRetry(t *testing.T) {
 	}
 	if len(spool.Writes) != 0 {
 		t.Fatal("unknown job must not be recorded as a successful write")
+	}
+}
+
+func TestRetrySkipsUnknownAndHubIsPerPrinter(t *testing.T) {
+	spool := &FakeSpooler{}
+	drv := &SpoolerDriver{Spool: spool, Name: "USB"}
+	drv.MarkBroken()
+	hub := NewHub()
+	q := hub.Queue("kitchen")
+	if _, err := q.Submit(context.Background(), "u1", []byte("half"), drv); !errors.Is(err, ErrUnknown) {
+		t.Fatal(err)
+	}
+	if _, err := q.Retry(context.Background(), "u1", drv); !errors.Is(err, ErrUnknown) {
+		t.Fatalf("unknown retry %v", err)
+	}
+	if hub.Queue("kitchen") != q {
+		t.Fatal("hub must reuse the printer queue")
+	}
+	if hub.Queue("bar") == q {
+		t.Fatal("bar must have its own queue")
 	}
 }
 

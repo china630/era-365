@@ -59,6 +59,8 @@ export type CatalogItem = {
   name: string;
   plu: string;
   priceAzn: number;
+  station?: string;
+  categoryId?: string;
   portions: { id: string; name: string; priceAzn: number }[];
   modifierGroups: {
     id: string;
@@ -76,7 +78,9 @@ export type FloorView = {
   conflicts: { tableId: string; localJson: string; remoteJson: string; clientOpId: string }[];
   catalog: { categories: { id: string; name: string; items: CatalogItem[] }[] };
 };
-export type PrintJobView = { clientPrintJobId: string; status: string; reprint: boolean; lastError: string };
+export type PrintJobView = { clientPrintJobId: string; status: string; reprint: boolean; lastError: string; printerId?: string; documentType?: string; ticketId?: string };
+export type PrintRoute = { documentType: string; station: string; categoryId: string; printerId: string; copies: number; hallId: string; deviceId: string };
+export type KdsLine = { lineId: string; ticketId: string; tableCode: string; description: string; qty: number; station: string; kitchenStatus: string; firedAt: string; minutes: number; band: string };
 
 export type Snapshot = {
   version: string;
@@ -112,6 +116,10 @@ export type Snapshot = {
   permissions?: string[];
   fiscalWarning?: string;
   shiftFiscalNote?: string;
+  kitchenAlert?: string;
+  printRoutes?: PrintRoute[];
+  kdsWarnMin?: number;
+  kdsLateMin?: number;
 };
 
 export type DesktopApi = {
@@ -153,4 +161,11 @@ export type DesktopApi = {
   transferPaidToRoom: (ticketId: string, reservationId: string, roomNumber: string, pin: string, reason: string) => Promise<void>;
   refundClosed: (ticketId: string, paymentId: string, refundMethod: string, pin: string, reason: string) => Promise<PrintJobView>;
   retryFiscal: (ticketId: string, pin: string) => Promise<void>;
+  reprintKitchen: (ticketId: string) => Promise<void>;
+  retryPrintJob: (jobId: string) => Promise<PrintJobView>;
+  redirectPrintJob: (jobId: string, printerId: string) => Promise<void>;
+  sendPrintJobToKds: (jobId: string) => Promise<void>;
+  listKds: () => Promise<KdsLine[]>;
+  bumpKds: (lineId: string, status: string) => Promise<void>;
+  listWindowsPrinters: () => Promise<string[]>;
 };

@@ -55,6 +55,10 @@ type Line struct {
 	KitchenStatus string     `json:"kitchenStatus"`
 	LineOp        string     `json:"lineOp"`
 	MenuItemPlu   string     `json:"menuItemPlu"`
+	Station       string     `json:"station"`
+	CategoryID    string     `json:"categoryId"`
+	FiredAt       string     `json:"firedAt"`
+	Served        bool       `json:"served"`
 	Modifiers     []Modifier `json:"modifiers"`
 }
 
@@ -114,11 +118,13 @@ type Floor struct {
 
 // CatalogItem is one sellable dish.
 type CatalogItem struct {
-	ID       string  `json:"id"`
-	Name     string  `json:"name"`
-	Plu      string  `json:"plu"`
-	PriceAzn float64 `json:"priceAzn"`
-	Portions []struct {
+	ID         string  `json:"id"`
+	Name       string  `json:"name"`
+	Plu        string  `json:"plu"`
+	PriceAzn   float64 `json:"priceAzn"`
+	Station    string  `json:"station"`
+	CategoryID string  `json:"categoryId"`
+	Portions   []struct {
 		ID       string  `json:"id"`
 		Name     string  `json:"name"`
 		PriceAzn float64 `json:"priceAzn"`
@@ -239,6 +245,14 @@ func LoadCatalog(raw string) (Catalog, Floor, error) {
 	if err := json.Unmarshal([]byte(raw), &cat); err != nil {
 		return Catalog{}, Floor{}, err
 	}
+	for i := range cat.Categories {
+		for j := range cat.Categories[i].Items {
+			cat.Categories[i].Items[j].CategoryID = cat.Categories[i].ID
+			if cat.Categories[i].Items[j].Station == "" {
+				cat.Categories[i].Items[j].Station = "MAIN"
+			}
+		}
+	}
 	floor := Floor{Halls: cat.Halls}
 	for _, table := range cat.Tables {
 		floor.Tables = append(floor.Tables, Table{
@@ -351,7 +365,7 @@ func AddLine(f *Floor, cat Catalog, ticketID, lineID, plu string, qty int, porti
 	ticket.Lines = append(ticket.Lines, Line{
 		ID: lineID, Description: desc, Qty: qty, UnitPriceAzn: unit, Notes: notes,
 		SeatNo: seat, CourseNumber: course, KitchenStatus: "NEW", LineOp: "NONE",
-		MenuItemPlu: item.Plu, Modifiers: mods,
+		MenuItemPlu: item.Plu, Station: item.Station, CategoryID: item.CategoryID, Modifiers: mods,
 	})
 	recalc(ticket)
 	paint(f)
@@ -381,6 +395,9 @@ func Fire(f *Floor, ticketID string, course int) (Op, error) {
 			continue
 		}
 		line.KitchenStatus = "FIRED"
+		if line.FiredAt == "" {
+			line.FiredAt = time.Now().UTC().Format(time.RFC3339)
+		}
 		n++
 	}
 	if n == 0 {

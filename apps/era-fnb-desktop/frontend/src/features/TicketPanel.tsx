@@ -14,6 +14,7 @@ export function TicketPanel({
   onMove,
   onMerge,
   onPay,
+  onReprintKitchen,
 }: {
   floor: FloorView;
   ticket: Ticket;
@@ -27,6 +28,7 @@ export function TicketPanel({
   onMove: (tableId: string) => Promise<void>;
   onMerge: (sourceId: string) => Promise<void>;
   onPay: () => void;
+  onReprintKitchen?: () => Promise<void>;
 }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(floor.catalog.categories[0]?.id ?? "");
@@ -198,6 +200,11 @@ export function TicketPanel({
         <button type="button" onClick={() => void onFire(0)}>
           {tr("ticket.send")}
         </button>
+        {onReprintKitchen ? (
+          <button type="button" onClick={() => void onReprintKitchen()}>
+            {tr("kitchen.reprint")}
+          </button>
+        ) : null}
         {[1, 2, 3].map((n) => (
           <button key={n} type="button" onClick={() => void onFire(n)}>
             {`${tr("ticket.course")} ${n}`}

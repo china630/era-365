@@ -6,10 +6,8 @@ package print
 import (
 	"context"
 	"errors"
-	"fmt"
 	"io"
 	"net"
-	"strings"
 	"sync"
 	"time"
 )
@@ -95,8 +93,17 @@ func (d *TCPDriver) Print(ctx context.Context, payload []byte) error {
 		return err
 	}
 	defer conn.Close()
-	_, err = conn.Write(payload)
-	return err
+	n, err := conn.Write(payload)
+	if err != nil {
+		if n > 0 {
+			return ErrUnknown
+		}
+		return err
+	}
+	if n != len(payload) {
+		return ErrUnknown
+	}
+	return nil
 }
 
 func (d *TCPDriver) Status(ctx context.Context) (string, error) {
@@ -203,51 +210,101 @@ func (q *Queue) Get(id string) (Job, bool) {
 	return *job, true
 }
 
-// Encode maps text for a code page. Non-ASCII runes on a page other than UTF-8
-// become a bitmap-fallback marker. The pilot printer page is TODO(verify).
-func Encode(text, page string) []byte {
-	if strings.EqualFold(page, "UTF-8") || page == "" {
-		return []byte(text)
-	}
-	var out []byte
-	for _, r := range text {
-		if r < 128 {
-			out = append(out, byte(r))
+// List returns jobs in submit order.
+func (q *Queue) List() []Job {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	out := make([]Job, 0, len(q.order))
+	seen := map[string]bool{}
+	for _, id := range q.order {
+		if seen[id] {
 			continue
 		}
-		out = append(out, []byte(fmt.Sprintf("\x1DBITMAP:%U;", r))...)
+		seen[id] = true
+		if job, ok := q.jobs[id]; ok {
+			out = append(out, *job)
+		}
 	}
 	return out
 }
 
-// TestPage is a short ESC/POS page used by the printer settings dialog.
-func TestPage(widthMm int, codePage string) []byte {
-	if widthMm != 58 && widthMm != 80 {
-		widthMm = 80
+// Retry reprints an ERROR job. UNKNOWN stays manual: the caller must submit a new id.
+func (q *Queue) Retry(ctx context.Context, id string, drv Driver) (Job, error) {
+	q.mu.Lock()
+	job, ok := q.jobs[id]
+	if !ok {
+		q.mu.Unlock()
+		return Job{}, errors.New("print job not found")
 	}
-	body := Encode(fmt.Sprintf("ERA TEST %dmm əğıöüşç", widthMm), codePage)
-	out := []byte{0x1B, '@'}
-	out = append(out, body...)
-	out = append(out, '\n', 0x1D, 'V', 0x00)
-	return out
+	if job.Status == StatusUnknown {
+		cp := *job
+		q.mu.Unlock()
+		return cp, ErrUnknown
+	}
+	if job.Status == StatusDone || job.Status == StatusSending {
+		cp := *job
+		q.mu.Unlock()
+		return cp, nil
+	}
+	payload := append([]byte(nil), job.Payload...)
+	q.mu.Unlock()
+	return q.Submit(ctx, id, payload, drv)
+}
+
+// Hub keeps one queue per printer id.
+type Hub struct {
+	mu     sync.Mutex
+	queues map[string]*Queue
+}
+
+// NewHub returns an empty printer hub.
+func NewHub() *Hub {
+	return &Hub{queues: map[string]*Queue{}}
+}
+
+// Queue returns the queue for one printer, creating it on first use.
+func (h *Hub) Queue(printerID string) *Queue {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.queues == nil {
+		h.queues = map[string]*Queue{}
+	}
+	q, ok := h.queues[printerID]
+	if !ok {
+		q = NewQueue()
+		h.queues[printerID] = q
+	}
+	return q
 }
 
 // ListenTCP starts a one-shot listener and returns the address plus a channel of the first payload.
 func ListenTCP() (addr string, got <-chan []byte, stop func(), err error) {
+	return ListenTCPN(1)
+}
+
+// ListenTCPN accepts up to n payloads on 127.0.0.1:0.
+func ListenTCPN(n int) (addr string, got <-chan []byte, stop func(), err error) {
+	if n < 1 {
+		n = 1
+	}
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return "", nil, nil, err
 	}
-	ch := make(chan []byte, 1)
+	ch := make(chan []byte, n)
 	go func() {
-		_ = ln.(*net.TCPListener).SetDeadline(time.Now().Add(5 * time.Second))
-		conn, err := ln.Accept()
-		if err != nil {
-			return
+		defer close(ch)
+		deadline := time.Now().Add(8 * time.Second)
+		for i := 0; i < n; i++ {
+			_ = ln.(*net.TCPListener).SetDeadline(deadline)
+			conn, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			buf, _ := io.ReadAll(conn)
+			_ = conn.Close()
+			ch <- buf
 		}
-		defer conn.Close()
-		buf, _ := io.ReadAll(conn)
-		ch <- buf
 	}()
 	return ln.Addr().String(), ch, func() { _ = ln.Close() }, nil
 }

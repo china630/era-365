@@ -1,4 +1,4 @@
-import type { DesktopApi, FloorView, GuestHit, PaymentMethod, PrintJobView, Snapshot, Ticket } from "./types";
+import type { DesktopApi, FloorView, GuestHit, KdsLine, PaymentMethod, PrintJobView, Snapshot, Ticket } from "./types";
 
 type GoService = {
   Snapshot: () => Promise<Snapshot>;
@@ -39,6 +39,13 @@ type GoService = {
   TransferPaidToRoom: (ticketId: string, reservationId: string, roomNumber: string, pin: string, reason: string) => Promise<void>;
   RefundClosed: (ticketId: string, paymentId: string, refundMethod: string, pin: string, reason: string) => Promise<PrintJobView>;
   RetryFiscal: (ticketId: string, pin: string) => Promise<void>;
+  ReprintKitchen: (ticketId: string) => Promise<void>;
+  RetryPrintJob: (jobId: string) => Promise<PrintJobView>;
+  RedirectPrintJob: (jobId: string, printerId: string) => Promise<void>;
+  SendPrintJobToKds: (jobId: string) => Promise<void>;
+  ListKds: () => Promise<KdsLine[]>;
+  BumpKds: (lineId: string, status: string) => Promise<void>;
+  ListWindowsPrinters: () => Promise<string[]>;
 };
 
 function service(): GoService {
@@ -90,4 +97,11 @@ export const api: DesktopApi = {
   refundClosed: (ticketId, paymentId, refundMethod, pin, reason) =>
     service().RefundClosed(ticketId, paymentId, refundMethod, pin, reason),
   retryFiscal: (ticketId, pin) => service().RetryFiscal(ticketId, pin),
+  reprintKitchen: (ticketId) => service().ReprintKitchen(ticketId),
+  retryPrintJob: (jobId) => service().RetryPrintJob(jobId),
+  redirectPrintJob: (jobId, printerId) => service().RedirectPrintJob(jobId, printerId),
+  sendPrintJobToKds: (jobId) => service().SendPrintJobToKds(jobId),
+  listKds: () => service().ListKds(),
+  bumpKds: (lineId, status) => service().BumpKds(lineId, status),
+  listWindowsPrinters: () => service().ListWindowsPrinters(),
 };

@@ -63,6 +63,29 @@ type Snapshot struct {
 	Permissions      []string          `json:"permissions"`
 	FiscalWarning    string            `json:"fiscalWarning"`
 	ShiftFiscalNote  string            `json:"shiftFiscalNote"`
+	KitchenAlert     string            `json:"kitchenAlert"`
+	PrintRoutes      []fbRoute         `json:"printRoutes"`
+	KdsWarnMin       int               `json:"kdsWarnMin"`
+	KdsLateMin       int               `json:"kdsLateMin"`
+}
+
+// fbRoute is one policy routing row exposed to the settings dialog.
+type fbRoute struct {
+	DocumentType string `json:"documentType"`
+	Station      string `json:"station"`
+	CategoryID   string `json:"categoryId"`
+	PrinterID    string `json:"printerId"`
+	Copies       int    `json:"copies"`
+	HallID       string `json:"hallId"`
+	DeviceID     string `json:"deviceId"`
+}
+
+// RelayJob is a kitchen ticket this terminal must print for another sender.
+type RelayJob struct {
+	ClientPrintJobID string `json:"clientPrintJobId"`
+	PrinterID        string `json:"printerId"`
+	PayloadB64       string `json:"payloadB64"`
+	DocumentType     string `json:"documentType"`
 }
 
 // PaymentMethod is one tender from org payment methods.
@@ -94,7 +117,10 @@ type Service struct {
 	out             *outbox.Queue
 	cache           *cache.Store
 	printQ          *print.Queue
+	printHub        *print.Hub
 	spool           print.Spooler
+	kitchenAlert    string
+	relayInbox      []RelayJob
 	http            *http.Client
 	layoutRoot      string
 	settingsP       string
@@ -114,6 +140,8 @@ type Service struct {
 	floor           pos.Floor
 	catalog         pos.Catalog
 	printJobs       []PrintJobView
+	remoteKds       []KdsLine
+	streamStop      chan struct{}
 	localPrinter    string
 	localWidth      int
 	fiscalWarning   string
@@ -136,6 +164,11 @@ type policyDoc struct {
 		PrinterID          string `json:"printerId"`
 		WindowsPrinterName string `json:"windowsPrinterName"`
 	} `json:"printerBinding"`
+	KitchenRoutes           []fbRoute `json:"kitchenRoutes"`
+	DefaultKitchenPrinterID string    `json:"defaultKitchenPrinterId"`
+	PrintRelayDeviceID      string    `json:"printRelayDeviceId"`
+	KdsWarnMin              int       `json:"kdsWarnMin"`
+	KdsLateMin              int       `json:"kdsLateMin"`
 }
 
 // Options opens a service over an already-created layout directory.
@@ -179,6 +212,7 @@ func Open(opt Options) (*Service, error) {
 		out:        q,
 		cache:      c,
 		printQ:     print.NewQueue(),
+		printHub:   print.NewHub(),
 		spool:      opt.Spool,
 		http:       opt.HTTP,
 		layoutRoot: opt.Root,
@@ -220,6 +254,12 @@ func Open(opt Options) (*Service, error) {
 
 // Close releases databases.
 func (s *Service) Close() {
+	s.mu.Lock()
+	if s.streamStop != nil {
+		close(s.streamStop)
+		s.streamStop = nil
+	}
+	s.mu.Unlock()
 	_ = s.out.Close()
 	_ = s.cache.Close()
 }
@@ -522,6 +562,9 @@ func (s *Service) Refresh(ctx context.Context) error {
 		"outboxDepth": n,
 		"lastError":   "",
 	}, nil)
+	s.drainErrorPrintJobs(ctx)
+	s.pullRelayJobs(ctx)
+	s.startKitchenStream()
 	return nil
 }
 
@@ -592,17 +635,47 @@ func (s *Service) ListPrinters() []PrinterView {
 	return append([]PrinterView(nil), s.policy.Printers...)
 }
 
-// PrintTestPage renders a test page into the local queue.
+// PrintTestPage renders a test page. Network printers use TCP 9100; USB uses the spooler name.
 func (s *Service) PrintTestPage(ctx context.Context, printerName string, widthMm int, codePage string) error {
 	payload := print.TestPage(widthMm, codePage)
-	drv := &print.SpoolerDriver{Spool: s.spool, Name: printerName}
-	_, err := s.printQ.Submit(ctx, newID(), payload, drv)
+	s.mu.Lock()
+	printer := s.printerByNameLocked(printerName)
+	s.mu.Unlock()
+	drv := s.driverFor(printer, printerName)
+	_, err := s.printHub.Queue(printer.ID+"|"+printerName).Submit(ctx, newID(), payload, drv)
 	if err != nil {
 		s.note("error", "print.error", err.Error())
 		return err
 	}
 	s.note("info", "print.test", "test page")
 	return nil
+}
+
+func (s *Service) printerByNameLocked(name string) PrinterView {
+	for _, printer := range s.policy.Printers {
+		if printer.Name == name || printer.ID == name {
+			return printer
+		}
+	}
+	return PrinterView{Name: name, Kind: "USB", WidthMm: 80, CodePage: "CP857"}
+}
+
+func (s *Service) driverFor(printer PrinterView, spoolerName string) print.Driver {
+	if strings.EqualFold(printer.Kind, "NETWORK") {
+		port := printer.Port
+		if port == 0 {
+			port = 9100
+		}
+		return &print.TCPDriver{Address: fmt.Sprintf("%s:%d", printer.Host, port)}
+	}
+	if strings.EqualFold(printer.Kind, "SERIAL_STUB") {
+		return print.StubDriver{Kind: "COM"}
+	}
+	name := spoolerName
+	if name == "" {
+		name = printer.Name
+	}
+	return &print.SpoolerDriver{Spool: s.spool, Name: name}
 }
 
 // Journal returns grouped local events.
@@ -678,7 +751,23 @@ func (s *Service) Snapshot() Snapshot {
 		DeviceID: dev.DeviceID, Printers: printers, Journal: audit.GroupRepeats(append([]audit.Event(nil), s.journal...)),
 		PrintUnknown: unknown, LocalPrinter: s.localPrinter, PaymentMethods: s.policy.PaymentMethods,
 		Permissions: append([]string(nil), s.permissions...), FiscalWarning: s.fiscalWarning, ShiftFiscalNote: s.shiftFiscalNote,
+		KitchenAlert: s.kitchenAlert, PrintRoutes: append([]fbRoute(nil), s.policy.KitchenRoutes...),
+		KdsWarnMin: s.kdsWarn(), KdsLateMin: s.kdsLate(),
 	}
+}
+
+func (s *Service) kdsWarn() int {
+	if s.policy.KdsWarnMin > 0 {
+		return s.policy.KdsWarnMin
+	}
+	return 10
+}
+
+func (s *Service) kdsLate() int {
+	if s.policy.KdsLateMin > 0 {
+		return s.policy.KdsLateMin
+	}
+	return 20
 }
 
 func (s *Service) note(level, code, message string) {

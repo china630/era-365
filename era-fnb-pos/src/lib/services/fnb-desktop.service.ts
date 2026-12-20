@@ -264,6 +264,9 @@ export function buildPolicy(input: {
   now: Date;
   fiscalRoute?: string;
   paymentMethods?: { code: string; label: string; fiscalHint: string }[];
+  kitchenRoutes?: ReturnType<typeof publicKitchenRoute>[];
+  defaultKitchenPrinterId?: string;
+  printRelayDeviceId?: string;
 }) {
   return {
     apiVersion: DESKTOP_API_VERSION,
@@ -293,9 +296,53 @@ export function buildPolicy(input: {
       PRECHECK: "LOCAL",
       PAYMENT_RECEIPT: "LOCAL",
       REFUND_SLIP: "LOCAL",
+      KITCHEN_TICKET: "NETWORK",
+      BAR_TICKET: "NETWORK",
     },
+    kitchenRoutes: input.kitchenRoutes ?? [],
+    defaultKitchenPrinterId: input.defaultKitchenPrinterId ?? input.printers.find((p) => p.active && p.kind === "NETWORK")?.id ?? "",
+    printRelayDeviceId: input.printRelayDeviceId ?? input.printers.find((p) => p.printRelayDeviceId)?.printRelayDeviceId ?? "",
+    kdsWarnMin: 10,
+    kdsLateMin: 20,
     printerBinding: null as null | { printerId: string; windowsPrinterName: string },
   };
+}
+
+export type KitchenRouteRow = {
+  documentType: string;
+  station: string | null;
+  categoryId: string | null;
+  printerId: string;
+  copies: number;
+  hallId: string | null;
+  deviceId: string | null;
+};
+
+export function publicKitchenRoute(row: KitchenRouteRow) {
+  return {
+    documentType: row.documentType,
+    station: row.station ?? "",
+    categoryId: row.categoryId ?? "",
+    printerId: row.printerId,
+    copies: row.copies < 1 ? 1 : row.copies,
+    hallId: row.hallId ?? "",
+    deviceId: row.deviceId ?? "",
+  };
+}
+
+export function validateKitchenRoute(input: {
+  documentType: string;
+  printerId: string;
+  copies: number;
+}): DesktopResult<{ documentType: string; printerId: string; copies: number }> {
+  const documentType = input.documentType.trim() || "KITCHEN_TICKET";
+  if (documentType !== "KITCHEN_TICKET" && documentType !== "BAR_TICKET") {
+    return { ok: false, status: 400, body: { error: "Unknown kitchen document type" } };
+  }
+  if (!input.printerId.trim()) return { ok: false, status: 400, body: { error: "printerId is required" } };
+  const copies = Math.trunc(input.copies);
+  if (copies < 1 || copies > 5) return { ok: false, status: 400, body: { error: "copies must be 1 to 5" } };
+  return { ok: true, body: { documentType, printerId: input.printerId.trim(), copies } };
 }
 
 export function validatePrinter(input: {

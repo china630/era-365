@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MenuBar } from "@era/desktop-shell/shell/MenuBar";
 import { ShellTabs } from "@era/desktop-shell/shell/ShellTabs";
 import { StatusBar, VersionBanner } from "@era/desktop-shell/shell/StatusBar";
 import { Toolbar } from "@era/desktop-shell/shell/Toolbar";
 import { DialogFrame } from "@era/desktop-shell/dialogs/DialogFrame";
-import { EnumSelect, HostPortField, NumberSpinner, PrinterSelect, TimezoneSelect, Toggle, UrlField } from "@era/desktop-shell/dialogs/settingsControls";
+import { EnumSelect, NumberSpinner, TimezoneSelect, Toggle, UrlField } from "@era/desktop-shell/dialogs/settingsControls";
 import { DatePanel } from "@era/desktop-shell/dialogs/DatePanel";
 import type { DesktopApi, Snapshot } from "../bindings/types";
 import { translate } from "../i18n";
@@ -15,10 +15,13 @@ import { ChecksTable } from "./ChecksTable";
 import { PaymentPanel } from "./PaymentPanel";
 import { ClosedCheckPanel } from "./ClosedCheckPanel";
 import { PaymentsBoard } from "./PaymentsBoard";
-import type { FloorView, TableView, Ticket } from "../bindings/types";
+import { KdsBoard } from "./KdsBoard";
+import { PrintersDialog } from "./PrintersDialog";
+import { PrintQueueDialog } from "./PrintQueueDialog";
+import type { FloorView, KdsLine, TableView, Ticket } from "../bindings/types";
 
 const empty: Snapshot = {
-  version: "0.1.2",
+  version: "0.1.3",
   language: "az",
   phase: "connect",
   orgCode: "",
@@ -56,10 +59,6 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
   const [scale, setScale] = useState(100);
   const [sound, setSound] = useState(true);
   const [manual, setManual] = useState("");
-  const [printer, setPrinter] = useState("Adisyon");
-  const [width, setWidth] = useState("80");
-  const [host, setHost] = useState("");
-  const [port, setPort] = useState(9100);
   const [notice, setNotice] = useState("");
   const [day, setDay] = useState("2026-12-11");
   const [floor, setFloor] = useState<FloorView | null>(null);
@@ -75,6 +74,8 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
   const [paying, setPaying] = useState(false);
   const [previewKind, setPreviewKind] = useState<"precheck" | "receipt">("precheck");
   const searchRef = { current: null as HTMLInputElement | null };
+  const [kds, setKds] = useState<KdsLine[]>([]);
+  const seenKds = useRef(new Set<string>());
 
   async function reload() {
     const next = await api.getSnapshot();
@@ -83,11 +84,34 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
       const nextFloor = await api.getFloor();
       setFloor(nextFloor);
       if (nextFloor.conflicts.length > 0) setDialog("table.conflict");
+      if (next.profile === "KDS") setKds(await api.listKds());
     }
   }
   useEffect(() => {
     void reload();
   }, []);
+  useEffect(() => {
+    if (snap.phase !== "ready" || (snap.profile !== "KDS" && tab !== "kds")) return;
+    const timer = window.setInterval(() => {
+      void api.listKds().then(setKds);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [api, snap.phase, snap.profile, tab]);
+  useEffect(() => {
+    const fresh = kds.filter((line) => !seenKds.current.has(line.lineId));
+    if (seenKds.current.size > 0 && fresh.length > 0 && sound) {
+      try {
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
+        osc.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.12);
+      } catch {
+        /* AudioContext is unavailable in some mocked browsers. */
+      }
+    }
+    for (const line of kds) seenKds.current.add(line.lineId);
+  }, [kds, sound]);
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.key === "F2") {
@@ -193,6 +217,7 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
         ) : null}
         <main className="desk-main desk-panel" role="tabpanel" id={`panel-${tab}`}>
           {errorText ? <p role="alert">{errorText}</p> : null}
+          {snap.kitchenAlert ? <p role="alert">{tr("kitchen.down")}</p> : null}
           {snap.phase === "connect" ? (
             <form
               onSubmit={(e) => {
@@ -303,6 +328,10 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
                   await reload();
                 }}
                 onPay={() => setPaying(true)}
+                onReprintKitchen={async () => {
+                  await api.reprintKitchen(ticketId);
+                  await reload();
+                }}
               />
                 );
               })()
@@ -341,6 +370,15 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
               </div>
             ) : tab === "payments" && !snap.kiosk ? (
               <PaymentsBoard tickets={floor.tickets} tr={tr} onOpen={(ticket) => setTicketId(ticket.id)} />
+            ) : (tab === "kds" || snap.profile === "KDS") && !snap.kiosk ? (
+              <KdsBoard
+                lines={kds}
+                tr={tr}
+                onBump={async (lineId, status) => {
+                  await api.bumpKds(lineId, status);
+                  setKds(await api.listKds());
+                }}
+              />
             ) : tab === "shift" && !snap.kiosk ? (
               <div>
                 <p>{`${tr("status.fiscal")}: ${snap.fiscal}`}</p>
@@ -427,27 +465,17 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
         </DialogFrame>
       ) : null}
       {dialog === "settings.printers" || dialog === "devices.printers" ? (
-        <DialogFrame
-          title={tr("shell.settings.printers")}
+        <PrintersDialog
+          api={api}
+          snap={snap}
+          tr={tr}
           labels={labels}
-          onCancel={() => setDialog(null)}
-          onSubmit={() => {
-            void api.printTestPage(printer, Number(width), "CP857").then(async () => {
-              setNotice(tr("printers.sent"));
-              await reload();
-            });
+          onClose={() => setDialog(null)}
+          onSaved={async (text) => {
+            setNotice(text);
+            await reload();
           }}
-        >
-          {(snap.printers ?? []).length === 0 ? <p>{tr("printers.empty")}</p> : null}
-          <ul>
-            {(snap.printers ?? []).map((item) => (
-              <li key={item.id}>{item.name}</li>
-            ))}
-          </ul>
-          <PrinterSelect label={tr("status.printers")} value={printer} options={["Adisyon", "Kitchen"]} onChange={setPrinter} />
-          <EnumSelect label={tr("program.scale")} value={width} options={["58", "80"]} onChange={setWidth} />
-          <HostPortField label={tr("connection.server")} host={host} port={port} onHost={setHost} onPort={setPort} />
-        </DialogFrame>
+        />
       ) : null}
       {dialog === "help.about" ? (
         <DialogFrame title={tr("about.title")} labels={{ ok: tr("shell.close"), cancel: tr("shell.cancel") }} onCancel={() => setDialog(null)}>
@@ -511,8 +539,9 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
           <input aria-label={tr("kiosk.waiterPin")} value={pin} onChange={(e) => setPin(e.target.value)} />
         </DialogFrame>
       ) : null}
-      {dialog === "devices.journal" || dialog === "devices.queue" ? (
-        <DialogFrame title={tr(dialog === "devices.journal" ? "shell.devices.journal" : "shell.devices.queue")} labels={{ ok: tr("shell.close"), cancel: tr("shell.cancel") }} onCancel={() => setDialog(null)}>
+      {dialog === "devices.queue" ? <PrintQueueDialog api={api} snap={snap} tr={tr} onClose={() => setDialog(null)} /> : null}
+      {dialog === "devices.journal" ? (
+        <DialogFrame title={tr("shell.devices.journal")} labels={{ ok: tr("shell.close"), cancel: tr("shell.cancel") }} onCancel={() => setDialog(null)}>
           {(snap.journal ?? []).length === 0 ? <p>{tr("journal.empty")}</p> : null}
           <ul>
             {(snap.journal ?? []).map((row) => (
