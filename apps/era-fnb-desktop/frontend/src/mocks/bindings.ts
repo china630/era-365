@@ -1,4 +1,4 @@
-import type { CatalogItem, DesktopApi, FloorView, GuestHit, PayLine, PrintJobView, Snapshot, Ticket } from "../bindings/types";
+import type { CatalogItem, DesktopApi, FloorView, GuestHit, KdsLine, PayLine, PrintJobView, Snapshot, Ticket } from "../bindings/types";
 import { allowCombo, changeFromCash, paidTotal } from "../domain/pay";
 import { computeTicketTotals } from "../domain/totals";
 
@@ -21,7 +21,7 @@ const soup: CatalogItem = {
 };
 
 const base: Snapshot = {
-  version: "0.1.2",
+  version: "0.1.3",
   language: "az",
   phase: "connect",
   orgCode: "",
@@ -79,25 +79,45 @@ function scenario(): Partial<Snapshot> {
     name === "ecrDirect" ||
     name === "paySplit" ||
     name === "manager" ||
-    name === "hub"
+    name === "hub" ||
+    name === "viaHotelHub" ||
+    name === "kassaNotConfigured" ||
+    name === "cashierRows500" ||
+    name === "printersPilot3usb1kitchen" ||
+    name === "kitchenDown" ||
+    name === "printRelay" ||
+    name === "printerDown" ||
+    name === "kds" ||
+    name === "kdsSse"
   ) {
     const switches = { ...base.switches };
     if (name === "bankRef") switches["payments.bankRefFieldsEnabled"] = "true";
     if (name === "ecrDirect") switches["fiscal.cashlessEntryMode"] = "ECR_DIRECT";
+    const kitchenNet = ["printersPilot3usb1kitchen", "kitchenDown", "printRelay", "kds", "kdsSse", "cashier", "printerDown"].includes(name);
+    const kitchenDown = name === "kitchenDown" || name === "printerDown";
     return {
       ...extra,
       phase: "ready",
       baseURL: "https://pos.example.test",
       deviceStatus: "ACTIVE",
-      profile: name === "manager" ? "MANAGER" : "CASHIER",
+      profile: name === "manager" ? "MANAGER" : name === "kds" || name === "kdsSse" ? "KDS" : "CASHIER",
       policyAt: "2026-12-11T08:00:00Z",
-      printers: [{ id: "p1", name: "Adisyon", kind: "USB", widthMm: 80, codePage: "CP857", host: "", port: 0, status: "ready", drawerPin: 0 }],
-      printersReady: 1,
-      printersTotal: 1,
+      printers: kitchenNet
+        ? [
+            { id: "p1", name: "Adisyon", kind: "USB", widthMm: 80, codePage: "CP857", host: "", port: 0, status: "ready", drawerPin: 0 },
+            { id: "kit1", name: "Kitchen", kind: "NETWORK", widthMm: 80, codePage: "CP857", host: "127.0.0.1", port: 9100, status: kitchenDown ? "down" : "ready" },
+          ]
+        : [{ id: "p1", name: "Adisyon", kind: "USB", widthMm: 80, codePage: "CP857", host: "", port: 0, status: "ready", drawerPin: 0 }],
+      printersReady: kitchenDown ? 1 : kitchenNet ? 2 : 1,
+      printersTotal: kitchenNet ? 2 : 1,
+      kitchenAlert: name === "kitchenDown" ? "kitchen_down" : "",
+      printRoutes: [{ documentType: "KITCHEN_TICKET", station: "MAIN", categoryId: "", printerId: "kit1", copies: 1, hallId: "", deviceId: "" }],
+      kdsWarnMin: 10,
+      kdsLateMin: 20,
       outletName: "Main",
       deviceId: "dev-1",
       localPrinter: name === "noLocalPrinter" ? "" : "Adisyon",
-      fiscal: name === "hub" ? "VIA_HOTEL_HUB" : "NOT_CONFIGURED",
+      fiscal: name === "hub" || name === "viaHotelHub" ? "VIA_HOTEL_HUB" : "NOT_CONFIGURED",
       switches,
       permissions:
         name === "manager"
@@ -144,6 +164,7 @@ let state: Snapshot = { ...base, ...scenario() };
 let testPages = 0;
 let seq = 1;
 const jobs: PrintJobView[] = [];
+const kds: KdsLine[] = [];
 const floor: FloorView = {
   halls: [{ id: "h1", name: "Əsas" }],
   tables: [
@@ -287,8 +308,32 @@ export const api: DesktopApi = {
     for (const line of ticket.lines) {
       if (line.kitchenStatus === "NEW" && line.courseNumber !== 0 && (course === 0 || line.courseNumber === course)) {
         line.kitchenStatus = "FIRED";
+        kds.push({
+          lineId: line.id,
+          ticketId,
+          tableCode: ticket.tableCode,
+          description: line.description,
+          qty: line.qty,
+          station: "MAIN",
+          kitchenStatus: "FIRED",
+          firedAt: "2026-12-20T10:00:00Z",
+          minutes: 1,
+          band: "fresh",
+        });
       }
     }
+    const params = new URLSearchParams(window.location.search);
+    const down = params.get("scenario") === "kitchenDown";
+    jobs.push({
+      clientPrintJobId: `kj${seq++}`,
+      status: down ? "ERROR" : "DONE",
+      reprint: false,
+      lastError: down ? "kitchen_down" : "",
+      printerId: "kit1",
+      documentType: "KITCHEN_TICKET",
+      ticketId,
+    });
+    if (down) state = { ...state, kitchenAlert: "kitchen_down", printersReady: 1 };
   },
   async voidLine(ticketId, lineId, reason) {
     const ticket = ticketOf(ticketId);
@@ -472,6 +517,44 @@ export const api: DesktopApi = {
     if (!ticket || ticket.fiscalStatus !== "PENDING") throw new Error("not_pending");
     ticket.fiscalStatus = "DONE";
   },
+  async reprintKitchen(ticketId) {
+    jobs.push({ clientPrintJobId: `kr${seq++}`, status: "DONE", reprint: true, lastError: "", printerId: "kit1", documentType: "KITCHEN_TICKET", ticketId });
+  },
+  async retryPrintJob(jobId) {
+    const job = jobs.find((row) => row.clientPrintJobId === jobId);
+    if (!job) throw new Error("print_job_not_found");
+    if (job.status === "UNKNOWN") throw new Error("UNKNOWN");
+    job.status = "DONE";
+    job.lastError = "";
+    state = { ...state, kitchenAlert: "", printersReady: state.printersTotal };
+    return job;
+  },
+  async redirectPrintJob(jobId, printerId) {
+    const job = jobs.find((row) => row.clientPrintJobId === jobId);
+    if (!job) throw new Error("print_job_not_found");
+    job.printerId = printerId;
+    job.status = "DONE";
+    job.reprint = true;
+    job.lastError = "";
+    state = { ...state, kitchenAlert: "" };
+  },
+  async sendPrintJobToKds(jobId) {
+    const job = jobs.find((row) => row.clientPrintJobId === jobId);
+    if (!job) throw new Error("print_job_not_found");
+    job.lastError = "sent_to_kds";
+    state = { ...state, kitchenAlert: "" };
+  },
+  async listKds() {
+    return kds.filter((row) => row.kitchenStatus !== "SERVED");
+  },
+  async bumpKds(lineId, status) {
+    const row = kds.find((item) => item.lineId === lineId);
+    if (!row) throw new Error("line_not_found");
+    row.kitchenStatus = status;
+  },
+  async listWindowsPrinters() {
+    return ["Adisyon", "KitchenUSB"];
+  },
 };
 
 if (new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("scenario") === "paySplit") {
@@ -511,6 +594,50 @@ if (new URLSearchParams(typeof window === "undefined" ? "" : window.location.sea
     fiscalStatus: "PENDING",
     payments: [{ id: "pay-closed", method: "CARD", amountAzn: 50, cashTendered: 0, status: "APPROVED" }],
     lines: [],
+  });
+}
+
+if (new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("scenario") === "kdsSse") {
+  window.setTimeout(() => {
+    kds.push({
+      lineId: "kds-sse",
+      ticketId: "t-sse",
+      tableCode: "T1",
+      description: "Şorba",
+      qty: 1,
+      station: "MAIN",
+      kitchenStatus: "FIRED",
+      firedAt: "2026-12-20T10:00:00Z",
+      minutes: 0,
+      band: "fresh",
+    });
+  }, 400);
+}
+
+if (new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("scenario") === "kds") {
+  kds.push({
+    lineId: "kds-1",
+    ticketId: "t-kds",
+    tableCode: "T1",
+    description: "Şorba",
+    qty: 1,
+    station: "MAIN",
+    kitchenStatus: "FIRED",
+    firedAt: "2026-12-20T10:00:00Z",
+    minutes: 3,
+    band: "fresh",
+  });
+}
+
+if (new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("scenario") === "kitchenDown") {
+  jobs.push({
+    clientPrintJobId: "kj-down",
+    status: "ERROR",
+    reprint: false,
+    lastError: "kitchen_down",
+    printerId: "kit1",
+    documentType: "KITCHEN_TICKET",
+    ticketId: "t-down",
   });
 }
 

@@ -251,7 +251,10 @@ export async function applyDesktopOp(input: {
   if (kind === "print.job") {
     const clientPrintJobId = str(input.payload.clientPrintJobId) || input.clientOpId;
     const existing = await prisma.printJob.findFirst({
-      where: { organizationId: input.organizationId, clientOpId: clientPrintJobId },
+      where: {
+        organizationId: input.organizationId,
+        OR: [{ clientPrintJobId }, { clientOpId: clientPrintJobId }],
+      },
     });
     if (existing) return { ok: true, status: 200, body: { printJobId: existing.id, replayed: true } };
     const ticket = await findTicket(input.organizationId, str(input.payload.clientTicketId) || str(input.payload.ticketId));
@@ -263,9 +266,78 @@ export async function applyDesktopOp(input: {
         payload: input.payload as object,
         status: "QUEUED",
         clientOpId: clientPrintJobId,
+        clientPrintJobId,
+        fnbPrinterId: str(input.payload.printerId) || null,
+        relayDeviceId: str(input.payload.relayDeviceId) || null,
+        relayStatus: str(input.payload.relayStatus) || null,
       },
     });
     return { ok: true, status: 200, body: { printJobId: created.id, replayed: false } };
+  }
+
+  if (kind === "print.relay") {
+    const clientPrintJobId = str(input.payload.clientPrintJobId) || input.clientOpId;
+    const existing = await prisma.printJob.findFirst({
+      where: { organizationId: input.organizationId, clientPrintJobId },
+    });
+    if (existing) {
+      await prisma.printJob.update({
+        where: { id: existing.id },
+        data: {
+          relayDeviceId: str(input.payload.relayDeviceId) || existing.relayDeviceId,
+          relayStatus: "PENDING",
+        },
+      });
+      return { ok: true, status: 200, body: { printJobId: existing.id, replayed: true } };
+    }
+    const created = await prisma.printJob.create({
+      data: {
+        organizationId: input.organizationId,
+        type: str(input.payload.type) || "KITCHEN_TICKET",
+        payload: input.payload as object,
+        status: "QUEUED",
+        clientOpId: clientPrintJobId,
+        clientPrintJobId,
+        fnbPrinterId: str(input.payload.printerId) || null,
+        relayDeviceId: str(input.payload.relayDeviceId) || null,
+        relayStatus: "PENDING",
+      },
+    });
+    return { ok: true, status: 200, body: { printJobId: created.id, replayed: false } };
+  }
+
+  if (kind === "print.relayAck") {
+    const clientPrintJobId = str(input.payload.clientPrintJobId);
+    const existing = await prisma.printJob.findFirst({
+      where: { organizationId: input.organizationId, clientPrintJobId },
+    });
+    if (!existing) return { ok: false, status: 404, body: { error: "Print job not found" } };
+    await prisma.printJob.update({
+      where: { id: existing.id },
+      data: { relayStatus: "DONE", status: "PRINTED" },
+    });
+    return { ok: true, status: 200, body: { printJobId: existing.id } };
+  }
+
+  if (kind === "kds.bump") {
+    const block = denied(input.session, PERMISSIONS.KDS_BUMP);
+    if (block) return block;
+    const lineId = str(input.payload.lineId);
+    const status = str(input.payload.kitchenStatus);
+    const line = await prisma.ticketLine.findFirst({ where: { id: lineId, organizationId: input.organizationId } });
+    if (!line) return { ok: false, status: 404, body: { error: "Line not found" } };
+    if (status === "SERVED") {
+      await prisma.ticketLine.update({
+        where: { id: line.id },
+        data: { kitchenStatus: "DONE", servedAt: new Date() },
+      });
+      return { ok: true, status: 200, body: { lineId: line.id, kitchenStatus: "SERVED" } };
+    }
+    if (status !== "IN_PREP" && status !== "DONE") {
+      return { ok: false, status: 400, body: { error: "kitchenStatus must be IN_PREP, DONE, or SERVED" } };
+    }
+    await prisma.ticketLine.update({ where: { id: line.id }, data: { kitchenStatus: status } });
+    return { ok: true, status: 200, body: { lineId: line.id, kitchenStatus: status } };
   }
 
   const paid = await applyDesktopPayOp(input);
@@ -287,6 +359,8 @@ export async function catalogForDevice(organizationId: string, outletId: string 
             name: true,
             plu: true,
             priceAzn: true,
+            station: true,
+            categoryId: true,
             portions: { where: { active: true }, select: { id: true, name: true, priceAzn: true, sortOrder: true } },
             modifierGroups: {
               include: {
@@ -314,6 +388,8 @@ export async function catalogForDevice(organizationId: string, outletId: string 
         name: item.name,
         plu: item.plu,
         priceAzn: Number(item.priceAzn),
+        station: item.station,
+        categoryId: item.categoryId,
         portions: item.portions.map((portion) => ({ id: portion.id, name: portion.name, priceAzn: Number(portion.priceAzn) })),
         modifierGroups: item.modifierGroups.map((link) => ({
           id: link.group.id,

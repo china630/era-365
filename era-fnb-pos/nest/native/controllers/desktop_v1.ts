@@ -40,6 +40,8 @@ import {
   registerDevice,
   revokeDevice,
   validatePrinter,
+  validateKitchenRoute,
+  publicKitchenRoute,
   type DeviceRow,
   type DesktopProfile,
   type PrinterRow,
@@ -113,6 +115,30 @@ function bodyOf(req: Request): Record<string, unknown> {
 
 function str(v: unknown): string {
   return typeof v === "string" ? v : "";
+}
+
+async function listDesktopKdsLines(row: DeviceRow) {
+  const lines = await prisma.ticketLine.findMany({
+    where: {
+      organizationId: row.organizationId,
+      kitchenStatus: { in: ["FIRED", "IN_PREP", "DONE"] },
+      servedAt: null,
+      ticket: row.outletId ? { outletId: row.outletId } : undefined,
+    },
+    include: { ticket: { include: { table: true } }, menuItem: { select: { station: true } } },
+    orderBy: { ticket: { openedAt: "asc" } },
+    take: 100,
+  });
+  return lines.map((line) => ({
+    lineId: line.id,
+    ticketId: line.ticketId,
+    tableCode: line.ticket.table?.code ?? "",
+    description: line.description,
+    qty: line.qty,
+    station: line.menuItem?.station ?? "MAIN",
+    kitchenStatus: line.kitchenStatus,
+    firedAt: line.ticket.openedAt.toISOString(),
+  }));
 }
 
 @Controller()
@@ -227,6 +253,9 @@ export class DesktopV1Controller {
         : null;
       const settings = await getFnbSettingsBundle({ org: organizationId, outlet: row.outletId });
       const binding = await prisma.fnbPrinterBinding.findUnique({ where: { deviceId: row.id } });
+      const routes = row.outletId
+        ? await prisma.fnbPrintRoute.findMany({ where: { organizationId, outletId: row.outletId } })
+        : [];
       const policy = buildPolicy({
         row,
         outletName: outlet?.name ?? "",
@@ -240,6 +269,7 @@ export class DesktopV1Controller {
         now: new Date(),
         fiscalRoute: await desktopFiscalRoute(organizationId),
         paymentMethods: await desktopPaymentMethods(organizationId),
+        kitchenRoutes: routes.map((route) => publicKitchenRoute(route)),
       });
       return sendJson(res, {
         ...policy,
@@ -436,6 +466,74 @@ export class DesktopV1Controller {
     });
   }
 
+  @Get("api/fnb/desktop/v1/print-relay")
+  @HttpCode(200)
+  async printRelay(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      const jobs = await prisma.printJob.findMany({
+        where: { organizationId: row.organizationId, relayDeviceId: row.id, relayStatus: "PENDING" },
+        orderBy: { createdAt: "asc" },
+        take: 50,
+      });
+      return sendJson(res, {
+        jobs: jobs.map((job) => ({
+          printJobId: job.id,
+          clientPrintJobId: job.clientPrintJobId,
+          type: job.type,
+          payload: job.payload,
+        })),
+      });
+    });
+  }
+
+  @Get("api/fnb/desktop/v1/kds")
+  @HttpCode(200)
+  async kds(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      return sendJson(res, { lines: await listDesktopKdsLines(row) });
+    });
+  }
+
+  @Get("api/fnb/desktop/v1/stream")
+  async stream(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    try {
+      const token = bearer(req);
+      const organizationId = token.split(".")[0]?.trim() ?? "";
+      if (!organizationId || !token.includes(".")) {
+        return sendJson(res, { error: "Unauthorized", code: "DEVICE_REVOKED" }, 401);
+      }
+      await runWithSatelliteTenant({ organizationId }, async () => {
+        const found = await prisma.fnbDesktopDevice.findFirst({ where: { tokenHash: hashSecret(token) } });
+        if (!found || found.status !== "ACTIVE") {
+          return sendJson(res, { error: "Device revoked", code: "DEVICE_REVOKED" }, 401);
+        }
+        const row = asDevice(found);
+        res.writeHead(200, {
+          "Content-Type": "text/event-stream",
+          "Cache-Control": "no-cache, no-transform",
+          Connection: "keep-alive",
+        });
+        res.write(`event: ready\ndata: ${JSON.stringify({ deviceId: row.id })}\n\n`);
+        const push = async () => {
+          const lines = await listDesktopKdsLines(row);
+          res.write(`event: kds\ndata: ${JSON.stringify({ lines })}\n\n`);
+        };
+        await push();
+        const timer = setInterval(() => void push(), 1000);
+        const heartbeat = setInterval(() => {
+          res.write(`event: ping\ndata: ${JSON.stringify({ t: Date.now() })}\n\n`);
+        }, 15_000);
+        req.on("close", () => {
+          clearInterval(timer);
+          clearInterval(heartbeat);
+        });
+      });
+    } catch (err) {
+      if (!res.headersSent) await sendRouteError(res, err);
+      else res.end();
+    }
+  }
+
   private async withDevice(req: Request, res: Response, fn: (row: DeviceRow) => Promise<unknown>) {
     try {
       const token = bearer(req);
@@ -575,6 +673,40 @@ export class AdminDesktopDevicesController {
         },
       });
       return sendJson(res, { printer: publicPrinter(created as PrinterRow) });
+    });
+  }
+
+  @Post("api/admin/desktop-print-routes")
+  @HttpCode(200)
+  async createPrintRoute(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.mutate(req, res, async () => {
+      const organizationId = requestOrganizationId();
+      const body = bodyOf(req);
+      const outletId = str(body.outletId).trim();
+      const checked = validateKitchenRoute({
+        documentType: str(body.documentType),
+        printerId: str(body.printerId),
+        copies: typeof body.copies === "number" ? body.copies : 1,
+      });
+      if (!checked.ok) return sendJson(res, checked.body, checked.status);
+      const printer = await prisma.fnbPrinter.findFirst({
+        where: { id: checked.body.printerId, organizationId, outletId },
+      });
+      if (!printer) return sendJson(res, { error: "Printer not found" }, 404);
+      const created = await prisma.fnbPrintRoute.create({
+        data: {
+          organizationId,
+          outletId,
+          documentType: checked.body.documentType,
+          station: str(body.station) || null,
+          categoryId: str(body.categoryId) || null,
+          printerId: checked.body.printerId,
+          copies: checked.body.copies,
+          hallId: str(body.hallId) || null,
+          deviceId: str(body.deviceId) || null,
+        },
+      });
+      return sendJson(res, { route: publicKitchenRoute(created) });
     });
   }
 

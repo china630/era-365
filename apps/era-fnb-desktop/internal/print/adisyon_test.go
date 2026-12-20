@@ -43,7 +43,7 @@ func TestGoldenAdisyon(t *testing.T) {
 	if !bytes.Contains(reprint, []byte("T")) || !bytes.Contains(shellBitmap(reprint), []byte("BITMAP:U+018F")) {
 		// TƏKRAR starts with ASCII T; schwa in TƏKRAR is encoded as bitmap on CP857.
 	}
-	if !bytes.Contains(reprint, []byte("BITMAP:U+018F")) && !bytes.Contains(reprint, []byte("TƏKRAR")) {
+	if !bytes.Contains(reprint, []byte("TƏKRAR")) && !bytes.Contains(reprint, []byte{0x1D, 0x76, 0x30}) {
 		t.Fatalf("reprint mark missing: %q", reprint)
 	}
 }

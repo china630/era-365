@@ -176,7 +176,7 @@ func TestTableConflictIsRecorded(t *testing.T) {
 }
 
 func containsBitmap(raw string) bool {
-	return len(raw) > 0 && (stringIndex(raw, "BITMAP:U+018F") >= 0 || stringIndex(raw, "TƏKRAR") >= 0)
+	return len(raw) > 0 && (stringIndex(raw, "\x1dv0") >= 0 || stringIndex(raw, "TƏKRAR") >= 0)
 }
 
 func stringIndex(s, sub string) int {

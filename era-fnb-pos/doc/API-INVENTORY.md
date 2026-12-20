@@ -196,10 +196,14 @@ Scanned from `nest/native/controllers/*.ts`. UI caller column is best-effort.
 | GET | `api/fnb/desktop/v1/payment-methods` | device bearer | — | era-fnb-desktop | `desktop_v1.ts` |
 | GET | `api/fnb/desktop/v1/in-house` | device bearer | query | era-fnb-desktop | `desktop_v1.ts` |
 | GET | `api/fnb/desktop/v1/closed-checks` | device bearer | — | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/kds` | device bearer | — | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/stream` | device bearer | — | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/print-relay` | device bearer | — | era-fnb-desktop | `desktop_v1.ts` |
 | GET | `api/admin/desktop-devices` | SCREEN_ADMIN_SETTINGS | — | `/admin/desktop-devices` | `desktop_v1.ts` |
 | POST | `api/admin/desktop-devices/:id/approve` | SCREEN_ADMIN_SETTINGS | profile | `/admin/desktop-devices` | `desktop_v1.ts` |
 | POST | `api/admin/desktop-devices/:id/revoke` | SCREEN_ADMIN_SETTINGS | — | `/admin/desktop-devices` | `desktop_v1.ts` |
 | PATCH | `api/admin/desktop-devices/:id` | SCREEN_ADMIN_SETTINGS | profile, outlet | `/admin/desktop-devices` | `desktop_v1.ts` |
 | POST | `api/admin/desktop-printers` | SCREEN_ADMIN_SETTINGS | name, kind, outlet | `/admin/desktop-devices` | `desktop_v1.ts` |
+| POST | `api/admin/desktop-print-routes` | SCREEN_ADMIN_SETTINGS | station, printer, copies, hall, device | `/admin/desktop-devices` | `desktop_v1.ts` |
 
-**Total routes:** 186
+**Total routes:** 190

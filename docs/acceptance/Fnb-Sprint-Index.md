@@ -6,6 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not claim GA — pilot open  
+**Desktop 0.1.3 (2026-12-20):** FNB-DESKTOP-01 API/SCREEN after kitchen routing and network print. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
 **Desktop 0.1.2 (2026-12-20):** FNB-DESKTOP-01 API/SCREEN after payments and fiscal. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
 **Desktop 0.1.0 (2026-12-11):** FNB-DESKTOP-01 API/SCREEN. No Scaffold ✅. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
 **Event token (2026-12-10):** production outlet sync uses only `SATELLITE_EVENT_SERVICE_TOKEN`. No new Scaffold ✅. Does not change the rollup. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
@@ -35,9 +36,11 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 | S-CEDVEL | Weekly staff cədvəl (WEEK_PERSON) | [~] | FNB-CEDVEL-01 / AC-FNB-CEDVEL 🟡; `/admin/cedvel` last before Settings; PIN StaffRoster separate; UAT open — not SHIPPED/SHOW; out of BE/SHOW rollup; Gate/Pilot/edition unchanged |
 | S-HALL | Nafta hall till (grid, limit, X, handover) | [~] | FNB-HALL-01 API/SCREEN; UAT FB-HALL-01 open — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition unchanged |
 | S-STAGE1 | Stage 1 full web (v4 fiscal/pay/hub/day-close) | [~] | FNB-STAGE1-01 / AC-FNB-STAGE1 🟡; residual close (split/PWA/Garson/portions/CRM/labor); UAT-FNB-STAGE1 unsigned — not SHIPPED/SHOW; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
-| S-DESKTOP | Windows desktop 0.1.2 (device, hall, payments/fiscal) | [~] | FNB-DESKTOP-01 API/SCREEN; no PRD AC — no Scaffold ✅; UAT unsigned; Windows exe not built; kitchen 2.3 and shift 2.4 still open; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
+| S-DESKTOP | Windows desktop 0.1.3 (device, hall, payments/fiscal, kitchen print) | [~] | FNB-DESKTOP-01 API/SCREEN; no PRD AC — no Scaffold ✅; UAT unsigned; Windows exe not built; shift 2.4 still open; out of BE rollup; Gate/Pilot/edition/`fnb.yaml` unchanged |
 
 Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
+
+**2026-12-20 (desktop 0.1.3 closeout):** checklist 1–6 — COVERAGE FNB-DESKTOP-01 API/SCREEN; IM (no AC) 🟡 out of BE rollup; PRM Gate/BE ✅ UI/Demo 🟡 Pilot `[ ]` `mvp` Sell unchanged; UI board SCREEN not SHOW; Sprint S-DESKTOP [~]; `fnb.yaml` untouched; `era-readiness-matrix` N/A.
 
 **2026-12-20 (desktop 0.1.2 closeout):** checklist 1–6 — COVERAGE FNB-DESKTOP-01 API/SCREEN; IM (no AC) 🟡 out of BE rollup; PRM Gate/BE ✅ UI/Demo 🟡 Pilot `[ ]` `mvp` Sell unchanged; UI board SCREEN not SHOW; Sprint S-DESKTOP [~]; `fnb.yaml` untouched; `era-readiness-matrix` N/A.
 

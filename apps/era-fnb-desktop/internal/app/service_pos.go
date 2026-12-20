@@ -22,6 +22,9 @@ type PrintJobView struct {
 	Status           string `json:"status"`
 	Reprint          bool   `json:"reprint"`
 	LastError        string `json:"lastError"`
+	PrinterID        string `json:"printerId"`
+	DocumentType     string `json:"documentType"`
+	TicketID         string `json:"ticketId"`
 }
 
 // FloorView is the hall plan for the UI.
@@ -108,6 +111,7 @@ func (s *Service) AddLine(ctx context.Context, ticketID, plu string, qty int, po
 }
 
 // FireCourse sends one course. Course 0 fires every course except held lines.
+// Kitchen tickets print on the LAN even when the cloud is offline.
 func (s *Service) FireCourse(ctx context.Context, ticketID string, course int) error {
 	s.mu.Lock()
 	op, err := pos.Fire(&s.floor, ticketID, course)
@@ -115,16 +119,32 @@ func (s *Service) FireCourse(ctx context.Context, ticketID string, course int) e
 	if err != nil {
 		return err
 	}
+	if printErr := s.printKitchen(ctx, ticketID, course, false, false); printErr != nil {
+		s.mu.Lock()
+		s.kitchenAlert = printErr.Error()
+		s.mu.Unlock()
+	}
 	return s.queueOp(ctx, op)
 }
 
 // VoidLine voids a line. Fired lines need a reason and the void right.
 func (s *Service) VoidLine(ctx context.Context, ticketID, lineID, reason string) error {
 	s.mu.Lock()
+	wasFired := false
+	if ticket := s.ticketLocked(ticketID); ticket != nil {
+		for _, line := range ticket.Lines {
+			if line.ID == lineID && line.KitchenStatus != "NEW" {
+				wasFired = true
+			}
+		}
+	}
 	op, err := pos.VoidLine(&s.floor, ticketID, lineID, reason, s.can("api:tickets.void"))
 	s.mu.Unlock()
 	if err != nil {
 		return err
+	}
+	if wasFired {
+		_ = s.printKitchenVoid(ctx, ticketID, lineID)
 	}
 	return s.queueOp(ctx, op)
 }

@@ -306,6 +306,34 @@ paths:
       responses:
         "200":
           description: Closed checks with fiscal status
+  /api/fnb/desktop/v1/kds:
+    get:
+      tags: [admin]
+      summary: Fired kitchen lines for the desktop KDS profile
+      responses:
+        "200":
+          description: KDS lines
+  /api/fnb/desktop/v1/stream:
+    get:
+      tags: [admin]
+      summary: Device SSE stream of KDS lines for the desktop kitchen display
+      responses:
+        "200":
+          description: text/event-stream with kds snapshots
+  /api/fnb/desktop/v1/print-relay:
+    get:
+      tags: [admin]
+      summary: Pending kitchen print jobs assigned to this relay terminal
+      responses:
+        "200":
+          description: Relay queue
+  /api/admin/desktop-print-routes:
+    post:
+      tags: [admin]
+      summary: Create a station or category kitchen print route
+      responses:
+        "200":
+          description: Route saved
   /api/fnb/desktop/v1/ops:
     post:
       tags: [admin]
