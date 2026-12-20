@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 jest.mock("@/lib/prisma", () => ({
   prisma: {
     staffRoster: {
@@ -41,7 +43,7 @@ function staff(partial: Record<string, unknown> = {}) {
 
 describe("F&B access card API domain", () => {
   beforeEach(() => {
-    process.env.AUTH_JWT_SECRET = "test-secret-value-32chars-min";
+    process.env.AUTH_JWT_SECRET = randomBytes(24).toString("hex");
     jest.clearAllMocks();
   });
 
