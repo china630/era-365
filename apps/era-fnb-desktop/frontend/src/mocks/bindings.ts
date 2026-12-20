@@ -205,15 +205,58 @@ let shiftState: ShiftView = {
   outboxBlocked: false,
 };
 
+const salad: CatalogItem = {
+  id: "i2",
+  name: "Salata",
+  plu: "S2",
+  priceAzn: 8,
+  portions: [],
+  modifierGroups: [],
+};
+const tea: CatalogItem = {
+  id: "i3",
+  name: "Çay",
+  plu: "S3",
+  priceAzn: 3,
+  portions: [],
+  modifierGroups: [],
+};
+const kebab: CatalogItem = {
+  id: "i4",
+  name: "Kabab",
+  plu: "S4",
+  priceAzn: 14,
+  portions: [],
+  modifierGroups: [],
+};
+const dolma: CatalogItem = {
+  id: "i5",
+  name: "Dolma",
+  plu: "S5",
+  priceAzn: 12,
+  portions: [],
+  modifierGroups: [],
+};
+
 const floor: FloorView = {
-  halls: [{ id: "h1", name: "Əsas" }],
+  halls: [
+    { id: "h1", name: "Əsas" },
+    { id: "h2", name: "Terras" },
+  ],
   tables: [
     { id: "tb1", hallId: "h1", code: "T1", name: "T1", seats: 4, posX: 10, posY: 10, status: "FREE", ticketId: "", guests: 0, waiter: "", openedAt: "" },
     { id: "tb2", hallId: "h1", code: "T2", name: "T2", seats: 2, posX: 120, posY: 10, status: "FREE", ticketId: "", guests: 0, waiter: "", openedAt: "" },
+    { id: "tb3", hallId: "h1", code: "T3", name: "T3", seats: 4, posX: 10, posY: 80, status: "FREE", ticketId: "", guests: 0, waiter: "", openedAt: "" },
+    { id: "tb4", hallId: "h2", code: "T4", name: "T4", seats: 6, posX: 10, posY: 10, status: "FREE", ticketId: "", guests: 0, waiter: "", openedAt: "" },
   ],
   tickets: [],
   conflicts: [],
-  catalog: { categories: [{ id: "c1", name: "Yemək", items: [soup] }] },
+  catalog: {
+    categories: [
+      { id: "c1", name: "Yemək", items: [soup, salad, kebab, dolma] },
+      { id: "c2", name: "İçki", items: [tea] },
+    ],
+  },
 };
 
 function paint() {
@@ -321,7 +364,7 @@ export const api: DesktopApi = {
     return api.openTable("", 1);
   },
   async addLine(ticketId, plu, qty, portionPrice, modifiersJson, notes, seat, course) {
-    const item = soup.plu === plu ? soup : null;
+    const item = floor.catalog.categories.flatMap((row) => row.items).find((row) => row.plu === plu) ?? null;
     if (!item) throw new Error("item_not_found");
     const mods = modifiersJson ? (JSON.parse(modifiersJson) as { modifierId: string; name: string; priceDeltaAzn: number; qty: number }[]) : [];
     if (item.modifierGroups.some((group) => group.required && mods.length < Math.max(1, group.minSelect))) {
@@ -721,18 +764,63 @@ if (new URLSearchParams(typeof window === "undefined" ? "" : window.location.sea
 }
 
 if (new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("scenario") === "kds") {
-  kds.push({
-    lineId: "kds-1",
-    ticketId: "t-kds",
-    tableCode: "T1",
-    description: "Şorba",
-    qty: 1,
-    station: "MAIN",
-    kitchenStatus: "FIRED",
-    firedAt: "2026-12-20T10:00:00Z",
-    minutes: 3,
-    band: "fresh",
+  kds.push(
+    {
+      lineId: "kds-1",
+      ticketId: "t-kds",
+      tableCode: "T1",
+      description: "Şorba",
+      qty: 1,
+      station: "MAIN",
+      kitchenStatus: "FIRED",
+      firedAt: "2026-12-20T10:00:00Z",
+      minutes: 3,
+      band: "fresh",
+    },
+    {
+      lineId: "kds-2",
+      ticketId: "t-kds-2",
+      tableCode: "T3",
+      description: "Kabab",
+      qty: 2,
+      station: "GRILL",
+      kitchenStatus: "IN_PREP",
+      firedAt: "2026-12-20T09:45:00Z",
+      minutes: 14,
+      band: "warn",
+    },
+    {
+      lineId: "kds-3",
+      ticketId: "t-kds-3",
+      tableCode: "T4",
+      description: "Salata",
+      qty: 1,
+      station: "COLD",
+      kitchenStatus: "FIRED",
+      firedAt: "2026-12-20T09:20:00Z",
+      minutes: 24,
+      band: "late",
+    },
+  );
+}
+
+if (new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("scenario") === "cashier") {
+  floor.tickets.push({
+    id: "occ-3",
+    tableId: "tb3",
+    tableCode: "T3",
+    hallId: "h1",
+    status: "OPEN",
+    waiter: "Ali",
+    guests: 3,
+    openedAt: "2026-12-20T09:40:00Z",
+    discountPercent: 0,
+    totalAzn: 14,
+    precheck: false,
+    quick: false,
+    lines: [{ id: "l-occ", description: "Kabab", qty: 1, unitPriceAzn: 14, notes: "", seatNo: 1, courseNumber: 1, kitchenStatus: "FIRED", menuItemPlu: "S4", modifiers: [] }],
   });
+  paint();
 }
 
 if (new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("scenario") === "kitchenDown") {

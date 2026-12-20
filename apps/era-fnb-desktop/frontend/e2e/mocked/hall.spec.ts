@@ -41,7 +41,7 @@ test("kiosk has no menubar and large tiles", async ({ page }) => {
 test("checks tab filters and russian labels", async ({ page }) => {
   await page.goto("/?scenario=cashier&lang=ru");
   await page.getByRole("tab", { name: /Чеки/ }).click();
-  await expect(page.getByRole("columnheader", { name: "Стол" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "T3" })).toBeVisible();
   const html = await page.locator("body").innerText();
   expect(html).not.toContain("checks.table");
   await page.screenshot({ path: "e2e/report-mocked/checks-ru.png" });

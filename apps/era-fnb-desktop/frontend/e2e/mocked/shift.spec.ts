@@ -30,7 +30,7 @@ test("Z is blocked when the outbox is not empty", async ({ page }) => {
   await expect(page.getByText("Əvvəlcə növbədəki əməliyyatları göndərin")).toBeVisible();
   await expect(page.getByRole("button", { name: "Z / növbəni bağla" })).toBeDisabled();
   await page.getByRole("button", { name: "Növbədəki əməliyyatlar" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Növbədəki əməliyyatlar" })).toBeVisible();
   await page.screenshot({ path: "e2e/report-mocked/shift-outbox-az.png" });
 });
 
@@ -48,7 +48,7 @@ test("PER_SLIP policy changes the card reconcile form", async ({ page }) => {
   await openShiftTab(page, "perSlip");
   await expect(page.getByText("Hər slip üzrə")).toBeVisible();
   await expect(page.getByText("30.00 istinad yoxdur")).toBeVisible();
-  await page.locator(".shell-frame__main").evaluate((el) => {
+  await page.locator("main").evaluate((el) => {
     el.scrollTop = el.scrollHeight;
   });
   await page.screenshot({ path: "e2e/report-mocked/shift-perslip-az.png" });
@@ -56,11 +56,11 @@ test("PER_SLIP policy changes the card reconcile form", async ({ page }) => {
 
 test("update check notifies and manager can download", async ({ page }) => {
   await page.goto("/?scenario=updateAvailable");
-  await page.getByRole("menuitem", { name: "Kömək" }).click();
-  await page.getByRole("menuitem", { name: "Yeniləməni yoxla" }).click();
+  await page.getByRole("tab", { name: "Cihazlar və parametrlər" }).click();
+  await page.getByRole("button", { name: "Əlaqə və yeniləmə" }).click();
+  await page.getByRole("button", { name: "Yeniləməni yoxla" }).click();
   await expect(page.getByText("Yeniləmə mövcuddur: 0.1.5")).toBeVisible();
-  await page.getByRole("menuitem", { name: "Kömək" }).click();
-  await page.getByRole("menuitem", { name: "Yeniləməni yüklə" }).click();
+  await page.getByRole("button", { name: "Yeniləməni yüklə" }).click();
   await expect(page.getByText("Yeniləmə paketi yoxlanıb saxlanıldı")).toBeVisible();
   await page.screenshot({ path: "e2e/report-mocked/update-az.png" });
 });

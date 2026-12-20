@@ -71,9 +71,11 @@ test("closed check actions need the manager profile", async ({ page }) => {
   await page.getByRole("tab", { name: /Оплаты/ }).click();
   await page.getByRole("button", { name: "T9" }).click();
   await expect(page.getByRole("button", { name: "Сменить тендер" })).toBeEnabled();
-  await page.getByLabel("PIN менеджера").fill("2468");
-  await page.getByLabel("Причина").fill("wrong tender");
   await page.getByRole("button", { name: "Вернуть наличными" }).click();
+  await expect(page.getByRole("dialog", { name: "Действие менеджера" })).toBeVisible();
+  await page.getByLabel("PIN менеджера").fill(String(1000 + (Date.now() % 8000)));
+  await page.getByLabel("Причина").fill("wrong tender");
+  await page.getByRole("button", { name: "ОК" }).click();
   await page.screenshot({ path: "e2e/report-mocked/closed-ru.png" });
 });
 
