@@ -15,6 +15,7 @@ import { KdsBoard } from "./KdsBoard";
 import { ShiftBoard } from "./ShiftBoard";
 import { ShiftStrip } from "./ShiftStrip";
 import { DevicesScreen } from "./DevicesScreen";
+import { useAccessCardWedge } from "../domain/useAccessCardWedge";
 
 const empty: Snapshot = {
   version: "0.1.4",
@@ -72,7 +73,7 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
   const [preview, setPreview] = useState("");
   const [pin, setPin] = useState("");
   const [staffId, setStaffId] = useState("");
-  const [staff, setStaff] = useState<{ id: string; fullName: string }[]>([]);
+  const [staff, setStaff] = useState<{ id: string; fullName: string; hasAccessCard?: boolean; accessCardLast4?: string | null }[]>([]);
   const [staffName, setStaffName] = useState("");
   const [paying, setPaying] = useState(false);
   const [previewKind, setPreviewKind] = useState<"precheck" | "receipt">("precheck");
@@ -102,6 +103,23 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
     setUiMode(readPosUiMode());
     void reload();
   }, []);
+  useAccessCardWedge({
+    enabled: snap.phase === "ready",
+    mode: dialog === "kiosk.switch" || dialog === "staff.bind" ? "always" : "idle-screen",
+    onCard: (payload) => {
+      if (dialog === "staff.bind" && staffId) {
+        void api.bindStaffCard(staffId, payload).then(() => {
+          setDialog(null);
+          return reload();
+        });
+        return;
+      }
+      void api.switchWaiterCard(payload).then(() => {
+        setDialog(null);
+        return reload();
+      });
+    },
+  });
   useEffect(() => {
     const timer = window.setInterval(() => setClock(bakuClock()), 30000);
     return () => window.clearInterval(timer);
@@ -459,7 +477,7 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
               />
             ) : (
               <div className="flex min-h-0 flex-1 flex-col gap-2">
-                {snap.kiosk ? (
+                {snap.phase === "ready" ? (
                   <div className="flex gap-2">
                     <Button
                       kind="secondary"
@@ -669,7 +687,7 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
           }
         >
           <p>{tr("kiosk.locked")}</p>
-          <Input pos aria-label={tr("kiosk.pin")} value={pin} onChange={(e) => setPin(e.target.value)} />
+          <Input pos data-pin-field="true" aria-label={tr("kiosk.pin")} value={pin} onChange={(e) => setPin(e.target.value)} />
         </Modal>
       ) : null}
       {dialog === "kiosk.switch" ? (
@@ -700,8 +718,11 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
               ))}
             </Select>
           </Field>
+          <p className="text-[13px] font-medium text-[#2980B9]" data-testid="card-ready">
+            {tr("kiosk.cardReady")}
+          </p>
           <Field label={tr("kiosk.waiterPin")}>
-            <Input pos aria-label={tr("kiosk.waiterPin")} value={pin} onChange={(e) => setPin(e.target.value)} />
+            <Input pos data-pin-field="true" aria-label={tr("kiosk.waiterPin")} value={pin} onChange={(e) => setPin(e.target.value)} />
           </Field>
         </Modal>
       ) : null}

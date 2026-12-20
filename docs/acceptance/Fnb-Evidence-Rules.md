@@ -24,6 +24,7 @@
 | AC-FNB-POS | `era-fnb-pos/__tests__/fnb-pos-negative.spec.ts` | UAT-SMOKE § Deny |
 | AC-FNB-INV | `era-fnb-pos/__tests__/fnb-inv-negative.spec.ts` | UAT-SMOKE § Deny |
 | AC-FNB-LABOR | `era-fnb-pos/__tests__/fnb-labor-negative.spec.ts` | UAT-SMOKE § Deny |
+| AC-FNB-CARD | `era-fnb-pos/__tests__/fnb-access-card-parse.spec.ts` + `fnb-access-card-api.spec.ts` | UAT-SMOKE PIN floor + `/admin/roster` |
 
 ## Forbidden as sole proof
 

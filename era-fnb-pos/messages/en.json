@@ -60,7 +60,8 @@
     "statusQueueTicket": "Ticket {id}",
     "statusQueueDismiss": "Dismiss",
     "statusQueueClear": "Clear all",
-    "garson": "Waiter"
+    "garson": "Waiter",
+    "roster": "Staff cards"
   },
   "hallPages": {
     "all": "All tables",
@@ -1151,7 +1152,12 @@
     "noStaff": "No one is assigned to this point yet.",
     "locked": "Too many attempts. Try again in 15 minutes.",
     "terminalRequired": "This tablet is not paired. Ask the owner to sign in.",
-    "bindDenied": "Only the owner or a manager can pair this tablet."
+    "bindDenied": "Only the owner or a manager can pair this tablet.",
+    "cardReady": "Swipe a card or enter PIN",
+    "unknownCard": "Unknown card",
+    "inactive": "This employee is inactive",
+    "switchStaff": "Switch cashier",
+    "cancel": "Cancel"
   },
   "login": {
     "title": "Sign in",
@@ -1539,5 +1545,26 @@
     "shiftClosed": "Shift closed",
     "openTables": "Open tables: {count}",
     "openTotal": "Open total: {amount} ₼"
+  },
+  "roster": {
+    "title": "Staff access cards",
+    "name": "Name",
+    "code": "Code",
+    "role": "Role",
+    "card": "Card",
+    "bound": "Bound · •••• {last4}",
+    "unbound": "No card",
+    "bind": "Bind card",
+    "rebind": "Rebind card",
+    "revoke": "Unbind card",
+    "revokeDisabled": "No card is bound",
+    "bindTitle": "Bind access card",
+    "bindHint": "Swipe the card on the reader",
+    "captured": "Card captured",
+    "duplicate": "This card is already bound to another employee",
+    "invalidCard": "Card could not be read",
+    "bindFailed": "Could not bind the card",
+    "revokeFailed": "Could not unbind the card",
+    "loadFailed": "Could not load staff"
   }
 }

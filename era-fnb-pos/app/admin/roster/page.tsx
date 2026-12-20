@@ -1,0 +1,182 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import {
+  DATA_TABLE_CLASS,
+  DATA_TABLE_HEAD_ROW_CLASS,
+  DATA_TABLE_SHELL_CLASS,
+  DATA_TABLE_TD_CLASS,
+  DATA_TABLE_TH_LEFT_CLASS,
+  DATA_TABLE_TR_CLASS,
+  ModalShell,
+  PageHeader,
+  PRIMARY_BUTTON_CLASS,
+  SECONDARY_BUTTON_CLASS,
+  showApiError,
+} from "@era/satellite-kit/ui";
+import { useAccessCardWedge } from "@/components/access-card/useAccessCardWedge";
+
+type RosterRow = {
+  id: string;
+  staffCode: string;
+  fullName: string;
+  pinRole: string;
+  outletId: string | null;
+  hasAccessCard: boolean;
+  accessCardLast4: string | null;
+};
+
+export default function StaffRosterPage() {
+  const t = useTranslations("roster");
+  const tc = useTranslations("common");
+  const [rows, setRows] = useState<RosterRow[]>([]);
+  const [error, setError] = useState("");
+  const [bindId, setBindId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [capture, setCapture] = useState("");
+
+  const load = useCallback(() => {
+    return fetch("/api/labor/roster")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("load"))))
+      .then((data) => {
+        setRows(Array.isArray(data?.roster) ? data.roster : []);
+        setError("");
+      })
+      .catch(() => setError(t("loadFailed")));
+  }, [t]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function bindCard(payload: string) {
+    if (!bindId) return;
+    setBusy(true);
+    setCapture(t("captured"));
+    try {
+      const res = await fetch(`/api/labor/roster/${bindId}/access-card`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ card: payload }),
+      });
+      const body = (await res.json().catch(() => null)) as { error?: string } | null;
+      if (!res.ok) {
+        const message =
+          body?.error === "CARD_DUPLICATE"
+            ? t("duplicate")
+            : body?.error === "CARD_INVALID"
+              ? t("invalidCard")
+              : t("bindFailed");
+        showApiError(body, message);
+        setCapture("");
+        return;
+      }
+      setBindId(null);
+      setCapture("");
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  useAccessCardWedge({
+    enabled: Boolean(bindId),
+    mode: "always",
+    onCard: (payload) => {
+      void bindCard(payload);
+    },
+  });
+
+  async function revoke(id: string) {
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/labor/roster/${id}/access-card`, { method: "DELETE" });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        showApiError(body, t("revokeFailed"));
+        return;
+      }
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const bindRow = rows.find((row) => row.id === bindId) ?? null;
+
+  return (
+    <div className="space-y-4">
+      <PageHeader title={t("title")} />
+      {error ? <p className="text-sm text-[#C0392B]">{error}</p> : null}
+      <div className={DATA_TABLE_SHELL_CLASS}>
+        <table className={DATA_TABLE_CLASS}>
+          <thead>
+            <tr className={DATA_TABLE_HEAD_ROW_CLASS}>
+              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("name")}</th>
+              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("code")}</th>
+              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("role")}</th>
+              <th className={DATA_TABLE_TH_LEFT_CLASS}>{t("card")}</th>
+              <th className={DATA_TABLE_TH_LEFT_CLASS}>{tc("actions")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.id} className={DATA_TABLE_TR_CLASS}>
+                <td className={DATA_TABLE_TD_CLASS}>{row.fullName}</td>
+                <td className={DATA_TABLE_TD_CLASS}>{row.staffCode}</td>
+                <td className={DATA_TABLE_TD_CLASS}>{row.pinRole}</td>
+                <td className={DATA_TABLE_TD_CLASS}>
+                  {row.hasAccessCard ? t("bound", { last4: row.accessCardLast4 ?? "••••" }) : t("unbound")}
+                </td>
+                <td className={DATA_TABLE_TD_CLASS}>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      className={PRIMARY_BUTTON_CLASS}
+                      disabled={busy}
+                      onClick={() => {
+                        setBindId(row.id);
+                        setCapture("");
+                      }}
+                    >
+                      {row.hasAccessCard ? t("rebind") : t("bind")}
+                    </button>
+                    {row.hasAccessCard ? (
+                      <button
+                        type="button"
+                        className={SECONDARY_BUTTON_CLASS}
+                        disabled={busy}
+                        onClick={() => void revoke(row.id)}
+                      >
+                        {t("revoke")}
+                      </button>
+                    ) : (
+                      <button type="button" className={SECONDARY_BUTTON_CLASS} disabled title={t("revokeDisabled")}>
+                        {t("revoke")}
+                      </button>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ModalShell
+        open={Boolean(bindId)}
+        title={t("bindTitle")}
+        onClose={() => {
+          setBindId(null);
+          setCapture("");
+        }}
+      >
+        <p className="text-sm text-[#34495E]">{bindRow?.fullName}</p>
+        <p className="mt-2 text-sm font-medium text-[#2980B9]" data-testid="card-bind-ready">
+          {t("bindHint")}
+        </p>
+        {capture ? <p className="mt-2 text-sm text-[#7F8C8D]">{capture}</p> : null}
+      </ModalShell>
+    </div>
+  );
+}

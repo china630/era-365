@@ -307,6 +307,59 @@ func (s *Service) ListPrintJobs() []PrintJobView {
 	return append([]PrintJobView(nil), s.printJobs...)
 }
 
+// SwitchWaiterCard replaces the staff session after an access-card read.
+// The raw payload is posted once and never stored on the device.
+func (s *Service) SwitchWaiterCard(ctx context.Context, card string) error {
+	s.mu.Lock()
+	base := s.baseURL
+	dev, _ := s.secrets.Load()
+	s.mu.Unlock()
+	var parsed struct {
+		Token string `json:"token"`
+		User  struct {
+			FullName    string   `json:"fullName"`
+			Permissions []string `json:"permissions"`
+		} `json:"user"`
+	}
+	_, err := s.postStaff(ctx, base+"/api/fnb/desktop/v1/card", dev.Token, "", map[string]string{"card": card}, &parsed)
+	if err != nil || parsed.Token == "" {
+		return errors.New("card_failed")
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	dev, _ = s.secrets.Load()
+	dev.StaffToken = parsed.Token
+	s.staffName = parsed.User.FullName
+	s.permissions = parsed.User.Permissions
+	return s.secrets.Save(dev)
+}
+
+// BindStaffCard binds or rebinds an access card. Manager staff session required.
+func (s *Service) BindStaffCard(ctx context.Context, staffID, card string) error {
+	s.mu.Lock()
+	base := s.baseURL
+	dev, _ := s.secrets.Load()
+	s.mu.Unlock()
+	_, err := s.postStaff(ctx, base+"/api/fnb/desktop/v1/staff/"+staffID+"/access-card", dev.Token, dev.StaffToken, map[string]string{"card": card}, nil)
+	if err != nil {
+		return errors.New("card_bind_failed")
+	}
+	return nil
+}
+
+// RevokeStaffCard removes the access-card binding.
+func (s *Service) RevokeStaffCard(ctx context.Context, staffID string) error {
+	s.mu.Lock()
+	base := s.baseURL
+	dev, _ := s.secrets.Load()
+	s.mu.Unlock()
+	_, err := s.postStaff(ctx, base+"/api/fnb/desktop/v1/staff/"+staffID+"/access-card/revoke", dev.Token, dev.StaffToken, map[string]string{}, nil)
+	if err != nil {
+		return errors.New("card_revoke_failed")
+	}
+	return nil
+}
+
 // SwitchWaiterPIN replaces the staff session after a PIN check.
 func (s *Service) SwitchWaiterPIN(ctx context.Context, staffID, pin string) error {
 	s.mu.Lock()
@@ -335,10 +388,12 @@ func (s *Service) SwitchWaiterPIN(ctx context.Context, staffID, pin string) erro
 
 // StaffRow is one PIN roster name for the kiosk switcher.
 type StaffRow struct {
-	ID        string `json:"id"`
-	StaffCode string `json:"staffCode"`
-	FullName  string `json:"fullName"`
-	PinRole   string `json:"pinRole"`
+	ID              string  `json:"id"`
+	StaffCode       string  `json:"staffCode"`
+	FullName        string  `json:"fullName"`
+	PinRole         string  `json:"pinRole"`
+	HasAccessCard   bool    `json:"hasAccessCard"`
+	AccessCardLast4 *string `json:"accessCardLast4"`
 }
 
 // ListStaff returns outlet staff for PIN switch. Tokens are never included.

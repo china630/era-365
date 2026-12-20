@@ -1,0 +1,53 @@
+import { signSatelliteSession } from "@era/satellite-kit";
+import { resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
+import { effectiveRolePermissions, pinRoleToCode } from "@/lib/auth/permissions";
+import { findPinRoleByCode } from "@/lib/fnb-roles";
+import { ensureFnbSystemRoles } from "@/lib/fnb-auth.service";
+import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
+import { clearStaffPinFailures } from "@/lib/labor-pin";
+
+export async function mintStaffPinSession(input: {
+  staff: {
+    id: string;
+    staffCode: string;
+    fullName: string;
+    pinRole: string;
+    outletId: string | null;
+  };
+  organizationId: string;
+}) {
+  await clearStaffPinFailures(input.staff.id);
+  const profile = await getFnbOrgProfile(input.organizationId);
+  const edition = resolveFnbEdition(profile.edition);
+  await ensureFnbSystemRoles(input.organizationId, edition);
+  const roleCode = pinRoleToCode(input.staff.pinRole);
+  const role = await findPinRoleByCode(input.organizationId, roleCode);
+  const permissions = role
+    ? effectiveRolePermissions(role.code, role.permissionsJson, edition)
+    : [];
+  const token = await signSatelliteSession({
+    sub: input.staff.id,
+    login: input.staff.staffCode,
+    role: roleCode,
+    fullName: input.staff.fullName,
+    organizationId: input.organizationId,
+    permissions,
+    pin: true,
+    outletId: input.staff.outletId ?? undefined,
+  });
+  return {
+    token,
+    roleCode,
+    permissions,
+    user: {
+      id: input.staff.id,
+      login: input.staff.staffCode,
+      fullName: input.staff.fullName,
+      role: roleCode,
+      organizationId: input.organizationId,
+      outletId: input.staff.outletId,
+      pin: true as const,
+      permissions,
+    },
+  };
+}

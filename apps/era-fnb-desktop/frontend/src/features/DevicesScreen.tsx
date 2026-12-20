@@ -3,8 +3,9 @@ import type { DesktopApi, Snapshot } from "../bindings/types";
 import { Button, Card, Check, Field, Input, Select } from "../ui/primitives";
 import { PrintersPanel } from "./PrintersDialog";
 import { PrintQueuePanel } from "./PrintQueueDialog";
+import { useAccessCardWedge } from "../domain/useAccessCardWedge";
 
-const TABS = ["printers", "queue", "outbox", "connection", "prefs"] as const;
+const TABS = ["printers", "queue", "outbox", "connection", "prefs", "staff"] as const;
 
 export function DevicesScreen({
   api,
@@ -31,6 +32,22 @@ export function DevicesScreen({
 }) {
   const [tab, setTab] = useState<(typeof TABS)[number]>(initialTab ?? "printers");
   const [manual, setManual] = useState("");
+  const [staffRows, setStaffRows] = useState<{ id: string; fullName: string; hasAccessCard?: boolean; accessCardLast4?: string | null }[]>([]);
+  const [bindId, setBindId] = useState("");
+  useEffect(() => {
+    if (tab !== "staff") return;
+    void api.listStaff().then(setStaffRows);
+  }, [api, tab]);
+  useAccessCardWedge({
+    enabled: Boolean(bindId) && snap.profile === "MANAGER",
+    mode: "always",
+    onCard: (payload) => {
+      void api.bindStaffCard(bindId, payload).then(() => {
+        setBindId("");
+        return api.listStaff().then(setStaffRows);
+      });
+    },
+  });
   useEffect(() => {
     if (initialTab) setTab(initialTab);
   }, [initialTab]);
@@ -115,6 +132,35 @@ export function DevicesScreen({
               onChange={(e) => onScale(Math.min(150, Math.max(100, Number(e.target.value) || 100)))}
             />
           </Field>
+        </Card>
+      ) : null}
+      {tab === "staff" ? (
+        <Card className="flex flex-col gap-3 p-4">
+          <h3 className="text-base font-semibold">{tr("devices.staff")}</h3>
+          {snap.profile !== "MANAGER" ? <p>{tr("staff.manager")}</p> : null}
+          {bindId ? <p className="font-medium text-[#2980B9]">{tr("staff.bindHint")}</p> : null}
+          {staffRows.map((row) => (
+            <div key={row.id} className="flex flex-wrap items-center gap-2">
+              <span className="min-w-40">{row.fullName}</span>
+              <span>{row.hasAccessCard ? `${tr("staff.bound")} · ${row.accessCardLast4 ?? ""}` : tr("staff.unbound")}</span>
+              <Button
+                kind="primary"
+                disabled={snap.profile !== "MANAGER"}
+                title={snap.profile !== "MANAGER" ? tr("staff.manager") : tr("staff.bind")}
+                onClick={() => setBindId(row.id)}
+              >
+                {row.hasAccessCard ? tr("staff.rebind") : tr("staff.bind")}
+              </Button>
+              <Button
+                kind="secondary"
+                disabled={snap.profile !== "MANAGER" || !row.hasAccessCard}
+                title={!row.hasAccessCard ? tr("staff.unbound") : tr("staff.revoke")}
+                onClick={() => void api.revokeStaffCard(row.id).then(() => api.listStaff().then(setStaffRows))}
+              >
+                {tr("staff.revoke")}
+              </Button>
+            </div>
+          ))}
         </Card>
       ) : null}
     </div>

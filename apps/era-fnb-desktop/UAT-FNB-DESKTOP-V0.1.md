@@ -24,6 +24,7 @@ Example configuration: a point with route DIRECT and a point with VIA_HOTEL_HUB.
 | 2.1-7 | Офлайн outbox | open → add → fire один раз, порядок сохранён | проверено Go outbox | ждёт пилота | |
 | 2.1-8 | Конфликт стола | Окно с обеими версиями | проверено Playwright mock + Go RecordConflict | ждёт пилота | |
 | 2.1-9 | Киоск | Без menubar, плитки ≥ 56 px, PIN официанта | проверено Playwright mock | ждёт пилота | |
+| 2.1-9b | Карта доступа | Свайп MSR/RFID меняет сотрудника; PIN остаётся запасным | парсер Vitest + API Jest; живой ридер ждёт пилота | ждёт пилота | |
 | 2.1-10 | Раздел «Çeklər» | Карточки открытых чеков, фильтры, поиск | проверено Playwright (ru) | ждёт пилота | |
 | 2.1-11 | Оболочка ERA | Шапка, иконки слева, статус-бар; без меню Windows | проверено Playwright mock | ждёт пилота | |
 | 2.1-P1 | Пречек на терминале с USB | Печать на локальный принтер, ширина 58 и 80 | проверено Go fake spooler + golden ESC/POS | ждёт пилота | |

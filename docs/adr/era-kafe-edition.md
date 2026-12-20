@@ -94,7 +94,7 @@ One VOEN → one org → **N `Outlet` rows**. Yasamal + Nərimanov = two outlets
 - **Capabilities per outlet** (`capTill` / `capTables` / `capBuffetPlanner` + `shapeHint`) drive nav and route gates — see [fnb-outlet-capabilities-and-gate.md](./fnb-outlet-capabilities-and-gate.md). Org `enabledPresets` remain an edition ceiling only.
 - Creating a branch **copies** menu + default tables from outlet 1; prices may diverge later.
 - **Elektra gate:** after password/SSO the user picks an outlet (`/select-outlet`). PIN: pair tablet to an outlet, then names → PIN. Cookie `era_fb_outlet_id`.
-- **PIN:** `StaffRoster` is outlet-scoped. A Nərimanov PIN must not open Yasamal tables.
+- **PIN:** `StaffRoster` is outlet-scoped. A Nərimanov PIN must not open Yasamal tables. An access card follows the same outlet bind.
 - Owner/manager may switch outlet; cashiers stay on the bound point.
 - Hard-coded outlet code `RESTAURANT` is **retired** (use `NAFTANI` / `XUDMANI` / `KAFE`).
 

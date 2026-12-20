@@ -785,12 +785,18 @@ model StaffRoster {
   active         Boolean  @default(true)
   pinFailCount   Int      @default(0) @map("pin_fail_count")
   pinLockedUntil DateTime? @map("pin_locked_until")
+  /// HMAC-SHA256 of the canonical card id. Raw track / UID is never stored.
+  accessCardHash    String?   @map("access_card_hash")
+  accessCardLast4   String?   @map("access_card_last4")
+  accessCardBoundAt DateTime? @map("access_card_bound_at")
   createdAt      DateTime @default(now()) @map("created_at")
   outlet         Outlet?  @relation(fields: [outletId], references: [id])
 
   @@map("staff_rosters")
   @@unique([organizationId, staffCode])
+  @@unique([organizationId, accessCardHash])
   @@index([organizationId])
+  @@index([organizationId, accessCardHash])
 }
 
 model PinClockEvent {

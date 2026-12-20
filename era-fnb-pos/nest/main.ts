@@ -38,6 +38,7 @@ async function main() {
     "/api/public/menu",
     "/api/public/platform-links",
     "/api/auth/pin",
+    "/api/auth/card",
     "/api/auth/terminal",
   ];
   http.use((req: { originalUrl?: string; url?: string; headers: Record<string, unknown> }, res: { status: (code: number) => { json: (body: unknown) => void } }, next: () => void) => {

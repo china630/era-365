@@ -38,6 +38,7 @@ import OfflineReplayBridge from "@/components/OfflineReplayBridge";
 import PwaRegister from "@/components/PwaRegister";
 import OfflineStatusChip from "@/components/OfflineStatusChip";
 import FiscalRouteBadge from "@/components/FiscalRouteBadge";
+import StaffCardSwitchHost from "@/components/access-card/StaffCardSwitchHost";
 import { bakuTimeLabel } from "@era/satellite-kit/time";
 import { PERMISSIONS, type Permission } from "@/lib/auth/permissions";
 import { isFnbPreset } from "@/lib/fnb-edition";
@@ -63,6 +64,7 @@ const LINK_SCREENS: Record<string, Permission> = {
   "/reports/day-close": PERMISSIONS.SCREEN_SALES,
   "/admin/import": PERMISSIONS.SCREEN_ADMIN_IMPORT,
   "/admin/cedvel": PERMISSIONS.SCREEN_ADMIN_ROSTER,
+  "/admin/roster": PERMISSIONS.SCREEN_ADMIN_ROSTER,
   "/admin/access": PERMISSIONS.SCREEN_ADMIN_ACCESS,
   "/admin/audit": PERMISSIONS.SCREEN_ADMIN_AUDIT,
   "/admin/links": PERMISSIONS.SCREEN_ADMIN_LINKS,
@@ -214,6 +216,12 @@ function buildShellLinks(caps: CapFlags): ShellLink[] {
     },
     { href: "/admin/limits", key: "limits", icon: Shield, preset: HALLS, when: caps.till },
     { href: "/admin/import", key: "import", icon: Upload, preset: HALLS },
+    {
+      href: "/admin/roster",
+      key: "roster",
+      icon: Users,
+      preset: HALLS,
+    },
     {
       href: "/admin/cedvel",
       key: "cedvel",
@@ -492,6 +500,7 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
     >
       <OfflineReplayBridge />
       <PwaRegister />
+      <StaffCardSwitchHost pinSession={profile?.pin === true} />
       {children}
     </EraAppRouteShell>
   );
