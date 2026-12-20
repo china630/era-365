@@ -457,6 +457,7 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
     <EraAppRouteShell
       brandTitle={editionKnown ? (kafe ? t("brandKafe") : t("brand")) : ""}
       navItems={navItems}
+      headerLeft={<PosUiModeToggle compact />}
       profile={
         <HeaderProfileMenu
           displayName={personName}
@@ -471,7 +472,6 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
       }
       tierBar={
         <>
-          <PosUiModeToggle compact />
           <FnbHeaderStatus />
           <FnbHeaderPlan edition={profile?.edition ?? null} />
         </>
