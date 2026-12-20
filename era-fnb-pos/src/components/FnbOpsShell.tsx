@@ -33,6 +33,7 @@ import {
   type OpsNavCondition,
   type OpsNavProfile,
 } from "@era/satellite-kit/ui";
+import PosUiModeToggle, { usePosUiMode } from "@/components/PosUiModeToggle";
 import OfflineReplayBridge from "@/components/OfflineReplayBridge";
 import PwaRegister from "@/components/PwaRegister";
 import OfflineStatusChip from "@/components/OfflineStatusChip";
@@ -314,6 +315,8 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
   const locale = useLocale() as Locale;
   const pathname = usePathname();
   const { profile, status: navStatus } = useOpsNavProfile();
+  const [uiMode] = usePosUiMode();
+  const elektraFloor = uiMode === "elektra" && pathname === "/floor";
 
   const logout = useCallback(async () => {
     let pin = profile?.pin === true;
@@ -381,7 +384,7 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
     pathname === "/pin" ||
     pathname === "/select-outlet" ||
     pathname.startsWith("/m/");
-  if (bare) {
+  if (bare || elektraFloor) {
     return <>{children}</>;
   }
 
@@ -411,7 +414,9 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
     ? { till: false, tables: false, buffetPlanner: caps.buffetPlanner }
     : caps;
   const catalog = shellLinksForProfile(shellCaps, profile).map(mapShellLink);
-  const navItems: EraOpsNavItem[] = visibleOpsNavItems(catalog, navStatus, profile, allowLink);
+  const navItems: EraOpsNavItem[] = elektraFloor
+    ? []
+    : visibleOpsNavItems(catalog, navStatus, profile, allowLink);
 
   const personName =
     navStatus !== "ready"
@@ -452,6 +457,7 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
     <EraAppRouteShell
       brandTitle={editionKnown ? (kafe ? t("brandKafe") : t("brand")) : ""}
       navItems={navItems}
+      headerLeft={<PosUiModeToggle compact />}
       profile={
         <HeaderProfileMenu
           displayName={personName}

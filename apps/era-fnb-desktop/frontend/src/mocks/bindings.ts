@@ -2,11 +2,16 @@ import type { CatalogItem, DesktopApi, FloorView, GuestHit, KdsLine, PayLine, Pr
 import { allowCombo, changeFromCash, paidTotal } from "../domain/pay";
 import { computeTicketTotals } from "../domain/totals";
 
+function dishPhoto(label: string, fill: string) {
+  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="100"><rect width="160" height="100" fill="${fill}"/><text x="80" y="56" text-anchor="middle" fill="#2C3E50" font-size="16">${label}</text></svg>`)}`;
+}
+
 const soup: CatalogItem = {
   id: "i1",
   name: "Şorba",
   plu: "S1",
   priceAzn: 5,
+  imageUrl: dishPhoto("Şorba", "#EAF3FB"),
   portions: [{ id: "p1", name: "Böyük", priceAzn: 7 }],
   modifierGroups: [
     {
@@ -210,6 +215,7 @@ const salad: CatalogItem = {
   name: "Salata",
   plu: "S2",
   priceAzn: 8,
+  imageUrl: dishPhoto("Salata", "#E8F8F0"),
   portions: [],
   modifierGroups: [],
 };
@@ -218,6 +224,7 @@ const tea: CatalogItem = {
   name: "Çay",
   plu: "S3",
   priceAzn: 3,
+  imageUrl: dishPhoto("Çay", "#FEF5E7"),
   portions: [],
   modifierGroups: [],
 };
@@ -226,6 +233,7 @@ const kebab: CatalogItem = {
   name: "Kabab",
   plu: "S4",
   priceAzn: 14,
+  imageUrl: dishPhoto("Kabab", "#FDEDEC"),
   portions: [],
   modifierGroups: [],
 };
@@ -234,6 +242,7 @@ const dolma: CatalogItem = {
   name: "Dolma",
   plu: "S5",
   priceAzn: 12,
+  imageUrl: dishPhoto("Dolma", "#F5EEF8"),
   portions: [],
   modifierGroups: [],
 };
@@ -242,15 +251,39 @@ const floor: FloorView = {
   halls: [
     { id: "h1", name: "Əsas" },
     { id: "h2", name: "Terras" },
+    { id: "h3", name: "VIP" },
   ],
   tables: [
     { id: "tb1", hallId: "h1", code: "T1", name: "T1", seats: 4, posX: 10, posY: 10, status: "FREE", ticketId: "", guests: 0, waiter: "", openedAt: "" },
     { id: "tb2", hallId: "h1", code: "T2", name: "T2", seats: 2, posX: 120, posY: 10, status: "FREE", ticketId: "", guests: 0, waiter: "", openedAt: "" },
     { id: "tb3", hallId: "h1", code: "T3", name: "T3", seats: 4, posX: 10, posY: 80, status: "FREE", ticketId: "", guests: 0, waiter: "", openedAt: "" },
     { id: "tb4", hallId: "h2", code: "T4", name: "T4", seats: 6, posX: 10, posY: 10, status: "FREE", ticketId: "", guests: 0, waiter: "", openedAt: "" },
+    ...Array.from({ length: 26 }, (_, index) => {
+      const n = index + 5;
+      const hallId = n % 5 === 0 ? "h3" : n % 3 === 0 ? "h2" : "h1";
+      return {
+        id: `tb${n}`,
+        hallId,
+        code: `T${n}`,
+        name: `T${n}`,
+        seats: 4,
+        posX: 10,
+        posY: 10,
+        status: n === 29 ? "RESERVED" : "FREE",
+        ticketId: "",
+        guests: 0,
+        waiter: "",
+        openedAt: "",
+      };
+    }),
   ],
   tickets: [],
   conflicts: [],
+  outlets: [
+    { id: "out-1", name: "Main hall", shiftOpen: true, openTables: 8, openTotalAzn: 186.5 },
+    { id: "out-2", name: "Garden terrace", shiftOpen: true, openTables: 3, openTotalAzn: 64 },
+    { id: "out-3", name: "Lobby cafe", shiftOpen: false, openTables: 0, openTotalAzn: 0 },
+  ],
   catalog: {
     categories: [
       { id: "c1", name: "Yemək", items: [soup, salad, kebab, dolma] },
@@ -261,19 +294,19 @@ const floor: FloorView = {
 
 function paint() {
   for (const table of floor.tables) {
-    table.status = "FREE";
+    table.status = table.status === "RESERVED" ? "RESERVED" : "FREE";
     table.ticketId = "";
     table.guests = 0;
     table.waiter = "";
   }
   for (const ticket of floor.tickets) {
-    if (ticket.status !== "OPEN" || !ticket.tableId) continue;
+    if ((ticket.status !== "OPEN" && ticket.status !== "HELD") || !ticket.tableId) continue;
     const table = floor.tables.find((row) => row.id === ticket.tableId);
     if (!table) continue;
     table.ticketId = ticket.id;
     table.guests = ticket.guests;
     table.waiter = ticket.waiter;
-    table.status = ticket.precheck ? "PRECHECK" : "OCCUPIED";
+    table.status = ticket.status === "HELD" ? "AWAITING" : ticket.precheck ? "PRECHECK" : "OCCUPIED";
     table.openedAt = ticket.openedAt;
   }
 }
@@ -805,21 +838,68 @@ if (new URLSearchParams(typeof window === "undefined" ? "" : window.location.sea
 }
 
 if (new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("scenario") === "cashier") {
-  floor.tickets.push({
-    id: "occ-3",
-    tableId: "tb3",
-    tableCode: "T3",
-    hallId: "h1",
-    status: "OPEN",
-    waiter: "Ali",
-    guests: 3,
-    openedAt: "2026-12-20T09:40:00Z",
-    discountPercent: 0,
-    totalAzn: 14,
-    precheck: false,
-    quick: false,
-    lines: [{ id: "l-occ", description: "Kabab", qty: 1, unitPriceAzn: 14, notes: "", seatNo: 1, courseNumber: 1, kitchenStatus: "FIRED", menuItemPlu: "S4", modifiers: [] }],
-  });
+  floor.tickets.push(
+    {
+      id: "occ-3",
+      tableId: "tb3",
+      tableCode: "T3",
+      hallId: "h1",
+      status: "OPEN",
+      waiter: "Ali",
+      guests: 3,
+      openedAt: "2026-12-20T09:40:00Z",
+      discountPercent: 0,
+      totalAzn: 14,
+      precheck: false,
+      quick: false,
+      lines: [{ id: "l-occ", description: "Kabab", qty: 1, unitPriceAzn: 14, notes: "", seatNo: 1, courseNumber: 1, kitchenStatus: "FIRED", menuItemPlu: "S4", modifiers: [] }],
+    },
+    {
+      id: "occ-6",
+      tableId: "tb6",
+      tableCode: "T6",
+      hallId: "h1",
+      status: "OPEN",
+      waiter: "Leyla",
+      guests: 2,
+      openedAt: "2026-12-20T10:02:00Z",
+      discountPercent: 0,
+      totalAzn: 42,
+      precheck: true,
+      quick: false,
+      lines: [{ id: "l-6", description: "Dolma", qty: 2, unitPriceAzn: 12, notes: "", seatNo: 1, courseNumber: 1, kitchenStatus: "FIRED", menuItemPlu: "S5", modifiers: [] }],
+    },
+    {
+      id: "occ-8",
+      tableId: "tb8",
+      tableCode: "T8",
+      hallId: "h1",
+      status: "HELD",
+      waiter: "Ali",
+      guests: 4,
+      openedAt: "2026-12-20T09:10:00Z",
+      discountPercent: 0,
+      totalAzn: 28,
+      precheck: true,
+      quick: false,
+      lines: [{ id: "l-8", description: "Salata", qty: 2, unitPriceAzn: 8, notes: "", seatNo: 1, courseNumber: 1, kitchenStatus: "FIRED", menuItemPlu: "S2", modifiers: [] }],
+    },
+    {
+      id: "occ-12",
+      tableId: "tb12",
+      tableCode: "T12",
+      hallId: "h2",
+      status: "OPEN",
+      waiter: "Leyla",
+      guests: 2,
+      openedAt: "2026-12-20T10:20:00Z",
+      discountPercent: 0,
+      totalAzn: 17,
+      precheck: false,
+      quick: false,
+      lines: [{ id: "l-12", description: "Şorba", qty: 1, unitPriceAzn: 5, notes: "", seatNo: 1, courseNumber: 1, kitchenStatus: "NEW", menuItemPlu: "S1", modifiers: [] }],
+    },
+  );
   paint();
 }
 

@@ -6,6 +6,8 @@ import { bakuClock } from "../ui/baku";
 import { APP_SHELL_CLASS } from "../ui/tokens";
 import { Button, Card, Field, Input, Modal, Pill, Select, SubmitButton } from "../ui/primitives";
 import { HallScreen } from "./HallScreen";
+import { ElektraTill } from "./ElektraTill";
+import { readPosUiMode, writePosUiMode, type PosUiMode } from "../ui/posUiMode";
 import { ChecksScreen } from "./ChecksScreen";
 import { ClosedCheckPanel } from "./ClosedCheckPanel";
 import { PaymentsBoard } from "./PaymentsBoard";
@@ -78,6 +80,8 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
   const [kds, setKds] = useState<KdsLine[]>([]);
   const [kdsStation, setKdsStation] = useState("");
   const [clock, setClock] = useState(bakuClock());
+  const [uiMode, setUiMode] = useState<PosUiMode>("elektra");
+  const [outletPicked, setOutletPicked] = useState(false);
   const [devicesTab, setDevicesTab] = useState<"printers" | "queue" | "outbox" | "connection" | "prefs">("printers");
   const seenKds = useRef(new Set<string>());
 
@@ -95,6 +99,7 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
     }
   }
   useEffect(() => {
+    setUiMode(readPosUiMode());
     void reload();
   }, []);
   useEffect(() => {
@@ -167,15 +172,21 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
     }
   }
 
-  async function openTable(table: TableView) {
+  async function openTable(table: TableView, guests?: number) {
     if (table.ticketId) {
       setTicketId(table.ticketId);
       setPaying(false);
       return;
     }
-    const id = await api.openTable(table.id, Math.max(1, table.seats > 0 ? 2 : 1));
+    const id = await api.openTable(table.id, Math.max(1, guests ?? (table.seats > 0 ? 2 : 1)));
     setTicketId(id);
     await reload();
+  }
+
+  function switchMode(next: PosUiMode) {
+    writePosUiMode(next);
+    setUiMode(next);
+    if (next === "elektra") setOutletPicked(false);
   }
 
   const tr = (key: string) => translate(snap.language, key);
@@ -207,9 +218,28 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
         <header className="flex h-16 items-center justify-between border-b border-[#D5DADF] bg-white px-4">
           <div className="flex items-center gap-3">
             <span className="text-base font-semibold text-[#2980B9]">{tr("shell.brand")}</span>
-            <span className="text-[13px] text-[#7F8C8D]">{snap.outletName}</span>
+            <button
+              type="button"
+              className="rounded-full bg-[#EAF3FB] px-2.5 py-1 text-[13px] font-semibold text-[#2980B9]"
+              onClick={() => {
+                if (uiMode === "elektra") {
+                  setOutletPicked(false);
+                  setTicketId("");
+                  setTab("hall");
+                }
+              }}
+            >
+              {snap.outletName || tr("elektra.pickOutlet")}
+            </button>
           </div>
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              className="h-8 rounded-lg border border-[#D5DADF] bg-white px-2 text-[12px] font-semibold"
+              onClick={() => switchMode(uiMode === "elektra" ? "classic" : "elektra")}
+            >
+              {uiMode === "elektra" ? tr("elektra.modeElektra") : tr("elektra.modeClassic")}
+            </button>
             <span className="tabular-nums text-[13px]">{clock}</span>
             <span className="text-[13px]">{staffName}</span>
             <Button
@@ -448,6 +478,58 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
                     </Button>
                   </div>
                 ) : null}
+                {uiMode === "elektra" && !snap.kiosk ? (
+                <ElektraTill
+                  api={api}
+                  snap={snap}
+                  floor={floor}
+                  ticket={current && current.status === "OPEN" ? current : null}
+                  staffName={staffName}
+                  tr={tr}
+                  paying={paying}
+                  outletPicked={outletPicked}
+                  onPickOutlet={() => setOutletPicked(true)}
+                  onBackOutlets={() => {
+                    setTicketId("");
+                    setPaying(false);
+                  }}
+                  onOpenTable={openTable}
+                  onTakeaway={async () => {
+                    const id = await api.quickCheck();
+                    setTicketId(id);
+                    await reload();
+                  }}
+                  onQuickSale={async () => {
+                    const id = await api.quickCheck();
+                    setTicketId(id);
+                    await reload();
+                  }}
+                  onAdd={async (item, qty, mods, notes, seat, course, portion) => {
+                    await api.addLine(ticketId, item.plu, qty, portion, JSON.stringify(mods), notes, seat, course);
+                    await reload();
+                  }}
+                  onFire={async (course) => {
+                    await api.fireCourse(ticketId, course);
+                    await reload();
+                  }}
+                  onVoid={async (lineId, reason) => {
+                    await api.voidLine(ticketId, lineId, reason);
+                    await reload();
+                  }}
+                  onPrecheck={() => startPrecheck(ticketId, Boolean(current?.precheck))}
+                  onPay={() => setPaying(true)}
+                  onPaid={async () => {
+                    setPaying(false);
+                    setTicketId("");
+                    await reload();
+                  }}
+                  onUnbound={() => {
+                    setPreviewKind("receipt");
+                    setDialog("printer.unbound");
+                  }}
+                  onReload={reload}
+                />
+                ) : (
                 <HallScreen
                   api={api}
                   snap={snap}
@@ -503,6 +585,7 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
                     await reload();
                   }}
                 />
+                )}
                 {floor.conflicts.length > 0 ? (
                   <Button kind="secondary" onClick={() => setDialog("table.conflict")}>
                     {tr("conflict.title")}

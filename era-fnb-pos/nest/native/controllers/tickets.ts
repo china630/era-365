@@ -3,7 +3,6 @@ import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@
 import type { Request, Response } from "express";
 import { z } from "zod";
 import { resolveOpsOutlet } from "@/lib/outlet-helpers";
-import { getSelectedOutletId } from "@/lib/outlet-session";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { sessionActorName } from "@/lib/session";
 import { denyUnlessPermission, denyUnlessAnyPermission } from "@/lib/auth/require";
@@ -15,7 +14,7 @@ import { assertHotelFnbFeature } from "@/lib/fnb-module-gate";
 import { attachDayNos } from "@/lib/ticket-helpers";
 import { requireCurrentShift } from "@/lib/open-shift";
 import { createTicketWithLines, listOpenHeldTickets, occupyTableForTicket } from "@/lib/ticket.service";
-import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { enterFnbStaff, nestOutletId, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const createSchema = z.object({
   outletCode: z.string().min(1).optional(),
@@ -56,7 +55,7 @@ export class TicketsController {
     const beoId = url.searchParams.get("beoId");
     const serviceChannel = url.searchParams.get("serviceChannel");
     const outletIdParam = url.searchParams.get("outletId");
-    const selectedOutlet = outletIdParam ?? (await getSelectedOutletId());
+    const selectedOutlet = outletIdParam ?? (nestOutletId(httpReq));
 
     const tickets = await listOpenHeldTickets({
       ...(beoId ? { beoId } : {}),

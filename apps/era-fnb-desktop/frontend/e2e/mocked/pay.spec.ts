@@ -1,7 +1,11 @@
 import { expect, test } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("era.fnb.pos.uiMode", "classic"));
+});
+
 async function openSoup(page: import("@playwright/test").Page) {
-  await page.getByRole("button", { name: "T1" }).click();
+  await page.getByRole("button", { name: "T1", exact: true }).click();
   await page.getByRole("button", { name: "Şorba" }).click();
   await page.getByRole("checkbox", { name: "Böyük" }).check();
   await page.getByRole("button", { name: "Əlavə et" }).click();
@@ -10,7 +14,7 @@ async function openSoup(page: import("@playwright/test").Page) {
 
 test("split cash and two cards closes a 100 check", async ({ page }) => {
   await page.goto("/?scenario=paySplit");
-  await page.getByRole("button", { name: "T1" }).click();
+  await page.getByRole("button", { name: "T1", exact: true }).click();
   await page.getByRole("button", { name: "Ödəniş" }).click();
   await page.getByLabel("Məbləğ").first().fill("30");
   await page.getByLabel("Verilən nağd").fill("30");
@@ -42,7 +46,7 @@ test("ECR_DIRECT offers a manual tender", async ({ page }) => {
   await page.getByRole("button", { name: "Əl ilə tender" }).click();
   await page.getByRole("button", { name: "Çeki bağla" }).click();
   await page.getByRole("tab", { name: /Ödənişlər/ }).click();
-  await expect(page.getByRole("button", { name: "T1" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "T1", exact: true })).toBeVisible();
 });
 
 test("room charge is disabled offline and needs a signature online", async ({ page }) => {
@@ -59,7 +63,7 @@ test("room charge is disabled offline and needs a signature online", async ({ pa
   await page.getByRole("checkbox", { name: "İmza kağızda alındı" }).check();
   await page.getByRole("button", { name: "Otağa yaz" }).click();
   await page.getByRole("tab", { name: /Ödənişlər/ }).click();
-  await expect(page.getByRole("button", { name: "T1" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "T1", exact: true })).toBeVisible();
 });
 
 test("closed check actions need the manager profile", async ({ page }) => {
@@ -69,7 +73,7 @@ test("closed check actions need the manager profile", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Tenderi dəyiş" })).toBeDisabled();
   await page.goto("/?scenario=manager&lang=ru");
   await page.getByRole("tab", { name: /Оплаты/ }).click();
-  await page.getByRole("button", { name: "T9" }).click();
+  await page.getByRole("button", { name: "T9", exact: true }).click();
   await expect(page.getByRole("button", { name: "Сменить тендер" })).toBeEnabled();
   await page.getByRole("button", { name: "Вернуть наличными" }).click();
   await expect(page.getByRole("dialog", { name: "Действие менеджера" })).toBeVisible();

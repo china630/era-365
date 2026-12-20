@@ -127,6 +127,7 @@
 | 2026-11-11 | Guest product polish: HOT-GUEST-APP-01…10 phone shell deepen **SCREEN** (not SHOW). Trip-phase Today + auth/lists/i18n. AC stay 🟡. Gate/Pilot/edition unchanged. |
 | 2026-11-12 | Guest chrome + exchange: HOT-GUEST-APP-01/09 overlay Back + TabBar; Nest tenancy import. Stay **SCREEN** (not SHOW). AC 🟡. Gate/Pilot/edition unchanged. |
 | 2026-11-13 | Guest stay surface: Today stay/board/folio/transfers; Trip laundry + tours. HOT-GUEST-APP-01/04/10 stay **SCREEN** (not SHOW). AC 🟡. Gate/Pilot/edition unchanged. |
+| 2026-12-20 | FNB-HALL-01 and FNB-DESKTOP-01 Elektra default till (outlet cards, chessboard, order) with Classic switchable — still **SCREEN**; UAT open; not SHOW. Gate/sell unchanged. |
 | 2026-12-20 | FNB-DESKTOP-01 desktop 0.1.4 shift, X/Z, gün sonu, and update check on the mocked shell — still **SCREEN**; UAT open; Windows exe not built; not SHOW. Gate/sell unchanged. |
 | 2026-12-20 | FNB-DESKTOP-01 desktop 0.1.3 kitchen routing, print queue, and KDS on the mocked shell — still **SCREEN**; UAT open; Windows exe not built; not SHOW. Gate/sell unchanged. |
 | 2026-12-20 | FNB-DESKTOP-01 desktop 0.1.2 payments/fiscal on the mocked shell — still **SCREEN**; UAT open; Windows exe not built; not SHOW. Gate/sell unchanged. |
