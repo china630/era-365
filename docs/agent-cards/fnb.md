@@ -17,7 +17,7 @@ allow_with_note:
 ## Never touch
 Other satellites, `packages/*` unless this card owns them or the task says so, `.github/`, `docker*`, `.cursor/hooks*`, deploy scripts, any `.env*`.
 ## Entry points
-Pages in `app/`. Handlers in `nest/generated` and `nest/native` when present. Desktop device API: `nest/native/controllers/desktop_v1.ts` (`/api/fnb/desktop/v1/*`, including 2.1 floor/staff/pin/printer-binding/ops, 2.3 kds/stream/print-relay, and 2.4 shift/x-report/day-close/update-manifest). i18n `messages/az.json`, `messages/ru.json`, `messages/en.json`. Prisma names: Outlet, DeliveryInboxOrder, PosHall, PosTable, TableReservation, FnbDesktopDevice, FnbPrinter, FnbPrinterBinding, FnbPrintRoute, PosCashDrop.
+Pages in `app/`. Handlers in `nest/generated` and `nest/native` when present. Desktop device API: `nest/native/controllers/desktop_v1.ts` (`/api/fnb/desktop/v1/*`, including 2.1 floor/staff/pin/card/printer-binding/ops, 2.3 kds/stream/print-relay, and 2.4 shift/x-report/day-close/update-manifest). Staff cards: `/pin`, `/admin/roster`, `POST /api/auth/card`. i18n `messages/az.json`, `messages/ru.json`, `messages/en.json`. Prisma names: Outlet, DeliveryInboxOrder, PosHall, PosTable, TableReservation, FnbDesktopDevice, FnbPrinter, FnbPrinterBinding, FnbPrintRoute, PosCashDrop.
 ## Contracts
 SSO and events through `@era/satellite-kit` and `@era/contracts`. No imports of other `era-*` apps. ADR `docs/adr/saas-request-tenant-and-vendor-bridges.md`.
 ## Commands

@@ -68,7 +68,8 @@
     "statusQueueTicket": "Çek {id}",
     "statusQueueDismiss": "Sil",
     "statusQueueClear": "Hamısını təmizlə",
-    "garson": "Garson"
+    "garson": "Garson",
+    "roster": "Personal kartları"
   },
   "hallPages": {
     "all": "Bütün masalar",
@@ -1159,7 +1160,12 @@
     "noStaff": "Bu nöqtəyə hələ heç kim bağlı deyil.",
     "locked": "Çox cəhd. 15 dəqiqə sonra yenidən yoxlayın.",
     "terminalRequired": "Planşet bağlanmayıb. Sahibdən giriş etməsini xahiş edin.",
-    "bindDenied": "Planşeti yalnız sahib və ya menecer bağlaya bilər."
+    "bindDenied": "Planşeti yalnız sahib və ya menecer bağlaya bilər.",
+    "cardReady": "Kartı keçirin və ya PIN daxil edin",
+    "unknownCard": "Naməlum kart",
+    "inactive": "İşçi aktiv deyil",
+    "switchStaff": "Kassiri dəyiş",
+    "cancel": "Ləğv et"
   },
   "help": {
     "title": "Tez-tez verilən suallar",
@@ -1539,5 +1545,26 @@
     "shiftClosed": "Növbə bağlıdır",
     "openTables": "Açıq masalar: {count}",
     "openTotal": "Açıq cəm: {amount} ₼"
+  },
+  "roster": {
+    "title": "Personal giriş kartları",
+    "name": "Ad",
+    "code": "Kod",
+    "role": "Rol",
+    "card": "Kart",
+    "bound": "Bağlıdır · •••• {last4}",
+    "unbound": "Kart yoxdur",
+    "bind": "Kartı bağla",
+    "rebind": "Kartı yenidən bağla",
+    "revoke": "Kartı ayır",
+    "revokeDisabled": "Kart bağlı deyil",
+    "bindTitle": "Giriş kartını bağla",
+    "bindHint": "Kartı oxuyucudan keçirin",
+    "captured": "Kart oxundu",
+    "duplicate": "Bu kart artıq başqa işçiyə bağlıdır",
+    "invalidCard": "Kart oxunmadı",
+    "bindFailed": "Kart bağlanmadı",
+    "revokeFailed": "Kart ayrılmadı",
+    "loadFailed": "Personal yüklənmədi"
   }
 }

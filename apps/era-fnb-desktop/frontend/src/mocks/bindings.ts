@@ -509,11 +509,20 @@ export const api: DesktopApi = {
   },
   async listStaff() {
     return [
-      { id: "w1", staffCode: "W1", fullName: "Ali", pinRole: "WAITER" },
-      { id: "mgr", staffCode: "M1", fullName: "Manager", pinRole: "MANAGER" },
+      { id: "w1", staffCode: "W1", fullName: "Ali", pinRole: "WAITER", hasAccessCard: true, accessCardLast4: "1111" },
+      { id: "mgr", staffCode: "M1", fullName: "Manager", pinRole: "MANAGER", hasAccessCard: false, accessCardLast4: null },
     ];
   },
   async switchWaiterPin() {
+    return;
+  },
+  async switchWaiterCard() {
+    return;
+  },
+  async bindStaffCard() {
+    return;
+  },
+  async revokeStaffCard() {
     return;
   },
   async unlockManagerPin(_staffId, pin) {

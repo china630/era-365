@@ -40,7 +40,7 @@ Kafe template: `FB_WAITER` **omits** `api:tickets.pay`. Hotel waiter includes pa
 
 | Layer | Rule |
 |-------|------|
-| Identity | Owner: login/SSO. Floor: PIN on `StaffRoster` |
+| Identity | Owner: login/SSO. Floor: PIN on `StaffRoster`, or a bound access card (HMAC only; PIN remains fallback). ADR [fnb-staff-access-card](./fnb-staff-access-card.md) |
 | Bind | PIN requires `roster.outletId`; mismatch → 401; unbound → 403 `PIN_OUTLET_UNBOUND` |
 | Device outlet | `POST /api/outlets/select` requires `admin:outlet_bind` (owner/manager). PIN cannot rebind |
 | Entitlement | `fnb_waiter_pin` pack / `fnb_kitchen_kds` unchanged |

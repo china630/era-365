@@ -26,6 +26,11 @@ import {
   clearStaffPinFailures,
   upgradeStaffPinHash,
 } from "@/lib/labor-pin";
+import { authenticateStaffAccessCard, bindAccessCardToStaff, publicCardStatus, revokeAccessCardFromStaff } from "@/lib/access-card/service";
+import { mintStaffPinSession } from "@/lib/staff-pin-session";
+import { recordFbAudit } from "@/lib/satellite-audit";
+import { denyUnlessAnyPermission } from "@/lib/auth/require";
+import { ROSTER_WRITE } from "@/lib/auth/read-permission-sets";
 import { signSatelliteSession } from "@era/satellite-kit";
 import { resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
 import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
@@ -320,10 +325,25 @@ export class DesktopV1Controller {
     await this.withDevice(req, res, async (row) => {
       const staff = await prisma.staffRoster.findMany({
         where: { organizationId: row.organizationId, active: true, ...(row.outletId ? { outletId: row.outletId } : {}) },
-        select: { id: true, staffCode: true, fullName: true, pinRole: true },
+        select: {
+          id: true,
+          staffCode: true,
+          fullName: true,
+          pinRole: true,
+          accessCardHash: true,
+          accessCardLast4: true,
+        },
         orderBy: { fullName: "asc" },
       });
-      return sendJson(res, { staff });
+      return sendJson(res, {
+        staff: staff.map((row) => ({
+          id: row.id,
+          staffCode: row.staffCode,
+          fullName: row.fullName,
+          pinRole: row.pinRole,
+          ...publicCardStatus(row),
+        })),
+      });
     });
   }
 
@@ -371,6 +391,87 @@ export class DesktopV1Controller {
         token,
         user: { id: staff.id, login: staff.staffCode, fullName: staff.fullName, role: roleCode, permissions },
       });
+    });
+  }
+
+  @Post("api/fnb/desktop/v1/card")
+  @HttpCode(200)
+  async card(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      const body = bodyOf(req);
+      const payload = str(body.card);
+      if (payload.length < 4) return sendJson(res, { error: "CARD_UNKNOWN" }, 401);
+      const auth = await authenticateStaffAccessCard({
+        organizationId: row.organizationId,
+        outletId: row.outletId,
+        payload,
+      });
+      if (!auth.ok) return sendJson(res, { error: auth.error }, auth.status);
+      const minted = await mintStaffPinSession({
+        staff: auth.staff,
+        organizationId: row.organizationId,
+      });
+      await recordFbAudit(
+        { userId: auth.staff.id, request: { headers: { get: (name) => nestHeader(req, name) } } },
+        "StaffRoster",
+        auth.staff.id,
+        "ACCESS_CARD_LOGIN",
+        { last4: auth.staff.accessCardLast4 ?? null },
+      );
+      return sendJson(res, {
+        token: minted.token,
+        user: {
+          id: auth.staff.id,
+          login: auth.staff.staffCode,
+          fullName: auth.staff.fullName,
+          role: minted.roleCode,
+          permissions: minted.permissions,
+        },
+      });
+    });
+  }
+
+  @Post("api/fnb/desktop/v1/staff/:id/access-card")
+  @HttpCode(200)
+  async bindStaffCard(@Param("id") id: string, @Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      const session = await staffSession(req);
+      if (!session) return sendJson(res, { error: "Staff session required", code: "STAFF_REQUIRED" }, 401);
+      const denied = denyUnlessAnyPermission(session, ROSTER_WRITE);
+      if (denied) return sendJson(res, denied.body, denied.status);
+      const payload = str(bodyOf(req).card);
+      const result = await bindAccessCardToStaff({
+        organizationId: row.organizationId,
+        staffId: id,
+        payload,
+        actorUserId: session.sub,
+        request: { headers: { get: (name) => nestHeader(req, name) } },
+      });
+      if (!result.ok) return sendJson(res, { error: result.error }, result.status);
+      return sendJson(res, {
+        hasAccessCard: result.hasAccessCard,
+        accessCardLast4: result.accessCardLast4,
+        rebound: result.rebound,
+      });
+    });
+  }
+
+  @Post("api/fnb/desktop/v1/staff/:id/access-card/revoke")
+  @HttpCode(200)
+  async revokeStaffCard(@Param("id") id: string, @Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      const session = await staffSession(req);
+      if (!session) return sendJson(res, { error: "Staff session required", code: "STAFF_REQUIRED" }, 401);
+      const denied = denyUnlessAnyPermission(session, ROSTER_WRITE);
+      if (denied) return sendJson(res, denied.body, denied.status);
+      const result = await revokeAccessCardFromStaff({
+        organizationId: row.organizationId,
+        staffId: id,
+        actorUserId: session.sub,
+        request: { headers: { get: (name) => nestHeader(req, name) } },
+      });
+      if (!result.ok) return sendJson(res, { error: result.error }, result.status);
+      return sendJson(res, { hasAccessCard: false, accessCardLast4: null });
     });
   }
 
