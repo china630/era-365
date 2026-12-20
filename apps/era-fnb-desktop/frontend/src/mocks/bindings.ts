@@ -1,4 +1,4 @@
-import type { CatalogItem, DesktopApi, FloorView, GuestHit, KdsLine, PayLine, PrintJobView, Snapshot, Ticket } from "../bindings/types";
+import type { CatalogItem, DesktopApi, FloorView, GuestHit, KdsLine, PayLine, PrintJobView, ShiftView, Snapshot, Ticket, UpdateView } from "../bindings/types";
 import { allowCombo, changeFromCash, paidTotal } from "../domain/pay";
 import { computeTicketTotals } from "../domain/totals";
 
@@ -21,7 +21,7 @@ const soup: CatalogItem = {
 };
 
 const base: Snapshot = {
-  version: "0.1.3",
+  version: "0.1.4",
   language: "az",
   phase: "connect",
   orgCode: "",
@@ -88,7 +88,12 @@ function scenario(): Partial<Snapshot> {
     name === "printRelay" ||
     name === "printerDown" ||
     name === "kds" ||
-    name === "kdsSse"
+    name === "kdsSse" ||
+    name === "shift" ||
+    name === "shiftNone" ||
+    name === "shiftOutbox" ||
+    name === "perSlip" ||
+    name === "updateAvailable"
   ) {
     const switches = { ...base.switches };
     if (name === "bankRef") switches["payments.bankRefFieldsEnabled"] = "true";
@@ -100,7 +105,8 @@ function scenario(): Partial<Snapshot> {
       phase: "ready",
       baseURL: "https://pos.example.test",
       deviceStatus: "ACTIVE",
-      profile: name === "manager" ? "MANAGER" : name === "kds" || name === "kdsSse" ? "KDS" : "CASHIER",
+      profile: name === "manager" || name === "perSlip" || name === "updateAvailable" ? "MANAGER" : name === "kds" || name === "kdsSse" ? "KDS" : "CASHIER",
+      outbox: name === "shiftOutbox" ? 3 : 0,
       policyAt: "2026-12-11T08:00:00Z",
       printers: kitchenNet
         ? [
@@ -118,9 +124,9 @@ function scenario(): Partial<Snapshot> {
       deviceId: "dev-1",
       localPrinter: name === "noLocalPrinter" ? "" : "Adisyon",
       fiscal: name === "hub" || name === "viaHotelHub" ? "VIA_HOTEL_HUB" : "NOT_CONFIGURED",
-      switches,
+      switches: name === "perSlip" ? { ...switches, "payments.bankSlipReconcileMode": "PER_SLIP" } : switches,
       permissions:
-        name === "manager"
+        name === "manager" || name === "perSlip" || name === "updateAvailable"
           ? [
               "api:tickets.pay",
               "api:tickets.room_charge",
@@ -128,8 +134,11 @@ function scenario(): Partial<Snapshot> {
               "api:tickets.transfer_paid_to_room",
               "api:tickets.payment_override",
               "api:tickets.card_refund",
+              "api:shifts.open",
+              "api:shifts.close",
+              "screen:sales",
             ]
-          : ["api:tickets.pay", "api:tickets.room_charge"],
+          : ["api:tickets.pay", "api:tickets.room_charge", "api:shifts.open", "api:shifts.close", "screen:sales"],
     };
   }
   if (name === "offline") {
@@ -165,6 +174,37 @@ let testPages = 0;
 let seq = 1;
 const jobs: PrintJobView[] = [];
 const kds: KdsLine[] = [];
+let shiftState: ShiftView = {
+  status: "OPEN",
+  shiftId: "shift-1",
+  openedAt: "2026-12-20T08:02:00Z",
+  openingCash: 100,
+  expected: 120,
+  counted: null,
+  variance: null,
+  cashSales: 20,
+  cashInTotal: 0,
+  dropsTotal: 0,
+  reconcileMode: "DAILY_TOTAL",
+  openTickets: 0,
+  pendingHub: 0,
+  salesTotal: 50,
+  checkCount: 3,
+  hotelNote: "",
+  fiscalNote: "Kassa qoşulmayıb",
+  tenders: [
+    { name: "CASH", count: 2, total: 20 },
+    { name: "CARD", count: 1, total: 30 },
+  ],
+  waiters: [{ name: "Ali", count: 3, total: 50 }],
+  halls: [{ name: "Əsas", count: 3, total: 50 }],
+  roomCharge: [],
+  cardSlips: [{ id: "pay-1", amountAzn: 30, operationRef: "" }],
+  dayClose: null,
+  offlineBlocked: false,
+  outboxBlocked: false,
+};
+
 const floor: FloorView = {
   halls: [{ id: "h1", name: "Əsas" }],
   tables: [
@@ -555,6 +595,72 @@ export const api: DesktopApi = {
   async listWindowsPrinters() {
     return ["Adisyon", "KitchenUSB"];
   },
+  async getShift() {
+    const mode = state.switches["payments.bankSlipReconcileMode"] ?? "DAILY_TOTAL";
+    return {
+      ...shiftState,
+      reconcileMode: mode,
+      offlineBlocked: state.offline,
+      outboxBlocked: state.outbox > 0,
+      hotelNote: state.fiscal === "VIA_HOTEL_HUB" ? "VIA_HOTEL_HUB: fiskal otel tərəfindən" : "",
+    };
+  },
+  async openCashShift(openingCash) {
+    shiftState = { ...shiftState, status: "OPEN", openingCash, expected: openingCash };
+  },
+  async cashMove(kind, amount) {
+    if (kind === "IN") shiftState = { ...shiftState, cashInTotal: shiftState.cashInTotal + amount, expected: shiftState.expected + amount };
+    else shiftState = { ...shiftState, dropsTotal: shiftState.dropsTotal + amount, expected: shiftState.expected - amount };
+  },
+  async closeCashShift(countedCash) {
+    if (state.offline) throw new Error("offline");
+    if (state.outbox > 0) throw new Error("outbox_pending");
+    if (!state.localPrinter) throw new Error("printer_unbound");
+    shiftState = { ...shiftState, status: "CLOSED", counted: countedCash, variance: countedCash - shiftState.expected };
+    return { clientPrintJobId: "z-1", status: "DONE", reprint: false, lastError: "", documentType: "Z_REPORT" };
+  },
+  async printXReport(reprint) {
+    if (state.offline) throw new Error("offline");
+    if (!state.localPrinter) throw new Error("printer_unbound");
+    return { clientPrintJobId: reprint ? "x-2" : "x-1", status: "DONE", reprint, lastError: "", documentType: "XZ_REPORT" };
+  },
+  async saveDayClose(witnessesJson) {
+    if (state.profile !== "MANAGER") throw new Error("manager_required");
+    if (state.outbox > 0) throw new Error("outbox_pending");
+    if (!state.localPrinter) throw new Error("printer_unbound");
+    const witnesses = JSON.parse(witnessesJson) as Record<string, string>;
+    shiftState = {
+      ...shiftState,
+      dayClose: {
+        businessDate: "2026-12-20",
+        cashierName: "Ali",
+        cashAzn: 20,
+        cardAzn: 30,
+        roomAzn: 0,
+        ikramAzn: 0,
+        cariAzn: 0,
+        refundAzn: 0,
+        shiftOpenWitness: witnesses.shiftOpenWitness ?? "",
+        countWitness: witnesses.countWitness ?? "",
+        chiefCashierName: witnesses.chiefCashierName ?? "",
+        accountantName: witnesses.accountantName ?? "",
+        hotelNote: "",
+        status: "DRAFT",
+      },
+    };
+    return { clientPrintJobId: "day-1", status: "DONE", reprint: false, lastError: "", documentType: "DAY_CLOSE" };
+  },
+  async saveCardSettlement(terminalTotal) {
+    shiftState = { ...shiftState, variance: shiftState.salesTotal - terminalTotal };
+  },
+  async checkForUpdates(): Promise<UpdateView> {
+    const name = new URLSearchParams(window.location.search).get("scenario");
+    if (name === "updateAvailable") return { available: true, version: "0.1.5", status: "available", error: "" };
+    return { available: false, version: "", status: "idle", error: "" };
+  },
+  async applyUpdate() {
+    if (state.profile !== "MANAGER") throw new Error("manager_required");
+  },
 };
 
 if (new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("scenario") === "paySplit") {
@@ -639,6 +745,10 @@ if (new URLSearchParams(typeof window === "undefined" ? "" : window.location.sea
     documentType: "KITCHEN_TICKET",
     ticketId: "t-down",
   });
+}
+
+if (new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("scenario") === "shiftNone") {
+  shiftState = { ...shiftState, status: "NONE", shiftId: "", openedAt: "", openingCash: 0, expected: 0 };
 }
 
 if (new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("scenario") === "tableConflict") {

@@ -327,6 +327,34 @@ paths:
       responses:
         "200":
           description: Relay queue
+  /api/fnb/desktop/v1/shift:
+    get:
+      tags: [admin]
+      summary: Open cash shift, drawer, and shift-scoped X slices for the desktop
+      responses:
+        "200":
+          description: Shift snapshot
+  /api/fnb/desktop/v1/shift/x-report:
+    get:
+      tags: [admin]
+      summary: Shift-scoped X report. Sales equal closed checks of that shift.
+      responses:
+        "200":
+          description: X report
+  /api/fnb/desktop/v1/shift/day-close:
+    get:
+      tags: [admin]
+      summary: Gün sonu sheet from the stage-1 day-close service
+      responses:
+        "200":
+          description: Day-close sheet
+  /api/fnb/desktop/v1/update-manifest:
+    get:
+      tags: [admin]
+      summary: Signed desktop update manifest. available is false until a release is published.
+      responses:
+        "200":
+          description: Manifest
   /api/admin/desktop-print-routes:
     post:
       tags: [admin]

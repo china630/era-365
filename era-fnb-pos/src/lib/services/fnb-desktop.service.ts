@@ -302,6 +302,7 @@ export function buildPolicy(input: {
     kitchenRoutes: input.kitchenRoutes ?? [],
     defaultKitchenPrinterId: input.defaultKitchenPrinterId ?? input.printers.find((p) => p.active && p.kind === "NETWORK")?.id ?? "",
     printRelayDeviceId: input.printRelayDeviceId ?? input.printers.find((p) => p.printRelayDeviceId)?.printRelayDeviceId ?? "",
+    updatePublicKey: "",
     kdsWarnMin: 10,
     kdsLateMin: 20,
     printerBinding: null as null | { printerId: string; windowsPrinterName: string },

@@ -16,12 +16,13 @@ import { PaymentPanel } from "./PaymentPanel";
 import { ClosedCheckPanel } from "./ClosedCheckPanel";
 import { PaymentsBoard } from "./PaymentsBoard";
 import { KdsBoard } from "./KdsBoard";
+import { ShiftBoard } from "./ShiftBoard";
 import { PrintersDialog } from "./PrintersDialog";
 import { PrintQueueDialog } from "./PrintQueueDialog";
 import type { FloorView, KdsLine, TableView, Ticket } from "../bindings/types";
 
 const empty: Snapshot = {
-  version: "0.1.3",
+  version: "0.1.4",
   language: "az",
   phase: "connect",
   orgCode: "",
@@ -182,6 +183,19 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
     } else if (id === "view.lang.az" || id === "view.lang.ru" || id === "view.lang.en") {
       await api.setLanguage(id.slice(-2));
       await reload();
+    } else if (id === "help.checkUpdate") {
+      const update = await api.checkForUpdates();
+      setNotice(update.available ? `${tr("update.available")}: ${update.version}` : tr("update.none"));
+    } else if (id === "help.applyUpdate") {
+      if (snap.profile !== "MANAGER") setNotice(tr("update.manager"));
+      else {
+        try {
+          await api.applyUpdate();
+          setNotice(tr("update.applied"));
+        } catch {
+          setNotice(tr("update.none"));
+        }
+      }
     } else if (id.startsWith("settings.") || id.startsWith("devices.") || id === "help.about") setDialog(id);
   }
 
@@ -384,6 +398,7 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
                 <p>{`${tr("status.fiscal")}: ${snap.fiscal}`}</p>
                 {snap.shiftFiscalNote ? <p>{`${tr("pay.shiftNote")}: ${snap.shiftFiscalNote}`}</p> : null}
                 {snap.fiscalWarning ? <p role="status">{tr("pay.fiscalWarn")}</p> : null}
+                <ShiftBoard api={api} snap={snap} tr={tr} onOutbox={() => setDialog("devices.outbox")} onUnbound={() => setDialog("printer.unbound")} />
               </div>
             ) : (
               <div>
@@ -423,6 +438,7 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
       <StatusBar
         items={[
           { id: "server", tone: snap.offline ? "warn" : snap.baseURL ? "ok" : "idle", label: snap.offline ? tr("status.offline") : tr("status.server"), title: snap.baseURL || tr("status.server") },
+          { id: "shift", tone: "ok", label: tr("status.shift"), title: tr("tabs.shift"), onClick: () => setTab("shift") },
           { id: "policy", tone: snap.policyAt ? "ok" : "idle", label: tr("status.policy"), title: snap.policyAt || tr("status.policy") },
           { id: "outbox", tone: snap.outbox > 0 ? "warn" : "ok", label: `${tr("status.outbox")}: ${snap.outbox}`, title: tr("shell.devices.outbox"), onClick: () => setDialog("devices.outbox") },
           { id: "fiscal", tone: snap.fiscal === "NOT_CONFIGURED" ? "warn" : "ok", label: `${tr("status.fiscal")}: ${snap.fiscal}`, title: snap.fiscal },

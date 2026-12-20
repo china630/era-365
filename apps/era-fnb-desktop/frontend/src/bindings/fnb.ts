@@ -1,4 +1,4 @@
-import type { DesktopApi, FloorView, GuestHit, KdsLine, PaymentMethod, PrintJobView, Snapshot, Ticket } from "./types";
+import type { DesktopApi, FloorView, GuestHit, KdsLine, PaymentMethod, PrintJobView, ShiftView, Snapshot, Ticket, UpdateView } from "./types";
 
 type GoService = {
   Snapshot: () => Promise<Snapshot>;
@@ -46,6 +46,15 @@ type GoService = {
   ListKds: () => Promise<KdsLine[]>;
   BumpKds: (lineId: string, status: string) => Promise<void>;
   ListWindowsPrinters: () => Promise<string[]>;
+  GetShift: () => Promise<ShiftView>;
+  OpenCashShift: (openingCash: number) => Promise<void>;
+  CashMove: (kind: string, amount: number, note: string) => Promise<void>;
+  CloseCashShift: (countedCash: number) => Promise<PrintJobView>;
+  PrintXReport: (reprint: boolean) => Promise<PrintJobView>;
+  SaveDayClose: (witnessesJson: string, reprint: boolean) => Promise<PrintJobView>;
+  SaveCardSettlement: (terminalTotal: number, count: number, slipJson: string) => Promise<void>;
+  CheckForUpdates: () => Promise<UpdateView>;
+  ApplyUpdate: () => Promise<void>;
 };
 
 function service(): GoService {
@@ -104,4 +113,13 @@ export const api: DesktopApi = {
   listKds: () => service().ListKds(),
   bumpKds: (lineId, status) => service().BumpKds(lineId, status),
   listWindowsPrinters: () => service().ListWindowsPrinters(),
+  getShift: () => service().GetShift(),
+  openCashShift: (openingCash) => service().OpenCashShift(openingCash),
+  cashMove: (kind, amount, note) => service().CashMove(kind, amount, note),
+  closeCashShift: (countedCash) => service().CloseCashShift(countedCash),
+  printXReport: (reprint) => service().PrintXReport(reprint),
+  saveDayClose: (witnessesJson, reprint) => service().SaveDayClose(witnessesJson, reprint),
+  saveCardSettlement: (terminalTotal, count, slipJson) => service().SaveCardSettlement(terminalTotal, count, slipJson),
+  checkForUpdates: () => service().CheckForUpdates(),
+  applyUpdate: () => service().ApplyUpdate(),
 };
