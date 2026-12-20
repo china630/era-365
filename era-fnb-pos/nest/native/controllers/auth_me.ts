@@ -10,9 +10,8 @@ import { hasFnbPermissionBypass } from "@/lib/auth/permission-check";
 import { findActiveOutletForMe, findUserWithRoleBySub } from "@/lib/fnb-auth.service";
 import { permissionsForRoleCode } from "@/lib/auth/fnb-permission.service";
 import { getEffectiveBuffetCostForOutlet } from "@/lib/buffet-cost-settings.service";
-import { getSelectedOutletId } from "@/lib/outlet-session";
 import { capabilitiesFromOutletRow } from "@/lib/outlet-capabilities";
-import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { enterFnbStaff, nestOutletId, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 function sameModuleSet(a: readonly string[], b: readonly string[]): boolean {
   if (a.length !== b.length) return false;
@@ -113,7 +112,7 @@ export class AuthMeController {
       /* JWT name and grants stay */
     }
 
-    const cookieOutletId = await getSelectedOutletId();
+    const cookieOutletId = nestOutletId(httpReq);
     const outletId = cookieOutletId || session.outletId || null;
     let selectedOutlet: {
       id: string;

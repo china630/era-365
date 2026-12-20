@@ -61,6 +61,8 @@ export type CatalogItem = {
   priceAzn: number;
   station?: string;
   categoryId?: string;
+  imageUrl?: string | null;
+  soldOut?: boolean;
   portions: { id: string; name: string; priceAzn: number }[];
   modifierGroups: {
     id: string;
@@ -71,12 +73,20 @@ export type CatalogItem = {
     modifiers: { id: string; name: string; priceDeltaAzn: number }[];
   }[];
 };
+export type OutletCard = {
+  id: string;
+  name: string;
+  shiftOpen: boolean;
+  openTables: number;
+  openTotalAzn: number;
+};
 export type FloorView = {
   halls: { id: string; name: string }[];
   tables: TableView[];
   tickets: Ticket[];
   conflicts: { tableId: string; localJson: string; remoteJson: string; clientOpId: string }[];
   catalog: { categories: { id: string; name: string; items: CatalogItem[] }[] };
+  outlets?: OutletCard[];
 };
 export type PrintJobView = { clientPrintJobId: string; status: string; reprint: boolean; lastError: string; printerId?: string; documentType?: string; ticketId?: string };
 export type PrintRoute = { documentType: string; station: string; categoryId: string; printerId: string; copies: number; hallId: string; deviceId: string };

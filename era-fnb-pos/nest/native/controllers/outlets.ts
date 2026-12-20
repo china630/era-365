@@ -2,14 +2,14 @@
 import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { z } from "zod";
-import { getSelectedOutletId } from "@/lib/outlet-session";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { denyUnlessPermission, denyUnlessAnyPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { OUTLET_LIST_READ } from "@/lib/auth/read-permission-sets";
 import { copyOutletLayoutFromSource, createOutlet, findActiveOutletForCopy, isOutletCodeDuplicateError, listActiveOutlets } from "@/lib/outlet.service";
+import { listOutletFloorStats } from "@/lib/hall.service";
 import { defaultCapabilitiesForShape, OUTLET_SHAPE_HINTS, type OutletShapeHint } from "@/lib/outlet-capabilities";
-import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { enterFnbStaff, nestOutletId, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 import { getSecret } from "@era/satellite-kit/secrets";
 const copySchema = z.object({
@@ -74,8 +74,20 @@ export class OutletsController {
     const denied = denyUnlessAnyPermission(session, OUTLET_LIST_READ);
     if (denied) return sendJson(httpRes, denied.body, denied.status);
     const outlets = await listActiveOutlets();
-    const selectedOutletId = await getSelectedOutletId();
-    return sendJson(httpRes, { outlets, selectedOutletId });
+    const selectedOutletId = nestOutletId(httpReq);
+    const stats = await listOutletFloorStats();
+    return sendJson(httpRes, {
+      outlets: outlets.map((outlet) => {
+        const row = stats.get(outlet.id);
+        return {
+          ...outlet,
+          shiftOpen: row?.shiftOpen === true,
+          openTables: row?.openTables ?? 0,
+          openTotalAzn: row?.openTotalAzn ?? 0,
+        };
+      }),
+      selectedOutletId,
+    });
   
       });
     } catch (err) {

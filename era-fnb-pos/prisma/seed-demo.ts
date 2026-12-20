@@ -189,17 +189,68 @@ async function main() {
     }
   }
 
-  for (const code of ["T-01", "T-02", "T-03", "T-04"]) {
+  const hallNames = ["Əsas", "Terras", "VIP"] as const;
+  const halls = [];
+  for (const [index, name] of hallNames.entries()) {
+    const existing = await prisma.posHall.findFirst({
+      where: { outletId: outlet.id, name },
+    });
+    halls.push(
+      existing ??
+        (await prisma.posHall.create({
+          data: { organizationId, outletId: outlet.id, name, sortOrder: index + 1 },
+        })),
+    );
+  }
+
+  for (let n = 1; n <= 30; n += 1) {
+    const code = String(n).padStart(2, "0");
+    const hall = halls[n <= 20 ? 0 : n <= 26 ? 1 : 2]!;
     await prisma.posTable.upsert({
       where: { outletId_code: { outletId: outlet.id, code } },
-      update: {},
+      update: { hallId: hall.id },
       create: {
         outletId: outlet.id,
+        hallId: hall.id,
         code,
         name: `Masa ${code}`,
         seats: 4,
       },
     });
+  }
+
+  const extraOutlets = [
+    { code: "DISCO", name: "Disco Bar", slug: "era-lab-disco" },
+    { code: "XUDMANI", name: "Xudmani Kafe", slug: "era-lab-xudmani" },
+  ];
+  for (const extra of extraOutlets) {
+    const row = await prisma.outlet.upsert({
+      where: { organizationId_code: { organizationId, code: extra.code } },
+      update: { name: extra.name, active: true, capTill: true, capTables: true },
+      create: {
+        organizationId,
+        code: extra.code,
+        name: extra.name,
+        publicSlug: extra.slug,
+        shapeHint: extra.code === "DISCO" ? "restaurant" : "cafe",
+        capTill: true,
+        capTables: true,
+        capBuffetPlanner: false,
+      },
+    });
+    for (let n = 1; n <= 8; n += 1) {
+      const code = String(n).padStart(2, "0");
+      await prisma.posTable.upsert({
+        where: { outletId_code: { outletId: row.id, code } },
+        update: {},
+        create: {
+          outletId: row.id,
+          code,
+          name: `Masa ${code}`,
+          seats: 4,
+        },
+      });
+    }
   }
 
   await prisma.staffRoster.upsert({

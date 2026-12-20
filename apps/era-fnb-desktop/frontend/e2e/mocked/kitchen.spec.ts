@@ -1,8 +1,12 @@
 import { expect, test } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("era.fnb.pos.uiMode", "classic"));
+});
+
 test("send to kitchen prints and KDS shows the ticket", async ({ page }) => {
   await page.goto("/?scenario=cashier");
-  await page.getByRole("button", { name: "T1" }).click();
+  await page.getByRole("button", { name: "T1", exact: true }).click();
   await page.getByRole("button", { name: "Şorba" }).click();
   await page.getByRole("checkbox", { name: "Böyük" }).check();
   await page.getByRole("button", { name: "Əlavə et" }).click();

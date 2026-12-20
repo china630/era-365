@@ -1,12 +1,16 @@
 import { expect, test } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("era.fnb.pos.uiMode", "classic"));
+});
+
 const shots = "/opt/cursor/artifacts";
 
 test("capture six redesigned screens at 1440x900", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
 
   await page.goto("/?scenario=cashier");
-  await page.getByRole("button", { name: "T1" }).click();
+  await page.getByRole("button", { name: "T1", exact: true }).click();
   await page.getByRole("button", { name: "Şorba" }).click();
   await page.getByRole("checkbox", { name: "Böyük" }).check();
   await page.getByRole("button", { name: "Əlavə et" }).click();
@@ -14,14 +18,14 @@ test("capture six redesigned screens at 1440x900", async ({ page }) => {
   await page.screenshot({ path: `${shots}/fnb-desktop-01-hall.png` });
 
   await page.goto("/?scenario=paySplit");
-  await page.getByRole("button", { name: "T1" }).click();
+  await page.getByRole("button", { name: "T1", exact: true }).click();
   await page.getByRole("button", { name: "Ödəniş" }).click();
   await expect(page.getByRole("button", { name: "Tam" })).toBeVisible();
   await page.screenshot({ path: `${shots}/fnb-desktop-02-payment-split.png` });
 
   await page.goto("/?scenario=manager&lang=ru");
   await page.getByRole("tab", { name: /Оплаты/ }).click();
-  await page.getByRole("button", { name: "T9" }).click();
+  await page.getByRole("button", { name: "T9", exact: true }).click();
   await page.getByRole("button", { name: "Вернуть наличными" }).click();
   await expect(page.getByRole("dialog", { name: "Действие менеджера" })).toBeVisible();
   await expect(page.getByLabel("PIN менеджера")).toBeVisible();
