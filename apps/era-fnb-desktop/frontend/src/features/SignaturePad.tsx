@@ -12,14 +12,15 @@ export function SignaturePad({ label, onChange }: { label: string; onChange: (pn
   }
 
   return (
-    <label>
+    <label className="flex flex-col gap-1 text-[13px] font-semibold text-[#34495E]">
       {label}
       <canvas
         ref={canvasRef}
         aria-label={label}
         width={280}
         height={96}
-        style={{ border: "1px solid #888", touchAction: "none", display: "block" }}
+        className="block rounded-lg border border-[#D5DADF] bg-white"
+        style={{ touchAction: "none" }}
         onPointerDown={(event) => {
           drawing.current = true;
           const ctx = canvasRef.current?.getContext("2d");

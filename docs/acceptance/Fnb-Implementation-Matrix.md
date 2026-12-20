@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-20 desktop ERA UI):** FNB-DESKTOP-01 stays API/SCREEN. The Windows frontend now uses ERA tokens and the ElektraWeb F&B layout (header, icon sidebar, six ops screens). Backend contracts unchanged. No PRD AC sentence, so **no Scaffold ✅** (🟡 out of BE rollup). Mocked Playwright covers the new shell. UAT unsigned. Windows exe not built. BE rollup stays ✅. Gate/Pilot/`fnb.yaml` untouched. `era-readiness-matrix` N/A (no DELIVERY % / consumer-hook change).
+
 **Closeout (2026-12-20 desktop 0.1.4):** FNB-DESKTOP-01 stays API/SCREEN. Milestone 2.4 adds cash shift, X/Z, gün sonu, and a signed update check. No PRD AC sentence, so **no Scaffold ✅** (🟡 out of BE rollup). Negatives: `__tests__/fnb-desktop-shift.spec.ts` (X sales mismatch, drawer math) plus Go outbox/offline/signature tests. UAT unsigned. Windows exe not built. BE rollup stays ✅. Gate/Pilot/`fnb.yaml` untouched. `era-readiness-matrix` N/A (no DELIVERY % / consumer-hook change).
 
 **Closeout (2026-12-20 desktop 0.1.3):** FNB-DESKTOP-01 stays API/SCREEN. Milestone 2.3 adds kitchen routing, TCP kitchen tickets, print-queue retry/relay, and the KDS board. No PRD AC sentence, so **no Scaffold ✅** (🟡 out of BE rollup). Negatives: `__tests__/fnb-desktop-kitchen.spec.ts` (bad document type, empty printer, copies out of range) plus device and pay specs. UAT unsigned. Windows exe not built. BE rollup stays ✅. Gate/Pilot/`fnb.yaml` untouched. `era-readiness-matrix` N/A (no DELIVERY % / consumer-hook change).

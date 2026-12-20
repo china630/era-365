@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { DesktopApi, ShiftView, Snapshot } from "../bindings/types";
+import { Button, Card, Field, Input, List, ListItem } from "../ui/primitives";
 
 const emptyShift: ShiftView = {
   status: "NONE",
@@ -82,37 +83,54 @@ export function ShiftBoard({
     }
   }
 
+  const tiles = [
+    [tr("shift.opening"), shift.openingCash],
+    [tr("shift.cashSales"), shift.cashSales],
+    [tr("shift.cashOut"), shift.dropsTotal],
+    [tr("shift.expected"), shift.expected],
+    [tr("shift.counted"), shift.counted ?? 0],
+    [tr("shift.variance"), shift.variance ?? 0],
+  ] as const;
+
   return (
-    <div className="shift-board">
-      <h2>{tr("tabs.shift")}</h2>
+    <div className="flex flex-col gap-3">
+      <h2 className="text-[18px] font-semibold">{tr("tabs.shift")}</h2>
       {blocked ? <p role="status">{tr("shift.offline")}</p> : null}
       {zBlocked && snap.outbox > 0 ? (
         <p role="status">
           {tr("shift.outboxBlock")}{" "}
-          <button type="button" className="shell-btn" onClick={onOutbox}>
+          <Button kind="secondary" className="min-h-8" onClick={onOutbox}>
             {tr("shell.devices.outbox")}
-          </button>
+          </Button>
         </p>
       ) : null}
       {shift.status !== "OPEN" ? (
-        <div>
+        <Card className="flex max-w-md flex-col gap-3 p-4">
           <p>{tr("shift.none")}</p>
-          <label>
-            {tr("shift.opening")}
-            <input aria-label={tr("shift.opening")} value={opening} onChange={(e) => setOpening(e.target.value)} />
-          </label>
-          <button
-            type="button"
-            className="shell-btn shell-btn--primary"
+          <Field label={tr("shift.opening")}>
+            <Input pos aria-label={tr("shift.opening")} value={opening} onChange={(e) => setOpening(e.target.value)} />
+          </Field>
+          <Button
+            kind="primary"
             disabled={!canOpen || blocked}
             title={!canOpen ? tr("shift.noOpenRight") : blocked ? tr("shift.offline") : tr("shift.open")}
             onClick={() => void run(() => api.openCashShift(Number(opening) || 0))}
           >
             {tr("shift.open")}
-          </button>
-        </div>
+          </Button>
+        </Card>
       ) : (
-        <div>
+        <>
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
+            {tiles.map(([label, value]) => (
+              <Card key={label} className="p-3">
+                <p className="text-[11px] text-[#7F8C8D]">{label}</p>
+                <p className="text-base font-semibold tabular-nums">{Number(value).toFixed(2)}</p>
+              </Card>
+            ))}
+          </div>
+          <div className="grid gap-3 xl:grid-cols-2">
+          <div className="flex flex-col gap-3">
           <p>{`${tr("shift.openSince")}: ${shift.openedAt}`}</p>
           <p>{`${tr("shift.expected")}: ${shift.expected.toFixed(2)}`}</p>
           <p>{`${tr("shift.cashSales")}: ${shift.cashSales.toFixed(2)}`}</p>
@@ -125,82 +143,79 @@ export function ShiftBoard({
           <Slice title={tr("shift.waiters")} rows={shift.waiters} />
           <Slice title={tr("shift.halls")} rows={shift.halls} />
           <Slice title={tr("shift.rooms")} rows={shift.roomCharge} />
-          <label>
-            {tr("shift.amount")}
-            <input aria-label={tr("shift.amount")} value={amount} onChange={(e) => setAmount(e.target.value)} />
-          </label>
-          <label>
-            {tr("shift.note")}
-            <input aria-label={tr("shift.note")} value={note} onChange={(e) => setNote(e.target.value)} />
-          </label>
-          <button type="button" className="shell-btn" disabled={!canClose || blocked} title={!canClose ? tr("shift.noCloseRight") : tr("shift.cashIn")} onClick={() => void run(() => api.cashMove("IN", Number(amount) || 0, note))}>
-            {tr("shift.cashIn")}
-          </button>
-          <button type="button" className="shell-btn" disabled={!canClose || blocked} title={!canClose ? tr("shift.noCloseRight") : tr("shift.cashOut")} onClick={() => void run(() => api.cashMove("OUT", Number(amount) || 0, note))}>
-            {tr("shift.cashOut")}
-          </button>
-          <button type="button" className="shell-btn" disabled={blocked} title={blocked ? tr("shift.offline") : tr("shift.xReport")} onClick={() => void run(async () => { await api.printXReport(false); })}>
-            {tr("shift.xReport")}
-          </button>
-          <label>
-            {tr("shift.counted")}
-            <input aria-label={tr("shift.counted")} value={counted} onChange={(e) => setCounted(e.target.value)} />
-          </label>
-          <button
-            type="button"
-            className="shell-btn"
-            disabled={!canClose || zBlocked}
-            title={!canClose ? tr("shift.noCloseRight") : zBlocked ? (snap.outbox > 0 ? tr("shift.outboxBlock") : tr("shift.offline")) : tr("shift.zReport")}
-            onClick={() => void run(async () => { await api.closeCashShift(Number(counted) || 0); })}
-          >
-            {tr("shift.zReport")}
-          </button>
-          <p>{`${tr("shift.reconcile")}: ${shift.reconcileMode}`}</p>
-          <label>
-            {tr("shift.terminalTotal")}
-            <input aria-label={tr("shift.terminalTotal")} value={terminal} onChange={(e) => setTerminal(e.target.value)} />
-          </label>
-          {shift.reconcileMode === "PER_SLIP" ? (
-            <div>
-              <p>{tr("shift.perSlip")}</p>
-              <label>
-                {tr("shift.slipCount")}
-                <input aria-label={tr("shift.slipCount")} value={slipCount} onChange={(e) => setSlipCount(e.target.value)} />
-              </label>
-              <ul>
-                {shift.cardSlips.map((slip) => (
-                  <li key={slip.id}>{`${slip.amountAzn.toFixed(2)} ${slip.operationRef || tr("shift.optionalRef")}`}</li>
-                ))}
-              </ul>
+          </div>
+          <div className="flex flex-col gap-3">
+          <Card className="grid gap-3 p-4">
+            <Field label={tr("shift.amount")}>
+              <Input pos aria-label={tr("shift.amount")} value={amount} onChange={(e) => setAmount(e.target.value)} />
+            </Field>
+            <Field label={tr("shift.note")}>
+              <Input pos aria-label={tr("shift.note")} value={note} onChange={(e) => setNote(e.target.value)} />
+            </Field>
+            <div className="flex flex-wrap gap-2">
+              <Button kind="secondary" disabled={!canClose || blocked} title={!canClose ? tr("shift.noCloseRight") : tr("shift.cashIn")} onClick={() => void run(() => api.cashMove("IN", Number(amount) || 0, note))}>
+                {tr("shift.cashIn")}
+              </Button>
+              <Button kind="secondary" disabled={!canClose || blocked} title={!canClose ? tr("shift.noCloseRight") : tr("shift.cashOut")} onClick={() => void run(() => api.cashMove("OUT", Number(amount) || 0, note))}>
+                {tr("shift.cashOut")}
+              </Button>
+              <Button kind="secondary" disabled={blocked} title={blocked ? tr("shift.offline") : tr("shift.xReport")} onClick={() => void run(async () => { await api.printXReport(false); })}>
+                {tr("shift.xReport")}
+              </Button>
             </div>
-          ) : (
-            <p>{tr("shift.dailyTotal")}</p>
-          )}
-          <button type="button" className="shell-btn" disabled={!canClose || blocked} onClick={() => void run(() => api.saveCardSettlement(Number(terminal) || 0, Number(slipCount) || 0, "[]"))}>
-            {tr("shift.saveSettlement")}
-          </button>
+            <Field label={tr("shift.counted")}>
+              <Input pos aria-label={tr("shift.counted")} value={counted} onChange={(e) => setCounted(e.target.value)} />
+            </Field>
+            <Button
+              kind="primary"
+              disabled={!canClose || zBlocked}
+              title={!canClose ? tr("shift.noCloseRight") : zBlocked ? (snap.outbox > 0 ? tr("shift.outboxBlock") : tr("shift.offline")) : tr("shift.zReport")}
+              onClick={() => void run(async () => { await api.closeCashShift(Number(counted) || 0); })}
+            >
+              {tr("shift.zReport")}
+            </Button>
+          </Card>
+          <Card className="grid gap-3 p-4">
+            <p>{`${tr("shift.reconcile")}: ${shift.reconcileMode}`}</p>
+            <Field label={tr("shift.terminalTotal")}>
+              <Input pos aria-label={tr("shift.terminalTotal")} value={terminal} onChange={(e) => setTerminal(e.target.value)} />
+            </Field>
+            {shift.reconcileMode === "PER_SLIP" ? (
+              <div>
+                <p>{tr("shift.perSlip")}</p>
+                <Field label={tr("shift.slipCount")}>
+                  <Input pos aria-label={tr("shift.slipCount")} value={slipCount} onChange={(e) => setSlipCount(e.target.value)} />
+                </Field>
+                <List>
+                  {shift.cardSlips.map((slip) => (
+                    <ListItem key={slip.id}>{`${slip.amountAzn.toFixed(2)} ${slip.operationRef || tr("shift.optionalRef")}`}</ListItem>
+                  ))}
+                </List>
+              </div>
+            ) : (
+              <p>{tr("shift.dailyTotal")}</p>
+            )}
+            <Button kind="secondary" disabled={!canClose || blocked} onClick={() => void run(() => api.saveCardSettlement(Number(terminal) || 0, Number(slipCount) || 0, "[]"))}>
+              {tr("shift.saveSettlement")}
+            </Button>
+          </Card>
           {manager ? (
-            <div>
-              <h3>{tr("shift.dayClose")}</h3>
-              <label>
-                {tr("shift.witnessOpen")}
-                <input aria-label={tr("shift.witnessOpen")} value={witnessOpen} onChange={(e) => setWitnessOpen(e.target.value)} />
-              </label>
-              <label>
-                {tr("shift.witnessCount")}
-                <input aria-label={tr("shift.witnessCount")} value={witnessCount} onChange={(e) => setWitnessCount(e.target.value)} />
-              </label>
-              <label>
-                {tr("shift.chief")}
-                <input aria-label={tr("shift.chief")} value={chief} onChange={(e) => setChief(e.target.value)} />
-              </label>
-              <label>
-                {tr("shift.accountant")}
-                <input aria-label={tr("shift.accountant")} value={accountant} onChange={(e) => setAccountant(e.target.value)} />
-              </label>
-              <button
-                type="button"
-                className="shell-btn shell-btn--primary"
+            <Card className="grid gap-3 p-4">
+              <h3 className="text-base font-semibold">{tr("shift.dayClose")}</h3>
+              <Field label={tr("shift.witnessOpen")}>
+                <Input pos aria-label={tr("shift.witnessOpen")} value={witnessOpen} onChange={(e) => setWitnessOpen(e.target.value)} />
+              </Field>
+              <Field label={tr("shift.witnessCount")}>
+                <Input pos aria-label={tr("shift.witnessCount")} value={witnessCount} onChange={(e) => setWitnessCount(e.target.value)} />
+              </Field>
+              <Field label={tr("shift.chief")}>
+                <Input pos aria-label={tr("shift.chief")} value={chief} onChange={(e) => setChief(e.target.value)} />
+              </Field>
+              <Field label={tr("shift.accountant")}>
+                <Input pos aria-label={tr("shift.accountant")} value={accountant} onChange={(e) => setAccountant(e.target.value)} />
+              </Field>
+              <Button
+                kind="primary"
                 disabled={zBlocked}
                 title={zBlocked ? tr("shift.outboxBlock") : tr("shift.printDay")}
                 onClick={() =>
@@ -218,12 +233,14 @@ export function ShiftBoard({
                 }
               >
                 {tr("shift.printDay")}
-              </button>
-            </div>
+              </Button>
+            </Card>
           ) : (
             <p>{tr("shift.managerOnly")}</p>
           )}
-        </div>
+          </div>
+          </div>
+        </>
       )}
       {message ? <p role="alert">{message}</p> : null}
     </div>
@@ -234,12 +251,12 @@ function Slice({ title, rows }: { title: string; rows: { name: string; total: nu
   if (rows.length === 0) return null;
   return (
     <section>
-      <h3>{title}</h3>
-      <ul>
+      <h3 className="font-semibold">{title}</h3>
+      <List>
         {rows.map((row) => (
-          <li key={row.name}>{`${row.name}: ${row.total.toFixed(2)}`}</li>
+          <ListItem key={row.name}>{`${row.name}: ${row.total.toFixed(2)}`}</ListItem>
         ))}
-      </ul>
+      </List>
     </section>
   );
 }
