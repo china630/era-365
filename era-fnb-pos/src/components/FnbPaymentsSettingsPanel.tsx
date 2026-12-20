@@ -107,6 +107,12 @@ export default function FnbPaymentsSettingsPanel() {
   const pmsStubOn = settings["pms.stub"] === true;
   const reconcileMode = settings["payments.bankSlipReconcileMode"] ?? "DAILY_TOTAL";
   const cashlessMode = settings["fiscal.cashlessEntryMode"] ?? "MANUAL_TENDER";
+  const cashlessOptions = [
+    { value: "MANUAL_TENDER", label: t("cashlessManual") },
+    { value: "TERMINAL_LINKED", label: t("cashlessTerminalLinked") },
+    { value: "ECR_DIRECT", label: t("cashlessEcrDirect") },
+    { value: "SMARTPOS", label: t("cashlessSmartpos") },
+  ];
 
   return (
     <div className="mt-6 space-y-4">
@@ -240,15 +246,16 @@ export default function FnbPaymentsSettingsPanel() {
         <CatalogField
           kind="CLOSED_SMALL"
           label={t("fiscalCashlessEntryMode")}
-          options={[
-            { value: "MANUAL_TENDER", label: t("cashlessManual") },
-            { value: "TERMINAL_LINKED", label: t("cashlessTerminalLinked") },
-          ]}
+          options={cashlessOptions}
           value={cashlessMode}
           onChange={(next) =>
             setSettings((s) => ({
               ...s,
-              "fiscal.cashlessEntryMode": String(next) as "MANUAL_TENDER" | "TERMINAL_LINKED",
+              "fiscal.cashlessEntryMode": String(next) as
+                | "MANUAL_TENDER"
+                | "TERMINAL_LINKED"
+                | "ECR_DIRECT"
+                | "SMARTPOS",
             }))
           }
         />

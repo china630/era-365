@@ -420,6 +420,8 @@
       "bankRefHiddenHint": "References hidden on pay UI when off.",
       "cashlessManual": "Manual tender",
       "cashlessTerminalLinked": "Terminal-linked",
+      "cashlessEcrDirect": "Direct ECR (not yet)",
+      "cashlessSmartpos": "SmartPOS (not yet)",
       "reconcileDailyTotal": "Daily total",
       "reconcilePerSlip": "Per slip"
     },

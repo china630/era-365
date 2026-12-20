@@ -9,6 +9,12 @@ import { requestOrganizationId } from "@/lib/request-organization";
 import { getFnbSettingsBundle } from "@/lib/fnb-settings";
 import { getSatelliteSession } from "@/lib/session";
 import { applyDesktopOp, catalogForDevice, floorForDevice } from "@/lib/services/fnb-desktop-ops.service";
+import {
+  desktopClosedChecks,
+  desktopFiscalRoute,
+  desktopInHouse,
+  desktopPaymentMethods,
+} from "@/lib/services/fnb-desktop-pay.service";
 import { ensureClientOp } from "@/lib/client-op";
 import {
   findActiveStaffByIdForOrg,
@@ -232,6 +238,8 @@ export class DesktopV1Controller {
           "payments.allowedSplitCombos": String(settings["payments.allowedSplitCombos"]),
         },
         now: new Date(),
+        fiscalRoute: await desktopFiscalRoute(organizationId),
+        paymentMethods: await desktopPaymentMethods(organizationId),
       });
       return sendJson(res, {
         ...policy,
@@ -349,6 +357,45 @@ export class DesktopV1Controller {
         update: { printerId, windowsPrinterName },
       });
       return sendJson(res, { printerId: saved.printerId, windowsPrinterName: saved.windowsPrinterName });
+    });
+  }
+
+  @Get("api/fnb/desktop/v1/payment-methods")
+  @HttpCode(200)
+  async paymentMethods(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      if (row.status !== "ACTIVE") {
+        return sendJson(res, { error: "Device is not approved", code: "NOT_APPROVED" }, 403);
+      }
+      return sendJson(res, { methods: await desktopPaymentMethods(row.organizationId) });
+    });
+  }
+
+  @Get("api/fnb/desktop/v1/in-house")
+  @HttpCode(200)
+  async inHouse(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      if (row.status !== "ACTIVE") {
+        return sendJson(res, { error: "Device is not approved", code: "NOT_APPROVED" }, 403);
+      }
+      const query = new URL(req.originalUrl ?? req.url ?? "/", "http://127.0.0.1").searchParams.get("query") ?? "";
+      try {
+        return sendJson(res, { guests: await desktopInHouse(query) });
+      } catch (err) {
+        await sendRouteError(res, err);
+        return;
+      }
+    });
+  }
+
+  @Get("api/fnb/desktop/v1/closed-checks")
+  @HttpCode(200)
+  async closedChecks(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      if (row.status !== "ACTIVE") {
+        return sendJson(res, { error: "Device is not approved", code: "NOT_APPROVED" }, 403);
+      }
+      return sendJson(res, await desktopClosedChecks(row.organizationId, row.outletId));
     });
   }
 

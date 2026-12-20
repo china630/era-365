@@ -64,7 +64,9 @@ func (s *Service) queueOp(ctx context.Context, op pos.Op) error {
 func (s *Service) GetFloor() FloorView {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return FloorView{Halls: s.floor.Halls, Tables: s.floor.Tables, Tickets: s.floor.Tickets, Conflicts: s.floor.Conflicts, Catalog: s.catalog}
+	tickets := append([]pos.Ticket(nil), s.floor.Tickets...)
+	tickets = append(tickets, s.closed...)
+	return FloorView{Halls: s.floor.Halls, Tables: s.floor.Tables, Tickets: tickets, Conflicts: s.floor.Conflicts, Catalog: s.catalog}
 }
 
 // OpenTable starts a check on a free table.

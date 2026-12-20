@@ -262,6 +262,8 @@ export function buildPolicy(input: {
   printers: PrinterRow[];
   switches: SettingsSwitches;
   now: Date;
+  fiscalRoute?: string;
+  paymentMethods?: { code: string; label: string; fiscalHint: string }[];
 }) {
   return {
     apiVersion: DESKTOP_API_VERSION,
@@ -272,7 +274,7 @@ export function buildPolicy(input: {
     outlet: { id: input.row.outletId, name: input.outletName },
     profile: input.row.profile,
     deviceStatus: input.row.status,
-    fiscalRoute: "NOT_CONFIGURED",
+    fiscalRoute: input.fiscalRoute?.trim() || "NOT_CONFIGURED",
     printers: input.printers.filter((p) => p.active).map(publicPrinter),
     switches: {
       "payments.bankRefFieldsEnabled": String(input.switches["payments.bankRefFieldsEnabled"]),
@@ -280,8 +282,18 @@ export function buildPolicy(input: {
       "fiscal.cashlessEntryMode": input.switches["fiscal.cashlessEntryMode"],
       "payments.allowedSplitCombos": input.switches["payments.allowedSplitCombos"],
     },
+    paymentMethods: input.paymentMethods ?? [
+      { code: "CASH", label: "CASH", fiscalHint: "CASH" },
+      { code: "CARD", label: "CARD", fiscalHint: "CARD" },
+      { code: "TRANSFER", label: "TRANSFER", fiscalHint: "NONE" },
+    ],
     offline: { maxMinutes: 240, maxUnsentAmount: "0" },
-    printRoutes: { ADISYON: "LOCAL", PRECHECK: "LOCAL" },
+    printRoutes: {
+      ADISYON: "LOCAL",
+      PRECHECK: "LOCAL",
+      PAYMENT_RECEIPT: "LOCAL",
+      REFUND_SLIP: "LOCAL",
+    },
     printerBinding: null as null | { printerId: string; windowsPrinterName: string },
   };
 }

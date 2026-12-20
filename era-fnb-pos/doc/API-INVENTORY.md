@@ -193,6 +193,9 @@ Scanned from `nest/native/controllers/*.ts`. UI caller column is best-effort.
 | POST | `api/fnb/desktop/v1/pin` | device bearer | staffId, pin | era-fnb-desktop | `desktop_v1.ts` |
 | POST | `api/fnb/desktop/v1/printer-binding` | device bearer | printerId, windowsPrinterName | era-fnb-desktop | `desktop_v1.ts` |
 | POST | `api/fnb/desktop/v1/ops` | device bearer + X-Fnb-Staff | clientOpId, kind, payload | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/payment-methods` | device bearer | — | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/in-house` | device bearer | query | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/closed-checks` | device bearer | — | era-fnb-desktop | `desktop_v1.ts` |
 | GET | `api/admin/desktop-devices` | SCREEN_ADMIN_SETTINGS | — | `/admin/desktop-devices` | `desktop_v1.ts` |
 | POST | `api/admin/desktop-devices/:id/approve` | SCREEN_ADMIN_SETTINGS | profile | `/admin/desktop-devices` | `desktop_v1.ts` |
 | POST | `api/admin/desktop-devices/:id/revoke` | SCREEN_ADMIN_SETTINGS | — | `/admin/desktop-devices` | `desktop_v1.ts` |

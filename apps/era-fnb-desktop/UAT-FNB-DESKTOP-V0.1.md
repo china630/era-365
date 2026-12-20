@@ -1,5 +1,5 @@
 # UAT ERA F&B Desktop v0.1
-Build: 0.1.1 | sha256: pending Windows build.ps1 | Server: local mock | Date: 2026-12-20 (Asia/Baku)
+Build: 0.1.2 | sha256: pending Windows build.ps1 | Server: local mock | Date: 2026-12-20 (Asia/Baku)
 Example configuration: a point with route DIRECT and a point with VIA_HOTEL_HUB. Values come from admin, not from code.
 
 ## 2.0 Каркас, вход, синхронизация
@@ -32,7 +32,19 @@ Example configuration: a point with route DIRECT and a point with VIA_HOTEL_HUB.
 | 2.1-P5 | Живой USB spooler Windows | RAW ESC/POS на пилотном принтере | ждёт пилота | ждёт пилота | |
 
 ## 2.2 Оплаты и фискал
-| 2.2-P1 | Оплата наличными | Квитанция + drawer-kick | ждёт пилота | ждёт пилота | |
+| # | Шаг | Ожидание | Cursor (mock) | Пилот | Подпись |
+|---|-----|----------|---------------|-------|---------|
+| 2.2-1 | Сплит 30 наличные + 50 карта + 20 карта | Чек закрыт, три тендера, сдача только с наличных | проверено Playwright mock + Go pay | ждёт пилота | |
+| 2.2-2 | RRN | Скрыт при `bankRefFieldsEnabled=false`, виден и необязателен при `true` | проверено Playwright mock + Go | ждёт пилота | |
+| 2.2-3 | `ECR_DIRECT` / `SMARTPOS` | Понятная ошибка и ручной тендер; bank authorize не вызывается | проверено Playwright + Go spy | ждёт пилота | |
+| 2.2-4 | Room charge | Подпись или «İmza kağızda alındı»; офлайн кнопка disabled | проверено Playwright mock + Go | ждёт пилота | |
+| 2.2-5 | Закрытый чек | Без права кнопки disabled; с правом PIN, причина, аудит | проверено Playwright mock + Jest ops | ждёт пилота | |
+| 2.2-6 | Касса `NOT_CONFIGURED` | Чек закрыт, предупреждение, строка смены | проверено Go + Playwright | ждёт пилота | |
+| 2.2-7 | Нет полей номера карты | Guard `noCardData` | проверено Vitest | ждёт пилота | |
+| 2.2-8 | `VIA_HOTEL_HUB` | «Otelə göndərildi / Fiskal: otel» до settlement-confirmed | проверено Playwright mock | ждёт пилота | |
+| 2.2-P1 | Оплата наличными | Квитанция + drawer-kick | проверено Go fake spooler + golden ESC/POS | ждёт пилота | |
+| 2.2-P2 | Слип возврата без принтера | Тот же диалог, что для пречека | проверено Playwright mock + Go | ждёт пилота | |
+| 2.2-P3 | Живой USB и ящик | RAW на пилотном принтере | ждёт пилота | ждёт пилота | |
 
 ## 2.3 Кухня и печать
 | 2.3-1 | 3 терминала + сеть | «Göndər» печатает на кухню | ждёт пилота | ждёт пилота | |

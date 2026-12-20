@@ -1,4 +1,5 @@
-import type { CatalogItem, DesktopApi, FloorView, PrintJobView, Snapshot, Ticket } from "../bindings/types";
+import type { CatalogItem, DesktopApi, FloorView, GuestHit, PayLine, PrintJobView, Snapshot, Ticket } from "../bindings/types";
+import { allowCombo, changeFromCash, paidTotal } from "../domain/pay";
 import { computeTicketTotals } from "../domain/totals";
 
 const soup: CatalogItem = {
@@ -20,7 +21,7 @@ const soup: CatalogItem = {
 };
 
 const base: Snapshot = {
-  version: "0.1.1",
+  version: "0.1.2",
   language: "az",
   phase: "connect",
   orgCode: "",
@@ -54,6 +55,13 @@ const base: Snapshot = {
   journal: [],
   printUnknown: false,
   localPrinter: "",
+  paymentMethods: [
+    { code: "CASH", label: "Nağd", fiscalHint: "CASH" },
+    { code: "CARD", label: "Kart", fiscalHint: "CARD" },
+  ],
+  permissions: ["api:tickets.pay", "api:tickets.room_charge"],
+  fiscalWarning: "",
+  shiftFiscalNote: "",
 };
 
 function scenario(): Partial<Snapshot> {
@@ -62,24 +70,59 @@ function scenario(): Partial<Snapshot> {
   const language = params.get("lang") ?? "az";
   const extra: Partial<Snapshot> = { language };
   if (name === "pendingApproval") return { ...extra, phase: "pending", baseURL: "https://pos.example.test", orgCode: "100" };
-  if (name === "cashier" || name === "cashierRows5" || name === "noLocalPrinter" || name === "usbUnpluggedMidJob") {
+  if (
+    name === "cashier" ||
+    name === "cashierRows5" ||
+    name === "noLocalPrinter" ||
+    name === "usbUnpluggedMidJob" ||
+    name === "bankRef" ||
+    name === "ecrDirect" ||
+    name === "paySplit" ||
+    name === "manager" ||
+    name === "hub"
+  ) {
+    const switches = { ...base.switches };
+    if (name === "bankRef") switches["payments.bankRefFieldsEnabled"] = "true";
+    if (name === "ecrDirect") switches["fiscal.cashlessEntryMode"] = "ECR_DIRECT";
     return {
       ...extra,
       phase: "ready",
       baseURL: "https://pos.example.test",
       deviceStatus: "ACTIVE",
-      profile: "CASHIER",
+      profile: name === "manager" ? "MANAGER" : "CASHIER",
       policyAt: "2026-12-11T08:00:00Z",
-      printers: [{ id: "p1", name: "Adisyon", kind: "USB", widthMm: 80, codePage: "CP857", host: "", port: 0, status: "ready" }],
+      printers: [{ id: "p1", name: "Adisyon", kind: "USB", widthMm: 80, codePage: "CP857", host: "", port: 0, status: "ready", drawerPin: 0 }],
       printersReady: 1,
       printersTotal: 1,
       outletName: "Main",
       deviceId: "dev-1",
       localPrinter: name === "noLocalPrinter" ? "" : "Adisyon",
+      fiscal: name === "hub" ? "VIA_HOTEL_HUB" : "NOT_CONFIGURED",
+      switches,
+      permissions:
+        name === "manager"
+          ? [
+              "api:tickets.pay",
+              "api:tickets.room_charge",
+              "api:tickets.closed_tender_change",
+              "api:tickets.transfer_paid_to_room",
+              "api:tickets.payment_override",
+              "api:tickets.card_refund",
+            ]
+          : ["api:tickets.pay", "api:tickets.room_charge"],
     };
   }
   if (name === "offline") {
-    return { ...extra, phase: "ready", offline: true, outbox: 12, policyAt: "2026-12-11T07:00:00Z", deviceStatus: "ACTIVE", localPrinter: "Adisyon" };
+    return {
+      ...extra,
+      phase: "ready",
+      offline: true,
+      outbox: 12,
+      policyAt: "2026-12-11T07:00:00Z",
+      deviceStatus: "ACTIVE",
+      localPrinter: "Adisyon",
+      permissions: ["api:tickets.pay", "api:tickets.room_charge"],
+    };
   }
   if (name === "waiterKiosk") return { ...extra, phase: "ready", profile: "WAITER_KIOSK", kiosk: true, deviceStatus: "ACTIVE", localPrinter: "Adisyon" };
   if (name === "tableConflict") {
@@ -315,7 +358,161 @@ export const api: DesktopApi = {
   async unlockManagerPin(_staffId, pin) {
     if (pin !== "2468") throw new Error("pin_failed");
   },
+  async listPaymentMethods() {
+    return state.paymentMethods ?? [];
+  },
+  async prepareCard() {
+    const mode = state.switches["fiscal.cashlessEntryMode"] ?? "MANUAL_TENDER";
+    if (mode === "ECR_DIRECT" || mode === "SMARTPOS") throw new Error("terminal_driver_missing");
+    return "manual";
+  },
+  async payAndClose(ticketId, linesJson) {
+    const parsed = JSON.parse(linesJson) as PayLine[] | { lines: PayLine[]; manualTender?: boolean };
+    const lines = Array.isArray(parsed) ? parsed : parsed.lines;
+    const manual = !Array.isArray(parsed) && parsed.manualTender;
+    const mode = state.switches["fiscal.cashlessEntryMode"] ?? "MANUAL_TENDER";
+    if (!manual && (mode === "ECR_DIRECT" || mode === "SMARTPOS") && lines.some((line) => line.method === "CARD")) {
+      throw new Error("terminal_driver_missing");
+    }
+    const ticket = ticketOf(ticketId);
+    if (!allowCombo(state.switches["payments.allowedSplitCombos"] ?? "ALL", lines) || paidTotal(lines) + 0.001 < ticket.totalAzn) {
+      throw new Error("split_not_allowed");
+    }
+    const bankOn = state.switches["payments.bankRefFieldsEnabled"] === "true";
+    ticket.payments = lines.map((line, index) => ({
+      id: `pay${seq++}${index}`,
+      method: line.method,
+      amountAzn: line.amount,
+      cashTendered: line.cashTendered ?? 0,
+      rrn: bankOn ? line.rrn : undefined,
+      authCode: bankOn ? line.authCode : undefined,
+      status: "APPROVED",
+    }));
+    ticket.changeAzn = changeFromCash(lines);
+    ticket.status = "CLOSED";
+    ticket.fiscalRoute = state.fiscal;
+    ticket.fiscalStatus = state.fiscal === "NOT_CONFIGURED" ? "NOT_CONFIGURED" : "PENDING";
+    if (ticket.fiscalStatus === "NOT_CONFIGURED") {
+      state = { ...state, fiscalWarning: "NOT_CONFIGURED", shiftFiscalNote: "NOT_CONFIGURED" };
+    }
+    paint();
+    if (!state.localPrinter) throw new Error("printer_unbound");
+    const job: PrintJobView = { clientPrintJobId: `pj${seq++}`, status: "DONE", reprint: false, lastError: "" };
+    jobs.push(job);
+    return job;
+  },
+  async previewReceipt(ticketId) {
+    const ticket = floor.tickets.find((row) => row.id === ticketId);
+    return `ÖDƏNİŞ QƏBZİ\nCƏM ${ticket?.totalAzn.toFixed(2) ?? "0.00"}\nQeyri-fiskal qəbz`;
+  },
+  async deferToHub(ticketId) {
+    if (state.offline) throw new Error("offline_forbidden");
+    const ticket = ticketOf(ticketId);
+    ticket.status = "PENDING_HUB";
+    ticket.hotelPending = true;
+    ticket.fiscalRoute = "VIA_HOTEL_HUB";
+    ticket.fiscalStatus = "DELEGATED_HOTEL";
+    paint();
+  },
+  async searchInHouse(query) {
+    if (state.offline) throw new Error("offline_forbidden");
+    const guests: GuestHit[] = [{ reservationId: "res-201", roomNumber: query || "201", guestName: "Qonaq", allowRoomCharge: true, creditLimit: 500 }];
+    return guests;
+  },
+  async roomCharge(ticketId, reservationId, roomNumber, guestName, signaturePng, paper) {
+    if (state.offline) throw new Error("offline_forbidden");
+    if (!paper && !signaturePng) throw new Error("signature_required");
+    const ticket = ticketOf(ticketId);
+    ticket.status = "CLOSED";
+    ticket.reservationId = reservationId;
+    ticket.roomNumber = roomNumber;
+    ticket.guestName = guestName;
+    ticket.fiscalRoute = "HOTEL_FOLIO";
+    ticket.fiscalStatus = "NOT_REQUIRED";
+    paint();
+  },
+  async listClosedChecks() {
+    return floor.tickets.filter((row) => row.status !== "OPEN");
+  },
+  async changeTender(ticketId, _paymentsJson, pin, reason) {
+    if (state.offline) throw new Error("offline_forbidden");
+    if (state.profile !== "MANAGER" && !(state.permissions ?? []).includes("api:tickets.closed_tender_change")) throw new Error("forbidden");
+    if (!pin || !reason) throw new Error("pin_reason_required");
+    const ticket = floor.tickets.find((row) => row.id === ticketId);
+    if (!ticket) throw new Error("ticket_not_closed");
+    ticket.payments = [{ id: `pay${seq++}`, method: "CARD", amountAzn: ticket.totalAzn, cashTendered: 0, status: "APPROVED" }];
+  },
+  async transferPaidToRoom(ticketId, reservationId, roomNumber, pin, reason) {
+    if (state.offline) throw new Error("offline_forbidden");
+    if (state.profile !== "MANAGER" && !(state.permissions ?? []).includes("api:tickets.transfer_paid_to_room")) throw new Error("forbidden");
+    if (!pin || !reason) throw new Error("pin_reason_required");
+    const ticket = floor.tickets.find((row) => row.id === ticketId);
+    if (!ticket) throw new Error("ticket_not_closed");
+    ticket.reservationId = reservationId;
+    ticket.roomNumber = roomNumber;
+  },
+  async refundClosed(ticketId, paymentId, refundMethod, pin, reason) {
+    if (state.offline) throw new Error("offline_forbidden");
+    if (state.profile !== "MANAGER" && !(state.permissions ?? []).includes("api:tickets.payment_override")) throw new Error("forbidden");
+    if (!pin || !reason) throw new Error("pin_reason_required");
+    const ticket = floor.tickets.find((row) => row.id === ticketId);
+    if (!ticket) throw new Error("ticket_not_closed");
+    if (ticket.hotelPending) throw new Error("reception_only");
+    const row = ticket.payments?.find((item) => item.id === paymentId) ?? ticket.payments?.[0];
+    if (row) row.status = "REFUNDED";
+    void refundMethod;
+    if (!state.localPrinter) throw new Error("printer_unbound");
+    const job: PrintJobView = { clientPrintJobId: `pj${seq++}`, status: "DONE", reprint: false, lastError: "" };
+    jobs.push(job);
+    return job;
+  },
+  async retryFiscal(ticketId, pin) {
+    if (!pin) throw new Error("pin_reason_required");
+    const ticket = floor.tickets.find((row) => row.id === ticketId);
+    if (!ticket || ticket.fiscalStatus !== "PENDING") throw new Error("not_pending");
+    ticket.fiscalStatus = "DONE";
+  },
 };
+
+if (new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("scenario") === "paySplit") {
+  floor.tickets.push({
+    id: "split-1",
+    tableId: "tb1",
+    tableCode: "T1",
+    hallId: "h1",
+    status: "OPEN",
+    waiter: "Ali",
+    guests: 2,
+    openedAt: "2026-12-20T10:00:00Z",
+    discountPercent: 0,
+    totalAzn: 100,
+    precheck: false,
+    quick: false,
+    lines: [{ id: "l-split", description: "Set", qty: 1, unitPriceAzn: 100, notes: "", seatNo: 1, courseNumber: 1, kitchenStatus: "FIRED", menuItemPlu: "S1", modifiers: [] }],
+  });
+  paint();
+}
+
+if (new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("scenario") === "manager") {
+  floor.tickets.push({
+    id: "closed-1",
+    tableId: "",
+    tableCode: "T9",
+    hallId: "h1",
+    status: "CLOSED",
+    waiter: "Ali",
+    guests: 2,
+    openedAt: "2026-12-20T09:00:00Z",
+    discountPercent: 0,
+    totalAzn: 50,
+    precheck: true,
+    quick: true,
+    fiscalRoute: "DIRECT",
+    fiscalStatus: "PENDING",
+    payments: [{ id: "pay-closed", method: "CARD", amountAzn: 50, cashTendered: 0, status: "APPROVED" }],
+    lines: [],
+  });
+}
 
 if (new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("scenario") === "tableConflict") {
   floor.conflicts.push({
