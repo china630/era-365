@@ -7,6 +7,22 @@ import { denyUnlessPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { getFnbSettingsBundle } from "@/lib/fnb-settings";
+import { getSatelliteSession } from "@/lib/session";
+import { applyDesktopOp, catalogForDevice, floorForDevice } from "@/lib/services/fnb-desktop-ops.service";
+import { ensureClientOp } from "@/lib/client-op";
+import {
+  findActiveStaffByIdForOrg,
+  pinMatches,
+  recordStaffPinFailure,
+  clearStaffPinFailures,
+  upgradeStaffPinHash,
+} from "@/lib/labor-pin";
+import { signSatelliteSession } from "@era/satellite-kit";
+import { resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
+import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
+import { effectiveRolePermissions, pinRoleToCode } from "@/lib/auth/permissions";
+import { findPinRoleByCode } from "@/lib/fnb-roles";
+import { ensureFnbSystemRoles } from "@/lib/fnb-auth.service";
 import {
   approveDevice,
   buildPolicy,
@@ -15,7 +31,6 @@ import {
   publicDevice,
   publicPrinter,
   readRegisterStatus,
-  recordClientOp,
   registerDevice,
   revokeDevice,
   validatePrinter,
@@ -205,21 +220,25 @@ export class DesktopV1Controller {
         ? await prisma.outlet.findFirst({ where: { id: row.outletId, organizationId }, select: { name: true } })
         : null;
       const settings = await getFnbSettingsBundle({ org: organizationId, outlet: row.outletId });
-      return sendJson(
-        res,
-        buildPolicy({
-          row,
-          outletName: outlet?.name ?? "",
-          printers: printers as PrinterRow[],
-          switches: {
-            "payments.bankRefFieldsEnabled": settings["payments.bankRefFieldsEnabled"],
-            "payments.bankSlipReconcileMode": settings["payments.bankSlipReconcileMode"],
-            "fiscal.cashlessEntryMode": settings["fiscal.cashlessEntryMode"],
-            "payments.allowedSplitCombos": String(settings["payments.allowedSplitCombos"]),
-          },
-          now: new Date(),
-        }),
-      );
+      const binding = await prisma.fnbPrinterBinding.findUnique({ where: { deviceId: row.id } });
+      const policy = buildPolicy({
+        row,
+        outletName: outlet?.name ?? "",
+        printers: printers as PrinterRow[],
+        switches: {
+          "payments.bankRefFieldsEnabled": settings["payments.bankRefFieldsEnabled"],
+          "payments.bankSlipReconcileMode": settings["payments.bankSlipReconcileMode"],
+          "fiscal.cashlessEntryMode": settings["fiscal.cashlessEntryMode"],
+          "payments.allowedSplitCombos": String(settings["payments.allowedSplitCombos"]),
+        },
+        now: new Date(),
+      });
+      return sendJson(res, {
+        ...policy,
+        printerBinding: binding
+          ? { printerId: binding.printerId, windowsPrinterName: binding.windowsPrinterName }
+          : null,
+      });
     });
   }
 
@@ -230,26 +249,106 @@ export class DesktopV1Controller {
       if (row.status !== "ACTIVE") {
         return sendJson(res, { error: "Device is not approved", code: "NOT_APPROVED" }, 403);
       }
-      const organizationId = row.organizationId;
-      const [categories, halls, tables] = await Promise.all([
-        prisma.menuCategory.findMany({
-          where: { organizationId },
-          include: { items: { where: { active: true }, select: { id: true, name: true } } },
-          orderBy: { sortOrder: "asc" },
-        }),
-        prisma.posHall.findMany({ where: { organizationId }, orderBy: { sortOrder: "asc" } }),
-        prisma.posTable.findMany({
-          where: { organizationId, ...(row.outletId ? { outletId: row.outletId } : {}) },
-          orderBy: { code: "asc" },
-        }),
-      ]);
-      return sendJson(res, {
-        version: `c${categories.length}-h${halls.length}-t${tables.length}`,
-        fetchedAt: new Date().toISOString(),
-        categories,
-        halls,
-        tables,
+      return sendJson(res, await catalogForDevice(row.organizationId, row.outletId));
+    });
+  }
+
+  @Get("api/fnb/desktop/v1/floor")
+  @HttpCode(200)
+  async floor(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      if (row.status !== "ACTIVE") {
+        return sendJson(res, { error: "Device is not approved", code: "NOT_APPROVED" }, 403);
+      }
+      return sendJson(res, await floorForDevice(row.organizationId, row.outletId));
+    });
+  }
+
+  @Get("api/fnb/desktop/v1/staff")
+  @HttpCode(200)
+  async staff(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      const staff = await prisma.staffRoster.findMany({
+        where: { organizationId: row.organizationId, active: true, ...(row.outletId ? { outletId: row.outletId } : {}) },
+        select: { id: true, staffCode: true, fullName: true, pinRole: true },
+        orderBy: { fullName: "asc" },
       });
+      return sendJson(res, { staff });
+    });
+  }
+
+  @Post("api/fnb/desktop/v1/pin")
+  @HttpCode(200)
+  async pin(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      const body = bodyOf(req);
+      const staffId = str(body.staffId);
+      const pinValue = str(body.pin);
+      if (!staffId || pinValue.length < 4) return sendJson(res, { error: "Invalid PIN" }, 401);
+      const staff = await findActiveStaffByIdForOrg(staffId, row.organizationId);
+      if (!staff || (row.outletId && staff.outletId !== row.outletId)) {
+        await pinMatches(null, pinValue);
+        return sendJson(res, { error: "Invalid PIN" }, 401);
+      }
+      if (staff.pinLockedUntil && staff.pinLockedUntil.getTime() > Date.now()) {
+        return sendJson(res, { error: "PIN_LOCKED" }, 429);
+      }
+      const match = await pinMatches(staff.pinHash, pinValue);
+      if (!match.ok) {
+        const fails = staff.pinFailCount + 1;
+        await recordStaffPinFailure(staff.id, fails, fails >= 5 ? new Date(Date.now() + 5 * 60 * 1000) : null);
+        return sendJson(res, { error: fails >= 5 ? "PIN_LOCKED" : "Invalid PIN" }, fails >= 5 ? 429 : 401);
+      }
+      if (match.upgradedHash) await upgradeStaffPinHash(staff.id, match.upgradedHash);
+      await clearStaffPinFailures(staff.id);
+      const profile = await getFnbOrgProfile(row.organizationId);
+      const edition = resolveFnbEdition(profile.edition);
+      await ensureFnbSystemRoles(row.organizationId, edition);
+      const roleCode = pinRoleToCode(staff.pinRole);
+      const role = await findPinRoleByCode(row.organizationId, roleCode);
+      const permissions = role ? effectiveRolePermissions(role.code, role.permissionsJson, edition) : [];
+      const token = await signSatelliteSession({
+        sub: staff.id,
+        login: staff.staffCode,
+        role: roleCode,
+        fullName: staff.fullName,
+        organizationId: row.organizationId,
+        permissions,
+        pin: true,
+        outletId: staff.outletId ?? undefined,
+      });
+      return sendJson(res, {
+        token,
+        user: { id: staff.id, login: staff.staffCode, fullName: staff.fullName, role: roleCode, permissions },
+      });
+    });
+  }
+
+  @Post("api/fnb/desktop/v1/printer-binding")
+  @HttpCode(200)
+  async bindPrinter(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      if (!row.outletId) return sendJson(res, { error: "Outlet is required" }, 400);
+      const body = bodyOf(req);
+      const printerId = str(body.printerId);
+      const windowsPrinterName = str(body.windowsPrinterName);
+      if (!printerId || !windowsPrinterName) return sendJson(res, { error: "printerId and windowsPrinterName are required" }, 400);
+      const printer = await prisma.fnbPrinter.findFirst({
+        where: { id: printerId, organizationId: row.organizationId, outletId: row.outletId },
+      });
+      if (!printer) return sendJson(res, { error: "Printer not found" }, 404);
+      const saved = await prisma.fnbPrinterBinding.upsert({
+        where: { deviceId: row.id },
+        create: {
+          organizationId: row.organizationId,
+          outletId: row.outletId,
+          deviceId: row.id,
+          printerId,
+          windowsPrinterName,
+        },
+        update: { printerId, windowsPrinterName },
+      });
+      return sendJson(res, { printerId: saved.printerId, windowsPrinterName: saved.windowsPrinterName });
     });
   }
 
@@ -261,25 +360,32 @@ export class DesktopV1Controller {
       const clientOpId = str(body.clientOpId).trim();
       const kind = str(body.kind).trim() || "ping";
       if (!clientOpId) return sendJson(res, { error: "clientOpId is required" }, 400);
-      const existing = await prisma.fnbClientOp.findUnique({
-        where: { organizationId_clientOpId: { organizationId: row.organizationId, clientOpId } },
+      const payload = body.payload && typeof body.payload === "object" ? (body.payload as Record<string, unknown>) : {};
+      const staffToken = nestHeader(req, "x-fnb-staff") ?? "";
+      const session = staffToken
+        ? await getSatelliteSession({
+            cookies: { get: () => undefined },
+            headers: { get: (name) => (name.toLowerCase() === "authorization" ? `Bearer ${staffToken}` : null) },
+          })
+        : null;
+      if (kind !== "ping" && kind !== "print.job" && !session) {
+        return sendJson(res, { error: "Staff session required", code: "STAFF_REQUIRED" }, 401);
+      }
+      const applied = await ensureClientOp(row.organizationId, clientOpId, `desktop.ops.${kind}`, async () => {
+        const result = await applyDesktopOp({
+          organizationId: row.organizationId,
+          outletId: row.outletId,
+          deviceId: row.id,
+          session,
+          kind,
+          payload,
+          clientOpId,
+        });
+        return result;
       });
-      const result = await recordClientOp({
-        existing: existing ? { responseJson: existing.responseJson } : null,
-        save: async () => {
-          const responseJson = { ok: true, kind };
-          const saved = await prisma.fnbClientOp.create({
-            data: {
-              organizationId: row.organizationId,
-              clientOpId,
-              endpoint: "desktop.ops",
-              responseJson,
-            },
-          });
-          return { responseJson: saved.responseJson };
-        },
-      });
-      return sendJson(res, { replayed: result.replayed, ...(result.responseJson as object) });
+      const result = applied.body;
+      if (!result.ok) return sendJson(res, { replayed: applied.duplicate, ...result.body }, result.status);
+      return sendJson(res, { replayed: applied.duplicate, ...result.body });
     });
   }
 

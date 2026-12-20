@@ -188,6 +188,7 @@ model Outlet {
   fnbSettings        FnbSetting[]
   desktopDevices     FnbDesktopDevice[]
   desktopPrinters    FnbPrinter[]
+  desktopPrinterBindings FnbPrinterBinding[]
 
   @@map("outlets")
   @@unique([organizationId, code])
@@ -1236,6 +1237,7 @@ model FnbDesktopDevice {
   createdAt        DateTime               @default(now()) @map("created_at")
   updatedAt        DateTime               @updatedAt @map("updated_at")
   outlet           Outlet?                @relation(fields: [outletId], references: [id], onDelete: SetNull)
+  printerBinding   FnbPrinterBinding?
 
   @@unique([organizationId, installId])
   @@index([organizationId, status])
@@ -1261,7 +1263,26 @@ model FnbPrinter {
   createdAt          DateTime              @default(now()) @map("created_at")
   updatedAt          DateTime              @updatedAt @map("updated_at")
   outlet             Outlet                @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  bindings           FnbPrinterBinding[]
 
   @@index([organizationId, outletId])
   @@map("fnb_printers")
+}
+
+/// Local USB spooler name for one desktop terminal. The Windows name is a device property.
+model FnbPrinterBinding {
+  id                  String            @id @default(cuid())
+  organizationId      String            @map("organization_id")
+  outletId            String            @map("outlet_id")
+  deviceId            String            @unique @map("device_id")
+  printerId           String            @map("printer_id")
+  windowsPrinterName  String            @map("windows_printer_name")
+  createdAt           DateTime          @default(now()) @map("created_at")
+  updatedAt           DateTime          @updatedAt @map("updated_at")
+  outlet              Outlet            @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  device              FnbDesktopDevice  @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  printer             FnbPrinter        @relation(fields: [printerId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, outletId])
+  @@map("fnb_printer_bindings")
 }

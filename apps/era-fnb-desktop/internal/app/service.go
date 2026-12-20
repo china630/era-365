@@ -24,6 +24,7 @@ import (
 	"era/desktop-shell/update"
 	"era/fnb-desktop/internal/cache"
 	"era/fnb-desktop/internal/config"
+	"era/fnb-desktop/internal/pos"
 	"era/fnb-desktop/internal/version"
 )
 
@@ -47,6 +48,10 @@ type Snapshot struct {
 	Fiscal           string            `json:"fiscal"`
 	PrintersReady    int               `json:"printersReady"`
 	PrintersTotal    int               `json:"printersTotal"`
+	Printers         []PrinterView     `json:"printers"`
+	Journal          []audit.Grouped   `json:"journal"`
+	PrintUnknown     bool              `json:"printUnknown"`
+	LocalPrinter     string            `json:"localPrinter"`
 	APIVersion       string            `json:"apiVersion"`
 	MinClientVersion string            `json:"minClientVersion"`
 	VersionMismatch  bool              `json:"versionMismatch"`
@@ -70,28 +75,35 @@ type PrinterView struct {
 
 // Service is the desktop session, cache, and outbox.
 type Service struct {
-	mu         sync.Mutex
-	quitFlag   quit.Flag
-	settings   config.Settings
-	secrets    *secrets.Store
-	out        *outbox.Queue
-	cache      *cache.Store
-	printQ     *print.Queue
-	spool      print.Spooler
-	http       *http.Client
-	layoutRoot string
-	settingsP  string
-	now        func() time.Time
-	orgCode    string
-	baseURL    string
-	profile    string
-	kiosk      bool
-	managerOK  bool
-	offline    bool
-	policy     policyDoc
-	policyAt   string
-	journal    []audit.Event
-	installID  string
+	mu           sync.Mutex
+	quitFlag     quit.Flag
+	settings     config.Settings
+	secrets      *secrets.Store
+	out          *outbox.Queue
+	cache        *cache.Store
+	printQ       *print.Queue
+	spool        print.Spooler
+	http         *http.Client
+	layoutRoot   string
+	settingsP    string
+	now          func() time.Time
+	orgCode      string
+	baseURL      string
+	profile      string
+	kiosk        bool
+	managerOK    bool
+	offline      bool
+	policy       policyDoc
+	policyAt     string
+	journal      []audit.Event
+	installID    string
+	staffName    string
+	permissions  []string
+	floor        pos.Floor
+	catalog      pos.Catalog
+	printJobs    []PrintJobView
+	localPrinter string
+	localWidth   int
 }
 
 type policyDoc struct {
@@ -104,6 +116,10 @@ type policyDoc struct {
 	OutletName       string            `json:"outletName"`
 	Profile          string            `json:"profile"`
 	DeviceStatus     string            `json:"deviceStatus"`
+	PrinterBinding   struct {
+		PrinterID          string `json:"printerId"`
+		WindowsPrinterName string `json:"windowsPrinterName"`
+	} `json:"printerBinding"`
 }
 
 // Options opens a service over an already-created layout directory.
@@ -158,6 +174,29 @@ func Open(opt Options) (*Service, error) {
 		s.policyAt = at
 		s.profile = s.policy.Profile
 		s.kiosk = strings.EqualFold(s.profile, "WAITER_KIOSK")
+		s.localPrinter = s.policy.PrinterBinding.WindowsPrinterName
+	}
+	if raw, _, ok, _ := c.Get("catalog"); ok {
+		if cat, floor, err := pos.LoadCatalog(raw); err == nil {
+			s.catalog = cat
+			s.floor = floor
+		}
+	}
+	if raw, _, ok, _ := c.Get("floor"); ok {
+		_ = json.Unmarshal([]byte(raw), &s.floor)
+	}
+	if raw, _, ok, _ := c.Get("localPrinter"); ok {
+		var bind struct {
+			Name  string `json:"name"`
+			Width int    `json:"width"`
+		}
+		if json.Unmarshal([]byte(raw), &bind) == nil {
+			s.localPrinter = bind.Name
+			s.localWidth = bind.Width
+		}
+	}
+	if raw, _, ok, _ := c.Get("printJobs"); ok {
+		_ = json.Unmarshal([]byte(raw), &s.printJobs)
 	}
 	s.installID = s.loadInstallID()
 	return s, nil
@@ -301,6 +340,11 @@ func (s *Service) Login(ctx context.Context, login, password string) error {
 	}
 	var parsed struct {
 		Token string `json:"token"`
+		User  struct {
+			FullName    string   `json:"fullName"`
+			Login       string   `json:"login"`
+			Permissions []string `json:"permissions"`
+		} `json:"user"`
 	}
 	_, err := eraapi.PostJSON(ctx, s.http, base+"/api/auth/login", "", map[string]string{
 		"login": login, "password": password,
@@ -310,6 +354,11 @@ func (s *Service) Login(ctx context.Context, login, password string) error {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.staffName = parsed.User.FullName
+	if s.staffName == "" {
+		s.staffName = parsed.User.Login
+	}
+	s.permissions = parsed.User.Permissions
 	dev, _ := s.secrets.Load()
 	dev.StaffToken = parsed.Token
 	if err := s.secrets.Save(dev); err != nil {
@@ -433,6 +482,15 @@ func (s *Service) Refresh(ctx context.Context) error {
 	raw, _ := json.Marshal(policy)
 	_ = s.cache.Put("policy", string(raw), now)
 	_ = s.cache.Put("catalog", string(catalog), now)
+	if cat, floor, err := pos.LoadCatalog(string(catalog)); err == nil {
+		s.mu.Lock()
+		s.catalog = cat
+		if len(s.floor.Tickets) == 0 {
+			s.floor.Halls = floor.Halls
+			s.floor.Tables = floor.Tables
+		}
+		s.mu.Unlock()
+	}
 	s.mu.Lock()
 	s.policy = policy
 	s.policyAt = now.UTC().Format(time.RFC3339)
@@ -483,9 +541,21 @@ func (s *Service) flushOutbox(ctx context.Context) {
 		return
 	}
 	for _, it := range items {
-		_, err := eraapi.PostJSON(ctx, s.http, base+"/api/fnb/desktop/v1/ops", dev.Token, map[string]string{
-			"clientOpId": it.ClientOpID, "kind": it.Kind,
+		var payload map[string]any
+		_ = json.Unmarshal([]byte(it.Payload), &payload)
+		code, err := s.postStaff(ctx, base+"/api/fnb/desktop/v1/ops", dev.Token, dev.StaffToken, map[string]any{
+			"clientOpId": it.ClientOpID, "kind": it.Kind, "payload": payload,
 		}, nil)
+		if code == http.StatusConflict {
+			s.mu.Lock()
+			tableID, _ := payload["tableId"].(string)
+			pos.RecordConflict(&s.floor, tableID, it.Payload, `{"code":"TABLE_CONFLICT"}`, it.ClientOpID)
+			s.persistFloorLocked()
+			s.mu.Unlock()
+			_ = s.out.MarkRetry(it.ClientOpID, "conflict", s.now())
+			s.note("error", "table.conflict", "table conflict")
+			continue
+		}
 		if err != nil {
 			_ = s.out.MarkRetry(it.ClientOpID, "network", s.now())
 			s.note("error", "outbox.retry", "send failed")
@@ -569,6 +639,17 @@ func (s *Service) Snapshot() Snapshot {
 	}
 	errCode := ""
 	retry := ""
+	unknown := false
+	for _, job := range s.printJobs {
+		if job.Status == "UNKNOWN" {
+			unknown = true
+			ready = 0
+		}
+	}
+	printers := s.policy.Printers
+	if printers == nil {
+		printers = []PrinterView{}
+	}
 	return Snapshot{
 		Version: version.Version(), Language: s.settings.Language, Phase: phase,
 		OrgCode: s.orgCode, BaseURL: s.baseURL, ErrorCode: errCode, RetryAfter: retry,
@@ -578,7 +659,8 @@ func (s *Service) Snapshot() Snapshot {
 		PrintersTotal: len(s.policy.Printers), APIVersion: s.policy.APIVersion,
 		MinClientVersion: s.policy.MinClientVersion, VersionMismatch: mismatch,
 		ServerOlder: serverOlder, Switches: switches, OutletName: s.policy.OutletName,
-		DeviceID: dev.DeviceID,
+		DeviceID: dev.DeviceID, Printers: printers, Journal: audit.GroupRepeats(append([]audit.Event(nil), s.journal...)),
+		PrintUnknown: unknown, LocalPrinter: s.localPrinter,
 	}
 }
 

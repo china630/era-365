@@ -9,9 +9,13 @@ import { DatePanel } from "@era/desktop-shell/dialogs/DatePanel";
 import type { DesktopApi, Snapshot } from "../bindings/types";
 import { translate } from "../i18n";
 import { menusFor } from "./menus";
+import { HallBoard } from "./HallBoard";
+import { TicketPanel } from "./TicketPanel";
+import { ChecksTable } from "./ChecksTable";
+import type { FloorView, TableView, Ticket } from "../bindings/types";
 
 const empty: Snapshot = {
-  version: "0.1.0",
+  version: "0.1.1",
   language: "az",
   phase: "connect",
   orgCode: "",
@@ -55,13 +59,76 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
   const [port, setPort] = useState(9100);
   const [notice, setNotice] = useState("");
   const [day, setDay] = useState("2026-12-11");
+  const [floor, setFloor] = useState<FloorView | null>(null);
+  const [ticketId, setTicketId] = useState("");
+  const [search, setSearch] = useState("");
+  const [hallFilter, setHallFilter] = useState("");
+  const [waiterFilter, setWaiterFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [preview, setPreview] = useState("");
+  const [pin, setPin] = useState("");
+  const [staffId, setStaffId] = useState("");
+  const [staff, setStaff] = useState<{ id: string; fullName: string }[]>([]);
+  const searchRef = { current: null as HTMLInputElement | null };
 
   async function reload() {
-    setSnap(await api.getSnapshot());
+    const next = await api.getSnapshot();
+    setSnap(next);
+    if (next.phase === "ready") {
+      const nextFloor = await api.getFloor();
+      setFloor(nextFloor);
+      if (nextFloor.conflicts.length > 0) setDialog("table.conflict");
+    }
   }
   useEffect(() => {
     void reload();
   }, []);
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "F2") {
+        event.preventDefault();
+        void api.quickCheck().then(async (id) => {
+          setTicketId(id);
+          await reload();
+        });
+      }
+      if (event.key === "F4" && ticketId) {
+        event.preventDefault();
+        void startPrecheck(ticketId, false);
+      }
+      if (event.ctrlKey && event.key.toLowerCase() === "f") {
+        event.preventDefault();
+        setTab("checks");
+        searchRef.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [ticketId]);
+
+  async function startPrecheck(id: string, reprint: boolean) {
+    try {
+      await api.printPrecheck(id, "", reprint);
+      await reload();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "";
+      if (message === "printer_unbound") setDialog("printer.unbound");
+      else if (message === "UNKNOWN") {
+        setNotice(translate(snap.language, "print.unknown"));
+        await reload();
+      }
+    }
+  }
+
+  async function openTable(table: TableView) {
+    if (table.ticketId) {
+      setTicketId(table.ticketId);
+      return;
+    }
+    const id = await api.openTable(table.id, Math.max(1, table.seats > 0 ? 2 : 1));
+    setTicketId(id);
+    await reload();
+  }
 
   const tr = (key: string) => translate(snap.language, key);
   const labels = { ok: tr("shell.ok"), cancel: tr("shell.cancel"), apply: tr("shell.apply") };
@@ -94,7 +161,7 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
       ? [{ id: "kds", label: tr("tabs.kds") }]
       : [
           { id: "hall", label: tr("tabs.hall") },
-          { id: "checks", label: tr("tabs.checks"), count: 0 },
+          { id: "checks", label: tr("tabs.checks"), count: floor?.tickets.filter((row) => row.status === "OPEN").length ?? 0 },
           { id: "payments", label: tr("tabs.payments") },
           ...(snap.profile === "MANAGER" || snap.profile === "CASHIER" ? [{ id: "shift", label: tr("tabs.shift") }] : []),
         ];
@@ -152,7 +219,106 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
             </form>
           ) : null}
           {snap.phase === "pending" ? <h1>{tr("pending.title")}</h1> : null}
-          {snap.phase === "ready" ? <p>{snap.kiosk ? tr("kiosk.locked") : tr("ready.stub")}</p> : null}
+          {snap.phase === "ready" && floor ? (
+            ticketId && floor.tickets.find((row) => row.id === ticketId) ? (
+              <TicketPanel
+                floor={floor}
+                ticket={floor.tickets.find((row) => row.id === ticketId) as Ticket}
+                kiosk={snap.kiosk}
+                tr={tr}
+                onAdd={async (item, qty, mods, notes, seat, course, portion) => {
+                  await api.addLine(ticketId, item.plu, qty, portion, JSON.stringify(mods), notes, seat, course);
+                  await reload();
+                }}
+                onFire={async (course) => {
+                  await api.fireCourse(ticketId, course);
+                  await reload();
+                }}
+                onVoid={async (lineId, reason) => {
+                  await api.voidLine(ticketId, lineId, reason);
+                  await reload();
+                }}
+                onDiscount={async (percent) => {
+                  await api.discount(ticketId, percent);
+                  await reload();
+                }}
+                onPrecheck={() => startPrecheck(ticketId, Boolean(floor.tickets.find((row) => row.id === ticketId)?.precheck))}
+                onMove={async (tableId) => {
+                  if (!tableId) return;
+                  await api.moveTable(ticketId, tableId);
+                  await reload();
+                }}
+                onMerge={async (sourceId) => {
+                  if (!sourceId) return;
+                  await api.mergeTables(ticketId, sourceId);
+                  await reload();
+                }}
+              />
+            ) : tab === "checks" && !snap.kiosk ? (
+              <div>
+                <input
+                  ref={(node) => {
+                    searchRef.current = node;
+                  }}
+                  aria-label={tr("checks.search")}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+                <select aria-label={tr("checks.hall")} value={hallFilter} onChange={(e) => setHallFilter(e.target.value)}>
+                  <option value="">{tr("checks.all")}</option>
+                  {floor.halls.map((hall) => (
+                    <option key={hall.id} value={hall.id}>
+                      {hall.name}
+                    </option>
+                  ))}
+                </select>
+                <select aria-label={tr("checks.waiter")} value={waiterFilter} onChange={(e) => setWaiterFilter(e.target.value)}>
+                  <option value="">{tr("checks.all")}</option>
+                  {[...new Set(floor.tickets.map((row) => row.waiter).filter(Boolean))].map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+                <select aria-label={tr("checks.status")} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                  <option value="">{tr("checks.all")}</option>
+                  <option value="OCCUPIED">{tr("table.OCCUPIED")}</option>
+                  <option value="PRECHECK">{tr("table.PRECHECK")}</option>
+                </select>
+                <ChecksTable tickets={floor.tickets} hall={hallFilter} waiter={waiterFilter} status={statusFilter} query={search} tr={tr} onOpen={(ticket) => setTicketId(ticket.id)} />
+              </div>
+            ) : (
+              <div>
+                {snap.kiosk ? (
+                  <>
+                    <button
+                      type="button"
+                      style={{ minHeight: 56 }}
+                      onClick={() => void api.listStaff().then((rows) => {
+                        setStaff(rows);
+                        setStaffId(rows[0]?.id ?? "");
+                        setDialog("kiosk.switch");
+                      })}
+                    >
+                      {tr("kiosk.switch")}
+                    </button>
+                    <button type="button" style={{ minHeight: 56 }} onClick={() => setDialog("kiosk.pin")}>
+                      {tr("kiosk.quit")}
+                    </button>
+                  </>
+                ) : null}
+                <button type="button" onClick={() => void api.quickCheck().then(async (id) => { setTicketId(id); await reload(); })}>
+                  {tr("ticket.quick")}
+                </button>
+                <HallBoard floor={floor} tr={tr} onOpen={(table) => void openTable(table)} />
+                {floor.conflicts.length > 0 ? (
+                  <button type="button" onClick={() => setDialog("table.conflict")}>
+                    {tr("conflict.title")}
+                  </button>
+                ) : null}
+              </div>
+            )
+          ) : null}
           {notice ? <p>{notice}</p> : null}
         </main>
       </div>
@@ -164,7 +330,7 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
           { id: "fiscal", tone: snap.fiscal === "NOT_CONFIGURED" ? "warn" : "ok", label: `${tr("status.fiscal")}: ${snap.fiscal}`, title: snap.fiscal },
           {
             id: "printers",
-            tone: snap.printersTotal > 0 && snap.printersReady < snap.printersTotal ? "bad" : "ok",
+            tone: snap.printUnknown || (snap.printersTotal > 0 && snap.printersReady < snap.printersTotal) ? "bad" : "ok",
             label: `${tr("status.printers")} ${snap.printersReady}/${snap.printersTotal}`,
             title: tr("shell.devices.queue"),
             onClick: () => setDialog("devices.queue"),
@@ -237,6 +403,48 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
           <button type="button" className="shell-btn" onClick={() => void api.retryOutbox().then(reload)}>
             {tr("outbox.retry")}
           </button>
+        </DialogFrame>
+      ) : null}
+      {dialog === "printer.unbound" ? (
+        <DialogFrame title={tr("print.unbound")} labels={labels} onCancel={() => setDialog(null)} onSubmit={() => setDialog(null)}>
+          <p>{tr("print.unbound")}</p>
+          <button type="button" className="shell-btn" onClick={() => void api.bindLocalPrinter("Adisyon", 80).then(() => (ticketId ? startPrecheck(ticketId, false) : undefined))}>
+            {tr("print.other")}
+          </button>
+          <button type="button" className="shell-btn" onClick={() => void api.previewPrecheck(ticketId).then(setPreview)}>
+            {tr("print.preview")}
+          </button>
+          {preview ? <pre>{preview}</pre> : null}
+        </DialogFrame>
+      ) : null}
+      {dialog === "table.conflict" && floor ? (
+        <DialogFrame title={tr("conflict.title")} labels={{ ok: tr("shell.close"), cancel: tr("shell.cancel") }} onCancel={() => setDialog(null)}>
+          {floor.conflicts.map((row) => (
+            <p key={row.clientOpId}>{`${row.tableId}: ${row.localJson} / ${row.remoteJson}`}</p>
+          ))}
+        </DialogFrame>
+      ) : null}
+      {dialog === "kiosk.pin" ? (
+        <DialogFrame title={tr("kiosk.pin")} labels={labels} onCancel={() => setDialog(null)} onSubmit={() => void api.unlockManagerPin(staffId || "mgr", pin).then(() => api.beginQuit())}>
+          <p>{tr("kiosk.locked")}</p>
+          <input aria-label={tr("kiosk.pin")} value={pin} onChange={(e) => setPin(e.target.value)} />
+        </DialogFrame>
+      ) : null}
+      {dialog === "kiosk.switch" ? (
+        <DialogFrame
+          title={tr("kiosk.switch")}
+          labels={labels}
+          onCancel={() => setDialog(null)}
+          onSubmit={() => void api.switchWaiterPin(staffId, pin).then(() => setDialog(null)).then(reload)}
+        >
+          <select aria-label={tr("kiosk.switch")} value={staffId} onChange={(e) => setStaffId(e.target.value)}>
+            {staff.map((row) => (
+              <option key={row.id} value={row.id}>
+                {row.fullName}
+              </option>
+            ))}
+          </select>
+          <input aria-label={tr("kiosk.waiterPin")} value={pin} onChange={(e) => setPin(e.target.value)} />
         </DialogFrame>
       ) : null}
       {dialog === "devices.journal" || dialog === "devices.queue" ? (

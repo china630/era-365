@@ -1,0 +1,9 @@
+{
+  "name": "discount percent is clamped and rounded half up via Math.round",
+  "discountPercent": 15,
+  "lines": [
+    { "qty": 3, "unitPriceAzn": 1.15, "kitchenStatus": "FIRED", "lineOp": "NONE" }
+  ],
+  "subtotalAzn": 3.45,
+  "totalAzn": 2.93
+}

@@ -1,0 +1,10 @@
+{
+  "name": "two live lines",
+  "discountPercent": 0,
+  "lines": [
+    { "qty": 2, "unitPriceAzn": 3.5, "kitchenStatus": "NEW", "lineOp": "NONE" },
+    { "qty": 1, "unitPriceAzn": 4, "kitchenStatus": "FIRED", "lineOp": "NONE" }
+  ],
+  "subtotalAzn": 11,
+  "totalAzn": 11
+}

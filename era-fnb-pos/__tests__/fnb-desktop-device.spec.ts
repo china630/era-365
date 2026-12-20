@@ -149,6 +149,8 @@ describe("fnb desktop device", () => {
     expect(policy.printers).toEqual([]);
     expect(policy.switches["payments.bankRefFieldsEnabled"]).toBe("false");
     expect(policy.fiscalRoute).toBe("NOT_CONFIGURED");
+    expect(policy.printRoutes).toEqual({ ADISYON: "LOCAL", PRECHECK: "LOCAL" });
+    expect(policy.printerBinding).toBeNull();
   });
 
   it("rejects a network printer without a host and replays a client op", async () => {

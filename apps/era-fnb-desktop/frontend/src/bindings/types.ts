@@ -1,5 +1,71 @@
 export type PrinterView = { id: string; name: string; kind: string; widthMm: number; codePage: string; host: string; port: number; status: string };
 
+export type Modifier = { modifierId: string; name: string; priceDeltaAzn: number; qty: number };
+export type TicketLine = {
+  id: string;
+  description: string;
+  qty: number;
+  unitPriceAzn: number;
+  notes: string;
+  seatNo: number;
+  courseNumber: number;
+  kitchenStatus: string;
+  menuItemPlu: string;
+  modifiers: Modifier[];
+};
+export type Ticket = {
+  id: string;
+  tableId: string;
+  tableCode: string;
+  hallId: string;
+  status: string;
+  waiter: string;
+  guests: number;
+  openedAt: string;
+  discountPercent: number;
+  totalAzn: number;
+  precheck: boolean;
+  quick: boolean;
+  lines: TicketLine[];
+};
+export type TableView = {
+  id: string;
+  hallId: string;
+  code: string;
+  name: string;
+  seats: number;
+  posX: number;
+  posY: number;
+  status: string;
+  ticketId: string;
+  guests: number;
+  waiter: string;
+  openedAt: string;
+};
+export type CatalogItem = {
+  id: string;
+  name: string;
+  plu: string;
+  priceAzn: number;
+  portions: { id: string; name: string; priceAzn: number }[];
+  modifierGroups: {
+    id: string;
+    name: string;
+    minSelect: number;
+    maxSelect: number;
+    required: boolean;
+    modifiers: { id: string; name: string; priceDeltaAzn: number }[];
+  }[];
+};
+export type FloorView = {
+  halls: { id: string; name: string }[];
+  tables: TableView[];
+  tickets: Ticket[];
+  conflicts: { tableId: string; localJson: string; remoteJson: string; clientOpId: string }[];
+  catalog: { categories: { id: string; name: string; items: CatalogItem[] }[] };
+};
+export type PrintJobView = { clientPrintJobId: string; status: string; reprint: boolean; lastError: string };
+
 export type Snapshot = {
   version: string;
   language: string;
@@ -28,6 +94,8 @@ export type Snapshot = {
   deviceId: string;
   printers?: PrinterView[];
   journal?: { code: string; count: number; message: string }[];
+  printUnknown?: boolean;
+  localPrinter?: string;
 };
 
 export type DesktopApi = {
@@ -41,4 +109,20 @@ export type DesktopApi = {
   setManualServerURL: (url: string) => Promise<void>;
   printTestPage: (name: string, widthMm: number, codePage: string) => Promise<void>;
   retryOutbox: () => Promise<void>;
+  getFloor: () => Promise<FloorView>;
+  openTable: (tableId: string, guests: number) => Promise<string>;
+  quickCheck: () => Promise<string>;
+  addLine: (ticketId: string, plu: string, qty: number, portionPrice: number, modifiersJson: string, notes: string, seat: number, course: number) => Promise<void>;
+  fireCourse: (ticketId: string, course: number) => Promise<void>;
+  voidLine: (ticketId: string, lineId: string, reason: string) => Promise<void>;
+  discount: (ticketId: string, percent: number) => Promise<void>;
+  moveTable: (ticketId: string, tableId: string) => Promise<void>;
+  mergeTables: (targetId: string, sourceId: string) => Promise<void>;
+  bindLocalPrinter: (name: string, widthMm: number) => Promise<void>;
+  previewPrecheck: (ticketId: string) => Promise<string>;
+  printPrecheck: (ticketId: string, printerName: string, reprint: boolean) => Promise<PrintJobView>;
+  listPrintJobs: () => Promise<PrintJobView[]>;
+  listStaff: () => Promise<{ id: string; staffCode: string; fullName: string; pinRole: string }[]>;
+  switchWaiterPin: (staffId: string, pin: string) => Promise<void>;
+  unlockManagerPin: (staffId: string, pin: string) => Promise<void>;
 };
