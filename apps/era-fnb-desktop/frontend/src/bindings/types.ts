@@ -81,6 +81,52 @@ export type FloorView = {
 export type PrintJobView = { clientPrintJobId: string; status: string; reprint: boolean; lastError: string; printerId?: string; documentType?: string; ticketId?: string };
 export type PrintRoute = { documentType: string; station: string; categoryId: string; printerId: string; copies: number; hallId: string; deviceId: string };
 export type KdsLine = { lineId: string; ticketId: string; tableCode: string; description: string; qty: number; station: string; kitchenStatus: string; firedAt: string; minutes: number; band: string };
+export type ShiftSlice = { name: string; count: number; total: number };
+export type CardSlip = { id: string; amountAzn: number; operationRef: string };
+export type DayCloseView = {
+  businessDate: string;
+  cashierName: string;
+  cashAzn: number;
+  cardAzn: number;
+  roomAzn: number;
+  ikramAzn: number;
+  cariAzn: number;
+  refundAzn: number;
+  shiftOpenWitness: string;
+  countWitness: string;
+  chiefCashierName: string;
+  accountantName: string;
+  hotelNote: string;
+  status: string;
+};
+export type ShiftView = {
+  status: string;
+  shiftId: string;
+  openedAt: string;
+  openingCash: number;
+  expected: number;
+  counted: number | null;
+  variance: number | null;
+  cashSales: number;
+  cashInTotal: number;
+  dropsTotal: number;
+  reconcileMode: string;
+  openTickets: number;
+  pendingHub: number;
+  salesTotal: number;
+  checkCount: number;
+  hotelNote: string;
+  fiscalNote: string;
+  tenders: ShiftSlice[];
+  waiters: ShiftSlice[];
+  halls: ShiftSlice[];
+  roomCharge: ShiftSlice[];
+  cardSlips: CardSlip[];
+  dayClose: DayCloseView | null;
+  offlineBlocked: boolean;
+  outboxBlocked: boolean;
+};
+export type UpdateView = { available: boolean; version: string; status: string; error: string };
 
 export type Snapshot = {
   version: string;
@@ -168,4 +214,13 @@ export type DesktopApi = {
   listKds: () => Promise<KdsLine[]>;
   bumpKds: (lineId: string, status: string) => Promise<void>;
   listWindowsPrinters: () => Promise<string[]>;
+  getShift: () => Promise<ShiftView>;
+  openCashShift: (openingCash: number) => Promise<void>;
+  cashMove: (kind: string, amount: number, note: string) => Promise<void>;
+  closeCashShift: (countedCash: number) => Promise<PrintJobView>;
+  printXReport: (reprint: boolean) => Promise<PrintJobView>;
+  saveDayClose: (witnessesJson: string, reprint: boolean) => Promise<PrintJobView>;
+  saveCardSettlement: (terminalTotal: number, count: number, slipJson: string) => Promise<void>;
+  checkForUpdates: () => Promise<UpdateView>;
+  applyUpdate: () => Promise<void>;
 };

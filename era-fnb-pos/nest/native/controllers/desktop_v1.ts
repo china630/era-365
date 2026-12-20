@@ -9,6 +9,9 @@ import { requestOrganizationId } from "@/lib/request-organization";
 import { getFnbSettingsBundle } from "@/lib/fnb-settings";
 import { getSatelliteSession } from "@/lib/session";
 import { applyDesktopOp, catalogForDevice, floorForDevice } from "@/lib/services/fnb-desktop-ops.service";
+import { desktopDayClose, desktopShiftSnapshot } from "@/lib/services/fnb-desktop-shift.service";
+import { buildShiftXReport } from "@/lib/shift-x-report";
+import { sessionHasFnbPermission } from "@/lib/auth/permission-check";
 import {
   desktopClosedChecks,
   desktopFiscalRoute,
@@ -115,6 +118,15 @@ function bodyOf(req: Request): Record<string, unknown> {
 
 function str(v: unknown): string {
   return typeof v === "string" ? v : "";
+}
+
+async function staffSession(req: Request) {
+  const staffToken = nestHeader(req, "x-fnb-staff") ?? "";
+  if (!staffToken) return null;
+  return getSatelliteSession({
+    cookies: { get: () => undefined },
+    headers: { get: (name) => (name.toLowerCase() === "authorization" ? `Bearer ${staffToken}` : null) },
+  });
 }
 
 async function listDesktopKdsLines(row: DeviceRow) {
@@ -483,6 +495,87 @@ export class DesktopV1Controller {
           payload: job.payload,
         })),
       });
+    });
+  }
+
+  @Get("api/fnb/desktop/v1/shift")
+  @HttpCode(200)
+  async shift(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      const session = await staffSession(req);
+      if (!session) return sendJson(res, { error: "Staff session required", code: "STAFF_REQUIRED" }, 401);
+      const staff = {
+        login: session.login ?? "",
+        email: session.email,
+        role: session.role ?? "",
+        permissions: session.permissions,
+        isOwner: session.isOwner,
+        pin: session.pin,
+      };
+      if (!sessionHasFnbPermission(staff, PERMISSIONS.SCREEN_SALES) && !sessionHasFnbPermission(staff, PERMISSIONS.SHIFTS_OPEN)) {
+        return sendJson(res, { error: "Forbidden", code: "FORBIDDEN" }, 403);
+      }
+      return sendJson(res, await desktopShiftSnapshot(row.organizationId, row.outletId));
+    });
+  }
+
+  @Get("api/fnb/desktop/v1/shift/x-report")
+  @HttpCode(200)
+  async shiftXReport(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      const session = await staffSession(req);
+      if (!session) return sendJson(res, { error: "Staff session required", code: "STAFF_REQUIRED" }, 401);
+      const staff = {
+        login: session.login ?? "",
+        email: session.email,
+        role: session.role ?? "",
+        permissions: session.permissions,
+        isOwner: session.isOwner,
+        pin: session.pin,
+      };
+      if (!sessionHasFnbPermission(staff, PERMISSIONS.SCREEN_SALES)) {
+        return sendJson(res, { error: "Forbidden", code: "FORBIDDEN" }, 403);
+      }
+      const snap = await desktopShiftSnapshot(row.organizationId, row.outletId);
+      const shiftId = typeof snap.shift?.id === "string" ? snap.shift.id : "";
+      if (!shiftId) return sendJson(res, { error: "Open shift not found" }, 404);
+      const report = await buildShiftXReport(row.organizationId, shiftId);
+      if (!report) return sendJson(res, { error: "Shift not found" }, 404);
+      return sendJson(res, report);
+    });
+  }
+
+  @Get("api/fnb/desktop/v1/shift/day-close")
+  @HttpCode(200)
+  async shiftDayClose(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      const session = await staffSession(req);
+      if (!session) return sendJson(res, { error: "Staff session required", code: "STAFF_REQUIRED" }, 401);
+      const staff = {
+        login: session.login ?? "",
+        email: session.email,
+        role: session.role ?? "",
+        permissions: session.permissions,
+        isOwner: session.isOwner,
+        pin: session.pin,
+      };
+      if (!sessionHasFnbPermission(staff, PERMISSIONS.SHIFTS_CLOSE)) {
+        return sendJson(res, { error: "Forbidden", code: "FORBIDDEN" }, 403);
+      }
+      const snap = await desktopShiftSnapshot(row.organizationId, row.outletId);
+      const shiftId = typeof snap.shift?.id === "string" ? snap.shift.id : "";
+      if (!shiftId) return sendJson(res, { error: "Open shift not found" }, 404);
+      const packed = await desktopDayClose(row.organizationId, shiftId, session.fullName || session.login || "Cashier");
+      if (!packed) return sendJson(res, { error: "Shift not found" }, 404);
+      return sendJson(res, packed);
+    });
+  }
+
+  @Get("api/fnb/desktop/v1/update-manifest")
+  @HttpCode(200)
+  async updateManifest(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async () => {
+      return sendJson(res, { available: false, version: "", sha256: "", signature: "", url: "" });
     });
   }
 

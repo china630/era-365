@@ -13,6 +13,9 @@ jest.mock("@/lib/satellite-audit", () => ({ recordFbAudit: async () => undefined
 jest.mock("@/lib/services/fnb-desktop-pay.service", () => ({
   applyDesktopPayOp: async () => null,
 }));
+jest.mock("@/lib/services/fnb-desktop-shift.service", () => ({
+  applyDesktopShiftOp: async () => null,
+}));
 
 describe("desktop ops permissions", () => {
   it("rejects a ticket mutation without a staff session", async () => {

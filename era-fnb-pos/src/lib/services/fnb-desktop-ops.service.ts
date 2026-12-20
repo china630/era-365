@@ -16,6 +16,7 @@ import { mergeTicketsIntoTarget } from "@/lib/services/ticket-merge.service";
 import { recalculateTicketTotals } from "@/lib/ticket-helpers";
 import { recordFbAudit } from "@/lib/satellite-audit";
 import { applyDesktopPayOp } from "@/lib/services/fnb-desktop-pay.service";
+import { applyDesktopShiftOp } from "@/lib/services/fnb-desktop-shift.service";
 
 export type DesktopOpResult =
   | { ok: true; status: number; body: Record<string, unknown> }
@@ -339,6 +340,9 @@ export async function applyDesktopOp(input: {
     await prisma.ticketLine.update({ where: { id: line.id }, data: { kitchenStatus: status } });
     return { ok: true, status: 200, body: { lineId: line.id, kitchenStatus: status } };
   }
+
+  const shift = await applyDesktopShiftOp(input);
+  if (shift) return shift;
 
   const paid = await applyDesktopPayOp(input);
   if (paid) return paid;

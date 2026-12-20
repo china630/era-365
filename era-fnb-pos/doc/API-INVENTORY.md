@@ -199,6 +199,10 @@ Scanned from `nest/native/controllers/*.ts`. UI caller column is best-effort.
 | GET | `api/fnb/desktop/v1/kds` | device bearer | — | era-fnb-desktop | `desktop_v1.ts` |
 | GET | `api/fnb/desktop/v1/stream` | device bearer | — | era-fnb-desktop | `desktop_v1.ts` |
 | GET | `api/fnb/desktop/v1/print-relay` | device bearer | — | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/shift` | device bearer + X-Fnb-Staff | — | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/shift/x-report` | device bearer + X-Fnb-Staff | — | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/shift/day-close` | device bearer + X-Fnb-Staff | — | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/update-manifest` | device bearer | — | era-fnb-desktop | `desktop_v1.ts` |
 | GET | `api/admin/desktop-devices` | SCREEN_ADMIN_SETTINGS | — | `/admin/desktop-devices` | `desktop_v1.ts` |
 | POST | `api/admin/desktop-devices/:id/approve` | SCREEN_ADMIN_SETTINGS | profile | `/admin/desktop-devices` | `desktop_v1.ts` |
 | POST | `api/admin/desktop-devices/:id/revoke` | SCREEN_ADMIN_SETTINGS | — | `/admin/desktop-devices` | `desktop_v1.ts` |

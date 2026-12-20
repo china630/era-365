@@ -147,6 +147,9 @@ type Service struct {
 	fiscalWarning   string
 	shiftFiscalNote string
 	closed          []pos.Ticket
+	updateReady     string
+	updateURL       string
+	updateSHA       string
 }
 
 type policyDoc struct {
@@ -169,6 +172,7 @@ type policyDoc struct {
 	PrintRelayDeviceID      string    `json:"printRelayDeviceId"`
 	KdsWarnMin              int       `json:"kdsWarnMin"`
 	KdsLateMin              int       `json:"kdsLateMin"`
+	UpdatePublicKey         string    `json:"updatePublicKey"`
 }
 
 // Options opens a service over an already-created layout directory.

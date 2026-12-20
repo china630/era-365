@@ -51,7 +51,13 @@ export function menusFor(phase: string): TopMenuDef[] {
     id: "help",
     titleKey: "shell.help",
     accessKey: "h",
-    items: [{ id: "help.about", key: "shell.help.about" }],
+    items: login
+      ? [{ id: "help.about", key: "shell.help.about" }]
+      : [
+          { id: "help.about", key: "shell.help.about" },
+          { id: "help.checkUpdate", key: "shell.help.checkUpdate" },
+          { id: "help.applyUpdate", key: "shell.help.applyUpdate" },
+        ],
   });
   return menus;
 }

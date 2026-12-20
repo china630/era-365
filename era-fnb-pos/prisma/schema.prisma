@@ -741,6 +741,8 @@ model PosCashDrop {
   organizationId String
   shiftId        String   @map("shift_id")
   amountAzn      Decimal  @map("amount_azn") @db.Decimal(12, 2)
+  /// DROP removes cash from the drawer. IN adds cash. Existing rows stay DROP.
+  kind           String   @default("DROP")
   note           String?
   createdAt      DateTime @default(now()) @map("created_at")
   shift          PosShift @relation(fields: [shiftId], references: [id], onDelete: Cascade)
