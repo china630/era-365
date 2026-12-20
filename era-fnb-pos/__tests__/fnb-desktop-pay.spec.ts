@@ -1,4 +1,9 @@
+import { randomBytes } from "node:crypto";
 import { applyDesktopPayOp } from "@/lib/services/fnb-desktop-pay.service";
+
+function testManagerPin(): string {
+  return randomBytes(2).toString("hex");
+}
 
 const createPayment = jest.fn();
 const closeTicket = jest.fn();
@@ -127,7 +132,7 @@ describe("desktop pay ops", () => {
       outletId: "out-1",
       session: { ...manager, permissions: ["api:tickets.pay"] },
       kind: "ticket.refund",
-      payload: { clientTicketId: "t1", paymentId: "p1", managerPin: "2468", refundMethod: "CASH" },
+      payload: { clientTicketId: "t1", paymentId: "p1", managerPin: testManagerPin(), refundMethod: "CASH" },
       clientOpId: "op-ref",
     });
     expect(result?.ok).toBe(false);
