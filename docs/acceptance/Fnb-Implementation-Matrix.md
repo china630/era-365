@@ -39,7 +39,7 @@
 |-------|--------------|----------|-------------|-------|------------------|
 | AC-FNB-POS | POS floor + courses / KDS | ✅ | [ ] | `__tests__/fnb-pos-negative.spec.ts` | Negative: module gate 403; CLOSED ticket; hotel-folio pay block. **2026-11-06** LOCAL_CASHIER / Z-close assert `REVENUE_EVENT` before mutate (Platform AC-CP-CHANNELS second-pass) — does **not** reopen Scaffold ✅ |
 | AC-FNB-INV | Recipe depletion / stock events | ✅ | [ ] | `__tests__/fnb-inv-negative.spec.ts` | Negative: stock off unless enabled; VOID lines excluded |
-| AC-FNB-LABOR | Labor roster / PIN clock | ✅ | [ ] | `__tests__/fnb-labor-negative.spec.ts` | Negative: module gate; invalid PIN hash. **FNB-CEDVEL-01** weekly cədvəl is a separate SCREEN/API capability — does **not** reopen this Scaffold ✅ |
+| AC-FNB-LABOR | Labor roster / PIN clock | ✅ | [ ] | `__tests__/fnb-labor-negative.spec.ts` | Negative: module gate; invalid PIN hash. **FNB-CEDVEL-01** weekly cədvəl and **FNB-CARD-01** access cards are separate SCREEN/API capabilities — they do **not** reopen this Scaffold ✅ |
 | AC-FNB-CARD | Staff access card + PIN fallback | 🟡 | [ ] | ADR fnb-staff-access-card; `/pin` `/admin/roster`; `__tests__/fnb-access-card-parse.spec.ts` + `fnb-access-card-api.spec.ts`; UAT-SMOKE | **Out of BE rollup.** HMAC + last4; unknown/inactive/locked/duplicate negatives. UAT open — max 🟡 |
 | AC-FNB-CEDVEL | Weekly staff cədvəl (WEEK_PERSON) | 🟡 | [ ] | ADR hotel-department-duty-schedules; `/admin/cedvel` (before Settings); COVERAGE FNB-CEDVEL-01; `fnb-rbac`; `__tests__/fnb-cedvel-catalog.spec.ts`; UAT-SMOKE FNB-CEDVEL-01 | **Out of BE rollup.** Click-cell + copy week; P2002-safe binding/week; settings collapsed; UAT open — max 🟡; PIN StaffRoster unchanged |
 | AC-FNB-RBAC | Configurable role×permission matrix + custom roles (Variant A) | 🟡 | [ ] | `fnb-rbac` + `entity-matrix` + page inventory + role-name grep + staff-provision unknown; ADR fnb-domain-permissions-and-rbac; `/admin/access` entity grid, catalog v7 | **Out of BE rollup** until field UAT; do not flip Scaffold ✅ without Pilot evidence |
@@ -55,6 +55,7 @@ AC-FNB-RBAC is 🟡 (Variant A shipped; field UAT open) and stays **out of Scaff
 AC-FNB-AUD is 🟡 (belt + `/admin/audit` SCREEN + Wave B money/shift Layer B + Wave E compound index; UAT open; hash-chain deferred) and stays **out of Scaffold BE rollup**.
 AC-FNB-CEDVEL is 🟡 (WEEK_PERSON `/admin/cedvel`; UAT open) and stays **out of Scaffold BE rollup**.
 AC-FNB-STAGE1 is 🟡 (Stage1 v4 API/SCREEN; residual engineering closed; UAT open) and stays **out of Scaffold BE rollup**.
+AC-FNB-CARD is 🟡 (MSR/RFID + PIN fallback; no PRD AC sentence; UAT open) and stays **out of Scaffold BE rollup**.
 
 ### Residual register
 
@@ -71,6 +72,7 @@ AC-FNB-STAGE1 is 🟡 (Stage1 v4 API/SCREEN; residual engineering closed; UAT op
 | (no AC) | Buffet Planner module (FNB-BUFFET-01) | Out of BE rollup | API/SCREEN only — **no Scaffold ✅** (no PRD AC row; UAT FB-5 unsigned; FIN-INV-SCOPE-01 open). Proof: route map + waste math + list aggregates + submodule deny in `__tests__/fnb-buffet-planner.spec.ts`; spawn factor `__tests__/fnb-buffet-production-factor.spec.ts`; playbook pass (PageHeader.actions, composition modal, nav collapse) · ADR fnb-buffet-planner |
 | (no AC) | Buffet cost attribution (FNB-BUFFET-COST-01) | Out of BE rollup | Waves 1–6 + Phase A–D + chef-ready + playbook + Hotel/HR S2S peer fix — **no Scaffold ✅** (no PRD AC; punchlist/UAT open — not Pilot). Proof: hybrid-handoff + Settings Finance URL only · `__tests__/fnb-pms-bridge-url.spec.ts` · `__tests__/fnb-buffet-hr-workforce-org.spec.ts` · UAT/punchlist unsigned · SSOT [fnb-buffet-chef-ready-backlog.md](../adr/fnb-buffet-chef-ready-backlog.md) (C3 won't-do; C8 = future RBAC). Do not sell |
 | AC-FNB-AUD | UAT for `/admin/audit` | Out of BE rollup | Wave B PAY/PosShift Layer B + Wave E compound index landed 2026-10-29; hash-chain deferred; FNB-AUD-01 API until UAT |
+| AC-FNB-CARD | Signed UAT for `/pin` card swipe and `/admin/roster` bind | Out of BE rollup | HMAC + last4; negatives unknown/inactive/locked/duplicate in `__tests__/fnb-access-card-api.spec.ts`. No PRD AC. UAT open — **no Scaffold ✅**. Does not darken BE ✅ |
 
 ### Negative-path proof index
 
@@ -90,6 +92,8 @@ AC-FNB-STAGE1 is 🟡 (Stage1 v4 API/SCREEN; residual engineering closed; UAT op
 | `era-hotel-pms/__tests__/settlement-pending-pay.spec.ts` | AC-FNB-STAGE1 / HOT-CASH-02 F6.H |
 | `era-fnb-pos/__tests__/fnb-inv-negative.spec.ts` | AC-FNB-INV |
 | `era-fnb-pos/__tests__/fnb-labor-negative.spec.ts` | AC-FNB-LABOR |
+| `era-fnb-pos/__tests__/fnb-access-card-parse.spec.ts` | AC-FNB-CARD parser Track 1/2/3, RFID, RU layout — not Scaffold ✅ |
+| `era-fnb-pos/__tests__/fnb-access-card-api.spec.ts` | AC-FNB-CARD unknown/inactive/locked/duplicate/revoke — not Scaffold ✅ |
 | `era-fnb-pos/__tests__/fnb-rbac.spec.ts` | AC-FNB-RBAC |
 | `era-fnb-pos/__tests__/fnb-page-route-inventory.spec.ts` | AC-FNB-RBAC |
 | `era-fnb-pos/__tests__/fnb-rbac-role-name-grep.spec.ts` | AC-FNB-RBAC |

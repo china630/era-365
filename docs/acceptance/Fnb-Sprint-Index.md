@@ -44,6 +44,8 @@ Current rollup: Gate ✅ (scaffold only) · BE ✅ · UI 🟡 · Sell: do not cl
 
 Markers: `[ ]` · `[~]` · `[x]` · `[blocked]` · Gate: `gate[x]`
 
+**2026-12-20 (staff access cards closeout):** checklist 1–6 — COVERAGE FNB-CARD-01 API/SCREEN (OpsUI `/pin` + switch, SatAdmin `/admin/roster`, desktop till); IM AC-FNB-CARD 🟡 out of BE rollup (no PRD AC); PRM Gate/BE ✅ UI/Demo 🟡 Pilot `[ ]` `mvp` Sell unchanged; UI board SCREEN not SHOW; Sprint S-CARD [~]; `fnb.yaml` untouched; `era-readiness-matrix` N/A.
+
 **2026-12-20 (Elektra till modes closeout):** checklist 1–6 — COVERAGE FNB-HALL-01 / FNB-09 / FNB-DESKTOP-01 API/SCREEN; IM (no AC) 🟡 out of BE rollup; PRM Gate/BE ✅ UI/Demo 🟡 Pilot `[ ]` `mvp` Sell unchanged; UI board SCREEN not SHOW; Sprint S-HALL / S-DESKTOP [~]; `fnb.yaml` untouched; `era-readiness-matrix` N/A. Re-verified after the shelled-page toggle moved to the left header slot; statuses unchanged.
 
 **2026-12-20 (desktop 0.1.4 closeout):** checklist 1–6 — COVERAGE FNB-DESKTOP-01 API/SCREEN; IM (no AC) 🟡 out of BE rollup; PRM Gate/BE ✅ UI/Demo 🟡 Pilot `[ ]` `mvp` Sell unchanged; UI board SCREEN not SHOW; Sprint S-DESKTOP [~]; `fnb.yaml` untouched; `era-readiness-matrix` N/A.

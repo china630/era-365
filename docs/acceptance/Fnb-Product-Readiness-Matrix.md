@@ -10,7 +10,7 @@
 **Legend:** ✅ · 🟡 · ❌/`[ ]` · ⏸ external · `n/a`  
 **Row rollup** = worst(Gate, BE, UI, Demo/TE, Pilot lab, Pilot field) — not BE alone.
 
-**Closeout (2026-12-20 staff access cards):** `/pin` and the desktop till accept MSR/RFID cards with PIN fallback. `/admin/roster` binds cards. UI class stays SCREEN, not SHOW (UAT unsigned). Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup stays 🟡. `fnb.yaml` untouched. `era-readiness-matrix` N/A.
+**Closeout (2026-12-20 staff access cards):** `/pin` and the desktop till accept MSR/RFID cards with PIN fallback. `/admin/roster` binds cards. UI class stays SCREEN, not SHOW (UAT unsigned). Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `fnb.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-20 Elektra till modes):** Web `/floor` and the desktop hall default to Elektra (outlet cards, chessboard, order) and keep Classic 3-column switchable. Shelled web pages keep the mode toggle in the left header slot. UI class stays SCREEN, not SHOW (UAT unsigned; Windows exe not built). Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell **unchanged**. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `fnb.yaml` untouched. `era-readiness-matrix` N/A.
 
