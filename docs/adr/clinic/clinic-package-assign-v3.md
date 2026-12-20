@@ -2,11 +2,11 @@
 
 ## Status
 
-Accepted, 2026-12-16. Super-admin API only. Not SHIPPED / not Pilot. The current modal does not call it.
+Accepted, 2026-12-16. Amended 2026-12-20: clinic staff with the matching assign permission. Not SHIPPED / not Pilot.
 
 ## Decision
 
-`POST /api/sanatorium/episodes/:id/package-assign/v3/preview` and `…/commit` are platform super-admin only.
+`POST /api/sanatorium/episodes/:id/package-assign/v3/preview` needs `api:sanatorium.episodes.read`. `…/commit` needs `api:procedures.confirm`. Both keep episode data-scope. They are no longer platform super-admin only.
 
 - Preview builds a plan and writes nothing, including no `PatientContraindication`.
 - Commit writes only the orders the plan names: cancel, move (time only, same cabin), and create. A stale `baseVersion` is `STALE_BOARD` (409) and writes nothing.

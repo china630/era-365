@@ -18,6 +18,7 @@ import {
   CHIP_CLASS,
   CHIP_GROUP_CLASS,
   FieldGroupBox,
+  DANGER_BUTTON_CLASS,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
   TABLE_ROW_ICON_BTN_CLASS,
@@ -1275,15 +1276,16 @@ export function PatientCardClinicalSections({
           >
             +
           </button>
-          {isSuperAdmin ? (
-            <button
-              type="button"
-              className={SECONDARY_BUTTON_CLASS}
-              onClick={() => setV3ModalOpen(true)}
-            >
-              {t("packageAssignOpenNewModal")}
-            </button>
-          ) : null}
+          <button
+            type="button"
+            className={DANGER_BUTTON_CLASS}
+            disabled={readOnly || !studiesUnlocked}
+            title={t("packageAssignOpenNewModal")}
+            aria-label={t("packageAssignOpenNewModal")}
+            onClick={() => setV3ModalOpen(true)}
+          >
+            +
+          </button>
         </CardTabActions>
       ) : null}
 
