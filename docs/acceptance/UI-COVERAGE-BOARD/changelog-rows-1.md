@@ -127,6 +127,7 @@
 | 2026-11-11 | Guest product polish: HOT-GUEST-APP-01…10 phone shell deepen **SCREEN** (not SHOW). Trip-phase Today + auth/lists/i18n. AC stay 🟡. Gate/Pilot/edition unchanged. |
 | 2026-11-12 | Guest chrome + exchange: HOT-GUEST-APP-01/09 overlay Back + TabBar; Nest tenancy import. Stay **SCREEN** (not SHOW). AC 🟡. Gate/Pilot/edition unchanged. |
 | 2026-11-13 | Guest stay surface: Today stay/board/folio/transfers; Trip laundry + tours. HOT-GUEST-APP-01/04/10 stay **SCREEN** (not SHOW). AC 🟡. Gate/Pilot/edition unchanged. |
+| 2026-12-20 | FNB-DESKTOP-01 desktop 0.1.2 payments/fiscal on the mocked shell — still **SCREEN**; UAT open; Windows exe not built; not SHOW. Gate/sell unchanged. |
 | 2026-12-11 | FNB-DESKTOP-01 desktop device registry + `/admin/desktop-devices` — **SCREEN**; UAT open; Windows exe not built; not SHOW. Gate/sell unchanged. |
 | 2026-12-03 | FNB-STAGE1-01 residual close (split/touch/PWA/Garson/portions/CRM/labor + hotel PAID closed-actions) — still **SCREEN**; UAT open; not SHOW. Gate/sell unchanged. |
 | 2026-12-03 | FNB-STAGE1-01 Stage1 deepen (Floor/Orders multi-tender, modifiers, closed-check, fiscal/day-close) — **SCREEN**; UAT-FNB-STAGE1 open; not SHOW. HOT-CASH-02 pending tenders deepen (SHIPPED §6b unchanged). Gate/sell unchanged. |
