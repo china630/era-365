@@ -50,6 +50,7 @@ export class OrganizationService {
         const systemRow = await this.prisma.organizationRole.findFirst({
           where: { organizationId, code: fallbackRole },
         });
+        this.assertAssignableMembershipRole(fallbackRole, fallbackRole, null);
         return {
           donorRole: fallbackRole,
           organizationRoleId: systemRow?.id ?? null,
@@ -57,13 +58,37 @@ export class OrganizationService {
       }
       throw new BadRequestException("Organization role not found");
     }
+    const donorRole = donorUserRoleForOrgRole({
+      code: orgRole.code,
+      cloneFromCode: orgRole.cloneFromCode,
+    });
+    this.assertAssignableMembershipRole(
+      donorRole,
+      orgRole.code,
+      orgRole.cloneFromCode,
+    );
     return {
-      donorRole: donorUserRoleForOrgRole({
-        code: orgRole.code,
-        cloneFromCode: orgRole.cloneFromCode,
-      }),
+      donorRole,
       organizationRoleId: orgRole.id,
     };
+  }
+
+  /**
+   * Invite, access approval, restore, and invite accept must not mint an owner.
+   * Ownership moves only through transfer-ownership.
+   */
+  private assertAssignableMembershipRole(
+    donorRole: UserRole,
+    code: string,
+    cloneFromCode: string | null,
+  ): void {
+    if (
+      donorRole === UserRole.OWNER ||
+      code === UserRole.OWNER ||
+      cloneFromCode === UserRole.OWNER
+    ) {
+      throw new ForbiddenException("CANNOT_ASSIGN_OWNER");
+    }
   }
 
   async requestJoinByTaxId(

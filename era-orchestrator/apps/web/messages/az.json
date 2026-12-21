@@ -1089,6 +1089,7 @@
       "removeReason": "Səbəb (istəyə bağlı)",
       "removeSelf": "Öz girişinizi silə bilməzsiniz",
       "removeOwner": "Əvvəlcə sahibliyi ötürün",
+      "cannotAssignOwner": "Sahiblik yalnız sahibliyin ötürülməsi ilə verilir",
       "deactivatedTitle": "Deaktiv giriş",
       "noDeactivated": "Deaktiv üzv yoxdur",
       "sourceManual": "Komandadan silinib",

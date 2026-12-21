@@ -183,6 +183,36 @@ export class MembershipAccessService {
       throw new NotFoundException("MEMBER_NOT_FOUND");
     }
     if (membership.deletedAt) {
+      if (
+        input.source === MembershipDeactivationSource.WORKFORCE_TERMINATION &&
+        membership.deactivationSource !==
+          MembershipDeactivationSource.WORKFORCE_TERMINATION
+      ) {
+        await this.prisma.organizationMembership.update({
+          where: {
+            userId_organizationId: {
+              userId: input.targetUserId,
+              organizationId: input.organizationId,
+            },
+          },
+          data: {
+            deactivationSource: MembershipDeactivationSource.WORKFORCE_TERMINATION,
+            deletedByUserId: input.actorUserId,
+            deletedReason: reason ?? membership.deletedReason,
+          },
+        });
+        await appendMembershipEvent(this.prisma, {
+          organizationId: input.organizationId,
+          userId: input.targetUserId,
+          eventType: OrganizationMembershipEventType.DEACTIVATED,
+          actorUserId: input.actorUserId,
+          role: membership.role,
+          organizationRoleId: membership.organizationRoleId,
+          source: MembershipDeactivationSource.WORKFORCE_TERMINATION,
+          reason: reason ?? membership.deletedReason,
+          payload: { sourceUpdated: true },
+        });
+      }
       return { ok: true as const, alreadyDeactivated: true as const };
     }
     if (membership.role === UserRole.OWNER) {

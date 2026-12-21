@@ -1089,6 +1089,7 @@
       "removeReason": "Reason (optional)",
       "removeSelf": "You cannot remove your own access",
       "removeOwner": "Transfer ownership before removing the owner",
+      "cannotAssignOwner": "Owner access can be granted only by transferring ownership",
       "deactivatedTitle": "Deactivated access",
       "noDeactivated": "No deactivated members",
       "sourceManual": "Removed from Team",

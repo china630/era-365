@@ -6,7 +6,7 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ (scaffold only) · BE 🟡 (TOPO **in** rollup — code residual ≠ field hop / Scaffold ✅) · UI 🟡 · Sell: do not claim GA or SHARED pool  
-2026-12-14: org membership deactivation is API/SCREEN on `/settings/team`. AC-CP-TEAM-ACCESS stays 🟡 out of BE rollup (not Scaffold ✅). AC-CP-WF is not reopened. Does not change the rollup. `platform.yaml` untouched. `era-readiness-matrix` N/A. 
+2026-12-14: org membership deactivation is API/SCREEN on `/settings/team`. AC-CP-TEAM-ACCESS stays 🟡 out of BE rollup (not Scaffold ✅). Restore, invite, and access approval reject OWNER and roles cloned from OWNER. Buyer-portal admin JWT requires an active membership. AC-CP-WF is not reopened. Does not change the rollup. `platform.yaml` untouched. `era-readiness-matrix` N/A.
 2026-12-11: omnichannel support is API/SCREEN. AC-CP-SUPPORT stays 🟡 out of BE rollup (not Scaffold ✅). Does not change the rollup. `platform.yaml` untouched. `era-readiness-matrix` N/A.  
 2026-12-10: managed secrets are read inside the caller, and each Nest process loads the snapshot before `NestFactory.create`. AC-CP-SECRETS stays 🟡 out of BE rollup (not Scaffold ✅). No new screen. Rollup stays Gate ✅ · BE 🟡 · UI 🟡 · Demo 🟡 · Pilot [ ]. `platform.yaml` untouched.  
 2026-12-10: OTP pepper seed generates `BANK_DBO_OTP_PEPPER` when the container value is empty. AC-CP-SECRETS stays 🟡 out of BE rollup. PII and audit keys are never generated. Gate/sell/`platform.yaml` unchanged.  

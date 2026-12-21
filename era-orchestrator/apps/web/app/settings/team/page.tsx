@@ -82,7 +82,18 @@ type AccessRequest = {
 
 const INVITE_ROLES = ["ADMIN", "ACCOUNTANT", "AUDITOR", "HR_MANAGER", "DIRECTOR", "USER"] as const;
 
-type OrgRoleOption = { code: string; name: string };
+type OrgRoleOption = {
+  code: string;
+  name: string;
+  cloneFromCode?: string | null;
+};
+
+function isAssignableTeamRole(role: {
+  code: string;
+  cloneFromCode?: string | null;
+}): boolean {
+  return role.code !== "OWNER" && role.cloneFromCode !== "OWNER";
+}
 
 export default function TeamSettingsPage() {
   const { ready } = useRequireAuth();
@@ -141,7 +152,15 @@ export default function TeamSettingsPage() {
     if (reqRes.ok) setRequests((await reqRes.json()) as AccessRequest[]);
     if (rolesRes.ok) {
       const rows = (await rolesRes.json()) as OrgRoleOption[];
-      setOrgRoles(rows.map((r) => ({ code: r.code, name: r.name })));
+      setOrgRoles(
+        rows
+          .filter((r) => isAssignableTeamRole(r))
+          .map((r) => ({
+            code: r.code,
+            name: r.name,
+            cloneFromCode: r.cloneFromCode ?? null,
+          })),
+      );
     }
     if (!memRes.ok && !invRes.ok && !reqRes.ok) {
       setError(tTeam("loadFailed"));
@@ -183,6 +202,7 @@ export default function TeamSettingsPage() {
     if (body.includes("CANNOT_DEACTIVATE_SELF")) return tTeam("removeSelf");
     if (body.includes("CANNOT_DEACTIVATE_OWNER")) return tTeam("removeOwner");
     if (body.includes("NOT_DEACTIVATED")) return tTeam("notDeactivated");
+    if (body.includes("CANNOT_ASSIGN_OWNER")) return tTeam("cannotAssignOwner");
     return tTeam("actionFailed");
   }
 
@@ -423,7 +443,9 @@ export default function TeamSettingsPage() {
                         className={PRIMARY_BUTTON_CLASS}
                         onClick={() => {
                           setFormError(null);
-                          setRestoreRole(m.role || "USER");
+                          setRestoreRole(
+                            m.role && m.role !== "OWNER" ? m.role : "USER",
+                          );
                           setRestoreTarget(m);
                         }}
                       >
@@ -574,7 +596,7 @@ export default function TeamSettingsPage() {
               onChange={(e) => setInviteRole(e.target.value)}
             >
               {(orgRoles.length > 0
-                ? orgRoles
+                ? orgRoles.filter(isAssignableTeamRole)
                 : INVITE_ROLES.map((r) => ({ code: r, name: roleLabel(r) }))
               ).map((r) => (
                 <option key={r.code} value={r.code}>
@@ -654,7 +676,7 @@ export default function TeamSettingsPage() {
               onChange={(e) => setRestoreRole(e.target.value)}
             >
               {(orgRoles.length > 0
-                ? orgRoles
+                ? orgRoles.filter(isAssignableTeamRole)
                 : INVITE_ROLES.map((r) => ({ code: r, name: roleLabel(r) }))
               ).map((r) => (
                 <option key={r.code} value={r.code}>

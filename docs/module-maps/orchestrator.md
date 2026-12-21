@@ -38,7 +38,7 @@ Left-nav tree (`components/layout/orch-sidebar.tsx`): Workspace → Organization
 | `/workspace/documents` | `app/workspace/documents/{layout,page}.tsx` + `tasks` / `routes` / `archive` / `[id]` | Document register (CP-DOC-01): `PlatformAppsShell` via layout; drafts, filters, card, tasks, route templates, archive tree |
 | `/industry/[vertical]` | `app/industry/[vertical]/page.tsx` | SSO launch via registry `GET /v1/satellites/launch-url` then ticket; env fallback; not entitled → pricing link |
 | `/settings` | `app/settings/page.tsx` | Settings hub |
-| `/settings/team` | `app/settings/team/page.tsx` | Invites, access requests, transfer ownership, deactivate/restore, deactivated list, member history. Invite `organizationRoleCode` from org roles |
+| `/settings/team` | `app/settings/team/page.tsx` | Invites, access requests, transfer ownership, deactivate/restore, deactivated list, member history. Invite and restore role lists hide `OWNER` and roles cloned from `OWNER` |
 | `/settings/access` | `app/settings/access/page.tsx` | CP Variant A matrix — `GET/PATCH /platform/v1/access/roles`, catalog, clone/delete, `POST …/session/refresh-permissions`; ADR cp-domain-permissions |
 | `/settings/subscription` | `app/settings/subscription/page.tsx` | Plan + modules + billing constructor (checkout/bundles/premium). Card «F&B edition» (`components/settings/fnb-edition-card.tsx`): `GET /v1/fnb/edition`, `POST /v1/fnb/edition/upgrade` (owner, ERA Kafe → full F&B, no new price line, re-runs Sync) |
 | `/settings/invoices` | `app/settings/invoices/page.tsx` | Platform subscription invoices + PDF |
@@ -85,7 +85,9 @@ Canonical SuperAdmin UI. Session keys `era_platform_*` (not shared with `app`). 
 | `GET /team/members` | `organization.controller.ts` — active members (`deletedAt` null) |
 | `GET /team/members/deactivated` | same — soft-deactivated members (who, when, actor, reason, `MANUAL` vs `WORKFORCE_TERMINATION`) |
 | `POST /team/members/:userId/deactivate` | same — soft deactivation; not self; not owner; does not terminate employment. Revokes this org's sessions and satellite bindings |
-| `POST /team/members/:userId/restore` | same — restores membership with an explicit role; does not un-terminate employment |
+| `POST /team/members/:userId/restore` | same — restores membership with an explicit role; does not un-terminate employment. `OWNER` and roles cloned from `OWNER` return `403 CANNOT_ASSIGN_OWNER` |
+| `POST /team/invites` | same — invite. `OWNER` and roles cloned from `OWNER` return `403 CANNOT_ASSIGN_OWNER` |
+| `POST /team/access-requests/:id/approve` | same — approve. `OWNER` and roles cloned from `OWNER` return `403 CANNOT_ASSIGN_OWNER` |
 | `GET /team/members/:userId/history` | same — append-only `organization_membership_events` |
 | `GET/PATCH /platform/v1/organizations/me/profile` | `organization-profile.controller.ts` — OrgOwner branding SoR (multi-contact/address); CP-ORG-PROFILE-01 |
 | `GET/PATCH /platform/v1/organizations/me/guest-app` | `guest-app.controller.ts` — OrgOwner guest-phone brand; CP-GUEST-APP-01. Not letterhead |

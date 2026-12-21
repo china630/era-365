@@ -229,6 +229,29 @@ describe("MembershipAccessService", () => {
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
+  it("marks an already deactivated member as workforce termination", async () => {
+    const { svc, prisma, membership } = harness();
+    membership.deletedAt = new Date("2026-12-01T00:00:00.000Z");
+    membership.deactivationSource = MembershipDeactivationSource.MANUAL;
+    const result = await svc.deactivate({
+      organizationId: ORG,
+      targetUserId: MEMBER,
+      actorUserId: ACTOR,
+      source: MembershipDeactivationSource.WORKFORCE_TERMINATION,
+      reason: "workforce termination",
+      revokeSatellites: false,
+    });
+    expect(result.alreadyDeactivated).toBe(true);
+    expect(prisma.organizationMembership.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          deactivationSource: MembershipDeactivationSource.WORKFORCE_TERMINATION,
+        }),
+      }),
+    );
+    expect(prisma.organizationMembershipEvent.create).toHaveBeenCalled();
+  });
+
   it("returns not found when the member is missing", async () => {
     const { svc, prisma } = harness();
     prisma.organizationMembership.findUnique.mockResolvedValue(null);

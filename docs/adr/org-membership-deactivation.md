@@ -35,11 +35,17 @@ Owner or admin (`api:org.members.write`, owner bypass via `isOwner`) may deactiv
 
 Login, refresh, switch-organization, SSO exchange, and SSO ticket mint already ignore `deletedAt` rows. `verifyAccessToken` now also rejects a token whose `organizationId` membership is missing or deactivated, so an existing access JWT cannot keep acting in that org. A token for another org is checked only against that org.
 
+Buyer-portal invite and grant revoke accept a Control Plane admin JWT only after the same membership check: the token's `organizationId` membership must exist and `deletedAt` must be null. A deactivated admin's still-valid signature is not enough. Service tokens and super-admin tokens are unchanged.
+
 Satellite revocation on manual deactivation loads employments where `organizationId` and `platformUserId` match, revokes active role bindings and open manual grants, and emits `STAFF_DEACTIVATED`. Employment status stays as it was. Restore does not re-provision those bindings and does not set a terminated employment back to `ACTIVE`. HR uses the existing reprovision path when satellite login should return.
 
 ### D3 — Restore
 
 Owner or admin restores a deactivated membership with an explicit role (default: the role still stored on the row). `deletedAt`, actor, reason, and source are cleared. A membership whose source was `WORKFORCE_TERMINATION` is restored with `employmentRemainsTerminated: true`. The Team dialog warns that the employment stays terminated.
+
+Restore, invite, access-request approval, and invite accept cannot assign `OWNER` or a custom role whose `cloneFromCode` is `OWNER`. The API returns `403 CANNOT_ASSIGN_OWNER`. `CreateInviteDto`, `ApproveAccessDto`, and `RestoreMemberDto` reject `role: OWNER` and `organizationRoleCode: OWNER` with the same code. Team invite and restore dialogs hide those roles. Ownership moves only through `POST /organizations/transfer-ownership`.
+
+If the membership is already deactivated and workforce terminate runs, `deactivationSource` is updated to `WORKFORCE_TERMINATION` so restore still warns that the employment stays terminated.
 
 Enabling the employee cabinet refuses a deactivated membership instead of clearing `deletedAt`.
 
