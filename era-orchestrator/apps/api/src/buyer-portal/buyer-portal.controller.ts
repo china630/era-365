@@ -12,6 +12,7 @@ import {
   assertInternalServiceToken,
   assertMatchingServiceToken,
 } from "../common/utils/internal-service-token.util";
+import { PrismaService } from "../prisma/prisma.service";
 import { BuyerPortalService } from "./buyer-portal.service";
 import {
   BuyerPortalInviteDto,
@@ -29,6 +30,7 @@ type BuyerJwtPayload = {
 
 type OrchAdminJwtPayload = {
   sub?: string;
+  organizationId?: string | null;
   isSuperAdmin?: boolean;
   role?: string;
 };
@@ -38,6 +40,7 @@ export class BuyerPortalController {
   constructor(
     private readonly service: BuyerPortalService,
     private readonly jwt: JwtService,
+    private readonly prisma: PrismaService,
   ) {}
 
   @Public()
@@ -142,18 +145,47 @@ export class BuyerPortalController {
         "Service token or Control Plane admin session required",
       );
     }
+    let payload: OrchAdminJwtPayload;
     try {
-      const payload = await this.jwt.verifyAsync<OrchAdminJwtPayload>(
+      payload = await this.jwt.verifyAsync<OrchAdminJwtPayload>(
         authorization.slice(7).trim(),
       );
-      if (payload.isSuperAdmin === true) return;
-      const role = String(payload.role ?? "").toUpperCase();
-      if (role === "OWNER" || role === "ADMIN") return;
     } catch {
-      /* ignore */
+      throw new UnauthorizedException(
+        "Service token or Control Plane admin session required",
+      );
     }
-    throw new UnauthorizedException(
-      "Service token or Control Plane admin session required",
-    );
+    if (payload.isSuperAdmin === true) return;
+    const role = String(payload.role ?? "").toUpperCase();
+    if (role !== "OWNER" && role !== "ADMIN") {
+      throw new UnauthorizedException(
+        "Service token or Control Plane admin session required",
+      );
+    }
+    await this.assertAdminMembershipStillActive(payload);
+  }
+
+  /**
+   * Same membership check as AuthService.verifyAccessToken: a token for this
+   * organization is refused when the membership is missing or deactivated.
+   */
+  private async assertAdminMembershipStillActive(
+    payload: OrchAdminJwtPayload,
+  ): Promise<void> {
+    if (!payload.sub || !payload.organizationId) {
+      throw new UnauthorizedException("Organization access revoked");
+    }
+    const membership = await this.prisma.organizationMembership.findUnique({
+      where: {
+        userId_organizationId: {
+          userId: payload.sub,
+          organizationId: payload.organizationId,
+        },
+      },
+      select: { deletedAt: true },
+    });
+    if (!membership || membership.deletedAt) {
+      throw new UnauthorizedException("Organization access revoked");
+    }
   }
 }

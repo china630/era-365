@@ -17,7 +17,9 @@ import type { EraJwtPayload } from "../auth/jwt-payload.type";
 import {
   ApproveAccessDto,
   CreateInviteDto,
+  DeactivateMemberDto,
   JoinOrgDto,
+  RestoreMemberDto,
   TransferOwnershipDto,
 } from "./dto/organization.dto";
 import { OrganizationService } from "./organization.service";
@@ -65,6 +67,68 @@ export class OrganizationController {
       throw new ForbiddenException("Organization context required");
     }
     return this.org.listMembers(user.organizationId);
+  }
+
+  @Get("team/members/deactivated")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @RequirePermissions(CP_PERMISSION.API_ORG_MEMBERS_READ)
+  async listDeactivated(@CurrentUser() user: EraJwtPayload) {
+    if (!user.organizationId) {
+      throw new ForbiddenException("Organization context required");
+    }
+    return this.org.listDeactivated(user.organizationId);
+  }
+
+  @Get("team/members/:userId/history")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @RequirePermissions(CP_PERMISSION.API_ORG_MEMBERS_READ)
+  async memberHistory(
+    @CurrentUser() user: EraJwtPayload,
+    @Param("userId") userId: string,
+  ) {
+    if (!user.organizationId) {
+      throw new ForbiddenException("Organization context required");
+    }
+    return this.org.listMemberHistory(user.organizationId, userId);
+  }
+
+  @Post("team/members/:userId/deactivate")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @RequirePermissions(CP_PERMISSION.API_ORG_MEMBERS_WRITE)
+  async deactivateMember(
+    @CurrentUser() user: EraJwtPayload,
+    @Param("userId") userId: string,
+    @Body() dto: DeactivateMemberDto,
+  ) {
+    if (!user.organizationId) {
+      throw new ForbiddenException("Organization context required");
+    }
+    return this.org.deactivateMember(
+      user.organizationId,
+      user.sub,
+      userId,
+      dto.reason,
+    );
+  }
+
+  @Post("team/members/:userId/restore")
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @RequirePermissions(CP_PERMISSION.API_ORG_MEMBERS_WRITE)
+  async restoreMember(
+    @CurrentUser() user: EraJwtPayload,
+    @Param("userId") userId: string,
+    @Body() dto: RestoreMemberDto,
+  ) {
+    if (!user.organizationId) {
+      throw new ForbiddenException("Organization context required");
+    }
+    return this.org.restoreMember(
+      user.organizationId,
+      user.sub,
+      userId,
+      dto.role,
+      dto.organizationRoleCode,
+    );
   }
 
   @Get("team/invites")

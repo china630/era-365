@@ -10,6 +10,7 @@ AC-CP-TOPO is **in Scaffold BE rollup** (owner 2026-08-18). Do **not** mark TOPO
 **AC-CP-SITE is out of BE rollup** (public marketing site API+SCREEN; read-path contract specs only, not a full HTTP negative suite; UAT open; not Scaffold ✅) — does not darken BE.  
 **AC-CP-SECRETS is out of BE rollup** (encrypted store + SuperAdmin list; field cutover; not Scaffold ✅) — does not darken BE.
 **AC-CP-SUPPORT is out of BE rollup** (API/SCREEN; unit negatives only; UAT open; not Scaffold ✅) — does not darken BE.
+**AC-CP-TEAM-ACCESS is out of BE rollup** (Team deactivate/restore API+SCREEN; UAT open; not Scaffold ✅) — does not darken BE and does not reopen AC-CP-WF.
 
 **Civil date labels (2026-10-30, controls 2026-10-31):** Workforce request intervals, the read-only hire date, and the migration “last updated” label render `дд.мм.гггг` via `bakuDateDisplay`. Floor, self-service absence, subscription coverage, and MDM birth-date fields are kit `DatePicker`. Values stay `YYYY-MM-DD`. No Scaffold ✅ / Pilot change.
 

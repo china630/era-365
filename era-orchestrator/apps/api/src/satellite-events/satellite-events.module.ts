@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+import { Module, forwardRef } from "@nestjs/common";
 import { AuthModule } from "../auth/auth.module";
 import { PermissionsGuard } from "../common/guards/permissions.guard";
 import { PrismaModule } from "../prisma/prisma.module";
@@ -25,7 +25,7 @@ import { OrganizationModule } from "../organization/organization.module";
     SubscriptionModule,
     AuthModule,
     WorkforceModule,
-    OrganizationModule,
+    forwardRef(() => OrganizationModule),
   ],
   controllers: [
     SatelliteEventsController,
