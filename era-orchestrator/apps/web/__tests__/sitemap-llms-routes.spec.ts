@@ -6,8 +6,13 @@ jest.mock("../lib/site/fetch-site-catalog", () => ({
   fetchSiteCatalog: jest.fn(),
 }));
 
+jest.mock("../lib/site/fetch-site-pseo", () => ({
+  fetchPseoSlugs: jest.fn(),
+}));
+
 import sitemap from "../app/sitemap";
 import { fetchSiteCatalog } from "../lib/site/fetch-site-catalog";
+import { fetchPseoSlugs } from "../lib/site/fetch-site-pseo";
 
 const ROOT = path.join(__dirname, "..");
 
@@ -88,6 +93,7 @@ describe("sitemap and llms routes", () => {
 
   it("lists all 20 industries and 13 solutions for az, ru and en with hreflang", async () => {
     (fetchSiteCatalog as jest.Mock).mockResolvedValue(catalogFixture());
+    (fetchPseoSlugs as jest.Mock).mockResolvedValue([]);
     const entries = await sitemap();
     const urls = entries.map((row) => row.url);
     for (const locale of ["az", "ru", "en"] as const) {
@@ -114,5 +120,36 @@ describe("sitemap and llms routes", () => {
     expect(fs.existsSync(path.join(ROOT, "app/[locale]/llms-full.txt/route.ts"))).toBe(true);
     expect(fs.existsSync(path.join(ROOT, "app/llms.txt/route.ts"))).toBe(true);
     expect(fs.existsSync(path.join(ROOT, "app/llms-full.txt/route.ts"))).toBe(true);
+  });
+
+  it("keeps published pSEO slugs in sitemap and locale llms routes", async () => {
+    (fetchSiteCatalog as jest.Mock).mockResolvedValue(catalogFixture());
+    (fetchPseoSlugs as jest.Mock).mockResolvedValue([
+      {
+        cluster: "compare",
+        slug: "mews",
+        locale: "en",
+        h1: "ERA 365 vs Mews",
+        lead: "Fact-first hotel PMS comparison.",
+        path: "/compare/mews",
+        updatedAt: "2026-12-21T00:00:00.000Z",
+      },
+    ]);
+    const entries = await sitemap();
+    const urls = entries.map((row) => row.url);
+    expect(urls.some((url) => url.endsWith("/en/compare/mews"))).toBe(true);
+    expect(urls.some((url) => url.endsWith("/az/industries/hotels"))).toBe(true);
+    expect(urls.some((url) => url.endsWith("/en/satellites/hotel"))).toBe(true);
+
+    for (const rel of [
+      "app/[locale]/llms.txt/route.ts",
+      "app/[locale]/llms-full.txt/route.ts",
+      "app/llms.txt/route.ts",
+      "app/llms-full.txt/route.ts",
+    ]) {
+      const src = fs.readFileSync(path.join(ROOT, rel), "utf8");
+      expect(src).toContain("fetchPseoSlugs");
+      expect(src).toContain("buildLlmsTxt");
+    }
   });
 });

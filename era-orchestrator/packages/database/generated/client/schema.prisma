@@ -467,6 +467,27 @@ enum SiteCatalogVisibility {
 }
 
 /**
+ * Programmatic SEO cluster on the public marketing site.
+ */
+enum SitePseoCluster {
+  compare
+  integrations
+  use_cases    @map("use-cases")
+}
+
+enum SitePseoStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum SitePseoLocale {
+  az
+  ru
+  en
+}
+
+/**
  * Public maturity badge for site catalog.
  */
 enum SiteCatalogMaturity {
@@ -729,6 +750,37 @@ model SiteArchitectureEdge {
   @@unique([fromKey, toKey, kind])
   @@index([visibility, sortOrder])
   @@map("satellite_links")
+}
+
+/**
+ * Database-backed programmatic SEO page (compare / integrations / use-cases).
+ * Public reads expose PUBLISHED rows only. Super Admin edits set seedLocked.
+ */
+model SitePseoPage {
+  id              String          @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  cluster         SitePseoCluster
+  slug            String
+  locale          SitePseoLocale
+  status          SitePseoStatus  @default(DRAFT)
+  metaTitle       String          @map("meta_title")
+  metaDescription String          @map("meta_description")
+  h1              String
+  lead            String
+  canonicalPath   String          @map("canonical_path")
+  /// Sections, cluster facts, FAQ, CTA links, related solutions/industries.
+  content         Json            @default("{}")
+  seedVersion     String?         @map("seed_version")
+  /// When true, seed/sync leaves this row alone unless force=true.
+  seedLocked      Boolean         @default(false) @map("seed_locked")
+  sortOrder       Int             @default(0) @map("sort_order")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+  publishedAt     DateTime?       @map("published_at")
+
+  @@unique([cluster, slug, locale])
+  @@index([status, cluster, locale, sortOrder])
+  @@index([status, locale])
+  @@map("site_pseo_pages")
 }
 
 /// Owner-connected satellite trial row (materialized on Connect).

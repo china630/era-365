@@ -10,6 +10,9 @@ import { PublicPricingController } from "./public-pricing.controller";
 import { PublicLandingController } from "./public-landing.controller";
 import { PublicSiteCatalogController } from "./public-site-catalog.controller";
 import { AdminSiteCatalogController } from "./admin-site-catalog.controller";
+import { PublicSitePseoController } from "./public-site-pseo.controller";
+import { AdminSitePseoController } from "./admin-site-pseo.controller";
+import { SitePseoService } from "./site-pseo.service";
 import { AdminSystemConfigController } from "./admin-system-config.controller";
 import { InternalSiteConfigController } from "./internal-site-config.controller";
 import { PricingService } from "./pricing.service";
@@ -50,11 +53,13 @@ import { ChannelsModule } from "../channels/channels.module";
     AdminBillingController,
     AdminLandingController,
     AdminSiteCatalogController,
+    AdminSitePseoController,
     AdminSystemConfigController,
     InternalSiteConfigController,
     PublicPricingController,
     PublicLandingController,
     PublicSiteCatalogController,
+    PublicSitePseoController,
     OrgOperatingModeController,
     OrgDepartmentsController,
     AdminOrganizationsController,
@@ -69,6 +74,7 @@ import { ChannelsModule } from "../channels/channels.module";
     AdminBillingService,
     LandingMarketingService,
     SiteCatalogService,
+    SitePseoService,
     PricingService,
     OrgOperatingModeService,
     OrgDepartmentsService,
@@ -84,6 +90,7 @@ import { ChannelsModule } from "../channels/channels.module";
     AdminBillingService,
     LandingMarketingService,
     SiteCatalogService,
+    SitePseoService,
     PricingService,
     OrgOperatingModeService,
     OrgDepartmentsService,

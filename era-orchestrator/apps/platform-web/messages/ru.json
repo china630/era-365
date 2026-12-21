@@ -631,6 +631,37 @@
       "tasksRu": "Задачи ru (по строке)",
       "save": "Сохранить"
     },
+    "pseo": {
+      "title": "Страницы программного SEO",
+      "hint": "Просмотр, правка, публикация, снятие с публикации и архив страниц compare / integrations / use-cases. Публичный трафик читает только PUBLISHED.",
+      "cluster": "Кластер",
+      "locale": "Язык",
+      "status": "Статус",
+      "search": "Поиск",
+      "all": "Все",
+      "reload": "Обновить",
+      "sync": "Синхронизация seed",
+      "syncForce": "Принудительный seed",
+      "syncForceHint": "Перезаписывает seed-locked строки из файла волны в репозитории.",
+      "syncOk": "Синхронизация seed завершена.",
+      "loadFailed": "Не удалось загрузить",
+      "saveFailed": "Сохранение не удалось",
+      "saveOk": "Сохранено.",
+      "loading": "Загрузка…",
+      "empty": "Нет страниц по этим фильтрам.",
+      "select": "Выберите страницу из списка",
+      "locked": "seed заблокирован",
+      "metaTitle": "Meta title",
+      "metaDescription": "Meta description",
+      "h1": "H1",
+      "lead": "Лид",
+      "content": "JSON содержимого",
+      "badJson": "JSON содержимого некорректен.",
+      "save": "Сохранить",
+      "publish": "Опубликовать",
+      "unpublish": "Снять с публикации",
+      "archive": "В архив"
+    },
     "orgCard": {
       "title": "Карточка",
       "subtitle": "Только обзор. Структура, лицензия и адреса — на своих вкладках.",
@@ -1097,7 +1128,8 @@
     "wfOrgChart": "Оргсхема",
     "platformConsoleBrand": "ERA Platform",
     "platformConsoleSubtitle": "Консоль оператора",
-    "platformSiteCatalog": "Каталог сайта"
+    "platformSiteCatalog": "Каталог сайта",
+    "platformPseo": "Страницы pSEO"
   },
   "headerStrip": {
     "trialUntil": "Пробный период до {date}",

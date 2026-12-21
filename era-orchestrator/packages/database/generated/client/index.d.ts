@@ -121,6 +121,13 @@ export type SitePageMeta = $Result.DefaultSelection<Prisma.$SitePageMetaPayload>
  */
 export type SiteArchitectureEdge = $Result.DefaultSelection<Prisma.$SiteArchitectureEdgePayload>
 /**
+ * Model SitePseoPage
+ * *
+ *  * Database-backed programmatic SEO page (compare / integrations / use-cases).
+ *  * Public reads expose PUBLISHED rows only. Super Admin edits set seedLocked.
+ */
+export type SitePseoPage = $Result.DefaultSelection<Prisma.$SitePseoPagePayload>
+/**
  * Model OrganizationSatelliteEntitlement
  * Owner-connected satellite trial row (materialized on Connect).
  */
@@ -1036,6 +1043,33 @@ export const SiteCatalogVisibility: {
 export type SiteCatalogVisibility = (typeof SiteCatalogVisibility)[keyof typeof SiteCatalogVisibility]
 
 
+export const SitePseoCluster: {
+  compare: 'compare',
+  integrations: 'integrations',
+  use_cases: 'use_cases'
+};
+
+export type SitePseoCluster = (typeof SitePseoCluster)[keyof typeof SitePseoCluster]
+
+
+export const SitePseoStatus: {
+  DRAFT: 'DRAFT',
+  PUBLISHED: 'PUBLISHED',
+  ARCHIVED: 'ARCHIVED'
+};
+
+export type SitePseoStatus = (typeof SitePseoStatus)[keyof typeof SitePseoStatus]
+
+
+export const SitePseoLocale: {
+  az: 'az',
+  ru: 'ru',
+  en: 'en'
+};
+
+export type SitePseoLocale = (typeof SitePseoLocale)[keyof typeof SitePseoLocale]
+
+
 export const SiteCatalogMaturity: {
   prod: 'prod',
   pilot: 'pilot',
@@ -1798,6 +1832,18 @@ export type SiteCatalogVisibility = $Enums.SiteCatalogVisibility
 
 export const SiteCatalogVisibility: typeof $Enums.SiteCatalogVisibility
 
+export type SitePseoCluster = $Enums.SitePseoCluster
+
+export const SitePseoCluster: typeof $Enums.SitePseoCluster
+
+export type SitePseoStatus = $Enums.SitePseoStatus
+
+export const SitePseoStatus: typeof $Enums.SitePseoStatus
+
+export type SitePseoLocale = $Enums.SitePseoLocale
+
+export const SitePseoLocale: typeof $Enums.SitePseoLocale
+
 export type SiteCatalogMaturity = $Enums.SiteCatalogMaturity
 
 export const SiteCatalogMaturity: typeof $Enums.SiteCatalogMaturity
@@ -2384,6 +2430,16 @@ export class PrismaClient<
     * ```
     */
   get siteArchitectureEdge(): Prisma.SiteArchitectureEdgeDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.sitePseoPage`: Exposes CRUD operations for the **SitePseoPage** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SitePseoPages
+    * const sitePseoPages = await prisma.sitePseoPage.findMany()
+    * ```
+    */
+  get sitePseoPage(): Prisma.SitePseoPageDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.organizationSatelliteEntitlement`: Exposes CRUD operations for the **OrganizationSatelliteEntitlement** model.
@@ -4049,6 +4105,7 @@ export namespace Prisma {
     SiteIndustryPreset: 'SiteIndustryPreset',
     SitePageMeta: 'SitePageMeta',
     SiteArchitectureEdge: 'SiteArchitectureEdge',
+    SitePseoPage: 'SitePseoPage',
     OrganizationSatelliteEntitlement: 'OrganizationSatelliteEntitlement',
     SatelliteEndpoint: 'SatelliteEndpoint',
     PlacementBatch: 'PlacementBatch',
@@ -4185,7 +4242,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "tenantBilling" | "organizationSubscription" | "subscriptionInvoice" | "organizationSatelliteChannel" | "billingInvoiceItem" | "organizationModuleGrace" | "commercialOutlet" | "usageMeterEvent" | "organizationModule" | "organizationBundle" | "pricing" | "pricingModule" | "satellite" | "satellitePublicProfile" | "pricingModulePublicProfile" | "siteIndustryGroup" | "siteIndustry" | "siteIndustryItem" | "siteIndustryPreset" | "sitePageMeta" | "siteArchitectureEdge" | "organizationSatelliteEntitlement" | "satelliteEndpoint" | "placementBatch" | "placementJob" | "placementProcessLog" | "workforceAssignment" | "workforceScope" | "workforceGrade" | "workforceJob" | "orgUnit" | "orgUnitCommercialLink" | "workforcePosition" | "satelliteRoleTemplate" | "satelliteRoleCatalog" | "workforceRoleBinding" | "workforceManualGrant" | "workforceSeatAllocation" | "workforceEmployment" | "workforceAbsence" | "workforceTimesheet" | "workforceTimesheetEntry" | "workforcePlace" | "workforceAttendanceDevice" | "workforceAttendanceIdentity" | "workforceAttendancePunch" | "workforceAttendancePunchJournal" | "workforceHourlyLeaveRequest" | "workforceAdvanceRequest" | "workforceAnnouncement" | "workforceAnnouncementRead" | "workforceFitnessRecord" | "workforceShiftType" | "workforceShiftCycle" | "workforceShiftCycleSlot" | "workforceBrigade" | "workforceBrigadeMember" | "workforceShiftAssignment" | "workforceDayOverride" | "workforceVacationPlan" | "workforceVacationPlanLine" | "workforcePersonnelOrderTemplate" | "workforcePersonnelOrder" | "workforceMigrationStep" | "staffScheduleRevision" | "workforceAuditLog" | "pricingBundle" | "landingModuleMarketing" | "paymentOrder" | "systemConfig" | "role" | "permission" | "rolePermission" | "workforceOrgSettings" | "workforceApprovalRoute" | "workforceApprovalStep" | "workforceApprovalDecision" | "workforceVacationPlanRevision" | "organization" | "organizationAccessCredential" | "organizationProfile" | "organizationGuestApp" | "organizationContactChannel" | "organizationAddress" | "elektrawebBridgePolicy" | "clinicCutoverPolicy" | "fiscalHardwareDevice" | "orgPaymentMethod" | "user" | "commsThread" | "commsMessage" | "commsParticipant" | "docLocation" | "docRouteTemplate" | "docRouteStep" | "docRouteEdge" | "docCase" | "docFile" | "docRouteInstance" | "docRouteTask" | "docRouteDecision" | "holding" | "holdingMembership" | "organizationRole" | "organizationMembership" | "organizationMembershipEvent" | "accessRequest" | "organizationInvite" | "partner" | "referral" | "referralCommission" | "ownershipDispute" | "organizationSecurityState" | "earlyAccessEvent" | "earlyAccessSignup" | "earlyAccessThresholdAlert" | "auditLog" | "auditChainEpoch" | "notificationTemplate" | "notificationOutbox" | "notificationDeliveryLog" | "platformPaymentLink" | "platformPortalLink" | "bookableResource" | "bookingSlot" | "bookingAppointment" | "platformPromotion" | "platformCustomDomain" | "platformShipment" | "platformAuditLog" | "platformIdempotencyRecord" | "platformLoyaltyLedger" | "agencyPortalAccount" | "agencyPropertyGrant" | "buyerPortalAccount" | "buyerOrgGrant" | "eraManagedSecret" | "supportConversation" | "supportMessage" | "supportItem" | "supportItemLink" | "supportHourlyReport"
+      modelProps: "tenantBilling" | "organizationSubscription" | "subscriptionInvoice" | "organizationSatelliteChannel" | "billingInvoiceItem" | "organizationModuleGrace" | "commercialOutlet" | "usageMeterEvent" | "organizationModule" | "organizationBundle" | "pricing" | "pricingModule" | "satellite" | "satellitePublicProfile" | "pricingModulePublicProfile" | "siteIndustryGroup" | "siteIndustry" | "siteIndustryItem" | "siteIndustryPreset" | "sitePageMeta" | "siteArchitectureEdge" | "sitePseoPage" | "organizationSatelliteEntitlement" | "satelliteEndpoint" | "placementBatch" | "placementJob" | "placementProcessLog" | "workforceAssignment" | "workforceScope" | "workforceGrade" | "workforceJob" | "orgUnit" | "orgUnitCommercialLink" | "workforcePosition" | "satelliteRoleTemplate" | "satelliteRoleCatalog" | "workforceRoleBinding" | "workforceManualGrant" | "workforceSeatAllocation" | "workforceEmployment" | "workforceAbsence" | "workforceTimesheet" | "workforceTimesheetEntry" | "workforcePlace" | "workforceAttendanceDevice" | "workforceAttendanceIdentity" | "workforceAttendancePunch" | "workforceAttendancePunchJournal" | "workforceHourlyLeaveRequest" | "workforceAdvanceRequest" | "workforceAnnouncement" | "workforceAnnouncementRead" | "workforceFitnessRecord" | "workforceShiftType" | "workforceShiftCycle" | "workforceShiftCycleSlot" | "workforceBrigade" | "workforceBrigadeMember" | "workforceShiftAssignment" | "workforceDayOverride" | "workforceVacationPlan" | "workforceVacationPlanLine" | "workforcePersonnelOrderTemplate" | "workforcePersonnelOrder" | "workforceMigrationStep" | "staffScheduleRevision" | "workforceAuditLog" | "pricingBundle" | "landingModuleMarketing" | "paymentOrder" | "systemConfig" | "role" | "permission" | "rolePermission" | "workforceOrgSettings" | "workforceApprovalRoute" | "workforceApprovalStep" | "workforceApprovalDecision" | "workforceVacationPlanRevision" | "organization" | "organizationAccessCredential" | "organizationProfile" | "organizationGuestApp" | "organizationContactChannel" | "organizationAddress" | "elektrawebBridgePolicy" | "clinicCutoverPolicy" | "fiscalHardwareDevice" | "orgPaymentMethod" | "user" | "commsThread" | "commsMessage" | "commsParticipant" | "docLocation" | "docRouteTemplate" | "docRouteStep" | "docRouteEdge" | "docCase" | "docFile" | "docRouteInstance" | "docRouteTask" | "docRouteDecision" | "holding" | "holdingMembership" | "organizationRole" | "organizationMembership" | "organizationMembershipEvent" | "accessRequest" | "organizationInvite" | "partner" | "referral" | "referralCommission" | "ownershipDispute" | "organizationSecurityState" | "earlyAccessEvent" | "earlyAccessSignup" | "earlyAccessThresholdAlert" | "auditLog" | "auditChainEpoch" | "notificationTemplate" | "notificationOutbox" | "notificationDeliveryLog" | "platformPaymentLink" | "platformPortalLink" | "bookableResource" | "bookingSlot" | "bookingAppointment" | "platformPromotion" | "platformCustomDomain" | "platformShipment" | "platformAuditLog" | "platformIdempotencyRecord" | "platformLoyaltyLedger" | "agencyPortalAccount" | "agencyPropertyGrant" | "buyerPortalAccount" | "buyerOrgGrant" | "eraManagedSecret" | "supportConversation" | "supportMessage" | "supportItem" | "supportItemLink" | "supportHourlyReport"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -5740,6 +5797,80 @@ export namespace Prisma {
           count: {
             args: Prisma.SiteArchitectureEdgeCountArgs<ExtArgs>
             result: $Utils.Optional<SiteArchitectureEdgeCountAggregateOutputType> | number
+          }
+        }
+      }
+      SitePseoPage: {
+        payload: Prisma.$SitePseoPagePayload<ExtArgs>
+        fields: Prisma.SitePseoPageFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SitePseoPageFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePseoPagePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SitePseoPageFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePseoPagePayload>
+          }
+          findFirst: {
+            args: Prisma.SitePseoPageFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePseoPagePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SitePseoPageFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePseoPagePayload>
+          }
+          findMany: {
+            args: Prisma.SitePseoPageFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePseoPagePayload>[]
+          }
+          create: {
+            args: Prisma.SitePseoPageCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePseoPagePayload>
+          }
+          createMany: {
+            args: Prisma.SitePseoPageCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SitePseoPageCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePseoPagePayload>[]
+          }
+          delete: {
+            args: Prisma.SitePseoPageDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePseoPagePayload>
+          }
+          update: {
+            args: Prisma.SitePseoPageUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePseoPagePayload>
+          }
+          deleteMany: {
+            args: Prisma.SitePseoPageDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SitePseoPageUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SitePseoPageUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePseoPagePayload>[]
+          }
+          upsert: {
+            args: Prisma.SitePseoPageUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePseoPagePayload>
+          }
+          aggregate: {
+            args: Prisma.SitePseoPageAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSitePseoPage>
+          }
+          groupBy: {
+            args: Prisma.SitePseoPageGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SitePseoPageGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SitePseoPageCountArgs<ExtArgs>
+            result: $Utils.Optional<SitePseoPageCountAggregateOutputType> | number
           }
         }
       }
@@ -14826,6 +14957,7 @@ export namespace Prisma {
     siteIndustryPreset?: SiteIndustryPresetOmit
     sitePageMeta?: SitePageMetaOmit
     siteArchitectureEdge?: SiteArchitectureEdgeOmit
+    sitePseoPage?: SitePseoPageOmit
     organizationSatelliteEntitlement?: OrganizationSatelliteEntitlementOmit
     satelliteEndpoint?: SatelliteEndpointOmit
     placementBatch?: PlacementBatchOmit
@@ -42367,6 +42499,1198 @@ export namespace Prisma {
      * Omit specific fields from the SiteArchitectureEdge
      */
     omit?: SiteArchitectureEdgeOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SitePseoPage
+   */
+
+  export type AggregateSitePseoPage = {
+    _count: SitePseoPageCountAggregateOutputType | null
+    _avg: SitePseoPageAvgAggregateOutputType | null
+    _sum: SitePseoPageSumAggregateOutputType | null
+    _min: SitePseoPageMinAggregateOutputType | null
+    _max: SitePseoPageMaxAggregateOutputType | null
+  }
+
+  export type SitePseoPageAvgAggregateOutputType = {
+    sortOrder: number | null
+  }
+
+  export type SitePseoPageSumAggregateOutputType = {
+    sortOrder: number | null
+  }
+
+  export type SitePseoPageMinAggregateOutputType = {
+    id: string | null
+    cluster: $Enums.SitePseoCluster | null
+    slug: string | null
+    locale: $Enums.SitePseoLocale | null
+    status: $Enums.SitePseoStatus | null
+    metaTitle: string | null
+    metaDescription: string | null
+    h1: string | null
+    lead: string | null
+    canonicalPath: string | null
+    seedVersion: string | null
+    seedLocked: boolean | null
+    sortOrder: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+    publishedAt: Date | null
+  }
+
+  export type SitePseoPageMaxAggregateOutputType = {
+    id: string | null
+    cluster: $Enums.SitePseoCluster | null
+    slug: string | null
+    locale: $Enums.SitePseoLocale | null
+    status: $Enums.SitePseoStatus | null
+    metaTitle: string | null
+    metaDescription: string | null
+    h1: string | null
+    lead: string | null
+    canonicalPath: string | null
+    seedVersion: string | null
+    seedLocked: boolean | null
+    sortOrder: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+    publishedAt: Date | null
+  }
+
+  export type SitePseoPageCountAggregateOutputType = {
+    id: number
+    cluster: number
+    slug: number
+    locale: number
+    status: number
+    metaTitle: number
+    metaDescription: number
+    h1: number
+    lead: number
+    canonicalPath: number
+    content: number
+    seedVersion: number
+    seedLocked: number
+    sortOrder: number
+    createdAt: number
+    updatedAt: number
+    publishedAt: number
+    _all: number
+  }
+
+
+  export type SitePseoPageAvgAggregateInputType = {
+    sortOrder?: true
+  }
+
+  export type SitePseoPageSumAggregateInputType = {
+    sortOrder?: true
+  }
+
+  export type SitePseoPageMinAggregateInputType = {
+    id?: true
+    cluster?: true
+    slug?: true
+    locale?: true
+    status?: true
+    metaTitle?: true
+    metaDescription?: true
+    h1?: true
+    lead?: true
+    canonicalPath?: true
+    seedVersion?: true
+    seedLocked?: true
+    sortOrder?: true
+    createdAt?: true
+    updatedAt?: true
+    publishedAt?: true
+  }
+
+  export type SitePseoPageMaxAggregateInputType = {
+    id?: true
+    cluster?: true
+    slug?: true
+    locale?: true
+    status?: true
+    metaTitle?: true
+    metaDescription?: true
+    h1?: true
+    lead?: true
+    canonicalPath?: true
+    seedVersion?: true
+    seedLocked?: true
+    sortOrder?: true
+    createdAt?: true
+    updatedAt?: true
+    publishedAt?: true
+  }
+
+  export type SitePseoPageCountAggregateInputType = {
+    id?: true
+    cluster?: true
+    slug?: true
+    locale?: true
+    status?: true
+    metaTitle?: true
+    metaDescription?: true
+    h1?: true
+    lead?: true
+    canonicalPath?: true
+    content?: true
+    seedVersion?: true
+    seedLocked?: true
+    sortOrder?: true
+    createdAt?: true
+    updatedAt?: true
+    publishedAt?: true
+    _all?: true
+  }
+
+  export type SitePseoPageAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SitePseoPage to aggregate.
+     */
+    where?: SitePseoPageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SitePseoPages to fetch.
+     */
+    orderBy?: SitePseoPageOrderByWithRelationInput | SitePseoPageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SitePseoPageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SitePseoPages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SitePseoPages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SitePseoPages
+    **/
+    _count?: true | SitePseoPageCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: SitePseoPageAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: SitePseoPageSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SitePseoPageMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SitePseoPageMaxAggregateInputType
+  }
+
+  export type GetSitePseoPageAggregateType<T extends SitePseoPageAggregateArgs> = {
+        [P in keyof T & keyof AggregateSitePseoPage]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSitePseoPage[P]>
+      : GetScalarType<T[P], AggregateSitePseoPage[P]>
+  }
+
+
+
+
+  export type SitePseoPageGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SitePseoPageWhereInput
+    orderBy?: SitePseoPageOrderByWithAggregationInput | SitePseoPageOrderByWithAggregationInput[]
+    by: SitePseoPageScalarFieldEnum[] | SitePseoPageScalarFieldEnum
+    having?: SitePseoPageScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SitePseoPageCountAggregateInputType | true
+    _avg?: SitePseoPageAvgAggregateInputType
+    _sum?: SitePseoPageSumAggregateInputType
+    _min?: SitePseoPageMinAggregateInputType
+    _max?: SitePseoPageMaxAggregateInputType
+  }
+
+  export type SitePseoPageGroupByOutputType = {
+    id: string
+    cluster: $Enums.SitePseoCluster
+    slug: string
+    locale: $Enums.SitePseoLocale
+    status: $Enums.SitePseoStatus
+    metaTitle: string
+    metaDescription: string
+    h1: string
+    lead: string
+    canonicalPath: string
+    content: JsonValue
+    seedVersion: string | null
+    seedLocked: boolean
+    sortOrder: number
+    createdAt: Date
+    updatedAt: Date
+    publishedAt: Date | null
+    _count: SitePseoPageCountAggregateOutputType | null
+    _avg: SitePseoPageAvgAggregateOutputType | null
+    _sum: SitePseoPageSumAggregateOutputType | null
+    _min: SitePseoPageMinAggregateOutputType | null
+    _max: SitePseoPageMaxAggregateOutputType | null
+  }
+
+  type GetSitePseoPageGroupByPayload<T extends SitePseoPageGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SitePseoPageGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SitePseoPageGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SitePseoPageGroupByOutputType[P]>
+            : GetScalarType<T[P], SitePseoPageGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SitePseoPageSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    cluster?: boolean
+    slug?: boolean
+    locale?: boolean
+    status?: boolean
+    metaTitle?: boolean
+    metaDescription?: boolean
+    h1?: boolean
+    lead?: boolean
+    canonicalPath?: boolean
+    content?: boolean
+    seedVersion?: boolean
+    seedLocked?: boolean
+    sortOrder?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    publishedAt?: boolean
+  }, ExtArgs["result"]["sitePseoPage"]>
+
+  export type SitePseoPageSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    cluster?: boolean
+    slug?: boolean
+    locale?: boolean
+    status?: boolean
+    metaTitle?: boolean
+    metaDescription?: boolean
+    h1?: boolean
+    lead?: boolean
+    canonicalPath?: boolean
+    content?: boolean
+    seedVersion?: boolean
+    seedLocked?: boolean
+    sortOrder?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    publishedAt?: boolean
+  }, ExtArgs["result"]["sitePseoPage"]>
+
+  export type SitePseoPageSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    cluster?: boolean
+    slug?: boolean
+    locale?: boolean
+    status?: boolean
+    metaTitle?: boolean
+    metaDescription?: boolean
+    h1?: boolean
+    lead?: boolean
+    canonicalPath?: boolean
+    content?: boolean
+    seedVersion?: boolean
+    seedLocked?: boolean
+    sortOrder?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    publishedAt?: boolean
+  }, ExtArgs["result"]["sitePseoPage"]>
+
+  export type SitePseoPageSelectScalar = {
+    id?: boolean
+    cluster?: boolean
+    slug?: boolean
+    locale?: boolean
+    status?: boolean
+    metaTitle?: boolean
+    metaDescription?: boolean
+    h1?: boolean
+    lead?: boolean
+    canonicalPath?: boolean
+    content?: boolean
+    seedVersion?: boolean
+    seedLocked?: boolean
+    sortOrder?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    publishedAt?: boolean
+  }
+
+  export type SitePseoPageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "cluster" | "slug" | "locale" | "status" | "metaTitle" | "metaDescription" | "h1" | "lead" | "canonicalPath" | "content" | "seedVersion" | "seedLocked" | "sortOrder" | "createdAt" | "updatedAt" | "publishedAt", ExtArgs["result"]["sitePseoPage"]>
+
+  export type $SitePseoPagePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SitePseoPage"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      cluster: $Enums.SitePseoCluster
+      slug: string
+      locale: $Enums.SitePseoLocale
+      status: $Enums.SitePseoStatus
+      metaTitle: string
+      metaDescription: string
+      h1: string
+      lead: string
+      canonicalPath: string
+      /**
+       * Sections, cluster facts, FAQ, CTA links, related solutions/industries.
+       */
+      content: Prisma.JsonValue
+      seedVersion: string | null
+      /**
+       * When true, seed/sync leaves this row alone unless force=true.
+       */
+      seedLocked: boolean
+      sortOrder: number
+      createdAt: Date
+      updatedAt: Date
+      publishedAt: Date | null
+    }, ExtArgs["result"]["sitePseoPage"]>
+    composites: {}
+  }
+
+  type SitePseoPageGetPayload<S extends boolean | null | undefined | SitePseoPageDefaultArgs> = $Result.GetResult<Prisma.$SitePseoPagePayload, S>
+
+  type SitePseoPageCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SitePseoPageFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SitePseoPageCountAggregateInputType | true
+    }
+
+  export interface SitePseoPageDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SitePseoPage'], meta: { name: 'SitePseoPage' } }
+    /**
+     * Find zero or one SitePseoPage that matches the filter.
+     * @param {SitePseoPageFindUniqueArgs} args - Arguments to find a SitePseoPage
+     * @example
+     * // Get one SitePseoPage
+     * const sitePseoPage = await prisma.sitePseoPage.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SitePseoPageFindUniqueArgs>(args: SelectSubset<T, SitePseoPageFindUniqueArgs<ExtArgs>>): Prisma__SitePseoPageClient<$Result.GetResult<Prisma.$SitePseoPagePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SitePseoPage that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SitePseoPageFindUniqueOrThrowArgs} args - Arguments to find a SitePseoPage
+     * @example
+     * // Get one SitePseoPage
+     * const sitePseoPage = await prisma.sitePseoPage.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SitePseoPageFindUniqueOrThrowArgs>(args: SelectSubset<T, SitePseoPageFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SitePseoPageClient<$Result.GetResult<Prisma.$SitePseoPagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SitePseoPage that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SitePseoPageFindFirstArgs} args - Arguments to find a SitePseoPage
+     * @example
+     * // Get one SitePseoPage
+     * const sitePseoPage = await prisma.sitePseoPage.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SitePseoPageFindFirstArgs>(args?: SelectSubset<T, SitePseoPageFindFirstArgs<ExtArgs>>): Prisma__SitePseoPageClient<$Result.GetResult<Prisma.$SitePseoPagePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SitePseoPage that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SitePseoPageFindFirstOrThrowArgs} args - Arguments to find a SitePseoPage
+     * @example
+     * // Get one SitePseoPage
+     * const sitePseoPage = await prisma.sitePseoPage.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SitePseoPageFindFirstOrThrowArgs>(args?: SelectSubset<T, SitePseoPageFindFirstOrThrowArgs<ExtArgs>>): Prisma__SitePseoPageClient<$Result.GetResult<Prisma.$SitePseoPagePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SitePseoPages that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SitePseoPageFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SitePseoPages
+     * const sitePseoPages = await prisma.sitePseoPage.findMany()
+     * 
+     * // Get first 10 SitePseoPages
+     * const sitePseoPages = await prisma.sitePseoPage.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const sitePseoPageWithIdOnly = await prisma.sitePseoPage.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends SitePseoPageFindManyArgs>(args?: SelectSubset<T, SitePseoPageFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SitePseoPagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SitePseoPage.
+     * @param {SitePseoPageCreateArgs} args - Arguments to create a SitePseoPage.
+     * @example
+     * // Create one SitePseoPage
+     * const SitePseoPage = await prisma.sitePseoPage.create({
+     *   data: {
+     *     // ... data to create a SitePseoPage
+     *   }
+     * })
+     * 
+     */
+    create<T extends SitePseoPageCreateArgs>(args: SelectSubset<T, SitePseoPageCreateArgs<ExtArgs>>): Prisma__SitePseoPageClient<$Result.GetResult<Prisma.$SitePseoPagePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SitePseoPages.
+     * @param {SitePseoPageCreateManyArgs} args - Arguments to create many SitePseoPages.
+     * @example
+     * // Create many SitePseoPages
+     * const sitePseoPage = await prisma.sitePseoPage.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SitePseoPageCreateManyArgs>(args?: SelectSubset<T, SitePseoPageCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SitePseoPages and returns the data saved in the database.
+     * @param {SitePseoPageCreateManyAndReturnArgs} args - Arguments to create many SitePseoPages.
+     * @example
+     * // Create many SitePseoPages
+     * const sitePseoPage = await prisma.sitePseoPage.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many SitePseoPages and only return the `id`
+     * const sitePseoPageWithIdOnly = await prisma.sitePseoPage.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends SitePseoPageCreateManyAndReturnArgs>(args?: SelectSubset<T, SitePseoPageCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SitePseoPagePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SitePseoPage.
+     * @param {SitePseoPageDeleteArgs} args - Arguments to delete one SitePseoPage.
+     * @example
+     * // Delete one SitePseoPage
+     * const SitePseoPage = await prisma.sitePseoPage.delete({
+     *   where: {
+     *     // ... filter to delete one SitePseoPage
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SitePseoPageDeleteArgs>(args: SelectSubset<T, SitePseoPageDeleteArgs<ExtArgs>>): Prisma__SitePseoPageClient<$Result.GetResult<Prisma.$SitePseoPagePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SitePseoPage.
+     * @param {SitePseoPageUpdateArgs} args - Arguments to update one SitePseoPage.
+     * @example
+     * // Update one SitePseoPage
+     * const sitePseoPage = await prisma.sitePseoPage.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SitePseoPageUpdateArgs>(args: SelectSubset<T, SitePseoPageUpdateArgs<ExtArgs>>): Prisma__SitePseoPageClient<$Result.GetResult<Prisma.$SitePseoPagePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SitePseoPages.
+     * @param {SitePseoPageDeleteManyArgs} args - Arguments to filter SitePseoPages to delete.
+     * @example
+     * // Delete a few SitePseoPages
+     * const { count } = await prisma.sitePseoPage.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SitePseoPageDeleteManyArgs>(args?: SelectSubset<T, SitePseoPageDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SitePseoPages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SitePseoPageUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SitePseoPages
+     * const sitePseoPage = await prisma.sitePseoPage.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SitePseoPageUpdateManyArgs>(args: SelectSubset<T, SitePseoPageUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SitePseoPages and returns the data updated in the database.
+     * @param {SitePseoPageUpdateManyAndReturnArgs} args - Arguments to update many SitePseoPages.
+     * @example
+     * // Update many SitePseoPages
+     * const sitePseoPage = await prisma.sitePseoPage.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more SitePseoPages and only return the `id`
+     * const sitePseoPageWithIdOnly = await prisma.sitePseoPage.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends SitePseoPageUpdateManyAndReturnArgs>(args: SelectSubset<T, SitePseoPageUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SitePseoPagePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SitePseoPage.
+     * @param {SitePseoPageUpsertArgs} args - Arguments to update or create a SitePseoPage.
+     * @example
+     * // Update or create a SitePseoPage
+     * const sitePseoPage = await prisma.sitePseoPage.upsert({
+     *   create: {
+     *     // ... data to create a SitePseoPage
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SitePseoPage we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SitePseoPageUpsertArgs>(args: SelectSubset<T, SitePseoPageUpsertArgs<ExtArgs>>): Prisma__SitePseoPageClient<$Result.GetResult<Prisma.$SitePseoPagePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SitePseoPages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SitePseoPageCountArgs} args - Arguments to filter SitePseoPages to count.
+     * @example
+     * // Count the number of SitePseoPages
+     * const count = await prisma.sitePseoPage.count({
+     *   where: {
+     *     // ... the filter for the SitePseoPages we want to count
+     *   }
+     * })
+    **/
+    count<T extends SitePseoPageCountArgs>(
+      args?: Subset<T, SitePseoPageCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SitePseoPageCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SitePseoPage.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SitePseoPageAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SitePseoPageAggregateArgs>(args: Subset<T, SitePseoPageAggregateArgs>): Prisma.PrismaPromise<GetSitePseoPageAggregateType<T>>
+
+    /**
+     * Group by SitePseoPage.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SitePseoPageGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SitePseoPageGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SitePseoPageGroupByArgs['orderBy'] }
+        : { orderBy?: SitePseoPageGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SitePseoPageGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSitePseoPageGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SitePseoPage model
+   */
+  readonly fields: SitePseoPageFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SitePseoPage.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SitePseoPageClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SitePseoPage model
+   */
+  interface SitePseoPageFieldRefs {
+    readonly id: FieldRef<"SitePseoPage", 'String'>
+    readonly cluster: FieldRef<"SitePseoPage", 'SitePseoCluster'>
+    readonly slug: FieldRef<"SitePseoPage", 'String'>
+    readonly locale: FieldRef<"SitePseoPage", 'SitePseoLocale'>
+    readonly status: FieldRef<"SitePseoPage", 'SitePseoStatus'>
+    readonly metaTitle: FieldRef<"SitePseoPage", 'String'>
+    readonly metaDescription: FieldRef<"SitePseoPage", 'String'>
+    readonly h1: FieldRef<"SitePseoPage", 'String'>
+    readonly lead: FieldRef<"SitePseoPage", 'String'>
+    readonly canonicalPath: FieldRef<"SitePseoPage", 'String'>
+    readonly content: FieldRef<"SitePseoPage", 'Json'>
+    readonly seedVersion: FieldRef<"SitePseoPage", 'String'>
+    readonly seedLocked: FieldRef<"SitePseoPage", 'Boolean'>
+    readonly sortOrder: FieldRef<"SitePseoPage", 'Int'>
+    readonly createdAt: FieldRef<"SitePseoPage", 'DateTime'>
+    readonly updatedAt: FieldRef<"SitePseoPage", 'DateTime'>
+    readonly publishedAt: FieldRef<"SitePseoPage", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SitePseoPage findUnique
+   */
+  export type SitePseoPageFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
+    /**
+     * Filter, which SitePseoPage to fetch.
+     */
+    where: SitePseoPageWhereUniqueInput
+  }
+
+  /**
+   * SitePseoPage findUniqueOrThrow
+   */
+  export type SitePseoPageFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
+    /**
+     * Filter, which SitePseoPage to fetch.
+     */
+    where: SitePseoPageWhereUniqueInput
+  }
+
+  /**
+   * SitePseoPage findFirst
+   */
+  export type SitePseoPageFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
+    /**
+     * Filter, which SitePseoPage to fetch.
+     */
+    where?: SitePseoPageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SitePseoPages to fetch.
+     */
+    orderBy?: SitePseoPageOrderByWithRelationInput | SitePseoPageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SitePseoPages.
+     */
+    cursor?: SitePseoPageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SitePseoPages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SitePseoPages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SitePseoPages.
+     */
+    distinct?: SitePseoPageScalarFieldEnum | SitePseoPageScalarFieldEnum[]
+  }
+
+  /**
+   * SitePseoPage findFirstOrThrow
+   */
+  export type SitePseoPageFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
+    /**
+     * Filter, which SitePseoPage to fetch.
+     */
+    where?: SitePseoPageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SitePseoPages to fetch.
+     */
+    orderBy?: SitePseoPageOrderByWithRelationInput | SitePseoPageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SitePseoPages.
+     */
+    cursor?: SitePseoPageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SitePseoPages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SitePseoPages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SitePseoPages.
+     */
+    distinct?: SitePseoPageScalarFieldEnum | SitePseoPageScalarFieldEnum[]
+  }
+
+  /**
+   * SitePseoPage findMany
+   */
+  export type SitePseoPageFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
+    /**
+     * Filter, which SitePseoPages to fetch.
+     */
+    where?: SitePseoPageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SitePseoPages to fetch.
+     */
+    orderBy?: SitePseoPageOrderByWithRelationInput | SitePseoPageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SitePseoPages.
+     */
+    cursor?: SitePseoPageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SitePseoPages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SitePseoPages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SitePseoPages.
+     */
+    distinct?: SitePseoPageScalarFieldEnum | SitePseoPageScalarFieldEnum[]
+  }
+
+  /**
+   * SitePseoPage create
+   */
+  export type SitePseoPageCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
+    /**
+     * The data needed to create a SitePseoPage.
+     */
+    data: XOR<SitePseoPageCreateInput, SitePseoPageUncheckedCreateInput>
+  }
+
+  /**
+   * SitePseoPage createMany
+   */
+  export type SitePseoPageCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SitePseoPages.
+     */
+    data: SitePseoPageCreateManyInput | SitePseoPageCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SitePseoPage createManyAndReturn
+   */
+  export type SitePseoPageCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
+    /**
+     * The data used to create many SitePseoPages.
+     */
+    data: SitePseoPageCreateManyInput | SitePseoPageCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SitePseoPage update
+   */
+  export type SitePseoPageUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
+    /**
+     * The data needed to update a SitePseoPage.
+     */
+    data: XOR<SitePseoPageUpdateInput, SitePseoPageUncheckedUpdateInput>
+    /**
+     * Choose, which SitePseoPage to update.
+     */
+    where: SitePseoPageWhereUniqueInput
+  }
+
+  /**
+   * SitePseoPage updateMany
+   */
+  export type SitePseoPageUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SitePseoPages.
+     */
+    data: XOR<SitePseoPageUpdateManyMutationInput, SitePseoPageUncheckedUpdateManyInput>
+    /**
+     * Filter which SitePseoPages to update
+     */
+    where?: SitePseoPageWhereInput
+    /**
+     * Limit how many SitePseoPages to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SitePseoPage updateManyAndReturn
+   */
+  export type SitePseoPageUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
+    /**
+     * The data used to update SitePseoPages.
+     */
+    data: XOR<SitePseoPageUpdateManyMutationInput, SitePseoPageUncheckedUpdateManyInput>
+    /**
+     * Filter which SitePseoPages to update
+     */
+    where?: SitePseoPageWhereInput
+    /**
+     * Limit how many SitePseoPages to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SitePseoPage upsert
+   */
+  export type SitePseoPageUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
+    /**
+     * The filter to search for the SitePseoPage to update in case it exists.
+     */
+    where: SitePseoPageWhereUniqueInput
+    /**
+     * In case the SitePseoPage found by the `where` argument doesn't exist, create a new SitePseoPage with this data.
+     */
+    create: XOR<SitePseoPageCreateInput, SitePseoPageUncheckedCreateInput>
+    /**
+     * In case the SitePseoPage was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SitePseoPageUpdateInput, SitePseoPageUncheckedUpdateInput>
+  }
+
+  /**
+   * SitePseoPage delete
+   */
+  export type SitePseoPageDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
+    /**
+     * Filter which SitePseoPage to delete.
+     */
+    where: SitePseoPageWhereUniqueInput
+  }
+
+  /**
+   * SitePseoPage deleteMany
+   */
+  export type SitePseoPageDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SitePseoPages to delete
+     */
+    where?: SitePseoPageWhereInput
+    /**
+     * Limit how many SitePseoPages to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SitePseoPage without action
+   */
+  export type SitePseoPageDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
   }
 
 
@@ -186804,6 +188128,29 @@ export namespace Prisma {
   export type SiteArchitectureEdgeScalarFieldEnum = (typeof SiteArchitectureEdgeScalarFieldEnum)[keyof typeof SiteArchitectureEdgeScalarFieldEnum]
 
 
+  export const SitePseoPageScalarFieldEnum: {
+    id: 'id',
+    cluster: 'cluster',
+    slug: 'slug',
+    locale: 'locale',
+    status: 'status',
+    metaTitle: 'metaTitle',
+    metaDescription: 'metaDescription',
+    h1: 'h1',
+    lead: 'lead',
+    canonicalPath: 'canonicalPath',
+    content: 'content',
+    seedVersion: 'seedVersion',
+    seedLocked: 'seedLocked',
+    sortOrder: 'sortOrder',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt',
+    publishedAt: 'publishedAt'
+  };
+
+  export type SitePseoPageScalarFieldEnum = (typeof SitePseoPageScalarFieldEnum)[keyof typeof SitePseoPageScalarFieldEnum]
+
+
   export const OrganizationSatelliteEntitlementScalarFieldEnum: {
     organizationId: 'organizationId',
     satelliteKey: 'satelliteKey',
@@ -189068,6 +190415,48 @@ export namespace Prisma {
    * Reference to a field of type 'SiteArchitectureRealizationStatus[]'
    */
   export type ListEnumSiteArchitectureRealizationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SiteArchitectureRealizationStatus[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'SitePseoCluster'
+   */
+  export type EnumSitePseoClusterFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SitePseoCluster'>
+    
+
+
+  /**
+   * Reference to a field of type 'SitePseoCluster[]'
+   */
+  export type ListEnumSitePseoClusterFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SitePseoCluster[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'SitePseoLocale'
+   */
+  export type EnumSitePseoLocaleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SitePseoLocale'>
+    
+
+
+  /**
+   * Reference to a field of type 'SitePseoLocale[]'
+   */
+  export type ListEnumSitePseoLocaleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SitePseoLocale[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'SitePseoStatus'
+   */
+  export type EnumSitePseoStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SitePseoStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'SitePseoStatus[]'
+   */
+  export type ListEnumSitePseoStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SitePseoStatus[]'>
     
 
 
@@ -192102,6 +193491,121 @@ export namespace Prisma {
     autoManaged?: BoolWithAggregatesFilter<"SiteArchitectureEdge"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"SiteArchitectureEdge"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"SiteArchitectureEdge"> | Date | string
+  }
+
+  export type SitePseoPageWhereInput = {
+    AND?: SitePseoPageWhereInput | SitePseoPageWhereInput[]
+    OR?: SitePseoPageWhereInput[]
+    NOT?: SitePseoPageWhereInput | SitePseoPageWhereInput[]
+    id?: UuidFilter<"SitePseoPage"> | string
+    cluster?: EnumSitePseoClusterFilter<"SitePseoPage"> | $Enums.SitePseoCluster
+    slug?: StringFilter<"SitePseoPage"> | string
+    locale?: EnumSitePseoLocaleFilter<"SitePseoPage"> | $Enums.SitePseoLocale
+    status?: EnumSitePseoStatusFilter<"SitePseoPage"> | $Enums.SitePseoStatus
+    metaTitle?: StringFilter<"SitePseoPage"> | string
+    metaDescription?: StringFilter<"SitePseoPage"> | string
+    h1?: StringFilter<"SitePseoPage"> | string
+    lead?: StringFilter<"SitePseoPage"> | string
+    canonicalPath?: StringFilter<"SitePseoPage"> | string
+    content?: JsonFilter<"SitePseoPage">
+    seedVersion?: StringNullableFilter<"SitePseoPage"> | string | null
+    seedLocked?: BoolFilter<"SitePseoPage"> | boolean
+    sortOrder?: IntFilter<"SitePseoPage"> | number
+    createdAt?: DateTimeFilter<"SitePseoPage"> | Date | string
+    updatedAt?: DateTimeFilter<"SitePseoPage"> | Date | string
+    publishedAt?: DateTimeNullableFilter<"SitePseoPage"> | Date | string | null
+  }
+
+  export type SitePseoPageOrderByWithRelationInput = {
+    id?: SortOrder
+    cluster?: SortOrder
+    slug?: SortOrder
+    locale?: SortOrder
+    status?: SortOrder
+    metaTitle?: SortOrder
+    metaDescription?: SortOrder
+    h1?: SortOrder
+    lead?: SortOrder
+    canonicalPath?: SortOrder
+    content?: SortOrder
+    seedVersion?: SortOrderInput | SortOrder
+    seedLocked?: SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    publishedAt?: SortOrderInput | SortOrder
+  }
+
+  export type SitePseoPageWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    cluster_slug_locale?: SitePseoPageClusterSlugLocaleCompoundUniqueInput
+    AND?: SitePseoPageWhereInput | SitePseoPageWhereInput[]
+    OR?: SitePseoPageWhereInput[]
+    NOT?: SitePseoPageWhereInput | SitePseoPageWhereInput[]
+    cluster?: EnumSitePseoClusterFilter<"SitePseoPage"> | $Enums.SitePseoCluster
+    slug?: StringFilter<"SitePseoPage"> | string
+    locale?: EnumSitePseoLocaleFilter<"SitePseoPage"> | $Enums.SitePseoLocale
+    status?: EnumSitePseoStatusFilter<"SitePseoPage"> | $Enums.SitePseoStatus
+    metaTitle?: StringFilter<"SitePseoPage"> | string
+    metaDescription?: StringFilter<"SitePseoPage"> | string
+    h1?: StringFilter<"SitePseoPage"> | string
+    lead?: StringFilter<"SitePseoPage"> | string
+    canonicalPath?: StringFilter<"SitePseoPage"> | string
+    content?: JsonFilter<"SitePseoPage">
+    seedVersion?: StringNullableFilter<"SitePseoPage"> | string | null
+    seedLocked?: BoolFilter<"SitePseoPage"> | boolean
+    sortOrder?: IntFilter<"SitePseoPage"> | number
+    createdAt?: DateTimeFilter<"SitePseoPage"> | Date | string
+    updatedAt?: DateTimeFilter<"SitePseoPage"> | Date | string
+    publishedAt?: DateTimeNullableFilter<"SitePseoPage"> | Date | string | null
+  }, "id" | "cluster_slug_locale">
+
+  export type SitePseoPageOrderByWithAggregationInput = {
+    id?: SortOrder
+    cluster?: SortOrder
+    slug?: SortOrder
+    locale?: SortOrder
+    status?: SortOrder
+    metaTitle?: SortOrder
+    metaDescription?: SortOrder
+    h1?: SortOrder
+    lead?: SortOrder
+    canonicalPath?: SortOrder
+    content?: SortOrder
+    seedVersion?: SortOrderInput | SortOrder
+    seedLocked?: SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    publishedAt?: SortOrderInput | SortOrder
+    _count?: SitePseoPageCountOrderByAggregateInput
+    _avg?: SitePseoPageAvgOrderByAggregateInput
+    _max?: SitePseoPageMaxOrderByAggregateInput
+    _min?: SitePseoPageMinOrderByAggregateInput
+    _sum?: SitePseoPageSumOrderByAggregateInput
+  }
+
+  export type SitePseoPageScalarWhereWithAggregatesInput = {
+    AND?: SitePseoPageScalarWhereWithAggregatesInput | SitePseoPageScalarWhereWithAggregatesInput[]
+    OR?: SitePseoPageScalarWhereWithAggregatesInput[]
+    NOT?: SitePseoPageScalarWhereWithAggregatesInput | SitePseoPageScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"SitePseoPage"> | string
+    cluster?: EnumSitePseoClusterWithAggregatesFilter<"SitePseoPage"> | $Enums.SitePseoCluster
+    slug?: StringWithAggregatesFilter<"SitePseoPage"> | string
+    locale?: EnumSitePseoLocaleWithAggregatesFilter<"SitePseoPage"> | $Enums.SitePseoLocale
+    status?: EnumSitePseoStatusWithAggregatesFilter<"SitePseoPage"> | $Enums.SitePseoStatus
+    metaTitle?: StringWithAggregatesFilter<"SitePseoPage"> | string
+    metaDescription?: StringWithAggregatesFilter<"SitePseoPage"> | string
+    h1?: StringWithAggregatesFilter<"SitePseoPage"> | string
+    lead?: StringWithAggregatesFilter<"SitePseoPage"> | string
+    canonicalPath?: StringWithAggregatesFilter<"SitePseoPage"> | string
+    content?: JsonWithAggregatesFilter<"SitePseoPage">
+    seedVersion?: StringNullableWithAggregatesFilter<"SitePseoPage"> | string | null
+    seedLocked?: BoolWithAggregatesFilter<"SitePseoPage"> | boolean
+    sortOrder?: IntWithAggregatesFilter<"SitePseoPage"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"SitePseoPage"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"SitePseoPage"> | Date | string
+    publishedAt?: DateTimeNullableWithAggregatesFilter<"SitePseoPage"> | Date | string | null
   }
 
   export type OrganizationSatelliteEntitlementWhereInput = {
@@ -204822,6 +206326,146 @@ export namespace Prisma {
     autoManaged?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SitePseoPageCreateInput = {
+    id?: string
+    cluster: $Enums.SitePseoCluster
+    slug: string
+    locale: $Enums.SitePseoLocale
+    status?: $Enums.SitePseoStatus
+    metaTitle: string
+    metaDescription: string
+    h1: string
+    lead: string
+    canonicalPath: string
+    content?: JsonNullValueInput | InputJsonValue
+    seedVersion?: string | null
+    seedLocked?: boolean
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    publishedAt?: Date | string | null
+  }
+
+  export type SitePseoPageUncheckedCreateInput = {
+    id?: string
+    cluster: $Enums.SitePseoCluster
+    slug: string
+    locale: $Enums.SitePseoLocale
+    status?: $Enums.SitePseoStatus
+    metaTitle: string
+    metaDescription: string
+    h1: string
+    lead: string
+    canonicalPath: string
+    content?: JsonNullValueInput | InputJsonValue
+    seedVersion?: string | null
+    seedLocked?: boolean
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    publishedAt?: Date | string | null
+  }
+
+  export type SitePseoPageUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    cluster?: EnumSitePseoClusterFieldUpdateOperationsInput | $Enums.SitePseoCluster
+    slug?: StringFieldUpdateOperationsInput | string
+    locale?: EnumSitePseoLocaleFieldUpdateOperationsInput | $Enums.SitePseoLocale
+    status?: EnumSitePseoStatusFieldUpdateOperationsInput | $Enums.SitePseoStatus
+    metaTitle?: StringFieldUpdateOperationsInput | string
+    metaDescription?: StringFieldUpdateOperationsInput | string
+    h1?: StringFieldUpdateOperationsInput | string
+    lead?: StringFieldUpdateOperationsInput | string
+    canonicalPath?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    seedVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    seedLocked?: BoolFieldUpdateOperationsInput | boolean
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type SitePseoPageUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    cluster?: EnumSitePseoClusterFieldUpdateOperationsInput | $Enums.SitePseoCluster
+    slug?: StringFieldUpdateOperationsInput | string
+    locale?: EnumSitePseoLocaleFieldUpdateOperationsInput | $Enums.SitePseoLocale
+    status?: EnumSitePseoStatusFieldUpdateOperationsInput | $Enums.SitePseoStatus
+    metaTitle?: StringFieldUpdateOperationsInput | string
+    metaDescription?: StringFieldUpdateOperationsInput | string
+    h1?: StringFieldUpdateOperationsInput | string
+    lead?: StringFieldUpdateOperationsInput | string
+    canonicalPath?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    seedVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    seedLocked?: BoolFieldUpdateOperationsInput | boolean
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type SitePseoPageCreateManyInput = {
+    id?: string
+    cluster: $Enums.SitePseoCluster
+    slug: string
+    locale: $Enums.SitePseoLocale
+    status?: $Enums.SitePseoStatus
+    metaTitle: string
+    metaDescription: string
+    h1: string
+    lead: string
+    canonicalPath: string
+    content?: JsonNullValueInput | InputJsonValue
+    seedVersion?: string | null
+    seedLocked?: boolean
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    publishedAt?: Date | string | null
+  }
+
+  export type SitePseoPageUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    cluster?: EnumSitePseoClusterFieldUpdateOperationsInput | $Enums.SitePseoCluster
+    slug?: StringFieldUpdateOperationsInput | string
+    locale?: EnumSitePseoLocaleFieldUpdateOperationsInput | $Enums.SitePseoLocale
+    status?: EnumSitePseoStatusFieldUpdateOperationsInput | $Enums.SitePseoStatus
+    metaTitle?: StringFieldUpdateOperationsInput | string
+    metaDescription?: StringFieldUpdateOperationsInput | string
+    h1?: StringFieldUpdateOperationsInput | string
+    lead?: StringFieldUpdateOperationsInput | string
+    canonicalPath?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    seedVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    seedLocked?: BoolFieldUpdateOperationsInput | boolean
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type SitePseoPageUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    cluster?: EnumSitePseoClusterFieldUpdateOperationsInput | $Enums.SitePseoCluster
+    slug?: StringFieldUpdateOperationsInput | string
+    locale?: EnumSitePseoLocaleFieldUpdateOperationsInput | $Enums.SitePseoLocale
+    status?: EnumSitePseoStatusFieldUpdateOperationsInput | $Enums.SitePseoStatus
+    metaTitle?: StringFieldUpdateOperationsInput | string
+    metaDescription?: StringFieldUpdateOperationsInput | string
+    h1?: StringFieldUpdateOperationsInput | string
+    lead?: StringFieldUpdateOperationsInput | string
+    canonicalPath?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    seedVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    seedLocked?: BoolFieldUpdateOperationsInput | boolean
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type OrganizationSatelliteEntitlementCreateInput = {
@@ -218246,6 +219890,129 @@ export namespace Prisma {
     _max?: NestedEnumSiteArchitectureRealizationStatusFilter<$PrismaModel>
   }
 
+  export type EnumSitePseoClusterFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoCluster | EnumSitePseoClusterFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoCluster[] | ListEnumSitePseoClusterFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoCluster[] | ListEnumSitePseoClusterFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoClusterFilter<$PrismaModel> | $Enums.SitePseoCluster
+  }
+
+  export type EnumSitePseoLocaleFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoLocale | EnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoLocale[] | ListEnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoLocale[] | ListEnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoLocaleFilter<$PrismaModel> | $Enums.SitePseoLocale
+  }
+
+  export type EnumSitePseoStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoStatus | EnumSitePseoStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoStatus[] | ListEnumSitePseoStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoStatus[] | ListEnumSitePseoStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoStatusFilter<$PrismaModel> | $Enums.SitePseoStatus
+  }
+
+  export type SitePseoPageClusterSlugLocaleCompoundUniqueInput = {
+    cluster: $Enums.SitePseoCluster
+    slug: string
+    locale: $Enums.SitePseoLocale
+  }
+
+  export type SitePseoPageCountOrderByAggregateInput = {
+    id?: SortOrder
+    cluster?: SortOrder
+    slug?: SortOrder
+    locale?: SortOrder
+    status?: SortOrder
+    metaTitle?: SortOrder
+    metaDescription?: SortOrder
+    h1?: SortOrder
+    lead?: SortOrder
+    canonicalPath?: SortOrder
+    content?: SortOrder
+    seedVersion?: SortOrder
+    seedLocked?: SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    publishedAt?: SortOrder
+  }
+
+  export type SitePseoPageAvgOrderByAggregateInput = {
+    sortOrder?: SortOrder
+  }
+
+  export type SitePseoPageMaxOrderByAggregateInput = {
+    id?: SortOrder
+    cluster?: SortOrder
+    slug?: SortOrder
+    locale?: SortOrder
+    status?: SortOrder
+    metaTitle?: SortOrder
+    metaDescription?: SortOrder
+    h1?: SortOrder
+    lead?: SortOrder
+    canonicalPath?: SortOrder
+    seedVersion?: SortOrder
+    seedLocked?: SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    publishedAt?: SortOrder
+  }
+
+  export type SitePseoPageMinOrderByAggregateInput = {
+    id?: SortOrder
+    cluster?: SortOrder
+    slug?: SortOrder
+    locale?: SortOrder
+    status?: SortOrder
+    metaTitle?: SortOrder
+    metaDescription?: SortOrder
+    h1?: SortOrder
+    lead?: SortOrder
+    canonicalPath?: SortOrder
+    seedVersion?: SortOrder
+    seedLocked?: SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    publishedAt?: SortOrder
+  }
+
+  export type SitePseoPageSumOrderByAggregateInput = {
+    sortOrder?: SortOrder
+  }
+
+  export type EnumSitePseoClusterWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoCluster | EnumSitePseoClusterFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoCluster[] | ListEnumSitePseoClusterFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoCluster[] | ListEnumSitePseoClusterFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoClusterWithAggregatesFilter<$PrismaModel> | $Enums.SitePseoCluster
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSitePseoClusterFilter<$PrismaModel>
+    _max?: NestedEnumSitePseoClusterFilter<$PrismaModel>
+  }
+
+  export type EnumSitePseoLocaleWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoLocale | EnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoLocale[] | ListEnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoLocale[] | ListEnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoLocaleWithAggregatesFilter<$PrismaModel> | $Enums.SitePseoLocale
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSitePseoLocaleFilter<$PrismaModel>
+    _max?: NestedEnumSitePseoLocaleFilter<$PrismaModel>
+  }
+
+  export type EnumSitePseoStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoStatus | EnumSitePseoStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoStatus[] | ListEnumSitePseoStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoStatus[] | ListEnumSitePseoStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoStatusWithAggregatesFilter<$PrismaModel> | $Enums.SitePseoStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSitePseoStatusFilter<$PrismaModel>
+    _max?: NestedEnumSitePseoStatusFilter<$PrismaModel>
+  }
+
   export type OrganizationSatelliteEntitlementOrganizationIdSatelliteKeyCompoundUniqueInput = {
     organizationId: string
     satelliteKey: string
@@ -227170,6 +228937,18 @@ export namespace Prisma {
 
   export type EnumSiteArchitectureRealizationStatusFieldUpdateOperationsInput = {
     set?: $Enums.SiteArchitectureRealizationStatus
+  }
+
+  export type EnumSitePseoClusterFieldUpdateOperationsInput = {
+    set?: $Enums.SitePseoCluster
+  }
+
+  export type EnumSitePseoLocaleFieldUpdateOperationsInput = {
+    set?: $Enums.SitePseoLocale
+  }
+
+  export type EnumSitePseoStatusFieldUpdateOperationsInput = {
+    set?: $Enums.SitePseoStatus
   }
 
   export type OrganizationCreateNestedOneWithoutSatelliteEntitlementsInput = {
@@ -238335,6 +240114,57 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumSiteArchitectureRealizationStatusFilter<$PrismaModel>
     _max?: NestedEnumSiteArchitectureRealizationStatusFilter<$PrismaModel>
+  }
+
+  export type NestedEnumSitePseoClusterFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoCluster | EnumSitePseoClusterFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoCluster[] | ListEnumSitePseoClusterFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoCluster[] | ListEnumSitePseoClusterFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoClusterFilter<$PrismaModel> | $Enums.SitePseoCluster
+  }
+
+  export type NestedEnumSitePseoLocaleFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoLocale | EnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoLocale[] | ListEnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoLocale[] | ListEnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoLocaleFilter<$PrismaModel> | $Enums.SitePseoLocale
+  }
+
+  export type NestedEnumSitePseoStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoStatus | EnumSitePseoStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoStatus[] | ListEnumSitePseoStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoStatus[] | ListEnumSitePseoStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoStatusFilter<$PrismaModel> | $Enums.SitePseoStatus
+  }
+
+  export type NestedEnumSitePseoClusterWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoCluster | EnumSitePseoClusterFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoCluster[] | ListEnumSitePseoClusterFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoCluster[] | ListEnumSitePseoClusterFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoClusterWithAggregatesFilter<$PrismaModel> | $Enums.SitePseoCluster
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSitePseoClusterFilter<$PrismaModel>
+    _max?: NestedEnumSitePseoClusterFilter<$PrismaModel>
+  }
+
+  export type NestedEnumSitePseoLocaleWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoLocale | EnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoLocale[] | ListEnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoLocale[] | ListEnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoLocaleWithAggregatesFilter<$PrismaModel> | $Enums.SitePseoLocale
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSitePseoLocaleFilter<$PrismaModel>
+    _max?: NestedEnumSitePseoLocaleFilter<$PrismaModel>
+  }
+
+  export type NestedEnumSitePseoStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoStatus | EnumSitePseoStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoStatus[] | ListEnumSitePseoStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoStatus[] | ListEnumSitePseoStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoStatusWithAggregatesFilter<$PrismaModel> | $Enums.SitePseoStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSitePseoStatusFilter<$PrismaModel>
+    _max?: NestedEnumSitePseoStatusFilter<$PrismaModel>
   }
 
   export type NestedEnumDeploymentTopologyFilter<$PrismaModel = never> = {

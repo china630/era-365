@@ -631,6 +631,37 @@
       "tasksRu": "Tasks ru (one per line)",
       "save": "Save module"
     },
+    "pseo": {
+      "title": "Programmatic SEO pages",
+      "hint": "Browse, edit, publish, unpublish, or archive compare / integrations / use-cases pages. Public traffic reads PUBLISHED rows only.",
+      "cluster": "Cluster",
+      "locale": "Locale",
+      "status": "Status",
+      "search": "Search",
+      "all": "All",
+      "reload": "Reload",
+      "sync": "Sync seed",
+      "syncForce": "Force seed",
+      "syncForceHint": "Overwrite seed-locked rows from the repo wave file.",
+      "syncOk": "Seed sync finished.",
+      "loadFailed": "Failed to load",
+      "saveFailed": "Save failed",
+      "saveOk": "Saved.",
+      "loading": "Loading…",
+      "empty": "No pages match these filters.",
+      "select": "Select a page from the list",
+      "locked": "seed locked",
+      "metaTitle": "Meta title",
+      "metaDescription": "Meta description",
+      "h1": "H1",
+      "lead": "Lead",
+      "content": "Content JSON",
+      "badJson": "Content JSON is invalid.",
+      "save": "Save",
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "archive": "Archive"
+    },
     "orgCard": {
       "title": "Card",
       "subtitle": "Read-only overview. Structure, license, and endpoints have their own tabs.",
@@ -1098,7 +1129,8 @@
     "wfOrgChart": "Org chart",
     "platformConsoleBrand": "ERA Platform",
     "platformConsoleSubtitle": "Operator console",
-    "platformSiteCatalog": "Site catalog"
+    "platformSiteCatalog": "Site catalog",
+    "platformPseo": "pSEO pages"
   },
   "headerStrip": {
     "trialUntil": "Trial until {date}",

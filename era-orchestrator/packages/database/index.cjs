@@ -14,6 +14,7 @@ const siteCatalogSeed = require("./runtime-cjs/core/site-catalog-seed.js");
 const siteArchitectureEdgesSeed = require("./runtime-cjs/core/site-architecture-edges-seed.js");
 const siteIndustryPresetsSeed = require("./runtime-cjs/core/site-industry-presets-seed.js");
 const siteContentV4Seed = require("./runtime-cjs/core/site-content-v4-seed.js");
+const sitePseoSeed = require("./runtime-cjs/core/site-pseo-seed.js");
 const pricingModuleKeys = require("./runtime-cjs/core/pricing-module-keys.js");
 const hotelModuleKeys = require("./runtime-cjs/core/hotel-module-keys.js");
 const pricingCatalogCanon = require("./runtime-cjs/core/pricing-catalog-canon.js");
@@ -27,6 +28,7 @@ module.exports = {
   ...siteArchitectureEdgesSeed,
   ...siteIndustryPresetsSeed,
   ...siteContentV4Seed,
+  ...sitePseoSeed,
   ...pricingModuleKeys,
   ...hotelModuleKeys,
   ...pricingCatalogCanon,

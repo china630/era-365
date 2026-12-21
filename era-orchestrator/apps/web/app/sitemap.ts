@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { fetchSiteCatalog } from "../lib/site/fetch-site-catalog";
+import { fetchPseoSlugs } from "../lib/site/fetch-site-pseo";
 import { buildAlternateLanguages } from "../lib/site/site-metadata";
 
 const LOCALES = ["az", "ru", "en"] as const;
@@ -7,6 +8,9 @@ const STATIC = [
   "",
   "/satellites",
   "/industries",
+  "/compare",
+  "/integrations",
+  "/use-cases",
   "/pricing",
   "/calculator",
   "/demo",
@@ -40,6 +44,7 @@ function pushLocalizedEntry(
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const catalog = await fetchSiteCatalog("az");
+  const pseo = await fetchPseoSlugs();
   const entries: MetadataRoute.Sitemap = [];
   const refreshedAt = new Date();
 
@@ -53,6 +58,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
     for (const ind of catalog.industries) {
       pushLocalizedEntry(entries, locale, `/industries/${ind.slug}`, refreshedAt);
+    }
+    for (const page of pseo) {
+      if (page.locale !== locale) continue;
+      const modified = page.updatedAt ? new Date(page.updatedAt) : refreshedAt;
+      pushLocalizedEntry(entries, locale, page.path, modified);
     }
   }
 

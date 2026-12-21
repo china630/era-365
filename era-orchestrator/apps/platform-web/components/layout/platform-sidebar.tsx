@@ -232,6 +232,13 @@ export function PlatformSidebar({
           onNavClick={onNavClick}
         />
         <SideNavItem
+          href="/pseo"
+          label={t("platformPseo")}
+          isActive={pathname.startsWith("/pseo")}
+          icon={Tags}
+          onNavClick={onNavClick}
+        />
+        <SideNavItem
           href="/security"
           label={t("platformSecurity")}
           isActive={pathname.startsWith("/security")}

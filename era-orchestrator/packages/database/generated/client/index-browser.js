@@ -424,6 +424,26 @@ exports.Prisma.SiteArchitectureEdgeScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.SitePseoPageScalarFieldEnum = {
+  id: 'id',
+  cluster: 'cluster',
+  slug: 'slug',
+  locale: 'locale',
+  status: 'status',
+  metaTitle: 'metaTitle',
+  metaDescription: 'metaDescription',
+  h1: 'h1',
+  lead: 'lead',
+  canonicalPath: 'canonicalPath',
+  content: 'content',
+  seedVersion: 'seedVersion',
+  seedLocked: 'seedLocked',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  publishedAt: 'publishedAt'
+};
+
 exports.Prisma.OrganizationSatelliteEntitlementScalarFieldEnum = {
   organizationId: 'organizationId',
   satelliteKey: 'satelliteKey',
@@ -2130,6 +2150,24 @@ exports.SiteArchitectureRealizationStatus = exports.$Enums.SiteArchitectureReali
   planned: 'planned'
 };
 
+exports.SitePseoCluster = exports.$Enums.SitePseoCluster = {
+  compare: 'compare',
+  integrations: 'integrations',
+  use_cases: 'use_cases'
+};
+
+exports.SitePseoLocale = exports.$Enums.SitePseoLocale = {
+  az: 'az',
+  ru: 'ru',
+  en: 'en'
+};
+
+exports.SitePseoStatus = exports.$Enums.SitePseoStatus = {
+  DRAFT: 'DRAFT',
+  PUBLISHED: 'PUBLISHED',
+  ARCHIVED: 'ARCHIVED'
+};
+
 exports.DeploymentTopology = exports.$Enums.DeploymentTopology = {
   SHARED: 'SHARED',
   DEDICATED: 'DEDICATED',
@@ -2710,6 +2748,7 @@ exports.Prisma.ModelName = {
   SiteIndustryPreset: 'SiteIndustryPreset',
   SitePageMeta: 'SitePageMeta',
   SiteArchitectureEdge: 'SiteArchitectureEdge',
+  SitePseoPage: 'SitePseoPage',
   OrganizationSatelliteEntitlement: 'OrganizationSatelliteEntitlement',
   SatelliteEndpoint: 'SatelliteEndpoint',
   PlacementBatch: 'PlacementBatch',
