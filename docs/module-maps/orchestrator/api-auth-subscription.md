@@ -6,7 +6,14 @@
 | `POST /auth/register-organization` | `auth.controller.ts` — provisions org-only trial |
 | `POST /auth/switch-organization` | `membership.controller.ts` |
 | `GET /v1/invites/pending` | `organization.controller.ts` — pending invites for current user email (company-less onboarding) |
-| `POST /v1/invites/:id/accept` | `organization.controller.ts` — accept invite → create membership |
+| `POST /v1/invites/:id/accept` | `organization.controller.ts` — accept invite → create membership. `OWNER` and roles cloned from `OWNER` return `403 CANNOT_ASSIGN_OWNER` |
+| `GET /team/members` | `organization.controller.ts` — active members (`deletedAt` null) |
+| `GET /team/members/deactivated` | same — soft-deactivated members (who, when, actor, reason, `MANUAL` vs `WORKFORCE_TERMINATION`) |
+| `POST /team/members/:userId/deactivate` | same — soft deactivation; not self; not owner; does not terminate employment. Revokes this org's sessions and satellite bindings |
+| `POST /team/members/:userId/restore` | same — restores membership with an explicit role; does not un-terminate employment. `OWNER` and roles cloned from `OWNER` return `403 CANNOT_ASSIGN_OWNER` |
+| `GET /team/members/:userId/history` | same — append-only `organization_membership_events` |
+| `POST /team/invites` | same — invite. `OWNER` and roles cloned from `OWNER` return `403 CANNOT_ASSIGN_OWNER` |
+| `POST /team/access-requests/:id/approve` | same — approve. `OWNER` and roles cloned from `OWNER` return `403 CANNOT_ASSIGN_OWNER` |
 | `GET/PATCH /platform/v1/organizations/me/profile` | `organization-profile.controller.ts` — OrgOwner branding SoR (multi-contact/address); CP-ORG-PROFILE-01 |
 | `GET/PATCH /platform/v1/organizations/me/guest-app` | `guest-app.controller.ts` — OrgOwner guest-phone brand; CP-GUEST-APP-01. Not letterhead |
 | `GET /platform/v1/guest-app/:organizationId/brand` | `guest-app.controller.ts` — public brand for `apps/guest-app` (empty when disabled) |

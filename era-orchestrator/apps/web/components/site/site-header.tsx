@@ -229,6 +229,9 @@ export function SiteHeader({ locale, catalog, labels }: Props) {
               >
                 <ul className="m-0 list-none space-y-0.5 p-0 text-sm">
                   <ResourceItem locale={locale} href="/help" label={labels.faq} />
+                  <ResourceItem locale={locale} href="/compare" label={labels.compare} />
+                  <ResourceItem locale={locale} href="/integrations" label={labels.integrations} />
+                  <ResourceItem locale={locale} href="/use-cases" label={labels.useCases} />
                   <ResourceItem locale={locale} href="/partners" label={labels.partner} />
                   <ResourceItem locale={locale} href="/contact" label={labels.contact} />
                   <ResourceItem locale={locale} href="/terms" label={labels.terms} />
@@ -504,6 +507,33 @@ export function SiteHeader({ locale, catalog, labels }: Props) {
                     onClick={closeMobile}
                   >
                     {labels.faq}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={siteLocalePath(locale, "/compare")}
+                    className="block rounded-lg px-2 py-2 text-[#34495E] no-underline hover:bg-[#EBEDF0]"
+                    onClick={closeMobile}
+                  >
+                    {labels.compare}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={siteLocalePath(locale, "/integrations")}
+                    className="block rounded-lg px-2 py-2 text-[#34495E] no-underline hover:bg-[#EBEDF0]"
+                    onClick={closeMobile}
+                  >
+                    {labels.integrations}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={siteLocalePath(locale, "/use-cases")}
+                    className="block rounded-lg px-2 py-2 text-[#34495E] no-underline hover:bg-[#EBEDF0]"
+                    onClick={closeMobile}
+                  >
+                    {labels.useCases}
                   </Link>
                 </li>
                 <li>

@@ -460,6 +460,25 @@ enum SiteCatalogVisibility {
   DRAFT
 }
 
+/** Programmatic SEO cluster on the public marketing site. */
+enum SitePseoCluster {
+  compare
+  integrations
+  use_cases @map("use-cases")
+}
+
+enum SitePseoStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum SitePseoLocale {
+  az
+  ru
+  en
+}
+
 /** Public maturity badge for site catalog. */
 enum SiteCatalogMaturity {
   prod
@@ -707,6 +726,37 @@ model SiteArchitectureEdge {
   @@unique([fromKey, toKey, kind])
   @@index([visibility, sortOrder])
   @@map("satellite_links")
+}
+
+/**
+ * Database-backed programmatic SEO page (compare / integrations / use-cases).
+ * Public reads expose PUBLISHED rows only. Super Admin edits set seedLocked.
+ */
+model SitePseoPage {
+  id               String          @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  cluster          SitePseoCluster
+  slug             String
+  locale           SitePseoLocale
+  status           SitePseoStatus  @default(DRAFT)
+  metaTitle        String          @map("meta_title")
+  metaDescription  String          @map("meta_description")
+  h1               String
+  lead             String
+  canonicalPath    String          @map("canonical_path")
+  /// Sections, cluster facts, FAQ, CTA links, related solutions/industries.
+  content          Json            @default("{}")
+  seedVersion      String?         @map("seed_version")
+  /// When true, seed/sync leaves this row alone unless force=true.
+  seedLocked       Boolean         @default(false) @map("seed_locked")
+  sortOrder        Int             @default(0) @map("sort_order")
+  createdAt        DateTime        @default(now()) @map("created_at")
+  updatedAt        DateTime        @updatedAt @map("updated_at")
+  publishedAt      DateTime?       @map("published_at")
+
+  @@unique([cluster, slug, locale])
+  @@index([status, cluster, locale, sortOrder])
+  @@index([status, locale])
+  @@map("site_pseo_pages")
 }
 
 /// Owner-connected satellite trial row (materialized on Connect).
@@ -2249,6 +2299,7 @@ model Organization {
   subscription       OrganizationSubscription?
   paymentOrders      PaymentOrder[]
   memberships        OrganizationMembership[]
+  membershipEvents   OrganizationMembershipEvent[]
   organizationRoles  OrganizationRole[]
   billingInvoiceItems BillingInvoiceItem[]
   notificationTemplates NotificationTemplate[]
@@ -2544,6 +2595,7 @@ model User {
   createdAt         DateTime @default(now()) @map("created_at")
   updatedAt         DateTime @updatedAt @map("updated_at")
   memberships       OrganizationMembership[]
+  membershipEvents  OrganizationMembershipEvent[] @relation("MembershipEventSubject")
   earlyAccessEvents EarlyAccessEvent[]
   earlyAccessSignups EarlyAccessSignup[]
   auditLogs         AuditLog[]
@@ -2897,6 +2949,8 @@ model OrganizationMembership {
   deletedAt          DateTime? @map("deleted_at") @db.Timestamptz(6)
   deletedByUserId    String?  @map("deleted_by_user_id") @db.Uuid
   deletedReason      String?  @map("deleted_reason")
+  /// Why access was removed. Null while the membership is active.
+  deactivationSource MembershipDeactivationSource? @map("deactivation_source")
   /// Control Home default org for this user (at most one true among memberships).
   isHome             Boolean  @default(false) @map("is_home")
   user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -2908,6 +2962,47 @@ model OrganizationMembership {
   @@index([organizationRoleId])
   @@index([organizationId, deletedAt], map: "organization_memberships_org_deleted_at_idx")
   @@map("organization_memberships")
+}
+
+enum OrganizationMembershipEventType {
+  INVITED
+  JOINED
+  ROLE_CHANGED
+  ROLE_BINDING_GRANTED
+  ROLE_BINDING_REVOKED
+  DEACTIVATED
+  RESTORED
+  OWNERSHIP_TRANSFERRED
+}
+
+enum MembershipDeactivationSource {
+  MANUAL
+  WORKFORCE_TERMINATION
+}
+
+/// Append-only trail of org access. AuditLog and role-binding timestamps do not cover invite/join/restore.
+model OrganizationMembershipEvent {
+  id                 String                           @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId     String                           @map("organization_id") @db.Uuid
+  userId             String?                          @map("user_id") @db.Uuid
+  eventType          OrganizationMembershipEventType  @map("event_type")
+  actorUserId        String?                          @map("actor_user_id") @db.Uuid
+  role               UserRole?
+  previousRole       UserRole?                        @map("previous_role")
+  organizationRoleId String?                          @map("organization_role_id") @db.Uuid
+  source             MembershipDeactivationSource?
+  reason             String?
+  inviteEmail        String?                          @map("invite_email")
+  payload            Json                             @default("{}")
+  createdAt          DateTime                         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User?        @relation("MembershipEventSubject", fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, userId, createdAt], map: "organization_membership_events_org_user_created_idx")
+  @@index([organizationId, createdAt], map: "organization_membership_events_org_created_idx")
+  @@index([organizationId, inviteEmail], map: "organization_membership_events_org_invite_email_idx")
+  @@map("organization_membership_events")
 }
 
 model AccessRequest {

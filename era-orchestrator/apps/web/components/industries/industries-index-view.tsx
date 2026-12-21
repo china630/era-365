@@ -139,8 +139,7 @@ export function IndustriesIndexView({
       <h1 className="m-0 text-2xl font-bold text-[#34495E]">{nav.industries}</h1>
       {subtitle ? <p className="mt-2 text-sm text-[#5A6A75]">{subtitle}</p> : null}
 
-      <h2 className="sr-only">Filter</h2>
-      <div className="mt-6 flex flex-wrap gap-2">
+      <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label={copy.indexFilterLabel}>
         {(
           [
             ["all", copy.indexFilterAll],

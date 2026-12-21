@@ -33,6 +33,9 @@ export type SiteNavLabels = {
   comingSoon: string;
   statusLive: string;
   megamenuPickBusiness: string;
+  compare: string;
+  integrations: string;
+  useCases: string;
 };
 
 const az: SiteNavLabels = {
@@ -67,6 +70,9 @@ const az: SiteNavLabels = {
   comingSoon: "tezliklə",
   statusLive: "işləyir",
   megamenuPickBusiness: "Biznesimə uyğun seç",
+  compare: "Müqayisə",
+  integrations: "İnteqrasiyalar",
+  useCases: "Ssenarilər",
 };
 
 const ru: SiteNavLabels = {
@@ -82,7 +88,7 @@ const ru: SiteNavLabels = {
   allSolutions: "Все решения",
   allIndustries: "Все отрасли",
   includes: "Что входит",
-  pilot: "Pilot",
+  pilot: "Пилот",
   calcCardTitle: "Соберите подписку за пару минут",
   calcCardCta: "Открыть калькулятор",
   faq: "Вопросы и ответы",
@@ -101,6 +107,9 @@ const ru: SiteNavLabels = {
   comingSoon: "скоро",
   statusLive: "работает",
   megamenuPickBusiness: "Подобрать под мой бизнес",
+  compare: "Сравнение",
+  integrations: "Интеграции",
+  useCases: "Сценарии",
 };
 
 const en: SiteNavLabels = {
@@ -135,6 +144,9 @@ const en: SiteNavLabels = {
   comingSoon: "soon",
   statusLive: "live",
   megamenuPickBusiness: "Match my business",
+  compare: "Compare",
+  integrations: "Integrations",
+  useCases: "Use cases",
 };
 
 export function getSiteNavCopy(locale: Locale): SiteNavLabels {

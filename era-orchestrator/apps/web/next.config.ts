@@ -25,6 +25,14 @@ const nextConfig: NextConfig = {
         source: "/api/public/site-catalog/:path*",
         destination: `${orchApi}/v1/public/site-catalog/:path*`,
       },
+      {
+        source: "/api/public/pseo",
+        destination: `${orchApi}/v1/public/pseo`,
+      },
+      {
+        source: "/api/public/pseo/:path*",
+        destination: `${orchApi}/v1/public/pseo/:path*`,
+      },
       { source: "/api/cp-admin", destination: `${orchApi}/v1/admin` },
       { source: "/api/cp-admin/:path*", destination: `${orchApi}/v1/admin/:path*` },
       { source: "/api/portal/mdm", destination: `${orchApi}/portal/v1/mdm/access` },

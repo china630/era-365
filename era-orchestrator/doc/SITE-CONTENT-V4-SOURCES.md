@@ -1,11 +1,13 @@
-# Site content v4.1 — sources report (§4A)
+# Site content v4.2 — sources report (§4A)
 
 Generated: 2026-12-02. Data file: `packages/database/prisma/data/site-content-v4.json`.  
 Park draft: `data/_park_site_docs/era-site-v4-content-seed-draft.json`.  
 Taxonomy SSOT (park): `data/_park_site_docs/era-site-industry-taxonomy.md`.
 
 All rows use `contentStatus: draft` until manually set to `approved`.  
-Seed: `prisma/lib/core/site-content-v4-seed.ts` (fill-if-empty).
+Seed: `prisma/lib/core/site-content-v4-seed.ts`. Approved rows stay fill-if-empty. Draft rows refresh marketing copy from the JSON.  
+ADR overlay: `prisma/data/site-content-v4-adr-copy.json` via `scripts/apply-site-content-v4-adr-copy.mjs`.  
+Industry product links: `SITE_INDUSTRY_CATALOG_SEEDS` in `site-catalog-seed.ts` (called from `seedSiteContentV4`).
 
 ## Volume
 
@@ -70,7 +72,10 @@ From `era-orchestrator/`:
 
 ```bash
 node scripts/build-site-content-v4.mjs
+node scripts/apply-site-content-v4-adr-copy.mjs
 ```
+
+The build script applies the ADR overlay after writing the JSON.
 
 ## Next steps (human)
 

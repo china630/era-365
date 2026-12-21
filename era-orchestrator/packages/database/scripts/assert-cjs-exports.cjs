@@ -3,6 +3,7 @@
 const db = require("../index.cjs");
 const need = [
   "seedSiteContentV4",
+  "seedSitePseoPages",
   "seedSiteCatalog",
   "seedSiteArchitectureEdges",
   "seedSiteIndustryPresets",

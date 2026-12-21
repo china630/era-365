@@ -63,12 +63,27 @@ describe("@era365/database index.cjs", () => {
       "ensureAutoArchitectureEdges",
       "seedSiteIndustryPresets",
       "seedSiteContentV4",
+      "seedSitePseoPages",
       "seedLandingModuleMarketing",
       "SITE_SYSTEM_CONFIG_DEFAULTS",
     ]) {
       expect(runtime[name]).toBeDefined();
     }
     expect(typeof runtime.seedSiteContentV4).toBe("function");
+    expect(typeof runtime.seedSitePseoPages).toBe("function");
+  });
+
+  it("resolves site-pseo-wave1.json from the compiled runtime", () => {
+    const compiled = fs.readFileSync(
+      path.join(DATABASE_PKG, "runtime-cjs/core/site-pseo-seed.js"),
+      "utf8",
+    );
+    expect(compiled).toContain("prisma/data/site-pseo-wave1.json");
+    expect(
+      fs.existsSync(
+        path.join(DATABASE_PKG, "prisma/data/site-pseo-wave1.json"),
+      ),
+    ).toBe(true);
   });
 
   it("resolves site-content-v4.json from the compiled runtime", () => {

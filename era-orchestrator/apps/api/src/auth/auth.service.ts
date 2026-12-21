@@ -7,7 +7,8 @@ import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import * as bcrypt from "bcrypt";
 import { createHmac, randomUUID, timingSafeEqual } from "crypto";
-import { UserRole } from "@era365/database";
+import { OrganizationMembershipEventType, UserRole } from "@era365/database";
+import { appendMembershipEvent } from "../organization/membership-history";
 import { MdmService } from "../mdm/mdm.service";
 import { ControlPlanePrismaService } from "../prisma/control-plane-prisma.service";
 import { ReferralsService } from "../referrals/referrals.service";
@@ -176,6 +177,14 @@ export class AuthService {
     await this.prisma.organizationMembership.update({
       where: { userId_organizationId: { userId, organizationId } },
       data: { isHome: true },
+    });
+    await appendMembershipEvent(this.prisma, {
+      organizationId,
+      userId,
+      eventType: OrganizationMembershipEventType.JOINED,
+      actorUserId: userId,
+      role: UserRole.OWNER,
+      organizationRoleId: ownerRole?.id ?? null,
     });
     return this.switchOrganization(userId, organizationId);
   }
@@ -496,20 +505,45 @@ export class AuthService {
     };
   }
 
-  verifyAccessToken(token: string): Promise<EraJwtPayload> {
+  async verifyAccessToken(token: string): Promise<EraJwtPayload> {
     const issuer =
       this.config.get<string>("ERA_JWT_ISSUER") ?? "era-orchestrator";
     const audience =
       this.config.get<string>("ERA_JWT_AUDIENCE_FINANCE") ??
       "era-finance-core";
     const verify = accessTokenVerifyOptions(this.config, token);
-    return this.jwt.verifyAsync<EraJwtPayload>(token, {
+    const payload = await this.jwt.verifyAsync<EraJwtPayload>(token, {
       issuer,
       audience,
       algorithms: verify.algorithms,
       // KeyObject is valid for jsonwebtoken RS256; NestJS types only allow string|Buffer.
       secret: verify.secret as never,
     });
+    await this.assertMembershipStillActive(payload);
+    return payload;
+  }
+
+  /**
+   * Access JWTs are stateless. A deactivated membership must fail the next
+   * request for that organizationId only. Other orgs on the same user stay valid.
+   */
+  async assertMembershipStillActive(payload: {
+    sub: string;
+    organizationId?: string | null;
+  }): Promise<void> {
+    if (!payload.organizationId) return;
+    const membership = await this.prisma.organizationMembership.findUnique({
+      where: {
+        userId_organizationId: {
+          userId: payload.sub,
+          organizationId: payload.organizationId,
+        },
+      },
+      select: { deletedAt: true },
+    });
+    if (!membership || membership.deletedAt) {
+      throw new UnauthorizedException("Organization access revoked");
+    }
   }
 
   private async buildClaims(input: {

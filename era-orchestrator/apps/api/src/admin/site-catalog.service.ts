@@ -218,7 +218,7 @@ export class SiteCatalogService implements OnApplicationBootstrap {
         orderBy: [{ sortOrder: "asc" }, { slug: "asc" }],
       }),
       this.prisma.pricingModulePublicProfile.findMany({
-        select: { moduleKey: true, maturity: true },
+        select: { moduleKey: true, maturity: true, names: true },
       }),
       this.prisma.siteArchitectureEdge.findMany({
         where: { visibility: "VISIBLE" },
@@ -237,6 +237,10 @@ export class SiteCatalogService implements OnApplicationBootstrap {
     const moduleMaturity = new Map(
       moduleProfiles.map((m) => [m.moduleKey, m.maturity]),
     );
+    const moduleNames = new Map(
+      moduleProfiles.map((m) => [m.moduleKey, asLocaleMap(m.names)]),
+    );
+    const moduleFallbackName = new Map(modules.map((m) => [m.key, m.name]));
 
     const satellites = profiles.map((p) => {
       const names = asLocaleMap(p.names);
@@ -335,16 +339,22 @@ export class SiteCatalogService implements OnApplicationBootstrap {
               const mm = moduleMaturity.get(it.moduleKey);
               if (mm) itemMaturity = mm;
             }
+            const moduleTitle = it.moduleKey
+              ? pickLocale(moduleNames.get(it.moduleKey) ?? {}, locale) ||
+                moduleFallbackName.get(it.moduleKey) ||
+                ""
+              : "";
+            const satelliteTitle =
+              pickLocale(namesSp, locale) ||
+              it.satellite.name ||
+              it.satelliteKey;
             return {
               satelliteKey: it.satelliteKey,
               moduleKey: it.moduleKey || null,
               role: it.role,
               sortOrder: it.sortOrder,
               publicSlug: sp?.publicSlug ?? null,
-              name:
-                pickLocale(namesSp, locale) ||
-                it.satellite.name ||
-                it.satelliteKey,
+              name: moduleTitle || satelliteTitle,
               maturity: itemMaturity,
             };
           }),

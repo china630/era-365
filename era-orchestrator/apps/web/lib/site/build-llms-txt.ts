@@ -5,6 +5,7 @@ import { pickSiteLocale } from "./site-catalog-types";
 import type { SiteSeoRuntimeConfig } from "./fetch-site-seo-config";
 import { satelliteGateAccessLabel } from "./satellite-gate-price";
 import { siteUrl } from "./site-origins";
+import type { PublicPseoSlug } from "./pseo-types";
 
 function line(title: string, url: string, summary: string): string {
   const s = summary.trim().replace(/\s+/g, " ");
@@ -27,12 +28,13 @@ export function buildLlmsTxt(
   pricing: PublicPricingResponse,
   seo: SiteSeoRuntimeConfig,
   variant: "compact" | "full",
+  pseo: PublicPseoSlug[] = [],
 ): string {
   const intro = pickSiteLocale(seo.llmsIntro, locale) || pickSiteLocale(seo.llmsIntro, "en");
   const lines: string[] = ["# ERA 365", `> ${intro}`, ""];
 
-  const liveProducts = catalog.satellites.filter((s) => s.maturity !== "in_development");
-  const liveIndustries = catalog.industries.filter((i) => i.maturity !== "in_development");
+  const liveProducts = catalog.satellites.filter((s) => Boolean(s.publicSlug));
+  const liveIndustries = catalog.industries;
   const soonIndustries = catalog.industries.filter((i) => i.maturity === "in_development");
 
   lines.push("## Products");
@@ -106,6 +108,30 @@ export function buildLlmsTxt(
       lines.push(line(ind.name, url, summary));
     }
     lines.push("");
+  }
+
+  const pseoForLocale = pseo.filter((p) => p.locale === locale);
+  if (pseoForLocale.length) {
+    const clusters: Array<PublicPseoSlug["cluster"]> = [
+      "compare",
+      "integrations",
+      "use-cases",
+    ];
+    for (const cluster of clusters) {
+      const rows = pseoForLocale.filter((p) => p.cluster === cluster);
+      if (!rows.length) continue;
+      lines.push(
+        cluster === "compare"
+          ? "## Compare"
+          : cluster === "integrations"
+            ? "## Integrations"
+            : "## Use cases",
+      );
+      for (const row of rows) {
+        lines.push(line(row.h1, siteUrl(row.path, locale), row.lead));
+      }
+      lines.push("");
+    }
   }
 
   lines.push("## Pricing");

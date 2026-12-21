@@ -37,7 +37,7 @@ const COPY: Record<Locale, ArchitectureMapCopy> = {
     fromMonth: "от {n} AZN / мес",
     fromPerson: "от {n} AZN / чел",
     maturityProd: "Production",
-    maturityPilot: "Pilot",
+    maturityPilot: "Пилот",
     maturityDev: "В разработке",
     mobileCores: "Ядра",
     mobileProducts: "Продукты и платформа",

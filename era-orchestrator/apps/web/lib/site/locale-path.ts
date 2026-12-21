@@ -34,6 +34,9 @@ export function hasLocalePrefix(pathname: string): boolean {
 const PUBLIC_MARKETING_PREFIXES = [
   "/satellites",
   "/industries",
+  "/compare",
+  "/integrations",
+  "/use-cases",
   "/pricing",
   "/calculator",
   "/demo",

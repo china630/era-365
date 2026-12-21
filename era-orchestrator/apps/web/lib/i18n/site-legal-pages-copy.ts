@@ -23,6 +23,10 @@ const PRIVACY: Record<Locale, LegalPageCopy> = {
         body: "Данные размещаются в инфраструктуре, выбранной для вашей организации. PII персон может храниться в MDM с шифрованием.",
       },
       {
+        heading: "Аналитика сайта",
+        body: "На публичном сайте era-365.online используется Google Analytics 4, чтобы считать визиты и действия на маркетинговых страницах. Кабинет на app.era-365.online этой аналитикой не покрывается.",
+      },
+      {
         heading: "Вопросы",
         body: "По запросам на доступ или удаление данных: chingiz@era-365.online, телефон +994 77 350 70 70.",
       },
@@ -44,6 +48,10 @@ const PRIVACY: Record<Locale, LegalPageCopy> = {
         body: "Data is hosted in infrastructure chosen for your organization. Person PII may live in MDM with encryption.",
       },
       {
+        heading: "Website analytics",
+        body: "The public site era-365.online uses Google Analytics 4 to measure visits and actions on marketing pages. The cabinet on app.era-365.online is not covered by this analytics.",
+      },
+      {
         heading: "Questions",
         body: "For access or deletion requests: chingiz@era-365.online, phone +994 77 350 70 70.",
       },
@@ -63,6 +71,10 @@ const PRIVACY: Record<Locale, LegalPageCopy> = {
       {
         heading: "Harada saxlanılır",
         body: "Məlumatlar təşkilatınız üçün seçilmiş infrastrukturda yerləşir. Şəxs PII şifrələmə ilə MDM-də ola bilər.",
+      },
+      {
+        heading: "Sayt analitikası",
+        body: "era-365.online ictimai saytında marketinq səhifələrinin baxışlarını və əməllərini ölçmək üçün Google Analytics 4 istifadə olunur. app.era-365.online kabineti bu analitika ilə əhatə olunmur.",
       },
       {
         heading: "Suallar",

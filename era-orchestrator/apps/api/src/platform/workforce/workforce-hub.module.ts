@@ -1,4 +1,5 @@
 import { Module, forwardRef } from "@nestjs/common";
+import { OrganizationModule } from "../../organization/organization.module";
 
 import { MdmModule } from "../../mdm/mdm.module";
 
@@ -143,6 +144,8 @@ import { WorkforceJobsService } from "./workforce-jobs.service";
     PlatformSharedModule,
 
     forwardRef(() => SatelliteEventsModule),
+
+    forwardRef(() => OrganizationModule),
 
     CatalogGatewayModule,
 
