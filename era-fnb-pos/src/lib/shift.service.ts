@@ -77,6 +77,19 @@ export async function countOpenHeldTicketsOnOutlet(outletId: string) {
   });
 }
 
+/** Open checks and checks waiting at reception both block Z / gün sonu. */
+export async function countShiftCloseBlockers(outletId: string) {
+  const [openTickets, pendingHub] = await Promise.all([
+    prisma.ticket.count({
+      where: { outletId, status: { in: ["OPEN", "HELD"] } },
+    }),
+    prisma.ticket.count({
+      where: { outletId, status: "PENDING_HUB" },
+    }),
+  ]);
+  return { openTickets, pendingHub, blocked: openTickets + pendingHub };
+}
+
 export async function finalizePosShiftClose(
   shiftId: string,
   data: {
@@ -111,6 +124,7 @@ export async function createPosCashDrop(data: {
   shiftId: string;
   amountAzn: number;
   note: string | null;
+  kind?: "DROP" | "IN";
 }) {
   await prisma.posCashDrop.create({
     data: {
@@ -118,6 +132,7 @@ export async function createPosCashDrop(data: {
       shiftId: data.shiftId,
       amountAzn: data.amountAzn,
       note: data.note,
+      kind: data.kind ?? "DROP",
     },
   });
 }

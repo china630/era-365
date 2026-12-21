@@ -1,0 +1,6 @@
+**Closeout (2026-12-16 stay reconcile boot tenant):** CLI-54 stays SCREEN. AC-CLI-SAN-PAX stays 🟡. The in-process stay reconcile now runs each pool organization inside `runWithSatelliteTenant`; the boot pass no longer fails with `SatelliteOrganizationUnboundError` on SHARED. Gate / Pilot / Edition / Sell unchanged. `docs/editions/clinic.yaml` unchanged.
+
+**Closeout (2026-12-16 CLI-57 bug 609, with bug 501 on the same branch):** CLI-57 stays SCREEN. Gate ✅ unchanged. BE stays ✅ for the assign API (day list and replaced-block cap are unit-tested, not a new product layer). UI 🟡: the existing modal lists one reason per day and can toast `day_full` on the replaced block. Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup stays 🟡. Not SHOW. No Scaffold ✅. `docs/editions/clinic.yaml` unchanged. `era-readiness-matrix` N/A.
+
+**Closeout (2026-12-16 course recalc super-admin):** CLI-60 stays SCREEN. Gate ✅ unchanged. BE stays as it was (route now 403 for a non-super-admin). UI 🟡: the button is SuperAdmin only, not an OpsUI control, and is not SHOW. Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup stays 🟡 (worst layer). No Scaffold ✅ (unit negative only, no field path). `docs/editions/clinic.yaml` unchanged. `era-readiness-matrix` N/A (no API level or DELIVERY % change).
+

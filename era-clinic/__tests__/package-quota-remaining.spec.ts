@@ -3,6 +3,8 @@ import {
   PACKAGE_QUOTA_BURN_STATUSES,
   foldPackageQuotaBurn,
   lanePlusStep,
+  packageCardRemainingByLiveSeats,
+  packageLineFreeForPaidExtra,
   packageQuotaRemaining,
   packageQuotaStatusSets,
   planPackageAdd,
@@ -41,6 +43,19 @@ describe("package quota remaining — snapshot and extras share one burn list", 
         membersByBlock: { PHYSIO_POOL: ["AMPLIPULS", "SOLLYUKS"] },
       }),
     ).toEqual({ rem: 4, burnPool: "PHYSIO_POOL" });
+  });
+
+  it("spends an open cross-block XFER before the SKU's own balance", () => {
+    expect(
+      resolveSkuPackageQuota({
+        code: "SVC-MASSAGE",
+        balances: [
+          { procedureCode: "SVC-MASSAGE", remaining: 4 },
+          { procedureCode: "XFER-SVC-BATH--SVC-MASSAGE", remaining: 2 },
+        ],
+        membersByBlock: {},
+      }),
+    ).toEqual({ rem: 2, burnPool: "XFER-SVC-BATH--SVC-MASSAGE" });
   });
 
   it("returns 0 when the hidden block is exhausted too", () => {
@@ -143,5 +158,66 @@ describe("packageQuotaStatusSets — one burn list for card, sync, billing, canc
     const folded = { circ: 0, consumed: 0 };
     foldPackageQuotaBurn("NO_SHOW", folded, { noShowBurnsQuota: false });
     expect(folded).toEqual({ circ: 0, consumed: 0 });
+  });
+});
+
+describe("package card remaining counts live seats like the Save check (2026-12-15 hotfix)", () => {
+  it("OPEN SCHEDULED unmarked holds a seat; CANCELLED does not", () => {
+    const rows = [
+      { status: "COMPLETED", schedulingMode: "FIXED" },
+      { status: "SCHEDULED", schedulingMode: "FIXED" },
+      { status: "COMPLETED", schedulingMode: "OPEN" },
+      { status: "SCHEDULED", schedulingMode: "OPEN" },
+      { status: "CANCELLED", schedulingMode: "OPEN" },
+    ];
+    const quotaTotal = 5;
+    // Snapshot query excludes CANCELLED.
+    const live = rows.filter((r) => r.status !== "CANCELLED");
+    const fold = { circ: 0, consumed: 0 };
+    for (const r of live) foldPackageQuotaBurn(r.status, fold);
+    // Old card / billing burn: OPEN SCHEDULED does not burn → 3 burned, remaining 2.
+    const burnRemaining = packageQuotaRemaining(quotaTotal, quotaBurnedFromRows(live, true));
+    expect(burnRemaining).toBe(2);
+    const cardRemaining = packageCardRemainingByLiveSeats({
+      burnRemaining,
+      quotaTotal,
+      inCirculation: fold.circ,
+      consumed: fold.consumed,
+    });
+    // Save check: quotaTotal - (inCirculation + consumed).
+    const saveRemaining = Math.min(
+      burnRemaining,
+      Math.max(0, quotaTotal - (fold.circ + fold.consumed)),
+    );
+    expect(cardRemaining).toBe(saveRemaining);
+    expect(cardRemaining).toBe(1);
+    expect(
+      packageLineFreeForPaidExtra({
+        quotaTotal,
+        burned: quotaBurnedFromRows(live, true),
+        inCirculation: fold.circ,
+        consumed: fold.consumed,
+        liveSeats: true,
+      }),
+    ).toBe(1);
+  });
+
+  it("case 1004: 10 unmarked OPEN SCHEDULED rows → card remaining 0", () => {
+    const rows = [
+      ...Array.from({ length: 54 }, () => ({ status: "COMPLETED", schedulingMode: "FIXED" })),
+      ...Array.from({ length: 10 }, () => ({ status: "SCHEDULED", schedulingMode: "OPEN" })),
+    ];
+    const fold = { circ: 0, consumed: 0 };
+    for (const r of rows) foldPackageQuotaBurn(r.status, fold);
+    const burnRemaining = packageQuotaRemaining(64, quotaBurnedFromRows(rows, true));
+    expect(burnRemaining).toBe(10);
+    expect(
+      packageCardRemainingByLiveSeats({
+        burnRemaining,
+        quotaTotal: 64,
+        inCirculation: fold.circ,
+        consumed: fold.consumed,
+      }),
+    ).toBe(0);
   });
 });

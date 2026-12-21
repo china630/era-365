@@ -53,6 +53,15 @@ function keyKind(row) {
   return "code";
 }
 
+function deviceTypeIdFor(vendor, model, protocol) {
+  const blob = `${vendor} ${model} ${protocol}`.toLowerCase();
+  if (blob.includes("mythic")) return "orphee.mythic18";
+  if (blob.includes("finecare")) return "wondfo.finecare-fs114";
+  if (blob.includes("bc-6000") || blob.includes("bc-6200")) return "mindray.bc-6000";
+  if (blob.includes("mindray") || blob.includes("bs-240") || blob.includes("bs-480")) return "mindray.bs-series";
+  return null;
+}
+
 async function main() {
   const csvPath = path.join(path.dirname(new URL(import.meta.url).pathname), "seed-data", "instrument-analyte-aliases.csv");
   const raw = fs.readFileSync(csvPath, "utf8");
@@ -67,6 +76,7 @@ async function main() {
     const protocol = row.protocol;
     if (!vendor || !model || !protocol) continue;
     const deviceNameNorm = row.device_name ? row.device_name.toLowerCase().replace(/\(.*?\)\s*$/u, "").trim() : null;
+    const deviceTypeId = deviceTypeIdFor(vendor, model, protocol);
     await prisma.instrumentAnalyteAlias.upsert({
       where: {
         vendor_model_protocol_keyKind_deviceCode_deviceNameNorm_firmwareFrom: {
@@ -93,12 +103,15 @@ async function main() {
         evidence: row.evidence?.toUpperCase() || "CAPTURE",
         status,
         note: row.notes || row.loinc_hint || null,
+        deviceTypeId,
       },
       update: {
         unitFactor: row.unit_factor ? Number(row.unit_factor) : null,
         unitOffset: row.unit_offset ? Number(row.unit_offset) : null,
         status,
         note: row.notes || row.loinc_hint || null,
+        deviceTypeId,
+        analyteCode,
       },
     });
   }

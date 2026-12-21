@@ -39,6 +39,7 @@ const staffGate = createSatelliteStaffMiddleware<NextRequest>({
     "/api/internal/v1/shifts/open",
     "/api/public/menu",
     "/api/auth/pin",
+    "/api/auth/card",
     "/api/auth/terminal",
   ],
   isPublicPage: isPublicStaffPage,

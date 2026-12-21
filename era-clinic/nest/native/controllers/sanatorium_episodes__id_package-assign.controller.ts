@@ -11,11 +11,12 @@ import { z } from "zod";
 import { jsonError, requireClinicPermission } from "@/lib/api-utils";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { assertEpisodeDataScope } from "@/lib/auth/clinic-data-scope";
-import { PackageAssignError, getPackageAssignSnapshot, placeProposedOnCheckoutMorning, releaseUnseatedPackageOrders } from "@/domain/sanatorium/package-assign.service";
+import { PackageAssignError, packageAssignErrorBody, getPackageAssignSnapshot, placeProposedOnCheckoutMorning, releaseUnseatedPackageOrders } from "@/domain/sanatorium/package-assign.service";
 import { commitPackageAssign } from "@/domain/sanatorium/package-assign-commit.service";
 import { contraindicationOverrideFromSession } from "@/domain/sanatorium/contraindication-override";
 import { readUiLocale } from "@/lib/request-locale";
 import { recordClinicAudit } from "@/lib/satellite-audit";
+import { packageAssignAuditPayload } from "@/domain/sanatorium/package-assign-audit";
 
 
 const lineSchema = z.object({
@@ -61,11 +62,7 @@ const assignSchema = z
 
 function mapAssignError(err: unknown) {
   if (err instanceof PackageAssignError) {
-    return jsonError(err.message, err.status, {
-      code: err.code,
-      misses: err.misses,
-      ...(err.contraindications.length > 0 ? { contraindications: err.contraindications } : {}),
-    });
+    return jsonError(err.message, err.status, packageAssignErrorBody(err));
   }
   return null;
 }
@@ -188,28 +185,18 @@ export class SanatoriumEpisodesIdPackageAssignController {
         id,
         "package_assign",
         {
-          startOn: body.startOn ?? null,
-          startHour: body.startHour ?? result.rememberedHour ?? null,
-          searchHour: result.searchHour ?? null,
-          lineCount: body.lines.length,
-          placed: result.placed,
-          missCount: result.misses?.length ?? 0,
-          staffPrefCount: body.staffPrefs?.length ?? 0,
-          /** Full miss list (code / day / reason) — seatMisses alone is bath-only and incomplete. */
-          misses: (result.misses ?? []).map((row) => ({
-            ymd: row.ymd ?? "",
-            procedureCode: row.procedureCode,
-            procedureName: row.procedureName,
-            reason: row.reason,
-            ...(row.staffName ? { staffName: row.staffName } : {}),
-            ...(row.hitAttemptCap ? { hitAttemptCap: true } : {}),
-          })),
-          seatMisses: result.seatMisses ?? [],
-          unplaced: ("unplaced" in result && Array.isArray(result.unplaced) ? result.unplaced : []).map((row) => ({
-            procedureCode: row.procedureCode,
-            qty: row.qty,
-            reason: row.reason,
-          })),
+          source: "autoplan",
+          ...packageAssignAuditPayload({
+            startOn: body.startOn ?? null,
+            startHour: body.startHour ?? result.rememberedHour ?? null,
+            searchHour: result.searchHour ?? null,
+            lineCount: body.lines.length,
+            placed: result.placed,
+            staffPrefCount: body.staffPrefs?.length ?? 0,
+            misses: result.misses,
+            seatMisses: result.seatMisses ?? [],
+            unplaced: "unplaced" in result && Array.isArray(result.unplaced) ? result.unplaced : [],
+          }),
         },
       );
     }
@@ -237,7 +224,7 @@ export class SanatoriumEpisodesIdPackageAssignController {
           "ClinicalEpisode",
           id,
           "package_assign_failed",
-          { code, reason, lines },
+          { source: "autoplan", code, reason, lines },
         );
       }
     } catch {

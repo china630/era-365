@@ -1,5 +1,6 @@
-import { bakuCivilUtcDate, todayBakuYmd } from '@era/satellite-kit/time';
+import { bakuCivilUtcDate } from '@era/satellite-kit/time';
 import { hotelDateKey, stayCheckOut } from '@/lib/hotel-calendar';
+import { inHouseDeparturePlane } from '@/lib/stay-window-plane';
 import {
   earlyCheckoutSliceAction,
   type EarlyCheckoutRevert,
@@ -183,6 +184,7 @@ export async function checkoutReservation(
   const { postLateCheckOutFee } = await import('@/lib/services/early-late-fees.service');
   await postLateCheckOutFee(id).catch((e) => console.error('Late check-out fee failed', e));
 
+  // Unused-nights refund stays on the wall calendar (ADR hotel-early-checkout-unused-nights D1).
   await applyEarlyCheckoutUnusedNights(id, {
     refundMethod: opts?.unusedNightsRefundMethod ?? 'CASH',
     bankTerminalId: opts?.unusedNightsBankTerminalId,
@@ -190,7 +192,9 @@ export async function checkoutReservation(
     preview: earlyPreview ?? undefined,
   }).catch((e) => console.error('Early checkout unused-nights failed', e));
 
-  const todayKey = todayBakuYmd();
+  const { getCurrentBusinessDate } = await import('@/lib/services/business-date.service');
+  const openBusinessDate = await getCurrentBusinessDate();
+  const businessDayKey = hotelDateKey(openBusinessDate);
   let earlyCheckoutRevert: EarlyCheckoutRevert | null = null;
   let transferOutSnaps: Awaited<
     ReturnType<
@@ -198,21 +202,23 @@ export async function checkoutReservation(
     >
   > = [];
   let toursReleased = 0;
-  if (hotelDateKey(existing.checkOutDate) > todayKey) {
+  if (
+    inHouseDeparturePlane(hotelDateKey(existing.checkOutDate), businessDayKey) === 'earlyCheckout'
+  ) {
     const {
       applyEarlyOutTransferDecisions,
       cancelReservedToursOutsideStay,
     } = await import('@/lib/services/stay-mobility-sync.service');
     transferOutSnaps = await applyEarlyOutTransferDecisions(
       id,
-      todayKey,
+      businessDayKey,
       opts?.transferOutDecisions ?? [],
     );
-    const tourDrop = await cancelReservedToursOutsideStay(id, todayKey, 'Early checkout');
+    const tourDrop = await cancelReservedToursOutsideStay(id, businessDayKey, 'Early checkout');
     toursReleased = tourDrop.cancelledCount;
 
-    const endDay = bakuCivilUtcDate(todayKey);
-    const nextOut = stayCheckOut(todayKey);
+    const endDay = bakuCivilUtcDate(businessDayKey);
+    const nextOut = stayCheckOut(businessDayKey);
     const [futureRates, slices] = await Promise.all([
       prisma.reservationDailyRate.findMany({
         where: { reservationId: id, stayDate: { gte: nextOut } },
@@ -295,7 +301,7 @@ export async function checkoutReservation(
               {
                 key: 'checkOutDate',
                 from: revertSnapshot.checkOut.slice(0, 10),
-                to: todayKey,
+                to: businessDayKey,
               },
             ],
             refs: { earlyCheckout: JSON.stringify(revertSnapshot) },
@@ -422,8 +428,7 @@ export async function checkoutReservation(
     warnings.push(`Tours released: ${toursReleased}`);
   }
 
-  const { getCurrentBusinessDate } = await import('@/lib/services/business-date.service');
-  const checkOutBusinessDate = await getCurrentBusinessDate();
+  const checkOutBusinessDate = openBusinessDate;
 
   const completed = await prisma.$transaction(async (tx) => {
     await closeFolios(id, { onlyTypes: ['GUEST'], targetStatus: 'CLOSED' });
@@ -503,6 +508,10 @@ export async function checkoutReservation(
   await createFiscalDocumentsOnCheckout(id);
   const { submitTourismCheckOut } = await import('@/lib/services/tourism.service');
   void submitTourismCheckOut(id).catch((e) => console.error('Tourism check-out failed', e));
+  const { markMigrationNeedsTermination } = await import('@/lib/migration/ereg-queue.service');
+  void markMigrationNeedsTermination(id).catch((e) =>
+    console.error('Migration termination flag failed', e),
+  );
   const reservation = await getReservation(id);
   const { recordReservationAudit } = await import('@/lib/reservation-audit');
   await recordReservationAudit(id, 'CHECK_OUT', {

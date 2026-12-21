@@ -11,9 +11,9 @@
 import { readFileSync, readdirSync, statSync, existsSync } from "fs";
 import { join, dirname, resolve } from "path";
 import { fileURLToPath, pathToFileURL } from "url";
+import { readCoverageMatrix } from "./lib/coverage-matrix.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const COVERAGE_PATH = join(ROOT, "docs/COVERAGE_MATRIX.md");
 
 const INTEGRATION_IDS = [
   "CLI-01",
@@ -143,7 +143,7 @@ function main() {
     ? process.argv[process.argv.indexOf("--app") + 1]
     : null;
   const json = process.argv.includes("--json");
-  const content = readFileSync(COVERAGE_PATH, "utf8");
+  const content = readCoverageMatrix(ROOT);
   const rows = parseCoverageRows(content, INTEGRATION_IDS);
   const results = [];
 

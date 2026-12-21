@@ -16,7 +16,7 @@ description: >-
 ## Steps (mandatory)
 
 1. Identify product line (see `.cursor/rules/71-acceptance-docs.mdc` product table).
-2. Update **COVERAGE_MATRIX** Doc/API/actor columns for touched IDs.
+2. Update that satellite's `docs/coverage/<satellite>.md` Doc/API/actor columns for touched IDs (index: `docs/COVERAGE_MATRIX.md`). Do not rewrite the whole matrix.
 3. Update **Implementation-Matrix** (SSOT of AC/BE color):
    - Scaffold ✅ only if PRD wording + **negative path** + no Critical residual + not field-intent.
    - Else 🟡. Worst-component: any 🟡 sub-row → AC 🟡.

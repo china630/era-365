@@ -17,3 +17,12 @@ In the cloud VM these PC-only rules from `00-era-core` are relaxed:
 Unchanged and absolute: no secrets or `.env*`, migrations create-only, no client hard-coding, i18n az/ru/en, Asia/Baku time, tenancy, satellites never import each other, `NOT RUN` is not PASS, never write "done" without the 01-era-dod report.
 
 Scope: a pinned agent reads `docs/agent-cards/<its-satellite>.md` first and edits only the paths it lists.
+
+## Token economy
+
+1. Read only your satellite's agent card plus the specific ADR or file the task names. Search with `rg` instead of reading a large doc whole. Never read `docs/archive/` unless a person asked.
+2. Keep a running change checklist in the PR description. Update the documentation chain once, at the end of the PR, not after every fix. Coverage edits go to `docs/coverage/<satellite>.md`, not the whole matrix.
+3. One task = one agent = one branch. Follow-ups go to the same agent. Batch small fixes of one satellite into one PR.
+4. Merge `dev` into your branch only on a conflict, when the task depends on code already in `dev`, or when CI or branch protection requires it.
+5. Do not re-run full test suites repeatedly. Run targeted tests while iterating, and the full suite of the package you touched once before finishing.
+6. Do not paste large command outputs or logs into context. Filter with `rg` or the tail of the failing section.

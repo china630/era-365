@@ -125,9 +125,7 @@ export async function prescribeDiagnosticsExtras(
   let labsChecked = false;
   let visitsChecked = false;
 
-  const { resolvePackageStampForEpisode, isOverEntitlementQuota } = await import(
-    "@/domain/sanatorium/entitlement-usage.service"
-  );
+  const { openPackageQuota } = await import("@/domain/sanatorium/extras-assign.service");
 
   for (const line of lines) {
     if (line.qty < 1) continue;
@@ -140,43 +138,28 @@ export async function prescribeDiagnosticsExtras(
       );
     }
     const sellable = service.serviceCode || service.code;
-    const stamp = await resolvePackageStampForEpisode({
-      episodeId,
-      serviceCode: sellable,
-    });
-    if (stamp) {
-      const instance = await prisma.programInstance.findFirst({
-        where: { episodeId },
-        select: { id: true },
-      });
-      if (instance) {
-        const check = await isOverEntitlementQuota({
-          instanceId: instance.id,
-          quotaCode: stamp.packageQuotaCode,
-        });
-        if (check.remaining > 0) {
-          const procedureName =
-            service.titleAz?.trim() ||
-            service.titleRu?.trim() ||
-            service.titleEn?.trim() ||
-            sellable;
-          throw new PackageAssignError(
-            "Use package remaining before a paid diagnostic extra",
-            "QUOTA_REMAINING",
-            409,
-            [],
-            [
-              {
-                procedureCode: sellable,
-                procedureName,
-                quotaCode: stamp.packageQuotaCode,
-                remaining: check.remaining,
-                quotaTotal: check.quotaTotal,
-              },
-            ],
-          );
-        }
-      }
+    const openQuota = await openPackageQuota(episodeId, sellable);
+    if (openQuota) {
+      const procedureName =
+        service.titleAz?.trim() ||
+        service.titleRu?.trim() ||
+        service.titleEn?.trim() ||
+        sellable;
+      throw new PackageAssignError(
+        "Use package remaining before a paid diagnostic extra",
+        "QUOTA_REMAINING",
+        409,
+        [],
+        [
+          {
+            procedureCode: sellable,
+            procedureName,
+            quotaCode: openQuota.quotaCode,
+            remaining: openQuota.remaining,
+            quotaTotal: openQuota.quotaTotal,
+          },
+        ],
+      );
     }
     const unitPrice = await listPriceOrZero(sellable);
     if (!(unitPrice > 0)) {
@@ -466,7 +449,7 @@ export async function listPendingDiagnostics(
         amountNet: { gt: 0 },
         settledAt: null,
         inPackage: false,
-        status: { not: "CANCELLED" },
+        status: { notIn: ["CANCELLED", "CLOSED_UNPAID"] },
       },
       include: {
         items: {
@@ -540,25 +523,37 @@ export async function closeUnpaidDiagnostics(
     scope.clinicalEpisodeId != null
       ? { clinicalEpisodeId: scope.clinicalEpisodeId }
       : {};
-  const { sweepClosedUnpaid } = await import("@/domain/ops/closed-unpaid-sweep.service");
+  const { sweepClosedUnpaid, closeCheckoutUnpaidLabs } = await import(
+    "@/domain/ops/closed-unpaid-sweep.service"
+  );
   // Past unpaid labs/diagnostics keep a closed-unpaid row instead of CANCELLED.
+  // An OPEN episode is left awaiting payment; checkout writes CLOSED_UNPAID.
   await sweepClosedUnpaid(new Date());
-  const labs = await prisma.labOrder.updateMany({
-    where: {
-      ...created,
-      ...episode,
-      amountNet: { gt: 0 },
-      settledAt: null,
-      inPackage: false,
-      autoPaidStay: false,
-      status: "ORDERED",
-    },
-    data: {
-      status: "CANCELLED",
-      cancelledAt: new Date(),
-      cancelReason: reason,
-    },
-  });
+  const labs =
+    reason === "unpaid_checkout"
+      ? {
+          count: await closeCheckoutUnpaidLabs({
+            ...created,
+            ...episode,
+          }),
+        }
+      : await prisma.labOrder.updateMany({
+          where: {
+            ...created,
+            ...episode,
+            amountNet: { gt: 0 },
+            settledAt: null,
+            inPackage: false,
+            autoPaidStay: false,
+            status: "ORDERED",
+            NOT: { episode: { status: "OPEN" } },
+          },
+          data: {
+            status: "CANCELLED",
+            cancelledAt: new Date(),
+            cancelReason: reason,
+          },
+        });
   const visits = await prisma.visit.updateMany({
     where: {
       ...created,

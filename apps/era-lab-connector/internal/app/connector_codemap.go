@@ -93,6 +93,9 @@ func (s *ConnectorService) UpsertCodeMapRule(deviceName, deviceCode, analyteCode
 	if strings.TrimSpace(deviceCode) == "" || strings.TrimSpace(analyteCode) == "" {
 		return ActionResult{OK: false, Code: "invalid", Message: "deviceCode and analyteCode required"}
 	}
+	if strings.Contains(deviceCode, ",") {
+		return ActionResult{OK: false, Code: "device_code_list", Message: "one device code"}
+	}
 	// Local fallback so rematch works even before PC approval / device import.
 	if err := s.SaveTestMapRule(deviceName, "", deviceCode, analyteCode); err != nil {
 		return ActionResult{OK: false, Code: "local_save", Message: err.Error()}

@@ -133,6 +133,8 @@ model Tenant {
   noShowBurnsQuota               Boolean                  @default(true) @map("no_show_burns_quota")
   /// Unpaid extra: seat before pay (default) or hide until pay/folio.
   extraProcedureRoute            ExtraProcedureRoute      @default(PLAN_BEFORE_PAY) @map("extra_procedure_route")
+  /// Doctor-added paid sessions: who picks the day and the time. Default AUTO. Assign v3 reads this; the current modal does not.
+  paidPlacementMode              PaidPlacementMode        @default(AUTO) @map("paid_placement_mode")
   /// Extra catalog language on the guest procedure sheet. Empty = sheet language only.
   procedurePrintExtraLang        String?                  @map("procedure_print_extra_lang")
   /// Blank signer name per diagnostic modality code. JSON object, empty = use the result author.
@@ -429,6 +431,16 @@ enum ExtraProcedureRoute {
   HOLD_UNTIL_PAY
   /// Planner seats each extra on its own day and cabin before payment.
   PLAN_BEFORE_PAY
+}
+
+/// Where a doctor-added paid session gets its day and time. Stored only until assign v3.
+enum PaidPlacementMode {
+  /// Day and time are chosen by the planner. Default.
+  AUTO
+  /// Doctor picks the day. The planner picks the time.
+  DAY_MANUAL
+  /// Doctor picks the day and the time.
+  DAY_TIME_MANUAL
 }
 
 enum ClinicReceiptStatus {
@@ -812,6 +824,7 @@ model Visit {
   /// Clinic user who punched the cheque. Null when the hotel confirmed without a clinic user.
   paidByUserId        String?              @map("paid_by_user_id")
   reservationId       String?
+  /// @deprecated read ClinicalEpisode.roomNumber
   roomNumber          String?
   amountNet           Decimal              @default(0) @db.Decimal(12, 2)
   completedAt         DateTime?
@@ -904,6 +917,7 @@ model LabOrder {
   /// Created by the paid-on-open flag. Day-end cheque skip stays. Checkout cancels an ORDERED row.
   autoPaidStay          Boolean          @default(false) @map("auto_paid_stay")
   reservationId         String?          @map("reservation_id")
+  /// @deprecated read ClinicalEpisode.roomNumber
   roomNumber            String?          @map("room_number")
   patientOrigin         PatientOrigin    @default(WALK_IN) @map("patient_origin")
   patientRef            PatientRef       @relation(fields: [patientRefId], references: [id])
@@ -1269,10 +1283,14 @@ model InstrumentAnalyteAlias {
   sourceRef      String?  @map("source_ref")
   note           String?
   supersededById String?  @map("superseded_by_id")
+  /// Stable equipment type. Null on rows written before the registry backfill.
+  deviceTypeId   String?  @map("device_type_id")
+  deviceType     LisDeviceType? @relation(fields: [deviceTypeId], references: [id], onDelete: SetNull)
   createdAt      DateTime @default(now()) @map("created_at")
   updatedAt      DateTime @updatedAt @map("updated_at")
 
   @@unique([vendor, model, protocol, keyKind, deviceCode, deviceNameNorm, firmwareFrom], map: "instrument_analyte_alias_unique_key")
+  @@index([deviceTypeId])
   @@index([vendor, model, protocol, keyKind, deviceCode, deviceNameNorm, firmwareFrom], map: "instrument_analyte_alias_lookup_idx")
   @@map("instrument_analyte_alias")
 }
@@ -1761,6 +1779,8 @@ model ProcedureType {
   bodyPart           String?
   /// When false, doctor does not pick S (ozone, inhalation, IV). Seeded from SKU; SatAdmin can override.
   needsSite          Boolean                    @default(true) @map("needs_site")
+  /// Paid repeat of this code on a day that already has it. Default off. Assign v3 reads this; the current modal does not.
+  allowPaidSameDayRepeat Boolean               @default(false) @map("allow_paid_same_day_repeat")
   /// Day-bucket attendance: no rigid cabin clock until nurse seat (CLI-62).
   openAttendance     Boolean                    @default(false) @map("open_attendance")
   /// Package block family. Null until classified; the picker falls back to the name heuristic.
@@ -2001,6 +2021,9 @@ model ProcedureDaySeries {
   modeCode       String?                    @map("mode_code")
   /// Per-series weekly cap for !fillsRestDays members; null = tenant weeklyNaftalanCap; 0 = off.
   weeklyCap      Int?                       @map("weekly_cap")
+  /// Shared hard-series rhythm across active series in the org. Null = this series alone.
+  /// Weekly cap stays on the series. fillsRestDays series ignore the group.
+  rhythmGroup    String?                    @map("rhythm_group")
   /// Morning miss retries from lunch end before shifting the pin day.
   afternoonPinRetry Boolean                 @default(true) @map("afternoon_pin_retry")
   sortOrder      Int                        @default(0) @map("sort_order")
@@ -3420,6 +3443,9 @@ model LisDevice {
   profileStatus    LisProfileTemplateStatus @default(UNVERIFIED) @map("profile_status")
   /// Runtime connector listener settings (transport/port/allow/ack/encoding). Create-only column.
   config           String?                  @map("config") @db.Text
+  /// Global equipment type (`orphee.mythic18`, …). Null until sync or backfill.
+  deviceTypeId     String?                  @map("device_type_id")
+  deviceType       LisDeviceType?           @relation(fields: [deviceTypeId], references: [id], onDelete: SetNull)
   active           Boolean                  @default(true)
   codeMaps         LisCodeMap[]
   inboundResultSets LisInboundResultSet[]
@@ -3429,7 +3455,25 @@ model LisDevice {
   @@index([organizationId])
   @@index([connectorId])
   @@index([templateKey, templateVersion])
+  @@index([deviceTypeId])
   @@map("lis_device")
+}
+
+/// Global analyzer dictionary. Ids are stable (`orphee.mythic18`). No organizationId.
+model LisDeviceType {
+  id          String   @id
+  vendor      String
+  model       String
+  driver      String
+  protocol    String
+  templateKey String?  @map("template_key")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  devices     LisDevice[]
+  aliases     InstrumentAnalyteAlias[]
+
+  @@map("lis_device_type")
 }
 
 /// Global ERA analyzer profile catalog (no organizationId).

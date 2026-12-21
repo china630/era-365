@@ -1,4 +1,10 @@
 import { prisma } from "@/lib/prisma";
+import {
+  classifyDeviceCode,
+  getDeviceType,
+  inferDeviceTypeId,
+  type DeviceTypeHint,
+} from "@/domain/lis/lis-device-type";
 
 export type AnalyteResolveInput = {
   organizationId: string;
@@ -7,6 +13,9 @@ export type AnalyteResolveInput = {
   model?: string | null;
   firmware?: string | null;
   protocol?: string | null;
+  /** Listener name or driver (`mythic-18-tcp`, `mythic`). Used only to pick a device type. */
+  deviceKey?: string | null;
+  deviceTypeId?: string | null;
   deviceCode: string;
   deviceName?: string | null;
   unit?: string | null;
@@ -81,23 +90,60 @@ export async function resolveAnalyteCode(input: AnalyteResolveInput): Promise<An
     };
   }
 
+  const hint: DeviceTypeHint = {
+    deviceTypeId: input.deviceTypeId,
+    vendor: input.vendor,
+    model: input.model,
+    protocol: input.protocol,
+    name: input.deviceKey ?? input.deviceName,
+    device: input.deviceKey,
+  };
+  const typeId = inferDeviceTypeId(hint);
+  const classified = classifyDeviceCode({ ...hint, deviceTypeId: typeId }, code);
+  if (classified.ignored) return { kind: "ignored" };
+  if (classified.analyteCode) {
+    return {
+      kind: "resolved",
+      analyteCode: classified.analyteCode,
+      unitFactor: classified.unitFactor,
+      unitOffset: classified.unitOffset,
+      decimals: null,
+      source: "platform",
+      aliasId: null,
+    };
+  }
+
+  const type = getDeviceType(typeId);
   const vendor = (input.vendor ?? "").trim();
   const model = (input.model ?? "").trim();
   const protocol = (input.protocol ?? "").trim();
-  if (vendor && model && protocol) {
+  const aliasWhere =
+    type != null
+      ? {
+          OR: [
+            { deviceTypeId: type.id },
+            { vendor: type.vendor, model: type.aliasModel, protocol: type.aliasProtocol },
+          ],
+        }
+      : vendor && model && protocol
+        ? { vendor, model, protocol }
+        : null;
+  if (aliasWhere) {
     const aliases = await prisma.instrumentAnalyteAlias.findMany({
       where: {
-        vendor,
-        model,
-        protocol,
-        OR: [
-          { deviceCode: code, keyKind: "code" },
-          ...(nameNorm ? [{ deviceNameNorm: nameNorm, keyKind: "name" }] : []),
-          ...(nameNorm
-            ? [{ deviceCode: code, deviceNameNorm: nameNorm, keyKind: "code+name" }]
-            : []),
+        AND: [
+          aliasWhere,
+          { status: { in: ["ACTIVE", "PROPOSED"] } },
+          {
+            OR: [
+              { deviceCode: code, keyKind: "code" },
+              ...(nameNorm ? [{ deviceNameNorm: nameNorm, keyKind: "name" }] : []),
+              ...(nameNorm
+                ? [{ deviceCode: code, deviceNameNorm: nameNorm, keyKind: "code+name" }]
+                : []),
+            ],
+          },
         ],
-        status: { in: ["ACTIVE", "PROPOSED"] },
       },
     });
     const match = aliases.find((a) => inFirmwareRange(input.firmware, a.firmwareFrom, a.firmwareTo));
@@ -167,8 +213,33 @@ export function resolveAnalyteCodeWithAliases(
   const vendor = (input.vendor ?? "").trim();
   const model = (input.model ?? "").trim();
   const protocol = (input.protocol ?? "").trim();
+  const hint: DeviceTypeHint = {
+    deviceTypeId: input.deviceTypeId,
+    vendor,
+    model,
+    protocol,
+    device: input.deviceKey,
+    name: input.deviceKey,
+  };
+  const typeId = inferDeviceTypeId(hint);
+  const classified = classifyDeviceCode({ ...hint, deviceTypeId: typeId }, code);
+  if (classified.ignored) return { kind: "ignored" };
+  if (classified.analyteCode) {
+    return {
+      kind: "resolved",
+      analyteCode: classified.analyteCode,
+      unitFactor: classified.unitFactor,
+      unitOffset: classified.unitOffset,
+      decimals: null,
+      source: "platform",
+      aliasId: null,
+    };
+  }
   for (const a of aliases) {
-    if (a.vendor !== vendor || a.model !== model || a.protocol !== protocol) continue;
+    const aliasType = inferDeviceTypeId({ vendor: a.vendor, model: a.model, protocol: a.protocol });
+    const sameType = Boolean(typeId && aliasType === typeId);
+    const exact = a.vendor === vendor && a.model === model && a.protocol === protocol;
+    if (!sameType && !exact) continue;
     if (a.status === "REJECTED") continue;
     const kind = a.keyKind;
     const codeMatch = kind === "code" || kind === "code+name" ? a.deviceCode === code : true;
@@ -188,19 +259,6 @@ export function resolveAnalyteCodeWithAliases(
       aliasId: null,
     };
   }
-  if (code === "PCT") {
-    const pct = aliases.find((a) => a.deviceCode === "PCT");
-    if (pct) {
-      return {
-        kind: "resolved",
-        analyteCode: pct.analyteCode,
-        unitFactor: pct.unitFactor ?? null,
-        unitOffset: pct.unitOffset ?? null,
-        decimals: null,
-        source: "platform",
-        aliasId: null,
-      };
-    }
-  }
+  if (IDENTITY_COLLISION_CODES.has(code)) return { kind: "unrecognized" };
   return { kind: "unrecognized" };
 }

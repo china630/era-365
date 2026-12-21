@@ -23,6 +23,7 @@ const updateSchema = z.object({
   extendedStartHour: z.number().int().min(0).max(23).nullable().optional(),
   extendedEndHour: z.number().int().min(1).max(24).nullable().optional(),
   needsSite: z.boolean().optional(),
+  allowPaidSameDayRepeat: z.boolean().optional(),
   openAttendance: z.boolean().optional(),
   blockCategory: z.enum(["PHYSIO", "BATH", "PARAFFIN"]).nullable().optional(),
   usageContour: z.enum(["GUEST", "INTERNAL"]).optional(),

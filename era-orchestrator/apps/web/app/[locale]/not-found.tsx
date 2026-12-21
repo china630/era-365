@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from "@era/satellite-kit/ui";
-import { isLocale, type Locale } from "@era/i18n-common";
+import { type Locale } from "@era/i18n-common";
 import { calcWizardHref } from "../../lib/site/calc-wizard-href";
 import { siteLocalePath } from "../../lib/site/locale-path";
+import { resolveNotFoundLocale } from "../../lib/site/not-found-locale";
 
 const COPY: Record<
   Locale,
@@ -40,13 +41,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export default async function LocaleNotFound({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale: raw } = await params;
-  const locale: Locale = isLocale(raw) ? raw : "az";
+/** Next.js App Router does not pass `params` into `not-found.tsx`. */
+export default async function LocaleNotFound() {
+  const locale = await resolveNotFoundLocale();
   const copy = COPY[locale];
 
   return (

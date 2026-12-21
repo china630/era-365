@@ -4,7 +4,7 @@
  *
  * Sources:
  *   - DELIVERY markdown files under each app's doc folder
- *   - docs/COVERAGE_MATRIX.md (honest Doc/API/UI/actor status)
+ *   - docs/coverage/<satellite>.md (honest Doc/API/UI/actor status; index docs/COVERAGE_MATRIX.md)
  *   - docs/MODULES_CATALOG.md (module catalog + MVP backlog)
  *   - scripts/readiness-coverage.mjs (code-level platform hooks)
  *
@@ -16,6 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execSync } from "node:child_process";
+import { appFromCoverageId, listCoverageMarkdown } from "./lib/coverage-matrix.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outHtml = path.join(root, "docs", "ecosystem-readiness-report.html");
@@ -410,12 +411,14 @@ function parseMarkdownTables(text, sectionApp) {
 }
 
 function parseCoverageMatrix() {
-  const file = path.join(root, "docs", "COVERAGE_MATRIX.md");
-  const text = fs.readFileSync(file, "utf8");
-  const tableRows = parseMarkdownTables(text);
+  const files = listCoverageMarkdown(root);
   const items = [];
   const skipSections = /status taxonomy|actor columns|changelog|regeneration/i;
 
+  for (const file of files) {
+    const rel = path.relative(root, file).replace(/\\/g, "/");
+    const text = fs.readFileSync(file, "utf8");
+    const tableRows = parseMarkdownTables(text);
   for (const { cells, currentApp, currentSection } of tableRows) {
     if (skipSections.test(currentSection)) continue;
 
@@ -424,28 +427,17 @@ function parseCoverageMatrix() {
     if (/^(SHIPPED|API|STUB|HEADLESS|BLOCKED|PLANNED|PARTIAL|DONE|LIVE|MVP|GA|N\/A)$/i.test(id)) continue;
 
     const headerGuess = currentSection.toLowerCase();
-    let app = currentApp;
-    if (!app || app === "") {
-      if (id.startsWith("CLI") || id.startsWith("CP-WF")) app = "era-clinic";
-      else if (id.startsWith("HOT")) app = "era-hotel-pms";
-      else if (id.startsWith("FNB") || id.startsWith("FB-")) app = "era-fnb-pos";
-      else if (id.startsWith("FIN") || id.startsWith("FC-")) app = "era-finance-core";
-      else if (id.startsWith("DH-") || id.startsWith("FC-DH")) app = "era-data-hub";
-      else if (id.startsWith("BK-") || id.startsWith("BANK")) app = "era-bank";
-      else if (id.startsWith("ORCH")) app = "era-orchestrator";
-      else if (id.startsWith("CRM")) app = "era-crm";
-      else if (id.startsWith("LG-")) app = "era-logistics";
-      else if (id.startsWith("CN-")) app = "era-construction";
-      else if (id.startsWith("WS-")) app = "era-wholesale";
-      else if (id.startsWith("AS-")) app = "era-auto-service";
-      else if (id.startsWith("HT-")) app = "era-hotel-pms";
-      else if (id.startsWith("CL-")) app = "era-clinic";
-      else if (headerGuess.includes("hotel")) app = "era-hotel-pms";
-      else if (headerGuess.includes("finance")) app = "era-finance-core";
-      else if (headerGuess.includes("orchestrator")) app = "era-orchestrator";
-      else if (headerGuess.includes("clinic")) app = "era-clinic";
-      else if (headerGuess.includes("crm")) app = "era-crm";
-      else app = "cross-cutting";
+    let app = appFromCoverageId(id);
+    if (!app) {
+      app = currentApp;
+      if (!app || app === "") {
+        if (headerGuess.includes("hotel")) app = "era-hotel-pms";
+        else if (headerGuess.includes("finance")) app = "era-finance-core";
+        else if (headerGuess.includes("orchestrator")) app = "era-orchestrator";
+        else if (headerGuess.includes("clinic")) app = "era-clinic";
+        else if (headerGuess.includes("crm")) app = "era-crm";
+        else app = "cross-cutting";
+      }
     }
 
     const statusIdx = cells.findIndex((c) =>
@@ -471,8 +463,9 @@ function parseCoverageMatrix() {
       deliveryTag: "",
       blocker: blocker === "—" ? "" : blocker,
       actors,
-      file: "docs/COVERAGE_MATRIX.md",
+      file: rel,
     });
+  }
   }
   return items;
 }
@@ -873,8 +866,8 @@ function renderHtml(report) {
 
     <footer>
       Regenerate: <code>npm run report:ecosystem-readiness</code> ·
-      Sources: DELIVERY*.md, COVERAGE_MATRIX.md, MODULES_CATALOG.md, readiness-coverage.mjs ·
-      DELIVERY % ≠ honest SHIPPED — see <a href="COVERAGE_MATRIX.md">COVERAGE_MATRIX</a>
+      Sources: DELIVERY*.md, docs/coverage/&lt;satellite&gt;.md, MODULES_CATALOG.md, readiness-coverage.mjs ·
+      DELIVERY % ≠ honest SHIPPED — see <a href="COVERAGE_MATRIX.md">coverage index</a>
     </footer>
   </div>
   <script>

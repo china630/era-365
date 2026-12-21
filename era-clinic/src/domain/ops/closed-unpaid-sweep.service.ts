@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { bakuDayBounds, todayBakuYmd } from "@/lib/baku-day";
 import { recordClinicAudit } from "@/lib/satellite-audit";
@@ -29,11 +30,48 @@ async function auditClose(
   entityType: "ProcedureOrder" | "LabOrder",
   id: string,
   beforeStatus: string,
+  via = "closed_unpaid_night",
 ): Promise<void> {
   await recordClinicAudit({ userId: "system:cron" }, entityType, id, "CLOSED_UNPAID", {
     before: { status: beforeStatus },
-    after: { status: "CLOSED_UNPAID", reason: "closed_unpaid_night" },
+    after: { status: "CLOSED_UNPAID", reason: "closed_unpaid_night", via },
   });
+}
+
+/**
+ * Checkout closes unpaid lab and imaging extras the night sweep left open
+ * because the episode was still OPEN. No episode scope is a no-op.
+ */
+export async function closeCheckoutUnpaidLabs(where: Prisma.LabOrderWhereInput): Promise<number> {
+  const scoped = where.clinicalEpisodeId != null || where.reservationId != null || where.OR != null;
+  if (!scoped) return 0;
+  const rows = await prisma.labOrder.findMany({
+    where: {
+      AND: [
+        where,
+        {
+          inPackage: false,
+          autoPaidStay: false,
+          paidAt: null,
+          settledAt: null,
+          amountNet: { gt: 0 },
+          status: { in: [...LAB_CLOSABLE_STATUSES] },
+        },
+      ],
+    },
+    select: { id: true, status: true },
+  });
+  let closed = 0;
+  for (const row of rows) {
+    const updated = await prisma.labOrder.updateMany({
+      where: { id: row.id, status: row.status },
+      data: { status: "CLOSED_UNPAID" },
+    });
+    if (updated.count !== 1) continue;
+    closed += 1;
+    await auditClose("LabOrder", row.id, row.status, "unpaid_checkout");
+  }
+  return closed;
 }
 
 /**
@@ -106,6 +144,8 @@ export async function sweepClosedUnpaid(
         settledAt: null,
         amountNet: { gt: 0 },
         status: { in: [...LAB_CLOSABLE_STATUSES] },
+        // In-house (episode OPEN) stays awaiting payment until checkout.
+        NOT: { episode: { status: "OPEN" } },
         OR: [
           { scheduledCollectionAt: { lt: todayStart } },
           { scheduledCollectionAt: null, createdAt: { lt: todayStart } },
@@ -122,6 +162,7 @@ export async function sweepClosedUnpaid(
         scheduledCollectionAt: true,
         createdAt: true,
         testCode: true,
+        episode: { select: { status: true } },
         items: {
           orderBy: { sortOrder: "asc" },
           take: 1,
@@ -146,6 +187,7 @@ export async function sweepClosedUnpaid(
         status: row.status,
         scheduledCollectionAt: row.scheduledCollectionAt,
         createdAt: row.createdAt,
+        episodeOpen: row.episode?.status === "OPEN",
       };
       if (!shouldAutoCloseLab(candidate, todayStart)) continue;
       const svc = row.items[0]?.diagnosticService;

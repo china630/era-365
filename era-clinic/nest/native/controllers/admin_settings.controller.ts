@@ -94,6 +94,7 @@ const patchSchema = z.object({
   printModalitySignersJson: z.string().max(8000).nullable().optional(),
   checkupSectionsJson: z.string().nullable().optional(),
   extraProcedureRoute: z.enum(["PLAN_BEFORE_PAY", "HOLD_UNTIL_PAY", "SHOW_ON_PLAN"]).optional(),
+  paidPlacementMode: z.enum(["AUTO", "DAY_MANUAL", "DAY_TIME_MANUAL"]).optional(),
   laneGate: z
     .object({
       procedures: z.object({

@@ -98,11 +98,6 @@ type PresetContentSeed = {
   contentSources?: ContentSource[];
 };
 
-const DATA_FILE = path.join(
-  __dirname,
-  "../../data/site-content-v4.json",
-);
-
 const CAPACITY_UNIT_LABEL: Record<
   string,
   { az: string; ru: string; en: string }
@@ -143,11 +138,16 @@ function mergeLocaleMap(
 ): LocaleMap | undefined {
   if (!incoming || localeMapEmpty(incoming)) return undefined;
   const cur = (existing ?? {}) as LocaleMap;
-  const patch: LocaleMap = {};
+  // Prisma replaces the JSON column. Keep locales that already have text.
+  const patch: LocaleMap = { ...cur };
+  let changed = false;
   for (const key of ["az", "ru", "en"] as const) {
-    if (!cur[key] && incoming[key]) patch[key] = incoming[key];
+    if (!cur[key] && incoming[key]) {
+      patch[key] = incoming[key];
+      changed = true;
+    }
   }
-  return Object.keys(patch).length > 0 ? patch : undefined;
+  return changed ? patch : undefined;
 }
 
 function mergeLocaleListMap(
@@ -156,20 +156,35 @@ function mergeLocaleListMap(
 ): LocaleListMap | undefined {
   if (!incoming || isJsonEmpty(incoming)) return undefined;
   const cur = (existing ?? {}) as LocaleListMap;
-  const patch: LocaleListMap = {};
+  const patch: LocaleListMap = { ...cur };
+  let changed = false;
   for (const key of ["az", "ru", "en"] as const) {
     const curList = cur[key] ?? [];
     const incList = incoming[key] ?? [];
-    if (curList.length === 0 && incList.length > 0) patch[key] = incList;
+    if (curList.length === 0 && incList.length > 0) {
+      patch[key] = incList;
+      changed = true;
+    }
   }
-  return Object.keys(patch).length > 0 ? patch : undefined;
+  return changed ? patch : undefined;
+}
+
+/** Source tree and compiled runtime-cjs live at different depths. */
+function resolveContentFile(): string {
+  const candidates = [
+    // prisma/lib/core → prisma/data
+    path.join(__dirname, "../../data/site-content-v4.json"),
+    // runtime-cjs/core → packages/database/prisma/data
+    path.join(__dirname, "../../prisma/data/site-content-v4.json"),
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  throw new Error(`site-content-v4.json missing: ${candidates.join(" | ")}`);
 }
 
 function loadContentFile(): SiteContentV4File {
-  if (!fs.existsSync(DATA_FILE)) {
-    throw new Error(`site-content-v4.json missing: ${DATA_FILE}`);
-  }
-  const raw = fs.readFileSync(DATA_FILE, "utf8");
+  const raw = fs.readFileSync(resolveContentFile(), "utf8");
   return JSON.parse(raw) as SiteContentV4File;
 }
 

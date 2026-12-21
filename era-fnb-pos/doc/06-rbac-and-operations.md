@@ -10,7 +10,7 @@
 | Role | Package of grants (`Role.permissionsJson`). Name grants nothing. |
 | Door | `api:*` / `screen:*` / `admin:*` via `denyUnlessPermission` / page middleware |
 | Bypass | Platform super-admin + OrgOwner only — **never** PIN sessions; **FB_MANAGER does not bypass** |
-| PIN | `StaffRoster.pinRole` → same FB_* package; requires bound `outletId` |
+| PIN | `StaffRoster.pinRole` → same FB_* package; requires bound `outletId`. Access card login uses the same package after HMAC lookup |
 | Kafe | Waiter template omits `api:tickets.pay` |
 
 ## System roles

@@ -47,6 +47,12 @@ import {
   isWoProcedureCode,
 } from "@/lib/import/seed-catalog-match";
 import { addBakuDays, bakuDateKey, bakuDayBounds, bakuHourMinute, bakuTimeLabel, parseBakuDateTime, todayBakuYmd } from "@/lib/baku-day";
+import {
+  netQuotaTransferredOut,
+  nightsBetween,
+  QuotaBelowMinError,
+  transferableBathUnits,
+} from "@/lib/program-quota";
 import { saxlaRepeatClock } from "@/domain/planning/clinic-day";
 import {
   dailyCapForQuota,
@@ -74,13 +80,19 @@ import {
   transferReturnCancelNeed,
 } from "@/domain/sanatorium/package-assign-quota";
 import {
+  collectMissDaysByProcedure,
+  copyMissDays,
   packageAssignFailureKind,
   seatLinesFromCreated,
   unplacedPackageLines,
+  type UnplacedDayVerdict,
   type UnplacedPackageLine,
 } from "@/domain/sanatorium/package-assign-seat-settle";
 import {
   foldPackageQuotaBurn,
+  packageCardRemainingByLiveSeats,
+  packageLineFreeForPaidExtra,
+  PACKAGE_QUOTA_LIVE_SEAT_STATUSES,
   takeWithinQuota,
   type QuotaRemainingDetail,
 } from "@/domain/sanatorium/package-quota-remaining";
@@ -677,6 +689,15 @@ async function loadEpisodeForAssign(
 }
 
 /**
+ * Snapshot staySeatMax when the episode has no ProgramInstance (ambulatory WALK_IN: no package, extras only).
+ * Same horizon as the server extras path (plannedEndsOn fallback), never a hard-coded 0.
+ */
+export async function countNoProgramStaySeatMax(episodeId: string): Promise<number> {
+  const { countRemainingStayWorkingDays } = await import("@/domain/sanatorium/stay-seat-cap");
+  return countRemainingStayWorkingDays(episodeId);
+}
+
+/**
  * Stamp unstamped package labs and drop stray bath cards.
  * Commit runs this under the episode lock. GET must not call it.
  */
@@ -851,7 +872,8 @@ export async function getPackageAssignSnapshot(
         stayPlan: { days: [], checkoutYmd: null, closedDays: [], marks: [] },
         daySeriesCodes: [],
         courseStarted: false,
-        staySeatMax: 0,
+        // No ProgramInstance (ambulatory walk-in): days up to plannedEndsOn, not 0, so extras "+" is not refused.
+        staySeatMax: await countNoProgramStaySeatMax(episodeId),
       };
     }
     const { tryOpenProgramAfterTherapistStage } = await import(
@@ -917,7 +939,8 @@ export async function getPackageAssignSnapshot(
         stayPlan: { days: [], checkoutYmd: null, closedDays: [], marks: [] },
         daySeriesCodes: [],
         courseStarted: false,
-        staySeatMax: 0,
+        // No ProgramInstance (ambulatory walk-in): days up to plannedEndsOn, not 0, so extras "+" is not refused.
+        staySeatMax: await countNoProgramStaySeatMax(episodeId),
       };
     }
   }
@@ -950,7 +973,7 @@ export async function getPackageAssignSnapshot(
   const orders = await prisma.procedureOrder.findMany({
     where: {
       clinicalEpisodeId: episodeId,
-      status: { in: ["PROPOSED", ...IN_CIRCULATION, ...CONSUMED] },
+      status: { in: [...PACKAGE_QUOTA_LIVE_SEAT_STATUSES] },
       inPackage: true,
     },
     select: {
@@ -1088,7 +1111,14 @@ export async function getPackageAssignSnapshot(
       procedureName: displayName,
       quotaTotal: line.quotaTotal,
       quotaUsed: line.quotaUsed,
-      remaining: Math.max(0, line.quotaTotal - used),
+      remaining: packageLineFreeForPaidExtra({
+        quotaTotal: line.quotaTotal,
+        burned: used,
+        inCirculation: c.circ,
+        consumed: c.consumed,
+        // Labs / visits keep burn remaining (diagnostics has no OPEN seats).
+        liveSeats: fulfillment === "PROCEDURE_ORDER" || isBathTransferQuota(line.procedureCode),
+      }),
       inCirculation: c.circ,
       consumed: Math.min(c.consumed, line.quotaTotal),
       isPool,
@@ -1681,7 +1711,8 @@ export type RedispatchedBlockTail = {
 
 /**
  * Unseat unfinished same-block SCHEDULED rows from today onward so Saxla can refill
- * daily-cap holes with new modal lines. CHECKED_IN / COMPLETED stay. Baths excluded.
+ * daily-cap holes with new modal lines. The block key is `dailyCapForQuota`
+ * (a substitute uses the replaced block, `fromCode`). CHECKED_IN / COMPLETED stay. Baths excluded.
  */
 export async function unseatUnfinishedBlockTail(
   episodeId: string,
@@ -1945,6 +1976,7 @@ export async function assignPackageProcedures(
       staff_busy: number;
       rule: number;
     };
+    days?: UnplacedDayVerdict[];
     movedTo?: string;
   }>;
   /** Hour the next save should remember. Explicit dialog hour, else the previous one. */
@@ -1969,6 +2001,7 @@ export async function assignPackageProcedures(
       staff_busy: number;
       rule: number;
     };
+    days?: UnplacedDayVerdict[];
   }>;
   /** Lines that did not persist. A thrown error rolls the whole episode transaction back. */
   unplaced?: UnplacedPackageLine[];
@@ -2130,11 +2163,13 @@ export async function assignPackageProcedures(
     }
     // Displayed remaining matches billing (OPEN SCHEDULED does not burn).
     // A live SCHEDULED seat still occupies a package unit, so Save cannot oversell it.
-    const seatsHeld = bal.inCirculation + bal.consumed;
-    const placeRemaining = Math.min(
-      bal.remaining,
-      Math.max(0, bal.quotaTotal - seatsHeld),
-    );
+    // Same helper as the card remaining, so card and Save cannot diverge.
+    const placeRemaining = packageCardRemainingByLiveSeats({
+      burnRemaining: bal.remaining,
+      quotaTotal: bal.quotaTotal,
+      inCirculation: bal.inCirculation,
+      consumed: bal.consumed,
+    });
     if (line.qty > placeRemaining) {
       throw new PackageAssignError(
         `Qty ${line.qty} exceeds remaining ${placeRemaining} for ${quotaCode}`,
@@ -2362,6 +2397,7 @@ export async function assignPackageProcedures(
     movedTo?: string;
     hitAttemptCap?: boolean;
     schedulingMode?: "OPEN" | "FIXED";
+    days?: UnplacedDayVerdict[];
   }> = [];
   const seatMisses: typeof misses = [];
   const placedIds: string[] = [];
@@ -2414,6 +2450,7 @@ export async function assignPackageProcedures(
           procedureName: row.procedureName,
           reason: row.reason,
           schedulingMode: "OPEN" as const,
+          ...copyMissDays(row),
         })),
       );
       placedIds.push(...openSeat.placedIds);
@@ -2478,6 +2515,7 @@ export async function assignPackageProcedures(
             counts: miss.counts,
             movedTo: miss.movedTo,
             ...(miss.hitAttemptCap ? { hitAttemptCap: true } : {}),
+            ...copyMissDays(miss),
           })),
         );
         seatMisses.push(
@@ -2525,6 +2563,7 @@ export async function assignPackageProcedures(
           reason: row.reason,
           staffName: row.staffName,
           ...(row.hitAttemptCap ? { hitAttemptCap: true } : {}),
+          ...copyMissDays(row),
         })),
       );
       placedIds.push(...placement.placedIds);
@@ -2550,6 +2589,7 @@ export async function assignPackageProcedures(
           procedureName: row.procedureName,
           reason: row.reason,
           schedulingMode: "OPEN" as const,
+          ...copyMissDays(row),
         })),
       );
     }
@@ -2572,6 +2612,7 @@ export async function assignPackageProcedures(
           reason: row.reason,
           staffName: row.staffName,
           ...(row.hitAttemptCap ? { hitAttemptCap: true } : {}),
+          ...copyMissDays(row),
         })),
       );
     }
@@ -2683,6 +2724,7 @@ export async function assignPackageProcedures(
     savedIds,
     fallbackReason: "no_slot",
     reasonByProcedure,
+    daysByProcedure: collectMissDaysByProcedure(misses),
   });
 
   return {
@@ -2759,10 +2801,11 @@ export async function assignPackageProcedures(
         unplaced,
         misses: unplaced.flatMap((row) =>
           Array.from({ length: row.qty }, () => ({
-            ymd: "",
+            ymd: row.days?.[0]?.ymd ?? "",
             procedureCode: row.procedureCode,
             procedureName: row.procedureName,
             reason: row.reason,
+            ...copyMissDays(row),
           })),
         ),
       };
@@ -3098,7 +3141,7 @@ export async function transferBathQuota(
     qty: number;
     reason: string;
   },
-): Promise<{ transferred: number; quotaCode: string; contraindicationId: string }> {
+): Promise<{ transferred: number; quotaCode: string; contraindicationId: null }> {
   const qty = input.qty;
   const reason = input.reason.trim();
   if (qty < 1) {
@@ -3169,7 +3212,15 @@ export async function transferBathQuota(
   });
   const consumed = live.filter((o) => o.status === "COMPLETED" || o.status === "NO_SHOW").length;
   const checkedIn = live.filter((o) => o.status === "CHECKED_IN").length;
-  const transferable = fromLine.quotaTotal - consumed - checkedIn;
+  const netOut = netQuotaTransferredOut(input.fromCode, instance.quotaTransfers);
+  const knotTotal = await sourceKnotTotal(instance, input.fromCode, fromLine.quotaTotal, netOut);
+  const transferable = transferableBathUnits({
+    lineQuotaTotal: fromLine.quotaTotal,
+    consumed,
+    checkedIn,
+    knotTotal,
+    netTransferredOut: netOut,
+  });
   if (qty > transferable) {
     throw new PackageAssignError(
       `Only ${Math.max(0, transferable)} unused bath sessions can be transferred`,
@@ -3189,7 +3240,7 @@ export async function transferBathQuota(
   const cancel = drop.slice(0, cancelNeed);
   const quotaCode = transferQuotaCode(input.fromCode, input.toCode);
 
-  const contra = await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx) => {
     if (cancel.length > 0) {
       await tx.procedureOrder.updateMany({
         where: { id: { in: cancel.map((o) => o.id) } },
@@ -3240,24 +3291,6 @@ export async function transferBathQuota(
         reason,
       },
     });
-    const existingContra = await tx.patientContraindication.findFirst({
-      where: {
-        episodeId,
-        organizationId: episode.organizationId,
-        bodyPart: "FULL_BODY",
-        note: reason,
-      },
-    });
-    if (existingContra) return existingContra;
-    return tx.patientContraindication.create({
-      data: {
-        patientRefId: episode.patientRefId,
-        episodeId,
-        bodyPart: "FULL_BODY",
-        note: reason,
-        organizationId: episode.organizationId,
-      },
-    });
   });
 
   if (cancel.length > 0) {
@@ -3265,7 +3298,9 @@ export async function transferBathQuota(
   }
   await syncQuotaUsed(instance.id, episodeId, input.fromCode);
   await syncQuotaUsed(instance.id, episodeId, quotaCode);
-  return { transferred: qty, quotaCode, contraindicationId: contra.id };
+  // Owner decision 2026-12-15: a quota transfer never writes a contraindication row;
+  // the reason stays on ProgramQuotaTransfer. contraindicationId kept (null) for API compatibility.
+  return { transferred: qty, quotaCode, contraindicationId: null };
 }
 
 /**
@@ -3380,6 +3415,63 @@ export async function returnTransferQuota(
     await syncQuotaUsed(instance.id, episodeId, input.quotaCode);
   }
   return { returned: qty, fromCode, quotaCode: input.quotaCode };
+}
+
+/**
+ * Knot (or rate) total recalc would write for this source line, before subtracting transfers.
+ * When the block is gone from the template, or the stay is under the package minimum,
+ * fall back to the line plus units already moved so the guard matches the old line cap.
+ */
+async function sourceKnotTotal(
+  instance: {
+    templateId: string;
+    startsOn: Date;
+    endsOn: Date;
+    template: {
+      id: string;
+      quotaMode: string | null;
+      countSunday: boolean | null;
+      minNights: number | null;
+      maxNights: number | null;
+      procedures: Array<{
+        procedureCode: string;
+        quotaTotal: number;
+        kind?: string | null;
+        quotaBasis?: string | null;
+        blockQuotaMode?: string | null;
+        quotaPerNight?: unknown;
+        quotaPerWeek?: number | null;
+        dailyDistinctCap?: number | null;
+      }>;
+    } | null;
+  },
+  fromCode: string,
+  lineQuotaTotal: number,
+  netOut: number,
+): Promise<number> {
+  const procedure = instance.template?.procedures.find((row) => row.procedureCode === fromCode);
+  if (!procedure || !instance.template) return lineQuotaTotal + netOut;
+  const knots = await prisma.programTemplateQuotaKnot.findMany({
+    where: { templateId: instance.templateId },
+    select: { nights: true, procedureCode: true, qty: true },
+  });
+  try {
+    const { resolveBlockQuotaTotal } = await import("@/lib/sanatorium-scheduler.service");
+    return resolveBlockQuotaTotal({
+      quotaMode: instance.template.quotaMode === "DAILY_RATE" ? "DAILY_RATE" : "FIXED",
+      countSunday: Boolean(instance.template.countSunday),
+      nights: nightsBetween(instance.startsOn, instance.endsOn),
+      checkIn: instance.startsOn,
+      endsOn: instance.endsOn,
+      procedure,
+      knots,
+      minNights: instance.template.minNights,
+      maxNights: instance.template.maxNights,
+    });
+  } catch (err) {
+    if (!(err instanceof QuotaBelowMinError)) throw err;
+    return lineQuotaTotal + netOut;
+  }
 }
 
 const ADJUSTABLE = ["PROPOSED", "SCHEDULED"] as const;
@@ -3813,7 +3905,14 @@ export async function placeProposedOnCheckoutMorning(
   const { compactOpenRegimeQueues } = await import("@/domain/procedure/open-attendance");
   const { placeConfirmedProcedures } = await import("@/lib/treatment-planner.service");
   let placed = 0;
-  const misses: Array<{ ymd: string; procedureCode: string; procedureName: string; reason: string }> = [];
+  const misses: Array<{
+    ymd: string;
+    procedureCode: string;
+    procedureName: string;
+    reason: string;
+    hitAttemptCap?: boolean;
+    days?: UnplacedDayVerdict[];
+  }> = [];
   if (openOrders.length > 0) {
     const openMisses = await compactOpenRegimeQueues(
       episodeId,
@@ -3827,6 +3926,7 @@ export async function placeProposedOnCheckoutMorning(
         procedureCode: row.procedureCode,
         procedureName: row.procedureName,
         reason: row.reason,
+        ...copyMissDays(row),
       })),
     );
   }
@@ -3853,6 +3953,7 @@ export async function placeProposedOnCheckoutMorning(
         procedureName: row.procedureName,
         reason: row.reason,
         ...(row.hitAttemptCap ? { hitAttemptCap: true } : {}),
+        ...copyMissDays(row),
       })),
     );
     return { placed, misses };

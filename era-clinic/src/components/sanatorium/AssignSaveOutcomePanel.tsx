@@ -8,6 +8,7 @@ import {
   type AssignSaveOutcome,
 } from "@/lib/package-assign-outcome";
 import {
+  formatAssignDayVerdicts,
   packageAssignMissReasonText,
   type AssignToastLine,
   type AssignToastMiss,
@@ -17,9 +18,14 @@ function formatOutcomeMissReason(
   row: AssignOutcomeMissRow,
   t: (key: string, values?: Record<string, string | number>) => string,
 ): string {
-  const reasonText = packageAssignMissReasonText(row.reason, (key) => t(key), {
+  const dayText = formatAssignDayVerdicts(row.days, t, {
     hitAttemptCap: row.hitAttemptCap === true,
   });
+  const reasonText =
+    dayText ||
+    packageAssignMissReasonText(row.reason, (key) => t(key), {
+      hitAttemptCap: row.hitAttemptCap === true,
+    });
   if (row.staffName?.trim()) {
     return t("packageAssignMissNamed", {
       date: "",
@@ -71,12 +77,16 @@ export function AssignSaveOutcomePanel({
         <ul className="max-h-36 min-h-0 space-y-1.5 overflow-y-auto pr-0.5 text-[12px]">
           {summary.misses.map((row) => {
             const reason = formatOutcomeMissReason(row, t);
-            const advice = t(packageAssignMissAdviceKey(row.reason, { hitAttemptCap: row.hitAttemptCap }));
+            const distinct = new Set((row.days ?? []).map((day) => day.reason));
+            const advice =
+              distinct.size > 1
+                ? ""
+                : t(packageAssignMissAdviceKey(row.reason, { hitAttemptCap: row.hitAttemptCap }));
             const who =
               row.count > 1
                 ? `${row.count} × ${row.procedureName}`
                 : row.procedureName;
-            const when = row.ymd ? ` (${row.ymd.slice(5)})` : "";
+            const when = row.days?.length ? "" : row.ymd ? ` (${row.ymd.slice(5)})` : "";
             return (
               <li key={row.key} className="rounded border border-[#F0D0D0] bg-[#FFF8F8] px-1.5 py-1">
                 {onFocusMiss && row.procedureCode ? (

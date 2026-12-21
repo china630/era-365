@@ -7,6 +7,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../../lib/prisma";
 import { enterRequestTenant } from "../../lib/request-organization";
 import { commitPackageAssign } from "../../domain/sanatorium/package-assign-commit.service";
+import { applyAssignLineGuards } from "../../domain/sanatorium/assign-line-guard";
 import { getPackageAssignSnapshot, PackageAssignError } from "../../domain/sanatorium/package-assign.service";
 import { prescribeExtras } from "../../domain/sanatorium/extras-assign.service";
 import { completeProcedureOrder } from "../../domain/procedure/procedure-completion.service";
@@ -427,5 +428,121 @@ describe("package assign clinical safety (postgres)", () => {
         where: { entityId: seed.episodeId, action: "CONTRAINDICATION_OVERRIDE" },
       }),
     ).toBe(0);
+  });
+
+  it("accepts a gate substance when physioOrderFields is a stale LATERALITY list", async () => {
+    const seed = await seedClinicEpisode();
+    await prisma.procedureType.update({
+      where: { id: seed.openTypeId },
+      data: {
+        code: "SVC-4-KAMERALI-HIDROQALVANIZASIYA",
+        name: "4 kameralı hidroqalvanizasiya",
+        physioOrderFields: ["LATERALITY"],
+        allowedSiteCodes: ["ZONE-KNEE"],
+        active: true,
+      },
+    });
+    const substance = await prisma.physioListItem.create({
+      data: {
+        organizationId: seed.organizationId,
+        listKind: "SUBSTANCE",
+        code: `SUB-${seed.organizationId.slice(-6)}`,
+        titleAz: "Naftalan",
+        titleRu: "Нафталан",
+        titleEn: "Naftalan",
+      },
+    });
+    const chamber = await prisma.physioSite.create({
+      data: {
+        organizationId: seed.organizationId,
+        code: "ZONE-FOUR-CHAMBER",
+        kind: "LOCAL",
+        titleAz: "4 kamera",
+        titleRu: "4 камеры",
+        titleEn: "4 chamber",
+        titleLa: "Camerae",
+        coarse: ["ARM_LEFT"],
+        laterality: false,
+      },
+    });
+    const byId = {
+      procedureCode: "SVC-4-KAMERALI-HIDROQALVANIZASIYA",
+      qty: 1,
+      siteIds: [chamber.id],
+      physioFields: { substanceId: substance.id },
+    };
+    await applyAssignLineGuards(seed.episodeId, [byId]);
+    expect(byId.physioFields).toMatchObject({ substanceId: substance.id });
+    expect(byId.siteIds).toEqual([chamber.id]);
+
+    const byText = {
+      procedureCode: "SVC-4-KAMERALI-HIDROQALVANIZASIYA",
+      qty: 1,
+      physioFields: { substanceText: "naftalan" },
+    };
+    await applyAssignLineGuards(seed.episodeId, [byText]);
+    expect(byText.physioFields).toMatchObject({ substanceText: "naftalan" });
+
+    await expect(
+      applyAssignLineGuards(seed.episodeId, [
+        {
+          procedureCode: "SVC-4-KAMERALI-HIDROQALVANIZASIYA",
+          qty: 1,
+          physioFields: { forged: true },
+        },
+      ]),
+    ).rejects.toMatchObject({ code: "PHYSIO_FIELDS", status: 400 });
+  });
+
+  it("rejects laterality outside the union and keeps a gate DAY_BLOCK the DB omitted", async () => {
+    const seed = await seedClinicEpisode();
+    await prisma.procedureType.update({
+      where: { id: seed.openTypeId },
+      data: {
+        code: "SVC-4-KAMERALI-HIDROQALVANIZASIYA",
+        name: "4 kameralı hidroqalvanizasiya",
+        physioOrderFields: [],
+        active: true,
+      },
+    });
+    const knee = await prisma.physioSite.create({
+      data: {
+        organizationId: seed.organizationId,
+        code: "ZONE-KNEE",
+        kind: "LOCAL",
+        titleAz: "Diz",
+        titleRu: "Колено",
+        titleEn: "Knee",
+        titleLa: "Genu",
+        coarse: ["LEG_LEFT"],
+        laterality: true,
+      },
+    });
+    await expect(
+      applyAssignLineGuards(seed.episodeId, [
+        {
+          procedureCode: "SVC-4-KAMERALI-HIDROQALVANIZASIYA",
+          qty: 1,
+          siteIds: [knee.id],
+          siteLaterality: { [knee.id]: "LEFT" },
+        },
+      ]),
+    ).rejects.toMatchObject({ code: "SITE_LATERALITY", status: 400 });
+
+    await prisma.procedureType.update({
+      where: { id: seed.openTypeId },
+      data: {
+        code: "SVC-NAFTALAN-VANNASI-QADIN",
+        name: "Naftalan vannası (Qadın)",
+        physioOrderFields: [],
+      },
+    });
+    const bath = {
+      procedureCode: "SVC-NAFTALAN-VANNASI-QADIN",
+      qty: 1,
+      physioFields: { dayBlock: "5" },
+    };
+    await applyAssignLineGuards(seed.episodeId, [bath]);
+    expect(bath.physioFields).toMatchObject({ dayBlock: "5" });
   });
 });

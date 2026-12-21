@@ -6,6 +6,8 @@ Accepted — 2026-07-21
 
 Related: [clinic-multi-resource-scheduling.md](./clinic-multi-resource-scheduling.md) · [clinic-procedure-day-ops.md](./clinic-procedure-day-ops.md) · [clinic-scheduling-time-layers.md](./clinic-scheduling-time-layers.md) · [sanatorium-vnext.md](./sanatorium-vnext.md)
 
+Amended 2026-12-16 — a bath/paraffin substitute (`XFER-{from}--{sku}`) spends the daily cap of the replaced block (`fromCode`), not the substitute SKU's own block. This supersedes the 2026-12-14 native-block sentence. Quota remaining is unchanged.
+
 Amended 2026-12-14 — manual package assign and extras use `contraindication-guard.ts` and hard-refuse `CONTRAINDICATED` unless the caller holds `api:contraindication.override` and a written reason (see the assign-modal amendment). They do not substitute and do not skip. `ProcedureSubstitutionRule` stays on the autoplanner. `expandProposedSlots` is removed; `buildProposedPlan` stays a no-op.
 
 Amended 2026-08-21 — consecutive patient gap is layer 3 (patient rest), not cabin turnover.
@@ -14,7 +16,7 @@ Amended 2026-08-30 (Wave C / Nafta): first-day confirm is a **FIFO prefix of 2�
 
 Amended 2026-08-31 — [clinic-episode-as-clinical-course.md](./clinic-episode-as-clinical-course.md): empty OPEN-episode anamnesis blocks `buildProposedPlan`, manual `POST /api/procedures`, `placeConfirmedProcedures`, and bulk-cancel **replace** (**SCREEN** / CLI-55). Contraindication substitution uses the **episode** set.
 
-Amended 2026-10-19 — daily free cap is per package block (physio 3, bath 1, paraffin 1). Day-1 auto and `Tenant.dailyPackageProcedureCap` are removed. A replacement spends the predecessor block.
+Amended 2026-10-19 — daily free cap is per package block (physio 3, bath 1, paraffin 1). Day-1 auto and `Tenant.dailyPackageProcedureCap` are removed. The replacement daily-cap block in this amendment is superseded on 2026-12-14.
 
 Amended 2026-09-04 — [clinic-episode-procedure-assign-modal.md](./clinic-episode-procedure-assign-modal.md) (**CLI-57 PLANNED**): package doctor happy path becomes **lazy assign from balance** (modal Save → place); full `buildProposedPlan` pre-expand is no longer the primary Müalicə kartı UX. Paid extras: prescribe → `PENDING_PAY` → Pay/folio|cashier → schedule → ticket ×3 (amends Issue-ticket-first order). Placement engine / FIFO gates / rotation remain.
 

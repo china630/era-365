@@ -16,6 +16,7 @@ export type CashDrawerView = {
   opening: number;
   cashSales: number;
   dropsTotal: number;
+  cashInTotal: number;
   expected: number;
   counted: number | null;
   variance: number | null;
@@ -24,6 +25,11 @@ export type CashDrawerView = {
 
 function money(n: number): number {
   return Math.round(n * 100) / 100;
+}
+
+/** Drawer expected cash: opening + cash sales + cash in − cash out. */
+export function expectedDrawerCash(opening: number, cashSales: number, cashIn: number, drops: number): number {
+  return money(opening + cashSales + cashIn - drops);
 }
 
 export async function cashDrawerForShift(shift: {
@@ -54,14 +60,19 @@ export async function cashDrawerForShift(shift: {
   ]);
   const opening = money(Number(shift.openingCash));
   const cashSales = money(cashTickets.reduce((sum, row) => sum + Number(row.totalAzn), 0));
-  const dropViews: CashDropView[] = drops.map((row) => ({
-    id: row.id,
-    amountAzn: money(Number(row.amountAzn)),
-    note: row.note,
-    createdAt: row.createdAt.toISOString(),
-  }));
+  const dropViews: CashDropView[] = drops
+    .filter((row) => row.kind !== "IN")
+    .map((row) => ({
+      id: row.id,
+      amountAzn: money(Number(row.amountAzn)),
+      note: row.note,
+      createdAt: row.createdAt.toISOString(),
+    }));
+  const cashInTotal = money(
+    drops.filter((row) => row.kind === "IN").reduce((sum, row) => sum + Number(row.amountAzn), 0),
+  );
   const dropsTotal = money(dropViews.reduce((sum, row) => sum + row.amountAzn, 0));
-  const expected = money(opening + cashSales - dropsTotal);
+  const expected = expectedDrawerCash(opening, cashSales, cashInTotal, dropsTotal);
   const counted = shift.countedCash == null ? null : money(Number(shift.countedCash));
   return {
     shiftId: shift.id,
@@ -72,6 +83,7 @@ export async function cashDrawerForShift(shift: {
     opening,
     cashSales,
     dropsTotal,
+    cashInTotal,
     expected,
     counted,
     variance: counted == null ? null : money(counted - expected),

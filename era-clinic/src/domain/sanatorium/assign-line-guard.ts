@@ -1,5 +1,9 @@
 import { contraindicatedBodyParts } from "@/domain/sanatorium/contraindication-guard";
-import { inferPhysioTypeGate } from "@/domain/physio/physio-type-gate";
+import {
+  effectiveAllowedSiteCodes,
+  effectivePhysioOrderFields,
+  inferPhysioTypeGate,
+} from "@/domain/physio/physio-type-gate";
 import { BATH_FILL } from "@/domain/physio/physio-allowed-sites";
 import { PhysioCatalogError } from "@/domain/physio/physio-catalog";
 import {
@@ -92,7 +96,8 @@ export async function assertPackageAssignStart(
   }
 }
 
-function normalizeApplyMode(
+/** Exported for unit tests. */
+export function normalizeApplyMode(
   siteCount: number,
   requested: string | null | undefined,
   forceTogether: boolean,
@@ -109,16 +114,10 @@ function normalizeApplyMode(
       400,
     );
   }
-  if (siteCount < 2) {
-    if (requested === "TURN" || requested === "TOGETHER") {
-      throw new AssignLineGuardError(
-        "siteApplyMode applies only when two or more sites are selected",
-        "SITE_APPLY_MODE",
-        400,
-      );
-    }
-    return null;
-  }
+  // Fewer than two sites: the mode has no meaning. The card may still send a
+  // stale or hidden TOGETHER/TURN (naftalan bath, or zones deselected to one),
+  // so drop it instead of refusing the save.
+  if (siteCount < 2) return null;
   if (forceTogether && requested === "TURN") {
     throw new AssignLineGuardError(
       "This procedure applies sites together",
@@ -248,11 +247,12 @@ export async function applyAssignLineGuards(
       ordered.push(site);
     }
     const gate = inferPhysioTypeGate(pt.code, pt.name);
-    const allowedCodes = pt.allowedSiteCodes ?? [];
+    const allowedFields = effectivePhysioOrderFields(pt.physioOrderFields, pt.code, pt.name);
+    const siteAllow = effectiveAllowedSiteCodes(pt.allowedSiteCodes, pt.code, pt.name);
     for (const site of ordered) {
       const fillChipOk =
         gate.hideSitePicker && (BATH_FILL as readonly string[]).includes(site.code);
-      if (allowedCodes.length > 0 && !allowedCodes.includes(site.code) && !fillChipOk) {
+      if (siteAllow.enforce && !siteAllow.codes.includes(site.code) && !fillChipOk) {
         throw new AssignLineGuardError(
           `Physio site not allowed for this procedure type: ${site.code}`,
           "SITE_NOT_ALLOWED",
@@ -269,7 +269,7 @@ export async function applyAssignLineGuards(
     try {
       laterality = parseSiteLateralityMap(line.siteLaterality ?? {});
       assertLateralityAllowed(
-        pt.physioOrderFields ?? [],
+        allowedFields,
         ordered.map((site) => ({ id: site.id, laterality: site.laterality })),
         laterality,
       );
@@ -292,14 +292,14 @@ export async function applyAssignLineGuards(
     }
     let fields: PhysioOrderFields;
     try {
-      fields = sanitizePhysioFields(pt.physioOrderFields ?? [], split.known, null);
+      fields = sanitizePhysioFields(allowedFields, split.known, null);
       if (
-        (pt.physioOrderFields ?? []).includes("DAY_BLOCK") &&
+        allowedFields.includes("DAY_BLOCK") &&
         typeof requestedDayBlock === "string" &&
         requestedDayBlock.trim()
       ) {
         const parsed = sanitizePhysioFields(
-          pt.physioOrderFields ?? [],
+          allowedFields,
           { dayBlock: requestedDayBlock },
           null,
         );

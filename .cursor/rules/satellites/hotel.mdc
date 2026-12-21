@@ -8,8 +8,10 @@ globs: ["era-hotel-pms/**"]
 - Read `docs/agent-cards/hotel.md` first; open the long module map only for the sections it lists.
 - Port: **3201** (`docs/ECOSYSTEM_URLS.md`).
 - Env names: `DATABASE_URL`, `CONTROL_PLANE_URL`, `SATELLITE_EVENT_SERVICE_TOKEN`, `ERA_SSO_SHARED_SECRET`.
-- Before editing matched paths, read `docs/module-maps/hotel-pms.md`.
+- Before editing matched paths, read `docs/module-maps/hotel-pms.md` (index), then only the one section file you need.
 - Before editing matched paths, read `docs/module-maps/hotel-ui.md`.
+
+- Coverage rows: `docs/coverage/hotel.md` only. Do not read the whole matrix or `docs/archive/`.
 
 ## Never
 - Stay inside the paths in the card's `agent-scope` block; changes outside go in the PR description as a flagged exception.

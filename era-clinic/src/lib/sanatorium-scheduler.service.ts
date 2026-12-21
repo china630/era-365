@@ -3,6 +3,7 @@ import {
   nightsBetween,
   quotaFor,
   applyQuotaRecalc,
+  netQuotaTransferredOut,
   clampStayNights,
   dailyRateQuotaTotal,
   weeklyQuotaTotal,
@@ -329,7 +330,10 @@ export async function recalcProgramQuotas(
 ) {
   const instance = await prisma.programInstance.findUnique({
     where: { id: instanceId },
-    include: { procedureLines: true },
+    include: {
+      procedureLines: true,
+      quotaTransfers: { select: { fromCode: true, toQuotaCode: true, qty: true } },
+    },
   });
   if (!instance) throw new Error("Program instance not found");
 
@@ -391,7 +395,11 @@ export async function recalcProgramQuotas(
     });
     const existing = existingByCode.get(p.procedureCode);
     if (existing) {
-      const { quotaTotal } = applyQuotaRecalc(existing.quotaUsed, newTotal);
+      const { quotaTotal } = applyQuotaRecalc(
+        existing.quotaUsed,
+        newTotal,
+        netQuotaTransferredOut(p.procedureCode, instance.quotaTransfers),
+      );
       await prisma.programProcedureBalance.update({
         where: { id: existing.id },
         data: { quotaTotal },

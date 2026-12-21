@@ -145,6 +145,46 @@ func (c *MachineClient) Config(ctx context.Context, etag string) (*ConfigRespons
 	return &out, newETag, nil
 }
 
+// ListenerSyncRow is one capture.yaml listener reported to the clinic.
+// SendMode is omitted so a sync cannot change the server send policy.
+type ListenerSyncRow struct {
+	Name         string `json:"name"`
+	Device       string `json:"device,omitempty"`
+	Driver       string `json:"driver,omitempty"`
+	DeviceTypeID string `json:"deviceTypeId,omitempty"`
+	Transport    string `json:"transport,omitempty"`
+	Addr         string `json:"addr,omitempty"`
+	Ack          string `json:"ack,omitempty"`
+	Encoding     string `json:"encoding,omitempty"`
+	Framer       string `json:"framer,omitempty"`
+}
+
+// ListenerSyncDevice is the clinic row id for that listener name.
+type ListenerSyncDevice struct {
+	ID           string `json:"id"`
+	Name         string `json:"name"`
+	DeviceTypeID string `json:"deviceTypeId"`
+}
+
+type ListenerSyncResponse struct {
+	Created int                  `json:"created"`
+	Updated int                  `json:"updated"`
+	Devices []ListenerSyncDevice `json:"devices"`
+}
+
+func (c *MachineClient) SyncListeners(ctx context.Context, listeners []ListenerSyncRow) (*ListenerSyncResponse, error) {
+	body, err := json.Marshal(map[string]any{"listeners": listeners})
+	if err != nil {
+		return nil, err
+	}
+	var out ListenerSyncResponse
+	_, err = c.signedDo(ctx, http.MethodPost, "/api/lis/v1/listeners", body, "", &out)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *MachineClient) Heartbeat(ctx context.Context, payload any) (json.RawMessage, error) {
 	body, err := json.Marshal(payload)
 	if err != nil {

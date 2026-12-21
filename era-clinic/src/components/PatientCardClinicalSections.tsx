@@ -18,6 +18,7 @@ import {
   CHIP_CLASS,
   CHIP_GROUP_CLASS,
   FieldGroupBox,
+  DANGER_BUTTON_CLASS,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
   TABLE_ROW_ICON_BTN_CLASS,
@@ -37,10 +38,13 @@ import {
   EpisodeAssignBlocks,
 } from "@/components/sanatorium/EpisodeAssignChrome";
 import { PackageAssignModal } from "@/components/sanatorium/PackageAssignModal";
+import { PackageAssignV3Modal } from "@/components/sanatorium/PackageAssignV3Modal";
 import { DiagnosticsAssignModal } from "@/components/sanatorium/DiagnosticsAssignModal";
 import { ProcedureOrderTracePanel } from "@/components/sanatorium/ProcedureOrderTracePanel";
 import { packageAssignBlockText } from "@/lib/package-assign-block";
 import { useClinicAuth } from "@/hooks/useClinicAuth";
+import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
+import { labStatusTone } from "@/components/lab-status-tone";
 import {
   formatLateralityLabel,
   formatPhysioFieldsPrint,
@@ -133,6 +137,12 @@ type CardSummary = {
     kind: "lab" | "visit";
     title: string;
     code: string;
+    amountNet: number;
+    status: string;
+  }>;
+  closedUnpaidLabs?: Array<{
+    id: string;
+    title: string;
     amountNet: number;
     status: string;
   }>;
@@ -458,12 +468,16 @@ export function PatientCardClinicalSections({
   episodeClosed = false,
 }: Props) {
   const t = useTranslations("patientCard");
+  const tLab = useTranslations("labOrders");
   const ts = useTranslations("sanatorium");
   const tTrace = useTranslations("procedureTrace");
   const tc = useTranslations("common");
   const locale = useLocale();
   const { auth } = useClinicAuth();
   const isSuperAdmin = Boolean(auth?.isPlatformSuperAdmin);
+  const canReopenClosedUnpaid =
+    auth?.isPlatformSuperAdmin === true ||
+    (auth?.permissions.includes(CLINIC_PERMISSION.API_REOPEN_CLOSED_UNPAID) ?? false);
   const dayLocale = locale.startsWith("az") ? "az-AZ" : locale.startsWith("ru") ? "ru-RU" : "en-GB";
 
   const [summary, setSummary] = useState<CardSummary | null>(null);
@@ -492,6 +506,10 @@ export function PatientCardClinicalSections({
   const [rescheduleTime, setRescheduleTime] = useState("10:00");
   const [cancelAskId, setCancelAskId] = useState<string | null>(null);
   const [packageModalOpen, setPackageModalOpen] = useState(false);
+  const [v3ModalOpen, setV3ModalOpen] = useState(false);
+  const [legalSlots, setLegalSlots] = useState<Array<{ ymd: string; time: string }>>([]);
+  const [legalReasons, setLegalReasons] = useState<Array<{ ymd: string; reason: string }>>([]);
+  const [legalVersion, setLegalVersion] = useState("");
   const [diagnosticsModalOpen, setDiagnosticsModalOpen] = useState(false);
   const [diagnosticsPendingBusy, setDiagnosticsPendingBusy] = useState(false);
   const [unpaidDeleteAsk, setUnpaidDeleteAsk] = useState<
@@ -777,6 +795,40 @@ export function PatientCardClinicalSections({
     return [...map.values()];
   }, [summary?.pendingDiagnostics]);
 
+  useEffect(() => {
+    if (!rescheduleId || !isSuperAdmin || !episodeId) {
+      setLegalSlots([]);
+      setLegalReasons([]);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      const res = await fetch(`/api/sanatorium/episodes/${episodeId}/package-assign/v3/reschedule-options`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: rescheduleId }),
+      });
+      const raw = await res.json().catch(() => ({}));
+      const data = (raw?.data ?? raw) as {
+        version?: string;
+        slots?: Array<{ ymd: string; time: string }>;
+        reasons?: Array<{ ymd: string; reason: string }>;
+      };
+      if (cancelled || !res.ok) return;
+      setLegalVersion(data.version ?? "");
+      setLegalSlots(data.slots ?? []);
+      setLegalReasons(data.reasons ?? []);
+      const first = data.slots?.[0];
+      if (first) {
+        setRescheduleDate(first.ymd);
+        setRescheduleTime(first.time);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [rescheduleId, isSuperAdmin, episodeId]);
+
   if (loading || !summary) {
     return <p className={`text-[13px] ${TEXT_MUTED_CLASS}`}>{tc("loading")}</p>;
   }
@@ -826,6 +878,35 @@ export function PatientCardClinicalSections({
 
   async function submitPlanReschedule() {
     if (!rescheduleId) return;
+    if (isSuperAdmin) {
+      const allowed = legalSlots.some((slot) => slot.ymd === rescheduleDate && slot.time === rescheduleTime);
+      if (!allowed) {
+        showApiError({ error: t("packageAssignNoLegalSlot") }, tc("failed"));
+        return;
+      }
+      setPlanBusy(true);
+      try {
+        const res = await fetch(`/api/sanatorium/episodes/${episodeId}/package-assign/v3/commit`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            baseVersion: legalVersion,
+            moves: [{ orderId: rescheduleId, toYmd: rescheduleDate, time: rescheduleTime }],
+          }),
+        });
+        const raw = await res.json().catch(() => ({}));
+        const data = (raw?.data ?? raw) as { keptOld?: Array<{ reason: string }>; error?: string };
+        if (!res.ok || (data.keptOld?.length ?? 0) > 0) {
+          showApiError({ error: data.error ?? t("packageAssignNoLegalSlot") }, tc("failed"));
+          return;
+        }
+        setRescheduleId(null);
+        await loadPlan(true);
+      } finally {
+        setPlanBusy(false);
+      }
+      return;
+    }
     const day = rescheduleDate;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^\d{2}:\d{2}$/.test(rescheduleTime)) {
       showApiError({ error: tc("failed") }, tc("failed"));
@@ -856,6 +937,24 @@ export function PatientCardClinicalSections({
     }
   }
 
+  async function reopenClosedUnpaidLab(id: string, target: "AWAITING" | "PAID") {
+    if (!window.confirm(target === "PAID" ? tLab("reopenPaidConfirm") : tLab("reopenAwaitingConfirm"))) {
+      return;
+    }
+    const res = await fetch("/api/cashier/closed-unpaid/reopen", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind: "lab", id, target }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showApiError(data, tLab("reopenFailed"));
+      return;
+    }
+    showSuccess(tLab("reopenOk"));
+    await loadSummary();
+  }
+
   function labPrintHref(ev: TimelineEvent): string | null {
     const m = (ev.href || "").match(/lab-orders\/([^/?#]+)/);
     if (!m) return null;
@@ -869,6 +968,7 @@ export function PatientCardClinicalSections({
   const paidExtrasScale = summary.paidExtrasScale ?? [];
   const paidDiagnosticsScale = summary.paidDiagnosticsScale ?? [];
   const intakeChecklist = summary.intakeChecklist;
+  const closedUnpaidLabs = summary.closedUnpaidLabs ?? [];
 
   const showDiagnostics = !section || section === "diagnostics";
   const showPackage = !section || section === "package";
@@ -941,6 +1041,52 @@ export function PatientCardClinicalSections({
             onExtrasPlus={() => setDiagnosticsModalOpen(true)}
           />
         </section>
+      ) : null}
+
+      {showDiagnostics && closedUnpaidLabs.length > 0 ? (
+        <FieldGroupBox title={tLab("orderStatus.CLOSED_UNPAID")}>
+          <ul className="space-y-1.5">
+            {closedUnpaidLabs.map((row) => {
+              const tone = labStatusTone(row.status);
+              return (
+                <li
+                  key={row.id}
+                  className={`${CARD_CONTAINER_CLASS} border border-slate-200 px-3 py-2 text-[13px]`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="font-medium">{row.title}</div>
+                      <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>
+                        {Number(row.amountNet).toFixed(2)} AZN ·{" "}
+                        <span className={`font-medium ${tone.text}`}>
+                          {tLab("orderStatus.CLOSED_UNPAID")}
+                        </span>
+                      </p>
+                    </div>
+                    {canReopenClosedUnpaid ? (
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          className="px-2 text-[11px] font-semibold text-[#2980B9]"
+                          onClick={() => void reopenClosedUnpaidLab(row.id, "AWAITING")}
+                        >
+                          {tLab("reopenAwaiting")}
+                        </button>
+                        <button
+                          type="button"
+                          className="px-2 text-[11px] font-semibold text-[#27AE60]"
+                          onClick={() => void reopenClosedUnpaidLab(row.id, "PAID")}
+                        >
+                          {tLab("reopenPaid")}
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </FieldGroupBox>
       ) : null}
 
       {showDiagnostics && resultsPreview.length > 0 ? (
@@ -1127,6 +1273,16 @@ export function PatientCardClinicalSections({
             className={PRIMARY_BUTTON_CLASS}
             disabled={readOnly || !studiesUnlocked}
             onClick={() => setPackageModalOpen(true)}
+          >
+            +
+          </button>
+          <button
+            type="button"
+            className={DANGER_BUTTON_CLASS}
+            disabled={readOnly || !studiesUnlocked}
+            title={t("packageAssignOpenNewModal")}
+            aria-label={t("packageAssignOpenNewModal")}
+            onClick={() => setV3ModalOpen(true)}
           >
             +
           </button>
@@ -1564,6 +1720,12 @@ export function PatientCardClinicalSections({
 
       {studiesUnlocked && episodeId ? (
         <>
+          <PackageAssignV3Modal
+            open={v3ModalOpen}
+            episodeId={episodeId}
+            onClose={() => setV3ModalOpen(false)}
+            onSaved={() => void loadPlan(true)}
+          />
           <PackageAssignModal
             open={packageModalOpen}
             episodeId={episodeId}
@@ -1693,26 +1855,59 @@ export function PatientCardClinicalSections({
       >
         <div className="grid grid-cols-1 items-end gap-2">
           <p className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>{ts("rescheduleSameDayHint")}</p>
-          <DatePicker
-            label={tc("date")}
-            value={rescheduleDate}
-            onChange={setRescheduleDate}
-            placeholder="dd.mm.yyyy"
-          />
-          <CatalogField
-            kind="SEARCHABLE"
-            label={ts("procedureTime")}
-            value={rescheduleTime}
-            emptyLabel={null}
-            options={Array.from({ length: ((21 - 8) * 60) / 5 }, (_, index) => {
-              const total = 8 * 60 + index * 5;
-              const hh = String(Math.floor(total / 60)).padStart(2, "0");
-              const mm = String(total % 60).padStart(2, "0");
-              const label = `${hh}:${mm}`;
-              return { value: label, label };
-            })}
-            onChange={(value) => setRescheduleTime(String(value ?? "09:00"))}
-          />
+          {isSuperAdmin ? (
+            legalSlots.length === 0 ? (
+              <div>
+                <p className={`m-0 text-[13px] ${TEXT_MUTED_CLASS}`}>{t("packageAssignNoLegalSlot")}</p>
+                {legalReasons.map((row) => (
+                  <p key={row.ymd} className={`m-0 text-[12px] ${TEXT_MUTED_CLASS}`}>
+                    {row.ymd}: {row.reason}
+                  </p>
+                ))}
+              </div>
+            ) : (
+              <CatalogField
+                kind="SEARCHABLE"
+                label={ts("procedureTime")}
+                value={`${rescheduleDate} ${rescheduleTime}`}
+                emptyLabel={null}
+                options={legalSlots.map((slot) => ({
+                  value: `${slot.ymd} ${slot.time}`,
+                  label: `${slot.ymd} ${slot.time}`,
+                }))}
+                onChange={(value) => {
+                  const [ymd, time] = String(value ?? "").split(" ");
+                  if (ymd && time) {
+                    setRescheduleDate(ymd);
+                    setRescheduleTime(time);
+                  }
+                }}
+              />
+            )
+          ) : (
+            <>
+              <DatePicker
+                label={tc("date")}
+                value={rescheduleDate}
+                onChange={setRescheduleDate}
+                placeholder="dd.mm.yyyy"
+              />
+              <CatalogField
+                kind="SEARCHABLE"
+                label={ts("procedureTime")}
+                value={rescheduleTime}
+                emptyLabel={null}
+                options={Array.from({ length: ((21 - 8) * 60) / 5 }, (_, index) => {
+                  const total = 8 * 60 + index * 5;
+                  const hh = String(Math.floor(total / 60)).padStart(2, "0");
+                  const mm = String(total % 60).padStart(2, "0");
+                  const label = `${hh}:${mm}`;
+                  return { value: label, label };
+                })}
+                onChange={(value) => setRescheduleTime(String(value ?? "09:00"))}
+              />
+            </>
+          )}
         </div>
       </ModalShell>
       <ModalShell

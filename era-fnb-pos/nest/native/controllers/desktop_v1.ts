@@ -7,6 +7,36 @@ import { denyUnlessPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { getFnbSettingsBundle } from "@/lib/fnb-settings";
+import { getSatelliteSession } from "@/lib/session";
+import { applyDesktopOp, catalogForDevice, floorForDevice } from "@/lib/services/fnb-desktop-ops.service";
+import { desktopDayClose, desktopShiftSnapshot } from "@/lib/services/fnb-desktop-shift.service";
+import { buildShiftXReport } from "@/lib/shift-x-report";
+import { sessionHasFnbPermission } from "@/lib/auth/permission-check";
+import {
+  desktopClosedChecks,
+  desktopFiscalRoute,
+  desktopInHouse,
+  desktopPaymentMethods,
+} from "@/lib/services/fnb-desktop-pay.service";
+import { ensureClientOp } from "@/lib/client-op";
+import {
+  findActiveStaffByIdForOrg,
+  pinMatches,
+  recordStaffPinFailure,
+  clearStaffPinFailures,
+  upgradeStaffPinHash,
+} from "@/lib/labor-pin";
+import { authenticateStaffAccessCard, bindAccessCardToStaff, publicCardStatus, revokeAccessCardFromStaff } from "@/lib/access-card/service";
+import { mintStaffPinSession } from "@/lib/staff-pin-session";
+import { recordFbAudit } from "@/lib/satellite-audit";
+import { denyUnlessAnyPermission } from "@/lib/auth/require";
+import { ROSTER_WRITE } from "@/lib/auth/read-permission-sets";
+import { signSatelliteSession } from "@era/satellite-kit";
+import { resolveFnbEdition } from "@/lib/auth/ensure-system-fnb-roles";
+import { getFnbOrgProfile } from "@/lib/fnb-org-profile";
+import { effectiveRolePermissions, pinRoleToCode } from "@/lib/auth/permissions";
+import { findPinRoleByCode } from "@/lib/fnb-roles";
+import { ensureFnbSystemRoles } from "@/lib/fnb-auth.service";
 import {
   approveDevice,
   buildPolicy,
@@ -15,10 +45,11 @@ import {
   publicDevice,
   publicPrinter,
   readRegisterStatus,
-  recordClientOp,
   registerDevice,
   revokeDevice,
   validatePrinter,
+  validateKitchenRoute,
+  publicKitchenRoute,
   type DeviceRow,
   type DesktopProfile,
   type PrinterRow,
@@ -92,6 +123,39 @@ function bodyOf(req: Request): Record<string, unknown> {
 
 function str(v: unknown): string {
   return typeof v === "string" ? v : "";
+}
+
+async function staffSession(req: Request) {
+  const staffToken = nestHeader(req, "x-fnb-staff") ?? "";
+  if (!staffToken) return null;
+  return getSatelliteSession({
+    cookies: { get: () => undefined },
+    headers: { get: (name) => (name.toLowerCase() === "authorization" ? `Bearer ${staffToken}` : null) },
+  });
+}
+
+async function listDesktopKdsLines(row: DeviceRow) {
+  const lines = await prisma.ticketLine.findMany({
+    where: {
+      organizationId: row.organizationId,
+      kitchenStatus: { in: ["FIRED", "IN_PREP", "DONE"] },
+      servedAt: null,
+      ticket: row.outletId ? { outletId: row.outletId } : undefined,
+    },
+    include: { ticket: { include: { table: true } }, menuItem: { select: { station: true } } },
+    orderBy: { ticket: { openedAt: "asc" } },
+    take: 100,
+  });
+  return lines.map((line) => ({
+    lineId: line.id,
+    ticketId: line.ticketId,
+    tableCode: line.ticket.table?.code ?? "",
+    description: line.description,
+    qty: line.qty,
+    station: line.menuItem?.station ?? "MAIN",
+    kitchenStatus: line.kitchenStatus,
+    firedAt: line.ticket.openedAt.toISOString(),
+  }));
 }
 
 @Controller()
@@ -205,21 +269,31 @@ export class DesktopV1Controller {
         ? await prisma.outlet.findFirst({ where: { id: row.outletId, organizationId }, select: { name: true } })
         : null;
       const settings = await getFnbSettingsBundle({ org: organizationId, outlet: row.outletId });
-      return sendJson(
-        res,
-        buildPolicy({
-          row,
-          outletName: outlet?.name ?? "",
-          printers: printers as PrinterRow[],
-          switches: {
-            "payments.bankRefFieldsEnabled": settings["payments.bankRefFieldsEnabled"],
-            "payments.bankSlipReconcileMode": settings["payments.bankSlipReconcileMode"],
-            "fiscal.cashlessEntryMode": settings["fiscal.cashlessEntryMode"],
-            "payments.allowedSplitCombos": String(settings["payments.allowedSplitCombos"]),
-          },
-          now: new Date(),
-        }),
-      );
+      const binding = await prisma.fnbPrinterBinding.findUnique({ where: { deviceId: row.id } });
+      const routes = row.outletId
+        ? await prisma.fnbPrintRoute.findMany({ where: { organizationId, outletId: row.outletId } })
+        : [];
+      const policy = buildPolicy({
+        row,
+        outletName: outlet?.name ?? "",
+        printers: printers as PrinterRow[],
+        switches: {
+          "payments.bankRefFieldsEnabled": settings["payments.bankRefFieldsEnabled"],
+          "payments.bankSlipReconcileMode": settings["payments.bankSlipReconcileMode"],
+          "fiscal.cashlessEntryMode": settings["fiscal.cashlessEntryMode"],
+          "payments.allowedSplitCombos": String(settings["payments.allowedSplitCombos"]),
+        },
+        now: new Date(),
+        fiscalRoute: await desktopFiscalRoute(organizationId),
+        paymentMethods: await desktopPaymentMethods(organizationId),
+        kitchenRoutes: routes.map((route) => publicKitchenRoute(route)),
+      });
+      return sendJson(res, {
+        ...policy,
+        printerBinding: binding
+          ? { printerId: binding.printerId, windowsPrinterName: binding.windowsPrinterName }
+          : null,
+      });
     });
   }
 
@@ -230,26 +304,241 @@ export class DesktopV1Controller {
       if (row.status !== "ACTIVE") {
         return sendJson(res, { error: "Device is not approved", code: "NOT_APPROVED" }, 403);
       }
-      const organizationId = row.organizationId;
-      const [categories, halls, tables] = await Promise.all([
-        prisma.menuCategory.findMany({
-          where: { organizationId },
-          include: { items: { where: { active: true }, select: { id: true, name: true } } },
-          orderBy: { sortOrder: "asc" },
-        }),
-        prisma.posHall.findMany({ where: { organizationId }, orderBy: { sortOrder: "asc" } }),
-        prisma.posTable.findMany({
-          where: { organizationId, ...(row.outletId ? { outletId: row.outletId } : {}) },
-          orderBy: { code: "asc" },
-        }),
-      ]);
-      return sendJson(res, {
-        version: `c${categories.length}-h${halls.length}-t${tables.length}`,
-        fetchedAt: new Date().toISOString(),
-        categories,
-        halls,
-        tables,
+      return sendJson(res, await catalogForDevice(row.organizationId, row.outletId));
+    });
+  }
+
+  @Get("api/fnb/desktop/v1/floor")
+  @HttpCode(200)
+  async floor(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      if (row.status !== "ACTIVE") {
+        return sendJson(res, { error: "Device is not approved", code: "NOT_APPROVED" }, 403);
+      }
+      return sendJson(res, await floorForDevice(row.organizationId, row.outletId));
+    });
+  }
+
+  @Get("api/fnb/desktop/v1/staff")
+  @HttpCode(200)
+  async staff(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      const staff = await prisma.staffRoster.findMany({
+        where: { organizationId: row.organizationId, active: true, ...(row.outletId ? { outletId: row.outletId } : {}) },
+        select: {
+          id: true,
+          staffCode: true,
+          fullName: true,
+          pinRole: true,
+          accessCardHash: true,
+          accessCardLast4: true,
+        },
+        orderBy: { fullName: "asc" },
       });
+      return sendJson(res, {
+        staff: staff.map((row) => ({
+          id: row.id,
+          staffCode: row.staffCode,
+          fullName: row.fullName,
+          pinRole: row.pinRole,
+          ...publicCardStatus(row),
+        })),
+      });
+    });
+  }
+
+  @Post("api/fnb/desktop/v1/pin")
+  @HttpCode(200)
+  async pin(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      const body = bodyOf(req);
+      const staffId = str(body.staffId);
+      const pinValue = str(body.pin);
+      if (!staffId || pinValue.length < 4) return sendJson(res, { error: "Invalid PIN" }, 401);
+      const staff = await findActiveStaffByIdForOrg(staffId, row.organizationId);
+      if (!staff || (row.outletId && staff.outletId !== row.outletId)) {
+        await pinMatches(null, pinValue);
+        return sendJson(res, { error: "Invalid PIN" }, 401);
+      }
+      if (staff.pinLockedUntil && staff.pinLockedUntil.getTime() > Date.now()) {
+        return sendJson(res, { error: "PIN_LOCKED" }, 429);
+      }
+      const match = await pinMatches(staff.pinHash, pinValue);
+      if (!match.ok) {
+        const fails = staff.pinFailCount + 1;
+        await recordStaffPinFailure(staff.id, fails, fails >= 5 ? new Date(Date.now() + 5 * 60 * 1000) : null);
+        return sendJson(res, { error: fails >= 5 ? "PIN_LOCKED" : "Invalid PIN" }, fails >= 5 ? 429 : 401);
+      }
+      if (match.upgradedHash) await upgradeStaffPinHash(staff.id, match.upgradedHash);
+      await clearStaffPinFailures(staff.id);
+      const profile = await getFnbOrgProfile(row.organizationId);
+      const edition = resolveFnbEdition(profile.edition);
+      await ensureFnbSystemRoles(row.organizationId, edition);
+      const roleCode = pinRoleToCode(staff.pinRole);
+      const role = await findPinRoleByCode(row.organizationId, roleCode);
+      const permissions = role ? effectiveRolePermissions(role.code, role.permissionsJson, edition) : [];
+      const token = await signSatelliteSession({
+        sub: staff.id,
+        login: staff.staffCode,
+        role: roleCode,
+        fullName: staff.fullName,
+        organizationId: row.organizationId,
+        permissions,
+        pin: true,
+        outletId: staff.outletId ?? undefined,
+      });
+      return sendJson(res, {
+        token,
+        user: { id: staff.id, login: staff.staffCode, fullName: staff.fullName, role: roleCode, permissions },
+      });
+    });
+  }
+
+  @Post("api/fnb/desktop/v1/card")
+  @HttpCode(200)
+  async card(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      const body = bodyOf(req);
+      const payload = str(body.card);
+      if (payload.length < 4) return sendJson(res, { error: "CARD_UNKNOWN" }, 401);
+      const auth = await authenticateStaffAccessCard({
+        organizationId: row.organizationId,
+        outletId: row.outletId,
+        payload,
+      });
+      if (!auth.ok) return sendJson(res, { error: auth.error }, auth.status);
+      const minted = await mintStaffPinSession({
+        staff: auth.staff,
+        organizationId: row.organizationId,
+      });
+      await recordFbAudit(
+        { userId: auth.staff.id, request: { headers: { get: (name) => nestHeader(req, name) } } },
+        "StaffRoster",
+        auth.staff.id,
+        "ACCESS_CARD_LOGIN",
+        { last4: auth.staff.accessCardLast4 ?? null },
+      );
+      return sendJson(res, {
+        token: minted.token,
+        user: {
+          id: auth.staff.id,
+          login: auth.staff.staffCode,
+          fullName: auth.staff.fullName,
+          role: minted.roleCode,
+          permissions: minted.permissions,
+        },
+      });
+    });
+  }
+
+  @Post("api/fnb/desktop/v1/staff/:id/access-card")
+  @HttpCode(200)
+  async bindStaffCard(@Param("id") id: string, @Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      const session = await staffSession(req);
+      if (!session) return sendJson(res, { error: "Staff session required", code: "STAFF_REQUIRED" }, 401);
+      const denied = denyUnlessAnyPermission(session, ROSTER_WRITE);
+      if (denied) return sendJson(res, denied.body, denied.status);
+      const payload = str(bodyOf(req).card);
+      const result = await bindAccessCardToStaff({
+        organizationId: row.organizationId,
+        staffId: id,
+        payload,
+        actorUserId: session.sub,
+        request: { headers: { get: (name) => nestHeader(req, name) } },
+      });
+      if (!result.ok) return sendJson(res, { error: result.error }, result.status);
+      return sendJson(res, {
+        hasAccessCard: result.hasAccessCard,
+        accessCardLast4: result.accessCardLast4,
+        rebound: result.rebound,
+      });
+    });
+  }
+
+  @Post("api/fnb/desktop/v1/staff/:id/access-card/revoke")
+  @HttpCode(200)
+  async revokeStaffCard(@Param("id") id: string, @Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      const session = await staffSession(req);
+      if (!session) return sendJson(res, { error: "Staff session required", code: "STAFF_REQUIRED" }, 401);
+      const denied = denyUnlessAnyPermission(session, ROSTER_WRITE);
+      if (denied) return sendJson(res, denied.body, denied.status);
+      const result = await revokeAccessCardFromStaff({
+        organizationId: row.organizationId,
+        staffId: id,
+        actorUserId: session.sub,
+        request: { headers: { get: (name) => nestHeader(req, name) } },
+      });
+      if (!result.ok) return sendJson(res, { error: result.error }, result.status);
+      return sendJson(res, { hasAccessCard: false, accessCardLast4: null });
+    });
+  }
+
+  @Post("api/fnb/desktop/v1/printer-binding")
+  @HttpCode(200)
+  async bindPrinter(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      if (!row.outletId) return sendJson(res, { error: "Outlet is required" }, 400);
+      const body = bodyOf(req);
+      const printerId = str(body.printerId);
+      const windowsPrinterName = str(body.windowsPrinterName);
+      if (!printerId || !windowsPrinterName) return sendJson(res, { error: "printerId and windowsPrinterName are required" }, 400);
+      const printer = await prisma.fnbPrinter.findFirst({
+        where: { id: printerId, organizationId: row.organizationId, outletId: row.outletId },
+      });
+      if (!printer) return sendJson(res, { error: "Printer not found" }, 404);
+      const saved = await prisma.fnbPrinterBinding.upsert({
+        where: { deviceId: row.id },
+        create: {
+          organizationId: row.organizationId,
+          outletId: row.outletId,
+          deviceId: row.id,
+          printerId,
+          windowsPrinterName,
+        },
+        update: { printerId, windowsPrinterName },
+      });
+      return sendJson(res, { printerId: saved.printerId, windowsPrinterName: saved.windowsPrinterName });
+    });
+  }
+
+  @Get("api/fnb/desktop/v1/payment-methods")
+  @HttpCode(200)
+  async paymentMethods(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      if (row.status !== "ACTIVE") {
+        return sendJson(res, { error: "Device is not approved", code: "NOT_APPROVED" }, 403);
+      }
+      return sendJson(res, { methods: await desktopPaymentMethods(row.organizationId) });
+    });
+  }
+
+  @Get("api/fnb/desktop/v1/in-house")
+  @HttpCode(200)
+  async inHouse(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      if (row.status !== "ACTIVE") {
+        return sendJson(res, { error: "Device is not approved", code: "NOT_APPROVED" }, 403);
+      }
+      const query = new URL(req.originalUrl ?? req.url ?? "/", "http://127.0.0.1").searchParams.get("query") ?? "";
+      try {
+        return sendJson(res, { guests: await desktopInHouse(query) });
+      } catch (err) {
+        await sendRouteError(res, err);
+        return;
+      }
+    });
+  }
+
+  @Get("api/fnb/desktop/v1/closed-checks")
+  @HttpCode(200)
+  async closedChecks(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      if (row.status !== "ACTIVE") {
+        return sendJson(res, { error: "Device is not approved", code: "NOT_APPROVED" }, 403);
+      }
+      return sendJson(res, await desktopClosedChecks(row.organizationId, row.outletId));
     });
   }
 
@@ -261,26 +550,182 @@ export class DesktopV1Controller {
       const clientOpId = str(body.clientOpId).trim();
       const kind = str(body.kind).trim() || "ping";
       if (!clientOpId) return sendJson(res, { error: "clientOpId is required" }, 400);
-      const existing = await prisma.fnbClientOp.findUnique({
-        where: { organizationId_clientOpId: { organizationId: row.organizationId, clientOpId } },
+      const payload = body.payload && typeof body.payload === "object" ? (body.payload as Record<string, unknown>) : {};
+      const staffToken = nestHeader(req, "x-fnb-staff") ?? "";
+      const session = staffToken
+        ? await getSatelliteSession({
+            cookies: { get: () => undefined },
+            headers: { get: (name) => (name.toLowerCase() === "authorization" ? `Bearer ${staffToken}` : null) },
+          })
+        : null;
+      if (kind !== "ping" && kind !== "print.job" && !session) {
+        return sendJson(res, { error: "Staff session required", code: "STAFF_REQUIRED" }, 401);
+      }
+      const applied = await ensureClientOp(row.organizationId, clientOpId, `desktop.ops.${kind}`, async () => {
+        const result = await applyDesktopOp({
+          organizationId: row.organizationId,
+          outletId: row.outletId,
+          deviceId: row.id,
+          session,
+          kind,
+          payload,
+          clientOpId,
+        });
+        return result;
       });
-      const result = await recordClientOp({
-        existing: existing ? { responseJson: existing.responseJson } : null,
-        save: async () => {
-          const responseJson = { ok: true, kind };
-          const saved = await prisma.fnbClientOp.create({
-            data: {
-              organizationId: row.organizationId,
-              clientOpId,
-              endpoint: "desktop.ops",
-              responseJson,
-            },
-          });
-          return { responseJson: saved.responseJson };
-        },
-      });
-      return sendJson(res, { replayed: result.replayed, ...(result.responseJson as object) });
+      const result = applied.body;
+      if (!result.ok) return sendJson(res, { replayed: applied.duplicate, ...result.body }, result.status);
+      return sendJson(res, { replayed: applied.duplicate, ...result.body });
     });
+  }
+
+  @Get("api/fnb/desktop/v1/print-relay")
+  @HttpCode(200)
+  async printRelay(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      const jobs = await prisma.printJob.findMany({
+        where: { organizationId: row.organizationId, relayDeviceId: row.id, relayStatus: "PENDING" },
+        orderBy: { createdAt: "asc" },
+        take: 50,
+      });
+      return sendJson(res, {
+        jobs: jobs.map((job) => ({
+          printJobId: job.id,
+          clientPrintJobId: job.clientPrintJobId,
+          type: job.type,
+          payload: job.payload,
+        })),
+      });
+    });
+  }
+
+  @Get("api/fnb/desktop/v1/shift")
+  @HttpCode(200)
+  async shift(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      const session = await staffSession(req);
+      if (!session) return sendJson(res, { error: "Staff session required", code: "STAFF_REQUIRED" }, 401);
+      const staff = {
+        login: session.login ?? "",
+        email: session.email,
+        role: session.role ?? "",
+        permissions: session.permissions,
+        isOwner: session.isOwner,
+        pin: session.pin,
+      };
+      if (!sessionHasFnbPermission(staff, PERMISSIONS.SCREEN_SALES) && !sessionHasFnbPermission(staff, PERMISSIONS.SHIFTS_OPEN)) {
+        return sendJson(res, { error: "Forbidden", code: "FORBIDDEN" }, 403);
+      }
+      return sendJson(res, await desktopShiftSnapshot(row.organizationId, row.outletId));
+    });
+  }
+
+  @Get("api/fnb/desktop/v1/shift/x-report")
+  @HttpCode(200)
+  async shiftXReport(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      const session = await staffSession(req);
+      if (!session) return sendJson(res, { error: "Staff session required", code: "STAFF_REQUIRED" }, 401);
+      const staff = {
+        login: session.login ?? "",
+        email: session.email,
+        role: session.role ?? "",
+        permissions: session.permissions,
+        isOwner: session.isOwner,
+        pin: session.pin,
+      };
+      if (!sessionHasFnbPermission(staff, PERMISSIONS.SCREEN_SALES)) {
+        return sendJson(res, { error: "Forbidden", code: "FORBIDDEN" }, 403);
+      }
+      const snap = await desktopShiftSnapshot(row.organizationId, row.outletId);
+      const shiftId = typeof snap.shift?.id === "string" ? snap.shift.id : "";
+      if (!shiftId) return sendJson(res, { error: "Open shift not found" }, 404);
+      const report = await buildShiftXReport(row.organizationId, shiftId);
+      if (!report) return sendJson(res, { error: "Shift not found" }, 404);
+      return sendJson(res, report);
+    });
+  }
+
+  @Get("api/fnb/desktop/v1/shift/day-close")
+  @HttpCode(200)
+  async shiftDayClose(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      const session = await staffSession(req);
+      if (!session) return sendJson(res, { error: "Staff session required", code: "STAFF_REQUIRED" }, 401);
+      const staff = {
+        login: session.login ?? "",
+        email: session.email,
+        role: session.role ?? "",
+        permissions: session.permissions,
+        isOwner: session.isOwner,
+        pin: session.pin,
+      };
+      if (!sessionHasFnbPermission(staff, PERMISSIONS.SHIFTS_CLOSE)) {
+        return sendJson(res, { error: "Forbidden", code: "FORBIDDEN" }, 403);
+      }
+      const snap = await desktopShiftSnapshot(row.organizationId, row.outletId);
+      const shiftId = typeof snap.shift?.id === "string" ? snap.shift.id : "";
+      if (!shiftId) return sendJson(res, { error: "Open shift not found" }, 404);
+      const packed = await desktopDayClose(row.organizationId, shiftId, session.fullName || session.login || "Cashier");
+      if (!packed) return sendJson(res, { error: "Shift not found" }, 404);
+      return sendJson(res, packed);
+    });
+  }
+
+  @Get("api/fnb/desktop/v1/update-manifest")
+  @HttpCode(200)
+  async updateManifest(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async () => {
+      return sendJson(res, { available: false, version: "", sha256: "", signature: "", url: "" });
+    });
+  }
+
+  @Get("api/fnb/desktop/v1/kds")
+  @HttpCode(200)
+  async kds(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.withDevice(req, res, async (row) => {
+      return sendJson(res, { lines: await listDesktopKdsLines(row) });
+    });
+  }
+
+  @Get("api/fnb/desktop/v1/stream")
+  async stream(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    try {
+      const token = bearer(req);
+      const organizationId = token.split(".")[0]?.trim() ?? "";
+      if (!organizationId || !token.includes(".")) {
+        return sendJson(res, { error: "Unauthorized", code: "DEVICE_REVOKED" }, 401);
+      }
+      await runWithSatelliteTenant({ organizationId }, async () => {
+        const found = await prisma.fnbDesktopDevice.findFirst({ where: { tokenHash: hashSecret(token) } });
+        if (!found || found.status !== "ACTIVE") {
+          return sendJson(res, { error: "Device revoked", code: "DEVICE_REVOKED" }, 401);
+        }
+        const row = asDevice(found);
+        res.writeHead(200, {
+          "Content-Type": "text/event-stream",
+          "Cache-Control": "no-cache, no-transform",
+          Connection: "keep-alive",
+        });
+        res.write(`event: ready\ndata: ${JSON.stringify({ deviceId: row.id })}\n\n`);
+        const push = async () => {
+          const lines = await listDesktopKdsLines(row);
+          res.write(`event: kds\ndata: ${JSON.stringify({ lines })}\n\n`);
+        };
+        await push();
+        const timer = setInterval(() => void push(), 1000);
+        const heartbeat = setInterval(() => {
+          res.write(`event: ping\ndata: ${JSON.stringify({ t: Date.now() })}\n\n`);
+        }, 15_000);
+        req.on("close", () => {
+          clearInterval(timer);
+          clearInterval(heartbeat);
+        });
+      });
+    } catch (err) {
+      if (!res.headersSent) await sendRouteError(res, err);
+      else res.end();
+    }
   }
 
   private async withDevice(req: Request, res: Response, fn: (row: DeviceRow) => Promise<unknown>) {
@@ -422,6 +867,40 @@ export class AdminDesktopDevicesController {
         },
       });
       return sendJson(res, { printer: publicPrinter(created as PrinterRow) });
+    });
+  }
+
+  @Post("api/admin/desktop-print-routes")
+  @HttpCode(200)
+  async createPrintRoute(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
+    await this.mutate(req, res, async () => {
+      const organizationId = requestOrganizationId();
+      const body = bodyOf(req);
+      const outletId = str(body.outletId).trim();
+      const checked = validateKitchenRoute({
+        documentType: str(body.documentType),
+        printerId: str(body.printerId),
+        copies: typeof body.copies === "number" ? body.copies : 1,
+      });
+      if (!checked.ok) return sendJson(res, checked.body, checked.status);
+      const printer = await prisma.fnbPrinter.findFirst({
+        where: { id: checked.body.printerId, organizationId, outletId },
+      });
+      if (!printer) return sendJson(res, { error: "Printer not found" }, 404);
+      const created = await prisma.fnbPrintRoute.create({
+        data: {
+          organizationId,
+          outletId,
+          documentType: checked.body.documentType,
+          station: str(body.station) || null,
+          categoryId: str(body.categoryId) || null,
+          printerId: checked.body.printerId,
+          copies: checked.body.copies,
+          hallId: str(body.hallId) || null,
+          deviceId: str(body.deviceId) || null,
+        },
+      });
+      return sendJson(res, { route: publicKitchenRoute(created) });
     });
   }
 

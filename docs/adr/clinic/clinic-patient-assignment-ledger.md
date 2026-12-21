@@ -18,7 +18,7 @@ Ops need one course-scoped list of everything assigned to a guest: package and p
 4. **Amount** only after payment acceptance: procedures need `paymentReceiptRef`; labs/visits need `settledAt`. Package burns (`inPackage`) contribute **0** to the money total but still count as completed when done.
 5. **Totals** footer: Σ assigned, Σ completed, Σ amount.
 6. **Print** `/print/patient-assignments/[episodeId]` with the same filters; staff page permission `screen:reports.procedures` (same as the report screen).
-7. **Room filter options** list every room on the episode (not only the currently filtered subset). Empty visit service lines are **not** treated as package burns.
+7. **Room** on every row, the filter, and the print is `ClinicalEpisode.roomNumber` (not the lab or visit header copy). Filter options stay the episode door, so a move from 711 to 511 still matches filter 511. A visit with no episode falls back to `Visit.roomNumber`. Empty visit service lines are **not** treated as package burns.
 
 ## Consequences
 

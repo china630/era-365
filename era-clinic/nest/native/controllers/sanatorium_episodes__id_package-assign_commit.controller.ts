@@ -7,10 +7,11 @@ import { z } from "zod";
 import { jsonError, requireClinicPermission } from "@/lib/api-utils";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { assertEpisodeDataScope } from "@/lib/auth/clinic-data-scope";
-import { PackageAssignError } from "@/domain/sanatorium/package-assign.service";
+import { PackageAssignError, packageAssignErrorBody } from "@/domain/sanatorium/package-assign.service";
 import { commitPackageAssign } from "@/domain/sanatorium/package-assign-commit.service";
 import { contraindicationOverrideFromSession } from "@/domain/sanatorium/contraindication-override";
 import { recordClinicAudit } from "@/lib/satellite-audit";
+import { packageAssignAuditPayload } from "@/domain/sanatorium/package-assign-audit";
 
 const lineSchema = z.object({
   procedureCode: z.string().min(1),
@@ -98,32 +99,22 @@ export class SanatoriumEpisodesIdPackageAssignCommitController {
           id,
           "package_assign",
           {
-            lineCount: body.lines.length,
-            placed: result.placed,
-            cancelled: result.cancelled,
-            unplaced: result.unplaced.map((row) => ({
-              procedureCode: row.procedureCode,
-              qty: row.qty,
-              reason: row.reason,
-            })),
-            unmoved: result.unmoved.map((row) => ({
-              orderId: row.orderId,
-              procedureCode: row.procedureCode,
-              reason: row.reason,
-            })),
+            source: "autoplan",
+            ...packageAssignAuditPayload({
+              lineCount: body.lines.length,
+              placed: result.placed,
+              cancelled: result.cancelled,
+              misses: result.misses,
+              unplaced: result.unplaced,
+              unmoved: result.unmoved,
+            }),
           },
         );
         return result;
       } catch (err) {
         if (err instanceof HttpException) throw err;
         if (err instanceof PackageAssignError) {
-          return clinicBody(jsonError(err.message, err.status, {
-            code: err.code,
-            misses: err.misses,
-            ...(err.contraindications.length > 0
-              ? { contraindications: err.contraindications }
-              : {}),
-          }));
+          return clinicBody(jsonError(err.message, err.status, packageAssignErrorBody(err)));
         }
         return clinicBody(handleRouteError(err));
       }

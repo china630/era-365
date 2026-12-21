@@ -6,9 +6,8 @@ import { isSoldOutSchemaDrift, listMenuItemSoldOutRows, upsertMenuItemSoldOut } 
 import { denyUnlessPermission, denyUnlessAnyPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { TILL_READ_SOLD_OUT } from "@/lib/auth/read-permission-sets";
-import { getSelectedOutletId } from "@/lib/outlet-session";
 import { requestOrganizationId } from "@/lib/request-organization";
-import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { enterFnbStaff, nestOutletId, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const bodySchema = z.object({
   menuItemId: z.string().min(1),
@@ -33,7 +32,7 @@ export class MenuSoldOutController {
     if (denied) return sendJson(httpRes, denied.body, denied.status);
     const outletId =
       new URL(new URL(httpReq.originalUrl ?? httpReq.url ?? "/", "http://127.0.0.1").toString()).searchParams.get("outletId") ??
-      (await getSelectedOutletId());
+      (nestOutletId(httpReq));
     const rows = await listMenuItemSoldOutRows(requestOrganizationId(), outletId ?? undefined);
     return sendJson(httpRes, { soldOut: rows.filter((r) => r.soldOut) });
   } catch (err) {
@@ -60,7 +59,7 @@ export class MenuSoldOutController {
     const denied = denyUnlessPermission(session, PERMISSIONS.MENU_SOLD_OUT);
     if (denied) return sendJson(httpRes, denied.body, denied.status);
     const body = bodySchema.parse(httpReq.body);
-    const outletId = body.outletId ?? (await getSelectedOutletId());
+    const outletId = body.outletId ?? (nestOutletId(httpReq));
     if (!outletId) return sendJson(httpRes, { error: "outletId required" }, 400);
     const organizationId = requestOrganizationId();
     const row = await upsertMenuItemSoldOut({

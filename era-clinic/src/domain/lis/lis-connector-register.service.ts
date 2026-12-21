@@ -14,12 +14,25 @@ export type RegisterLisConnectorInput = {
   machineFingerprint: string;
   hostname: string;
   appVersion: string;
+  listeners?: Array<{
+    name: string;
+    device?: string;
+    driver?: string;
+    transport?: string;
+    addr?: string;
+    allow?: string[];
+    ack?: string;
+    encoding?: string;
+    framer?: string;
+    sendMode?: LisSendMode;
+  }>;
 };
 
 export type RegisterLisConnectorResult = {
   connectorId: string;
   status: LisConnectorStatus;
   statusReason?: string;
+  devicesCreated?: number;
 };
 
 /** Latest connector row for one desktop install (re-registration after reject/revoke creates a new row). */
@@ -56,9 +69,20 @@ export async function registerLisConnector(
         lastSeenAt: new Date(),
       },
     });
+    let devicesCreated = 0;
+    if (existing.status === "ACTIVE" && input.listeners?.length) {
+      const imported = await importDevicesFromListeners(
+        organizationId,
+        existing.id,
+        userId,
+        input.listeners,
+      );
+      devicesCreated = imported.created;
+    }
     return {
       connectorId: existing.id,
       status: existing.status,
+      ...(devicesCreated ? { devicesCreated } : {}),
       ...(existing.statusReason ? { statusReason: existing.statusReason } : {}),
     };
   }
@@ -333,6 +357,13 @@ export async function upsertLisCodeMap(input: UpsertLisCodeMapInput) {
 
   const deviceId = device.id;
   const deviceCode = input.deviceCode.trim();
+  if (deviceCode.includes(",")) {
+    throw new LisConnectorServiceError(
+      "device_code_list",
+      400,
+      "Save one device code at a time",
+    );
+  }
   const data = {
     analyteCode: input.analyteCode.trim(),
     serviceCode: input.serviceCode?.trim() || null,

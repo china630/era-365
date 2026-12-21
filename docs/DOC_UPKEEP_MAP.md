@@ -18,8 +18,8 @@ Any change that adds or alters a **feature**, **behavior**, **API/event contract
 | Architectural / cross-cutting decision | New or updated ADR in `docs/adr/` |
 | Product scope or module behavior | Owning app `PRD.md` and/or `TZ.md` |
 | API, SSO, or event contract | `docs/INTEGRATION_SSO_EVENTS.md` + app docs |
-| New satellite capability / readiness | `docs/SATELLITE_DOCUMENTATION.md`, `docs/READINESS_MATRIX.md`, `docs/COVERAGE_MATRIX.md` |
-| Feature SHIPPED vs API-only / STUB | `docs/COVERAGE_MATRIX.md` + DELIVERY tag `[x]`/`[~]`/`[s]`/`[h]` — see `era-coverage-definition.mdc` |
+| New satellite capability / readiness | `docs/SATELLITE_DOCUMENTATION.md`, `docs/READINESS_MATRIX.md`, `docs/coverage/<satellite>.md` (index: `docs/COVERAGE_MATRIX.md`) |
+| Feature SHIPPED vs API-only / STUB | `docs/coverage/<satellite>.md` + DELIVERY tag `[x]`/`[~]`/`[s]`/`[h]` — see `71-acceptance-docs.mdc` |
 | UI class (NONE / SCREEN / SHOW vs missing screen) | [`docs/acceptance/UI-COVERAGE-BOARD.md`](../docs/acceptance/UI-COVERAGE-BOARD.md) + Product-Readiness `## UI (short)` — not a sell SSOT |
 | Hotel/clinic layout invariant (icon, checkbox, overflow, duplicate field) | [`docs/adr/ui-geometry-invariants.md`](adr/ui-geometry-invariants.md) + `npm run test:ui:geometry` — not a readiness change |
 | Hotel/clinic pixel diff (on demand, not on every PR) | [`docs/adr/ui-pixel-on-demand.md`](adr/ui-pixel-on-demand.md) + `e2e/ui-pixel/README.md` — not a readiness change |
@@ -39,7 +39,7 @@ Any change that adds or alters a **feature**, **behavior**, **API/event contract
 
 1. Before finishing: "What did this change make true or false in the docs?"
 2. Update docs together with code (same commit/PR).
-3. After a delivery wave: refresh readiness via `.cursor/skills/era-readiness-matrix/SKILL.md` when applicable; update `docs/COVERAGE_MATRIX.md` actor columns for touched capabilities.
+3. After a delivery wave: refresh readiness via `.cursor/skills/era-readiness-matrix/SKILL.md` when applicable; update `docs/coverage/<satellite>.md` actor columns for touched capabilities (once, at the end of the PR).
 4. SHIPPED requires UAT-SMOKE **UI** path (not curl-only for ops/admin flows).
 4. If unsure which doc fits — prefer an ADR over leaving it undocumented.
 
@@ -49,7 +49,7 @@ Any change that adds or alters a **feature**, **behavior**, **API/event contract
 - [ ] New decision with trade-offs? → ADR exists.
 - [ ] New route/module? → Module map rule updated.
 - [ ] No silent drift between code and docs.
-- [ ] COVERAGE_MATRIX row updated with Ops / SatAdmin / OrgOwner / SuperAdmin where applicable.
+- [ ] `docs/coverage/<satellite>.md` row updated with Ops / SatAdmin / OrgOwner / SuperAdmin where applicable.
 - [ ] Product-Readiness / Implementation-Matrix updated when sell/show or AC status changed.
 - [ ] DELIVERY `[x]` only for SHIPPED or documented HEADLESS.
 
@@ -63,7 +63,7 @@ Any change that adds or alters a **feature**, **behavior**, **API/event contract
 
 | Layer | Document |
 |-------|----------|
-| Actor matrix (Doc/API/UI × roles) | `docs/COVERAGE_MATRIX.md` |
+| Actor matrix (Doc/API/UI × roles) | `docs/coverage/<satellite>.md` (index `docs/COVERAGE_MATRIX.md`) |
 | Engineering checklists | `era-*/doc/DELIVERY*.md` |
 | Nafta pilot gaps | `docs/NAFTA_DOC_API_UI_AUDIT.md` |
 | UAT usability | `docs/LOCAL_UAT_GAP_CHECKLIST.md` |
@@ -100,7 +100,7 @@ Any change that adds or alters a **feature**, **behavior**, **API/event contract
 
 ## Definition of done (feature)
 
-1. COVERAGE_MATRIX row updated (ID + actor columns)
+1. `docs/coverage/<satellite>.md` row updated (ID + actor columns). Do not rewrite the whole matrix.
 2. DELIVERY tag matches status (`[x]` only for SHIPPED/HEADLESS)
 3. UAT-SMOKE UI path for SHIPPED ops/admin flows (or `reports/*-signoff.md` artifact) — **no evidence → no SHIPPED**
 4. Product line Acceptance docs when capability affects sell/show: Implementation-Matrix + Product-Readiness-Matrix (see `71-acceptance-docs.mdc`)
@@ -134,7 +134,7 @@ Code without an updated status is NOT done.
 | F&B / Retail / CRM | `docs/acceptance/*-Acceptance-System.md` | matching Product-Readiness | matching Implementation | matching Evidence |
 | Logistics / Wholesale / Construction / Auto / Data Hub | `docs/acceptance/*-Acceptance-System.md` | matching Product-Readiness | matching Implementation | matching Evidence |
 
-Also update [`docs/COVERAGE_MATRIX.md`](docs/COVERAGE_MATRIX.md) capability rows (Doc/API/actors).
+Also update that satellite's [`docs/coverage/<satellite>.md`](docs/COVERAGE_MATRIX.md) capability rows (Doc/API/actors). The matrix path is an index.
 
 ## Request routing (mandatory)
 
@@ -152,7 +152,7 @@ Also update [`docs/COVERAGE_MATRIX.md`](docs/COVERAGE_MATRIX.md) capability rows
 
 ## Closeout steps
 
-1. **COVERAGE_MATRIX** actor row(s) for touched capabilities.
+1. **`docs/coverage/<satellite>.md`** actor row(s) for touched capabilities (not the whole matrix).
 2. **Implementation-Matrix:** Scaffold ✅ only per canon §3.2; else 🟡; Pilot-ready separate.
 3. **Product-Readiness-Matrix:** update BE/UI/Demo/Pilot; rollup = worst layers.
 4. **Bank Capability Inventory** if scope boundary changed (IN/PARTIAL/DECLARED/OUT).
@@ -206,7 +206,7 @@ Runs `run:quality-gates` plus scoped `npm test` / `npm run build` for touched `e
 | What | Where |
 |------|-------|
 | Hooks | `.cursor/hooks.json` |
-| Skills | `.cursor/skills/acceptance-closeout`, `quality-gates`, `era-git-ship` |
+| Skills | `.cursor/skills/acceptance-closeout`, `quality-gates`, `era-git-ship`, `.cursor/skills/brief-grill/SKILL.md` |
 | Ship pre-push | `scripts/era-ship-prepush.mjs` (`npm run ship:prepush`) |
 | Consistency | `scripts/check-acceptance-consistency.mjs` |
 | Config | `kit-config.yaml` |

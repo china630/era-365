@@ -21,6 +21,9 @@ describe('hotel module taxonomy (hotel-pms)', () => {
 
   it('maps migration routes to hotel_migration_pro', () => {
     expect(resolveHotelModuleForPathname('/migration')).toBe('hotel_migration_pro');
+    expect(resolveHotelModuleForPathname('/api/migration/ereg/sign-in')).toBe('hotel_migration_pro');
+    expect(resolveHotelModuleForPathname('/settings/migration')).toBe('hotel_migration_pro');
+    expect(resolveHotelModuleForPathname('/api/identity-scans')).toBeNull();
     expect(resolveHotelModuleKey('migration_pro')).toBe('hotel_migration_pro');
   });
 

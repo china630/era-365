@@ -49,12 +49,16 @@ import {
 import {
   buildPackageAssignPlacedLines,
   formatPackageAssignMissLines,
+  formatAssignDayVerdicts,
   isPackageAssignNoonHold,
+  readAssignDayVerdicts,
   toastPackageAssignOutcome,
+  type AssignDayVerdict,
   type AssignToastLine,
   type AssignToastMiss,
 } from "@/lib/package-assign-toasts";
 import {
+  bathTransferEnvelope,
   isBathTransferQuota,
   isReplaceableQuotaLine,
   bathTransferSku,
@@ -1727,6 +1731,7 @@ export function PackageAssignModal({
       qty: number;
       reason?: string;
       burnPoolCode?: string | null;
+      days?: AssignDayVerdict[];
     }> = [];
     const openForm = readOpenFormContribution();
     if (openForm.paidOverflow > 0 && formCode && formLane !== "extra") {
@@ -1878,12 +1883,14 @@ export function PackageAssignModal({
             qty: number;
             reason?: string;
             burnPoolCode?: string | null;
+            days?: unknown;
           }) => ({
             procedureCode: row.procedureCode,
             procedureName: row.procedureName,
             qty: row.qty,
             reason: row.reason,
             burnPoolCode: row.burnPoolCode ?? null,
+            days: readAssignDayVerdicts(row.days),
           }),
         );
       const after = packageAssignDraftAfterCommit({
@@ -2019,6 +2026,7 @@ export function PackageAssignModal({
             procedureName: row.procedureName,
             reason: row.reason,
             qty: row.qty,
+            days: row.days,
           })),
         );
       } else {
@@ -2051,13 +2059,14 @@ export function PackageAssignModal({
               reason,
             });
           }),
-          ...packageUnplaced.map((row) =>
-            tPhysio("packageAssignUnplacedLine", {
+          ...packageUnplaced.map((row) => {
+            const dayText = formatAssignDayVerdicts(row.days, (key, values) => tPhysio(key, values));
+            return tPhysio("packageAssignUnplacedLine", {
               name: row.procedureName || row.procedureCode,
               qty: String(row.qty),
-              reason: row.reason || "",
-            }),
-          ),
+              reason: dayText || row.reason || "",
+            });
+          }),
         ];
         const title = unmoved.length > 0 ? tPhysio("packageAssignUnmovedTitle") : tPhysio("packageAssignUnplacedTitle");
         setStaffNotice([title, ...linesNotice].join("\n"));
@@ -2735,8 +2744,11 @@ export function PackageAssignModal({
                   const parsed = parseTransferQuota(xfer.procedureCode);
                   return parsed?.fromCode === b.procedureCode;
                 });
-                const childSpent = childTransfers.reduce((n, x) => n + x.quotaTotal, 0);
-                const envelopeTotal = b.quotaTotal + childSpent;
+                const envelope = bathTransferEnvelope({
+                  sourceQuotaTotal: b.quotaTotal,
+                  sourceRemaining: rem,
+                  childQuotaTotals: childTransfers.map((xfer) => xfer.quotaTotal),
+                });
                 return (
                   <li
                     key={b.procedureCode}
@@ -2747,8 +2759,8 @@ export function PackageAssignModal({
                       <div className="truncate font-medium leading-tight">{b.procedureName}</div>
                       <p className={`text-[11px] leading-tight ${TEXT_MUTED_CLASS}`}>
                         {labels.remaining}: {rem} / {b.quotaTotal}
-                        {childSpent > 0
-                          ? ` · ${tPhysio("replaceEnvelopeHint", { used: envelopeTotal - rem, max: envelopeTotal })}`
+                        {envelope.childTotal > 0
+                          ? ` · ${tPhysio("replaceEnvelopeHint", { used: envelope.used, max: envelope.max })}`
                           : ""}
                         {b.isPool
                           ? ` · ${tPhysio("packageAssignPoolHint")}`

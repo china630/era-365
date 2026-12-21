@@ -19,6 +19,8 @@ import {
   usePlatformLinks,
   persistLoginOrgNo,
 } from "@era/satellite-kit/ui";
+import PinPad from "@/components/access-card/PinPad";
+import { useAccessCardWedge } from "@/components/access-card/useAccessCardWedge";
 
 type StaffChip = { id: string; fullName: string };
 type OutletChip = { id: string; code: string; name: string; shapeHint?: string | null };
@@ -60,6 +62,8 @@ function PinForm() {
     if (body?.error === "PIN_LOCKED" || status === 429) return t("locked");
     if (body?.error === "TERMINAL_REQUIRED") return t("terminalRequired");
     if (body?.error === "TERMINAL_BIND_DENIED") return t("bindDenied");
+    if (body?.error === "STAFF_INACTIVE") return t("inactive");
+    if (body?.error === "CARD_UNKNOWN") return t("unknownCard");
     if (status === 401) return t("invalid");
     return t("invalid");
   }
@@ -116,8 +120,7 @@ function PinForm() {
     }
   }
 
-  async function enter(e: React.FormEvent) {
-    e.preventDefault();
+  async function enterWithPin() {
     if (!staffId) {
       showApiError({ error: t("pickName") });
       return;
@@ -154,6 +157,38 @@ function PinForm() {
       setBusy(false);
     }
   }
+
+  async function enter(e: React.FormEvent) {
+    e.preventDefault();
+    await enterWithPin();
+  }
+
+  async function enterWithCard(payload: string) {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/auth/card", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ card: payload }),
+      });
+      const body = (await res.json().catch(() => null)) as { error?: string } | null;
+      if (!res.ok) {
+        showApiError(body, pinError(body, res.status));
+        return;
+      }
+      window.location.href = "/floor";
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  useAccessCardWedge({
+    enabled: phase === "names",
+    mode: "always",
+    onCard: (payload) => {
+      void enterWithCard(payload);
+    },
+  });
 
   return (
     <AuthPublicShell
@@ -249,6 +284,9 @@ function PinForm() {
       ) : null}
       {phase === "names" ? (
         <form onSubmit={(e) => void enter(e)} className={AUTH_FORM_STACK_CLASS}>
+          <p className="text-sm font-medium text-[#2980B9]" data-testid="card-ready">
+            {t("cardReady")}
+          </p>
           <p className="text-sm text-[#7F8C8D]">{t("namesHint")}</p>
           {staff.length === 0 ? (
             <p className="text-sm text-[#34495E]">{t("noStaff")}</p>
@@ -275,13 +313,14 @@ function PinForm() {
             <input
               className={`${FORM_INPUT_CLASS} tracking-[0.3em]`}
               value={pin}
-              onChange={(e) => setPin(e.target.value)}
+              onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 8))}
               inputMode="numeric"
               autoComplete="off"
-              required
+              data-pin-field="true"
             />
           </label>
-          <button type="submit" disabled={busy || !staffId} className={`${MODAL_FOOTER_PRIMARY_CLASS} mt-1 w-full`}>
+          <PinPad value={pin} onChange={setPin} disabled={busy} />
+          <button type="submit" disabled={busy || !staffId || pin.length < 4} className={`${MODAL_FOOTER_PRIMARY_CLASS} mt-1 w-full`}>
             {busy ? t("submitBusy") : t("submit")}
           </button>
         </form>

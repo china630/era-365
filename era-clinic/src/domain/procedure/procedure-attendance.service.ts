@@ -1367,6 +1367,7 @@ export async function receptionRescheduleProcedure(
     orderId,
     "PROCEDURE_RESCHEDULE",
     {
+      source: "reschedule",
       after: {
         scheduledAt: updated.scheduledAt.toISOString(),
         resourceId: updated.resourceId,

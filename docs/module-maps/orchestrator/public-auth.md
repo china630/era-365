@@ -1,0 +1,17 @@
+## Public / auth
+
+| Route | File | Notes |
+|-------|------|-------|
+| `/login` | `app/login/page.tsx` | AuthLoginCard; post-login 0/1/N routing (0 → onboarding gate, 1 → `/workspace`, N → `/organizations` picker on every login). Expired JWT → `/login?reason=expired` (session-guard in `lib/orch-api.ts` + `auth-context.tsx`) |
+| `/kafe` | `app/kafe/page.tsx` | ERA Kafe chromeless signup. `POST /v1/public/kafe/onboard` bills Gate always; Zal/KDS/QR default off. Provisions F&B owner password + KAFE outlet, then SSO (fallback `/login?org=`). Lab firm: VÖEN `0123456789`, ERA ID `100000`, `owner@demo.com` / the management password set via `PLATFORM_SUPER_ADMIN_BOOTSTRAP_PASSWORD` |
+| `/register` | `app/register/page.tsx` | User signup → `/organizations` |
+| `/register-org` | `app/register-org/page.tsx` | Fallback org registration (modal preferred) |
+| `/pricing` | `app/pricing/**` | Public catalog (TOC, meters, SKU constructor); prefer `/{locale}/pricing` |
+| `/calc` | `app/calc/**` | Public subscription calculator (unprefixed; owns `?q=`). Linked from SiteHeader, industries, pricing |
+| `/{az\|ru\|en}` | `app/[locale]/**` | Marketing IA: home, satellites, industries, pricing, demo, contact, calculator hub; SiteHeader/Footer from DB `site-catalog` (public reads do not seed; ADR `docs/adr/public-site-catalog-read-path.md`). Home “Who works with us” lists live clients from `lib/i18n/landing-home-v3-copy.ts` (az/ru/en); first production client is Nafta Sanatorium Hotel (`https://nafta.az`). |
+| `/satellites`, `/satellites/[slug]` | `app/satellites/**` | Legacy unprefixed → middleware 308 to `/{locale}/satellites…` |
+| `/demo`, `/contact`, `/api/demo-request` | `app/[locale]/demo`, `contact`, `app/api/demo-request` | Demo → CRM `form_generic`; contacts from `system_config` site.* |
+| `/help`, `/terms`, `/partner` | `app/help`, `app/terms`, `app/partner` | Public |
+| `/portal/person-access` | `app/portal/person-access/page.tsx` | MDM Phase 2 citizen consent (guest QR session) |
+| `/agency/login` | `app/agency/login/page.tsx` | Hotel agency portal login → pick property → HMAC SSO |
+| `/buyer/login` | `app/buyer/login/page.tsx` | Trade-credit buyer portal login → pick seller org → HMAC SSO to Finance `/buyer` (`trade_credit_control`) |

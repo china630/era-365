@@ -15,6 +15,7 @@ import type { Request, Response } from "express";
 import { createReadStream, statSync } from "node:fs";
 import {
   lisHeartbeatRequestSchema,
+  lisListenerSyncBodySchema,
   lisPairRequestSchema,
   lisPrintJobAckSchema,
   lisProfileSuggestionRequestSchema,
@@ -70,6 +71,7 @@ import {
 import { runWithSatelliteTenant } from "@era/satellite-kit";
 import { prisma } from "@/lib/prisma";
 import { toLisHttpException } from "@/domain/lis/lis-http-error";
+import { importDevicesFromListeners } from "@/domain/lis/lis-device-admin.service";
 
 function rawBody(req: Request): string {
   const buf = (req as Request & { rawBody?: Buffer | string }).rawBody;
@@ -162,6 +164,23 @@ export class LisV1Controller {
     );
     res.setHeader("ETag", etag);
     return config;
+  }
+
+  @Post("api/lis/v1/listeners")
+  @HttpCode(200)
+  async syncListeners(
+    @Req() req: Request,
+    @Headers("authorization") authorization: string | undefined,
+    @Headers("x-era-signature") signature: string | undefined,
+    @Headers("x-era-timestamp") timestamp: string | undefined,
+    @Body() body: unknown,
+  ) {
+    const auth = await authLis(req, authorization, signature, timestamp);
+    const parsed = lisListenerSyncBodySchema.safeParse(body ?? {});
+    if (!parsed.success) throw new HttpException({ error: "Invalid body" }, 400);
+    return withLisTenant(auth, () =>
+      importDevicesFromListeners(auth.organizationId, auth.id, null, parsed.data.listeners),
+    );
   }
 
   @Post("api/lis/v1/heartbeat")

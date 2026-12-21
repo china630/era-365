@@ -208,15 +208,68 @@ export function defaultBlockQuotaMode(input: {
   return "DAILY_RATE";
 }
 
+export type QuotaTransferLedgerRow = {
+  fromCode: string;
+  toQuotaCode: string;
+  qty: number;
+};
+
 /**
- * Recalc rule (Wave B): never decrease quotaUsed; total floors at used (remaining 0).
+ * Units of a source balance that are still on XFER lines.
+ * Outbound `ProgramQuotaTransfer` rows use `fromCode` = source and `toQuotaCode` = `XFER-…`.
+ * `returnTransferQuota` writes the opposite: `fromCode` = the XFER code, `toQuotaCode` = the source.
+ * Never negative.
+ */
+export function netQuotaTransferredOut(
+  sourceCode: string,
+  transfers: readonly QuotaTransferLedgerRow[],
+): number {
+  const code = sourceCode.trim();
+  if (!code) return 0;
+  let outbound = 0;
+  let returned = 0;
+  for (const row of transfers) {
+    const qty = Number(row.qty);
+    if (!Number.isFinite(qty) || qty <= 0) continue;
+    if (row.fromCode === code) outbound += qty;
+    if (row.toQuotaCode === code) returned += qty;
+  }
+  return Math.max(0, outbound - returned);
+}
+
+/**
+ * Recalc rule: knot (or rate) total minus units already transferred out,
+ * never below `quotaUsed`, never negative. XFER lines are not passed here.
+ * `netTransferredOut` 0 keeps the previous floor-at-used behaviour.
  */
 export function applyQuotaRecalc(
   quotaUsed: number,
   newTotalFromKnots: number,
+  netTransferredOut = 0,
 ): { quotaTotal: number; remaining: number } {
-  const quotaTotal = Math.max(newTotalFromKnots, quotaUsed);
+  const moved = Math.max(0, netTransferredOut);
+  const knot = Number.isFinite(newTotalFromKnots) ? newTotalFromKnots : 0;
+  const base = Math.max(0, knot - moved);
+  const quotaTotal = Math.max(base, quotaUsed, 0);
   return { quotaTotal, remaining: Math.max(0, quotaTotal - quotaUsed) };
+}
+
+/**
+ * Unused source units that may still move. The line cap and the knot cap
+ * (knot minus net already transferred) both apply. Never negative.
+ */
+export function transferableBathUnits(input: {
+  lineQuotaTotal: number;
+  consumed: number;
+  checkedIn: number;
+  knotTotal: number;
+  netTransferredOut: number;
+}): number {
+  const locked = Math.max(0, input.consumed) + Math.max(0, input.checkedIn);
+  const onLine = input.lineQuotaTotal - locked;
+  const entitled =
+    Math.max(0, input.knotTotal - Math.max(0, input.netTransferredOut)) - locked;
+  return Math.max(0, Math.min(onLine, entitled));
 }
 
 /**
