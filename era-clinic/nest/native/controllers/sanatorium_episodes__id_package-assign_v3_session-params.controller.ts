@@ -4,8 +4,9 @@ import type { Request } from "express";
 import { withClinicStaff, clinicBody } from "../../bridge";
 import { z } from "zod";
 import { assertEpisodeDataScope } from "@/lib/auth/clinic-data-scope";
-import { isPlatformSuperAdminUser } from "@/lib/auth/platform-super-admin";
 import { AssignLineGuardError } from "@/domain/sanatorium/assign-line-guard";
+import { requireClinicPermission } from "@/lib/api-utils";
+import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { contraindicationOverrideFromSession } from "@/domain/sanatorium/contraindication-override";
 import {
   changeSessionParams,
@@ -35,9 +36,8 @@ export class SanatoriumEpisodesIdPackageAssignV3SessionParamsController {
     const session = readClinicSession(httpReq);
     return withClinicStaff(httpReq, session, async () => {
       if (!session) throw new HttpException({ error: "Unauthorized" }, 401);
-      if (!isPlatformSuperAdminUser({ email: session.email, login: session.login })) {
-        throw new HttpException({ error: "Forbidden" }, 403);
-      }
+      const denied = await requireClinicPermission(session, CLINIC_PERMISSION.API_PROCEDURES_CONFIRM);
+      if (denied) return clinicBody(denied);
       const { id } = httpReq.params;
       const scopeDenied = await assertEpisodeDataScope(session, id);
       if (scopeDenied) return clinicBody(scopeDenied);
