@@ -18,7 +18,7 @@ allow_with_note:
 ## Never touch
 Other satellites, `packages/*` unless this card owns them or the task says so, `.github/`, `docker*`, `.cursor/hooks*`, deploy scripts, any `.env*`.
 ## Entry points
-Web workspace under `apps/web` (settings include `/settings/secrets` for platform admins). Public pSEO: `/{locale}/compare|integrations|use-cases`. Nest API under `apps/api/src` (`/v1/public/pseo`, `/v1/admin/pseo`). Prisma in `packages/database` (`SitePseoPage`) and `packages/mdm-database`. Platform UI `/pseo`. Prisma names: TenantBilling, OrganizationSubscription, SubscriptionInvoice, OrganizationSatelliteChannel, BillingInvoiceItem, EraManagedSecret, AuditChainEpoch. PII re-encrypt: `scripts/pii-reencrypt.ts`. Audit epoch: `scripts/audit-epoch-open.ts`.
+Web workspace under `apps/web` (settings include `/settings/team` membership deactivate/restore and `/settings/secrets` for platform admins). Public pSEO: `/{locale}/compare|integrations|use-cases`. Nest API under `apps/api/src` (`/v1/public/pseo`, `/v1/admin/pseo`). Prisma in `packages/database` (`SitePseoPage`) and `packages/mdm-database`. Platform UI `/pseo`. Prisma names: TenantBilling, OrganizationSubscription, SubscriptionInvoice, OrganizationSatelliteChannel, BillingInvoiceItem, EraManagedSecret, AuditChainEpoch, OrganizationMembershipEvent. PII re-encrypt: `scripts/pii-reencrypt.ts`. Audit epoch: `scripts/audit-epoch-open.ts`.
 ## Contracts
 Publishes SSO HMAC and satellite events. MDM person PII stays in `packages/mdm-database`. ADR `docs/adr/workforce-identity-and-hr-provisioning.md`.
 ## Commands

@@ -2,7 +2,6 @@ import type { MetadataRoute } from "next";
 import { fetchSiteCatalog } from "../lib/site/fetch-site-catalog";
 import { fetchPseoSlugs } from "../lib/site/fetch-site-pseo";
 import { buildAlternateLanguages } from "../lib/site/site-metadata";
-import { entityNoindex } from "../lib/site/resolve-public-text";
 
 const LOCALES = ["az", "ru", "en"] as const;
 const STATIC = [
@@ -54,13 +53,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       pushLocalizedEntry(entries, locale, path, refreshedAt);
     }
     for (const s of catalog.satellites) {
-      if (s.maturity === "in_development") continue;
+      if (!s.publicSlug) continue;
       pushLocalizedEntry(entries, locale, `/satellites/${s.publicSlug}`, refreshedAt);
     }
     for (const ind of catalog.industries) {
-      if (ind.maturity === "in_development" || entityNoindex(ind.seo, ind.maturity)) {
-        continue;
-      }
       pushLocalizedEntry(entries, locale, `/industries/${ind.slug}`, refreshedAt);
     }
     for (const page of pseo) {

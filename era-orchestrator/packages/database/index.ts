@@ -10,6 +10,8 @@ export {
   ensurePlatformSiteSatellites,
   SITE_SYSTEM_CONFIG_DEFAULTS,
   PLATFORM_SITE_SATELLITES,
+  SITE_INDUSTRY_CATALOG_SEEDS,
+  seedSiteIndustries,
 } from "./prisma/lib/core/site-catalog-seed";
 export {
   seedSiteArchitectureEdges,

@@ -2,6 +2,7 @@
  * Build packages/database/prisma/data/site-content-v4.json from park draft + quick i18n hints.
  * Run from era-orchestrator: node scripts/build-site-content-v4.mjs
  */
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -447,6 +448,13 @@ function main() {
 
   fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
   fs.writeFileSync(OUT_PATH, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
+  const overlayScript = path.join(ROOT, "scripts/apply-site-content-v4-adr-copy.mjs");
+  if (fs.existsSync(overlayScript)) {
+    const applied = spawnSync(process.execPath, [overlayScript], { stdio: "inherit" });
+    if (applied.status !== 0) {
+      throw new Error("ADR copy overlay failed");
+    }
+  }
 
   const stats = {
     products: Object.keys(payload.products).length,

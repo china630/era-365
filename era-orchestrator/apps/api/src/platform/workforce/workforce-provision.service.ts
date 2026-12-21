@@ -19,6 +19,8 @@ import {
   RoleBindingStatus,
   WorkforceEmploymentStatus,
   WorkforcePersonnelOrderType,
+  OrganizationMembershipEventType,
+  MembershipDeactivationSource,
 } from "@era365/database";
 import { todayBakuYmd } from "@era/satellite-kit/time";
 import { randomUUID } from "crypto";
@@ -35,6 +37,7 @@ import { WorkforceRoleTemplateService } from "./workforce-role-template.service"
 import { WorkforceRosterCache } from "./workforce-roster-cache";
 import { WorkforceScopeService } from "./workforce-scope.service";
 import { WorkforceSeatService } from "./workforce-seat.service";
+import { MembershipAccessService } from "../../organization/membership-access.service";
 import { filterEntitledSatellites, shouldAllocateNewSeat } from "./workforce-satellite-keys";
 import {
   assertSatelliteLoginAvailable,
@@ -89,6 +92,9 @@ export class WorkforceProvisionService {
     @Inject(forwardRef(() => WorkforcePersonnelOrdersService))
     private readonly personnelOrders: WorkforcePersonnelOrdersService,
     @Optional() private readonly rosterCache?: WorkforceRosterCache,
+    @Optional()
+    @Inject(forwardRef(() => MembershipAccessService))
+    private readonly membershipAccess?: MembershipAccessService,
   ) {}
 
   async hire(
@@ -264,6 +270,16 @@ export class WorkforceProvisionService {
         },
       });
       bindings.push(binding);
+      await this.noteRoleBinding({
+        organizationId,
+        employmentId: employment.id,
+        platformUserId: employment.platformUserId,
+        actorUserId,
+        eventType: OrganizationMembershipEventType.ROLE_BINDING_GRANTED,
+        satelliteKey,
+        satelliteRole,
+        roleBindingId: binding.id,
+      });
       await this.emitProvisioned({
         organizationId: link.workforceScope.anchorOrganizationId,
         globalPersonId,
@@ -338,6 +354,10 @@ export class WorkforceProvisionService {
       include: { orgUnit: true, position: true },
     });
     if (!employment) throw new NotFoundException("Employment not found");
+    await this.membershipAccess?.assertWorkforceDeactivationAllowed(
+      organizationId,
+      employment.platformUserId,
+    );
     await this.personnelOrders.assertTerminateAllowed(organizationId, employmentId);
     let personnelOrder = null;
     try {
@@ -376,6 +396,16 @@ export class WorkforceProvisionService {
 
     const staffCode = staffCodeFromEmployment(employmentId);
     for (const b of bindings) {
+      await this.noteRoleBinding({
+        organizationId,
+        employmentId,
+        platformUserId: employment.platformUserId,
+        actorUserId,
+        eventType: OrganizationMembershipEventType.ROLE_BINDING_REVOKED,
+        satelliteKey: b.satelliteKey,
+        satelliteRole: b.satelliteRole,
+        roleBindingId: b.id,
+      });
       if (!b.satelliteUserId) {
         await this.prisma.workforceRoleBinding.update({
           where: { id: b.id },
@@ -432,8 +462,35 @@ export class WorkforceProvisionService {
       workforceScopeId: link.workforceScopeId,
     });
 
+    if (employment.platformUserId) {
+      await this.membershipAccess?.deactivate({
+        organizationId,
+        targetUserId: employment.platformUserId,
+        actorUserId,
+        source: MembershipDeactivationSource.WORKFORCE_TERMINATION,
+        reason: "workforce termination",
+        revokeSatellites: false,
+      });
+    }
+
     await this.rosterCache?.forgetOrganization(organizationId);
     return { ok: true, personnelOrder: toPersonnelOrderRef(personnelOrder) };
+  }
+
+  noteRoleBinding(input: {
+    organizationId: string;
+    employmentId: string;
+    platformUserId?: string | null;
+    actorUserId?: string | null;
+    eventType:
+      | typeof OrganizationMembershipEventType.ROLE_BINDING_GRANTED
+      | typeof OrganizationMembershipEventType.ROLE_BINDING_REVOKED;
+    satelliteKey: string;
+    satelliteRole: string;
+    roleBindingId: string;
+  }): Promise<void> {
+    if (!this.membershipAccess) return Promise.resolve();
+    return this.membershipAccess.recordBinding(input);
   }
 
   async reprovision(
@@ -793,10 +850,31 @@ export class WorkforceProvisionService {
     id: string;
     manualGrantId?: string | null;
   }): Promise<void> {
+    const existing = this.prisma.workforceRoleBinding.findUnique
+      ? await this.prisma.workforceRoleBinding.findUnique({
+          where: { id: binding.id },
+          include: {
+            employment: {
+              select: { organizationId: true, platformUserId: true },
+            },
+          },
+        })
+      : null;
     await this.prisma.workforceRoleBinding.update({
       where: { id: binding.id },
       data: { status: RoleBindingStatus.REVOKED },
     });
+    if (existing) {
+      await this.noteRoleBinding({
+        organizationId: existing.employment.organizationId,
+        employmentId: existing.employmentId,
+        platformUserId: existing.employment.platformUserId,
+        eventType: OrganizationMembershipEventType.ROLE_BINDING_REVOKED,
+        satelliteKey: existing.satelliteKey,
+        satelliteRole: existing.satelliteRole,
+        roleBindingId: existing.id,
+      });
+    }
     if (!binding.manualGrantId) return;
     await this.prisma.workforceManualGrant.updateMany({
       where: { id: binding.manualGrantId, revokedAt: null },

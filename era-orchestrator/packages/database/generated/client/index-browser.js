@@ -1562,7 +1562,24 @@ exports.Prisma.OrganizationMembershipScalarFieldEnum = {
   deletedAt: 'deletedAt',
   deletedByUserId: 'deletedByUserId',
   deletedReason: 'deletedReason',
+  deactivationSource: 'deactivationSource',
   isHome: 'isHome'
+};
+
+exports.Prisma.OrganizationMembershipEventScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  userId: 'userId',
+  eventType: 'eventType',
+  actorUserId: 'actorUserId',
+  role: 'role',
+  previousRole: 'previousRole',
+  organizationRoleId: 'organizationRoleId',
+  source: 'source',
+  reason: 'reason',
+  inviteEmail: 'inviteEmail',
+  payload: 'payload',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.AccessRequestScalarFieldEnum = {
@@ -2513,6 +2530,22 @@ exports.HoldingAccessRole = exports.$Enums.HoldingAccessRole = {
   VIEWER: 'VIEWER'
 };
 
+exports.MembershipDeactivationSource = exports.$Enums.MembershipDeactivationSource = {
+  MANUAL: 'MANUAL',
+  WORKFORCE_TERMINATION: 'WORKFORCE_TERMINATION'
+};
+
+exports.OrganizationMembershipEventType = exports.$Enums.OrganizationMembershipEventType = {
+  INVITED: 'INVITED',
+  JOINED: 'JOINED',
+  ROLE_CHANGED: 'ROLE_CHANGED',
+  ROLE_BINDING_GRANTED: 'ROLE_BINDING_GRANTED',
+  ROLE_BINDING_REVOKED: 'ROLE_BINDING_REVOKED',
+  DEACTIVATED: 'DEACTIVATED',
+  RESTORED: 'RESTORED',
+  OWNERSHIP_TRANSFERRED: 'OWNERSHIP_TRANSFERRED'
+};
+
 exports.AccessRequestStatus = exports.$Enums.AccessRequestStatus = {
   PENDING: 'PENDING',
   ACCEPTED: 'ACCEPTED',
@@ -2800,6 +2833,7 @@ exports.Prisma.ModelName = {
   HoldingMembership: 'HoldingMembership',
   OrganizationRole: 'OrganizationRole',
   OrganizationMembership: 'OrganizationMembership',
+  OrganizationMembershipEvent: 'OrganizationMembershipEvent',
   AccessRequest: 'AccessRequest',
   OrganizationInvite: 'OrganizationInvite',
   Partner: 'Partner',

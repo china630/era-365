@@ -1,0 +1,1941 @@
+{
+  "products": {
+    "finance": {
+      "tagline": {
+        "az": "NAS/MMUS və IFRS uçotu: baş kitab, kassa-bank, anbar, istehsalat, ƏV və kadr vergisi",
+        "ru": "Учёт NAS/MMUS и IFRS: главная книга, касса и банк, склад, производство, ОС и кадровый налог",
+        "en": "NAS/MMUS and IFRS books: ledger, cash and bank, warehouse, manufacturing, fixed assets and payroll tax"
+      },
+      "summary": {
+        "az": "ERA Core — ERA 365-in uçot nüvəsi. Sənaye məhsulları gəlir və anbar hadisələrini eyni kitaba yazır; şəxs PII MDM-də qalır.",
+        "ru": "ERA Core — учётное ядро ERA 365. Отраслевые продукты пишут выручку и склад в ту же книгу; PII человека остаётся в MDM.",
+        "en": "ERA Core is the ERA 365 ledger. Industry products post revenue and stock into the same books; person PII stays in MDM."
+      },
+      "descriptions": {
+        "az": "ERA Core baş kitabı, kassa və bankı, anbarı, istehsalat WIP-ini (201→203→204), əsas vəsaitləri və kadr vergisini bir bazada saxlayır. Hotel, Clinic, F&B, Retail və digər peyklər pul və stok hadisələrini Finance körpüsü ilə göndərir. e-Taxes, gömrük və audit əlavə SKU-lardır.",
+        "ru": "ERA Core ведёт главную книгу, кассу и банк, склад, производственный WIP (201→203→204), основные средства и кадровый налог в одной базе. Hotel, Clinic, F&B, Retail и другие сателлиты передают деньги и склад через финансовый мост. e-Taxes, таможня и аудит — отдельные SKU.",
+        "en": "ERA Core keeps the ledger, cash and bank, warehouse, manufacturing WIP (201→203→204), fixed assets and payroll tax in one database. Hotel, Clinic, F&B, Retail and the other satellites send money and stock through the finance bridge. e-Taxes, customs and audit are separate SKUs."
+      },
+      "audience": {
+        "az": "Azərbaycan şirkətlərinin mühasibatlığı və maliyyə direktorları",
+        "ru": "Бухгалтерии и финансовые директора компаний в Азербайджане",
+        "en": "Accounting teams and finance leads of companies in Azerbaijan"
+      },
+      "features": {
+        "az": [
+          "NAS yazılışları, dövriyyə və dövrün bağlanması",
+          "Kassa, bank, anbar və maya dəyəri bir bazada",
+          "Sənaye peyklərindən gəlir və stok körpüsü"
+        ],
+        "ru": [
+          "Проводки NAS, оборотка и закрытие периода",
+          "Касса, банк, склад и себестоимость в одной базе",
+          "Мост выручки и склада из отраслевых сателлитов"
+        ],
+        "en": [
+          "NAS postings, trial balance and period close",
+          "Cash, bank, stock and costing in one database",
+          "Revenue and stock bridge from industry satellites"
+        ]
+      },
+      "contentSources": [
+        {
+          "path": "docs/agent-cards/finance.md"
+        },
+        {
+          "path": "docs/adr/satellite-finance-bridge-pattern.md"
+        },
+        {
+          "path": "docs/adr/era-commercial-catalog.md"
+        }
+      ]
+    },
+    "hotel": {
+      "tagline": {
+        "az": "Ön ofis, housekeeping, gecə auditi və Channel Manager paketi — şəhər, kurort və sanatoriya eyni folioda",
+        "ru": "Стойка, хаускипинг, ночной аудит и пакет Channel Manager — город, курорт и санаторий на одном фолио",
+        "en": "Front office, housekeeping, night audit and the Channel Manager pack — city, resort and sanatorium on one folio"
+      },
+      "summary": {
+        "az": "Hotel PMS bron, nömrə, qonaq kartı və folionu idarə edir. Sanatoriya paketi eyni qonaqda Clinic ilə birləşir.",
+        "ru": "Hotel PMS ведёт бронь, номер, карту гостя и фолио. Пакет санатория стыкуется с Clinic на той же карте гостя.",
+        "en": "Hotel PMS runs booking, room, guest card and folio. A sanatorium package joins Clinic on the same guest record."
+      },
+      "descriptions": {
+        "az": "Hotel PMS ön ofis, ön kassa, gecə auditi, housekeeping, Channel Manager (`hotel_distribution`) və qonaq xidmətlərini örtür. City / Resort / Sanatorium paketləri ADR taksonomiyasına uyğundur. Agent portalı ayrıca SKU-dur. Qonaq PII əməliyyat keşindədir; kanonik şəxs MDM-dədir.",
+        "ru": "Hotel PMS закрывает стойку, кассу портье, ночной аудит, хаускипинг, Channel Manager (`hotel_distribution`) и сервисы гостя. Пакеты City / Resort / Sanatorium соответствуют ADR таксономии. Агентский портал — отдельный SKU. PII гостя живёт в операционном кэше; каноническая персона — в MDM.",
+        "en": "Hotel PMS covers front office, front cash, night audit, housekeeping, Channel Manager (`hotel_distribution`) and guest services. City / Resort / Sanatorium bundles follow the module taxonomy ADR. The agency portal is a separate SKU. Guest PII stays in the ops cache; the canonical person lives in MDM."
+      },
+      "audience": {
+        "az": "Şəhər, kurort, mini-otel və sanatoriya obyektləri",
+        "ru": "Городские, курортные, мини-отели и санатории",
+        "en": "City, resort, small hotels and sanatorium properties"
+      },
+      "features": {
+        "az": [
+          "Bron iyerarxiyası, folio və night audit",
+          "Housekeeping və otaq təyinatı",
+          "Channel Manager paketi City/Resort/Sanatorium-da"
+        ],
+        "ru": [
+          "Иерархия брони, фолио и ночной аудит",
+          "Хаускипинг и назначение номера",
+          "Пакет Channel Manager в City/Resort/Sanatorium"
+        ],
+        "en": [
+          "Booking hierarchy, folio and night audit",
+          "Housekeeping and room assignment",
+          "Channel Manager pack in City/Resort/Sanatorium"
+        ]
+      },
+      "contentSources": [
+        {
+          "path": "docs/adr/hotel-module-taxonomy.md"
+        },
+        {
+          "path": "docs/adr/hotel-channel-manager-pack.md"
+        },
+        {
+          "path": "docs/adr/hotel-folio-desk.md"
+        }
+      ]
+    },
+    "clinic": {
+      "tagline": {
+        "az": "Cədvəl, qəbul və kassa; EMR, laboratoriya, stasionar və sanatoriya — ödənişli modullar",
+        "ru": "Расписание, приём и касса; EMR, лаборатория, стационар и санаторий — платные модули",
+        "en": "Schedule, visit and cash desk; EMR, lab, inpatient and sanatorium are paid modules"
+      },
+      "summary": {
+        "az": "Clinic qapısı tətbiqi açır. `clinic_registry_emr`, `clinic_lab`, `clinic_inpatient`, `clinic_sanatorium` ayrıca SKU-lardır. LIS konnektoru analizator nəticəsini gətirir.",
+        "ru": "Ворота Clinic открывают приложение. `clinic_registry_emr`, `clinic_lab`, `clinic_inpatient`, `clinic_sanatorium` — отдельные SKU. LIS-коннектор принимает результат анализатора.",
+        "en": "The Clinic gate opens the app. `clinic_registry_emr`, `clinic_lab`, `clinic_inpatient` and `clinic_sanatorium` are separate SKUs. The LIS connector brings analyzer results in."
+      },
+      "descriptions": {
+        "az": "Clinic ambulator qəbul, növbə, həkim qeydi və kassanı aparır. Kommersiya kataloqu yeddi ödənişli modul saxlayır: EMR, lab, sanatoriya kartı, tibb bacısı növbəsi, stasionar, telehealth, sığorta. Stasionar çarpayısı sanatoriya kartını açmır. Lab-connector analizator çərçivəsini qəbul edir; canlı analizator UAT hələ açıqdır. Şəxs PII MDM-dədir.",
+        "ru": "Clinic ведёт амбулаторный приём, очередь, запись врача и кассу. Коммерческий каталог держит семь платных модулей: EMR, лаборатория, карта санатория, пост медсестры, стационар, telehealth, страховка. Койка стационара не открывает карту санатория. Lab-connector принимает кадр анализатора; UAT на живых приборах ещё открыт. PII человека — в MDM.",
+        "en": "Clinic runs outpatient booking, queue, doctor notes and the cash desk. The commercial catalog keeps seven paid modules: EMR, lab, sanatorium chart, nurse roster, inpatient, telehealth, insurance. An inpatient bed does not open the sanatorium chart. The lab connector accepts analyzer frames; live-analyzer UAT is still open. Person PII stays in MDM."
+      },
+      "audience": {
+        "az": "Ambulator klinikalar, diaqnostika mərkəzləri, stasionar və sanatoriyalar",
+        "ru": "Амбулаторные клиники, диагностические центры, стационары и санатории",
+        "en": "Outpatient clinics, diagnostic centres, inpatient wards and sanatoriums"
+      },
+      "features": {
+        "az": [
+          "Həkim və kabinet üzrə yazılma",
+          "EMR, göndəriş və lab nəticəsi",
+          "Ödəniş və sığorta ERA Core-a təkrar yazılmadan keçir"
+        ],
+        "ru": [
+          "Запись к врачу и в кабинет",
+          "EMR, направления и результат лаборатории",
+          "Оплата и страховка уходят в ERA Core без повторного ввода"
+        ],
+        "en": [
+          "Booking by doctor and room",
+          "EMR, referrals and lab results",
+          "Payment and insurance post to ERA Core without re-typing"
+        ]
+      },
+      "contentSources": [
+        {
+          "path": "docs/adr/clinic/clinic-product-lines-and-presets.md"
+        },
+        {
+          "path": "docs/adr/era-commercial-catalog.md"
+        },
+        {
+          "path": "docs/adr/clinic/lis-board-v051.md"
+        }
+      ]
+    },
+    "fnb": {
+      "tagline": {
+        "az": "Zal POS, mətbəx ekranı, ofisiant PIN-i, resept və çatdırılma bir kassada",
+        "ru": "POS зала, экран кухни, PIN официанта, рецепты и доставка в одной кассе",
+        "en": "Floor POS, kitchen display, waiter PIN, recipes and delivery on one till"
+      },
+      "summary": {
+        "az": "F&B POS zal, KDS, resept/BOM və delivery hub-u örtür. Kafe nəşri ERA Core-u güzəşt edə bilər.",
+        "ru": "F&B POS закрывает зал, KDS, рецепты/BOM и хаб доставки. Редакция Kafe может снять плату за ERA Core.",
+        "en": "F&B POS covers the floor, KDS, recipes/BOM and the delivery hub. The Kafe edition can waive ERA Core."
+      },
+      "descriptions": {
+        "az": "F&B POS masa, sifariş, mətbəx KDS, ofisiant girişi və anbar silinməsini bir növbədə saxlayır. `fnb_delivery_hub` və `platform_delivery` XOR-dur. Bufet planlayıcısı Pilot-dur. Satış ERA Core-a folio/settlement körpüsü ilə düşür.",
+        "ru": "F&B POS держит стол, заказ, кухонный KDS, вход официанта и списание склада в одной смене. `fnb_delivery_hub` и `platform_delivery` — XOR. Планировщик буфета — Pilot. Продажа уходит в ERA Core через мост folio/settlement.",
+        "en": "F&B POS keeps the table, order, kitchen KDS, waiter login and stock issue in one shift. `fnb_delivery_hub` and `platform_delivery` are XOR. The buffet planner is Pilot. The sale posts to ERA Core through the folio/settlement bridge."
+      },
+      "audience": {
+        "az": "Kafelər, restoranlar, çatdırılma və yeməkxanalar",
+        "ru": "Кафе, рестораны, доставка и столовые",
+        "en": "Cafés, restaurants, delivery kitchens and canteens"
+      },
+      "features": {
+        "az": [
+          "Zal, KDS və ofisiant PIN",
+          "Resept/BOM və anbar silinməsi",
+          "Çatdırılma hub-u və ya platform delivery — XOR"
+        ],
+        "ru": [
+          "Зал, KDS и PIN официанта",
+          "Рецепт/BOM и списание склада",
+          "Хаб доставки или platform delivery — XOR"
+        ],
+        "en": [
+          "Floor, KDS and waiter PIN",
+          "Recipe/BOM and stock issue",
+          "Delivery hub or platform delivery — XOR"
+        ]
+      },
+      "contentSources": [
+        {
+          "path": "docs/adr/fnb-outlet-capabilities-and-gate.md"
+        },
+        {
+          "path": "docs/adr/era-kafe-edition.md"
+        },
+        {
+          "path": "docs/adr/era-commercial-catalog.md"
+        }
+      ]
+    },
+    "retail": {
+      "tagline": {
+        "az": "Mağaza kassası, aksiyalar, omnikanal və avtomatik doldurma",
+        "ru": "Касса магазина, акции, омниканал и автопополнение",
+        "en": "Store checkout, promotions, omnichannel and auto-replenishment"
+      },
+      "summary": {
+        "az": "Retail POS kassa, promo və stok üçündür. Aptek uçotu ayrıca elan olunmur.",
+        "ru": "Retail POS — касса, промо и склад. Аптечный учёт отдельно не обещаем.",
+        "en": "Retail POS is checkout, promotions and stock. Pharmacy accounting is not claimed."
+      },
+      "descriptions": {
+        "az": "Retail POS növbə, çek, qaytarma, `retail_promotions` və doldurmanı aparır. `platform_loyalty` ilə promo XOR-dur. Şəbəkə miqyası kassa sayına görə tutulur. Satış və stok ERA Core-a körpü ilə gedir.",
+        "ru": "Retail POS ведёт смену, чек, возврат, `retail_promotions` и пополнение. Промо и `platform_loyalty` — XOR. Масштаб сети считается по числу касс. Продажа и склад уходят в ERA Core через мост.",
+        "en": "Retail POS runs the shift, receipt, return, `retail_promotions` and replenishment. Promotions and `platform_loyalty` are XOR. Chain scale is counted by registers. Sale and stock post to ERA Core through the bridge."
+      },
+      "audience": {
+        "az": "Pərakəndə mağazalar və şəbəkələr",
+        "ru": "Розничные магазины и сети",
+        "en": "Retail stores and chains"
+      },
+      "features": {
+        "az": [
+          "Növbə, çek və qaytarma",
+          "Aksiyalar və avtodoldurma",
+          "Satış ERA Core anbarına düşür"
+        ],
+        "ru": [
+          "Смена, чек и возврат",
+          "Акции и автопополнение",
+          "Продажа падает на склад ERA Core"
+        ],
+        "en": [
+          "Shift, receipt and return",
+          "Promotions and auto-replenishment",
+          "The sale lands on the ERA Core warehouse"
+        ]
+      },
+      "contentSources": [
+        {
+          "path": "docs/adr/retail-domain-permissions-and-rbac.md"
+        },
+        {
+          "path": "docs/adr/era-commercial-catalog.md"
+        }
+      ]
+    },
+    "auto": {
+      "tagline": {
+        "az": "Qəbul, iş sifarişi, postlar, B2B ehtiyat və avtomobil tarixçəsi",
+        "ru": "Приёмка, заказ-наряд, посты, запчасти B2B и история автомобиля",
+        "en": "Intake, work order, bays, B2B parts and vehicle history"
+      },
+      "summary": {
+        "az": "Auto Service STO qəbulundan bağlanışa qədər işi və ehtiyatı izləyir.",
+        "ru": "Auto Service ведёт работу СТО от приёмки до закрытия и запчасти.",
+        "en": "Auto Service tracks the garage job from intake to close, plus parts."
+      },
+      "descriptions": {
+        "az": "Auto Service qəbul, iş sifarişi, post yükü, B2B ehtiyat və norma/TecDoc axtarışını örtür. Ödəniş və maya dəyəri ERA Core-a yazılır. CRM müştəri kartı ilə bağlanır.",
+        "ru": "Auto Service закрывает приёмку, заказ-наряд, загрузку постов, B2B-запчасти и поиск норм/TecDoc. Оплата и себестоимость пишутся в ERA Core. CRM стыкуется с карточкой клиента.",
+        "en": "Auto Service covers intake, work orders, bay load, B2B parts and norm/TecDoc lookup. Payment and cost post to ERA Core. CRM links the customer card."
+      },
+      "audience": {
+        "az": "Avtoservislər və ehtiyat satan STO-lar",
+        "ru": "Автосервисы и СТО с продажей запчастей",
+        "en": "Garages and workshops that also sell parts"
+      },
+      "features": {
+        "az": [
+          "Qəbul və iş sifarişi",
+          "Postlar və usta təyinatı",
+          "B2B ehtiyat və avtomobil tarixi"
+        ],
+        "ru": [
+          "Приёмка и заказ-наряд",
+          "Посты и назначение мастера",
+          "B2B-запчасти и история авто"
+        ],
+        "en": [
+          "Intake and work order",
+          "Bays and technician assignment",
+          "B2B parts and vehicle history"
+        ]
+      },
+      "contentSources": [
+        {
+          "path": "docs/adr/auto-domain-permissions-and-rbac.md"
+        },
+        {
+          "path": "docs/agent-cards/auto-service.md"
+        }
+      ]
+    },
+    "logistics": {
+      "tagline": {
+        "az": "Reyslər, park, yol vərəqəsi, yanacaq və sürücü çatdırılma təsdiqi",
+        "ru": "Рейсы, парк, путевые листы, топливо и подтверждение доставки водителем",
+        "en": "Trips, fleet, waybills, fuel and driver proof of delivery"
+      },
+      "summary": {
+        "az": "Logistics reys, nəqliyyat və yanacağı izləyir. Kuryer marşrutlaşdırması hələ yoxdur.",
+        "ru": "Logistics ведёт рейс, транспорт и топливо. Маршрутизации курьеров ещё нет.",
+        "en": "Logistics tracks trips, vehicles and fuel. Courier routing is not in the product yet."
+      },
+      "descriptions": {
+        "az": "Logistics reys planı, park, yol vərəqəsi, yanacaq və sürücü mobil təsdiqini aparır. Topdan satış sifarişi ilə bağlana bilər. Xərc ERA Core-a düşür.",
+        "ru": "Logistics ведёт план рейса, парк, путевой лист, топливо и мобильное подтверждение водителя. Можно связать с оптовым заказом. Затраты падают в ERA Core.",
+        "en": "Logistics runs trip plans, fleet, waybills, fuel and driver mobile confirmation. It can link to a wholesale order. Cost posts to ERA Core."
+      },
+      "audience": {
+        "az": "Daşıyıcılar və öz parkı olan şirkətlər",
+        "ru": "Перевозчики и компании со своим парком",
+        "en": "Carriers and companies with their own fleet"
+      },
+      "features": {
+        "az": [
+          "Reys və park",
+          "Yol vərəqəsi və yanacaq",
+          "Sürücü çatdırılma təsdiqi"
+        ],
+        "ru": [
+          "Рейс и парк",
+          "Путевой лист и топливо",
+          "Подтверждение доставки водителем"
+        ],
+        "en": [
+          "Trip and fleet",
+          "Waybill and fuel",
+          "Driver proof of delivery"
+        ]
+      },
+      "contentSources": [
+        {
+          "path": "docs/agent-cards/logistics.md"
+        },
+        {
+          "path": "docs/adr/logistics-domain-permissions-and-rbac.md"
+        }
+      ]
+    },
+    "wholesale": {
+      "tagline": {
+        "az": "B2B sifariş, kredit limiti, yığım və qaimə",
+        "ru": "B2B-заказ, кредитный лимит, сборка и накладная",
+        "en": "B2B orders, credit limits, picking and waybills"
+      },
+      "summary": {
+        "az": "Wholesale topdan sifariş, limit, pick/pack və daxili/xarici ticarət kontekstini aparır.",
+        "ru": "Wholesale ведёт оптовый заказ, лимит, pick/pack и контекст внутренней/внешней торговли.",
+        "en": "Wholesale runs B2B orders, limits, pick/pack and the domestic/foreign trade context."
+      },
+      "descriptions": {
+        "az": "Wholesale müştəri sifarişi, kredit limiti, yığım və qaiməni örtür. Trade context daxili/xarici satışı ayırır. Logistics reysə, ERA Core isə debitor və anbara bağlanır.",
+        "ru": "Wholesale закрывает заказ клиента, кредитный лимит, сборку и накладную. Trade context разделяет внутреннюю и внешнюю продажу. Logistics стыкуется с рейсом, ERA Core — с дебиторкой и складом.",
+        "en": "Wholesale covers the customer order, credit limit, pick and waybill. Trade context separates domestic and foreign sale. Logistics joins the trip; ERA Core holds receivables and stock."
+      },
+      "audience": {
+        "az": "Distribütorlar və topdan anbarlar",
+        "ru": "Дистрибьюторы и оптовые склады",
+        "en": "Distributors and wholesale warehouses"
+      },
+      "features": {
+        "az": [
+          "Kredit limiti və B2B sifariş",
+          "Pick/pack və qaimə",
+          "Daxili və xarici ticarət konteksti"
+        ],
+        "ru": [
+          "Кредитный лимит и B2B-заказ",
+          "Pick/pack и накладная",
+          "Контекст внутренней и внешней торговли"
+        ],
+        "en": [
+          "Credit limit and B2B order",
+          "Pick/pack and waybill",
+          "Domestic and foreign trade context"
+        ]
+      },
+      "contentSources": [
+        {
+          "path": "docs/adr/wholesale-domain-permissions-and-rbac.md"
+        },
+        {
+          "path": "docs/adr/trade-context-daxili-xarici.md"
+        }
+      ]
+    },
+    "crm": {
+      "tagline": {
+        "az": "Sahə satışı: müştəri, sövdələşmə, geo-vizit və Finance-ə konversiya",
+        "ru": "Полевые продажи: клиент, сделка, гео-визит и конверсия в Finance",
+        "en": "Field sales: customer, deal, geo-tagged visit and convert to Finance"
+      },
+      "summary": {
+        "az": "CRM yüngül pre-sale hunisidir: lid → vizit → Finance kontragent. Tam messenger CRM deyil.",
+        "ru": "CRM — лёгкая pre-sale воронка: лид → визит → контрагент Finance. Это не полный мессенджер-CRM.",
+        "en": "CRM is a light pre-sale funnel: lead → visit → Finance counterparty. It is not a full messenger CRM."
+      },
+      "descriptions": {
+        "az": "ERA CRM lid, sabit mərhələlər, geo-vizit və inbox metadata saxlayır. WON olanda Finance kontragent, ödəniş linki və portal yaranır. İkitərəfli WhatsApp/zəng və sərbəst hunilər yoxdur — ADR bunu açıq yazır.",
+        "ru": "ERA CRM хранит лид, фиксированные стадии, гео-визит и метаданные inbox. При WON создаются контрагент Finance, платёжная ссылка и портал. Двустороннего WhatsApp/звонка и свободных воронок нет — ADR это фиксирует.",
+        "en": "ERA CRM stores the lead, fixed stages, a geo visit and inbox metadata. On WON it creates the Finance counterparty, payment link and portal. Two-way WhatsApp/calls and free-form pipelines are out of scope — the ADR says so."
+      },
+      "audience": {
+        "az": "Sahə satışı olan xidmət və ticarət komandaları",
+        "ru": "Сервисные и торговые команды с полевыми продажами",
+        "en": "Service and trade teams that sell in the field"
+      },
+      "features": {
+        "az": [
+          "Lid və sabit mərhələlər",
+          "Geo-vizit",
+          "WON → Finance kontragent"
+        ],
+        "ru": [
+          "Лид и фиксированные стадии",
+          "Гео-визит",
+          "WON → контрагент Finance"
+        ],
+        "en": [
+          "Lead and fixed stages",
+          "Geo-tagged visit",
+          "WON → Finance counterparty"
+        ]
+      },
+      "contentSources": [
+        {
+          "path": "docs/adr/crm/00-positioning-vs-amocrm.md"
+        },
+        {
+          "path": "docs/adr/crm-lead-party-model-and-prospect-import.md"
+        }
+      ]
+    },
+    "workforce": {
+      "tagline": {
+        "az": "Bir işçi siyahısı və bütün ERA məhsullarında giriş — PII MDM-də",
+        "ru": "Один список сотрудников и доступ во все продукты ERA — PII в MDM",
+        "en": "One staff list and access across ERA products — PII stays in MDM"
+      },
+      "summary": {
+        "az": "Workforce işə qəbul, yer (seat), tabel və məzuniyyəti idarə edir. Orkestrator təyinatında PII yoxdur.",
+        "ru": "Workforce ведёт найм, место (seat), табель и отпуск. В назначении оркестратора нет PII.",
+        "en": "Workforce runs hire, seats, timesheets and absence. Orchestrator assignments carry no PII."
+      },
+      "descriptions": {
+        "az": "Workforce MDM şəxsini işə qəbul edir, peyk rollarını verir, bir nəfərə bir seat saxlayır, davamiyyət və məzuniyyəti CP-də aparır. Maliyyə kadr vergisi Finance-də qalır. ƏMAS sərhədi ayrıca ADR-dədir.",
+        "ru": "Workforce нанимает персону MDM, выдаёт роли сателлита, держит одно место на человека, ведёт явку и отпуск в CP. Кадровый налог остаётся в Finance. Граница ƏMAS — в отдельном ADR.",
+        "en": "Workforce hires the MDM person, grants satellite roles, keeps one seat per person, and runs attendance and absence on the control plane. Payroll tax stays in Finance. The ƏMAS boundary is a separate ADR."
+      },
+      "audience": {
+        "az": "Bir neçə ERA məhsulu işlədən təşkilatların HR və təhlükəsizlik adminləri",
+        "ru": "HR и администраторы безопасности организаций с несколькими продуктами ERA",
+        "en": "HR and security admins in orgs that run more than one ERA product"
+      },
+      "features": {
+        "az": [
+          "İşə qəbul və peyk təminatı",
+          "Bir nəfər — bir seat",
+          "Tabel, məzuniyyət və canlı növbə lövhəsi"
+        ],
+        "ru": [
+          "Найм и провижининг сателлита",
+          "Один человек — одно место",
+          "Табель, отпуск и живая доска смены"
+        ],
+        "en": [
+          "Hire and satellite provisioning",
+          "One person, one seat",
+          "Timesheet, absence and live floor board"
+        ]
+      },
+      "contentSources": [
+        {
+          "path": "docs/adr/workforce-identity-and-hr-provisioning.md"
+        },
+        {
+          "path": "docs/adr/workforce-seat-licensing.md"
+        }
+      ]
+    },
+    "construction": {
+      "tagline": {
+        "az": "Obyekt, smeta, gündəlik jurnal, qrafik; KS-2/KS-3 çapı Finance-dədir",
+        "ru": "Объект, смета, ежедневный журнал, график; печать КС-2/КС-3 — в Finance",
+        "en": "Site, estimate, daily log, schedule; KS-2/KS-3 print lives in Finance"
+      },
+      "summary": {
+        "az": "Construction sahə əməliyyatını saxlayır. Pul, müqavilə və KS çapı Finance müstəvisindədir.",
+        "ru": "Construction держит площадку. Деньги, договор и печать КС остаются в плоскости Finance.",
+        "en": "Construction owns the site. Money, contracts and KS print stay on the Finance plane."
+      },
+      "descriptions": {
+        "az": "Construction obyekt, BOQ, gündəlik jurnal, texnika, qrafik və CDE-lite örtür. ADR sərhədi: smeta əməliyyatı peykdə, KS-2/KS-3 və müqavilə ödənişi Finance-də, davamiyyət CP Workforce-dadır. CRM satış sonrası seçim və zəmanət üçündür.",
+        "ru": "Construction закрывает объект, BOQ, ежедневный журнал, технику, график и CDE-lite. Граница ADR: операционная смета в сателлите, КС-2/КС-3 и оплата договора в Finance, явка — в CP Workforce. CRM — для постпродажных выборок и гарантии.",
+        "en": "Construction covers the site, BOQ, daily log, machinery, schedule and CDE-lite. The ADR boundary: ops estimate in the satellite, KS-2/KS-3 and contract payment in Finance, attendance on CP Workforce. CRM holds post-sale selections and warranty."
+      },
+      "audience": {
+        "az": "Baş podratçılar və subpodratçılar",
+        "ru": "Генподрядчики и субподрядчики",
+        "en": "General contractors and subcontractors"
+      },
+      "features": {
+        "az": [
+          "Obyekt və BOQ",
+          "Gündəlik jurnal və qrafik",
+          "KS çapı və müqavilə — Finance"
+        ],
+        "ru": [
+          "Объект и BOQ",
+          "Ежедневный журнал и график",
+          "Печать КС и договор — Finance"
+        ],
+        "en": [
+          "Site and BOQ",
+          "Daily log and schedule",
+          "KS print and contract — Finance"
+        ]
+      },
+      "contentSources": [
+        {
+          "path": "docs/adr/construction-domain-boundaries.md"
+        },
+        {
+          "path": "docs/adr/era-commercial-catalog.md"
+        }
+      ]
+    },
+    "banking": {
+      "tagline": {
+        "az": "Bank nüvəsi və əməliyyatlar — Sandbox / Pilot, kommersiya ABS deyil",
+        "ru": "Ядро банка и операции — Sandbox / Pilot, не коммерческая АБС",
+        "en": "Core banking and operations — Sandbox / Pilot, not a commercial CBS"
+      },
+      "summary": {
+        "az": "Bank CBS müştəri, hesab, kredit, əmanət və DBO-nu sandbox-da göstərir. AzeriCard / AZIPS ayrıca Custom Quote-dur.",
+        "ru": "Bank CBS показывает клиента, счёт, кредит, депозит и ДБО в sandbox. AzeriCard / AZIPS — отдельный Custom Quote.",
+        "en": "Bank CBS shows customer, account, loan, deposit and DBO in sandbox. AzeriCard / AZIPS is a separate custom quote."
+      },
+      "descriptions": {
+        "az": "Bank CBS sandbox konturunda müştəri, hesab, yazılış, günün bağlanması, əmanət, kredit, ödəniş, AML və rəqəmsal kanalı örtür. Lizinq və BOKT lab paketləri var, amma ƏDV, canlı AKB və məhsuldar reльslər açıq boşluqlardır. İstehsal konturu siyahı qiymətinə daxil deyil.",
+        "ru": "Bank CBS в sandbox закрывает клиента, счёт, проводку, закрытие дня, депозит, кредит, платёж, AML и цифровой канал. Есть lab-пакеты лизинга и БОКТ, но НДС, живой АКБ и боевые рельсы остаются пробелами. Промышленный контур в прайс листа не входит.",
+        "en": "Bank CBS in the sandbox covers customer, account, posting, end of day, deposit, loan, payment, AML and the digital channel. Leasing and NBCO lab packs exist, but VAT, live credit bureau and production rails remain gaps. The production contour is not on this list price."
+      },
+      "audience": {
+        "az": "Pilot və sandbox üçün banklar, lizinq və BOKT",
+        "ru": "Банки, лизинг и БОКТ для пилота и sandbox",
+        "en": "Banks, leasing companies and NBCOs for pilot and sandbox"
+      },
+      "features": {
+        "az": [
+          "Müştəri, hesab və günün bağlanması",
+          "Əmanət, kredit, AML",
+          "DBO — Pilot; istehsal reльsləri Custom Quote"
+        ],
+        "ru": [
+          "Клиент, счёт и закрытие дня",
+          "Депозит, кредит, AML",
+          "ДБО — Pilot; боевые рельсы — Custom Quote"
+        ],
+        "en": [
+          "Customer, account and end of day",
+          "Deposit, loan, AML",
+          "DBO is Pilot; production rails are a custom quote"
+        ]
+      },
+      "contentSources": [
+        {
+          "path": "docs/adr/era-bank-core.md"
+        },
+        {
+          "path": "docs/adr/era-commercial-catalog.md"
+        },
+        {
+          "path": "docs/adr/bank/bank-leasing-pawnshop-gaps-2026-11-26.md"
+        }
+      ]
+    },
+    "data-hub": {
+      "tagline": {
+        "az": "API ilə istinad məlumatı: MB məzənnəsi, HS, banklar, VÖEN",
+        "ru": "Справочники по API: курс ЦБ, HS, банки, VÖEN",
+        "en": "Reference data by API: central-bank FX, HS codes, banks, VÖEN"
+      },
+      "summary": {
+        "az": "Data HUB qlobal, yalnız oxunan kataloqları verir. ERP bazası deyil.",
+        "ru": "Data HUB отдаёт глобальные каталоги только на чтение. Это не база ERP.",
+        "en": "Data HUB serves global read-only catalogs. It is not the ERP database."
+      },
+      "descriptions": {
+        "az": "Data HUB MB məzənnəsi, HS/gömrük, bank filialları, VÖEN zənginləşdirmə, coğrafiya və ölçü vahidlərini API ilə paylayır. Bronze/Silver/Gold XOR-dur. Finance öz əməliyyat bazasını saxlayır.",
+        "ru": "Data HUB раздаёт курс ЦБ, HS/таможню, филиалы банков, обогащение VÖEN, географию и единицы измерения по API. Bronze/Silver/Gold — XOR. Finance хранит свою операционную базу.",
+        "en": "Data HUB serves central-bank FX, HS/customs, bank branches, VÖEN enrichment, geo and units of measure over API. Bronze/Silver/Gold are XOR. Finance keeps its own operational database."
+      },
+      "audience": {
+        "az": "ERA məhsulları və B2B açarı olan inteqratorlar",
+        "ru": "Продукты ERA и интеграторы с B2B-ключом",
+        "en": "ERA products and integrators with a B2B key"
+      },
+      "features": {
+        "az": [
+          "CBAR məzənnəsi və HS kodları",
+          "Bank və VÖEN kataloqu",
+          "Keşlənən yalnız-oxu API"
+        ],
+        "ru": [
+          "Курс ЦБА и коды HS",
+          "Каталог банков и VÖEN",
+          "Кэшируемый API только на чтение"
+        ],
+        "en": [
+          "CBAR rates and HS codes",
+          "Bank and VÖEN catalogs",
+          "Cached read-only API"
+        ]
+      },
+      "contentSources": [
+        {
+          "path": "docs/adr/era-data-hub.md"
+        },
+        {
+          "path": "docs/adr/fx-rates-ecosystem.md"
+        }
+      ]
+    }
+  },
+  "industries": {
+    "hotels": {
+      "descriptions": {
+        "az": "Şəhər, kurort və mini-otellər: bron, nömrə, housekeeping, Channel Manager və folio ERA Core-a düşür.",
+        "ru": "Городские, курортные и мини-отели: бронь, номер, хаускипинг, Channel Manager и фолио в ERA Core.",
+        "en": "City, resort and small hotels: booking, room, housekeeping, Channel Manager, folio into ERA Core."
+      },
+      "summary": {
+        "az": "Şəhər, kurort və mini-otellər: bron, nömrə, housekeeping, Channel Manager və folio ERA Core-a düşür.",
+        "ru": "Городские, курортные и мини-отели: бронь, номер, хаускипинг, Channel Manager и фолио в ERA Core.",
+        "en": "City, resort and small hotels: booking, room, housekeeping, Channel Manager, folio into ERA Core."
+      },
+      "tagline": {
+        "az": "Şəhər, kurort və mini-otellər: bron, nömrə, housekeeping, Channel Manager və folio ERA Core-a düşür.",
+        "ru": "Городские, курортные и мини-отели: бронь, номер, хаускипинг, Channel Manager и фолио в ERA Core.",
+        "en": "City, resort and small hotels: booking, room, housekeeping, Channel Manager, folio into ERA Core."
+      },
+      "body": {
+        "az": "Hotel PMS ön ofis, gecə auditi və housekeeping aparır. F&B folioya yemək yazır. Workforce növbəni, CRM korporativ satışı bağlayır.",
+        "ru": "Hotel PMS ведёт стойку, ночной аудит и хаускипинг. F&B пишет питание на фолио. Workforce закрывает смену, CRM — корпоративные продажи.",
+        "en": "Hotel PMS runs front office, night audit and housekeeping. F&B posts meals to the folio. Workforce covers the shift; CRM covers corporate sales."
+      },
+      "pains": [
+        {
+          "az": "Kanallar və birbaşa bron ayrı cədvəllərdədir",
+          "ru": "Каналы и прямые брони в разных таблицах",
+          "en": "Channels and direct bookings live in separate sheets"
+        },
+        {
+          "az": "Housekeeping statusu resepşnda görünmür",
+          "ru": "Статус уборки не виден на стойке",
+          "en": "Housekeeping status is invisible at the desk"
+        },
+        {
+          "az": "Gəlir gecə auditindən sonra əl ilə uçota düşür",
+          "ru": "Выручка после ночного аудита вручную попадает в учёт",
+          "en": "Revenue after night audit is typed into the books by hand"
+        }
+      ],
+      "solutions": [
+        {
+          "az": "Channel Manager paketi və folio bir PMS-də",
+          "ru": "Пакет Channel Manager и фолио в одном PMS",
+          "en": "Channel Manager pack and folio in one PMS"
+        },
+        {
+          "az": "Housekeeping otaq statusunu yeniləyir",
+          "ru": "Хаускипинг обновляет статус номера",
+          "en": "Housekeeping updates the room status"
+        },
+        {
+          "az": "Night audit gəliri ERA Core-a yazır",
+          "ru": "Ночной аудит пишет выручку в ERA Core",
+          "en": "Night audit posts revenue to ERA Core"
+        }
+      ],
+      "contentSources": [
+        {
+          "path": "docs/adr/hotel-module-taxonomy.md"
+        },
+        {
+          "path": "docs/adr/hotel-channel-manager-pack.md"
+        },
+        {
+          "path": "docs/adr/hotel-folio-desk.md"
+        }
+      ]
+    },
+    "restaurants": {
+      "descriptions": {
+        "az": "Zal, mətbəx, çatdırılma və anbar bir F&B kassasında; satış ERA Core-a gedir.",
+        "ru": "Зал, кухня, доставка и склад в одной кассе F&B; продажа уходит в ERA Core.",
+        "en": "Floor, kitchen, delivery and stock on one F&B till; the sale posts to ERA Core."
+      },
+      "summary": {
+        "az": "Zal, mətbəx, çatdırılma və anbar bir F&B kassasında; satış ERA Core-a gedir.",
+        "ru": "Зал, кухня, доставка и склад в одной кассе F&B; продажа уходит в ERA Core.",
+        "en": "Floor, kitchen, delivery and stock on one F&B till; the sale posts to ERA Core."
+      },
+      "tagline": {
+        "az": "Zal, mətbəx, çatdırılma və anbar bir F&B kassasında; satış ERA Core-a gedir.",
+        "ru": "Зал, кухня, доставка и склад в одной кассе F&B; продажа уходит в ERA Core.",
+        "en": "Floor, kitchen, delivery and stock on one F&B till; the sale posts to ERA Core."
+      },
+      "body": {
+        "az": "F&B POS masa, KDS, ofisiant PIN və resepti saxlayır. Delivery hub və platform delivery XOR-dur. Bufet planlayıcısı Pilot-dur.",
+        "ru": "F&B POS держит стол, KDS, PIN официанта и рецепт. Хаб доставки и platform delivery — XOR. Планировщик буфета — Pilot.",
+        "en": "F&B POS keeps the table, KDS, waiter PIN and recipe. Delivery hub and platform delivery are XOR. The buffet planner is Pilot."
+      },
+      "pains": [
+        {
+          "az": "Zal və mətbəx fərqli sistemlərdədir",
+          "ru": "Зал и кухня в разных системах",
+          "en": "Floor and kitchen run in different systems"
+        },
+        {
+          "az": "Anbar silinməsi növbə sonunda əl ilədir",
+          "ru": "Списание склада в конце смены вручную",
+          "en": "Stock is issued by hand at shift end"
+        },
+        {
+          "az": "Çatdırılma ayrıca kassadadır",
+          "ru": "Доставка на отдельной кассе",
+          "en": "Delivery sits on a separate till"
+        }
+      ],
+      "solutions": [
+        {
+          "az": "KDS sifarişi mətbəxə verir",
+          "ru": "KDS отдаёт заказ на кухню",
+          "en": "KDS sends the order to the kitchen"
+        },
+        {
+          "az": "Resept/BOM anbarı silir",
+          "ru": "Рецепт/BOM списывает склад",
+          "en": "Recipe/BOM issues stock"
+        },
+        {
+          "az": "Növbə ERA Core-a bağlanır",
+          "ru": "Смена закрывается в ERA Core",
+          "en": "The shift closes into ERA Core"
+        }
+      ],
+      "contentSources": [
+        {
+          "path": "docs/adr/fnb-outlet-capabilities-and-gate.md"
+        },
+        {
+          "path": "docs/adr/era-kafe-edition.md"
+        }
+      ]
+    },
+    "sanatoriums": {
+      "descriptions": {
+        "az": "Yaşayış və müalicə bir qonaq kartında: putyovka, prosedur, yemək. Hotel folio + Clinic sanatoriya kartı.",
+        "ru": "Проживание и лечение на одной карте гостя: путёвка, процедуры, питание. Фолио Hotel + карта Clinic.",
+        "en": "Stay and treatment on one guest card: package, procedures, meals. Hotel folio plus the Clinic sanatorium chart."
+      },
+      "summary": {
+        "az": "Yaşayış və müalicə bir qonaq kartında: putyovka, prosedur, yemək. Hotel folio + Clinic sanatoriya kartı.",
+        "ru": "Проживание и лечение на одной карте гостя: путёвка, процедуры, питание. Фолио Hotel + карта Clinic.",
+        "en": "Stay and treatment on one guest card: package, procedures, meals. Hotel folio plus the Clinic sanatorium chart."
+      },
+      "tagline": {
+        "az": "Yaşayış və müalicə bir qonaq kartında: putyovka, prosedur, yemək. Hotel folio + Clinic sanatoriya kartı.",
+        "ru": "Проживание и лечение на одной карте гостя: путёвка, процедуры, питание. Фолио Hotel + карта Clinic.",
+        "en": "Stay and treatment on one guest card: package, procedures, meals. Hotel folio plus the Clinic sanatorium chart."
+      },
+      "body": {
+        "az": "Sanatoriya iki məhsuldur: `hotel_medical_sanatorium` folio/paket, `clinic_sanatorium` klinik kart. Onlar mutex deyil. F&B pəhriz yeməyini folioya yazır.",
+        "ru": "Санаторий — два продукта: `hotel_medical_sanatorium` фолио/пакет и `clinic_sanatorium` клиническая карта. Это не mutex. F&B пишет лечебное питание на фолио.",
+        "en": "A sanatorium is two products: `hotel_medical_sanatorium` for folio/package and `clinic_sanatorium` for the clinical chart. They are not a mutex. F&B posts diet meals to the folio."
+      },
+      "pains": [
+        {
+          "az": "Putyovka və prosedur ayrı jurnallardadır",
+          "ru": "Путёвка и процедуры в разных журналах",
+          "en": "Package and procedures sit in separate logs"
+        },
+        {
+          "az": "Yemək folioya düşmür",
+          "ru": "Питание не попадает на фолио",
+          "en": "Meals never reach the folio"
+        },
+        {
+          "az": "Klinik kart otel kartından ayrıdır",
+          "ru": "Клиническая карта отдельно от гостиничной",
+          "en": "The clinical chart is separate from the hotel card"
+        }
+      ],
+      "solutions": [
+        {
+          "az": "Paket və folio Hotel-də",
+          "ru": "Пакет и фолио в Hotel",
+          "en": "Package and folio in Hotel"
+        },
+        {
+          "az": "Klinik kart Clinic sanatoriya modulunda",
+          "ru": "Клиническая карта в модуле санатория Clinic",
+          "en": "Clinical chart in the Clinic sanatorium module"
+        },
+        {
+          "az": "Yemək F&B-dən folioya yazılır",
+          "ru": "Питание из F&B пишется на фолио",
+          "en": "Meals from F&B post to the folio"
+        }
+      ],
+      "contentSources": [
+        {
+          "path": "docs/adr/clinic/sanatorium-vnext.md"
+        },
+        {
+          "path": "docs/adr/hotel-sanatorium-sellable-packages.md"
+        },
+        {
+          "path": "docs/adr/era-commercial-catalog.md"
+        }
+      ]
+    },
+    "clinics": {
+      "descriptions": {
+        "az": "Yazılma, qəbul, EMR, laboratoriya və klinika kassası. Ödənişli modullar ayrıca açılır.",
+        "ru": "Запись, приём, EMR, лаборатория и касса клиники. Платные модули включаются отдельно.",
+        "en": "Booking, visit, EMR, lab and clinic cash desk. Paid modules switch on separately."
+      },
+      "summary": {
+        "az": "Yazılma, qəbul, EMR, laboratoriya və klinika kassası. Ödənişli modullar ayrıca açılır.",
+        "ru": "Запись, приём, EMR, лаборатория и касса клиники. Платные модули включаются отдельно.",
+        "en": "Booking, visit, EMR, lab and clinic cash desk. Paid modules switch on separately."
+      },
+      "tagline": {
+        "az": "Yazılma, qəbul, EMR, laboratoriya və klinika kassası. Ödənişli modullar ayrıca açılır.",
+        "ru": "Запись, приём, EMR, лаборатория и касса клиники. Платные модули включаются отдельно.",
+        "en": "Booking, visit, EMR, lab and clinic cash desk. Paid modules switch on separately."
+      },
+      "body": {
+        "az": "Clinic qapısı tətbiqi açır. EMR, lab, telehealth və sığorta SKU-lardır. Şəxs MDM-dədir. Ödəniş ERA Core-a gedir.",
+        "ru": "Ворота Clinic открывают приложение. EMR, лаборатория, telehealth и страховка — SKU. Персона в MDM. Оплата уходит в ERA Core.",
+        "en": "The Clinic gate opens the app. EMR, lab, telehealth and insurance are SKUs. The person lives in MDM. Payment posts to ERA Core."
+      },
+      "pains": [
+        {
+          "az": "Cədvəl və kassa ayrıdır",
+          "ru": "Расписание и касса разделены",
+          "en": "Schedule and cash desk are separate"
+        },
+        {
+          "az": "Kart kağız və ya Excel-dədir",
+          "ru": "Карта на бумаге или в Excel",
+          "en": "The chart is on paper or in Excel"
+        },
+        {
+          "az": "Sığorta və ödəniş uçota əl ilə düşür",
+          "ru": "Страховка и оплата вручную попадают в учёт",
+          "en": "Insurance and payment are typed into the books"
+        }
+      ],
+      "solutions": [
+        {
+          "az": "Həkim və kabinet üzrə yazılma",
+          "ru": "Запись к врачу и в кабинет",
+          "en": "Booking by doctor and room"
+        },
+        {
+          "az": "EMR və lab nəticəsi bir vizitdə",
+          "ru": "EMR и результат лаборатории в одном визите",
+          "en": "EMR and lab result on one visit"
+        },
+        {
+          "az": "Kassa ERA Core-a yazır",
+          "ru": "Касса пишет в ERA Core",
+          "en": "The cash desk posts to ERA Core"
+        }
+      ],
+      "contentSources": [
+        {
+          "path": "docs/adr/clinic/clinic-product-lines-and-presets.md"
+        },
+        {
+          "path": "docs/adr/era-commercial-catalog.md"
+        }
+      ]
+    },
+    "laboratories": {
+      "descriptions": {
+        "az": "Göndəriş, nümunə barkodu, analizator nəticəsi və pasiyentə təqdimat. Clinic lab + LIS konnektoru; canlı analizator UAT açıqdır.",
+        "ru": "Направления, штрихкод пробы, результат анализатора и выдача пациенту. Clinic lab + LIS-коннектор; UAT на живых анализаторах открыт.",
+        "en": "Orders, specimen barcode, analyzer result and patient delivery. Clinic lab plus the LIS connector; live-analyzer UAT is still open."
+      },
+      "summary": {
+        "az": "Göndəriş, nümunə barkodu, analizator nəticəsi və pasiyentə təqdimat. Clinic lab + LIS konnektoru; canlı analizator UAT açıqdır.",
+        "ru": "Направления, штрихкод пробы, результат анализатора и выдача пациенту. Clinic lab + LIS-коннектор; UAT на живых анализаторах открыт.",
+        "en": "Orders, specimen barcode, analyzer result and patient delivery. Clinic lab plus the LIS connector; live-analyzer UAT is still open."
+      },
+      "tagline": {
+        "az": "Göndəriş, nümunə barkodu, analizator nəticəsi və pasiyentə təqdimat. Clinic lab + LIS konnektoru; canlı analizator UAT açıqdır.",
+        "ru": "Направления, штрихкод пробы, результат анализатора и выдача пациенту. Clinic lab + LIS-коннектор; UAT на живых анализаторах открыт.",
+        "en": "Orders, specimen barcode, analyzer result and patient delivery. Clinic lab plus the LIS connector; live-analyzer UAT is still open."
+      },
+      "body": {
+        "az": "Laboratoriya Clinic-in `clinic_lab` moduludur. Lab-connector analizator çərçivəsini qəbul edir, cihaz saatını yoxlayır, nəticəni nümunəyə bağlayır. ERA Core kassa və uçotu, Workforce laborant növbəsini saxlayır.",
+        "ru": "Лаборатория — модуль `clinic_lab` у Clinic. Lab-connector принимает кадр анализатора, проверяет часы прибора и вяжет результат к пробе. ERA Core держит кассу и учёт, Workforce — смену лаборантов.",
+        "en": "The laboratory is Clinic module `clinic_lab`. The lab connector accepts the analyzer frame, checks the instrument clock and binds the result to the sample. ERA Core keeps cash and books; Workforce keeps the lab shift."
+      },
+      "pains": [
+        {
+          "az": "Nəticə analizatordan əl ilə köçürülür",
+          "ru": "Результат с анализатора переносят вручную",
+          "en": "Analyzer results are typed in by hand"
+        },
+        {
+          "az": "Nümunə barkodu və sifariş uyğun gəlmir",
+          "ru": "Штрихкод пробы не сходится с заказом",
+          "en": "Specimen barcode does not match the order"
+        },
+        {
+          "az": "Pasiyent nəticəni gec alır",
+          "ru": "Пациент получает результат с опозданием",
+          "en": "The patient receives the result late"
+        }
+      ],
+      "solutions": [
+        {
+          "az": "LIS konnektoru analizator kadrını qəbul edir",
+          "ru": "LIS-коннектор принимает кадр анализатора",
+          "en": "The LIS connector accepts the analyzer frame"
+        },
+        {
+          "az": "clinic_lab sifariş və nəticəni saxlayır",
+          "ru": "clinic_lab хранит заказ и результат",
+          "en": "clinic_lab stores the order and the result"
+        },
+        {
+          "az": "Kassa ERA Core-a düşür",
+          "ru": "Касса падает в ERA Core",
+          "en": "The cash desk posts to ERA Core"
+        }
+      ],
+      "contentSources": [
+        {
+          "path": "docs/adr/clinic/lis-board-v051.md"
+        },
+        {
+          "path": "docs/adr/clinic/lis-instrument-clock.md"
+        },
+        {
+          "path": "docs/adr/clinic/clinic-product-lines-and-presets.md"
+        },
+        {
+          "path": "docs/agent-cards/lab-connector.md"
+        }
+      ]
+    },
+    "hospitals": {
+      "descriptions": {
+        "az": "Çarpayı, qəbul, tibb bacısı postu və təyinat — Clinic stasionar MVP. Tam HIS (əməliyyat, MAR, DRG) elan olunmur.",
+        "ru": "Койка, поступление, пост медсестры и назначения — стационарный MVP Clinic. Полный HIS (операционные, MAR, DRG) не обещаем.",
+        "en": "Bed, admission, nurse post and orders — Clinic inpatient MVP. Full HIS (OR, MAR, DRG) is not claimed."
+      },
+      "summary": {
+        "az": "Çarpayı, qəbul, tibb bacısı postu və təyinat — Clinic stasionar MVP. Tam HIS (əməliyyat, MAR, DRG) elan olunmur.",
+        "ru": "Койка, поступление, пост медсестры и назначения — стационарный MVP Clinic. Полный HIS (операционные, MAR, DRG) не обещаем.",
+        "en": "Bed, admission, nurse post and orders — Clinic inpatient MVP. Full HIS (OR, MAR, DRG) is not claimed."
+      },
+      "tagline": {
+        "az": "Çarpayı, qəbul, tibb bacısı postu və təyinat — Clinic stasionar MVP. Tam HIS (əməliyyat, MAR, DRG) elan olunmur.",
+        "ru": "Койка, поступление, пост медсестры и назначения — стационарный MVP Clinic. Полный HIS (операционные, MAR, DRG) не обещаем.",
+        "en": "Bed, admission, nurse post and orders — Clinic inpatient MVP. Full HIS (OR, MAR, DRG) is not claimed."
+      },
+      "body": {
+        "az": "`clinic_inpatient` çarpayı siyahısını, `clinic_nurse_roster` postu açır. Çarpayı sanatoriya kartını açmır. F&B stasionar yeməyi üçündür.",
+        "ru": "`clinic_inpatient` открывает коечный фонд, `clinic_nurse_roster` — пост. Койка не открывает карту санатория. F&B — для питания стационара.",
+        "en": "`clinic_inpatient` opens the bed census; `clinic_nurse_roster` opens the nurse post. A bed does not open the sanatorium chart. F&B covers inpatient meals."
+      },
+      "pains": [
+        {
+          "az": "Çarpayı və qəbul ayrı jurnaldadır",
+          "ru": "Койка и поступление в разных журналах",
+          "en": "Beds and admissions sit in separate logs"
+        },
+        {
+          "az": "Tibb bacısı növbəsi Excel-dədir",
+          "ru": "Смена медсестёр в Excel",
+          "en": "Nurse shifts live in Excel"
+        },
+        {
+          "az": "Təyinat və kassa bağlı deyil",
+          "ru": "Назначения и касса не связаны",
+          "en": "Orders and the cash desk are not linked"
+        }
+      ],
+      "solutions": [
+        {
+          "az": "Stasionar MVP çarpayını izləyir",
+          "ru": "Стационарный MVP ведёт койку",
+          "en": "Inpatient MVP tracks the bed"
+        },
+        {
+          "az": "Tibb bacısı roster-i növbəni bağlayır",
+          "ru": "Ростер медсестры закрывает смену",
+          "en": "Nurse roster closes the shift"
+        },
+        {
+          "az": "Ödəniş ERA Core-a gedir",
+          "ru": "Оплата уходит в ERA Core",
+          "en": "Payment posts to ERA Core"
+        }
+      ],
+      "contentSources": [
+        {
+          "path": "docs/adr/clinic/clinic-product-lines-and-presets.md"
+        },
+        {
+          "path": "docs/adr/clinic/clinic-inpatient-mvp.md"
+        }
+      ]
+    },
+    "retail": {
+      "descriptions": {
+        "az": "Mağaza kassası, aksiya, stok və doldurma. Aptek uçotu ayrıca məhsul deyil.",
+        "ru": "Касса магазина, акция, склад и пополнение. Аптечный учёт — не отдельный продукт.",
+        "en": "Store checkout, promotions, stock and replenishment. Pharmacy accounting is not a separate product."
+      },
+      "summary": {
+        "az": "Mağaza kassası, aksiya, stok və doldurma. Aptek uçotu ayrıca məhsul deyil.",
+        "ru": "Касса магазина, акция, склад и пополнение. Аптечный учёт — не отдельный продукт.",
+        "en": "Store checkout, promotions, stock and replenishment. Pharmacy accounting is not a separate product."
+      },
+      "tagline": {
+        "az": "Mağaza kassası, aksiya, stok və doldurma. Aptek uçotu ayrıca məhsul deyil.",
+        "ru": "Касса магазина, акция, склад и пополнение. Аптечный учёт — не отдельный продукт.",
+        "en": "Store checkout, promotions, stock and replenishment. Pharmacy accounting is not a separate product."
+      },
+      "body": {
+        "az": "Retail POS növbə və çeki aparır. Promo və loyalty XOR-dur. Satış ERA Core anbarına düşür. CRM müştəri kartını saxlayır.",
+        "ru": "Retail POS ведёт смену и чек. Промо и loyalty — XOR. Продажа падает на склад ERA Core. CRM хранит карточку клиента.",
+        "en": "Retail POS runs the shift and receipt. Promotions and loyalty are XOR. The sale lands on the ERA Core warehouse. CRM keeps the customer card."
+      },
+      "pains": [
+        {
+          "az": "Aksiya kassada əl ilə hesablanır",
+          "ru": "Акция на кассе считается вручную",
+          "en": "Promotions are calculated by hand at the till"
+        },
+        {
+          "az": "Stok və kassa uyğun gəlmir",
+          "ru": "Склад и касса не сходятся",
+          "en": "Stock and till do not match"
+        },
+        {
+          "az": "Şəbəkə doldurması gecikir",
+          "ru": "Пополнение сети запаздывает",
+          "en": "Chain replenishment lags"
+        }
+      ],
+      "solutions": [
+        {
+          "az": "Çek və qaytarma bir növbədə",
+          "ru": "Чек и возврат в одной смене",
+          "en": "Receipt and return in one shift"
+        },
+        {
+          "az": "Promo və avtodoldurma",
+          "ru": "Промо и автопополнение",
+          "en": "Promotions and auto-replenishment"
+        },
+        {
+          "az": "Satış ERA Core-a yazılır",
+          "ru": "Продажа пишется в ERA Core",
+          "en": "The sale posts to ERA Core"
+        }
+      ],
+      "contentSources": [
+        {
+          "path": "docs/adr/retail-domain-permissions-and-rbac.md"
+        },
+        {
+          "path": "docs/adr/era-commercial-catalog.md"
+        }
+      ]
+    },
+    "wholesale": {
+      "descriptions": {
+        "az": "Topdan sifariş, kredit limiti, yığım və qaimə. Daxili/xarici ticarət konteksti ayrılır.",
+        "ru": "Оптовый заказ, кредитный лимит, сборка и накладная. Контекст внутренней и внешней торговли разделён.",
+        "en": "Wholesale order, credit limit, pick and waybill. Domestic and foreign trade context stay separate."
+      },
+      "summary": {
+        "az": "Topdan sifariş, kredit limiti, yığım və qaimə. Daxili/xarici ticarət konteksti ayrılır.",
+        "ru": "Оптовый заказ, кредитный лимит, сборка и накладная. Контекст внутренней и внешней торговли разделён.",
+        "en": "Wholesale order, credit limit, pick and waybill. Domestic and foreign trade context stay separate."
+      },
+      "tagline": {
+        "az": "Topdan sifariş, kredit limiti, yığım və qaimə. Daxili/xarici ticarət konteksti ayrılır.",
+        "ru": "Оптовый заказ, кредитный лимит, сборка и накладная. Контекст внутренней и внешней торговли разделён.",
+        "en": "Wholesale order, credit limit, pick and waybill. Domestic and foreign trade context stay separate."
+      },
+      "body": {
+        "az": "Wholesale limiti və pick/pack-i aparır. Logistics reysi, ERA Core debitor və anbarı saxlayır.",
+        "ru": "Wholesale ведёт лимит и pick/pack. Logistics — рейс, ERA Core — дебиторку и склад.",
+        "en": "Wholesale runs the limit and pick/pack. Logistics runs the trip; ERA Core holds receivables and stock."
+      },
+      "pains": [
+        {
+          "az": "Limit Excel-də izlənir",
+          "ru": "Лимит ведут в Excel",
+          "en": "Limits are tracked in Excel"
+        },
+        {
+          "az": "Yığım və qaimə ayrıdır",
+          "ru": "Сборка и накладная разделены",
+          "en": "Picking and the waybill are separate"
+        },
+        {
+          "az": "Xarici ticarət daxili satışla qarışır",
+          "ru": "Внешняя торговля смешана с внутренней",
+          "en": "Foreign trade is mixed with domestic sale"
+        }
+      ],
+      "solutions": [
+        {
+          "az": "Kredit limiti sifarişdə dayanır",
+          "ru": "Кредитный лимит останавливает заказ",
+          "en": "The credit limit stops the order"
+        },
+        {
+          "az": "Pick/pack qaiməni bağlayır",
+          "ru": "Pick/pack закрывает накладную",
+          "en": "Pick/pack closes the waybill"
+        },
+        {
+          "az": "Trade context daxili/xarici ayırır",
+          "ru": "Trade context разделяет внутреннюю и внешнюю продажу",
+          "en": "Trade context splits domestic and foreign sale"
+        }
+      ],
+      "contentSources": [
+        {
+          "path": "docs/adr/wholesale-domain-permissions-and-rbac.md"
+        },
+        {
+          "path": "docs/adr/trade-context-daxili-xarici.md"
+        }
+      ]
+    },
+    "logistics": {
+      "descriptions": {
+        "az": "Reys, park, yol vərəqəsi, yanacaq və sürücü təsdiqi. Kuryer marşrutu hələ yoxdur.",
+        "ru": "Рейс, парк, путевой лист, топливо и подтверждение водителя. Маршрута курьера ещё нет.",
+        "en": "Trip, fleet, waybill, fuel and driver confirmation. Courier routing is not in the product yet."
+      },
+      "summary": {
+        "az": "Reys, park, yol vərəqəsi, yanacaq və sürücü təsdiqi. Kuryer marşrutu hələ yoxdur.",
+        "ru": "Рейс, парк, путевой лист, топливо и подтверждение водителя. Маршрута курьера ещё нет.",
+        "en": "Trip, fleet, waybill, fuel and driver confirmation. Courier routing is not in the product yet."
+      },
+      "tagline": {
+        "az": "Reys, park, yol vərəqəsi, yanacaq və sürücü təsdiqi. Kuryer marşrutu hələ yoxdur.",
+        "ru": "Рейс, парк, путевой лист, топливо и подтверждение водителя. Маршрута курьера ещё нет.",
+        "en": "Trip, fleet, waybill, fuel and driver confirmation. Courier routing is not in the product yet."
+      },
+      "body": {
+        "az": "Logistics reysi və yanacağı izləyir. Wholesale sifarişi reysə bağlana bilər. Xərc ERA Core-a düşür.",
+        "ru": "Logistics ведёт рейс и топливо. Оптовый заказ можно привязать к рейсу. Затраты падают в ERA Core.",
+        "en": "Logistics tracks the trip and fuel. A wholesale order can join the trip. Cost posts to ERA Core."
+      },
+      "pains": [
+        {
+          "az": "Reys və yanacaq ayrı cədvəldədir",
+          "ru": "Рейс и топливо в разных таблицах",
+          "en": "Trips and fuel live in separate sheets"
+        },
+        {
+          "az": "Yol vərəqəsi kağızdadır",
+          "ru": "Путевой лист на бумаге",
+          "en": "The waybill is on paper"
+        },
+        {
+          "az": "Çatdırılma təsdiqi gec gəlir",
+          "ru": "Подтверждение доставки приходит поздно",
+          "en": "Proof of delivery arrives late"
+        }
+      ],
+      "solutions": [
+        {
+          "az": "Reys və park bir siyahıda",
+          "ru": "Рейс и парк в одном списке",
+          "en": "Trip and fleet on one list"
+        },
+        {
+          "az": "Yanacaq və yol vərəqəsi",
+          "ru": "Топливо и путевой лист",
+          "en": "Fuel and waybill"
+        },
+        {
+          "az": "Sürücü mobil təsdiqi",
+          "ru": "Мобильное подтверждение водителя",
+          "en": "Driver mobile confirmation"
+        }
+      ],
+      "contentSources": [
+        {
+          "path": "docs/agent-cards/logistics.md"
+        },
+        {
+          "path": "docs/adr/logistics-domain-permissions-and-rbac.md"
+        }
+      ]
+    },
+    "auto-service": {
+      "descriptions": {
+        "az": "Qəbul, iş sifarişi, post, B2B ehtiyat və avtomobil tarixi. Ödəniş ERA Core-a yazılır.",
+        "ru": "Приёмка, заказ-наряд, пост, запчасти B2B и история авто. Оплата пишется в ERA Core.",
+        "en": "Intake, work order, bay, B2B parts and vehicle history. Payment posts to ERA Core."
+      },
+      "summary": {
+        "az": "Qəbul, iş sifarişi, post, B2B ehtiyat və avtomobil tarixi. Ödəniş ERA Core-a yazılır.",
+        "ru": "Приёмка, заказ-наряд, пост, запчасти B2B и история авто. Оплата пишется в ERA Core.",
+        "en": "Intake, work order, bay, B2B parts and vehicle history. Payment posts to ERA Core."
+      },
+      "tagline": {
+        "az": "Qəbul, iş sifarişi, post, B2B ehtiyat və avtomobil tarixi. Ödəniş ERA Core-a yazılır.",
+        "ru": "Приёмка, заказ-наряд, пост, запчасти B2B и история авто. Оплата пишется в ERA Core.",
+        "en": "Intake, work order, bay, B2B parts and vehicle history. Payment posts to ERA Core."
+      },
+      "body": {
+        "az": "Auto Service işi qəbuldan bağlanışa aparır. CRM müştərini, Workforce ustanı bağlayır.",
+        "ru": "Auto Service ведёт работу от приёмки до закрытия. CRM вяжет клиента, Workforce — мастера.",
+        "en": "Auto Service runs the job from intake to close. CRM links the customer; Workforce links the technician."
+      },
+      "pains": [
+        {
+          "az": "İş sifarişi kağızdadır",
+          "ru": "Заказ-наряд на бумаге",
+          "en": "The work order is on paper"
+        },
+        {
+          "az": "Post yükü görünmür",
+          "ru": "Загрузка постов не видна",
+          "en": "Bay load is invisible"
+        },
+        {
+          "az": "Ehtiyat və iş ayrı uçotdadır",
+          "ru": "Запчасти и работа в разном учёте",
+          "en": "Parts and labour sit in separate books"
+        }
+      ],
+      "solutions": [
+        {
+          "az": "Qəbul və iş sifarişi",
+          "ru": "Приёмка и заказ-наряд",
+          "en": "Intake and work order"
+        },
+        {
+          "az": "Post və usta təyinatı",
+          "ru": "Пост и назначение мастера",
+          "en": "Bay and technician assignment"
+        },
+        {
+          "az": "B2B ehtiyat və tarixçə",
+          "ru": "B2B-запчасти и история",
+          "en": "B2B parts and history"
+        }
+      ],
+      "contentSources": [
+        {
+          "path": "docs/agent-cards/auto-service.md"
+        },
+        {
+          "path": "docs/adr/auto-domain-permissions-and-rbac.md"
+        }
+      ]
+    },
+    "construction": {
+      "descriptions": {
+        "az": "Obyekt, smeta, gündəlik jurnal, KS-2/KS-3 və subpodrat. Pul və KS çapı Finance-dədir.",
+        "ru": "Объект, смета, ежедневный журнал, КС-2/КС-3 и субподряд. Деньги и печать КС — в Finance.",
+        "en": "Site, estimate, daily log, KS-2/KS-3 and subcontracting. Money and KS print live in Finance."
+      },
+      "summary": {
+        "az": "Obyekt, smeta, gündəlik jurnal, KS-2/KS-3 və subpodrat. Pul və KS çapı Finance-dədir.",
+        "ru": "Объект, смета, ежедневный журнал, КС-2/КС-3 и субподряд. Деньги и печать КС — в Finance.",
+        "en": "Site, estimate, daily log, KS-2/KS-3 and subcontracting. Money and KS print live in Finance."
+      },
+      "tagline": {
+        "az": "Obyekt, smeta, gündəlik jurnal, KS-2/KS-3 və subpodrat. Pul və KS çapı Finance-dədir.",
+        "ru": "Объект, смета, ежедневный журнал, КС-2/КС-3 и субподряд. Деньги и печать КС — в Finance.",
+        "en": "Site, estimate, daily log, KS-2/KS-3 and subcontracting. Money and KS print live in Finance."
+      },
+      "body": {
+        "az": "Construction sahəni saxlayır. ADR: smeta peykdə, KS çapı və müqavilə Finance-də, davamiyyət Workforce-da.",
+        "ru": "Construction держит площадку. ADR: смета в сателлите, печать КС и договор в Finance, явка в Workforce.",
+        "en": "Construction owns the site. ADR: estimate in the satellite, KS print and contract in Finance, attendance in Workforce."
+      },
+      "pains": [
+        {
+          "az": "Smeta və faktiki iş ayrıdır",
+          "ru": "Смета и фактическая работа разделены",
+          "en": "Estimate and actual work are separate"
+        },
+        {
+          "az": "KS aktı əl ilə yığılır",
+          "ru": "Акт КС собирают вручную",
+          "en": "The KS act is assembled by hand"
+        },
+        {
+          "az": "Subpodrat ödənişi gecikir",
+          "ru": "Оплата субподряда запаздывает",
+          "en": "Subcontract payment lags"
+        }
+      ],
+      "solutions": [
+        {
+          "az": "BOQ və gündəlik jurnal obyektdə",
+          "ru": "BOQ и ежедневный журнал на объекте",
+          "en": "BOQ and daily log on the site"
+        },
+        {
+          "az": "KS çapı Finance-də",
+          "ru": "Печать КС в Finance",
+          "en": "KS print in Finance"
+        },
+        {
+          "az": "Davamiyyət Workforce-dan gəlir",
+          "ru": "Явка приходит из Workforce",
+          "en": "Attendance comes from Workforce"
+        }
+      ],
+      "contentSources": [
+        {
+          "path": "docs/adr/construction-domain-boundaries.md"
+        },
+        {
+          "path": "docs/adr/era-commercial-catalog.md"
+        }
+      ]
+    },
+    "real-estate": {
+      "descriptions": {
+        "az": "Obyekt satışı, icarə və istismar — tikinti, uçot və CRM üzərində. Ayrıca daşınmaz əmlak peyki yoxdur.",
+        "ru": "Продажа, аренда и эксплуатация — на строительстве, учёте и CRM. Отдельного сателлита недвижимости нет.",
+        "en": "Sales, lease and operation sit on construction, accounting and CRM. There is no separate real-estate satellite."
+      },
+      "summary": {
+        "az": "Obyekt satışı, icarə və istismar — tikinti, uçot və CRM üzərində. Ayrıca daşınmaz əmlak peyki yoxdur.",
+        "ru": "Продажа, аренда и эксплуатация — на строительстве, учёте и CRM. Отдельного сателлита недвижимости нет.",
+        "en": "Sales, lease and operation sit on construction, accounting and CRM. There is no separate real-estate satellite."
+      },
+      "tagline": {
+        "az": "Obyekt satışı, icarə və istismar — tikinti, uçot və CRM üzərində. Ayrıca daşınmaz əmlak peyki yoxdur.",
+        "ru": "Продажа, аренда и эксплуатация — на строительстве, учёте и CRM. Отдельного сателлита недвижимости нет.",
+        "en": "Sales, lease and operation sit on construction, accounting and CRM. There is no separate real-estate satellite."
+      },
+      "body": {
+        "az": "Səhifə «tezliklə» statusundadır. İndi Construction + ERA Core + CRM istifadə oluna bilər.",
+        "ru": "Страница в статусе «скоро». Сейчас можно взять Construction + ERA Core + CRM.",
+        "en": "The page is marked coming soon. Construction + ERA Core + CRM can be used now."
+      },
+      "pains": [
+        {
+          "az": "Obyekt satışı CRM-dən kənardadır",
+          "ru": "Продажа объекта вне CRM",
+          "en": "Unit sales sit outside CRM"
+        },
+        {
+          "az": "İcarə uçotu əl ilədir",
+          "ru": "Учёт аренды вручную",
+          "en": "Lease accounting is manual"
+        },
+        {
+          "az": "Tikinti və satış ayrı sistemdədir",
+          "ru": "Стройка и продажи в разных системах",
+          "en": "Construction and sales run in different systems"
+        }
+      ],
+      "solutions": [
+        {
+          "az": "Construction obyekti aparır",
+          "ru": "Construction ведёт объект",
+          "en": "Construction runs the site"
+        },
+        {
+          "az": "ERA Core icarə və satışı uçota alır",
+          "ru": "ERA Core учитывает аренду и продажу",
+          "en": "ERA Core books lease and sale"
+        },
+        {
+          "az": "CRM alıcı hunisini saxlayır",
+          "ru": "CRM держит воронку покупателя",
+          "en": "CRM keeps the buyer funnel"
+        }
+      ],
+      "contentSources": [
+        {
+          "path": "docs/adr/construction-domain-boundaries.md"
+        }
+      ],
+      "servedNow": {
+        "az": "Tikinti + ERA Core + CRM",
+        "ru": "Строительство + ERA Core + CRM",
+        "en": "Construction + ERA Core + CRM"
+      }
+    },
+    "banks": {
+      "descriptions": {
+        "az": "Bank nüvəsi, əmanət, kredit, ödəniş, AML və DBO — Sandbox / Pilot, kommersiya ABS deyil.",
+        "ru": "Ядро банка, депозиты, кредиты, платежи, AML и ДБО — Sandbox / Pilot, не коммерческая АБС.",
+        "en": "Core banking, deposits, loans, payments, AML and digital channel — Sandbox / Pilot, not a commercial CBS."
+      },
+      "summary": {
+        "az": "Bank nüvəsi, əmanət, kredit, ödəniş, AML və DBO — Sandbox / Pilot, kommersiya ABS deyil.",
+        "ru": "Ядро банка, депозиты, кредиты, платежи, AML и ДБО — Sandbox / Pilot, не коммерческая АБС.",
+        "en": "Core banking, deposits, loans, payments, AML and digital channel — Sandbox / Pilot, not a commercial CBS."
+      },
+      "tagline": {
+        "az": "Bank nüvəsi, əmanət, kredit, ödəniş, AML və DBO — Sandbox / Pilot, kommersiya ABS deyil.",
+        "ru": "Ядро банка, депозиты, кредиты, платежи, AML и ДБО — Sandbox / Pilot, не коммерческая АБС.",
+        "en": "Core banking, deposits, loans, payments, AML and digital channel — Sandbox / Pilot, not a commercial CBS."
+      },
+      "body": {
+        "az": "Bank CBS sandbox-da işləyir. İstehsal reльsləri (AzeriCard / AZIPS) Custom Quote-dur. Data HUB bank kataloqunu verir.",
+        "ru": "Bank CBS работает в sandbox. Боевые рельсы (AzeriCard / AZIPS) — Custom Quote. Data HUB отдаёт каталог банков.",
+        "en": "Bank CBS runs in sandbox. Production rails (AzeriCard / AZIPS) are a custom quote. Data HUB serves the bank catalog."
+      },
+      "pains": [
+        {
+          "az": "Əməliyyat günü əl ilə bağlanır",
+          "ru": "Операционный день закрывают вручную",
+          "en": "The operating day is closed by hand"
+        },
+        {
+          "az": "Kredit və əmanət ayrı sistemdədir",
+          "ru": "Кредит и депозит в разных системах",
+          "en": "Loans and deposits sit in different systems"
+        },
+        {
+          "az": "Canlı reльslər hələ qoşulmayıb",
+          "ru": "Боевые рельсы ещё не подключены",
+          "en": "Production rails are not connected yet"
+        }
+      ],
+      "solutions": [
+        {
+          "az": "Sandbox CBS hesab və yazılış",
+          "ru": "Sandbox CBS: счёт и проводка",
+          "en": "Sandbox CBS: account and posting"
+        },
+        {
+          "az": "Kredit, əmanət, AML",
+          "ru": "Кредит, депозит, AML",
+          "en": "Loan, deposit, AML"
+        },
+        {
+          "az": "DBO Pilot; istehsal — Custom Quote",
+          "ru": "ДБО Pilot; бой — Custom Quote",
+          "en": "DBO is Pilot; production is a custom quote"
+        }
+      ],
+      "contentSources": [
+        {
+          "path": "docs/adr/era-bank-core.md"
+        },
+        {
+          "path": "docs/adr/era-commercial-catalog.md"
+        }
+      ]
+    },
+    "leasing": {
+      "descriptions": {
+        "az": "Lizinq predmeti, müqavilə, IFRS 16 lab qrafiki, geri alış və DBO. ƏDV, sığorta və götürmə hələ boşluqdur.",
+        "ru": "Предмет лизинга, договор, lab-график IFRS 16, выкуп и ДБО. НДС, страховка и изъятие ещё пробелы.",
+        "en": "Lease asset, contract, IFRS 16 lab schedule, buyout and DBO. VAT, insurance and repossession are still gaps."
+      },
+      "summary": {
+        "az": "Lizinq predmeti, müqavilə, IFRS 16 lab qrafiki, geri alış və DBO. ƏDV, sığorta və götürmə hələ boşluqdur.",
+        "ru": "Предмет лизинга, договор, lab-график IFRS 16, выкуп и ДБО. НДС, страховка и изъятие ещё пробелы.",
+        "en": "Lease asset, contract, IFRS 16 lab schedule, buyout and DBO. VAT, insurance and repossession are still gaps."
+      },
+      "tagline": {
+        "az": "Lizinq predmeti, müqavilə, IFRS 16 lab qrafiki, geri alış və DBO. ƏDV, sığorta və götürmə hələ boşluqdur.",
+        "ru": "Предмет лизинга, договор, lab-график IFRS 16, выкуп и ДБО. НДС, страховка и изъятие ещё пробелы.",
+        "en": "Lease asset, contract, IFRS 16 lab schedule, buyout and DBO. VAT, insurance and repossession are still gaps."
+      },
+      "body": {
+        "az": "Lizinq Bank CBS-in `LEASING_COMPANY` konturudur. Sandbox / Pilot. 7 məhsul keçidi: Bank CBS, kredit, collection, DBO, ERA Core, Workforce, CRM (+ Data HUB).",
+        "ru": "Лизинг — контур `LEASING_COMPANY` у Bank CBS. Sandbox / Pilot. Связи: Bank CBS, кредиты, collection, ДБО, ERA Core, Workforce, CRM (+ Data HUB).",
+        "en": "Leasing is the Bank CBS `LEASING_COMPANY` contour. Sandbox / Pilot. Links: Bank CBS, loans, collections, DBO, ERA Core, Workforce, CRM (+ Data HUB)."
+      },
+      "pains": [
+        {
+          "az": "Ödəniş qrafiki Excel-dədir",
+          "ru": "График платежей в Excel",
+          "en": "The payment schedule lives in Excel"
+        },
+        {
+          "az": "IFRS 16 gəliri GL-ə düşmür",
+          "ru": "Доход IFRS 16 не падает в GL",
+          "en": "IFRS 16 income does not post to GL"
+        },
+        {
+          "az": "Müştəri qalığı onlayn görmür",
+          "ru": "Клиент не видит остаток онлайн",
+          "en": "The client cannot see the balance online"
+        }
+      ],
+      "solutions": [
+        {
+          "az": "Predmet və müqavilə kataloqu",
+          "ru": "Каталог предметов и договоров",
+          "en": "Asset and contract catalog"
+        },
+        {
+          "az": "Lab IFRS 16 qrafiki və geri alış",
+          "ru": "Lab-график IFRS 16 и выкуп",
+          "en": "Lab IFRS 16 schedule and buyout"
+        },
+        {
+          "az": "DBO qrafiki oxuyur",
+          "ru": "ДБО читает график",
+          "en": "DBO reads the schedule"
+        }
+      ],
+      "contentSources": [
+        {
+          "path": "docs/adr/bank/bank-leasing-pawnshop-gaps-2026-11-26.md"
+        },
+        {
+          "path": "docs/adr/era-bank-core.md"
+        }
+      ]
+    },
+    "nbco-mfi": {
+      "descriptions": {
+        "az": "Kredit konveyeri, qrup krediti, yığım cədvəli, gecikmə və müştəri kabineti. Sandbox / Pilot.",
+        "ru": "Кредитный конвейер, групповой заём, ведомость сбора, просрочка и кабинет клиента. Sandbox / Pilot.",
+        "en": "Loan pipeline, group lending, collection sheet, arrears and client cabinet. Sandbox / Pilot."
+      },
+      "summary": {
+        "az": "Kredit konveyeri, qrup krediti, yığım cədvəli, gecikmə və müştəri kabineti. Sandbox / Pilot.",
+        "ru": "Кредитный конвейер, групповой заём, ведомость сбора, просрочка и кабинет клиента. Sandbox / Pilot.",
+        "en": "Loan pipeline, group lending, collection sheet, arrears and client cabinet. Sandbox / Pilot."
+      },
+      "tagline": {
+        "az": "Kredit konveyeri, qrup krediti, yığım cədvəli, gecikmə və müştəri kabineti. Sandbox / Pilot.",
+        "ru": "Кредитный конвейер, групповой заём, ведомость сбора, просрочка и кабинет клиента. Sandbox / Pilot.",
+        "en": "Loan pipeline, group lending, collection sheet, arrears and client cabinet. Sandbox / Pilot."
+      },
+      "body": {
+        "az": "BOKT/MFO Bank CBS-in `BOKT` tipidir. JLG, collection sheet, PAR30 lab-da var. Canlı AKB və CBAR hesabatı açıqdır. Köhnə `leasing-nbco` bu səhifəyə yönəlir.",
+        "ru": "БОКТ/МФО — тип `BOKT` у Bank CBS. JLG, ведомость сбора, PAR30 есть в lab. Живой АКБ и сдача в ЦБА открыты. Старый `leasing-nbco` ведёт на эту страницу.",
+        "en": "NBCO/MFI is Bank CBS type `BOKT`. JLG, collection sheets and PAR30 exist in lab. Live credit bureau and CBAR filing stay open. Legacy `leasing-nbco` redirects here."
+      },
+      "pains": [
+        {
+          "az": "Qrup krediti kağızdadır",
+          "ru": "Групповой заём на бумаге",
+          "en": "Group lending is on paper"
+        },
+        {
+          "az": "Yığım cədvəli əl ilə bağlanır",
+          "ru": "Ведомость сбора закрывают вручную",
+          "en": "The collection sheet is closed by hand"
+        },
+        {
+          "az": "PAR30 gec görünür",
+          "ru": "PAR30 виден с опозданием",
+          "en": "PAR30 shows up late"
+        }
+      ],
+      "solutions": [
+        {
+          "az": "Kredit konveyeri və JLG",
+          "ru": "Кредитный конвейер и JLG",
+          "en": "Loan pipeline and JLG"
+        },
+        {
+          "az": "Collection və PAR30",
+          "ru": "Collection и PAR30",
+          "en": "Collections and PAR30"
+        },
+        {
+          "az": "DBO qrafik və vaxtından əvvəl ödəniş",
+          "ru": "ДБО: график и досрочное погашение",
+          "en": "DBO: schedule and early repayment"
+        }
+      ],
+      "contentSources": [
+        {
+          "path": "docs/adr/bank/bank-leasing-pawnshop-gaps-2026-11-26.md"
+        },
+        {
+          "path": "docs/adr/era-bank-core.md"
+        }
+      ]
+    },
+    "manufacturing": {
+      "descriptions": {
+        "az": "Spesifikasiya, buraxılış, bitməmiş istehsalat, anbar və maya dəyəri — ERA Core manufacturing modulu.",
+        "ru": "Спецификация, выпуск, незавершёнка, склад и себестоимость — модуль manufacturing в ERA Core.",
+        "en": "BOM, output, WIP, stock and costing — the ERA Core manufacturing module."
+      },
+      "summary": {
+        "az": "Spesifikasiya, buraxılış, bitməmiş istehsalat, anbar və maya dəyəri — ERA Core manufacturing modulu.",
+        "ru": "Спецификация, выпуск, незавершёнка, склад и себестоимость — модуль manufacturing в ERA Core.",
+        "en": "BOM, output, WIP, stock and costing — the ERA Core manufacturing module."
+      },
+      "tagline": {
+        "az": "Spesifikasiya, buraxılış, bitməmiş istehsalat, anbar və maya dəyəri — ERA Core manufacturing modulu.",
+        "ru": "Спецификация, выпуск, незавершёнка, склад и себестоимость — модуль manufacturing в ERA Core.",
+        "en": "BOM, output, WIP, stock and costing — the ERA Core manufacturing module."
+      },
+      "body": {
+        "az": "İstehsalat ayrıca peyk deyil. ERA Core `manufacturing` WIP 201→203→204 aparır. Wholesale və Logistics hazır məhsulu çıxarır.",
+        "ru": "Производство — не отдельный сателлит. ERA Core `manufacturing` ведёт WIP 201→203→204. Wholesale и Logistics отгружают готовую продукцию.",
+        "en": "Manufacturing is not a separate satellite. ERA Core `manufacturing` runs WIP 201→203→204. Wholesale and Logistics ship finished goods."
+      },
+      "pains": [
+        {
+          "az": "BOM və faktiki sərf ayrıdır",
+          "ru": "BOM и фактический расход разделены",
+          "en": "BOM and actual issue are separate"
+        },
+        {
+          "az": "WIP hesabları əl ilə bağlanır",
+          "ru": "Счета WIP закрывают вручную",
+          "en": "WIP accounts are closed by hand"
+        },
+        {
+          "az": "Maya dəyəri ay sonunda görünür",
+          "ru": "Себестоимость видна в конце месяца",
+          "en": "Cost is visible only at month end"
+        }
+      ],
+      "solutions": [
+        {
+          "az": "Manufacturing modulu BOM və buraxılış",
+          "ru": "Модуль manufacturing: BOM и выпуск",
+          "en": "Manufacturing module: BOM and output"
+        },
+        {
+          "az": "WIP 201→203→204",
+          "ru": "WIP 201→203→204",
+          "en": "WIP 201→203→204"
+        },
+        {
+          "az": "Anbar və maya ERA Core-da",
+          "ru": "Склад и себестоимость в ERA Core",
+          "en": "Stock and cost in ERA Core"
+        }
+      ],
+      "contentSources": [
+        {
+          "path": "docs/agent-cards/finance.md"
+        },
+        {
+          "path": "docs/adr/era-commercial-catalog.md"
+        }
+      ]
+    },
+    "business-services": {
+      "descriptions": {
+        "az": "NAS/MMUS uçotu, kassa-bank, kadr, vergi və CRM — istənilən ticarət və ya xidmət şirkəti üçün.",
+        "ru": "Учёт NAS/MMUS, касса и банк, кадры, налоги и CRM — для любой торговой или сервисной компании.",
+        "en": "NAS/MMUS books, cash and bank, HR, tax and CRM — for any trading or service company."
+      },
+      "summary": {
+        "az": "NAS/MMUS uçotu, kassa-bank, kadr, vergi və CRM — istənilən ticarət və ya xidmət şirkəti üçün.",
+        "ru": "Учёт NAS/MMUS, касса и банк, кадры, налоги и CRM — для любой торговой или сервисной компании.",
+        "en": "NAS/MMUS books, cash and bank, HR, tax and CRM — for any trading or service company."
+      },
+      "tagline": {
+        "az": "NAS/MMUS uçotu, kassa-bank, kadr, vergi və CRM — istənilən ticarət və ya xidmət şirkəti üçün.",
+        "ru": "Учёт NAS/MMUS, касса и банк, кадры, налоги и CRM — для любой торговой или сервисной компании.",
+        "en": "NAS/MMUS books, cash and bank, HR, tax and CRM — for any trading or service company."
+      },
+      "body": {
+        "az": "Əsas məhsul ERA Core-dur. CRM pre-sale, Workforce kadr, Data HUB VÖEN və məzənnə verir. İstehsalat və sənaye kassası tələb olunmur.",
+        "ru": "Основной продукт — ERA Core. CRM — pre-sale, Workforce — кадры, Data HUB — VÖEN и курс. Производство и отраслевая касса не обязательны.",
+        "en": "The core product is ERA Core. CRM is pre-sale, Workforce is HR, Data HUB serves VÖEN and FX. Manufacturing and an industry till are optional."
+      },
+      "pains": [
+        {
+          "az": "Uçot və satış ayrı fayllardadır",
+          "ru": "Учёт и продажи в разных файлах",
+          "en": "Books and sales live in separate files"
+        },
+        {
+          "az": "Kadr və vergi əl ilə hesablanır",
+          "ru": "Кадры и налог считают вручную",
+          "en": "HR and tax are calculated by hand"
+        },
+        {
+          "az": "VÖEN və məzənnə köhnəlir",
+          "ru": "VÖEN и курс устаревают",
+          "en": "VÖEN and FX go stale"
+        }
+      ],
+      "solutions": [
+        {
+          "az": "ERA Core baş kitab və kassa",
+          "ru": "ERA Core: главная книга и касса",
+          "en": "ERA Core ledger and cash"
+        },
+        {
+          "az": "CRM lid və vizit",
+          "ru": "CRM: лид и визит",
+          "en": "CRM lead and visit"
+        },
+        {
+          "az": "Workforce işçi və seat",
+          "ru": "Workforce: сотрудник и место",
+          "en": "Workforce person and seat"
+        }
+      ],
+      "contentSources": [
+        {
+          "path": "docs/agent-cards/finance.md"
+        },
+        {
+          "path": "docs/adr/crm/00-positioning-vs-amocrm.md"
+        },
+        {
+          "path": "docs/adr/workforce-identity-and-hr-provisioning.md"
+        }
+      ]
+    },
+    "public-sector": {
+      "descriptions": {
+        "az": "Büdcə, öhdəlik və uçot dövlət qurumları üçün — hazırlanır. İndi ERA Core istifadə oluna bilər.",
+        "ru": "Бюджет, обязательства и учёт для госорганов — в разработке. Сейчас можно взять ERA Core.",
+        "en": "Budget, commitments and books for public bodies — in development. ERA Core can be used now."
+      },
+      "summary": {
+        "az": "Büdcə, öhdəlik və uçot dövlət qurumları üçün — hazırlanır. İndi ERA Core istifadə oluna bilər.",
+        "ru": "Бюджет, обязательства и учёт для госорганов — в разработке. Сейчас можно взять ERA Core.",
+        "en": "Budget, commitments and books for public bodies — in development. ERA Core can be used now."
+      },
+      "tagline": {
+        "az": "Büdcə, öhdəlik və uçot dövlət qurumları üçün — hazırlanır. İndi ERA Core istifadə oluna bilər.",
+        "ru": "Бюджет, обязательства и учёт для госорганов — в разработке. Сейчас можно взять ERA Core.",
+        "en": "Budget, commitments and books for public bodies — in development. ERA Core can be used now."
+      },
+      "body": {
+        "az": "Səhifə «tezliklə». B2G büdcə API-si var, UAT açıqdır. Ayrıca dövlət peyki yoxdur.",
+        "ru": "Страница «скоро». API бюджета B2G есть, UAT открыт. Отдельного госсателлита нет.",
+        "en": "The page is coming soon. A B2G budget API exists; UAT is open. There is no separate public-sector satellite."
+      },
+      "pains": [
+        {
+          "az": "Büdcə öhdəliyi uçotdan ayrıdır",
+          "ru": "Бюджетное обязательство отдельно от учёта",
+          "en": "Budget commitment sits outside the books"
+        },
+        {
+          "az": "Hesabat əl ilə yığılır",
+          "ru": "Отчёт собирают вручную",
+          "en": "Reports are assembled by hand"
+        },
+        {
+          "az": "Ayrıca dövlət məhsulu yoxdur",
+          "ru": "Отдельного госпродкута нет",
+          "en": "There is no dedicated public-sector product"
+        }
+      ],
+      "solutions": [
+        {
+          "az": "ERA Core uçotu indi işləyir",
+          "ru": "Учёт ERA Core уже работает",
+          "en": "ERA Core books work now"
+        },
+        {
+          "az": "B2G büdcə API — UAT açıq",
+          "ru": "API бюджета B2G — UAT открыт",
+          "en": "B2G budget API — UAT open"
+        },
+        {
+          "az": "Demo sorğusu yol xəritəsinə düşür",
+          "ru": "Заявка на демо попадает в план",
+          "en": "A demo request lands on the roadmap"
+        }
+      ],
+      "contentSources": [
+        {
+          "path": "docs/agent-cards/finance.md"
+        }
+      ],
+      "servedNow": {
+        "az": "ERA Core; B2G büdcə — UAT açıq",
+        "ru": "ERA Core; бюджет B2G — UAT открыт",
+        "en": "ERA Core; B2G budget — UAT open"
+      }
+    },
+    "beauty-fitness": {
+      "descriptions": {
+        "az": "Onlayn yazılma, abunə və kassa — Retail POS, yazılma və CRM üzərində. Ayrıca gözəllik peyki yoxdur.",
+        "ru": "Онлайн-запись, абонемент и касса — на Retail POS, записи и CRM. Отдельного сателлита красоты нет.",
+        "en": "Online booking, memberships and checkout sit on Retail POS, booking and CRM. There is no beauty satellite."
+      },
+      "summary": {
+        "az": "Onlayn yazılma, abunə və kassa — Retail POS, yazılma və CRM üzərində. Ayrıca gözəllik peyki yoxdur.",
+        "ru": "Онлайн-запись, абонемент и касса — на Retail POS, записи и CRM. Отдельного сателлита красоты нет.",
+        "en": "Online booking, memberships and checkout sit on Retail POS, booking and CRM. There is no beauty satellite."
+      },
+      "tagline": {
+        "az": "Onlayn yazılma, abunə və kassa — Retail POS, yazılma və CRM üzərində. Ayrıca gözəllik peyki yoxdur.",
+        "ru": "Онлайн-запись, абонемент и касса — на Retail POS, записи и CRM. Отдельного сателлита красоты нет.",
+        "en": "Online booking, memberships and checkout sit on Retail POS, booking and CRM. There is no beauty satellite."
+      },
+      "body": {
+        "az": "Səhifə «tezliklə». İndi Retail POS + CRM + ERA Core. Ayrıca abunə məhsulu elan olunmur.",
+        "ru": "Страница «скоро». Сейчас Retail POS + CRM + ERA Core. Отдельный продукт абонементов не обещаем.",
+        "en": "The page is coming soon. Retail POS + CRM + ERA Core work now. A dedicated membership product is not claimed."
+      },
+      "pains": [
+        {
+          "az": "Yazılma və kassa ayrıdır",
+          "ru": "Запись и касса разделены",
+          "en": "Booking and checkout are separate"
+        },
+        {
+          "az": "Abunə Excel-dədir",
+          "ru": "Абонемент в Excel",
+          "en": "Memberships live in Excel"
+        },
+        {
+          "az": "Müştəri tarixi yoxdur",
+          "ru": "Нет истории клиента",
+          "en": "There is no customer history"
+        }
+      ],
+      "solutions": [
+        {
+          "az": "Retail POS kassa",
+          "ru": "Касса Retail POS",
+          "en": "Retail POS checkout"
+        },
+        {
+          "az": "CRM müştəri kartı",
+          "ru": "Карточка клиента CRM",
+          "en": "CRM customer card"
+        },
+        {
+          "az": "ERA Core uçot",
+          "ru": "Учёт ERA Core",
+          "en": "ERA Core books"
+        }
+      ],
+      "contentSources": [
+        {
+          "path": "docs/adr/retail-domain-permissions-and-rbac.md"
+        },
+        {
+          "path": "docs/adr/crm/00-positioning-vs-amocrm.md"
+        }
+      ],
+      "servedNow": {
+        "az": "Retail POS + CRM + ERA Core",
+        "ru": "Retail POS + CRM + ERA Core",
+        "en": "Retail POS + CRM + ERA Core"
+      }
+    },
+    "education": {
+      "descriptions": {
+        "az": "Qrup, ödəniş və şagird kabineti — uçot, CRM və müştəri portalı üzərində. Ayrıca təhsil peyki yoxdur.",
+        "ru": "Группа, оплата и кабинет ученика — на учёте, CRM и портале клиента. Отдельного сателлита образования нет.",
+        "en": "Groups, payments and a learner portal sit on accounting, CRM and the customer portal. There is no education satellite."
+      },
+      "summary": {
+        "az": "Qrup, ödəniş və şagird kabineti — uçot, CRM və müştəri portalı üzərində. Ayrıca təhsil peyki yoxdur.",
+        "ru": "Группа, оплата и кабинет ученика — на учёте, CRM и портале клиента. Отдельного сателлита образования нет.",
+        "en": "Groups, payments and a learner portal sit on accounting, CRM and the customer portal. There is no education satellite."
+      },
+      "tagline": {
+        "az": "Qrup, ödəniş və şagird kabineti — uçot, CRM və müştəri portalı üzərində. Ayrıca təhsil peyki yoxdur.",
+        "ru": "Группа, оплата и кабинет ученика — на учёте, CRM и портале клиента. Отдельного сателлита образования нет.",
+        "en": "Groups, payments and a learner portal sit on accounting, CRM and the customer portal. There is no education satellite."
+      },
+      "body": {
+        "az": "Səhifə «tezliklə». İndi ERA Core + CRM. Portal `platform_portal` ilə açılır.",
+        "ru": "Страница «скоро». Сейчас ERA Core + CRM. Портал открывается через `platform_portal`.",
+        "en": "The page is coming soon. ERA Core + CRM work now. The portal opens with `platform_portal`."
+      },
+      "pains": [
+        {
+          "az": "Qrup və ödəniş ayrıdır",
+          "ru": "Группа и оплата разделены",
+          "en": "Groups and payments are separate"
+        },
+        {
+          "az": "Şagird borcu görünmür",
+          "ru": "Долг ученика не виден",
+          "en": "Learner debt is invisible"
+        },
+        {
+          "az": "Ayrıca təhsil məhsulu yoxdur",
+          "ru": "Отдельного продукта образования нет",
+          "en": "There is no dedicated education product"
+        }
+      ],
+      "solutions": [
+        {
+          "az": "ERA Core ödənişi uçota alır",
+          "ru": "ERA Core учитывает оплату",
+          "en": "ERA Core books the payment"
+        },
+        {
+          "az": "CRM müraciəti saxlayır",
+          "ru": "CRM хранит обращение",
+          "en": "CRM keeps the enquiry"
+        },
+        {
+          "az": "Portal müştəriyə açıla bilər",
+          "ru": "Портал можно открыть клиенту",
+          "en": "The portal can be opened for the customer"
+        }
+      ],
+      "contentSources": [
+        {
+          "path": "docs/agent-cards/finance.md"
+        },
+        {
+          "path": "docs/adr/crm/00-positioning-vs-amocrm.md"
+        }
+      ],
+      "servedNow": {
+        "az": "ERA Core + CRM + müştəri portalı",
+        "ru": "ERA Core + CRM + портал клиента",
+        "en": "ERA Core + CRM + customer portal"
+      }
+    }
+  }
+}

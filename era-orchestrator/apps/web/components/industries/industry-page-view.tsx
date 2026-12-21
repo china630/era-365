@@ -32,6 +32,7 @@ import {
   type SiteFaqItem,
 } from "../../lib/site/site-catalog-types";
 import { siteProductIcon } from "../../lib/site/site-product-icons";
+import { quoteLineLabel } from "../../lib/site/quote-line-label";
 import { IndustryArchitectureSection } from "./industry-architecture-section";
 
 function fmtLocaleAmount(n: number, locale: Locale): string {
@@ -331,7 +332,7 @@ export function IndustryPageView({
                   key={line.id}
                   className="flex justify-between gap-4 border-b border-[#D5DADF]/80 pb-2 last:border-0"
                 >
-                  <span>{line.name?.trim() || line.id.replace(/^module:/, "")}</span>
+                  <span>{quoteLineLabel(line, locale, catalog, pricing)}</span>
                   <span className="font-semibold">{fmtAzn(line.amountAzn, locale)} AZN</span>
                 </li>
               ))}

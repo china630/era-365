@@ -2324,6 +2324,7 @@ model Organization {
   subscription                     OrganizationSubscription?
   paymentOrders                    PaymentOrder[]
   memberships                      OrganizationMembership[]
+  membershipEvents                 OrganizationMembershipEvent[]
   organizationRoles                OrganizationRole[]
   billingInvoiceItems              BillingInvoiceItem[]
   notificationTemplates            NotificationTemplate[]
@@ -2610,26 +2611,27 @@ model OrgPaymentMethod {
 
 /// Platform identity (shared `users` table during control-plane migration).
 model User {
-  id                    String                   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
-  email                 String                   @unique
-  passwordHash          String                   @map("password_hash")
-  isSuperAdmin          Boolean                  @default(false) @map("is_super_admin")
-  firstNameCipher       String?                  @map("first_name_cipher")
-  lastNameCipher        String?                  @map("last_name_cipher")
-  createdAt             DateTime                 @default(now()) @map("created_at")
-  updatedAt             DateTime                 @updatedAt @map("updated_at")
+  id                    String                        @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  email                 String                        @unique
+  passwordHash          String                        @map("password_hash")
+  isSuperAdmin          Boolean                       @default(false) @map("is_super_admin")
+  firstNameCipher       String?                       @map("first_name_cipher")
+  lastNameCipher        String?                       @map("last_name_cipher")
+  createdAt             DateTime                      @default(now()) @map("created_at")
+  updatedAt             DateTime                      @updatedAt @map("updated_at")
   memberships           OrganizationMembership[]
+  membershipEvents      OrganizationMembershipEvent[] @relation("MembershipEventSubject")
   earlyAccessEvents     EarlyAccessEvent[]
   earlyAccessSignups    EarlyAccessSignup[]
   auditLogs             AuditLog[]
-  ownedOrganizations    Organization[]           @relation("OrganizationOwner")
+  ownedOrganizations    Organization[]                @relation("OrganizationOwner")
   holdings              Holding[]
   holdingMemberships    HoldingMembership[]
-  commsThreadsAuthored  CommsThread[]            @relation("CommsThreadAuthor")
-  commsMessagesAuthored CommsMessage[]           @relation("CommsMessageAuthor")
-  commsParticipations   CommsParticipant[]       @relation("CommsParticipantUser")
-  supportConversations  SupportConversation[]    @relation("SupportConversationUser")
-  supportMessagesSent   SupportMessage[]         @relation("SupportMessageSender")
+  commsThreadsAuthored  CommsThread[]                 @relation("CommsThreadAuthor")
+  commsMessagesAuthored CommsMessage[]                @relation("CommsMessageAuthor")
+  commsParticipations   CommsParticipant[]            @relation("CommsParticipantUser")
+  supportConversations  SupportConversation[]         @relation("SupportConversationUser")
+  supportMessagesSent   SupportMessage[]              @relation("SupportMessageSender")
 
   @@map("users")
 }
@@ -2962,26 +2964,69 @@ model OrganizationRole {
 }
 
 model OrganizationMembership {
-  userId             String            @map("user_id") @db.Uuid
-  organizationId     String            @map("organization_id") @db.Uuid
+  userId             String                        @map("user_id") @db.Uuid
+  organizationId     String                        @map("organization_id") @db.Uuid
   /// Finance donor enum until Wave 5 — system code or cloneFrom donor.
   role               UserRole
-  organizationRoleId String?           @map("organization_role_id") @db.Uuid
-  joinedAt           DateTime          @default(now()) @map("joined_at")
-  deletedAt          DateTime?         @map("deleted_at") @db.Timestamptz(6)
-  deletedByUserId    String?           @map("deleted_by_user_id") @db.Uuid
-  deletedReason      String?           @map("deleted_reason")
+  organizationRoleId String?                       @map("organization_role_id") @db.Uuid
+  joinedAt           DateTime                      @default(now()) @map("joined_at")
+  deletedAt          DateTime?                     @map("deleted_at") @db.Timestamptz(6)
+  deletedByUserId    String?                       @map("deleted_by_user_id") @db.Uuid
+  deletedReason      String?                       @map("deleted_reason")
+  /// Why access was removed. Null while the membership is active.
+  deactivationSource MembershipDeactivationSource? @map("deactivation_source")
   /// Control Home default org for this user (at most one true among memberships).
-  isHome             Boolean           @default(false) @map("is_home")
-  user               User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  organization       Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  organizationRole   OrganizationRole? @relation(fields: [organizationRoleId], references: [id], onDelete: SetNull)
+  isHome             Boolean                       @default(false) @map("is_home")
+  user               User                          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization       Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationRole   OrganizationRole?             @relation(fields: [organizationRoleId], references: [id], onDelete: SetNull)
 
   @@id([userId, organizationId])
   @@index([organizationId])
   @@index([organizationRoleId])
   @@index([organizationId, deletedAt], map: "organization_memberships_org_deleted_at_idx")
   @@map("organization_memberships")
+}
+
+enum OrganizationMembershipEventType {
+  INVITED
+  JOINED
+  ROLE_CHANGED
+  ROLE_BINDING_GRANTED
+  ROLE_BINDING_REVOKED
+  DEACTIVATED
+  RESTORED
+  OWNERSHIP_TRANSFERRED
+}
+
+enum MembershipDeactivationSource {
+  MANUAL
+  WORKFORCE_TERMINATION
+}
+
+/// Append-only trail of org access. AuditLog and role-binding timestamps do not cover invite/join/restore.
+model OrganizationMembershipEvent {
+  id                 String                          @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId     String                          @map("organization_id") @db.Uuid
+  userId             String?                         @map("user_id") @db.Uuid
+  eventType          OrganizationMembershipEventType @map("event_type")
+  actorUserId        String?                         @map("actor_user_id") @db.Uuid
+  role               UserRole?
+  previousRole       UserRole?                       @map("previous_role")
+  organizationRoleId String?                         @map("organization_role_id") @db.Uuid
+  source             MembershipDeactivationSource?
+  reason             String?
+  inviteEmail        String?                         @map("invite_email")
+  payload            Json                            @default("{}")
+  createdAt          DateTime                        @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User?        @relation("MembershipEventSubject", fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, userId, createdAt], map: "organization_membership_events_org_user_created_idx")
+  @@index([organizationId, createdAt], map: "organization_membership_events_org_created_idx")
+  @@index([organizationId, inviteEmail], map: "organization_membership_events_org_invite_email_idx")
+  @@map("organization_membership_events")
 }
 
 model AccessRequest {

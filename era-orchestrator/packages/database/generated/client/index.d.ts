@@ -549,6 +549,11 @@ export type OrganizationRole = $Result.DefaultSelection<Prisma.$OrganizationRole
  */
 export type OrganizationMembership = $Result.DefaultSelection<Prisma.$OrganizationMembershipPayload>
 /**
+ * Model OrganizationMembershipEvent
+ * Append-only trail of org access. AuditLog and role-binding timestamps do not cover invite/join/restore.
+ */
+export type OrganizationMembershipEvent = $Result.DefaultSelection<Prisma.$OrganizationMembershipEventPayload>
+/**
  * Model AccessRequest
  * 
  */
@@ -1588,6 +1593,28 @@ export const DocStepJoin: {
 export type DocStepJoin = (typeof DocStepJoin)[keyof typeof DocStepJoin]
 
 
+export const OrganizationMembershipEventType: {
+  INVITED: 'INVITED',
+  JOINED: 'JOINED',
+  ROLE_CHANGED: 'ROLE_CHANGED',
+  ROLE_BINDING_GRANTED: 'ROLE_BINDING_GRANTED',
+  ROLE_BINDING_REVOKED: 'ROLE_BINDING_REVOKED',
+  DEACTIVATED: 'DEACTIVATED',
+  RESTORED: 'RESTORED',
+  OWNERSHIP_TRANSFERRED: 'OWNERSHIP_TRANSFERRED'
+};
+
+export type OrganizationMembershipEventType = (typeof OrganizationMembershipEventType)[keyof typeof OrganizationMembershipEventType]
+
+
+export const MembershipDeactivationSource: {
+  MANUAL: 'MANUAL',
+  WORKFORCE_TERMINATION: 'WORKFORCE_TERMINATION'
+};
+
+export type MembershipDeactivationSource = (typeof MembershipDeactivationSource)[keyof typeof MembershipDeactivationSource]
+
+
 export const EarlyAccessModuleKey: {
   RETAIL_ECOM: 'RETAIL_ECOM',
   LOGISTICS_CUSTOMS: 'LOGISTICS_CUSTOMS',
@@ -2028,6 +2055,14 @@ export const DocDecisionOutcome: typeof $Enums.DocDecisionOutcome
 export type DocStepJoin = $Enums.DocStepJoin
 
 export const DocStepJoin: typeof $Enums.DocStepJoin
+
+export type OrganizationMembershipEventType = $Enums.OrganizationMembershipEventType
+
+export const OrganizationMembershipEventType: typeof $Enums.OrganizationMembershipEventType
+
+export type MembershipDeactivationSource = $Enums.MembershipDeactivationSource
+
+export const MembershipDeactivationSource: typeof $Enums.MembershipDeactivationSource
 
 export type EarlyAccessModuleKey = $Enums.EarlyAccessModuleKey
 
@@ -3247,6 +3282,16 @@ export class PrismaClient<
   get organizationMembership(): Prisma.OrganizationMembershipDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.organizationMembershipEvent`: Exposes CRUD operations for the **OrganizationMembershipEvent** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more OrganizationMembershipEvents
+    * const organizationMembershipEvents = await prisma.organizationMembershipEvent.findMany()
+    * ```
+    */
+  get organizationMembershipEvent(): Prisma.OrganizationMembershipEventDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.accessRequest`: Exposes CRUD operations for the **AccessRequest** model.
     * Example usage:
     * ```ts
@@ -4145,6 +4190,7 @@ export namespace Prisma {
     HoldingMembership: 'HoldingMembership',
     OrganizationRole: 'OrganizationRole',
     OrganizationMembership: 'OrganizationMembership',
+    OrganizationMembershipEvent: 'OrganizationMembershipEvent',
     AccessRequest: 'AccessRequest',
     OrganizationInvite: 'OrganizationInvite',
     Partner: 'Partner',
@@ -4196,7 +4242,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "tenantBilling" | "organizationSubscription" | "subscriptionInvoice" | "organizationSatelliteChannel" | "billingInvoiceItem" | "organizationModuleGrace" | "commercialOutlet" | "usageMeterEvent" | "organizationModule" | "organizationBundle" | "pricing" | "pricingModule" | "satellite" | "satellitePublicProfile" | "pricingModulePublicProfile" | "siteIndustryGroup" | "siteIndustry" | "siteIndustryItem" | "siteIndustryPreset" | "sitePageMeta" | "siteArchitectureEdge" | "sitePseoPage" | "organizationSatelliteEntitlement" | "satelliteEndpoint" | "placementBatch" | "placementJob" | "placementProcessLog" | "workforceAssignment" | "workforceScope" | "workforceGrade" | "workforceJob" | "orgUnit" | "orgUnitCommercialLink" | "workforcePosition" | "satelliteRoleTemplate" | "satelliteRoleCatalog" | "workforceRoleBinding" | "workforceManualGrant" | "workforceSeatAllocation" | "workforceEmployment" | "workforceAbsence" | "workforceTimesheet" | "workforceTimesheetEntry" | "workforcePlace" | "workforceAttendanceDevice" | "workforceAttendanceIdentity" | "workforceAttendancePunch" | "workforceAttendancePunchJournal" | "workforceHourlyLeaveRequest" | "workforceAdvanceRequest" | "workforceAnnouncement" | "workforceAnnouncementRead" | "workforceFitnessRecord" | "workforceShiftType" | "workforceShiftCycle" | "workforceShiftCycleSlot" | "workforceBrigade" | "workforceBrigadeMember" | "workforceShiftAssignment" | "workforceDayOverride" | "workforceVacationPlan" | "workforceVacationPlanLine" | "workforcePersonnelOrderTemplate" | "workforcePersonnelOrder" | "workforceMigrationStep" | "staffScheduleRevision" | "workforceAuditLog" | "pricingBundle" | "landingModuleMarketing" | "paymentOrder" | "systemConfig" | "role" | "permission" | "rolePermission" | "workforceOrgSettings" | "workforceApprovalRoute" | "workforceApprovalStep" | "workforceApprovalDecision" | "workforceVacationPlanRevision" | "organization" | "organizationAccessCredential" | "organizationProfile" | "organizationGuestApp" | "organizationContactChannel" | "organizationAddress" | "elektrawebBridgePolicy" | "clinicCutoverPolicy" | "fiscalHardwareDevice" | "orgPaymentMethod" | "user" | "commsThread" | "commsMessage" | "commsParticipant" | "docLocation" | "docRouteTemplate" | "docRouteStep" | "docRouteEdge" | "docCase" | "docFile" | "docRouteInstance" | "docRouteTask" | "docRouteDecision" | "holding" | "holdingMembership" | "organizationRole" | "organizationMembership" | "accessRequest" | "organizationInvite" | "partner" | "referral" | "referralCommission" | "ownershipDispute" | "organizationSecurityState" | "earlyAccessEvent" | "earlyAccessSignup" | "earlyAccessThresholdAlert" | "auditLog" | "auditChainEpoch" | "notificationTemplate" | "notificationOutbox" | "notificationDeliveryLog" | "platformPaymentLink" | "platformPortalLink" | "bookableResource" | "bookingSlot" | "bookingAppointment" | "platformPromotion" | "platformCustomDomain" | "platformShipment" | "platformAuditLog" | "platformIdempotencyRecord" | "platformLoyaltyLedger" | "agencyPortalAccount" | "agencyPropertyGrant" | "buyerPortalAccount" | "buyerOrgGrant" | "eraManagedSecret" | "supportConversation" | "supportMessage" | "supportItem" | "supportItemLink" | "supportHourlyReport"
+      modelProps: "tenantBilling" | "organizationSubscription" | "subscriptionInvoice" | "organizationSatelliteChannel" | "billingInvoiceItem" | "organizationModuleGrace" | "commercialOutlet" | "usageMeterEvent" | "organizationModule" | "organizationBundle" | "pricing" | "pricingModule" | "satellite" | "satellitePublicProfile" | "pricingModulePublicProfile" | "siteIndustryGroup" | "siteIndustry" | "siteIndustryItem" | "siteIndustryPreset" | "sitePageMeta" | "siteArchitectureEdge" | "sitePseoPage" | "organizationSatelliteEntitlement" | "satelliteEndpoint" | "placementBatch" | "placementJob" | "placementProcessLog" | "workforceAssignment" | "workforceScope" | "workforceGrade" | "workforceJob" | "orgUnit" | "orgUnitCommercialLink" | "workforcePosition" | "satelliteRoleTemplate" | "satelliteRoleCatalog" | "workforceRoleBinding" | "workforceManualGrant" | "workforceSeatAllocation" | "workforceEmployment" | "workforceAbsence" | "workforceTimesheet" | "workforceTimesheetEntry" | "workforcePlace" | "workforceAttendanceDevice" | "workforceAttendanceIdentity" | "workforceAttendancePunch" | "workforceAttendancePunchJournal" | "workforceHourlyLeaveRequest" | "workforceAdvanceRequest" | "workforceAnnouncement" | "workforceAnnouncementRead" | "workforceFitnessRecord" | "workforceShiftType" | "workforceShiftCycle" | "workforceShiftCycleSlot" | "workforceBrigade" | "workforceBrigadeMember" | "workforceShiftAssignment" | "workforceDayOverride" | "workforceVacationPlan" | "workforceVacationPlanLine" | "workforcePersonnelOrderTemplate" | "workforcePersonnelOrder" | "workforceMigrationStep" | "staffScheduleRevision" | "workforceAuditLog" | "pricingBundle" | "landingModuleMarketing" | "paymentOrder" | "systemConfig" | "role" | "permission" | "rolePermission" | "workforceOrgSettings" | "workforceApprovalRoute" | "workforceApprovalStep" | "workforceApprovalDecision" | "workforceVacationPlanRevision" | "organization" | "organizationAccessCredential" | "organizationProfile" | "organizationGuestApp" | "organizationContactChannel" | "organizationAddress" | "elektrawebBridgePolicy" | "clinicCutoverPolicy" | "fiscalHardwareDevice" | "orgPaymentMethod" | "user" | "commsThread" | "commsMessage" | "commsParticipant" | "docLocation" | "docRouteTemplate" | "docRouteStep" | "docRouteEdge" | "docCase" | "docFile" | "docRouteInstance" | "docRouteTask" | "docRouteDecision" | "holding" | "holdingMembership" | "organizationRole" | "organizationMembership" | "organizationMembershipEvent" | "accessRequest" | "organizationInvite" | "partner" | "referral" | "referralCommission" | "ownershipDispute" | "organizationSecurityState" | "earlyAccessEvent" | "earlyAccessSignup" | "earlyAccessThresholdAlert" | "auditLog" | "auditChainEpoch" | "notificationTemplate" | "notificationOutbox" | "notificationDeliveryLog" | "platformPaymentLink" | "platformPortalLink" | "bookableResource" | "bookingSlot" | "bookingAppointment" | "platformPromotion" | "platformCustomDomain" | "platformShipment" | "platformAuditLog" | "platformIdempotencyRecord" | "platformLoyaltyLedger" | "agencyPortalAccount" | "agencyPropertyGrant" | "buyerPortalAccount" | "buyerOrgGrant" | "eraManagedSecret" | "supportConversation" | "supportMessage" | "supportItem" | "supportItemLink" | "supportHourlyReport"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -12044,6 +12090,80 @@ export namespace Prisma {
           }
         }
       }
+      OrganizationMembershipEvent: {
+        payload: Prisma.$OrganizationMembershipEventPayload<ExtArgs>
+        fields: Prisma.OrganizationMembershipEventFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.OrganizationMembershipEventFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OrganizationMembershipEventPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.OrganizationMembershipEventFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OrganizationMembershipEventPayload>
+          }
+          findFirst: {
+            args: Prisma.OrganizationMembershipEventFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OrganizationMembershipEventPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.OrganizationMembershipEventFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OrganizationMembershipEventPayload>
+          }
+          findMany: {
+            args: Prisma.OrganizationMembershipEventFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OrganizationMembershipEventPayload>[]
+          }
+          create: {
+            args: Prisma.OrganizationMembershipEventCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OrganizationMembershipEventPayload>
+          }
+          createMany: {
+            args: Prisma.OrganizationMembershipEventCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.OrganizationMembershipEventCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OrganizationMembershipEventPayload>[]
+          }
+          delete: {
+            args: Prisma.OrganizationMembershipEventDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OrganizationMembershipEventPayload>
+          }
+          update: {
+            args: Prisma.OrganizationMembershipEventUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OrganizationMembershipEventPayload>
+          }
+          deleteMany: {
+            args: Prisma.OrganizationMembershipEventDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.OrganizationMembershipEventUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.OrganizationMembershipEventUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OrganizationMembershipEventPayload>[]
+          }
+          upsert: {
+            args: Prisma.OrganizationMembershipEventUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OrganizationMembershipEventPayload>
+          }
+          aggregate: {
+            args: Prisma.OrganizationMembershipEventAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateOrganizationMembershipEvent>
+          }
+          groupBy: {
+            args: Prisma.OrganizationMembershipEventGroupByArgs<ExtArgs>
+            result: $Utils.Optional<OrganizationMembershipEventGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.OrganizationMembershipEventCountArgs<ExtArgs>
+            result: $Utils.Optional<OrganizationMembershipEventCountAggregateOutputType> | number
+          }
+        }
+      }
       AccessRequest: {
         payload: Prisma.$AccessRequestPayload<ExtArgs>
         fields: Prisma.AccessRequestFieldRefs
@@ -14922,6 +15042,7 @@ export namespace Prisma {
     holdingMembership?: HoldingMembershipOmit
     organizationRole?: OrganizationRoleOmit
     organizationMembership?: OrganizationMembershipOmit
+    organizationMembershipEvent?: OrganizationMembershipEventOmit
     accessRequest?: AccessRequestOmit
     organizationInvite?: OrganizationInviteOmit
     partner?: PartnerOmit
@@ -16314,6 +16435,7 @@ export namespace Prisma {
     supportConversations: number
     paymentOrders: number
     memberships: number
+    membershipEvents: number
     organizationRoles: number
     billingInvoiceItems: number
     notificationTemplates: number
@@ -16380,6 +16502,7 @@ export namespace Prisma {
     supportConversations?: boolean | OrganizationCountOutputTypeCountSupportConversationsArgs
     paymentOrders?: boolean | OrganizationCountOutputTypeCountPaymentOrdersArgs
     memberships?: boolean | OrganizationCountOutputTypeCountMembershipsArgs
+    membershipEvents?: boolean | OrganizationCountOutputTypeCountMembershipEventsArgs
     organizationRoles?: boolean | OrganizationCountOutputTypeCountOrganizationRolesArgs
     billingInvoiceItems?: boolean | OrganizationCountOutputTypeCountBillingInvoiceItemsArgs
     notificationTemplates?: boolean | OrganizationCountOutputTypeCountNotificationTemplatesArgs
@@ -16496,6 +16619,13 @@ export namespace Prisma {
    */
   export type OrganizationCountOutputTypeCountMembershipsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: OrganizationMembershipWhereInput
+  }
+
+  /**
+   * OrganizationCountOutputType without action
+   */
+  export type OrganizationCountOutputTypeCountMembershipEventsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: OrganizationMembershipEventWhereInput
   }
 
   /**
@@ -16968,6 +17098,7 @@ export namespace Prisma {
 
   export type UserCountOutputType = {
     memberships: number
+    membershipEvents: number
     earlyAccessEvents: number
     earlyAccessSignups: number
     auditLogs: number
@@ -16983,6 +17114,7 @@ export namespace Prisma {
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     memberships?: boolean | UserCountOutputTypeCountMembershipsArgs
+    membershipEvents?: boolean | UserCountOutputTypeCountMembershipEventsArgs
     earlyAccessEvents?: boolean | UserCountOutputTypeCountEarlyAccessEventsArgs
     earlyAccessSignups?: boolean | UserCountOutputTypeCountEarlyAccessSignupsArgs
     auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
@@ -17012,6 +17144,13 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountMembershipsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: OrganizationMembershipWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountMembershipEventsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: OrganizationMembershipEventWhereInput
   }
 
   /**
@@ -111891,6 +112030,7 @@ export namespace Prisma {
     subscription?: boolean | Organization$subscriptionArgs<ExtArgs>
     paymentOrders?: boolean | Organization$paymentOrdersArgs<ExtArgs>
     memberships?: boolean | Organization$membershipsArgs<ExtArgs>
+    membershipEvents?: boolean | Organization$membershipEventsArgs<ExtArgs>
     organizationRoles?: boolean | Organization$organizationRolesArgs<ExtArgs>
     billingInvoiceItems?: boolean | Organization$billingInvoiceItemsArgs<ExtArgs>
     notificationTemplates?: boolean | Organization$notificationTemplatesArgs<ExtArgs>
@@ -112064,6 +112204,7 @@ export namespace Prisma {
     subscription?: boolean | Organization$subscriptionArgs<ExtArgs>
     paymentOrders?: boolean | Organization$paymentOrdersArgs<ExtArgs>
     memberships?: boolean | Organization$membershipsArgs<ExtArgs>
+    membershipEvents?: boolean | Organization$membershipEventsArgs<ExtArgs>
     organizationRoles?: boolean | Organization$organizationRolesArgs<ExtArgs>
     billingInvoiceItems?: boolean | Organization$billingInvoiceItemsArgs<ExtArgs>
     notificationTemplates?: boolean | Organization$notificationTemplatesArgs<ExtArgs>
@@ -112152,6 +112293,7 @@ export namespace Prisma {
       subscription: Prisma.$OrganizationSubscriptionPayload<ExtArgs> | null
       paymentOrders: Prisma.$PaymentOrderPayload<ExtArgs>[]
       memberships: Prisma.$OrganizationMembershipPayload<ExtArgs>[]
+      membershipEvents: Prisma.$OrganizationMembershipEventPayload<ExtArgs>[]
       organizationRoles: Prisma.$OrganizationRolePayload<ExtArgs>[]
       billingInvoiceItems: Prisma.$BillingInvoiceItemPayload<ExtArgs>[]
       notificationTemplates: Prisma.$NotificationTemplatePayload<ExtArgs>[]
@@ -112656,6 +112798,7 @@ export namespace Prisma {
     subscription<T extends Organization$subscriptionArgs<ExtArgs> = {}>(args?: Subset<T, Organization$subscriptionArgs<ExtArgs>>): Prisma__OrganizationSubscriptionClient<$Result.GetResult<Prisma.$OrganizationSubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     paymentOrders<T extends Organization$paymentOrdersArgs<ExtArgs> = {}>(args?: Subset<T, Organization$paymentOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PaymentOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     memberships<T extends Organization$membershipsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrganizationMembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    membershipEvents<T extends Organization$membershipEventsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$membershipEventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrganizationMembershipEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     organizationRoles<T extends Organization$organizationRolesArgs<ExtArgs> = {}>(args?: Subset<T, Organization$organizationRolesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrganizationRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     billingInvoiceItems<T extends Organization$billingInvoiceItemsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$billingInvoiceItemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BillingInvoiceItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     notificationTemplates<T extends Organization$notificationTemplatesArgs<ExtArgs> = {}>(args?: Subset<T, Organization$notificationTemplatesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationTemplatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -113361,6 +113504,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: OrganizationMembershipScalarFieldEnum | OrganizationMembershipScalarFieldEnum[]
+  }
+
+  /**
+   * Organization.membershipEvents
+   */
+  export type Organization$membershipEventsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrganizationMembershipEvent
+     */
+    select?: OrganizationMembershipEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrganizationMembershipEvent
+     */
+    omit?: OrganizationMembershipEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrganizationMembershipEventInclude<ExtArgs> | null
+    where?: OrganizationMembershipEventWhereInput
+    orderBy?: OrganizationMembershipEventOrderByWithRelationInput | OrganizationMembershipEventOrderByWithRelationInput[]
+    cursor?: OrganizationMembershipEventWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: OrganizationMembershipEventScalarFieldEnum | OrganizationMembershipEventScalarFieldEnum[]
   }
 
   /**
@@ -125761,6 +125928,7 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     memberships?: boolean | User$membershipsArgs<ExtArgs>
+    membershipEvents?: boolean | User$membershipEventsArgs<ExtArgs>
     earlyAccessEvents?: boolean | User$earlyAccessEventsArgs<ExtArgs>
     earlyAccessSignups?: boolean | User$earlyAccessSignupsArgs<ExtArgs>
     auditLogs?: boolean | User$auditLogsArgs<ExtArgs>
@@ -125811,6 +125979,7 @@ export namespace Prisma {
   export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "passwordHash" | "isSuperAdmin" | "firstNameCipher" | "lastNameCipher" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     memberships?: boolean | User$membershipsArgs<ExtArgs>
+    membershipEvents?: boolean | User$membershipEventsArgs<ExtArgs>
     earlyAccessEvents?: boolean | User$earlyAccessEventsArgs<ExtArgs>
     earlyAccessSignups?: boolean | User$earlyAccessSignupsArgs<ExtArgs>
     auditLogs?: boolean | User$auditLogsArgs<ExtArgs>
@@ -125831,6 +126000,7 @@ export namespace Prisma {
     name: "User"
     objects: {
       memberships: Prisma.$OrganizationMembershipPayload<ExtArgs>[]
+      membershipEvents: Prisma.$OrganizationMembershipEventPayload<ExtArgs>[]
       earlyAccessEvents: Prisma.$EarlyAccessEventPayload<ExtArgs>[]
       earlyAccessSignups: Prisma.$EarlyAccessSignupPayload<ExtArgs>[]
       auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
@@ -126247,6 +126417,7 @@ export namespace Prisma {
   export interface Prisma__UserClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     memberships<T extends User$membershipsArgs<ExtArgs> = {}>(args?: Subset<T, User$membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrganizationMembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    membershipEvents<T extends User$membershipEventsArgs<ExtArgs> = {}>(args?: Subset<T, User$membershipEventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrganizationMembershipEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     earlyAccessEvents<T extends User$earlyAccessEventsArgs<ExtArgs> = {}>(args?: Subset<T, User$earlyAccessEventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EarlyAccessEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     earlyAccessSignups<T extends User$earlyAccessSignupsArgs<ExtArgs> = {}>(args?: Subset<T, User$earlyAccessSignupsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EarlyAccessSignupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     auditLogs<T extends User$auditLogsArgs<ExtArgs> = {}>(args?: Subset<T, User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -126709,6 +126880,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: OrganizationMembershipScalarFieldEnum | OrganizationMembershipScalarFieldEnum[]
+  }
+
+  /**
+   * User.membershipEvents
+   */
+  export type User$membershipEventsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrganizationMembershipEvent
+     */
+    select?: OrganizationMembershipEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrganizationMembershipEvent
+     */
+    omit?: OrganizationMembershipEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrganizationMembershipEventInclude<ExtArgs> | null
+    where?: OrganizationMembershipEventWhereInput
+    orderBy?: OrganizationMembershipEventOrderByWithRelationInput | OrganizationMembershipEventOrderByWithRelationInput[]
+    cursor?: OrganizationMembershipEventWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: OrganizationMembershipEventScalarFieldEnum | OrganizationMembershipEventScalarFieldEnum[]
   }
 
   /**
@@ -144442,6 +144637,7 @@ export namespace Prisma {
     deletedAt: Date | null
     deletedByUserId: string | null
     deletedReason: string | null
+    deactivationSource: $Enums.MembershipDeactivationSource | null
     isHome: boolean | null
   }
 
@@ -144454,6 +144650,7 @@ export namespace Prisma {
     deletedAt: Date | null
     deletedByUserId: string | null
     deletedReason: string | null
+    deactivationSource: $Enums.MembershipDeactivationSource | null
     isHome: boolean | null
   }
 
@@ -144466,6 +144663,7 @@ export namespace Prisma {
     deletedAt: number
     deletedByUserId: number
     deletedReason: number
+    deactivationSource: number
     isHome: number
     _all: number
   }
@@ -144480,6 +144678,7 @@ export namespace Prisma {
     deletedAt?: true
     deletedByUserId?: true
     deletedReason?: true
+    deactivationSource?: true
     isHome?: true
   }
 
@@ -144492,6 +144691,7 @@ export namespace Prisma {
     deletedAt?: true
     deletedByUserId?: true
     deletedReason?: true
+    deactivationSource?: true
     isHome?: true
   }
 
@@ -144504,6 +144704,7 @@ export namespace Prisma {
     deletedAt?: true
     deletedByUserId?: true
     deletedReason?: true
+    deactivationSource?: true
     isHome?: true
     _all?: true
   }
@@ -144589,6 +144790,7 @@ export namespace Prisma {
     deletedAt: Date | null
     deletedByUserId: string | null
     deletedReason: string | null
+    deactivationSource: $Enums.MembershipDeactivationSource | null
     isHome: boolean
     _count: OrganizationMembershipCountAggregateOutputType | null
     _min: OrganizationMembershipMinAggregateOutputType | null
@@ -144618,6 +144820,7 @@ export namespace Prisma {
     deletedAt?: boolean
     deletedByUserId?: boolean
     deletedReason?: boolean
+    deactivationSource?: boolean
     isHome?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
@@ -144633,6 +144836,7 @@ export namespace Prisma {
     deletedAt?: boolean
     deletedByUserId?: boolean
     deletedReason?: boolean
+    deactivationSource?: boolean
     isHome?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
@@ -144648,6 +144852,7 @@ export namespace Prisma {
     deletedAt?: boolean
     deletedByUserId?: boolean
     deletedReason?: boolean
+    deactivationSource?: boolean
     isHome?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
@@ -144663,10 +144868,11 @@ export namespace Prisma {
     deletedAt?: boolean
     deletedByUserId?: boolean
     deletedReason?: boolean
+    deactivationSource?: boolean
     isHome?: boolean
   }
 
-  export type OrganizationMembershipOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"userId" | "organizationId" | "role" | "organizationRoleId" | "joinedAt" | "deletedAt" | "deletedByUserId" | "deletedReason" | "isHome", ExtArgs["result"]["organizationMembership"]>
+  export type OrganizationMembershipOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"userId" | "organizationId" | "role" | "organizationRoleId" | "joinedAt" | "deletedAt" | "deletedByUserId" | "deletedReason" | "deactivationSource" | "isHome", ExtArgs["result"]["organizationMembership"]>
   export type OrganizationMembershipInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
@@ -144702,6 +144908,10 @@ export namespace Prisma {
       deletedAt: Date | null
       deletedByUserId: string | null
       deletedReason: string | null
+      /**
+       * Why access was removed. Null while the membership is active.
+       */
+      deactivationSource: $Enums.MembershipDeactivationSource | null
       /**
        * Control Home default org for this user (at most one true among memberships).
        */
@@ -145140,6 +145350,7 @@ export namespace Prisma {
     readonly deletedAt: FieldRef<"OrganizationMembership", 'DateTime'>
     readonly deletedByUserId: FieldRef<"OrganizationMembership", 'String'>
     readonly deletedReason: FieldRef<"OrganizationMembership", 'String'>
+    readonly deactivationSource: FieldRef<"OrganizationMembership", 'MembershipDeactivationSource'>
     readonly isHome: FieldRef<"OrganizationMembership", 'Boolean'>
   }
     
@@ -145576,6 +145787,1196 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: OrganizationMembershipInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model OrganizationMembershipEvent
+   */
+
+  export type AggregateOrganizationMembershipEvent = {
+    _count: OrganizationMembershipEventCountAggregateOutputType | null
+    _min: OrganizationMembershipEventMinAggregateOutputType | null
+    _max: OrganizationMembershipEventMaxAggregateOutputType | null
+  }
+
+  export type OrganizationMembershipEventMinAggregateOutputType = {
+    id: string | null
+    organizationId: string | null
+    userId: string | null
+    eventType: $Enums.OrganizationMembershipEventType | null
+    actorUserId: string | null
+    role: $Enums.UserRole | null
+    previousRole: $Enums.UserRole | null
+    organizationRoleId: string | null
+    source: $Enums.MembershipDeactivationSource | null
+    reason: string | null
+    inviteEmail: string | null
+    createdAt: Date | null
+  }
+
+  export type OrganizationMembershipEventMaxAggregateOutputType = {
+    id: string | null
+    organizationId: string | null
+    userId: string | null
+    eventType: $Enums.OrganizationMembershipEventType | null
+    actorUserId: string | null
+    role: $Enums.UserRole | null
+    previousRole: $Enums.UserRole | null
+    organizationRoleId: string | null
+    source: $Enums.MembershipDeactivationSource | null
+    reason: string | null
+    inviteEmail: string | null
+    createdAt: Date | null
+  }
+
+  export type OrganizationMembershipEventCountAggregateOutputType = {
+    id: number
+    organizationId: number
+    userId: number
+    eventType: number
+    actorUserId: number
+    role: number
+    previousRole: number
+    organizationRoleId: number
+    source: number
+    reason: number
+    inviteEmail: number
+    payload: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type OrganizationMembershipEventMinAggregateInputType = {
+    id?: true
+    organizationId?: true
+    userId?: true
+    eventType?: true
+    actorUserId?: true
+    role?: true
+    previousRole?: true
+    organizationRoleId?: true
+    source?: true
+    reason?: true
+    inviteEmail?: true
+    createdAt?: true
+  }
+
+  export type OrganizationMembershipEventMaxAggregateInputType = {
+    id?: true
+    organizationId?: true
+    userId?: true
+    eventType?: true
+    actorUserId?: true
+    role?: true
+    previousRole?: true
+    organizationRoleId?: true
+    source?: true
+    reason?: true
+    inviteEmail?: true
+    createdAt?: true
+  }
+
+  export type OrganizationMembershipEventCountAggregateInputType = {
+    id?: true
+    organizationId?: true
+    userId?: true
+    eventType?: true
+    actorUserId?: true
+    role?: true
+    previousRole?: true
+    organizationRoleId?: true
+    source?: true
+    reason?: true
+    inviteEmail?: true
+    payload?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type OrganizationMembershipEventAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which OrganizationMembershipEvent to aggregate.
+     */
+    where?: OrganizationMembershipEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of OrganizationMembershipEvents to fetch.
+     */
+    orderBy?: OrganizationMembershipEventOrderByWithRelationInput | OrganizationMembershipEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: OrganizationMembershipEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` OrganizationMembershipEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` OrganizationMembershipEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned OrganizationMembershipEvents
+    **/
+    _count?: true | OrganizationMembershipEventCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: OrganizationMembershipEventMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: OrganizationMembershipEventMaxAggregateInputType
+  }
+
+  export type GetOrganizationMembershipEventAggregateType<T extends OrganizationMembershipEventAggregateArgs> = {
+        [P in keyof T & keyof AggregateOrganizationMembershipEvent]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateOrganizationMembershipEvent[P]>
+      : GetScalarType<T[P], AggregateOrganizationMembershipEvent[P]>
+  }
+
+
+
+
+  export type OrganizationMembershipEventGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: OrganizationMembershipEventWhereInput
+    orderBy?: OrganizationMembershipEventOrderByWithAggregationInput | OrganizationMembershipEventOrderByWithAggregationInput[]
+    by: OrganizationMembershipEventScalarFieldEnum[] | OrganizationMembershipEventScalarFieldEnum
+    having?: OrganizationMembershipEventScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: OrganizationMembershipEventCountAggregateInputType | true
+    _min?: OrganizationMembershipEventMinAggregateInputType
+    _max?: OrganizationMembershipEventMaxAggregateInputType
+  }
+
+  export type OrganizationMembershipEventGroupByOutputType = {
+    id: string
+    organizationId: string
+    userId: string | null
+    eventType: $Enums.OrganizationMembershipEventType
+    actorUserId: string | null
+    role: $Enums.UserRole | null
+    previousRole: $Enums.UserRole | null
+    organizationRoleId: string | null
+    source: $Enums.MembershipDeactivationSource | null
+    reason: string | null
+    inviteEmail: string | null
+    payload: JsonValue
+    createdAt: Date
+    _count: OrganizationMembershipEventCountAggregateOutputType | null
+    _min: OrganizationMembershipEventMinAggregateOutputType | null
+    _max: OrganizationMembershipEventMaxAggregateOutputType | null
+  }
+
+  type GetOrganizationMembershipEventGroupByPayload<T extends OrganizationMembershipEventGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<OrganizationMembershipEventGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof OrganizationMembershipEventGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], OrganizationMembershipEventGroupByOutputType[P]>
+            : GetScalarType<T[P], OrganizationMembershipEventGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type OrganizationMembershipEventSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organizationId?: boolean
+    userId?: boolean
+    eventType?: boolean
+    actorUserId?: boolean
+    role?: boolean
+    previousRole?: boolean
+    organizationRoleId?: boolean
+    source?: boolean
+    reason?: boolean
+    inviteEmail?: boolean
+    payload?: boolean
+    createdAt?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    user?: boolean | OrganizationMembershipEvent$userArgs<ExtArgs>
+  }, ExtArgs["result"]["organizationMembershipEvent"]>
+
+  export type OrganizationMembershipEventSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organizationId?: boolean
+    userId?: boolean
+    eventType?: boolean
+    actorUserId?: boolean
+    role?: boolean
+    previousRole?: boolean
+    organizationRoleId?: boolean
+    source?: boolean
+    reason?: boolean
+    inviteEmail?: boolean
+    payload?: boolean
+    createdAt?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    user?: boolean | OrganizationMembershipEvent$userArgs<ExtArgs>
+  }, ExtArgs["result"]["organizationMembershipEvent"]>
+
+  export type OrganizationMembershipEventSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organizationId?: boolean
+    userId?: boolean
+    eventType?: boolean
+    actorUserId?: boolean
+    role?: boolean
+    previousRole?: boolean
+    organizationRoleId?: boolean
+    source?: boolean
+    reason?: boolean
+    inviteEmail?: boolean
+    payload?: boolean
+    createdAt?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    user?: boolean | OrganizationMembershipEvent$userArgs<ExtArgs>
+  }, ExtArgs["result"]["organizationMembershipEvent"]>
+
+  export type OrganizationMembershipEventSelectScalar = {
+    id?: boolean
+    organizationId?: boolean
+    userId?: boolean
+    eventType?: boolean
+    actorUserId?: boolean
+    role?: boolean
+    previousRole?: boolean
+    organizationRoleId?: boolean
+    source?: boolean
+    reason?: boolean
+    inviteEmail?: boolean
+    payload?: boolean
+    createdAt?: boolean
+  }
+
+  export type OrganizationMembershipEventOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "userId" | "eventType" | "actorUserId" | "role" | "previousRole" | "organizationRoleId" | "source" | "reason" | "inviteEmail" | "payload" | "createdAt", ExtArgs["result"]["organizationMembershipEvent"]>
+  export type OrganizationMembershipEventInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    user?: boolean | OrganizationMembershipEvent$userArgs<ExtArgs>
+  }
+  export type OrganizationMembershipEventIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    user?: boolean | OrganizationMembershipEvent$userArgs<ExtArgs>
+  }
+  export type OrganizationMembershipEventIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    user?: boolean | OrganizationMembershipEvent$userArgs<ExtArgs>
+  }
+
+  export type $OrganizationMembershipEventPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "OrganizationMembershipEvent"
+    objects: {
+      organization: Prisma.$OrganizationPayload<ExtArgs>
+      user: Prisma.$UserPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      organizationId: string
+      userId: string | null
+      eventType: $Enums.OrganizationMembershipEventType
+      actorUserId: string | null
+      role: $Enums.UserRole | null
+      previousRole: $Enums.UserRole | null
+      organizationRoleId: string | null
+      source: $Enums.MembershipDeactivationSource | null
+      reason: string | null
+      inviteEmail: string | null
+      payload: Prisma.JsonValue
+      createdAt: Date
+    }, ExtArgs["result"]["organizationMembershipEvent"]>
+    composites: {}
+  }
+
+  type OrganizationMembershipEventGetPayload<S extends boolean | null | undefined | OrganizationMembershipEventDefaultArgs> = $Result.GetResult<Prisma.$OrganizationMembershipEventPayload, S>
+
+  type OrganizationMembershipEventCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<OrganizationMembershipEventFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: OrganizationMembershipEventCountAggregateInputType | true
+    }
+
+  export interface OrganizationMembershipEventDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['OrganizationMembershipEvent'], meta: { name: 'OrganizationMembershipEvent' } }
+    /**
+     * Find zero or one OrganizationMembershipEvent that matches the filter.
+     * @param {OrganizationMembershipEventFindUniqueArgs} args - Arguments to find a OrganizationMembershipEvent
+     * @example
+     * // Get one OrganizationMembershipEvent
+     * const organizationMembershipEvent = await prisma.organizationMembershipEvent.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends OrganizationMembershipEventFindUniqueArgs>(args: SelectSubset<T, OrganizationMembershipEventFindUniqueArgs<ExtArgs>>): Prisma__OrganizationMembershipEventClient<$Result.GetResult<Prisma.$OrganizationMembershipEventPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one OrganizationMembershipEvent that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {OrganizationMembershipEventFindUniqueOrThrowArgs} args - Arguments to find a OrganizationMembershipEvent
+     * @example
+     * // Get one OrganizationMembershipEvent
+     * const organizationMembershipEvent = await prisma.organizationMembershipEvent.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends OrganizationMembershipEventFindUniqueOrThrowArgs>(args: SelectSubset<T, OrganizationMembershipEventFindUniqueOrThrowArgs<ExtArgs>>): Prisma__OrganizationMembershipEventClient<$Result.GetResult<Prisma.$OrganizationMembershipEventPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first OrganizationMembershipEvent that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OrganizationMembershipEventFindFirstArgs} args - Arguments to find a OrganizationMembershipEvent
+     * @example
+     * // Get one OrganizationMembershipEvent
+     * const organizationMembershipEvent = await prisma.organizationMembershipEvent.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends OrganizationMembershipEventFindFirstArgs>(args?: SelectSubset<T, OrganizationMembershipEventFindFirstArgs<ExtArgs>>): Prisma__OrganizationMembershipEventClient<$Result.GetResult<Prisma.$OrganizationMembershipEventPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first OrganizationMembershipEvent that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OrganizationMembershipEventFindFirstOrThrowArgs} args - Arguments to find a OrganizationMembershipEvent
+     * @example
+     * // Get one OrganizationMembershipEvent
+     * const organizationMembershipEvent = await prisma.organizationMembershipEvent.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends OrganizationMembershipEventFindFirstOrThrowArgs>(args?: SelectSubset<T, OrganizationMembershipEventFindFirstOrThrowArgs<ExtArgs>>): Prisma__OrganizationMembershipEventClient<$Result.GetResult<Prisma.$OrganizationMembershipEventPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more OrganizationMembershipEvents that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OrganizationMembershipEventFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all OrganizationMembershipEvents
+     * const organizationMembershipEvents = await prisma.organizationMembershipEvent.findMany()
+     * 
+     * // Get first 10 OrganizationMembershipEvents
+     * const organizationMembershipEvents = await prisma.organizationMembershipEvent.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const organizationMembershipEventWithIdOnly = await prisma.organizationMembershipEvent.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends OrganizationMembershipEventFindManyArgs>(args?: SelectSubset<T, OrganizationMembershipEventFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrganizationMembershipEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a OrganizationMembershipEvent.
+     * @param {OrganizationMembershipEventCreateArgs} args - Arguments to create a OrganizationMembershipEvent.
+     * @example
+     * // Create one OrganizationMembershipEvent
+     * const OrganizationMembershipEvent = await prisma.organizationMembershipEvent.create({
+     *   data: {
+     *     // ... data to create a OrganizationMembershipEvent
+     *   }
+     * })
+     * 
+     */
+    create<T extends OrganizationMembershipEventCreateArgs>(args: SelectSubset<T, OrganizationMembershipEventCreateArgs<ExtArgs>>): Prisma__OrganizationMembershipEventClient<$Result.GetResult<Prisma.$OrganizationMembershipEventPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many OrganizationMembershipEvents.
+     * @param {OrganizationMembershipEventCreateManyArgs} args - Arguments to create many OrganizationMembershipEvents.
+     * @example
+     * // Create many OrganizationMembershipEvents
+     * const organizationMembershipEvent = await prisma.organizationMembershipEvent.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends OrganizationMembershipEventCreateManyArgs>(args?: SelectSubset<T, OrganizationMembershipEventCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many OrganizationMembershipEvents and returns the data saved in the database.
+     * @param {OrganizationMembershipEventCreateManyAndReturnArgs} args - Arguments to create many OrganizationMembershipEvents.
+     * @example
+     * // Create many OrganizationMembershipEvents
+     * const organizationMembershipEvent = await prisma.organizationMembershipEvent.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many OrganizationMembershipEvents and only return the `id`
+     * const organizationMembershipEventWithIdOnly = await prisma.organizationMembershipEvent.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends OrganizationMembershipEventCreateManyAndReturnArgs>(args?: SelectSubset<T, OrganizationMembershipEventCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrganizationMembershipEventPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a OrganizationMembershipEvent.
+     * @param {OrganizationMembershipEventDeleteArgs} args - Arguments to delete one OrganizationMembershipEvent.
+     * @example
+     * // Delete one OrganizationMembershipEvent
+     * const OrganizationMembershipEvent = await prisma.organizationMembershipEvent.delete({
+     *   where: {
+     *     // ... filter to delete one OrganizationMembershipEvent
+     *   }
+     * })
+     * 
+     */
+    delete<T extends OrganizationMembershipEventDeleteArgs>(args: SelectSubset<T, OrganizationMembershipEventDeleteArgs<ExtArgs>>): Prisma__OrganizationMembershipEventClient<$Result.GetResult<Prisma.$OrganizationMembershipEventPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one OrganizationMembershipEvent.
+     * @param {OrganizationMembershipEventUpdateArgs} args - Arguments to update one OrganizationMembershipEvent.
+     * @example
+     * // Update one OrganizationMembershipEvent
+     * const organizationMembershipEvent = await prisma.organizationMembershipEvent.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends OrganizationMembershipEventUpdateArgs>(args: SelectSubset<T, OrganizationMembershipEventUpdateArgs<ExtArgs>>): Prisma__OrganizationMembershipEventClient<$Result.GetResult<Prisma.$OrganizationMembershipEventPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more OrganizationMembershipEvents.
+     * @param {OrganizationMembershipEventDeleteManyArgs} args - Arguments to filter OrganizationMembershipEvents to delete.
+     * @example
+     * // Delete a few OrganizationMembershipEvents
+     * const { count } = await prisma.organizationMembershipEvent.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends OrganizationMembershipEventDeleteManyArgs>(args?: SelectSubset<T, OrganizationMembershipEventDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more OrganizationMembershipEvents.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OrganizationMembershipEventUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many OrganizationMembershipEvents
+     * const organizationMembershipEvent = await prisma.organizationMembershipEvent.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends OrganizationMembershipEventUpdateManyArgs>(args: SelectSubset<T, OrganizationMembershipEventUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more OrganizationMembershipEvents and returns the data updated in the database.
+     * @param {OrganizationMembershipEventUpdateManyAndReturnArgs} args - Arguments to update many OrganizationMembershipEvents.
+     * @example
+     * // Update many OrganizationMembershipEvents
+     * const organizationMembershipEvent = await prisma.organizationMembershipEvent.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more OrganizationMembershipEvents and only return the `id`
+     * const organizationMembershipEventWithIdOnly = await prisma.organizationMembershipEvent.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends OrganizationMembershipEventUpdateManyAndReturnArgs>(args: SelectSubset<T, OrganizationMembershipEventUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrganizationMembershipEventPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one OrganizationMembershipEvent.
+     * @param {OrganizationMembershipEventUpsertArgs} args - Arguments to update or create a OrganizationMembershipEvent.
+     * @example
+     * // Update or create a OrganizationMembershipEvent
+     * const organizationMembershipEvent = await prisma.organizationMembershipEvent.upsert({
+     *   create: {
+     *     // ... data to create a OrganizationMembershipEvent
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the OrganizationMembershipEvent we want to update
+     *   }
+     * })
+     */
+    upsert<T extends OrganizationMembershipEventUpsertArgs>(args: SelectSubset<T, OrganizationMembershipEventUpsertArgs<ExtArgs>>): Prisma__OrganizationMembershipEventClient<$Result.GetResult<Prisma.$OrganizationMembershipEventPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of OrganizationMembershipEvents.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OrganizationMembershipEventCountArgs} args - Arguments to filter OrganizationMembershipEvents to count.
+     * @example
+     * // Count the number of OrganizationMembershipEvents
+     * const count = await prisma.organizationMembershipEvent.count({
+     *   where: {
+     *     // ... the filter for the OrganizationMembershipEvents we want to count
+     *   }
+     * })
+    **/
+    count<T extends OrganizationMembershipEventCountArgs>(
+      args?: Subset<T, OrganizationMembershipEventCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], OrganizationMembershipEventCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a OrganizationMembershipEvent.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OrganizationMembershipEventAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends OrganizationMembershipEventAggregateArgs>(args: Subset<T, OrganizationMembershipEventAggregateArgs>): Prisma.PrismaPromise<GetOrganizationMembershipEventAggregateType<T>>
+
+    /**
+     * Group by OrganizationMembershipEvent.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OrganizationMembershipEventGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends OrganizationMembershipEventGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: OrganizationMembershipEventGroupByArgs['orderBy'] }
+        : { orderBy?: OrganizationMembershipEventGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, OrganizationMembershipEventGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetOrganizationMembershipEventGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the OrganizationMembershipEvent model
+   */
+  readonly fields: OrganizationMembershipEventFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for OrganizationMembershipEvent.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__OrganizationMembershipEventClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    organization<T extends OrganizationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OrganizationDefaultArgs<ExtArgs>>): Prisma__OrganizationClient<$Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    user<T extends OrganizationMembershipEvent$userArgs<ExtArgs> = {}>(args?: Subset<T, OrganizationMembershipEvent$userArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the OrganizationMembershipEvent model
+   */
+  interface OrganizationMembershipEventFieldRefs {
+    readonly id: FieldRef<"OrganizationMembershipEvent", 'String'>
+    readonly organizationId: FieldRef<"OrganizationMembershipEvent", 'String'>
+    readonly userId: FieldRef<"OrganizationMembershipEvent", 'String'>
+    readonly eventType: FieldRef<"OrganizationMembershipEvent", 'OrganizationMembershipEventType'>
+    readonly actorUserId: FieldRef<"OrganizationMembershipEvent", 'String'>
+    readonly role: FieldRef<"OrganizationMembershipEvent", 'UserRole'>
+    readonly previousRole: FieldRef<"OrganizationMembershipEvent", 'UserRole'>
+    readonly organizationRoleId: FieldRef<"OrganizationMembershipEvent", 'String'>
+    readonly source: FieldRef<"OrganizationMembershipEvent", 'MembershipDeactivationSource'>
+    readonly reason: FieldRef<"OrganizationMembershipEvent", 'String'>
+    readonly inviteEmail: FieldRef<"OrganizationMembershipEvent", 'String'>
+    readonly payload: FieldRef<"OrganizationMembershipEvent", 'Json'>
+    readonly createdAt: FieldRef<"OrganizationMembershipEvent", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * OrganizationMembershipEvent findUnique
+   */
+  export type OrganizationMembershipEventFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrganizationMembershipEvent
+     */
+    select?: OrganizationMembershipEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrganizationMembershipEvent
+     */
+    omit?: OrganizationMembershipEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrganizationMembershipEventInclude<ExtArgs> | null
+    /**
+     * Filter, which OrganizationMembershipEvent to fetch.
+     */
+    where: OrganizationMembershipEventWhereUniqueInput
+  }
+
+  /**
+   * OrganizationMembershipEvent findUniqueOrThrow
+   */
+  export type OrganizationMembershipEventFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrganizationMembershipEvent
+     */
+    select?: OrganizationMembershipEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrganizationMembershipEvent
+     */
+    omit?: OrganizationMembershipEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrganizationMembershipEventInclude<ExtArgs> | null
+    /**
+     * Filter, which OrganizationMembershipEvent to fetch.
+     */
+    where: OrganizationMembershipEventWhereUniqueInput
+  }
+
+  /**
+   * OrganizationMembershipEvent findFirst
+   */
+  export type OrganizationMembershipEventFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrganizationMembershipEvent
+     */
+    select?: OrganizationMembershipEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrganizationMembershipEvent
+     */
+    omit?: OrganizationMembershipEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrganizationMembershipEventInclude<ExtArgs> | null
+    /**
+     * Filter, which OrganizationMembershipEvent to fetch.
+     */
+    where?: OrganizationMembershipEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of OrganizationMembershipEvents to fetch.
+     */
+    orderBy?: OrganizationMembershipEventOrderByWithRelationInput | OrganizationMembershipEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for OrganizationMembershipEvents.
+     */
+    cursor?: OrganizationMembershipEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` OrganizationMembershipEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` OrganizationMembershipEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of OrganizationMembershipEvents.
+     */
+    distinct?: OrganizationMembershipEventScalarFieldEnum | OrganizationMembershipEventScalarFieldEnum[]
+  }
+
+  /**
+   * OrganizationMembershipEvent findFirstOrThrow
+   */
+  export type OrganizationMembershipEventFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrganizationMembershipEvent
+     */
+    select?: OrganizationMembershipEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrganizationMembershipEvent
+     */
+    omit?: OrganizationMembershipEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrganizationMembershipEventInclude<ExtArgs> | null
+    /**
+     * Filter, which OrganizationMembershipEvent to fetch.
+     */
+    where?: OrganizationMembershipEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of OrganizationMembershipEvents to fetch.
+     */
+    orderBy?: OrganizationMembershipEventOrderByWithRelationInput | OrganizationMembershipEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for OrganizationMembershipEvents.
+     */
+    cursor?: OrganizationMembershipEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` OrganizationMembershipEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` OrganizationMembershipEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of OrganizationMembershipEvents.
+     */
+    distinct?: OrganizationMembershipEventScalarFieldEnum | OrganizationMembershipEventScalarFieldEnum[]
+  }
+
+  /**
+   * OrganizationMembershipEvent findMany
+   */
+  export type OrganizationMembershipEventFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrganizationMembershipEvent
+     */
+    select?: OrganizationMembershipEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrganizationMembershipEvent
+     */
+    omit?: OrganizationMembershipEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrganizationMembershipEventInclude<ExtArgs> | null
+    /**
+     * Filter, which OrganizationMembershipEvents to fetch.
+     */
+    where?: OrganizationMembershipEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of OrganizationMembershipEvents to fetch.
+     */
+    orderBy?: OrganizationMembershipEventOrderByWithRelationInput | OrganizationMembershipEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing OrganizationMembershipEvents.
+     */
+    cursor?: OrganizationMembershipEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` OrganizationMembershipEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` OrganizationMembershipEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of OrganizationMembershipEvents.
+     */
+    distinct?: OrganizationMembershipEventScalarFieldEnum | OrganizationMembershipEventScalarFieldEnum[]
+  }
+
+  /**
+   * OrganizationMembershipEvent create
+   */
+  export type OrganizationMembershipEventCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrganizationMembershipEvent
+     */
+    select?: OrganizationMembershipEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrganizationMembershipEvent
+     */
+    omit?: OrganizationMembershipEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrganizationMembershipEventInclude<ExtArgs> | null
+    /**
+     * The data needed to create a OrganizationMembershipEvent.
+     */
+    data: XOR<OrganizationMembershipEventCreateInput, OrganizationMembershipEventUncheckedCreateInput>
+  }
+
+  /**
+   * OrganizationMembershipEvent createMany
+   */
+  export type OrganizationMembershipEventCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many OrganizationMembershipEvents.
+     */
+    data: OrganizationMembershipEventCreateManyInput | OrganizationMembershipEventCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * OrganizationMembershipEvent createManyAndReturn
+   */
+  export type OrganizationMembershipEventCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrganizationMembershipEvent
+     */
+    select?: OrganizationMembershipEventSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrganizationMembershipEvent
+     */
+    omit?: OrganizationMembershipEventOmit<ExtArgs> | null
+    /**
+     * The data used to create many OrganizationMembershipEvents.
+     */
+    data: OrganizationMembershipEventCreateManyInput | OrganizationMembershipEventCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrganizationMembershipEventIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * OrganizationMembershipEvent update
+   */
+  export type OrganizationMembershipEventUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrganizationMembershipEvent
+     */
+    select?: OrganizationMembershipEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrganizationMembershipEvent
+     */
+    omit?: OrganizationMembershipEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrganizationMembershipEventInclude<ExtArgs> | null
+    /**
+     * The data needed to update a OrganizationMembershipEvent.
+     */
+    data: XOR<OrganizationMembershipEventUpdateInput, OrganizationMembershipEventUncheckedUpdateInput>
+    /**
+     * Choose, which OrganizationMembershipEvent to update.
+     */
+    where: OrganizationMembershipEventWhereUniqueInput
+  }
+
+  /**
+   * OrganizationMembershipEvent updateMany
+   */
+  export type OrganizationMembershipEventUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update OrganizationMembershipEvents.
+     */
+    data: XOR<OrganizationMembershipEventUpdateManyMutationInput, OrganizationMembershipEventUncheckedUpdateManyInput>
+    /**
+     * Filter which OrganizationMembershipEvents to update
+     */
+    where?: OrganizationMembershipEventWhereInput
+    /**
+     * Limit how many OrganizationMembershipEvents to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * OrganizationMembershipEvent updateManyAndReturn
+   */
+  export type OrganizationMembershipEventUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrganizationMembershipEvent
+     */
+    select?: OrganizationMembershipEventSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrganizationMembershipEvent
+     */
+    omit?: OrganizationMembershipEventOmit<ExtArgs> | null
+    /**
+     * The data used to update OrganizationMembershipEvents.
+     */
+    data: XOR<OrganizationMembershipEventUpdateManyMutationInput, OrganizationMembershipEventUncheckedUpdateManyInput>
+    /**
+     * Filter which OrganizationMembershipEvents to update
+     */
+    where?: OrganizationMembershipEventWhereInput
+    /**
+     * Limit how many OrganizationMembershipEvents to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrganizationMembershipEventIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * OrganizationMembershipEvent upsert
+   */
+  export type OrganizationMembershipEventUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrganizationMembershipEvent
+     */
+    select?: OrganizationMembershipEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrganizationMembershipEvent
+     */
+    omit?: OrganizationMembershipEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrganizationMembershipEventInclude<ExtArgs> | null
+    /**
+     * The filter to search for the OrganizationMembershipEvent to update in case it exists.
+     */
+    where: OrganizationMembershipEventWhereUniqueInput
+    /**
+     * In case the OrganizationMembershipEvent found by the `where` argument doesn't exist, create a new OrganizationMembershipEvent with this data.
+     */
+    create: XOR<OrganizationMembershipEventCreateInput, OrganizationMembershipEventUncheckedCreateInput>
+    /**
+     * In case the OrganizationMembershipEvent was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<OrganizationMembershipEventUpdateInput, OrganizationMembershipEventUncheckedUpdateInput>
+  }
+
+  /**
+   * OrganizationMembershipEvent delete
+   */
+  export type OrganizationMembershipEventDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrganizationMembershipEvent
+     */
+    select?: OrganizationMembershipEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrganizationMembershipEvent
+     */
+    omit?: OrganizationMembershipEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrganizationMembershipEventInclude<ExtArgs> | null
+    /**
+     * Filter which OrganizationMembershipEvent to delete.
+     */
+    where: OrganizationMembershipEventWhereUniqueInput
+  }
+
+  /**
+   * OrganizationMembershipEvent deleteMany
+   */
+  export type OrganizationMembershipEventDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which OrganizationMembershipEvents to delete
+     */
+    where?: OrganizationMembershipEventWhereInput
+    /**
+     * Limit how many OrganizationMembershipEvents to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * OrganizationMembershipEvent.user
+   */
+  export type OrganizationMembershipEvent$userArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
+   * OrganizationMembershipEvent without action
+   */
+  export type OrganizationMembershipEventDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrganizationMembershipEvent
+     */
+    select?: OrganizationMembershipEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OrganizationMembershipEvent
+     */
+    omit?: OrganizationMembershipEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrganizationMembershipEventInclude<ExtArgs> | null
   }
 
 
@@ -188117,10 +189518,30 @@ export namespace Prisma {
     deletedAt: 'deletedAt',
     deletedByUserId: 'deletedByUserId',
     deletedReason: 'deletedReason',
+    deactivationSource: 'deactivationSource',
     isHome: 'isHome'
   };
 
   export type OrganizationMembershipScalarFieldEnum = (typeof OrganizationMembershipScalarFieldEnum)[keyof typeof OrganizationMembershipScalarFieldEnum]
+
+
+  export const OrganizationMembershipEventScalarFieldEnum: {
+    id: 'id',
+    organizationId: 'organizationId',
+    userId: 'userId',
+    eventType: 'eventType',
+    actorUserId: 'actorUserId',
+    role: 'role',
+    previousRole: 'previousRole',
+    organizationRoleId: 'organizationRoleId',
+    source: 'source',
+    reason: 'reason',
+    inviteEmail: 'inviteEmail',
+    payload: 'payload',
+    createdAt: 'createdAt'
+  };
+
+  export type OrganizationMembershipEventScalarFieldEnum = (typeof OrganizationMembershipEventScalarFieldEnum)[keyof typeof OrganizationMembershipEventScalarFieldEnum]
 
 
   export const AccessRequestScalarFieldEnum: {
@@ -189764,6 +191185,34 @@ export namespace Prisma {
    * Reference to a field of type 'HoldingAccessRole[]'
    */
   export type ListEnumHoldingAccessRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HoldingAccessRole[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'MembershipDeactivationSource'
+   */
+  export type EnumMembershipDeactivationSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MembershipDeactivationSource'>
+    
+
+
+  /**
+   * Reference to a field of type 'MembershipDeactivationSource[]'
+   */
+  export type ListEnumMembershipDeactivationSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MembershipDeactivationSource[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'OrganizationMembershipEventType'
+   */
+  export type EnumOrganizationMembershipEventTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrganizationMembershipEventType'>
+    
+
+
+  /**
+   * Reference to a field of type 'OrganizationMembershipEventType[]'
+   */
+  export type ListEnumOrganizationMembershipEventTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrganizationMembershipEventType[]'>
     
 
 
@@ -197278,6 +198727,7 @@ export namespace Prisma {
     subscription?: XOR<OrganizationSubscriptionNullableScalarRelationFilter, OrganizationSubscriptionWhereInput> | null
     paymentOrders?: PaymentOrderListRelationFilter
     memberships?: OrganizationMembershipListRelationFilter
+    membershipEvents?: OrganizationMembershipEventListRelationFilter
     organizationRoles?: OrganizationRoleListRelationFilter
     billingInvoiceItems?: BillingInvoiceItemListRelationFilter
     notificationTemplates?: NotificationTemplateListRelationFilter
@@ -197380,6 +198830,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionOrderByWithRelationInput
     paymentOrders?: PaymentOrderOrderByRelationAggregateInput
     memberships?: OrganizationMembershipOrderByRelationAggregateInput
+    membershipEvents?: OrganizationMembershipEventOrderByRelationAggregateInput
     organizationRoles?: OrganizationRoleOrderByRelationAggregateInput
     billingInvoiceItems?: BillingInvoiceItemOrderByRelationAggregateInput
     notificationTemplates?: NotificationTemplateOrderByRelationAggregateInput
@@ -197485,6 +198936,7 @@ export namespace Prisma {
     subscription?: XOR<OrganizationSubscriptionNullableScalarRelationFilter, OrganizationSubscriptionWhereInput> | null
     paymentOrders?: PaymentOrderListRelationFilter
     memberships?: OrganizationMembershipListRelationFilter
+    membershipEvents?: OrganizationMembershipEventListRelationFilter
     organizationRoles?: OrganizationRoleListRelationFilter
     billingInvoiceItems?: BillingInvoiceItemListRelationFilter
     notificationTemplates?: NotificationTemplateListRelationFilter
@@ -198469,6 +199921,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
     memberships?: OrganizationMembershipListRelationFilter
+    membershipEvents?: OrganizationMembershipEventListRelationFilter
     earlyAccessEvents?: EarlyAccessEventListRelationFilter
     earlyAccessSignups?: EarlyAccessSignupListRelationFilter
     auditLogs?: AuditLogListRelationFilter
@@ -198492,6 +199945,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     memberships?: OrganizationMembershipOrderByRelationAggregateInput
+    membershipEvents?: OrganizationMembershipEventOrderByRelationAggregateInput
     earlyAccessEvents?: EarlyAccessEventOrderByRelationAggregateInput
     earlyAccessSignups?: EarlyAccessSignupOrderByRelationAggregateInput
     auditLogs?: AuditLogOrderByRelationAggregateInput
@@ -198518,6 +199972,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
     memberships?: OrganizationMembershipListRelationFilter
+    membershipEvents?: OrganizationMembershipEventListRelationFilter
     earlyAccessEvents?: EarlyAccessEventListRelationFilter
     earlyAccessSignups?: EarlyAccessSignupListRelationFilter
     auditLogs?: AuditLogListRelationFilter
@@ -199720,6 +201175,7 @@ export namespace Prisma {
     deletedAt?: DateTimeNullableFilter<"OrganizationMembership"> | Date | string | null
     deletedByUserId?: UuidNullableFilter<"OrganizationMembership"> | string | null
     deletedReason?: StringNullableFilter<"OrganizationMembership"> | string | null
+    deactivationSource?: EnumMembershipDeactivationSourceNullableFilter<"OrganizationMembership"> | $Enums.MembershipDeactivationSource | null
     isHome?: BoolFilter<"OrganizationMembership"> | boolean
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
@@ -199735,6 +201191,7 @@ export namespace Prisma {
     deletedAt?: SortOrderInput | SortOrder
     deletedByUserId?: SortOrderInput | SortOrder
     deletedReason?: SortOrderInput | SortOrder
+    deactivationSource?: SortOrderInput | SortOrder
     isHome?: SortOrder
     user?: UserOrderByWithRelationInput
     organization?: OrganizationOrderByWithRelationInput
@@ -199754,6 +201211,7 @@ export namespace Prisma {
     deletedAt?: DateTimeNullableFilter<"OrganizationMembership"> | Date | string | null
     deletedByUserId?: UuidNullableFilter<"OrganizationMembership"> | string | null
     deletedReason?: StringNullableFilter<"OrganizationMembership"> | string | null
+    deactivationSource?: EnumMembershipDeactivationSourceNullableFilter<"OrganizationMembership"> | $Enums.MembershipDeactivationSource | null
     isHome?: BoolFilter<"OrganizationMembership"> | boolean
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
@@ -199769,6 +201227,7 @@ export namespace Prisma {
     deletedAt?: SortOrderInput | SortOrder
     deletedByUserId?: SortOrderInput | SortOrder
     deletedReason?: SortOrderInput | SortOrder
+    deactivationSource?: SortOrderInput | SortOrder
     isHome?: SortOrder
     _count?: OrganizationMembershipCountOrderByAggregateInput
     _max?: OrganizationMembershipMaxOrderByAggregateInput
@@ -199787,7 +201246,106 @@ export namespace Prisma {
     deletedAt?: DateTimeNullableWithAggregatesFilter<"OrganizationMembership"> | Date | string | null
     deletedByUserId?: UuidNullableWithAggregatesFilter<"OrganizationMembership"> | string | null
     deletedReason?: StringNullableWithAggregatesFilter<"OrganizationMembership"> | string | null
+    deactivationSource?: EnumMembershipDeactivationSourceNullableWithAggregatesFilter<"OrganizationMembership"> | $Enums.MembershipDeactivationSource | null
     isHome?: BoolWithAggregatesFilter<"OrganizationMembership"> | boolean
+  }
+
+  export type OrganizationMembershipEventWhereInput = {
+    AND?: OrganizationMembershipEventWhereInput | OrganizationMembershipEventWhereInput[]
+    OR?: OrganizationMembershipEventWhereInput[]
+    NOT?: OrganizationMembershipEventWhereInput | OrganizationMembershipEventWhereInput[]
+    id?: UuidFilter<"OrganizationMembershipEvent"> | string
+    organizationId?: UuidFilter<"OrganizationMembershipEvent"> | string
+    userId?: UuidNullableFilter<"OrganizationMembershipEvent"> | string | null
+    eventType?: EnumOrganizationMembershipEventTypeFilter<"OrganizationMembershipEvent"> | $Enums.OrganizationMembershipEventType
+    actorUserId?: UuidNullableFilter<"OrganizationMembershipEvent"> | string | null
+    role?: EnumUserRoleNullableFilter<"OrganizationMembershipEvent"> | $Enums.UserRole | null
+    previousRole?: EnumUserRoleNullableFilter<"OrganizationMembershipEvent"> | $Enums.UserRole | null
+    organizationRoleId?: UuidNullableFilter<"OrganizationMembershipEvent"> | string | null
+    source?: EnumMembershipDeactivationSourceNullableFilter<"OrganizationMembershipEvent"> | $Enums.MembershipDeactivationSource | null
+    reason?: StringNullableFilter<"OrganizationMembershipEvent"> | string | null
+    inviteEmail?: StringNullableFilter<"OrganizationMembershipEvent"> | string | null
+    payload?: JsonFilter<"OrganizationMembershipEvent">
+    createdAt?: DateTimeFilter<"OrganizationMembershipEvent"> | Date | string
+    organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+    user?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+  }
+
+  export type OrganizationMembershipEventOrderByWithRelationInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    eventType?: SortOrder
+    actorUserId?: SortOrderInput | SortOrder
+    role?: SortOrderInput | SortOrder
+    previousRole?: SortOrderInput | SortOrder
+    organizationRoleId?: SortOrderInput | SortOrder
+    source?: SortOrderInput | SortOrder
+    reason?: SortOrderInput | SortOrder
+    inviteEmail?: SortOrderInput | SortOrder
+    payload?: SortOrder
+    createdAt?: SortOrder
+    organization?: OrganizationOrderByWithRelationInput
+    user?: UserOrderByWithRelationInput
+  }
+
+  export type OrganizationMembershipEventWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: OrganizationMembershipEventWhereInput | OrganizationMembershipEventWhereInput[]
+    OR?: OrganizationMembershipEventWhereInput[]
+    NOT?: OrganizationMembershipEventWhereInput | OrganizationMembershipEventWhereInput[]
+    organizationId?: UuidFilter<"OrganizationMembershipEvent"> | string
+    userId?: UuidNullableFilter<"OrganizationMembershipEvent"> | string | null
+    eventType?: EnumOrganizationMembershipEventTypeFilter<"OrganizationMembershipEvent"> | $Enums.OrganizationMembershipEventType
+    actorUserId?: UuidNullableFilter<"OrganizationMembershipEvent"> | string | null
+    role?: EnumUserRoleNullableFilter<"OrganizationMembershipEvent"> | $Enums.UserRole | null
+    previousRole?: EnumUserRoleNullableFilter<"OrganizationMembershipEvent"> | $Enums.UserRole | null
+    organizationRoleId?: UuidNullableFilter<"OrganizationMembershipEvent"> | string | null
+    source?: EnumMembershipDeactivationSourceNullableFilter<"OrganizationMembershipEvent"> | $Enums.MembershipDeactivationSource | null
+    reason?: StringNullableFilter<"OrganizationMembershipEvent"> | string | null
+    inviteEmail?: StringNullableFilter<"OrganizationMembershipEvent"> | string | null
+    payload?: JsonFilter<"OrganizationMembershipEvent">
+    createdAt?: DateTimeFilter<"OrganizationMembershipEvent"> | Date | string
+    organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+    user?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+  }, "id">
+
+  export type OrganizationMembershipEventOrderByWithAggregationInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    eventType?: SortOrder
+    actorUserId?: SortOrderInput | SortOrder
+    role?: SortOrderInput | SortOrder
+    previousRole?: SortOrderInput | SortOrder
+    organizationRoleId?: SortOrderInput | SortOrder
+    source?: SortOrderInput | SortOrder
+    reason?: SortOrderInput | SortOrder
+    inviteEmail?: SortOrderInput | SortOrder
+    payload?: SortOrder
+    createdAt?: SortOrder
+    _count?: OrganizationMembershipEventCountOrderByAggregateInput
+    _max?: OrganizationMembershipEventMaxOrderByAggregateInput
+    _min?: OrganizationMembershipEventMinOrderByAggregateInput
+  }
+
+  export type OrganizationMembershipEventScalarWhereWithAggregatesInput = {
+    AND?: OrganizationMembershipEventScalarWhereWithAggregatesInput | OrganizationMembershipEventScalarWhereWithAggregatesInput[]
+    OR?: OrganizationMembershipEventScalarWhereWithAggregatesInput[]
+    NOT?: OrganizationMembershipEventScalarWhereWithAggregatesInput | OrganizationMembershipEventScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"OrganizationMembershipEvent"> | string
+    organizationId?: UuidWithAggregatesFilter<"OrganizationMembershipEvent"> | string
+    userId?: UuidNullableWithAggregatesFilter<"OrganizationMembershipEvent"> | string | null
+    eventType?: EnumOrganizationMembershipEventTypeWithAggregatesFilter<"OrganizationMembershipEvent"> | $Enums.OrganizationMembershipEventType
+    actorUserId?: UuidNullableWithAggregatesFilter<"OrganizationMembershipEvent"> | string | null
+    role?: EnumUserRoleNullableWithAggregatesFilter<"OrganizationMembershipEvent"> | $Enums.UserRole | null
+    previousRole?: EnumUserRoleNullableWithAggregatesFilter<"OrganizationMembershipEvent"> | $Enums.UserRole | null
+    organizationRoleId?: UuidNullableWithAggregatesFilter<"OrganizationMembershipEvent"> | string | null
+    source?: EnumMembershipDeactivationSourceNullableWithAggregatesFilter<"OrganizationMembershipEvent"> | $Enums.MembershipDeactivationSource | null
+    reason?: StringNullableWithAggregatesFilter<"OrganizationMembershipEvent"> | string | null
+    inviteEmail?: StringNullableWithAggregatesFilter<"OrganizationMembershipEvent"> | string | null
+    payload?: JsonWithAggregatesFilter<"OrganizationMembershipEvent">
+    createdAt?: DateTimeWithAggregatesFilter<"OrganizationMembershipEvent"> | Date | string
   }
 
   export type AccessRequestWhereInput = {
@@ -210490,6 +212048,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -210592,6 +212151,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -210688,6 +212248,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -210790,6 +212351,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -211896,6 +213458,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
@@ -211919,6 +213482,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -211942,6 +213506,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
@@ -211965,6 +213530,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -213219,6 +214785,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     deletedByUserId?: string | null
     deletedReason?: string | null
+    deactivationSource?: $Enums.MembershipDeactivationSource | null
     isHome?: boolean
     user: UserCreateNestedOneWithoutMembershipsInput
     organization: OrganizationCreateNestedOneWithoutMembershipsInput
@@ -213234,6 +214801,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     deletedByUserId?: string | null
     deletedReason?: string | null
+    deactivationSource?: $Enums.MembershipDeactivationSource | null
     isHome?: boolean
   }
 
@@ -213243,6 +214811,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
     deletedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    deactivationSource?: NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput | $Enums.MembershipDeactivationSource | null
     isHome?: BoolFieldUpdateOperationsInput | boolean
     user?: UserUpdateOneRequiredWithoutMembershipsNestedInput
     organization?: OrganizationUpdateOneRequiredWithoutMembershipsNestedInput
@@ -213258,6 +214827,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
     deletedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    deactivationSource?: NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput | $Enums.MembershipDeactivationSource | null
     isHome?: BoolFieldUpdateOperationsInput | boolean
   }
 
@@ -213270,6 +214840,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     deletedByUserId?: string | null
     deletedReason?: string | null
+    deactivationSource?: $Enums.MembershipDeactivationSource | null
     isHome?: boolean
   }
 
@@ -213279,6 +214850,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
     deletedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    deactivationSource?: NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput | $Enums.MembershipDeactivationSource | null
     isHome?: BoolFieldUpdateOperationsInput | boolean
   }
 
@@ -213291,7 +214863,118 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
     deletedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    deactivationSource?: NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput | $Enums.MembershipDeactivationSource | null
     isHome?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type OrganizationMembershipEventCreateInput = {
+    id?: string
+    eventType: $Enums.OrganizationMembershipEventType
+    actorUserId?: string | null
+    role?: $Enums.UserRole | null
+    previousRole?: $Enums.UserRole | null
+    organizationRoleId?: string | null
+    source?: $Enums.MembershipDeactivationSource | null
+    reason?: string | null
+    inviteEmail?: string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    organization: OrganizationCreateNestedOneWithoutMembershipEventsInput
+    user?: UserCreateNestedOneWithoutMembershipEventsInput
+  }
+
+  export type OrganizationMembershipEventUncheckedCreateInput = {
+    id?: string
+    organizationId: string
+    userId?: string | null
+    eventType: $Enums.OrganizationMembershipEventType
+    actorUserId?: string | null
+    role?: $Enums.UserRole | null
+    previousRole?: $Enums.UserRole | null
+    organizationRoleId?: string | null
+    source?: $Enums.MembershipDeactivationSource | null
+    reason?: string | null
+    inviteEmail?: string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type OrganizationMembershipEventUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    eventType?: EnumOrganizationMembershipEventTypeFieldUpdateOperationsInput | $Enums.OrganizationMembershipEventType
+    actorUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
+    previousRole?: NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
+    organizationRoleId?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput | $Enums.MembershipDeactivationSource | null
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    inviteEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutMembershipEventsNestedInput
+    user?: UserUpdateOneWithoutMembershipEventsNestedInput
+  }
+
+  export type OrganizationMembershipEventUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    eventType?: EnumOrganizationMembershipEventTypeFieldUpdateOperationsInput | $Enums.OrganizationMembershipEventType
+    actorUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
+    previousRole?: NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
+    organizationRoleId?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput | $Enums.MembershipDeactivationSource | null
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    inviteEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OrganizationMembershipEventCreateManyInput = {
+    id?: string
+    organizationId: string
+    userId?: string | null
+    eventType: $Enums.OrganizationMembershipEventType
+    actorUserId?: string | null
+    role?: $Enums.UserRole | null
+    previousRole?: $Enums.UserRole | null
+    organizationRoleId?: string | null
+    source?: $Enums.MembershipDeactivationSource | null
+    reason?: string | null
+    inviteEmail?: string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type OrganizationMembershipEventUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    eventType?: EnumOrganizationMembershipEventTypeFieldUpdateOperationsInput | $Enums.OrganizationMembershipEventType
+    actorUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
+    previousRole?: NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
+    organizationRoleId?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput | $Enums.MembershipDeactivationSource | null
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    inviteEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OrganizationMembershipEventUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    eventType?: EnumOrganizationMembershipEventTypeFieldUpdateOperationsInput | $Enums.OrganizationMembershipEventType
+    actorUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
+    previousRole?: NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
+    organizationRoleId?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput | $Enums.MembershipDeactivationSource | null
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    inviteEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type AccessRequestCreateInput = {
@@ -222222,6 +223905,12 @@ export namespace Prisma {
     none?: OrganizationMembershipWhereInput
   }
 
+  export type OrganizationMembershipEventListRelationFilter = {
+    every?: OrganizationMembershipEventWhereInput
+    some?: OrganizationMembershipEventWhereInput
+    none?: OrganizationMembershipEventWhereInput
+  }
+
   export type OrganizationRoleListRelationFilter = {
     every?: OrganizationRoleWhereInput
     some?: OrganizationRoleWhereInput
@@ -222515,6 +224204,10 @@ export namespace Prisma {
   }
 
   export type OrganizationMembershipOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type OrganizationMembershipEventOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -224299,6 +225992,13 @@ export namespace Prisma {
     not?: NestedEnumUserRoleFilter<$PrismaModel> | $Enums.UserRole
   }
 
+  export type EnumMembershipDeactivationSourceNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.MembershipDeactivationSource | EnumMembershipDeactivationSourceFieldRefInput<$PrismaModel> | null
+    in?: $Enums.MembershipDeactivationSource[] | ListEnumMembershipDeactivationSourceFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.MembershipDeactivationSource[] | ListEnumMembershipDeactivationSourceFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumMembershipDeactivationSourceNullableFilter<$PrismaModel> | $Enums.MembershipDeactivationSource | null
+  }
+
   export type OrganizationRoleNullableScalarRelationFilter = {
     is?: OrganizationRoleWhereInput | null
     isNot?: OrganizationRoleWhereInput | null
@@ -224318,6 +226018,7 @@ export namespace Prisma {
     deletedAt?: SortOrder
     deletedByUserId?: SortOrder
     deletedReason?: SortOrder
+    deactivationSource?: SortOrder
     isHome?: SortOrder
   }
 
@@ -224330,6 +226031,7 @@ export namespace Prisma {
     deletedAt?: SortOrder
     deletedByUserId?: SortOrder
     deletedReason?: SortOrder
+    deactivationSource?: SortOrder
     isHome?: SortOrder
   }
 
@@ -224342,6 +226044,7 @@ export namespace Prisma {
     deletedAt?: SortOrder
     deletedByUserId?: SortOrder
     deletedReason?: SortOrder
+    deactivationSource?: SortOrder
     isHome?: SortOrder
   }
 
@@ -224353,6 +226056,79 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumUserRoleFilter<$PrismaModel>
     _max?: NestedEnumUserRoleFilter<$PrismaModel>
+  }
+
+  export type EnumMembershipDeactivationSourceNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.MembershipDeactivationSource | EnumMembershipDeactivationSourceFieldRefInput<$PrismaModel> | null
+    in?: $Enums.MembershipDeactivationSource[] | ListEnumMembershipDeactivationSourceFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.MembershipDeactivationSource[] | ListEnumMembershipDeactivationSourceFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumMembershipDeactivationSourceNullableWithAggregatesFilter<$PrismaModel> | $Enums.MembershipDeactivationSource | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumMembershipDeactivationSourceNullableFilter<$PrismaModel>
+    _max?: NestedEnumMembershipDeactivationSourceNullableFilter<$PrismaModel>
+  }
+
+  export type EnumOrganizationMembershipEventTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.OrganizationMembershipEventType | EnumOrganizationMembershipEventTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.OrganizationMembershipEventType[] | ListEnumOrganizationMembershipEventTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.OrganizationMembershipEventType[] | ListEnumOrganizationMembershipEventTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumOrganizationMembershipEventTypeFilter<$PrismaModel> | $Enums.OrganizationMembershipEventType
+  }
+
+  export type OrganizationMembershipEventCountOrderByAggregateInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    userId?: SortOrder
+    eventType?: SortOrder
+    actorUserId?: SortOrder
+    role?: SortOrder
+    previousRole?: SortOrder
+    organizationRoleId?: SortOrder
+    source?: SortOrder
+    reason?: SortOrder
+    inviteEmail?: SortOrder
+    payload?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type OrganizationMembershipEventMaxOrderByAggregateInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    userId?: SortOrder
+    eventType?: SortOrder
+    actorUserId?: SortOrder
+    role?: SortOrder
+    previousRole?: SortOrder
+    organizationRoleId?: SortOrder
+    source?: SortOrder
+    reason?: SortOrder
+    inviteEmail?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type OrganizationMembershipEventMinOrderByAggregateInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    userId?: SortOrder
+    eventType?: SortOrder
+    actorUserId?: SortOrder
+    role?: SortOrder
+    previousRole?: SortOrder
+    organizationRoleId?: SortOrder
+    source?: SortOrder
+    reason?: SortOrder
+    inviteEmail?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type EnumOrganizationMembershipEventTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.OrganizationMembershipEventType | EnumOrganizationMembershipEventTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.OrganizationMembershipEventType[] | ListEnumOrganizationMembershipEventTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.OrganizationMembershipEventType[] | ListEnumOrganizationMembershipEventTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumOrganizationMembershipEventTypeWithAggregatesFilter<$PrismaModel> | $Enums.OrganizationMembershipEventType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumOrganizationMembershipEventTypeFilter<$PrismaModel>
+    _max?: NestedEnumOrganizationMembershipEventTypeFilter<$PrismaModel>
   }
 
   export type EnumAccessRequestStatusFilter<$PrismaModel = never> = {
@@ -231604,6 +233380,13 @@ export namespace Prisma {
     connect?: OrganizationMembershipWhereUniqueInput | OrganizationMembershipWhereUniqueInput[]
   }
 
+  export type OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<OrganizationMembershipEventCreateWithoutOrganizationInput, OrganizationMembershipEventUncheckedCreateWithoutOrganizationInput> | OrganizationMembershipEventCreateWithoutOrganizationInput[] | OrganizationMembershipEventUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: OrganizationMembershipEventCreateOrConnectWithoutOrganizationInput | OrganizationMembershipEventCreateOrConnectWithoutOrganizationInput[]
+    createMany?: OrganizationMembershipEventCreateManyOrganizationInputEnvelope
+    connect?: OrganizationMembershipEventWhereUniqueInput | OrganizationMembershipEventWhereUniqueInput[]
+  }
+
   export type OrganizationRoleCreateNestedManyWithoutOrganizationInput = {
     create?: XOR<OrganizationRoleCreateWithoutOrganizationInput, OrganizationRoleUncheckedCreateWithoutOrganizationInput> | OrganizationRoleCreateWithoutOrganizationInput[] | OrganizationRoleUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: OrganizationRoleCreateOrConnectWithoutOrganizationInput | OrganizationRoleCreateOrConnectWithoutOrganizationInput[]
@@ -232097,6 +233880,13 @@ export namespace Prisma {
     connectOrCreate?: OrganizationMembershipCreateOrConnectWithoutOrganizationInput | OrganizationMembershipCreateOrConnectWithoutOrganizationInput[]
     createMany?: OrganizationMembershipCreateManyOrganizationInputEnvelope
     connect?: OrganizationMembershipWhereUniqueInput | OrganizationMembershipWhereUniqueInput[]
+  }
+
+  export type OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<OrganizationMembershipEventCreateWithoutOrganizationInput, OrganizationMembershipEventUncheckedCreateWithoutOrganizationInput> | OrganizationMembershipEventCreateWithoutOrganizationInput[] | OrganizationMembershipEventUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: OrganizationMembershipEventCreateOrConnectWithoutOrganizationInput | OrganizationMembershipEventCreateOrConnectWithoutOrganizationInput[]
+    createMany?: OrganizationMembershipEventCreateManyOrganizationInputEnvelope
+    connect?: OrganizationMembershipEventWhereUniqueInput | OrganizationMembershipEventWhereUniqueInput[]
   }
 
   export type OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput = {
@@ -232648,6 +234438,20 @@ export namespace Prisma {
     update?: OrganizationMembershipUpdateWithWhereUniqueWithoutOrganizationInput | OrganizationMembershipUpdateWithWhereUniqueWithoutOrganizationInput[]
     updateMany?: OrganizationMembershipUpdateManyWithWhereWithoutOrganizationInput | OrganizationMembershipUpdateManyWithWhereWithoutOrganizationInput[]
     deleteMany?: OrganizationMembershipScalarWhereInput | OrganizationMembershipScalarWhereInput[]
+  }
+
+  export type OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<OrganizationMembershipEventCreateWithoutOrganizationInput, OrganizationMembershipEventUncheckedCreateWithoutOrganizationInput> | OrganizationMembershipEventCreateWithoutOrganizationInput[] | OrganizationMembershipEventUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: OrganizationMembershipEventCreateOrConnectWithoutOrganizationInput | OrganizationMembershipEventCreateOrConnectWithoutOrganizationInput[]
+    upsert?: OrganizationMembershipEventUpsertWithWhereUniqueWithoutOrganizationInput | OrganizationMembershipEventUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: OrganizationMembershipEventCreateManyOrganizationInputEnvelope
+    set?: OrganizationMembershipEventWhereUniqueInput | OrganizationMembershipEventWhereUniqueInput[]
+    disconnect?: OrganizationMembershipEventWhereUniqueInput | OrganizationMembershipEventWhereUniqueInput[]
+    delete?: OrganizationMembershipEventWhereUniqueInput | OrganizationMembershipEventWhereUniqueInput[]
+    connect?: OrganizationMembershipEventWhereUniqueInput | OrganizationMembershipEventWhereUniqueInput[]
+    update?: OrganizationMembershipEventUpdateWithWhereUniqueWithoutOrganizationInput | OrganizationMembershipEventUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: OrganizationMembershipEventUpdateManyWithWhereWithoutOrganizationInput | OrganizationMembershipEventUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: OrganizationMembershipEventScalarWhereInput | OrganizationMembershipEventScalarWhereInput[]
   }
 
   export type OrganizationRoleUpdateManyWithoutOrganizationNestedInput = {
@@ -233620,6 +235424,20 @@ export namespace Prisma {
     update?: OrganizationMembershipUpdateWithWhereUniqueWithoutOrganizationInput | OrganizationMembershipUpdateWithWhereUniqueWithoutOrganizationInput[]
     updateMany?: OrganizationMembershipUpdateManyWithWhereWithoutOrganizationInput | OrganizationMembershipUpdateManyWithWhereWithoutOrganizationInput[]
     deleteMany?: OrganizationMembershipScalarWhereInput | OrganizationMembershipScalarWhereInput[]
+  }
+
+  export type OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<OrganizationMembershipEventCreateWithoutOrganizationInput, OrganizationMembershipEventUncheckedCreateWithoutOrganizationInput> | OrganizationMembershipEventCreateWithoutOrganizationInput[] | OrganizationMembershipEventUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: OrganizationMembershipEventCreateOrConnectWithoutOrganizationInput | OrganizationMembershipEventCreateOrConnectWithoutOrganizationInput[]
+    upsert?: OrganizationMembershipEventUpsertWithWhereUniqueWithoutOrganizationInput | OrganizationMembershipEventUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: OrganizationMembershipEventCreateManyOrganizationInputEnvelope
+    set?: OrganizationMembershipEventWhereUniqueInput | OrganizationMembershipEventWhereUniqueInput[]
+    disconnect?: OrganizationMembershipEventWhereUniqueInput | OrganizationMembershipEventWhereUniqueInput[]
+    delete?: OrganizationMembershipEventWhereUniqueInput | OrganizationMembershipEventWhereUniqueInput[]
+    connect?: OrganizationMembershipEventWhereUniqueInput | OrganizationMembershipEventWhereUniqueInput[]
+    update?: OrganizationMembershipEventUpdateWithWhereUniqueWithoutOrganizationInput | OrganizationMembershipEventUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: OrganizationMembershipEventUpdateManyWithWhereWithoutOrganizationInput | OrganizationMembershipEventUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: OrganizationMembershipEventScalarWhereInput | OrganizationMembershipEventScalarWhereInput[]
   }
 
   export type OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput = {
@@ -234759,6 +236577,13 @@ export namespace Prisma {
     connect?: OrganizationMembershipWhereUniqueInput | OrganizationMembershipWhereUniqueInput[]
   }
 
+  export type OrganizationMembershipEventCreateNestedManyWithoutUserInput = {
+    create?: XOR<OrganizationMembershipEventCreateWithoutUserInput, OrganizationMembershipEventUncheckedCreateWithoutUserInput> | OrganizationMembershipEventCreateWithoutUserInput[] | OrganizationMembershipEventUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: OrganizationMembershipEventCreateOrConnectWithoutUserInput | OrganizationMembershipEventCreateOrConnectWithoutUserInput[]
+    createMany?: OrganizationMembershipEventCreateManyUserInputEnvelope
+    connect?: OrganizationMembershipEventWhereUniqueInput | OrganizationMembershipEventWhereUniqueInput[]
+  }
+
   export type EarlyAccessEventCreateNestedManyWithoutUserInput = {
     create?: XOR<EarlyAccessEventCreateWithoutUserInput, EarlyAccessEventUncheckedCreateWithoutUserInput> | EarlyAccessEventCreateWithoutUserInput[] | EarlyAccessEventUncheckedCreateWithoutUserInput[]
     connectOrCreate?: EarlyAccessEventCreateOrConnectWithoutUserInput | EarlyAccessEventCreateOrConnectWithoutUserInput[]
@@ -234841,6 +236666,13 @@ export namespace Prisma {
     connectOrCreate?: OrganizationMembershipCreateOrConnectWithoutUserInput | OrganizationMembershipCreateOrConnectWithoutUserInput[]
     createMany?: OrganizationMembershipCreateManyUserInputEnvelope
     connect?: OrganizationMembershipWhereUniqueInput | OrganizationMembershipWhereUniqueInput[]
+  }
+
+  export type OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<OrganizationMembershipEventCreateWithoutUserInput, OrganizationMembershipEventUncheckedCreateWithoutUserInput> | OrganizationMembershipEventCreateWithoutUserInput[] | OrganizationMembershipEventUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: OrganizationMembershipEventCreateOrConnectWithoutUserInput | OrganizationMembershipEventCreateOrConnectWithoutUserInput[]
+    createMany?: OrganizationMembershipEventCreateManyUserInputEnvelope
+    connect?: OrganizationMembershipEventWhereUniqueInput | OrganizationMembershipEventWhereUniqueInput[]
   }
 
   export type EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput = {
@@ -234932,6 +236764,20 @@ export namespace Prisma {
     update?: OrganizationMembershipUpdateWithWhereUniqueWithoutUserInput | OrganizationMembershipUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: OrganizationMembershipUpdateManyWithWhereWithoutUserInput | OrganizationMembershipUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: OrganizationMembershipScalarWhereInput | OrganizationMembershipScalarWhereInput[]
+  }
+
+  export type OrganizationMembershipEventUpdateManyWithoutUserNestedInput = {
+    create?: XOR<OrganizationMembershipEventCreateWithoutUserInput, OrganizationMembershipEventUncheckedCreateWithoutUserInput> | OrganizationMembershipEventCreateWithoutUserInput[] | OrganizationMembershipEventUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: OrganizationMembershipEventCreateOrConnectWithoutUserInput | OrganizationMembershipEventCreateOrConnectWithoutUserInput[]
+    upsert?: OrganizationMembershipEventUpsertWithWhereUniqueWithoutUserInput | OrganizationMembershipEventUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: OrganizationMembershipEventCreateManyUserInputEnvelope
+    set?: OrganizationMembershipEventWhereUniqueInput | OrganizationMembershipEventWhereUniqueInput[]
+    disconnect?: OrganizationMembershipEventWhereUniqueInput | OrganizationMembershipEventWhereUniqueInput[]
+    delete?: OrganizationMembershipEventWhereUniqueInput | OrganizationMembershipEventWhereUniqueInput[]
+    connect?: OrganizationMembershipEventWhereUniqueInput | OrganizationMembershipEventWhereUniqueInput[]
+    update?: OrganizationMembershipEventUpdateWithWhereUniqueWithoutUserInput | OrganizationMembershipEventUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: OrganizationMembershipEventUpdateManyWithWhereWithoutUserInput | OrganizationMembershipEventUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: OrganizationMembershipEventScalarWhereInput | OrganizationMembershipEventScalarWhereInput[]
   }
 
   export type EarlyAccessEventUpdateManyWithoutUserNestedInput = {
@@ -235100,6 +236946,20 @@ export namespace Prisma {
     update?: OrganizationMembershipUpdateWithWhereUniqueWithoutUserInput | OrganizationMembershipUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: OrganizationMembershipUpdateManyWithWhereWithoutUserInput | OrganizationMembershipUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: OrganizationMembershipScalarWhereInput | OrganizationMembershipScalarWhereInput[]
+  }
+
+  export type OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<OrganizationMembershipEventCreateWithoutUserInput, OrganizationMembershipEventUncheckedCreateWithoutUserInput> | OrganizationMembershipEventCreateWithoutUserInput[] | OrganizationMembershipEventUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: OrganizationMembershipEventCreateOrConnectWithoutUserInput | OrganizationMembershipEventCreateOrConnectWithoutUserInput[]
+    upsert?: OrganizationMembershipEventUpsertWithWhereUniqueWithoutUserInput | OrganizationMembershipEventUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: OrganizationMembershipEventCreateManyUserInputEnvelope
+    set?: OrganizationMembershipEventWhereUniqueInput | OrganizationMembershipEventWhereUniqueInput[]
+    disconnect?: OrganizationMembershipEventWhereUniqueInput | OrganizationMembershipEventWhereUniqueInput[]
+    delete?: OrganizationMembershipEventWhereUniqueInput | OrganizationMembershipEventWhereUniqueInput[]
+    connect?: OrganizationMembershipEventWhereUniqueInput | OrganizationMembershipEventWhereUniqueInput[]
+    update?: OrganizationMembershipEventUpdateWithWhereUniqueWithoutUserInput | OrganizationMembershipEventUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: OrganizationMembershipEventUpdateManyWithWhereWithoutUserInput | OrganizationMembershipEventUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: OrganizationMembershipEventScalarWhereInput | OrganizationMembershipEventScalarWhereInput[]
   }
 
   export type EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput = {
@@ -236324,6 +238184,10 @@ export namespace Prisma {
     set?: $Enums.UserRole
   }
 
+  export type NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput = {
+    set?: $Enums.MembershipDeactivationSource | null
+  }
+
   export type UserUpdateOneRequiredWithoutMembershipsNestedInput = {
     create?: XOR<UserCreateWithoutMembershipsInput, UserUncheckedCreateWithoutMembershipsInput>
     connectOrCreate?: UserCreateOrConnectWithoutMembershipsInput
@@ -236348,6 +238212,40 @@ export namespace Prisma {
     delete?: OrganizationRoleWhereInput | boolean
     connect?: OrganizationRoleWhereUniqueInput
     update?: XOR<XOR<OrganizationRoleUpdateToOneWithWhereWithoutMembershipsInput, OrganizationRoleUpdateWithoutMembershipsInput>, OrganizationRoleUncheckedUpdateWithoutMembershipsInput>
+  }
+
+  export type OrganizationCreateNestedOneWithoutMembershipEventsInput = {
+    create?: XOR<OrganizationCreateWithoutMembershipEventsInput, OrganizationUncheckedCreateWithoutMembershipEventsInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutMembershipEventsInput
+    connect?: OrganizationWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutMembershipEventsInput = {
+    create?: XOR<UserCreateWithoutMembershipEventsInput, UserUncheckedCreateWithoutMembershipEventsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutMembershipEventsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type EnumOrganizationMembershipEventTypeFieldUpdateOperationsInput = {
+    set?: $Enums.OrganizationMembershipEventType
+  }
+
+  export type OrganizationUpdateOneRequiredWithoutMembershipEventsNestedInput = {
+    create?: XOR<OrganizationCreateWithoutMembershipEventsInput, OrganizationUncheckedCreateWithoutMembershipEventsInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutMembershipEventsInput
+    upsert?: OrganizationUpsertWithoutMembershipEventsInput
+    connect?: OrganizationWhereUniqueInput
+    update?: XOR<XOR<OrganizationUpdateToOneWithWhereWithoutMembershipEventsInput, OrganizationUpdateWithoutMembershipEventsInput>, OrganizationUncheckedUpdateWithoutMembershipEventsInput>
+  }
+
+  export type UserUpdateOneWithoutMembershipEventsNestedInput = {
+    create?: XOR<UserCreateWithoutMembershipEventsInput, UserUncheckedCreateWithoutMembershipEventsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutMembershipEventsInput
+    upsert?: UserUpsertWithoutMembershipEventsInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutMembershipEventsInput, UserUpdateWithoutMembershipEventsInput>, UserUncheckedUpdateWithoutMembershipEventsInput>
   }
 
   export type EnumAccessRequestStatusFieldUpdateOperationsInput = {
@@ -239204,6 +241102,13 @@ export namespace Prisma {
     not?: NestedEnumUserRoleFilter<$PrismaModel> | $Enums.UserRole
   }
 
+  export type NestedEnumMembershipDeactivationSourceNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.MembershipDeactivationSource | EnumMembershipDeactivationSourceFieldRefInput<$PrismaModel> | null
+    in?: $Enums.MembershipDeactivationSource[] | ListEnumMembershipDeactivationSourceFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.MembershipDeactivationSource[] | ListEnumMembershipDeactivationSourceFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumMembershipDeactivationSourceNullableFilter<$PrismaModel> | $Enums.MembershipDeactivationSource | null
+  }
+
   export type NestedEnumUserRoleWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.UserRole | EnumUserRoleFieldRefInput<$PrismaModel>
     in?: $Enums.UserRole[] | ListEnumUserRoleFieldRefInput<$PrismaModel>
@@ -239212,6 +241117,33 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumUserRoleFilter<$PrismaModel>
     _max?: NestedEnumUserRoleFilter<$PrismaModel>
+  }
+
+  export type NestedEnumMembershipDeactivationSourceNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.MembershipDeactivationSource | EnumMembershipDeactivationSourceFieldRefInput<$PrismaModel> | null
+    in?: $Enums.MembershipDeactivationSource[] | ListEnumMembershipDeactivationSourceFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.MembershipDeactivationSource[] | ListEnumMembershipDeactivationSourceFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumMembershipDeactivationSourceNullableWithAggregatesFilter<$PrismaModel> | $Enums.MembershipDeactivationSource | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumMembershipDeactivationSourceNullableFilter<$PrismaModel>
+    _max?: NestedEnumMembershipDeactivationSourceNullableFilter<$PrismaModel>
+  }
+
+  export type NestedEnumOrganizationMembershipEventTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.OrganizationMembershipEventType | EnumOrganizationMembershipEventTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.OrganizationMembershipEventType[] | ListEnumOrganizationMembershipEventTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.OrganizationMembershipEventType[] | ListEnumOrganizationMembershipEventTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumOrganizationMembershipEventTypeFilter<$PrismaModel> | $Enums.OrganizationMembershipEventType
+  }
+
+  export type NestedEnumOrganizationMembershipEventTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.OrganizationMembershipEventType | EnumOrganizationMembershipEventTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.OrganizationMembershipEventType[] | ListEnumOrganizationMembershipEventTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.OrganizationMembershipEventType[] | ListEnumOrganizationMembershipEventTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumOrganizationMembershipEventTypeWithAggregatesFilter<$PrismaModel> | $Enums.OrganizationMembershipEventType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumOrganizationMembershipEventTypeFilter<$PrismaModel>
+    _max?: NestedEnumOrganizationMembershipEventTypeFilter<$PrismaModel>
   }
 
   export type NestedEnumAccessRequestStatusFilter<$PrismaModel = never> = {
@@ -239688,6 +241620,7 @@ export namespace Prisma {
     supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -239789,6 +241722,7 @@ export namespace Prisma {
     supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -239900,6 +241834,7 @@ export namespace Prisma {
     supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -240001,6 +241936,7 @@ export namespace Prisma {
     supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -240331,6 +242267,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -240432,6 +242369,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -240532,6 +242470,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -240633,6 +242572,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -240744,6 +242684,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -240845,6 +242786,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -240951,6 +242893,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -241052,6 +242995,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -241184,6 +243128,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
     notificationOutboxEntries?: NotificationOutboxCreateNestedManyWithoutOrganizationInput
@@ -241285,6 +243230,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
     notificationOutboxEntries?: NotificationOutboxUncheckedCreateNestedManyWithoutOrganizationInput
@@ -241439,6 +243385,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
     notificationOutboxEntries?: NotificationOutboxUpdateManyWithoutOrganizationNestedInput
@@ -241540,6 +243487,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationOutboxEntries?: NotificationOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -241635,6 +243583,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -241736,6 +243685,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -241847,6 +243797,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -241948,6 +243899,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -242043,6 +243995,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -242144,6 +244097,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -242255,6 +244209,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -242356,6 +244311,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -242450,6 +244406,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -242551,6 +244508,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -242662,6 +244620,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -242763,6 +244722,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -244209,6 +246169,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -244310,6 +246271,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -244452,6 +246414,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -244553,6 +246516,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -244685,6 +246649,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -244786,6 +246751,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -244928,6 +246894,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -245029,6 +246996,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -245161,6 +247129,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -245262,6 +247231,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -245449,6 +247419,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -245550,6 +247521,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -245712,6 +247684,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -245813,6 +247786,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -245991,6 +247965,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -246092,6 +248067,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -246414,6 +248390,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -246515,6 +248492,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -246626,6 +248604,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -246727,6 +248706,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -248781,6 +250761,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -248882,6 +250863,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -249077,6 +251059,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -249178,6 +251161,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -250768,6 +252752,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -250869,6 +252854,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -252164,6 +254150,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -252265,6 +254252,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -253435,6 +255423,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -253536,6 +255525,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -253705,6 +255695,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -253806,6 +255797,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -254153,6 +256145,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -254254,6 +256247,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -254572,6 +256566,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -254673,6 +256668,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -254902,6 +256898,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -255003,6 +257000,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -255211,6 +257209,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -255312,6 +257311,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -255472,6 +257472,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -255573,6 +257574,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -255771,6 +257773,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -255872,6 +257875,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -256060,6 +258064,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -256161,6 +258166,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -256467,6 +258473,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -256568,6 +258575,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -256875,6 +258883,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -256976,6 +258985,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -257136,6 +259146,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -257237,6 +259248,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -257387,6 +259399,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -257488,6 +259501,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -257686,6 +259700,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -257787,6 +259802,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -257975,6 +259991,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -258076,6 +260093,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -258274,6 +260292,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -258375,6 +260394,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -258563,6 +260583,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -258664,6 +260685,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -258799,6 +260821,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -258900,6 +260923,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -259243,6 +261267,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -259344,6 +261369,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -259542,6 +261568,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -259643,6 +261670,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -259831,6 +261859,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -259932,6 +261961,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -260101,6 +262131,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -260202,6 +262233,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -260340,6 +262372,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -260441,6 +262474,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -260610,6 +262644,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -260711,6 +262746,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -260974,6 +263010,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -261075,6 +263112,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -261280,6 +263318,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -261381,6 +263420,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -261824,6 +263864,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -261925,6 +263966,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -262220,6 +264262,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -262321,6 +264364,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -262624,6 +264668,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -262725,6 +264770,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -263001,6 +265047,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -263102,6 +265149,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -264197,6 +266245,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -264298,6 +266347,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -264409,6 +266459,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -264510,6 +266561,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -264741,6 +266793,7 @@ export namespace Prisma {
     supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -264842,6 +266895,7 @@ export namespace Prisma {
     supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -265034,6 +267088,7 @@ export namespace Prisma {
     supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -265135,6 +267190,7 @@ export namespace Prisma {
     supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -265508,6 +267564,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -265609,6 +267666,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -265720,6 +267778,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -265821,6 +267880,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -265916,6 +267976,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -266017,6 +268078,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -266162,6 +268224,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -266263,6 +268326,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -266618,6 +268682,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -266719,6 +268784,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -266830,6 +268896,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -266931,6 +268998,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -267364,6 +269432,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     deletedByUserId?: string | null
     deletedReason?: string | null
+    deactivationSource?: $Enums.MembershipDeactivationSource | null
     isHome?: boolean
     user: UserCreateNestedOneWithoutMembershipsInput
     organizationRole?: OrganizationRoleCreateNestedOneWithoutMembershipsInput
@@ -267377,6 +269446,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     deletedByUserId?: string | null
     deletedReason?: string | null
+    deactivationSource?: $Enums.MembershipDeactivationSource | null
     isHome?: boolean
   }
 
@@ -267387,6 +269457,46 @@ export namespace Prisma {
 
   export type OrganizationMembershipCreateManyOrganizationInputEnvelope = {
     data: OrganizationMembershipCreateManyOrganizationInput | OrganizationMembershipCreateManyOrganizationInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type OrganizationMembershipEventCreateWithoutOrganizationInput = {
+    id?: string
+    eventType: $Enums.OrganizationMembershipEventType
+    actorUserId?: string | null
+    role?: $Enums.UserRole | null
+    previousRole?: $Enums.UserRole | null
+    organizationRoleId?: string | null
+    source?: $Enums.MembershipDeactivationSource | null
+    reason?: string | null
+    inviteEmail?: string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    user?: UserCreateNestedOneWithoutMembershipEventsInput
+  }
+
+  export type OrganizationMembershipEventUncheckedCreateWithoutOrganizationInput = {
+    id?: string
+    userId?: string | null
+    eventType: $Enums.OrganizationMembershipEventType
+    actorUserId?: string | null
+    role?: $Enums.UserRole | null
+    previousRole?: $Enums.UserRole | null
+    organizationRoleId?: string | null
+    source?: $Enums.MembershipDeactivationSource | null
+    reason?: string | null
+    inviteEmail?: string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type OrganizationMembershipEventCreateOrConnectWithoutOrganizationInput = {
+    where: OrganizationMembershipEventWhereUniqueInput
+    create: XOR<OrganizationMembershipEventCreateWithoutOrganizationInput, OrganizationMembershipEventUncheckedCreateWithoutOrganizationInput>
+  }
+
+  export type OrganizationMembershipEventCreateManyOrganizationInputEnvelope = {
+    data: OrganizationMembershipEventCreateManyOrganizationInput | OrganizationMembershipEventCreateManyOrganizationInput[]
     skipDuplicates?: boolean
   }
 
@@ -269427,6 +271537,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
@@ -269449,6 +271560,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -269499,6 +271611,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -269600,6 +271713,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -269700,6 +271814,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -269800,6 +271915,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -270314,7 +272430,43 @@ export namespace Prisma {
     deletedAt?: DateTimeNullableFilter<"OrganizationMembership"> | Date | string | null
     deletedByUserId?: UuidNullableFilter<"OrganizationMembership"> | string | null
     deletedReason?: StringNullableFilter<"OrganizationMembership"> | string | null
+    deactivationSource?: EnumMembershipDeactivationSourceNullableFilter<"OrganizationMembership"> | $Enums.MembershipDeactivationSource | null
     isHome?: BoolFilter<"OrganizationMembership"> | boolean
+  }
+
+  export type OrganizationMembershipEventUpsertWithWhereUniqueWithoutOrganizationInput = {
+    where: OrganizationMembershipEventWhereUniqueInput
+    update: XOR<OrganizationMembershipEventUpdateWithoutOrganizationInput, OrganizationMembershipEventUncheckedUpdateWithoutOrganizationInput>
+    create: XOR<OrganizationMembershipEventCreateWithoutOrganizationInput, OrganizationMembershipEventUncheckedCreateWithoutOrganizationInput>
+  }
+
+  export type OrganizationMembershipEventUpdateWithWhereUniqueWithoutOrganizationInput = {
+    where: OrganizationMembershipEventWhereUniqueInput
+    data: XOR<OrganizationMembershipEventUpdateWithoutOrganizationInput, OrganizationMembershipEventUncheckedUpdateWithoutOrganizationInput>
+  }
+
+  export type OrganizationMembershipEventUpdateManyWithWhereWithoutOrganizationInput = {
+    where: OrganizationMembershipEventScalarWhereInput
+    data: XOR<OrganizationMembershipEventUpdateManyMutationInput, OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationInput>
+  }
+
+  export type OrganizationMembershipEventScalarWhereInput = {
+    AND?: OrganizationMembershipEventScalarWhereInput | OrganizationMembershipEventScalarWhereInput[]
+    OR?: OrganizationMembershipEventScalarWhereInput[]
+    NOT?: OrganizationMembershipEventScalarWhereInput | OrganizationMembershipEventScalarWhereInput[]
+    id?: UuidFilter<"OrganizationMembershipEvent"> | string
+    organizationId?: UuidFilter<"OrganizationMembershipEvent"> | string
+    userId?: UuidNullableFilter<"OrganizationMembershipEvent"> | string | null
+    eventType?: EnumOrganizationMembershipEventTypeFilter<"OrganizationMembershipEvent"> | $Enums.OrganizationMembershipEventType
+    actorUserId?: UuidNullableFilter<"OrganizationMembershipEvent"> | string | null
+    role?: EnumUserRoleNullableFilter<"OrganizationMembershipEvent"> | $Enums.UserRole | null
+    previousRole?: EnumUserRoleNullableFilter<"OrganizationMembershipEvent"> | $Enums.UserRole | null
+    organizationRoleId?: UuidNullableFilter<"OrganizationMembershipEvent"> | string | null
+    source?: EnumMembershipDeactivationSourceNullableFilter<"OrganizationMembershipEvent"> | $Enums.MembershipDeactivationSource | null
+    reason?: StringNullableFilter<"OrganizationMembershipEvent"> | string | null
+    inviteEmail?: StringNullableFilter<"OrganizationMembershipEvent"> | string | null
+    payload?: JsonFilter<"OrganizationMembershipEvent">
+    createdAt?: DateTimeFilter<"OrganizationMembershipEvent"> | Date | string
   }
 
   export type OrganizationRoleUpsertWithWhereUniqueWithoutOrganizationInput = {
@@ -271818,6 +273970,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
@@ -271840,6 +273993,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -271896,6 +274050,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -271997,6 +274152,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -272327,6 +274483,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -272428,6 +274585,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -272539,6 +274697,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -272640,6 +274799,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -272735,6 +274895,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -272836,6 +274997,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -273027,6 +275189,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -273128,6 +275291,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -273293,6 +275457,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -273394,6 +275559,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -273505,6 +275671,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -273606,6 +275773,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -273869,6 +276037,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -273970,6 +276139,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -274081,6 +276251,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -274182,6 +276353,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -274277,6 +276449,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -274378,6 +276551,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -274478,6 +276652,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -274579,6 +276754,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -274690,6 +276866,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -274791,6 +276968,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -274897,6 +277075,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -274998,6 +277177,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -275093,6 +277273,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -275194,6 +277375,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -275349,6 +277531,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -275450,6 +277633,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -275561,6 +277745,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -275662,6 +277847,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -275818,6 +278004,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -275919,6 +278106,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -276038,6 +278226,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     deletedByUserId?: string | null
     deletedReason?: string | null
+    deactivationSource?: $Enums.MembershipDeactivationSource | null
     isHome?: boolean
     organization: OrganizationCreateNestedOneWithoutMembershipsInput
     organizationRole?: OrganizationRoleCreateNestedOneWithoutMembershipsInput
@@ -276051,6 +278240,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     deletedByUserId?: string | null
     deletedReason?: string | null
+    deactivationSource?: $Enums.MembershipDeactivationSource | null
     isHome?: boolean
   }
 
@@ -276061,6 +278251,46 @@ export namespace Prisma {
 
   export type OrganizationMembershipCreateManyUserInputEnvelope = {
     data: OrganizationMembershipCreateManyUserInput | OrganizationMembershipCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type OrganizationMembershipEventCreateWithoutUserInput = {
+    id?: string
+    eventType: $Enums.OrganizationMembershipEventType
+    actorUserId?: string | null
+    role?: $Enums.UserRole | null
+    previousRole?: $Enums.UserRole | null
+    organizationRoleId?: string | null
+    source?: $Enums.MembershipDeactivationSource | null
+    reason?: string | null
+    inviteEmail?: string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    organization: OrganizationCreateNestedOneWithoutMembershipEventsInput
+  }
+
+  export type OrganizationMembershipEventUncheckedCreateWithoutUserInput = {
+    id?: string
+    organizationId: string
+    eventType: $Enums.OrganizationMembershipEventType
+    actorUserId?: string | null
+    role?: $Enums.UserRole | null
+    previousRole?: $Enums.UserRole | null
+    organizationRoleId?: string | null
+    source?: $Enums.MembershipDeactivationSource | null
+    reason?: string | null
+    inviteEmail?: string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type OrganizationMembershipEventCreateOrConnectWithoutUserInput = {
+    where: OrganizationMembershipEventWhereUniqueInput
+    create: XOR<OrganizationMembershipEventCreateWithoutUserInput, OrganizationMembershipEventUncheckedCreateWithoutUserInput>
+  }
+
+  export type OrganizationMembershipEventCreateManyUserInputEnvelope = {
+    data: OrganizationMembershipEventCreateManyUserInput | OrganizationMembershipEventCreateManyUserInput[]
     skipDuplicates?: boolean
   }
 
@@ -276209,6 +278439,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -276309,6 +278540,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -276604,6 +278836,22 @@ export namespace Prisma {
     data: XOR<OrganizationMembershipUpdateManyMutationInput, OrganizationMembershipUncheckedUpdateManyWithoutUserInput>
   }
 
+  export type OrganizationMembershipEventUpsertWithWhereUniqueWithoutUserInput = {
+    where: OrganizationMembershipEventWhereUniqueInput
+    update: XOR<OrganizationMembershipEventUpdateWithoutUserInput, OrganizationMembershipEventUncheckedUpdateWithoutUserInput>
+    create: XOR<OrganizationMembershipEventCreateWithoutUserInput, OrganizationMembershipEventUncheckedCreateWithoutUserInput>
+  }
+
+  export type OrganizationMembershipEventUpdateWithWhereUniqueWithoutUserInput = {
+    where: OrganizationMembershipEventWhereUniqueInput
+    data: XOR<OrganizationMembershipEventUpdateWithoutUserInput, OrganizationMembershipEventUncheckedUpdateWithoutUserInput>
+  }
+
+  export type OrganizationMembershipEventUpdateManyWithWhereWithoutUserInput = {
+    where: OrganizationMembershipEventScalarWhereInput
+    data: XOR<OrganizationMembershipEventUpdateManyMutationInput, OrganizationMembershipEventUncheckedUpdateManyWithoutUserInput>
+  }
+
   export type EarlyAccessEventUpsertWithWhereUniqueWithoutUserInput = {
     where: EarlyAccessEventWhereUniqueInput
     update: XOR<EarlyAccessEventUpdateWithoutUserInput, EarlyAccessEventUncheckedUpdateWithoutUserInput>
@@ -276872,6 +279120,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -276973,6 +279222,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -277050,6 +279300,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
@@ -277072,6 +279323,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -277181,6 +279433,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -277282,6 +279535,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -277365,6 +279619,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
@@ -277387,6 +279642,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -277466,6 +279722,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
@@ -277488,6 +279745,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -277557,6 +279815,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
@@ -277579,6 +279838,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -277626,6 +279886,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
@@ -277648,6 +279909,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -277717,6 +279979,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
@@ -277739,6 +280002,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -277784,6 +280048,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -277885,6 +280150,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -278109,6 +280375,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -278210,6 +280477,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -278368,6 +280636,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -278469,6 +280738,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -278742,6 +281012,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -278843,6 +281114,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -279177,6 +281449,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -279278,6 +281551,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -279611,6 +281885,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -279712,6 +281987,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -280559,6 +282835,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
@@ -280581,6 +282858,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -280631,6 +282909,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -280731,6 +283010,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -280841,6 +283121,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
@@ -280863,6 +283144,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -280930,6 +283212,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
@@ -280952,6 +283235,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -281025,6 +283309,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
@@ -281047,6 +283332,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -281092,6 +283378,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
     notificationOutboxEntries?: NotificationOutboxCreateNestedManyWithoutOrganizationInput
@@ -281193,6 +283480,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
     notificationOutboxEntries?: NotificationOutboxUncheckedCreateNestedManyWithoutOrganizationInput
@@ -281266,6 +283554,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     deletedByUserId?: string | null
     deletedReason?: string | null
+    deactivationSource?: $Enums.MembershipDeactivationSource | null
     isHome?: boolean
     user: UserCreateNestedOneWithoutMembershipsInput
     organization: OrganizationCreateNestedOneWithoutMembershipsInput
@@ -281279,6 +283568,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     deletedByUserId?: string | null
     deletedReason?: string | null
+    deactivationSource?: $Enums.MembershipDeactivationSource | null
     isHome?: boolean
   }
 
@@ -281336,6 +283626,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
     notificationOutboxEntries?: NotificationOutboxUpdateManyWithoutOrganizationNestedInput
@@ -281437,6 +283728,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationOutboxEntries?: NotificationOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -281524,6 +283816,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
@@ -281546,6 +283839,7 @@ export namespace Prisma {
     lastNameCipher?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -281596,6 +283890,7 @@ export namespace Prisma {
     supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -281697,6 +283992,7 @@ export namespace Prisma {
     supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -281816,6 +284112,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
@@ -281838,6 +284135,7 @@ export namespace Prisma {
     lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -281894,6 +284192,7 @@ export namespace Prisma {
     supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -281995,6 +284294,7 @@ export namespace Prisma {
     supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -282093,6 +284393,526 @@ export namespace Prisma {
     permissionCatalogVersion?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OrganizationCreateWithoutMembershipEventsInput = {
+    id?: string
+    name: string
+    publicOrgNumber: number
+    taxIdBlindIndex?: string | null
+    taxIdCipher?: string | null
+    subscriptionPlan?: string | null
+    billingStatus?: $Enums.BillingStatus
+    operatingMode?: $Enums.OrgOperatingMode
+    deploymentTopology?: $Enums.DeploymentTopology
+    fiscalRouting?: $Enums.OrgRouting
+    revenueRouting?: $Enums.OrgRouting
+    activeModules?: OrganizationCreateactiveModulesInput | string[]
+    storageUsedBytes?: bigint | number
+    currentCreditTier?: $Enums.TariffTier | null
+    accumulatedBalance?: Decimal | DecimalJsLike | number | string
+    billingPeriodKey?: string | null
+    whatsappAlertsUsed?: number
+    ocrPagesUsed?: number
+    currency?: string
+    settings?: JsonNullValueInput | InputJsonValue
+    drakarisClientId?: string | null
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    usageMeterEvents?: UsageMeterEventCreateNestedManyWithoutOrganizationInput
+    earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
+    earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
+    auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
+    subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
+    paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
+    memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
+    billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
+    notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
+    notificationOutboxEntries?: NotificationOutboxCreateNestedManyWithoutOrganizationInput
+    notificationDeliveryLogs?: NotificationDeliveryLogCreateNestedManyWithoutOrganizationInput
+    platformPaymentLinks?: PlatformPaymentLinkCreateNestedManyWithoutOrganizationInput
+    platformPortalLinks?: PlatformPortalLinkCreateNestedManyWithoutOrganizationInput
+    bookableResources?: BookableResourceCreateNestedManyWithoutOrganizationInput
+    bookingSlots?: BookingSlotCreateNestedManyWithoutOrganizationInput
+    bookingAppointments?: BookingAppointmentCreateNestedManyWithoutOrganizationInput
+    platformPromotions?: PlatformPromotionCreateNestedManyWithoutOrganizationInput
+    platformCustomDomains?: PlatformCustomDomainCreateNestedManyWithoutOrganizationInput
+    platformShipments?: PlatformShipmentCreateNestedManyWithoutOrganizationInput
+    platformAuditLogs?: PlatformAuditLogCreateNestedManyWithoutOrganizationInput
+    platformIdempotencyRecords?: PlatformIdempotencyRecordCreateNestedManyWithoutOrganizationInput
+    platformLoyaltyLedger?: PlatformLoyaltyLedgerCreateNestedManyWithoutOrganizationInput
+    satelliteEndpoints?: SatelliteEndpointCreateNestedManyWithoutOrganizationInput
+    placementJobs?: PlacementJobCreateNestedManyWithoutOrganizationInput
+    placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
+    satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
+    commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
+    channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
+    channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
+    commsThreads?: CommsThreadCreateNestedManyWithoutOrganizationInput
+    docCases?: DocCaseCreateNestedManyWithoutOrganizationInput
+    docLocations?: DocLocationCreateNestedManyWithoutOrganizationInput
+    docRouteTemplates?: DocRouteTemplateCreateNestedManyWithoutOrganizationInput
+    workforceAssignments?: WorkforceAssignmentCreateNestedManyWithoutOrganizationInput
+    workforceEmployments?: WorkforceEmploymentCreateNestedManyWithoutOrganizationInput
+    workforceTimesheets?: WorkforceTimesheetCreateNestedManyWithoutOrganizationInput
+    workforcePlaces?: WorkforcePlaceCreateNestedManyWithoutOrganizationInput
+    workforceShiftTypes?: WorkforceShiftTypeCreateNestedManyWithoutOrganizationInput
+    workforceShiftCycles?: WorkforceShiftCycleCreateNestedManyWithoutOrganizationInput
+    workforceBrigades?: WorkforceBrigadeCreateNestedManyWithoutOrganizationInput
+    workforceShiftAssignments?: WorkforceShiftAssignmentCreateNestedManyWithoutOrganizationInput
+    workforceDayOverrides?: WorkforceDayOverrideCreateNestedManyWithoutOrganizationInput
+    workforceAttendanceDevices?: WorkforceAttendanceDeviceCreateNestedManyWithoutOrganizationInput
+    workforceAttendanceIdentities?: WorkforceAttendanceIdentityCreateNestedManyWithoutOrganizationInput
+    workforceAttendancePunches?: WorkforceAttendancePunchCreateNestedManyWithoutOrganizationInput
+    workforceAttendancePunchJournals?: WorkforceAttendancePunchJournalCreateNestedManyWithoutOrganizationInput
+    workforceHourlyLeaveRequests?: WorkforceHourlyLeaveRequestCreateNestedManyWithoutOrganizationInput
+    workforceAdvanceRequests?: WorkforceAdvanceRequestCreateNestedManyWithoutOrganizationInput
+    workforceAnnouncements?: WorkforceAnnouncementCreateNestedManyWithoutOrganizationInput
+    workforceFitnessRecords?: WorkforceFitnessRecordCreateNestedManyWithoutOrganizationInput
+    workforceMigrationSteps?: WorkforceMigrationStepCreateNestedManyWithoutOrganizationInput
+    workforceOrgSettings?: WorkforceOrgSettingsCreateNestedOneWithoutOrganizationInput
+    workforceApprovalRoutes?: WorkforceApprovalRouteCreateNestedManyWithoutOrganizationInput
+    workforceApprovalDecisions?: WorkforceApprovalDecisionCreateNestedManyWithoutOrganizationInput
+    orgUnitCommercialLinks?: OrgUnitCommercialLinkCreateNestedManyWithoutOrganizationInput
+    elektrawebBridgePolicy?: ElektrawebBridgePolicyCreateNestedOneWithoutOrganizationInput
+    clinicCutoverPolicy?: ClinicCutoverPolicyCreateNestedOneWithoutOrganizationInput
+    clinicCutoverAsHotel?: ClinicCutoverPolicyCreateNestedManyWithoutHotelOrganizationInput
+    fiscalHardwareDevices?: FiscalHardwareDeviceCreateNestedManyWithoutOrganizationInput
+    paymentMethods?: OrgPaymentMethodCreateNestedManyWithoutOrganizationInput
+    accessCredentials?: OrganizationAccessCredentialCreateNestedManyWithoutOrganizationInput
+    owner?: UserCreateNestedOneWithoutOwnedOrganizationsInput
+    parentOrg?: OrganizationCreateNestedOneWithoutDepartmentsInput
+    departments?: OrganizationCreateNestedManyWithoutParentOrgInput
+    holding?: HoldingCreateNestedOneWithoutOrganizationsInput
+    agencyPropertyGrants?: AgencyPropertyGrantCreateNestedManyWithoutOrganizationInput
+    buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
+    profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
+    guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+  }
+
+  export type OrganizationUncheckedCreateWithoutMembershipEventsInput = {
+    id?: string
+    name: string
+    ownerId?: string | null
+    publicOrgNumber: number
+    taxIdBlindIndex?: string | null
+    taxIdCipher?: string | null
+    subscriptionPlan?: string | null
+    billingStatus?: $Enums.BillingStatus
+    operatingMode?: $Enums.OrgOperatingMode
+    deploymentTopology?: $Enums.DeploymentTopology
+    parentOrgId?: string | null
+    holdingId?: string | null
+    fiscalRouting?: $Enums.OrgRouting
+    revenueRouting?: $Enums.OrgRouting
+    activeModules?: OrganizationCreateactiveModulesInput | string[]
+    storageUsedBytes?: bigint | number
+    currentCreditTier?: $Enums.TariffTier | null
+    accumulatedBalance?: Decimal | DecimalJsLike | number | string
+    billingPeriodKey?: string | null
+    whatsappAlertsUsed?: number
+    ocrPagesUsed?: number
+    currency?: string
+    settings?: JsonNullValueInput | InputJsonValue
+    drakarisClientId?: string | null
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    usageMeterEvents?: UsageMeterEventUncheckedCreateNestedManyWithoutOrganizationInput
+    earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
+    earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
+    subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
+    paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
+    memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
+    billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
+    notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+    notificationOutboxEntries?: NotificationOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+    notificationDeliveryLogs?: NotificationDeliveryLogUncheckedCreateNestedManyWithoutOrganizationInput
+    platformPaymentLinks?: PlatformPaymentLinkUncheckedCreateNestedManyWithoutOrganizationInput
+    platformPortalLinks?: PlatformPortalLinkUncheckedCreateNestedManyWithoutOrganizationInput
+    bookableResources?: BookableResourceUncheckedCreateNestedManyWithoutOrganizationInput
+    bookingSlots?: BookingSlotUncheckedCreateNestedManyWithoutOrganizationInput
+    bookingAppointments?: BookingAppointmentUncheckedCreateNestedManyWithoutOrganizationInput
+    platformPromotions?: PlatformPromotionUncheckedCreateNestedManyWithoutOrganizationInput
+    platformCustomDomains?: PlatformCustomDomainUncheckedCreateNestedManyWithoutOrganizationInput
+    platformShipments?: PlatformShipmentUncheckedCreateNestedManyWithoutOrganizationInput
+    platformAuditLogs?: PlatformAuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    platformIdempotencyRecords?: PlatformIdempotencyRecordUncheckedCreateNestedManyWithoutOrganizationInput
+    platformLoyaltyLedger?: PlatformLoyaltyLedgerUncheckedCreateNestedManyWithoutOrganizationInput
+    satelliteEndpoints?: SatelliteEndpointUncheckedCreateNestedManyWithoutOrganizationInput
+    placementJobs?: PlacementJobUncheckedCreateNestedManyWithoutOrganizationInput
+    placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
+    satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
+    commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
+    channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
+    channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
+    commsThreads?: CommsThreadUncheckedCreateNestedManyWithoutOrganizationInput
+    docCases?: DocCaseUncheckedCreateNestedManyWithoutOrganizationInput
+    docLocations?: DocLocationUncheckedCreateNestedManyWithoutOrganizationInput
+    docRouteTemplates?: DocRouteTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAssignments?: WorkforceAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceEmployments?: WorkforceEmploymentUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceTimesheets?: WorkforceTimesheetUncheckedCreateNestedManyWithoutOrganizationInput
+    workforcePlaces?: WorkforcePlaceUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceShiftTypes?: WorkforceShiftTypeUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceShiftCycles?: WorkforceShiftCycleUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceBrigades?: WorkforceBrigadeUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceShiftAssignments?: WorkforceShiftAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceDayOverrides?: WorkforceDayOverrideUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAttendanceDevices?: WorkforceAttendanceDeviceUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAttendanceIdentities?: WorkforceAttendanceIdentityUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAttendancePunches?: WorkforceAttendancePunchUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAttendancePunchJournals?: WorkforceAttendancePunchJournalUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceHourlyLeaveRequests?: WorkforceHourlyLeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAdvanceRequests?: WorkforceAdvanceRequestUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAnnouncements?: WorkforceAnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceFitnessRecords?: WorkforceFitnessRecordUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceMigrationSteps?: WorkforceMigrationStepUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceOrgSettings?: WorkforceOrgSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+    workforceApprovalRoutes?: WorkforceApprovalRouteUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceApprovalDecisions?: WorkforceApprovalDecisionUncheckedCreateNestedManyWithoutOrganizationInput
+    orgUnitCommercialLinks?: OrgUnitCommercialLinkUncheckedCreateNestedManyWithoutOrganizationInput
+    elektrawebBridgePolicy?: ElektrawebBridgePolicyUncheckedCreateNestedOneWithoutOrganizationInput
+    clinicCutoverPolicy?: ClinicCutoverPolicyUncheckedCreateNestedOneWithoutOrganizationInput
+    clinicCutoverAsHotel?: ClinicCutoverPolicyUncheckedCreateNestedManyWithoutHotelOrganizationInput
+    fiscalHardwareDevices?: FiscalHardwareDeviceUncheckedCreateNestedManyWithoutOrganizationInput
+    paymentMethods?: OrgPaymentMethodUncheckedCreateNestedManyWithoutOrganizationInput
+    accessCredentials?: OrganizationAccessCredentialUncheckedCreateNestedManyWithoutOrganizationInput
+    departments?: OrganizationUncheckedCreateNestedManyWithoutParentOrgInput
+    agencyPropertyGrants?: AgencyPropertyGrantUncheckedCreateNestedManyWithoutOrganizationInput
+    buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
+    profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
+    guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+  }
+
+  export type OrganizationCreateOrConnectWithoutMembershipEventsInput = {
+    where: OrganizationWhereUniqueInput
+    create: XOR<OrganizationCreateWithoutMembershipEventsInput, OrganizationUncheckedCreateWithoutMembershipEventsInput>
+  }
+
+  export type UserCreateWithoutMembershipEventsInput = {
+    id?: string
+    email: string
+    passwordHash: string
+    isSuperAdmin?: boolean
+    firstNameCipher?: string | null
+    lastNameCipher?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
+    earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
+    earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutUserInput
+    auditLogs?: AuditLogCreateNestedManyWithoutUserInput
+    ownedOrganizations?: OrganizationCreateNestedManyWithoutOwnerInput
+    holdings?: HoldingCreateNestedManyWithoutOwnerInput
+    holdingMemberships?: HoldingMembershipCreateNestedManyWithoutUserInput
+    commsThreadsAuthored?: CommsThreadCreateNestedManyWithoutAuthorInput
+    commsMessagesAuthored?: CommsMessageCreateNestedManyWithoutAuthorInput
+    commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
+  }
+
+  export type UserUncheckedCreateWithoutMembershipEventsInput = {
+    id?: string
+    email: string
+    passwordHash: string
+    isSuperAdmin?: boolean
+    firstNameCipher?: string | null
+    lastNameCipher?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+    earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
+    earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutUserInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
+    ownedOrganizations?: OrganizationUncheckedCreateNestedManyWithoutOwnerInput
+    holdings?: HoldingUncheckedCreateNestedManyWithoutOwnerInput
+    holdingMemberships?: HoldingMembershipUncheckedCreateNestedManyWithoutUserInput
+    commsThreadsAuthored?: CommsThreadUncheckedCreateNestedManyWithoutAuthorInput
+    commsMessagesAuthored?: CommsMessageUncheckedCreateNestedManyWithoutAuthorInput
+    commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+  }
+
+  export type UserCreateOrConnectWithoutMembershipEventsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutMembershipEventsInput, UserUncheckedCreateWithoutMembershipEventsInput>
+  }
+
+  export type OrganizationUpsertWithoutMembershipEventsInput = {
+    update: XOR<OrganizationUpdateWithoutMembershipEventsInput, OrganizationUncheckedUpdateWithoutMembershipEventsInput>
+    create: XOR<OrganizationCreateWithoutMembershipEventsInput, OrganizationUncheckedCreateWithoutMembershipEventsInput>
+    where?: OrganizationWhereInput
+  }
+
+  export type OrganizationUpdateToOneWithWhereWithoutMembershipEventsInput = {
+    where?: OrganizationWhereInput
+    data: XOR<OrganizationUpdateWithoutMembershipEventsInput, OrganizationUncheckedUpdateWithoutMembershipEventsInput>
+  }
+
+  export type OrganizationUpdateWithoutMembershipEventsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    publicOrgNumber?: IntFieldUpdateOperationsInput | number
+    taxIdBlindIndex?: NullableStringFieldUpdateOperationsInput | string | null
+    taxIdCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    subscriptionPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    billingStatus?: EnumBillingStatusFieldUpdateOperationsInput | $Enums.BillingStatus
+    operatingMode?: EnumOrgOperatingModeFieldUpdateOperationsInput | $Enums.OrgOperatingMode
+    deploymentTopology?: EnumDeploymentTopologyFieldUpdateOperationsInput | $Enums.DeploymentTopology
+    fiscalRouting?: EnumOrgRoutingFieldUpdateOperationsInput | $Enums.OrgRouting
+    revenueRouting?: EnumOrgRoutingFieldUpdateOperationsInput | $Enums.OrgRouting
+    activeModules?: OrganizationUpdateactiveModulesInput | string[]
+    storageUsedBytes?: BigIntFieldUpdateOperationsInput | bigint | number
+    currentCreditTier?: NullableEnumTariffTierFieldUpdateOperationsInput | $Enums.TariffTier | null
+    accumulatedBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    billingPeriodKey?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappAlertsUsed?: IntFieldUpdateOperationsInput | number
+    ocrPagesUsed?: IntFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    drakarisClientId?: NullableStringFieldUpdateOperationsInput | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usageMeterEvents?: UsageMeterEventUpdateManyWithoutOrganizationNestedInput
+    earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
+    earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
+    subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
+    paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
+    memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
+    billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
+    notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
+    notificationOutboxEntries?: NotificationOutboxUpdateManyWithoutOrganizationNestedInput
+    notificationDeliveryLogs?: NotificationDeliveryLogUpdateManyWithoutOrganizationNestedInput
+    platformPaymentLinks?: PlatformPaymentLinkUpdateManyWithoutOrganizationNestedInput
+    platformPortalLinks?: PlatformPortalLinkUpdateManyWithoutOrganizationNestedInput
+    bookableResources?: BookableResourceUpdateManyWithoutOrganizationNestedInput
+    bookingSlots?: BookingSlotUpdateManyWithoutOrganizationNestedInput
+    bookingAppointments?: BookingAppointmentUpdateManyWithoutOrganizationNestedInput
+    platformPromotions?: PlatformPromotionUpdateManyWithoutOrganizationNestedInput
+    platformCustomDomains?: PlatformCustomDomainUpdateManyWithoutOrganizationNestedInput
+    platformShipments?: PlatformShipmentUpdateManyWithoutOrganizationNestedInput
+    platformAuditLogs?: PlatformAuditLogUpdateManyWithoutOrganizationNestedInput
+    platformIdempotencyRecords?: PlatformIdempotencyRecordUpdateManyWithoutOrganizationNestedInput
+    platformLoyaltyLedger?: PlatformLoyaltyLedgerUpdateManyWithoutOrganizationNestedInput
+    satelliteEndpoints?: SatelliteEndpointUpdateManyWithoutOrganizationNestedInput
+    placementJobs?: PlacementJobUpdateManyWithoutOrganizationNestedInput
+    placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
+    satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
+    commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
+    channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
+    channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
+    commsThreads?: CommsThreadUpdateManyWithoutOrganizationNestedInput
+    docCases?: DocCaseUpdateManyWithoutOrganizationNestedInput
+    docLocations?: DocLocationUpdateManyWithoutOrganizationNestedInput
+    docRouteTemplates?: DocRouteTemplateUpdateManyWithoutOrganizationNestedInput
+    workforceAssignments?: WorkforceAssignmentUpdateManyWithoutOrganizationNestedInput
+    workforceEmployments?: WorkforceEmploymentUpdateManyWithoutOrganizationNestedInput
+    workforceTimesheets?: WorkforceTimesheetUpdateManyWithoutOrganizationNestedInput
+    workforcePlaces?: WorkforcePlaceUpdateManyWithoutOrganizationNestedInput
+    workforceShiftTypes?: WorkforceShiftTypeUpdateManyWithoutOrganizationNestedInput
+    workforceShiftCycles?: WorkforceShiftCycleUpdateManyWithoutOrganizationNestedInput
+    workforceBrigades?: WorkforceBrigadeUpdateManyWithoutOrganizationNestedInput
+    workforceShiftAssignments?: WorkforceShiftAssignmentUpdateManyWithoutOrganizationNestedInput
+    workforceDayOverrides?: WorkforceDayOverrideUpdateManyWithoutOrganizationNestedInput
+    workforceAttendanceDevices?: WorkforceAttendanceDeviceUpdateManyWithoutOrganizationNestedInput
+    workforceAttendanceIdentities?: WorkforceAttendanceIdentityUpdateManyWithoutOrganizationNestedInput
+    workforceAttendancePunches?: WorkforceAttendancePunchUpdateManyWithoutOrganizationNestedInput
+    workforceAttendancePunchJournals?: WorkforceAttendancePunchJournalUpdateManyWithoutOrganizationNestedInput
+    workforceHourlyLeaveRequests?: WorkforceHourlyLeaveRequestUpdateManyWithoutOrganizationNestedInput
+    workforceAdvanceRequests?: WorkforceAdvanceRequestUpdateManyWithoutOrganizationNestedInput
+    workforceAnnouncements?: WorkforceAnnouncementUpdateManyWithoutOrganizationNestedInput
+    workforceFitnessRecords?: WorkforceFitnessRecordUpdateManyWithoutOrganizationNestedInput
+    workforceMigrationSteps?: WorkforceMigrationStepUpdateManyWithoutOrganizationNestedInput
+    workforceOrgSettings?: WorkforceOrgSettingsUpdateOneWithoutOrganizationNestedInput
+    workforceApprovalRoutes?: WorkforceApprovalRouteUpdateManyWithoutOrganizationNestedInput
+    workforceApprovalDecisions?: WorkforceApprovalDecisionUpdateManyWithoutOrganizationNestedInput
+    orgUnitCommercialLinks?: OrgUnitCommercialLinkUpdateManyWithoutOrganizationNestedInput
+    elektrawebBridgePolicy?: ElektrawebBridgePolicyUpdateOneWithoutOrganizationNestedInput
+    clinicCutoverPolicy?: ClinicCutoverPolicyUpdateOneWithoutOrganizationNestedInput
+    clinicCutoverAsHotel?: ClinicCutoverPolicyUpdateManyWithoutHotelOrganizationNestedInput
+    fiscalHardwareDevices?: FiscalHardwareDeviceUpdateManyWithoutOrganizationNestedInput
+    paymentMethods?: OrgPaymentMethodUpdateManyWithoutOrganizationNestedInput
+    accessCredentials?: OrganizationAccessCredentialUpdateManyWithoutOrganizationNestedInput
+    owner?: UserUpdateOneWithoutOwnedOrganizationsNestedInput
+    parentOrg?: OrganizationUpdateOneWithoutDepartmentsNestedInput
+    departments?: OrganizationUpdateManyWithoutParentOrgNestedInput
+    holding?: HoldingUpdateOneWithoutOrganizationsNestedInput
+    agencyPropertyGrants?: AgencyPropertyGrantUpdateManyWithoutOrganizationNestedInput
+    buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
+    profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
+    guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+  }
+
+  export type OrganizationUncheckedUpdateWithoutMembershipEventsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    ownerId?: NullableStringFieldUpdateOperationsInput | string | null
+    publicOrgNumber?: IntFieldUpdateOperationsInput | number
+    taxIdBlindIndex?: NullableStringFieldUpdateOperationsInput | string | null
+    taxIdCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    subscriptionPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    billingStatus?: EnumBillingStatusFieldUpdateOperationsInput | $Enums.BillingStatus
+    operatingMode?: EnumOrgOperatingModeFieldUpdateOperationsInput | $Enums.OrgOperatingMode
+    deploymentTopology?: EnumDeploymentTopologyFieldUpdateOperationsInput | $Enums.DeploymentTopology
+    parentOrgId?: NullableStringFieldUpdateOperationsInput | string | null
+    holdingId?: NullableStringFieldUpdateOperationsInput | string | null
+    fiscalRouting?: EnumOrgRoutingFieldUpdateOperationsInput | $Enums.OrgRouting
+    revenueRouting?: EnumOrgRoutingFieldUpdateOperationsInput | $Enums.OrgRouting
+    activeModules?: OrganizationUpdateactiveModulesInput | string[]
+    storageUsedBytes?: BigIntFieldUpdateOperationsInput | bigint | number
+    currentCreditTier?: NullableEnumTariffTierFieldUpdateOperationsInput | $Enums.TariffTier | null
+    accumulatedBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    billingPeriodKey?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappAlertsUsed?: IntFieldUpdateOperationsInput | number
+    ocrPagesUsed?: IntFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    drakarisClientId?: NullableStringFieldUpdateOperationsInput | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usageMeterEvents?: UsageMeterEventUncheckedUpdateManyWithoutOrganizationNestedInput
+    earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
+    earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+    subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
+    paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+    memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
+    billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
+    notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+    notificationOutboxEntries?: NotificationOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+    notificationDeliveryLogs?: NotificationDeliveryLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformPaymentLinks?: PlatformPaymentLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformPortalLinks?: PlatformPortalLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+    bookableResources?: BookableResourceUncheckedUpdateManyWithoutOrganizationNestedInput
+    bookingSlots?: BookingSlotUncheckedUpdateManyWithoutOrganizationNestedInput
+    bookingAppointments?: BookingAppointmentUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformPromotions?: PlatformPromotionUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformCustomDomains?: PlatformCustomDomainUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformShipments?: PlatformShipmentUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformAuditLogs?: PlatformAuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformIdempotencyRecords?: PlatformIdempotencyRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformLoyaltyLedger?: PlatformLoyaltyLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
+    satelliteEndpoints?: SatelliteEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
+    placementJobs?: PlacementJobUncheckedUpdateManyWithoutOrganizationNestedInput
+    placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
+    satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
+    commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
+    channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
+    channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
+    commsThreads?: CommsThreadUncheckedUpdateManyWithoutOrganizationNestedInput
+    docCases?: DocCaseUncheckedUpdateManyWithoutOrganizationNestedInput
+    docLocations?: DocLocationUncheckedUpdateManyWithoutOrganizationNestedInput
+    docRouteTemplates?: DocRouteTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAssignments?: WorkforceAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceEmployments?: WorkforceEmploymentUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceTimesheets?: WorkforceTimesheetUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforcePlaces?: WorkforcePlaceUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceShiftTypes?: WorkforceShiftTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceShiftCycles?: WorkforceShiftCycleUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceBrigades?: WorkforceBrigadeUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceShiftAssignments?: WorkforceShiftAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceDayOverrides?: WorkforceDayOverrideUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAttendanceDevices?: WorkforceAttendanceDeviceUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAttendanceIdentities?: WorkforceAttendanceIdentityUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAttendancePunches?: WorkforceAttendancePunchUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAttendancePunchJournals?: WorkforceAttendancePunchJournalUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceHourlyLeaveRequests?: WorkforceHourlyLeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAdvanceRequests?: WorkforceAdvanceRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAnnouncements?: WorkforceAnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceFitnessRecords?: WorkforceFitnessRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceMigrationSteps?: WorkforceMigrationStepUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceOrgSettings?: WorkforceOrgSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
+    workforceApprovalRoutes?: WorkforceApprovalRouteUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceApprovalDecisions?: WorkforceApprovalDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
+    orgUnitCommercialLinks?: OrgUnitCommercialLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+    elektrawebBridgePolicy?: ElektrawebBridgePolicyUncheckedUpdateOneWithoutOrganizationNestedInput
+    clinicCutoverPolicy?: ClinicCutoverPolicyUncheckedUpdateOneWithoutOrganizationNestedInput
+    clinicCutoverAsHotel?: ClinicCutoverPolicyUncheckedUpdateManyWithoutHotelOrganizationNestedInput
+    fiscalHardwareDevices?: FiscalHardwareDeviceUncheckedUpdateManyWithoutOrganizationNestedInput
+    paymentMethods?: OrgPaymentMethodUncheckedUpdateManyWithoutOrganizationNestedInput
+    accessCredentials?: OrganizationAccessCredentialUncheckedUpdateManyWithoutOrganizationNestedInput
+    departments?: OrganizationUncheckedUpdateManyWithoutParentOrgNestedInput
+    agencyPropertyGrants?: AgencyPropertyGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+    buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+    profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
+    guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+  }
+
+  export type UserUpsertWithoutMembershipEventsInput = {
+    update: XOR<UserUpdateWithoutMembershipEventsInput, UserUncheckedUpdateWithoutMembershipEventsInput>
+    create: XOR<UserCreateWithoutMembershipEventsInput, UserUncheckedCreateWithoutMembershipEventsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutMembershipEventsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutMembershipEventsInput, UserUncheckedUpdateWithoutMembershipEventsInput>
+  }
+
+  export type UserUpdateWithoutMembershipEventsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
+    firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
+    earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
+    earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutUserNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
+    ownedOrganizations?: OrganizationUpdateManyWithoutOwnerNestedInput
+    holdings?: HoldingUpdateManyWithoutOwnerNestedInput
+    holdingMemberships?: HoldingMembershipUpdateManyWithoutUserNestedInput
+    commsThreadsAuthored?: CommsThreadUpdateManyWithoutAuthorNestedInput
+    commsMessagesAuthored?: CommsMessageUpdateManyWithoutAuthorNestedInput
+    commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutMembershipEventsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
+    firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+    earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
+    earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutUserNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
+    ownedOrganizations?: OrganizationUncheckedUpdateManyWithoutOwnerNestedInput
+    holdings?: HoldingUncheckedUpdateManyWithoutOwnerNestedInput
+    holdingMemberships?: HoldingMembershipUncheckedUpdateManyWithoutUserNestedInput
+    commsThreadsAuthored?: CommsThreadUncheckedUpdateManyWithoutAuthorNestedInput
+    commsMessagesAuthored?: CommsMessageUncheckedUpdateManyWithoutAuthorNestedInput
+    commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
   }
 
   export type ReferralCreateWithoutPartnerInput = {
@@ -282440,6 +285260,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -282541,6 +285362,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -282619,6 +285441,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
     ownedOrganizations?: OrganizationCreateNestedManyWithoutOwnerInput
@@ -282641,6 +285464,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
     ownedOrganizations?: OrganizationUncheckedCreateNestedManyWithoutOwnerInput
@@ -282701,6 +285525,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -282802,6 +285627,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -282886,6 +285712,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
     ownedOrganizations?: OrganizationUpdateManyWithoutOwnerNestedInput
@@ -282908,6 +285735,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
     ownedOrganizations?: OrganizationUncheckedUpdateManyWithoutOwnerNestedInput
@@ -282952,6 +285780,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -283053,6 +285882,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -283131,6 +285961,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
     ownedOrganizations?: OrganizationCreateNestedManyWithoutOwnerInput
@@ -283153,6 +285984,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
     ownedOrganizations?: OrganizationUncheckedCreateNestedManyWithoutOwnerInput
@@ -283213,6 +286045,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -283314,6 +286147,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -283398,6 +286232,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
     ownedOrganizations?: OrganizationUpdateManyWithoutOwnerNestedInput
@@ -283420,6 +286255,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
     ownedOrganizations?: OrganizationUncheckedUpdateManyWithoutOwnerNestedInput
@@ -283464,6 +286300,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -283565,6 +286402,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -283643,6 +286481,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutUserInput
     ownedOrganizations?: OrganizationCreateNestedManyWithoutOwnerInput
@@ -283665,6 +286504,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutUserInput
     ownedOrganizations?: OrganizationUncheckedCreateNestedManyWithoutOwnerInput
@@ -283725,6 +286565,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -283826,6 +286667,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -283910,6 +286752,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutUserNestedInput
     ownedOrganizations?: OrganizationUpdateManyWithoutOwnerNestedInput
@@ -283932,6 +286775,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutUserNestedInput
     ownedOrganizations?: OrganizationUncheckedUpdateManyWithoutOwnerNestedInput
@@ -283977,6 +286821,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationOutboxEntries?: NotificationOutboxCreateNestedManyWithoutOrganizationInput
@@ -284078,6 +286923,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationOutboxEntries?: NotificationOutboxUncheckedCreateNestedManyWithoutOrganizationInput
@@ -284235,6 +287081,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationOutboxEntries?: NotificationOutboxUpdateManyWithoutOrganizationNestedInput
@@ -284336,6 +287183,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationOutboxEntries?: NotificationOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -284447,6 +287295,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -284548,6 +287397,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -284720,6 +287570,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -284821,6 +287672,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -285010,6 +287862,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -285111,6 +287964,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -285269,6 +288123,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -285370,6 +288225,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -285465,6 +288321,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -285566,6 +288423,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -285716,6 +288574,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -285817,6 +288676,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -285957,6 +288817,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -286058,6 +288919,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -286169,6 +289031,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -286270,6 +289133,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -286365,6 +289229,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -286466,6 +289331,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -286645,6 +289511,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -286746,6 +289613,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -286873,6 +289741,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -286974,6 +289843,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -287146,6 +290016,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -287247,6 +290118,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -287389,6 +290261,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -287490,6 +290363,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -287653,6 +290527,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -287754,6 +290629,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -287913,6 +290789,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -288014,6 +290891,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -288125,6 +291003,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -288226,6 +291105,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -288321,6 +291201,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -288422,6 +291303,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -288533,6 +291415,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -288634,6 +291517,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -288729,6 +291613,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -288830,6 +291715,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -288941,6 +291827,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -289042,6 +291929,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -289137,6 +292025,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -289238,6 +292127,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -289349,6 +292239,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -289450,6 +292341,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -289545,6 +292437,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -289646,6 +292539,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -289757,6 +292651,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -289858,6 +292753,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -289953,6 +292849,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -290054,6 +292951,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -290165,6 +293063,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -290266,6 +293165,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -290434,6 +293334,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -290535,6 +293436,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -290677,6 +293579,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -290778,6 +293681,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -290944,6 +293848,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -291045,6 +293950,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -291187,6 +294093,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -291288,6 +294195,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -291382,6 +294290,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
@@ -291483,6 +294392,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
     notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
@@ -291561,6 +294471,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
@@ -291583,6 +294494,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -291697,6 +294609,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -291798,6 +294711,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -291882,6 +294796,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
@@ -291904,6 +294819,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -292006,6 +294922,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
@@ -292028,6 +294945,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+    membershipEvents?: OrganizationMembershipEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutUserInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -292133,6 +295051,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
@@ -292155,6 +295074,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutUserNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -297050,7 +299970,23 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     deletedByUserId?: string | null
     deletedReason?: string | null
+    deactivationSource?: $Enums.MembershipDeactivationSource | null
     isHome?: boolean
+  }
+
+  export type OrganizationMembershipEventCreateManyOrganizationInput = {
+    id?: string
+    userId?: string | null
+    eventType: $Enums.OrganizationMembershipEventType
+    actorUserId?: string | null
+    role?: $Enums.UserRole | null
+    previousRole?: $Enums.UserRole | null
+    organizationRoleId?: string | null
+    source?: $Enums.MembershipDeactivationSource | null
+    reason?: string | null
+    inviteEmail?: string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
   }
 
   export type OrganizationRoleCreateManyOrganizationInput = {
@@ -298005,6 +300941,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
     deletedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    deactivationSource?: NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput | $Enums.MembershipDeactivationSource | null
     isHome?: BoolFieldUpdateOperationsInput | boolean
     user?: UserUpdateOneRequiredWithoutMembershipsNestedInput
     organizationRole?: OrganizationRoleUpdateOneWithoutMembershipsNestedInput
@@ -298018,6 +300955,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
     deletedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    deactivationSource?: NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput | $Enums.MembershipDeactivationSource | null
     isHome?: BoolFieldUpdateOperationsInput | boolean
   }
 
@@ -298029,7 +300967,53 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
     deletedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    deactivationSource?: NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput | $Enums.MembershipDeactivationSource | null
     isHome?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type OrganizationMembershipEventUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    eventType?: EnumOrganizationMembershipEventTypeFieldUpdateOperationsInput | $Enums.OrganizationMembershipEventType
+    actorUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
+    previousRole?: NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
+    organizationRoleId?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput | $Enums.MembershipDeactivationSource | null
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    inviteEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneWithoutMembershipEventsNestedInput
+  }
+
+  export type OrganizationMembershipEventUncheckedUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    eventType?: EnumOrganizationMembershipEventTypeFieldUpdateOperationsInput | $Enums.OrganizationMembershipEventType
+    actorUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
+    previousRole?: NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
+    organizationRoleId?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput | $Enums.MembershipDeactivationSource | null
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    inviteEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    eventType?: EnumOrganizationMembershipEventTypeFieldUpdateOperationsInput | $Enums.OrganizationMembershipEventType
+    actorUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
+    previousRole?: NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
+    organizationRoleId?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput | $Enums.MembershipDeactivationSource | null
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    inviteEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type OrganizationRoleUpdateWithoutOrganizationInput = {
@@ -300130,6 +303114,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -300230,6 +303215,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -300581,7 +303567,23 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     deletedByUserId?: string | null
     deletedReason?: string | null
+    deactivationSource?: $Enums.MembershipDeactivationSource | null
     isHome?: boolean
+  }
+
+  export type OrganizationMembershipEventCreateManyUserInput = {
+    id?: string
+    organizationId: string
+    eventType: $Enums.OrganizationMembershipEventType
+    actorUserId?: string | null
+    role?: $Enums.UserRole | null
+    previousRole?: $Enums.UserRole | null
+    organizationRoleId?: string | null
+    source?: $Enums.MembershipDeactivationSource | null
+    reason?: string | null
+    inviteEmail?: string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
   }
 
   export type EarlyAccessEventCreateManyUserInput = {
@@ -300721,6 +303723,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
     deletedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    deactivationSource?: NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput | $Enums.MembershipDeactivationSource | null
     isHome?: BoolFieldUpdateOperationsInput | boolean
     organization?: OrganizationUpdateOneRequiredWithoutMembershipsNestedInput
     organizationRole?: OrganizationRoleUpdateOneWithoutMembershipsNestedInput
@@ -300734,6 +303737,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
     deletedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    deactivationSource?: NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput | $Enums.MembershipDeactivationSource | null
     isHome?: BoolFieldUpdateOperationsInput | boolean
   }
 
@@ -300745,7 +303749,53 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
     deletedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    deactivationSource?: NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput | $Enums.MembershipDeactivationSource | null
     isHome?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type OrganizationMembershipEventUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    eventType?: EnumOrganizationMembershipEventTypeFieldUpdateOperationsInput | $Enums.OrganizationMembershipEventType
+    actorUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
+    previousRole?: NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
+    organizationRoleId?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput | $Enums.MembershipDeactivationSource | null
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    inviteEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutMembershipEventsNestedInput
+  }
+
+  export type OrganizationMembershipEventUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    eventType?: EnumOrganizationMembershipEventTypeFieldUpdateOperationsInput | $Enums.OrganizationMembershipEventType
+    actorUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
+    previousRole?: NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
+    organizationRoleId?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput | $Enums.MembershipDeactivationSource | null
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    inviteEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OrganizationMembershipEventUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    eventType?: EnumOrganizationMembershipEventTypeFieldUpdateOperationsInput | $Enums.OrganizationMembershipEventType
+    actorUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
+    previousRole?: NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
+    organizationRoleId?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput | $Enums.MembershipDeactivationSource | null
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    inviteEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type EarlyAccessEventUpdateWithoutUserInput = {
@@ -300904,6 +303954,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -301004,6 +304055,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -302001,6 +305053,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
@@ -302101,6 +305154,7 @@ export namespace Prisma {
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    membershipEvents?: OrganizationMembershipEventUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
     billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
     notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -302201,6 +305255,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     deletedByUserId?: string | null
     deletedReason?: string | null
+    deactivationSource?: $Enums.MembershipDeactivationSource | null
     isHome?: boolean
   }
 
@@ -302210,6 +305265,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
     deletedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    deactivationSource?: NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput | $Enums.MembershipDeactivationSource | null
     isHome?: BoolFieldUpdateOperationsInput | boolean
     user?: UserUpdateOneRequiredWithoutMembershipsNestedInput
     organization?: OrganizationUpdateOneRequiredWithoutMembershipsNestedInput
@@ -302223,6 +305279,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
     deletedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    deactivationSource?: NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput | $Enums.MembershipDeactivationSource | null
     isHome?: BoolFieldUpdateOperationsInput | boolean
   }
 
@@ -302234,6 +305291,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
     deletedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    deactivationSource?: NullableEnumMembershipDeactivationSourceFieldUpdateOperationsInput | $Enums.MembershipDeactivationSource | null
     isHome?: BoolFieldUpdateOperationsInput | boolean
   }
 

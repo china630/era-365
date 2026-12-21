@@ -34,6 +34,12 @@ jest.mock("@era/satellite-kit/ui", () => ({
   SECONDARY_BUTTON_CLASS: "secondary-button",
 }));
 
+jest.mock("../components/site/site-public-shell", () => ({
+  SitePublicShell: function MockShell({ children }: { children: ReactNode }) {
+    return createElement("div", { "data-shell": "public" }, children);
+  },
+}));
+
 const headersMock = headers as jest.MockedFunction<typeof headers>;
 const getLocaleMock = getLocale as jest.MockedFunction<typeof getLocale>;
 
@@ -56,6 +62,7 @@ describe("LocaleNotFound", () => {
     const html = renderToStaticMarkup(tree);
 
     expect(html).toContain("Səhifə tapılmadı");
+    expect(html).toContain('data-shell="public"');
     expect(html).toContain('href="/az"');
     expect(html).toContain('href="/az/calculator?mode=pick"');
     expect(html).toContain('href="/az/contact"');

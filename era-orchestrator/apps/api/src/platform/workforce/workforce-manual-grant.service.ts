@@ -182,6 +182,19 @@ export class WorkforceManualGrantService {
       },
     });
 
+    if (typeof this.provision.noteRoleBinding === "function") {
+      await this.provision.noteRoleBinding({
+        organizationId,
+        employmentId: dto.employmentId,
+        platformUserId: employment.platformUserId,
+        actorUserId,
+        eventType: "ROLE_BINDING_GRANTED",
+        satelliteKey: dto.satelliteKey,
+        satelliteRole: role,
+        roleBindingId: binding.id,
+      });
+    }
+
     await this.audit.log({
       organizationId,
       actorUserId,
@@ -224,6 +237,18 @@ export class WorkforceManualGrantService {
         where: { id: binding.id },
         data: { status: RoleBindingStatus.REVOKED },
       });
+      if (typeof this.provision.noteRoleBinding === "function") {
+        await this.provision.noteRoleBinding({
+          organizationId,
+          employmentId: grant.employmentId,
+          platformUserId: grant.employment.platformUserId,
+          actorUserId,
+          eventType: "ROLE_BINDING_REVOKED",
+          satelliteKey: grant.satelliteKey,
+          satelliteRole: grant.satelliteRole,
+          roleBindingId: binding.id,
+        });
+      }
     }
 
     const remainingOnSatellite = await this.prisma.workforceRoleBinding.count({

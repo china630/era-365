@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SITE_SYSTEM_CONFIG_DEFAULTS = exports.PLATFORM_SITE_SATELLITES = void 0;
+exports.SITE_SYSTEM_CONFIG_DEFAULTS = exports.SITE_INDUSTRY_CATALOG_SEEDS = exports.PLATFORM_SITE_SATELLITES = void 0;
 exports.ensurePlatformSiteSatellites = ensurePlatformSiteSatellites;
 exports.ensureEmptySatellitePublicProfile = ensureEmptySatellitePublicProfile;
 exports.seedSatellitePublicProfiles = seedSatellitePublicProfiles;
@@ -146,7 +146,8 @@ const MODULE_PILOT_KEYS = [
     "banking_loans",
     "banking_collections",
 ];
-const INDUSTRIES = [
+/** Canonical industry → product links for the public catalog (7 groups × 20 industries). */
+exports.SITE_INDUSTRY_CATALOG_SEEDS = [
     {
         slug: "hotels",
         sortOrder: 10,
@@ -429,7 +430,198 @@ const INDUSTRIES = [
             },
         ],
     },
+    {
+        slug: "laboratories",
+        sortOrder: 35,
+        names: {
+            az: "Laboratoriyalar və diaqnostika",
+            ru: "Лаборатории и диагностика",
+            en: "Laboratories & diagnostics",
+        },
+        calcPrefill: { moduleKeys: ["industry_clinic", "clinic_lab"] },
+        items: [
+            { satelliteKey: "industry_clinic", role: "C", sortOrder: 1 },
+            {
+                satelliteKey: "industry_clinic",
+                moduleKey: "clinic_lab",
+                role: "C",
+                sortOrder: 2,
+            },
+            { satelliteKey: "finance_core", role: "I", sortOrder: 3 },
+            { satelliteKey: "platform_workforce", role: "I", sortOrder: 4 },
+            { satelliteKey: "industry_crm", role: "I", sortOrder: 5 },
+        ],
+    },
+    {
+        slug: "leasing",
+        sortOrder: 65,
+        names: {
+            az: "Lizinq şirkətləri",
+            ru: "Лизинговые компании",
+            en: "Leasing companies",
+        },
+        calcPrefill: {
+            moduleKeys: ["industry_banking", "banking_loans", "banking_collections", "banking_dbo"],
+        },
+        items: [
+            { satelliteKey: "industry_banking", role: "C", sortOrder: 1 },
+            {
+                satelliteKey: "industry_banking",
+                moduleKey: "banking_loans",
+                role: "C",
+                sortOrder: 2,
+            },
+            {
+                satelliteKey: "industry_banking",
+                moduleKey: "banking_collections",
+                role: "C",
+                sortOrder: 3,
+            },
+            {
+                satelliteKey: "industry_banking",
+                moduleKey: "banking_dbo",
+                role: "I",
+                sortOrder: 4,
+            },
+            { satelliteKey: "finance_core", role: "I", sortOrder: 5 },
+            { satelliteKey: "platform_workforce", role: "I", sortOrder: 6 },
+            { satelliteKey: "industry_crm", role: "I", sortOrder: 7 },
+            { satelliteKey: "platform_datahub", role: "O", sortOrder: 8 },
+        ],
+    },
+    {
+        slug: "nbco-mfi",
+        sortOrder: 70,
+        names: {
+            az: "BOKT, MFO və kredit təşkilatları",
+            ru: "БОКТ, МФО и кредитные организации",
+            en: "Non-bank lenders & microfinance",
+        },
+        calcPrefill: {
+            moduleKeys: [
+                "industry_banking",
+                "banking_loans",
+                "banking_collections",
+                "banking_cash",
+                "banking_dbo",
+            ],
+        },
+        items: [
+            { satelliteKey: "industry_banking", role: "C", sortOrder: 1 },
+            {
+                satelliteKey: "industry_banking",
+                moduleKey: "banking_loans",
+                role: "C",
+                sortOrder: 2,
+            },
+            {
+                satelliteKey: "industry_banking",
+                moduleKey: "banking_collections",
+                role: "C",
+                sortOrder: 3,
+            },
+            {
+                satelliteKey: "industry_banking",
+                moduleKey: "banking_dbo",
+                role: "I",
+                sortOrder: 4,
+            },
+            { satelliteKey: "finance_core", role: "I", sortOrder: 5 },
+            { satelliteKey: "platform_workforce", role: "I", sortOrder: 6 },
+            { satelliteKey: "industry_crm", role: "I", sortOrder: 7 },
+            { satelliteKey: "platform_datahub", role: "O", sortOrder: 8 },
+        ],
+    },
+    {
+        slug: "manufacturing",
+        sortOrder: 130,
+        names: { az: "İstehsalat", ru: "Производство", en: "Manufacturing" },
+        calcPrefill: { moduleKeys: ["manufacturing", "inventory", "cash_bank_pro"] },
+        items: [
+            { satelliteKey: "finance_core", role: "C", sortOrder: 1 },
+            {
+                satelliteKey: "finance_core",
+                moduleKey: "manufacturing",
+                role: "C",
+                sortOrder: 2,
+            },
+            { satelliteKey: "industry_wholesale", role: "I", sortOrder: 3 },
+            { satelliteKey: "industry_logistics", role: "I", sortOrder: 4 },
+            { satelliteKey: "platform_workforce", role: "I", sortOrder: 5 },
+            { satelliteKey: "industry_crm", role: "O", sortOrder: 6 },
+        ],
+    },
+    {
+        slug: "business-services",
+        sortOrder: 140,
+        maturityOverride: "prod",
+        names: {
+            az: "Ticarət və xidmət şirkətləri",
+            ru: "Торговые и сервисные компании",
+            en: "Trading & service companies",
+        },
+        calcPrefill: { moduleKeys: ["hr_full", "cash_bank_pro"] },
+        items: [
+            { satelliteKey: "finance_core", role: "C", sortOrder: 1 },
+            { satelliteKey: "industry_crm", role: "I", sortOrder: 2 },
+            { satelliteKey: "platform_workforce", role: "I", sortOrder: 3 },
+            { satelliteKey: "platform_datahub", role: "O", sortOrder: 4 },
+        ],
+    },
+    {
+        slug: "real-estate",
+        sortOrder: 125,
+        names: {
+            az: "Developer və daşınmaz əmlakın idarəsi",
+            ru: "Девелопмент и управление недвижимостью",
+            en: "Real estate development & management",
+        },
+        items: [
+            { satelliteKey: "industry_construction", role: "I", sortOrder: 1 },
+            { satelliteKey: "finance_core", role: "I", sortOrder: 2 },
+            { satelliteKey: "industry_crm", role: "I", sortOrder: 3 },
+        ],
+    },
+    {
+        slug: "public-sector",
+        sortOrder: 150,
+        names: {
+            az: "Dövlət təşkilatları",
+            ru: "Госорганизации",
+            en: "Public sector",
+        },
+        items: [{ satelliteKey: "finance_core", role: "I", sortOrder: 1 }],
+    },
+    {
+        slug: "beauty-fitness",
+        sortOrder: 160,
+        names: {
+            az: "Gözəllik və fitnes",
+            ru: "Красота и фитнес",
+            en: "Beauty & fitness",
+        },
+        items: [
+            { satelliteKey: "industry_retail", role: "I", sortOrder: 1 },
+            { satelliteKey: "industry_crm", role: "I", sortOrder: 2 },
+            { satelliteKey: "finance_core", role: "I", sortOrder: 3 },
+        ],
+    },
+    {
+        slug: "education",
+        sortOrder: 170,
+        names: {
+            az: "Təhsil və kurslar",
+            ru: "Образование и курсы",
+            en: "Education & training",
+        },
+        items: [
+            { satelliteKey: "finance_core", role: "I", sortOrder: 1 },
+            { satelliteKey: "industry_crm", role: "I", sortOrder: 2 },
+        ],
+    },
 ];
+/** @deprecated Use SITE_INDUSTRY_CATALOG_SEEDS. Kept for existing seed call sites. */
+const INDUSTRIES = exports.SITE_INDUSTRY_CATALOG_SEEDS;
 /** Default system_config keys for the public site (idempotent upsert-if-missing). */
 exports.SITE_SYSTEM_CONFIG_DEFAULTS = [
     { key: "site.origin", value: "https://era-365.online" },
@@ -635,6 +827,12 @@ async function seedSiteIndustries(prisma) {
         }
         for (const item of industry.items) {
             const moduleKey = item.moduleKey ?? "";
+            const satellite = await prisma.satellite.findUnique({
+                where: { key: item.satelliteKey },
+                select: { key: true },
+            });
+            if (!satellite)
+                continue;
             const found = await prisma.siteIndustryItem.findFirst({
                 where: {
                     industrySlug: industry.slug,
