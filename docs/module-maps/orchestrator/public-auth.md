@@ -9,6 +9,7 @@
 | `/pricing` | `app/pricing/**` | Public catalog (TOC, meters, SKU constructor); prefer `/{locale}/pricing` |
 | `/calc` | `app/calc/**` | Public subscription calculator (unprefixed; owns `?q=`). Linked from SiteHeader, industries, pricing |
 | `/{az\|ru\|en}` | `app/[locale]/**` | Marketing IA: home, satellites, industries, pricing, demo, contact, calculator hub; SiteHeader/Footer from DB `site-catalog` (public reads do not seed; ADR `docs/adr/public-site-catalog-read-path.md`). Home “Who works with us” lists live clients from `lib/i18n/landing-home-v3-copy.ts` (az/ru/en); first production client is Nafta Sanatorium Hotel (`https://nafta.az`). |
+| `/{locale}/compare`, `/integrations`, `/use-cases` (+ `/[slug]`) | `app/[locale]/compare/**`, `integrations/**`, `use-cases/**` | Programmatic SEO from `site_pseo_pages`. Public GET is DB-only; DRAFT/ARCHIVED → 404. ISR `revalidate=120`. ADR `docs/adr/public-site-pseo-engine.md`. Sitemap + `/llms.txt` list published slugs only. |
 | `/satellites`, `/satellites/[slug]` | `app/satellites/**` | Legacy unprefixed → middleware 308 to `/{locale}/satellites…` |
 | `/demo`, `/contact`, `/api/demo-request` | `app/[locale]/demo`, `contact`, `app/api/demo-request` | Demo → CRM `form_generic`; contacts from `system_config` site.* |
 | `/help`, `/terms`, `/partner` | `app/help`, `app/terms`, `app/partner` | Public |

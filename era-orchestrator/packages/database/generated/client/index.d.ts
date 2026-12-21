@@ -121,6 +121,13 @@ export type SitePageMeta = $Result.DefaultSelection<Prisma.$SitePageMetaPayload>
  */
 export type SiteArchitectureEdge = $Result.DefaultSelection<Prisma.$SiteArchitectureEdgePayload>
 /**
+ * Model SitePseoPage
+ * *
+ *  * Database-backed programmatic SEO page (compare / integrations / use-cases).
+ *  * Public reads expose PUBLISHED rows only. Super Admin edits set seedLocked.
+ */
+export type SitePseoPage = $Result.DefaultSelection<Prisma.$SitePseoPagePayload>
+/**
  * Model OrganizationSatelliteEntitlement
  * Owner-connected satellite trial row (materialized on Connect).
  */
@@ -692,6 +699,36 @@ export type BuyerPortalAccount = $Result.DefaultSelection<Prisma.$BuyerPortalAcc
  * Explicit per-org access for a buyer portal account (VÖEN-bound counterparty).
  */
 export type BuyerOrgGrant = $Result.DefaultSelection<Prisma.$BuyerOrgGrantPayload>
+/**
+ * Model EraManagedSecret
+ * Platform secrets encrypted with ERA_SECRETS_MASTER_KEY. Not tenant data.
+ */
+export type EraManagedSecret = $Result.DefaultSelection<Prisma.$EraManagedSecretPayload>
+/**
+ * Model SupportConversation
+ * organizationId is null until an external lead is matched to a tenant.
+ */
+export type SupportConversation = $Result.DefaultSelection<Prisma.$SupportConversationPayload>
+/**
+ * Model SupportMessage
+ * 
+ */
+export type SupportMessage = $Result.DefaultSelection<Prisma.$SupportMessagePayload>
+/**
+ * Model SupportItem
+ * 
+ */
+export type SupportItem = $Result.DefaultSelection<Prisma.$SupportItemPayload>
+/**
+ * Model SupportItemLink
+ * 
+ */
+export type SupportItemLink = $Result.DefaultSelection<Prisma.$SupportItemLinkPayload>
+/**
+ * Model SupportHourlyReport
+ * 
+ */
+export type SupportHourlyReport = $Result.DefaultSelection<Prisma.$SupportHourlyReportPayload>
 
 /**
  * Enums
@@ -999,6 +1036,33 @@ export const SiteCatalogVisibility: {
 };
 
 export type SiteCatalogVisibility = (typeof SiteCatalogVisibility)[keyof typeof SiteCatalogVisibility]
+
+
+export const SitePseoCluster: {
+  compare: 'compare',
+  integrations: 'integrations',
+  use_cases: 'use_cases'
+};
+
+export type SitePseoCluster = (typeof SitePseoCluster)[keyof typeof SitePseoCluster]
+
+
+export const SitePseoStatus: {
+  DRAFT: 'DRAFT',
+  PUBLISHED: 'PUBLISHED',
+  ARCHIVED: 'ARCHIVED'
+};
+
+export type SitePseoStatus = (typeof SitePseoStatus)[keyof typeof SitePseoStatus]
+
+
+export const SitePseoLocale: {
+  az: 'az',
+  ru: 'ru',
+  en: 'en'
+};
+
+export type SitePseoLocale = (typeof SitePseoLocale)[keyof typeof SitePseoLocale]
 
 
 export const SiteCatalogMaturity: {
@@ -1549,6 +1613,76 @@ export const EarlyAccessEventType: {
 
 export type EarlyAccessEventType = (typeof EarlyAccessEventType)[keyof typeof EarlyAccessEventType]
 
+
+export const SupportChannel: {
+  IN_APP: 'IN_APP',
+  WHATSAPP: 'WHATSAPP',
+  TELEGRAM: 'TELEGRAM'
+};
+
+export type SupportChannel = (typeof SupportChannel)[keyof typeof SupportChannel]
+
+
+export const SupportConversationStatus: {
+  OPEN: 'OPEN',
+  WAITING: 'WAITING',
+  RESOLVED: 'RESOLVED',
+  CLOSED: 'CLOSED'
+};
+
+export type SupportConversationStatus = (typeof SupportConversationStatus)[keyof typeof SupportConversationStatus]
+
+
+export const SupportCategory: {
+  QUESTION: 'QUESTION',
+  BUG: 'BUG',
+  FEATURE: 'FEATURE',
+  CRITICAL_INCIDENT: 'CRITICAL_INCIDENT'
+};
+
+export type SupportCategory = (typeof SupportCategory)[keyof typeof SupportCategory]
+
+
+export const SupportSenderType: {
+  USER: 'USER',
+  AI: 'AI',
+  AGENT: 'AGENT',
+  SYSTEM: 'SYSTEM'
+};
+
+export type SupportSenderType = (typeof SupportSenderType)[keyof typeof SupportSenderType]
+
+
+export const SupportItemType: {
+  BUG: 'BUG',
+  FEATURE: 'FEATURE'
+};
+
+export type SupportItemType = (typeof SupportItemType)[keyof typeof SupportItemType]
+
+
+export const SupportItemStatus: {
+  NEW: 'NEW',
+  TRIAGED: 'TRIAGED',
+  PLANNED: 'PLANNED',
+  IN_PROGRESS: 'IN_PROGRESS',
+  DONE: 'DONE',
+  REJECTED: 'REJECTED',
+  DUPLICATE: 'DUPLICATE'
+};
+
+export type SupportItemStatus = (typeof SupportItemStatus)[keyof typeof SupportItemStatus]
+
+
+export const SupportSeverity: {
+  LOW: 'LOW',
+  MEDIUM: 'MEDIUM',
+  HIGH: 'HIGH',
+  CRITICAL: 'CRITICAL'
+};
+
+export type SupportSeverity = (typeof SupportSeverity)[keyof typeof SupportSeverity]
+
 }
 
 export type TariffTier = $Enums.TariffTier
@@ -1670,6 +1804,18 @@ export const SatelliteChannelManagedBy: typeof $Enums.SatelliteChannelManagedBy
 export type SiteCatalogVisibility = $Enums.SiteCatalogVisibility
 
 export const SiteCatalogVisibility: typeof $Enums.SiteCatalogVisibility
+
+export type SitePseoCluster = $Enums.SitePseoCluster
+
+export const SitePseoCluster: typeof $Enums.SitePseoCluster
+
+export type SitePseoStatus = $Enums.SitePseoStatus
+
+export const SitePseoStatus: typeof $Enums.SitePseoStatus
+
+export type SitePseoLocale = $Enums.SitePseoLocale
+
+export const SitePseoLocale: typeof $Enums.SitePseoLocale
 
 export type SiteCatalogMaturity = $Enums.SiteCatalogMaturity
 
@@ -1890,6 +2036,34 @@ export const EarlyAccessModuleKey: typeof $Enums.EarlyAccessModuleKey
 export type EarlyAccessEventType = $Enums.EarlyAccessEventType
 
 export const EarlyAccessEventType: typeof $Enums.EarlyAccessEventType
+
+export type SupportChannel = $Enums.SupportChannel
+
+export const SupportChannel: typeof $Enums.SupportChannel
+
+export type SupportConversationStatus = $Enums.SupportConversationStatus
+
+export const SupportConversationStatus: typeof $Enums.SupportConversationStatus
+
+export type SupportCategory = $Enums.SupportCategory
+
+export const SupportCategory: typeof $Enums.SupportCategory
+
+export type SupportSenderType = $Enums.SupportSenderType
+
+export const SupportSenderType: typeof $Enums.SupportSenderType
+
+export type SupportItemType = $Enums.SupportItemType
+
+export const SupportItemType: typeof $Enums.SupportItemType
+
+export type SupportItemStatus = $Enums.SupportItemStatus
+
+export const SupportItemStatus: typeof $Enums.SupportItemStatus
+
+export type SupportSeverity = $Enums.SupportSeverity
+
+export const SupportSeverity: typeof $Enums.SupportSeverity
 
 /**
  * ##  Prisma Client ʲˢ
@@ -2221,6 +2395,16 @@ export class PrismaClient<
     * ```
     */
   get siteArchitectureEdge(): Prisma.SiteArchitectureEdgeDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.sitePseoPage`: Exposes CRUD operations for the **SitePseoPage** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SitePseoPages
+    * const sitePseoPages = await prisma.sitePseoPage.findMany()
+    * ```
+    */
+  get sitePseoPage(): Prisma.SitePseoPageDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.organizationSatelliteEntitlement`: Exposes CRUD operations for the **OrganizationSatelliteEntitlement** model.
@@ -3361,6 +3545,66 @@ export class PrismaClient<
     * ```
     */
   get buyerOrgGrant(): Prisma.BuyerOrgGrantDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.eraManagedSecret`: Exposes CRUD operations for the **EraManagedSecret** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more EraManagedSecrets
+    * const eraManagedSecrets = await prisma.eraManagedSecret.findMany()
+    * ```
+    */
+  get eraManagedSecret(): Prisma.EraManagedSecretDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.supportConversation`: Exposes CRUD operations for the **SupportConversation** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SupportConversations
+    * const supportConversations = await prisma.supportConversation.findMany()
+    * ```
+    */
+  get supportConversation(): Prisma.SupportConversationDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.supportMessage`: Exposes CRUD operations for the **SupportMessage** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SupportMessages
+    * const supportMessages = await prisma.supportMessage.findMany()
+    * ```
+    */
+  get supportMessage(): Prisma.SupportMessageDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.supportItem`: Exposes CRUD operations for the **SupportItem** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SupportItems
+    * const supportItems = await prisma.supportItem.findMany()
+    * ```
+    */
+  get supportItem(): Prisma.SupportItemDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.supportItemLink`: Exposes CRUD operations for the **SupportItemLink** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SupportItemLinks
+    * const supportItemLinks = await prisma.supportItemLink.findMany()
+    * ```
+    */
+  get supportItemLink(): Prisma.SupportItemLinkDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.supportHourlyReport`: Exposes CRUD operations for the **SupportHourlyReport** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SupportHourlyReports
+    * const supportHourlyReports = await prisma.supportHourlyReport.findMany()
+    * ```
+    */
+  get supportHourlyReport(): Prisma.SupportHourlyReportDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -3816,6 +4060,7 @@ export namespace Prisma {
     SiteIndustryPreset: 'SiteIndustryPreset',
     SitePageMeta: 'SitePageMeta',
     SiteArchitectureEdge: 'SiteArchitectureEdge',
+    SitePseoPage: 'SitePseoPage',
     OrganizationSatelliteEntitlement: 'OrganizationSatelliteEntitlement',
     SatelliteEndpoint: 'SatelliteEndpoint',
     PlacementBatch: 'PlacementBatch',
@@ -3929,7 +4174,13 @@ export namespace Prisma {
     AgencyPortalAccount: 'AgencyPortalAccount',
     AgencyPropertyGrant: 'AgencyPropertyGrant',
     BuyerPortalAccount: 'BuyerPortalAccount',
-    BuyerOrgGrant: 'BuyerOrgGrant'
+    BuyerOrgGrant: 'BuyerOrgGrant',
+    EraManagedSecret: 'EraManagedSecret',
+    SupportConversation: 'SupportConversation',
+    SupportMessage: 'SupportMessage',
+    SupportItem: 'SupportItem',
+    SupportItemLink: 'SupportItemLink',
+    SupportHourlyReport: 'SupportHourlyReport'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -3945,7 +4196,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "tenantBilling" | "organizationSubscription" | "subscriptionInvoice" | "organizationSatelliteChannel" | "billingInvoiceItem" | "organizationModuleGrace" | "commercialOutlet" | "usageMeterEvent" | "organizationModule" | "organizationBundle" | "pricing" | "pricingModule" | "satellite" | "satellitePublicProfile" | "pricingModulePublicProfile" | "siteIndustryGroup" | "siteIndustry" | "siteIndustryItem" | "siteIndustryPreset" | "sitePageMeta" | "siteArchitectureEdge" | "organizationSatelliteEntitlement" | "satelliteEndpoint" | "placementBatch" | "placementJob" | "placementProcessLog" | "workforceAssignment" | "workforceScope" | "workforceGrade" | "workforceJob" | "orgUnit" | "orgUnitCommercialLink" | "workforcePosition" | "satelliteRoleTemplate" | "satelliteRoleCatalog" | "workforceRoleBinding" | "workforceManualGrant" | "workforceSeatAllocation" | "workforceEmployment" | "workforceAbsence" | "workforceTimesheet" | "workforceTimesheetEntry" | "workforcePlace" | "workforceAttendanceDevice" | "workforceAttendanceIdentity" | "workforceAttendancePunch" | "workforceAttendancePunchJournal" | "workforceHourlyLeaveRequest" | "workforceAdvanceRequest" | "workforceAnnouncement" | "workforceAnnouncementRead" | "workforceFitnessRecord" | "workforceShiftType" | "workforceShiftCycle" | "workforceShiftCycleSlot" | "workforceBrigade" | "workforceBrigadeMember" | "workforceShiftAssignment" | "workforceDayOverride" | "workforceVacationPlan" | "workforceVacationPlanLine" | "workforcePersonnelOrderTemplate" | "workforcePersonnelOrder" | "workforceMigrationStep" | "staffScheduleRevision" | "workforceAuditLog" | "pricingBundle" | "landingModuleMarketing" | "paymentOrder" | "systemConfig" | "role" | "permission" | "rolePermission" | "workforceOrgSettings" | "workforceApprovalRoute" | "workforceApprovalStep" | "workforceApprovalDecision" | "workforceVacationPlanRevision" | "organization" | "organizationAccessCredential" | "organizationProfile" | "organizationGuestApp" | "organizationContactChannel" | "organizationAddress" | "elektrawebBridgePolicy" | "clinicCutoverPolicy" | "fiscalHardwareDevice" | "orgPaymentMethod" | "user" | "commsThread" | "commsMessage" | "commsParticipant" | "docLocation" | "docRouteTemplate" | "docRouteStep" | "docRouteEdge" | "docCase" | "docFile" | "docRouteInstance" | "docRouteTask" | "docRouteDecision" | "holding" | "holdingMembership" | "organizationRole" | "organizationMembership" | "accessRequest" | "organizationInvite" | "partner" | "referral" | "referralCommission" | "ownershipDispute" | "organizationSecurityState" | "earlyAccessEvent" | "earlyAccessSignup" | "earlyAccessThresholdAlert" | "auditLog" | "auditChainEpoch" | "notificationTemplate" | "notificationOutbox" | "notificationDeliveryLog" | "platformPaymentLink" | "platformPortalLink" | "bookableResource" | "bookingSlot" | "bookingAppointment" | "platformPromotion" | "platformCustomDomain" | "platformShipment" | "platformAuditLog" | "platformIdempotencyRecord" | "platformLoyaltyLedger" | "agencyPortalAccount" | "agencyPropertyGrant" | "buyerPortalAccount" | "buyerOrgGrant"
+      modelProps: "tenantBilling" | "organizationSubscription" | "subscriptionInvoice" | "organizationSatelliteChannel" | "billingInvoiceItem" | "organizationModuleGrace" | "commercialOutlet" | "usageMeterEvent" | "organizationModule" | "organizationBundle" | "pricing" | "pricingModule" | "satellite" | "satellitePublicProfile" | "pricingModulePublicProfile" | "siteIndustryGroup" | "siteIndustry" | "siteIndustryItem" | "siteIndustryPreset" | "sitePageMeta" | "siteArchitectureEdge" | "sitePseoPage" | "organizationSatelliteEntitlement" | "satelliteEndpoint" | "placementBatch" | "placementJob" | "placementProcessLog" | "workforceAssignment" | "workforceScope" | "workforceGrade" | "workforceJob" | "orgUnit" | "orgUnitCommercialLink" | "workforcePosition" | "satelliteRoleTemplate" | "satelliteRoleCatalog" | "workforceRoleBinding" | "workforceManualGrant" | "workforceSeatAllocation" | "workforceEmployment" | "workforceAbsence" | "workforceTimesheet" | "workforceTimesheetEntry" | "workforcePlace" | "workforceAttendanceDevice" | "workforceAttendanceIdentity" | "workforceAttendancePunch" | "workforceAttendancePunchJournal" | "workforceHourlyLeaveRequest" | "workforceAdvanceRequest" | "workforceAnnouncement" | "workforceAnnouncementRead" | "workforceFitnessRecord" | "workforceShiftType" | "workforceShiftCycle" | "workforceShiftCycleSlot" | "workforceBrigade" | "workforceBrigadeMember" | "workforceShiftAssignment" | "workforceDayOverride" | "workforceVacationPlan" | "workforceVacationPlanLine" | "workforcePersonnelOrderTemplate" | "workforcePersonnelOrder" | "workforceMigrationStep" | "staffScheduleRevision" | "workforceAuditLog" | "pricingBundle" | "landingModuleMarketing" | "paymentOrder" | "systemConfig" | "role" | "permission" | "rolePermission" | "workforceOrgSettings" | "workforceApprovalRoute" | "workforceApprovalStep" | "workforceApprovalDecision" | "workforceVacationPlanRevision" | "organization" | "organizationAccessCredential" | "organizationProfile" | "organizationGuestApp" | "organizationContactChannel" | "organizationAddress" | "elektrawebBridgePolicy" | "clinicCutoverPolicy" | "fiscalHardwareDevice" | "orgPaymentMethod" | "user" | "commsThread" | "commsMessage" | "commsParticipant" | "docLocation" | "docRouteTemplate" | "docRouteStep" | "docRouteEdge" | "docCase" | "docFile" | "docRouteInstance" | "docRouteTask" | "docRouteDecision" | "holding" | "holdingMembership" | "organizationRole" | "organizationMembership" | "accessRequest" | "organizationInvite" | "partner" | "referral" | "referralCommission" | "ownershipDispute" | "organizationSecurityState" | "earlyAccessEvent" | "earlyAccessSignup" | "earlyAccessThresholdAlert" | "auditLog" | "auditChainEpoch" | "notificationTemplate" | "notificationOutbox" | "notificationDeliveryLog" | "platformPaymentLink" | "platformPortalLink" | "bookableResource" | "bookingSlot" | "bookingAppointment" | "platformPromotion" | "platformCustomDomain" | "platformShipment" | "platformAuditLog" | "platformIdempotencyRecord" | "platformLoyaltyLedger" | "agencyPortalAccount" | "agencyPropertyGrant" | "buyerPortalAccount" | "buyerOrgGrant" | "eraManagedSecret" | "supportConversation" | "supportMessage" | "supportItem" | "supportItemLink" | "supportHourlyReport"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -5500,6 +5751,80 @@ export namespace Prisma {
           count: {
             args: Prisma.SiteArchitectureEdgeCountArgs<ExtArgs>
             result: $Utils.Optional<SiteArchitectureEdgeCountAggregateOutputType> | number
+          }
+        }
+      }
+      SitePseoPage: {
+        payload: Prisma.$SitePseoPagePayload<ExtArgs>
+        fields: Prisma.SitePseoPageFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SitePseoPageFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePseoPagePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SitePseoPageFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePseoPagePayload>
+          }
+          findFirst: {
+            args: Prisma.SitePseoPageFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePseoPagePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SitePseoPageFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePseoPagePayload>
+          }
+          findMany: {
+            args: Prisma.SitePseoPageFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePseoPagePayload>[]
+          }
+          create: {
+            args: Prisma.SitePseoPageCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePseoPagePayload>
+          }
+          createMany: {
+            args: Prisma.SitePseoPageCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SitePseoPageCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePseoPagePayload>[]
+          }
+          delete: {
+            args: Prisma.SitePseoPageDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePseoPagePayload>
+          }
+          update: {
+            args: Prisma.SitePseoPageUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePseoPagePayload>
+          }
+          deleteMany: {
+            args: Prisma.SitePseoPageDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SitePseoPageUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SitePseoPageUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePseoPagePayload>[]
+          }
+          upsert: {
+            args: Prisma.SitePseoPageUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SitePseoPagePayload>
+          }
+          aggregate: {
+            args: Prisma.SitePseoPageAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSitePseoPage>
+          }
+          groupBy: {
+            args: Prisma.SitePseoPageGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SitePseoPageGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SitePseoPageCountArgs<ExtArgs>
+            result: $Utils.Optional<SitePseoPageCountAggregateOutputType> | number
           }
         }
       }
@@ -13939,6 +14264,450 @@ export namespace Prisma {
           }
         }
       }
+      EraManagedSecret: {
+        payload: Prisma.$EraManagedSecretPayload<ExtArgs>
+        fields: Prisma.EraManagedSecretFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.EraManagedSecretFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EraManagedSecretPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.EraManagedSecretFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EraManagedSecretPayload>
+          }
+          findFirst: {
+            args: Prisma.EraManagedSecretFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EraManagedSecretPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.EraManagedSecretFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EraManagedSecretPayload>
+          }
+          findMany: {
+            args: Prisma.EraManagedSecretFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EraManagedSecretPayload>[]
+          }
+          create: {
+            args: Prisma.EraManagedSecretCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EraManagedSecretPayload>
+          }
+          createMany: {
+            args: Prisma.EraManagedSecretCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.EraManagedSecretCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EraManagedSecretPayload>[]
+          }
+          delete: {
+            args: Prisma.EraManagedSecretDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EraManagedSecretPayload>
+          }
+          update: {
+            args: Prisma.EraManagedSecretUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EraManagedSecretPayload>
+          }
+          deleteMany: {
+            args: Prisma.EraManagedSecretDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.EraManagedSecretUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.EraManagedSecretUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EraManagedSecretPayload>[]
+          }
+          upsert: {
+            args: Prisma.EraManagedSecretUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EraManagedSecretPayload>
+          }
+          aggregate: {
+            args: Prisma.EraManagedSecretAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateEraManagedSecret>
+          }
+          groupBy: {
+            args: Prisma.EraManagedSecretGroupByArgs<ExtArgs>
+            result: $Utils.Optional<EraManagedSecretGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.EraManagedSecretCountArgs<ExtArgs>
+            result: $Utils.Optional<EraManagedSecretCountAggregateOutputType> | number
+          }
+        }
+      }
+      SupportConversation: {
+        payload: Prisma.$SupportConversationPayload<ExtArgs>
+        fields: Prisma.SupportConversationFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SupportConversationFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportConversationPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SupportConversationFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportConversationPayload>
+          }
+          findFirst: {
+            args: Prisma.SupportConversationFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportConversationPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SupportConversationFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportConversationPayload>
+          }
+          findMany: {
+            args: Prisma.SupportConversationFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportConversationPayload>[]
+          }
+          create: {
+            args: Prisma.SupportConversationCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportConversationPayload>
+          }
+          createMany: {
+            args: Prisma.SupportConversationCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SupportConversationCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportConversationPayload>[]
+          }
+          delete: {
+            args: Prisma.SupportConversationDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportConversationPayload>
+          }
+          update: {
+            args: Prisma.SupportConversationUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportConversationPayload>
+          }
+          deleteMany: {
+            args: Prisma.SupportConversationDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SupportConversationUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SupportConversationUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportConversationPayload>[]
+          }
+          upsert: {
+            args: Prisma.SupportConversationUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportConversationPayload>
+          }
+          aggregate: {
+            args: Prisma.SupportConversationAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSupportConversation>
+          }
+          groupBy: {
+            args: Prisma.SupportConversationGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SupportConversationGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SupportConversationCountArgs<ExtArgs>
+            result: $Utils.Optional<SupportConversationCountAggregateOutputType> | number
+          }
+        }
+      }
+      SupportMessage: {
+        payload: Prisma.$SupportMessagePayload<ExtArgs>
+        fields: Prisma.SupportMessageFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SupportMessageFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportMessagePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SupportMessageFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportMessagePayload>
+          }
+          findFirst: {
+            args: Prisma.SupportMessageFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportMessagePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SupportMessageFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportMessagePayload>
+          }
+          findMany: {
+            args: Prisma.SupportMessageFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportMessagePayload>[]
+          }
+          create: {
+            args: Prisma.SupportMessageCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportMessagePayload>
+          }
+          createMany: {
+            args: Prisma.SupportMessageCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SupportMessageCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportMessagePayload>[]
+          }
+          delete: {
+            args: Prisma.SupportMessageDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportMessagePayload>
+          }
+          update: {
+            args: Prisma.SupportMessageUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportMessagePayload>
+          }
+          deleteMany: {
+            args: Prisma.SupportMessageDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SupportMessageUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SupportMessageUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportMessagePayload>[]
+          }
+          upsert: {
+            args: Prisma.SupportMessageUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportMessagePayload>
+          }
+          aggregate: {
+            args: Prisma.SupportMessageAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSupportMessage>
+          }
+          groupBy: {
+            args: Prisma.SupportMessageGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SupportMessageGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SupportMessageCountArgs<ExtArgs>
+            result: $Utils.Optional<SupportMessageCountAggregateOutputType> | number
+          }
+        }
+      }
+      SupportItem: {
+        payload: Prisma.$SupportItemPayload<ExtArgs>
+        fields: Prisma.SupportItemFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SupportItemFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportItemPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SupportItemFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportItemPayload>
+          }
+          findFirst: {
+            args: Prisma.SupportItemFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportItemPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SupportItemFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportItemPayload>
+          }
+          findMany: {
+            args: Prisma.SupportItemFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportItemPayload>[]
+          }
+          create: {
+            args: Prisma.SupportItemCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportItemPayload>
+          }
+          createMany: {
+            args: Prisma.SupportItemCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SupportItemCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportItemPayload>[]
+          }
+          delete: {
+            args: Prisma.SupportItemDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportItemPayload>
+          }
+          update: {
+            args: Prisma.SupportItemUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportItemPayload>
+          }
+          deleteMany: {
+            args: Prisma.SupportItemDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SupportItemUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SupportItemUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportItemPayload>[]
+          }
+          upsert: {
+            args: Prisma.SupportItemUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportItemPayload>
+          }
+          aggregate: {
+            args: Prisma.SupportItemAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSupportItem>
+          }
+          groupBy: {
+            args: Prisma.SupportItemGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SupportItemGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SupportItemCountArgs<ExtArgs>
+            result: $Utils.Optional<SupportItemCountAggregateOutputType> | number
+          }
+        }
+      }
+      SupportItemLink: {
+        payload: Prisma.$SupportItemLinkPayload<ExtArgs>
+        fields: Prisma.SupportItemLinkFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SupportItemLinkFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportItemLinkPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SupportItemLinkFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportItemLinkPayload>
+          }
+          findFirst: {
+            args: Prisma.SupportItemLinkFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportItemLinkPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SupportItemLinkFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportItemLinkPayload>
+          }
+          findMany: {
+            args: Prisma.SupportItemLinkFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportItemLinkPayload>[]
+          }
+          create: {
+            args: Prisma.SupportItemLinkCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportItemLinkPayload>
+          }
+          createMany: {
+            args: Prisma.SupportItemLinkCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SupportItemLinkCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportItemLinkPayload>[]
+          }
+          delete: {
+            args: Prisma.SupportItemLinkDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportItemLinkPayload>
+          }
+          update: {
+            args: Prisma.SupportItemLinkUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportItemLinkPayload>
+          }
+          deleteMany: {
+            args: Prisma.SupportItemLinkDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SupportItemLinkUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SupportItemLinkUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportItemLinkPayload>[]
+          }
+          upsert: {
+            args: Prisma.SupportItemLinkUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportItemLinkPayload>
+          }
+          aggregate: {
+            args: Prisma.SupportItemLinkAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSupportItemLink>
+          }
+          groupBy: {
+            args: Prisma.SupportItemLinkGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SupportItemLinkGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SupportItemLinkCountArgs<ExtArgs>
+            result: $Utils.Optional<SupportItemLinkCountAggregateOutputType> | number
+          }
+        }
+      }
+      SupportHourlyReport: {
+        payload: Prisma.$SupportHourlyReportPayload<ExtArgs>
+        fields: Prisma.SupportHourlyReportFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SupportHourlyReportFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportHourlyReportPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SupportHourlyReportFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportHourlyReportPayload>
+          }
+          findFirst: {
+            args: Prisma.SupportHourlyReportFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportHourlyReportPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SupportHourlyReportFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportHourlyReportPayload>
+          }
+          findMany: {
+            args: Prisma.SupportHourlyReportFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportHourlyReportPayload>[]
+          }
+          create: {
+            args: Prisma.SupportHourlyReportCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportHourlyReportPayload>
+          }
+          createMany: {
+            args: Prisma.SupportHourlyReportCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SupportHourlyReportCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportHourlyReportPayload>[]
+          }
+          delete: {
+            args: Prisma.SupportHourlyReportDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportHourlyReportPayload>
+          }
+          update: {
+            args: Prisma.SupportHourlyReportUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportHourlyReportPayload>
+          }
+          deleteMany: {
+            args: Prisma.SupportHourlyReportDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SupportHourlyReportUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SupportHourlyReportUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportHourlyReportPayload>[]
+          }
+          upsert: {
+            args: Prisma.SupportHourlyReportUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SupportHourlyReportPayload>
+          }
+          aggregate: {
+            args: Prisma.SupportHourlyReportAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSupportHourlyReport>
+          }
+          groupBy: {
+            args: Prisma.SupportHourlyReportGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SupportHourlyReportGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SupportHourlyReportCountArgs<ExtArgs>
+            result: $Utils.Optional<SupportHourlyReportCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -14068,6 +14837,7 @@ export namespace Prisma {
     siteIndustryPreset?: SiteIndustryPresetOmit
     sitePageMeta?: SitePageMetaOmit
     siteArchitectureEdge?: SiteArchitectureEdgeOmit
+    sitePseoPage?: SitePseoPageOmit
     organizationSatelliteEntitlement?: OrganizationSatelliteEntitlementOmit
     satelliteEndpoint?: SatelliteEndpointOmit
     placementBatch?: PlacementBatchOmit
@@ -14182,6 +14952,12 @@ export namespace Prisma {
     agencyPropertyGrant?: AgencyPropertyGrantOmit
     buyerPortalAccount?: BuyerPortalAccountOmit
     buyerOrgGrant?: BuyerOrgGrantOmit
+    eraManagedSecret?: EraManagedSecretOmit
+    supportConversation?: SupportConversationOmit
+    supportMessage?: SupportMessageOmit
+    supportItem?: SupportItemOmit
+    supportItemLink?: SupportItemLinkOmit
+    supportHourlyReport?: SupportHourlyReportOmit
   }
 
   /* Types for Logging */
@@ -15535,6 +16311,7 @@ export namespace Prisma {
     earlyAccessEvents: number
     earlyAccessSignups: number
     auditLogs: number
+    supportConversations: number
     paymentOrders: number
     memberships: number
     organizationRoles: number
@@ -15600,6 +16377,7 @@ export namespace Prisma {
     earlyAccessEvents?: boolean | OrganizationCountOutputTypeCountEarlyAccessEventsArgs
     earlyAccessSignups?: boolean | OrganizationCountOutputTypeCountEarlyAccessSignupsArgs
     auditLogs?: boolean | OrganizationCountOutputTypeCountAuditLogsArgs
+    supportConversations?: boolean | OrganizationCountOutputTypeCountSupportConversationsArgs
     paymentOrders?: boolean | OrganizationCountOutputTypeCountPaymentOrdersArgs
     memberships?: boolean | OrganizationCountOutputTypeCountMembershipsArgs
     organizationRoles?: boolean | OrganizationCountOutputTypeCountOrganizationRolesArgs
@@ -15697,6 +16475,13 @@ export namespace Prisma {
    */
   export type OrganizationCountOutputTypeCountAuditLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: AuditLogWhereInput
+  }
+
+  /**
+   * OrganizationCountOutputType without action
+   */
+  export type OrganizationCountOutputTypeCountSupportConversationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SupportConversationWhereInput
   }
 
   /**
@@ -16192,6 +16977,8 @@ export namespace Prisma {
     commsThreadsAuthored: number
     commsMessagesAuthored: number
     commsParticipations: number
+    supportConversations: number
+    supportMessagesSent: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -16205,6 +16992,8 @@ export namespace Prisma {
     commsThreadsAuthored?: boolean | UserCountOutputTypeCountCommsThreadsAuthoredArgs
     commsMessagesAuthored?: boolean | UserCountOutputTypeCountCommsMessagesAuthoredArgs
     commsParticipations?: boolean | UserCountOutputTypeCountCommsParticipationsArgs
+    supportConversations?: boolean | UserCountOutputTypeCountSupportConversationsArgs
+    supportMessagesSent?: boolean | UserCountOutputTypeCountSupportMessagesSentArgs
   }
 
   // Custom InputTypes
@@ -16286,6 +17075,20 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountCommsParticipationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: CommsParticipantWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountSupportConversationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SupportConversationWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountSupportMessagesSentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SupportMessageWhereInput
   }
 
 
@@ -16832,6 +17635,108 @@ export namespace Prisma {
    */
   export type BuyerPortalAccountCountOutputTypeCountGrantsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: BuyerOrgGrantWhereInput
+  }
+
+
+  /**
+   * Count Type SupportConversationCountOutputType
+   */
+
+  export type SupportConversationCountOutputType = {
+    messages: number
+    itemLinks: number
+  }
+
+  export type SupportConversationCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    messages?: boolean | SupportConversationCountOutputTypeCountMessagesArgs
+    itemLinks?: boolean | SupportConversationCountOutputTypeCountItemLinksArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * SupportConversationCountOutputType without action
+   */
+  export type SupportConversationCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportConversationCountOutputType
+     */
+    select?: SupportConversationCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * SupportConversationCountOutputType without action
+   */
+  export type SupportConversationCountOutputTypeCountMessagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SupportMessageWhereInput
+  }
+
+  /**
+   * SupportConversationCountOutputType without action
+   */
+  export type SupportConversationCountOutputTypeCountItemLinksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SupportItemLinkWhereInput
+  }
+
+
+  /**
+   * Count Type SupportMessageCountOutputType
+   */
+
+  export type SupportMessageCountOutputType = {
+    itemLinks: number
+  }
+
+  export type SupportMessageCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    itemLinks?: boolean | SupportMessageCountOutputTypeCountItemLinksArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * SupportMessageCountOutputType without action
+   */
+  export type SupportMessageCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessageCountOutputType
+     */
+    select?: SupportMessageCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * SupportMessageCountOutputType without action
+   */
+  export type SupportMessageCountOutputTypeCountItemLinksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SupportItemLinkWhereInput
+  }
+
+
+  /**
+   * Count Type SupportItemCountOutputType
+   */
+
+  export type SupportItemCountOutputType = {
+    links: number
+  }
+
+  export type SupportItemCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    links?: boolean | SupportItemCountOutputTypeCountLinksArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * SupportItemCountOutputType without action
+   */
+  export type SupportItemCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItemCountOutputType
+     */
+    select?: SupportItemCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * SupportItemCountOutputType without action
+   */
+  export type SupportItemCountOutputTypeCountLinksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SupportItemLinkWhereInput
   }
 
 
@@ -41455,6 +42360,1198 @@ export namespace Prisma {
      * Omit specific fields from the SiteArchitectureEdge
      */
     omit?: SiteArchitectureEdgeOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SitePseoPage
+   */
+
+  export type AggregateSitePseoPage = {
+    _count: SitePseoPageCountAggregateOutputType | null
+    _avg: SitePseoPageAvgAggregateOutputType | null
+    _sum: SitePseoPageSumAggregateOutputType | null
+    _min: SitePseoPageMinAggregateOutputType | null
+    _max: SitePseoPageMaxAggregateOutputType | null
+  }
+
+  export type SitePseoPageAvgAggregateOutputType = {
+    sortOrder: number | null
+  }
+
+  export type SitePseoPageSumAggregateOutputType = {
+    sortOrder: number | null
+  }
+
+  export type SitePseoPageMinAggregateOutputType = {
+    id: string | null
+    cluster: $Enums.SitePseoCluster | null
+    slug: string | null
+    locale: $Enums.SitePseoLocale | null
+    status: $Enums.SitePseoStatus | null
+    metaTitle: string | null
+    metaDescription: string | null
+    h1: string | null
+    lead: string | null
+    canonicalPath: string | null
+    seedVersion: string | null
+    seedLocked: boolean | null
+    sortOrder: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+    publishedAt: Date | null
+  }
+
+  export type SitePseoPageMaxAggregateOutputType = {
+    id: string | null
+    cluster: $Enums.SitePseoCluster | null
+    slug: string | null
+    locale: $Enums.SitePseoLocale | null
+    status: $Enums.SitePseoStatus | null
+    metaTitle: string | null
+    metaDescription: string | null
+    h1: string | null
+    lead: string | null
+    canonicalPath: string | null
+    seedVersion: string | null
+    seedLocked: boolean | null
+    sortOrder: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+    publishedAt: Date | null
+  }
+
+  export type SitePseoPageCountAggregateOutputType = {
+    id: number
+    cluster: number
+    slug: number
+    locale: number
+    status: number
+    metaTitle: number
+    metaDescription: number
+    h1: number
+    lead: number
+    canonicalPath: number
+    content: number
+    seedVersion: number
+    seedLocked: number
+    sortOrder: number
+    createdAt: number
+    updatedAt: number
+    publishedAt: number
+    _all: number
+  }
+
+
+  export type SitePseoPageAvgAggregateInputType = {
+    sortOrder?: true
+  }
+
+  export type SitePseoPageSumAggregateInputType = {
+    sortOrder?: true
+  }
+
+  export type SitePseoPageMinAggregateInputType = {
+    id?: true
+    cluster?: true
+    slug?: true
+    locale?: true
+    status?: true
+    metaTitle?: true
+    metaDescription?: true
+    h1?: true
+    lead?: true
+    canonicalPath?: true
+    seedVersion?: true
+    seedLocked?: true
+    sortOrder?: true
+    createdAt?: true
+    updatedAt?: true
+    publishedAt?: true
+  }
+
+  export type SitePseoPageMaxAggregateInputType = {
+    id?: true
+    cluster?: true
+    slug?: true
+    locale?: true
+    status?: true
+    metaTitle?: true
+    metaDescription?: true
+    h1?: true
+    lead?: true
+    canonicalPath?: true
+    seedVersion?: true
+    seedLocked?: true
+    sortOrder?: true
+    createdAt?: true
+    updatedAt?: true
+    publishedAt?: true
+  }
+
+  export type SitePseoPageCountAggregateInputType = {
+    id?: true
+    cluster?: true
+    slug?: true
+    locale?: true
+    status?: true
+    metaTitle?: true
+    metaDescription?: true
+    h1?: true
+    lead?: true
+    canonicalPath?: true
+    content?: true
+    seedVersion?: true
+    seedLocked?: true
+    sortOrder?: true
+    createdAt?: true
+    updatedAt?: true
+    publishedAt?: true
+    _all?: true
+  }
+
+  export type SitePseoPageAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SitePseoPage to aggregate.
+     */
+    where?: SitePseoPageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SitePseoPages to fetch.
+     */
+    orderBy?: SitePseoPageOrderByWithRelationInput | SitePseoPageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SitePseoPageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SitePseoPages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SitePseoPages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SitePseoPages
+    **/
+    _count?: true | SitePseoPageCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: SitePseoPageAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: SitePseoPageSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SitePseoPageMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SitePseoPageMaxAggregateInputType
+  }
+
+  export type GetSitePseoPageAggregateType<T extends SitePseoPageAggregateArgs> = {
+        [P in keyof T & keyof AggregateSitePseoPage]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSitePseoPage[P]>
+      : GetScalarType<T[P], AggregateSitePseoPage[P]>
+  }
+
+
+
+
+  export type SitePseoPageGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SitePseoPageWhereInput
+    orderBy?: SitePseoPageOrderByWithAggregationInput | SitePseoPageOrderByWithAggregationInput[]
+    by: SitePseoPageScalarFieldEnum[] | SitePseoPageScalarFieldEnum
+    having?: SitePseoPageScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SitePseoPageCountAggregateInputType | true
+    _avg?: SitePseoPageAvgAggregateInputType
+    _sum?: SitePseoPageSumAggregateInputType
+    _min?: SitePseoPageMinAggregateInputType
+    _max?: SitePseoPageMaxAggregateInputType
+  }
+
+  export type SitePseoPageGroupByOutputType = {
+    id: string
+    cluster: $Enums.SitePseoCluster
+    slug: string
+    locale: $Enums.SitePseoLocale
+    status: $Enums.SitePseoStatus
+    metaTitle: string
+    metaDescription: string
+    h1: string
+    lead: string
+    canonicalPath: string
+    content: JsonValue
+    seedVersion: string | null
+    seedLocked: boolean
+    sortOrder: number
+    createdAt: Date
+    updatedAt: Date
+    publishedAt: Date | null
+    _count: SitePseoPageCountAggregateOutputType | null
+    _avg: SitePseoPageAvgAggregateOutputType | null
+    _sum: SitePseoPageSumAggregateOutputType | null
+    _min: SitePseoPageMinAggregateOutputType | null
+    _max: SitePseoPageMaxAggregateOutputType | null
+  }
+
+  type GetSitePseoPageGroupByPayload<T extends SitePseoPageGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SitePseoPageGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SitePseoPageGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SitePseoPageGroupByOutputType[P]>
+            : GetScalarType<T[P], SitePseoPageGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SitePseoPageSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    cluster?: boolean
+    slug?: boolean
+    locale?: boolean
+    status?: boolean
+    metaTitle?: boolean
+    metaDescription?: boolean
+    h1?: boolean
+    lead?: boolean
+    canonicalPath?: boolean
+    content?: boolean
+    seedVersion?: boolean
+    seedLocked?: boolean
+    sortOrder?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    publishedAt?: boolean
+  }, ExtArgs["result"]["sitePseoPage"]>
+
+  export type SitePseoPageSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    cluster?: boolean
+    slug?: boolean
+    locale?: boolean
+    status?: boolean
+    metaTitle?: boolean
+    metaDescription?: boolean
+    h1?: boolean
+    lead?: boolean
+    canonicalPath?: boolean
+    content?: boolean
+    seedVersion?: boolean
+    seedLocked?: boolean
+    sortOrder?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    publishedAt?: boolean
+  }, ExtArgs["result"]["sitePseoPage"]>
+
+  export type SitePseoPageSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    cluster?: boolean
+    slug?: boolean
+    locale?: boolean
+    status?: boolean
+    metaTitle?: boolean
+    metaDescription?: boolean
+    h1?: boolean
+    lead?: boolean
+    canonicalPath?: boolean
+    content?: boolean
+    seedVersion?: boolean
+    seedLocked?: boolean
+    sortOrder?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    publishedAt?: boolean
+  }, ExtArgs["result"]["sitePseoPage"]>
+
+  export type SitePseoPageSelectScalar = {
+    id?: boolean
+    cluster?: boolean
+    slug?: boolean
+    locale?: boolean
+    status?: boolean
+    metaTitle?: boolean
+    metaDescription?: boolean
+    h1?: boolean
+    lead?: boolean
+    canonicalPath?: boolean
+    content?: boolean
+    seedVersion?: boolean
+    seedLocked?: boolean
+    sortOrder?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    publishedAt?: boolean
+  }
+
+  export type SitePseoPageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "cluster" | "slug" | "locale" | "status" | "metaTitle" | "metaDescription" | "h1" | "lead" | "canonicalPath" | "content" | "seedVersion" | "seedLocked" | "sortOrder" | "createdAt" | "updatedAt" | "publishedAt", ExtArgs["result"]["sitePseoPage"]>
+
+  export type $SitePseoPagePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SitePseoPage"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      cluster: $Enums.SitePseoCluster
+      slug: string
+      locale: $Enums.SitePseoLocale
+      status: $Enums.SitePseoStatus
+      metaTitle: string
+      metaDescription: string
+      h1: string
+      lead: string
+      canonicalPath: string
+      /**
+       * Sections, cluster facts, FAQ, CTA links, related solutions/industries.
+       */
+      content: Prisma.JsonValue
+      seedVersion: string | null
+      /**
+       * When true, seed/sync leaves this row alone unless force=true.
+       */
+      seedLocked: boolean
+      sortOrder: number
+      createdAt: Date
+      updatedAt: Date
+      publishedAt: Date | null
+    }, ExtArgs["result"]["sitePseoPage"]>
+    composites: {}
+  }
+
+  type SitePseoPageGetPayload<S extends boolean | null | undefined | SitePseoPageDefaultArgs> = $Result.GetResult<Prisma.$SitePseoPagePayload, S>
+
+  type SitePseoPageCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SitePseoPageFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SitePseoPageCountAggregateInputType | true
+    }
+
+  export interface SitePseoPageDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SitePseoPage'], meta: { name: 'SitePseoPage' } }
+    /**
+     * Find zero or one SitePseoPage that matches the filter.
+     * @param {SitePseoPageFindUniqueArgs} args - Arguments to find a SitePseoPage
+     * @example
+     * // Get one SitePseoPage
+     * const sitePseoPage = await prisma.sitePseoPage.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SitePseoPageFindUniqueArgs>(args: SelectSubset<T, SitePseoPageFindUniqueArgs<ExtArgs>>): Prisma__SitePseoPageClient<$Result.GetResult<Prisma.$SitePseoPagePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SitePseoPage that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SitePseoPageFindUniqueOrThrowArgs} args - Arguments to find a SitePseoPage
+     * @example
+     * // Get one SitePseoPage
+     * const sitePseoPage = await prisma.sitePseoPage.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SitePseoPageFindUniqueOrThrowArgs>(args: SelectSubset<T, SitePseoPageFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SitePseoPageClient<$Result.GetResult<Prisma.$SitePseoPagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SitePseoPage that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SitePseoPageFindFirstArgs} args - Arguments to find a SitePseoPage
+     * @example
+     * // Get one SitePseoPage
+     * const sitePseoPage = await prisma.sitePseoPage.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SitePseoPageFindFirstArgs>(args?: SelectSubset<T, SitePseoPageFindFirstArgs<ExtArgs>>): Prisma__SitePseoPageClient<$Result.GetResult<Prisma.$SitePseoPagePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SitePseoPage that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SitePseoPageFindFirstOrThrowArgs} args - Arguments to find a SitePseoPage
+     * @example
+     * // Get one SitePseoPage
+     * const sitePseoPage = await prisma.sitePseoPage.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SitePseoPageFindFirstOrThrowArgs>(args?: SelectSubset<T, SitePseoPageFindFirstOrThrowArgs<ExtArgs>>): Prisma__SitePseoPageClient<$Result.GetResult<Prisma.$SitePseoPagePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SitePseoPages that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SitePseoPageFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SitePseoPages
+     * const sitePseoPages = await prisma.sitePseoPage.findMany()
+     * 
+     * // Get first 10 SitePseoPages
+     * const sitePseoPages = await prisma.sitePseoPage.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const sitePseoPageWithIdOnly = await prisma.sitePseoPage.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends SitePseoPageFindManyArgs>(args?: SelectSubset<T, SitePseoPageFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SitePseoPagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SitePseoPage.
+     * @param {SitePseoPageCreateArgs} args - Arguments to create a SitePseoPage.
+     * @example
+     * // Create one SitePseoPage
+     * const SitePseoPage = await prisma.sitePseoPage.create({
+     *   data: {
+     *     // ... data to create a SitePseoPage
+     *   }
+     * })
+     * 
+     */
+    create<T extends SitePseoPageCreateArgs>(args: SelectSubset<T, SitePseoPageCreateArgs<ExtArgs>>): Prisma__SitePseoPageClient<$Result.GetResult<Prisma.$SitePseoPagePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SitePseoPages.
+     * @param {SitePseoPageCreateManyArgs} args - Arguments to create many SitePseoPages.
+     * @example
+     * // Create many SitePseoPages
+     * const sitePseoPage = await prisma.sitePseoPage.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SitePseoPageCreateManyArgs>(args?: SelectSubset<T, SitePseoPageCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SitePseoPages and returns the data saved in the database.
+     * @param {SitePseoPageCreateManyAndReturnArgs} args - Arguments to create many SitePseoPages.
+     * @example
+     * // Create many SitePseoPages
+     * const sitePseoPage = await prisma.sitePseoPage.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many SitePseoPages and only return the `id`
+     * const sitePseoPageWithIdOnly = await prisma.sitePseoPage.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends SitePseoPageCreateManyAndReturnArgs>(args?: SelectSubset<T, SitePseoPageCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SitePseoPagePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SitePseoPage.
+     * @param {SitePseoPageDeleteArgs} args - Arguments to delete one SitePseoPage.
+     * @example
+     * // Delete one SitePseoPage
+     * const SitePseoPage = await prisma.sitePseoPage.delete({
+     *   where: {
+     *     // ... filter to delete one SitePseoPage
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SitePseoPageDeleteArgs>(args: SelectSubset<T, SitePseoPageDeleteArgs<ExtArgs>>): Prisma__SitePseoPageClient<$Result.GetResult<Prisma.$SitePseoPagePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SitePseoPage.
+     * @param {SitePseoPageUpdateArgs} args - Arguments to update one SitePseoPage.
+     * @example
+     * // Update one SitePseoPage
+     * const sitePseoPage = await prisma.sitePseoPage.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SitePseoPageUpdateArgs>(args: SelectSubset<T, SitePseoPageUpdateArgs<ExtArgs>>): Prisma__SitePseoPageClient<$Result.GetResult<Prisma.$SitePseoPagePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SitePseoPages.
+     * @param {SitePseoPageDeleteManyArgs} args - Arguments to filter SitePseoPages to delete.
+     * @example
+     * // Delete a few SitePseoPages
+     * const { count } = await prisma.sitePseoPage.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SitePseoPageDeleteManyArgs>(args?: SelectSubset<T, SitePseoPageDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SitePseoPages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SitePseoPageUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SitePseoPages
+     * const sitePseoPage = await prisma.sitePseoPage.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SitePseoPageUpdateManyArgs>(args: SelectSubset<T, SitePseoPageUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SitePseoPages and returns the data updated in the database.
+     * @param {SitePseoPageUpdateManyAndReturnArgs} args - Arguments to update many SitePseoPages.
+     * @example
+     * // Update many SitePseoPages
+     * const sitePseoPage = await prisma.sitePseoPage.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more SitePseoPages and only return the `id`
+     * const sitePseoPageWithIdOnly = await prisma.sitePseoPage.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends SitePseoPageUpdateManyAndReturnArgs>(args: SelectSubset<T, SitePseoPageUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SitePseoPagePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SitePseoPage.
+     * @param {SitePseoPageUpsertArgs} args - Arguments to update or create a SitePseoPage.
+     * @example
+     * // Update or create a SitePseoPage
+     * const sitePseoPage = await prisma.sitePseoPage.upsert({
+     *   create: {
+     *     // ... data to create a SitePseoPage
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SitePseoPage we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SitePseoPageUpsertArgs>(args: SelectSubset<T, SitePseoPageUpsertArgs<ExtArgs>>): Prisma__SitePseoPageClient<$Result.GetResult<Prisma.$SitePseoPagePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SitePseoPages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SitePseoPageCountArgs} args - Arguments to filter SitePseoPages to count.
+     * @example
+     * // Count the number of SitePseoPages
+     * const count = await prisma.sitePseoPage.count({
+     *   where: {
+     *     // ... the filter for the SitePseoPages we want to count
+     *   }
+     * })
+    **/
+    count<T extends SitePseoPageCountArgs>(
+      args?: Subset<T, SitePseoPageCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SitePseoPageCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SitePseoPage.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SitePseoPageAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SitePseoPageAggregateArgs>(args: Subset<T, SitePseoPageAggregateArgs>): Prisma.PrismaPromise<GetSitePseoPageAggregateType<T>>
+
+    /**
+     * Group by SitePseoPage.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SitePseoPageGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SitePseoPageGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SitePseoPageGroupByArgs['orderBy'] }
+        : { orderBy?: SitePseoPageGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SitePseoPageGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSitePseoPageGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SitePseoPage model
+   */
+  readonly fields: SitePseoPageFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SitePseoPage.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SitePseoPageClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SitePseoPage model
+   */
+  interface SitePseoPageFieldRefs {
+    readonly id: FieldRef<"SitePseoPage", 'String'>
+    readonly cluster: FieldRef<"SitePseoPage", 'SitePseoCluster'>
+    readonly slug: FieldRef<"SitePseoPage", 'String'>
+    readonly locale: FieldRef<"SitePseoPage", 'SitePseoLocale'>
+    readonly status: FieldRef<"SitePseoPage", 'SitePseoStatus'>
+    readonly metaTitle: FieldRef<"SitePseoPage", 'String'>
+    readonly metaDescription: FieldRef<"SitePseoPage", 'String'>
+    readonly h1: FieldRef<"SitePseoPage", 'String'>
+    readonly lead: FieldRef<"SitePseoPage", 'String'>
+    readonly canonicalPath: FieldRef<"SitePseoPage", 'String'>
+    readonly content: FieldRef<"SitePseoPage", 'Json'>
+    readonly seedVersion: FieldRef<"SitePseoPage", 'String'>
+    readonly seedLocked: FieldRef<"SitePseoPage", 'Boolean'>
+    readonly sortOrder: FieldRef<"SitePseoPage", 'Int'>
+    readonly createdAt: FieldRef<"SitePseoPage", 'DateTime'>
+    readonly updatedAt: FieldRef<"SitePseoPage", 'DateTime'>
+    readonly publishedAt: FieldRef<"SitePseoPage", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SitePseoPage findUnique
+   */
+  export type SitePseoPageFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
+    /**
+     * Filter, which SitePseoPage to fetch.
+     */
+    where: SitePseoPageWhereUniqueInput
+  }
+
+  /**
+   * SitePseoPage findUniqueOrThrow
+   */
+  export type SitePseoPageFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
+    /**
+     * Filter, which SitePseoPage to fetch.
+     */
+    where: SitePseoPageWhereUniqueInput
+  }
+
+  /**
+   * SitePseoPage findFirst
+   */
+  export type SitePseoPageFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
+    /**
+     * Filter, which SitePseoPage to fetch.
+     */
+    where?: SitePseoPageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SitePseoPages to fetch.
+     */
+    orderBy?: SitePseoPageOrderByWithRelationInput | SitePseoPageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SitePseoPages.
+     */
+    cursor?: SitePseoPageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SitePseoPages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SitePseoPages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SitePseoPages.
+     */
+    distinct?: SitePseoPageScalarFieldEnum | SitePseoPageScalarFieldEnum[]
+  }
+
+  /**
+   * SitePseoPage findFirstOrThrow
+   */
+  export type SitePseoPageFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
+    /**
+     * Filter, which SitePseoPage to fetch.
+     */
+    where?: SitePseoPageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SitePseoPages to fetch.
+     */
+    orderBy?: SitePseoPageOrderByWithRelationInput | SitePseoPageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SitePseoPages.
+     */
+    cursor?: SitePseoPageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SitePseoPages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SitePseoPages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SitePseoPages.
+     */
+    distinct?: SitePseoPageScalarFieldEnum | SitePseoPageScalarFieldEnum[]
+  }
+
+  /**
+   * SitePseoPage findMany
+   */
+  export type SitePseoPageFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
+    /**
+     * Filter, which SitePseoPages to fetch.
+     */
+    where?: SitePseoPageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SitePseoPages to fetch.
+     */
+    orderBy?: SitePseoPageOrderByWithRelationInput | SitePseoPageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SitePseoPages.
+     */
+    cursor?: SitePseoPageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SitePseoPages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SitePseoPages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SitePseoPages.
+     */
+    distinct?: SitePseoPageScalarFieldEnum | SitePseoPageScalarFieldEnum[]
+  }
+
+  /**
+   * SitePseoPage create
+   */
+  export type SitePseoPageCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
+    /**
+     * The data needed to create a SitePseoPage.
+     */
+    data: XOR<SitePseoPageCreateInput, SitePseoPageUncheckedCreateInput>
+  }
+
+  /**
+   * SitePseoPage createMany
+   */
+  export type SitePseoPageCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SitePseoPages.
+     */
+    data: SitePseoPageCreateManyInput | SitePseoPageCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SitePseoPage createManyAndReturn
+   */
+  export type SitePseoPageCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
+    /**
+     * The data used to create many SitePseoPages.
+     */
+    data: SitePseoPageCreateManyInput | SitePseoPageCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SitePseoPage update
+   */
+  export type SitePseoPageUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
+    /**
+     * The data needed to update a SitePseoPage.
+     */
+    data: XOR<SitePseoPageUpdateInput, SitePseoPageUncheckedUpdateInput>
+    /**
+     * Choose, which SitePseoPage to update.
+     */
+    where: SitePseoPageWhereUniqueInput
+  }
+
+  /**
+   * SitePseoPage updateMany
+   */
+  export type SitePseoPageUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SitePseoPages.
+     */
+    data: XOR<SitePseoPageUpdateManyMutationInput, SitePseoPageUncheckedUpdateManyInput>
+    /**
+     * Filter which SitePseoPages to update
+     */
+    where?: SitePseoPageWhereInput
+    /**
+     * Limit how many SitePseoPages to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SitePseoPage updateManyAndReturn
+   */
+  export type SitePseoPageUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
+    /**
+     * The data used to update SitePseoPages.
+     */
+    data: XOR<SitePseoPageUpdateManyMutationInput, SitePseoPageUncheckedUpdateManyInput>
+    /**
+     * Filter which SitePseoPages to update
+     */
+    where?: SitePseoPageWhereInput
+    /**
+     * Limit how many SitePseoPages to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SitePseoPage upsert
+   */
+  export type SitePseoPageUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
+    /**
+     * The filter to search for the SitePseoPage to update in case it exists.
+     */
+    where: SitePseoPageWhereUniqueInput
+    /**
+     * In case the SitePseoPage found by the `where` argument doesn't exist, create a new SitePseoPage with this data.
+     */
+    create: XOR<SitePseoPageCreateInput, SitePseoPageUncheckedCreateInput>
+    /**
+     * In case the SitePseoPage was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SitePseoPageUpdateInput, SitePseoPageUncheckedUpdateInput>
+  }
+
+  /**
+   * SitePseoPage delete
+   */
+  export type SitePseoPageDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
+    /**
+     * Filter which SitePseoPage to delete.
+     */
+    where: SitePseoPageWhereUniqueInput
+  }
+
+  /**
+   * SitePseoPage deleteMany
+   */
+  export type SitePseoPageDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SitePseoPages to delete
+     */
+    where?: SitePseoPageWhereInput
+    /**
+     * Limit how many SitePseoPages to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SitePseoPage without action
+   */
+  export type SitePseoPageDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SitePseoPage
+     */
+    select?: SitePseoPageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SitePseoPage
+     */
+    omit?: SitePseoPageOmit<ExtArgs> | null
   }
 
 
@@ -109790,6 +111887,7 @@ export namespace Prisma {
     earlyAccessEvents?: boolean | Organization$earlyAccessEventsArgs<ExtArgs>
     earlyAccessSignups?: boolean | Organization$earlyAccessSignupsArgs<ExtArgs>
     auditLogs?: boolean | Organization$auditLogsArgs<ExtArgs>
+    supportConversations?: boolean | Organization$supportConversationsArgs<ExtArgs>
     subscription?: boolean | Organization$subscriptionArgs<ExtArgs>
     paymentOrders?: boolean | Organization$paymentOrdersArgs<ExtArgs>
     memberships?: boolean | Organization$membershipsArgs<ExtArgs>
@@ -109962,6 +112060,7 @@ export namespace Prisma {
     earlyAccessEvents?: boolean | Organization$earlyAccessEventsArgs<ExtArgs>
     earlyAccessSignups?: boolean | Organization$earlyAccessSignupsArgs<ExtArgs>
     auditLogs?: boolean | Organization$auditLogsArgs<ExtArgs>
+    supportConversations?: boolean | Organization$supportConversationsArgs<ExtArgs>
     subscription?: boolean | Organization$subscriptionArgs<ExtArgs>
     paymentOrders?: boolean | Organization$paymentOrdersArgs<ExtArgs>
     memberships?: boolean | Organization$membershipsArgs<ExtArgs>
@@ -110049,6 +112148,7 @@ export namespace Prisma {
       earlyAccessEvents: Prisma.$EarlyAccessEventPayload<ExtArgs>[]
       earlyAccessSignups: Prisma.$EarlyAccessSignupPayload<ExtArgs>[]
       auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
+      supportConversations: Prisma.$SupportConversationPayload<ExtArgs>[]
       subscription: Prisma.$OrganizationSubscriptionPayload<ExtArgs> | null
       paymentOrders: Prisma.$PaymentOrderPayload<ExtArgs>[]
       memberships: Prisma.$OrganizationMembershipPayload<ExtArgs>[]
@@ -110552,6 +112652,7 @@ export namespace Prisma {
     earlyAccessEvents<T extends Organization$earlyAccessEventsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$earlyAccessEventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EarlyAccessEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     earlyAccessSignups<T extends Organization$earlyAccessSignupsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$earlyAccessSignupsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EarlyAccessSignupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     auditLogs<T extends Organization$auditLogsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    supportConversations<T extends Organization$supportConversationsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$supportConversationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     subscription<T extends Organization$subscriptionArgs<ExtArgs> = {}>(args?: Subset<T, Organization$subscriptionArgs<ExtArgs>>): Prisma__OrganizationSubscriptionClient<$Result.GetResult<Prisma.$OrganizationSubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     paymentOrders<T extends Organization$paymentOrdersArgs<ExtArgs> = {}>(args?: Subset<T, Organization$paymentOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PaymentOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     memberships<T extends Organization$membershipsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrganizationMembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -111169,6 +113270,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: AuditLogScalarFieldEnum | AuditLogScalarFieldEnum[]
+  }
+
+  /**
+   * Organization.supportConversations
+   */
+  export type Organization$supportConversationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportConversation
+     */
+    select?: SupportConversationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportConversation
+     */
+    omit?: SupportConversationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportConversationInclude<ExtArgs> | null
+    where?: SupportConversationWhereInput
+    orderBy?: SupportConversationOrderByWithRelationInput | SupportConversationOrderByWithRelationInput[]
+    cursor?: SupportConversationWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SupportConversationScalarFieldEnum | SupportConversationScalarFieldEnum[]
   }
 
   /**
@@ -123645,6 +125770,8 @@ export namespace Prisma {
     commsThreadsAuthored?: boolean | User$commsThreadsAuthoredArgs<ExtArgs>
     commsMessagesAuthored?: boolean | User$commsMessagesAuthoredArgs<ExtArgs>
     commsParticipations?: boolean | User$commsParticipationsArgs<ExtArgs>
+    supportConversations?: boolean | User$supportConversationsArgs<ExtArgs>
+    supportMessagesSent?: boolean | User$supportMessagesSentArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -123693,6 +125820,8 @@ export namespace Prisma {
     commsThreadsAuthored?: boolean | User$commsThreadsAuthoredArgs<ExtArgs>
     commsMessagesAuthored?: boolean | User$commsMessagesAuthoredArgs<ExtArgs>
     commsParticipations?: boolean | User$commsParticipationsArgs<ExtArgs>
+    supportConversations?: boolean | User$supportConversationsArgs<ExtArgs>
+    supportMessagesSent?: boolean | User$supportMessagesSentArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -123711,6 +125840,8 @@ export namespace Prisma {
       commsThreadsAuthored: Prisma.$CommsThreadPayload<ExtArgs>[]
       commsMessagesAuthored: Prisma.$CommsMessagePayload<ExtArgs>[]
       commsParticipations: Prisma.$CommsParticipantPayload<ExtArgs>[]
+      supportConversations: Prisma.$SupportConversationPayload<ExtArgs>[]
+      supportMessagesSent: Prisma.$SupportMessagePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -124125,6 +126256,8 @@ export namespace Prisma {
     commsThreadsAuthored<T extends User$commsThreadsAuthoredArgs<ExtArgs> = {}>(args?: Subset<T, User$commsThreadsAuthoredArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CommsThreadPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     commsMessagesAuthored<T extends User$commsMessagesAuthoredArgs<ExtArgs> = {}>(args?: Subset<T, User$commsMessagesAuthoredArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CommsMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     commsParticipations<T extends User$commsParticipationsArgs<ExtArgs> = {}>(args?: Subset<T, User$commsParticipationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CommsParticipantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    supportConversations<T extends User$supportConversationsArgs<ExtArgs> = {}>(args?: Subset<T, User$supportConversationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    supportMessagesSent<T extends User$supportMessagesSentArgs<ExtArgs> = {}>(args?: Subset<T, User$supportMessagesSentArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -124792,6 +126925,54 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: CommsParticipantScalarFieldEnum | CommsParticipantScalarFieldEnum[]
+  }
+
+  /**
+   * User.supportConversations
+   */
+  export type User$supportConversationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportConversation
+     */
+    select?: SupportConversationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportConversation
+     */
+    omit?: SupportConversationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportConversationInclude<ExtArgs> | null
+    where?: SupportConversationWhereInput
+    orderBy?: SupportConversationOrderByWithRelationInput | SupportConversationOrderByWithRelationInput[]
+    cursor?: SupportConversationWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SupportConversationScalarFieldEnum | SupportConversationScalarFieldEnum[]
+  }
+
+  /**
+   * User.supportMessagesSent
+   */
+  export type User$supportMessagesSentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+    where?: SupportMessageWhereInput
+    orderBy?: SupportMessageOrderByWithRelationInput | SupportMessageOrderByWithRelationInput[]
+    cursor?: SupportMessageWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SupportMessageScalarFieldEnum | SupportMessageScalarFieldEnum[]
   }
 
   /**
@@ -177324,6 +179505,6848 @@ export namespace Prisma {
 
 
   /**
+   * Model EraManagedSecret
+   */
+
+  export type AggregateEraManagedSecret = {
+    _count: EraManagedSecretCountAggregateOutputType | null
+    _min: EraManagedSecretMinAggregateOutputType | null
+    _max: EraManagedSecretMaxAggregateOutputType | null
+  }
+
+  export type EraManagedSecretMinAggregateOutputType = {
+    name: string | null
+    ciphertext: string | null
+    previousCiphertext: string | null
+    previousValidUntil: Date | null
+    rotatedAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type EraManagedSecretMaxAggregateOutputType = {
+    name: string | null
+    ciphertext: string | null
+    previousCiphertext: string | null
+    previousValidUntil: Date | null
+    rotatedAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type EraManagedSecretCountAggregateOutputType = {
+    name: number
+    ciphertext: number
+    previousCiphertext: number
+    previousValidUntil: number
+    rotatedAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type EraManagedSecretMinAggregateInputType = {
+    name?: true
+    ciphertext?: true
+    previousCiphertext?: true
+    previousValidUntil?: true
+    rotatedAt?: true
+    updatedAt?: true
+  }
+
+  export type EraManagedSecretMaxAggregateInputType = {
+    name?: true
+    ciphertext?: true
+    previousCiphertext?: true
+    previousValidUntil?: true
+    rotatedAt?: true
+    updatedAt?: true
+  }
+
+  export type EraManagedSecretCountAggregateInputType = {
+    name?: true
+    ciphertext?: true
+    previousCiphertext?: true
+    previousValidUntil?: true
+    rotatedAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type EraManagedSecretAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EraManagedSecret to aggregate.
+     */
+    where?: EraManagedSecretWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EraManagedSecrets to fetch.
+     */
+    orderBy?: EraManagedSecretOrderByWithRelationInput | EraManagedSecretOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: EraManagedSecretWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EraManagedSecrets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EraManagedSecrets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned EraManagedSecrets
+    **/
+    _count?: true | EraManagedSecretCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: EraManagedSecretMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: EraManagedSecretMaxAggregateInputType
+  }
+
+  export type GetEraManagedSecretAggregateType<T extends EraManagedSecretAggregateArgs> = {
+        [P in keyof T & keyof AggregateEraManagedSecret]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateEraManagedSecret[P]>
+      : GetScalarType<T[P], AggregateEraManagedSecret[P]>
+  }
+
+
+
+
+  export type EraManagedSecretGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EraManagedSecretWhereInput
+    orderBy?: EraManagedSecretOrderByWithAggregationInput | EraManagedSecretOrderByWithAggregationInput[]
+    by: EraManagedSecretScalarFieldEnum[] | EraManagedSecretScalarFieldEnum
+    having?: EraManagedSecretScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: EraManagedSecretCountAggregateInputType | true
+    _min?: EraManagedSecretMinAggregateInputType
+    _max?: EraManagedSecretMaxAggregateInputType
+  }
+
+  export type EraManagedSecretGroupByOutputType = {
+    name: string
+    ciphertext: string
+    previousCiphertext: string | null
+    previousValidUntil: Date | null
+    rotatedAt: Date
+    updatedAt: Date
+    _count: EraManagedSecretCountAggregateOutputType | null
+    _min: EraManagedSecretMinAggregateOutputType | null
+    _max: EraManagedSecretMaxAggregateOutputType | null
+  }
+
+  type GetEraManagedSecretGroupByPayload<T extends EraManagedSecretGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<EraManagedSecretGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof EraManagedSecretGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], EraManagedSecretGroupByOutputType[P]>
+            : GetScalarType<T[P], EraManagedSecretGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type EraManagedSecretSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    name?: boolean
+    ciphertext?: boolean
+    previousCiphertext?: boolean
+    previousValidUntil?: boolean
+    rotatedAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["eraManagedSecret"]>
+
+  export type EraManagedSecretSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    name?: boolean
+    ciphertext?: boolean
+    previousCiphertext?: boolean
+    previousValidUntil?: boolean
+    rotatedAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["eraManagedSecret"]>
+
+  export type EraManagedSecretSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    name?: boolean
+    ciphertext?: boolean
+    previousCiphertext?: boolean
+    previousValidUntil?: boolean
+    rotatedAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["eraManagedSecret"]>
+
+  export type EraManagedSecretSelectScalar = {
+    name?: boolean
+    ciphertext?: boolean
+    previousCiphertext?: boolean
+    previousValidUntil?: boolean
+    rotatedAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type EraManagedSecretOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"name" | "ciphertext" | "previousCiphertext" | "previousValidUntil" | "rotatedAt" | "updatedAt", ExtArgs["result"]["eraManagedSecret"]>
+
+  export type $EraManagedSecretPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "EraManagedSecret"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      name: string
+      ciphertext: string
+      previousCiphertext: string | null
+      previousValidUntil: Date | null
+      rotatedAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["eraManagedSecret"]>
+    composites: {}
+  }
+
+  type EraManagedSecretGetPayload<S extends boolean | null | undefined | EraManagedSecretDefaultArgs> = $Result.GetResult<Prisma.$EraManagedSecretPayload, S>
+
+  type EraManagedSecretCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<EraManagedSecretFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: EraManagedSecretCountAggregateInputType | true
+    }
+
+  export interface EraManagedSecretDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['EraManagedSecret'], meta: { name: 'EraManagedSecret' } }
+    /**
+     * Find zero or one EraManagedSecret that matches the filter.
+     * @param {EraManagedSecretFindUniqueArgs} args - Arguments to find a EraManagedSecret
+     * @example
+     * // Get one EraManagedSecret
+     * const eraManagedSecret = await prisma.eraManagedSecret.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends EraManagedSecretFindUniqueArgs>(args: SelectSubset<T, EraManagedSecretFindUniqueArgs<ExtArgs>>): Prisma__EraManagedSecretClient<$Result.GetResult<Prisma.$EraManagedSecretPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one EraManagedSecret that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {EraManagedSecretFindUniqueOrThrowArgs} args - Arguments to find a EraManagedSecret
+     * @example
+     * // Get one EraManagedSecret
+     * const eraManagedSecret = await prisma.eraManagedSecret.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends EraManagedSecretFindUniqueOrThrowArgs>(args: SelectSubset<T, EraManagedSecretFindUniqueOrThrowArgs<ExtArgs>>): Prisma__EraManagedSecretClient<$Result.GetResult<Prisma.$EraManagedSecretPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EraManagedSecret that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EraManagedSecretFindFirstArgs} args - Arguments to find a EraManagedSecret
+     * @example
+     * // Get one EraManagedSecret
+     * const eraManagedSecret = await prisma.eraManagedSecret.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends EraManagedSecretFindFirstArgs>(args?: SelectSubset<T, EraManagedSecretFindFirstArgs<ExtArgs>>): Prisma__EraManagedSecretClient<$Result.GetResult<Prisma.$EraManagedSecretPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EraManagedSecret that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EraManagedSecretFindFirstOrThrowArgs} args - Arguments to find a EraManagedSecret
+     * @example
+     * // Get one EraManagedSecret
+     * const eraManagedSecret = await prisma.eraManagedSecret.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends EraManagedSecretFindFirstOrThrowArgs>(args?: SelectSubset<T, EraManagedSecretFindFirstOrThrowArgs<ExtArgs>>): Prisma__EraManagedSecretClient<$Result.GetResult<Prisma.$EraManagedSecretPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more EraManagedSecrets that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EraManagedSecretFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all EraManagedSecrets
+     * const eraManagedSecrets = await prisma.eraManagedSecret.findMany()
+     * 
+     * // Get first 10 EraManagedSecrets
+     * const eraManagedSecrets = await prisma.eraManagedSecret.findMany({ take: 10 })
+     * 
+     * // Only select the `name`
+     * const eraManagedSecretWithNameOnly = await prisma.eraManagedSecret.findMany({ select: { name: true } })
+     * 
+     */
+    findMany<T extends EraManagedSecretFindManyArgs>(args?: SelectSubset<T, EraManagedSecretFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EraManagedSecretPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a EraManagedSecret.
+     * @param {EraManagedSecretCreateArgs} args - Arguments to create a EraManagedSecret.
+     * @example
+     * // Create one EraManagedSecret
+     * const EraManagedSecret = await prisma.eraManagedSecret.create({
+     *   data: {
+     *     // ... data to create a EraManagedSecret
+     *   }
+     * })
+     * 
+     */
+    create<T extends EraManagedSecretCreateArgs>(args: SelectSubset<T, EraManagedSecretCreateArgs<ExtArgs>>): Prisma__EraManagedSecretClient<$Result.GetResult<Prisma.$EraManagedSecretPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many EraManagedSecrets.
+     * @param {EraManagedSecretCreateManyArgs} args - Arguments to create many EraManagedSecrets.
+     * @example
+     * // Create many EraManagedSecrets
+     * const eraManagedSecret = await prisma.eraManagedSecret.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends EraManagedSecretCreateManyArgs>(args?: SelectSubset<T, EraManagedSecretCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many EraManagedSecrets and returns the data saved in the database.
+     * @param {EraManagedSecretCreateManyAndReturnArgs} args - Arguments to create many EraManagedSecrets.
+     * @example
+     * // Create many EraManagedSecrets
+     * const eraManagedSecret = await prisma.eraManagedSecret.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many EraManagedSecrets and only return the `name`
+     * const eraManagedSecretWithNameOnly = await prisma.eraManagedSecret.createManyAndReturn({
+     *   select: { name: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends EraManagedSecretCreateManyAndReturnArgs>(args?: SelectSubset<T, EraManagedSecretCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EraManagedSecretPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a EraManagedSecret.
+     * @param {EraManagedSecretDeleteArgs} args - Arguments to delete one EraManagedSecret.
+     * @example
+     * // Delete one EraManagedSecret
+     * const EraManagedSecret = await prisma.eraManagedSecret.delete({
+     *   where: {
+     *     // ... filter to delete one EraManagedSecret
+     *   }
+     * })
+     * 
+     */
+    delete<T extends EraManagedSecretDeleteArgs>(args: SelectSubset<T, EraManagedSecretDeleteArgs<ExtArgs>>): Prisma__EraManagedSecretClient<$Result.GetResult<Prisma.$EraManagedSecretPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one EraManagedSecret.
+     * @param {EraManagedSecretUpdateArgs} args - Arguments to update one EraManagedSecret.
+     * @example
+     * // Update one EraManagedSecret
+     * const eraManagedSecret = await prisma.eraManagedSecret.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends EraManagedSecretUpdateArgs>(args: SelectSubset<T, EraManagedSecretUpdateArgs<ExtArgs>>): Prisma__EraManagedSecretClient<$Result.GetResult<Prisma.$EraManagedSecretPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more EraManagedSecrets.
+     * @param {EraManagedSecretDeleteManyArgs} args - Arguments to filter EraManagedSecrets to delete.
+     * @example
+     * // Delete a few EraManagedSecrets
+     * const { count } = await prisma.eraManagedSecret.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends EraManagedSecretDeleteManyArgs>(args?: SelectSubset<T, EraManagedSecretDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EraManagedSecrets.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EraManagedSecretUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many EraManagedSecrets
+     * const eraManagedSecret = await prisma.eraManagedSecret.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends EraManagedSecretUpdateManyArgs>(args: SelectSubset<T, EraManagedSecretUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EraManagedSecrets and returns the data updated in the database.
+     * @param {EraManagedSecretUpdateManyAndReturnArgs} args - Arguments to update many EraManagedSecrets.
+     * @example
+     * // Update many EraManagedSecrets
+     * const eraManagedSecret = await prisma.eraManagedSecret.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more EraManagedSecrets and only return the `name`
+     * const eraManagedSecretWithNameOnly = await prisma.eraManagedSecret.updateManyAndReturn({
+     *   select: { name: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends EraManagedSecretUpdateManyAndReturnArgs>(args: SelectSubset<T, EraManagedSecretUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EraManagedSecretPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one EraManagedSecret.
+     * @param {EraManagedSecretUpsertArgs} args - Arguments to update or create a EraManagedSecret.
+     * @example
+     * // Update or create a EraManagedSecret
+     * const eraManagedSecret = await prisma.eraManagedSecret.upsert({
+     *   create: {
+     *     // ... data to create a EraManagedSecret
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the EraManagedSecret we want to update
+     *   }
+     * })
+     */
+    upsert<T extends EraManagedSecretUpsertArgs>(args: SelectSubset<T, EraManagedSecretUpsertArgs<ExtArgs>>): Prisma__EraManagedSecretClient<$Result.GetResult<Prisma.$EraManagedSecretPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of EraManagedSecrets.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EraManagedSecretCountArgs} args - Arguments to filter EraManagedSecrets to count.
+     * @example
+     * // Count the number of EraManagedSecrets
+     * const count = await prisma.eraManagedSecret.count({
+     *   where: {
+     *     // ... the filter for the EraManagedSecrets we want to count
+     *   }
+     * })
+    **/
+    count<T extends EraManagedSecretCountArgs>(
+      args?: Subset<T, EraManagedSecretCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], EraManagedSecretCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a EraManagedSecret.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EraManagedSecretAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends EraManagedSecretAggregateArgs>(args: Subset<T, EraManagedSecretAggregateArgs>): Prisma.PrismaPromise<GetEraManagedSecretAggregateType<T>>
+
+    /**
+     * Group by EraManagedSecret.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EraManagedSecretGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends EraManagedSecretGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: EraManagedSecretGroupByArgs['orderBy'] }
+        : { orderBy?: EraManagedSecretGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, EraManagedSecretGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetEraManagedSecretGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the EraManagedSecret model
+   */
+  readonly fields: EraManagedSecretFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for EraManagedSecret.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__EraManagedSecretClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the EraManagedSecret model
+   */
+  interface EraManagedSecretFieldRefs {
+    readonly name: FieldRef<"EraManagedSecret", 'String'>
+    readonly ciphertext: FieldRef<"EraManagedSecret", 'String'>
+    readonly previousCiphertext: FieldRef<"EraManagedSecret", 'String'>
+    readonly previousValidUntil: FieldRef<"EraManagedSecret", 'DateTime'>
+    readonly rotatedAt: FieldRef<"EraManagedSecret", 'DateTime'>
+    readonly updatedAt: FieldRef<"EraManagedSecret", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * EraManagedSecret findUnique
+   */
+  export type EraManagedSecretFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EraManagedSecret
+     */
+    select?: EraManagedSecretSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EraManagedSecret
+     */
+    omit?: EraManagedSecretOmit<ExtArgs> | null
+    /**
+     * Filter, which EraManagedSecret to fetch.
+     */
+    where: EraManagedSecretWhereUniqueInput
+  }
+
+  /**
+   * EraManagedSecret findUniqueOrThrow
+   */
+  export type EraManagedSecretFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EraManagedSecret
+     */
+    select?: EraManagedSecretSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EraManagedSecret
+     */
+    omit?: EraManagedSecretOmit<ExtArgs> | null
+    /**
+     * Filter, which EraManagedSecret to fetch.
+     */
+    where: EraManagedSecretWhereUniqueInput
+  }
+
+  /**
+   * EraManagedSecret findFirst
+   */
+  export type EraManagedSecretFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EraManagedSecret
+     */
+    select?: EraManagedSecretSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EraManagedSecret
+     */
+    omit?: EraManagedSecretOmit<ExtArgs> | null
+    /**
+     * Filter, which EraManagedSecret to fetch.
+     */
+    where?: EraManagedSecretWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EraManagedSecrets to fetch.
+     */
+    orderBy?: EraManagedSecretOrderByWithRelationInput | EraManagedSecretOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EraManagedSecrets.
+     */
+    cursor?: EraManagedSecretWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EraManagedSecrets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EraManagedSecrets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EraManagedSecrets.
+     */
+    distinct?: EraManagedSecretScalarFieldEnum | EraManagedSecretScalarFieldEnum[]
+  }
+
+  /**
+   * EraManagedSecret findFirstOrThrow
+   */
+  export type EraManagedSecretFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EraManagedSecret
+     */
+    select?: EraManagedSecretSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EraManagedSecret
+     */
+    omit?: EraManagedSecretOmit<ExtArgs> | null
+    /**
+     * Filter, which EraManagedSecret to fetch.
+     */
+    where?: EraManagedSecretWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EraManagedSecrets to fetch.
+     */
+    orderBy?: EraManagedSecretOrderByWithRelationInput | EraManagedSecretOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EraManagedSecrets.
+     */
+    cursor?: EraManagedSecretWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EraManagedSecrets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EraManagedSecrets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EraManagedSecrets.
+     */
+    distinct?: EraManagedSecretScalarFieldEnum | EraManagedSecretScalarFieldEnum[]
+  }
+
+  /**
+   * EraManagedSecret findMany
+   */
+  export type EraManagedSecretFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EraManagedSecret
+     */
+    select?: EraManagedSecretSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EraManagedSecret
+     */
+    omit?: EraManagedSecretOmit<ExtArgs> | null
+    /**
+     * Filter, which EraManagedSecrets to fetch.
+     */
+    where?: EraManagedSecretWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EraManagedSecrets to fetch.
+     */
+    orderBy?: EraManagedSecretOrderByWithRelationInput | EraManagedSecretOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing EraManagedSecrets.
+     */
+    cursor?: EraManagedSecretWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EraManagedSecrets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EraManagedSecrets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EraManagedSecrets.
+     */
+    distinct?: EraManagedSecretScalarFieldEnum | EraManagedSecretScalarFieldEnum[]
+  }
+
+  /**
+   * EraManagedSecret create
+   */
+  export type EraManagedSecretCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EraManagedSecret
+     */
+    select?: EraManagedSecretSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EraManagedSecret
+     */
+    omit?: EraManagedSecretOmit<ExtArgs> | null
+    /**
+     * The data needed to create a EraManagedSecret.
+     */
+    data: XOR<EraManagedSecretCreateInput, EraManagedSecretUncheckedCreateInput>
+  }
+
+  /**
+   * EraManagedSecret createMany
+   */
+  export type EraManagedSecretCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many EraManagedSecrets.
+     */
+    data: EraManagedSecretCreateManyInput | EraManagedSecretCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * EraManagedSecret createManyAndReturn
+   */
+  export type EraManagedSecretCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EraManagedSecret
+     */
+    select?: EraManagedSecretSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EraManagedSecret
+     */
+    omit?: EraManagedSecretOmit<ExtArgs> | null
+    /**
+     * The data used to create many EraManagedSecrets.
+     */
+    data: EraManagedSecretCreateManyInput | EraManagedSecretCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * EraManagedSecret update
+   */
+  export type EraManagedSecretUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EraManagedSecret
+     */
+    select?: EraManagedSecretSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EraManagedSecret
+     */
+    omit?: EraManagedSecretOmit<ExtArgs> | null
+    /**
+     * The data needed to update a EraManagedSecret.
+     */
+    data: XOR<EraManagedSecretUpdateInput, EraManagedSecretUncheckedUpdateInput>
+    /**
+     * Choose, which EraManagedSecret to update.
+     */
+    where: EraManagedSecretWhereUniqueInput
+  }
+
+  /**
+   * EraManagedSecret updateMany
+   */
+  export type EraManagedSecretUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update EraManagedSecrets.
+     */
+    data: XOR<EraManagedSecretUpdateManyMutationInput, EraManagedSecretUncheckedUpdateManyInput>
+    /**
+     * Filter which EraManagedSecrets to update
+     */
+    where?: EraManagedSecretWhereInput
+    /**
+     * Limit how many EraManagedSecrets to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * EraManagedSecret updateManyAndReturn
+   */
+  export type EraManagedSecretUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EraManagedSecret
+     */
+    select?: EraManagedSecretSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EraManagedSecret
+     */
+    omit?: EraManagedSecretOmit<ExtArgs> | null
+    /**
+     * The data used to update EraManagedSecrets.
+     */
+    data: XOR<EraManagedSecretUpdateManyMutationInput, EraManagedSecretUncheckedUpdateManyInput>
+    /**
+     * Filter which EraManagedSecrets to update
+     */
+    where?: EraManagedSecretWhereInput
+    /**
+     * Limit how many EraManagedSecrets to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * EraManagedSecret upsert
+   */
+  export type EraManagedSecretUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EraManagedSecret
+     */
+    select?: EraManagedSecretSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EraManagedSecret
+     */
+    omit?: EraManagedSecretOmit<ExtArgs> | null
+    /**
+     * The filter to search for the EraManagedSecret to update in case it exists.
+     */
+    where: EraManagedSecretWhereUniqueInput
+    /**
+     * In case the EraManagedSecret found by the `where` argument doesn't exist, create a new EraManagedSecret with this data.
+     */
+    create: XOR<EraManagedSecretCreateInput, EraManagedSecretUncheckedCreateInput>
+    /**
+     * In case the EraManagedSecret was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<EraManagedSecretUpdateInput, EraManagedSecretUncheckedUpdateInput>
+  }
+
+  /**
+   * EraManagedSecret delete
+   */
+  export type EraManagedSecretDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EraManagedSecret
+     */
+    select?: EraManagedSecretSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EraManagedSecret
+     */
+    omit?: EraManagedSecretOmit<ExtArgs> | null
+    /**
+     * Filter which EraManagedSecret to delete.
+     */
+    where: EraManagedSecretWhereUniqueInput
+  }
+
+  /**
+   * EraManagedSecret deleteMany
+   */
+  export type EraManagedSecretDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EraManagedSecrets to delete
+     */
+    where?: EraManagedSecretWhereInput
+    /**
+     * Limit how many EraManagedSecrets to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * EraManagedSecret without action
+   */
+  export type EraManagedSecretDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EraManagedSecret
+     */
+    select?: EraManagedSecretSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EraManagedSecret
+     */
+    omit?: EraManagedSecretOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SupportConversation
+   */
+
+  export type AggregateSupportConversation = {
+    _count: SupportConversationCountAggregateOutputType | null
+    _min: SupportConversationMinAggregateOutputType | null
+    _max: SupportConversationMaxAggregateOutputType | null
+  }
+
+  export type SupportConversationMinAggregateOutputType = {
+    id: string | null
+    channel: $Enums.SupportChannel | null
+    externalThreadId: string | null
+    organizationId: string | null
+    userId: string | null
+    satellite: string | null
+    pagePath: string | null
+    locale: string | null
+    status: $Enums.SupportConversationStatus | null
+    category: $Enums.SupportCategory | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SupportConversationMaxAggregateOutputType = {
+    id: string | null
+    channel: $Enums.SupportChannel | null
+    externalThreadId: string | null
+    organizationId: string | null
+    userId: string | null
+    satellite: string | null
+    pagePath: string | null
+    locale: string | null
+    status: $Enums.SupportConversationStatus | null
+    category: $Enums.SupportCategory | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SupportConversationCountAggregateOutputType = {
+    id: number
+    channel: number
+    externalThreadId: number
+    organizationId: number
+    userId: number
+    satellite: number
+    pagePath: number
+    locale: number
+    status: number
+    category: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type SupportConversationMinAggregateInputType = {
+    id?: true
+    channel?: true
+    externalThreadId?: true
+    organizationId?: true
+    userId?: true
+    satellite?: true
+    pagePath?: true
+    locale?: true
+    status?: true
+    category?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SupportConversationMaxAggregateInputType = {
+    id?: true
+    channel?: true
+    externalThreadId?: true
+    organizationId?: true
+    userId?: true
+    satellite?: true
+    pagePath?: true
+    locale?: true
+    status?: true
+    category?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SupportConversationCountAggregateInputType = {
+    id?: true
+    channel?: true
+    externalThreadId?: true
+    organizationId?: true
+    userId?: true
+    satellite?: true
+    pagePath?: true
+    locale?: true
+    status?: true
+    category?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type SupportConversationAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SupportConversation to aggregate.
+     */
+    where?: SupportConversationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportConversations to fetch.
+     */
+    orderBy?: SupportConversationOrderByWithRelationInput | SupportConversationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SupportConversationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportConversations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportConversations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SupportConversations
+    **/
+    _count?: true | SupportConversationCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SupportConversationMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SupportConversationMaxAggregateInputType
+  }
+
+  export type GetSupportConversationAggregateType<T extends SupportConversationAggregateArgs> = {
+        [P in keyof T & keyof AggregateSupportConversation]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSupportConversation[P]>
+      : GetScalarType<T[P], AggregateSupportConversation[P]>
+  }
+
+
+
+
+  export type SupportConversationGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SupportConversationWhereInput
+    orderBy?: SupportConversationOrderByWithAggregationInput | SupportConversationOrderByWithAggregationInput[]
+    by: SupportConversationScalarFieldEnum[] | SupportConversationScalarFieldEnum
+    having?: SupportConversationScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SupportConversationCountAggregateInputType | true
+    _min?: SupportConversationMinAggregateInputType
+    _max?: SupportConversationMaxAggregateInputType
+  }
+
+  export type SupportConversationGroupByOutputType = {
+    id: string
+    channel: $Enums.SupportChannel
+    externalThreadId: string | null
+    organizationId: string | null
+    userId: string | null
+    satellite: string | null
+    pagePath: string | null
+    locale: string | null
+    status: $Enums.SupportConversationStatus
+    category: $Enums.SupportCategory
+    createdAt: Date
+    updatedAt: Date
+    _count: SupportConversationCountAggregateOutputType | null
+    _min: SupportConversationMinAggregateOutputType | null
+    _max: SupportConversationMaxAggregateOutputType | null
+  }
+
+  type GetSupportConversationGroupByPayload<T extends SupportConversationGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SupportConversationGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SupportConversationGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SupportConversationGroupByOutputType[P]>
+            : GetScalarType<T[P], SupportConversationGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SupportConversationSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    channel?: boolean
+    externalThreadId?: boolean
+    organizationId?: boolean
+    userId?: boolean
+    satellite?: boolean
+    pagePath?: boolean
+    locale?: boolean
+    status?: boolean
+    category?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    organization?: boolean | SupportConversation$organizationArgs<ExtArgs>
+    user?: boolean | SupportConversation$userArgs<ExtArgs>
+    messages?: boolean | SupportConversation$messagesArgs<ExtArgs>
+    itemLinks?: boolean | SupportConversation$itemLinksArgs<ExtArgs>
+    _count?: boolean | SupportConversationCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["supportConversation"]>
+
+  export type SupportConversationSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    channel?: boolean
+    externalThreadId?: boolean
+    organizationId?: boolean
+    userId?: boolean
+    satellite?: boolean
+    pagePath?: boolean
+    locale?: boolean
+    status?: boolean
+    category?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    organization?: boolean | SupportConversation$organizationArgs<ExtArgs>
+    user?: boolean | SupportConversation$userArgs<ExtArgs>
+  }, ExtArgs["result"]["supportConversation"]>
+
+  export type SupportConversationSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    channel?: boolean
+    externalThreadId?: boolean
+    organizationId?: boolean
+    userId?: boolean
+    satellite?: boolean
+    pagePath?: boolean
+    locale?: boolean
+    status?: boolean
+    category?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    organization?: boolean | SupportConversation$organizationArgs<ExtArgs>
+    user?: boolean | SupportConversation$userArgs<ExtArgs>
+  }, ExtArgs["result"]["supportConversation"]>
+
+  export type SupportConversationSelectScalar = {
+    id?: boolean
+    channel?: boolean
+    externalThreadId?: boolean
+    organizationId?: boolean
+    userId?: boolean
+    satellite?: boolean
+    pagePath?: boolean
+    locale?: boolean
+    status?: boolean
+    category?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type SupportConversationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "channel" | "externalThreadId" | "organizationId" | "userId" | "satellite" | "pagePath" | "locale" | "status" | "category" | "createdAt" | "updatedAt", ExtArgs["result"]["supportConversation"]>
+  export type SupportConversationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | SupportConversation$organizationArgs<ExtArgs>
+    user?: boolean | SupportConversation$userArgs<ExtArgs>
+    messages?: boolean | SupportConversation$messagesArgs<ExtArgs>
+    itemLinks?: boolean | SupportConversation$itemLinksArgs<ExtArgs>
+    _count?: boolean | SupportConversationCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type SupportConversationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | SupportConversation$organizationArgs<ExtArgs>
+    user?: boolean | SupportConversation$userArgs<ExtArgs>
+  }
+  export type SupportConversationIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | SupportConversation$organizationArgs<ExtArgs>
+    user?: boolean | SupportConversation$userArgs<ExtArgs>
+  }
+
+  export type $SupportConversationPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SupportConversation"
+    objects: {
+      organization: Prisma.$OrganizationPayload<ExtArgs> | null
+      user: Prisma.$UserPayload<ExtArgs> | null
+      messages: Prisma.$SupportMessagePayload<ExtArgs>[]
+      itemLinks: Prisma.$SupportItemLinkPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      channel: $Enums.SupportChannel
+      externalThreadId: string | null
+      organizationId: string | null
+      userId: string | null
+      satellite: string | null
+      pagePath: string | null
+      locale: string | null
+      status: $Enums.SupportConversationStatus
+      category: $Enums.SupportCategory
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["supportConversation"]>
+    composites: {}
+  }
+
+  type SupportConversationGetPayload<S extends boolean | null | undefined | SupportConversationDefaultArgs> = $Result.GetResult<Prisma.$SupportConversationPayload, S>
+
+  type SupportConversationCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SupportConversationFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SupportConversationCountAggregateInputType | true
+    }
+
+  export interface SupportConversationDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SupportConversation'], meta: { name: 'SupportConversation' } }
+    /**
+     * Find zero or one SupportConversation that matches the filter.
+     * @param {SupportConversationFindUniqueArgs} args - Arguments to find a SupportConversation
+     * @example
+     * // Get one SupportConversation
+     * const supportConversation = await prisma.supportConversation.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SupportConversationFindUniqueArgs>(args: SelectSubset<T, SupportConversationFindUniqueArgs<ExtArgs>>): Prisma__SupportConversationClient<$Result.GetResult<Prisma.$SupportConversationPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SupportConversation that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SupportConversationFindUniqueOrThrowArgs} args - Arguments to find a SupportConversation
+     * @example
+     * // Get one SupportConversation
+     * const supportConversation = await prisma.supportConversation.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SupportConversationFindUniqueOrThrowArgs>(args: SelectSubset<T, SupportConversationFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SupportConversationClient<$Result.GetResult<Prisma.$SupportConversationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SupportConversation that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportConversationFindFirstArgs} args - Arguments to find a SupportConversation
+     * @example
+     * // Get one SupportConversation
+     * const supportConversation = await prisma.supportConversation.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SupportConversationFindFirstArgs>(args?: SelectSubset<T, SupportConversationFindFirstArgs<ExtArgs>>): Prisma__SupportConversationClient<$Result.GetResult<Prisma.$SupportConversationPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SupportConversation that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportConversationFindFirstOrThrowArgs} args - Arguments to find a SupportConversation
+     * @example
+     * // Get one SupportConversation
+     * const supportConversation = await prisma.supportConversation.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SupportConversationFindFirstOrThrowArgs>(args?: SelectSubset<T, SupportConversationFindFirstOrThrowArgs<ExtArgs>>): Prisma__SupportConversationClient<$Result.GetResult<Prisma.$SupportConversationPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SupportConversations that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportConversationFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SupportConversations
+     * const supportConversations = await prisma.supportConversation.findMany()
+     * 
+     * // Get first 10 SupportConversations
+     * const supportConversations = await prisma.supportConversation.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const supportConversationWithIdOnly = await prisma.supportConversation.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends SupportConversationFindManyArgs>(args?: SelectSubset<T, SupportConversationFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SupportConversation.
+     * @param {SupportConversationCreateArgs} args - Arguments to create a SupportConversation.
+     * @example
+     * // Create one SupportConversation
+     * const SupportConversation = await prisma.supportConversation.create({
+     *   data: {
+     *     // ... data to create a SupportConversation
+     *   }
+     * })
+     * 
+     */
+    create<T extends SupportConversationCreateArgs>(args: SelectSubset<T, SupportConversationCreateArgs<ExtArgs>>): Prisma__SupportConversationClient<$Result.GetResult<Prisma.$SupportConversationPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SupportConversations.
+     * @param {SupportConversationCreateManyArgs} args - Arguments to create many SupportConversations.
+     * @example
+     * // Create many SupportConversations
+     * const supportConversation = await prisma.supportConversation.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SupportConversationCreateManyArgs>(args?: SelectSubset<T, SupportConversationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SupportConversations and returns the data saved in the database.
+     * @param {SupportConversationCreateManyAndReturnArgs} args - Arguments to create many SupportConversations.
+     * @example
+     * // Create many SupportConversations
+     * const supportConversation = await prisma.supportConversation.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many SupportConversations and only return the `id`
+     * const supportConversationWithIdOnly = await prisma.supportConversation.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends SupportConversationCreateManyAndReturnArgs>(args?: SelectSubset<T, SupportConversationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportConversationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SupportConversation.
+     * @param {SupportConversationDeleteArgs} args - Arguments to delete one SupportConversation.
+     * @example
+     * // Delete one SupportConversation
+     * const SupportConversation = await prisma.supportConversation.delete({
+     *   where: {
+     *     // ... filter to delete one SupportConversation
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SupportConversationDeleteArgs>(args: SelectSubset<T, SupportConversationDeleteArgs<ExtArgs>>): Prisma__SupportConversationClient<$Result.GetResult<Prisma.$SupportConversationPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SupportConversation.
+     * @param {SupportConversationUpdateArgs} args - Arguments to update one SupportConversation.
+     * @example
+     * // Update one SupportConversation
+     * const supportConversation = await prisma.supportConversation.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SupportConversationUpdateArgs>(args: SelectSubset<T, SupportConversationUpdateArgs<ExtArgs>>): Prisma__SupportConversationClient<$Result.GetResult<Prisma.$SupportConversationPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SupportConversations.
+     * @param {SupportConversationDeleteManyArgs} args - Arguments to filter SupportConversations to delete.
+     * @example
+     * // Delete a few SupportConversations
+     * const { count } = await prisma.supportConversation.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SupportConversationDeleteManyArgs>(args?: SelectSubset<T, SupportConversationDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SupportConversations.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportConversationUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SupportConversations
+     * const supportConversation = await prisma.supportConversation.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SupportConversationUpdateManyArgs>(args: SelectSubset<T, SupportConversationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SupportConversations and returns the data updated in the database.
+     * @param {SupportConversationUpdateManyAndReturnArgs} args - Arguments to update many SupportConversations.
+     * @example
+     * // Update many SupportConversations
+     * const supportConversation = await prisma.supportConversation.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more SupportConversations and only return the `id`
+     * const supportConversationWithIdOnly = await prisma.supportConversation.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends SupportConversationUpdateManyAndReturnArgs>(args: SelectSubset<T, SupportConversationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportConversationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SupportConversation.
+     * @param {SupportConversationUpsertArgs} args - Arguments to update or create a SupportConversation.
+     * @example
+     * // Update or create a SupportConversation
+     * const supportConversation = await prisma.supportConversation.upsert({
+     *   create: {
+     *     // ... data to create a SupportConversation
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SupportConversation we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SupportConversationUpsertArgs>(args: SelectSubset<T, SupportConversationUpsertArgs<ExtArgs>>): Prisma__SupportConversationClient<$Result.GetResult<Prisma.$SupportConversationPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SupportConversations.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportConversationCountArgs} args - Arguments to filter SupportConversations to count.
+     * @example
+     * // Count the number of SupportConversations
+     * const count = await prisma.supportConversation.count({
+     *   where: {
+     *     // ... the filter for the SupportConversations we want to count
+     *   }
+     * })
+    **/
+    count<T extends SupportConversationCountArgs>(
+      args?: Subset<T, SupportConversationCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SupportConversationCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SupportConversation.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportConversationAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SupportConversationAggregateArgs>(args: Subset<T, SupportConversationAggregateArgs>): Prisma.PrismaPromise<GetSupportConversationAggregateType<T>>
+
+    /**
+     * Group by SupportConversation.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportConversationGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SupportConversationGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SupportConversationGroupByArgs['orderBy'] }
+        : { orderBy?: SupportConversationGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SupportConversationGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSupportConversationGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SupportConversation model
+   */
+  readonly fields: SupportConversationFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SupportConversation.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SupportConversationClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    organization<T extends SupportConversation$organizationArgs<ExtArgs> = {}>(args?: Subset<T, SupportConversation$organizationArgs<ExtArgs>>): Prisma__OrganizationClient<$Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    user<T extends SupportConversation$userArgs<ExtArgs> = {}>(args?: Subset<T, SupportConversation$userArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    messages<T extends SupportConversation$messagesArgs<ExtArgs> = {}>(args?: Subset<T, SupportConversation$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    itemLinks<T extends SupportConversation$itemLinksArgs<ExtArgs> = {}>(args?: Subset<T, SupportConversation$itemLinksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportItemLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SupportConversation model
+   */
+  interface SupportConversationFieldRefs {
+    readonly id: FieldRef<"SupportConversation", 'String'>
+    readonly channel: FieldRef<"SupportConversation", 'SupportChannel'>
+    readonly externalThreadId: FieldRef<"SupportConversation", 'String'>
+    readonly organizationId: FieldRef<"SupportConversation", 'String'>
+    readonly userId: FieldRef<"SupportConversation", 'String'>
+    readonly satellite: FieldRef<"SupportConversation", 'String'>
+    readonly pagePath: FieldRef<"SupportConversation", 'String'>
+    readonly locale: FieldRef<"SupportConversation", 'String'>
+    readonly status: FieldRef<"SupportConversation", 'SupportConversationStatus'>
+    readonly category: FieldRef<"SupportConversation", 'SupportCategory'>
+    readonly createdAt: FieldRef<"SupportConversation", 'DateTime'>
+    readonly updatedAt: FieldRef<"SupportConversation", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SupportConversation findUnique
+   */
+  export type SupportConversationFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportConversation
+     */
+    select?: SupportConversationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportConversation
+     */
+    omit?: SupportConversationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportConversationInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportConversation to fetch.
+     */
+    where: SupportConversationWhereUniqueInput
+  }
+
+  /**
+   * SupportConversation findUniqueOrThrow
+   */
+  export type SupportConversationFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportConversation
+     */
+    select?: SupportConversationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportConversation
+     */
+    omit?: SupportConversationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportConversationInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportConversation to fetch.
+     */
+    where: SupportConversationWhereUniqueInput
+  }
+
+  /**
+   * SupportConversation findFirst
+   */
+  export type SupportConversationFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportConversation
+     */
+    select?: SupportConversationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportConversation
+     */
+    omit?: SupportConversationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportConversationInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportConversation to fetch.
+     */
+    where?: SupportConversationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportConversations to fetch.
+     */
+    orderBy?: SupportConversationOrderByWithRelationInput | SupportConversationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SupportConversations.
+     */
+    cursor?: SupportConversationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportConversations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportConversations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SupportConversations.
+     */
+    distinct?: SupportConversationScalarFieldEnum | SupportConversationScalarFieldEnum[]
+  }
+
+  /**
+   * SupportConversation findFirstOrThrow
+   */
+  export type SupportConversationFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportConversation
+     */
+    select?: SupportConversationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportConversation
+     */
+    omit?: SupportConversationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportConversationInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportConversation to fetch.
+     */
+    where?: SupportConversationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportConversations to fetch.
+     */
+    orderBy?: SupportConversationOrderByWithRelationInput | SupportConversationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SupportConversations.
+     */
+    cursor?: SupportConversationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportConversations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportConversations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SupportConversations.
+     */
+    distinct?: SupportConversationScalarFieldEnum | SupportConversationScalarFieldEnum[]
+  }
+
+  /**
+   * SupportConversation findMany
+   */
+  export type SupportConversationFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportConversation
+     */
+    select?: SupportConversationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportConversation
+     */
+    omit?: SupportConversationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportConversationInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportConversations to fetch.
+     */
+    where?: SupportConversationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportConversations to fetch.
+     */
+    orderBy?: SupportConversationOrderByWithRelationInput | SupportConversationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SupportConversations.
+     */
+    cursor?: SupportConversationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportConversations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportConversations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SupportConversations.
+     */
+    distinct?: SupportConversationScalarFieldEnum | SupportConversationScalarFieldEnum[]
+  }
+
+  /**
+   * SupportConversation create
+   */
+  export type SupportConversationCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportConversation
+     */
+    select?: SupportConversationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportConversation
+     */
+    omit?: SupportConversationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportConversationInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SupportConversation.
+     */
+    data: XOR<SupportConversationCreateInput, SupportConversationUncheckedCreateInput>
+  }
+
+  /**
+   * SupportConversation createMany
+   */
+  export type SupportConversationCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SupportConversations.
+     */
+    data: SupportConversationCreateManyInput | SupportConversationCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SupportConversation createManyAndReturn
+   */
+  export type SupportConversationCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportConversation
+     */
+    select?: SupportConversationSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportConversation
+     */
+    omit?: SupportConversationOmit<ExtArgs> | null
+    /**
+     * The data used to create many SupportConversations.
+     */
+    data: SupportConversationCreateManyInput | SupportConversationCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportConversationIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SupportConversation update
+   */
+  export type SupportConversationUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportConversation
+     */
+    select?: SupportConversationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportConversation
+     */
+    omit?: SupportConversationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportConversationInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SupportConversation.
+     */
+    data: XOR<SupportConversationUpdateInput, SupportConversationUncheckedUpdateInput>
+    /**
+     * Choose, which SupportConversation to update.
+     */
+    where: SupportConversationWhereUniqueInput
+  }
+
+  /**
+   * SupportConversation updateMany
+   */
+  export type SupportConversationUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SupportConversations.
+     */
+    data: XOR<SupportConversationUpdateManyMutationInput, SupportConversationUncheckedUpdateManyInput>
+    /**
+     * Filter which SupportConversations to update
+     */
+    where?: SupportConversationWhereInput
+    /**
+     * Limit how many SupportConversations to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SupportConversation updateManyAndReturn
+   */
+  export type SupportConversationUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportConversation
+     */
+    select?: SupportConversationSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportConversation
+     */
+    omit?: SupportConversationOmit<ExtArgs> | null
+    /**
+     * The data used to update SupportConversations.
+     */
+    data: XOR<SupportConversationUpdateManyMutationInput, SupportConversationUncheckedUpdateManyInput>
+    /**
+     * Filter which SupportConversations to update
+     */
+    where?: SupportConversationWhereInput
+    /**
+     * Limit how many SupportConversations to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportConversationIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SupportConversation upsert
+   */
+  export type SupportConversationUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportConversation
+     */
+    select?: SupportConversationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportConversation
+     */
+    omit?: SupportConversationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportConversationInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SupportConversation to update in case it exists.
+     */
+    where: SupportConversationWhereUniqueInput
+    /**
+     * In case the SupportConversation found by the `where` argument doesn't exist, create a new SupportConversation with this data.
+     */
+    create: XOR<SupportConversationCreateInput, SupportConversationUncheckedCreateInput>
+    /**
+     * In case the SupportConversation was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SupportConversationUpdateInput, SupportConversationUncheckedUpdateInput>
+  }
+
+  /**
+   * SupportConversation delete
+   */
+  export type SupportConversationDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportConversation
+     */
+    select?: SupportConversationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportConversation
+     */
+    omit?: SupportConversationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportConversationInclude<ExtArgs> | null
+    /**
+     * Filter which SupportConversation to delete.
+     */
+    where: SupportConversationWhereUniqueInput
+  }
+
+  /**
+   * SupportConversation deleteMany
+   */
+  export type SupportConversationDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SupportConversations to delete
+     */
+    where?: SupportConversationWhereInput
+    /**
+     * Limit how many SupportConversations to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SupportConversation.organization
+   */
+  export type SupportConversation$organizationArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Organization
+     */
+    select?: OrganizationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Organization
+     */
+    omit?: OrganizationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrganizationInclude<ExtArgs> | null
+    where?: OrganizationWhereInput
+  }
+
+  /**
+   * SupportConversation.user
+   */
+  export type SupportConversation$userArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
+   * SupportConversation.messages
+   */
+  export type SupportConversation$messagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+    where?: SupportMessageWhereInput
+    orderBy?: SupportMessageOrderByWithRelationInput | SupportMessageOrderByWithRelationInput[]
+    cursor?: SupportMessageWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SupportMessageScalarFieldEnum | SupportMessageScalarFieldEnum[]
+  }
+
+  /**
+   * SupportConversation.itemLinks
+   */
+  export type SupportConversation$itemLinksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItemLink
+     */
+    select?: SupportItemLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItemLink
+     */
+    omit?: SupportItemLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemLinkInclude<ExtArgs> | null
+    where?: SupportItemLinkWhereInput
+    orderBy?: SupportItemLinkOrderByWithRelationInput | SupportItemLinkOrderByWithRelationInput[]
+    cursor?: SupportItemLinkWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SupportItemLinkScalarFieldEnum | SupportItemLinkScalarFieldEnum[]
+  }
+
+  /**
+   * SupportConversation without action
+   */
+  export type SupportConversationDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportConversation
+     */
+    select?: SupportConversationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportConversation
+     */
+    omit?: SupportConversationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportConversationInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SupportMessage
+   */
+
+  export type AggregateSupportMessage = {
+    _count: SupportMessageCountAggregateOutputType | null
+    _min: SupportMessageMinAggregateOutputType | null
+    _max: SupportMessageMaxAggregateOutputType | null
+  }
+
+  export type SupportMessageMinAggregateOutputType = {
+    id: string | null
+    conversationId: string | null
+    senderType: $Enums.SupportSenderType | null
+    senderUserId: string | null
+    body: string | null
+    createdAt: Date | null
+  }
+
+  export type SupportMessageMaxAggregateOutputType = {
+    id: string | null
+    conversationId: string | null
+    senderType: $Enums.SupportSenderType | null
+    senderUserId: string | null
+    body: string | null
+    createdAt: Date | null
+  }
+
+  export type SupportMessageCountAggregateOutputType = {
+    id: number
+    conversationId: number
+    senderType: number
+    senderUserId: number
+    body: number
+    metadata: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type SupportMessageMinAggregateInputType = {
+    id?: true
+    conversationId?: true
+    senderType?: true
+    senderUserId?: true
+    body?: true
+    createdAt?: true
+  }
+
+  export type SupportMessageMaxAggregateInputType = {
+    id?: true
+    conversationId?: true
+    senderType?: true
+    senderUserId?: true
+    body?: true
+    createdAt?: true
+  }
+
+  export type SupportMessageCountAggregateInputType = {
+    id?: true
+    conversationId?: true
+    senderType?: true
+    senderUserId?: true
+    body?: true
+    metadata?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type SupportMessageAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SupportMessage to aggregate.
+     */
+    where?: SupportMessageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportMessages to fetch.
+     */
+    orderBy?: SupportMessageOrderByWithRelationInput | SupportMessageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SupportMessageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportMessages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportMessages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SupportMessages
+    **/
+    _count?: true | SupportMessageCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SupportMessageMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SupportMessageMaxAggregateInputType
+  }
+
+  export type GetSupportMessageAggregateType<T extends SupportMessageAggregateArgs> = {
+        [P in keyof T & keyof AggregateSupportMessage]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSupportMessage[P]>
+      : GetScalarType<T[P], AggregateSupportMessage[P]>
+  }
+
+
+
+
+  export type SupportMessageGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SupportMessageWhereInput
+    orderBy?: SupportMessageOrderByWithAggregationInput | SupportMessageOrderByWithAggregationInput[]
+    by: SupportMessageScalarFieldEnum[] | SupportMessageScalarFieldEnum
+    having?: SupportMessageScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SupportMessageCountAggregateInputType | true
+    _min?: SupportMessageMinAggregateInputType
+    _max?: SupportMessageMaxAggregateInputType
+  }
+
+  export type SupportMessageGroupByOutputType = {
+    id: string
+    conversationId: string
+    senderType: $Enums.SupportSenderType
+    senderUserId: string | null
+    body: string
+    metadata: JsonValue
+    createdAt: Date
+    _count: SupportMessageCountAggregateOutputType | null
+    _min: SupportMessageMinAggregateOutputType | null
+    _max: SupportMessageMaxAggregateOutputType | null
+  }
+
+  type GetSupportMessageGroupByPayload<T extends SupportMessageGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SupportMessageGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SupportMessageGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SupportMessageGroupByOutputType[P]>
+            : GetScalarType<T[P], SupportMessageGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SupportMessageSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    conversationId?: boolean
+    senderType?: boolean
+    senderUserId?: boolean
+    body?: boolean
+    metadata?: boolean
+    createdAt?: boolean
+    conversation?: boolean | SupportConversationDefaultArgs<ExtArgs>
+    sender?: boolean | SupportMessage$senderArgs<ExtArgs>
+    itemLinks?: boolean | SupportMessage$itemLinksArgs<ExtArgs>
+    _count?: boolean | SupportMessageCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["supportMessage"]>
+
+  export type SupportMessageSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    conversationId?: boolean
+    senderType?: boolean
+    senderUserId?: boolean
+    body?: boolean
+    metadata?: boolean
+    createdAt?: boolean
+    conversation?: boolean | SupportConversationDefaultArgs<ExtArgs>
+    sender?: boolean | SupportMessage$senderArgs<ExtArgs>
+  }, ExtArgs["result"]["supportMessage"]>
+
+  export type SupportMessageSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    conversationId?: boolean
+    senderType?: boolean
+    senderUserId?: boolean
+    body?: boolean
+    metadata?: boolean
+    createdAt?: boolean
+    conversation?: boolean | SupportConversationDefaultArgs<ExtArgs>
+    sender?: boolean | SupportMessage$senderArgs<ExtArgs>
+  }, ExtArgs["result"]["supportMessage"]>
+
+  export type SupportMessageSelectScalar = {
+    id?: boolean
+    conversationId?: boolean
+    senderType?: boolean
+    senderUserId?: boolean
+    body?: boolean
+    metadata?: boolean
+    createdAt?: boolean
+  }
+
+  export type SupportMessageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "conversationId" | "senderType" | "senderUserId" | "body" | "metadata" | "createdAt", ExtArgs["result"]["supportMessage"]>
+  export type SupportMessageInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    conversation?: boolean | SupportConversationDefaultArgs<ExtArgs>
+    sender?: boolean | SupportMessage$senderArgs<ExtArgs>
+    itemLinks?: boolean | SupportMessage$itemLinksArgs<ExtArgs>
+    _count?: boolean | SupportMessageCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type SupportMessageIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    conversation?: boolean | SupportConversationDefaultArgs<ExtArgs>
+    sender?: boolean | SupportMessage$senderArgs<ExtArgs>
+  }
+  export type SupportMessageIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    conversation?: boolean | SupportConversationDefaultArgs<ExtArgs>
+    sender?: boolean | SupportMessage$senderArgs<ExtArgs>
+  }
+
+  export type $SupportMessagePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SupportMessage"
+    objects: {
+      conversation: Prisma.$SupportConversationPayload<ExtArgs>
+      sender: Prisma.$UserPayload<ExtArgs> | null
+      itemLinks: Prisma.$SupportItemLinkPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      conversationId: string
+      senderType: $Enums.SupportSenderType
+      senderUserId: string | null
+      body: string
+      metadata: Prisma.JsonValue
+      createdAt: Date
+    }, ExtArgs["result"]["supportMessage"]>
+    composites: {}
+  }
+
+  type SupportMessageGetPayload<S extends boolean | null | undefined | SupportMessageDefaultArgs> = $Result.GetResult<Prisma.$SupportMessagePayload, S>
+
+  type SupportMessageCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SupportMessageFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SupportMessageCountAggregateInputType | true
+    }
+
+  export interface SupportMessageDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SupportMessage'], meta: { name: 'SupportMessage' } }
+    /**
+     * Find zero or one SupportMessage that matches the filter.
+     * @param {SupportMessageFindUniqueArgs} args - Arguments to find a SupportMessage
+     * @example
+     * // Get one SupportMessage
+     * const supportMessage = await prisma.supportMessage.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SupportMessageFindUniqueArgs>(args: SelectSubset<T, SupportMessageFindUniqueArgs<ExtArgs>>): Prisma__SupportMessageClient<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SupportMessage that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SupportMessageFindUniqueOrThrowArgs} args - Arguments to find a SupportMessage
+     * @example
+     * // Get one SupportMessage
+     * const supportMessage = await prisma.supportMessage.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SupportMessageFindUniqueOrThrowArgs>(args: SelectSubset<T, SupportMessageFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SupportMessageClient<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SupportMessage that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportMessageFindFirstArgs} args - Arguments to find a SupportMessage
+     * @example
+     * // Get one SupportMessage
+     * const supportMessage = await prisma.supportMessage.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SupportMessageFindFirstArgs>(args?: SelectSubset<T, SupportMessageFindFirstArgs<ExtArgs>>): Prisma__SupportMessageClient<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SupportMessage that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportMessageFindFirstOrThrowArgs} args - Arguments to find a SupportMessage
+     * @example
+     * // Get one SupportMessage
+     * const supportMessage = await prisma.supportMessage.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SupportMessageFindFirstOrThrowArgs>(args?: SelectSubset<T, SupportMessageFindFirstOrThrowArgs<ExtArgs>>): Prisma__SupportMessageClient<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SupportMessages that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportMessageFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SupportMessages
+     * const supportMessages = await prisma.supportMessage.findMany()
+     * 
+     * // Get first 10 SupportMessages
+     * const supportMessages = await prisma.supportMessage.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const supportMessageWithIdOnly = await prisma.supportMessage.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends SupportMessageFindManyArgs>(args?: SelectSubset<T, SupportMessageFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SupportMessage.
+     * @param {SupportMessageCreateArgs} args - Arguments to create a SupportMessage.
+     * @example
+     * // Create one SupportMessage
+     * const SupportMessage = await prisma.supportMessage.create({
+     *   data: {
+     *     // ... data to create a SupportMessage
+     *   }
+     * })
+     * 
+     */
+    create<T extends SupportMessageCreateArgs>(args: SelectSubset<T, SupportMessageCreateArgs<ExtArgs>>): Prisma__SupportMessageClient<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SupportMessages.
+     * @param {SupportMessageCreateManyArgs} args - Arguments to create many SupportMessages.
+     * @example
+     * // Create many SupportMessages
+     * const supportMessage = await prisma.supportMessage.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SupportMessageCreateManyArgs>(args?: SelectSubset<T, SupportMessageCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SupportMessages and returns the data saved in the database.
+     * @param {SupportMessageCreateManyAndReturnArgs} args - Arguments to create many SupportMessages.
+     * @example
+     * // Create many SupportMessages
+     * const supportMessage = await prisma.supportMessage.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many SupportMessages and only return the `id`
+     * const supportMessageWithIdOnly = await prisma.supportMessage.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends SupportMessageCreateManyAndReturnArgs>(args?: SelectSubset<T, SupportMessageCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SupportMessage.
+     * @param {SupportMessageDeleteArgs} args - Arguments to delete one SupportMessage.
+     * @example
+     * // Delete one SupportMessage
+     * const SupportMessage = await prisma.supportMessage.delete({
+     *   where: {
+     *     // ... filter to delete one SupportMessage
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SupportMessageDeleteArgs>(args: SelectSubset<T, SupportMessageDeleteArgs<ExtArgs>>): Prisma__SupportMessageClient<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SupportMessage.
+     * @param {SupportMessageUpdateArgs} args - Arguments to update one SupportMessage.
+     * @example
+     * // Update one SupportMessage
+     * const supportMessage = await prisma.supportMessage.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SupportMessageUpdateArgs>(args: SelectSubset<T, SupportMessageUpdateArgs<ExtArgs>>): Prisma__SupportMessageClient<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SupportMessages.
+     * @param {SupportMessageDeleteManyArgs} args - Arguments to filter SupportMessages to delete.
+     * @example
+     * // Delete a few SupportMessages
+     * const { count } = await prisma.supportMessage.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SupportMessageDeleteManyArgs>(args?: SelectSubset<T, SupportMessageDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SupportMessages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportMessageUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SupportMessages
+     * const supportMessage = await prisma.supportMessage.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SupportMessageUpdateManyArgs>(args: SelectSubset<T, SupportMessageUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SupportMessages and returns the data updated in the database.
+     * @param {SupportMessageUpdateManyAndReturnArgs} args - Arguments to update many SupportMessages.
+     * @example
+     * // Update many SupportMessages
+     * const supportMessage = await prisma.supportMessage.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more SupportMessages and only return the `id`
+     * const supportMessageWithIdOnly = await prisma.supportMessage.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends SupportMessageUpdateManyAndReturnArgs>(args: SelectSubset<T, SupportMessageUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SupportMessage.
+     * @param {SupportMessageUpsertArgs} args - Arguments to update or create a SupportMessage.
+     * @example
+     * // Update or create a SupportMessage
+     * const supportMessage = await prisma.supportMessage.upsert({
+     *   create: {
+     *     // ... data to create a SupportMessage
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SupportMessage we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SupportMessageUpsertArgs>(args: SelectSubset<T, SupportMessageUpsertArgs<ExtArgs>>): Prisma__SupportMessageClient<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SupportMessages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportMessageCountArgs} args - Arguments to filter SupportMessages to count.
+     * @example
+     * // Count the number of SupportMessages
+     * const count = await prisma.supportMessage.count({
+     *   where: {
+     *     // ... the filter for the SupportMessages we want to count
+     *   }
+     * })
+    **/
+    count<T extends SupportMessageCountArgs>(
+      args?: Subset<T, SupportMessageCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SupportMessageCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SupportMessage.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportMessageAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SupportMessageAggregateArgs>(args: Subset<T, SupportMessageAggregateArgs>): Prisma.PrismaPromise<GetSupportMessageAggregateType<T>>
+
+    /**
+     * Group by SupportMessage.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportMessageGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SupportMessageGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SupportMessageGroupByArgs['orderBy'] }
+        : { orderBy?: SupportMessageGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SupportMessageGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSupportMessageGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SupportMessage model
+   */
+  readonly fields: SupportMessageFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SupportMessage.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SupportMessageClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    conversation<T extends SupportConversationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, SupportConversationDefaultArgs<ExtArgs>>): Prisma__SupportConversationClient<$Result.GetResult<Prisma.$SupportConversationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    sender<T extends SupportMessage$senderArgs<ExtArgs> = {}>(args?: Subset<T, SupportMessage$senderArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    itemLinks<T extends SupportMessage$itemLinksArgs<ExtArgs> = {}>(args?: Subset<T, SupportMessage$itemLinksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportItemLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SupportMessage model
+   */
+  interface SupportMessageFieldRefs {
+    readonly id: FieldRef<"SupportMessage", 'String'>
+    readonly conversationId: FieldRef<"SupportMessage", 'String'>
+    readonly senderType: FieldRef<"SupportMessage", 'SupportSenderType'>
+    readonly senderUserId: FieldRef<"SupportMessage", 'String'>
+    readonly body: FieldRef<"SupportMessage", 'String'>
+    readonly metadata: FieldRef<"SupportMessage", 'Json'>
+    readonly createdAt: FieldRef<"SupportMessage", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SupportMessage findUnique
+   */
+  export type SupportMessageFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportMessage to fetch.
+     */
+    where: SupportMessageWhereUniqueInput
+  }
+
+  /**
+   * SupportMessage findUniqueOrThrow
+   */
+  export type SupportMessageFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportMessage to fetch.
+     */
+    where: SupportMessageWhereUniqueInput
+  }
+
+  /**
+   * SupportMessage findFirst
+   */
+  export type SupportMessageFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportMessage to fetch.
+     */
+    where?: SupportMessageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportMessages to fetch.
+     */
+    orderBy?: SupportMessageOrderByWithRelationInput | SupportMessageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SupportMessages.
+     */
+    cursor?: SupportMessageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportMessages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportMessages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SupportMessages.
+     */
+    distinct?: SupportMessageScalarFieldEnum | SupportMessageScalarFieldEnum[]
+  }
+
+  /**
+   * SupportMessage findFirstOrThrow
+   */
+  export type SupportMessageFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportMessage to fetch.
+     */
+    where?: SupportMessageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportMessages to fetch.
+     */
+    orderBy?: SupportMessageOrderByWithRelationInput | SupportMessageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SupportMessages.
+     */
+    cursor?: SupportMessageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportMessages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportMessages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SupportMessages.
+     */
+    distinct?: SupportMessageScalarFieldEnum | SupportMessageScalarFieldEnum[]
+  }
+
+  /**
+   * SupportMessage findMany
+   */
+  export type SupportMessageFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportMessages to fetch.
+     */
+    where?: SupportMessageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportMessages to fetch.
+     */
+    orderBy?: SupportMessageOrderByWithRelationInput | SupportMessageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SupportMessages.
+     */
+    cursor?: SupportMessageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportMessages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportMessages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SupportMessages.
+     */
+    distinct?: SupportMessageScalarFieldEnum | SupportMessageScalarFieldEnum[]
+  }
+
+  /**
+   * SupportMessage create
+   */
+  export type SupportMessageCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SupportMessage.
+     */
+    data: XOR<SupportMessageCreateInput, SupportMessageUncheckedCreateInput>
+  }
+
+  /**
+   * SupportMessage createMany
+   */
+  export type SupportMessageCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SupportMessages.
+     */
+    data: SupportMessageCreateManyInput | SupportMessageCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SupportMessage createManyAndReturn
+   */
+  export type SupportMessageCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * The data used to create many SupportMessages.
+     */
+    data: SupportMessageCreateManyInput | SupportMessageCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SupportMessage update
+   */
+  export type SupportMessageUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SupportMessage.
+     */
+    data: XOR<SupportMessageUpdateInput, SupportMessageUncheckedUpdateInput>
+    /**
+     * Choose, which SupportMessage to update.
+     */
+    where: SupportMessageWhereUniqueInput
+  }
+
+  /**
+   * SupportMessage updateMany
+   */
+  export type SupportMessageUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SupportMessages.
+     */
+    data: XOR<SupportMessageUpdateManyMutationInput, SupportMessageUncheckedUpdateManyInput>
+    /**
+     * Filter which SupportMessages to update
+     */
+    where?: SupportMessageWhereInput
+    /**
+     * Limit how many SupportMessages to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SupportMessage updateManyAndReturn
+   */
+  export type SupportMessageUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * The data used to update SupportMessages.
+     */
+    data: XOR<SupportMessageUpdateManyMutationInput, SupportMessageUncheckedUpdateManyInput>
+    /**
+     * Filter which SupportMessages to update
+     */
+    where?: SupportMessageWhereInput
+    /**
+     * Limit how many SupportMessages to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SupportMessage upsert
+   */
+  export type SupportMessageUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SupportMessage to update in case it exists.
+     */
+    where: SupportMessageWhereUniqueInput
+    /**
+     * In case the SupportMessage found by the `where` argument doesn't exist, create a new SupportMessage with this data.
+     */
+    create: XOR<SupportMessageCreateInput, SupportMessageUncheckedCreateInput>
+    /**
+     * In case the SupportMessage was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SupportMessageUpdateInput, SupportMessageUncheckedUpdateInput>
+  }
+
+  /**
+   * SupportMessage delete
+   */
+  export type SupportMessageDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+    /**
+     * Filter which SupportMessage to delete.
+     */
+    where: SupportMessageWhereUniqueInput
+  }
+
+  /**
+   * SupportMessage deleteMany
+   */
+  export type SupportMessageDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SupportMessages to delete
+     */
+    where?: SupportMessageWhereInput
+    /**
+     * Limit how many SupportMessages to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SupportMessage.sender
+   */
+  export type SupportMessage$senderArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
+   * SupportMessage.itemLinks
+   */
+  export type SupportMessage$itemLinksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItemLink
+     */
+    select?: SupportItemLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItemLink
+     */
+    omit?: SupportItemLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemLinkInclude<ExtArgs> | null
+    where?: SupportItemLinkWhereInput
+    orderBy?: SupportItemLinkOrderByWithRelationInput | SupportItemLinkOrderByWithRelationInput[]
+    cursor?: SupportItemLinkWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SupportItemLinkScalarFieldEnum | SupportItemLinkScalarFieldEnum[]
+  }
+
+  /**
+   * SupportMessage without action
+   */
+  export type SupportMessageDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportMessage
+     */
+    select?: SupportMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportMessage
+     */
+    omit?: SupportMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportMessageInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SupportItem
+   */
+
+  export type AggregateSupportItem = {
+    _count: SupportItemCountAggregateOutputType | null
+    _avg: SupportItemAvgAggregateOutputType | null
+    _sum: SupportItemSumAggregateOutputType | null
+    _min: SupportItemMinAggregateOutputType | null
+    _max: SupportItemMaxAggregateOutputType | null
+  }
+
+  export type SupportItemAvgAggregateOutputType = {
+    impactScore: number | null
+    reportCount: number | null
+    orgCount: number | null
+  }
+
+  export type SupportItemSumAggregateOutputType = {
+    impactScore: number | null
+    reportCount: number | null
+    orgCount: number | null
+  }
+
+  export type SupportItemMinAggregateOutputType = {
+    id: string | null
+    type: $Enums.SupportItemType | null
+    title: string | null
+    description: string | null
+    satellite: string | null
+    screenPath: string | null
+    status: $Enums.SupportItemStatus | null
+    severity: $Enums.SupportSeverity | null
+    impactScore: number | null
+    reportCount: number | null
+    orgCount: number | null
+    fingerprint: string | null
+    firstSeenAt: Date | null
+    lastSeenAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SupportItemMaxAggregateOutputType = {
+    id: string | null
+    type: $Enums.SupportItemType | null
+    title: string | null
+    description: string | null
+    satellite: string | null
+    screenPath: string | null
+    status: $Enums.SupportItemStatus | null
+    severity: $Enums.SupportSeverity | null
+    impactScore: number | null
+    reportCount: number | null
+    orgCount: number | null
+    fingerprint: string | null
+    firstSeenAt: Date | null
+    lastSeenAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SupportItemCountAggregateOutputType = {
+    id: number
+    type: number
+    title: number
+    description: number
+    satellite: number
+    screenPath: number
+    status: number
+    severity: number
+    impactScore: number
+    reportCount: number
+    orgCount: number
+    fingerprint: number
+    firstSeenAt: number
+    lastSeenAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type SupportItemAvgAggregateInputType = {
+    impactScore?: true
+    reportCount?: true
+    orgCount?: true
+  }
+
+  export type SupportItemSumAggregateInputType = {
+    impactScore?: true
+    reportCount?: true
+    orgCount?: true
+  }
+
+  export type SupportItemMinAggregateInputType = {
+    id?: true
+    type?: true
+    title?: true
+    description?: true
+    satellite?: true
+    screenPath?: true
+    status?: true
+    severity?: true
+    impactScore?: true
+    reportCount?: true
+    orgCount?: true
+    fingerprint?: true
+    firstSeenAt?: true
+    lastSeenAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SupportItemMaxAggregateInputType = {
+    id?: true
+    type?: true
+    title?: true
+    description?: true
+    satellite?: true
+    screenPath?: true
+    status?: true
+    severity?: true
+    impactScore?: true
+    reportCount?: true
+    orgCount?: true
+    fingerprint?: true
+    firstSeenAt?: true
+    lastSeenAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SupportItemCountAggregateInputType = {
+    id?: true
+    type?: true
+    title?: true
+    description?: true
+    satellite?: true
+    screenPath?: true
+    status?: true
+    severity?: true
+    impactScore?: true
+    reportCount?: true
+    orgCount?: true
+    fingerprint?: true
+    firstSeenAt?: true
+    lastSeenAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type SupportItemAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SupportItem to aggregate.
+     */
+    where?: SupportItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportItems to fetch.
+     */
+    orderBy?: SupportItemOrderByWithRelationInput | SupportItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SupportItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SupportItems
+    **/
+    _count?: true | SupportItemCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: SupportItemAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: SupportItemSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SupportItemMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SupportItemMaxAggregateInputType
+  }
+
+  export type GetSupportItemAggregateType<T extends SupportItemAggregateArgs> = {
+        [P in keyof T & keyof AggregateSupportItem]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSupportItem[P]>
+      : GetScalarType<T[P], AggregateSupportItem[P]>
+  }
+
+
+
+
+  export type SupportItemGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SupportItemWhereInput
+    orderBy?: SupportItemOrderByWithAggregationInput | SupportItemOrderByWithAggregationInput[]
+    by: SupportItemScalarFieldEnum[] | SupportItemScalarFieldEnum
+    having?: SupportItemScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SupportItemCountAggregateInputType | true
+    _avg?: SupportItemAvgAggregateInputType
+    _sum?: SupportItemSumAggregateInputType
+    _min?: SupportItemMinAggregateInputType
+    _max?: SupportItemMaxAggregateInputType
+  }
+
+  export type SupportItemGroupByOutputType = {
+    id: string
+    type: $Enums.SupportItemType
+    title: string
+    description: string
+    satellite: string | null
+    screenPath: string | null
+    status: $Enums.SupportItemStatus
+    severity: $Enums.SupportSeverity
+    impactScore: number
+    reportCount: number
+    orgCount: number
+    fingerprint: string
+    firstSeenAt: Date
+    lastSeenAt: Date
+    createdAt: Date
+    updatedAt: Date
+    _count: SupportItemCountAggregateOutputType | null
+    _avg: SupportItemAvgAggregateOutputType | null
+    _sum: SupportItemSumAggregateOutputType | null
+    _min: SupportItemMinAggregateOutputType | null
+    _max: SupportItemMaxAggregateOutputType | null
+  }
+
+  type GetSupportItemGroupByPayload<T extends SupportItemGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SupportItemGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SupportItemGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SupportItemGroupByOutputType[P]>
+            : GetScalarType<T[P], SupportItemGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SupportItemSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    type?: boolean
+    title?: boolean
+    description?: boolean
+    satellite?: boolean
+    screenPath?: boolean
+    status?: boolean
+    severity?: boolean
+    impactScore?: boolean
+    reportCount?: boolean
+    orgCount?: boolean
+    fingerprint?: boolean
+    firstSeenAt?: boolean
+    lastSeenAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    links?: boolean | SupportItem$linksArgs<ExtArgs>
+    _count?: boolean | SupportItemCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["supportItem"]>
+
+  export type SupportItemSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    type?: boolean
+    title?: boolean
+    description?: boolean
+    satellite?: boolean
+    screenPath?: boolean
+    status?: boolean
+    severity?: boolean
+    impactScore?: boolean
+    reportCount?: boolean
+    orgCount?: boolean
+    fingerprint?: boolean
+    firstSeenAt?: boolean
+    lastSeenAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["supportItem"]>
+
+  export type SupportItemSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    type?: boolean
+    title?: boolean
+    description?: boolean
+    satellite?: boolean
+    screenPath?: boolean
+    status?: boolean
+    severity?: boolean
+    impactScore?: boolean
+    reportCount?: boolean
+    orgCount?: boolean
+    fingerprint?: boolean
+    firstSeenAt?: boolean
+    lastSeenAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["supportItem"]>
+
+  export type SupportItemSelectScalar = {
+    id?: boolean
+    type?: boolean
+    title?: boolean
+    description?: boolean
+    satellite?: boolean
+    screenPath?: boolean
+    status?: boolean
+    severity?: boolean
+    impactScore?: boolean
+    reportCount?: boolean
+    orgCount?: boolean
+    fingerprint?: boolean
+    firstSeenAt?: boolean
+    lastSeenAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type SupportItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "type" | "title" | "description" | "satellite" | "screenPath" | "status" | "severity" | "impactScore" | "reportCount" | "orgCount" | "fingerprint" | "firstSeenAt" | "lastSeenAt" | "createdAt" | "updatedAt", ExtArgs["result"]["supportItem"]>
+  export type SupportItemInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    links?: boolean | SupportItem$linksArgs<ExtArgs>
+    _count?: boolean | SupportItemCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type SupportItemIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type SupportItemIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $SupportItemPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SupportItem"
+    objects: {
+      links: Prisma.$SupportItemLinkPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      type: $Enums.SupportItemType
+      title: string
+      description: string
+      satellite: string | null
+      screenPath: string | null
+      status: $Enums.SupportItemStatus
+      severity: $Enums.SupportSeverity
+      impactScore: number
+      reportCount: number
+      orgCount: number
+      fingerprint: string
+      firstSeenAt: Date
+      lastSeenAt: Date
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["supportItem"]>
+    composites: {}
+  }
+
+  type SupportItemGetPayload<S extends boolean | null | undefined | SupportItemDefaultArgs> = $Result.GetResult<Prisma.$SupportItemPayload, S>
+
+  type SupportItemCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SupportItemFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SupportItemCountAggregateInputType | true
+    }
+
+  export interface SupportItemDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SupportItem'], meta: { name: 'SupportItem' } }
+    /**
+     * Find zero or one SupportItem that matches the filter.
+     * @param {SupportItemFindUniqueArgs} args - Arguments to find a SupportItem
+     * @example
+     * // Get one SupportItem
+     * const supportItem = await prisma.supportItem.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SupportItemFindUniqueArgs>(args: SelectSubset<T, SupportItemFindUniqueArgs<ExtArgs>>): Prisma__SupportItemClient<$Result.GetResult<Prisma.$SupportItemPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SupportItem that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SupportItemFindUniqueOrThrowArgs} args - Arguments to find a SupportItem
+     * @example
+     * // Get one SupportItem
+     * const supportItem = await prisma.supportItem.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SupportItemFindUniqueOrThrowArgs>(args: SelectSubset<T, SupportItemFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SupportItemClient<$Result.GetResult<Prisma.$SupportItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SupportItem that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportItemFindFirstArgs} args - Arguments to find a SupportItem
+     * @example
+     * // Get one SupportItem
+     * const supportItem = await prisma.supportItem.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SupportItemFindFirstArgs>(args?: SelectSubset<T, SupportItemFindFirstArgs<ExtArgs>>): Prisma__SupportItemClient<$Result.GetResult<Prisma.$SupportItemPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SupportItem that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportItemFindFirstOrThrowArgs} args - Arguments to find a SupportItem
+     * @example
+     * // Get one SupportItem
+     * const supportItem = await prisma.supportItem.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SupportItemFindFirstOrThrowArgs>(args?: SelectSubset<T, SupportItemFindFirstOrThrowArgs<ExtArgs>>): Prisma__SupportItemClient<$Result.GetResult<Prisma.$SupportItemPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SupportItems that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportItemFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SupportItems
+     * const supportItems = await prisma.supportItem.findMany()
+     * 
+     * // Get first 10 SupportItems
+     * const supportItems = await prisma.supportItem.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const supportItemWithIdOnly = await prisma.supportItem.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends SupportItemFindManyArgs>(args?: SelectSubset<T, SupportItemFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SupportItem.
+     * @param {SupportItemCreateArgs} args - Arguments to create a SupportItem.
+     * @example
+     * // Create one SupportItem
+     * const SupportItem = await prisma.supportItem.create({
+     *   data: {
+     *     // ... data to create a SupportItem
+     *   }
+     * })
+     * 
+     */
+    create<T extends SupportItemCreateArgs>(args: SelectSubset<T, SupportItemCreateArgs<ExtArgs>>): Prisma__SupportItemClient<$Result.GetResult<Prisma.$SupportItemPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SupportItems.
+     * @param {SupportItemCreateManyArgs} args - Arguments to create many SupportItems.
+     * @example
+     * // Create many SupportItems
+     * const supportItem = await prisma.supportItem.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SupportItemCreateManyArgs>(args?: SelectSubset<T, SupportItemCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SupportItems and returns the data saved in the database.
+     * @param {SupportItemCreateManyAndReturnArgs} args - Arguments to create many SupportItems.
+     * @example
+     * // Create many SupportItems
+     * const supportItem = await prisma.supportItem.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many SupportItems and only return the `id`
+     * const supportItemWithIdOnly = await prisma.supportItem.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends SupportItemCreateManyAndReturnArgs>(args?: SelectSubset<T, SupportItemCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportItemPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SupportItem.
+     * @param {SupportItemDeleteArgs} args - Arguments to delete one SupportItem.
+     * @example
+     * // Delete one SupportItem
+     * const SupportItem = await prisma.supportItem.delete({
+     *   where: {
+     *     // ... filter to delete one SupportItem
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SupportItemDeleteArgs>(args: SelectSubset<T, SupportItemDeleteArgs<ExtArgs>>): Prisma__SupportItemClient<$Result.GetResult<Prisma.$SupportItemPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SupportItem.
+     * @param {SupportItemUpdateArgs} args - Arguments to update one SupportItem.
+     * @example
+     * // Update one SupportItem
+     * const supportItem = await prisma.supportItem.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SupportItemUpdateArgs>(args: SelectSubset<T, SupportItemUpdateArgs<ExtArgs>>): Prisma__SupportItemClient<$Result.GetResult<Prisma.$SupportItemPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SupportItems.
+     * @param {SupportItemDeleteManyArgs} args - Arguments to filter SupportItems to delete.
+     * @example
+     * // Delete a few SupportItems
+     * const { count } = await prisma.supportItem.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SupportItemDeleteManyArgs>(args?: SelectSubset<T, SupportItemDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SupportItems.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportItemUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SupportItems
+     * const supportItem = await prisma.supportItem.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SupportItemUpdateManyArgs>(args: SelectSubset<T, SupportItemUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SupportItems and returns the data updated in the database.
+     * @param {SupportItemUpdateManyAndReturnArgs} args - Arguments to update many SupportItems.
+     * @example
+     * // Update many SupportItems
+     * const supportItem = await prisma.supportItem.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more SupportItems and only return the `id`
+     * const supportItemWithIdOnly = await prisma.supportItem.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends SupportItemUpdateManyAndReturnArgs>(args: SelectSubset<T, SupportItemUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportItemPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SupportItem.
+     * @param {SupportItemUpsertArgs} args - Arguments to update or create a SupportItem.
+     * @example
+     * // Update or create a SupportItem
+     * const supportItem = await prisma.supportItem.upsert({
+     *   create: {
+     *     // ... data to create a SupportItem
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SupportItem we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SupportItemUpsertArgs>(args: SelectSubset<T, SupportItemUpsertArgs<ExtArgs>>): Prisma__SupportItemClient<$Result.GetResult<Prisma.$SupportItemPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SupportItems.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportItemCountArgs} args - Arguments to filter SupportItems to count.
+     * @example
+     * // Count the number of SupportItems
+     * const count = await prisma.supportItem.count({
+     *   where: {
+     *     // ... the filter for the SupportItems we want to count
+     *   }
+     * })
+    **/
+    count<T extends SupportItemCountArgs>(
+      args?: Subset<T, SupportItemCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SupportItemCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SupportItem.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportItemAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SupportItemAggregateArgs>(args: Subset<T, SupportItemAggregateArgs>): Prisma.PrismaPromise<GetSupportItemAggregateType<T>>
+
+    /**
+     * Group by SupportItem.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportItemGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SupportItemGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SupportItemGroupByArgs['orderBy'] }
+        : { orderBy?: SupportItemGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SupportItemGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSupportItemGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SupportItem model
+   */
+  readonly fields: SupportItemFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SupportItem.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SupportItemClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    links<T extends SupportItem$linksArgs<ExtArgs> = {}>(args?: Subset<T, SupportItem$linksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportItemLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SupportItem model
+   */
+  interface SupportItemFieldRefs {
+    readonly id: FieldRef<"SupportItem", 'String'>
+    readonly type: FieldRef<"SupportItem", 'SupportItemType'>
+    readonly title: FieldRef<"SupportItem", 'String'>
+    readonly description: FieldRef<"SupportItem", 'String'>
+    readonly satellite: FieldRef<"SupportItem", 'String'>
+    readonly screenPath: FieldRef<"SupportItem", 'String'>
+    readonly status: FieldRef<"SupportItem", 'SupportItemStatus'>
+    readonly severity: FieldRef<"SupportItem", 'SupportSeverity'>
+    readonly impactScore: FieldRef<"SupportItem", 'Int'>
+    readonly reportCount: FieldRef<"SupportItem", 'Int'>
+    readonly orgCount: FieldRef<"SupportItem", 'Int'>
+    readonly fingerprint: FieldRef<"SupportItem", 'String'>
+    readonly firstSeenAt: FieldRef<"SupportItem", 'DateTime'>
+    readonly lastSeenAt: FieldRef<"SupportItem", 'DateTime'>
+    readonly createdAt: FieldRef<"SupportItem", 'DateTime'>
+    readonly updatedAt: FieldRef<"SupportItem", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SupportItem findUnique
+   */
+  export type SupportItemFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItem
+     */
+    select?: SupportItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItem
+     */
+    omit?: SupportItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportItem to fetch.
+     */
+    where: SupportItemWhereUniqueInput
+  }
+
+  /**
+   * SupportItem findUniqueOrThrow
+   */
+  export type SupportItemFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItem
+     */
+    select?: SupportItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItem
+     */
+    omit?: SupportItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportItem to fetch.
+     */
+    where: SupportItemWhereUniqueInput
+  }
+
+  /**
+   * SupportItem findFirst
+   */
+  export type SupportItemFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItem
+     */
+    select?: SupportItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItem
+     */
+    omit?: SupportItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportItem to fetch.
+     */
+    where?: SupportItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportItems to fetch.
+     */
+    orderBy?: SupportItemOrderByWithRelationInput | SupportItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SupportItems.
+     */
+    cursor?: SupportItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SupportItems.
+     */
+    distinct?: SupportItemScalarFieldEnum | SupportItemScalarFieldEnum[]
+  }
+
+  /**
+   * SupportItem findFirstOrThrow
+   */
+  export type SupportItemFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItem
+     */
+    select?: SupportItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItem
+     */
+    omit?: SupportItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportItem to fetch.
+     */
+    where?: SupportItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportItems to fetch.
+     */
+    orderBy?: SupportItemOrderByWithRelationInput | SupportItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SupportItems.
+     */
+    cursor?: SupportItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SupportItems.
+     */
+    distinct?: SupportItemScalarFieldEnum | SupportItemScalarFieldEnum[]
+  }
+
+  /**
+   * SupportItem findMany
+   */
+  export type SupportItemFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItem
+     */
+    select?: SupportItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItem
+     */
+    omit?: SupportItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportItems to fetch.
+     */
+    where?: SupportItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportItems to fetch.
+     */
+    orderBy?: SupportItemOrderByWithRelationInput | SupportItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SupportItems.
+     */
+    cursor?: SupportItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SupportItems.
+     */
+    distinct?: SupportItemScalarFieldEnum | SupportItemScalarFieldEnum[]
+  }
+
+  /**
+   * SupportItem create
+   */
+  export type SupportItemCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItem
+     */
+    select?: SupportItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItem
+     */
+    omit?: SupportItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SupportItem.
+     */
+    data: XOR<SupportItemCreateInput, SupportItemUncheckedCreateInput>
+  }
+
+  /**
+   * SupportItem createMany
+   */
+  export type SupportItemCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SupportItems.
+     */
+    data: SupportItemCreateManyInput | SupportItemCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SupportItem createManyAndReturn
+   */
+  export type SupportItemCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItem
+     */
+    select?: SupportItemSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItem
+     */
+    omit?: SupportItemOmit<ExtArgs> | null
+    /**
+     * The data used to create many SupportItems.
+     */
+    data: SupportItemCreateManyInput | SupportItemCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SupportItem update
+   */
+  export type SupportItemUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItem
+     */
+    select?: SupportItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItem
+     */
+    omit?: SupportItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SupportItem.
+     */
+    data: XOR<SupportItemUpdateInput, SupportItemUncheckedUpdateInput>
+    /**
+     * Choose, which SupportItem to update.
+     */
+    where: SupportItemWhereUniqueInput
+  }
+
+  /**
+   * SupportItem updateMany
+   */
+  export type SupportItemUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SupportItems.
+     */
+    data: XOR<SupportItemUpdateManyMutationInput, SupportItemUncheckedUpdateManyInput>
+    /**
+     * Filter which SupportItems to update
+     */
+    where?: SupportItemWhereInput
+    /**
+     * Limit how many SupportItems to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SupportItem updateManyAndReturn
+   */
+  export type SupportItemUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItem
+     */
+    select?: SupportItemSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItem
+     */
+    omit?: SupportItemOmit<ExtArgs> | null
+    /**
+     * The data used to update SupportItems.
+     */
+    data: XOR<SupportItemUpdateManyMutationInput, SupportItemUncheckedUpdateManyInput>
+    /**
+     * Filter which SupportItems to update
+     */
+    where?: SupportItemWhereInput
+    /**
+     * Limit how many SupportItems to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SupportItem upsert
+   */
+  export type SupportItemUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItem
+     */
+    select?: SupportItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItem
+     */
+    omit?: SupportItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SupportItem to update in case it exists.
+     */
+    where: SupportItemWhereUniqueInput
+    /**
+     * In case the SupportItem found by the `where` argument doesn't exist, create a new SupportItem with this data.
+     */
+    create: XOR<SupportItemCreateInput, SupportItemUncheckedCreateInput>
+    /**
+     * In case the SupportItem was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SupportItemUpdateInput, SupportItemUncheckedUpdateInput>
+  }
+
+  /**
+   * SupportItem delete
+   */
+  export type SupportItemDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItem
+     */
+    select?: SupportItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItem
+     */
+    omit?: SupportItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemInclude<ExtArgs> | null
+    /**
+     * Filter which SupportItem to delete.
+     */
+    where: SupportItemWhereUniqueInput
+  }
+
+  /**
+   * SupportItem deleteMany
+   */
+  export type SupportItemDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SupportItems to delete
+     */
+    where?: SupportItemWhereInput
+    /**
+     * Limit how many SupportItems to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SupportItem.links
+   */
+  export type SupportItem$linksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItemLink
+     */
+    select?: SupportItemLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItemLink
+     */
+    omit?: SupportItemLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemLinkInclude<ExtArgs> | null
+    where?: SupportItemLinkWhereInput
+    orderBy?: SupportItemLinkOrderByWithRelationInput | SupportItemLinkOrderByWithRelationInput[]
+    cursor?: SupportItemLinkWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SupportItemLinkScalarFieldEnum | SupportItemLinkScalarFieldEnum[]
+  }
+
+  /**
+   * SupportItem without action
+   */
+  export type SupportItemDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItem
+     */
+    select?: SupportItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItem
+     */
+    omit?: SupportItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SupportItemLink
+   */
+
+  export type AggregateSupportItemLink = {
+    _count: SupportItemLinkCountAggregateOutputType | null
+    _min: SupportItemLinkMinAggregateOutputType | null
+    _max: SupportItemLinkMaxAggregateOutputType | null
+  }
+
+  export type SupportItemLinkMinAggregateOutputType = {
+    id: string | null
+    itemId: string | null
+    conversationId: string | null
+    messageId: string | null
+    createdAt: Date | null
+  }
+
+  export type SupportItemLinkMaxAggregateOutputType = {
+    id: string | null
+    itemId: string | null
+    conversationId: string | null
+    messageId: string | null
+    createdAt: Date | null
+  }
+
+  export type SupportItemLinkCountAggregateOutputType = {
+    id: number
+    itemId: number
+    conversationId: number
+    messageId: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type SupportItemLinkMinAggregateInputType = {
+    id?: true
+    itemId?: true
+    conversationId?: true
+    messageId?: true
+    createdAt?: true
+  }
+
+  export type SupportItemLinkMaxAggregateInputType = {
+    id?: true
+    itemId?: true
+    conversationId?: true
+    messageId?: true
+    createdAt?: true
+  }
+
+  export type SupportItemLinkCountAggregateInputType = {
+    id?: true
+    itemId?: true
+    conversationId?: true
+    messageId?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type SupportItemLinkAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SupportItemLink to aggregate.
+     */
+    where?: SupportItemLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportItemLinks to fetch.
+     */
+    orderBy?: SupportItemLinkOrderByWithRelationInput | SupportItemLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SupportItemLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportItemLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportItemLinks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SupportItemLinks
+    **/
+    _count?: true | SupportItemLinkCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SupportItemLinkMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SupportItemLinkMaxAggregateInputType
+  }
+
+  export type GetSupportItemLinkAggregateType<T extends SupportItemLinkAggregateArgs> = {
+        [P in keyof T & keyof AggregateSupportItemLink]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSupportItemLink[P]>
+      : GetScalarType<T[P], AggregateSupportItemLink[P]>
+  }
+
+
+
+
+  export type SupportItemLinkGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SupportItemLinkWhereInput
+    orderBy?: SupportItemLinkOrderByWithAggregationInput | SupportItemLinkOrderByWithAggregationInput[]
+    by: SupportItemLinkScalarFieldEnum[] | SupportItemLinkScalarFieldEnum
+    having?: SupportItemLinkScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SupportItemLinkCountAggregateInputType | true
+    _min?: SupportItemLinkMinAggregateInputType
+    _max?: SupportItemLinkMaxAggregateInputType
+  }
+
+  export type SupportItemLinkGroupByOutputType = {
+    id: string
+    itemId: string
+    conversationId: string
+    messageId: string
+    createdAt: Date
+    _count: SupportItemLinkCountAggregateOutputType | null
+    _min: SupportItemLinkMinAggregateOutputType | null
+    _max: SupportItemLinkMaxAggregateOutputType | null
+  }
+
+  type GetSupportItemLinkGroupByPayload<T extends SupportItemLinkGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SupportItemLinkGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SupportItemLinkGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SupportItemLinkGroupByOutputType[P]>
+            : GetScalarType<T[P], SupportItemLinkGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SupportItemLinkSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    itemId?: boolean
+    conversationId?: boolean
+    messageId?: boolean
+    createdAt?: boolean
+    item?: boolean | SupportItemDefaultArgs<ExtArgs>
+    conversation?: boolean | SupportConversationDefaultArgs<ExtArgs>
+    message?: boolean | SupportMessageDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["supportItemLink"]>
+
+  export type SupportItemLinkSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    itemId?: boolean
+    conversationId?: boolean
+    messageId?: boolean
+    createdAt?: boolean
+    item?: boolean | SupportItemDefaultArgs<ExtArgs>
+    conversation?: boolean | SupportConversationDefaultArgs<ExtArgs>
+    message?: boolean | SupportMessageDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["supportItemLink"]>
+
+  export type SupportItemLinkSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    itemId?: boolean
+    conversationId?: boolean
+    messageId?: boolean
+    createdAt?: boolean
+    item?: boolean | SupportItemDefaultArgs<ExtArgs>
+    conversation?: boolean | SupportConversationDefaultArgs<ExtArgs>
+    message?: boolean | SupportMessageDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["supportItemLink"]>
+
+  export type SupportItemLinkSelectScalar = {
+    id?: boolean
+    itemId?: boolean
+    conversationId?: boolean
+    messageId?: boolean
+    createdAt?: boolean
+  }
+
+  export type SupportItemLinkOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "itemId" | "conversationId" | "messageId" | "createdAt", ExtArgs["result"]["supportItemLink"]>
+  export type SupportItemLinkInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    item?: boolean | SupportItemDefaultArgs<ExtArgs>
+    conversation?: boolean | SupportConversationDefaultArgs<ExtArgs>
+    message?: boolean | SupportMessageDefaultArgs<ExtArgs>
+  }
+  export type SupportItemLinkIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    item?: boolean | SupportItemDefaultArgs<ExtArgs>
+    conversation?: boolean | SupportConversationDefaultArgs<ExtArgs>
+    message?: boolean | SupportMessageDefaultArgs<ExtArgs>
+  }
+  export type SupportItemLinkIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    item?: boolean | SupportItemDefaultArgs<ExtArgs>
+    conversation?: boolean | SupportConversationDefaultArgs<ExtArgs>
+    message?: boolean | SupportMessageDefaultArgs<ExtArgs>
+  }
+
+  export type $SupportItemLinkPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SupportItemLink"
+    objects: {
+      item: Prisma.$SupportItemPayload<ExtArgs>
+      conversation: Prisma.$SupportConversationPayload<ExtArgs>
+      message: Prisma.$SupportMessagePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      itemId: string
+      conversationId: string
+      messageId: string
+      createdAt: Date
+    }, ExtArgs["result"]["supportItemLink"]>
+    composites: {}
+  }
+
+  type SupportItemLinkGetPayload<S extends boolean | null | undefined | SupportItemLinkDefaultArgs> = $Result.GetResult<Prisma.$SupportItemLinkPayload, S>
+
+  type SupportItemLinkCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SupportItemLinkFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SupportItemLinkCountAggregateInputType | true
+    }
+
+  export interface SupportItemLinkDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SupportItemLink'], meta: { name: 'SupportItemLink' } }
+    /**
+     * Find zero or one SupportItemLink that matches the filter.
+     * @param {SupportItemLinkFindUniqueArgs} args - Arguments to find a SupportItemLink
+     * @example
+     * // Get one SupportItemLink
+     * const supportItemLink = await prisma.supportItemLink.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SupportItemLinkFindUniqueArgs>(args: SelectSubset<T, SupportItemLinkFindUniqueArgs<ExtArgs>>): Prisma__SupportItemLinkClient<$Result.GetResult<Prisma.$SupportItemLinkPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SupportItemLink that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SupportItemLinkFindUniqueOrThrowArgs} args - Arguments to find a SupportItemLink
+     * @example
+     * // Get one SupportItemLink
+     * const supportItemLink = await prisma.supportItemLink.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SupportItemLinkFindUniqueOrThrowArgs>(args: SelectSubset<T, SupportItemLinkFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SupportItemLinkClient<$Result.GetResult<Prisma.$SupportItemLinkPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SupportItemLink that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportItemLinkFindFirstArgs} args - Arguments to find a SupportItemLink
+     * @example
+     * // Get one SupportItemLink
+     * const supportItemLink = await prisma.supportItemLink.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SupportItemLinkFindFirstArgs>(args?: SelectSubset<T, SupportItemLinkFindFirstArgs<ExtArgs>>): Prisma__SupportItemLinkClient<$Result.GetResult<Prisma.$SupportItemLinkPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SupportItemLink that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportItemLinkFindFirstOrThrowArgs} args - Arguments to find a SupportItemLink
+     * @example
+     * // Get one SupportItemLink
+     * const supportItemLink = await prisma.supportItemLink.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SupportItemLinkFindFirstOrThrowArgs>(args?: SelectSubset<T, SupportItemLinkFindFirstOrThrowArgs<ExtArgs>>): Prisma__SupportItemLinkClient<$Result.GetResult<Prisma.$SupportItemLinkPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SupportItemLinks that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportItemLinkFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SupportItemLinks
+     * const supportItemLinks = await prisma.supportItemLink.findMany()
+     * 
+     * // Get first 10 SupportItemLinks
+     * const supportItemLinks = await prisma.supportItemLink.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const supportItemLinkWithIdOnly = await prisma.supportItemLink.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends SupportItemLinkFindManyArgs>(args?: SelectSubset<T, SupportItemLinkFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportItemLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SupportItemLink.
+     * @param {SupportItemLinkCreateArgs} args - Arguments to create a SupportItemLink.
+     * @example
+     * // Create one SupportItemLink
+     * const SupportItemLink = await prisma.supportItemLink.create({
+     *   data: {
+     *     // ... data to create a SupportItemLink
+     *   }
+     * })
+     * 
+     */
+    create<T extends SupportItemLinkCreateArgs>(args: SelectSubset<T, SupportItemLinkCreateArgs<ExtArgs>>): Prisma__SupportItemLinkClient<$Result.GetResult<Prisma.$SupportItemLinkPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SupportItemLinks.
+     * @param {SupportItemLinkCreateManyArgs} args - Arguments to create many SupportItemLinks.
+     * @example
+     * // Create many SupportItemLinks
+     * const supportItemLink = await prisma.supportItemLink.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SupportItemLinkCreateManyArgs>(args?: SelectSubset<T, SupportItemLinkCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SupportItemLinks and returns the data saved in the database.
+     * @param {SupportItemLinkCreateManyAndReturnArgs} args - Arguments to create many SupportItemLinks.
+     * @example
+     * // Create many SupportItemLinks
+     * const supportItemLink = await prisma.supportItemLink.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many SupportItemLinks and only return the `id`
+     * const supportItemLinkWithIdOnly = await prisma.supportItemLink.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends SupportItemLinkCreateManyAndReturnArgs>(args?: SelectSubset<T, SupportItemLinkCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportItemLinkPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SupportItemLink.
+     * @param {SupportItemLinkDeleteArgs} args - Arguments to delete one SupportItemLink.
+     * @example
+     * // Delete one SupportItemLink
+     * const SupportItemLink = await prisma.supportItemLink.delete({
+     *   where: {
+     *     // ... filter to delete one SupportItemLink
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SupportItemLinkDeleteArgs>(args: SelectSubset<T, SupportItemLinkDeleteArgs<ExtArgs>>): Prisma__SupportItemLinkClient<$Result.GetResult<Prisma.$SupportItemLinkPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SupportItemLink.
+     * @param {SupportItemLinkUpdateArgs} args - Arguments to update one SupportItemLink.
+     * @example
+     * // Update one SupportItemLink
+     * const supportItemLink = await prisma.supportItemLink.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SupportItemLinkUpdateArgs>(args: SelectSubset<T, SupportItemLinkUpdateArgs<ExtArgs>>): Prisma__SupportItemLinkClient<$Result.GetResult<Prisma.$SupportItemLinkPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SupportItemLinks.
+     * @param {SupportItemLinkDeleteManyArgs} args - Arguments to filter SupportItemLinks to delete.
+     * @example
+     * // Delete a few SupportItemLinks
+     * const { count } = await prisma.supportItemLink.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SupportItemLinkDeleteManyArgs>(args?: SelectSubset<T, SupportItemLinkDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SupportItemLinks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportItemLinkUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SupportItemLinks
+     * const supportItemLink = await prisma.supportItemLink.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SupportItemLinkUpdateManyArgs>(args: SelectSubset<T, SupportItemLinkUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SupportItemLinks and returns the data updated in the database.
+     * @param {SupportItemLinkUpdateManyAndReturnArgs} args - Arguments to update many SupportItemLinks.
+     * @example
+     * // Update many SupportItemLinks
+     * const supportItemLink = await prisma.supportItemLink.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more SupportItemLinks and only return the `id`
+     * const supportItemLinkWithIdOnly = await prisma.supportItemLink.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends SupportItemLinkUpdateManyAndReturnArgs>(args: SelectSubset<T, SupportItemLinkUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportItemLinkPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SupportItemLink.
+     * @param {SupportItemLinkUpsertArgs} args - Arguments to update or create a SupportItemLink.
+     * @example
+     * // Update or create a SupportItemLink
+     * const supportItemLink = await prisma.supportItemLink.upsert({
+     *   create: {
+     *     // ... data to create a SupportItemLink
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SupportItemLink we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SupportItemLinkUpsertArgs>(args: SelectSubset<T, SupportItemLinkUpsertArgs<ExtArgs>>): Prisma__SupportItemLinkClient<$Result.GetResult<Prisma.$SupportItemLinkPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SupportItemLinks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportItemLinkCountArgs} args - Arguments to filter SupportItemLinks to count.
+     * @example
+     * // Count the number of SupportItemLinks
+     * const count = await prisma.supportItemLink.count({
+     *   where: {
+     *     // ... the filter for the SupportItemLinks we want to count
+     *   }
+     * })
+    **/
+    count<T extends SupportItemLinkCountArgs>(
+      args?: Subset<T, SupportItemLinkCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SupportItemLinkCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SupportItemLink.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportItemLinkAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SupportItemLinkAggregateArgs>(args: Subset<T, SupportItemLinkAggregateArgs>): Prisma.PrismaPromise<GetSupportItemLinkAggregateType<T>>
+
+    /**
+     * Group by SupportItemLink.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportItemLinkGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SupportItemLinkGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SupportItemLinkGroupByArgs['orderBy'] }
+        : { orderBy?: SupportItemLinkGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SupportItemLinkGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSupportItemLinkGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SupportItemLink model
+   */
+  readonly fields: SupportItemLinkFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SupportItemLink.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SupportItemLinkClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    item<T extends SupportItemDefaultArgs<ExtArgs> = {}>(args?: Subset<T, SupportItemDefaultArgs<ExtArgs>>): Prisma__SupportItemClient<$Result.GetResult<Prisma.$SupportItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    conversation<T extends SupportConversationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, SupportConversationDefaultArgs<ExtArgs>>): Prisma__SupportConversationClient<$Result.GetResult<Prisma.$SupportConversationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    message<T extends SupportMessageDefaultArgs<ExtArgs> = {}>(args?: Subset<T, SupportMessageDefaultArgs<ExtArgs>>): Prisma__SupportMessageClient<$Result.GetResult<Prisma.$SupportMessagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SupportItemLink model
+   */
+  interface SupportItemLinkFieldRefs {
+    readonly id: FieldRef<"SupportItemLink", 'String'>
+    readonly itemId: FieldRef<"SupportItemLink", 'String'>
+    readonly conversationId: FieldRef<"SupportItemLink", 'String'>
+    readonly messageId: FieldRef<"SupportItemLink", 'String'>
+    readonly createdAt: FieldRef<"SupportItemLink", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SupportItemLink findUnique
+   */
+  export type SupportItemLinkFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItemLink
+     */
+    select?: SupportItemLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItemLink
+     */
+    omit?: SupportItemLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemLinkInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportItemLink to fetch.
+     */
+    where: SupportItemLinkWhereUniqueInput
+  }
+
+  /**
+   * SupportItemLink findUniqueOrThrow
+   */
+  export type SupportItemLinkFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItemLink
+     */
+    select?: SupportItemLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItemLink
+     */
+    omit?: SupportItemLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemLinkInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportItemLink to fetch.
+     */
+    where: SupportItemLinkWhereUniqueInput
+  }
+
+  /**
+   * SupportItemLink findFirst
+   */
+  export type SupportItemLinkFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItemLink
+     */
+    select?: SupportItemLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItemLink
+     */
+    omit?: SupportItemLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemLinkInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportItemLink to fetch.
+     */
+    where?: SupportItemLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportItemLinks to fetch.
+     */
+    orderBy?: SupportItemLinkOrderByWithRelationInput | SupportItemLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SupportItemLinks.
+     */
+    cursor?: SupportItemLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportItemLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportItemLinks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SupportItemLinks.
+     */
+    distinct?: SupportItemLinkScalarFieldEnum | SupportItemLinkScalarFieldEnum[]
+  }
+
+  /**
+   * SupportItemLink findFirstOrThrow
+   */
+  export type SupportItemLinkFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItemLink
+     */
+    select?: SupportItemLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItemLink
+     */
+    omit?: SupportItemLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemLinkInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportItemLink to fetch.
+     */
+    where?: SupportItemLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportItemLinks to fetch.
+     */
+    orderBy?: SupportItemLinkOrderByWithRelationInput | SupportItemLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SupportItemLinks.
+     */
+    cursor?: SupportItemLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportItemLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportItemLinks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SupportItemLinks.
+     */
+    distinct?: SupportItemLinkScalarFieldEnum | SupportItemLinkScalarFieldEnum[]
+  }
+
+  /**
+   * SupportItemLink findMany
+   */
+  export type SupportItemLinkFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItemLink
+     */
+    select?: SupportItemLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItemLink
+     */
+    omit?: SupportItemLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemLinkInclude<ExtArgs> | null
+    /**
+     * Filter, which SupportItemLinks to fetch.
+     */
+    where?: SupportItemLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportItemLinks to fetch.
+     */
+    orderBy?: SupportItemLinkOrderByWithRelationInput | SupportItemLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SupportItemLinks.
+     */
+    cursor?: SupportItemLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportItemLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportItemLinks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SupportItemLinks.
+     */
+    distinct?: SupportItemLinkScalarFieldEnum | SupportItemLinkScalarFieldEnum[]
+  }
+
+  /**
+   * SupportItemLink create
+   */
+  export type SupportItemLinkCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItemLink
+     */
+    select?: SupportItemLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItemLink
+     */
+    omit?: SupportItemLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemLinkInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SupportItemLink.
+     */
+    data: XOR<SupportItemLinkCreateInput, SupportItemLinkUncheckedCreateInput>
+  }
+
+  /**
+   * SupportItemLink createMany
+   */
+  export type SupportItemLinkCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SupportItemLinks.
+     */
+    data: SupportItemLinkCreateManyInput | SupportItemLinkCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SupportItemLink createManyAndReturn
+   */
+  export type SupportItemLinkCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItemLink
+     */
+    select?: SupportItemLinkSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItemLink
+     */
+    omit?: SupportItemLinkOmit<ExtArgs> | null
+    /**
+     * The data used to create many SupportItemLinks.
+     */
+    data: SupportItemLinkCreateManyInput | SupportItemLinkCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemLinkIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SupportItemLink update
+   */
+  export type SupportItemLinkUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItemLink
+     */
+    select?: SupportItemLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItemLink
+     */
+    omit?: SupportItemLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemLinkInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SupportItemLink.
+     */
+    data: XOR<SupportItemLinkUpdateInput, SupportItemLinkUncheckedUpdateInput>
+    /**
+     * Choose, which SupportItemLink to update.
+     */
+    where: SupportItemLinkWhereUniqueInput
+  }
+
+  /**
+   * SupportItemLink updateMany
+   */
+  export type SupportItemLinkUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SupportItemLinks.
+     */
+    data: XOR<SupportItemLinkUpdateManyMutationInput, SupportItemLinkUncheckedUpdateManyInput>
+    /**
+     * Filter which SupportItemLinks to update
+     */
+    where?: SupportItemLinkWhereInput
+    /**
+     * Limit how many SupportItemLinks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SupportItemLink updateManyAndReturn
+   */
+  export type SupportItemLinkUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItemLink
+     */
+    select?: SupportItemLinkSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItemLink
+     */
+    omit?: SupportItemLinkOmit<ExtArgs> | null
+    /**
+     * The data used to update SupportItemLinks.
+     */
+    data: XOR<SupportItemLinkUpdateManyMutationInput, SupportItemLinkUncheckedUpdateManyInput>
+    /**
+     * Filter which SupportItemLinks to update
+     */
+    where?: SupportItemLinkWhereInput
+    /**
+     * Limit how many SupportItemLinks to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemLinkIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SupportItemLink upsert
+   */
+  export type SupportItemLinkUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItemLink
+     */
+    select?: SupportItemLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItemLink
+     */
+    omit?: SupportItemLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemLinkInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SupportItemLink to update in case it exists.
+     */
+    where: SupportItemLinkWhereUniqueInput
+    /**
+     * In case the SupportItemLink found by the `where` argument doesn't exist, create a new SupportItemLink with this data.
+     */
+    create: XOR<SupportItemLinkCreateInput, SupportItemLinkUncheckedCreateInput>
+    /**
+     * In case the SupportItemLink was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SupportItemLinkUpdateInput, SupportItemLinkUncheckedUpdateInput>
+  }
+
+  /**
+   * SupportItemLink delete
+   */
+  export type SupportItemLinkDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItemLink
+     */
+    select?: SupportItemLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItemLink
+     */
+    omit?: SupportItemLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemLinkInclude<ExtArgs> | null
+    /**
+     * Filter which SupportItemLink to delete.
+     */
+    where: SupportItemLinkWhereUniqueInput
+  }
+
+  /**
+   * SupportItemLink deleteMany
+   */
+  export type SupportItemLinkDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SupportItemLinks to delete
+     */
+    where?: SupportItemLinkWhereInput
+    /**
+     * Limit how many SupportItemLinks to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SupportItemLink without action
+   */
+  export type SupportItemLinkDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportItemLink
+     */
+    select?: SupportItemLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportItemLink
+     */
+    omit?: SupportItemLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SupportItemLinkInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SupportHourlyReport
+   */
+
+  export type AggregateSupportHourlyReport = {
+    _count: SupportHourlyReportCountAggregateOutputType | null
+    _avg: SupportHourlyReportAvgAggregateOutputType | null
+    _sum: SupportHourlyReportSumAggregateOutputType | null
+    _min: SupportHourlyReportMinAggregateOutputType | null
+    _max: SupportHourlyReportMaxAggregateOutputType | null
+  }
+
+  export type SupportHourlyReportAvgAggregateOutputType = {
+    newBugsCount: number | null
+    newFeaturesCount: number | null
+    criticalCount: number | null
+  }
+
+  export type SupportHourlyReportSumAggregateOutputType = {
+    newBugsCount: number | null
+    newFeaturesCount: number | null
+    criticalCount: number | null
+  }
+
+  export type SupportHourlyReportMinAggregateOutputType = {
+    id: string | null
+    periodStart: Date | null
+    periodEnd: Date | null
+    summaryMarkdown: string | null
+    newBugsCount: number | null
+    newFeaturesCount: number | null
+    criticalCount: number | null
+    createdAt: Date | null
+  }
+
+  export type SupportHourlyReportMaxAggregateOutputType = {
+    id: string | null
+    periodStart: Date | null
+    periodEnd: Date | null
+    summaryMarkdown: string | null
+    newBugsCount: number | null
+    newFeaturesCount: number | null
+    criticalCount: number | null
+    createdAt: Date | null
+  }
+
+  export type SupportHourlyReportCountAggregateOutputType = {
+    id: number
+    periodStart: number
+    periodEnd: number
+    summaryMarkdown: number
+    recommendationsJson: number
+    newBugsCount: number
+    newFeaturesCount: number
+    criticalCount: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type SupportHourlyReportAvgAggregateInputType = {
+    newBugsCount?: true
+    newFeaturesCount?: true
+    criticalCount?: true
+  }
+
+  export type SupportHourlyReportSumAggregateInputType = {
+    newBugsCount?: true
+    newFeaturesCount?: true
+    criticalCount?: true
+  }
+
+  export type SupportHourlyReportMinAggregateInputType = {
+    id?: true
+    periodStart?: true
+    periodEnd?: true
+    summaryMarkdown?: true
+    newBugsCount?: true
+    newFeaturesCount?: true
+    criticalCount?: true
+    createdAt?: true
+  }
+
+  export type SupportHourlyReportMaxAggregateInputType = {
+    id?: true
+    periodStart?: true
+    periodEnd?: true
+    summaryMarkdown?: true
+    newBugsCount?: true
+    newFeaturesCount?: true
+    criticalCount?: true
+    createdAt?: true
+  }
+
+  export type SupportHourlyReportCountAggregateInputType = {
+    id?: true
+    periodStart?: true
+    periodEnd?: true
+    summaryMarkdown?: true
+    recommendationsJson?: true
+    newBugsCount?: true
+    newFeaturesCount?: true
+    criticalCount?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type SupportHourlyReportAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SupportHourlyReport to aggregate.
+     */
+    where?: SupportHourlyReportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportHourlyReports to fetch.
+     */
+    orderBy?: SupportHourlyReportOrderByWithRelationInput | SupportHourlyReportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SupportHourlyReportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportHourlyReports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportHourlyReports.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SupportHourlyReports
+    **/
+    _count?: true | SupportHourlyReportCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: SupportHourlyReportAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: SupportHourlyReportSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SupportHourlyReportMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SupportHourlyReportMaxAggregateInputType
+  }
+
+  export type GetSupportHourlyReportAggregateType<T extends SupportHourlyReportAggregateArgs> = {
+        [P in keyof T & keyof AggregateSupportHourlyReport]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSupportHourlyReport[P]>
+      : GetScalarType<T[P], AggregateSupportHourlyReport[P]>
+  }
+
+
+
+
+  export type SupportHourlyReportGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SupportHourlyReportWhereInput
+    orderBy?: SupportHourlyReportOrderByWithAggregationInput | SupportHourlyReportOrderByWithAggregationInput[]
+    by: SupportHourlyReportScalarFieldEnum[] | SupportHourlyReportScalarFieldEnum
+    having?: SupportHourlyReportScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SupportHourlyReportCountAggregateInputType | true
+    _avg?: SupportHourlyReportAvgAggregateInputType
+    _sum?: SupportHourlyReportSumAggregateInputType
+    _min?: SupportHourlyReportMinAggregateInputType
+    _max?: SupportHourlyReportMaxAggregateInputType
+  }
+
+  export type SupportHourlyReportGroupByOutputType = {
+    id: string
+    periodStart: Date
+    periodEnd: Date
+    summaryMarkdown: string
+    recommendationsJson: JsonValue
+    newBugsCount: number
+    newFeaturesCount: number
+    criticalCount: number
+    createdAt: Date
+    _count: SupportHourlyReportCountAggregateOutputType | null
+    _avg: SupportHourlyReportAvgAggregateOutputType | null
+    _sum: SupportHourlyReportSumAggregateOutputType | null
+    _min: SupportHourlyReportMinAggregateOutputType | null
+    _max: SupportHourlyReportMaxAggregateOutputType | null
+  }
+
+  type GetSupportHourlyReportGroupByPayload<T extends SupportHourlyReportGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SupportHourlyReportGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SupportHourlyReportGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SupportHourlyReportGroupByOutputType[P]>
+            : GetScalarType<T[P], SupportHourlyReportGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SupportHourlyReportSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    periodStart?: boolean
+    periodEnd?: boolean
+    summaryMarkdown?: boolean
+    recommendationsJson?: boolean
+    newBugsCount?: boolean
+    newFeaturesCount?: boolean
+    criticalCount?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["supportHourlyReport"]>
+
+  export type SupportHourlyReportSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    periodStart?: boolean
+    periodEnd?: boolean
+    summaryMarkdown?: boolean
+    recommendationsJson?: boolean
+    newBugsCount?: boolean
+    newFeaturesCount?: boolean
+    criticalCount?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["supportHourlyReport"]>
+
+  export type SupportHourlyReportSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    periodStart?: boolean
+    periodEnd?: boolean
+    summaryMarkdown?: boolean
+    recommendationsJson?: boolean
+    newBugsCount?: boolean
+    newFeaturesCount?: boolean
+    criticalCount?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["supportHourlyReport"]>
+
+  export type SupportHourlyReportSelectScalar = {
+    id?: boolean
+    periodStart?: boolean
+    periodEnd?: boolean
+    summaryMarkdown?: boolean
+    recommendationsJson?: boolean
+    newBugsCount?: boolean
+    newFeaturesCount?: boolean
+    criticalCount?: boolean
+    createdAt?: boolean
+  }
+
+  export type SupportHourlyReportOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "periodStart" | "periodEnd" | "summaryMarkdown" | "recommendationsJson" | "newBugsCount" | "newFeaturesCount" | "criticalCount" | "createdAt", ExtArgs["result"]["supportHourlyReport"]>
+
+  export type $SupportHourlyReportPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SupportHourlyReport"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      periodStart: Date
+      periodEnd: Date
+      summaryMarkdown: string
+      recommendationsJson: Prisma.JsonValue
+      newBugsCount: number
+      newFeaturesCount: number
+      criticalCount: number
+      createdAt: Date
+    }, ExtArgs["result"]["supportHourlyReport"]>
+    composites: {}
+  }
+
+  type SupportHourlyReportGetPayload<S extends boolean | null | undefined | SupportHourlyReportDefaultArgs> = $Result.GetResult<Prisma.$SupportHourlyReportPayload, S>
+
+  type SupportHourlyReportCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SupportHourlyReportFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SupportHourlyReportCountAggregateInputType | true
+    }
+
+  export interface SupportHourlyReportDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SupportHourlyReport'], meta: { name: 'SupportHourlyReport' } }
+    /**
+     * Find zero or one SupportHourlyReport that matches the filter.
+     * @param {SupportHourlyReportFindUniqueArgs} args - Arguments to find a SupportHourlyReport
+     * @example
+     * // Get one SupportHourlyReport
+     * const supportHourlyReport = await prisma.supportHourlyReport.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SupportHourlyReportFindUniqueArgs>(args: SelectSubset<T, SupportHourlyReportFindUniqueArgs<ExtArgs>>): Prisma__SupportHourlyReportClient<$Result.GetResult<Prisma.$SupportHourlyReportPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SupportHourlyReport that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SupportHourlyReportFindUniqueOrThrowArgs} args - Arguments to find a SupportHourlyReport
+     * @example
+     * // Get one SupportHourlyReport
+     * const supportHourlyReport = await prisma.supportHourlyReport.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SupportHourlyReportFindUniqueOrThrowArgs>(args: SelectSubset<T, SupportHourlyReportFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SupportHourlyReportClient<$Result.GetResult<Prisma.$SupportHourlyReportPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SupportHourlyReport that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportHourlyReportFindFirstArgs} args - Arguments to find a SupportHourlyReport
+     * @example
+     * // Get one SupportHourlyReport
+     * const supportHourlyReport = await prisma.supportHourlyReport.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SupportHourlyReportFindFirstArgs>(args?: SelectSubset<T, SupportHourlyReportFindFirstArgs<ExtArgs>>): Prisma__SupportHourlyReportClient<$Result.GetResult<Prisma.$SupportHourlyReportPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SupportHourlyReport that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportHourlyReportFindFirstOrThrowArgs} args - Arguments to find a SupportHourlyReport
+     * @example
+     * // Get one SupportHourlyReport
+     * const supportHourlyReport = await prisma.supportHourlyReport.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SupportHourlyReportFindFirstOrThrowArgs>(args?: SelectSubset<T, SupportHourlyReportFindFirstOrThrowArgs<ExtArgs>>): Prisma__SupportHourlyReportClient<$Result.GetResult<Prisma.$SupportHourlyReportPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SupportHourlyReports that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportHourlyReportFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SupportHourlyReports
+     * const supportHourlyReports = await prisma.supportHourlyReport.findMany()
+     * 
+     * // Get first 10 SupportHourlyReports
+     * const supportHourlyReports = await prisma.supportHourlyReport.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const supportHourlyReportWithIdOnly = await prisma.supportHourlyReport.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends SupportHourlyReportFindManyArgs>(args?: SelectSubset<T, SupportHourlyReportFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportHourlyReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SupportHourlyReport.
+     * @param {SupportHourlyReportCreateArgs} args - Arguments to create a SupportHourlyReport.
+     * @example
+     * // Create one SupportHourlyReport
+     * const SupportHourlyReport = await prisma.supportHourlyReport.create({
+     *   data: {
+     *     // ... data to create a SupportHourlyReport
+     *   }
+     * })
+     * 
+     */
+    create<T extends SupportHourlyReportCreateArgs>(args: SelectSubset<T, SupportHourlyReportCreateArgs<ExtArgs>>): Prisma__SupportHourlyReportClient<$Result.GetResult<Prisma.$SupportHourlyReportPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SupportHourlyReports.
+     * @param {SupportHourlyReportCreateManyArgs} args - Arguments to create many SupportHourlyReports.
+     * @example
+     * // Create many SupportHourlyReports
+     * const supportHourlyReport = await prisma.supportHourlyReport.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SupportHourlyReportCreateManyArgs>(args?: SelectSubset<T, SupportHourlyReportCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SupportHourlyReports and returns the data saved in the database.
+     * @param {SupportHourlyReportCreateManyAndReturnArgs} args - Arguments to create many SupportHourlyReports.
+     * @example
+     * // Create many SupportHourlyReports
+     * const supportHourlyReport = await prisma.supportHourlyReport.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many SupportHourlyReports and only return the `id`
+     * const supportHourlyReportWithIdOnly = await prisma.supportHourlyReport.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends SupportHourlyReportCreateManyAndReturnArgs>(args?: SelectSubset<T, SupportHourlyReportCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportHourlyReportPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SupportHourlyReport.
+     * @param {SupportHourlyReportDeleteArgs} args - Arguments to delete one SupportHourlyReport.
+     * @example
+     * // Delete one SupportHourlyReport
+     * const SupportHourlyReport = await prisma.supportHourlyReport.delete({
+     *   where: {
+     *     // ... filter to delete one SupportHourlyReport
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SupportHourlyReportDeleteArgs>(args: SelectSubset<T, SupportHourlyReportDeleteArgs<ExtArgs>>): Prisma__SupportHourlyReportClient<$Result.GetResult<Prisma.$SupportHourlyReportPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SupportHourlyReport.
+     * @param {SupportHourlyReportUpdateArgs} args - Arguments to update one SupportHourlyReport.
+     * @example
+     * // Update one SupportHourlyReport
+     * const supportHourlyReport = await prisma.supportHourlyReport.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SupportHourlyReportUpdateArgs>(args: SelectSubset<T, SupportHourlyReportUpdateArgs<ExtArgs>>): Prisma__SupportHourlyReportClient<$Result.GetResult<Prisma.$SupportHourlyReportPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SupportHourlyReports.
+     * @param {SupportHourlyReportDeleteManyArgs} args - Arguments to filter SupportHourlyReports to delete.
+     * @example
+     * // Delete a few SupportHourlyReports
+     * const { count } = await prisma.supportHourlyReport.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SupportHourlyReportDeleteManyArgs>(args?: SelectSubset<T, SupportHourlyReportDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SupportHourlyReports.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportHourlyReportUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SupportHourlyReports
+     * const supportHourlyReport = await prisma.supportHourlyReport.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SupportHourlyReportUpdateManyArgs>(args: SelectSubset<T, SupportHourlyReportUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SupportHourlyReports and returns the data updated in the database.
+     * @param {SupportHourlyReportUpdateManyAndReturnArgs} args - Arguments to update many SupportHourlyReports.
+     * @example
+     * // Update many SupportHourlyReports
+     * const supportHourlyReport = await prisma.supportHourlyReport.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more SupportHourlyReports and only return the `id`
+     * const supportHourlyReportWithIdOnly = await prisma.supportHourlyReport.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends SupportHourlyReportUpdateManyAndReturnArgs>(args: SelectSubset<T, SupportHourlyReportUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SupportHourlyReportPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SupportHourlyReport.
+     * @param {SupportHourlyReportUpsertArgs} args - Arguments to update or create a SupportHourlyReport.
+     * @example
+     * // Update or create a SupportHourlyReport
+     * const supportHourlyReport = await prisma.supportHourlyReport.upsert({
+     *   create: {
+     *     // ... data to create a SupportHourlyReport
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SupportHourlyReport we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SupportHourlyReportUpsertArgs>(args: SelectSubset<T, SupportHourlyReportUpsertArgs<ExtArgs>>): Prisma__SupportHourlyReportClient<$Result.GetResult<Prisma.$SupportHourlyReportPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SupportHourlyReports.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportHourlyReportCountArgs} args - Arguments to filter SupportHourlyReports to count.
+     * @example
+     * // Count the number of SupportHourlyReports
+     * const count = await prisma.supportHourlyReport.count({
+     *   where: {
+     *     // ... the filter for the SupportHourlyReports we want to count
+     *   }
+     * })
+    **/
+    count<T extends SupportHourlyReportCountArgs>(
+      args?: Subset<T, SupportHourlyReportCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SupportHourlyReportCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SupportHourlyReport.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportHourlyReportAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SupportHourlyReportAggregateArgs>(args: Subset<T, SupportHourlyReportAggregateArgs>): Prisma.PrismaPromise<GetSupportHourlyReportAggregateType<T>>
+
+    /**
+     * Group by SupportHourlyReport.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SupportHourlyReportGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SupportHourlyReportGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SupportHourlyReportGroupByArgs['orderBy'] }
+        : { orderBy?: SupportHourlyReportGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SupportHourlyReportGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSupportHourlyReportGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SupportHourlyReport model
+   */
+  readonly fields: SupportHourlyReportFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SupportHourlyReport.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SupportHourlyReportClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SupportHourlyReport model
+   */
+  interface SupportHourlyReportFieldRefs {
+    readonly id: FieldRef<"SupportHourlyReport", 'String'>
+    readonly periodStart: FieldRef<"SupportHourlyReport", 'DateTime'>
+    readonly periodEnd: FieldRef<"SupportHourlyReport", 'DateTime'>
+    readonly summaryMarkdown: FieldRef<"SupportHourlyReport", 'String'>
+    readonly recommendationsJson: FieldRef<"SupportHourlyReport", 'Json'>
+    readonly newBugsCount: FieldRef<"SupportHourlyReport", 'Int'>
+    readonly newFeaturesCount: FieldRef<"SupportHourlyReport", 'Int'>
+    readonly criticalCount: FieldRef<"SupportHourlyReport", 'Int'>
+    readonly createdAt: FieldRef<"SupportHourlyReport", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SupportHourlyReport findUnique
+   */
+  export type SupportHourlyReportFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportHourlyReport
+     */
+    select?: SupportHourlyReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportHourlyReport
+     */
+    omit?: SupportHourlyReportOmit<ExtArgs> | null
+    /**
+     * Filter, which SupportHourlyReport to fetch.
+     */
+    where: SupportHourlyReportWhereUniqueInput
+  }
+
+  /**
+   * SupportHourlyReport findUniqueOrThrow
+   */
+  export type SupportHourlyReportFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportHourlyReport
+     */
+    select?: SupportHourlyReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportHourlyReport
+     */
+    omit?: SupportHourlyReportOmit<ExtArgs> | null
+    /**
+     * Filter, which SupportHourlyReport to fetch.
+     */
+    where: SupportHourlyReportWhereUniqueInput
+  }
+
+  /**
+   * SupportHourlyReport findFirst
+   */
+  export type SupportHourlyReportFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportHourlyReport
+     */
+    select?: SupportHourlyReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportHourlyReport
+     */
+    omit?: SupportHourlyReportOmit<ExtArgs> | null
+    /**
+     * Filter, which SupportHourlyReport to fetch.
+     */
+    where?: SupportHourlyReportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportHourlyReports to fetch.
+     */
+    orderBy?: SupportHourlyReportOrderByWithRelationInput | SupportHourlyReportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SupportHourlyReports.
+     */
+    cursor?: SupportHourlyReportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportHourlyReports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportHourlyReports.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SupportHourlyReports.
+     */
+    distinct?: SupportHourlyReportScalarFieldEnum | SupportHourlyReportScalarFieldEnum[]
+  }
+
+  /**
+   * SupportHourlyReport findFirstOrThrow
+   */
+  export type SupportHourlyReportFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportHourlyReport
+     */
+    select?: SupportHourlyReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportHourlyReport
+     */
+    omit?: SupportHourlyReportOmit<ExtArgs> | null
+    /**
+     * Filter, which SupportHourlyReport to fetch.
+     */
+    where?: SupportHourlyReportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportHourlyReports to fetch.
+     */
+    orderBy?: SupportHourlyReportOrderByWithRelationInput | SupportHourlyReportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SupportHourlyReports.
+     */
+    cursor?: SupportHourlyReportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportHourlyReports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportHourlyReports.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SupportHourlyReports.
+     */
+    distinct?: SupportHourlyReportScalarFieldEnum | SupportHourlyReportScalarFieldEnum[]
+  }
+
+  /**
+   * SupportHourlyReport findMany
+   */
+  export type SupportHourlyReportFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportHourlyReport
+     */
+    select?: SupportHourlyReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportHourlyReport
+     */
+    omit?: SupportHourlyReportOmit<ExtArgs> | null
+    /**
+     * Filter, which SupportHourlyReports to fetch.
+     */
+    where?: SupportHourlyReportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SupportHourlyReports to fetch.
+     */
+    orderBy?: SupportHourlyReportOrderByWithRelationInput | SupportHourlyReportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SupportHourlyReports.
+     */
+    cursor?: SupportHourlyReportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SupportHourlyReports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SupportHourlyReports.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SupportHourlyReports.
+     */
+    distinct?: SupportHourlyReportScalarFieldEnum | SupportHourlyReportScalarFieldEnum[]
+  }
+
+  /**
+   * SupportHourlyReport create
+   */
+  export type SupportHourlyReportCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportHourlyReport
+     */
+    select?: SupportHourlyReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportHourlyReport
+     */
+    omit?: SupportHourlyReportOmit<ExtArgs> | null
+    /**
+     * The data needed to create a SupportHourlyReport.
+     */
+    data: XOR<SupportHourlyReportCreateInput, SupportHourlyReportUncheckedCreateInput>
+  }
+
+  /**
+   * SupportHourlyReport createMany
+   */
+  export type SupportHourlyReportCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SupportHourlyReports.
+     */
+    data: SupportHourlyReportCreateManyInput | SupportHourlyReportCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SupportHourlyReport createManyAndReturn
+   */
+  export type SupportHourlyReportCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportHourlyReport
+     */
+    select?: SupportHourlyReportSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportHourlyReport
+     */
+    omit?: SupportHourlyReportOmit<ExtArgs> | null
+    /**
+     * The data used to create many SupportHourlyReports.
+     */
+    data: SupportHourlyReportCreateManyInput | SupportHourlyReportCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SupportHourlyReport update
+   */
+  export type SupportHourlyReportUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportHourlyReport
+     */
+    select?: SupportHourlyReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportHourlyReport
+     */
+    omit?: SupportHourlyReportOmit<ExtArgs> | null
+    /**
+     * The data needed to update a SupportHourlyReport.
+     */
+    data: XOR<SupportHourlyReportUpdateInput, SupportHourlyReportUncheckedUpdateInput>
+    /**
+     * Choose, which SupportHourlyReport to update.
+     */
+    where: SupportHourlyReportWhereUniqueInput
+  }
+
+  /**
+   * SupportHourlyReport updateMany
+   */
+  export type SupportHourlyReportUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SupportHourlyReports.
+     */
+    data: XOR<SupportHourlyReportUpdateManyMutationInput, SupportHourlyReportUncheckedUpdateManyInput>
+    /**
+     * Filter which SupportHourlyReports to update
+     */
+    where?: SupportHourlyReportWhereInput
+    /**
+     * Limit how many SupportHourlyReports to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SupportHourlyReport updateManyAndReturn
+   */
+  export type SupportHourlyReportUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportHourlyReport
+     */
+    select?: SupportHourlyReportSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportHourlyReport
+     */
+    omit?: SupportHourlyReportOmit<ExtArgs> | null
+    /**
+     * The data used to update SupportHourlyReports.
+     */
+    data: XOR<SupportHourlyReportUpdateManyMutationInput, SupportHourlyReportUncheckedUpdateManyInput>
+    /**
+     * Filter which SupportHourlyReports to update
+     */
+    where?: SupportHourlyReportWhereInput
+    /**
+     * Limit how many SupportHourlyReports to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SupportHourlyReport upsert
+   */
+  export type SupportHourlyReportUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportHourlyReport
+     */
+    select?: SupportHourlyReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportHourlyReport
+     */
+    omit?: SupportHourlyReportOmit<ExtArgs> | null
+    /**
+     * The filter to search for the SupportHourlyReport to update in case it exists.
+     */
+    where: SupportHourlyReportWhereUniqueInput
+    /**
+     * In case the SupportHourlyReport found by the `where` argument doesn't exist, create a new SupportHourlyReport with this data.
+     */
+    create: XOR<SupportHourlyReportCreateInput, SupportHourlyReportUncheckedCreateInput>
+    /**
+     * In case the SupportHourlyReport was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SupportHourlyReportUpdateInput, SupportHourlyReportUncheckedUpdateInput>
+  }
+
+  /**
+   * SupportHourlyReport delete
+   */
+  export type SupportHourlyReportDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportHourlyReport
+     */
+    select?: SupportHourlyReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportHourlyReport
+     */
+    omit?: SupportHourlyReportOmit<ExtArgs> | null
+    /**
+     * Filter which SupportHourlyReport to delete.
+     */
+    where: SupportHourlyReportWhereUniqueInput
+  }
+
+  /**
+   * SupportHourlyReport deleteMany
+   */
+  export type SupportHourlyReportDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SupportHourlyReports to delete
+     */
+    where?: SupportHourlyReportWhereInput
+    /**
+     * Limit how many SupportHourlyReports to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SupportHourlyReport without action
+   */
+  export type SupportHourlyReportDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SupportHourlyReport
+     */
+    select?: SupportHourlyReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SupportHourlyReport
+     */
+    omit?: SupportHourlyReportOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -177702,6 +186725,29 @@ export namespace Prisma {
   };
 
   export type SiteArchitectureEdgeScalarFieldEnum = (typeof SiteArchitectureEdgeScalarFieldEnum)[keyof typeof SiteArchitectureEdgeScalarFieldEnum]
+
+
+  export const SitePseoPageScalarFieldEnum: {
+    id: 'id',
+    cluster: 'cluster',
+    slug: 'slug',
+    locale: 'locale',
+    status: 'status',
+    metaTitle: 'metaTitle',
+    metaDescription: 'metaDescription',
+    h1: 'h1',
+    lead: 'lead',
+    canonicalPath: 'canonicalPath',
+    content: 'content',
+    seedVersion: 'seedVersion',
+    seedLocked: 'seedLocked',
+    sortOrder: 'sortOrder',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt',
+    publishedAt: 'publishedAt'
+  };
+
+  export type SitePseoPageScalarFieldEnum = (typeof SitePseoPageScalarFieldEnum)[keyof typeof SitePseoPageScalarFieldEnum]
 
 
   export const OrganizationSatelliteEntitlementScalarFieldEnum: {
@@ -179534,6 +188580,97 @@ export namespace Prisma {
   export type BuyerOrgGrantScalarFieldEnum = (typeof BuyerOrgGrantScalarFieldEnum)[keyof typeof BuyerOrgGrantScalarFieldEnum]
 
 
+  export const EraManagedSecretScalarFieldEnum: {
+    name: 'name',
+    ciphertext: 'ciphertext',
+    previousCiphertext: 'previousCiphertext',
+    previousValidUntil: 'previousValidUntil',
+    rotatedAt: 'rotatedAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type EraManagedSecretScalarFieldEnum = (typeof EraManagedSecretScalarFieldEnum)[keyof typeof EraManagedSecretScalarFieldEnum]
+
+
+  export const SupportConversationScalarFieldEnum: {
+    id: 'id',
+    channel: 'channel',
+    externalThreadId: 'externalThreadId',
+    organizationId: 'organizationId',
+    userId: 'userId',
+    satellite: 'satellite',
+    pagePath: 'pagePath',
+    locale: 'locale',
+    status: 'status',
+    category: 'category',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type SupportConversationScalarFieldEnum = (typeof SupportConversationScalarFieldEnum)[keyof typeof SupportConversationScalarFieldEnum]
+
+
+  export const SupportMessageScalarFieldEnum: {
+    id: 'id',
+    conversationId: 'conversationId',
+    senderType: 'senderType',
+    senderUserId: 'senderUserId',
+    body: 'body',
+    metadata: 'metadata',
+    createdAt: 'createdAt'
+  };
+
+  export type SupportMessageScalarFieldEnum = (typeof SupportMessageScalarFieldEnum)[keyof typeof SupportMessageScalarFieldEnum]
+
+
+  export const SupportItemScalarFieldEnum: {
+    id: 'id',
+    type: 'type',
+    title: 'title',
+    description: 'description',
+    satellite: 'satellite',
+    screenPath: 'screenPath',
+    status: 'status',
+    severity: 'severity',
+    impactScore: 'impactScore',
+    reportCount: 'reportCount',
+    orgCount: 'orgCount',
+    fingerprint: 'fingerprint',
+    firstSeenAt: 'firstSeenAt',
+    lastSeenAt: 'lastSeenAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type SupportItemScalarFieldEnum = (typeof SupportItemScalarFieldEnum)[keyof typeof SupportItemScalarFieldEnum]
+
+
+  export const SupportItemLinkScalarFieldEnum: {
+    id: 'id',
+    itemId: 'itemId',
+    conversationId: 'conversationId',
+    messageId: 'messageId',
+    createdAt: 'createdAt'
+  };
+
+  export type SupportItemLinkScalarFieldEnum = (typeof SupportItemLinkScalarFieldEnum)[keyof typeof SupportItemLinkScalarFieldEnum]
+
+
+  export const SupportHourlyReportScalarFieldEnum: {
+    id: 'id',
+    periodStart: 'periodStart',
+    periodEnd: 'periodEnd',
+    summaryMarkdown: 'summaryMarkdown',
+    recommendationsJson: 'recommendationsJson',
+    newBugsCount: 'newBugsCount',
+    newFeaturesCount: 'newFeaturesCount',
+    criticalCount: 'criticalCount',
+    createdAt: 'createdAt'
+  };
+
+  export type SupportHourlyReportScalarFieldEnum = (typeof SupportHourlyReportScalarFieldEnum)[keyof typeof SupportHourlyReportScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -179857,6 +188994,48 @@ export namespace Prisma {
    * Reference to a field of type 'SiteArchitectureRealizationStatus[]'
    */
   export type ListEnumSiteArchitectureRealizationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SiteArchitectureRealizationStatus[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'SitePseoCluster'
+   */
+  export type EnumSitePseoClusterFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SitePseoCluster'>
+    
+
+
+  /**
+   * Reference to a field of type 'SitePseoCluster[]'
+   */
+  export type ListEnumSitePseoClusterFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SitePseoCluster[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'SitePseoLocale'
+   */
+  export type EnumSitePseoLocaleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SitePseoLocale'>
+    
+
+
+  /**
+   * Reference to a field of type 'SitePseoLocale[]'
+   */
+  export type ListEnumSitePseoLocaleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SitePseoLocale[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'SitePseoStatus'
+   */
+  export type EnumSitePseoStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SitePseoStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'SitePseoStatus[]'
+   */
+  export type ListEnumSitePseoStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SitePseoStatus[]'>
     
 
 
@@ -180851,6 +190030,104 @@ export namespace Prisma {
    * Reference to a field of type 'PlatformShipmentStatus[]'
    */
   export type ListEnumPlatformShipmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PlatformShipmentStatus[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'SupportChannel'
+   */
+  export type EnumSupportChannelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupportChannel'>
+    
+
+
+  /**
+   * Reference to a field of type 'SupportChannel[]'
+   */
+  export type ListEnumSupportChannelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupportChannel[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'SupportConversationStatus'
+   */
+  export type EnumSupportConversationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupportConversationStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'SupportConversationStatus[]'
+   */
+  export type ListEnumSupportConversationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupportConversationStatus[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'SupportCategory'
+   */
+  export type EnumSupportCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupportCategory'>
+    
+
+
+  /**
+   * Reference to a field of type 'SupportCategory[]'
+   */
+  export type ListEnumSupportCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupportCategory[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'SupportSenderType'
+   */
+  export type EnumSupportSenderTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupportSenderType'>
+    
+
+
+  /**
+   * Reference to a field of type 'SupportSenderType[]'
+   */
+  export type ListEnumSupportSenderTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupportSenderType[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'SupportItemType'
+   */
+  export type EnumSupportItemTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupportItemType'>
+    
+
+
+  /**
+   * Reference to a field of type 'SupportItemType[]'
+   */
+  export type ListEnumSupportItemTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupportItemType[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'SupportItemStatus'
+   */
+  export type EnumSupportItemStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupportItemStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'SupportItemStatus[]'
+   */
+  export type ListEnumSupportItemStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupportItemStatus[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'SupportSeverity'
+   */
+  export type EnumSupportSeverityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupportSeverity'>
+    
+
+
+  /**
+   * Reference to a field of type 'SupportSeverity[]'
+   */
+  export type ListEnumSupportSeverityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupportSeverity[]'>
     
 
 
@@ -182765,6 +192042,121 @@ export namespace Prisma {
     autoManaged?: BoolWithAggregatesFilter<"SiteArchitectureEdge"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"SiteArchitectureEdge"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"SiteArchitectureEdge"> | Date | string
+  }
+
+  export type SitePseoPageWhereInput = {
+    AND?: SitePseoPageWhereInput | SitePseoPageWhereInput[]
+    OR?: SitePseoPageWhereInput[]
+    NOT?: SitePseoPageWhereInput | SitePseoPageWhereInput[]
+    id?: UuidFilter<"SitePseoPage"> | string
+    cluster?: EnumSitePseoClusterFilter<"SitePseoPage"> | $Enums.SitePseoCluster
+    slug?: StringFilter<"SitePseoPage"> | string
+    locale?: EnumSitePseoLocaleFilter<"SitePseoPage"> | $Enums.SitePseoLocale
+    status?: EnumSitePseoStatusFilter<"SitePseoPage"> | $Enums.SitePseoStatus
+    metaTitle?: StringFilter<"SitePseoPage"> | string
+    metaDescription?: StringFilter<"SitePseoPage"> | string
+    h1?: StringFilter<"SitePseoPage"> | string
+    lead?: StringFilter<"SitePseoPage"> | string
+    canonicalPath?: StringFilter<"SitePseoPage"> | string
+    content?: JsonFilter<"SitePseoPage">
+    seedVersion?: StringNullableFilter<"SitePseoPage"> | string | null
+    seedLocked?: BoolFilter<"SitePseoPage"> | boolean
+    sortOrder?: IntFilter<"SitePseoPage"> | number
+    createdAt?: DateTimeFilter<"SitePseoPage"> | Date | string
+    updatedAt?: DateTimeFilter<"SitePseoPage"> | Date | string
+    publishedAt?: DateTimeNullableFilter<"SitePseoPage"> | Date | string | null
+  }
+
+  export type SitePseoPageOrderByWithRelationInput = {
+    id?: SortOrder
+    cluster?: SortOrder
+    slug?: SortOrder
+    locale?: SortOrder
+    status?: SortOrder
+    metaTitle?: SortOrder
+    metaDescription?: SortOrder
+    h1?: SortOrder
+    lead?: SortOrder
+    canonicalPath?: SortOrder
+    content?: SortOrder
+    seedVersion?: SortOrderInput | SortOrder
+    seedLocked?: SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    publishedAt?: SortOrderInput | SortOrder
+  }
+
+  export type SitePseoPageWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    cluster_slug_locale?: SitePseoPageClusterSlugLocaleCompoundUniqueInput
+    AND?: SitePseoPageWhereInput | SitePseoPageWhereInput[]
+    OR?: SitePseoPageWhereInput[]
+    NOT?: SitePseoPageWhereInput | SitePseoPageWhereInput[]
+    cluster?: EnumSitePseoClusterFilter<"SitePseoPage"> | $Enums.SitePseoCluster
+    slug?: StringFilter<"SitePseoPage"> | string
+    locale?: EnumSitePseoLocaleFilter<"SitePseoPage"> | $Enums.SitePseoLocale
+    status?: EnumSitePseoStatusFilter<"SitePseoPage"> | $Enums.SitePseoStatus
+    metaTitle?: StringFilter<"SitePseoPage"> | string
+    metaDescription?: StringFilter<"SitePseoPage"> | string
+    h1?: StringFilter<"SitePseoPage"> | string
+    lead?: StringFilter<"SitePseoPage"> | string
+    canonicalPath?: StringFilter<"SitePseoPage"> | string
+    content?: JsonFilter<"SitePseoPage">
+    seedVersion?: StringNullableFilter<"SitePseoPage"> | string | null
+    seedLocked?: BoolFilter<"SitePseoPage"> | boolean
+    sortOrder?: IntFilter<"SitePseoPage"> | number
+    createdAt?: DateTimeFilter<"SitePseoPage"> | Date | string
+    updatedAt?: DateTimeFilter<"SitePseoPage"> | Date | string
+    publishedAt?: DateTimeNullableFilter<"SitePseoPage"> | Date | string | null
+  }, "id" | "cluster_slug_locale">
+
+  export type SitePseoPageOrderByWithAggregationInput = {
+    id?: SortOrder
+    cluster?: SortOrder
+    slug?: SortOrder
+    locale?: SortOrder
+    status?: SortOrder
+    metaTitle?: SortOrder
+    metaDescription?: SortOrder
+    h1?: SortOrder
+    lead?: SortOrder
+    canonicalPath?: SortOrder
+    content?: SortOrder
+    seedVersion?: SortOrderInput | SortOrder
+    seedLocked?: SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    publishedAt?: SortOrderInput | SortOrder
+    _count?: SitePseoPageCountOrderByAggregateInput
+    _avg?: SitePseoPageAvgOrderByAggregateInput
+    _max?: SitePseoPageMaxOrderByAggregateInput
+    _min?: SitePseoPageMinOrderByAggregateInput
+    _sum?: SitePseoPageSumOrderByAggregateInput
+  }
+
+  export type SitePseoPageScalarWhereWithAggregatesInput = {
+    AND?: SitePseoPageScalarWhereWithAggregatesInput | SitePseoPageScalarWhereWithAggregatesInput[]
+    OR?: SitePseoPageScalarWhereWithAggregatesInput[]
+    NOT?: SitePseoPageScalarWhereWithAggregatesInput | SitePseoPageScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"SitePseoPage"> | string
+    cluster?: EnumSitePseoClusterWithAggregatesFilter<"SitePseoPage"> | $Enums.SitePseoCluster
+    slug?: StringWithAggregatesFilter<"SitePseoPage"> | string
+    locale?: EnumSitePseoLocaleWithAggregatesFilter<"SitePseoPage"> | $Enums.SitePseoLocale
+    status?: EnumSitePseoStatusWithAggregatesFilter<"SitePseoPage"> | $Enums.SitePseoStatus
+    metaTitle?: StringWithAggregatesFilter<"SitePseoPage"> | string
+    metaDescription?: StringWithAggregatesFilter<"SitePseoPage"> | string
+    h1?: StringWithAggregatesFilter<"SitePseoPage"> | string
+    lead?: StringWithAggregatesFilter<"SitePseoPage"> | string
+    canonicalPath?: StringWithAggregatesFilter<"SitePseoPage"> | string
+    content?: JsonWithAggregatesFilter<"SitePseoPage">
+    seedVersion?: StringNullableWithAggregatesFilter<"SitePseoPage"> | string | null
+    seedLocked?: BoolWithAggregatesFilter<"SitePseoPage"> | boolean
+    sortOrder?: IntWithAggregatesFilter<"SitePseoPage"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"SitePseoPage"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"SitePseoPage"> | Date | string
+    publishedAt?: DateTimeNullableWithAggregatesFilter<"SitePseoPage"> | Date | string | null
   }
 
   export type OrganizationSatelliteEntitlementWhereInput = {
@@ -187882,6 +197274,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventListRelationFilter
     earlyAccessSignups?: EarlyAccessSignupListRelationFilter
     auditLogs?: AuditLogListRelationFilter
+    supportConversations?: SupportConversationListRelationFilter
     subscription?: XOR<OrganizationSubscriptionNullableScalarRelationFilter, OrganizationSubscriptionWhereInput> | null
     paymentOrders?: PaymentOrderListRelationFilter
     memberships?: OrganizationMembershipListRelationFilter
@@ -187983,6 +197376,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventOrderByRelationAggregateInput
     earlyAccessSignups?: EarlyAccessSignupOrderByRelationAggregateInput
     auditLogs?: AuditLogOrderByRelationAggregateInput
+    supportConversations?: SupportConversationOrderByRelationAggregateInput
     subscription?: OrganizationSubscriptionOrderByWithRelationInput
     paymentOrders?: PaymentOrderOrderByRelationAggregateInput
     memberships?: OrganizationMembershipOrderByRelationAggregateInput
@@ -188087,6 +197481,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventListRelationFilter
     earlyAccessSignups?: EarlyAccessSignupListRelationFilter
     auditLogs?: AuditLogListRelationFilter
+    supportConversations?: SupportConversationListRelationFilter
     subscription?: XOR<OrganizationSubscriptionNullableScalarRelationFilter, OrganizationSubscriptionWhereInput> | null
     paymentOrders?: PaymentOrderListRelationFilter
     memberships?: OrganizationMembershipListRelationFilter
@@ -189083,6 +198478,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadListRelationFilter
     commsMessagesAuthored?: CommsMessageListRelationFilter
     commsParticipations?: CommsParticipantListRelationFilter
+    supportConversations?: SupportConversationListRelationFilter
+    supportMessagesSent?: SupportMessageListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -189104,6 +198501,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadOrderByRelationAggregateInput
     commsMessagesAuthored?: CommsMessageOrderByRelationAggregateInput
     commsParticipations?: CommsParticipantOrderByRelationAggregateInput
+    supportConversations?: SupportConversationOrderByRelationAggregateInput
+    supportMessagesSent?: SupportMessageOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -189128,6 +198527,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadListRelationFilter
     commsMessagesAuthored?: CommsMessageListRelationFilter
     commsParticipations?: CommsParticipantListRelationFilter
+    supportConversations?: SupportConversationListRelationFilter
+    supportMessagesSent?: SupportMessageListRelationFilter
   }, "id" | "email">
 
   export type UserOrderByWithAggregationInput = {
@@ -192738,6 +202139,482 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"BuyerOrgGrant"> | Date | string
   }
 
+  export type EraManagedSecretWhereInput = {
+    AND?: EraManagedSecretWhereInput | EraManagedSecretWhereInput[]
+    OR?: EraManagedSecretWhereInput[]
+    NOT?: EraManagedSecretWhereInput | EraManagedSecretWhereInput[]
+    name?: StringFilter<"EraManagedSecret"> | string
+    ciphertext?: StringFilter<"EraManagedSecret"> | string
+    previousCiphertext?: StringNullableFilter<"EraManagedSecret"> | string | null
+    previousValidUntil?: DateTimeNullableFilter<"EraManagedSecret"> | Date | string | null
+    rotatedAt?: DateTimeFilter<"EraManagedSecret"> | Date | string
+    updatedAt?: DateTimeFilter<"EraManagedSecret"> | Date | string
+  }
+
+  export type EraManagedSecretOrderByWithRelationInput = {
+    name?: SortOrder
+    ciphertext?: SortOrder
+    previousCiphertext?: SortOrderInput | SortOrder
+    previousValidUntil?: SortOrderInput | SortOrder
+    rotatedAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EraManagedSecretWhereUniqueInput = Prisma.AtLeast<{
+    name?: string
+    AND?: EraManagedSecretWhereInput | EraManagedSecretWhereInput[]
+    OR?: EraManagedSecretWhereInput[]
+    NOT?: EraManagedSecretWhereInput | EraManagedSecretWhereInput[]
+    ciphertext?: StringFilter<"EraManagedSecret"> | string
+    previousCiphertext?: StringNullableFilter<"EraManagedSecret"> | string | null
+    previousValidUntil?: DateTimeNullableFilter<"EraManagedSecret"> | Date | string | null
+    rotatedAt?: DateTimeFilter<"EraManagedSecret"> | Date | string
+    updatedAt?: DateTimeFilter<"EraManagedSecret"> | Date | string
+  }, "name">
+
+  export type EraManagedSecretOrderByWithAggregationInput = {
+    name?: SortOrder
+    ciphertext?: SortOrder
+    previousCiphertext?: SortOrderInput | SortOrder
+    previousValidUntil?: SortOrderInput | SortOrder
+    rotatedAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: EraManagedSecretCountOrderByAggregateInput
+    _max?: EraManagedSecretMaxOrderByAggregateInput
+    _min?: EraManagedSecretMinOrderByAggregateInput
+  }
+
+  export type EraManagedSecretScalarWhereWithAggregatesInput = {
+    AND?: EraManagedSecretScalarWhereWithAggregatesInput | EraManagedSecretScalarWhereWithAggregatesInput[]
+    OR?: EraManagedSecretScalarWhereWithAggregatesInput[]
+    NOT?: EraManagedSecretScalarWhereWithAggregatesInput | EraManagedSecretScalarWhereWithAggregatesInput[]
+    name?: StringWithAggregatesFilter<"EraManagedSecret"> | string
+    ciphertext?: StringWithAggregatesFilter<"EraManagedSecret"> | string
+    previousCiphertext?: StringNullableWithAggregatesFilter<"EraManagedSecret"> | string | null
+    previousValidUntil?: DateTimeNullableWithAggregatesFilter<"EraManagedSecret"> | Date | string | null
+    rotatedAt?: DateTimeWithAggregatesFilter<"EraManagedSecret"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"EraManagedSecret"> | Date | string
+  }
+
+  export type SupportConversationWhereInput = {
+    AND?: SupportConversationWhereInput | SupportConversationWhereInput[]
+    OR?: SupportConversationWhereInput[]
+    NOT?: SupportConversationWhereInput | SupportConversationWhereInput[]
+    id?: UuidFilter<"SupportConversation"> | string
+    channel?: EnumSupportChannelFilter<"SupportConversation"> | $Enums.SupportChannel
+    externalThreadId?: StringNullableFilter<"SupportConversation"> | string | null
+    organizationId?: UuidNullableFilter<"SupportConversation"> | string | null
+    userId?: UuidNullableFilter<"SupportConversation"> | string | null
+    satellite?: StringNullableFilter<"SupportConversation"> | string | null
+    pagePath?: StringNullableFilter<"SupportConversation"> | string | null
+    locale?: StringNullableFilter<"SupportConversation"> | string | null
+    status?: EnumSupportConversationStatusFilter<"SupportConversation"> | $Enums.SupportConversationStatus
+    category?: EnumSupportCategoryFilter<"SupportConversation"> | $Enums.SupportCategory
+    createdAt?: DateTimeFilter<"SupportConversation"> | Date | string
+    updatedAt?: DateTimeFilter<"SupportConversation"> | Date | string
+    organization?: XOR<OrganizationNullableScalarRelationFilter, OrganizationWhereInput> | null
+    user?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    messages?: SupportMessageListRelationFilter
+    itemLinks?: SupportItemLinkListRelationFilter
+  }
+
+  export type SupportConversationOrderByWithRelationInput = {
+    id?: SortOrder
+    channel?: SortOrder
+    externalThreadId?: SortOrderInput | SortOrder
+    organizationId?: SortOrderInput | SortOrder
+    userId?: SortOrderInput | SortOrder
+    satellite?: SortOrderInput | SortOrder
+    pagePath?: SortOrderInput | SortOrder
+    locale?: SortOrderInput | SortOrder
+    status?: SortOrder
+    category?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    organization?: OrganizationOrderByWithRelationInput
+    user?: UserOrderByWithRelationInput
+    messages?: SupportMessageOrderByRelationAggregateInput
+    itemLinks?: SupportItemLinkOrderByRelationAggregateInput
+  }
+
+  export type SupportConversationWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    channel_externalThreadId?: SupportConversationChannelExternalThreadIdCompoundUniqueInput
+    AND?: SupportConversationWhereInput | SupportConversationWhereInput[]
+    OR?: SupportConversationWhereInput[]
+    NOT?: SupportConversationWhereInput | SupportConversationWhereInput[]
+    channel?: EnumSupportChannelFilter<"SupportConversation"> | $Enums.SupportChannel
+    externalThreadId?: StringNullableFilter<"SupportConversation"> | string | null
+    organizationId?: UuidNullableFilter<"SupportConversation"> | string | null
+    userId?: UuidNullableFilter<"SupportConversation"> | string | null
+    satellite?: StringNullableFilter<"SupportConversation"> | string | null
+    pagePath?: StringNullableFilter<"SupportConversation"> | string | null
+    locale?: StringNullableFilter<"SupportConversation"> | string | null
+    status?: EnumSupportConversationStatusFilter<"SupportConversation"> | $Enums.SupportConversationStatus
+    category?: EnumSupportCategoryFilter<"SupportConversation"> | $Enums.SupportCategory
+    createdAt?: DateTimeFilter<"SupportConversation"> | Date | string
+    updatedAt?: DateTimeFilter<"SupportConversation"> | Date | string
+    organization?: XOR<OrganizationNullableScalarRelationFilter, OrganizationWhereInput> | null
+    user?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    messages?: SupportMessageListRelationFilter
+    itemLinks?: SupportItemLinkListRelationFilter
+  }, "id" | "channel_externalThreadId">
+
+  export type SupportConversationOrderByWithAggregationInput = {
+    id?: SortOrder
+    channel?: SortOrder
+    externalThreadId?: SortOrderInput | SortOrder
+    organizationId?: SortOrderInput | SortOrder
+    userId?: SortOrderInput | SortOrder
+    satellite?: SortOrderInput | SortOrder
+    pagePath?: SortOrderInput | SortOrder
+    locale?: SortOrderInput | SortOrder
+    status?: SortOrder
+    category?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: SupportConversationCountOrderByAggregateInput
+    _max?: SupportConversationMaxOrderByAggregateInput
+    _min?: SupportConversationMinOrderByAggregateInput
+  }
+
+  export type SupportConversationScalarWhereWithAggregatesInput = {
+    AND?: SupportConversationScalarWhereWithAggregatesInput | SupportConversationScalarWhereWithAggregatesInput[]
+    OR?: SupportConversationScalarWhereWithAggregatesInput[]
+    NOT?: SupportConversationScalarWhereWithAggregatesInput | SupportConversationScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"SupportConversation"> | string
+    channel?: EnumSupportChannelWithAggregatesFilter<"SupportConversation"> | $Enums.SupportChannel
+    externalThreadId?: StringNullableWithAggregatesFilter<"SupportConversation"> | string | null
+    organizationId?: UuidNullableWithAggregatesFilter<"SupportConversation"> | string | null
+    userId?: UuidNullableWithAggregatesFilter<"SupportConversation"> | string | null
+    satellite?: StringNullableWithAggregatesFilter<"SupportConversation"> | string | null
+    pagePath?: StringNullableWithAggregatesFilter<"SupportConversation"> | string | null
+    locale?: StringNullableWithAggregatesFilter<"SupportConversation"> | string | null
+    status?: EnumSupportConversationStatusWithAggregatesFilter<"SupportConversation"> | $Enums.SupportConversationStatus
+    category?: EnumSupportCategoryWithAggregatesFilter<"SupportConversation"> | $Enums.SupportCategory
+    createdAt?: DateTimeWithAggregatesFilter<"SupportConversation"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"SupportConversation"> | Date | string
+  }
+
+  export type SupportMessageWhereInput = {
+    AND?: SupportMessageWhereInput | SupportMessageWhereInput[]
+    OR?: SupportMessageWhereInput[]
+    NOT?: SupportMessageWhereInput | SupportMessageWhereInput[]
+    id?: UuidFilter<"SupportMessage"> | string
+    conversationId?: UuidFilter<"SupportMessage"> | string
+    senderType?: EnumSupportSenderTypeFilter<"SupportMessage"> | $Enums.SupportSenderType
+    senderUserId?: UuidNullableFilter<"SupportMessage"> | string | null
+    body?: StringFilter<"SupportMessage"> | string
+    metadata?: JsonFilter<"SupportMessage">
+    createdAt?: DateTimeFilter<"SupportMessage"> | Date | string
+    conversation?: XOR<SupportConversationScalarRelationFilter, SupportConversationWhereInput>
+    sender?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    itemLinks?: SupportItemLinkListRelationFilter
+  }
+
+  export type SupportMessageOrderByWithRelationInput = {
+    id?: SortOrder
+    conversationId?: SortOrder
+    senderType?: SortOrder
+    senderUserId?: SortOrderInput | SortOrder
+    body?: SortOrder
+    metadata?: SortOrder
+    createdAt?: SortOrder
+    conversation?: SupportConversationOrderByWithRelationInput
+    sender?: UserOrderByWithRelationInput
+    itemLinks?: SupportItemLinkOrderByRelationAggregateInput
+  }
+
+  export type SupportMessageWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: SupportMessageWhereInput | SupportMessageWhereInput[]
+    OR?: SupportMessageWhereInput[]
+    NOT?: SupportMessageWhereInput | SupportMessageWhereInput[]
+    conversationId?: UuidFilter<"SupportMessage"> | string
+    senderType?: EnumSupportSenderTypeFilter<"SupportMessage"> | $Enums.SupportSenderType
+    senderUserId?: UuidNullableFilter<"SupportMessage"> | string | null
+    body?: StringFilter<"SupportMessage"> | string
+    metadata?: JsonFilter<"SupportMessage">
+    createdAt?: DateTimeFilter<"SupportMessage"> | Date | string
+    conversation?: XOR<SupportConversationScalarRelationFilter, SupportConversationWhereInput>
+    sender?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    itemLinks?: SupportItemLinkListRelationFilter
+  }, "id">
+
+  export type SupportMessageOrderByWithAggregationInput = {
+    id?: SortOrder
+    conversationId?: SortOrder
+    senderType?: SortOrder
+    senderUserId?: SortOrderInput | SortOrder
+    body?: SortOrder
+    metadata?: SortOrder
+    createdAt?: SortOrder
+    _count?: SupportMessageCountOrderByAggregateInput
+    _max?: SupportMessageMaxOrderByAggregateInput
+    _min?: SupportMessageMinOrderByAggregateInput
+  }
+
+  export type SupportMessageScalarWhereWithAggregatesInput = {
+    AND?: SupportMessageScalarWhereWithAggregatesInput | SupportMessageScalarWhereWithAggregatesInput[]
+    OR?: SupportMessageScalarWhereWithAggregatesInput[]
+    NOT?: SupportMessageScalarWhereWithAggregatesInput | SupportMessageScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"SupportMessage"> | string
+    conversationId?: UuidWithAggregatesFilter<"SupportMessage"> | string
+    senderType?: EnumSupportSenderTypeWithAggregatesFilter<"SupportMessage"> | $Enums.SupportSenderType
+    senderUserId?: UuidNullableWithAggregatesFilter<"SupportMessage"> | string | null
+    body?: StringWithAggregatesFilter<"SupportMessage"> | string
+    metadata?: JsonWithAggregatesFilter<"SupportMessage">
+    createdAt?: DateTimeWithAggregatesFilter<"SupportMessage"> | Date | string
+  }
+
+  export type SupportItemWhereInput = {
+    AND?: SupportItemWhereInput | SupportItemWhereInput[]
+    OR?: SupportItemWhereInput[]
+    NOT?: SupportItemWhereInput | SupportItemWhereInput[]
+    id?: UuidFilter<"SupportItem"> | string
+    type?: EnumSupportItemTypeFilter<"SupportItem"> | $Enums.SupportItemType
+    title?: StringFilter<"SupportItem"> | string
+    description?: StringFilter<"SupportItem"> | string
+    satellite?: StringNullableFilter<"SupportItem"> | string | null
+    screenPath?: StringNullableFilter<"SupportItem"> | string | null
+    status?: EnumSupportItemStatusFilter<"SupportItem"> | $Enums.SupportItemStatus
+    severity?: EnumSupportSeverityFilter<"SupportItem"> | $Enums.SupportSeverity
+    impactScore?: IntFilter<"SupportItem"> | number
+    reportCount?: IntFilter<"SupportItem"> | number
+    orgCount?: IntFilter<"SupportItem"> | number
+    fingerprint?: StringFilter<"SupportItem"> | string
+    firstSeenAt?: DateTimeFilter<"SupportItem"> | Date | string
+    lastSeenAt?: DateTimeFilter<"SupportItem"> | Date | string
+    createdAt?: DateTimeFilter<"SupportItem"> | Date | string
+    updatedAt?: DateTimeFilter<"SupportItem"> | Date | string
+    links?: SupportItemLinkListRelationFilter
+  }
+
+  export type SupportItemOrderByWithRelationInput = {
+    id?: SortOrder
+    type?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    satellite?: SortOrderInput | SortOrder
+    screenPath?: SortOrderInput | SortOrder
+    status?: SortOrder
+    severity?: SortOrder
+    impactScore?: SortOrder
+    reportCount?: SortOrder
+    orgCount?: SortOrder
+    fingerprint?: SortOrder
+    firstSeenAt?: SortOrder
+    lastSeenAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    links?: SupportItemLinkOrderByRelationAggregateInput
+  }
+
+  export type SupportItemWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: SupportItemWhereInput | SupportItemWhereInput[]
+    OR?: SupportItemWhereInput[]
+    NOT?: SupportItemWhereInput | SupportItemWhereInput[]
+    type?: EnumSupportItemTypeFilter<"SupportItem"> | $Enums.SupportItemType
+    title?: StringFilter<"SupportItem"> | string
+    description?: StringFilter<"SupportItem"> | string
+    satellite?: StringNullableFilter<"SupportItem"> | string | null
+    screenPath?: StringNullableFilter<"SupportItem"> | string | null
+    status?: EnumSupportItemStatusFilter<"SupportItem"> | $Enums.SupportItemStatus
+    severity?: EnumSupportSeverityFilter<"SupportItem"> | $Enums.SupportSeverity
+    impactScore?: IntFilter<"SupportItem"> | number
+    reportCount?: IntFilter<"SupportItem"> | number
+    orgCount?: IntFilter<"SupportItem"> | number
+    fingerprint?: StringFilter<"SupportItem"> | string
+    firstSeenAt?: DateTimeFilter<"SupportItem"> | Date | string
+    lastSeenAt?: DateTimeFilter<"SupportItem"> | Date | string
+    createdAt?: DateTimeFilter<"SupportItem"> | Date | string
+    updatedAt?: DateTimeFilter<"SupportItem"> | Date | string
+    links?: SupportItemLinkListRelationFilter
+  }, "id">
+
+  export type SupportItemOrderByWithAggregationInput = {
+    id?: SortOrder
+    type?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    satellite?: SortOrderInput | SortOrder
+    screenPath?: SortOrderInput | SortOrder
+    status?: SortOrder
+    severity?: SortOrder
+    impactScore?: SortOrder
+    reportCount?: SortOrder
+    orgCount?: SortOrder
+    fingerprint?: SortOrder
+    firstSeenAt?: SortOrder
+    lastSeenAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: SupportItemCountOrderByAggregateInput
+    _avg?: SupportItemAvgOrderByAggregateInput
+    _max?: SupportItemMaxOrderByAggregateInput
+    _min?: SupportItemMinOrderByAggregateInput
+    _sum?: SupportItemSumOrderByAggregateInput
+  }
+
+  export type SupportItemScalarWhereWithAggregatesInput = {
+    AND?: SupportItemScalarWhereWithAggregatesInput | SupportItemScalarWhereWithAggregatesInput[]
+    OR?: SupportItemScalarWhereWithAggregatesInput[]
+    NOT?: SupportItemScalarWhereWithAggregatesInput | SupportItemScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"SupportItem"> | string
+    type?: EnumSupportItemTypeWithAggregatesFilter<"SupportItem"> | $Enums.SupportItemType
+    title?: StringWithAggregatesFilter<"SupportItem"> | string
+    description?: StringWithAggregatesFilter<"SupportItem"> | string
+    satellite?: StringNullableWithAggregatesFilter<"SupportItem"> | string | null
+    screenPath?: StringNullableWithAggregatesFilter<"SupportItem"> | string | null
+    status?: EnumSupportItemStatusWithAggregatesFilter<"SupportItem"> | $Enums.SupportItemStatus
+    severity?: EnumSupportSeverityWithAggregatesFilter<"SupportItem"> | $Enums.SupportSeverity
+    impactScore?: IntWithAggregatesFilter<"SupportItem"> | number
+    reportCount?: IntWithAggregatesFilter<"SupportItem"> | number
+    orgCount?: IntWithAggregatesFilter<"SupportItem"> | number
+    fingerprint?: StringWithAggregatesFilter<"SupportItem"> | string
+    firstSeenAt?: DateTimeWithAggregatesFilter<"SupportItem"> | Date | string
+    lastSeenAt?: DateTimeWithAggregatesFilter<"SupportItem"> | Date | string
+    createdAt?: DateTimeWithAggregatesFilter<"SupportItem"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"SupportItem"> | Date | string
+  }
+
+  export type SupportItemLinkWhereInput = {
+    AND?: SupportItemLinkWhereInput | SupportItemLinkWhereInput[]
+    OR?: SupportItemLinkWhereInput[]
+    NOT?: SupportItemLinkWhereInput | SupportItemLinkWhereInput[]
+    id?: UuidFilter<"SupportItemLink"> | string
+    itemId?: UuidFilter<"SupportItemLink"> | string
+    conversationId?: UuidFilter<"SupportItemLink"> | string
+    messageId?: UuidFilter<"SupportItemLink"> | string
+    createdAt?: DateTimeFilter<"SupportItemLink"> | Date | string
+    item?: XOR<SupportItemScalarRelationFilter, SupportItemWhereInput>
+    conversation?: XOR<SupportConversationScalarRelationFilter, SupportConversationWhereInput>
+    message?: XOR<SupportMessageScalarRelationFilter, SupportMessageWhereInput>
+  }
+
+  export type SupportItemLinkOrderByWithRelationInput = {
+    id?: SortOrder
+    itemId?: SortOrder
+    conversationId?: SortOrder
+    messageId?: SortOrder
+    createdAt?: SortOrder
+    item?: SupportItemOrderByWithRelationInput
+    conversation?: SupportConversationOrderByWithRelationInput
+    message?: SupportMessageOrderByWithRelationInput
+  }
+
+  export type SupportItemLinkWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    itemId_conversationId?: SupportItemLinkItemIdConversationIdCompoundUniqueInput
+    AND?: SupportItemLinkWhereInput | SupportItemLinkWhereInput[]
+    OR?: SupportItemLinkWhereInput[]
+    NOT?: SupportItemLinkWhereInput | SupportItemLinkWhereInput[]
+    itemId?: UuidFilter<"SupportItemLink"> | string
+    conversationId?: UuidFilter<"SupportItemLink"> | string
+    messageId?: UuidFilter<"SupportItemLink"> | string
+    createdAt?: DateTimeFilter<"SupportItemLink"> | Date | string
+    item?: XOR<SupportItemScalarRelationFilter, SupportItemWhereInput>
+    conversation?: XOR<SupportConversationScalarRelationFilter, SupportConversationWhereInput>
+    message?: XOR<SupportMessageScalarRelationFilter, SupportMessageWhereInput>
+  }, "id" | "itemId_conversationId">
+
+  export type SupportItemLinkOrderByWithAggregationInput = {
+    id?: SortOrder
+    itemId?: SortOrder
+    conversationId?: SortOrder
+    messageId?: SortOrder
+    createdAt?: SortOrder
+    _count?: SupportItemLinkCountOrderByAggregateInput
+    _max?: SupportItemLinkMaxOrderByAggregateInput
+    _min?: SupportItemLinkMinOrderByAggregateInput
+  }
+
+  export type SupportItemLinkScalarWhereWithAggregatesInput = {
+    AND?: SupportItemLinkScalarWhereWithAggregatesInput | SupportItemLinkScalarWhereWithAggregatesInput[]
+    OR?: SupportItemLinkScalarWhereWithAggregatesInput[]
+    NOT?: SupportItemLinkScalarWhereWithAggregatesInput | SupportItemLinkScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"SupportItemLink"> | string
+    itemId?: UuidWithAggregatesFilter<"SupportItemLink"> | string
+    conversationId?: UuidWithAggregatesFilter<"SupportItemLink"> | string
+    messageId?: UuidWithAggregatesFilter<"SupportItemLink"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"SupportItemLink"> | Date | string
+  }
+
+  export type SupportHourlyReportWhereInput = {
+    AND?: SupportHourlyReportWhereInput | SupportHourlyReportWhereInput[]
+    OR?: SupportHourlyReportWhereInput[]
+    NOT?: SupportHourlyReportWhereInput | SupportHourlyReportWhereInput[]
+    id?: UuidFilter<"SupportHourlyReport"> | string
+    periodStart?: DateTimeFilter<"SupportHourlyReport"> | Date | string
+    periodEnd?: DateTimeFilter<"SupportHourlyReport"> | Date | string
+    summaryMarkdown?: StringFilter<"SupportHourlyReport"> | string
+    recommendationsJson?: JsonFilter<"SupportHourlyReport">
+    newBugsCount?: IntFilter<"SupportHourlyReport"> | number
+    newFeaturesCount?: IntFilter<"SupportHourlyReport"> | number
+    criticalCount?: IntFilter<"SupportHourlyReport"> | number
+    createdAt?: DateTimeFilter<"SupportHourlyReport"> | Date | string
+  }
+
+  export type SupportHourlyReportOrderByWithRelationInput = {
+    id?: SortOrder
+    periodStart?: SortOrder
+    periodEnd?: SortOrder
+    summaryMarkdown?: SortOrder
+    recommendationsJson?: SortOrder
+    newBugsCount?: SortOrder
+    newFeaturesCount?: SortOrder
+    criticalCount?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SupportHourlyReportWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    periodStart?: Date | string
+    AND?: SupportHourlyReportWhereInput | SupportHourlyReportWhereInput[]
+    OR?: SupportHourlyReportWhereInput[]
+    NOT?: SupportHourlyReportWhereInput | SupportHourlyReportWhereInput[]
+    periodEnd?: DateTimeFilter<"SupportHourlyReport"> | Date | string
+    summaryMarkdown?: StringFilter<"SupportHourlyReport"> | string
+    recommendationsJson?: JsonFilter<"SupportHourlyReport">
+    newBugsCount?: IntFilter<"SupportHourlyReport"> | number
+    newFeaturesCount?: IntFilter<"SupportHourlyReport"> | number
+    criticalCount?: IntFilter<"SupportHourlyReport"> | number
+    createdAt?: DateTimeFilter<"SupportHourlyReport"> | Date | string
+  }, "id" | "periodStart">
+
+  export type SupportHourlyReportOrderByWithAggregationInput = {
+    id?: SortOrder
+    periodStart?: SortOrder
+    periodEnd?: SortOrder
+    summaryMarkdown?: SortOrder
+    recommendationsJson?: SortOrder
+    newBugsCount?: SortOrder
+    newFeaturesCount?: SortOrder
+    criticalCount?: SortOrder
+    createdAt?: SortOrder
+    _count?: SupportHourlyReportCountOrderByAggregateInput
+    _avg?: SupportHourlyReportAvgOrderByAggregateInput
+    _max?: SupportHourlyReportMaxOrderByAggregateInput
+    _min?: SupportHourlyReportMinOrderByAggregateInput
+    _sum?: SupportHourlyReportSumOrderByAggregateInput
+  }
+
+  export type SupportHourlyReportScalarWhereWithAggregatesInput = {
+    AND?: SupportHourlyReportScalarWhereWithAggregatesInput | SupportHourlyReportScalarWhereWithAggregatesInput[]
+    OR?: SupportHourlyReportScalarWhereWithAggregatesInput[]
+    NOT?: SupportHourlyReportScalarWhereWithAggregatesInput | SupportHourlyReportScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"SupportHourlyReport"> | string
+    periodStart?: DateTimeWithAggregatesFilter<"SupportHourlyReport"> | Date | string
+    periodEnd?: DateTimeWithAggregatesFilter<"SupportHourlyReport"> | Date | string
+    summaryMarkdown?: StringWithAggregatesFilter<"SupportHourlyReport"> | string
+    recommendationsJson?: JsonWithAggregatesFilter<"SupportHourlyReport">
+    newBugsCount?: IntWithAggregatesFilter<"SupportHourlyReport"> | number
+    newFeaturesCount?: IntWithAggregatesFilter<"SupportHourlyReport"> | number
+    criticalCount?: IntWithAggregatesFilter<"SupportHourlyReport"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"SupportHourlyReport"> | Date | string
+  }
+
   export type TenantBillingCreateInput = {
     organizationId: string
     billingStatus?: $Enums.BillingStatus
@@ -194891,6 +204768,146 @@ export namespace Prisma {
     autoManaged?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SitePseoPageCreateInput = {
+    id?: string
+    cluster: $Enums.SitePseoCluster
+    slug: string
+    locale: $Enums.SitePseoLocale
+    status?: $Enums.SitePseoStatus
+    metaTitle: string
+    metaDescription: string
+    h1: string
+    lead: string
+    canonicalPath: string
+    content?: JsonNullValueInput | InputJsonValue
+    seedVersion?: string | null
+    seedLocked?: boolean
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    publishedAt?: Date | string | null
+  }
+
+  export type SitePseoPageUncheckedCreateInput = {
+    id?: string
+    cluster: $Enums.SitePseoCluster
+    slug: string
+    locale: $Enums.SitePseoLocale
+    status?: $Enums.SitePseoStatus
+    metaTitle: string
+    metaDescription: string
+    h1: string
+    lead: string
+    canonicalPath: string
+    content?: JsonNullValueInput | InputJsonValue
+    seedVersion?: string | null
+    seedLocked?: boolean
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    publishedAt?: Date | string | null
+  }
+
+  export type SitePseoPageUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    cluster?: EnumSitePseoClusterFieldUpdateOperationsInput | $Enums.SitePseoCluster
+    slug?: StringFieldUpdateOperationsInput | string
+    locale?: EnumSitePseoLocaleFieldUpdateOperationsInput | $Enums.SitePseoLocale
+    status?: EnumSitePseoStatusFieldUpdateOperationsInput | $Enums.SitePseoStatus
+    metaTitle?: StringFieldUpdateOperationsInput | string
+    metaDescription?: StringFieldUpdateOperationsInput | string
+    h1?: StringFieldUpdateOperationsInput | string
+    lead?: StringFieldUpdateOperationsInput | string
+    canonicalPath?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    seedVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    seedLocked?: BoolFieldUpdateOperationsInput | boolean
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type SitePseoPageUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    cluster?: EnumSitePseoClusterFieldUpdateOperationsInput | $Enums.SitePseoCluster
+    slug?: StringFieldUpdateOperationsInput | string
+    locale?: EnumSitePseoLocaleFieldUpdateOperationsInput | $Enums.SitePseoLocale
+    status?: EnumSitePseoStatusFieldUpdateOperationsInput | $Enums.SitePseoStatus
+    metaTitle?: StringFieldUpdateOperationsInput | string
+    metaDescription?: StringFieldUpdateOperationsInput | string
+    h1?: StringFieldUpdateOperationsInput | string
+    lead?: StringFieldUpdateOperationsInput | string
+    canonicalPath?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    seedVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    seedLocked?: BoolFieldUpdateOperationsInput | boolean
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type SitePseoPageCreateManyInput = {
+    id?: string
+    cluster: $Enums.SitePseoCluster
+    slug: string
+    locale: $Enums.SitePseoLocale
+    status?: $Enums.SitePseoStatus
+    metaTitle: string
+    metaDescription: string
+    h1: string
+    lead: string
+    canonicalPath: string
+    content?: JsonNullValueInput | InputJsonValue
+    seedVersion?: string | null
+    seedLocked?: boolean
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    publishedAt?: Date | string | null
+  }
+
+  export type SitePseoPageUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    cluster?: EnumSitePseoClusterFieldUpdateOperationsInput | $Enums.SitePseoCluster
+    slug?: StringFieldUpdateOperationsInput | string
+    locale?: EnumSitePseoLocaleFieldUpdateOperationsInput | $Enums.SitePseoLocale
+    status?: EnumSitePseoStatusFieldUpdateOperationsInput | $Enums.SitePseoStatus
+    metaTitle?: StringFieldUpdateOperationsInput | string
+    metaDescription?: StringFieldUpdateOperationsInput | string
+    h1?: StringFieldUpdateOperationsInput | string
+    lead?: StringFieldUpdateOperationsInput | string
+    canonicalPath?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    seedVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    seedLocked?: BoolFieldUpdateOperationsInput | boolean
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type SitePseoPageUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    cluster?: EnumSitePseoClusterFieldUpdateOperationsInput | $Enums.SitePseoCluster
+    slug?: StringFieldUpdateOperationsInput | string
+    locale?: EnumSitePseoLocaleFieldUpdateOperationsInput | $Enums.SitePseoLocale
+    status?: EnumSitePseoStatusFieldUpdateOperationsInput | $Enums.SitePseoStatus
+    metaTitle?: StringFieldUpdateOperationsInput | string
+    metaDescription?: StringFieldUpdateOperationsInput | string
+    h1?: StringFieldUpdateOperationsInput | string
+    lead?: StringFieldUpdateOperationsInput | string
+    canonicalPath?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    seedVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    seedLocked?: BoolFieldUpdateOperationsInput | boolean
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type OrganizationSatelliteEntitlementCreateInput = {
@@ -200469,6 +210486,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -200570,6 +210588,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -200665,6 +210684,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -200766,6 +210786,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -201884,6 +211905,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadCreateNestedManyWithoutAuthorInput
     commsMessagesAuthored?: CommsMessageCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -201905,6 +211928,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUncheckedCreateNestedManyWithoutAuthorInput
     commsMessagesAuthored?: CommsMessageUncheckedCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
   }
 
   export type UserUpdateInput = {
@@ -201926,6 +211951,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUpdateManyWithoutAuthorNestedInput
     commsMessagesAuthored?: CommsMessageUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -201947,6 +211974,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUncheckedUpdateManyWithoutAuthorNestedInput
     commsMessagesAuthored?: CommsMessageUncheckedUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -205837,6 +215866,526 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type EraManagedSecretCreateInput = {
+    name: string
+    ciphertext: string
+    previousCiphertext?: string | null
+    previousValidUntil?: Date | string | null
+    rotatedAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EraManagedSecretUncheckedCreateInput = {
+    name: string
+    ciphertext: string
+    previousCiphertext?: string | null
+    previousValidUntil?: Date | string | null
+    rotatedAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EraManagedSecretUpdateInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    ciphertext?: StringFieldUpdateOperationsInput | string
+    previousCiphertext?: NullableStringFieldUpdateOperationsInput | string | null
+    previousValidUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rotatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EraManagedSecretUncheckedUpdateInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    ciphertext?: StringFieldUpdateOperationsInput | string
+    previousCiphertext?: NullableStringFieldUpdateOperationsInput | string | null
+    previousValidUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rotatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EraManagedSecretCreateManyInput = {
+    name: string
+    ciphertext: string
+    previousCiphertext?: string | null
+    previousValidUntil?: Date | string | null
+    rotatedAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EraManagedSecretUpdateManyMutationInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    ciphertext?: StringFieldUpdateOperationsInput | string
+    previousCiphertext?: NullableStringFieldUpdateOperationsInput | string | null
+    previousValidUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rotatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EraManagedSecretUncheckedUpdateManyInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    ciphertext?: StringFieldUpdateOperationsInput | string
+    previousCiphertext?: NullableStringFieldUpdateOperationsInput | string | null
+    previousValidUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rotatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportConversationCreateInput = {
+    id?: string
+    channel: $Enums.SupportChannel
+    externalThreadId?: string | null
+    satellite?: string | null
+    pagePath?: string | null
+    locale?: string | null
+    status?: $Enums.SupportConversationStatus
+    category?: $Enums.SupportCategory
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    organization?: OrganizationCreateNestedOneWithoutSupportConversationsInput
+    user?: UserCreateNestedOneWithoutSupportConversationsInput
+    messages?: SupportMessageCreateNestedManyWithoutConversationInput
+    itemLinks?: SupportItemLinkCreateNestedManyWithoutConversationInput
+  }
+
+  export type SupportConversationUncheckedCreateInput = {
+    id?: string
+    channel: $Enums.SupportChannel
+    externalThreadId?: string | null
+    organizationId?: string | null
+    userId?: string | null
+    satellite?: string | null
+    pagePath?: string | null
+    locale?: string | null
+    status?: $Enums.SupportConversationStatus
+    category?: $Enums.SupportCategory
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    messages?: SupportMessageUncheckedCreateNestedManyWithoutConversationInput
+    itemLinks?: SupportItemLinkUncheckedCreateNestedManyWithoutConversationInput
+  }
+
+  export type SupportConversationUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    channel?: EnumSupportChannelFieldUpdateOperationsInput | $Enums.SupportChannel
+    externalThreadId?: NullableStringFieldUpdateOperationsInput | string | null
+    satellite?: NullableStringFieldUpdateOperationsInput | string | null
+    pagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumSupportConversationStatusFieldUpdateOperationsInput | $Enums.SupportConversationStatus
+    category?: EnumSupportCategoryFieldUpdateOperationsInput | $Enums.SupportCategory
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneWithoutSupportConversationsNestedInput
+    user?: UserUpdateOneWithoutSupportConversationsNestedInput
+    messages?: SupportMessageUpdateManyWithoutConversationNestedInput
+    itemLinks?: SupportItemLinkUpdateManyWithoutConversationNestedInput
+  }
+
+  export type SupportConversationUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    channel?: EnumSupportChannelFieldUpdateOperationsInput | $Enums.SupportChannel
+    externalThreadId?: NullableStringFieldUpdateOperationsInput | string | null
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    satellite?: NullableStringFieldUpdateOperationsInput | string | null
+    pagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumSupportConversationStatusFieldUpdateOperationsInput | $Enums.SupportConversationStatus
+    category?: EnumSupportCategoryFieldUpdateOperationsInput | $Enums.SupportCategory
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    messages?: SupportMessageUncheckedUpdateManyWithoutConversationNestedInput
+    itemLinks?: SupportItemLinkUncheckedUpdateManyWithoutConversationNestedInput
+  }
+
+  export type SupportConversationCreateManyInput = {
+    id?: string
+    channel: $Enums.SupportChannel
+    externalThreadId?: string | null
+    organizationId?: string | null
+    userId?: string | null
+    satellite?: string | null
+    pagePath?: string | null
+    locale?: string | null
+    status?: $Enums.SupportConversationStatus
+    category?: $Enums.SupportCategory
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SupportConversationUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    channel?: EnumSupportChannelFieldUpdateOperationsInput | $Enums.SupportChannel
+    externalThreadId?: NullableStringFieldUpdateOperationsInput | string | null
+    satellite?: NullableStringFieldUpdateOperationsInput | string | null
+    pagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumSupportConversationStatusFieldUpdateOperationsInput | $Enums.SupportConversationStatus
+    category?: EnumSupportCategoryFieldUpdateOperationsInput | $Enums.SupportCategory
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportConversationUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    channel?: EnumSupportChannelFieldUpdateOperationsInput | $Enums.SupportChannel
+    externalThreadId?: NullableStringFieldUpdateOperationsInput | string | null
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    satellite?: NullableStringFieldUpdateOperationsInput | string | null
+    pagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumSupportConversationStatusFieldUpdateOperationsInput | $Enums.SupportConversationStatus
+    category?: EnumSupportCategoryFieldUpdateOperationsInput | $Enums.SupportCategory
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportMessageCreateInput = {
+    id?: string
+    senderType: $Enums.SupportSenderType
+    body: string
+    metadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    conversation: SupportConversationCreateNestedOneWithoutMessagesInput
+    sender?: UserCreateNestedOneWithoutSupportMessagesSentInput
+    itemLinks?: SupportItemLinkCreateNestedManyWithoutMessageInput
+  }
+
+  export type SupportMessageUncheckedCreateInput = {
+    id?: string
+    conversationId: string
+    senderType: $Enums.SupportSenderType
+    senderUserId?: string | null
+    body: string
+    metadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    itemLinks?: SupportItemLinkUncheckedCreateNestedManyWithoutMessageInput
+  }
+
+  export type SupportMessageUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    senderType?: EnumSupportSenderTypeFieldUpdateOperationsInput | $Enums.SupportSenderType
+    body?: StringFieldUpdateOperationsInput | string
+    metadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    conversation?: SupportConversationUpdateOneRequiredWithoutMessagesNestedInput
+    sender?: UserUpdateOneWithoutSupportMessagesSentNestedInput
+    itemLinks?: SupportItemLinkUpdateManyWithoutMessageNestedInput
+  }
+
+  export type SupportMessageUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    conversationId?: StringFieldUpdateOperationsInput | string
+    senderType?: EnumSupportSenderTypeFieldUpdateOperationsInput | $Enums.SupportSenderType
+    senderUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    body?: StringFieldUpdateOperationsInput | string
+    metadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    itemLinks?: SupportItemLinkUncheckedUpdateManyWithoutMessageNestedInput
+  }
+
+  export type SupportMessageCreateManyInput = {
+    id?: string
+    conversationId: string
+    senderType: $Enums.SupportSenderType
+    senderUserId?: string | null
+    body: string
+    metadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type SupportMessageUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    senderType?: EnumSupportSenderTypeFieldUpdateOperationsInput | $Enums.SupportSenderType
+    body?: StringFieldUpdateOperationsInput | string
+    metadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportMessageUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    conversationId?: StringFieldUpdateOperationsInput | string
+    senderType?: EnumSupportSenderTypeFieldUpdateOperationsInput | $Enums.SupportSenderType
+    senderUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    body?: StringFieldUpdateOperationsInput | string
+    metadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportItemCreateInput = {
+    id?: string
+    type: $Enums.SupportItemType
+    title: string
+    description: string
+    satellite?: string | null
+    screenPath?: string | null
+    status?: $Enums.SupportItemStatus
+    severity?: $Enums.SupportSeverity
+    impactScore?: number
+    reportCount?: number
+    orgCount?: number
+    fingerprint: string
+    firstSeenAt: Date | string
+    lastSeenAt: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    links?: SupportItemLinkCreateNestedManyWithoutItemInput
+  }
+
+  export type SupportItemUncheckedCreateInput = {
+    id?: string
+    type: $Enums.SupportItemType
+    title: string
+    description: string
+    satellite?: string | null
+    screenPath?: string | null
+    status?: $Enums.SupportItemStatus
+    severity?: $Enums.SupportSeverity
+    impactScore?: number
+    reportCount?: number
+    orgCount?: number
+    fingerprint: string
+    firstSeenAt: Date | string
+    lastSeenAt: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    links?: SupportItemLinkUncheckedCreateNestedManyWithoutItemInput
+  }
+
+  export type SupportItemUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumSupportItemTypeFieldUpdateOperationsInput | $Enums.SupportItemType
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    satellite?: NullableStringFieldUpdateOperationsInput | string | null
+    screenPath?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumSupportItemStatusFieldUpdateOperationsInput | $Enums.SupportItemStatus
+    severity?: EnumSupportSeverityFieldUpdateOperationsInput | $Enums.SupportSeverity
+    impactScore?: IntFieldUpdateOperationsInput | number
+    reportCount?: IntFieldUpdateOperationsInput | number
+    orgCount?: IntFieldUpdateOperationsInput | number
+    fingerprint?: StringFieldUpdateOperationsInput | string
+    firstSeenAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastSeenAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    links?: SupportItemLinkUpdateManyWithoutItemNestedInput
+  }
+
+  export type SupportItemUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumSupportItemTypeFieldUpdateOperationsInput | $Enums.SupportItemType
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    satellite?: NullableStringFieldUpdateOperationsInput | string | null
+    screenPath?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumSupportItemStatusFieldUpdateOperationsInput | $Enums.SupportItemStatus
+    severity?: EnumSupportSeverityFieldUpdateOperationsInput | $Enums.SupportSeverity
+    impactScore?: IntFieldUpdateOperationsInput | number
+    reportCount?: IntFieldUpdateOperationsInput | number
+    orgCount?: IntFieldUpdateOperationsInput | number
+    fingerprint?: StringFieldUpdateOperationsInput | string
+    firstSeenAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastSeenAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    links?: SupportItemLinkUncheckedUpdateManyWithoutItemNestedInput
+  }
+
+  export type SupportItemCreateManyInput = {
+    id?: string
+    type: $Enums.SupportItemType
+    title: string
+    description: string
+    satellite?: string | null
+    screenPath?: string | null
+    status?: $Enums.SupportItemStatus
+    severity?: $Enums.SupportSeverity
+    impactScore?: number
+    reportCount?: number
+    orgCount?: number
+    fingerprint: string
+    firstSeenAt: Date | string
+    lastSeenAt: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SupportItemUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumSupportItemTypeFieldUpdateOperationsInput | $Enums.SupportItemType
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    satellite?: NullableStringFieldUpdateOperationsInput | string | null
+    screenPath?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumSupportItemStatusFieldUpdateOperationsInput | $Enums.SupportItemStatus
+    severity?: EnumSupportSeverityFieldUpdateOperationsInput | $Enums.SupportSeverity
+    impactScore?: IntFieldUpdateOperationsInput | number
+    reportCount?: IntFieldUpdateOperationsInput | number
+    orgCount?: IntFieldUpdateOperationsInput | number
+    fingerprint?: StringFieldUpdateOperationsInput | string
+    firstSeenAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastSeenAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportItemUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumSupportItemTypeFieldUpdateOperationsInput | $Enums.SupportItemType
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    satellite?: NullableStringFieldUpdateOperationsInput | string | null
+    screenPath?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumSupportItemStatusFieldUpdateOperationsInput | $Enums.SupportItemStatus
+    severity?: EnumSupportSeverityFieldUpdateOperationsInput | $Enums.SupportSeverity
+    impactScore?: IntFieldUpdateOperationsInput | number
+    reportCount?: IntFieldUpdateOperationsInput | number
+    orgCount?: IntFieldUpdateOperationsInput | number
+    fingerprint?: StringFieldUpdateOperationsInput | string
+    firstSeenAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastSeenAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportItemLinkCreateInput = {
+    id?: string
+    createdAt?: Date | string
+    item: SupportItemCreateNestedOneWithoutLinksInput
+    conversation: SupportConversationCreateNestedOneWithoutItemLinksInput
+    message: SupportMessageCreateNestedOneWithoutItemLinksInput
+  }
+
+  export type SupportItemLinkUncheckedCreateInput = {
+    id?: string
+    itemId: string
+    conversationId: string
+    messageId: string
+    createdAt?: Date | string
+  }
+
+  export type SupportItemLinkUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    item?: SupportItemUpdateOneRequiredWithoutLinksNestedInput
+    conversation?: SupportConversationUpdateOneRequiredWithoutItemLinksNestedInput
+    message?: SupportMessageUpdateOneRequiredWithoutItemLinksNestedInput
+  }
+
+  export type SupportItemLinkUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    itemId?: StringFieldUpdateOperationsInput | string
+    conversationId?: StringFieldUpdateOperationsInput | string
+    messageId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportItemLinkCreateManyInput = {
+    id?: string
+    itemId: string
+    conversationId: string
+    messageId: string
+    createdAt?: Date | string
+  }
+
+  export type SupportItemLinkUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportItemLinkUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    itemId?: StringFieldUpdateOperationsInput | string
+    conversationId?: StringFieldUpdateOperationsInput | string
+    messageId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportHourlyReportCreateInput = {
+    id?: string
+    periodStart: Date | string
+    periodEnd: Date | string
+    summaryMarkdown: string
+    recommendationsJson: JsonNullValueInput | InputJsonValue
+    newBugsCount?: number
+    newFeaturesCount?: number
+    criticalCount?: number
+    createdAt?: Date | string
+  }
+
+  export type SupportHourlyReportUncheckedCreateInput = {
+    id?: string
+    periodStart: Date | string
+    periodEnd: Date | string
+    summaryMarkdown: string
+    recommendationsJson: JsonNullValueInput | InputJsonValue
+    newBugsCount?: number
+    newFeaturesCount?: number
+    criticalCount?: number
+    createdAt?: Date | string
+  }
+
+  export type SupportHourlyReportUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    periodEnd?: DateTimeFieldUpdateOperationsInput | Date | string
+    summaryMarkdown?: StringFieldUpdateOperationsInput | string
+    recommendationsJson?: JsonNullValueInput | InputJsonValue
+    newBugsCount?: IntFieldUpdateOperationsInput | number
+    newFeaturesCount?: IntFieldUpdateOperationsInput | number
+    criticalCount?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportHourlyReportUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    periodEnd?: DateTimeFieldUpdateOperationsInput | Date | string
+    summaryMarkdown?: StringFieldUpdateOperationsInput | string
+    recommendationsJson?: JsonNullValueInput | InputJsonValue
+    newBugsCount?: IntFieldUpdateOperationsInput | number
+    newFeaturesCount?: IntFieldUpdateOperationsInput | number
+    criticalCount?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportHourlyReportCreateManyInput = {
+    id?: string
+    periodStart: Date | string
+    periodEnd: Date | string
+    summaryMarkdown: string
+    recommendationsJson: JsonNullValueInput | InputJsonValue
+    newBugsCount?: number
+    newFeaturesCount?: number
+    criticalCount?: number
+    createdAt?: Date | string
+  }
+
+  export type SupportHourlyReportUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    periodEnd?: DateTimeFieldUpdateOperationsInput | Date | string
+    summaryMarkdown?: StringFieldUpdateOperationsInput | string
+    recommendationsJson?: JsonNullValueInput | InputJsonValue
+    newBugsCount?: IntFieldUpdateOperationsInput | number
+    newFeaturesCount?: IntFieldUpdateOperationsInput | number
+    criticalCount?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportHourlyReportUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    periodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    periodEnd?: DateTimeFieldUpdateOperationsInput | Date | string
+    summaryMarkdown?: StringFieldUpdateOperationsInput | string
+    recommendationsJson?: JsonNullValueInput | InputJsonValue
+    newBugsCount?: IntFieldUpdateOperationsInput | number
+    newFeaturesCount?: IntFieldUpdateOperationsInput | number
+    criticalCount?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type UuidFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -207656,6 +218205,129 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumSiteArchitectureRealizationStatusFilter<$PrismaModel>
     _max?: NestedEnumSiteArchitectureRealizationStatusFilter<$PrismaModel>
+  }
+
+  export type EnumSitePseoClusterFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoCluster | EnumSitePseoClusterFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoCluster[] | ListEnumSitePseoClusterFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoCluster[] | ListEnumSitePseoClusterFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoClusterFilter<$PrismaModel> | $Enums.SitePseoCluster
+  }
+
+  export type EnumSitePseoLocaleFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoLocale | EnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoLocale[] | ListEnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoLocale[] | ListEnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoLocaleFilter<$PrismaModel> | $Enums.SitePseoLocale
+  }
+
+  export type EnumSitePseoStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoStatus | EnumSitePseoStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoStatus[] | ListEnumSitePseoStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoStatus[] | ListEnumSitePseoStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoStatusFilter<$PrismaModel> | $Enums.SitePseoStatus
+  }
+
+  export type SitePseoPageClusterSlugLocaleCompoundUniqueInput = {
+    cluster: $Enums.SitePseoCluster
+    slug: string
+    locale: $Enums.SitePseoLocale
+  }
+
+  export type SitePseoPageCountOrderByAggregateInput = {
+    id?: SortOrder
+    cluster?: SortOrder
+    slug?: SortOrder
+    locale?: SortOrder
+    status?: SortOrder
+    metaTitle?: SortOrder
+    metaDescription?: SortOrder
+    h1?: SortOrder
+    lead?: SortOrder
+    canonicalPath?: SortOrder
+    content?: SortOrder
+    seedVersion?: SortOrder
+    seedLocked?: SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    publishedAt?: SortOrder
+  }
+
+  export type SitePseoPageAvgOrderByAggregateInput = {
+    sortOrder?: SortOrder
+  }
+
+  export type SitePseoPageMaxOrderByAggregateInput = {
+    id?: SortOrder
+    cluster?: SortOrder
+    slug?: SortOrder
+    locale?: SortOrder
+    status?: SortOrder
+    metaTitle?: SortOrder
+    metaDescription?: SortOrder
+    h1?: SortOrder
+    lead?: SortOrder
+    canonicalPath?: SortOrder
+    seedVersion?: SortOrder
+    seedLocked?: SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    publishedAt?: SortOrder
+  }
+
+  export type SitePseoPageMinOrderByAggregateInput = {
+    id?: SortOrder
+    cluster?: SortOrder
+    slug?: SortOrder
+    locale?: SortOrder
+    status?: SortOrder
+    metaTitle?: SortOrder
+    metaDescription?: SortOrder
+    h1?: SortOrder
+    lead?: SortOrder
+    canonicalPath?: SortOrder
+    seedVersion?: SortOrder
+    seedLocked?: SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    publishedAt?: SortOrder
+  }
+
+  export type SitePseoPageSumOrderByAggregateInput = {
+    sortOrder?: SortOrder
+  }
+
+  export type EnumSitePseoClusterWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoCluster | EnumSitePseoClusterFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoCluster[] | ListEnumSitePseoClusterFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoCluster[] | ListEnumSitePseoClusterFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoClusterWithAggregatesFilter<$PrismaModel> | $Enums.SitePseoCluster
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSitePseoClusterFilter<$PrismaModel>
+    _max?: NestedEnumSitePseoClusterFilter<$PrismaModel>
+  }
+
+  export type EnumSitePseoLocaleWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoLocale | EnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoLocale[] | ListEnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoLocale[] | ListEnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoLocaleWithAggregatesFilter<$PrismaModel> | $Enums.SitePseoLocale
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSitePseoLocaleFilter<$PrismaModel>
+    _max?: NestedEnumSitePseoLocaleFilter<$PrismaModel>
+  }
+
+  export type EnumSitePseoStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoStatus | EnumSitePseoStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoStatus[] | ListEnumSitePseoStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoStatus[] | ListEnumSitePseoStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoStatusWithAggregatesFilter<$PrismaModel> | $Enums.SitePseoStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSitePseoStatusFilter<$PrismaModel>
+    _max?: NestedEnumSitePseoStatusFilter<$PrismaModel>
   }
 
   export type OrganizationSatelliteEntitlementOrganizationIdSatelliteKeyCompoundUniqueInput = {
@@ -211527,6 +222199,12 @@ export namespace Prisma {
     none?: AuditLogWhereInput
   }
 
+  export type SupportConversationListRelationFilter = {
+    every?: SupportConversationWhereInput
+    some?: SupportConversationWhereInput
+    none?: SupportConversationWhereInput
+  }
+
   export type OrganizationSubscriptionNullableScalarRelationFilter = {
     is?: OrganizationSubscriptionWhereInput | null
     isNot?: OrganizationSubscriptionWhereInput | null
@@ -211825,6 +222503,10 @@ export namespace Prisma {
   }
 
   export type AuditLogOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type SupportConversationOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -212678,6 +223360,12 @@ export namespace Prisma {
     none?: CommsParticipantWhereInput
   }
 
+  export type SupportMessageListRelationFilter = {
+    every?: SupportMessageWhereInput
+    some?: SupportMessageWhereInput
+    none?: SupportMessageWhereInput
+  }
+
   export type HoldingOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -212691,6 +223379,10 @@ export namespace Prisma {
   }
 
   export type CommsParticipantOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type SupportMessageOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -215249,6 +225941,399 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
+  export type EraManagedSecretCountOrderByAggregateInput = {
+    name?: SortOrder
+    ciphertext?: SortOrder
+    previousCiphertext?: SortOrder
+    previousValidUntil?: SortOrder
+    rotatedAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EraManagedSecretMaxOrderByAggregateInput = {
+    name?: SortOrder
+    ciphertext?: SortOrder
+    previousCiphertext?: SortOrder
+    previousValidUntil?: SortOrder
+    rotatedAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EraManagedSecretMinOrderByAggregateInput = {
+    name?: SortOrder
+    ciphertext?: SortOrder
+    previousCiphertext?: SortOrder
+    previousValidUntil?: SortOrder
+    rotatedAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EnumSupportChannelFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportChannel | EnumSupportChannelFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportChannel[] | ListEnumSupportChannelFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportChannel[] | ListEnumSupportChannelFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportChannelFilter<$PrismaModel> | $Enums.SupportChannel
+  }
+
+  export type EnumSupportConversationStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportConversationStatus | EnumSupportConversationStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportConversationStatus[] | ListEnumSupportConversationStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportConversationStatus[] | ListEnumSupportConversationStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportConversationStatusFilter<$PrismaModel> | $Enums.SupportConversationStatus
+  }
+
+  export type EnumSupportCategoryFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportCategory | EnumSupportCategoryFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportCategory[] | ListEnumSupportCategoryFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportCategory[] | ListEnumSupportCategoryFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportCategoryFilter<$PrismaModel> | $Enums.SupportCategory
+  }
+
+  export type SupportItemLinkListRelationFilter = {
+    every?: SupportItemLinkWhereInput
+    some?: SupportItemLinkWhereInput
+    none?: SupportItemLinkWhereInput
+  }
+
+  export type SupportItemLinkOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type SupportConversationChannelExternalThreadIdCompoundUniqueInput = {
+    channel: $Enums.SupportChannel
+    externalThreadId: string
+  }
+
+  export type SupportConversationCountOrderByAggregateInput = {
+    id?: SortOrder
+    channel?: SortOrder
+    externalThreadId?: SortOrder
+    organizationId?: SortOrder
+    userId?: SortOrder
+    satellite?: SortOrder
+    pagePath?: SortOrder
+    locale?: SortOrder
+    status?: SortOrder
+    category?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SupportConversationMaxOrderByAggregateInput = {
+    id?: SortOrder
+    channel?: SortOrder
+    externalThreadId?: SortOrder
+    organizationId?: SortOrder
+    userId?: SortOrder
+    satellite?: SortOrder
+    pagePath?: SortOrder
+    locale?: SortOrder
+    status?: SortOrder
+    category?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SupportConversationMinOrderByAggregateInput = {
+    id?: SortOrder
+    channel?: SortOrder
+    externalThreadId?: SortOrder
+    organizationId?: SortOrder
+    userId?: SortOrder
+    satellite?: SortOrder
+    pagePath?: SortOrder
+    locale?: SortOrder
+    status?: SortOrder
+    category?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EnumSupportChannelWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportChannel | EnumSupportChannelFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportChannel[] | ListEnumSupportChannelFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportChannel[] | ListEnumSupportChannelFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportChannelWithAggregatesFilter<$PrismaModel> | $Enums.SupportChannel
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSupportChannelFilter<$PrismaModel>
+    _max?: NestedEnumSupportChannelFilter<$PrismaModel>
+  }
+
+  export type EnumSupportConversationStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportConversationStatus | EnumSupportConversationStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportConversationStatus[] | ListEnumSupportConversationStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportConversationStatus[] | ListEnumSupportConversationStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportConversationStatusWithAggregatesFilter<$PrismaModel> | $Enums.SupportConversationStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSupportConversationStatusFilter<$PrismaModel>
+    _max?: NestedEnumSupportConversationStatusFilter<$PrismaModel>
+  }
+
+  export type EnumSupportCategoryWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportCategory | EnumSupportCategoryFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportCategory[] | ListEnumSupportCategoryFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportCategory[] | ListEnumSupportCategoryFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportCategoryWithAggregatesFilter<$PrismaModel> | $Enums.SupportCategory
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSupportCategoryFilter<$PrismaModel>
+    _max?: NestedEnumSupportCategoryFilter<$PrismaModel>
+  }
+
+  export type EnumSupportSenderTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportSenderType | EnumSupportSenderTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportSenderType[] | ListEnumSupportSenderTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportSenderType[] | ListEnumSupportSenderTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportSenderTypeFilter<$PrismaModel> | $Enums.SupportSenderType
+  }
+
+  export type SupportConversationScalarRelationFilter = {
+    is?: SupportConversationWhereInput
+    isNot?: SupportConversationWhereInput
+  }
+
+  export type SupportMessageCountOrderByAggregateInput = {
+    id?: SortOrder
+    conversationId?: SortOrder
+    senderType?: SortOrder
+    senderUserId?: SortOrder
+    body?: SortOrder
+    metadata?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SupportMessageMaxOrderByAggregateInput = {
+    id?: SortOrder
+    conversationId?: SortOrder
+    senderType?: SortOrder
+    senderUserId?: SortOrder
+    body?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SupportMessageMinOrderByAggregateInput = {
+    id?: SortOrder
+    conversationId?: SortOrder
+    senderType?: SortOrder
+    senderUserId?: SortOrder
+    body?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type EnumSupportSenderTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportSenderType | EnumSupportSenderTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportSenderType[] | ListEnumSupportSenderTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportSenderType[] | ListEnumSupportSenderTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportSenderTypeWithAggregatesFilter<$PrismaModel> | $Enums.SupportSenderType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSupportSenderTypeFilter<$PrismaModel>
+    _max?: NestedEnumSupportSenderTypeFilter<$PrismaModel>
+  }
+
+  export type EnumSupportItemTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportItemType | EnumSupportItemTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportItemType[] | ListEnumSupportItemTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportItemType[] | ListEnumSupportItemTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportItemTypeFilter<$PrismaModel> | $Enums.SupportItemType
+  }
+
+  export type EnumSupportItemStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportItemStatus | EnumSupportItemStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportItemStatus[] | ListEnumSupportItemStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportItemStatus[] | ListEnumSupportItemStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportItemStatusFilter<$PrismaModel> | $Enums.SupportItemStatus
+  }
+
+  export type EnumSupportSeverityFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportSeverity | EnumSupportSeverityFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportSeverity[] | ListEnumSupportSeverityFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportSeverity[] | ListEnumSupportSeverityFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportSeverityFilter<$PrismaModel> | $Enums.SupportSeverity
+  }
+
+  export type SupportItemCountOrderByAggregateInput = {
+    id?: SortOrder
+    type?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    satellite?: SortOrder
+    screenPath?: SortOrder
+    status?: SortOrder
+    severity?: SortOrder
+    impactScore?: SortOrder
+    reportCount?: SortOrder
+    orgCount?: SortOrder
+    fingerprint?: SortOrder
+    firstSeenAt?: SortOrder
+    lastSeenAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SupportItemAvgOrderByAggregateInput = {
+    impactScore?: SortOrder
+    reportCount?: SortOrder
+    orgCount?: SortOrder
+  }
+
+  export type SupportItemMaxOrderByAggregateInput = {
+    id?: SortOrder
+    type?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    satellite?: SortOrder
+    screenPath?: SortOrder
+    status?: SortOrder
+    severity?: SortOrder
+    impactScore?: SortOrder
+    reportCount?: SortOrder
+    orgCount?: SortOrder
+    fingerprint?: SortOrder
+    firstSeenAt?: SortOrder
+    lastSeenAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SupportItemMinOrderByAggregateInput = {
+    id?: SortOrder
+    type?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    satellite?: SortOrder
+    screenPath?: SortOrder
+    status?: SortOrder
+    severity?: SortOrder
+    impactScore?: SortOrder
+    reportCount?: SortOrder
+    orgCount?: SortOrder
+    fingerprint?: SortOrder
+    firstSeenAt?: SortOrder
+    lastSeenAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SupportItemSumOrderByAggregateInput = {
+    impactScore?: SortOrder
+    reportCount?: SortOrder
+    orgCount?: SortOrder
+  }
+
+  export type EnumSupportItemTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportItemType | EnumSupportItemTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportItemType[] | ListEnumSupportItemTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportItemType[] | ListEnumSupportItemTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportItemTypeWithAggregatesFilter<$PrismaModel> | $Enums.SupportItemType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSupportItemTypeFilter<$PrismaModel>
+    _max?: NestedEnumSupportItemTypeFilter<$PrismaModel>
+  }
+
+  export type EnumSupportItemStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportItemStatus | EnumSupportItemStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportItemStatus[] | ListEnumSupportItemStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportItemStatus[] | ListEnumSupportItemStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportItemStatusWithAggregatesFilter<$PrismaModel> | $Enums.SupportItemStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSupportItemStatusFilter<$PrismaModel>
+    _max?: NestedEnumSupportItemStatusFilter<$PrismaModel>
+  }
+
+  export type EnumSupportSeverityWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportSeverity | EnumSupportSeverityFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportSeverity[] | ListEnumSupportSeverityFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportSeverity[] | ListEnumSupportSeverityFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportSeverityWithAggregatesFilter<$PrismaModel> | $Enums.SupportSeverity
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSupportSeverityFilter<$PrismaModel>
+    _max?: NestedEnumSupportSeverityFilter<$PrismaModel>
+  }
+
+  export type SupportItemScalarRelationFilter = {
+    is?: SupportItemWhereInput
+    isNot?: SupportItemWhereInput
+  }
+
+  export type SupportMessageScalarRelationFilter = {
+    is?: SupportMessageWhereInput
+    isNot?: SupportMessageWhereInput
+  }
+
+  export type SupportItemLinkItemIdConversationIdCompoundUniqueInput = {
+    itemId: string
+    conversationId: string
+  }
+
+  export type SupportItemLinkCountOrderByAggregateInput = {
+    id?: SortOrder
+    itemId?: SortOrder
+    conversationId?: SortOrder
+    messageId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SupportItemLinkMaxOrderByAggregateInput = {
+    id?: SortOrder
+    itemId?: SortOrder
+    conversationId?: SortOrder
+    messageId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SupportItemLinkMinOrderByAggregateInput = {
+    id?: SortOrder
+    itemId?: SortOrder
+    conversationId?: SortOrder
+    messageId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SupportHourlyReportCountOrderByAggregateInput = {
+    id?: SortOrder
+    periodStart?: SortOrder
+    periodEnd?: SortOrder
+    summaryMarkdown?: SortOrder
+    recommendationsJson?: SortOrder
+    newBugsCount?: SortOrder
+    newFeaturesCount?: SortOrder
+    criticalCount?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SupportHourlyReportAvgOrderByAggregateInput = {
+    newBugsCount?: SortOrder
+    newFeaturesCount?: SortOrder
+    criticalCount?: SortOrder
+  }
+
+  export type SupportHourlyReportMaxOrderByAggregateInput = {
+    id?: SortOrder
+    periodStart?: SortOrder
+    periodEnd?: SortOrder
+    summaryMarkdown?: SortOrder
+    newBugsCount?: SortOrder
+    newFeaturesCount?: SortOrder
+    criticalCount?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SupportHourlyReportMinOrderByAggregateInput = {
+    id?: SortOrder
+    periodStart?: SortOrder
+    periodEnd?: SortOrder
+    summaryMarkdown?: SortOrder
+    newBugsCount?: SortOrder
+    newFeaturesCount?: SortOrder
+    criticalCount?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SupportHourlyReportSumOrderByAggregateInput = {
+    newBugsCount?: SortOrder
+    newFeaturesCount?: SortOrder
+    criticalCount?: SortOrder
+  }
+
   export type TenantBillingCreateactiveModulesInput = {
     set: string[]
   }
@@ -216076,6 +227161,18 @@ export namespace Prisma {
 
   export type EnumSiteArchitectureRealizationStatusFieldUpdateOperationsInput = {
     set?: $Enums.SiteArchitectureRealizationStatus
+  }
+
+  export type EnumSitePseoClusterFieldUpdateOperationsInput = {
+    set?: $Enums.SitePseoCluster
+  }
+
+  export type EnumSitePseoLocaleFieldUpdateOperationsInput = {
+    set?: $Enums.SitePseoLocale
+  }
+
+  export type EnumSitePseoStatusFieldUpdateOperationsInput = {
+    set?: $Enums.SitePseoStatus
   }
 
   export type OrganizationCreateNestedOneWithoutSatelliteEntitlementsInput = {
@@ -220480,6 +231577,13 @@ export namespace Prisma {
     connect?: AuditLogWhereUniqueInput | AuditLogWhereUniqueInput[]
   }
 
+  export type SupportConversationCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<SupportConversationCreateWithoutOrganizationInput, SupportConversationUncheckedCreateWithoutOrganizationInput> | SupportConversationCreateWithoutOrganizationInput[] | SupportConversationUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: SupportConversationCreateOrConnectWithoutOrganizationInput | SupportConversationCreateOrConnectWithoutOrganizationInput[]
+    createMany?: SupportConversationCreateManyOrganizationInputEnvelope
+    connect?: SupportConversationWhereUniqueInput | SupportConversationWhereUniqueInput[]
+  }
+
   export type OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput = {
     create?: XOR<OrganizationSubscriptionCreateWithoutOrganizationInput, OrganizationSubscriptionUncheckedCreateWithoutOrganizationInput>
     connectOrCreate?: OrganizationSubscriptionCreateOrConnectWithoutOrganizationInput
@@ -220966,6 +232070,13 @@ export namespace Prisma {
     connectOrCreate?: AuditLogCreateOrConnectWithoutOrganizationInput | AuditLogCreateOrConnectWithoutOrganizationInput[]
     createMany?: AuditLogCreateManyOrganizationInputEnvelope
     connect?: AuditLogWhereUniqueInput | AuditLogWhereUniqueInput[]
+  }
+
+  export type SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<SupportConversationCreateWithoutOrganizationInput, SupportConversationUncheckedCreateWithoutOrganizationInput> | SupportConversationCreateWithoutOrganizationInput[] | SupportConversationUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: SupportConversationCreateOrConnectWithoutOrganizationInput | SupportConversationCreateOrConnectWithoutOrganizationInput[]
+    createMany?: SupportConversationCreateManyOrganizationInputEnvelope
+    connect?: SupportConversationWhereUniqueInput | SupportConversationWhereUniqueInput[]
   }
 
   export type OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput = {
@@ -221485,6 +232596,20 @@ export namespace Prisma {
     update?: AuditLogUpdateWithWhereUniqueWithoutOrganizationInput | AuditLogUpdateWithWhereUniqueWithoutOrganizationInput[]
     updateMany?: AuditLogUpdateManyWithWhereWithoutOrganizationInput | AuditLogUpdateManyWithWhereWithoutOrganizationInput[]
     deleteMany?: AuditLogScalarWhereInput | AuditLogScalarWhereInput[]
+  }
+
+  export type SupportConversationUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<SupportConversationCreateWithoutOrganizationInput, SupportConversationUncheckedCreateWithoutOrganizationInput> | SupportConversationCreateWithoutOrganizationInput[] | SupportConversationUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: SupportConversationCreateOrConnectWithoutOrganizationInput | SupportConversationCreateOrConnectWithoutOrganizationInput[]
+    upsert?: SupportConversationUpsertWithWhereUniqueWithoutOrganizationInput | SupportConversationUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: SupportConversationCreateManyOrganizationInputEnvelope
+    set?: SupportConversationWhereUniqueInput | SupportConversationWhereUniqueInput[]
+    disconnect?: SupportConversationWhereUniqueInput | SupportConversationWhereUniqueInput[]
+    delete?: SupportConversationWhereUniqueInput | SupportConversationWhereUniqueInput[]
+    connect?: SupportConversationWhereUniqueInput | SupportConversationWhereUniqueInput[]
+    update?: SupportConversationUpdateWithWhereUniqueWithoutOrganizationInput | SupportConversationUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: SupportConversationUpdateManyWithWhereWithoutOrganizationInput | SupportConversationUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: SupportConversationScalarWhereInput | SupportConversationScalarWhereInput[]
   }
 
   export type OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput = {
@@ -222443,6 +233568,20 @@ export namespace Prisma {
     update?: AuditLogUpdateWithWhereUniqueWithoutOrganizationInput | AuditLogUpdateWithWhereUniqueWithoutOrganizationInput[]
     updateMany?: AuditLogUpdateManyWithWhereWithoutOrganizationInput | AuditLogUpdateManyWithWhereWithoutOrganizationInput[]
     deleteMany?: AuditLogScalarWhereInput | AuditLogScalarWhereInput[]
+  }
+
+  export type SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<SupportConversationCreateWithoutOrganizationInput, SupportConversationUncheckedCreateWithoutOrganizationInput> | SupportConversationCreateWithoutOrganizationInput[] | SupportConversationUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: SupportConversationCreateOrConnectWithoutOrganizationInput | SupportConversationCreateOrConnectWithoutOrganizationInput[]
+    upsert?: SupportConversationUpsertWithWhereUniqueWithoutOrganizationInput | SupportConversationUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: SupportConversationCreateManyOrganizationInputEnvelope
+    set?: SupportConversationWhereUniqueInput | SupportConversationWhereUniqueInput[]
+    disconnect?: SupportConversationWhereUniqueInput | SupportConversationWhereUniqueInput[]
+    delete?: SupportConversationWhereUniqueInput | SupportConversationWhereUniqueInput[]
+    connect?: SupportConversationWhereUniqueInput | SupportConversationWhereUniqueInput[]
+    update?: SupportConversationUpdateWithWhereUniqueWithoutOrganizationInput | SupportConversationUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: SupportConversationUpdateManyWithWhereWithoutOrganizationInput | SupportConversationUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: SupportConversationScalarWhereInput | SupportConversationScalarWhereInput[]
   }
 
   export type OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput = {
@@ -223683,6 +234822,20 @@ export namespace Prisma {
     connect?: CommsParticipantWhereUniqueInput | CommsParticipantWhereUniqueInput[]
   }
 
+  export type SupportConversationCreateNestedManyWithoutUserInput = {
+    create?: XOR<SupportConversationCreateWithoutUserInput, SupportConversationUncheckedCreateWithoutUserInput> | SupportConversationCreateWithoutUserInput[] | SupportConversationUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: SupportConversationCreateOrConnectWithoutUserInput | SupportConversationCreateOrConnectWithoutUserInput[]
+    createMany?: SupportConversationCreateManyUserInputEnvelope
+    connect?: SupportConversationWhereUniqueInput | SupportConversationWhereUniqueInput[]
+  }
+
+  export type SupportMessageCreateNestedManyWithoutSenderInput = {
+    create?: XOR<SupportMessageCreateWithoutSenderInput, SupportMessageUncheckedCreateWithoutSenderInput> | SupportMessageCreateWithoutSenderInput[] | SupportMessageUncheckedCreateWithoutSenderInput[]
+    connectOrCreate?: SupportMessageCreateOrConnectWithoutSenderInput | SupportMessageCreateOrConnectWithoutSenderInput[]
+    createMany?: SupportMessageCreateManySenderInputEnvelope
+    connect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+  }
+
   export type OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput = {
     create?: XOR<OrganizationMembershipCreateWithoutUserInput, OrganizationMembershipUncheckedCreateWithoutUserInput> | OrganizationMembershipCreateWithoutUserInput[] | OrganizationMembershipUncheckedCreateWithoutUserInput[]
     connectOrCreate?: OrganizationMembershipCreateOrConnectWithoutUserInput | OrganizationMembershipCreateOrConnectWithoutUserInput[]
@@ -223751,6 +234904,20 @@ export namespace Prisma {
     connectOrCreate?: CommsParticipantCreateOrConnectWithoutUserInput | CommsParticipantCreateOrConnectWithoutUserInput[]
     createMany?: CommsParticipantCreateManyUserInputEnvelope
     connect?: CommsParticipantWhereUniqueInput | CommsParticipantWhereUniqueInput[]
+  }
+
+  export type SupportConversationUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<SupportConversationCreateWithoutUserInput, SupportConversationUncheckedCreateWithoutUserInput> | SupportConversationCreateWithoutUserInput[] | SupportConversationUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: SupportConversationCreateOrConnectWithoutUserInput | SupportConversationCreateOrConnectWithoutUserInput[]
+    createMany?: SupportConversationCreateManyUserInputEnvelope
+    connect?: SupportConversationWhereUniqueInput | SupportConversationWhereUniqueInput[]
+  }
+
+  export type SupportMessageUncheckedCreateNestedManyWithoutSenderInput = {
+    create?: XOR<SupportMessageCreateWithoutSenderInput, SupportMessageUncheckedCreateWithoutSenderInput> | SupportMessageCreateWithoutSenderInput[] | SupportMessageUncheckedCreateWithoutSenderInput[]
+    connectOrCreate?: SupportMessageCreateOrConnectWithoutSenderInput | SupportMessageCreateOrConnectWithoutSenderInput[]
+    createMany?: SupportMessageCreateManySenderInputEnvelope
+    connect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
   }
 
   export type OrganizationMembershipUpdateManyWithoutUserNestedInput = {
@@ -223893,6 +235060,34 @@ export namespace Prisma {
     deleteMany?: CommsParticipantScalarWhereInput | CommsParticipantScalarWhereInput[]
   }
 
+  export type SupportConversationUpdateManyWithoutUserNestedInput = {
+    create?: XOR<SupportConversationCreateWithoutUserInput, SupportConversationUncheckedCreateWithoutUserInput> | SupportConversationCreateWithoutUserInput[] | SupportConversationUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: SupportConversationCreateOrConnectWithoutUserInput | SupportConversationCreateOrConnectWithoutUserInput[]
+    upsert?: SupportConversationUpsertWithWhereUniqueWithoutUserInput | SupportConversationUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: SupportConversationCreateManyUserInputEnvelope
+    set?: SupportConversationWhereUniqueInput | SupportConversationWhereUniqueInput[]
+    disconnect?: SupportConversationWhereUniqueInput | SupportConversationWhereUniqueInput[]
+    delete?: SupportConversationWhereUniqueInput | SupportConversationWhereUniqueInput[]
+    connect?: SupportConversationWhereUniqueInput | SupportConversationWhereUniqueInput[]
+    update?: SupportConversationUpdateWithWhereUniqueWithoutUserInput | SupportConversationUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: SupportConversationUpdateManyWithWhereWithoutUserInput | SupportConversationUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: SupportConversationScalarWhereInput | SupportConversationScalarWhereInput[]
+  }
+
+  export type SupportMessageUpdateManyWithoutSenderNestedInput = {
+    create?: XOR<SupportMessageCreateWithoutSenderInput, SupportMessageUncheckedCreateWithoutSenderInput> | SupportMessageCreateWithoutSenderInput[] | SupportMessageUncheckedCreateWithoutSenderInput[]
+    connectOrCreate?: SupportMessageCreateOrConnectWithoutSenderInput | SupportMessageCreateOrConnectWithoutSenderInput[]
+    upsert?: SupportMessageUpsertWithWhereUniqueWithoutSenderInput | SupportMessageUpsertWithWhereUniqueWithoutSenderInput[]
+    createMany?: SupportMessageCreateManySenderInputEnvelope
+    set?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    disconnect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    delete?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    connect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    update?: SupportMessageUpdateWithWhereUniqueWithoutSenderInput | SupportMessageUpdateWithWhereUniqueWithoutSenderInput[]
+    updateMany?: SupportMessageUpdateManyWithWhereWithoutSenderInput | SupportMessageUpdateManyWithWhereWithoutSenderInput[]
+    deleteMany?: SupportMessageScalarWhereInput | SupportMessageScalarWhereInput[]
+  }
+
   export type OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput = {
     create?: XOR<OrganizationMembershipCreateWithoutUserInput, OrganizationMembershipUncheckedCreateWithoutUserInput> | OrganizationMembershipCreateWithoutUserInput[] | OrganizationMembershipUncheckedCreateWithoutUserInput[]
     connectOrCreate?: OrganizationMembershipCreateOrConnectWithoutUserInput | OrganizationMembershipCreateOrConnectWithoutUserInput[]
@@ -224031,6 +235226,34 @@ export namespace Prisma {
     update?: CommsParticipantUpdateWithWhereUniqueWithoutUserInput | CommsParticipantUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: CommsParticipantUpdateManyWithWhereWithoutUserInput | CommsParticipantUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: CommsParticipantScalarWhereInput | CommsParticipantScalarWhereInput[]
+  }
+
+  export type SupportConversationUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<SupportConversationCreateWithoutUserInput, SupportConversationUncheckedCreateWithoutUserInput> | SupportConversationCreateWithoutUserInput[] | SupportConversationUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: SupportConversationCreateOrConnectWithoutUserInput | SupportConversationCreateOrConnectWithoutUserInput[]
+    upsert?: SupportConversationUpsertWithWhereUniqueWithoutUserInput | SupportConversationUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: SupportConversationCreateManyUserInputEnvelope
+    set?: SupportConversationWhereUniqueInput | SupportConversationWhereUniqueInput[]
+    disconnect?: SupportConversationWhereUniqueInput | SupportConversationWhereUniqueInput[]
+    delete?: SupportConversationWhereUniqueInput | SupportConversationWhereUniqueInput[]
+    connect?: SupportConversationWhereUniqueInput | SupportConversationWhereUniqueInput[]
+    update?: SupportConversationUpdateWithWhereUniqueWithoutUserInput | SupportConversationUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: SupportConversationUpdateManyWithWhereWithoutUserInput | SupportConversationUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: SupportConversationScalarWhereInput | SupportConversationScalarWhereInput[]
+  }
+
+  export type SupportMessageUncheckedUpdateManyWithoutSenderNestedInput = {
+    create?: XOR<SupportMessageCreateWithoutSenderInput, SupportMessageUncheckedCreateWithoutSenderInput> | SupportMessageCreateWithoutSenderInput[] | SupportMessageUncheckedCreateWithoutSenderInput[]
+    connectOrCreate?: SupportMessageCreateOrConnectWithoutSenderInput | SupportMessageCreateOrConnectWithoutSenderInput[]
+    upsert?: SupportMessageUpsertWithWhereUniqueWithoutSenderInput | SupportMessageUpsertWithWhereUniqueWithoutSenderInput[]
+    createMany?: SupportMessageCreateManySenderInputEnvelope
+    set?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    disconnect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    delete?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    connect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    update?: SupportMessageUpdateWithWhereUniqueWithoutSenderInput | SupportMessageUpdateWithWhereUniqueWithoutSenderInput[]
+    updateMany?: SupportMessageUpdateManyWithWhereWithoutSenderInput | SupportMessageUpdateManyWithWhereWithoutSenderInput[]
+    deleteMany?: SupportMessageScalarWhereInput | SupportMessageScalarWhereInput[]
   }
 
   export type OrganizationCreateNestedOneWithoutCommsThreadsInput = {
@@ -226072,6 +237295,306 @@ export namespace Prisma {
     update?: XOR<XOR<OrganizationUpdateToOneWithWhereWithoutBuyerOrgGrantsInput, OrganizationUpdateWithoutBuyerOrgGrantsInput>, OrganizationUncheckedUpdateWithoutBuyerOrgGrantsInput>
   }
 
+  export type OrganizationCreateNestedOneWithoutSupportConversationsInput = {
+    create?: XOR<OrganizationCreateWithoutSupportConversationsInput, OrganizationUncheckedCreateWithoutSupportConversationsInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutSupportConversationsInput
+    connect?: OrganizationWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutSupportConversationsInput = {
+    create?: XOR<UserCreateWithoutSupportConversationsInput, UserUncheckedCreateWithoutSupportConversationsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutSupportConversationsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type SupportMessageCreateNestedManyWithoutConversationInput = {
+    create?: XOR<SupportMessageCreateWithoutConversationInput, SupportMessageUncheckedCreateWithoutConversationInput> | SupportMessageCreateWithoutConversationInput[] | SupportMessageUncheckedCreateWithoutConversationInput[]
+    connectOrCreate?: SupportMessageCreateOrConnectWithoutConversationInput | SupportMessageCreateOrConnectWithoutConversationInput[]
+    createMany?: SupportMessageCreateManyConversationInputEnvelope
+    connect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+  }
+
+  export type SupportItemLinkCreateNestedManyWithoutConversationInput = {
+    create?: XOR<SupportItemLinkCreateWithoutConversationInput, SupportItemLinkUncheckedCreateWithoutConversationInput> | SupportItemLinkCreateWithoutConversationInput[] | SupportItemLinkUncheckedCreateWithoutConversationInput[]
+    connectOrCreate?: SupportItemLinkCreateOrConnectWithoutConversationInput | SupportItemLinkCreateOrConnectWithoutConversationInput[]
+    createMany?: SupportItemLinkCreateManyConversationInputEnvelope
+    connect?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+  }
+
+  export type SupportMessageUncheckedCreateNestedManyWithoutConversationInput = {
+    create?: XOR<SupportMessageCreateWithoutConversationInput, SupportMessageUncheckedCreateWithoutConversationInput> | SupportMessageCreateWithoutConversationInput[] | SupportMessageUncheckedCreateWithoutConversationInput[]
+    connectOrCreate?: SupportMessageCreateOrConnectWithoutConversationInput | SupportMessageCreateOrConnectWithoutConversationInput[]
+    createMany?: SupportMessageCreateManyConversationInputEnvelope
+    connect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+  }
+
+  export type SupportItemLinkUncheckedCreateNestedManyWithoutConversationInput = {
+    create?: XOR<SupportItemLinkCreateWithoutConversationInput, SupportItemLinkUncheckedCreateWithoutConversationInput> | SupportItemLinkCreateWithoutConversationInput[] | SupportItemLinkUncheckedCreateWithoutConversationInput[]
+    connectOrCreate?: SupportItemLinkCreateOrConnectWithoutConversationInput | SupportItemLinkCreateOrConnectWithoutConversationInput[]
+    createMany?: SupportItemLinkCreateManyConversationInputEnvelope
+    connect?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+  }
+
+  export type EnumSupportChannelFieldUpdateOperationsInput = {
+    set?: $Enums.SupportChannel
+  }
+
+  export type EnumSupportConversationStatusFieldUpdateOperationsInput = {
+    set?: $Enums.SupportConversationStatus
+  }
+
+  export type EnumSupportCategoryFieldUpdateOperationsInput = {
+    set?: $Enums.SupportCategory
+  }
+
+  export type OrganizationUpdateOneWithoutSupportConversationsNestedInput = {
+    create?: XOR<OrganizationCreateWithoutSupportConversationsInput, OrganizationUncheckedCreateWithoutSupportConversationsInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutSupportConversationsInput
+    upsert?: OrganizationUpsertWithoutSupportConversationsInput
+    disconnect?: OrganizationWhereInput | boolean
+    delete?: OrganizationWhereInput | boolean
+    connect?: OrganizationWhereUniqueInput
+    update?: XOR<XOR<OrganizationUpdateToOneWithWhereWithoutSupportConversationsInput, OrganizationUpdateWithoutSupportConversationsInput>, OrganizationUncheckedUpdateWithoutSupportConversationsInput>
+  }
+
+  export type UserUpdateOneWithoutSupportConversationsNestedInput = {
+    create?: XOR<UserCreateWithoutSupportConversationsInput, UserUncheckedCreateWithoutSupportConversationsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutSupportConversationsInput
+    upsert?: UserUpsertWithoutSupportConversationsInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutSupportConversationsInput, UserUpdateWithoutSupportConversationsInput>, UserUncheckedUpdateWithoutSupportConversationsInput>
+  }
+
+  export type SupportMessageUpdateManyWithoutConversationNestedInput = {
+    create?: XOR<SupportMessageCreateWithoutConversationInput, SupportMessageUncheckedCreateWithoutConversationInput> | SupportMessageCreateWithoutConversationInput[] | SupportMessageUncheckedCreateWithoutConversationInput[]
+    connectOrCreate?: SupportMessageCreateOrConnectWithoutConversationInput | SupportMessageCreateOrConnectWithoutConversationInput[]
+    upsert?: SupportMessageUpsertWithWhereUniqueWithoutConversationInput | SupportMessageUpsertWithWhereUniqueWithoutConversationInput[]
+    createMany?: SupportMessageCreateManyConversationInputEnvelope
+    set?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    disconnect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    delete?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    connect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    update?: SupportMessageUpdateWithWhereUniqueWithoutConversationInput | SupportMessageUpdateWithWhereUniqueWithoutConversationInput[]
+    updateMany?: SupportMessageUpdateManyWithWhereWithoutConversationInput | SupportMessageUpdateManyWithWhereWithoutConversationInput[]
+    deleteMany?: SupportMessageScalarWhereInput | SupportMessageScalarWhereInput[]
+  }
+
+  export type SupportItemLinkUpdateManyWithoutConversationNestedInput = {
+    create?: XOR<SupportItemLinkCreateWithoutConversationInput, SupportItemLinkUncheckedCreateWithoutConversationInput> | SupportItemLinkCreateWithoutConversationInput[] | SupportItemLinkUncheckedCreateWithoutConversationInput[]
+    connectOrCreate?: SupportItemLinkCreateOrConnectWithoutConversationInput | SupportItemLinkCreateOrConnectWithoutConversationInput[]
+    upsert?: SupportItemLinkUpsertWithWhereUniqueWithoutConversationInput | SupportItemLinkUpsertWithWhereUniqueWithoutConversationInput[]
+    createMany?: SupportItemLinkCreateManyConversationInputEnvelope
+    set?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    disconnect?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    delete?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    connect?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    update?: SupportItemLinkUpdateWithWhereUniqueWithoutConversationInput | SupportItemLinkUpdateWithWhereUniqueWithoutConversationInput[]
+    updateMany?: SupportItemLinkUpdateManyWithWhereWithoutConversationInput | SupportItemLinkUpdateManyWithWhereWithoutConversationInput[]
+    deleteMany?: SupportItemLinkScalarWhereInput | SupportItemLinkScalarWhereInput[]
+  }
+
+  export type SupportMessageUncheckedUpdateManyWithoutConversationNestedInput = {
+    create?: XOR<SupportMessageCreateWithoutConversationInput, SupportMessageUncheckedCreateWithoutConversationInput> | SupportMessageCreateWithoutConversationInput[] | SupportMessageUncheckedCreateWithoutConversationInput[]
+    connectOrCreate?: SupportMessageCreateOrConnectWithoutConversationInput | SupportMessageCreateOrConnectWithoutConversationInput[]
+    upsert?: SupportMessageUpsertWithWhereUniqueWithoutConversationInput | SupportMessageUpsertWithWhereUniqueWithoutConversationInput[]
+    createMany?: SupportMessageCreateManyConversationInputEnvelope
+    set?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    disconnect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    delete?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    connect?: SupportMessageWhereUniqueInput | SupportMessageWhereUniqueInput[]
+    update?: SupportMessageUpdateWithWhereUniqueWithoutConversationInput | SupportMessageUpdateWithWhereUniqueWithoutConversationInput[]
+    updateMany?: SupportMessageUpdateManyWithWhereWithoutConversationInput | SupportMessageUpdateManyWithWhereWithoutConversationInput[]
+    deleteMany?: SupportMessageScalarWhereInput | SupportMessageScalarWhereInput[]
+  }
+
+  export type SupportItemLinkUncheckedUpdateManyWithoutConversationNestedInput = {
+    create?: XOR<SupportItemLinkCreateWithoutConversationInput, SupportItemLinkUncheckedCreateWithoutConversationInput> | SupportItemLinkCreateWithoutConversationInput[] | SupportItemLinkUncheckedCreateWithoutConversationInput[]
+    connectOrCreate?: SupportItemLinkCreateOrConnectWithoutConversationInput | SupportItemLinkCreateOrConnectWithoutConversationInput[]
+    upsert?: SupportItemLinkUpsertWithWhereUniqueWithoutConversationInput | SupportItemLinkUpsertWithWhereUniqueWithoutConversationInput[]
+    createMany?: SupportItemLinkCreateManyConversationInputEnvelope
+    set?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    disconnect?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    delete?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    connect?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    update?: SupportItemLinkUpdateWithWhereUniqueWithoutConversationInput | SupportItemLinkUpdateWithWhereUniqueWithoutConversationInput[]
+    updateMany?: SupportItemLinkUpdateManyWithWhereWithoutConversationInput | SupportItemLinkUpdateManyWithWhereWithoutConversationInput[]
+    deleteMany?: SupportItemLinkScalarWhereInput | SupportItemLinkScalarWhereInput[]
+  }
+
+  export type SupportConversationCreateNestedOneWithoutMessagesInput = {
+    create?: XOR<SupportConversationCreateWithoutMessagesInput, SupportConversationUncheckedCreateWithoutMessagesInput>
+    connectOrCreate?: SupportConversationCreateOrConnectWithoutMessagesInput
+    connect?: SupportConversationWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutSupportMessagesSentInput = {
+    create?: XOR<UserCreateWithoutSupportMessagesSentInput, UserUncheckedCreateWithoutSupportMessagesSentInput>
+    connectOrCreate?: UserCreateOrConnectWithoutSupportMessagesSentInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type SupportItemLinkCreateNestedManyWithoutMessageInput = {
+    create?: XOR<SupportItemLinkCreateWithoutMessageInput, SupportItemLinkUncheckedCreateWithoutMessageInput> | SupportItemLinkCreateWithoutMessageInput[] | SupportItemLinkUncheckedCreateWithoutMessageInput[]
+    connectOrCreate?: SupportItemLinkCreateOrConnectWithoutMessageInput | SupportItemLinkCreateOrConnectWithoutMessageInput[]
+    createMany?: SupportItemLinkCreateManyMessageInputEnvelope
+    connect?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+  }
+
+  export type SupportItemLinkUncheckedCreateNestedManyWithoutMessageInput = {
+    create?: XOR<SupportItemLinkCreateWithoutMessageInput, SupportItemLinkUncheckedCreateWithoutMessageInput> | SupportItemLinkCreateWithoutMessageInput[] | SupportItemLinkUncheckedCreateWithoutMessageInput[]
+    connectOrCreate?: SupportItemLinkCreateOrConnectWithoutMessageInput | SupportItemLinkCreateOrConnectWithoutMessageInput[]
+    createMany?: SupportItemLinkCreateManyMessageInputEnvelope
+    connect?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+  }
+
+  export type EnumSupportSenderTypeFieldUpdateOperationsInput = {
+    set?: $Enums.SupportSenderType
+  }
+
+  export type SupportConversationUpdateOneRequiredWithoutMessagesNestedInput = {
+    create?: XOR<SupportConversationCreateWithoutMessagesInput, SupportConversationUncheckedCreateWithoutMessagesInput>
+    connectOrCreate?: SupportConversationCreateOrConnectWithoutMessagesInput
+    upsert?: SupportConversationUpsertWithoutMessagesInput
+    connect?: SupportConversationWhereUniqueInput
+    update?: XOR<XOR<SupportConversationUpdateToOneWithWhereWithoutMessagesInput, SupportConversationUpdateWithoutMessagesInput>, SupportConversationUncheckedUpdateWithoutMessagesInput>
+  }
+
+  export type UserUpdateOneWithoutSupportMessagesSentNestedInput = {
+    create?: XOR<UserCreateWithoutSupportMessagesSentInput, UserUncheckedCreateWithoutSupportMessagesSentInput>
+    connectOrCreate?: UserCreateOrConnectWithoutSupportMessagesSentInput
+    upsert?: UserUpsertWithoutSupportMessagesSentInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutSupportMessagesSentInput, UserUpdateWithoutSupportMessagesSentInput>, UserUncheckedUpdateWithoutSupportMessagesSentInput>
+  }
+
+  export type SupportItemLinkUpdateManyWithoutMessageNestedInput = {
+    create?: XOR<SupportItemLinkCreateWithoutMessageInput, SupportItemLinkUncheckedCreateWithoutMessageInput> | SupportItemLinkCreateWithoutMessageInput[] | SupportItemLinkUncheckedCreateWithoutMessageInput[]
+    connectOrCreate?: SupportItemLinkCreateOrConnectWithoutMessageInput | SupportItemLinkCreateOrConnectWithoutMessageInput[]
+    upsert?: SupportItemLinkUpsertWithWhereUniqueWithoutMessageInput | SupportItemLinkUpsertWithWhereUniqueWithoutMessageInput[]
+    createMany?: SupportItemLinkCreateManyMessageInputEnvelope
+    set?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    disconnect?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    delete?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    connect?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    update?: SupportItemLinkUpdateWithWhereUniqueWithoutMessageInput | SupportItemLinkUpdateWithWhereUniqueWithoutMessageInput[]
+    updateMany?: SupportItemLinkUpdateManyWithWhereWithoutMessageInput | SupportItemLinkUpdateManyWithWhereWithoutMessageInput[]
+    deleteMany?: SupportItemLinkScalarWhereInput | SupportItemLinkScalarWhereInput[]
+  }
+
+  export type SupportItemLinkUncheckedUpdateManyWithoutMessageNestedInput = {
+    create?: XOR<SupportItemLinkCreateWithoutMessageInput, SupportItemLinkUncheckedCreateWithoutMessageInput> | SupportItemLinkCreateWithoutMessageInput[] | SupportItemLinkUncheckedCreateWithoutMessageInput[]
+    connectOrCreate?: SupportItemLinkCreateOrConnectWithoutMessageInput | SupportItemLinkCreateOrConnectWithoutMessageInput[]
+    upsert?: SupportItemLinkUpsertWithWhereUniqueWithoutMessageInput | SupportItemLinkUpsertWithWhereUniqueWithoutMessageInput[]
+    createMany?: SupportItemLinkCreateManyMessageInputEnvelope
+    set?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    disconnect?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    delete?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    connect?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    update?: SupportItemLinkUpdateWithWhereUniqueWithoutMessageInput | SupportItemLinkUpdateWithWhereUniqueWithoutMessageInput[]
+    updateMany?: SupportItemLinkUpdateManyWithWhereWithoutMessageInput | SupportItemLinkUpdateManyWithWhereWithoutMessageInput[]
+    deleteMany?: SupportItemLinkScalarWhereInput | SupportItemLinkScalarWhereInput[]
+  }
+
+  export type SupportItemLinkCreateNestedManyWithoutItemInput = {
+    create?: XOR<SupportItemLinkCreateWithoutItemInput, SupportItemLinkUncheckedCreateWithoutItemInput> | SupportItemLinkCreateWithoutItemInput[] | SupportItemLinkUncheckedCreateWithoutItemInput[]
+    connectOrCreate?: SupportItemLinkCreateOrConnectWithoutItemInput | SupportItemLinkCreateOrConnectWithoutItemInput[]
+    createMany?: SupportItemLinkCreateManyItemInputEnvelope
+    connect?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+  }
+
+  export type SupportItemLinkUncheckedCreateNestedManyWithoutItemInput = {
+    create?: XOR<SupportItemLinkCreateWithoutItemInput, SupportItemLinkUncheckedCreateWithoutItemInput> | SupportItemLinkCreateWithoutItemInput[] | SupportItemLinkUncheckedCreateWithoutItemInput[]
+    connectOrCreate?: SupportItemLinkCreateOrConnectWithoutItemInput | SupportItemLinkCreateOrConnectWithoutItemInput[]
+    createMany?: SupportItemLinkCreateManyItemInputEnvelope
+    connect?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+  }
+
+  export type EnumSupportItemTypeFieldUpdateOperationsInput = {
+    set?: $Enums.SupportItemType
+  }
+
+  export type EnumSupportItemStatusFieldUpdateOperationsInput = {
+    set?: $Enums.SupportItemStatus
+  }
+
+  export type EnumSupportSeverityFieldUpdateOperationsInput = {
+    set?: $Enums.SupportSeverity
+  }
+
+  export type SupportItemLinkUpdateManyWithoutItemNestedInput = {
+    create?: XOR<SupportItemLinkCreateWithoutItemInput, SupportItemLinkUncheckedCreateWithoutItemInput> | SupportItemLinkCreateWithoutItemInput[] | SupportItemLinkUncheckedCreateWithoutItemInput[]
+    connectOrCreate?: SupportItemLinkCreateOrConnectWithoutItemInput | SupportItemLinkCreateOrConnectWithoutItemInput[]
+    upsert?: SupportItemLinkUpsertWithWhereUniqueWithoutItemInput | SupportItemLinkUpsertWithWhereUniqueWithoutItemInput[]
+    createMany?: SupportItemLinkCreateManyItemInputEnvelope
+    set?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    disconnect?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    delete?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    connect?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    update?: SupportItemLinkUpdateWithWhereUniqueWithoutItemInput | SupportItemLinkUpdateWithWhereUniqueWithoutItemInput[]
+    updateMany?: SupportItemLinkUpdateManyWithWhereWithoutItemInput | SupportItemLinkUpdateManyWithWhereWithoutItemInput[]
+    deleteMany?: SupportItemLinkScalarWhereInput | SupportItemLinkScalarWhereInput[]
+  }
+
+  export type SupportItemLinkUncheckedUpdateManyWithoutItemNestedInput = {
+    create?: XOR<SupportItemLinkCreateWithoutItemInput, SupportItemLinkUncheckedCreateWithoutItemInput> | SupportItemLinkCreateWithoutItemInput[] | SupportItemLinkUncheckedCreateWithoutItemInput[]
+    connectOrCreate?: SupportItemLinkCreateOrConnectWithoutItemInput | SupportItemLinkCreateOrConnectWithoutItemInput[]
+    upsert?: SupportItemLinkUpsertWithWhereUniqueWithoutItemInput | SupportItemLinkUpsertWithWhereUniqueWithoutItemInput[]
+    createMany?: SupportItemLinkCreateManyItemInputEnvelope
+    set?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    disconnect?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    delete?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    connect?: SupportItemLinkWhereUniqueInput | SupportItemLinkWhereUniqueInput[]
+    update?: SupportItemLinkUpdateWithWhereUniqueWithoutItemInput | SupportItemLinkUpdateWithWhereUniqueWithoutItemInput[]
+    updateMany?: SupportItemLinkUpdateManyWithWhereWithoutItemInput | SupportItemLinkUpdateManyWithWhereWithoutItemInput[]
+    deleteMany?: SupportItemLinkScalarWhereInput | SupportItemLinkScalarWhereInput[]
+  }
+
+  export type SupportItemCreateNestedOneWithoutLinksInput = {
+    create?: XOR<SupportItemCreateWithoutLinksInput, SupportItemUncheckedCreateWithoutLinksInput>
+    connectOrCreate?: SupportItemCreateOrConnectWithoutLinksInput
+    connect?: SupportItemWhereUniqueInput
+  }
+
+  export type SupportConversationCreateNestedOneWithoutItemLinksInput = {
+    create?: XOR<SupportConversationCreateWithoutItemLinksInput, SupportConversationUncheckedCreateWithoutItemLinksInput>
+    connectOrCreate?: SupportConversationCreateOrConnectWithoutItemLinksInput
+    connect?: SupportConversationWhereUniqueInput
+  }
+
+  export type SupportMessageCreateNestedOneWithoutItemLinksInput = {
+    create?: XOR<SupportMessageCreateWithoutItemLinksInput, SupportMessageUncheckedCreateWithoutItemLinksInput>
+    connectOrCreate?: SupportMessageCreateOrConnectWithoutItemLinksInput
+    connect?: SupportMessageWhereUniqueInput
+  }
+
+  export type SupportItemUpdateOneRequiredWithoutLinksNestedInput = {
+    create?: XOR<SupportItemCreateWithoutLinksInput, SupportItemUncheckedCreateWithoutLinksInput>
+    connectOrCreate?: SupportItemCreateOrConnectWithoutLinksInput
+    upsert?: SupportItemUpsertWithoutLinksInput
+    connect?: SupportItemWhereUniqueInput
+    update?: XOR<XOR<SupportItemUpdateToOneWithWhereWithoutLinksInput, SupportItemUpdateWithoutLinksInput>, SupportItemUncheckedUpdateWithoutLinksInput>
+  }
+
+  export type SupportConversationUpdateOneRequiredWithoutItemLinksNestedInput = {
+    create?: XOR<SupportConversationCreateWithoutItemLinksInput, SupportConversationUncheckedCreateWithoutItemLinksInput>
+    connectOrCreate?: SupportConversationCreateOrConnectWithoutItemLinksInput
+    upsert?: SupportConversationUpsertWithoutItemLinksInput
+    connect?: SupportConversationWhereUniqueInput
+    update?: XOR<XOR<SupportConversationUpdateToOneWithWhereWithoutItemLinksInput, SupportConversationUpdateWithoutItemLinksInput>, SupportConversationUncheckedUpdateWithoutItemLinksInput>
+  }
+
+  export type SupportMessageUpdateOneRequiredWithoutItemLinksNestedInput = {
+    create?: XOR<SupportMessageCreateWithoutItemLinksInput, SupportMessageUncheckedCreateWithoutItemLinksInput>
+    connectOrCreate?: SupportMessageCreateOrConnectWithoutItemLinksInput
+    upsert?: SupportMessageUpsertWithoutItemLinksInput
+    connect?: SupportMessageWhereUniqueInput
+    update?: XOR<XOR<SupportMessageUpdateToOneWithWhereWithoutItemLinksInput, SupportMessageUpdateWithoutItemLinksInput>, SupportMessageUncheckedUpdateWithoutItemLinksInput>
+  }
+
   export type NestedUuidFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -226693,6 +238216,57 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumSiteArchitectureRealizationStatusFilter<$PrismaModel>
     _max?: NestedEnumSiteArchitectureRealizationStatusFilter<$PrismaModel>
+  }
+
+  export type NestedEnumSitePseoClusterFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoCluster | EnumSitePseoClusterFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoCluster[] | ListEnumSitePseoClusterFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoCluster[] | ListEnumSitePseoClusterFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoClusterFilter<$PrismaModel> | $Enums.SitePseoCluster
+  }
+
+  export type NestedEnumSitePseoLocaleFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoLocale | EnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoLocale[] | ListEnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoLocale[] | ListEnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoLocaleFilter<$PrismaModel> | $Enums.SitePseoLocale
+  }
+
+  export type NestedEnumSitePseoStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoStatus | EnumSitePseoStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoStatus[] | ListEnumSitePseoStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoStatus[] | ListEnumSitePseoStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoStatusFilter<$PrismaModel> | $Enums.SitePseoStatus
+  }
+
+  export type NestedEnumSitePseoClusterWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoCluster | EnumSitePseoClusterFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoCluster[] | ListEnumSitePseoClusterFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoCluster[] | ListEnumSitePseoClusterFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoClusterWithAggregatesFilter<$PrismaModel> | $Enums.SitePseoCluster
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSitePseoClusterFilter<$PrismaModel>
+    _max?: NestedEnumSitePseoClusterFilter<$PrismaModel>
+  }
+
+  export type NestedEnumSitePseoLocaleWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoLocale | EnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoLocale[] | ListEnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoLocale[] | ListEnumSitePseoLocaleFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoLocaleWithAggregatesFilter<$PrismaModel> | $Enums.SitePseoLocale
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSitePseoLocaleFilter<$PrismaModel>
+    _max?: NestedEnumSitePseoLocaleFilter<$PrismaModel>
+  }
+
+  export type NestedEnumSitePseoStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SitePseoStatus | EnumSitePseoStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.SitePseoStatus[] | ListEnumSitePseoStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SitePseoStatus[] | ListEnumSitePseoStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumSitePseoStatusWithAggregatesFilter<$PrismaModel> | $Enums.SitePseoStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSitePseoStatusFilter<$PrismaModel>
+    _max?: NestedEnumSitePseoStatusFilter<$PrismaModel>
   }
 
   export type NestedEnumDeploymentTopologyFilter<$PrismaModel = never> = {
@@ -227963,6 +239537,125 @@ export namespace Prisma {
     _max?: NestedEnumPlatformShipmentStatusFilter<$PrismaModel>
   }
 
+  export type NestedEnumSupportChannelFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportChannel | EnumSupportChannelFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportChannel[] | ListEnumSupportChannelFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportChannel[] | ListEnumSupportChannelFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportChannelFilter<$PrismaModel> | $Enums.SupportChannel
+  }
+
+  export type NestedEnumSupportConversationStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportConversationStatus | EnumSupportConversationStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportConversationStatus[] | ListEnumSupportConversationStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportConversationStatus[] | ListEnumSupportConversationStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportConversationStatusFilter<$PrismaModel> | $Enums.SupportConversationStatus
+  }
+
+  export type NestedEnumSupportCategoryFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportCategory | EnumSupportCategoryFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportCategory[] | ListEnumSupportCategoryFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportCategory[] | ListEnumSupportCategoryFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportCategoryFilter<$PrismaModel> | $Enums.SupportCategory
+  }
+
+  export type NestedEnumSupportChannelWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportChannel | EnumSupportChannelFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportChannel[] | ListEnumSupportChannelFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportChannel[] | ListEnumSupportChannelFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportChannelWithAggregatesFilter<$PrismaModel> | $Enums.SupportChannel
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSupportChannelFilter<$PrismaModel>
+    _max?: NestedEnumSupportChannelFilter<$PrismaModel>
+  }
+
+  export type NestedEnumSupportConversationStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportConversationStatus | EnumSupportConversationStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportConversationStatus[] | ListEnumSupportConversationStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportConversationStatus[] | ListEnumSupportConversationStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportConversationStatusWithAggregatesFilter<$PrismaModel> | $Enums.SupportConversationStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSupportConversationStatusFilter<$PrismaModel>
+    _max?: NestedEnumSupportConversationStatusFilter<$PrismaModel>
+  }
+
+  export type NestedEnumSupportCategoryWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportCategory | EnumSupportCategoryFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportCategory[] | ListEnumSupportCategoryFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportCategory[] | ListEnumSupportCategoryFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportCategoryWithAggregatesFilter<$PrismaModel> | $Enums.SupportCategory
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSupportCategoryFilter<$PrismaModel>
+    _max?: NestedEnumSupportCategoryFilter<$PrismaModel>
+  }
+
+  export type NestedEnumSupportSenderTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportSenderType | EnumSupportSenderTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportSenderType[] | ListEnumSupportSenderTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportSenderType[] | ListEnumSupportSenderTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportSenderTypeFilter<$PrismaModel> | $Enums.SupportSenderType
+  }
+
+  export type NestedEnumSupportSenderTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportSenderType | EnumSupportSenderTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportSenderType[] | ListEnumSupportSenderTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportSenderType[] | ListEnumSupportSenderTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportSenderTypeWithAggregatesFilter<$PrismaModel> | $Enums.SupportSenderType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSupportSenderTypeFilter<$PrismaModel>
+    _max?: NestedEnumSupportSenderTypeFilter<$PrismaModel>
+  }
+
+  export type NestedEnumSupportItemTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportItemType | EnumSupportItemTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportItemType[] | ListEnumSupportItemTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportItemType[] | ListEnumSupportItemTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportItemTypeFilter<$PrismaModel> | $Enums.SupportItemType
+  }
+
+  export type NestedEnumSupportItemStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportItemStatus | EnumSupportItemStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportItemStatus[] | ListEnumSupportItemStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportItemStatus[] | ListEnumSupportItemStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportItemStatusFilter<$PrismaModel> | $Enums.SupportItemStatus
+  }
+
+  export type NestedEnumSupportSeverityFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportSeverity | EnumSupportSeverityFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportSeverity[] | ListEnumSupportSeverityFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportSeverity[] | ListEnumSupportSeverityFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportSeverityFilter<$PrismaModel> | $Enums.SupportSeverity
+  }
+
+  export type NestedEnumSupportItemTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportItemType | EnumSupportItemTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportItemType[] | ListEnumSupportItemTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportItemType[] | ListEnumSupportItemTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportItemTypeWithAggregatesFilter<$PrismaModel> | $Enums.SupportItemType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSupportItemTypeFilter<$PrismaModel>
+    _max?: NestedEnumSupportItemTypeFilter<$PrismaModel>
+  }
+
+  export type NestedEnumSupportItemStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportItemStatus | EnumSupportItemStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportItemStatus[] | ListEnumSupportItemStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportItemStatus[] | ListEnumSupportItemStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportItemStatusWithAggregatesFilter<$PrismaModel> | $Enums.SupportItemStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSupportItemStatusFilter<$PrismaModel>
+    _max?: NestedEnumSupportItemStatusFilter<$PrismaModel>
+  }
+
+  export type NestedEnumSupportSeverityWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SupportSeverity | EnumSupportSeverityFieldRefInput<$PrismaModel>
+    in?: $Enums.SupportSeverity[] | ListEnumSupportSeverityFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SupportSeverity[] | ListEnumSupportSeverityFieldRefInput<$PrismaModel>
+    not?: NestedEnumSupportSeverityWithAggregatesFilter<$PrismaModel> | $Enums.SupportSeverity
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSupportSeverityFilter<$PrismaModel>
+    _max?: NestedEnumSupportSeverityFilter<$PrismaModel>
+  }
+
   export type OrganizationCreateWithoutSubscriptionInput = {
     id?: string
     name: string
@@ -227992,6 +239685,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
@@ -228092,6 +239786,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -228202,6 +239897,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
@@ -228302,6 +239998,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -228630,6 +240327,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -228730,6 +240428,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -228829,6 +240528,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -228929,6 +240629,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -229039,6 +240740,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -229139,6 +240841,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -229244,6 +240947,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -229344,6 +241048,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -229475,6 +241180,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -229575,6 +241281,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -229728,6 +241435,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -229828,6 +241536,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -229922,6 +241631,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -230022,6 +241732,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -230132,6 +241843,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -230232,6 +241944,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -230326,6 +242039,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -230426,6 +242140,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -230536,6 +242251,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -230636,6 +242352,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -230729,6 +242446,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -230829,6 +242547,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -230939,6 +242658,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -231039,6 +242759,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -232484,6 +244205,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -232584,6 +244306,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -232725,6 +244448,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -232825,6 +244549,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -232956,6 +244681,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -233056,6 +244782,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -233197,6 +244924,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -233297,6 +245025,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -233428,6 +245157,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -233528,6 +245258,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -233714,6 +245445,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -233814,6 +245546,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -233975,6 +245708,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -234075,6 +245809,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -234252,6 +245987,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -234352,6 +246088,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -234673,6 +246410,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -234773,6 +246511,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -234883,6 +246622,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -234983,6 +246723,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -237036,6 +248777,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -237136,6 +248878,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -237330,6 +249073,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -237430,6 +249174,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -239019,6 +250764,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -239119,6 +250865,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -240413,6 +252160,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -240513,6 +252261,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -241682,6 +253431,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -241782,6 +253532,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -241950,6 +253701,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -242050,6 +253802,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -242396,6 +254149,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -242496,6 +254250,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -242813,6 +254568,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -242913,6 +254669,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -243141,6 +254898,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -243241,6 +254999,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -243448,6 +255207,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -243548,6 +255308,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -243707,6 +255468,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -243807,6 +255569,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -244004,6 +255767,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -244104,6 +255868,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -244291,6 +256056,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -244391,6 +256157,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -244696,6 +256463,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -244796,6 +256564,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -245102,6 +256871,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -245202,6 +256972,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -245361,6 +257132,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -245461,6 +257233,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -245610,6 +257383,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -245710,6 +257484,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -245907,6 +257682,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -246007,6 +257783,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -246194,6 +257971,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -246294,6 +258072,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -246491,6 +258270,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -246591,6 +258371,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -246778,6 +258559,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -246878,6 +258660,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -247012,6 +258795,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -247112,6 +258896,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -247454,6 +259239,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -247554,6 +259340,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -247751,6 +259538,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -247851,6 +259639,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -248038,6 +259827,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -248138,6 +259928,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -248306,6 +260097,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -248406,6 +260198,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -248543,6 +260336,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -248643,6 +260437,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -248811,6 +260606,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -248911,6 +260707,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -249173,6 +260970,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -249273,6 +261071,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -249477,6 +261276,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -249577,6 +261377,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -250019,6 +261820,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -250119,6 +261921,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -250413,6 +262216,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -250513,6 +262317,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -250815,6 +262620,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -250915,6 +262721,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -251190,6 +262997,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -251290,6 +263098,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -252384,6 +264193,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -252484,6 +264294,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -252594,6 +264405,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -252694,6 +264506,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -252925,6 +264738,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
@@ -253025,6 +264839,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -253216,6 +265031,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
@@ -253316,6 +265132,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -253687,6 +265504,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -253787,6 +265605,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -253897,6 +265716,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -253997,6 +265817,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -254091,6 +265912,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -254191,6 +266013,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -254335,6 +266158,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -254435,6 +266259,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -254789,6 +266614,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -254889,6 +266715,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -254999,6 +266826,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -255099,6 +266927,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -255401,6 +267230,48 @@ export namespace Prisma {
 
   export type AuditLogCreateManyOrganizationInputEnvelope = {
     data: AuditLogCreateManyOrganizationInput | AuditLogCreateManyOrganizationInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type SupportConversationCreateWithoutOrganizationInput = {
+    id?: string
+    channel: $Enums.SupportChannel
+    externalThreadId?: string | null
+    satellite?: string | null
+    pagePath?: string | null
+    locale?: string | null
+    status?: $Enums.SupportConversationStatus
+    category?: $Enums.SupportCategory
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user?: UserCreateNestedOneWithoutSupportConversationsInput
+    messages?: SupportMessageCreateNestedManyWithoutConversationInput
+    itemLinks?: SupportItemLinkCreateNestedManyWithoutConversationInput
+  }
+
+  export type SupportConversationUncheckedCreateWithoutOrganizationInput = {
+    id?: string
+    channel: $Enums.SupportChannel
+    externalThreadId?: string | null
+    userId?: string | null
+    satellite?: string | null
+    pagePath?: string | null
+    locale?: string | null
+    status?: $Enums.SupportConversationStatus
+    category?: $Enums.SupportCategory
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    messages?: SupportMessageUncheckedCreateNestedManyWithoutConversationInput
+    itemLinks?: SupportItemLinkUncheckedCreateNestedManyWithoutConversationInput
+  }
+
+  export type SupportConversationCreateOrConnectWithoutOrganizationInput = {
+    where: SupportConversationWhereUniqueInput
+    create: XOR<SupportConversationCreateWithoutOrganizationInput, SupportConversationUncheckedCreateWithoutOrganizationInput>
+  }
+
+  export type SupportConversationCreateManyOrganizationInputEnvelope = {
+    data: SupportConversationCreateManyOrganizationInput | SupportConversationCreateManyOrganizationInput[]
     skipDuplicates?: boolean
   }
 
@@ -257564,6 +269435,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadCreateNestedManyWithoutAuthorInput
     commsMessagesAuthored?: CommsMessageCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
   }
 
   export type UserUncheckedCreateWithoutOwnedOrganizationsInput = {
@@ -257584,6 +269457,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUncheckedCreateNestedManyWithoutAuthorInput
     commsMessagesAuthored?: CommsMessageUncheckedCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
   }
 
   export type UserCreateOrConnectWithoutOwnedOrganizationsInput = {
@@ -257620,6 +269495,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -257720,6 +269596,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -257819,6 +269696,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -257918,6 +269796,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -258291,6 +270170,40 @@ export namespace Prisma {
     clientIp?: StringNullableFilter<"AuditLog"> | string | null
     userAgent?: StringNullableFilter<"AuditLog"> | string | null
     hash?: StringNullableFilter<"AuditLog"> | string | null
+  }
+
+  export type SupportConversationUpsertWithWhereUniqueWithoutOrganizationInput = {
+    where: SupportConversationWhereUniqueInput
+    update: XOR<SupportConversationUpdateWithoutOrganizationInput, SupportConversationUncheckedUpdateWithoutOrganizationInput>
+    create: XOR<SupportConversationCreateWithoutOrganizationInput, SupportConversationUncheckedCreateWithoutOrganizationInput>
+  }
+
+  export type SupportConversationUpdateWithWhereUniqueWithoutOrganizationInput = {
+    where: SupportConversationWhereUniqueInput
+    data: XOR<SupportConversationUpdateWithoutOrganizationInput, SupportConversationUncheckedUpdateWithoutOrganizationInput>
+  }
+
+  export type SupportConversationUpdateManyWithWhereWithoutOrganizationInput = {
+    where: SupportConversationScalarWhereInput
+    data: XOR<SupportConversationUpdateManyMutationInput, SupportConversationUncheckedUpdateManyWithoutOrganizationInput>
+  }
+
+  export type SupportConversationScalarWhereInput = {
+    AND?: SupportConversationScalarWhereInput | SupportConversationScalarWhereInput[]
+    OR?: SupportConversationScalarWhereInput[]
+    NOT?: SupportConversationScalarWhereInput | SupportConversationScalarWhereInput[]
+    id?: UuidFilter<"SupportConversation"> | string
+    channel?: EnumSupportChannelFilter<"SupportConversation"> | $Enums.SupportChannel
+    externalThreadId?: StringNullableFilter<"SupportConversation"> | string | null
+    organizationId?: UuidNullableFilter<"SupportConversation"> | string | null
+    userId?: UuidNullableFilter<"SupportConversation"> | string | null
+    satellite?: StringNullableFilter<"SupportConversation"> | string | null
+    pagePath?: StringNullableFilter<"SupportConversation"> | string | null
+    locale?: StringNullableFilter<"SupportConversation"> | string | null
+    status?: EnumSupportConversationStatusFilter<"SupportConversation"> | $Enums.SupportConversationStatus
+    category?: EnumSupportCategoryFilter<"SupportConversation"> | $Enums.SupportCategory
+    createdAt?: DateTimeFilter<"SupportConversation"> | Date | string
+    updatedAt?: DateTimeFilter<"SupportConversation"> | Date | string
   }
 
   export type OrganizationSubscriptionUpsertWithoutOrganizationInput = {
@@ -259913,6 +271826,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUpdateManyWithoutAuthorNestedInput
     commsMessagesAuthored?: CommsMessageUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
   }
 
   export type UserUncheckedUpdateWithoutOwnedOrganizationsInput = {
@@ -259933,6 +271848,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUncheckedUpdateManyWithoutAuthorNestedInput
     commsMessagesAuthored?: CommsMessageUncheckedUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
   }
 
   export type OrganizationUpsertWithoutDepartmentsInput = {
@@ -259975,6 +271892,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -260075,6 +271993,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -260404,6 +272323,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -260504,6 +272424,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -260614,6 +272535,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -260714,6 +272636,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -260808,6 +272731,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -260908,6 +272832,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -261098,6 +273023,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -261198,6 +273124,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -261362,6 +273289,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -261462,6 +273390,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -261572,6 +273501,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -261672,6 +273602,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -261934,6 +273865,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -262034,6 +273966,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -262144,6 +274077,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -262244,6 +274178,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -262338,6 +274273,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -262438,6 +274374,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -262537,6 +274474,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -262637,6 +274575,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -262747,6 +274686,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -262847,6 +274787,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -262952,6 +274893,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -263052,6 +274994,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -263146,6 +275089,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -263246,6 +275190,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -263400,6 +275345,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -263500,6 +275446,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -263610,6 +275557,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -263710,6 +275658,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -263865,6 +275814,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -263965,6 +275915,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -264254,6 +276205,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -264353,6 +276305,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -264563,6 +276516,78 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type SupportConversationCreateWithoutUserInput = {
+    id?: string
+    channel: $Enums.SupportChannel
+    externalThreadId?: string | null
+    satellite?: string | null
+    pagePath?: string | null
+    locale?: string | null
+    status?: $Enums.SupportConversationStatus
+    category?: $Enums.SupportCategory
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    organization?: OrganizationCreateNestedOneWithoutSupportConversationsInput
+    messages?: SupportMessageCreateNestedManyWithoutConversationInput
+    itemLinks?: SupportItemLinkCreateNestedManyWithoutConversationInput
+  }
+
+  export type SupportConversationUncheckedCreateWithoutUserInput = {
+    id?: string
+    channel: $Enums.SupportChannel
+    externalThreadId?: string | null
+    organizationId?: string | null
+    satellite?: string | null
+    pagePath?: string | null
+    locale?: string | null
+    status?: $Enums.SupportConversationStatus
+    category?: $Enums.SupportCategory
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    messages?: SupportMessageUncheckedCreateNestedManyWithoutConversationInput
+    itemLinks?: SupportItemLinkUncheckedCreateNestedManyWithoutConversationInput
+  }
+
+  export type SupportConversationCreateOrConnectWithoutUserInput = {
+    where: SupportConversationWhereUniqueInput
+    create: XOR<SupportConversationCreateWithoutUserInput, SupportConversationUncheckedCreateWithoutUserInput>
+  }
+
+  export type SupportConversationCreateManyUserInputEnvelope = {
+    data: SupportConversationCreateManyUserInput | SupportConversationCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type SupportMessageCreateWithoutSenderInput = {
+    id?: string
+    senderType: $Enums.SupportSenderType
+    body: string
+    metadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    conversation: SupportConversationCreateNestedOneWithoutMessagesInput
+    itemLinks?: SupportItemLinkCreateNestedManyWithoutMessageInput
+  }
+
+  export type SupportMessageUncheckedCreateWithoutSenderInput = {
+    id?: string
+    conversationId: string
+    senderType: $Enums.SupportSenderType
+    body: string
+    metadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    itemLinks?: SupportItemLinkUncheckedCreateNestedManyWithoutMessageInput
+  }
+
+  export type SupportMessageCreateOrConnectWithoutSenderInput = {
+    where: SupportMessageWhereUniqueInput
+    create: XOR<SupportMessageCreateWithoutSenderInput, SupportMessageUncheckedCreateWithoutSenderInput>
+  }
+
+  export type SupportMessageCreateManySenderInputEnvelope = {
+    data: SupportMessageCreateManySenderInput | SupportMessageCreateManySenderInput[]
+    skipDuplicates?: boolean
+  }
+
   export type OrganizationMembershipUpsertWithWhereUniqueWithoutUserInput = {
     where: OrganizationMembershipWhereUniqueInput
     update: XOR<OrganizationMembershipUpdateWithoutUserInput, OrganizationMembershipUncheckedUpdateWithoutUserInput>
@@ -264769,6 +276794,51 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"CommsParticipant"> | Date | string
   }
 
+  export type SupportConversationUpsertWithWhereUniqueWithoutUserInput = {
+    where: SupportConversationWhereUniqueInput
+    update: XOR<SupportConversationUpdateWithoutUserInput, SupportConversationUncheckedUpdateWithoutUserInput>
+    create: XOR<SupportConversationCreateWithoutUserInput, SupportConversationUncheckedCreateWithoutUserInput>
+  }
+
+  export type SupportConversationUpdateWithWhereUniqueWithoutUserInput = {
+    where: SupportConversationWhereUniqueInput
+    data: XOR<SupportConversationUpdateWithoutUserInput, SupportConversationUncheckedUpdateWithoutUserInput>
+  }
+
+  export type SupportConversationUpdateManyWithWhereWithoutUserInput = {
+    where: SupportConversationScalarWhereInput
+    data: XOR<SupportConversationUpdateManyMutationInput, SupportConversationUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type SupportMessageUpsertWithWhereUniqueWithoutSenderInput = {
+    where: SupportMessageWhereUniqueInput
+    update: XOR<SupportMessageUpdateWithoutSenderInput, SupportMessageUncheckedUpdateWithoutSenderInput>
+    create: XOR<SupportMessageCreateWithoutSenderInput, SupportMessageUncheckedCreateWithoutSenderInput>
+  }
+
+  export type SupportMessageUpdateWithWhereUniqueWithoutSenderInput = {
+    where: SupportMessageWhereUniqueInput
+    data: XOR<SupportMessageUpdateWithoutSenderInput, SupportMessageUncheckedUpdateWithoutSenderInput>
+  }
+
+  export type SupportMessageUpdateManyWithWhereWithoutSenderInput = {
+    where: SupportMessageScalarWhereInput
+    data: XOR<SupportMessageUpdateManyMutationInput, SupportMessageUncheckedUpdateManyWithoutSenderInput>
+  }
+
+  export type SupportMessageScalarWhereInput = {
+    AND?: SupportMessageScalarWhereInput | SupportMessageScalarWhereInput[]
+    OR?: SupportMessageScalarWhereInput[]
+    NOT?: SupportMessageScalarWhereInput | SupportMessageScalarWhereInput[]
+    id?: UuidFilter<"SupportMessage"> | string
+    conversationId?: UuidFilter<"SupportMessage"> | string
+    senderType?: EnumSupportSenderTypeFilter<"SupportMessage"> | $Enums.SupportSenderType
+    senderUserId?: UuidNullableFilter<"SupportMessage"> | string | null
+    body?: StringFilter<"SupportMessage"> | string
+    metadata?: JsonFilter<"SupportMessage">
+    createdAt?: DateTimeFilter<"SupportMessage"> | Date | string
+  }
+
   export type OrganizationCreateWithoutCommsThreadsInput = {
     id?: string
     name: string
@@ -264798,6 +276868,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -264898,6 +276969,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -264986,6 +277058,8 @@ export namespace Prisma {
     holdingMemberships?: HoldingMembershipCreateNestedManyWithoutUserInput
     commsMessagesAuthored?: CommsMessageCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
   }
 
   export type UserUncheckedCreateWithoutCommsThreadsAuthoredInput = {
@@ -265006,6 +277080,8 @@ export namespace Prisma {
     holdingMemberships?: HoldingMembershipUncheckedCreateNestedManyWithoutUserInput
     commsMessagesAuthored?: CommsMessageUncheckedCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
   }
 
   export type UserCreateOrConnectWithoutCommsThreadsAuthoredInput = {
@@ -265101,6 +277177,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -265201,6 +277278,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -265295,6 +277373,8 @@ export namespace Prisma {
     holdingMemberships?: HoldingMembershipUpdateManyWithoutUserNestedInput
     commsMessagesAuthored?: CommsMessageUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCommsThreadsAuthoredInput = {
@@ -265315,6 +277395,8 @@ export namespace Prisma {
     holdingMemberships?: HoldingMembershipUncheckedUpdateManyWithoutUserNestedInput
     commsMessagesAuthored?: CommsMessageUncheckedUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
   }
 
   export type CommsMessageUpsertWithWhereUniqueWithoutThreadInput = {
@@ -265392,6 +277474,8 @@ export namespace Prisma {
     holdingMemberships?: HoldingMembershipCreateNestedManyWithoutUserInput
     commsThreadsAuthored?: CommsThreadCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
   }
 
   export type UserUncheckedCreateWithoutCommsMessagesAuthoredInput = {
@@ -265412,6 +277496,8 @@ export namespace Prisma {
     holdingMemberships?: HoldingMembershipUncheckedCreateNestedManyWithoutUserInput
     commsThreadsAuthored?: CommsThreadUncheckedCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
   }
 
   export type UserCreateOrConnectWithoutCommsMessagesAuthoredInput = {
@@ -265479,6 +277565,8 @@ export namespace Prisma {
     holdingMemberships?: HoldingMembershipUpdateManyWithoutUserNestedInput
     commsThreadsAuthored?: CommsThreadUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCommsMessagesAuthoredInput = {
@@ -265499,6 +277587,8 @@ export namespace Prisma {
     holdingMemberships?: HoldingMembershipUncheckedUpdateManyWithoutUserNestedInput
     commsThreadsAuthored?: CommsThreadUncheckedUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
   }
 
   export type CommsThreadCreateWithoutParticipantsInput = {
@@ -265544,6 +277634,8 @@ export namespace Prisma {
     holdingMemberships?: HoldingMembershipCreateNestedManyWithoutUserInput
     commsThreadsAuthored?: CommsThreadCreateNestedManyWithoutAuthorInput
     commsMessagesAuthored?: CommsMessageCreateNestedManyWithoutAuthorInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
   }
 
   export type UserUncheckedCreateWithoutCommsParticipationsInput = {
@@ -265564,6 +277656,8 @@ export namespace Prisma {
     holdingMemberships?: HoldingMembershipUncheckedCreateNestedManyWithoutUserInput
     commsThreadsAuthored?: CommsThreadUncheckedCreateNestedManyWithoutAuthorInput
     commsMessagesAuthored?: CommsMessageUncheckedCreateNestedManyWithoutAuthorInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
   }
 
   export type UserCreateOrConnectWithoutCommsParticipationsInput = {
@@ -265631,6 +277725,8 @@ export namespace Prisma {
     holdingMemberships?: HoldingMembershipUpdateManyWithoutUserNestedInput
     commsThreadsAuthored?: CommsThreadUpdateManyWithoutAuthorNestedInput
     commsMessagesAuthored?: CommsMessageUpdateManyWithoutAuthorNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCommsParticipationsInput = {
@@ -265651,6 +277747,8 @@ export namespace Prisma {
     holdingMemberships?: HoldingMembershipUncheckedUpdateManyWithoutUserNestedInput
     commsThreadsAuthored?: CommsThreadUncheckedUpdateManyWithoutAuthorNestedInput
     commsMessagesAuthored?: CommsMessageUncheckedUpdateManyWithoutAuthorNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
   }
 
   export type OrganizationCreateWithoutDocLocationsInput = {
@@ -265682,6 +277780,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -265782,6 +277881,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -266005,6 +278105,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -266105,6 +278206,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -266262,6 +278364,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -266362,6 +278465,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -266634,6 +278738,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -266734,6 +278839,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -267067,6 +279173,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -267167,6 +279274,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -267499,6 +279607,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -267599,6 +279708,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -268457,6 +280567,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadCreateNestedManyWithoutAuthorInput
     commsMessagesAuthored?: CommsMessageCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
   }
 
   export type UserUncheckedCreateWithoutHoldingsInput = {
@@ -268477,6 +280589,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUncheckedCreateNestedManyWithoutAuthorInput
     commsMessagesAuthored?: CommsMessageUncheckedCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
   }
 
   export type UserCreateOrConnectWithoutHoldingsInput = {
@@ -268513,6 +280627,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -268612,6 +280727,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -268733,6 +280849,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUpdateManyWithoutAuthorNestedInput
     commsMessagesAuthored?: CommsMessageUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
   }
 
   export type UserUncheckedUpdateWithoutHoldingsInput = {
@@ -268753,6 +280871,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUncheckedUpdateManyWithoutAuthorNestedInput
     commsMessagesAuthored?: CommsMessageUncheckedUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
   }
 
   export type OrganizationUpsertWithWhereUniqueWithoutHoldingInput = {
@@ -268818,6 +280938,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadCreateNestedManyWithoutAuthorInput
     commsMessagesAuthored?: CommsMessageCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
   }
 
   export type UserUncheckedCreateWithoutHoldingMembershipsInput = {
@@ -268838,6 +280960,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUncheckedCreateNestedManyWithoutAuthorInput
     commsMessagesAuthored?: CommsMessageUncheckedCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
   }
 
   export type UserCreateOrConnectWithoutHoldingMembershipsInput = {
@@ -268909,6 +281033,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUpdateManyWithoutAuthorNestedInput
     commsMessagesAuthored?: CommsMessageUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
   }
 
   export type UserUncheckedUpdateWithoutHoldingMembershipsInput = {
@@ -268929,6 +281055,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUncheckedUpdateManyWithoutAuthorNestedInput
     commsMessagesAuthored?: CommsMessageUncheckedUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
   }
 
   export type OrganizationCreateWithoutOrganizationRolesInput = {
@@ -268960,6 +281088,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -269060,6 +281189,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -269202,6 +281332,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -269302,6 +281433,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -269401,6 +281533,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadCreateNestedManyWithoutAuthorInput
     commsMessagesAuthored?: CommsMessageCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
   }
 
   export type UserUncheckedCreateWithoutMembershipsInput = {
@@ -269421,6 +281555,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUncheckedCreateNestedManyWithoutAuthorInput
     commsMessagesAuthored?: CommsMessageUncheckedCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
   }
 
   export type UserCreateOrConnectWithoutMembershipsInput = {
@@ -269457,6 +281593,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
@@ -269557,6 +281694,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -269687,6 +281825,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUpdateManyWithoutAuthorNestedInput
     commsMessagesAuthored?: CommsMessageUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
   }
 
   export type UserUncheckedUpdateWithoutMembershipsInput = {
@@ -269707,6 +281847,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUncheckedUpdateManyWithoutAuthorNestedInput
     commsMessagesAuthored?: CommsMessageUncheckedUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
   }
 
   export type OrganizationUpsertWithoutMembershipsInput = {
@@ -269749,6 +281891,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
@@ -269849,6 +281992,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -270292,6 +282436,7 @@ export namespace Prisma {
     usageMeterEvents?: UsageMeterEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -270392,6 +282537,7 @@ export namespace Prisma {
     usageMeterEvents?: UsageMeterEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -270481,6 +282627,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadCreateNestedManyWithoutAuthorInput
     commsMessagesAuthored?: CommsMessageCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
   }
 
   export type UserUncheckedCreateWithoutEarlyAccessEventsInput = {
@@ -270501,6 +282649,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUncheckedCreateNestedManyWithoutAuthorInput
     commsMessagesAuthored?: CommsMessageUncheckedCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
   }
 
   export type UserCreateOrConnectWithoutEarlyAccessEventsInput = {
@@ -270547,6 +282697,7 @@ export namespace Prisma {
     usageMeterEvents?: UsageMeterEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -270647,6 +282798,7 @@ export namespace Prisma {
     usageMeterEvents?: UsageMeterEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -270742,6 +282894,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUpdateManyWithoutAuthorNestedInput
     commsMessagesAuthored?: CommsMessageUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
   }
 
   export type UserUncheckedUpdateWithoutEarlyAccessEventsInput = {
@@ -270762,6 +282916,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUncheckedUpdateManyWithoutAuthorNestedInput
     commsMessagesAuthored?: CommsMessageUncheckedUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
   }
 
   export type OrganizationCreateWithoutEarlyAccessSignupsInput = {
@@ -270792,6 +282948,7 @@ export namespace Prisma {
     usageMeterEvents?: UsageMeterEventCreateNestedManyWithoutOrganizationInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -270892,6 +283049,7 @@ export namespace Prisma {
     usageMeterEvents?: UsageMeterEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -270981,6 +283139,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadCreateNestedManyWithoutAuthorInput
     commsMessagesAuthored?: CommsMessageCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
   }
 
   export type UserUncheckedCreateWithoutEarlyAccessSignupsInput = {
@@ -271001,6 +283161,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUncheckedCreateNestedManyWithoutAuthorInput
     commsMessagesAuthored?: CommsMessageUncheckedCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
   }
 
   export type UserCreateOrConnectWithoutEarlyAccessSignupsInput = {
@@ -271047,6 +283209,7 @@ export namespace Prisma {
     usageMeterEvents?: UsageMeterEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -271147,6 +283310,7 @@ export namespace Prisma {
     usageMeterEvents?: UsageMeterEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -271242,6 +283406,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUpdateManyWithoutAuthorNestedInput
     commsMessagesAuthored?: CommsMessageUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
   }
 
   export type UserUncheckedUpdateWithoutEarlyAccessSignupsInput = {
@@ -271262,6 +283428,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUncheckedUpdateManyWithoutAuthorNestedInput
     commsMessagesAuthored?: CommsMessageUncheckedUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
   }
 
   export type OrganizationCreateWithoutAuditLogsInput = {
@@ -271292,6 +283460,7 @@ export namespace Prisma {
     usageMeterEvents?: UsageMeterEventCreateNestedManyWithoutOrganizationInput
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -271392,6 +283561,7 @@ export namespace Prisma {
     usageMeterEvents?: UsageMeterEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -271481,6 +283651,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadCreateNestedManyWithoutAuthorInput
     commsMessagesAuthored?: CommsMessageCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
   }
 
   export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -271501,6 +283673,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUncheckedCreateNestedManyWithoutAuthorInput
     commsMessagesAuthored?: CommsMessageUncheckedCreateNestedManyWithoutAuthorInput
     commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
   }
 
   export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -271547,6 +283721,7 @@ export namespace Prisma {
     usageMeterEvents?: UsageMeterEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -271647,6 +283822,7 @@ export namespace Prisma {
     usageMeterEvents?: UsageMeterEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -271742,6 +283918,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUpdateManyWithoutAuthorNestedInput
     commsMessagesAuthored?: CommsMessageUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
   }
 
   export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -271762,6 +283940,8 @@ export namespace Prisma {
     commsThreadsAuthored?: CommsThreadUncheckedUpdateManyWithoutAuthorNestedInput
     commsMessagesAuthored?: CommsMessageUncheckedUpdateManyWithoutAuthorNestedInput
     commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
   }
 
   export type OrganizationCreateWithoutNotificationTemplatesInput = {
@@ -271793,6 +283973,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -271893,6 +284074,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -272049,6 +284231,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -272149,6 +284332,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -272259,6 +284443,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -272359,6 +284544,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -272530,6 +284716,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -272630,6 +284817,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -272818,6 +285006,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -272918,6 +285107,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -273075,6 +285265,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -273175,6 +285366,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -273269,6 +285461,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -273369,6 +285562,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -273518,6 +285712,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -273618,6 +285813,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -273757,6 +285953,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -273857,6 +286054,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -273967,6 +286165,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -274067,6 +286266,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -274161,6 +286361,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -274261,6 +286462,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -274439,6 +286641,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -274539,6 +286742,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -274665,6 +286869,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -274765,6 +286970,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -274936,6 +287142,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -275036,6 +287243,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -275177,6 +287385,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -275277,6 +287486,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -275439,6 +287649,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -275539,6 +287750,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -275697,6 +287909,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -275797,6 +288010,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -275907,6 +288121,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -276007,6 +288222,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -276101,6 +288317,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -276201,6 +288418,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -276311,6 +288529,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -276411,6 +288630,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -276505,6 +288725,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -276605,6 +288826,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -276715,6 +288937,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -276815,6 +289038,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -276909,6 +289133,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -277009,6 +289234,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -277119,6 +289345,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -277219,6 +289446,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -277313,6 +289541,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -277413,6 +289642,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -277523,6 +289753,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -277623,6 +289854,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -277717,6 +289949,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -277817,6 +290050,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -277927,6 +290161,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -278027,6 +290262,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -278194,6 +290430,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -278294,6 +290531,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -278435,6 +290673,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -278535,6 +290774,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -278700,6 +290940,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
@@ -278800,6 +291041,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutOrganizationInput
     subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
     paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
     memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
@@ -278941,6 +291183,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -279041,6 +291284,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -279104,6 +291348,1107 @@ export namespace Prisma {
     agencyPropertyGrants?: AgencyPropertyGrantUncheckedUpdateManyWithoutOrganizationNestedInput
     profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
     guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+  }
+
+  export type OrganizationCreateWithoutSupportConversationsInput = {
+    id?: string
+    name: string
+    publicOrgNumber: number
+    taxIdBlindIndex?: string | null
+    taxIdCipher?: string | null
+    subscriptionPlan?: string | null
+    billingStatus?: $Enums.BillingStatus
+    operatingMode?: $Enums.OrgOperatingMode
+    deploymentTopology?: $Enums.DeploymentTopology
+    fiscalRouting?: $Enums.OrgRouting
+    revenueRouting?: $Enums.OrgRouting
+    activeModules?: OrganizationCreateactiveModulesInput | string[]
+    storageUsedBytes?: bigint | number
+    currentCreditTier?: $Enums.TariffTier | null
+    accumulatedBalance?: Decimal | DecimalJsLike | number | string
+    billingPeriodKey?: string | null
+    whatsappAlertsUsed?: number
+    ocrPagesUsed?: number
+    currency?: string
+    settings?: JsonNullValueInput | InputJsonValue
+    drakarisClientId?: string | null
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    usageMeterEvents?: UsageMeterEventCreateNestedManyWithoutOrganizationInput
+    earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutOrganizationInput
+    earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutOrganizationInput
+    auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    subscription?: OrganizationSubscriptionCreateNestedOneWithoutOrganizationInput
+    paymentOrders?: PaymentOrderCreateNestedManyWithoutOrganizationInput
+    memberships?: OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+    organizationRoles?: OrganizationRoleCreateNestedManyWithoutOrganizationInput
+    billingInvoiceItems?: BillingInvoiceItemCreateNestedManyWithoutOrganizationInput
+    notificationTemplates?: NotificationTemplateCreateNestedManyWithoutOrganizationInput
+    notificationOutboxEntries?: NotificationOutboxCreateNestedManyWithoutOrganizationInput
+    notificationDeliveryLogs?: NotificationDeliveryLogCreateNestedManyWithoutOrganizationInput
+    platformPaymentLinks?: PlatformPaymentLinkCreateNestedManyWithoutOrganizationInput
+    platformPortalLinks?: PlatformPortalLinkCreateNestedManyWithoutOrganizationInput
+    bookableResources?: BookableResourceCreateNestedManyWithoutOrganizationInput
+    bookingSlots?: BookingSlotCreateNestedManyWithoutOrganizationInput
+    bookingAppointments?: BookingAppointmentCreateNestedManyWithoutOrganizationInput
+    platformPromotions?: PlatformPromotionCreateNestedManyWithoutOrganizationInput
+    platformCustomDomains?: PlatformCustomDomainCreateNestedManyWithoutOrganizationInput
+    platformShipments?: PlatformShipmentCreateNestedManyWithoutOrganizationInput
+    platformAuditLogs?: PlatformAuditLogCreateNestedManyWithoutOrganizationInput
+    platformIdempotencyRecords?: PlatformIdempotencyRecordCreateNestedManyWithoutOrganizationInput
+    platformLoyaltyLedger?: PlatformLoyaltyLedgerCreateNestedManyWithoutOrganizationInput
+    satelliteEndpoints?: SatelliteEndpointCreateNestedManyWithoutOrganizationInput
+    placementJobs?: PlacementJobCreateNestedManyWithoutOrganizationInput
+    placementBatches?: PlacementBatchCreateNestedManyWithoutOrganizationInput
+    satelliteEntitlements?: OrganizationSatelliteEntitlementCreateNestedManyWithoutOrganizationInput
+    commercialOutlets?: CommercialOutletCreateNestedManyWithoutOrganizationInput
+    moduleGraces?: OrganizationModuleGraceCreateNestedManyWithoutOrganizationInput
+    channelsFrom?: OrganizationSatelliteChannelCreateNestedManyWithoutFromOrganizationInput
+    channelsTo?: OrganizationSatelliteChannelCreateNestedManyWithoutToOrganizationInput
+    commsThreads?: CommsThreadCreateNestedManyWithoutOrganizationInput
+    docCases?: DocCaseCreateNestedManyWithoutOrganizationInput
+    docLocations?: DocLocationCreateNestedManyWithoutOrganizationInput
+    docRouteTemplates?: DocRouteTemplateCreateNestedManyWithoutOrganizationInput
+    workforceAssignments?: WorkforceAssignmentCreateNestedManyWithoutOrganizationInput
+    workforceEmployments?: WorkforceEmploymentCreateNestedManyWithoutOrganizationInput
+    workforceTimesheets?: WorkforceTimesheetCreateNestedManyWithoutOrganizationInput
+    workforcePlaces?: WorkforcePlaceCreateNestedManyWithoutOrganizationInput
+    workforceShiftTypes?: WorkforceShiftTypeCreateNestedManyWithoutOrganizationInput
+    workforceShiftCycles?: WorkforceShiftCycleCreateNestedManyWithoutOrganizationInput
+    workforceBrigades?: WorkforceBrigadeCreateNestedManyWithoutOrganizationInput
+    workforceShiftAssignments?: WorkforceShiftAssignmentCreateNestedManyWithoutOrganizationInput
+    workforceDayOverrides?: WorkforceDayOverrideCreateNestedManyWithoutOrganizationInput
+    workforceAttendanceDevices?: WorkforceAttendanceDeviceCreateNestedManyWithoutOrganizationInput
+    workforceAttendanceIdentities?: WorkforceAttendanceIdentityCreateNestedManyWithoutOrganizationInput
+    workforceAttendancePunches?: WorkforceAttendancePunchCreateNestedManyWithoutOrganizationInput
+    workforceAttendancePunchJournals?: WorkforceAttendancePunchJournalCreateNestedManyWithoutOrganizationInput
+    workforceHourlyLeaveRequests?: WorkforceHourlyLeaveRequestCreateNestedManyWithoutOrganizationInput
+    workforceAdvanceRequests?: WorkforceAdvanceRequestCreateNestedManyWithoutOrganizationInput
+    workforceAnnouncements?: WorkforceAnnouncementCreateNestedManyWithoutOrganizationInput
+    workforceFitnessRecords?: WorkforceFitnessRecordCreateNestedManyWithoutOrganizationInput
+    workforceMigrationSteps?: WorkforceMigrationStepCreateNestedManyWithoutOrganizationInput
+    workforceOrgSettings?: WorkforceOrgSettingsCreateNestedOneWithoutOrganizationInput
+    workforceApprovalRoutes?: WorkforceApprovalRouteCreateNestedManyWithoutOrganizationInput
+    workforceApprovalDecisions?: WorkforceApprovalDecisionCreateNestedManyWithoutOrganizationInput
+    orgUnitCommercialLinks?: OrgUnitCommercialLinkCreateNestedManyWithoutOrganizationInput
+    elektrawebBridgePolicy?: ElektrawebBridgePolicyCreateNestedOneWithoutOrganizationInput
+    clinicCutoverPolicy?: ClinicCutoverPolicyCreateNestedOneWithoutOrganizationInput
+    clinicCutoverAsHotel?: ClinicCutoverPolicyCreateNestedManyWithoutHotelOrganizationInput
+    fiscalHardwareDevices?: FiscalHardwareDeviceCreateNestedManyWithoutOrganizationInput
+    paymentMethods?: OrgPaymentMethodCreateNestedManyWithoutOrganizationInput
+    accessCredentials?: OrganizationAccessCredentialCreateNestedManyWithoutOrganizationInput
+    owner?: UserCreateNestedOneWithoutOwnedOrganizationsInput
+    parentOrg?: OrganizationCreateNestedOneWithoutDepartmentsInput
+    departments?: OrganizationCreateNestedManyWithoutParentOrgInput
+    holding?: HoldingCreateNestedOneWithoutOrganizationsInput
+    agencyPropertyGrants?: AgencyPropertyGrantCreateNestedManyWithoutOrganizationInput
+    buyerOrgGrants?: BuyerOrgGrantCreateNestedManyWithoutOrganizationInput
+    profile?: OrganizationProfileCreateNestedOneWithoutOrganizationInput
+    guestApp?: OrganizationGuestAppCreateNestedOneWithoutOrganizationInput
+  }
+
+  export type OrganizationUncheckedCreateWithoutSupportConversationsInput = {
+    id?: string
+    name: string
+    ownerId?: string | null
+    publicOrgNumber: number
+    taxIdBlindIndex?: string | null
+    taxIdCipher?: string | null
+    subscriptionPlan?: string | null
+    billingStatus?: $Enums.BillingStatus
+    operatingMode?: $Enums.OrgOperatingMode
+    deploymentTopology?: $Enums.DeploymentTopology
+    parentOrgId?: string | null
+    holdingId?: string | null
+    fiscalRouting?: $Enums.OrgRouting
+    revenueRouting?: $Enums.OrgRouting
+    activeModules?: OrganizationCreateactiveModulesInput | string[]
+    storageUsedBytes?: bigint | number
+    currentCreditTier?: $Enums.TariffTier | null
+    accumulatedBalance?: Decimal | DecimalJsLike | number | string
+    billingPeriodKey?: string | null
+    whatsappAlertsUsed?: number
+    ocrPagesUsed?: number
+    currency?: string
+    settings?: JsonNullValueInput | InputJsonValue
+    drakarisClientId?: string | null
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    usageMeterEvents?: UsageMeterEventUncheckedCreateNestedManyWithoutOrganizationInput
+    earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutOrganizationInput
+    earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutOrganizationInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    subscription?: OrganizationSubscriptionUncheckedCreateNestedOneWithoutOrganizationInput
+    paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutOrganizationInput
+    memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+    organizationRoles?: OrganizationRoleUncheckedCreateNestedManyWithoutOrganizationInput
+    billingInvoiceItems?: BillingInvoiceItemUncheckedCreateNestedManyWithoutOrganizationInput
+    notificationTemplates?: NotificationTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+    notificationOutboxEntries?: NotificationOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+    notificationDeliveryLogs?: NotificationDeliveryLogUncheckedCreateNestedManyWithoutOrganizationInput
+    platformPaymentLinks?: PlatformPaymentLinkUncheckedCreateNestedManyWithoutOrganizationInput
+    platformPortalLinks?: PlatformPortalLinkUncheckedCreateNestedManyWithoutOrganizationInput
+    bookableResources?: BookableResourceUncheckedCreateNestedManyWithoutOrganizationInput
+    bookingSlots?: BookingSlotUncheckedCreateNestedManyWithoutOrganizationInput
+    bookingAppointments?: BookingAppointmentUncheckedCreateNestedManyWithoutOrganizationInput
+    platformPromotions?: PlatformPromotionUncheckedCreateNestedManyWithoutOrganizationInput
+    platformCustomDomains?: PlatformCustomDomainUncheckedCreateNestedManyWithoutOrganizationInput
+    platformShipments?: PlatformShipmentUncheckedCreateNestedManyWithoutOrganizationInput
+    platformAuditLogs?: PlatformAuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    platformIdempotencyRecords?: PlatformIdempotencyRecordUncheckedCreateNestedManyWithoutOrganizationInput
+    platformLoyaltyLedger?: PlatformLoyaltyLedgerUncheckedCreateNestedManyWithoutOrganizationInput
+    satelliteEndpoints?: SatelliteEndpointUncheckedCreateNestedManyWithoutOrganizationInput
+    placementJobs?: PlacementJobUncheckedCreateNestedManyWithoutOrganizationInput
+    placementBatches?: PlacementBatchUncheckedCreateNestedManyWithoutOrganizationInput
+    satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedCreateNestedManyWithoutOrganizationInput
+    commercialOutlets?: CommercialOutletUncheckedCreateNestedManyWithoutOrganizationInput
+    moduleGraces?: OrganizationModuleGraceUncheckedCreateNestedManyWithoutOrganizationInput
+    channelsFrom?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutFromOrganizationInput
+    channelsTo?: OrganizationSatelliteChannelUncheckedCreateNestedManyWithoutToOrganizationInput
+    commsThreads?: CommsThreadUncheckedCreateNestedManyWithoutOrganizationInput
+    docCases?: DocCaseUncheckedCreateNestedManyWithoutOrganizationInput
+    docLocations?: DocLocationUncheckedCreateNestedManyWithoutOrganizationInput
+    docRouteTemplates?: DocRouteTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAssignments?: WorkforceAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceEmployments?: WorkforceEmploymentUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceTimesheets?: WorkforceTimesheetUncheckedCreateNestedManyWithoutOrganizationInput
+    workforcePlaces?: WorkforcePlaceUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceShiftTypes?: WorkforceShiftTypeUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceShiftCycles?: WorkforceShiftCycleUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceBrigades?: WorkforceBrigadeUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceShiftAssignments?: WorkforceShiftAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceDayOverrides?: WorkforceDayOverrideUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAttendanceDevices?: WorkforceAttendanceDeviceUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAttendanceIdentities?: WorkforceAttendanceIdentityUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAttendancePunches?: WorkforceAttendancePunchUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAttendancePunchJournals?: WorkforceAttendancePunchJournalUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceHourlyLeaveRequests?: WorkforceHourlyLeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAdvanceRequests?: WorkforceAdvanceRequestUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceAnnouncements?: WorkforceAnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceFitnessRecords?: WorkforceFitnessRecordUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceMigrationSteps?: WorkforceMigrationStepUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceOrgSettings?: WorkforceOrgSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+    workforceApprovalRoutes?: WorkforceApprovalRouteUncheckedCreateNestedManyWithoutOrganizationInput
+    workforceApprovalDecisions?: WorkforceApprovalDecisionUncheckedCreateNestedManyWithoutOrganizationInput
+    orgUnitCommercialLinks?: OrgUnitCommercialLinkUncheckedCreateNestedManyWithoutOrganizationInput
+    elektrawebBridgePolicy?: ElektrawebBridgePolicyUncheckedCreateNestedOneWithoutOrganizationInput
+    clinicCutoverPolicy?: ClinicCutoverPolicyUncheckedCreateNestedOneWithoutOrganizationInput
+    clinicCutoverAsHotel?: ClinicCutoverPolicyUncheckedCreateNestedManyWithoutHotelOrganizationInput
+    fiscalHardwareDevices?: FiscalHardwareDeviceUncheckedCreateNestedManyWithoutOrganizationInput
+    paymentMethods?: OrgPaymentMethodUncheckedCreateNestedManyWithoutOrganizationInput
+    accessCredentials?: OrganizationAccessCredentialUncheckedCreateNestedManyWithoutOrganizationInput
+    departments?: OrganizationUncheckedCreateNestedManyWithoutParentOrgInput
+    agencyPropertyGrants?: AgencyPropertyGrantUncheckedCreateNestedManyWithoutOrganizationInput
+    buyerOrgGrants?: BuyerOrgGrantUncheckedCreateNestedManyWithoutOrganizationInput
+    profile?: OrganizationProfileUncheckedCreateNestedOneWithoutOrganizationInput
+    guestApp?: OrganizationGuestAppUncheckedCreateNestedOneWithoutOrganizationInput
+  }
+
+  export type OrganizationCreateOrConnectWithoutSupportConversationsInput = {
+    where: OrganizationWhereUniqueInput
+    create: XOR<OrganizationCreateWithoutSupportConversationsInput, OrganizationUncheckedCreateWithoutSupportConversationsInput>
+  }
+
+  export type UserCreateWithoutSupportConversationsInput = {
+    id?: string
+    email: string
+    passwordHash: string
+    isSuperAdmin?: boolean
+    firstNameCipher?: string | null
+    lastNameCipher?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
+    earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
+    earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutUserInput
+    auditLogs?: AuditLogCreateNestedManyWithoutUserInput
+    ownedOrganizations?: OrganizationCreateNestedManyWithoutOwnerInput
+    holdings?: HoldingCreateNestedManyWithoutOwnerInput
+    holdingMemberships?: HoldingMembershipCreateNestedManyWithoutUserInput
+    commsThreadsAuthored?: CommsThreadCreateNestedManyWithoutAuthorInput
+    commsMessagesAuthored?: CommsMessageCreateNestedManyWithoutAuthorInput
+    commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageCreateNestedManyWithoutSenderInput
+  }
+
+  export type UserUncheckedCreateWithoutSupportConversationsInput = {
+    id?: string
+    email: string
+    passwordHash: string
+    isSuperAdmin?: boolean
+    firstNameCipher?: string | null
+    lastNameCipher?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+    earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
+    earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutUserInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
+    ownedOrganizations?: OrganizationUncheckedCreateNestedManyWithoutOwnerInput
+    holdings?: HoldingUncheckedCreateNestedManyWithoutOwnerInput
+    holdingMemberships?: HoldingMembershipUncheckedCreateNestedManyWithoutUserInput
+    commsThreadsAuthored?: CommsThreadUncheckedCreateNestedManyWithoutAuthorInput
+    commsMessagesAuthored?: CommsMessageUncheckedCreateNestedManyWithoutAuthorInput
+    commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
+    supportMessagesSent?: SupportMessageUncheckedCreateNestedManyWithoutSenderInput
+  }
+
+  export type UserCreateOrConnectWithoutSupportConversationsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutSupportConversationsInput, UserUncheckedCreateWithoutSupportConversationsInput>
+  }
+
+  export type SupportMessageCreateWithoutConversationInput = {
+    id?: string
+    senderType: $Enums.SupportSenderType
+    body: string
+    metadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    sender?: UserCreateNestedOneWithoutSupportMessagesSentInput
+    itemLinks?: SupportItemLinkCreateNestedManyWithoutMessageInput
+  }
+
+  export type SupportMessageUncheckedCreateWithoutConversationInput = {
+    id?: string
+    senderType: $Enums.SupportSenderType
+    senderUserId?: string | null
+    body: string
+    metadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    itemLinks?: SupportItemLinkUncheckedCreateNestedManyWithoutMessageInput
+  }
+
+  export type SupportMessageCreateOrConnectWithoutConversationInput = {
+    where: SupportMessageWhereUniqueInput
+    create: XOR<SupportMessageCreateWithoutConversationInput, SupportMessageUncheckedCreateWithoutConversationInput>
+  }
+
+  export type SupportMessageCreateManyConversationInputEnvelope = {
+    data: SupportMessageCreateManyConversationInput | SupportMessageCreateManyConversationInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type SupportItemLinkCreateWithoutConversationInput = {
+    id?: string
+    createdAt?: Date | string
+    item: SupportItemCreateNestedOneWithoutLinksInput
+    message: SupportMessageCreateNestedOneWithoutItemLinksInput
+  }
+
+  export type SupportItemLinkUncheckedCreateWithoutConversationInput = {
+    id?: string
+    itemId: string
+    messageId: string
+    createdAt?: Date | string
+  }
+
+  export type SupportItemLinkCreateOrConnectWithoutConversationInput = {
+    where: SupportItemLinkWhereUniqueInput
+    create: XOR<SupportItemLinkCreateWithoutConversationInput, SupportItemLinkUncheckedCreateWithoutConversationInput>
+  }
+
+  export type SupportItemLinkCreateManyConversationInputEnvelope = {
+    data: SupportItemLinkCreateManyConversationInput | SupportItemLinkCreateManyConversationInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type OrganizationUpsertWithoutSupportConversationsInput = {
+    update: XOR<OrganizationUpdateWithoutSupportConversationsInput, OrganizationUncheckedUpdateWithoutSupportConversationsInput>
+    create: XOR<OrganizationCreateWithoutSupportConversationsInput, OrganizationUncheckedCreateWithoutSupportConversationsInput>
+    where?: OrganizationWhereInput
+  }
+
+  export type OrganizationUpdateToOneWithWhereWithoutSupportConversationsInput = {
+    where?: OrganizationWhereInput
+    data: XOR<OrganizationUpdateWithoutSupportConversationsInput, OrganizationUncheckedUpdateWithoutSupportConversationsInput>
+  }
+
+  export type OrganizationUpdateWithoutSupportConversationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    publicOrgNumber?: IntFieldUpdateOperationsInput | number
+    taxIdBlindIndex?: NullableStringFieldUpdateOperationsInput | string | null
+    taxIdCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    subscriptionPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    billingStatus?: EnumBillingStatusFieldUpdateOperationsInput | $Enums.BillingStatus
+    operatingMode?: EnumOrgOperatingModeFieldUpdateOperationsInput | $Enums.OrgOperatingMode
+    deploymentTopology?: EnumDeploymentTopologyFieldUpdateOperationsInput | $Enums.DeploymentTopology
+    fiscalRouting?: EnumOrgRoutingFieldUpdateOperationsInput | $Enums.OrgRouting
+    revenueRouting?: EnumOrgRoutingFieldUpdateOperationsInput | $Enums.OrgRouting
+    activeModules?: OrganizationUpdateactiveModulesInput | string[]
+    storageUsedBytes?: BigIntFieldUpdateOperationsInput | bigint | number
+    currentCreditTier?: NullableEnumTariffTierFieldUpdateOperationsInput | $Enums.TariffTier | null
+    accumulatedBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    billingPeriodKey?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappAlertsUsed?: IntFieldUpdateOperationsInput | number
+    ocrPagesUsed?: IntFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    drakarisClientId?: NullableStringFieldUpdateOperationsInput | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usageMeterEvents?: UsageMeterEventUpdateManyWithoutOrganizationNestedInput
+    earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
+    earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
+    paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
+    memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+    organizationRoles?: OrganizationRoleUpdateManyWithoutOrganizationNestedInput
+    billingInvoiceItems?: BillingInvoiceItemUpdateManyWithoutOrganizationNestedInput
+    notificationTemplates?: NotificationTemplateUpdateManyWithoutOrganizationNestedInput
+    notificationOutboxEntries?: NotificationOutboxUpdateManyWithoutOrganizationNestedInput
+    notificationDeliveryLogs?: NotificationDeliveryLogUpdateManyWithoutOrganizationNestedInput
+    platformPaymentLinks?: PlatformPaymentLinkUpdateManyWithoutOrganizationNestedInput
+    platformPortalLinks?: PlatformPortalLinkUpdateManyWithoutOrganizationNestedInput
+    bookableResources?: BookableResourceUpdateManyWithoutOrganizationNestedInput
+    bookingSlots?: BookingSlotUpdateManyWithoutOrganizationNestedInput
+    bookingAppointments?: BookingAppointmentUpdateManyWithoutOrganizationNestedInput
+    platformPromotions?: PlatformPromotionUpdateManyWithoutOrganizationNestedInput
+    platformCustomDomains?: PlatformCustomDomainUpdateManyWithoutOrganizationNestedInput
+    platformShipments?: PlatformShipmentUpdateManyWithoutOrganizationNestedInput
+    platformAuditLogs?: PlatformAuditLogUpdateManyWithoutOrganizationNestedInput
+    platformIdempotencyRecords?: PlatformIdempotencyRecordUpdateManyWithoutOrganizationNestedInput
+    platformLoyaltyLedger?: PlatformLoyaltyLedgerUpdateManyWithoutOrganizationNestedInput
+    satelliteEndpoints?: SatelliteEndpointUpdateManyWithoutOrganizationNestedInput
+    placementJobs?: PlacementJobUpdateManyWithoutOrganizationNestedInput
+    placementBatches?: PlacementBatchUpdateManyWithoutOrganizationNestedInput
+    satelliteEntitlements?: OrganizationSatelliteEntitlementUpdateManyWithoutOrganizationNestedInput
+    commercialOutlets?: CommercialOutletUpdateManyWithoutOrganizationNestedInput
+    moduleGraces?: OrganizationModuleGraceUpdateManyWithoutOrganizationNestedInput
+    channelsFrom?: OrganizationSatelliteChannelUpdateManyWithoutFromOrganizationNestedInput
+    channelsTo?: OrganizationSatelliteChannelUpdateManyWithoutToOrganizationNestedInput
+    commsThreads?: CommsThreadUpdateManyWithoutOrganizationNestedInput
+    docCases?: DocCaseUpdateManyWithoutOrganizationNestedInput
+    docLocations?: DocLocationUpdateManyWithoutOrganizationNestedInput
+    docRouteTemplates?: DocRouteTemplateUpdateManyWithoutOrganizationNestedInput
+    workforceAssignments?: WorkforceAssignmentUpdateManyWithoutOrganizationNestedInput
+    workforceEmployments?: WorkforceEmploymentUpdateManyWithoutOrganizationNestedInput
+    workforceTimesheets?: WorkforceTimesheetUpdateManyWithoutOrganizationNestedInput
+    workforcePlaces?: WorkforcePlaceUpdateManyWithoutOrganizationNestedInput
+    workforceShiftTypes?: WorkforceShiftTypeUpdateManyWithoutOrganizationNestedInput
+    workforceShiftCycles?: WorkforceShiftCycleUpdateManyWithoutOrganizationNestedInput
+    workforceBrigades?: WorkforceBrigadeUpdateManyWithoutOrganizationNestedInput
+    workforceShiftAssignments?: WorkforceShiftAssignmentUpdateManyWithoutOrganizationNestedInput
+    workforceDayOverrides?: WorkforceDayOverrideUpdateManyWithoutOrganizationNestedInput
+    workforceAttendanceDevices?: WorkforceAttendanceDeviceUpdateManyWithoutOrganizationNestedInput
+    workforceAttendanceIdentities?: WorkforceAttendanceIdentityUpdateManyWithoutOrganizationNestedInput
+    workforceAttendancePunches?: WorkforceAttendancePunchUpdateManyWithoutOrganizationNestedInput
+    workforceAttendancePunchJournals?: WorkforceAttendancePunchJournalUpdateManyWithoutOrganizationNestedInput
+    workforceHourlyLeaveRequests?: WorkforceHourlyLeaveRequestUpdateManyWithoutOrganizationNestedInput
+    workforceAdvanceRequests?: WorkforceAdvanceRequestUpdateManyWithoutOrganizationNestedInput
+    workforceAnnouncements?: WorkforceAnnouncementUpdateManyWithoutOrganizationNestedInput
+    workforceFitnessRecords?: WorkforceFitnessRecordUpdateManyWithoutOrganizationNestedInput
+    workforceMigrationSteps?: WorkforceMigrationStepUpdateManyWithoutOrganizationNestedInput
+    workforceOrgSettings?: WorkforceOrgSettingsUpdateOneWithoutOrganizationNestedInput
+    workforceApprovalRoutes?: WorkforceApprovalRouteUpdateManyWithoutOrganizationNestedInput
+    workforceApprovalDecisions?: WorkforceApprovalDecisionUpdateManyWithoutOrganizationNestedInput
+    orgUnitCommercialLinks?: OrgUnitCommercialLinkUpdateManyWithoutOrganizationNestedInput
+    elektrawebBridgePolicy?: ElektrawebBridgePolicyUpdateOneWithoutOrganizationNestedInput
+    clinicCutoverPolicy?: ClinicCutoverPolicyUpdateOneWithoutOrganizationNestedInput
+    clinicCutoverAsHotel?: ClinicCutoverPolicyUpdateManyWithoutHotelOrganizationNestedInput
+    fiscalHardwareDevices?: FiscalHardwareDeviceUpdateManyWithoutOrganizationNestedInput
+    paymentMethods?: OrgPaymentMethodUpdateManyWithoutOrganizationNestedInput
+    accessCredentials?: OrganizationAccessCredentialUpdateManyWithoutOrganizationNestedInput
+    owner?: UserUpdateOneWithoutOwnedOrganizationsNestedInput
+    parentOrg?: OrganizationUpdateOneWithoutDepartmentsNestedInput
+    departments?: OrganizationUpdateManyWithoutParentOrgNestedInput
+    holding?: HoldingUpdateOneWithoutOrganizationsNestedInput
+    agencyPropertyGrants?: AgencyPropertyGrantUpdateManyWithoutOrganizationNestedInput
+    buyerOrgGrants?: BuyerOrgGrantUpdateManyWithoutOrganizationNestedInput
+    profile?: OrganizationProfileUpdateOneWithoutOrganizationNestedInput
+    guestApp?: OrganizationGuestAppUpdateOneWithoutOrganizationNestedInput
+  }
+
+  export type OrganizationUncheckedUpdateWithoutSupportConversationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    ownerId?: NullableStringFieldUpdateOperationsInput | string | null
+    publicOrgNumber?: IntFieldUpdateOperationsInput | number
+    taxIdBlindIndex?: NullableStringFieldUpdateOperationsInput | string | null
+    taxIdCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    subscriptionPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    billingStatus?: EnumBillingStatusFieldUpdateOperationsInput | $Enums.BillingStatus
+    operatingMode?: EnumOrgOperatingModeFieldUpdateOperationsInput | $Enums.OrgOperatingMode
+    deploymentTopology?: EnumDeploymentTopologyFieldUpdateOperationsInput | $Enums.DeploymentTopology
+    parentOrgId?: NullableStringFieldUpdateOperationsInput | string | null
+    holdingId?: NullableStringFieldUpdateOperationsInput | string | null
+    fiscalRouting?: EnumOrgRoutingFieldUpdateOperationsInput | $Enums.OrgRouting
+    revenueRouting?: EnumOrgRoutingFieldUpdateOperationsInput | $Enums.OrgRouting
+    activeModules?: OrganizationUpdateactiveModulesInput | string[]
+    storageUsedBytes?: BigIntFieldUpdateOperationsInput | bigint | number
+    currentCreditTier?: NullableEnumTariffTierFieldUpdateOperationsInput | $Enums.TariffTier | null
+    accumulatedBalance?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    billingPeriodKey?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappAlertsUsed?: IntFieldUpdateOperationsInput | number
+    ocrPagesUsed?: IntFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    drakarisClientId?: NullableStringFieldUpdateOperationsInput | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usageMeterEvents?: UsageMeterEventUncheckedUpdateManyWithoutOrganizationNestedInput
+    earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
+    earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
+    paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+    memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+    organizationRoles?: OrganizationRoleUncheckedUpdateManyWithoutOrganizationNestedInput
+    billingInvoiceItems?: BillingInvoiceItemUncheckedUpdateManyWithoutOrganizationNestedInput
+    notificationTemplates?: NotificationTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+    notificationOutboxEntries?: NotificationOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+    notificationDeliveryLogs?: NotificationDeliveryLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformPaymentLinks?: PlatformPaymentLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformPortalLinks?: PlatformPortalLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+    bookableResources?: BookableResourceUncheckedUpdateManyWithoutOrganizationNestedInput
+    bookingSlots?: BookingSlotUncheckedUpdateManyWithoutOrganizationNestedInput
+    bookingAppointments?: BookingAppointmentUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformPromotions?: PlatformPromotionUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformCustomDomains?: PlatformCustomDomainUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformShipments?: PlatformShipmentUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformAuditLogs?: PlatformAuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformIdempotencyRecords?: PlatformIdempotencyRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+    platformLoyaltyLedger?: PlatformLoyaltyLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
+    satelliteEndpoints?: SatelliteEndpointUncheckedUpdateManyWithoutOrganizationNestedInput
+    placementJobs?: PlacementJobUncheckedUpdateManyWithoutOrganizationNestedInput
+    placementBatches?: PlacementBatchUncheckedUpdateManyWithoutOrganizationNestedInput
+    satelliteEntitlements?: OrganizationSatelliteEntitlementUncheckedUpdateManyWithoutOrganizationNestedInput
+    commercialOutlets?: CommercialOutletUncheckedUpdateManyWithoutOrganizationNestedInput
+    moduleGraces?: OrganizationModuleGraceUncheckedUpdateManyWithoutOrganizationNestedInput
+    channelsFrom?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutFromOrganizationNestedInput
+    channelsTo?: OrganizationSatelliteChannelUncheckedUpdateManyWithoutToOrganizationNestedInput
+    commsThreads?: CommsThreadUncheckedUpdateManyWithoutOrganizationNestedInput
+    docCases?: DocCaseUncheckedUpdateManyWithoutOrganizationNestedInput
+    docLocations?: DocLocationUncheckedUpdateManyWithoutOrganizationNestedInput
+    docRouteTemplates?: DocRouteTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAssignments?: WorkforceAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceEmployments?: WorkforceEmploymentUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceTimesheets?: WorkforceTimesheetUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforcePlaces?: WorkforcePlaceUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceShiftTypes?: WorkforceShiftTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceShiftCycles?: WorkforceShiftCycleUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceBrigades?: WorkforceBrigadeUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceShiftAssignments?: WorkforceShiftAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceDayOverrides?: WorkforceDayOverrideUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAttendanceDevices?: WorkforceAttendanceDeviceUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAttendanceIdentities?: WorkforceAttendanceIdentityUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAttendancePunches?: WorkforceAttendancePunchUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAttendancePunchJournals?: WorkforceAttendancePunchJournalUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceHourlyLeaveRequests?: WorkforceHourlyLeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAdvanceRequests?: WorkforceAdvanceRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceAnnouncements?: WorkforceAnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceFitnessRecords?: WorkforceFitnessRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceMigrationSteps?: WorkforceMigrationStepUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceOrgSettings?: WorkforceOrgSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
+    workforceApprovalRoutes?: WorkforceApprovalRouteUncheckedUpdateManyWithoutOrganizationNestedInput
+    workforceApprovalDecisions?: WorkforceApprovalDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
+    orgUnitCommercialLinks?: OrgUnitCommercialLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+    elektrawebBridgePolicy?: ElektrawebBridgePolicyUncheckedUpdateOneWithoutOrganizationNestedInput
+    clinicCutoverPolicy?: ClinicCutoverPolicyUncheckedUpdateOneWithoutOrganizationNestedInput
+    clinicCutoverAsHotel?: ClinicCutoverPolicyUncheckedUpdateManyWithoutHotelOrganizationNestedInput
+    fiscalHardwareDevices?: FiscalHardwareDeviceUncheckedUpdateManyWithoutOrganizationNestedInput
+    paymentMethods?: OrgPaymentMethodUncheckedUpdateManyWithoutOrganizationNestedInput
+    accessCredentials?: OrganizationAccessCredentialUncheckedUpdateManyWithoutOrganizationNestedInput
+    departments?: OrganizationUncheckedUpdateManyWithoutParentOrgNestedInput
+    agencyPropertyGrants?: AgencyPropertyGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+    buyerOrgGrants?: BuyerOrgGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+    profile?: OrganizationProfileUncheckedUpdateOneWithoutOrganizationNestedInput
+    guestApp?: OrganizationGuestAppUncheckedUpdateOneWithoutOrganizationNestedInput
+  }
+
+  export type UserUpsertWithoutSupportConversationsInput = {
+    update: XOR<UserUpdateWithoutSupportConversationsInput, UserUncheckedUpdateWithoutSupportConversationsInput>
+    create: XOR<UserCreateWithoutSupportConversationsInput, UserUncheckedCreateWithoutSupportConversationsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutSupportConversationsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutSupportConversationsInput, UserUncheckedUpdateWithoutSupportConversationsInput>
+  }
+
+  export type UserUpdateWithoutSupportConversationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
+    firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
+    earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
+    earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutUserNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
+    ownedOrganizations?: OrganizationUpdateManyWithoutOwnerNestedInput
+    holdings?: HoldingUpdateManyWithoutOwnerNestedInput
+    holdingMemberships?: HoldingMembershipUpdateManyWithoutUserNestedInput
+    commsThreadsAuthored?: CommsThreadUpdateManyWithoutAuthorNestedInput
+    commsMessagesAuthored?: CommsMessageUpdateManyWithoutAuthorNestedInput
+    commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUpdateManyWithoutSenderNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutSupportConversationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
+    firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+    earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
+    earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutUserNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
+    ownedOrganizations?: OrganizationUncheckedUpdateManyWithoutOwnerNestedInput
+    holdings?: HoldingUncheckedUpdateManyWithoutOwnerNestedInput
+    holdingMemberships?: HoldingMembershipUncheckedUpdateManyWithoutUserNestedInput
+    commsThreadsAuthored?: CommsThreadUncheckedUpdateManyWithoutAuthorNestedInput
+    commsMessagesAuthored?: CommsMessageUncheckedUpdateManyWithoutAuthorNestedInput
+    commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
+    supportMessagesSent?: SupportMessageUncheckedUpdateManyWithoutSenderNestedInput
+  }
+
+  export type SupportMessageUpsertWithWhereUniqueWithoutConversationInput = {
+    where: SupportMessageWhereUniqueInput
+    update: XOR<SupportMessageUpdateWithoutConversationInput, SupportMessageUncheckedUpdateWithoutConversationInput>
+    create: XOR<SupportMessageCreateWithoutConversationInput, SupportMessageUncheckedCreateWithoutConversationInput>
+  }
+
+  export type SupportMessageUpdateWithWhereUniqueWithoutConversationInput = {
+    where: SupportMessageWhereUniqueInput
+    data: XOR<SupportMessageUpdateWithoutConversationInput, SupportMessageUncheckedUpdateWithoutConversationInput>
+  }
+
+  export type SupportMessageUpdateManyWithWhereWithoutConversationInput = {
+    where: SupportMessageScalarWhereInput
+    data: XOR<SupportMessageUpdateManyMutationInput, SupportMessageUncheckedUpdateManyWithoutConversationInput>
+  }
+
+  export type SupportItemLinkUpsertWithWhereUniqueWithoutConversationInput = {
+    where: SupportItemLinkWhereUniqueInput
+    update: XOR<SupportItemLinkUpdateWithoutConversationInput, SupportItemLinkUncheckedUpdateWithoutConversationInput>
+    create: XOR<SupportItemLinkCreateWithoutConversationInput, SupportItemLinkUncheckedCreateWithoutConversationInput>
+  }
+
+  export type SupportItemLinkUpdateWithWhereUniqueWithoutConversationInput = {
+    where: SupportItemLinkWhereUniqueInput
+    data: XOR<SupportItemLinkUpdateWithoutConversationInput, SupportItemLinkUncheckedUpdateWithoutConversationInput>
+  }
+
+  export type SupportItemLinkUpdateManyWithWhereWithoutConversationInput = {
+    where: SupportItemLinkScalarWhereInput
+    data: XOR<SupportItemLinkUpdateManyMutationInput, SupportItemLinkUncheckedUpdateManyWithoutConversationInput>
+  }
+
+  export type SupportItemLinkScalarWhereInput = {
+    AND?: SupportItemLinkScalarWhereInput | SupportItemLinkScalarWhereInput[]
+    OR?: SupportItemLinkScalarWhereInput[]
+    NOT?: SupportItemLinkScalarWhereInput | SupportItemLinkScalarWhereInput[]
+    id?: UuidFilter<"SupportItemLink"> | string
+    itemId?: UuidFilter<"SupportItemLink"> | string
+    conversationId?: UuidFilter<"SupportItemLink"> | string
+    messageId?: UuidFilter<"SupportItemLink"> | string
+    createdAt?: DateTimeFilter<"SupportItemLink"> | Date | string
+  }
+
+  export type SupportConversationCreateWithoutMessagesInput = {
+    id?: string
+    channel: $Enums.SupportChannel
+    externalThreadId?: string | null
+    satellite?: string | null
+    pagePath?: string | null
+    locale?: string | null
+    status?: $Enums.SupportConversationStatus
+    category?: $Enums.SupportCategory
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    organization?: OrganizationCreateNestedOneWithoutSupportConversationsInput
+    user?: UserCreateNestedOneWithoutSupportConversationsInput
+    itemLinks?: SupportItemLinkCreateNestedManyWithoutConversationInput
+  }
+
+  export type SupportConversationUncheckedCreateWithoutMessagesInput = {
+    id?: string
+    channel: $Enums.SupportChannel
+    externalThreadId?: string | null
+    organizationId?: string | null
+    userId?: string | null
+    satellite?: string | null
+    pagePath?: string | null
+    locale?: string | null
+    status?: $Enums.SupportConversationStatus
+    category?: $Enums.SupportCategory
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    itemLinks?: SupportItemLinkUncheckedCreateNestedManyWithoutConversationInput
+  }
+
+  export type SupportConversationCreateOrConnectWithoutMessagesInput = {
+    where: SupportConversationWhereUniqueInput
+    create: XOR<SupportConversationCreateWithoutMessagesInput, SupportConversationUncheckedCreateWithoutMessagesInput>
+  }
+
+  export type UserCreateWithoutSupportMessagesSentInput = {
+    id?: string
+    email: string
+    passwordHash: string
+    isSuperAdmin?: boolean
+    firstNameCipher?: string | null
+    lastNameCipher?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    memberships?: OrganizationMembershipCreateNestedManyWithoutUserInput
+    earlyAccessEvents?: EarlyAccessEventCreateNestedManyWithoutUserInput
+    earlyAccessSignups?: EarlyAccessSignupCreateNestedManyWithoutUserInput
+    auditLogs?: AuditLogCreateNestedManyWithoutUserInput
+    ownedOrganizations?: OrganizationCreateNestedManyWithoutOwnerInput
+    holdings?: HoldingCreateNestedManyWithoutOwnerInput
+    holdingMemberships?: HoldingMembershipCreateNestedManyWithoutUserInput
+    commsThreadsAuthored?: CommsThreadCreateNestedManyWithoutAuthorInput
+    commsMessagesAuthored?: CommsMessageCreateNestedManyWithoutAuthorInput
+    commsParticipations?: CommsParticipantCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutSupportMessagesSentInput = {
+    id?: string
+    email: string
+    passwordHash: string
+    isSuperAdmin?: boolean
+    firstNameCipher?: string | null
+    lastNameCipher?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    memberships?: OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+    earlyAccessEvents?: EarlyAccessEventUncheckedCreateNestedManyWithoutUserInput
+    earlyAccessSignups?: EarlyAccessSignupUncheckedCreateNestedManyWithoutUserInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
+    ownedOrganizations?: OrganizationUncheckedCreateNestedManyWithoutOwnerInput
+    holdings?: HoldingUncheckedCreateNestedManyWithoutOwnerInput
+    holdingMemberships?: HoldingMembershipUncheckedCreateNestedManyWithoutUserInput
+    commsThreadsAuthored?: CommsThreadUncheckedCreateNestedManyWithoutAuthorInput
+    commsMessagesAuthored?: CommsMessageUncheckedCreateNestedManyWithoutAuthorInput
+    commsParticipations?: CommsParticipantUncheckedCreateNestedManyWithoutUserInput
+    supportConversations?: SupportConversationUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutSupportMessagesSentInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutSupportMessagesSentInput, UserUncheckedCreateWithoutSupportMessagesSentInput>
+  }
+
+  export type SupportItemLinkCreateWithoutMessageInput = {
+    id?: string
+    createdAt?: Date | string
+    item: SupportItemCreateNestedOneWithoutLinksInput
+    conversation: SupportConversationCreateNestedOneWithoutItemLinksInput
+  }
+
+  export type SupportItemLinkUncheckedCreateWithoutMessageInput = {
+    id?: string
+    itemId: string
+    conversationId: string
+    createdAt?: Date | string
+  }
+
+  export type SupportItemLinkCreateOrConnectWithoutMessageInput = {
+    where: SupportItemLinkWhereUniqueInput
+    create: XOR<SupportItemLinkCreateWithoutMessageInput, SupportItemLinkUncheckedCreateWithoutMessageInput>
+  }
+
+  export type SupportItemLinkCreateManyMessageInputEnvelope = {
+    data: SupportItemLinkCreateManyMessageInput | SupportItemLinkCreateManyMessageInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type SupportConversationUpsertWithoutMessagesInput = {
+    update: XOR<SupportConversationUpdateWithoutMessagesInput, SupportConversationUncheckedUpdateWithoutMessagesInput>
+    create: XOR<SupportConversationCreateWithoutMessagesInput, SupportConversationUncheckedCreateWithoutMessagesInput>
+    where?: SupportConversationWhereInput
+  }
+
+  export type SupportConversationUpdateToOneWithWhereWithoutMessagesInput = {
+    where?: SupportConversationWhereInput
+    data: XOR<SupportConversationUpdateWithoutMessagesInput, SupportConversationUncheckedUpdateWithoutMessagesInput>
+  }
+
+  export type SupportConversationUpdateWithoutMessagesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    channel?: EnumSupportChannelFieldUpdateOperationsInput | $Enums.SupportChannel
+    externalThreadId?: NullableStringFieldUpdateOperationsInput | string | null
+    satellite?: NullableStringFieldUpdateOperationsInput | string | null
+    pagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumSupportConversationStatusFieldUpdateOperationsInput | $Enums.SupportConversationStatus
+    category?: EnumSupportCategoryFieldUpdateOperationsInput | $Enums.SupportCategory
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneWithoutSupportConversationsNestedInput
+    user?: UserUpdateOneWithoutSupportConversationsNestedInput
+    itemLinks?: SupportItemLinkUpdateManyWithoutConversationNestedInput
+  }
+
+  export type SupportConversationUncheckedUpdateWithoutMessagesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    channel?: EnumSupportChannelFieldUpdateOperationsInput | $Enums.SupportChannel
+    externalThreadId?: NullableStringFieldUpdateOperationsInput | string | null
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    satellite?: NullableStringFieldUpdateOperationsInput | string | null
+    pagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumSupportConversationStatusFieldUpdateOperationsInput | $Enums.SupportConversationStatus
+    category?: EnumSupportCategoryFieldUpdateOperationsInput | $Enums.SupportCategory
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    itemLinks?: SupportItemLinkUncheckedUpdateManyWithoutConversationNestedInput
+  }
+
+  export type UserUpsertWithoutSupportMessagesSentInput = {
+    update: XOR<UserUpdateWithoutSupportMessagesSentInput, UserUncheckedUpdateWithoutSupportMessagesSentInput>
+    create: XOR<UserCreateWithoutSupportMessagesSentInput, UserUncheckedCreateWithoutSupportMessagesSentInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutSupportMessagesSentInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutSupportMessagesSentInput, UserUncheckedUpdateWithoutSupportMessagesSentInput>
+  }
+
+  export type UserUpdateWithoutSupportMessagesSentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
+    firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    memberships?: OrganizationMembershipUpdateManyWithoutUserNestedInput
+    earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutUserNestedInput
+    earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutUserNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
+    ownedOrganizations?: OrganizationUpdateManyWithoutOwnerNestedInput
+    holdings?: HoldingUpdateManyWithoutOwnerNestedInput
+    holdingMemberships?: HoldingMembershipUpdateManyWithoutUserNestedInput
+    commsThreadsAuthored?: CommsThreadUpdateManyWithoutAuthorNestedInput
+    commsMessagesAuthored?: CommsMessageUpdateManyWithoutAuthorNestedInput
+    commsParticipations?: CommsParticipantUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutSupportMessagesSentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    isSuperAdmin?: BoolFieldUpdateOperationsInput | boolean
+    firstNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    lastNameCipher?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    memberships?: OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+    earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutUserNestedInput
+    earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutUserNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
+    ownedOrganizations?: OrganizationUncheckedUpdateManyWithoutOwnerNestedInput
+    holdings?: HoldingUncheckedUpdateManyWithoutOwnerNestedInput
+    holdingMemberships?: HoldingMembershipUncheckedUpdateManyWithoutUserNestedInput
+    commsThreadsAuthored?: CommsThreadUncheckedUpdateManyWithoutAuthorNestedInput
+    commsMessagesAuthored?: CommsMessageUncheckedUpdateManyWithoutAuthorNestedInput
+    commsParticipations?: CommsParticipantUncheckedUpdateManyWithoutUserNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type SupportItemLinkUpsertWithWhereUniqueWithoutMessageInput = {
+    where: SupportItemLinkWhereUniqueInput
+    update: XOR<SupportItemLinkUpdateWithoutMessageInput, SupportItemLinkUncheckedUpdateWithoutMessageInput>
+    create: XOR<SupportItemLinkCreateWithoutMessageInput, SupportItemLinkUncheckedCreateWithoutMessageInput>
+  }
+
+  export type SupportItemLinkUpdateWithWhereUniqueWithoutMessageInput = {
+    where: SupportItemLinkWhereUniqueInput
+    data: XOR<SupportItemLinkUpdateWithoutMessageInput, SupportItemLinkUncheckedUpdateWithoutMessageInput>
+  }
+
+  export type SupportItemLinkUpdateManyWithWhereWithoutMessageInput = {
+    where: SupportItemLinkScalarWhereInput
+    data: XOR<SupportItemLinkUpdateManyMutationInput, SupportItemLinkUncheckedUpdateManyWithoutMessageInput>
+  }
+
+  export type SupportItemLinkCreateWithoutItemInput = {
+    id?: string
+    createdAt?: Date | string
+    conversation: SupportConversationCreateNestedOneWithoutItemLinksInput
+    message: SupportMessageCreateNestedOneWithoutItemLinksInput
+  }
+
+  export type SupportItemLinkUncheckedCreateWithoutItemInput = {
+    id?: string
+    conversationId: string
+    messageId: string
+    createdAt?: Date | string
+  }
+
+  export type SupportItemLinkCreateOrConnectWithoutItemInput = {
+    where: SupportItemLinkWhereUniqueInput
+    create: XOR<SupportItemLinkCreateWithoutItemInput, SupportItemLinkUncheckedCreateWithoutItemInput>
+  }
+
+  export type SupportItemLinkCreateManyItemInputEnvelope = {
+    data: SupportItemLinkCreateManyItemInput | SupportItemLinkCreateManyItemInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type SupportItemLinkUpsertWithWhereUniqueWithoutItemInput = {
+    where: SupportItemLinkWhereUniqueInput
+    update: XOR<SupportItemLinkUpdateWithoutItemInput, SupportItemLinkUncheckedUpdateWithoutItemInput>
+    create: XOR<SupportItemLinkCreateWithoutItemInput, SupportItemLinkUncheckedCreateWithoutItemInput>
+  }
+
+  export type SupportItemLinkUpdateWithWhereUniqueWithoutItemInput = {
+    where: SupportItemLinkWhereUniqueInput
+    data: XOR<SupportItemLinkUpdateWithoutItemInput, SupportItemLinkUncheckedUpdateWithoutItemInput>
+  }
+
+  export type SupportItemLinkUpdateManyWithWhereWithoutItemInput = {
+    where: SupportItemLinkScalarWhereInput
+    data: XOR<SupportItemLinkUpdateManyMutationInput, SupportItemLinkUncheckedUpdateManyWithoutItemInput>
+  }
+
+  export type SupportItemCreateWithoutLinksInput = {
+    id?: string
+    type: $Enums.SupportItemType
+    title: string
+    description: string
+    satellite?: string | null
+    screenPath?: string | null
+    status?: $Enums.SupportItemStatus
+    severity?: $Enums.SupportSeverity
+    impactScore?: number
+    reportCount?: number
+    orgCount?: number
+    fingerprint: string
+    firstSeenAt: Date | string
+    lastSeenAt: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SupportItemUncheckedCreateWithoutLinksInput = {
+    id?: string
+    type: $Enums.SupportItemType
+    title: string
+    description: string
+    satellite?: string | null
+    screenPath?: string | null
+    status?: $Enums.SupportItemStatus
+    severity?: $Enums.SupportSeverity
+    impactScore?: number
+    reportCount?: number
+    orgCount?: number
+    fingerprint: string
+    firstSeenAt: Date | string
+    lastSeenAt: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SupportItemCreateOrConnectWithoutLinksInput = {
+    where: SupportItemWhereUniqueInput
+    create: XOR<SupportItemCreateWithoutLinksInput, SupportItemUncheckedCreateWithoutLinksInput>
+  }
+
+  export type SupportConversationCreateWithoutItemLinksInput = {
+    id?: string
+    channel: $Enums.SupportChannel
+    externalThreadId?: string | null
+    satellite?: string | null
+    pagePath?: string | null
+    locale?: string | null
+    status?: $Enums.SupportConversationStatus
+    category?: $Enums.SupportCategory
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    organization?: OrganizationCreateNestedOneWithoutSupportConversationsInput
+    user?: UserCreateNestedOneWithoutSupportConversationsInput
+    messages?: SupportMessageCreateNestedManyWithoutConversationInput
+  }
+
+  export type SupportConversationUncheckedCreateWithoutItemLinksInput = {
+    id?: string
+    channel: $Enums.SupportChannel
+    externalThreadId?: string | null
+    organizationId?: string | null
+    userId?: string | null
+    satellite?: string | null
+    pagePath?: string | null
+    locale?: string | null
+    status?: $Enums.SupportConversationStatus
+    category?: $Enums.SupportCategory
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    messages?: SupportMessageUncheckedCreateNestedManyWithoutConversationInput
+  }
+
+  export type SupportConversationCreateOrConnectWithoutItemLinksInput = {
+    where: SupportConversationWhereUniqueInput
+    create: XOR<SupportConversationCreateWithoutItemLinksInput, SupportConversationUncheckedCreateWithoutItemLinksInput>
+  }
+
+  export type SupportMessageCreateWithoutItemLinksInput = {
+    id?: string
+    senderType: $Enums.SupportSenderType
+    body: string
+    metadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    conversation: SupportConversationCreateNestedOneWithoutMessagesInput
+    sender?: UserCreateNestedOneWithoutSupportMessagesSentInput
+  }
+
+  export type SupportMessageUncheckedCreateWithoutItemLinksInput = {
+    id?: string
+    conversationId: string
+    senderType: $Enums.SupportSenderType
+    senderUserId?: string | null
+    body: string
+    metadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type SupportMessageCreateOrConnectWithoutItemLinksInput = {
+    where: SupportMessageWhereUniqueInput
+    create: XOR<SupportMessageCreateWithoutItemLinksInput, SupportMessageUncheckedCreateWithoutItemLinksInput>
+  }
+
+  export type SupportItemUpsertWithoutLinksInput = {
+    update: XOR<SupportItemUpdateWithoutLinksInput, SupportItemUncheckedUpdateWithoutLinksInput>
+    create: XOR<SupportItemCreateWithoutLinksInput, SupportItemUncheckedCreateWithoutLinksInput>
+    where?: SupportItemWhereInput
+  }
+
+  export type SupportItemUpdateToOneWithWhereWithoutLinksInput = {
+    where?: SupportItemWhereInput
+    data: XOR<SupportItemUpdateWithoutLinksInput, SupportItemUncheckedUpdateWithoutLinksInput>
+  }
+
+  export type SupportItemUpdateWithoutLinksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumSupportItemTypeFieldUpdateOperationsInput | $Enums.SupportItemType
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    satellite?: NullableStringFieldUpdateOperationsInput | string | null
+    screenPath?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumSupportItemStatusFieldUpdateOperationsInput | $Enums.SupportItemStatus
+    severity?: EnumSupportSeverityFieldUpdateOperationsInput | $Enums.SupportSeverity
+    impactScore?: IntFieldUpdateOperationsInput | number
+    reportCount?: IntFieldUpdateOperationsInput | number
+    orgCount?: IntFieldUpdateOperationsInput | number
+    fingerprint?: StringFieldUpdateOperationsInput | string
+    firstSeenAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastSeenAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportItemUncheckedUpdateWithoutLinksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumSupportItemTypeFieldUpdateOperationsInput | $Enums.SupportItemType
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    satellite?: NullableStringFieldUpdateOperationsInput | string | null
+    screenPath?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumSupportItemStatusFieldUpdateOperationsInput | $Enums.SupportItemStatus
+    severity?: EnumSupportSeverityFieldUpdateOperationsInput | $Enums.SupportSeverity
+    impactScore?: IntFieldUpdateOperationsInput | number
+    reportCount?: IntFieldUpdateOperationsInput | number
+    orgCount?: IntFieldUpdateOperationsInput | number
+    fingerprint?: StringFieldUpdateOperationsInput | string
+    firstSeenAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastSeenAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportConversationUpsertWithoutItemLinksInput = {
+    update: XOR<SupportConversationUpdateWithoutItemLinksInput, SupportConversationUncheckedUpdateWithoutItemLinksInput>
+    create: XOR<SupportConversationCreateWithoutItemLinksInput, SupportConversationUncheckedCreateWithoutItemLinksInput>
+    where?: SupportConversationWhereInput
+  }
+
+  export type SupportConversationUpdateToOneWithWhereWithoutItemLinksInput = {
+    where?: SupportConversationWhereInput
+    data: XOR<SupportConversationUpdateWithoutItemLinksInput, SupportConversationUncheckedUpdateWithoutItemLinksInput>
+  }
+
+  export type SupportConversationUpdateWithoutItemLinksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    channel?: EnumSupportChannelFieldUpdateOperationsInput | $Enums.SupportChannel
+    externalThreadId?: NullableStringFieldUpdateOperationsInput | string | null
+    satellite?: NullableStringFieldUpdateOperationsInput | string | null
+    pagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumSupportConversationStatusFieldUpdateOperationsInput | $Enums.SupportConversationStatus
+    category?: EnumSupportCategoryFieldUpdateOperationsInput | $Enums.SupportCategory
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneWithoutSupportConversationsNestedInput
+    user?: UserUpdateOneWithoutSupportConversationsNestedInput
+    messages?: SupportMessageUpdateManyWithoutConversationNestedInput
+  }
+
+  export type SupportConversationUncheckedUpdateWithoutItemLinksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    channel?: EnumSupportChannelFieldUpdateOperationsInput | $Enums.SupportChannel
+    externalThreadId?: NullableStringFieldUpdateOperationsInput | string | null
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    satellite?: NullableStringFieldUpdateOperationsInput | string | null
+    pagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumSupportConversationStatusFieldUpdateOperationsInput | $Enums.SupportConversationStatus
+    category?: EnumSupportCategoryFieldUpdateOperationsInput | $Enums.SupportCategory
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    messages?: SupportMessageUncheckedUpdateManyWithoutConversationNestedInput
+  }
+
+  export type SupportMessageUpsertWithoutItemLinksInput = {
+    update: XOR<SupportMessageUpdateWithoutItemLinksInput, SupportMessageUncheckedUpdateWithoutItemLinksInput>
+    create: XOR<SupportMessageCreateWithoutItemLinksInput, SupportMessageUncheckedCreateWithoutItemLinksInput>
+    where?: SupportMessageWhereInput
+  }
+
+  export type SupportMessageUpdateToOneWithWhereWithoutItemLinksInput = {
+    where?: SupportMessageWhereInput
+    data: XOR<SupportMessageUpdateWithoutItemLinksInput, SupportMessageUncheckedUpdateWithoutItemLinksInput>
+  }
+
+  export type SupportMessageUpdateWithoutItemLinksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    senderType?: EnumSupportSenderTypeFieldUpdateOperationsInput | $Enums.SupportSenderType
+    body?: StringFieldUpdateOperationsInput | string
+    metadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    conversation?: SupportConversationUpdateOneRequiredWithoutMessagesNestedInput
+    sender?: UserUpdateOneWithoutSupportMessagesSentNestedInput
+  }
+
+  export type SupportMessageUncheckedUpdateWithoutItemLinksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    conversationId?: StringFieldUpdateOperationsInput | string
+    senderType?: EnumSupportSenderTypeFieldUpdateOperationsInput | $Enums.SupportSenderType
+    senderUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    body?: StringFieldUpdateOperationsInput | string
+    metadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type BillingInvoiceItemCreateManySubscriptionInvoiceInput = {
@@ -283668,6 +297013,20 @@ export namespace Prisma {
     hash?: string | null
   }
 
+  export type SupportConversationCreateManyOrganizationInput = {
+    id?: string
+    channel: $Enums.SupportChannel
+    externalThreadId?: string | null
+    userId?: string | null
+    satellite?: string | null
+    pagePath?: string | null
+    locale?: string | null
+    status?: $Enums.SupportConversationStatus
+    category?: $Enums.SupportCategory
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type PaymentOrderCreateManyOrganizationInput = {
     id?: string
     amountAzn: Decimal | DecimalJsLike | number | string
@@ -284543,6 +297902,52 @@ export namespace Prisma {
     clientIp?: NullableStringFieldUpdateOperationsInput | string | null
     userAgent?: NullableStringFieldUpdateOperationsInput | string | null
     hash?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type SupportConversationUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    channel?: EnumSupportChannelFieldUpdateOperationsInput | $Enums.SupportChannel
+    externalThreadId?: NullableStringFieldUpdateOperationsInput | string | null
+    satellite?: NullableStringFieldUpdateOperationsInput | string | null
+    pagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumSupportConversationStatusFieldUpdateOperationsInput | $Enums.SupportConversationStatus
+    category?: EnumSupportCategoryFieldUpdateOperationsInput | $Enums.SupportCategory
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneWithoutSupportConversationsNestedInput
+    messages?: SupportMessageUpdateManyWithoutConversationNestedInput
+    itemLinks?: SupportItemLinkUpdateManyWithoutConversationNestedInput
+  }
+
+  export type SupportConversationUncheckedUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    channel?: EnumSupportChannelFieldUpdateOperationsInput | $Enums.SupportChannel
+    externalThreadId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    satellite?: NullableStringFieldUpdateOperationsInput | string | null
+    pagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumSupportConversationStatusFieldUpdateOperationsInput | $Enums.SupportConversationStatus
+    category?: EnumSupportCategoryFieldUpdateOperationsInput | $Enums.SupportCategory
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    messages?: SupportMessageUncheckedUpdateManyWithoutConversationNestedInput
+    itemLinks?: SupportItemLinkUncheckedUpdateManyWithoutConversationNestedInput
+  }
+
+  export type SupportConversationUncheckedUpdateManyWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    channel?: EnumSupportChannelFieldUpdateOperationsInput | $Enums.SupportChannel
+    externalThreadId?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    satellite?: NullableStringFieldUpdateOperationsInput | string | null
+    pagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumSupportConversationStatusFieldUpdateOperationsInput | $Enums.SupportConversationStatus
+    category?: EnumSupportCategoryFieldUpdateOperationsInput | $Enums.SupportCategory
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type PaymentOrderUpdateWithoutOrganizationInput = {
@@ -286721,6 +300126,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -286820,6 +300226,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -287285,6 +300692,29 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type SupportConversationCreateManyUserInput = {
+    id?: string
+    channel: $Enums.SupportChannel
+    externalThreadId?: string | null
+    organizationId?: string | null
+    satellite?: string | null
+    pagePath?: string | null
+    locale?: string | null
+    status?: $Enums.SupportConversationStatus
+    category?: $Enums.SupportCategory
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SupportMessageCreateManySenderInput = {
+    id?: string
+    conversationId: string
+    senderType: $Enums.SupportSenderType
+    body: string
+    metadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
   export type OrganizationMembershipUpdateWithoutUserInput = {
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     joinedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -287470,6 +300900,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -287569,6 +301000,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -287783,6 +301215,81 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     threadId?: StringFieldUpdateOperationsInput | string
     readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportConversationUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    channel?: EnumSupportChannelFieldUpdateOperationsInput | $Enums.SupportChannel
+    externalThreadId?: NullableStringFieldUpdateOperationsInput | string | null
+    satellite?: NullableStringFieldUpdateOperationsInput | string | null
+    pagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumSupportConversationStatusFieldUpdateOperationsInput | $Enums.SupportConversationStatus
+    category?: EnumSupportCategoryFieldUpdateOperationsInput | $Enums.SupportCategory
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneWithoutSupportConversationsNestedInput
+    messages?: SupportMessageUpdateManyWithoutConversationNestedInput
+    itemLinks?: SupportItemLinkUpdateManyWithoutConversationNestedInput
+  }
+
+  export type SupportConversationUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    channel?: EnumSupportChannelFieldUpdateOperationsInput | $Enums.SupportChannel
+    externalThreadId?: NullableStringFieldUpdateOperationsInput | string | null
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    satellite?: NullableStringFieldUpdateOperationsInput | string | null
+    pagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumSupportConversationStatusFieldUpdateOperationsInput | $Enums.SupportConversationStatus
+    category?: EnumSupportCategoryFieldUpdateOperationsInput | $Enums.SupportCategory
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    messages?: SupportMessageUncheckedUpdateManyWithoutConversationNestedInput
+    itemLinks?: SupportItemLinkUncheckedUpdateManyWithoutConversationNestedInput
+  }
+
+  export type SupportConversationUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    channel?: EnumSupportChannelFieldUpdateOperationsInput | $Enums.SupportChannel
+    externalThreadId?: NullableStringFieldUpdateOperationsInput | string | null
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    satellite?: NullableStringFieldUpdateOperationsInput | string | null
+    pagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    locale?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumSupportConversationStatusFieldUpdateOperationsInput | $Enums.SupportConversationStatus
+    category?: EnumSupportCategoryFieldUpdateOperationsInput | $Enums.SupportCategory
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportMessageUpdateWithoutSenderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    senderType?: EnumSupportSenderTypeFieldUpdateOperationsInput | $Enums.SupportSenderType
+    body?: StringFieldUpdateOperationsInput | string
+    metadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    conversation?: SupportConversationUpdateOneRequiredWithoutMessagesNestedInput
+    itemLinks?: SupportItemLinkUpdateManyWithoutMessageNestedInput
+  }
+
+  export type SupportMessageUncheckedUpdateWithoutSenderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    conversationId?: StringFieldUpdateOperationsInput | string
+    senderType?: EnumSupportSenderTypeFieldUpdateOperationsInput | $Enums.SupportSenderType
+    body?: StringFieldUpdateOperationsInput | string
+    metadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    itemLinks?: SupportItemLinkUncheckedUpdateManyWithoutMessageNestedInput
+  }
+
+  export type SupportMessageUncheckedUpdateManyWithoutSenderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    conversationId?: StringFieldUpdateOperationsInput | string
+    senderType?: EnumSupportSenderTypeFieldUpdateOperationsInput | $Enums.SupportSenderType
+    body?: StringFieldUpdateOperationsInput | string
+    metadata?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -288490,6 +301997,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
@@ -288589,6 +302097,7 @@ export namespace Prisma {
     earlyAccessEvents?: EarlyAccessEventUncheckedUpdateManyWithoutOrganizationNestedInput
     earlyAccessSignups?: EarlyAccessSignupUncheckedUpdateManyWithoutOrganizationNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    supportConversations?: SupportConversationUncheckedUpdateManyWithoutOrganizationNestedInput
     subscription?: OrganizationSubscriptionUncheckedUpdateOneWithoutOrganizationNestedInput
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutOrganizationNestedInput
     memberships?: OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -289152,6 +302661,128 @@ export namespace Prisma {
     revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportMessageCreateManyConversationInput = {
+    id?: string
+    senderType: $Enums.SupportSenderType
+    senderUserId?: string | null
+    body: string
+    metadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type SupportItemLinkCreateManyConversationInput = {
+    id?: string
+    itemId: string
+    messageId: string
+    createdAt?: Date | string
+  }
+
+  export type SupportMessageUpdateWithoutConversationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    senderType?: EnumSupportSenderTypeFieldUpdateOperationsInput | $Enums.SupportSenderType
+    body?: StringFieldUpdateOperationsInput | string
+    metadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sender?: UserUpdateOneWithoutSupportMessagesSentNestedInput
+    itemLinks?: SupportItemLinkUpdateManyWithoutMessageNestedInput
+  }
+
+  export type SupportMessageUncheckedUpdateWithoutConversationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    senderType?: EnumSupportSenderTypeFieldUpdateOperationsInput | $Enums.SupportSenderType
+    senderUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    body?: StringFieldUpdateOperationsInput | string
+    metadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    itemLinks?: SupportItemLinkUncheckedUpdateManyWithoutMessageNestedInput
+  }
+
+  export type SupportMessageUncheckedUpdateManyWithoutConversationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    senderType?: EnumSupportSenderTypeFieldUpdateOperationsInput | $Enums.SupportSenderType
+    senderUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    body?: StringFieldUpdateOperationsInput | string
+    metadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportItemLinkUpdateWithoutConversationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    item?: SupportItemUpdateOneRequiredWithoutLinksNestedInput
+    message?: SupportMessageUpdateOneRequiredWithoutItemLinksNestedInput
+  }
+
+  export type SupportItemLinkUncheckedUpdateWithoutConversationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    itemId?: StringFieldUpdateOperationsInput | string
+    messageId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportItemLinkUncheckedUpdateManyWithoutConversationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    itemId?: StringFieldUpdateOperationsInput | string
+    messageId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportItemLinkCreateManyMessageInput = {
+    id?: string
+    itemId: string
+    conversationId: string
+    createdAt?: Date | string
+  }
+
+  export type SupportItemLinkUpdateWithoutMessageInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    item?: SupportItemUpdateOneRequiredWithoutLinksNestedInput
+    conversation?: SupportConversationUpdateOneRequiredWithoutItemLinksNestedInput
+  }
+
+  export type SupportItemLinkUncheckedUpdateWithoutMessageInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    itemId?: StringFieldUpdateOperationsInput | string
+    conversationId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportItemLinkUncheckedUpdateManyWithoutMessageInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    itemId?: StringFieldUpdateOperationsInput | string
+    conversationId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportItemLinkCreateManyItemInput = {
+    id?: string
+    conversationId: string
+    messageId: string
+    createdAt?: Date | string
+  }
+
+  export type SupportItemLinkUpdateWithoutItemInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    conversation?: SupportConversationUpdateOneRequiredWithoutItemLinksNestedInput
+    message?: SupportMessageUpdateOneRequiredWithoutItemLinksNestedInput
+  }
+
+  export type SupportItemLinkUncheckedUpdateWithoutItemInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    conversationId?: StringFieldUpdateOperationsInput | string
+    messageId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SupportItemLinkUncheckedUpdateManyWithoutItemInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    conversationId?: StringFieldUpdateOperationsInput | string
+    messageId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
 

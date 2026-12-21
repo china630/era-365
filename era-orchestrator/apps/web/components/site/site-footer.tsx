@@ -110,6 +110,9 @@ export function SiteFooter({ locale, catalog, labels, contactExtras }: Props) {
         <FooterColumn title={labels.resources}>
           <ul className="m-0 list-none space-y-1.5 p-0 text-sm">
             <FooterLink locale={locale} href="/help" label={labels.faq} />
+            <FooterLink locale={locale} href="/compare" label={labels.compare} />
+            <FooterLink locale={locale} href="/integrations" label={labels.integrations} />
+            <FooterLink locale={locale} href="/use-cases" label={labels.useCases} />
             <FooterLink locale={locale} href="/partners" label={labels.partner} />
             <FooterLink locale={locale} href="/contact" label={labels.contact} />
             <FooterLink locale={locale} href="/terms" label={labels.terms} />

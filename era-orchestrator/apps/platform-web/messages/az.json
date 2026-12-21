@@ -631,6 +631,37 @@
       "tasksRu": "Tapşırıqlar ru",
       "save": "Saxla"
     },
+    "pseo": {
+      "title": "Proqramlaşdırılmış SEO səhifələri",
+      "hint": "Müqayisə / inteqrasiya / ssenari səhifələrinə baxın, redaktə edin, dərc, gizlədin və ya arxivləyin. İctimai trafik yalnız PUBLISHED sətirləri oxuyur.",
+      "cluster": "Klaster",
+      "locale": "Dil",
+      "status": "Status",
+      "search": "Axtarış",
+      "all": "Hamısı",
+      "reload": "Yenilə",
+      "sync": "Seed sinxronu",
+      "syncForce": "Məcburi seed",
+      "syncForceHint": "Seed-locked sətirləri repo faylından yenidən yazır.",
+      "syncOk": "Seed sinxronu bitdi.",
+      "loadFailed": "Yüklənmədi",
+      "saveFailed": "Saxlanılmadı",
+      "saveOk": "Saxlanıldı.",
+      "loading": "Yüklənir…",
+      "empty": "Bu filtrlərə uyğun səhifə yoxdur.",
+      "select": "Siyahıdan səhifə seçin",
+      "locked": "seed kilidli",
+      "metaTitle": "Meta başlıq",
+      "metaDescription": "Meta təsvir",
+      "h1": "H1",
+      "lead": "Giriş",
+      "content": "Məzmun JSON",
+      "badJson": "Məzmun JSON yanlışdır.",
+      "save": "Saxla",
+      "publish": "Dərc et",
+      "unpublish": "Dərcdən çıxar",
+      "archive": "Arxivlə"
+    },
     "orgCard": {
       "title": "Kart",
       "subtitle": "Yalnız oxu. Struktur, lisenziya və ünvanların öz tabları var.",
@@ -1097,7 +1128,8 @@
     "wfOrgChart": "Təşkilat strukturu (sxem)",
     "platformConsoleBrand": "ERA Platform",
     "platformConsoleSubtitle": "Operator konsolu",
-    "platformSiteCatalog": "Sayt kataloqu"
+    "platformSiteCatalog": "Sayt kataloqu",
+    "platformPseo": "pSEO səhifələri"
   },
   "headerStrip": {
     "trialUntil": "Sınaq dövrü {date}-dək",
