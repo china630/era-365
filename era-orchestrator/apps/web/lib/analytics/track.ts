@@ -1,10 +1,20 @@
 export type TrackParams = Record<string, string | number | boolean | undefined>;
 
-/** Vendor-neutral analytics hook — GTM/dataLayer when present, else dev console. Server: no-op. */
+type AnalyticsWindow = Window & {
+  dataLayer?: unknown[];
+  gtag?: (...args: unknown[]) => void;
+};
+
+/** Vendor-neutral analytics hook — GA4 gtag / GTM dataLayer when present, else dev console. Server: no-op. */
 export function track(event: string, params?: TrackParams): void {
   if (typeof window === "undefined") return;
   const payload = { event, ...(params ?? {}) };
-  const dl = (window as Window & { dataLayer?: unknown[] }).dataLayer;
+  const w = window as AnalyticsWindow;
+  if (typeof w.gtag === "function") {
+    w.gtag("event", event, params ?? {});
+    return;
+  }
+  const dl = w.dataLayer;
   if (Array.isArray(dl)) {
     dl.push(payload);
     return;
