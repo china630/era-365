@@ -8,6 +8,7 @@ allow_with_note:
   - docs/module-maps/lab-connector.md
   - e2e/mocked/**
   - docs/acceptance/**
+  - docs/coverage/lab-connector.md
 -->
 ## Identity
 `apps/era-lab-connector` · Vite mock UI **9245** · Go/Wails desktop agent. No Postgres of its own.
@@ -18,7 +19,7 @@ Other satellites, `packages/*` unless this card owns them or the task says so, `
 ## Entry points
 UI `frontend/src`. Go `internal/app`, `internal/core`. Embed needs `frontend/dist/index.html`.
 ## Contracts
-Talks to clinic HTTP and orchestrator `GET /v1/connector/resolve`. ADR `docs/adr/clinic/lis-connector.md`.
+Talks to clinic HTTP and orchestrator `GET /v1/connector/resolve`. ADR `docs/adr/clinic/lis-device-type-and-sample.md`.
 ## Commands
 Frontend: `npm test` and `npx tsc --noEmit` in `frontend`. Go: `go vet ./...` and `go test ./internal/... -p 2 -parallel 2` (needs GTK4 and WebKitGTK). Mocked UI from repo root: `npm run qa:ui -- --project=lab-connector`. Cloud profile `none`.
 ## Invariants
@@ -28,4 +29,5 @@ Frontend: `npm test` and `npx tsc --noEmit` in `frontend`. Go: `go vet ./...` an
 - `go vet` needs `pkg-config`, GTK4, and WebKitGTK 6.
 - Snapshots live in `e2e/mocked/snapshots/lab-connector/<platform>/`.
 ## Long map
-`docs/module-maps/lab-connector.md`: Shell (0.5.1); Capture / fixtures; Build.
+`docs/module-maps/lab-connector.md`: Shell (0.5.2); Capture / fixtures; Build.
+Coverage rows: `docs/coverage/lab-connector.md` (this satellite only; index `docs/COVERAGE_MATRIX.md`).

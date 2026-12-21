@@ -1,4 +1,5 @@
 import {
+  isSatelliteClinicConsumableUsed,
   isSatelliteClinicProcedureCompleted,
   isSatelliteClinicPrescriptionIssued,
   isSatelliteHotelGuestCheckedIn,
@@ -22,6 +23,21 @@ describe("clinic vNext contracts", () => {
       },
     };
     expect(isSatelliteClinicProcedureCompleted(event)).toBe(true);
+  });
+
+  it("accepts a stock-only consumable event", () => {
+    const event = {
+      organizationId: "org-1",
+      correlationId: "order-1",
+      occurredAt: new Date().toISOString(),
+      type: "SATELLITE_CLINIC_CONSUMABLE_USED",
+      payload: {
+        serviceKind: "LAB",
+        sourceEntityId: "specimen-1",
+        lines: [{ sku: "TUBE-1", qty: 1 }],
+      },
+    };
+    expect(isSatelliteClinicConsumableUsed(event)).toBe(true);
   });
 
   it("accepts prescription issued event", () => {

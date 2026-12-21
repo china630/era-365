@@ -1,4 +1,11 @@
 import { withEpisodeWriteLock } from "@/lib/episode-write-lock";
+import {
+  applyAssignLineGuards,
+  assertAssignLineCount,
+  assertPackageAssignStart,
+} from "@/domain/sanatorium/assign-line-guard";
+import type { ContraindicationOverride } from "@/domain/sanatorium/contraindication-override";
+import { rethrowAssignGuard } from "@/domain/sanatorium/package-assign.service";
 import { parseBakuDateTime } from "@/lib/baku-day";
 import {
   adjustPackageAssign,
@@ -34,11 +41,14 @@ export type PackageAssignCommitInput = {
   startOn?: string;
   startHour?: number;
   bathLayout?: "continue" | "fresh";
+  contraindicationOverride?: ContraindicationOverride | null;
 };
 
 /**
  * One Save for the assign card: adjust, package lines, masseur prefs, extras.
  * Validations run before writes. Any throw rolls the episode transaction back.
+ * Extras run after adjust and package lines so paid-extra preflight sees seats
+ * this save freed or filled. It does not skip the quota check.
  */
 export async function commitPackageAssign(
   episodeId: string,
@@ -46,11 +56,23 @@ export async function commitPackageAssign(
   actorUserId?: string,
 ) {
   return withEpisodeWriteLock(episodeId, async () => {
-    await reconcilePackageAssignCard(episodeId);
+    const packageLines = input.lines ?? [];
+    const extraLinesEarly = input.extras?.lines ?? [];
     const startAt =
       input.startOn && input.startHour != null
         ? parseBakuDateTime(input.startOn, `${String(input.startHour).padStart(2, "0")}:00`)
         : null;
+    const override = input.contraindicationOverride ?? null;
+    const innerOverride = override ? { ...override, audit: "skip" as const } : null;
+    try {
+      assertAssignLineCount(packageLines.length + extraLinesEarly.length);
+      if (packageLines.length > 0) await assertPackageAssignStart(episodeId, startAt);
+      await applyAssignLineGuards(episodeId, packageLines, override);
+      await applyAssignLineGuards(episodeId, extraLinesEarly, override);
+    } catch (err) {
+      rethrowAssignGuard(err);
+    }
+    await reconcilePackageAssignCard(episodeId);
     const cancelled: number[] = [];
     for (const row of input.adjust ?? []) {
       const result = await adjustPackageAssign(episodeId, row);
@@ -64,6 +86,7 @@ export async function commitPackageAssign(
             confirmedByUserId: actorUserId,
             startAt,
             bathLayout: input.bathLayout,
+            contraindicationOverride: innerOverride,
           })
         : null;
     let unmoved: MasseurUnmoved[] = [];
@@ -89,7 +112,7 @@ export async function commitPackageAssign(
     if (removals.length > 0) await applyExtraRemovals(episodeId, removals);
     const extras =
       extraLines.length > 0
-        ? await prescribeExtras(episodeId, extraLines, actorUserId)
+        ? await prescribeExtras(episodeId, extraLines, actorUserId, innerOverride)
         : null;
     const unplaced: UnplacedPackageLine[] = assigned?.unplaced ?? [];
     const extraMisses = (extras?.misses ?? []).map((row) => ({

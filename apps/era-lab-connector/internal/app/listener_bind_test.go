@@ -30,3 +30,35 @@ func TestAutoBindListeners(t *testing.T) {
 		t.Fatalf("existing bind changed to %q", out[2].EraDeviceID)
 	}
 }
+
+func TestAutoBindDoesNotBindAnotherDeviceOfTheSameType(t *testing.T) {
+	listeners := []capture.ListenerConfig{{
+		Name: "mythic-18-tcp", Device: "mythic", Driver: "mythic-c2",
+		Addr: "0.0.0.0:8002", Ack: "mythic",
+	}}
+	devices := []eraBindDevice{{
+		ID: "dev-other", Name: "mythic-spare", DeviceTypeID: "orphee.mythic18",
+		Vendor: "Orphee", Model: "Mythic 18", Protocol: "mythic-c2",
+	}}
+	out, changed := autoBindListeners(listeners, devices)
+	if changed || out[0].EraDeviceID != "" {
+		t.Fatalf("same type must stay unbound: %+v changed=%v", out[0], changed)
+	}
+	if out[0].Addr != "0.0.0.0:8002" || out[0].Ack != "mythic" {
+		t.Fatalf("port or ACK changed: %+v", out[0])
+	}
+}
+
+func TestApplyServerListenerFieldsKeepsPortAndAck(t *testing.T) {
+	l := capture.ListenerConfig{Addr: "0.0.0.0:8002", Ack: "mythic", Transport: "tcp-server"}
+	changed := applyServerListenerFields(&l, "tcp-client", []string{"10.0.0.1"}, "latin1", "hl7")
+	if !changed {
+		t.Fatal("expected non-port fields to apply")
+	}
+	if l.Addr != "0.0.0.0:8002" || l.Ack != "mythic" {
+		t.Fatalf("port or ACK overwritten: %+v", l)
+	}
+	if l.Transport != "tcp-client" || l.Encoding != "latin1" || l.Framer != "hl7" {
+		t.Fatalf("other fields: %+v", l)
+	}
+}

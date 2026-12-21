@@ -234,6 +234,7 @@ import { InternalV1AgencyCommissionCommissionOffsetAppliedController } from "./c
 import { InternalV1AgencyCommissionCommissionPaidController } from "./controllers/internal_v1_agency-commission_commission-paid";
 import { InternalV1CityLedgerPaymentAppliedController } from "./controllers/internal_v1_city-ledger_payment-applied";
 import { InternalV1ConsumptionController } from "./controllers/internal_v1_consumption";
+import { InternalV1BusinessDateController } from "./controllers/internal_v1_business-date";
 import { InternalV1FolioChargesReceivedController } from "./controllers/internal_v1_folio-charges_received";
 import { InternalV1GuestsByIdentityController } from "./controllers/internal_v1_guests_by-identity";
 import { InternalV1PlacementExportSliceController } from "./controllers/internal_v1_placement_export-slice";
@@ -276,6 +277,8 @@ import { MigrationRegistrationsController } from "./controllers/migration_regist
 import { MigrationRegistrationsIdPrefillController } from "./controllers/migration_registrations__id_prefill";
 import { MigrationIdSubmitController } from "./controllers/migration__id_submit";
 import { MigrationGmsController } from "./controllers/migration_gms";
+import { MigrationEregController } from "./controllers/migration_ereg";
+import { IdentityScansController } from "./controllers/identity_scans";
 import { NightAuditEodReportsController } from "./controllers/night-audit_eod-reports";
 import { NightAuditPreviewController } from "./controllers/night-audit_preview";
 import { NightAuditReservationUpdatesController } from "./controllers/night-audit_reservation-updates";
@@ -653,6 +656,7 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     InternalV1AgencyCommissionCommissionPaidController,
     InternalV1CityLedgerPaymentAppliedController,
     InternalV1ConsumptionController,
+    InternalV1BusinessDateController,
     InternalV1FolioChargesReceivedController,
     InternalV1GuestsByIdentityController,
     InternalV1PlacementExportSliceController,
@@ -695,6 +699,8 @@ import { StayMobilityRoutesController } from "./controllers/stay_mobility_routes
     MigrationRegistrationsIdPrefillController,
     MigrationIdSubmitController,
     MigrationGmsController,
+    MigrationEregController,
+    IdentityScansController,
     NightAuditEodReportsController,
     NightAuditPreviewController,
     NightAuditReservationUpdatesController,

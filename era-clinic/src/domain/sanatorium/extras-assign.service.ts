@@ -7,7 +7,12 @@ import { prisma } from "@/lib/prisma";
 import { inEpisodeWrite, withEpisodeWriteLock } from "@/lib/episode-write-lock";
 import { notePackageAssignWrite } from "@/domain/sanatorium/package-assign-write-fault";
 import type { Prisma } from "@prisma/client";
-import { DEFAULT_OVER_QUOTA_AZN } from "@/domain/sanatorium/entitlement-charge.service";
+import {
+  applyAssignLineGuards,
+  assertAssignLineCount,
+} from "@/domain/sanatorium/assign-line-guard";
+import type { ContraindicationOverride } from "@/domain/sanatorium/contraindication-override";
+import { rethrowAssignGuard } from "@/domain/sanatorium/package-assign.service";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { placeConfirmedProcedures } from "@/lib/treatment-planner.service";
 import {
@@ -22,9 +27,13 @@ import {
 import { countEpisodeCareDoctors } from "@/domain/sanatorium/episode-care-team.service";
 import { PackageAssignError } from "@/domain/sanatorium/package-assign.service";
 import {
-  packageQuotaRemaining,
+  noShowBurnsQuotaEnabled,
+  packageLineFreeForPaidExtra,
+  quotaCodesBlockingPaidExtra,
   type QuotaRemainingDetail,
 } from "@/domain/sanatorium/package-quota-remaining";
+import { isBathTransferQuota } from "@/domain/sanatorium/package-assign-quota";
+import { parseEntitlementSnapshot } from "@/domain/sanatorium/program-template-admin";
 import { releaseProcedureOccupancy } from "@/domain/procedure/procedure-allocation.service";
 import { allocateClinicReceiptNo } from "@/domain/cashier/receipt-seq.service";
 import {
@@ -84,18 +93,22 @@ async function loadEpisode(episodeId: string) {
   return episode;
 }
 
-/** Extras are always paid, so they take the catalog price (quota does not apply). */
+/** Extras take the catalog list price. A missing price is a refusal, not 25 AZN. */
 async function listPriceForCode(procedureCode: string): Promise<number> {
-  const { applyPriceMissingFallback, resolveEntitlementCharge } = await import(
+  const { resolveEntitlementCharge } = await import(
     "@/domain/sanatorium/entitlement-charge.service"
   );
-  const charge = applyPriceMissingFallback(
-    await resolveEntitlementCharge({
-      patientOrigin: "WALK_IN",
-      serviceCode: procedureCode,
-    }),
-    { serviceCode: procedureCode, where: "extras" },
-  );
+  const charge = await resolveEntitlementCharge({
+    patientOrigin: "WALK_IN",
+    serviceCode: procedureCode,
+  });
+  if (charge.priceMissing || !(charge.amountNet > 0)) {
+    throw new PackageAssignError(
+      `No catalog price for ${procedureCode}`,
+      "PRICE_MISSING",
+      409,
+    );
+  }
   return charge.amountNet;
 }
 
@@ -107,10 +120,12 @@ export type OpenPackageQuota = {
 };
 
 /**
- * Balance code that still has unused package quota for this procedure
- * (the line itself, or a block that lists it — hidden blocks included).
- * Null when it may be a paid extra.
- * Burn statuses match the assign snapshot: PROPOSED does not count.
+ * Balance code that still has free package quota for this procedure.
+ * Line order matches the assign modal: open `XFER-*` for the SKU, the SKU line,
+ * then every block that lists it (pinned `entitlementSnapshot` when present).
+ * Free count matches the card (`packageLineFreeForPaidExtra`): OPEN `SCHEDULED`
+ * holds a seat. Billing `countEntitlementUsage` is not changed.
+ * Null when a paid extra is allowed.
  */
 export async function openPackageQuota(
   episodeId: string,
@@ -119,31 +134,60 @@ export async function openPackageQuota(
   const instance = await prisma.programInstance.findFirst({
     where: { episodeId },
     select: {
+      id: true,
       templateId: true,
+      entitlementSnapshot: true,
       procedureLines: { select: { procedureCode: true, quotaTotal: true } },
     },
   });
   if (!instance) return null;
-  const memberOf = await prisma.programTemplateBlockMember.findMany({
-    where: { templateId: instance.templateId, procedureCode },
-    select: { blockCode: true },
+  const { membersByBlockForInstance, countEntitlementUsage, countPackageLiveSeats } =
+    await import("@/domain/sanatorium/entitlement-usage.service");
+  const membersByBlock = await membersByBlockForInstance(instance);
+  const quotaCodes = quotaCodesBlockingPaidExtra({
+    code: procedureCode,
+    balanceCodes: instance.procedureLines.map((line) => line.procedureCode),
+    membersByBlock,
   });
-  const quotaCodes = [
-    procedureCode,
-    `XFER-${procedureCode}`,
-    ...memberOf.map((m) => m.blockCode),
-  ];
-  const seen = new Set<string>();
+  const fulfillmentByCode = new Map<string, string>();
+  const snap = parseEntitlementSnapshot(instance.entitlementSnapshot);
+  if (snap) {
+    for (const row of snap.procedures) {
+      fulfillmentByCode.set(row.procedureCode, row.fulfillment);
+    }
+  } else {
+    const templateRows = await prisma.programTemplateProcedure.findMany({
+      where: { templateId: instance.templateId },
+      select: { procedureCode: true, fulfillment: true },
+    });
+    for (const row of templateRows) {
+      fulfillmentByCode.set(row.procedureCode, row.fulfillment);
+    }
+  }
+  const noShowBurnsQuota = noShowBurnsQuotaEnabled((await getClinicSettings()).noShowBurnsQuota);
+  const byCode = new Map(instance.procedureLines.map((line) => [line.procedureCode, line]));
   for (const code of quotaCodes) {
-    if (seen.has(code)) continue;
-    seen.add(code);
-    const line = instance.procedureLines.find((l) => l.procedureCode === code);
+    const line = byCode.get(code);
     if (!line || line.quotaTotal <= 0) continue;
-    const { countEntitlementUsage } = await import(
-      "@/domain/sanatorium/entitlement-usage.service"
-    );
-    const used = await countEntitlementUsage({ episodeId, quotaCode: code });
-    const remaining = packageQuotaRemaining(line.quotaTotal, used);
+    const rawFulfillment = fulfillmentByCode.get(code);
+    const fulfillment =
+      rawFulfillment === "LAB_ORDER" || rawFulfillment === "VISIT" ? rawFulfillment : "PROCEDURE_ORDER";
+    const liveSeats = fulfillment === "PROCEDURE_ORDER" || isBathTransferQuota(code);
+    const burned = await countEntitlementUsage({
+      episodeId,
+      quotaCode: code,
+      noShowBurnsQuota,
+    });
+    const seats = liveSeats
+      ? await countPackageLiveSeats({ episodeId, quotaCode: code, noShowBurnsQuota })
+      : { circ: 0, consumed: 0 };
+    const remaining = packageLineFreeForPaidExtra({
+      quotaTotal: line.quotaTotal,
+      burned,
+      inCirculation: seats.circ,
+      consumed: seats.consumed,
+      liveSeats,
+    });
     if (remaining > 0) {
       return { quotaCode: code, remaining, quotaTotal: line.quotaTotal };
     }
@@ -178,6 +222,7 @@ export async function prescribeExtras(
   episodeId: string,
   lines: ExtraPrescribeLine[],
   actorUserId?: string | null,
+  override?: ContraindicationOverride | null,
 ): Promise<{
   orderIds: string[];
   labOrderIds: string[];
@@ -191,9 +236,17 @@ export async function prescribeExtras(
   }>;
 }> {
   if (!inEpisodeWrite()) {
-    return withEpisodeWriteLock(episodeId, () => prescribeExtras(episodeId, lines, actorUserId));
+    return withEpisodeWriteLock(episodeId, () =>
+      prescribeExtras(episodeId, lines, actorUserId, override),
+    );
   }
   const episode = await loadEpisode(episodeId);
+  try {
+    assertAssignLineCount(lines.length);
+    await applyAssignLineGuards(episodeId, lines, override);
+  } catch (err) {
+    rethrowAssignGuard(err);
+  }
   const planFirst = plansExtraBeforePay((await getClinicSettings()).extraProcedureRoute);
   await purgeAbandonedExtraProposals(episodeId);
   const types = await prisma.procedureType.findMany();
@@ -264,6 +317,11 @@ export async function prescribeExtras(
         );
       }
       stayUsedInRequest.set(line.procedureCode, already + line.qty);
+    }
+    for (const line of lines) {
+      if (line.qty < 1) continue;
+      if (!typeByCode.has(line.procedureCode)) continue;
+      await listPriceForCode(line.procedureCode);
     }
   }
 
@@ -877,7 +935,6 @@ export async function listExtraUnitPrices(): Promise<Record<string, number>> {
     const n = catalogUnitPrice(r);
     if (!r.code) continue;
     if (n > 0) out[r.code] = n;
-    else if (!(out[r.code] > 0)) out[r.code] = DEFAULT_OVER_QUOTA_AZN;
   }
   return out;
 }
@@ -1334,7 +1391,7 @@ export async function payAndScheduleExtras(
     "ProcedureOrder",
     chargedMeta[0]!.orderId,
     "EXTRA_PAY_AND_SCHEDULE",
-    { orderIds, placed, printPaths, paymentReceiptRef: receipt, accepted, rejected },
+    { source: "autoplan", orderIds, placed, printPaths, paymentReceiptRef: receipt, accepted, rejected },
   );
 
   try {
@@ -1525,6 +1582,16 @@ export async function closeUnpaidExtras(
   where: Prisma.ProcedureOrderWhereInput,
   reason: string,
 ): Promise<number> {
+  let labClosed = 0;
+  if (reason === "unpaid_checkout") {
+    const scope = labCheckoutScope(where);
+    if (scope) {
+      const { closeCheckoutUnpaidLabs } = await import(
+        "@/domain/ops/closed-unpaid-sweep.service"
+      );
+      labClosed = await closeCheckoutUnpaidLabs(scope);
+    }
+  }
   const rows = await prisma.procedureOrder.findMany({
     where: { ...where, status: "PENDING_PAY", inPackage: false },
     select: {
@@ -1537,7 +1604,7 @@ export async function closeUnpaidExtras(
       completedAt: true,
     },
   });
-  if (rows.length === 0) return 0;
+  if (rows.length === 0) return labClosed;
   const { bakuDayBounds, todayBakuYmd } = await import("@/lib/baku-day");
   const { shouldAutoCloseProcedure } = await import("@/domain/ops/closed-unpaid");
   const { recordClinicAudit } = await import("@/lib/satellite-audit");
@@ -1571,7 +1638,7 @@ export async function closeUnpaidExtras(
       });
     }
   }
-  if (freeIds.length === 0) return closed;
+  if (freeIds.length === 0) return closed + labClosed;
   await releaseProcedureOccupancy(freeIds);
   const freed = await prisma.procedureOrder.updateMany({
     where: { id: { in: freeIds }, status: "PENDING_PAY" },
@@ -1582,7 +1649,24 @@ export async function closeUnpaidExtras(
       cancelReason: reason,
     },
   });
-  return closed + freed.count;
+  return closed + freed.count + labClosed;
+}
+
+/** Episode / stay scope from a checkout `closeUnpaidExtras` where. Procedure-only filters are ignored. */
+function labCheckoutScope(
+  where: Prisma.ProcedureOrderWhereInput,
+): Prisma.LabOrderWhereInput | null {
+  const src = where as {
+    clinicalEpisodeId?: Prisma.LabOrderWhereInput["clinicalEpisodeId"];
+    reservationId?: Prisma.LabOrderWhereInput["reservationId"];
+    OR?: Prisma.LabOrderWhereInput[];
+  };
+  if (Array.isArray(src.OR) && src.OR.length > 0) return { OR: src.OR };
+  const out: Prisma.LabOrderWhereInput = {};
+  if (src.clinicalEpisodeId != null) out.clinicalEpisodeId = src.clinicalEpisodeId;
+  if (src.reservationId != null) out.reservationId = src.reservationId;
+  if (out.clinicalEpisodeId == null && out.reservationId == null) return null;
+  return out;
 }
 
 /** Reception drops one unpaid row. It does not return to the pay basket. */

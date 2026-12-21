@@ -1,4 +1,4 @@
-import { stripLocalePrefix } from "./site/locale-path";
+import { hasLocalePrefix, stripLocalePrefix } from "./site/locale-path";
 
 const BARE_PUBLIC_PREFIXES = [
   "/login",
@@ -25,7 +25,11 @@ const BARE_PUBLIC_PREFIXES = [
 export function isBarePublicWebPath(pathname: string): boolean {
   const bare = stripLocalePrefix(pathname);
   if (bare === "/" || bare === "") return true;
-  return BARE_PUBLIC_PREFIXES.some(
-    (p) => bare === p || bare.startsWith(`${p}/`),
-  );
+  if (
+    BARE_PUBLIC_PREFIXES.some((p) => bare === p || bare.startsWith(`${p}/`))
+  ) {
+    return true;
+  }
+  // Unknown `/{locale}/…` URLs are public 404s, not cabinet pages.
+  return hasLocalePrefix(pathname);
 }

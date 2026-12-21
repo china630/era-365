@@ -8,6 +8,7 @@ shared_read_only:
 allow_with_note:
   - docs/module-maps/finance-core.md
   - docs/acceptance/**
+  - docs/coverage/finance.md
 -->
 ## Identity
 `era-finance-core` · web **3100** · API **4100** · DB `era_finance` · ledger, documents, HR tax.
@@ -30,3 +31,4 @@ Control-plane token and SSO from orchestrator. ADR `docs/adr/finance-trade-credi
 - Integration tests need the finance profile and Redis.
 ## Long map
 `docs/module-maps/finance-core.md`: Accounting / GL; AuthZ / RBAC (Wave 5); Trade credit (Phase 0–2 domain API); HR / workforce (Finance mirror).
+Coverage rows: `docs/coverage/finance.md` (this satellite only; index `docs/COVERAGE_MATRIX.md`).

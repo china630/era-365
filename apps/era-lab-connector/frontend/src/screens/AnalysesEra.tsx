@@ -34,7 +34,14 @@ type Props = {
 };
 
 function orderRoom(o: any): string {
-  return o?.episode?.roomNumber || o?.visit?.roomNumber || '—';
+  if (o?.episode || o?.clinicalEpisodeId) {
+    return String(o?.episode?.roomNumber || '').trim() || '—';
+  }
+  const visit = o?.visit;
+  if (visit?.clinicalEpisode || visit?.clinicalEpisodeId) {
+    return String(visit?.clinicalEpisode?.roomNumber || '').trim() || '—';
+  }
+  return String(visit?.roomNumber || '').trim() || '—';
 }
 
 function orderDoctor(o: any): string {

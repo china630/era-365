@@ -6,6 +6,7 @@ globs: ["era-hotel-pms/src/lib/import/**"]
 # Hotel import
 
 - Read `docs/agent-cards/hotel.md` first; open the long module map only for the sections it lists.
-- Before editing matched paths, read `docs/module-maps/hotel-pms.md`.
+- Before editing matched paths, read `docs/module-maps/hotel-pms.md` (index), then only the one section file you need.
 - Import stays org-scoped; no cross-tenant merges.
 - Anonymise fixtures; no real guest PII in testdata.
+- Coverage rows: `docs/coverage/hotel.md` only. Do not read the whole matrix or `docs/archive/`.

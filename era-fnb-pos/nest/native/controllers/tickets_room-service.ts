@@ -3,14 +3,13 @@ import { Controller, Get, Post, Put, Patch, Delete, HttpCode, Req, Res } from "@
 import type { Request, Response } from "express";
 import { z } from "zod";
 import { ensureOutletByCode } from "@/lib/outlet-helpers";
-import { getSelectedOutletId } from "@/lib/outlet-session";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { sessionActorName } from "@/lib/session";
 import { denyUnlessPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { assertHotelFnbFeature } from "@/lib/fnb-module-gate";
 import { createRoomServiceTicket } from "@/lib/ticket.service";
-import { enterFnbStaff, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
+import { enterFnbStaff, nestOutletId, fnbNestSession, nestHeader, nestQuery, readNestForm, rejectMissingAgency, runWithFnbTenant, runWithStaffTenantIfPresent, sendBytes, sendJson, sendRouteError } from "../../bridge";
 
 const schema = z.object({
   roomNumber: z.string().min(1),
@@ -48,7 +47,7 @@ export class TicketsRoomServiceController {
 
     const body = schema.parse(httpReq.body);
     const outlet = await ensureOutletByCode(body.outletCode);
-    const cookieOutlet = await getSelectedOutletId();
+    const cookieOutlet = nestOutletId(httpReq);
     const outletId = cookieOutlet && cookieOutlet === outlet.id ? outlet.id : outlet.id;
 
     const subtotal = body.lines.reduce((s, l) => s + l.qty * l.unitPriceAzn, 0);

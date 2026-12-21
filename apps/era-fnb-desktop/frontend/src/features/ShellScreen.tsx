@@ -1,17 +1,24 @@
-import { useEffect, useState } from "react";
-import { MenuBar } from "@era/desktop-shell/shell/MenuBar";
-import { ShellTabs } from "@era/desktop-shell/shell/ShellTabs";
-import { StatusBar, VersionBanner } from "@era/desktop-shell/shell/StatusBar";
-import { Toolbar } from "@era/desktop-shell/shell/Toolbar";
-import { DialogFrame } from "@era/desktop-shell/dialogs/DialogFrame";
-import { EnumSelect, HostPortField, NumberSpinner, PrinterSelect, TimezoneSelect, Toggle, UrlField } from "@era/desktop-shell/dialogs/settingsControls";
-import { DatePanel } from "@era/desktop-shell/dialogs/DatePanel";
-import type { DesktopApi, Snapshot } from "../bindings/types";
+import { useEffect, useRef, useState } from "react";
+import { ChefHat, CreditCard, LayoutGrid, Receipt, Settings, Wallet } from "lucide-react";
+import type { DesktopApi, FloorView, KdsLine, Snapshot, TableView, Ticket } from "../bindings/types";
 import { translate } from "../i18n";
-import { menusFor } from "./menus";
+import { bakuClock } from "../ui/baku";
+import { APP_SHELL_CLASS } from "../ui/tokens";
+import { Button, Card, Field, Input, Modal, Pill, Select, SubmitButton } from "../ui/primitives";
+import { HallScreen } from "./HallScreen";
+import { ElektraTill } from "./ElektraTill";
+import { readPosUiMode, writePosUiMode, type PosUiMode } from "../ui/posUiMode";
+import { ChecksScreen } from "./ChecksScreen";
+import { ClosedCheckPanel } from "./ClosedCheckPanel";
+import { PaymentsBoard } from "./PaymentsBoard";
+import { KdsBoard } from "./KdsBoard";
+import { ShiftBoard } from "./ShiftBoard";
+import { ShiftStrip } from "./ShiftStrip";
+import { DevicesScreen } from "./DevicesScreen";
+import { useAccessCardWedge } from "../domain/useAccessCardWedge";
 
 const empty: Snapshot = {
-  version: "0.1.0",
+  version: "0.1.4",
   language: "az",
   phase: "connect",
   orgCode: "",
@@ -38,6 +45,15 @@ const empty: Snapshot = {
   deviceId: "",
 };
 
+const NAV = [
+  { id: "hall", key: "tabs.hall", icon: LayoutGrid },
+  { id: "checks", key: "tabs.checks", icon: Receipt },
+  { id: "payments", key: "tabs.payments", icon: CreditCard },
+  { id: "kds", key: "tabs.kds", icon: ChefHat },
+  { id: "shift", key: "tabs.shift", icon: Wallet },
+  { id: "devices", key: "tabs.devices", icon: Settings },
+] as const;
+
 export function ShellScreen({ api }: { api: DesktopApi }) {
   const [snap, setSnap] = useState<Snapshot>(empty);
   const [dialog, setDialog] = useState<string | null>(null);
@@ -45,26 +61,153 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
   const [tab, setTab] = useState("hall");
-  const [zone, setZone] = useState("Asia/Baku");
   const [scale, setScale] = useState(100);
   const [sound, setSound] = useState(true);
-  const [manual, setManual] = useState("");
-  const [printer, setPrinter] = useState("Adisyon");
-  const [width, setWidth] = useState("80");
-  const [host, setHost] = useState("");
-  const [port, setPort] = useState(9100);
   const [notice, setNotice] = useState("");
-  const [day, setDay] = useState("2026-12-11");
+  const [floor, setFloor] = useState<FloorView | null>(null);
+  const [ticketId, setTicketId] = useState("");
+  const [search, setSearch] = useState("");
+  const [hallFilter, setHallFilter] = useState("");
+  const [waiterFilter, setWaiterFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [preview, setPreview] = useState("");
+  const [pin, setPin] = useState("");
+  const [staffId, setStaffId] = useState("");
+  const [staff, setStaff] = useState<{ id: string; fullName: string; hasAccessCard?: boolean; accessCardLast4?: string | null }[]>([]);
+  const [staffName, setStaffName] = useState("");
+  const [paying, setPaying] = useState(false);
+  const [previewKind, setPreviewKind] = useState<"precheck" | "receipt">("precheck");
+  const searchRef = useRef<HTMLInputElement | null>(null);
+  const [kds, setKds] = useState<KdsLine[]>([]);
+  const [kdsStation, setKdsStation] = useState("");
+  const [clock, setClock] = useState(bakuClock());
+  const [uiMode, setUiMode] = useState<PosUiMode>("elektra");
+  const [outletPicked, setOutletPicked] = useState(false);
+  const [devicesTab, setDevicesTab] = useState<"printers" | "queue" | "outbox" | "connection" | "prefs">("printers");
+  const seenKds = useRef(new Set<string>());
 
   async function reload() {
-    setSnap(await api.getSnapshot());
+    const next = await api.getSnapshot();
+    setSnap(next);
+    if (next.phase === "ready") {
+      const nextFloor = await api.getFloor();
+      setFloor(nextFloor);
+      if (nextFloor.conflicts.length > 0) setDialog("table.conflict");
+      if (next.profile === "KDS") setKds(await api.listKds());
+      const people = await api.listStaff();
+      setStaff(people);
+      setStaffName(people[0]?.fullName ?? next.profile);
+    }
   }
   useEffect(() => {
+    setUiMode(readPosUiMode());
     void reload();
   }, []);
+  useAccessCardWedge({
+    enabled: snap.phase === "ready",
+    mode: dialog === "kiosk.switch" || dialog === "staff.bind" ? "always" : "idle-screen",
+    onCard: (payload) => {
+      if (dialog === "staff.bind" && staffId) {
+        void api.bindStaffCard(staffId, payload).then(() => {
+          setDialog(null);
+          return reload();
+        });
+        return;
+      }
+      void api.switchWaiterCard(payload).then(() => {
+        setDialog(null);
+        return reload();
+      });
+    },
+  });
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(bakuClock()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+  useEffect(() => {
+    if (snap.phase !== "ready" || (snap.profile !== "KDS" && tab !== "kds")) return;
+    const timer = window.setInterval(() => {
+      void api.listKds().then(setKds);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [api, snap.phase, snap.profile, tab]);
+  useEffect(() => {
+    const fresh = kds.filter((line) => !seenKds.current.has(line.lineId));
+    if (seenKds.current.size > 0 && fresh.length > 0 && sound) {
+      try {
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
+        osc.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.12);
+      } catch {
+        /* AudioContext is unavailable in some mocked browsers. */
+      }
+    }
+    for (const line of kds) seenKds.current.add(line.lineId);
+  }, [kds, sound]);
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setDialog(null);
+      if (event.key === "F2") {
+        event.preventDefault();
+        void api.quickCheck().then(async (id) => {
+          setTicketId(id);
+          setTab("hall");
+          await reload();
+        });
+      }
+      if (event.key === "F4" && ticketId) {
+        event.preventDefault();
+        void startPrecheck(ticketId, false);
+      }
+      if (event.ctrlKey && event.key.toLowerCase() === "f") {
+        event.preventDefault();
+        setTab("checks");
+        searchRef.current?.focus();
+      }
+      if (event.ctrlKey && event.key >= "1" && event.key <= "6") {
+        event.preventDefault();
+        const next = NAV[Number(event.key) - 1];
+        if (next) setTab(next.id);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [ticketId]);
+
+  async function startPrecheck(id: string, reprint: boolean) {
+    try {
+      await api.printPrecheck(id, "", reprint);
+      await reload();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "";
+      if (message === "printer_unbound") setDialog("printer.unbound");
+      else if (message === "UNKNOWN") {
+        setNotice(translate(snap.language, "print.unknown"));
+        await reload();
+      }
+    }
+  }
+
+  async function openTable(table: TableView, guests?: number) {
+    if (table.ticketId) {
+      setTicketId(table.ticketId);
+      setPaying(false);
+      return;
+    }
+    const id = await api.openTable(table.id, Math.max(1, guests ?? (table.seats > 0 ? 2 : 1)));
+    setTicketId(id);
+    await reload();
+  }
+
+  function switchMode(next: PosUiMode) {
+    writePosUiMode(next);
+    setUiMode(next);
+    if (next === "elektra") setOutletPicked(false);
+  }
 
   const tr = (key: string) => translate(snap.language, key);
-  const labels = { ok: tr("shell.ok"), cancel: tr("shell.cancel"), apply: tr("shell.apply") };
   const errorText =
     snap.errorCode === "org_suspended"
       ? tr("connect.suspended")
@@ -78,176 +221,510 @@ export function ShellScreen({ api }: { api: DesktopApi }) {
               ? tr("connect.suspended")
               : "";
 
-  async function onAction(id: string) {
-    if (id === "file.quit") setDialog("quit");
-    else if (id === "file.endShift") {
-      await api.endShift();
-      await reload();
-    } else if (id === "view.lang.az" || id === "view.lang.ru" || id === "view.lang.en") {
-      await api.setLanguage(id.slice(-2));
-      await reload();
-    } else if (id.startsWith("settings.") || id.startsWith("devices.") || id === "help.about") setDialog(id);
-  }
-
-  const tabs =
-    snap.profile === "KDS"
-      ? [{ id: "kds", label: tr("tabs.kds") }]
-      : [
-          { id: "hall", label: tr("tabs.hall") },
-          { id: "checks", label: tr("tabs.checks"), count: 0 },
-          { id: "payments", label: tr("tabs.payments") },
-          ...(snap.profile === "MANAGER" || snap.profile === "CASHIER" ? [{ id: "shift", label: tr("tabs.shift") }] : []),
-        ];
+  const current = floor?.tickets.find((row) => row.id === ticketId) as Ticket | undefined;
+  const nav = NAV.filter((item) => {
+    if (snap.profile === "KDS") return item.id === "kds";
+    if (item.id === "shift") return snap.profile === "MANAGER" || snap.profile === "CASHIER";
+    return true;
+  });
 
   return (
-    <div className="shell-frame">
-      {snap.kiosk ? null : <MenuBar menus={menusFor(snap.phase)} tr={tr} onAction={(id) => void onAction(id)} loginMode={snap.phase !== "ready"} />}
-      {snap.versionMismatch ? <VersionBanner kind="client" text={tr("banner.update")} /> : null}
-      {snap.serverOlder ? <VersionBanner kind="server" text={tr("banner.serverOld")} /> : null}
-      <div className="shell-frame__main">
-        {snap.phase === "ready" && !snap.kiosk ? (
-          <>
-            <Toolbar items={[{ id: "printers", label: tr("shell.settings.printers"), onClick: () => setDialog("settings.printers") }]} />
-            <ShellTabs tabs={tabs} active={tab} onChange={setTab} />
-          </>
-        ) : null}
-        <main className="desk-main desk-panel" role="tabpanel" id={`panel-${tab}`}>
-          {errorText ? <p role="alert">{errorText}</p> : null}
-          {snap.phase === "connect" ? (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void api.connectOrg(code).then(reload);
+    <div className={APP_SHELL_CLASS} style={{ fontSize: `${(13 * scale) / 100}px` }}>
+      {snap.versionMismatch ? <div className="bg-amber-50 px-4 py-2 text-[13px] text-amber-900">{tr("banner.update")}</div> : null}
+      {snap.serverOlder ? <div className="bg-amber-50 px-4 py-2 text-[13px] text-amber-900">{tr("banner.serverOld")}</div> : null}
+      {snap.phase === "ready" && !snap.kiosk ? (
+        <header className="flex h-16 items-center justify-between border-b border-[#D5DADF] bg-white px-4">
+          <div className="flex items-center gap-3">
+            <span className="text-base font-semibold text-[#2980B9]">{tr("shell.brand")}</span>
+            <button
+              type="button"
+              className="rounded-full bg-[#EAF3FB] px-2.5 py-1 text-[13px] font-semibold text-[#2980B9]"
+              onClick={() => {
+                if (uiMode === "elektra") {
+                  setOutletPicked(false);
+                  setTicketId("");
+                  setTab("hall");
+                }
               }}
             >
-              <h1>{tr("connect.title")}</h1>
-              <label>
-                {tr("connect.code")}
-                <input aria-label={tr("connect.code")} value={code} onChange={(e) => setCode(e.target.value)} />
-              </label>
-              <button className="shell-btn shell-btn--primary" type="submit">
-                {tr("connect.submit")}
-              </button>
-            </form>
+              {snap.outletName || tr("elektra.pickOutlet")}
+            </button>
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              className="h-8 rounded-lg border border-[#D5DADF] bg-white px-2 text-[12px] font-semibold"
+              onClick={() => switchMode(uiMode === "elektra" ? "classic" : "elektra")}
+            >
+              {uiMode === "elektra" ? tr("elektra.modeElektra") : tr("elektra.modeClassic")}
+            </button>
+            <span className="tabular-nums text-[13px]">{clock}</span>
+            <span className="text-[13px]">{staffName}</span>
+            <Button
+              kind="secondary"
+              className="min-h-8 h-8"
+              onClick={() =>
+                void api.listStaff().then((rows) => {
+                  setStaff(rows);
+                  setStaffId(rows[0]?.id ?? "");
+                  setDialog("kiosk.switch");
+                })
+              }
+            >
+              {tr("kiosk.switch")}
+            </Button>
+            <div className="flex gap-1">
+              {(["az", "ru", "en"] as const).map((lang) => (
+                <button
+                  key={lang}
+                  type="button"
+                  className={`h-8 rounded-lg px-2 text-[12px] font-semibold ${snap.language === lang ? "bg-[#2980B9] text-white" : "bg-[#F4F5F7] text-[#34495E]"}`}
+                  onClick={() => void api.setLanguage(lang).then(reload)}
+                >
+                  {lang.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
+        </header>
+      ) : null}
+      <div className="flex min-h-0 flex-1">
+        {snap.phase === "ready" && !snap.kiosk ? (
+          <nav className="flex w-[4.5rem] flex-col items-center gap-2 border-r border-[#D5DADF] bg-white py-3">
+            {nav.map((item) => {
+              const Icon = item.icon;
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-label={tr(item.key)}
+                  title={tr(item.key)}
+                  className={`flex h-14 w-14 flex-col items-center justify-center rounded-xl ${active ? "bg-[#EAF3FB] text-[#2980B9]" : "text-[#7F8C8D] hover:bg-[#F4F5F7]"}`}
+                  onClick={() => {
+                    setTab(item.id);
+                    if (item.id !== "hall" && item.id !== "checks") setTicketId("");
+                    setPaying(false);
+                  }}
+                >
+                  <Icon className="h-5 w-5" />
+                  <span className="sr-only">{tr(item.key)}</span>
+                </button>
+              );
+            })}
+          </nav>
+        ) : null}
+        <main className="flex min-h-0 flex-1 flex-col overflow-auto p-3" role="tabpanel">
+          {errorText ? <p role="alert">{errorText}</p> : null}
+          {snap.kitchenAlert ? <p role="alert">{tr("kitchen.down")}</p> : null}
+          {snap.phase === "connect" ? (
+            <Card className="mx-auto mt-16 w-full max-w-md p-6">
+              <form
+                className="flex flex-col gap-3"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void api.connectOrg(code).then(reload);
+                }}
+              >
+                <h1 className="text-[18px] font-semibold">{tr("connect.title")}</h1>
+                <Field label={tr("connect.code")}>
+                  <Input aria-label={tr("connect.code")} value={code} onChange={(e) => setCode(e.target.value)} />
+                </Field>
+                <SubmitButton>{tr("connect.submit")}</SubmitButton>
+                <Button kind="secondary" onClick={() => setDialog("quit")}>
+                  {tr("shell.file.quit")}
+                </Button>
+              </form>
+            </Card>
           ) : null}
           {snap.phase === "login" ? (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void api.login(login, password).then(reload);
-              }}
-            >
-              <h1>{tr("login.title")}</h1>
-              <label>
-                {tr("login.user")}
-                <input aria-label={tr("login.user")} value={login} onChange={(e) => setLogin(e.target.value)} />
-              </label>
-              <label>
-                {tr("login.password")}
-                <input aria-label={tr("login.password")} type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
-              </label>
-              <button className="shell-btn shell-btn--primary" type="submit">
-                {tr("login.submit")}
-              </button>
-            </form>
+            <Card className="mx-auto mt-16 w-full max-w-md p-6">
+              <form
+                className="flex flex-col gap-3"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void api.login(login, password).then(reload);
+                }}
+              >
+                <h1 className="text-[18px] font-semibold">{tr("login.title")}</h1>
+                <Field label={tr("login.user")}>
+                  <Input aria-label={tr("login.user")} value={login} onChange={(e) => setLogin(e.target.value)} />
+                </Field>
+                <Field label={tr("login.password")}>
+                  <Input aria-label={tr("login.password")} type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                </Field>
+                <SubmitButton>{tr("login.submit")}</SubmitButton>
+              </form>
+            </Card>
           ) : null}
-          {snap.phase === "pending" ? <h1>{tr("pending.title")}</h1> : null}
-          {snap.phase === "ready" ? <p>{snap.kiosk ? tr("kiosk.locked") : tr("ready.stub")}</p> : null}
+          {snap.phase === "pending" ? (
+            <Card className="mx-auto mt-16 w-full max-w-md p-6">
+              <h1 className="text-[18px] font-semibold">{tr("pending.title")}</h1>
+            </Card>
+          ) : null}
+          {snap.phase === "ready" && floor ? (
+            current && current.status !== "OPEN" ? (
+              <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_24rem]">
+                <PaymentsBoard tickets={floor.tickets} tr={tr} onOpen={(ticket) => setTicketId(ticket.id)} />
+                <ClosedCheckPanel
+                  api={api}
+                  snap={snap}
+                  ticket={current}
+                  tr={tr}
+                  onDone={reload}
+                  onUnbound={() => {
+                    setPreviewKind("receipt");
+                    setDialog("printer.unbound");
+                  }}
+                />
+              </div>
+            ) : tab === "checks" && !snap.kiosk ? (
+              <ChecksScreen
+                floor={floor}
+                search={search}
+                hall={hallFilter}
+                waiter={waiterFilter}
+                status={statusFilter}
+                selected={current && current.status === "OPEN" ? current : null}
+                searchRef={(node) => {
+                  searchRef.current = node;
+                }}
+                tr={tr}
+                onSearch={setSearch}
+                onHall={setHallFilter}
+                onWaiter={setWaiterFilter}
+                onStatus={setStatusFilter}
+                onOpen={(ticket) => setTicketId(ticket.id)}
+              />
+            ) : tab === "payments" && !snap.kiosk ? (
+              paying && current ? (
+                <HallScreen
+                  api={api}
+                  snap={snap}
+                  floor={floor}
+                  ticket={current}
+                  shiftStrip={null}
+                  tr={tr}
+                  paying
+                  onOpenTable={openTable}
+                  onTakeaway={async () => {
+                    const id = await api.quickCheck();
+                    setTicketId(id);
+                    await reload();
+                  }}
+                  onAdd={async () => undefined}
+                  onFire={async () => undefined}
+                  onVoid={async () => undefined}
+                  onDiscount={async () => undefined}
+                  onPrecheck={async () => undefined}
+                  onMove={async () => undefined}
+                  onMerge={async () => undefined}
+                  onPay={() => setPaying(true)}
+                  onPaid={async () => {
+                    setPaying(false);
+                    await reload();
+                  }}
+                  onUnbound={() => {
+                    setPreviewKind("receipt");
+                    setDialog("printer.unbound");
+                  }}
+                />
+              ) : (
+                <PaymentsBoard tickets={floor.tickets} tr={tr} onOpen={(ticket) => setTicketId(ticket.id)} />
+              )
+            ) : (tab === "kds" || snap.profile === "KDS") && !snap.kiosk ? (
+              <KdsBoard
+                lines={kds}
+                tr={tr}
+                sound={sound}
+                onSound={setSound}
+                station={kdsStation}
+                onStation={setKdsStation}
+                onBump={async (lineId, status) => {
+                  await api.bumpKds(lineId, status);
+                  setKds(await api.listKds());
+                }}
+              />
+            ) : tab === "shift" && !snap.kiosk ? (
+              <div>
+                <p>{`${tr("status.fiscal")}: ${snap.fiscal}`}</p>
+                {snap.shiftFiscalNote ? <p>{`${tr("pay.shiftNote")}: ${snap.shiftFiscalNote}`}</p> : null}
+                {snap.fiscalWarning ? <p role="status">{tr("pay.fiscalWarn")}</p> : null}
+                <ShiftBoard
+                  api={api}
+                  snap={snap}
+                  tr={tr}
+                  onOutbox={() => {
+                    setDevicesTab("outbox");
+                    setTab("devices");
+                  }}
+                  onUnbound={() => setDialog("printer.unbound")}
+                />
+              </div>
+            ) : tab === "devices" && !snap.kiosk ? (
+              <DevicesScreen
+                api={api}
+                snap={snap}
+                tr={tr}
+                sound={sound}
+                scale={scale}
+                onSound={setSound}
+                onScale={setScale}
+                onReload={reload}
+                onNotice={setNotice}
+                initialTab={devicesTab}
+              />
+            ) : (
+              <div className="flex min-h-0 flex-1 flex-col gap-2">
+                {snap.phase === "ready" ? (
+                  <div className="flex gap-2">
+                    <Button
+                      kind="secondary"
+                      onClick={() =>
+                        void api.listStaff().then((rows) => {
+                          setStaff(rows);
+                          setStaffId(rows[0]?.id ?? "");
+                          setDialog("kiosk.switch");
+                        })
+                      }
+                    >
+                      {tr("kiosk.switch")}
+                    </Button>
+                    <Button kind="secondary" onClick={() => setDialog("kiosk.pin")}>
+                      {tr("kiosk.quit")}
+                    </Button>
+                  </div>
+                ) : null}
+                {uiMode === "elektra" && !snap.kiosk ? (
+                <ElektraTill
+                  api={api}
+                  snap={snap}
+                  floor={floor}
+                  ticket={current && current.status === "OPEN" ? current : null}
+                  staffName={staffName}
+                  tr={tr}
+                  paying={paying}
+                  outletPicked={outletPicked}
+                  onPickOutlet={() => setOutletPicked(true)}
+                  onBackOutlets={() => {
+                    setTicketId("");
+                    setPaying(false);
+                  }}
+                  onOpenTable={openTable}
+                  onTakeaway={async () => {
+                    const id = await api.quickCheck();
+                    setTicketId(id);
+                    await reload();
+                  }}
+                  onQuickSale={async () => {
+                    const id = await api.quickCheck();
+                    setTicketId(id);
+                    await reload();
+                  }}
+                  onAdd={async (item, qty, mods, notes, seat, course, portion) => {
+                    await api.addLine(ticketId, item.plu, qty, portion, JSON.stringify(mods), notes, seat, course);
+                    await reload();
+                  }}
+                  onFire={async (course) => {
+                    await api.fireCourse(ticketId, course);
+                    await reload();
+                  }}
+                  onVoid={async (lineId, reason) => {
+                    await api.voidLine(ticketId, lineId, reason);
+                    await reload();
+                  }}
+                  onPrecheck={() => startPrecheck(ticketId, Boolean(current?.precheck))}
+                  onPay={() => setPaying(true)}
+                  onPaid={async () => {
+                    setPaying(false);
+                    setTicketId("");
+                    await reload();
+                  }}
+                  onUnbound={() => {
+                    setPreviewKind("receipt");
+                    setDialog("printer.unbound");
+                  }}
+                  onReload={reload}
+                />
+                ) : (
+                <HallScreen
+                  api={api}
+                  snap={snap}
+                  floor={floor}
+                  ticket={current && current.status === "OPEN" ? current : null}
+                  shiftStrip={<ShiftStrip api={api} snap={snap} tr={tr} onOpenShift={() => setTab("shift")} />}
+                  tr={tr}
+                  paying={paying}
+                  onOpenTable={openTable}
+                  onTakeaway={async () => {
+                    const id = await api.quickCheck();
+                    setTicketId(id);
+                    await reload();
+                  }}
+                  onAdd={async (item, qty, mods, notes, seat, course, portion) => {
+                    await api.addLine(ticketId, item.plu, qty, portion, JSON.stringify(mods), notes, seat, course);
+                    await reload();
+                  }}
+                  onFire={async (course) => {
+                    await api.fireCourse(ticketId, course);
+                    await reload();
+                  }}
+                  onVoid={async (lineId, reason) => {
+                    await api.voidLine(ticketId, lineId, reason);
+                    await reload();
+                  }}
+                  onDiscount={async (percent) => {
+                    await api.discount(ticketId, percent);
+                    await reload();
+                  }}
+                  onPrecheck={() => startPrecheck(ticketId, Boolean(current?.precheck))}
+                  onMove={async (tableId) => {
+                    if (!tableId) return;
+                    await api.moveTable(ticketId, tableId);
+                    await reload();
+                  }}
+                  onMerge={async (sourceId) => {
+                    if (!sourceId) return;
+                    await api.mergeTables(ticketId, sourceId);
+                    await reload();
+                  }}
+                  onPay={() => setPaying(true)}
+                  onPaid={async () => {
+                    setPaying(false);
+                    await reload();
+                  }}
+                  onUnbound={() => {
+                    setPreviewKind("receipt");
+                    setDialog("printer.unbound");
+                  }}
+                  onReprintKitchen={async () => {
+                    await api.reprintKitchen(ticketId);
+                    await reload();
+                  }}
+                />
+                )}
+                {floor.conflicts.length > 0 ? (
+                  <Button kind="secondary" onClick={() => setDialog("table.conflict")}>
+                    {tr("conflict.title")}
+                  </Button>
+                ) : null}
+              </div>
+            )
+          ) : null}
           {notice ? <p>{notice}</p> : null}
         </main>
       </div>
-      <StatusBar
-        items={[
-          { id: "server", tone: snap.offline ? "warn" : snap.baseURL ? "ok" : "idle", label: snap.offline ? tr("status.offline") : tr("status.server"), title: snap.baseURL || tr("status.server") },
-          { id: "policy", tone: snap.policyAt ? "ok" : "idle", label: tr("status.policy"), title: snap.policyAt || tr("status.policy") },
-          { id: "outbox", tone: snap.outbox > 0 ? "warn" : "ok", label: `${tr("status.outbox")}: ${snap.outbox}`, title: tr("shell.devices.outbox"), onClick: () => setDialog("devices.outbox") },
-          { id: "fiscal", tone: snap.fiscal === "NOT_CONFIGURED" ? "warn" : "ok", label: `${tr("status.fiscal")}: ${snap.fiscal}`, title: snap.fiscal },
-          {
-            id: "printers",
-            tone: snap.printersTotal > 0 && snap.printersReady < snap.printersTotal ? "bad" : "ok",
-            label: `${tr("status.printers")} ${snap.printersReady}/${snap.printersTotal}`,
-            title: tr("shell.devices.queue"),
-            onClick: () => setDialog("devices.queue"),
-          },
-        ]}
-      />
+      <footer className="shell-statusbar flex h-8 items-center gap-2 border-t border-[#D5DADF] bg-white px-3">
+        <Pill tone={snap.offline ? "warn" : snap.baseURL ? "ok" : "idle"}>{snap.offline ? tr("status.offline") : tr("status.server")}</Pill>
+        <Pill tone="ok" onClick={() => setTab("shift")}>
+          {tr("status.shift")}
+        </Pill>
+        <Pill tone={snap.outbox > 0 ? "warn" : "ok"} onClick={() => setTab("devices")}>
+          {`${tr("status.outbox")}: ${snap.outbox}`}
+        </Pill>
+        <Pill tone={snap.fiscal === "NOT_CONFIGURED" ? "warn" : "ok"}>{`${tr("status.fiscal")}: ${snap.fiscal}`}</Pill>
+        <Pill
+          tone={snap.printUnknown || (snap.printersTotal > 0 && snap.printersReady < snap.printersTotal) ? "bad" : "ok"}
+          onClick={() => setTab("devices")}
+        >
+          {`${tr("status.printers")} ${snap.printersReady}/${snap.printersTotal}`}
+        </Pill>
+      </footer>
       {dialog === "quit" ? (
-        <DialogFrame title={tr("quit.confirm")} labels={{ ok: tr("shell.ok"), cancel: tr("shell.cancel") }} onCancel={() => setDialog(null)} onSubmit={() => void api.beginQuit()}>
+        <Modal
+          title={tr("quit.confirm")}
+          closeLabel={tr("shell.close")}
+          onClose={() => setDialog(null)}
+          footer={
+            <>
+              <Button kind="secondary" onClick={() => setDialog(null)}>
+                {tr("shell.cancel")}
+              </Button>
+              <Button kind="primary" onClick={() => void api.beginQuit()}>
+                {tr("shell.ok")}
+              </Button>
+            </>
+          }
+        >
           <p>{tr("quit.confirm")}</p>
           {snap.outbox > 0 ? <p>{`${tr("quit.outbox")}: ${snap.outbox}`}</p> : null}
-        </DialogFrame>
+        </Modal>
       ) : null}
-      {dialog === "settings.program" ? (
-        <DialogFrame title={tr("shell.settings.program")} labels={labels} onCancel={() => setDialog(null)} onSubmit={() => setDialog(null)}>
-          <EnumSelect label={tr("program.language")} value={snap.language} options={["az", "ru", "en"]} onChange={(lang) => void api.setLanguage(lang).then(reload)} />
-          <Toggle label={tr("program.sound")} checked={sound} onChange={setSound} />
-          <NumberSpinner label={tr("program.scale")} value={scale} min={100} max={150} onChange={setScale} />
-          <TimezoneSelect label={tr("program.zone")} value={zone} onChange={setZone} />
-          <DatePanel label={tr("program.zone")} value={day} onChange={setDay} />
-        </DialogFrame>
+      {dialog === "printer.unbound" ? (
+        <Modal title={tr("print.unbound")} closeLabel={tr("shell.close")} onClose={() => setDialog(null)}>
+          <p>{tr("print.unbound")}</p>
+          <div className="mt-3 flex flex-col gap-2">
+            <Button kind="secondary" onClick={() => void api.bindLocalPrinter("Adisyon", 80).then(() => (ticketId ? startPrecheck(ticketId, false) : undefined))}>
+              {tr("print.other")}
+            </Button>
+            <Button
+              kind="secondary"
+              onClick={() => void (previewKind === "receipt" ? api.previewReceipt(ticketId) : api.previewPrecheck(ticketId)).then(setPreview)}
+            >
+              {tr("print.preview")}
+            </Button>
+            {preview ? <pre className="rounded-lg bg-[#F4F5F7] p-3 text-[13px]">{preview}</pre> : null}
+          </div>
+        </Modal>
       ) : null}
-      {dialog === "settings.connection" ? (
-        <DialogFrame title={tr("shell.settings.connection")} labels={labels} onCancel={() => setDialog(null)} onSubmit={() => setDialog(null)}>
-          <p>{snap.baseURL}</p>
-          <Toggle label={tr("connection.tech")} checked={snap.technicalMode} onChange={(on) => void api.setTechnicalMode(on).then(reload)} />
-          {snap.technicalMode ? (
-            <UrlField label={tr("connection.server")} value={manual} onChange={setManual} />
-          ) : (
-            <p>{tr("connect.techRequired")}</p>
-          )}
-          <button type="button" className="shell-btn" onClick={() => setDialog("settings.printers")}>
-            {tr("shell.settings.printers")}
-          </button>
-        </DialogFrame>
+      {dialog === "table.conflict" && floor ? (
+        <Modal title={tr("conflict.title")} closeLabel={tr("shell.close")} onClose={() => setDialog(null)}>
+          {floor.conflicts.map((row) => (
+            <p key={row.clientOpId}>{`${row.tableId}: ${row.localJson} / ${row.remoteJson}`}</p>
+          ))}
+        </Modal>
       ) : null}
-      {dialog === "settings.printers" || dialog === "devices.printers" ? (
-        <DialogFrame
-          title={tr("shell.settings.printers")}
-          labels={labels}
-          onCancel={() => setDialog(null)}
-          onSubmit={() => {
-            void api.printTestPage(printer, Number(width), "CP857").then(async () => {
-              setNotice(tr("printers.sent"));
-              await reload();
-            });
-          }}
+      {dialog === "kiosk.pin" ? (
+        <Modal
+          title={tr("kiosk.pin")}
+          closeLabel={tr("shell.close")}
+          onClose={() => setDialog(null)}
+          footer={
+            <Button kind="primary" onClick={() => void api.unlockManagerPin(staffId || "mgr", pin).then(() => api.beginQuit())}>
+              {tr("shell.ok")}
+            </Button>
+          }
         >
-          {(snap.printers ?? []).length === 0 ? <p>{tr("printers.empty")}</p> : null}
-          <ul>
-            {(snap.printers ?? []).map((item) => (
-              <li key={item.id}>{item.name}</li>
-            ))}
-          </ul>
-          <PrinterSelect label={tr("status.printers")} value={printer} options={["Adisyon", "Kitchen"]} onChange={setPrinter} />
-          <EnumSelect label={tr("program.scale")} value={width} options={["58", "80"]} onChange={setWidth} />
-          <HostPortField label={tr("connection.server")} host={host} port={port} onHost={setHost} onPort={setPort} />
-        </DialogFrame>
+          <p>{tr("kiosk.locked")}</p>
+          <Input pos data-pin-field="true" aria-label={tr("kiosk.pin")} value={pin} onChange={(e) => setPin(e.target.value)} />
+        </Modal>
       ) : null}
-      {dialog === "help.about" ? (
-        <DialogFrame title={tr("about.title")} labels={{ ok: tr("shell.close"), cancel: tr("shell.cancel") }} onCancel={() => setDialog(null)}>
-          <p>{`${tr("about.version")}: ${snap.version}`}</p>
-          <p>{snap.deviceId}</p>
-          <p>{snap.outletName}</p>
-          <p>{`${tr("about.policy")}: ${snap.switches["fiscal.cashlessEntryMode"] ?? ""}`}</p>
-        </DialogFrame>
-      ) : null}
-      {dialog === "devices.outbox" ? (
-        <DialogFrame title={tr("shell.devices.outbox")} labels={{ ok: tr("shell.close"), cancel: tr("shell.cancel") }} onCancel={() => setDialog(null)}>
-          <p>{snap.outbox === 0 ? tr("outbox.empty") : String(snap.outbox)}</p>
-          <button type="button" className="shell-btn" onClick={() => void api.retryOutbox().then(reload)}>
-            {tr("outbox.retry")}
-          </button>
-        </DialogFrame>
-      ) : null}
-      {dialog === "devices.journal" || dialog === "devices.queue" ? (
-        <DialogFrame title={tr(dialog === "devices.journal" ? "shell.devices.journal" : "shell.devices.queue")} labels={{ ok: tr("shell.close"), cancel: tr("shell.cancel") }} onCancel={() => setDialog(null)}>
-          {(snap.journal ?? []).length === 0 ? <p>{tr("journal.empty")}</p> : null}
-          <ul>
-            {(snap.journal ?? []).map((row) => (
-              <li key={row.code}>{`${row.code} ×${row.count}`}</li>
-            ))}
-          </ul>
-        </DialogFrame>
+      {dialog === "kiosk.switch" ? (
+        <Modal
+          title={tr("kiosk.switch")}
+          closeLabel={tr("shell.close")}
+          onClose={() => setDialog(null)}
+          footer={
+            <Button
+              kind="primary"
+              onClick={() =>
+                void api
+                  .switchWaiterPin(staffId, pin)
+                  .then(() => setDialog(null))
+                  .then(reload)
+              }
+            >
+              {tr("shell.ok")}
+            </Button>
+          }
+        >
+          <Field label={tr("kiosk.switch")}>
+            <Select aria-label={tr("kiosk.switch")} value={staffId} onChange={(e) => setStaffId(e.target.value)}>
+              {staff.map((row) => (
+                <option key={row.id} value={row.id}>
+                  {row.fullName}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <p className="text-[13px] font-medium text-[#2980B9]" data-testid="card-ready">
+            {tr("kiosk.cardReady")}
+          </p>
+          <Field label={tr("kiosk.waiterPin")}>
+            <Input pos data-pin-field="true" aria-label={tr("kiosk.waiterPin")} value={pin} onChange={(e) => setPin(e.target.value)} />
+          </Field>
+        </Modal>
       ) : null}
     </div>
   );

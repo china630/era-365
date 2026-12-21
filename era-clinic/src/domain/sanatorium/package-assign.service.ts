@@ -6,6 +6,13 @@ import { regimeFromOrderSites } from "@/domain/sanatorium/regime-key";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { inEpisodeWrite, withEpisodeWriteLock } from "@/lib/episode-write-lock";
+import {
+  applyAssignLineGuards,
+  assertAssignLineCount,
+  assertPackageAssignStart,
+  AssignLineGuardError,
+} from "@/domain/sanatorium/assign-line-guard";
+import type { ContraindicationHit, ContraindicationOverride } from "@/domain/sanatorium/contraindication-override";
 import { notePackageAssignWrite, runAdjustWriteProbe } from "@/domain/sanatorium/package-assign-write-fault";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { placeConfirmedProcedures, type CabinScanBag } from "@/lib/treatment-planner.service";
@@ -40,6 +47,12 @@ import {
   isWoProcedureCode,
 } from "@/lib/import/seed-catalog-match";
 import { addBakuDays, bakuDateKey, bakuDayBounds, bakuHourMinute, bakuTimeLabel, parseBakuDateTime, todayBakuYmd } from "@/lib/baku-day";
+import {
+  netQuotaTransferredOut,
+  nightsBetween,
+  QuotaBelowMinError,
+  transferableBathUnits,
+} from "@/lib/program-quota";
 import { saxlaRepeatClock } from "@/domain/planning/clinic-day";
 import {
   dailyCapForQuota,
@@ -67,13 +80,19 @@ import {
   transferReturnCancelNeed,
 } from "@/domain/sanatorium/package-assign-quota";
 import {
+  collectMissDaysByProcedure,
+  copyMissDays,
   packageAssignFailureKind,
   seatLinesFromCreated,
   unplacedPackageLines,
+  type UnplacedDayVerdict,
   type UnplacedPackageLine,
 } from "@/domain/sanatorium/package-assign-seat-settle";
 import {
   foldPackageQuotaBurn,
+  packageCardRemainingByLiveSeats,
+  packageLineFreeForPaidExtra,
+  PACKAGE_QUOTA_LIVE_SEAT_STATUSES,
   takeWithinQuota,
   type QuotaRemainingDetail,
 } from "@/domain/sanatorium/package-quota-remaining";
@@ -101,11 +120,26 @@ export class PackageAssignError extends Error {
       procedureName?: string;
     }> = [],
     quota?: QuotaRemainingDetail[],
+    public contraindications: ContraindicationHit[] = [],
   ) {
     super(message);
     this.name = "PackageAssignError";
     if (quota && quota.length > 0) this.quota = quota;
   }
+}
+
+export function rethrowAssignGuard(err: unknown): never {
+  if (err instanceof AssignLineGuardError) {
+    throw new PackageAssignError(
+      err.message,
+      err.code,
+      err.status,
+      [],
+      undefined,
+      err.contraindications,
+    );
+  }
+  throw err;
 }
 
 /** 409 body for QUOTA_REMAINING: procedure name plus how many package sessions remain. */
@@ -116,6 +150,7 @@ export function packageAssignErrorBody(err: PackageAssignError): Record<string, 
     error: err.message,
     code: err.code,
     ...(err.misses.length > 0 ? { misses: err.misses } : {}),
+    ...(err.contraindications.length > 0 ? { contraindications: err.contraindications } : {}),
     ...(first
       ? {
           procedureCode: first.procedureCode,
@@ -248,7 +283,7 @@ export function resolvePackageQuotaSku(
 
   const types =
     typeMeta ??
-    [...typeCodes].map((code) => ({ code, name: code, active: true as boolean | null }));
+    [...typeCodes].map((code) => ({ code, name: code }));
   const eligible = eligibleSkusForQuotaAlias(c, types, sex);
   if (eligible.length === 0) return null;
 
@@ -515,6 +550,12 @@ export type PackageBalanceRow = {
    * Transfers stay assignable. Balances missing from the snapshot do not.
    */
   assignable: boolean;
+  /**
+   * False when this balance line is a ProcedureType with active=false.
+   * Pools and aliases stay bookable; their inactive members are omitted from the picker.
+   * Existing orders of an inactive type still show and can be completed.
+   */
+  bookable?: boolean;
   /** What Hamısı / + creates for this block. */
   fulfillment?: "PROCEDURE_ORDER" | "LAB_ORDER" | "VISIT";
   /** Order in the procedure list. */
@@ -645,6 +686,15 @@ async function loadEpisodeForAssign(
     }
   }
   return episode;
+}
+
+/**
+ * Snapshot staySeatMax when the episode has no ProgramInstance (ambulatory WALK_IN: no package, extras only).
+ * Same horizon as the server extras path (plannedEndsOn fallback), never a hard-coded 0.
+ */
+export async function countNoProgramStaySeatMax(episodeId: string): Promise<number> {
+  const { countRemainingStayWorkingDays } = await import("@/domain/sanatorium/stay-seat-cap");
+  return countRemainingStayWorkingDays(episodeId);
 }
 
 /**
@@ -822,7 +872,8 @@ export async function getPackageAssignSnapshot(
         stayPlan: { days: [], checkoutYmd: null, closedDays: [], marks: [] },
         daySeriesCodes: [],
         courseStarted: false,
-        staySeatMax: 0,
+        // No ProgramInstance (ambulatory walk-in): days up to plannedEndsOn, not 0, so extras "+" is not refused.
+        staySeatMax: await countNoProgramStaySeatMax(episodeId),
       };
     }
     const { tryOpenProgramAfterTherapistStage } = await import(
@@ -888,7 +939,8 @@ export async function getPackageAssignSnapshot(
         stayPlan: { days: [], checkoutYmd: null, closedDays: [], marks: [] },
         daySeriesCodes: [],
         courseStarted: false,
-        staySeatMax: 0,
+        // No ProgramInstance (ambulatory walk-in): days up to plannedEndsOn, not 0, so extras "+" is not refused.
+        staySeatMax: await countNoProgramStaySeatMax(episodeId),
       };
     }
   }
@@ -921,7 +973,7 @@ export async function getPackageAssignSnapshot(
   const orders = await prisma.procedureOrder.findMany({
     where: {
       clinicalEpisodeId: episodeId,
-      status: { in: ["PROPOSED", ...IN_CIRCULATION, ...CONSUMED] },
+      status: { in: [...PACKAGE_QUOTA_LIVE_SEAT_STATUSES] },
       inPackage: true,
     },
     select: {
@@ -970,7 +1022,7 @@ export async function getPackageAssignSnapshot(
   const balanceCodes = instance.procedureLines.map((l) => l.procedureCode);
 
   const types = await prisma.procedureType.findMany({
-    select: { code: true, name: true, needsSite: true },
+    select: { code: true, name: true, needsSite: true, active: true },
   });
   const { loadCatalogDisplayNameMap } = await import(
     "@/domain/catalog/catalog-display-name.service"
@@ -982,7 +1034,6 @@ export async function getPackageAssignSnapshot(
   const typeRows = types.map((t) => ({
     ...t,
     name: catalogNames.get(t.code) || t.name,
-    active: true as boolean | null,
   }));
   const patientSex = episode.patientRef?.sex ?? null;
   const snapByCode = new Map(
@@ -1060,7 +1111,14 @@ export async function getPackageAssignSnapshot(
       procedureName: displayName,
       quotaTotal: line.quotaTotal,
       quotaUsed: line.quotaUsed,
-      remaining: Math.max(0, line.quotaTotal - used),
+      remaining: packageLineFreeForPaidExtra({
+        quotaTotal: line.quotaTotal,
+        burned: used,
+        inCirculation: c.circ,
+        consumed: c.consumed,
+        // Labs / visits keep burn remaining (diagnostics has no OPEN seats).
+        liveSeats: fulfillment === "PROCEDURE_ORDER" || isBathTransferQuota(line.procedureCode),
+      }),
       inCirculation: c.circ,
       consumed: Math.min(c.consumed, line.quotaTotal),
       isPool,
@@ -1070,6 +1128,11 @@ export async function getPackageAssignSnapshot(
       fulfillment,
       procedureOrder,
       allowReplace,
+      bookable:
+        isPool ||
+        isQuotaAlias ||
+        isBathTransferQuota(line.procedureCode) ||
+        types.find((row) => row.code === line.procedureCode)?.active !== false,
       isTransfer: isBathTransferQuota(line.procedureCode),
       transfers: (instance.quotaTransfers ?? [])
         .filter((row) => row.toQuotaCode === line.procedureCode)
@@ -1538,6 +1601,11 @@ export type AssignLineInput = {
   burnPoolCode?: string | null;
   /** Masseur for this procedure. Null or omitted keeps whoever is already stored. */
   preferredPractitionerId?: string | null;
+  /**
+   * Server-only. Replace sets this so an already stored physio object can be
+   * copied. The HTTP schemas do not include it, so a client cannot set it.
+   */
+  preserveStoredPhysio?: boolean;
 };
 
 /** Drop new rows that did not seat. Already seated siblings in this save stay. */
@@ -1643,7 +1711,8 @@ export type RedispatchedBlockTail = {
 
 /**
  * Unseat unfinished same-block SCHEDULED rows from today onward so Saxla can refill
- * daily-cap holes with new modal lines. CHECKED_IN / COMPLETED stay. Baths excluded.
+ * daily-cap holes with new modal lines. The block key is `dailyCapForQuota`
+ * (a substitute uses the replaced block, `fromCode`). CHECKED_IN / COMPLETED stay. Baths excluded.
  */
 export async function unseatUnfinishedBlockTail(
   episodeId: string,
@@ -1884,6 +1953,7 @@ export async function assignPackageProcedures(
     reseatQuotaTail?: boolean;
     /** Day-series calendar: continue after last bath, or fresh replan across holes. */
     bathLayout?: "continue" | "fresh";
+    contraindicationOverride?: ContraindicationOverride | null;
   },
 ): Promise<{
   placed: number;
@@ -1906,6 +1976,7 @@ export async function assignPackageProcedures(
       staff_busy: number;
       rule: number;
     };
+    days?: UnplacedDayVerdict[];
     movedTo?: string;
   }>;
   /** Hour the next save should remember. Explicit dialog hour, else the previous one. */
@@ -1930,12 +2001,18 @@ export async function assignPackageProcedures(
       staff_busy: number;
       rule: number;
     };
+    days?: UnplacedDayVerdict[];
   }>;
   /** Lines that did not persist. A thrown error rolls the whole episode transaction back. */
   unplaced?: UnplacedPackageLine[];
 }> {
   if (!inEpisodeWrite()) {
     return withEpisodeWriteLock(episodeId, () => assignPackageProcedures(episodeId, lines, opts));
+  }
+  try {
+    assertAssignLineCount(lines.length);
+  } catch (err) {
+    rethrowAssignGuard(err);
   }
   const episode = await loadEpisodeForAssign(episodeId);
   const instance = episode.programInstance!;
@@ -1994,7 +2071,7 @@ export async function assignPackageProcedures(
         line.procedureCode,
         episode.patientRef?.sex,
         typeByCode.keys(),
-        types.map((t) => ({ code: t.code, name: t.name, active: true })),
+        types.map((t) => ({ code: t.code, name: t.name, active: t.active })),
       );
       if (!resolvedSku) {
         throw new PackageAssignError(
@@ -2018,7 +2095,7 @@ export async function assignPackageProcedures(
       quotaCode = burnQuota;
       const eligible = eligibleSkusForQuotaAlias(
         burnQuota,
-        types.map((t) => ({ code: t.code, name: t.name, active: true })),
+        types.map((t) => ({ code: t.code, name: t.name, active: t.active })),
         episode.patientRef?.sex,
       );
       if (!eligible.some((e) => e.code === line.procedureCode)) {
@@ -2047,13 +2124,13 @@ export async function assignPackageProcedures(
                 code: t.code,
                 name: t.name,
                 needsSite: t.needsSite,
-                active: true,
+                active: t.active,
               })),
               configured.length > 0 ? configured : null,
             )
           : eligibleSkusForQuotaAlias(
               burnQuota,
-              types.map((t) => ({ code: t.code, name: t.name, active: true })),
+              types.map((t) => ({ code: t.code, name: t.name, active: t.active })),
               episode.patientRef?.sex,
             );
       if (!eligible.some((e) => e.code === line.procedureCode)) {
@@ -2086,11 +2163,13 @@ export async function assignPackageProcedures(
     }
     // Displayed remaining matches billing (OPEN SCHEDULED does not burn).
     // A live SCHEDULED seat still occupies a package unit, so Save cannot oversell it.
-    const seatsHeld = bal.inCirculation + bal.consumed;
-    const placeRemaining = Math.min(
-      bal.remaining,
-      Math.max(0, bal.quotaTotal - seatsHeld),
-    );
+    // Same helper as the card remaining, so card and Save cannot diverge.
+    const placeRemaining = packageCardRemainingByLiveSeats({
+      burnRemaining: bal.remaining,
+      quotaTotal: bal.quotaTotal,
+      inCirculation: bal.inCirculation,
+      consumed: bal.consumed,
+    });
     if (line.qty > placeRemaining) {
       throw new PackageAssignError(
         `Qty ${line.qty} exceeds remaining ${placeRemaining} for ${quotaCode}`,
@@ -2161,25 +2240,15 @@ export async function assignPackageProcedures(
   const orgId = requestOrganizationId();
   const rawStart =
     opts?.startAt && !Number.isNaN(opts.startAt.getTime()) ? opts.startAt : null;
-  const todayYmd = todayBakuYmd();
-  const yesterdayYmd = addBakuDays(todayYmd, -1);
-  const alreadySeated = rawStart
-    ? await prisma.procedureOrder.count({
-        where: {
-          clinicalEpisodeId: episodeId,
-          status: { in: ["SCHEDULED", "CHECKED_IN", "COMPLETED", "NO_SHOW"] },
-        },
-      })
-    : 0;
-  const startYmd = rawStart ? bakuDateKey(rawStart) : null;
-  const allowYesterday = alreadySeated === 0 && startYmd === yesterdayYmd;
-  const explicitStart =
-    rawStart && startYmd && startYmd < todayYmd && !allowYesterday
-      ? parseBakuDateTime(
-          todayYmd,
-          `${String(bakuHourMinute(rawStart).hour).padStart(2, "0")}:00`,
-        )
-      : rawStart;
+  try {
+    await assertPackageAssignStart(episodeId, rawStart);
+    await applyAssignLineGuards(episodeId, resolved, opts?.contraindicationOverride);
+  } catch (err) {
+    rethrowAssignGuard(err);
+  }
+  const explicitStart = rawStart;
+  const allowYesterday =
+    explicitStart != null && bakuDateKey(explicitStart) === addBakuDays(todayBakuYmd(), -1);
   const priorHour = explicitStart ? null : await rememberedSaxlaHour(episodeId);
   const startAt = explicitStart ?? saxlaRepeatClock({
     now: new Date(),
@@ -2328,6 +2397,7 @@ export async function assignPackageProcedures(
     movedTo?: string;
     hitAttemptCap?: boolean;
     schedulingMode?: "OPEN" | "FIXED";
+    days?: UnplacedDayVerdict[];
   }> = [];
   const seatMisses: typeof misses = [];
   const placedIds: string[] = [];
@@ -2380,6 +2450,7 @@ export async function assignPackageProcedures(
           procedureName: row.procedureName,
           reason: row.reason,
           schedulingMode: "OPEN" as const,
+          ...copyMissDays(row),
         })),
       );
       placedIds.push(...openSeat.placedIds);
@@ -2444,6 +2515,7 @@ export async function assignPackageProcedures(
             counts: miss.counts,
             movedTo: miss.movedTo,
             ...(miss.hitAttemptCap ? { hitAttemptCap: true } : {}),
+            ...copyMissDays(miss),
           })),
         );
         seatMisses.push(
@@ -2491,6 +2563,7 @@ export async function assignPackageProcedures(
           reason: row.reason,
           staffName: row.staffName,
           ...(row.hitAttemptCap ? { hitAttemptCap: true } : {}),
+          ...copyMissDays(row),
         })),
       );
       placedIds.push(...placement.placedIds);
@@ -2516,6 +2589,7 @@ export async function assignPackageProcedures(
           procedureName: row.procedureName,
           reason: row.reason,
           schedulingMode: "OPEN" as const,
+          ...copyMissDays(row),
         })),
       );
     }
@@ -2538,6 +2612,7 @@ export async function assignPackageProcedures(
           reason: row.reason,
           staffName: row.staffName,
           ...(row.hitAttemptCap ? { hitAttemptCap: true } : {}),
+          ...copyMissDays(row),
         })),
       );
     }
@@ -2649,6 +2724,7 @@ export async function assignPackageProcedures(
     savedIds,
     fallbackReason: "no_slot",
     reasonByProcedure,
+    daysByProcedure: collectMissDaysByProcedure(misses),
   });
 
   return {
@@ -2725,10 +2801,11 @@ export async function assignPackageProcedures(
         unplaced,
         misses: unplaced.flatMap((row) =>
           Array.from({ length: row.qty }, () => ({
-            ymd: "",
+            ymd: row.days?.[0]?.ymd ?? "",
             procedureCode: row.procedureCode,
             procedureName: row.procedureName,
             reason: row.reason,
+            ...copyMissDays(row),
           })),
         ),
       };
@@ -2832,7 +2909,11 @@ export async function replacePackageProcedures(
     assignBatchId?: string | null;
     note?: string | null;
   },
-  opts?: { confirmedByUserId?: string; allowOutOfPackage?: boolean },
+  opts?: {
+    confirmedByUserId?: string;
+    allowOutOfPackage?: boolean;
+    contraindicationOverride?: ContraindicationOverride | null;
+  },
 ): Promise<{
   cancelled: number;
   mode: "in_package" | "extra_pending_pay";
@@ -2910,7 +2991,7 @@ export async function replacePackageProcedures(
   let inPackageTarget = pickerCodes.has(input.toCode);
   if (!inPackageTarget) {
     const types = await prisma.procedureType.findMany({
-      select: { code: true, name: true, needsSite: true },
+      select: { code: true, name: true, needsSite: true, active: true },
     });
     const blockMemberRows = await prisma.programTemplateBlockMember.findMany({
       where: { templateId: instance.templateId },
@@ -2929,12 +3010,12 @@ export async function replacePackageProcedures(
           ? eligibleSkusForPool(
               pool,
               balanceCodes,
-              types.map((t) => ({ ...t, active: true })),
+              types,
               configured.length > 0 ? configured : null,
             )
           : eligibleSkusForQuotaAlias(
               pool,
-              types.map((t) => ({ ...t, active: true })),
+              types,
               episode.patientRef?.sex,
             );
       if (eligible.some((e) => e.code === input.toCode)) {
@@ -3014,6 +3095,7 @@ export async function replacePackageProcedures(
           note: input.note ?? donor?.note,
           burnPoolCode,
           physioFields: donorFields,
+          preserveStoredPhysio: true,
           siteIds: donor?.sites.map((site) => site.siteId) ?? [],
           siteApplyMode: donor?.siteApplyMode ?? null,
           siteLaterality: Object.fromEntries(
@@ -3021,7 +3103,7 @@ export async function replacePackageProcedures(
           ),
         },
       ],
-      { ...opts, reseatQuotaTail: true },
+      { ...opts, reseatQuotaTail: true, contraindicationOverride: opts?.contraindicationOverride },
     );
     return {
       cancelled: active.length,
@@ -3036,6 +3118,7 @@ export async function replacePackageProcedures(
     episodeId,
     [{ procedureCode: input.toCode, qty: input.qty, note: input.note }],
     opts?.confirmedByUserId,
+    opts?.contraindicationOverride,
   );
   return {
     cancelled: active.length,
@@ -3058,7 +3141,7 @@ export async function transferBathQuota(
     qty: number;
     reason: string;
   },
-): Promise<{ transferred: number; quotaCode: string; contraindicationId: string }> {
+): Promise<{ transferred: number; quotaCode: string; contraindicationId: null }> {
   const qty = input.qty;
   const reason = input.reason.trim();
   if (qty < 1) {
@@ -3129,7 +3212,15 @@ export async function transferBathQuota(
   });
   const consumed = live.filter((o) => o.status === "COMPLETED" || o.status === "NO_SHOW").length;
   const checkedIn = live.filter((o) => o.status === "CHECKED_IN").length;
-  const transferable = fromLine.quotaTotal - consumed - checkedIn;
+  const netOut = netQuotaTransferredOut(input.fromCode, instance.quotaTransfers);
+  const knotTotal = await sourceKnotTotal(instance, input.fromCode, fromLine.quotaTotal, netOut);
+  const transferable = transferableBathUnits({
+    lineQuotaTotal: fromLine.quotaTotal,
+    consumed,
+    checkedIn,
+    knotTotal,
+    netTransferredOut: netOut,
+  });
   if (qty > transferable) {
     throw new PackageAssignError(
       `Only ${Math.max(0, transferable)} unused bath sessions can be transferred`,
@@ -3149,7 +3240,7 @@ export async function transferBathQuota(
   const cancel = drop.slice(0, cancelNeed);
   const quotaCode = transferQuotaCode(input.fromCode, input.toCode);
 
-  const contra = await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx) => {
     if (cancel.length > 0) {
       await tx.procedureOrder.updateMany({
         where: { id: { in: cancel.map((o) => o.id) } },
@@ -3200,24 +3291,6 @@ export async function transferBathQuota(
         reason,
       },
     });
-    const existingContra = await tx.patientContraindication.findFirst({
-      where: {
-        episodeId,
-        organizationId: episode.organizationId,
-        bodyPart: "FULL_BODY",
-        note: reason,
-      },
-    });
-    if (existingContra) return existingContra;
-    return tx.patientContraindication.create({
-      data: {
-        patientRefId: episode.patientRefId,
-        episodeId,
-        bodyPart: "FULL_BODY",
-        note: reason,
-        organizationId: episode.organizationId,
-      },
-    });
   });
 
   if (cancel.length > 0) {
@@ -3225,7 +3298,9 @@ export async function transferBathQuota(
   }
   await syncQuotaUsed(instance.id, episodeId, input.fromCode);
   await syncQuotaUsed(instance.id, episodeId, quotaCode);
-  return { transferred: qty, quotaCode, contraindicationId: contra.id };
+  // Owner decision 2026-12-15: a quota transfer never writes a contraindication row;
+  // the reason stays on ProgramQuotaTransfer. contraindicationId kept (null) for API compatibility.
+  return { transferred: qty, quotaCode, contraindicationId: null };
 }
 
 /**
@@ -3340,6 +3415,63 @@ export async function returnTransferQuota(
     await syncQuotaUsed(instance.id, episodeId, input.quotaCode);
   }
   return { returned: qty, fromCode, quotaCode: input.quotaCode };
+}
+
+/**
+ * Knot (or rate) total recalc would write for this source line, before subtracting transfers.
+ * When the block is gone from the template, or the stay is under the package minimum,
+ * fall back to the line plus units already moved so the guard matches the old line cap.
+ */
+async function sourceKnotTotal(
+  instance: {
+    templateId: string;
+    startsOn: Date;
+    endsOn: Date;
+    template: {
+      id: string;
+      quotaMode: string | null;
+      countSunday: boolean | null;
+      minNights: number | null;
+      maxNights: number | null;
+      procedures: Array<{
+        procedureCode: string;
+        quotaTotal: number;
+        kind?: string | null;
+        quotaBasis?: string | null;
+        blockQuotaMode?: string | null;
+        quotaPerNight?: unknown;
+        quotaPerWeek?: number | null;
+        dailyDistinctCap?: number | null;
+      }>;
+    } | null;
+  },
+  fromCode: string,
+  lineQuotaTotal: number,
+  netOut: number,
+): Promise<number> {
+  const procedure = instance.template?.procedures.find((row) => row.procedureCode === fromCode);
+  if (!procedure || !instance.template) return lineQuotaTotal + netOut;
+  const knots = await prisma.programTemplateQuotaKnot.findMany({
+    where: { templateId: instance.templateId },
+    select: { nights: true, procedureCode: true, qty: true },
+  });
+  try {
+    const { resolveBlockQuotaTotal } = await import("@/lib/sanatorium-scheduler.service");
+    return resolveBlockQuotaTotal({
+      quotaMode: instance.template.quotaMode === "DAILY_RATE" ? "DAILY_RATE" : "FIXED",
+      countSunday: Boolean(instance.template.countSunday),
+      nights: nightsBetween(instance.startsOn, instance.endsOn),
+      checkIn: instance.startsOn,
+      endsOn: instance.endsOn,
+      procedure,
+      knots,
+      minNights: instance.template.minNights,
+      maxNights: instance.template.maxNights,
+    });
+  } catch (err) {
+    if (!(err instanceof QuotaBelowMinError)) throw err;
+    return lineQuotaTotal + netOut;
+  }
 }
 
 const ADJUSTABLE = ["PROPOSED", "SCHEDULED"] as const;
@@ -3773,7 +3905,14 @@ export async function placeProposedOnCheckoutMorning(
   const { compactOpenRegimeQueues } = await import("@/domain/procedure/open-attendance");
   const { placeConfirmedProcedures } = await import("@/lib/treatment-planner.service");
   let placed = 0;
-  const misses: Array<{ ymd: string; procedureCode: string; procedureName: string; reason: string }> = [];
+  const misses: Array<{
+    ymd: string;
+    procedureCode: string;
+    procedureName: string;
+    reason: string;
+    hitAttemptCap?: boolean;
+    days?: UnplacedDayVerdict[];
+  }> = [];
   if (openOrders.length > 0) {
     const openMisses = await compactOpenRegimeQueues(
       episodeId,
@@ -3787,6 +3926,7 @@ export async function placeProposedOnCheckoutMorning(
         procedureCode: row.procedureCode,
         procedureName: row.procedureName,
         reason: row.reason,
+        ...copyMissDays(row),
       })),
     );
   }
@@ -3813,6 +3953,7 @@ export async function placeProposedOnCheckoutMorning(
         procedureName: row.procedureName,
         reason: row.reason,
         ...(row.hitAttemptCap ? { hitAttemptCap: true } : {}),
+        ...copyMissDays(row),
       })),
     );
     return { placed, misses };
@@ -4010,6 +4151,7 @@ export async function assignPackageMenuLines(
     softWarnOnly?: boolean;
     startAt?: Date | null;
     bathLayout?: "continue" | "fresh";
+    contraindicationOverride?: ContraindicationOverride | null;
   },
 ): Promise<{
   placed: number;

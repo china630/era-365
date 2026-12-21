@@ -12,6 +12,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { listCoverageMarkdown, readCoverageMatrix } from "./lib/coverage-matrix.mjs";
+import { verifyCoverageSplit } from "./verify-coverage-split.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..");
@@ -37,6 +39,25 @@ function warn(msg) {
 
 function readText(p) {
   return fs.readFileSync(p, "utf8");
+}
+
+/** Index file plus parts under a sibling directory of the same basename. */
+function readDocWithParts(rel) {
+  const abs = path.join(repoRoot, rel.replace(/\//g, path.sep));
+  let text = fs.existsSync(abs) ? readText(abs) : "";
+  const parsed = path.parse(abs);
+  const partsDir = path.join(parsed.dir, parsed.name);
+  if (fs.existsSync(partsDir) && fs.statSync(partsDir).isDirectory()) {
+    const walk = (dir) => {
+      for (const name of fs.readdirSync(dir)) {
+        const full = path.join(dir, name);
+        if (fs.statSync(full).isDirectory()) walk(full);
+        else if (name.endsWith(".md")) text += `\n${readText(full)}`;
+      }
+    };
+    walk(partsDir);
+  }
+  return text;
 }
 
 function exists(rel) {
@@ -324,7 +345,7 @@ function checkEditionVsReadiness(cfg) {
     if (!/^\s*status:\s*ga\s*$/m.test(y)) continue;
     const rmPath = path.join(repoRoot, p.readiness_matrix.replace(/\//g, path.sep));
     if (!fs.existsSync(rmPath)) continue;
-    const rm = readText(rmPath);
+    const rm = readDocWithParts(p.readiness_matrix);
     // Look for Pilot field column value [x] in summary table row
     if (!/\|\s*\*\*[^*]+\*\*\s*\|[^|]*\|[^|]*\|[^|]*\|[^|]*\|[^|]*\|\s*\[x\]\s*\|/m.test(rm)) {
       // simpler: require literal Pilot field [x] somewhere near field
@@ -343,7 +364,7 @@ function checkReadinessSellHonesty(cfg) {
     if (!p.readiness_matrix) continue;
     const rmPath = path.join(repoRoot, p.readiness_matrix.replace(/\//g, path.sep));
     if (!fs.existsSync(rmPath)) continue;
-    const rm = readText(rmPath);
+    const rm = readDocWithParts(p.readiness_matrix);
     const sellGa = /Sell\s*\/\s*show[\s\S]{0,800}\b(claim GA|product GA|\bGA\b(?! —))/i.test(rm);
     // Our templates say "do not claim GA" — that's fine. Fail only positive GA sell.
     if (/\|\s*[^*|\n]*\|\s*`ga`\s*\|\s*(ready|GA|sell)\s*\|/i.test(rm)) {
@@ -358,12 +379,17 @@ function checkReadinessSellHonesty(cfg) {
 /** Strict: SHIPPED rows in COVERAGE should not have both OpsUI and SatAdmin as N when Doc implies UI */
 function checkCoverageShipped(cfg) {
   if (!strict) return;
-  const covPath = path.join(repoRoot, "docs", "COVERAGE_MATRIX.md");
-  if (!fs.existsSync(covPath)) {
+  const indexPath = path.join(repoRoot, "docs", "COVERAGE_MATRIX.md");
+  if (!fs.existsSync(indexPath)) {
     fail("missing docs/COVERAGE_MATRIX.md");
     return;
   }
-  const lines = readText(covPath).split(/\r?\n/);
+  const parts = listCoverageMarkdown(repoRoot);
+  if (parts.length < 8) {
+    fail("docs/coverage/ is missing per-satellite files");
+    return;
+  }
+  const lines = readCoverageMatrix(repoRoot).split(/\r?\n/);
   for (const line of lines) {
     if (!/^\|/.test(line) || !/\|\s*SHIPPED\s*\|/.test(line)) continue;
     const cells = line.split("|").map((c) => c.trim());
@@ -398,6 +424,18 @@ function checkCoverageShipped(cfg) {
   }
 }
 
+function readUiCoverageBoard() {
+  const boardAbs = path.join(repoRoot, "docs", "acceptance", "UI-COVERAGE-BOARD.md");
+  let board = readText(boardAbs);
+  const partsDir = path.join(repoRoot, "docs", "acceptance", "UI-COVERAGE-BOARD");
+  if (fs.existsSync(partsDir)) {
+    for (const name of fs.readdirSync(partsDir).sort()) {
+      if (name.endsWith(".md")) board += `\n${readText(path.join(partsDir, name))}`;
+    }
+  }
+  return board;
+}
+
 /** Derived UI board must exist; each Product-Readiness must link it. */
 function checkUiCoverageBoard(cfg) {
   const boardRel = path.join("docs", "acceptance", "UI-COVERAGE-BOARD.md");
@@ -406,7 +444,7 @@ function checkUiCoverageBoard(cfg) {
     fail("missing docs/acceptance/UI-COVERAGE-BOARD.md");
     return;
   }
-  const board = readText(boardAbs);
+  const board = readUiCoverageBoard();
   if (!/## 1\. Product rollup/.test(board) || !/## 2\. Work queue/.test(board)) {
     fail("UI-COVERAGE-BOARD.md must keep ## 1. Product rollup and ## 2. Work queue");
   }
@@ -420,7 +458,7 @@ function checkUiCoverageBoard(cfg) {
     if (!p.readiness_matrix) continue;
     const rp = path.join(repoRoot, p.readiness_matrix.replace(/\//g, path.sep));
     if (!fs.existsSync(rp)) continue;
-    if (!/UI-COVERAGE-BOARD\.md/.test(readText(rp))) {
+    if (!/UI-COVERAGE-BOARD\.md/.test(readDocWithParts(p.readiness_matrix))) {
       fail(`${p.readiness_matrix} must link UI-COVERAGE-BOARD.md`);
     }
   }
@@ -463,6 +501,9 @@ function main() {
   checkCoverageShipped(cfg);
   checkUiCoverageBoard(cfg);
   checkSellProseVsEditions();
+  for (const problem of verifyCoverageSplit(repoRoot)) {
+    fail(`coverage row IDs: ${problem}`);
+  }
 
   if (warnings.length) {
     console.log(`\n${warnings.length} warning(s).`);

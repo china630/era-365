@@ -9,7 +9,8 @@ import { z } from "zod";
 import { requireClinicPermission } from "@/lib/api-utils";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { assertEpisodeDataScope } from "@/lib/auth/clinic-data-scope";
-import { PackageAssignError, replacePackageProcedures } from "@/domain/sanatorium/package-assign.service";
+import { PackageAssignError, packageAssignErrorBody, replacePackageProcedures } from "@/domain/sanatorium/package-assign.service";
+import { contraindicationOverrideFromSession } from "@/domain/sanatorium/contraindication-override";
 import { sessionHasClinicPermission } from "@/lib/auth/clinic-permission-check";
 
 
@@ -19,6 +20,7 @@ const schema = z.object({
   qty: z.number().int().positive().max(40),
   assignBatchId: z.string().optional().nullable(),
   note: z.string().max(2000).optional().nullable(),
+  contraindicationOverride: z.object({ reason: z.string().max(500) }).optional(),
 });
 
 @Controller()
@@ -55,13 +57,17 @@ export class SanatoriumEpisodesIdPackageAssignReplaceController {
       {
         confirmedByUserId: session.sub,
         allowOutOfPackage: isManager,
+        contraindicationOverride: contraindicationOverrideFromSession(
+          session,
+          body.contraindicationOverride,
+        ),
       },
     );
     return result;
   } catch (err) {
     if (err instanceof HttpException) throw err;
     if (err instanceof PackageAssignError) {
-      throw new HttpException({ error: err.message, ...{ code: err.code, misses: err.misses } }, err.status);
+      throw new HttpException(packageAssignErrorBody(err), err.status);
     }
     return clinicBody(handleRouteError(err));
   }

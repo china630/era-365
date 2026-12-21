@@ -22,7 +22,9 @@ paths = [
   '''(?i)\.next(/|$)''',
   '''(?i)(^|/)dist(/|$)''',
   '''(?i)(^|/)build(/|$)''',
-  '''(?i)coverage(/|$)''',
+  # Jest/html coverage output. Parent dir `docs` is the split matrix and must stay scanned.
+  '''(?i)(^|/)(?:[^d/][^/]*|d(?:[^o/][^/]*|o(?:[^c/][^/]*|c(?:[^s/][^/]*|s[^/]+)))?)/coverage(/|$)''',
+  '''(?i)^coverage(/|$)''',
   '''(?i)playwright-report(/|$)''',
   '''(?i)test-results(/|$)''',
   '''(?i)(^|/)generated(/|$)''',
@@ -37,7 +39,10 @@ paths = [
   '''(?i)(^|/)__fixtures__/''',
   '''(?i)era-finance-core/apps/extension/wxt\.config\.ts$''',
   '''(?i)era-hotel-pms/\.env\.example$''',
-  '''(?i)docs/(acceptance/Hotel-Implementation-Matrix|SMOKE_ALL_SERVICES)\.md$''',
+  # Whole hotel implementation matrix (index plus part files) is a reviewed false positive.
+  '''(?i)docs/acceptance/Hotel-Implementation-Matrix\.md$''',
+  '''(?i)docs/acceptance/Hotel-Implementation-Matrix/''',
+  '''(?i)docs/SMOKE_ALL_SERVICES\.md$''',
   '''(?i)era-hotel-pms/doc/ELEKTRAWEB-LIVE-BRIDGE\.md$''',
   '''(?i)era-fnb-pos/doc/09-wireflow-ticket-to-folio\.md$''',
   '''(?i)apps/era-lab-connector/(docs-ref|scripts|profiles|internal/core/profile)/''',

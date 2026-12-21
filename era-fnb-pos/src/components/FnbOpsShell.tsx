@@ -33,10 +33,12 @@ import {
   type OpsNavCondition,
   type OpsNavProfile,
 } from "@era/satellite-kit/ui";
+import PosUiModeToggle, { usePosUiMode } from "@/components/PosUiModeToggle";
 import OfflineReplayBridge from "@/components/OfflineReplayBridge";
 import PwaRegister from "@/components/PwaRegister";
 import OfflineStatusChip from "@/components/OfflineStatusChip";
 import FiscalRouteBadge from "@/components/FiscalRouteBadge";
+import StaffCardSwitchHost from "@/components/access-card/StaffCardSwitchHost";
 import { bakuTimeLabel } from "@era/satellite-kit/time";
 import { PERMISSIONS, type Permission } from "@/lib/auth/permissions";
 import { isFnbPreset } from "@/lib/fnb-edition";
@@ -62,6 +64,7 @@ const LINK_SCREENS: Record<string, Permission> = {
   "/reports/day-close": PERMISSIONS.SCREEN_SALES,
   "/admin/import": PERMISSIONS.SCREEN_ADMIN_IMPORT,
   "/admin/cedvel": PERMISSIONS.SCREEN_ADMIN_ROSTER,
+  "/admin/roster": PERMISSIONS.SCREEN_ADMIN_ROSTER,
   "/admin/access": PERMISSIONS.SCREEN_ADMIN_ACCESS,
   "/admin/audit": PERMISSIONS.SCREEN_ADMIN_AUDIT,
   "/admin/links": PERMISSIONS.SCREEN_ADMIN_LINKS,
@@ -214,6 +217,12 @@ function buildShellLinks(caps: CapFlags): ShellLink[] {
     { href: "/admin/limits", key: "limits", icon: Shield, preset: HALLS, when: caps.till },
     { href: "/admin/import", key: "import", icon: Upload, preset: HALLS },
     {
+      href: "/admin/roster",
+      key: "roster",
+      icon: Users,
+      preset: HALLS,
+    },
+    {
       href: "/admin/cedvel",
       key: "cedvel",
       icon: Users,
@@ -314,6 +323,8 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
   const locale = useLocale() as Locale;
   const pathname = usePathname();
   const { profile, status: navStatus } = useOpsNavProfile();
+  const [uiMode] = usePosUiMode();
+  const elektraFloor = uiMode === "elektra" && pathname === "/floor";
 
   const logout = useCallback(async () => {
     let pin = profile?.pin === true;
@@ -381,7 +392,7 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
     pathname === "/pin" ||
     pathname === "/select-outlet" ||
     pathname.startsWith("/m/");
-  if (bare) {
+  if (bare || elektraFloor) {
     return <>{children}</>;
   }
 
@@ -411,7 +422,9 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
     ? { till: false, tables: false, buffetPlanner: caps.buffetPlanner }
     : caps;
   const catalog = shellLinksForProfile(shellCaps, profile).map(mapShellLink);
-  const navItems: EraOpsNavItem[] = visibleOpsNavItems(catalog, navStatus, profile, allowLink);
+  const navItems: EraOpsNavItem[] = elektraFloor
+    ? []
+    : visibleOpsNavItems(catalog, navStatus, profile, allowLink);
 
   const personName =
     navStatus !== "ready"
@@ -452,6 +465,7 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
     <EraAppRouteShell
       brandTitle={editionKnown ? (kafe ? t("brandKafe") : t("brand")) : ""}
       navItems={navItems}
+      headerLeft={<PosUiModeToggle compact />}
       profile={
         <HeaderProfileMenu
           displayName={personName}
@@ -486,6 +500,7 @@ export default function FnbOpsShell({ children }: { children: React.ReactNode })
     >
       <OfflineReplayBridge />
       <PwaRegister />
+      <StaffCardSwitchHost pinSession={profile?.pin === true} />
       {children}
     </EraAppRouteShell>
   );

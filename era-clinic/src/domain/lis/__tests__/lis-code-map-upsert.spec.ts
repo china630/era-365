@@ -9,6 +9,10 @@ const prismaMock = {
   labDeviceResult: {
     updateMany: jest.fn().mockResolvedValue({ count: 0 }),
   },
+  labRawResult: {
+    findMany: jest.fn().mockResolvedValue([]),
+    updateMany: jest.fn().mockResolvedValue({ count: 0 }),
+  },
   $transaction: jest.fn(),
 };
 
@@ -70,6 +74,23 @@ describe("upsertLisCodeMap (B10)", () => {
       "code_map_upserted",
       expect.any(Object),
     );
+  });
+
+  it("rejects a comma-joined device code", async () => {
+    prismaMock.lisDevice.findFirst.mockResolvedValue({
+      id: "dev-1",
+      profileVersion: 1,
+      connector: { status: "ACTIVE" },
+    });
+    await expect(
+      upsertLisCodeMap({
+        organizationId: "org1",
+        actorUserId: "user1",
+        deviceId: "dev-1",
+        deviceCode: "WBC,RBC,GRA",
+        analyteCode: "WBC",
+      }),
+    ).rejects.toMatchObject({ code: "device_code_list", status: 400 });
   });
 
   it("returns connector_not_active when device connector is PENDING", async () => {

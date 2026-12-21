@@ -14,7 +14,7 @@ export const FNB_SETTING_KEYS = [
 export type FnbSettingKey = (typeof FNB_SETTING_KEYS)[number];
 
 export type BankSlipReconcileMode = "DAILY_TOTAL" | "PER_SLIP";
-export type CashlessEntryMode = "MANUAL_TENDER" | "TERMINAL_LINKED";
+export type CashlessEntryMode = "MANUAL_TENDER" | "TERMINAL_LINKED" | "ECR_DIRECT" | "SMARTPOS";
 
 export type FnbSettingValueMap = {
   "stock.consumptionEnabled": boolean;

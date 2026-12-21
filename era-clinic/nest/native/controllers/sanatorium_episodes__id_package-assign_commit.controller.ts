@@ -7,9 +7,11 @@ import { z } from "zod";
 import { jsonError, requireClinicPermission } from "@/lib/api-utils";
 import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { assertEpisodeDataScope } from "@/lib/auth/clinic-data-scope";
-import { PackageAssignError } from "@/domain/sanatorium/package-assign.service";
+import { PackageAssignError, packageAssignErrorBody } from "@/domain/sanatorium/package-assign.service";
 import { commitPackageAssign } from "@/domain/sanatorium/package-assign-commit.service";
+import { contraindicationOverrideFromSession } from "@/domain/sanatorium/contraindication-override";
 import { recordClinicAudit } from "@/lib/satellite-audit";
+import { packageAssignAuditPayload } from "@/domain/sanatorium/package-assign-audit";
 
 const lineSchema = z.object({
   procedureCode: z.string().min(1),
@@ -63,6 +65,7 @@ const commitSchema = z.object({
   startOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   startHour: z.number().int().min(0).max(23).optional(),
   bathLayout: z.enum(["continue", "fresh"]).optional(),
+  contraindicationOverride: z.object({ reason: z.string().max(500) }).optional(),
 });
 
 @Controller()
@@ -81,33 +84,37 @@ export class SanatoriumEpisodesIdPackageAssignCommitController {
         const scopeDenied = await assertEpisodeDataScope(session, id);
         if (scopeDenied) return clinicBody(scopeDenied);
         const body = commitSchema.parse(httpReq.body);
-        const result = await commitPackageAssign(id, body, session.sub);
+        const { contraindicationOverride: rawOverride, ...commitBody } = body;
+        const result = await commitPackageAssign(
+          id,
+          {
+            ...commitBody,
+            contraindicationOverride: contraindicationOverrideFromSession(session, rawOverride),
+          },
+          session.sub,
+        );
         await recordClinicAudit(
           { userId: session.sub, request: expressKitHeaders(httpReq) },
           "ClinicalEpisode",
           id,
           "package_assign",
           {
-            lineCount: body.lines.length,
-            placed: result.placed,
-            cancelled: result.cancelled,
-            unplaced: result.unplaced.map((row) => ({
-              procedureCode: row.procedureCode,
-              qty: row.qty,
-              reason: row.reason,
-            })),
-            unmoved: result.unmoved.map((row) => ({
-              orderId: row.orderId,
-              procedureCode: row.procedureCode,
-              reason: row.reason,
-            })),
+            source: "autoplan",
+            ...packageAssignAuditPayload({
+              lineCount: body.lines.length,
+              placed: result.placed,
+              cancelled: result.cancelled,
+              misses: result.misses,
+              unplaced: result.unplaced,
+              unmoved: result.unmoved,
+            }),
           },
         );
         return result;
       } catch (err) {
         if (err instanceof HttpException) throw err;
         if (err instanceof PackageAssignError) {
-          return clinicBody(jsonError(err.message, err.status, { code: err.code, misses: err.misses }));
+          return clinicBody(jsonError(err.message, err.status, packageAssignErrorBody(err)));
         }
         return clinicBody(handleRouteError(err));
       }

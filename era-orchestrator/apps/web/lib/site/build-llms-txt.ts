@@ -31,8 +31,8 @@ export function buildLlmsTxt(
   const intro = pickSiteLocale(seo.llmsIntro, locale) || pickSiteLocale(seo.llmsIntro, "en");
   const lines: string[] = ["# ERA 365", `> ${intro}`, ""];
 
-  const liveProducts = catalog.satellites.filter((s) => s.maturity !== "in_development");
-  const liveIndustries = catalog.industries.filter((i) => i.maturity !== "in_development");
+  const liveProducts = catalog.satellites.filter((s) => Boolean(s.publicSlug));
+  const liveIndustries = catalog.industries;
   const soonIndustries = catalog.industries.filter((i) => i.maturity === "in_development");
 
   lines.push("## Products");

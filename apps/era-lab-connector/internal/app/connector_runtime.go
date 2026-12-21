@@ -224,13 +224,14 @@ func (s *ConnectorService) applyCachedConfigToEngine() {
 	s.applyServerCatalog(snap.Raw)
 	var parsed struct {
 		Devices []struct {
-			ID       string          `json:"id"`
-			Name     string          `json:"name"`
-			Vendor   string          `json:"vendor"`
-			Model    string          `json:"model"`
-			Protocol string          `json:"protocol"`
-			SendMode string          `json:"sendMode"`
-			Config   json.RawMessage `json:"config"`
+			ID           string          `json:"id"`
+			Name         string          `json:"name"`
+			Vendor       string          `json:"vendor"`
+			Model        string          `json:"model"`
+			Protocol     string          `json:"protocol"`
+			DeviceTypeID string          `json:"deviceTypeId"`
+			SendMode     string          `json:"sendMode"`
+			Config       json.RawMessage `json:"config"`
 		} `json:"devices"`
 	}
 	if json.Unmarshal(snap.Raw, &parsed) != nil {
@@ -246,7 +247,7 @@ func (s *ConnectorService) applyCachedConfigToEngine() {
 	bindDevices := make([]eraBindDevice, 0, len(parsed.Devices))
 	for _, d := range parsed.Devices {
 		bindDevices = append(bindDevices, eraBindDevice{
-			ID: d.ID, Name: d.Name, Vendor: d.Vendor, Model: d.Model, Protocol: d.Protocol,
+			ID: d.ID, Name: d.Name, Vendor: d.Vendor, Model: d.Model, Protocol: d.Protocol, DeviceTypeID: d.DeviceTypeID,
 		})
 	}
 	if next, bound := autoBindListeners(cfg.Listeners, bindDevices); bound {
@@ -273,28 +274,8 @@ func (s *ConnectorService) applyCachedConfigToEngine() {
 					Framer    string   `json:"framer"`
 				}
 				if json.Unmarshal(d.Config, &c) == nil {
-					if c.Addr != "" && !l.LocalOverride {
-						l.Addr = c.Addr
-						changed = true
-					}
-					if c.Transport != "" && !l.LocalOverride {
-						l.Transport = c.Transport
-						changed = true
-					}
-					if c.Allow != nil && !l.LocalOverride {
-						l.Allow = c.Allow
-						changed = true
-					}
-					if c.Ack != "" && !l.LocalOverride {
-						l.Ack = c.Ack
-						changed = true
-					}
-					if c.Encoding != "" && !l.LocalOverride {
-						l.Encoding = c.Encoding
-						changed = true
-					}
-					if c.Framer != "" && !l.LocalOverride {
-						l.Framer = c.Framer
+					// Addr and Ack stay on the listener. A bind must not move the port.
+					if applyServerListenerFields(l, c.Transport, c.Allow, c.Encoding, c.Framer) {
 						changed = true
 					}
 				}

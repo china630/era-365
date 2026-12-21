@@ -1,3 +1,6 @@
+
+# Superseded audits. Do not read unless a person asked.
+docs/archive/
 # Deny agent reads of secret env files (examples stay readable)
 .env
 .env.*

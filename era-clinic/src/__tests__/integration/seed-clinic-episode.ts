@@ -220,6 +220,16 @@ export async function seedClinicEpisode(opts?: {
       },
     });
   }
+  await prisma.serviceCatalogCache.create({
+    data: {
+      organizationId,
+      code: extraCode,
+      description: "Integration extra",
+      amount: 18,
+      listAmount: 18,
+      kind: "PROCEDURE",
+    },
+  });
   if (opts?.withCabin === false) {
     await prisma.resource.delete({ where: { id: cabin.id } });
   }

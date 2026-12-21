@@ -22,7 +22,7 @@ import {
 import { deriveCoarseBodyPart, resolveSiteApplyMode, uniqueOrderedIds } from "./physio-order-sites";
 import { parseAliasList, PhysioCatalogError } from "./physio-catalog";
 import { loadMergedPhysioZonesCatalog } from "./physio-catalog-layers";
-import { inferPhysioTypeGate } from "./physio-type-gate";
+import { effectiveAllowedSiteCodes, inferPhysioTypeGate } from "./physio-type-gate";
 
 let catalogCache: NahiyeMatchCatalog | null = null;
 
@@ -121,8 +121,12 @@ export async function applyNahiyeToProcedureOrder(
   let bucket = "empty-text";
 
   const gate = inferPhysioTypeGate(procType?.code ?? "", input.procedureName);
-  const allowedSiteCodes =
-    procType?.allowedSiteCodes?.length ? procType.allowedSiteCodes : gate.allowedSiteCodes;
+  const siteAllow = effectiveAllowedSiteCodes(
+    procType?.allowedSiteCodes,
+    procType?.code ?? "",
+    input.procedureName,
+  );
+  const allowedSiteCodes = siteAllow.codes.length ? siteAllow.codes : gate.allowedSiteCodes;
   const needsSite = procType?.needsSite ?? gate.needsSite;
 
   if (raw) {

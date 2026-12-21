@@ -8,6 +8,8 @@ shared_read_only:
 allow_with_note:
   - docs/module-maps/orchestrator.md
   - docs/acceptance/**
+  - docs/coverage/orchestrator.md
+  - docs/module-maps/orchestrator/**
 -->
 ## Identity
 `era-orchestrator` · web **3000** · API **4000** · DB `era_orchestrator` · control plane (identity, billing, MDM, events).
@@ -16,7 +18,7 @@ allow_with_note:
 ## Never touch
 Other satellites, `packages/*` unless this card owns them or the task says so, `.github/`, `docker*`, `.cursor/hooks*`, deploy scripts, any `.env*`.
 ## Entry points
-Web workspace under `apps/web` (settings include `/settings/secrets` for platform admins). Nest API under `apps/api/src`. Prisma in `packages/database` and `packages/mdm-database`. Prisma names: TenantBilling, OrganizationSubscription, SubscriptionInvoice, OrganizationSatelliteChannel, BillingInvoiceItem, EraManagedSecret, AuditChainEpoch. PII re-encrypt: `scripts/pii-reencrypt.ts`. Audit epoch: `scripts/audit-epoch-open.ts`.
+Web workspace under `apps/web` (settings include `/settings/team` membership deactivate/restore and `/settings/secrets` for platform admins). Nest API under `apps/api/src`. Prisma in `packages/database` and `packages/mdm-database`. Prisma names: TenantBilling, OrganizationSubscription, SubscriptionInvoice, OrganizationSatelliteChannel, BillingInvoiceItem, EraManagedSecret, AuditChainEpoch, OrganizationMembershipEvent. PII re-encrypt: `scripts/pii-reencrypt.ts`. Audit epoch: `scripts/audit-epoch-open.ts`.
 ## Contracts
 Publishes SSO HMAC and satellite events. MDM person PII stays in `packages/mdm-database`. ADR `docs/adr/workforce-identity-and-hr-provisioning.md`.
 ## Commands
@@ -30,3 +32,4 @@ Publishes SSO HMAC and satellite events. MDM person PII stays in `packages/mdm-d
 - JWT and throttle code is server-only.
 ## Long map
 `docs/module-maps/orchestrator.md`: Public / auth; Post-login IA (workspace launcher); Vendor console (`apps/platform-web`, host `platform.era-365.online`, local `:3001`); Shared web components.
+Coverage rows: `docs/coverage/orchestrator.md` (this satellite only; index `docs/COVERAGE_MATRIX.md`).

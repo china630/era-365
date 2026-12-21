@@ -139,6 +139,9 @@ Cron каждые 5 мин: сверка (заказ создан позже, д
 - **Рендер:** один рендер для TSPL и браузера из шаблона админки (Code128 в SVG/PDF). Все поля XML-экранируются. Ответ браузерного варианта — настоящий PDF (или SVG с правильным именем), без inline-исполнения скриптов (CSP/`attachment`).
 
 ## 8. Платформенный глоссарий
+
+Device types (0.5.2) use stable ids (`orphee.mythic18` and the other drivers in the connector profiles). Connector short strings and the seed's long model/protocol resolve to the same id. The effective map is the clinic override, then the device-type template, and it is the map `GET /api/lis/v1/config` gives the connector. See `docs/adr/clinic/lis-device-type-and-sample.md`.
+
 - **`AnalyteDictionary` (глобальный):** + `loincCode?`, `ucumUnit?`, `decimals?`, `status` (`ACTIVE|PROPOSED|DEPRECATED`, default `ACTIVE`).
 - **`InstrumentAnalyteAlias` (новая, глобальная, без `organizationId`):** `vendor`, `model`, `firmwareFrom?`, `firmwareTo?`, `protocol`, `keyKind` (`code|name|code+name`), `deviceCode?`, `deviceNameNorm?`, `deviceUnit?`, `analyteCode`, `unitFactor?`, `unitOffset?`, `evidence` (`CAPTURE|MANUAL|ASSUMED|TENANT_PROMOTED`), `status` (`ACTIVE|PROPOSED|REJECTED`), `sourceRef?`, `note?`, `supersededById?`, timestamps; уникальность по (vendor, model, protocol, keyKind, deviceCode, deviceNameNorm, firmwareFrom).
 - **`LisCodeMap` (клиника):** + `state` (`CONFIRMED|OVERRIDDEN|REJECTED`, default `CONFIRMED`), `aliasId?`, `decimals?`.

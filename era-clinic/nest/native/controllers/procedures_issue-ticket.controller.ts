@@ -13,7 +13,7 @@ import { issueExtraTickets, listExtrasAwaitingTicket } from "@/domain/procedure/
 import { extraTicketPrintPath } from "@/domain/procedure/extra-ticket";
 import { mapAttendanceHttpStatus, ProcedureAttendanceError } from "@/domain/procedure/procedure-attendance.service";
 import { payAndScheduleExtras } from "@/domain/sanatorium/extras-assign.service";
-import { PackageAssignError } from "@/domain/sanatorium/package-assign.service";
+import { PackageAssignError, packageAssignErrorBody } from "@/domain/sanatorium/package-assign.service";
 import { payDiagnosticsExtras } from "@/domain/sanatorium/diagnostics-extras.service";
 import { loadCatalogDisplayNameMap, resolveOrderDisplayName } from "@/domain/catalog/catalog-display-name.service";
 import { findProcedureOrdersForTicketIssue, findUnsettledLabOrdersForTicketIssue, findUnsettledVisitOrdersForTicketIssue } from "@/domain/procedure/procedure-order.service";
@@ -213,7 +213,7 @@ export class ProceduresIssueTicketController {
       } }, mapAttendanceHttpStatus(err));
     }
     if (err instanceof PackageAssignError) {
-      throw new HttpException({ error: err.message, ...{ code: err.code } }, err.status);
+      throw new HttpException(packageAssignErrorBody(err), err.status);
     }
     return clinicBody(handleRouteError(err));
   }

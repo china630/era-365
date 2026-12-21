@@ -24,6 +24,7 @@ import (
 	"era/desktop-shell/update"
 	"era/fnb-desktop/internal/cache"
 	"era/fnb-desktop/internal/config"
+	"era/fnb-desktop/internal/pos"
 	"era/fnb-desktop/internal/version"
 )
 
@@ -47,51 +48,108 @@ type Snapshot struct {
 	Fiscal           string            `json:"fiscal"`
 	PrintersReady    int               `json:"printersReady"`
 	PrintersTotal    int               `json:"printersTotal"`
+	Printers         []PrinterView     `json:"printers"`
+	Journal          []audit.Grouped   `json:"journal"`
+	PrintUnknown     bool              `json:"printUnknown"`
+	LocalPrinter     string            `json:"localPrinter"`
 	APIVersion       string            `json:"apiVersion"`
 	MinClientVersion string            `json:"minClientVersion"`
 	VersionMismatch  bool              `json:"versionMismatch"`
 	ServerOlder      bool              `json:"serverOlder"`
 	Switches         map[string]string `json:"switches"`
+	PaymentMethods   []PaymentMethod   `json:"paymentMethods"`
 	OutletName       string            `json:"outletName"`
 	DeviceID         string            `json:"deviceId"`
+	Permissions      []string          `json:"permissions"`
+	FiscalWarning    string            `json:"fiscalWarning"`
+	ShiftFiscalNote  string            `json:"shiftFiscalNote"`
+	KitchenAlert     string            `json:"kitchenAlert"`
+	PrintRoutes      []fbRoute         `json:"printRoutes"`
+	KdsWarnMin       int               `json:"kdsWarnMin"`
+	KdsLateMin       int               `json:"kdsLateMin"`
+}
+
+// fbRoute is one policy routing row exposed to the settings dialog.
+type fbRoute struct {
+	DocumentType string `json:"documentType"`
+	Station      string `json:"station"`
+	CategoryID   string `json:"categoryId"`
+	PrinterID    string `json:"printerId"`
+	Copies       int    `json:"copies"`
+	HallID       string `json:"hallId"`
+	DeviceID     string `json:"deviceId"`
+}
+
+// RelayJob is a kitchen ticket this terminal must print for another sender.
+type RelayJob struct {
+	ClientPrintJobID string `json:"clientPrintJobId"`
+	PrinterID        string `json:"printerId"`
+	PayloadB64       string `json:"payloadB64"`
+	DocumentType     string `json:"documentType"`
+}
+
+// PaymentMethod is one tender from org payment methods.
+type PaymentMethod struct {
+	Code       string `json:"code"`
+	Label      string `json:"label"`
+	FiscalHint string `json:"fiscalHint"`
 }
 
 // PrinterView is one cached printer.
 type PrinterView struct {
-	ID       string `json:"id"`
-	Name     string `json:"name"`
-	Kind     string `json:"kind"`
-	WidthMm  int    `json:"widthMm"`
-	CodePage string `json:"codePage"`
-	Host     string `json:"host"`
-	Port     int    `json:"port"`
-	Status   string `json:"status"`
+	ID        string `json:"id"`
+	Name      string `json:"name"`
+	Kind      string `json:"kind"`
+	WidthMm   int    `json:"widthMm"`
+	CodePage  string `json:"codePage"`
+	Host      string `json:"host"`
+	Port      int    `json:"port"`
+	Status    string `json:"status"`
+	DrawerPin *int   `json:"drawerPin"`
 }
 
 // Service is the desktop session, cache, and outbox.
 type Service struct {
-	mu         sync.Mutex
-	quitFlag   quit.Flag
-	settings   config.Settings
-	secrets    *secrets.Store
-	out        *outbox.Queue
-	cache      *cache.Store
-	printQ     *print.Queue
-	spool      print.Spooler
-	http       *http.Client
-	layoutRoot string
-	settingsP  string
-	now        func() time.Time
-	orgCode    string
-	baseURL    string
-	profile    string
-	kiosk      bool
-	managerOK  bool
-	offline    bool
-	policy     policyDoc
-	policyAt   string
-	journal    []audit.Event
-	installID  string
+	mu              sync.Mutex
+	quitFlag        quit.Flag
+	settings        config.Settings
+	secrets         *secrets.Store
+	out             *outbox.Queue
+	cache           *cache.Store
+	printQ          *print.Queue
+	printHub        *print.Hub
+	spool           print.Spooler
+	kitchenAlert    string
+	relayInbox      []RelayJob
+	http            *http.Client
+	layoutRoot      string
+	settingsP       string
+	now             func() time.Time
+	orgCode         string
+	baseURL         string
+	profile         string
+	kiosk           bool
+	managerOK       bool
+	offline         bool
+	policy          policyDoc
+	policyAt        string
+	journal         []audit.Event
+	installID       string
+	staffName       string
+	permissions     []string
+	floor           pos.Floor
+	catalog         pos.Catalog
+	printJobs       []PrintJobView
+	remoteKds       []KdsLine
+	streamStop      chan struct{}
+	localPrinter    string
+	localWidth      int
+	fiscalWarning   string
+	shiftFiscalNote string
+	closed          []pos.Ticket
+	updateReady     string
+	updateURL       string
+	updateSHA       string
 }
 
 type policyDoc struct {
@@ -101,9 +159,20 @@ type policyDoc struct {
 	FiscalRoute      string            `json:"fiscalRoute"`
 	Printers         []PrinterView     `json:"printers"`
 	Switches         map[string]string `json:"switches"`
+	PaymentMethods   []PaymentMethod   `json:"paymentMethods"`
 	OutletName       string            `json:"outletName"`
 	Profile          string            `json:"profile"`
 	DeviceStatus     string            `json:"deviceStatus"`
+	PrinterBinding   struct {
+		PrinterID          string `json:"printerId"`
+		WindowsPrinterName string `json:"windowsPrinterName"`
+	} `json:"printerBinding"`
+	KitchenRoutes           []fbRoute `json:"kitchenRoutes"`
+	DefaultKitchenPrinterID string    `json:"defaultKitchenPrinterId"`
+	PrintRelayDeviceID      string    `json:"printRelayDeviceId"`
+	KdsWarnMin              int       `json:"kdsWarnMin"`
+	KdsLateMin              int       `json:"kdsLateMin"`
+	UpdatePublicKey         string    `json:"updatePublicKey"`
 }
 
 // Options opens a service over an already-created layout directory.
@@ -147,6 +216,7 @@ func Open(opt Options) (*Service, error) {
 		out:        q,
 		cache:      c,
 		printQ:     print.NewQueue(),
+		printHub:   print.NewHub(),
 		spool:      opt.Spool,
 		http:       opt.HTTP,
 		layoutRoot: opt.Root,
@@ -158,6 +228,29 @@ func Open(opt Options) (*Service, error) {
 		s.policyAt = at
 		s.profile = s.policy.Profile
 		s.kiosk = strings.EqualFold(s.profile, "WAITER_KIOSK")
+		s.localPrinter = s.policy.PrinterBinding.WindowsPrinterName
+	}
+	if raw, _, ok, _ := c.Get("catalog"); ok {
+		if cat, floor, err := pos.LoadCatalog(raw); err == nil {
+			s.catalog = cat
+			s.floor = floor
+		}
+	}
+	if raw, _, ok, _ := c.Get("floor"); ok {
+		_ = json.Unmarshal([]byte(raw), &s.floor)
+	}
+	if raw, _, ok, _ := c.Get("localPrinter"); ok {
+		var bind struct {
+			Name  string `json:"name"`
+			Width int    `json:"width"`
+		}
+		if json.Unmarshal([]byte(raw), &bind) == nil {
+			s.localPrinter = bind.Name
+			s.localWidth = bind.Width
+		}
+	}
+	if raw, _, ok, _ := c.Get("printJobs"); ok {
+		_ = json.Unmarshal([]byte(raw), &s.printJobs)
 	}
 	s.installID = s.loadInstallID()
 	return s, nil
@@ -165,6 +258,12 @@ func Open(opt Options) (*Service, error) {
 
 // Close releases databases.
 func (s *Service) Close() {
+	s.mu.Lock()
+	if s.streamStop != nil {
+		close(s.streamStop)
+		s.streamStop = nil
+	}
+	s.mu.Unlock()
 	_ = s.out.Close()
 	_ = s.cache.Close()
 }
@@ -301,6 +400,11 @@ func (s *Service) Login(ctx context.Context, login, password string) error {
 	}
 	var parsed struct {
 		Token string `json:"token"`
+		User  struct {
+			FullName    string   `json:"fullName"`
+			Login       string   `json:"login"`
+			Permissions []string `json:"permissions"`
+		} `json:"user"`
 	}
 	_, err := eraapi.PostJSON(ctx, s.http, base+"/api/auth/login", "", map[string]string{
 		"login": login, "password": password,
@@ -310,6 +414,11 @@ func (s *Service) Login(ctx context.Context, login, password string) error {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.staffName = parsed.User.FullName
+	if s.staffName == "" {
+		s.staffName = parsed.User.Login
+	}
+	s.permissions = parsed.User.Permissions
 	dev, _ := s.secrets.Load()
 	dev.StaffToken = parsed.Token
 	if err := s.secrets.Save(dev); err != nil {
@@ -433,6 +542,15 @@ func (s *Service) Refresh(ctx context.Context) error {
 	raw, _ := json.Marshal(policy)
 	_ = s.cache.Put("policy", string(raw), now)
 	_ = s.cache.Put("catalog", string(catalog), now)
+	if cat, floor, err := pos.LoadCatalog(string(catalog)); err == nil {
+		s.mu.Lock()
+		s.catalog = cat
+		if len(s.floor.Tickets) == 0 {
+			s.floor.Halls = floor.Halls
+			s.floor.Tables = floor.Tables
+		}
+		s.mu.Unlock()
+	}
 	s.mu.Lock()
 	s.policy = policy
 	s.policyAt = now.UTC().Format(time.RFC3339)
@@ -448,6 +566,9 @@ func (s *Service) Refresh(ctx context.Context) error {
 		"outboxDepth": n,
 		"lastError":   "",
 	}, nil)
+	s.drainErrorPrintJobs(ctx)
+	s.pullRelayJobs(ctx)
+	s.startKitchenStream()
 	return nil
 }
 
@@ -483,9 +604,21 @@ func (s *Service) flushOutbox(ctx context.Context) {
 		return
 	}
 	for _, it := range items {
-		_, err := eraapi.PostJSON(ctx, s.http, base+"/api/fnb/desktop/v1/ops", dev.Token, map[string]string{
-			"clientOpId": it.ClientOpID, "kind": it.Kind,
+		var payload map[string]any
+		_ = json.Unmarshal([]byte(it.Payload), &payload)
+		code, err := s.postStaff(ctx, base+"/api/fnb/desktop/v1/ops", dev.Token, dev.StaffToken, map[string]any{
+			"clientOpId": it.ClientOpID, "kind": it.Kind, "payload": payload,
 		}, nil)
+		if code == http.StatusConflict {
+			s.mu.Lock()
+			tableID, _ := payload["tableId"].(string)
+			pos.RecordConflict(&s.floor, tableID, it.Payload, `{"code":"TABLE_CONFLICT"}`, it.ClientOpID)
+			s.persistFloorLocked()
+			s.mu.Unlock()
+			_ = s.out.MarkRetry(it.ClientOpID, "conflict", s.now())
+			s.note("error", "table.conflict", "table conflict")
+			continue
+		}
 		if err != nil {
 			_ = s.out.MarkRetry(it.ClientOpID, "network", s.now())
 			s.note("error", "outbox.retry", "send failed")
@@ -506,17 +639,47 @@ func (s *Service) ListPrinters() []PrinterView {
 	return append([]PrinterView(nil), s.policy.Printers...)
 }
 
-// PrintTestPage renders a test page into the local queue.
+// PrintTestPage renders a test page. Network printers use TCP 9100; USB uses the spooler name.
 func (s *Service) PrintTestPage(ctx context.Context, printerName string, widthMm int, codePage string) error {
 	payload := print.TestPage(widthMm, codePage)
-	drv := &print.SpoolerDriver{Spool: s.spool, Name: printerName}
-	_, err := s.printQ.Submit(ctx, newID(), payload, drv)
+	s.mu.Lock()
+	printer := s.printerByNameLocked(printerName)
+	s.mu.Unlock()
+	drv := s.driverFor(printer, printerName)
+	_, err := s.printHub.Queue(printer.ID+"|"+printerName).Submit(ctx, newID(), payload, drv)
 	if err != nil {
 		s.note("error", "print.error", err.Error())
 		return err
 	}
 	s.note("info", "print.test", "test page")
 	return nil
+}
+
+func (s *Service) printerByNameLocked(name string) PrinterView {
+	for _, printer := range s.policy.Printers {
+		if printer.Name == name || printer.ID == name {
+			return printer
+		}
+	}
+	return PrinterView{Name: name, Kind: "USB", WidthMm: 80, CodePage: "CP857"}
+}
+
+func (s *Service) driverFor(printer PrinterView, spoolerName string) print.Driver {
+	if strings.EqualFold(printer.Kind, "NETWORK") {
+		port := printer.Port
+		if port == 0 {
+			port = 9100
+		}
+		return &print.TCPDriver{Address: fmt.Sprintf("%s:%d", printer.Host, port)}
+	}
+	if strings.EqualFold(printer.Kind, "SERIAL_STUB") {
+		return print.StubDriver{Kind: "COM"}
+	}
+	name := spoolerName
+	if name == "" {
+		name = printer.Name
+	}
+	return &print.SpoolerDriver{Spool: s.spool, Name: name}
 }
 
 // Journal returns grouped local events.
@@ -569,6 +732,17 @@ func (s *Service) Snapshot() Snapshot {
 	}
 	errCode := ""
 	retry := ""
+	unknown := false
+	for _, job := range s.printJobs {
+		if job.Status == "UNKNOWN" {
+			unknown = true
+			ready = 0
+		}
+	}
+	printers := s.policy.Printers
+	if printers == nil {
+		printers = []PrinterView{}
+	}
 	return Snapshot{
 		Version: version.Version(), Language: s.settings.Language, Phase: phase,
 		OrgCode: s.orgCode, BaseURL: s.baseURL, ErrorCode: errCode, RetryAfter: retry,
@@ -578,8 +752,26 @@ func (s *Service) Snapshot() Snapshot {
 		PrintersTotal: len(s.policy.Printers), APIVersion: s.policy.APIVersion,
 		MinClientVersion: s.policy.MinClientVersion, VersionMismatch: mismatch,
 		ServerOlder: serverOlder, Switches: switches, OutletName: s.policy.OutletName,
-		DeviceID: dev.DeviceID,
+		DeviceID: dev.DeviceID, Printers: printers, Journal: audit.GroupRepeats(append([]audit.Event(nil), s.journal...)),
+		PrintUnknown: unknown, LocalPrinter: s.localPrinter, PaymentMethods: s.policy.PaymentMethods,
+		Permissions: append([]string(nil), s.permissions...), FiscalWarning: s.fiscalWarning, ShiftFiscalNote: s.shiftFiscalNote,
+		KitchenAlert: s.kitchenAlert, PrintRoutes: append([]fbRoute(nil), s.policy.KitchenRoutes...),
+		KdsWarnMin: s.kdsWarn(), KdsLateMin: s.kdsLate(),
 	}
+}
+
+func (s *Service) kdsWarn() int {
+	if s.policy.KdsWarnMin > 0 {
+		return s.policy.KdsWarnMin
+	}
+	return 10
+}
+
+func (s *Service) kdsLate() int {
+	if s.policy.KdsLateMin > 0 {
+		return s.policy.KdsLateMin
+	}
+	return 20
 }
 
 func (s *Service) note(level, code, message string) {

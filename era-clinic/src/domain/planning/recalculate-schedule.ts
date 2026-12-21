@@ -6,6 +6,8 @@ import {
   parseBathDayModes,
   planBathSeries,
   resolveDefaultBathMode,
+  rhythmCohortCodes,
+  seriesRhythmKey,
   type KeptCell,
 } from "@/domain/planning/bath-calendar";
 import {
@@ -118,6 +120,8 @@ export async function previewScheduleRecalc(episodeId?: string): Promise<Schedul
       qty: number;
       fillsRestDays: boolean;
       weeklyCap: number | null;
+      rhythmGroup: string | null;
+      rhythmKey: string;
     }> = [];
     const automaticByCode = new Map<string, typeof bathOrders>();
     for (const [procedureCode, rows] of byProcedure) {
@@ -130,7 +134,18 @@ export async function previewScheduleRecalc(episodeId?: string): Promise<Schedul
         const ymd = bakuDateKey(row.scheduledAt);
         const day = days.find((item) => item.ymd === ymd);
         if (LOCKED.has(row.status) || ymd <= today) {
-          kept.push({ ymd, procedureCode, locked: true });
+          kept.push({
+            ymd,
+            procedureCode,
+            locked: true,
+            rhythmKey: info.series.fillsRestDays
+              ? undefined
+              : seriesRhythmKey({
+                  seriesCode: info.series.code,
+                  rhythmGroup: info.series.rhythmGroup,
+                  fillsRestDays: false,
+                }),
+          });
           continue;
         }
         const manual = row.note === "bath_manual";
@@ -144,7 +159,18 @@ export async function previewScheduleRecalc(episodeId?: string): Promise<Schedul
               toYmd: replacement,
               reason: "manual_bath_moved",
             });
-            kept.push({ ymd: replacement, procedureCode, locked: true });
+            kept.push({
+              ymd: replacement,
+              procedureCode,
+              locked: true,
+              rhythmKey: info.series.fillsRestDays
+                ? undefined
+                : seriesRhythmKey({
+                    seriesCode: info.series.code,
+                    rhythmGroup: info.series.rhythmGroup,
+                    fillsRestDays: false,
+                  }),
+            });
           } else {
             moves.push({
               orderId: row.id,
@@ -157,7 +183,18 @@ export async function previewScheduleRecalc(episodeId?: string): Promise<Schedul
           continue;
         }
         if (manual && day?.working) {
-          kept.push({ ymd, procedureCode, locked: true });
+          kept.push({
+            ymd,
+            procedureCode,
+            locked: true,
+            rhythmKey: info.series.fillsRestDays
+              ? undefined
+              : seriesRhythmKey({
+                  seriesCode: info.series.code,
+                  rhythmGroup: info.series.rhythmGroup,
+                  fillsRestDays: false,
+                }),
+          });
           continue;
         }
         automatic.push(row);
@@ -178,6 +215,12 @@ export async function previewScheduleRecalc(episodeId?: string): Promise<Schedul
           info.series.weeklyCap === null || info.series.weeklyCap === undefined
             ? null
             : info.series.weeklyCap,
+        rhythmGroup: info.series.rhythmGroup,
+        rhythmKey: seriesRhythmKey({
+          seriesCode: info.series.code,
+          rhythmGroup: info.series.rhythmGroup,
+          fillsRestDays: info.series.fillsRestDays,
+        }),
       });
     }
     if (seriesInputs.length > 0) {
@@ -196,9 +239,13 @@ export async function previewScheduleRecalc(episodeId?: string): Promise<Schedul
         if (cell.locked) return true;
         const seriesRow = seriesInputs.find((row) => row.procedureCode === cell.procedureCode);
         if (!seriesRow || seriesRow.fillsRestDays) return true;
-        const existing = kept
-          .filter((row) => row.procedureCode === cell.procedureCode && row.locked && !row.manualRest)
-          .map((row) => row.ymd);
+        const cohort = rhythmCohortCodes(seriesInputs, seriesRow);
+        const existing = [
+          ...kept
+            .filter((row) => cohort.has(row.procedureCode) && row.locked && !row.manualRest)
+            .map((row) => row.ymd),
+          ...plannedRaw.filter((row) => cohort.has(row.procedureCode)).map((row) => row.ymd),
+        ];
         const illegal = new Set(
           illegalHardSeriesBathYmds({
             bathYmds: [...existing, cell.ymd],

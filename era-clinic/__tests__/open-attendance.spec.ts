@@ -194,6 +194,70 @@ describe("open attendance helpers (CLI-62)", () => {
     expect(extra).toBe("2026-11-02");
   });
 
+  it("pins two paraffin substitutes on one day when the native block has room", () => {
+    const book = blank();
+    const ozone = pickOpenAttendanceDay({
+      procedureCode: "SVC-OZONTERAPIYA",
+      inPackage: true,
+      quotaKey: "FIZIO",
+      dailyCap: 2,
+      startYmd: "2026-11-02",
+      horizonEndYmd: "2026-11-06",
+      workingYmds: days,
+      ...book,
+    });
+    noteOpenAttendanceDay(
+      book.codesOnDay,
+      book.packageCodesOnDay,
+      ozone!,
+      "SVC-OZONTERAPIYA",
+      true,
+      "FIZIO",
+    );
+    const lymph = pickOpenAttendanceDay({
+      procedureCode: "SVC-LIMFODRENAJ",
+      inPackage: true,
+      quotaKey: "FIZIO",
+      dailyCap: 2,
+      startYmd: "2026-11-02",
+      horizonEndYmd: "2026-11-06",
+      workingYmds: days,
+      ...book,
+    });
+    noteOpenAttendanceDay(
+      book.codesOnDay,
+      book.packageCodesOnDay,
+      lymph!,
+      "SVC-LIMFODRENAJ",
+      true,
+      "FIZIO",
+    );
+    const again = pickOpenAttendanceDay({
+      procedureCode: "SVC-OZONTERAPIYA",
+      inPackage: true,
+      quotaKey: "FIZIO",
+      dailyCap: 2,
+      startYmd: "2026-11-02",
+      horizonEndYmd: "2026-11-06",
+      workingYmds: days,
+      ...book,
+    });
+    const blocked = pickOpenAttendanceDay({
+      procedureCode: "SVC-DARSONVAL",
+      inPackage: true,
+      quotaKey: "FIZIO",
+      dailyCap: 1,
+      startYmd: "2026-11-02",
+      horizonEndYmd: "2026-11-06",
+      workingYmds: days,
+      ...book,
+    });
+    expect(ozone).toBe("2026-11-02");
+    expect(lymph).toBe("2026-11-02");
+    expect(again).toBe("2026-11-03");
+    expect(blocked).toBe("2026-11-03");
+  });
+
   it("honors dailyUseCap even when distinct-code cap still has room", () => {
     const book = blank();
     noteOpenAttendanceDay(book.codesOnDay, book.packageCodesOnDay, "2026-11-02", "PHY-A", true, "PHYSIO");

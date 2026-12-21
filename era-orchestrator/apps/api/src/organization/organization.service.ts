@@ -8,14 +8,21 @@ import {
 import {
   AccessRequestStatus,
   InviteStatus,
+  MembershipDeactivationSource,
+  OrganizationMembershipEventType,
   UserRole,
 } from "@era365/database";
 import { ControlPlanePrismaService } from "../prisma/control-plane-prisma.service";
 import { blindIndexCandidatesForVoen } from "../common/utils/voen-blind-index";
+import { appendMembershipEvent } from "./membership-history";
+import { MembershipAccessService } from "./membership-access.service";
 
 @Injectable()
 export class OrganizationService {
-  constructor(private readonly prisma: ControlPlanePrismaService) {}
+  constructor(
+    private readonly prisma: ControlPlanePrismaService,
+    private readonly membershipAccess: MembershipAccessService,
+  ) {}
 
   /**
    * Resolve donor UserRole + OrganizationRole id for membership/invite binding.
@@ -43,6 +50,7 @@ export class OrganizationService {
         const systemRow = await this.prisma.organizationRole.findFirst({
           where: { organizationId, code: fallbackRole },
         });
+        this.assertAssignableMembershipRole(fallbackRole, fallbackRole, null);
         return {
           donorRole: fallbackRole,
           organizationRoleId: systemRow?.id ?? null,
@@ -50,13 +58,37 @@ export class OrganizationService {
       }
       throw new BadRequestException("Organization role not found");
     }
+    const donorRole = donorUserRoleForOrgRole({
+      code: orgRole.code,
+      cloneFromCode: orgRole.cloneFromCode,
+    });
+    this.assertAssignableMembershipRole(
+      donorRole,
+      orgRole.code,
+      orgRole.cloneFromCode,
+    );
     return {
-      donorRole: donorUserRoleForOrgRole({
-        code: orgRole.code,
-        cloneFromCode: orgRole.cloneFromCode,
-      }),
+      donorRole,
       organizationRoleId: orgRole.id,
     };
+  }
+
+  /**
+   * Invite, access approval, restore, and invite accept must not mint an owner.
+   * Ownership moves only through transfer-ownership.
+   */
+  private assertAssignableMembershipRole(
+    donorRole: UserRole,
+    code: string,
+    cloneFromCode: string | null,
+  ): void {
+    if (
+      donorRole === UserRole.OWNER ||
+      code === UserRole.OWNER ||
+      cloneFromCode === UserRole.OWNER
+    ) {
+      throw new ForbiddenException("CANNOT_ASSIGN_OWNER");
+    }
   }
 
   async requestJoinByTaxId(
@@ -150,6 +182,16 @@ export class OrganizationService {
       organizationRoleCode,
       assignRole,
     );
+    const prior = accept
+      ? await this.prisma.organizationMembership.findUnique({
+          where: {
+            userId_organizationId: {
+              userId: req.requesterId,
+              organizationId,
+            },
+          },
+        })
+      : null;
     await this.prisma.$transaction(async (tx) => {
       if (accept) {
         await tx.organizationMembership.upsert({
@@ -169,7 +211,22 @@ export class OrganizationService {
             role: resolved.donorRole,
             organizationRoleId: resolved.organizationRoleId,
             deletedAt: null,
+            deletedByUserId: null,
+            deletedReason: null,
+            deactivationSource: null,
           },
+        });
+        await appendMembershipEvent(tx, {
+          organizationId,
+          userId: req.requesterId,
+          eventType: prior?.deletedAt
+            ? OrganizationMembershipEventType.RESTORED
+            : OrganizationMembershipEventType.JOINED,
+          actorUserId,
+          role: resolved.donorRole,
+          previousRole: prior?.role ?? null,
+          organizationRoleId: resolved.organizationRoleId,
+          source: prior?.deactivationSource ?? null,
         });
         await tx.accessRequest.update({
           where: { id: requestId },
@@ -258,6 +315,33 @@ export class OrganizationService {
         },
         data: { role: UserRole.OWNER },
       });
+      await appendMembershipEvent(tx, {
+        organizationId,
+        userId: newOwnerUserId,
+        eventType: OrganizationMembershipEventType.OWNERSHIP_TRANSFERRED,
+        actorUserId: currentUserId,
+        role: UserRole.OWNER,
+        previousRole: newMembership.role,
+        payload: { fromUserId: currentUserId },
+      });
+      await appendMembershipEvent(tx, {
+        organizationId,
+        userId: currentUserId,
+        eventType: OrganizationMembershipEventType.ROLE_CHANGED,
+        actorUserId: currentUserId,
+        role: UserRole.ADMIN,
+        previousRole: UserRole.OWNER,
+      });
+      if (newMembership.role !== UserRole.OWNER) {
+        await appendMembershipEvent(tx, {
+          organizationId,
+          userId: newOwnerUserId,
+          eventType: OrganizationMembershipEventType.ROLE_CHANGED,
+          actorUserId: currentUserId,
+          role: UserRole.OWNER,
+          previousRole: newMembership.role,
+        });
+      }
     });
 
     return { organizationId, ownerId: newOwnerUserId };
@@ -351,6 +435,14 @@ export class OrganizationService {
       invitePeek.organizationRoleCode ?? undefined,
       invitePeek.role,
     );
+    const prior = await this.prisma.organizationMembership.findUnique({
+      where: {
+        userId_organizationId: {
+          userId,
+          organizationId: invitePeek.organizationId,
+        },
+      },
+    });
     return this.prisma.$transaction(async (tx) => {
       const invite = await tx.organizationInvite.findFirst({
         where: { id: inviteId, email: normalized, deletedAt: null },
@@ -385,7 +477,23 @@ export class OrganizationService {
           role: resolved.donorRole,
           organizationRoleId: resolved.organizationRoleId,
           deletedAt: null,
+          deletedByUserId: null,
+          deletedReason: null,
+          deactivationSource: null,
         },
+      });
+      await appendMembershipEvent(tx, {
+        organizationId: invite.organizationId,
+        userId,
+        eventType: prior?.deletedAt
+          ? OrganizationMembershipEventType.RESTORED
+          : OrganizationMembershipEventType.JOINED,
+        actorUserId: invite.invitedByUserId,
+        role: resolved.donorRole,
+        previousRole: prior?.role ?? null,
+        organizationRoleId: resolved.organizationRoleId,
+        source: prior?.deactivationSource ?? null,
+        payload: { inviteId: invite.id },
       });
       return { ok: true, organizationId: invite.organizationId };
     });
@@ -485,7 +593,7 @@ export class OrganizationService {
         },
       });
     }
-    return this.prisma.organizationInvite.create({
+    const created = await this.prisma.organizationInvite.create({
       data: {
         organizationId,
         email: normalized,
@@ -501,6 +609,73 @@ export class OrganizationService {
         createdAt: true,
       },
     });
+    const existingUser = await this.prisma.user.findUnique({
+      where: { email: normalized },
+      select: { id: true },
+    });
+    await appendMembershipEvent(this.prisma, {
+      organizationId,
+      userId: existingUser?.id ?? null,
+      eventType: OrganizationMembershipEventType.INVITED,
+      actorUserId: invitedByUserId,
+      role: resolved.donorRole,
+      organizationRoleId: null,
+      inviteEmail: normalized,
+      payload: { inviteId: created.id },
+    });
+    return created;
+  }
+
+  deactivateMember(
+    organizationId: string,
+    actorUserId: string,
+    targetUserId: string,
+    reason?: string,
+  ) {
+    return this.membershipAccess.deactivate({
+      organizationId,
+      actorUserId,
+      targetUserId,
+      reason,
+      source: MembershipDeactivationSource.MANUAL,
+    });
+  }
+
+  async restoreMember(
+    organizationId: string,
+    actorUserId: string,
+    targetUserId: string,
+    role?: UserRole,
+    organizationRoleCode?: string,
+  ) {
+    const current = await this.prisma.organizationMembership.findUnique({
+      where: {
+        userId_organizationId: { userId: targetUserId, organizationId },
+      },
+    });
+    if (!current || !current.deletedAt) {
+      throw new NotFoundException("NOT_DEACTIVATED");
+    }
+    const resolved = await this.resolveMembershipRoleBinding(
+      organizationId,
+      organizationRoleCode ?? role ?? current.role,
+      current.role,
+    );
+    return this.membershipAccess.restore({
+      organizationId,
+      actorUserId,
+      targetUserId,
+      donorRole: resolved.donorRole,
+      organizationRoleId: resolved.organizationRoleId,
+    });
+  }
+
+  listDeactivated(organizationId: string) {
+    return this.membershipAccess.listDeactivated(organizationId);
+  }
+
+  listMemberHistory(organizationId: string, userId: string) {
+    return this.membershipAccess.listHistory(organizationId, userId);
   }
 
   /** Soft-cancel a pending invitation. */

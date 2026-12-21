@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { nightsBetween, applyQuotaRecalc } from "@/lib/program-quota";
+import { nightsBetween, applyQuotaRecalc, netQuotaTransferredOut } from "@/lib/program-quota";
 import {
   resolveBlockQuotaTotal,
   recalcProgramQuotas,
@@ -40,6 +40,7 @@ async function openInstancesForCode(code: string) {
     },
     include: {
       procedureLines: true,
+      quotaTransfers: { select: { fromCode: true, toQuotaCode: true, qty: true } },
       episode: {
         select: {
           id: true,
@@ -112,7 +113,8 @@ export async function previewOpenCourseQuotaRecalc(
       const existing = byCode.get(p.procedureCode);
       const used = existing?.quotaUsed ?? 0;
       const before = existing?.quotaTotal ?? 0;
-      const { quotaTotal } = applyQuotaRecalc(used, computed);
+      const moved = netQuotaTransferredOut(p.procedureCode, inst.quotaTransfers);
+      const { quotaTotal } = applyQuotaRecalc(used, computed, moved);
       lines.push({
         instanceId: inst.id,
         episodeId: inst.episodeId,
@@ -123,7 +125,7 @@ export async function previewOpenCourseQuotaRecalc(
         quotaUsed: used,
         quotaTotalBefore: before,
         quotaTotalAfter: quotaTotal,
-        flooredAtUsed: quotaTotal > computed,
+        flooredAtUsed: quotaTotal > Math.max(0, computed - moved),
       });
     }
   }

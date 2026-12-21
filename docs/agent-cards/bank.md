@@ -8,6 +8,7 @@ shared_read_only:
 allow_with_note:
   - docs/module-maps/bank.md
   - docs/acceptance/**
+  - docs/coverage/bank.md
 -->
 ## Identity
 `era-bank` · public **3210** · Nest **13210** · Next **23210** · DB `era_bank` · banking UI and BFF. No ledger.
@@ -31,3 +32,4 @@ BFF to `era-bank-core` on **4300**. Gate `industry_banking`. ADR scope is not a 
 - `app/api` route modules are gone; tests call `nest/generated`.
 ## Long map
 `docs/module-maps/bank.md`: Auth; Ops UI; Internal (orchestrator Sync); Platform billing status.
+Coverage rows: `docs/coverage/bank.md` (this satellite only; index `docs/COVERAGE_MATRIX.md`).

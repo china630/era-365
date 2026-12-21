@@ -67,6 +67,7 @@ const JSON_KEY_TO_FIELD: Record<string, PhysioOrderFieldCode> = {
   noAdditive: "NO_ADDITIVE",
   applicationSurface: "APPLICATION_SURFACE",
   substanceId: "SUBSTANCE_OR_ADDITIVE",
+  substanceText: "SUBSTANCE_OR_ADDITIVE",
   extraOil: "EXTRA_OIL",
   holdOrStop: "HOLD_OR_STOP",
   spineLevel: "SPINE_LEVEL",
@@ -85,6 +86,8 @@ export type PhysioOrderFields = {
   noAdditive?: boolean | null;
   applicationSurface?: (typeof APPLICATION_SURFACE_CODES)[number] | null;
   substanceId?: string | null;
+  /** Free-text additive when the doctor does not pick a catalog row. */
+  substanceText?: string | null;
   extraOil?: boolean | null;
   holdOrStop?: boolean | null;
   spineLevel?: (typeof SPINE_LEVEL_CODES)[number] | null;
@@ -146,6 +149,7 @@ function parseIncomingValue(key: string, raw: unknown): unknown {
     }
     case "deviceProgramId":
     case "substanceId":
+    case "substanceText":
       return asOptionalString(raw);
     case "electrodeCount": {
       const s = asOptionalString(raw);
@@ -228,6 +232,20 @@ export function readPhysioFields(raw: unknown): PhysioOrderFields {
  * Write path: merge incoming onto existing, reject keys the type does not allow.
  * Negative path for W3 Scaffold — extra field → 400, not silent strip.
  */
+/** Split catalog keys from anything else. Unknown keys are not a physio field. */
+export function takeUnknownPhysioKeys(raw: Record<string, unknown>): {
+  known: Record<string, unknown>;
+  unknown: Record<string, unknown>;
+} {
+  const known: Record<string, unknown> = {};
+  const unknown: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (JSON_KEY_TO_FIELD[key]) known[key] = value;
+    else unknown[key] = value;
+  }
+  return { known, unknown };
+}
+
 export function sanitizePhysioFields(
   allowed: readonly string[],
   incoming: unknown,
@@ -397,6 +415,7 @@ export function formatPhysioFieldsPrint(
   if (fields.noAdditive) bits.push(lang === "ru" ? "без добавки" : lang === "az" ? "sadə" : "no additive");
   if (fields.applicationSurface) bits.push(loc(lang, fields.applicationSurface));
   if (labels?.substance) bits.push(labels.substance);
+  if (fields.substanceText) bits.push(fields.substanceText);
   if (fields.extraOil) bits.push(lang === "ru" ? "больше масла" : lang === "az" ? "bol yağ" : "extra oil");
   if (fields.holdOrStop) bits.push(lang === "ru" ? "стоп" : lang === "az" ? "dayandırılsın" : "hold/stop");
   if (fields.spineLevel) bits.push(fields.spineLevel);

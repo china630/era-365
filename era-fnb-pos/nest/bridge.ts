@@ -57,6 +57,18 @@ export async function runWithStaffTenantIfPresent<T>(req: StaffRequest, fn: () =
   }
 }
 
+export function nestOutletId(req: StaffRequest): string | undefined {
+  const header = nestHeader(req, "cookie");
+  if (!header) return undefined;
+  for (const part of header.split(";")) {
+    const trimmed = part.trim();
+    if (!trimmed.startsWith("era_fb_outlet_id=")) continue;
+    const value = decodeURIComponent(trimmed.slice("era_fb_outlet_id=".length)).trim();
+    return value || undefined;
+  }
+  return undefined;
+}
+
 export function nestHeader(req: StaffRequest, name: string): string | null {
   const incoming = req.get?.(name);
   if (incoming) return incoming;

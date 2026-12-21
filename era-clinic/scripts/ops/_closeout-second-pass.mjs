@@ -38,7 +38,7 @@ patchOnce(
 );
 
 patchOnce(
-  "docs/COVERAGE_MATRIX.md",
+  "docs/coverage/changelog/part-02.md",
   "| 2026-12-03 | Clinic OPEN pin STAFF + roster orphan OPEN (+ backfill script):",
   `| 2026-12-03 | Clinic OPEN pin STAFF second-pass: nurse-day staff bundle unpaid OPEN+STAFF; module-map /nurse; Saxla tip packageAssignAdviceStaffMissing (en/az/ru); CLI-57 red-block prose. Still SCREEN; AC-CLI-OPEN-ATTEND 🟡; not SHOW. Gate/Demo/Pilot/clinic.yaml untouched. Needs clinic image. era-readiness-matrix N/A. |
 | 2026-12-03 | Clinic OPEN pin STAFF + roster orphan OPEN (+ backfill script):`,

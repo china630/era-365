@@ -28,7 +28,7 @@ const patchSchema = z
     "notify.recipient": z.string().optional(),
     "payments.bankRefFieldsEnabled": z.boolean().optional(),
     "payments.bankSlipReconcileMode": z.enum(["DAILY_TOTAL", "PER_SLIP"]).optional(),
-    "fiscal.cashlessEntryMode": z.enum(["MANUAL_TENDER", "TERMINAL_LINKED"]).optional(),
+    "fiscal.cashlessEntryMode": z.enum(["MANUAL_TENDER", "TERMINAL_LINKED", "ECR_DIRECT", "SMARTPOS"]).optional(),
     "payments.allowedSplitCombos": z.union([z.literal("ALL"), z.array(z.string())]).optional(),
     "card.rrnPattern": z.string().min(1).optional(),
   })

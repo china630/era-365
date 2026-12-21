@@ -104,6 +104,7 @@ describe("native integration and internal controllers", () => {
     expect(hotelAuthKind("/api/integration/erp/simulate")).toBe("staff");
     expect(hotelAuthKind("/api/integrations/door-lock/unlock")).toBe("staff");
     expect(hotelAuthKind("/api/internal/v1/consumption")).toBe("service-token");
+    expect(hotelAuthKind("/api/internal/v1/business-date")).toBe("service-token");
     expect(hotelAuthKind("/api/integration/gl-status")).toBe("service-token");
     expect(hotelAuthKind("/api/internal/v1/workforce/roles")).toBe("bridge-secret");
     expect(hotelAuthKind("/api/integration/staff-provision")).toBe("bridge-secret");
@@ -112,7 +113,7 @@ describe("native integration and internal controllers", () => {
     const files = fs
       .readdirSync(controllerDir)
       .filter((name) => /^(integration|integrations|internal)/.test(name) && name.endsWith(".ts"));
-    expect(files).toHaveLength(32);
+    expect(files).toHaveLength(33);
     for (const name of files) {
       const source = fs.readFileSync(path.join(controllerDir, name), "utf8");
       expect(source).not.toContain("Lifted from");

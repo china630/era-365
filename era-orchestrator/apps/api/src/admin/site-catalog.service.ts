@@ -1,7 +1,9 @@
 import {
   Injectable,
+  Logger,
   NotFoundException,
   BadRequestException,
+  OnApplicationBootstrap,
 } from "@nestjs/common";
 import {
   Prisma,
@@ -81,13 +83,60 @@ function asFaqItems(value: unknown): Array<{ q: LocaleMap; a: LocaleMap }> {
 }
 
 @Injectable()
-export class SiteCatalogService {
+export class SiteCatalogService implements OnApplicationBootstrap {
+  private readonly logger = new Logger(SiteCatalogService.name);
+  private contentSync: Promise<boolean> | null = null;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly systemConfig: SystemConfigService,
   ) {}
 
-  private async ensureSeeded() {
+  /**
+   * Fill marketing JSON once per process. Does not block listen.
+   * A failure is logged and leaves whatever is already in the database.
+   */
+  onApplicationBootstrap(): void {
+    void this.syncSiteContentFromRepo();
+  }
+
+  /** Admin/deploy action. Idempotent; shares one in-flight run. */
+  async syncSiteContentFromRepo(): Promise<{ ok: boolean }> {
+    if (!this.contentSync) {
+      const run = this.runContentSync();
+      this.contentSync = run.finally(() => {
+        this.contentSync = null;
+      });
+    }
+    const ok = await this.contentSync;
+    return { ok };
+  }
+
+  private async runContentSync(): Promise<boolean> {
+    try {
+      await seedSiteContentV4(this.prisma);
+    } catch (e) {
+      this.logger.warn(
+        `site content v4 sync skipped: ${e instanceof Error ? e.message : String(e)}`,
+      );
+      return false;
+    }
+    try {
+      await this.bumpCatalogCache();
+    } catch (e) {
+      this.logger.warn(
+        `site content v4 cache bump skipped: ${e instanceof Error ? e.message : String(e)}`,
+      );
+    }
+    this.logger.log("site content v4 sync finished");
+    return true;
+  }
+
+  /**
+   * Empty-table structure bootstrap for admin screens only.
+   * Never call this from a public read. Does not sync site-content-v4.json.
+   */
+  private async ensureEmptyTablesBootstrapped() {
     const n = await this.prisma.satellitePublicProfile.count();
     if (n === 0) {
       await seedSiteCatalog(this.prisma);
@@ -101,7 +150,6 @@ export class SiteCatalogService {
     if (presets === 0) {
       await seedSiteIndustryPresets(this.prisma);
     }
-    await seedSiteContentV4(this.prisma);
   }
 
   private async bumpCatalogCache() {
@@ -137,7 +185,6 @@ export class SiteCatalogService {
   }
 
   async getPublicCatalog(locale?: string) {
-    await this.ensureSeeded();
     const [profiles, modules, industries, moduleProfiles, edgeRows, presetRows, industryGroupRows] =
       await Promise.all([
       this.prisma.satellitePublicProfile.findMany({
@@ -171,7 +218,7 @@ export class SiteCatalogService {
         orderBy: [{ sortOrder: "asc" }, { slug: "asc" }],
       }),
       this.prisma.pricingModulePublicProfile.findMany({
-        select: { moduleKey: true, maturity: true },
+        select: { moduleKey: true, maturity: true, names: true },
       }),
       this.prisma.siteArchitectureEdge.findMany({
         where: { visibility: "VISIBLE" },
@@ -190,6 +237,10 @@ export class SiteCatalogService {
     const moduleMaturity = new Map(
       moduleProfiles.map((m) => [m.moduleKey, m.maturity]),
     );
+    const moduleNames = new Map(
+      moduleProfiles.map((m) => [m.moduleKey, asLocaleMap(m.names)]),
+    );
+    const moduleFallbackName = new Map(modules.map((m) => [m.key, m.name]));
 
     const satellites = profiles.map((p) => {
       const names = asLocaleMap(p.names);
@@ -288,16 +339,22 @@ export class SiteCatalogService {
               const mm = moduleMaturity.get(it.moduleKey);
               if (mm) itemMaturity = mm;
             }
+            const moduleTitle = it.moduleKey
+              ? pickLocale(moduleNames.get(it.moduleKey) ?? {}, locale) ||
+                moduleFallbackName.get(it.moduleKey) ||
+                ""
+              : "";
+            const satelliteTitle =
+              pickLocale(namesSp, locale) ||
+              it.satellite.name ||
+              it.satelliteKey;
             return {
               satelliteKey: it.satelliteKey,
               moduleKey: it.moduleKey || null,
               role: it.role,
               sortOrder: it.sortOrder,
               publicSlug: sp?.publicSlug ?? null,
-              name:
-                pickLocale(namesSp, locale) ||
-                it.satellite.name ||
-                it.satelliteKey,
+              name: moduleTitle || satelliteTitle,
               maturity: itemMaturity,
             };
           }),
@@ -422,7 +479,7 @@ export class SiteCatalogService {
   }
 
   async listAdminEdges() {
-    await this.ensureSeeded();
+    await this.ensureEmptyTablesBootstrapped();
     return this.prisma.siteArchitectureEdge.findMany({
       orderBy: [{ sortOrder: "asc" }, { fromKey: "asc" }],
     });
@@ -555,7 +612,6 @@ export class SiteCatalogService {
   }
 
   async getPublicPageMeta(pageKey: string, locale?: string) {
-    await this.ensureSeeded();
     const key = (pageKey ?? "").trim();
     const loc = (locale ?? "az").toLowerCase();
     if (!key || !["az", "ru", "en"].includes(loc)) {
@@ -582,7 +638,7 @@ export class SiteCatalogService {
    * Admin UI may only configure rows that already exist here (no invent).
    */
   async listAdminSatellites() {
-    await this.ensureSeeded();
+    await this.ensureEmptyTablesBootstrapped();
     const rows = await this.prisma.satellite.findMany({
       include: { publicProfile: true },
       orderBy: [{ sortOrder: "asc" }, { key: "asc" }],
@@ -609,7 +665,7 @@ export class SiteCatalogService {
 
   /** All pricing_modules + optional public profile (pick-from-system only). */
   async listAdminModules() {
-    await this.ensureSeeded();
+    await this.ensureEmptyTablesBootstrapped();
     const rows = await this.prisma.pricingModule.findMany({
       include: { publicProfile: true },
       orderBy: [{ sortOrder: "asc" }, { key: "asc" }],
@@ -625,7 +681,7 @@ export class SiteCatalogService {
   }
 
   async listAdminIndustries() {
-    await this.ensureSeeded();
+    await this.ensureEmptyTablesBootstrapped();
     return this.prisma.siteIndustry.findMany({
       include: { items: { orderBy: { sortOrder: "asc" } } },
       orderBy: [{ sortOrder: "asc" }, { slug: "asc" }],
@@ -634,7 +690,7 @@ export class SiteCatalogService {
 
   /** Keys allowed when composing industry bundles. */
   async listCommercialKeys() {
-    await this.ensureSeeded();
+    await this.ensureEmptyTablesBootstrapped();
     const [satellites, modules] = await Promise.all([
       this.prisma.satellite.findMany({
         select: { key: true, name: true },
@@ -860,7 +916,7 @@ export class SiteCatalogService {
   }
 
   async listAdminPresets() {
-    await this.ensureSeeded();
+    await this.ensureEmptyTablesBootstrapped();
     return this.prisma.siteIndustryPreset.findMany({
       orderBy: [{ sortOrder: "asc" }, { slug: "asc" }],
     });
@@ -879,7 +935,7 @@ export class SiteCatalogService {
       industrySlug?: string;
     },
   ) {
-    await this.ensureSeeded();
+    await this.ensureEmptyTablesBootstrapped();
     const existing = await this.prisma.siteIndustryPreset.findUnique({
       where: { slug },
     });
@@ -931,7 +987,7 @@ export class SiteCatalogService {
     isDefault?: boolean;
     visibility?: SiteCatalogVisibility;
   }) {
-    await this.ensureSeeded();
+    await this.ensureEmptyTablesBootstrapped();
     const slug = dto.slug?.trim();
     if (!slug) throw new BadRequestException("slug required");
     const ind = await this.prisma.siteIndustry.findUnique({

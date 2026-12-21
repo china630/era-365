@@ -182,11 +182,28 @@ exports.Prisma.PersonIdentityDocumentScalarFieldEnum = {
   seriesCipher: 'seriesCipher',
   numberCipher: 'numberCipher',
   issuedByCipher: 'issuedByCipher',
+  issuingOrganisationCipher: 'issuingOrganisationCipher',
   issuedOn: 'issuedOn',
   expiresOn: 'expiresOn',
   issuingCountry: 'issuingCountry',
+  birthCountry: 'birthCountry',
+  livingCountry: 'livingCountry',
+  isCurrent: 'isCurrent',
+  supersededAt: 'supersededAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PersonIdentityDocumentScanScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  pageIndex: 'pageIndex',
+  role: 'role',
+  storageKey: 'storageKey',
+  contentType: 'contentType',
+  byteSize: 'byteSize',
+  sha256: 'sha256',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.PersonDedupDismissalScalarFieldEnum = {
@@ -342,6 +359,7 @@ exports.Prisma.ModelName = {
   PersonAddress: 'PersonAddress',
   PersonKinContact: 'PersonKinContact',
   PersonIdentityDocument: 'PersonIdentityDocument',
+  PersonIdentityDocumentScan: 'PersonIdentityDocumentScan',
   PersonDedupDismissal: 'PersonDedupDismissal',
   PersonIdentifier: 'PersonIdentifier',
   GlobalLegalEntity: 'GlobalLegalEntity',

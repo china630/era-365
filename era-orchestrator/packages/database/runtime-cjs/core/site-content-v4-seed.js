@@ -7,7 +7,7 @@ exports.seedSiteContentV4 = seedSiteContentV4;
 const node_fs_1 = __importDefault(require("node:fs"));
 const node_path_1 = __importDefault(require("node:path"));
 const pricing_catalog_canon_1 = require("./pricing-catalog-canon");
-const DATA_FILE = node_path_1.default.join(__dirname, "../../data/site-content-v4.json");
+const site_catalog_seed_1 = require("./site-catalog-seed");
 const CAPACITY_UNIT_LABEL = {
     room: { az: "otaq", ru: "номер", en: "room" },
     pos: { az: "POS", ru: "POS", en: "POS" },
@@ -41,35 +41,73 @@ function isJsonEmpty(value) {
 function localeMapEmpty(m) {
     return isJsonEmpty(m);
 }
-function mergeLocaleMap(existing, incoming) {
+function mergeLocaleMap(existing, incoming, overwrite = false) {
     if (!incoming || localeMapEmpty(incoming))
         return undefined;
     const cur = (existing ?? {});
-    const patch = {};
+    // Prisma replaces the JSON column. Keep locales that already have text
+    // unless this row is still draft and the repo copy is the source of truth.
+    const patch = { ...cur };
+    let changed = false;
     for (const key of ["az", "ru", "en"]) {
-        if (!cur[key] && incoming[key])
+        if (!incoming[key])
+            continue;
+        if (overwrite) {
+            if (cur[key] !== incoming[key]) {
+                patch[key] = incoming[key];
+                changed = true;
+            }
+        }
+        else if (!cur[key]) {
             patch[key] = incoming[key];
+            changed = true;
+        }
     }
-    return Object.keys(patch).length > 0 ? patch : undefined;
+    return changed ? patch : undefined;
 }
-function mergeLocaleListMap(existing, incoming) {
+function mergeLocaleListMap(existing, incoming, overwrite = false) {
     if (!incoming || isJsonEmpty(incoming))
         return undefined;
     const cur = (existing ?? {});
-    const patch = {};
+    const patch = { ...cur };
+    let changed = false;
     for (const key of ["az", "ru", "en"]) {
         const curList = cur[key] ?? [];
         const incList = incoming[key] ?? [];
-        if (curList.length === 0 && incList.length > 0)
+        if (incList.length === 0)
+            continue;
+        if (overwrite) {
+            if (JSON.stringify(curList) !== JSON.stringify(incList)) {
+                patch[key] = incList;
+                changed = true;
+            }
+        }
+        else if (curList.length === 0) {
             patch[key] = incList;
+            changed = true;
+        }
     }
-    return Object.keys(patch).length > 0 ? patch : undefined;
+    return changed ? patch : undefined;
+}
+function isDraftOwned(status) {
+    return status !== "approved";
+}
+/** Source tree and compiled runtime-cjs live at different depths. */
+function resolveContentFile() {
+    const candidates = [
+        // prisma/lib/core → prisma/data
+        node_path_1.default.join(__dirname, "../../data/site-content-v4.json"),
+        // runtime-cjs/core → packages/database/prisma/data
+        node_path_1.default.join(__dirname, "../../prisma/data/site-content-v4.json"),
+    ];
+    for (const candidate of candidates) {
+        if (node_fs_1.default.existsSync(candidate))
+            return candidate;
+    }
+    throw new Error(`site-content-v4.json missing: ${candidates.join(" | ")}`);
 }
 function loadContentFile() {
-    if (!node_fs_1.default.existsSync(DATA_FILE)) {
-        throw new Error(`site-content-v4.json missing: ${DATA_FILE}`);
-    }
-    const raw = node_fs_1.default.readFileSync(DATA_FILE, "utf8");
+    const raw = node_fs_1.default.readFileSync(resolveContentFile(), "utf8");
     return JSON.parse(raw);
 }
 function capacityNoteFromCanon(moduleKey, satelliteKey) {
@@ -153,12 +191,13 @@ async function seedProductProfiles(prisma, products) {
         });
         if (!existing)
             continue;
+        const draftOwned = isDraftOwned(existing.contentStatus);
         const patch = {};
-        const tagline = mergeLocaleMap(existing.tagline, product.tagline);
-        const summary = mergeLocaleMap(existing.summary, product.summary);
-        const descriptions = mergeLocaleMap(existing.descriptions, product.descriptions);
-        const audience = mergeLocaleMap(existing.audience, product.audience);
-        const features = mergeLocaleListMap(existing.features, product.features);
+        const tagline = mergeLocaleMap(existing.tagline, product.tagline, draftOwned);
+        const summary = mergeLocaleMap(existing.summary, product.summary, draftOwned);
+        const descriptions = mergeLocaleMap(existing.descriptions, product.descriptions, draftOwned);
+        const audience = mergeLocaleMap(existing.audience, product.audience, draftOwned);
+        const features = mergeLocaleListMap(existing.features, product.features, draftOwned);
         if (tagline)
             patch.tagline = tagline;
         if (summary)
@@ -169,11 +208,11 @@ async function seedProductProfiles(prisma, products) {
             patch.audience = audience;
         if (features)
             patch.features = features;
-        if (isJsonEmpty(existing.faq) && product.faq?.length)
+        if ((draftOwned || isJsonEmpty(existing.faq)) && product.faq?.length)
             patch.faq = product.faq;
-        if (isJsonEmpty(existing.seo) && !isJsonEmpty(product.seo))
+        if ((draftOwned || isJsonEmpty(existing.seo)) && !isJsonEmpty(product.seo))
             patch.seo = product.seo;
-        if (isJsonEmpty(existing.contentSources) && product.contentSources?.length)
+        if ((draftOwned || isJsonEmpty(existing.contentSources)) && product.contentSources?.length)
             patch.contentSources = product.contentSources;
         if (existing.contentStatus !== "approved" &&
             product.contentStatus &&
@@ -198,11 +237,12 @@ async function seedModuleProfiles(prisma, modules) {
         const satelliteKey = (0, pricing_catalog_canon_1.inferSatelliteKeyFromModuleKey)(moduleKey);
         const priceModel = inferPriceModel(moduleKey, row);
         const canonNote = capacityNoteFromCanon(moduleKey, satelliteKey);
-        const priceNote = mergeLocaleMap(existing.priceNote, row.priceNote) ??
+        const draftOwned = isDraftOwned(existing.contentStatus);
+        const priceNote = mergeLocaleMap(existing.priceNote, row.priceNote, draftOwned) ??
             (localeMapEmpty(existing.priceNote) ? canonNote : undefined);
         const patch = {};
-        const names = mergeLocaleMap(existing.names, row.names);
-        const descriptions = mergeLocaleMap(existing.descriptions, row.descriptions);
+        const names = mergeLocaleMap(existing.names, row.names, draftOwned);
+        const descriptions = mergeLocaleMap(existing.descriptions, row.descriptions, draftOwned);
         if (names)
             patch.names = names;
         if (descriptions)
@@ -213,15 +253,15 @@ async function seedModuleProfiles(prisma, modules) {
             else if (row.priceModel && row.priceModel !== existing.priceModel)
                 patch.priceModel = row.priceModel;
         }
-        const priceUnit = mergeLocaleMap(existing.priceUnit, row.priceUnit);
+        const priceUnit = mergeLocaleMap(existing.priceUnit, row.priceUnit, draftOwned);
         if (priceUnit)
             patch.priceUnit = priceUnit;
         if (priceNote)
             patch.priceNote = priceNote;
-        const features = mergeLocaleListMap(existing.features, row.features);
+        const features = mergeLocaleListMap(existing.features, row.features, draftOwned);
         if (features)
             patch.features = features;
-        if (isJsonEmpty(existing.contentSources) && row.contentSources?.length)
+        if ((draftOwned || isJsonEmpty(existing.contentSources)) && row.contentSources?.length)
             patch.contentSources = row.contentSources;
         if (existing.contentStatus !== "approved" &&
             row.contentStatus &&
@@ -268,6 +308,7 @@ async function seedIndustriesContent(prisma, industries, ops) {
         }
         if (!existing)
             continue;
+        const draftOwned = isDraftOwned(existing.contentStatus);
         const patch = {};
         if (!existing.groupSlug && row.groupSlug)
             patch.groupSlug = row.groupSlug;
@@ -275,12 +316,12 @@ async function seedIndustriesContent(prisma, industries, ops) {
             patch.alsoGroupSlugs = row.alsoGroupSlugs;
         if (!existing.maturityOverride && row.maturityOverride)
             patch.maturityOverride = asMaturity(row.maturityOverride);
-        const names = mergeLocaleMap(existing.names, row.names);
-        const descriptions = mergeLocaleMap(existing.descriptions, row.descriptions);
-        const summary = mergeLocaleMap(existing.summary, row.summary);
-        const tagline = mergeLocaleMap(existing.tagline, row.tagline);
-        const body = mergeLocaleMap(existing.body, row.body);
-        const servedNow = mergeLocaleMap(existing.servedNow, row.servedNow);
+        const names = mergeLocaleMap(existing.names, row.names, draftOwned);
+        const descriptions = mergeLocaleMap(existing.descriptions, row.descriptions, draftOwned);
+        const summary = mergeLocaleMap(existing.summary, row.summary, draftOwned);
+        const tagline = mergeLocaleMap(existing.tagline, row.tagline, draftOwned);
+        const body = mergeLocaleMap(existing.body, row.body, draftOwned);
+        const servedNow = mergeLocaleMap(existing.servedNow, row.servedNow, draftOwned);
         if (names)
             patch.names = names;
         if (descriptions)
@@ -293,17 +334,17 @@ async function seedIndustriesContent(prisma, industries, ops) {
             patch.body = body;
         if (servedNow)
             patch.servedNow = servedNow;
-        if (isJsonEmpty(existing.pains) && row.pains?.length)
+        if ((draftOwned || isJsonEmpty(existing.pains)) && row.pains?.length)
             patch.pains = row.pains;
-        if (isJsonEmpty(existing.solutions) && row.solutions?.length)
+        if ((draftOwned || isJsonEmpty(existing.solutions)) && row.solutions?.length)
             patch.solutions = row.solutions;
-        if (isJsonEmpty(existing.faq) && row.faq?.length)
+        if ((draftOwned || isJsonEmpty(existing.faq)) && row.faq?.length)
             patch.faq = row.faq;
-        if (isJsonEmpty(existing.seo) && !isJsonEmpty(row.seo))
+        if ((draftOwned || isJsonEmpty(existing.seo)) && !isJsonEmpty(row.seo))
             patch.seo = row.seo;
         if (isJsonEmpty(existing.slugAliases) && row.slugAliases?.length)
             patch.slugAliases = row.slugAliases;
-        if (isJsonEmpty(existing.contentSources) && row.contentSources?.length)
+        if ((draftOwned || isJsonEmpty(existing.contentSources)) && row.contentSources?.length)
             patch.contentSources = row.contentSources;
         if (existing.contentStatus !== "approved" &&
             row.contentStatus &&
@@ -418,6 +459,7 @@ async function seedSiteContentV4(prisma) {
     await seedProductProfiles(prisma, data.products ?? {});
     await seedModuleProfiles(prisma, data.modules ?? {});
     await seedIndustriesContent(prisma, data.industries ?? {}, data.catalogOps);
+    await (0, site_catalog_seed_1.seedSiteIndustries)(prisma);
     await seedPresetContent(prisma, data.presets ?? []);
     await seedPageMeta(prisma, data.pageMeta ?? {});
 }

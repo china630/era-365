@@ -1,0 +1,11 @@
+{
+  "name": "void and non-billable lines stay out of the total",
+  "discountPercent": 0,
+  "lines": [
+    { "qty": 1, "unitPriceAzn": 10, "kitchenStatus": "FIRED", "lineOp": "NONE" },
+    { "qty": 1, "unitPriceAzn": 8, "kitchenStatus": "VOID", "lineOp": "NONE" },
+    { "qty": 1, "unitPriceAzn": 5, "kitchenStatus": "NEW", "lineOp": "IKRAM" }
+  ],
+  "subtotalAzn": 10,
+  "totalAzn": 10
+}

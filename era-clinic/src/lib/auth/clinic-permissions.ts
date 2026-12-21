@@ -63,6 +63,8 @@ export const CLINIC_PERMISSION = {
   API_PROCEDURES_READ: "api:procedures.read",
   API_PROCEDURES_CHECK_IN: "api:procedures.check_in",
   API_PROCEDURES_COMPLETE: "api:procedures.complete",
+  /** Manual consumable lines on procedure complete. Without it, the TTK is used. */
+  API_PROCEDURE_CONSUMABLE_OVERRIDE: "api:procedure.consumable.override",
   API_PROCEDURES_NO_SHOW: "api:procedures.no_show",
   /** Move CLOSED_UNPAID back to awaiting payment or paid. */
   API_REOPEN_CLOSED_UNPAID: "api:procedures.reopen_closed_unpaid",
@@ -100,6 +102,11 @@ export const CLINIC_PERMISSION = {
   API_PROCEDURES_CONFIRM: "api:procedures.confirm",
   /** FO desk manager: out-of-package replace / concessions (CLI-57). */
   API_PROCEDURES_FO_MANAGER: "api:procedures.fo_manager",
+  /**
+   * Assign a procedure the episode contraindicates, with a written reason.
+   * Seeded on CLINIC_ADMIN and on the CHIEF_DOCTOR role. Not on DOCTOR.
+   */
+  API_CONTRAINDICATION_OVERRIDE: "api:contraindication.override",
   API_INPATIENT: "api:inpatient",
   API_INPATIENT_READ: "api:inpatient.read",
   API_VISITS: "api:visits",
@@ -426,7 +433,7 @@ export function isClinicPermission(value: string): value is ClinicPermission {
 const LEGACY_SCREEN_ADMIN_MASTER_DATA = "screen:admin.master_data";
 
 /** Bump when expandClinicCatalog gains new implications (roles re-expand on boot). */
-export const CLINIC_PERMISSION_CATALOG_VERSION = 7;
+export const CLINIC_PERMISSION_CATALOG_VERSION = 9;
 
 /** GET/HEAD uses the read key. The original key stays on writes. */
 export const READ_OF_WRITE: Readonly<Partial<Record<ClinicPermission, ClinicPermission>>> = {
@@ -581,6 +588,7 @@ export const ENTITY_ACCESS_MATRIX: {
       operate: [
         CLINIC_PERMISSION.API_PROCEDURES_CHECK_IN,
         CLINIC_PERMISSION.API_PROCEDURES_COMPLETE,
+        CLINIC_PERMISSION.API_PROCEDURE_CONSUMABLE_OVERRIDE,
         CLINIC_PERMISSION.API_PROCEDURES_NO_SHOW,
         CLINIC_PERMISSION.API_PROCEDURES_RECEPTION,
         CLINIC_PERMISSION.API_REOPEN_CLOSED_UNPAID,
@@ -588,6 +596,7 @@ export const ENTITY_ACCESS_MATRIX: {
         CLINIC_PERMISSION.API_PROCEDURES_CONFIRM,
         CLINIC_PERMISSION.API_PROCEDURES_ISSUE_TICKET_WRITE,
         CLINIC_PERMISSION.API_PROCEDURES_FO_MANAGER,
+        CLINIC_PERMISSION.API_CONTRAINDICATION_OVERRIDE,
       ],
     },
   },

@@ -7,6 +7,7 @@ import {
   CLINIC_MODULE_CAPACITY,
   inferSatelliteKeyFromModuleKey,
 } from "./pricing-catalog-canon";
+import { seedSiteIndustries } from "./site-catalog-seed";
 
 type LocaleMap = { az?: string; ru?: string; en?: string };
 type LocaleListMap = { az?: string[]; ru?: string[]; en?: string[] };
@@ -98,11 +99,6 @@ type PresetContentSeed = {
   contentSources?: ContentSource[];
 };
 
-const DATA_FILE = path.join(
-  __dirname,
-  "../../data/site-content-v4.json",
-);
-
 const CAPACITY_UNIT_LABEL: Record<
   string,
   { az: string; ru: string; en: string }
@@ -140,36 +136,75 @@ function localeMapEmpty(m: unknown): boolean {
 function mergeLocaleMap(
   existing: unknown,
   incoming: LocaleMap | undefined,
+  overwrite = false,
 ): LocaleMap | undefined {
   if (!incoming || localeMapEmpty(incoming)) return undefined;
   const cur = (existing ?? {}) as LocaleMap;
-  const patch: LocaleMap = {};
+  // Prisma replaces the JSON column. Keep locales that already have text
+  // unless this row is still draft and the repo copy is the source of truth.
+  const patch: LocaleMap = { ...cur };
+  let changed = false;
   for (const key of ["az", "ru", "en"] as const) {
-    if (!cur[key] && incoming[key]) patch[key] = incoming[key];
+    if (!incoming[key]) continue;
+    if (overwrite) {
+      if (cur[key] !== incoming[key]) {
+        patch[key] = incoming[key];
+        changed = true;
+      }
+    } else if (!cur[key]) {
+      patch[key] = incoming[key];
+      changed = true;
+    }
   }
-  return Object.keys(patch).length > 0 ? patch : undefined;
+  return changed ? patch : undefined;
 }
 
 function mergeLocaleListMap(
   existing: unknown,
   incoming: LocaleListMap | undefined,
+  overwrite = false,
 ): LocaleListMap | undefined {
   if (!incoming || isJsonEmpty(incoming)) return undefined;
   const cur = (existing ?? {}) as LocaleListMap;
-  const patch: LocaleListMap = {};
+  const patch: LocaleListMap = { ...cur };
+  let changed = false;
   for (const key of ["az", "ru", "en"] as const) {
     const curList = cur[key] ?? [];
     const incList = incoming[key] ?? [];
-    if (curList.length === 0 && incList.length > 0) patch[key] = incList;
+    if (incList.length === 0) continue;
+    if (overwrite) {
+      if (JSON.stringify(curList) !== JSON.stringify(incList)) {
+        patch[key] = incList;
+        changed = true;
+      }
+    } else if (curList.length === 0) {
+      patch[key] = incList;
+      changed = true;
+    }
   }
-  return Object.keys(patch).length > 0 ? patch : undefined;
+  return changed ? patch : undefined;
+}
+
+function isDraftOwned(status: string | null | undefined): boolean {
+  return status !== "approved";
+}
+
+/** Source tree and compiled runtime-cjs live at different depths. */
+function resolveContentFile(): string {
+  const candidates = [
+    // prisma/lib/core → prisma/data
+    path.join(__dirname, "../../data/site-content-v4.json"),
+    // runtime-cjs/core → packages/database/prisma/data
+    path.join(__dirname, "../../prisma/data/site-content-v4.json"),
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  throw new Error(`site-content-v4.json missing: ${candidates.join(" | ")}`);
 }
 
 function loadContentFile(): SiteContentV4File {
-  if (!fs.existsSync(DATA_FILE)) {
-    throw new Error(`site-content-v4.json missing: ${DATA_FILE}`);
-  }
-  const raw = fs.readFileSync(DATA_FILE, "utf8");
+  const raw = fs.readFileSync(resolveContentFile(), "utf8");
   return JSON.parse(raw) as SiteContentV4File;
 }
 
@@ -258,22 +293,23 @@ async function seedProductProfiles(
     });
     if (!existing) continue;
 
+    const draftOwned = isDraftOwned(existing.contentStatus);
     const patch: Prisma.SatellitePublicProfileUpdateInput = {};
-    const tagline = mergeLocaleMap(existing.tagline, product.tagline);
-    const summary = mergeLocaleMap(existing.summary, product.summary);
-    const descriptions = mergeLocaleMap(existing.descriptions, product.descriptions);
-    const audience = mergeLocaleMap(existing.audience, product.audience);
-    const features = mergeLocaleListMap(existing.features, product.features);
+    const tagline = mergeLocaleMap(existing.tagline, product.tagline, draftOwned);
+    const summary = mergeLocaleMap(existing.summary, product.summary, draftOwned);
+    const descriptions = mergeLocaleMap(existing.descriptions, product.descriptions, draftOwned);
+    const audience = mergeLocaleMap(existing.audience, product.audience, draftOwned);
+    const features = mergeLocaleListMap(existing.features, product.features, draftOwned);
     if (tagline) patch.tagline = tagline as Prisma.InputJsonValue;
     if (summary) patch.summary = summary as Prisma.InputJsonValue;
     if (descriptions) patch.descriptions = descriptions as Prisma.InputJsonValue;
     if (audience) patch.audience = audience as Prisma.InputJsonValue;
     if (features) patch.features = features as Prisma.InputJsonValue;
-    if (isJsonEmpty(existing.faq) && product.faq?.length)
+    if ((draftOwned || isJsonEmpty(existing.faq)) && product.faq?.length)
       patch.faq = product.faq as Prisma.InputJsonValue;
-    if (isJsonEmpty(existing.seo) && !isJsonEmpty(product.seo))
+    if ((draftOwned || isJsonEmpty(existing.seo)) && !isJsonEmpty(product.seo))
       patch.seo = product.seo as Prisma.InputJsonValue;
-    if (isJsonEmpty(existing.contentSources) && product.contentSources?.length)
+    if ((draftOwned || isJsonEmpty(existing.contentSources)) && product.contentSources?.length)
       patch.contentSources = product.contentSources as Prisma.InputJsonValue;
     if (
       existing.contentStatus !== "approved" &&
@@ -304,26 +340,27 @@ async function seedModuleProfiles(
     const satelliteKey = inferSatelliteKeyFromModuleKey(moduleKey);
     const priceModel = inferPriceModel(moduleKey, row);
     const canonNote = capacityNoteFromCanon(moduleKey, satelliteKey);
+    const draftOwned = isDraftOwned(existing.contentStatus);
     const priceNote =
-      mergeLocaleMap(existing.priceNote, row.priceNote) ??
+      mergeLocaleMap(existing.priceNote, row.priceNote, draftOwned) ??
       (localeMapEmpty(existing.priceNote) ? canonNote : undefined);
 
     const patch: Prisma.PricingModulePublicProfileUpdateInput = {};
-    const names = mergeLocaleMap(existing.names, row.names);
-    const descriptions = mergeLocaleMap(existing.descriptions, row.descriptions);
-  if (names) patch.names = names as Prisma.InputJsonValue;
+    const names = mergeLocaleMap(existing.names, row.names, draftOwned);
+    const descriptions = mergeLocaleMap(existing.descriptions, row.descriptions, draftOwned);
+    if (names) patch.names = names as Prisma.InputJsonValue;
     if (descriptions) patch.descriptions = descriptions as Prisma.InputJsonValue;
     if (!existing.priceModel || existing.priceModel === "fixed") {
       if (priceModel !== "fixed") patch.priceModel = priceModel;
       else if (row.priceModel && row.priceModel !== existing.priceModel)
         patch.priceModel = row.priceModel;
     }
-    const priceUnit = mergeLocaleMap(existing.priceUnit, row.priceUnit);
+    const priceUnit = mergeLocaleMap(existing.priceUnit, row.priceUnit, draftOwned);
     if (priceUnit) patch.priceUnit = priceUnit as Prisma.InputJsonValue;
     if (priceNote) patch.priceNote = priceNote as Prisma.InputJsonValue;
-    const features = mergeLocaleListMap(existing.features, row.features);
+    const features = mergeLocaleListMap(existing.features, row.features, draftOwned);
     if (features) patch.features = features as Prisma.InputJsonValue;
-    if (isJsonEmpty(existing.contentSources) && row.contentSources?.length)
+    if ((draftOwned || isJsonEmpty(existing.contentSources)) && row.contentSources?.length)
       patch.contentSources = row.contentSources as Prisma.InputJsonValue;
     if (
       existing.contentStatus !== "approved" &&
@@ -379,35 +416,36 @@ async function seedIndustriesContent(
 
     if (!existing) continue;
 
+    const draftOwned = isDraftOwned(existing.contentStatus);
     const patch: Prisma.SiteIndustryUncheckedUpdateInput = {};
     if (!existing.groupSlug && row.groupSlug) patch.groupSlug = row.groupSlug;
     if (isJsonEmpty(existing.alsoGroupSlugs) && row.alsoGroupSlugs?.length)
       patch.alsoGroupSlugs = row.alsoGroupSlugs as Prisma.InputJsonValue;
     if (!existing.maturityOverride && row.maturityOverride)
       patch.maturityOverride = asMaturity(row.maturityOverride);
-    const names = mergeLocaleMap(existing.names, row.names);
-    const descriptions = mergeLocaleMap(existing.descriptions, row.descriptions);
-    const summary = mergeLocaleMap(existing.summary, row.summary);
-    const tagline = mergeLocaleMap(existing.tagline, row.tagline);
-    const body = mergeLocaleMap(existing.body, row.body);
-    const servedNow = mergeLocaleMap(existing.servedNow, row.servedNow);
+    const names = mergeLocaleMap(existing.names, row.names, draftOwned);
+    const descriptions = mergeLocaleMap(existing.descriptions, row.descriptions, draftOwned);
+    const summary = mergeLocaleMap(existing.summary, row.summary, draftOwned);
+    const tagline = mergeLocaleMap(existing.tagline, row.tagline, draftOwned);
+    const body = mergeLocaleMap(existing.body, row.body, draftOwned);
+    const servedNow = mergeLocaleMap(existing.servedNow, row.servedNow, draftOwned);
     if (names) patch.names = names as Prisma.InputJsonValue;
     if (descriptions) patch.descriptions = descriptions as Prisma.InputJsonValue;
     if (summary) patch.summary = summary as Prisma.InputJsonValue;
     if (tagline) patch.tagline = tagline as Prisma.InputJsonValue;
     if (body) patch.body = body as Prisma.InputJsonValue;
     if (servedNow) patch.servedNow = servedNow as Prisma.InputJsonValue;
-    if (isJsonEmpty(existing.pains) && row.pains?.length)
+    if ((draftOwned || isJsonEmpty(existing.pains)) && row.pains?.length)
       patch.pains = row.pains as Prisma.InputJsonValue;
-    if (isJsonEmpty(existing.solutions) && row.solutions?.length)
+    if ((draftOwned || isJsonEmpty(existing.solutions)) && row.solutions?.length)
       patch.solutions = row.solutions as Prisma.InputJsonValue;
-    if (isJsonEmpty(existing.faq) && row.faq?.length)
+    if ((draftOwned || isJsonEmpty(existing.faq)) && row.faq?.length)
       patch.faq = row.faq as Prisma.InputJsonValue;
-    if (isJsonEmpty(existing.seo) && !isJsonEmpty(row.seo))
+    if ((draftOwned || isJsonEmpty(existing.seo)) && !isJsonEmpty(row.seo))
       patch.seo = row.seo as Prisma.InputJsonValue;
     if (isJsonEmpty(existing.slugAliases) && row.slugAliases?.length)
       patch.slugAliases = row.slugAliases as Prisma.InputJsonValue;
-    if (isJsonEmpty(existing.contentSources) && row.contentSources?.length)
+    if ((draftOwned || isJsonEmpty(existing.contentSources)) && row.contentSources?.length)
       patch.contentSources = row.contentSources as Prisma.InputJsonValue;
     if (
       existing.contentStatus !== "approved" &&
@@ -530,6 +568,7 @@ export async function seedSiteContentV4(prisma: PrismaClient): Promise<void> {
   await seedProductProfiles(prisma, data.products ?? {});
   await seedModuleProfiles(prisma, data.modules ?? {});
   await seedIndustriesContent(prisma, data.industries ?? {}, data.catalogOps);
+  await seedSiteIndustries(prisma);
   await seedPresetContent(prisma, data.presets ?? []);
   await seedPageMeta(prisma, data.pageMeta ?? {});
 }

@@ -1,0 +1,9 @@
+{
+  "name": "ten percent discount rounds to qəpik",
+  "discountPercent": 10,
+  "lines": [
+    { "qty": 1, "unitPriceAzn": 10.55, "kitchenStatus": "NEW", "lineOp": "NONE" }
+  ],
+  "subtotalAzn": 10.55,
+  "totalAzn": 9.5
+}

@@ -99,7 +99,7 @@ export function ruleMode(meta) {
   return modes;
 }
 
-function walkFiles(dir, acc = [], skip = new Set(["node_modules", ".git", "dist", ".next", "build", "docker-data", "graphify-out", "coverage"])) {
+function walkFiles(dir, acc = [], skip = new Set(["node_modules", ".git", "dist", ".next", "build", "docker-data", "graphify-out"])) {
   let entries;
   try {
     entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -107,6 +107,8 @@ function walkFiles(dir, acc = [], skip = new Set(["node_modules", ".git", "dist"
     return acc;
   }
   for (const e of entries) {
+    // Jest output is a top-level `coverage/` dir. `docs/coverage/` is the split matrix.
+    if (e.name === "coverage" && path.basename(dir) !== "docs") continue;
     if (skip.has(e.name)) continue;
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walkFiles(p, acc, skip);

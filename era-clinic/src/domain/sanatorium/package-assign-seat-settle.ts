@@ -11,13 +11,68 @@ export type PackageSeatLine = {
   burnPoolCode?: string | null;
 };
 
+export type UnplacedDayVerdict = {
+  ymd: string;
+  reason: string;
+  block?: string;
+  limit?: number;
+  used?: number;
+  codes?: string[];
+};
+
 export type UnplacedPackageLine = {
   procedureCode: string;
   procedureName: string;
   qty: number;
+  /** Legacy rollup. The doctor-facing list is `days`. */
   reason: string;
+  days?: UnplacedDayVerdict[];
   burnPoolCode?: string | null;
 };
+
+/** Keep `days` when the row has them. Callers without a day list pass through unchanged. */
+export function copyMissDays(row: object): { days?: UnplacedDayVerdict[] } {
+  const days = (row as { days?: UnplacedDayVerdict[] | null }).days;
+  return days && days.length > 0 ? { days } : {};
+}
+
+export function collectMissDaysByProcedure(
+  misses: Array<{
+    procedureCode?: string;
+    ymd?: string;
+    reason?: string;
+    days?: UnplacedDayVerdict[];
+  }>,
+): Map<string, UnplacedDayVerdict[]> {
+  const out = new Map<string, UnplacedDayVerdict[]>();
+  for (const miss of misses) {
+    const code = miss.procedureCode;
+    if (!code) continue;
+    const incoming =
+      miss.days && miss.days.length > 0
+        ? miss.days
+        : miss.ymd
+          ? [{ ymd: miss.ymd, reason: miss.reason || "" }]
+          : [];
+    if (incoming.length === 0) continue;
+    const list = out.get(code) ?? [];
+    for (const day of incoming) {
+      if (!day.ymd || !day.reason) continue;
+      if (list.some((row) => row.ymd === day.ymd && row.reason === day.reason)) continue;
+      list.push({
+        ymd: day.ymd,
+        reason: day.reason,
+        ...(day.block ? { block: day.block } : {}),
+        ...(day.limit != null ? { limit: day.limit } : {}),
+        ...(day.used != null ? { used: day.used } : {}),
+        ...(day.codes && day.codes.length > 0 ? { codes: day.codes } : {}),
+      });
+    }
+    list.sort((a, b) => a.ymd.localeCompare(b.ymd));
+    out.set(code, list);
+  }
+  return out;
+}
 
 export function seatLinesFromCreated(
   lines: Array<{ procedureCode: string; qty: number; quotaCode: string }>,
@@ -47,6 +102,7 @@ export function unplacedPackageLines(input: {
   savedIds: ReadonlySet<string>;
   fallbackReason: string;
   reasonByProcedure?: ReadonlyMap<string, string>;
+  daysByProcedure?: ReadonlyMap<string, UnplacedDayVerdict[]>;
 }): UnplacedPackageLine[] {
   const out: UnplacedPackageLine[] = [];
   for (const line of input.lines) {
@@ -54,11 +110,13 @@ export function unplacedPackageLines(input: {
     const missed = Math.max(0, line.qty - saved);
     if (missed < 1) continue;
     const reason = input.reasonByProcedure?.get(line.procedureCode) || input.fallbackReason;
+    const days = input.daysByProcedure?.get(line.procedureCode);
     out.push({
       procedureCode: line.procedureCode,
       procedureName: line.procedureName,
       qty: missed,
       reason,
+      ...(days && days.length > 0 ? { days } : {}),
       ...(line.burnPoolCode ? { burnPoolCode: line.burnPoolCode } : {}),
     });
   }

@@ -73,7 +73,7 @@ type NavDef = OpsNavCondition & {
 };
 
 type HotelNavItem = EraOpsNavItem & OpsNavCondition;
-type HotelNavSection = Omit<EraOpsNavSection, 'items'> & { items: HotelNavItem[] };
+type HotelNavSection = Omit<EraOpsNavSection, 'items'> & OpsNavCondition & { items: HotelNavItem[] };
 
 /** Same rule as the hotel API: owner and platform super admin bypass; legacy keys read through the rename map. */
 function allowHotel(permission: string, profile: OpsNavProfile): boolean {
@@ -104,6 +104,10 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
   const isPlatformSuperAdmin = profile?.isPlatformSuperAdmin === true;
   const onlineCheckInEnabled = profile?.raw.onlineCheckInEnabled === true;
   const hotelWebsiteBuilderEnabled = profile?.raw.hotelWebsiteBuilderEnabled === true;
+  const knownModules = profile?.modules ?? [];
+  const migrationSkuKnown = knownModules.length > 0;
+  const migrationSkuOn =
+    knownModules.includes('hotel_migration_pro') || knownModules.includes('migration_pro');
   const can = useCallback(
     (permission: string) =>
       navStatus === 'ready' && profile != null && allowHotel(permission, profile),
@@ -687,6 +691,8 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
           id: 'hotel_migration_pro',
           title: t('sectionMigration'),
           icon: FileText,
+          module: 'hotel_migration_pro',
+          when: migrationSkuKnown ? migrationSkuOn : undefined,
           items: sectionItems([
             {
               id: 'migration-queue',
@@ -1184,6 +1190,15 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
                   permission: PERMISSIONS.SCREEN_SETTINGS,
                 },
                 {
+                  id: 'set-migration',
+                  href: '/settings/migration',
+                  labelKey: 'migrationSettings',
+                  icon: FileText,
+                  permission: PERMISSIONS.SCREEN_SETTINGS,
+                  module: 'hotel_migration_pro',
+                  when: migrationSkuKnown ? migrationSkuOn : undefined,
+                },
+                {
                   id: 'set-website-builder',
                   href: '/settings/website-builder',
                   labelKey: 'websiteBuilder',
@@ -1312,7 +1327,7 @@ export default function HotelOpsShell({ children }: { children: React.ReactNode 
         },
       ],
     // eslint-disable-next-line react-hooks/exhaustive-deps -- t identity stable enough per render
-    [t, pathname, searchParams, locationHash, canRunElektrawebImport, isPlatformSuperAdmin, onlineCheckInEnabled, hotelWebsiteBuilderEnabled],
+    [t, pathname, searchParams, locationHash, canRunElektrawebImport, isPlatformSuperAdmin, onlineCheckInEnabled, hotelWebsiteBuilderEnabled, migrationSkuKnown, migrationSkuOn],
   );
   const visibleSections = useMemo(
     () => visibleOpsNavSections(navSections, navStatus, profile, allowHotel),

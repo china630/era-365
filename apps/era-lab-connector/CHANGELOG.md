@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2
+
+Device types, sample-level move, and a per-code «Kod təyin et» dialog. Field UAT stays open (`docs/UAT-APP-V0.5.2.md`). Not a GA release. The Windows release workflow is not dispatched from this change.
+
 ## 0.5.1
 
 Board and pipeline fixes on top of 0.5.0. Field UAT stays open (`docs/UAT-APP-V0.5.1.md`). Not a GA release.

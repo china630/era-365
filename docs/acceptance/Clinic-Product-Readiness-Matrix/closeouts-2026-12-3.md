@@ -1,0 +1,2 @@
+**Closeout (2026-12-03 OPEN pin STAFF):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-62 stays SCREEN (plan STAFF on pin; mine queue before check-in). CLI-38/26 SHIPPED deepen. Does not lift Demo or Pilot. `clinic.yaml` untouched. Needs clinic image. UAT-SMOKE §11b. `era-readiness-matrix` N/A. Droplet backfill applied 184 STAFF (15 karboks miss) — still not SHOW / not Pilot.
+

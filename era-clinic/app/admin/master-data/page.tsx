@@ -100,6 +100,7 @@ type ProcedureType = {
   resourceCode?: string | null;
   bodyPart?: string | null;
   needsSite?: boolean;
+  allowPaidSameDayRepeat?: boolean;
   active?: boolean;
   openAttendance?: boolean;
   blockCategory?: string | null;
@@ -138,6 +139,7 @@ type ConsumableRow = {
   financeProductId?: string | null;
   qtyPerSession: number;
   wasteFactor?: number;
+  lossText?: string;
   label?: string;
 };
 
@@ -239,6 +241,7 @@ export default function MasterDataPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<Record<string, string>>({});
   const [needsSite, setNeedsSite] = useState(true);
+  const [allowPaidSameDayRepeat, setAllowPaidSameDayRepeat] = useState(false);
   const [procedureActive, setProcedureActive] = useState(true);
   const [openAttendance, setOpenAttendance] = useState(false);
   const [blockCategory, setBlockCategory] = useState("");
@@ -563,6 +566,7 @@ export default function MasterDataPage() {
     setFinanceServiceQ("");
     setSkillCoverageMsg(null);
     setNeedsSite(true);
+    setAllowPaidSameDayRepeat(false);
     setProcedureActive(true);
     setOpenAttendance(false);
     setBlockCategory("");
@@ -663,6 +667,7 @@ export default function MasterDataPage() {
       financeSku: row.financeSku?.trim() || row.code,
     });
     setNeedsSite(row.needsSite !== false);
+    setAllowPaidSameDayRepeat(row.allowPaidSameDayRepeat === true);
     setProcedureActive(row.active !== false);
     setOpenAttendance(row.openAttendance === true);
     setBlockCategory(row.blockCategory ?? "");
@@ -781,6 +786,7 @@ export default function MasterDataPage() {
           patientRestMinutes: Number(form.patientRestMinutes ?? "15"),
           bodyPart: form.bodyPart?.trim() ? form.bodyPart.trim() : null,
           needsSite,
+          allowPaidSameDayRepeat,
           active: procedureActive,
           openAttendance,
           blockCategory: blockCategory || null,
@@ -831,6 +837,7 @@ export default function MasterDataPage() {
         patientRestMinutes: Number(form.patientRestMinutes ?? "15"),
         bodyPart: form.bodyPart?.trim() ? form.bodyPart.trim() : null,
         needsSite,
+        allowPaidSameDayRepeat,
         active: procedureActive,
         openAttendance,
         blockCategory: blockCategory || null,
@@ -1647,6 +1654,15 @@ export default function MasterDataPage() {
                 <input
                   type="checkbox"
                   className={MODAL_CHECKBOX_CLASS}
+                  checked={allowPaidSameDayRepeat}
+                  onChange={(e) => setAllowPaidSameDayRepeat(e.target.checked)}
+                />
+                {t("procedureAllowPaidSameDayRepeat")}
+              </label>
+              <label className={`flex items-center gap-2 text-sm ${MODAL_FIELD_LABEL_CLASS}`}>
+                <input
+                  type="checkbox"
+                  className={MODAL_CHECKBOX_CLASS}
                   checked={procedureActive}
                   onChange={(e) => setProcedureActive(e.target.checked)}
                 />
@@ -1812,6 +1828,31 @@ export default function MasterDataPage() {
                           ),
                         )
                       }
+                    />
+                    <Field
+                      label={t("lossCoefficient")}
+                      preset="shortText"
+                      value={line.lossText ?? String(line.wasteFactor ?? 0)}
+                      onChange={(e) => {
+                        const raw = e.target.value.replace(",", ".");
+                        if (raw !== "" && !/^\d*\.?\d*$/.test(raw)) return;
+                        const parsed = Number(raw);
+                        setConsumables((prev) =>
+                          prev.map((row, i) =>
+                            i === index
+                              ? {
+                                  ...row,
+                                  lossText: raw,
+                                  wasteFactor:
+                                    raw === "" || raw === "." || !Number.isFinite(parsed)
+                                      ? 0
+                                      : parsed,
+                                }
+                              : row,
+                          ),
+                        );
+                      }}
+                      hint={t("lossCoefficientHint")}
                     />
                     <button
                       type="button"

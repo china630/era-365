@@ -65,8 +65,18 @@ export function listActiveStaffRoster() {
       pinRole: true,
       outletId: true,
       globalPersonId: true,
+      accessCardHash: true,
+      accessCardLast4: true,
+      accessCardBoundAt: true,
     },
-  });
+  }).then((rows) =>
+    rows.map(({ accessCardHash, accessCardLast4, accessCardBoundAt, ...rest }) => ({
+      ...rest,
+      hasAccessCard: Boolean(accessCardHash),
+      accessCardLast4: accessCardLast4 ?? null,
+      accessCardBoundAt: accessCardBoundAt ? accessCardBoundAt.toISOString() : null,
+    })),
+  );
 }
 
 export function countActiveWaitersForOrg(organizationId: string) {
@@ -125,6 +135,37 @@ export function findActiveStaffByIdForOrg(staffId: string, organizationId: strin
       organizationId,
       active: true,
     },
+  });
+}
+
+export function findStaffByIdForOrg(staffId: string, organizationId: string) {
+  return prisma.staffRoster.findFirst({
+    where: { id: staffId, organizationId },
+  });
+}
+
+export function findStaffByAccessCardHash(organizationId: string, accessCardHash: string) {
+  return prisma.staffRoster.findFirst({
+    where: { organizationId, accessCardHash },
+  });
+}
+
+export function bindStaffAccessCard(
+  staffId: string,
+  accessCardHash: string,
+  accessCardLast4: string,
+  accessCardBoundAt: Date,
+) {
+  return prisma.staffRoster.update({
+    where: { id: staffId },
+    data: { accessCardHash, accessCardLast4, accessCardBoundAt },
+  });
+}
+
+export function revokeStaffAccessCard(staffId: string) {
+  return prisma.staffRoster.update({
+    where: { id: staffId },
+    data: { accessCardHash: null, accessCardLast4: null, accessCardBoundAt: null },
   });
 }
 

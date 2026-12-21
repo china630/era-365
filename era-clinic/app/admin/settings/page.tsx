@@ -136,6 +136,7 @@ type SchedulingDefaults = {
   capacityGuestCriticalEq: number | null;
   capacityGuestEqMode: "off" | "warn" | "block";
   extraProcedureRoute: "PLAN_BEFORE_PAY" | "HOLD_UNTIL_PAY";
+  paidPlacementMode: "AUTO" | "DAY_MANUAL" | "DAY_TIME_MANUAL";
 };
 
 const CARD_DEFAULTS: CardLimits = {
@@ -201,6 +202,7 @@ const SCHED_DEFAULTS: SchedulingDefaults = {
   capacityGuestCriticalEq: null,
   capacityGuestEqMode: "off",
   extraProcedureRoute: "PLAN_BEFORE_PAY",
+  paidPlacementMode: "AUTO",
 };
 
 function parseGuestEqModeUi(raw: unknown): "off" | "warn" | "block" {
@@ -225,6 +227,7 @@ export default function ClinicAdminSettingsPage() {
   const tc = useTranslations("common");
   const tNav = useTranslations("nav");
   const [clinicName, setClinicName] = useState("");
+  const [deliveryMode, setDeliveryMode] = useState<"AUTO" | "NIGHT_AUDIT" | "DIRECT">("AUTO");
   const [enabledPresets, setEnabledPresets] = useState<ClinicPresetCode[]>([
     CLINIC_PRESET.OUTPATIENT,
   ]);
@@ -271,6 +274,16 @@ export default function ClinicAdminSettingsPage() {
       router.replace(`/admin/settings?${params.toString()}`, { scroll: false });
     }
   }, [router, searchParams]);
+
+  useEffect(() => {
+    void fetch("/api/admin/consumable-delivery")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((row) => {
+        const mode = row?.mode ?? row?.data?.mode;
+        if (mode === "AUTO" || mode === "NIGHT_AUDIT" || mode === "DIRECT") setDeliveryMode(mode);
+      })
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     void fetch("/api/admin/settings")
@@ -355,6 +368,10 @@ export default function ClinicAdminSettingsPage() {
           capacityGuestEqMode: parseGuestEqModeUi(row.capacityGuestEqMode),
           extraProcedureRoute:
             row.extraProcedureRoute === "HOLD_UNTIL_PAY" ? "HOLD_UNTIL_PAY" : "PLAN_BEFORE_PAY",
+          paidPlacementMode:
+            row.paidPlacementMode === "DAY_MANUAL" || row.paidPlacementMode === "DAY_TIME_MANUAL"
+              ? row.paidPlacementMode
+              : "AUTO",
         };
         setSchedDefaults(sched);
         const loadedGate = normalizeLaneGate(row.laneGate);
@@ -528,6 +545,10 @@ export default function ClinicAdminSettingsPage() {
         ),
         extraProcedureRoute:
           row.extraProcedureRoute === "HOLD_UNTIL_PAY" ? "HOLD_UNTIL_PAY" : "PLAN_BEFORE_PAY",
+        paidPlacementMode:
+          row.paidPlacementMode === "DAY_MANUAL" || row.paidPlacementMode === "DAY_TIME_MANUAL"
+            ? row.paidPlacementMode
+            : "AUTO",
       };
       setSchedDefaults(savedSched);
       setDraftSched(savedSched);
@@ -587,6 +608,12 @@ export default function ClinicAdminSettingsPage() {
 
   function onOff(value: boolean) {
     return value ? t("settingOn") : t("settingOff");
+  }
+
+  function paidPlacementLabel(mode: "AUTO" | "DAY_MANUAL" | "DAY_TIME_MANUAL") {
+    if (mode === "DAY_MANUAL") return t("clinicPaidPlacementDayManual");
+    if (mode === "DAY_TIME_MANUAL") return t("clinicPaidPlacementDayTimeManual");
+    return t("clinicPaidPlacementAuto");
   }
 
   function openEditor() {
@@ -891,6 +918,10 @@ export default function ClinicAdminSettingsPage() {
                     : t("extraProcedureRouteShow")}
                 </td>
               </tr>
+              <tr className="border-b border-[#D5DADF]">
+                <td className="p-3 font-medium">{t("clinicPaidPlacementMode")}</td>
+                <td className="p-3">{paidPlacementLabel(schedDefaults.paidPlacementMode)}</td>
+              </tr>
               <tr>
                 <td className="p-3 font-medium">{t("laneGate")}</td>
                 <td className="p-3">
@@ -1013,6 +1044,27 @@ export default function ClinicAdminSettingsPage() {
           {chip === "money" ? (
           <>
           {revenueNotice ? <p className="text-sm text-[#B7950B]">{revenueNotice}</p> : null}
+          <label className="flex flex-col gap-1 text-[13px]">
+            <span className="text-sm opacity-80">{t("consumableDeliveryMode")}</span>
+            <select
+              value={deliveryMode}
+              onChange={(e) => {
+                const next = e.target.value as "AUTO" | "NIGHT_AUDIT" | "DIRECT";
+                setDeliveryMode(next);
+                void fetch("/api/admin/consumable-delivery", {
+                  method: "PUT",
+                  headers: { "content-type": "application/json" },
+                  body: JSON.stringify({ mode: next }),
+                });
+              }}
+              className="w-56 rounded border px-2 py-1"
+            >
+              <option value="AUTO">{t("consumableDeliveryAuto")}</option>
+              <option value="NIGHT_AUDIT">{t("consumableDeliveryNightAudit")}</option>
+              <option value="DIRECT">{t("consumableDeliveryDirect")}</option>
+            </select>
+            <span className="text-xs opacity-70">{t("consumableDeliveryHint")}</span>
+          </label>
           <CatalogField
             kind="SEARCHABLE"
             label={t("hotelFolioRevenueCode")}
@@ -1159,6 +1211,24 @@ export default function ClinicAdminSettingsPage() {
                 ...prev,
                 extraProcedureRoute: value === "HOLD_UNTIL_PAY" ? "HOLD_UNTIL_PAY" : "PLAN_BEFORE_PAY",
               }));
+            }}
+          />
+          <CatalogField
+            kind="CLOSED_SMALL"
+            label={t("clinicPaidPlacementMode")}
+            hint={t("clinicPaidPlacementModeHint")}
+            value={draftSched.paidPlacementMode}
+            emptyLabel={null}
+            options={[
+              { value: "AUTO", label: t("clinicPaidPlacementAuto") },
+              { value: "DAY_MANUAL", label: t("clinicPaidPlacementDayManual") },
+              { value: "DAY_TIME_MANUAL", label: t("clinicPaidPlacementDayTimeManual") },
+            ]}
+            onChange={(next) => {
+              const value = Array.isArray(next) ? next[0] : next;
+              const mode =
+                value === "DAY_MANUAL" || value === "DAY_TIME_MANUAL" ? value : "AUTO";
+              setDraftSched((prev) => ({ ...prev, paidPlacementMode: mode }));
             }}
           />
           {settingsFieldChip("laneGate") === "procedures" ? (

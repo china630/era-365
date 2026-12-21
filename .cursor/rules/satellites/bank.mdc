@@ -11,6 +11,8 @@ globs: ["era-bank/**","era-bank-core/**"]
 - Before editing matched paths, read `docs/module-maps/bank.md`.
 - Before editing matched paths, read `docs/module-maps/bank-core.md`.
 
+- Coverage rows: `docs/coverage/bank.md` and `docs/coverage/bank-core.md` only. Do not read the whole matrix or `docs/archive/`.
+
 ## Never
 - Stay inside the paths in the card's `agent-scope` block; changes outside go in the PR description as a flagged exception.
 - AC!=full ABS; see Capability Inventory.

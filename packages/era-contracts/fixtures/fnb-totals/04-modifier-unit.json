@@ -1,0 +1,9 @@
+{
+  "name": "modifier delta is already inside unitPriceAzn",
+  "discountPercent": 0,
+  "lines": [
+    { "qty": 2, "unitPriceAzn": 6.25, "kitchenStatus": "NEW", "lineOp": "NONE" }
+  ],
+  "subtotalAzn": 12.5,
+  "totalAzn": 12.5
+}

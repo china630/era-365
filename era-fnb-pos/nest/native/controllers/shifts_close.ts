@@ -5,7 +5,7 @@ import { z } from "zod";
 import { assertFbRevenueChannel, dispatchFbShiftClosed } from "@/lib/fb-finance-events";
 import { SATELLITE_FB_SHIFT_CLOSED } from "@era/contracts";
 import { reportPosShiftStatus } from "@/lib/pms-bridge-client";
-import { countOpenHeldTicketsOnOutlet, finalizePosShiftClose, resolvePosShiftForOps, revokeOutletTerminal } from "@/lib/shift.service";
+import { countShiftCloseBlockers, finalizePosShiftClose, resolvePosShiftForOps, revokeOutletTerminal } from "@/lib/shift.service";
 import { denyUnlessPermission } from "@/lib/auth/require";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { saleReportForShift } from "@/lib/sales-report";
@@ -53,10 +53,16 @@ export class ShiftsCloseController {
       return sendJson(httpRes, shift);
     }
 
-    const openTickets = await countOpenHeldTicketsOnOutlet(shift.outletId);
-    if (openTickets > 0) {
-      return sendJson(httpRes, 
-        { error: "Cannot Z-close with open tickets", openTickets }, 409);
+    const blockers = await countShiftCloseBlockers(shift.outletId);
+    if (blockers.blocked > 0) {
+      return sendJson(httpRes,
+        {
+          error: blockers.pendingHub > 0 && blockers.openTickets === 0
+            ? "Cannot Z-close while checks wait at reception"
+            : "Cannot Z-close with open tickets",
+          openTickets: blockers.openTickets,
+          pendingHub: blockers.pendingHub,
+        }, 409);
     }
 
     const report = await saleReportForShift(shift.id);

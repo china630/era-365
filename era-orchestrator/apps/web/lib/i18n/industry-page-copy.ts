@@ -31,6 +31,7 @@ export type IndustryPageCopy = {
   indexFilterAll: string;
   indexFilterWorks: string;
   indexFilterPilot: string;
+  indexFilterLabel: string;
   indexSoonSection: string;
   indexCtaMissing: string;
   indexCtaMissingBody: string;
@@ -69,6 +70,7 @@ const RU: IndustryPageCopy = {
   indexFilterAll: "Все",
   indexFilterWorks: "Работает",
   indexFilterPilot: "Пилот",
+  indexFilterLabel: "Фильтр по статусу",
   indexSoonSection: "Скоро",
   indexCtaMissing: "Нужной отрасли нет в списке?",
   indexCtaMissingBody: "Расскажите о бизнесе — подберём решение или добавим в roadmap.",
@@ -107,6 +109,7 @@ const AZ: IndustryPageCopy = {
   indexFilterAll: "Hamısı",
   indexFilterWorks: "İşləyir",
   indexFilterPilot: "Pilot",
+  indexFilterLabel: "Statusa görə filtr",
   indexSoonSection: "Tezliklə",
   indexCtaMissing: "Siyahıda lazım sənaye yoxdur?",
   indexCtaMissingBody: "Biznesinizi danışın — həll seçək və ya plana əlavə edək.",
@@ -145,6 +148,7 @@ const EN: IndustryPageCopy = {
   indexFilterAll: "All",
   indexFilterWorks: "Live",
   indexFilterPilot: "Pilot",
+  indexFilterLabel: "Filter by status",
   indexSoonSection: "Coming soon",
   indexCtaMissing: "Industry not listed?",
   indexCtaMissingBody: "Tell us about your business — we will suggest a fit or add it to the roadmap.",

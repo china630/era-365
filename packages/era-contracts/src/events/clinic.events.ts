@@ -90,6 +90,29 @@ export function isSatelliteClinicProcedureCompleted(
   return satelliteClinicProcedureCompletedSchema.safeParse(data).success;
 }
 
+/** Stock only. Not a revenue event. Department DIRECT uses this so the day document is not doubled. */
+export const SATELLITE_CLINIC_CONSUMABLE_USED =
+  "SATELLITE_CLINIC_CONSUMABLE_USED" as const;
+
+export const satelliteClinicConsumableUsedSchema = satelliteEventBaseSchema.extend({
+  type: z.literal(SATELLITE_CLINIC_CONSUMABLE_USED),
+  payload: z.object({
+    serviceKind: z.enum(["PROCEDURE", "LAB", "DIAGNOSTIC", "VISIT"]),
+    sourceEntityId: z.string().min(1),
+    lines: z.array(clinicConsumptionLineSchema).min(1),
+  }),
+});
+
+export type SatelliteClinicConsumableUsedEvent = z.infer<
+  typeof satelliteClinicConsumableUsedSchema
+>;
+
+export function isSatelliteClinicConsumableUsed(
+  data: unknown,
+): data is SatelliteClinicConsumableUsedEvent {
+  return satelliteClinicConsumableUsedSchema.safeParse(data).success;
+}
+
 export const SATELLITE_CLINIC_PRESCRIPTION_ISSUED =
   "SATELLITE_CLINIC_PRESCRIPTION_ISSUED" as const;
 

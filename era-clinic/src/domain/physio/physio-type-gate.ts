@@ -1,4 +1,4 @@
-import type { PhysioOrderFieldCode } from "./physio-order-fields";
+import { isPhysioOrderFieldCode, type PhysioOrderFieldCode } from "./physio-order-fields";
 import {
   BATH_FILL,
   FOUR_CHAMBER_ONLY,
@@ -214,6 +214,51 @@ export function inferPhysioTypeGate(code: string, name = ""): PhysioTypeGate {
     hideSitePicker: isNaftalanImmersionBath,
     sitesHintKey: /hidromasaj/.test(hay) ? "hydro_jet_safety" : null,
   };
+}
+
+/**
+ * Fields the write path may store.
+ * Every code `inferPhysioTypeGate` would render is accepted, and any extra
+ * code already stored on the procedure type (SatAdmin) stays accepted.
+ * Unknown stored tokens are ignored. Empty code and name skip inference.
+ */
+export function effectivePhysioOrderFields(
+  stored: readonly string[] | null | undefined,
+  code: string,
+  name = "",
+): PhysioOrderFieldCode[] {
+  const inferred =
+    code.trim() || name.trim() ? inferPhysioTypeGate(code, name).fields : [];
+  const out: PhysioOrderFieldCode[] = [];
+  for (const raw of [...(stored ?? []), ...inferred]) {
+    const token = String(raw).trim().toUpperCase();
+    if (!isPhysioOrderFieldCode(token) || out.includes(token)) continue;
+    out.push(token);
+  }
+  return out;
+}
+
+/**
+ * Site codes the write path may accept.
+ * An empty stored list stays unrestricted (`enforce: false`) — legacy rows
+ * seeded before allowlists. A non-empty stored list is that admin list plus
+ * every code the gate currently allows, so a stale row cannot reject a chip
+ * the doctor form drew from `inferPhysioTypeGate`.
+ */
+export function effectiveAllowedSiteCodes(
+  stored: readonly string[] | null | undefined,
+  code: string,
+  name = "",
+): { enforce: boolean; codes: string[] } {
+  const storedCodes = uniqueSiteCodes(
+    (stored ?? []).map((item) => item.trim()).filter(Boolean),
+  );
+  const inferred =
+    code.trim() || name.trim() ? inferPhysioTypeGate(code, name).allowedSiteCodes : [];
+  if (storedCodes.length === 0) {
+    return { enforce: false, codes: [...inferred] };
+  }
+  return { enforce: true, codes: uniqueSiteCodes([...storedCodes, ...inferred]) };
 }
 
 /** Per-SKU allowlists — FO clinical rules 2026-09 + Nafta package anatomy. */

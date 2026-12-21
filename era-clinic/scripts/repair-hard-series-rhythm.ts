@@ -10,6 +10,7 @@ import {
   hardSeriesMaxWorkingStreak,
   illegalHardSeriesBathYmds,
   planBathSeries,
+  seriesRhythmKey,
   type StayDay,
 } from "../src/domain/planning/bath-calendar";
 import { addBakuDays, todayBakuYmd } from "../src/lib/baku-day";
@@ -25,9 +26,25 @@ function bakuDow(ymd: string): number {
 async function main() {
   const hardRows = await prisma.procedureDaySeriesMember.findMany({
     where: { series: { active: true, fillsRestDays: false } },
-    select: { procedureCode: true },
+    select: {
+      procedureCode: true,
+      series: { select: { code: true, rhythmGroup: true } },
+    },
   });
-  const hardCodes = [...new Set(hardRows.map((r) => r.procedureCode))];
+  const hardMeta = new Map(
+    hardRows.map((row) => [
+      row.procedureCode,
+      {
+        seriesCode: row.series.code,
+        rhythmKey: seriesRhythmKey({
+          seriesCode: row.series.code,
+          rhythmGroup: row.series.rhythmGroup,
+          fillsRestDays: false,
+        }),
+      },
+    ]),
+  );
+  const hardCodes = [...hardMeta.keys()];
   if (hardCodes.length === 0) {
     console.log("No hard series members");
     return;
@@ -77,6 +94,7 @@ async function main() {
     string,
     {
       episodeId: string;
+      rhythmKey: string;
       procedureCode: string;
       patientCode: string;
       patientName: string;
@@ -86,9 +104,12 @@ async function main() {
   >();
   for (const row of orders) {
     if (!row.clinicalEpisodeId) continue;
-    const key = `${row.clinicalEpisodeId}|${row.procedureCode}`;
+    const meta = hardMeta.get(row.procedureCode);
+    if (!meta) continue;
+    const key = `${row.clinicalEpisodeId}|${meta.rhythmKey}`;
     const g = byKey.get(key) ?? {
       episodeId: row.clinicalEpisodeId,
+      rhythmKey: meta.rhythmKey,
       procedureCode: row.procedureCode,
       patientCode: row.clinicalEpisode?.patientRef?.refCode ?? "?",
       patientName: row.clinicalEpisode?.patientRef?.fullName ?? "?",
@@ -154,58 +175,63 @@ async function main() {
       continue;
     }
 
+    const codes = [...new Set(g.rows.map((row) => row.procedureCode))];
     const kept = locked.map((r) => ({
       ymd: bakuOf(r.scheduledAt),
-      procedureCode: g.procedureCode,
+      procedureCode: r.procedureCode,
       locked: true as const,
+      rhythmKey: g.rhythmKey,
     }));
+    const seriesFor = () =>
+      codes.map((code) => {
+        const meta = hardMeta.get(code);
+        const codeRows = g.rows.filter((row) => row.procedureCode === code);
+        const codeLocked = codeRows.filter((row) => locked.includes(row));
+        const codeMovable = codeRows.filter((row) => movable.includes(row));
+        return {
+          seriesCode: meta?.seriesCode ?? code,
+          procedureCode: code,
+          mark: "·",
+          mode,
+          qty: codeLocked.length + codeMovable.length,
+          fillsRestDays: false,
+          weeklyCap: 5,
+          rhythmKey: g.rhythmKey,
+        };
+      });
 
     let planned = planBathSeries({
       days,
-      series: [
-        {
-          seriesCode: "HARD",
-          procedureCode: g.procedureCode,
-          mark: "·",
-          mode,
-          qty: locked.length + movable.length,
-          fillsRestDays: false,
-          weeklyCap: 5,
-        },
-      ],
+      series: seriesFor(),
       kept,
       layout: locked.length ? "continue" : "fresh",
       notBeforeYmd: today,
     });
-    let assignYmds = planned.filter((c) => !c.locked && c.ymd >= today).map((c) => c.ymd);
-    if (assignYmds.length < movable.length) {
+    const openOf = (code: string) =>
+      planned.filter((cell) => cell.procedureCode === code && !cell.locked && cell.ymd >= today);
+    const short = codes.some((code) => {
+      const need = movable.filter((row) => row.procedureCode === code).length;
+      return openOf(code).length < need;
+    });
+    if (short) {
       planned = planBathSeries({
         days,
-        series: [
-          {
-            seriesCode: "HARD",
-            procedureCode: g.procedureCode,
-            mark: "·",
-            mode,
-            qty: locked.length + movable.length,
-            fillsRestDays: false,
-            weeklyCap: 5,
-          },
-        ],
+        series: seriesFor(),
         kept,
         layout: "fresh",
         notBeforeYmd: today,
       });
-      assignYmds = planned.filter((c) => !c.locked && c.ymd >= today).map((c) => c.ymd);
     }
 
-    const afterYmds = [...kept.map((k) => k.ymd), ...assignYmds.slice(0, movable.length)].sort();
+    const afterYmds = planned.map((cell) => cell.ymd).sort();
     if (ymds.join(",") === afterYmds.join(",")) {
       skipped += 1;
       continue;
     }
 
-    console.log(`\n${g.patientCode} | ${g.patientName} | room ${g.room} | ${g.procedureCode}`);
+    console.log(
+      `\n${g.patientCode} | ${g.patientName} | room ${g.room} | ${g.rhythmKey} | ${codes.join(",")}`,
+    );
     console.log(`  before: ${ymds.join(",")} (streak ${streak})`);
     console.log(`  after:  ${afterYmds.join(",") || "(none)"}`);
 
@@ -214,31 +240,35 @@ async function main() {
       continue;
     }
 
-    for (let i = 0; i < movable.length; i++) {
-      const order = movable[i]!;
-      const ymd = assignYmds[i];
-      await prisma.procedureAllocation.deleteMany({ where: { procedureOrderId: order.id } });
-      const prev =
-        order.physioFields && typeof order.physioFields === "object" && !Array.isArray(order.physioFields)
-          ? (order.physioFields as Record<string, unknown>)
-          : {};
-      if (!ymd) {
+    for (const code of codes) {
+      const codeMovable = movable.filter((row) => row.procedureCode === code);
+      const assignYmds = openOf(code).map((cell) => cell.ymd);
+      for (let i = 0; i < codeMovable.length; i++) {
+        const order = codeMovable[i]!;
+        const ymd = assignYmds[i];
+        await prisma.procedureAllocation.deleteMany({ where: { procedureOrderId: order.id } });
+        const prev =
+          order.physioFields && typeof order.physioFields === "object" && !Array.isArray(order.physioFields)
+            ? (order.physioFields as Record<string, unknown>)
+            : {};
+        if (!ymd) {
+          await prisma.procedureOrder.update({
+            where: { id: order.id },
+            data: { status: "PROPOSED", resourceId: null },
+          });
+          continue;
+        }
+        const scheduledAt = new Date(`${ymd}T05:00:00.000Z`); // 09:00 Asia/Baku
         await prisma.procedureOrder.update({
           where: { id: order.id },
-          data: { status: "PROPOSED", resourceId: null },
+          data: {
+            status: "PROPOSED",
+            resourceId: null,
+            scheduledAt,
+            physioFields: { ...prev, dayBlock: mode },
+          },
         });
-        continue;
       }
-      const scheduledAt = new Date(`${ymd}T05:00:00.000Z`); // 09:00 Asia/Baku
-      await prisma.procedureOrder.update({
-        where: { id: order.id },
-        data: {
-          status: "PROPOSED",
-          resourceId: null,
-          scheduledAt,
-          physioFields: { ...prev, dayBlock: mode },
-        },
-      });
     }
     touched += 1;
   }

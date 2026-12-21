@@ -11,6 +11,7 @@ Every ERA industry satellite follows this layout. **DELIVERY** is the source of 
 | Run all services | [`SETUP_AND_RUN.md`](./SETUP_AND_RUN.md) |
 | SSO & event bus | [`INTEGRATION_SSO_EVENTS.md`](./INTEGRATION_SSO_EVENTS.md) |
 | Readiness matrices | [`READINESS_MATRIX.md`](./READINESS_MATRIX.md) — DELIVERY %, API × app, integrations; **refresh:** skill `era-readiness-matrix` or `node scripts/delivery-readiness.mjs` (§1) + `node scripts/readiness-coverage.mjs` (§4) |
+| Actor coverage | [`coverage/<satellite>.md`](./COVERAGE_MATRIX.md) — update **that** satellite file; [`COVERAGE_MATRIX.md`](./COVERAGE_MATRIX.md) is the index. Find an ID with `rg` on `docs/coverage/` |
 | Smoke checklist | [`SMOKE_ALL_SERVICES.md`](./SMOKE_ALL_SERVICES.md) |
 | This standard | `SATELLITE_DOCUMENTATION.md` |
 | Product versions | [PRODUCT_VERSIONING.md](./PRODUCT_VERSIONING.md) |

@@ -1,0 +1,24 @@
+## hotel_distribution (H-BL-30)
+
+| Route | API | Role |
+|-------|-----|------|
+| `/distribution/contracts` | `GET/POST /api/admin/contracts` (`companyId`/`agencyId`/`status`), `GET/PATCH /api/admin/contracts/:id` (Activate/Cancel/Expire), `?utilization=1`, allotments CRUD | B2B sales contracts — DRAFT-first, explicit party type (no silent Agency), icon row actions; terminal = notes/externalRef + read-only allotments |
+| `/distribution/travel-agencies` | `GET/POST /api/admin/travel-agencies` | Travel agent master (commission + settlementMode) |
+| `/distribution/agency-commission` | `GET/POST /api/distribution/agency-commission/*` + internal `commission-paid` / `commission-offset-applied` | Agency commission payable AP (HOT-AG-COMM-01…04); not City Ledger AR |
+| `/distribution/companies` | `GET/POST /api/admin/companies` | Corporate master (settlementMode, no commission) |
+| `/distribution/allotment-blocks` | `GET/POST /api/admin/allotment-blocks`, `GET/PATCH …/:id` (+`?pickup=1`), `POST …/:id/pickup` | Corporate blocks + pickup to booking |
+| `/distribution/channel` | `GET/PUT /api/channel/binding`, `GET/POST /api/channel/*`, health (pending + failed ARI), ota-cancel, sync push/pull (`fullSync` = 365 days); `POST /api/integrations/channex/webhook`; cron `channel-ari-drain` plus in-process drain timer | Local CM (HOT-CH-01); Channex binding + ARI queue (HOT-CH-02 STUB until live UAT). Stays and rate edits enqueue ARI for the touched window. Webhook / IBE key → binding found per pool org (orch registry / process org) with the tenant filter on; registry down → 503 |
+| `/b2c` | `GET /api/public/v1/availability`, `POST /api/public/v1/holds`, `POST /api/public/v1/bookings` | Direct IBE (HOT-IBE-01); legacy `/api/public/booking/rates` → 410 |
+| Groups / booking envelope | `GET/POST /api/reservation-groups`, `POST /api/reservation-groups/book`, `GET/PATCH/POST /api/reservation-groups/:id`, `POST …/:id/dates/preview`, `POST …/:id/dates`, `POST …/:id/cancel`, `POST /api/guests` | Booking = group; `/book` = envelope + N stays; POST id = add RoomStay. `/fo/groups` is one row per group (name, responsible person, agency/company, stay, room count, status, balance). `POST …/dates` moves only the dates the desk edited, reprices, and checks availability; closed rooms are skipped; in-house keeps arrival; a checkout-only change keeps each room's own check-in. `POST …/cancel` cancels checked `OPTION`/`CONFIRMED` rooms and refuses `IN_HOUSE` and closed rooms (`CANCEL_NOT_PRE_ARRIVAL` on the stay itself). `PATCH` updates only changed shared name, notes, agency, company, and responsible person; party changes keep payer/contract invariants. `/book` rolls the envelope back if a later room fails. Adding a room copies payer, commission basis, and booker. Room stays also appear on `/fo/reservations` (badge → `/fo/groups?q=`). The booker / contact guest on group create, the group tab, and allotment pickup can add a missing person inline (`POST /api/guests`). |
+| Add room from stay | `POST /api/reservations/:id/add-room` | Ensure Booking group if missing, clone sibling RoomStay |
+| Cutoff release | `POST /api/cron/allotment-block-cutoff` | HEADLESS soft-release past cutoff; Wave 4 `runCronForEachTenant` → `byOrganization` |
+| Reservation card | `salesContractId` on `POST /api/reservations`, `PATCH …/full` | Tag booking under contract; StaysBar + names-incomplete gate. Saving `paxGuests` points `Reservation.guestId` at a guest who is still in that list (the remaining primary when the old link was removed). Check-in identity gaps follow that live party. |
+| Stay billing + tariff journal | `billingMode` on `POST /api/reservations` and `PATCH …/full` | `NORMAL` / `COMP` / `HOUSE`. Tariff change appends `StayTariffChange`. Medical plans require a guest package; `WALKIN` does not |
+| Stay split | `POST /api/reservations/:id/stay-split` | Second room segment from a date inside the stay; door or type quota |
+| Cancel / no-show | `PATCH /api/reservations/:id/cancel` `{ noShow? }` | CONFIRMED/OPTION only; yellow cancel before arrival, red no-show from arrival |
+| Undo checkout | `POST /api/reservations/:id/undo-checkout` `{ reason }` | Before NA → IN_HOUSE (no HK rewrite); after NA → CONFIRMED |
+| Delete empty stay | `DELETE /api/reservations/:id` `{ reason }` | OPTION/CONFIRMED + empty folio; `RESERVATIONS_CANCEL` |
+| Guest overlap warn | `GET /api/reservations/:id/guest-overlaps` · `GET /api/reservations/guest-overlaps?guestId&checkIn&checkOut` | Same guest on two stays is allowed; warning only |
+| Desk quick profile | `POST /api/fo/quick-profile` | Incomplete agency (name+phone) or company (name+VÖEN) from the reservation card. No commission, settlement, or contract |
+| `/admin/contract-pricing`, `/admin/contracts` | redirect | Legacy → `/distribution/contracts` |
+| `/reports/agency-ledger`, `/reports/agency-profitability` | Finance city ledger reports | Agency AR boundary |

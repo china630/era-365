@@ -73,6 +73,18 @@ describe('plan-bar-theme', () => {
     expect(themeForDayState(state).text).toBe('#FFFFFF');
   });
 
+  it('IN_HOUSE checkout before today → overdueDeparture (dashed crimson)', () => {
+    const state = resolvePlanBarDayState(
+      bar({ id: 'a', status: 'IN_HOUSE', checkInDate: '2026-06-05', checkOutDate: '2026-06-09' }),
+      [],
+      today,
+    );
+    expect(state).toBe('overdueDeparture');
+    expect(themeForDayState(state).fill).toBe('#C62828');
+    expect(themeForDayState(state).dashed).toBe(true);
+    expect(themeForDayState(state).fill).not.toBe(PLAN_BAR_COLORS.expectedDeparture.fill);
+  });
+
   it('IN_HOUSE staying → inHouse (forest green)', () => {
     const state = resolvePlanBarDayState(
       bar({ id: 'a', status: 'IN_HOUSE', checkInDate: '2026-06-05', checkOutDate: '2026-06-20' }),

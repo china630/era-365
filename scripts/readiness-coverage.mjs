@@ -7,8 +7,22 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { listCoverageMarkdown } from "./lib/coverage-matrix.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+const coverageFiles = listCoverageMarkdown(root);
+if (coverageFiles.length < 8) {
+  console.error("docs/coverage/ per-satellite files are missing");
+  process.exit(1);
+}
+for (const file of coverageFiles) {
+  const text = fs.readFileSync(file, "utf8");
+  if (!text.includes("#")) {
+    console.error(`coverage file has no heading: ${path.relative(root, file)}`);
+    process.exit(1);
+  }
+}
 const consumerOnly = process.argv.includes("--consumer-only");
 
 const APPS = [
