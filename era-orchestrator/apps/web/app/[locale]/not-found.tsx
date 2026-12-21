@@ -5,6 +5,7 @@ import { type Locale } from "@era/i18n-common";
 import { calcWizardHref } from "../../lib/site/calc-wizard-href";
 import { siteLocalePath } from "../../lib/site/locale-path";
 import { resolveNotFoundLocale } from "../../lib/site/not-found-locale";
+import { SitePublicShell } from "../../components/site/site-public-shell";
 
 const COPY: Record<
   Locale,
@@ -47,30 +48,32 @@ export default async function LocaleNotFound() {
   const copy = COPY[locale];
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center px-6 py-16 text-[#34495E]">
-      <p className="m-0 text-sm font-semibold uppercase tracking-wide text-[#5A6A75]">ERA 365</p>
-      <h1 className="mt-2 text-2xl font-bold">{copy.h1}</h1>
-      <p className="mt-3 text-base leading-relaxed text-[#5A6A75]">{copy.body}</p>
-      <nav className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap" aria-label={copy.nav}>
-        <Link
-          href={siteLocalePath(locale, "/")}
-          className={`${PRIMARY_BUTTON_CLASS} text-center text-sm no-underline`}
-        >
-          {copy.home}
-        </Link>
-        <Link
-          href={calcWizardHref(locale, { mode: "pick" })}
-          className={`${SECONDARY_BUTTON_CLASS} text-center text-sm text-[#2980B9] no-underline`}
-        >
-          {copy.calc}
-        </Link>
-        <Link
-          href={siteLocalePath(locale, "/contact")}
-          className="text-center text-sm font-medium text-[#2980B9] no-underline hover:text-[#2471A3]"
-        >
-          {copy.contact}
-        </Link>
-      </nav>
-    </main>
+    <SitePublicShell locale={locale}>
+      <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col justify-center px-6 py-16 text-[#34495E]">
+        <p className="m-0 text-sm font-semibold uppercase tracking-wide text-[#5A6A75]">ERA 365</p>
+        <h1 className="mt-2 text-2xl font-bold">{copy.h1}</h1>
+        <p className="mt-3 text-base leading-relaxed text-[#5A6A75]">{copy.body}</p>
+        <nav className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap" aria-label={copy.nav}>
+          <Link
+            href={siteLocalePath(locale, "/")}
+            className={`${PRIMARY_BUTTON_CLASS} text-center text-sm no-underline`}
+          >
+            {copy.home}
+          </Link>
+          <Link
+            href={calcWizardHref(locale, { mode: "pick" })}
+            className={`${SECONDARY_BUTTON_CLASS} text-center text-sm text-[#2980B9] no-underline`}
+          >
+            {copy.calc}
+          </Link>
+          <Link
+            href={siteLocalePath(locale, "/contact")}
+            className="text-center text-sm font-medium text-[#2980B9] no-underline hover:text-[#2471A3]"
+          >
+            {copy.contact}
+          </Link>
+        </nav>
+      </main>
+    </SitePublicShell>
   );
 }

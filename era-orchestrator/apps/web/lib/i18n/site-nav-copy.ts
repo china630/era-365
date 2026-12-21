@@ -82,7 +82,7 @@ const ru: SiteNavLabels = {
   allSolutions: "Все решения",
   allIndustries: "Все отрасли",
   includes: "Что входит",
-  pilot: "Pilot",
+  pilot: "Пилот",
   calcCardTitle: "Соберите подписку за пару минут",
   calcCardCta: "Открыть калькулятор",
   faq: "Вопросы и ответы",
