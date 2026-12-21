@@ -1,0 +1,935 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
+import { showApiError, showSuccess } from "@era/satellite-kit/ui";
+import { bakuTimeLabel } from "@era/satellite-kit/time";
+import { Info, RefreshCw } from "lucide-react";
+import PosUiModeToggle from "@/components/PosUiModeToggle";
+import ModifierPickerModal, {
+  type PickedModifier,
+  type PickedPortion,
+} from "@/components/ModifierPickerModal";
+import TicketPaymentsPanel from "@/components/TicketPaymentsPanel";
+import { fireTicketCourse } from "@/lib/api/tickets";
+import { fnbCan } from "@/lib/auth/permission-check";
+import { PERMISSIONS } from "@/lib/auth/permissions";
+import { MODAL_INPUT_CLASS } from "@/lib/design-system";
+import { elektraTableTone, elapsedMinutes } from "@/lib/elektra-table-status";
+import { DishPhoto } from "./DishPhoto";
+
+type Table = {
+  id: string;
+  code: string;
+  name: string;
+  status: string;
+  hall?: { id: string; name: string } | null;
+  currentTicketId?: string | null;
+  openTotalAzn?: number | null;
+  openedAt?: string | null;
+  waiterLabel?: string | null;
+  covers?: number | null;
+  ticketStatus?: string | null;
+  dayNo?: number | null;
+  precheck?: boolean | null;
+};
+
+type MenuItem = {
+  id: string;
+  plu: string;
+  name: string;
+  priceAzn: string | number;
+  imageUrl?: string | null;
+  categoryId?: string;
+};
+
+type MenuCategory = { id: string; name: string; outletId?: string; items: MenuItem[] };
+
+type TicketLine = {
+  id: string;
+  description: string;
+  qty: number;
+  unitPriceAzn: string | number;
+  menuItemId?: string | null;
+  kitchenStatus?: string;
+  notes?: string | null;
+  seatNo?: number | null;
+  courseNumber?: number | null;
+};
+
+type TicketView = {
+  id: string;
+  dayNo?: number | null;
+  totalAzn?: string | number;
+  discountPercent?: string | number | null;
+  serviceAzn?: string | number | null;
+  covers?: number | null;
+  openedAt?: string | null;
+  waiterLabel?: string | null;
+  table?: { code?: string; name?: string | null } | null;
+  lines?: TicketLine[];
+  status?: string;
+};
+
+const TONE_CLASS: Record<string, string> = {
+  free: "border-[#D5DADF] bg-white text-[#2C3E50]",
+  order: "border-[#2980B9] bg-[#2980B9] text-white",
+  precheck: "border-[#D68910] bg-[#D68910] text-white",
+  awaiting: "border-[#1E8449] bg-[#1E8449] text-white",
+  reserved: "border-[#7F8C8D] bg-[#7F8C8D] text-white",
+};
+
+export default function ElektraPos() {
+  const t = useTranslations("elektra");
+  const floor = useTranslations("floor");
+  const tc = useTranslations("common");
+  const [screen, setScreen] = useState<"hall" | "order">("hall");
+  const [tables, setTables] = useState<Table[]>([]);
+  const [categories, setCategories] = useState<MenuCategory[]>([]);
+  const [soldOut, setSoldOut] = useState<Set<string>>(new Set());
+  const [outletName, setOutletName] = useState("");
+  const [staffName, setStaffName] = useState("");
+  const [canManageTables, setCanManageTables] = useState(false);
+  const [canPay, setCanPay] = useState(true);
+  const [hotelMode, setHotelMode] = useState(false);
+  const [scope, setScope] = useState<"all" | "mine" | "open">("all");
+  const [hallId, setHallId] = useState("");
+  const [query, setQuery] = useState("");
+  const [dense, setDense] = useState(true);
+  const [photosOn, setPhotosOn] = useState(true);
+  const [guestPick, setGuestPick] = useState<Table | null>(null);
+  const [customGuests, setCustomGuests] = useState("9");
+  const [ticket, setTicket] = useState<TicketView | null>(null);
+  const [caption, setCaption] = useState("");
+  const [hallName, setHallName] = useState("");
+  const [menuQuery, setMenuQuery] = useState("");
+  const [categoryId, setCategoryId] = useState("all");
+  const [guestFilter, setGuestFilter] = useState(0);
+  const [course, setCourse] = useState(1);
+  const [paying, setPaying] = useState(false);
+  const [modifierDish, setModifierDish] = useState<MenuItem | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [tablesRes, menuRes, outletsRes, soldRes, meRes, editionRes, grantsRes] = await Promise.all([
+        fetch("/api/tables"),
+        fetch("/api/menu"),
+        fetch("/api/outlets"),
+        fetch("/api/menu/sold-out"),
+        fetch("/api/auth/me"),
+        fetch("/api/edition"),
+        fetch("/api/shifts/open"),
+      ]);
+      const tablesData = await tablesRes.json().catch(() => []);
+      const menuData = await menuRes.json().catch(() => []);
+      const outletsData = await outletsRes.json().catch(() => ({}));
+      const soldData = await soldRes.json().catch(() => ({ soldOut: [] }));
+      const me = meRes.ok ? await meRes.json().catch(() => null) : null;
+      const edition = editionRes.ok ? await editionRes.json().catch(() => null) : null;
+      const grants = grantsRes.ok ? await grantsRes.json().catch(() => null) : null;
+      setTables(Array.isArray(tablesData) ? tablesData : []);
+      const selectedOutletId =
+        typeof outletsData.selectedOutletId === "string" ? outletsData.selectedOutletId : "";
+      const cats: MenuCategory[] = Array.isArray(menuData)
+        ? menuData
+            .filter((cat: MenuCategory) => !selectedOutletId || !cat.outletId || cat.outletId === selectedOutletId)
+            .map((cat: MenuCategory) => ({
+              id: cat.id,
+              name: cat.name,
+              outletId: cat.outletId,
+              items: cat.items ?? [],
+            }))
+        : [];
+      setCategories(cats);
+      setCanPay(grantsRes.ok ? grants?.mayPay !== false : fnbCan(me, PERMISSIONS.TICKETS_PAY));
+      setSoldOut(
+        new Set(
+          (Array.isArray(soldData.soldOut) ? soldData.soldOut : []).map(
+            (row: { menuItemId: string }) => row.menuItemId,
+          ),
+        ),
+      );
+      const selected = (outletsData.outlets ?? []).find(
+        (row: { id: string }) => row.id === outletsData.selectedOutletId,
+      );
+      setOutletName(selected?.name ?? "");
+      setStaffName(typeof me?.fullName === "string" ? me.fullName : "");
+      setCanManageTables(fnbCan(me, PERMISSIONS.TABLES_MANAGE));
+      setHotelMode(edition?.hotelMode === true);
+    } catch (err) {
+      showApiError(err instanceof Error ? { error: err.message } : {}, tc("failed"));
+    } finally {
+      setLoading(false);
+    }
+  }, [tc]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const halls = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const table of tables) {
+      if (table.hall?.id) map.set(table.hall.id, table.hall.name);
+    }
+    return [...map.entries()].map(([id, name]) => ({ id, name }));
+  }, [tables]);
+
+  const visibleTables = tables.filter((table) => {
+    if (hallId && table.hall?.id !== hallId) return false;
+    const occupied = Boolean(table.currentTicketId) || table.status === "OCCUPIED";
+    if (scope === "open" && !occupied) return false;
+    if (scope === "mine" && occupied && table.waiterLabel && staffName && table.waiterLabel !== staffName) {
+      return false;
+    }
+    const needle = query.trim().toLowerCase();
+    if (!needle) return true;
+    return `${table.code} ${table.name} ${table.dayNo ?? ""}`.toLowerCase().includes(needle);
+  });
+
+  const openTables = tables.filter((table) => table.currentTicketId || table.status === "OCCUPIED");
+  const openTotal = openTables.reduce((sum, table) => sum + (Number(table.openTotalAzn) || 0), 0);
+
+  async function openTicket(body: Record<string, unknown>, nextCaption: string, nextHall: string) {
+    const res = await fetch("/api/tickets", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showApiError(data, tc("failed"));
+      return;
+    }
+    setTicket(data);
+    setCaption(nextCaption);
+    setHallName(nextHall);
+    setGuestFilter(0);
+    setPaying(false);
+    setScreen("order");
+    await load();
+  }
+
+  async function focusTicket(id: string, nextCaption: string, nextHall: string) {
+    const res = await fetch(`/api/tickets/${id}`);
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data) {
+      showApiError(data, tc("failed"));
+      return;
+    }
+    setTicket(data);
+    setCaption(nextCaption);
+    setHallName(nextHall);
+    setGuestFilter(0);
+    setPaying(false);
+    setScreen("order");
+  }
+
+  async function startTable(table: Table, covers: number) {
+    setGuestPick(null);
+    if (table.currentTicketId) {
+      await focusTicket(table.currentTicketId, table.code, table.hall?.name ?? "");
+      return;
+    }
+    await openTicket(
+      { tableId: table.id, serviceChannel: "DINE_IN", covers },
+      table.code,
+      table.hall?.name ?? "",
+    );
+  }
+
+  async function addDish(item: MenuItem, modifiers?: PickedModifier[], portion?: PickedPortion | null) {
+    if (!ticket?.id) return;
+    if (soldOut.has(item.id)) {
+      showApiError({ error: floor("soldOut") });
+      return;
+    }
+    if (modifiers === undefined) {
+      try {
+        const [modRes, porRes] = await Promise.all([
+          fetch(`/api/menu/items/${item.id}/modifier-groups`),
+          fetch(`/api/menu/items/${item.id}/portions`),
+        ]);
+        const groups = await modRes.json().catch(() => null);
+        const portions = await porRes.json().catch(() => null);
+        if ((groups?.groups ?? []).length > 0 || (portions?.portions ?? []).length > 0) {
+          setModifierDish(item);
+          return;
+        }
+      } catch {
+        /* add without modifiers */
+      }
+    }
+    const existing = (ticket.lines ?? []).find(
+      (line) =>
+        line.kitchenStatus !== "VOID" &&
+        (line.menuItemId === item.id || line.description === item.name) &&
+        (!guestFilter || line.seatNo === guestFilter),
+    );
+    if (existing && !modifiers?.length && !portion) {
+      await changeQty(existing, existing.qty + 1);
+      return;
+    }
+    const res = await fetch(`/api/tickets/${ticket.id}/lines`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        description: portion ? `${item.name} (${portion.name})` : item.name,
+        qty: 1,
+        unitPriceAzn: Number(portion?.priceAzn ?? item.priceAzn),
+        menuItemPlu: item.plu,
+        seatNo: guestFilter || 1,
+        courseNumber: course,
+        ...(modifiers?.length ? { modifiers } : {}),
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showApiError(data, tc("failed"));
+      return;
+    }
+    setTicket({ ...data, id: ticket.id });
+  }
+
+  async function changeQty(line: TicketLine, qty: number) {
+    if (!ticket?.id) return;
+    const res = await fetch(`/api/tickets/${ticket.id}/lines/${line.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ qty }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showApiError(data, tc("failed"));
+      return;
+    }
+    setTicket({ ...data, id: ticket.id });
+  }
+
+  async function sendKitchen() {
+    if (!ticket?.id) return;
+    try {
+      await fireTicketCourse(ticket.id, course);
+      showSuccess(floor("marshOk"));
+      const res = await fetch(`/api/tickets/${ticket.id}`);
+      const data = await res.json().catch(() => null);
+      if (data) setTicket(data);
+    } catch {
+      showApiError({}, tc("failed"));
+    }
+  }
+
+  async function pay(method: string) {
+    if (!ticket?.id || !canPay) return;
+    const res = await fetch(`/api/tickets/${ticket.id}/pay`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        method,
+        ...(method === "CASH" ? { cashTendered: Number(ticket.totalAzn) || 0 } : {}),
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showApiError(data, tc("failed"));
+      return;
+    }
+    setTicket(null);
+    setScreen("hall");
+    await load();
+  }
+
+  async function addTable() {
+    const code = String(tables.length + 1).padStart(2, "0");
+    const res = await fetch("/api/tables", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code, name: code, seats: 4 }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showApiError(data, tc("failed"));
+      return;
+    }
+    await load();
+  }
+
+  const liveLines = (ticket?.lines ?? []).filter((line) => line.kitchenStatus !== "VOID");
+  const sentLines = liveLines.filter((line) => line.kitchenStatus && line.kitchenStatus !== "NEW");
+  const newLines = liveLines.filter((line) => !line.kitchenStatus || line.kitchenStatus === "NEW");
+  const qtyByItem = new Map<string, number>();
+  for (const line of liveLines) {
+    const key = line.menuItemId || line.description;
+    qtyByItem.set(key, (qtyByItem.get(key) ?? 0) + line.qty);
+  }
+  const dishes = categories.flatMap((cat) => {
+    if (categoryId !== "all" && categoryId !== "fast" && cat.id !== categoryId) return [];
+    if (categoryId === "fast" && cat.id !== categories[0]?.id) return [];
+    const needle = menuQuery.trim().toLowerCase();
+    return cat.items
+      .filter(
+        (item) =>
+          !needle ||
+          item.name.toLowerCase().includes(needle) ||
+          item.plu.toLowerCase().includes(needle),
+      )
+      .map((item) => ({ ...item, categoryName: cat.name }));
+  });
+  const covers = Math.max(1, Number(ticket?.covers) || 1);
+  const subtotal = liveLines.reduce((sum, line) => sum + line.qty * Number(line.unitPriceAzn), 0);
+  const discountPct = Number(ticket?.discountPercent) || 0;
+  const discountAzn = Math.round(subtotal * discountPct) / 100;
+  const serviceAzn = Number(ticket?.serviceAzn) || 0;
+  const grand = Number(ticket?.totalAzn) || Math.max(0, subtotal - discountAzn + serviceAzn);
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[#EBEDF0]">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[#D5DADF] bg-white px-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="text-base font-semibold text-[#2980B9]">ERA F&B</span>
+          {staffName ? (
+            <span className="rounded-full bg-[#F4F6F7] px-2.5 py-1 text-xs font-semibold">{staffName}</span>
+          ) : null}
+          <button
+            type="button"
+            className="rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9]"
+            onClick={() => {
+              window.location.href = "/select-outlet";
+            }}
+          >
+            {outletName || t("pickOutlet")}
+          </button>
+        </div>
+        <div className="flex items-center gap-2">
+          <PosUiModeToggle compact />
+          <span className="text-xs text-[#1E8449]">{t("online")}</span>
+        </div>
+      </header>
+
+      {screen === "hall" ? (
+        <>
+          <div className="flex shrink-0 flex-col gap-2 border-b border-[#D5DADF] bg-white px-3 py-2">
+            <div className="flex flex-wrap gap-1">
+              {(["all", "mine", "open"] as const).map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`h-8 rounded-full px-3 text-xs font-semibold ${
+                    scope === key ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7] text-[#34495E]"
+                  }`}
+                  onClick={() => setScope(key)}
+                >
+                  {key === "all" ? floor("scopeAll") : key === "mine" ? floor("scopeMine") : floor("scopeOpen")}
+                </button>
+              ))}
+              <button
+                type="button"
+                className={`h-8 rounded-full px-3 text-xs font-semibold ${
+                  hallId === "" ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7] text-[#34495E]"
+                }`}
+                onClick={() => setHallId("")}
+              >
+                {t("allZones")}
+              </button>
+              {halls.map((hall) => (
+                <button
+                  key={hall.id}
+                  type="button"
+                  className={`h-8 rounded-full px-3 text-xs font-semibold ${
+                    hallId === hall.id ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7] text-[#34495E]"
+                  }`}
+                  onClick={() => setHallId(hall.id)}
+                >
+                  {hall.name}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                className={`${MODAL_INPUT_CLASS} min-w-[12rem] flex-1`}
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t("searchTable")}
+              />
+              {canManageTables ? (
+                <button
+                  type="button"
+                  className="h-9 rounded-lg bg-[#2980B9] px-3 text-xs font-semibold text-white"
+                  onClick={() => void addTable()}
+                >
+                  {t("newTable")}
+                </button>
+              ) : (
+                <button type="button" disabled title={t("newTableDenied")} className="h-9 rounded-lg border px-3 text-xs opacity-50">
+                  {t("newTable")}
+                </button>
+              )}
+              <button
+                type="button"
+                className="h-9 rounded-lg border border-[#D5DADF] bg-white px-3 text-xs font-semibold"
+                onClick={() => setDense((value) => !value)}
+              >
+                {dense ? t("detailed") : t("compact")}
+              </button>
+              <button
+                type="button"
+                className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#D5DADF] bg-white px-3 text-xs font-semibold"
+                onClick={() => void load()}
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                {t("refresh")}
+              </button>
+              <button
+                type="button"
+                className="h-9 rounded-lg bg-[#27AE60] px-3 text-xs font-semibold text-white"
+                onClick={() =>
+                  void openTicket({ serviceChannel: "TAKEAWAY", walkInLabel: floor("takeaway") }, floor("takeaway"), "")
+                }
+              >
+                {t("takeaway")}
+              </button>
+              <button
+                type="button"
+                className="h-9 rounded-lg bg-[#1E8449] px-3 text-xs font-semibold text-white"
+                onClick={() =>
+                  void openTicket({ serviceChannel: "WALK_IN", walkInLabel: t("quickSale") }, t("quickSale"), "")
+                }
+              >
+                {t("quickSale")}
+              </button>
+            </div>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto p-2">
+            {loading ? <p className="p-4 text-sm text-[#7F8C8D]">{tc("loading")}</p> : null}
+            <div
+              className={`grid gap-1.5 ${
+                dense
+                  ? "grid-cols-4 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-10"
+                  : "grid-cols-3 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-8"
+              }`}
+            >
+              {visibleTables.map((table) => {
+                const tone = elektraTableTone(table);
+                const occupied = tone !== "free" && tone !== "reserved";
+                return (
+                  <button
+                    key={table.id}
+                    type="button"
+                    aria-label={table.code}
+                    onClick={() => {
+                      if (table.currentTicketId) {
+                        void focusTicket(table.currentTicketId, table.code, table.hall?.name ?? "");
+                        return;
+                      }
+                      if (tone === "reserved") return;
+                      setGuestPick(table);
+                    }}
+                    className={`flex min-h-[5.5rem] flex-col items-center justify-center rounded-md border px-1 py-1 text-center shadow-sm ${TONE_CLASS[tone]}`}
+                  >
+                    {occupied ? (
+                      <>
+                        <span className="text-sm font-bold leading-4">{table.code}</span>
+                        <span className="text-[10px] leading-3 opacity-90">
+                          {table.dayNo ? `#${table.dayNo}` : table.currentTicketId?.slice(0, 8)}
+                        </span>
+                        <span className="max-w-full truncate text-[10px] leading-3">{table.waiterLabel || "—"}</span>
+                        <span className="text-[10px] leading-3">
+                          {t("guests", { count: table.covers ?? 1 })}
+                        </span>
+                        <span className="text-[11px] font-semibold tabular-nums leading-3">
+                          {(Number(table.openTotalAzn) || 0).toFixed(2)} {tc("azn")}
+                        </span>
+                        <span className="text-[10px] leading-3 opacity-90">
+                          {table.openedAt ? `${bakuTimeLabel(table.openedAt)} · ⏱${elapsedMinutes(table.openedAt)}'` : ""}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-lg font-semibold">{table.code}</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <footer className="flex h-9 shrink-0 items-center justify-between border-t border-[#D5DADF] bg-white px-3 text-xs">
+            <div className="flex flex-wrap gap-3">
+              {(
+                [
+                  ["free", t("legendFree"), "bg-white ring-1 ring-[#D5DADF]"],
+                  ["order", t("legendOrder"), "bg-[#2980B9]"],
+                  ["precheck", t("legendPrecheck"), "bg-[#D68910]"],
+                  ["awaiting", t("legendAwaiting"), "bg-[#1E8449]"],
+                  ["reserved", t("legendReserved"), "bg-[#7F8C8D]"],
+                ] as const
+              ).map(([id, label, swatch]) => (
+                <span key={id} className="inline-flex items-center gap-1">
+                  <span className={`h-2.5 w-2.5 rounded-full ${swatch}`} />
+                  {label}
+                </span>
+              ))}
+            </div>
+            <span className="font-semibold tabular-nums">
+              {t("openSummary", { count: openTables.length, amount: openTotal.toFixed(2) })}
+            </span>
+          </footer>
+        </>
+      ) : (
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-[#D5DADF] bg-white px-3 py-2">
+            <button
+              type="button"
+              className="h-9 rounded-lg bg-[#2980B9] px-3 text-sm font-semibold text-white"
+              onClick={() => {
+                setScreen("hall");
+                setTicket(null);
+                void load();
+              }}
+            >
+              {t("backHall")}
+            </button>
+            <span className="rounded-full bg-[#EAF3FB] px-2.5 py-1 text-xs font-semibold text-[#2980B9]">
+              {t("tableBadge", { table: caption, hall: hallName || t("allZones") })}
+            </span>
+            <button
+              type="button"
+              className="rounded-full bg-[#F4F6F7] px-2.5 py-1 text-xs font-semibold"
+              onClick={() => {
+                const next = covers >= 8 ? 1 : covers + 1;
+                setTicket((prev) => (prev ? { ...prev, covers: next } : prev));
+              }}
+            >
+              {t("guests", { count: covers })}
+            </button>
+            <span className="rounded-full bg-[#F4F6F7] px-2.5 py-1 text-xs font-semibold">
+              {ticket?.waiterLabel || staffName}
+            </span>
+            <input
+              className={`${MODAL_INPUT_CLASS} min-w-[10rem] flex-1`}
+              type="search"
+              value={menuQuery}
+              onChange={(e) => setMenuQuery(e.target.value)}
+              placeholder={floor("menuSearch")}
+            />
+            <button
+              type="button"
+              className={`h-9 rounded-lg px-3 text-xs font-semibold ${
+                photosOn ? "bg-[#2980B9] text-white" : "border border-[#D5DADF] bg-white"
+              }`}
+              onClick={() => setPhotosOn((value) => !value)}
+            >
+              {t("photos")}
+            </button>
+          </div>
+          <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[15%_minmax(0,55%)_30%]">
+            <aside className="flex gap-1 overflow-x-auto border-r border-[#D5DADF] bg-white p-2 lg:flex-col lg:overflow-y-auto">
+              <button
+                type="button"
+                className={`min-h-12 shrink-0 rounded-md px-3 text-left text-sm font-semibold ${
+                  categoryId === "fast" ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7]"
+                }`}
+                onClick={() => setCategoryId("fast")}
+              >
+                {t("fast")}
+              </button>
+              <button
+                type="button"
+                className={`min-h-12 shrink-0 rounded-md px-3 text-left text-sm font-semibold ${
+                  categoryId === "all" ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7]"
+                }`}
+                onClick={() => setCategoryId("all")}
+              >
+                {t("allDishes")}
+              </button>
+              {categories.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  className={`min-h-12 shrink-0 rounded-md px-3 text-left text-sm font-semibold ${
+                    categoryId === cat.id ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7]"
+                  }`}
+                  onClick={() => setCategoryId(cat.id)}
+                >
+                  {cat.name}
+                </button>
+              ))}
+            </aside>
+            <section className="min-h-0 overflow-y-auto p-2">
+              <div className={`grid gap-2 ${photosOn ? "grid-cols-2 md:grid-cols-3 xl:grid-cols-4" : "grid-cols-3 md:grid-cols-4 xl:grid-cols-6"}`}>
+                {dishes.map((item) => {
+                  const qty = qtyByItem.get(item.id) ?? qtyByItem.get(item.name) ?? 0;
+                  const stopped = soldOut.has(item.id);
+                  return (
+                    <div key={item.id} className="relative">
+                      <button
+                        type="button"
+                        disabled={stopped}
+                        onClick={() => void addDish(item)}
+                        className={`flex w-full flex-col rounded-md border border-[#D5DADF] bg-white p-2 text-left ${
+                          photosOn ? "min-h-[9.5rem]" : "min-h-14"
+                        } ${stopped ? "opacity-40" : "hover:border-[#2980B9]"}`}
+                      >
+                        <DishPhoto
+                          name={item.name}
+                          imageUrl={item.imageUrl}
+                          categoryName={item.categoryName}
+                          photosOn={photosOn}
+                        />
+                        <span className="mt-1 line-clamp-2 text-sm font-semibold leading-4">{item.name}</span>
+                        <span className="mt-auto text-sm font-bold tabular-nums text-[#1E8449]">
+                          {Number(item.priceAzn).toFixed(2)} {tc("azn")}
+                        </span>
+                      </button>
+                      {qty > 0 ? (
+                        <span className="absolute left-1 top-1 rounded-full bg-[#2980B9] px-1.5 text-[11px] font-bold text-white">
+                          {qty}
+                        </span>
+                      ) : null}
+                      {stopped ? (
+                        <span className="absolute right-7 top-1 rounded bg-[#C0392B] px-1 text-[10px] font-bold text-white">
+                          {t("stop")}
+                        </span>
+                      ) : null}
+                      <button
+                        type="button"
+                        className="absolute right-1 top-1 rounded bg-white/90 p-1 text-[#7F8C8D]"
+                        aria-label={floor("modifiersTitle")}
+                        onClick={() => setModifierDish(item)}
+                      >
+                        <Info className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+            <aside className="flex min-h-0 flex-col border-l border-[#D5DADF] bg-white">
+              <div className="shrink-0 border-b border-[#D5DADF] p-3">
+                <p className="text-sm font-semibold">
+                  {caption} {ticket?.dayNo ? `#${ticket.dayNo}` : ""}
+                </p>
+                <p className="text-xs text-[#7F8C8D]">
+                  {ticket?.openedAt ? `${bakuTimeLabel(ticket.openedAt)} · ⏱${elapsedMinutes(ticket.openedAt)}'` : ""}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-1">
+                  <button
+                    type="button"
+                    className={`h-7 rounded-full px-2 text-xs ${guestFilter === 0 ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7]"}`}
+                    onClick={() => setGuestFilter(0)}
+                  >
+                    {t("guestAll")}
+                  </button>
+                  {Array.from({ length: covers }, (_, i) => i + 1).map((seat) => (
+                    <button
+                      key={seat}
+                      type="button"
+                      className={`h-7 rounded-full px-2 text-xs ${guestFilter === seat ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7]"}`}
+                      onClick={() => setGuestFilter(seat)}
+                    >
+                      {seat}
+                    </button>
+                  ))}
+                </div>
+                <div className="mt-2 flex flex-wrap gap-1">
+                  {[
+                    [1, t("courseNow")],
+                    [2, t("courseWait")],
+                    [3, t("courseN", { n: 2 })],
+                  ].map(([value, label]) => (
+                    <button
+                      key={String(value)}
+                      type="button"
+                      className={`h-7 rounded-full px-2 text-xs ${course === value ? "bg-[#2980B9] text-white" : "bg-[#F4F6F7]"}`}
+                      onClick={() => setCourse(Number(value))}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto p-3">
+                {paying && ticket ? (
+                  <TicketPaymentsPanel
+                    ticketId={ticket.id}
+                    dueAzn={grand}
+                    canPay={canPay}
+                    fiscalRoute={null}
+                    guestCount={covers}
+                    onPaid={() => {
+                      setTicket(null);
+                      setPaying(false);
+                      setScreen("hall");
+                      void load();
+                    }}
+                  />
+                ) : (
+                  <>
+                    <p className="mb-1 text-xs font-semibold uppercase text-[#7F8C8D]">{t("sentKitchen")}</p>
+                    {sentLines.map((line) => (
+                      <LineRow key={line.id} line={line} azn={tc("azn")} onQty={changeQty} />
+                    ))}
+                    <p className="mb-1 mt-3 text-xs font-semibold uppercase text-[#7F8C8D]">{t("newLines")}</p>
+                    {newLines.length === 0 ? <p className="text-xs text-[#7F8C8D]">{floor("ticketEmpty")}</p> : null}
+                    {newLines.map((line) => (
+                      <LineRow key={line.id} line={line} azn={tc("azn")} onQty={changeQty} />
+                    ))}
+                  </>
+                )}
+              </div>
+              <div className="shrink-0 border-t border-[#D5DADF] p-3">
+                <div className="mb-2 space-y-0.5 text-xs">
+                  <div className="flex justify-between">
+                    <span>{t("subtotal")}</span>
+                    <span className="tabular-nums">{subtotal.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>{t("discount")}</span>
+                    <span className="tabular-nums">{discountAzn.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>{t("service")}</span>
+                    <span className="tabular-nums">{serviceAzn.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between text-sm font-bold">
+                    <span>{t("grand")}</span>
+                    <span className="tabular-nums">
+                      {grand.toFixed(2)} {tc("azn")}
+                    </span>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    className="col-span-2 h-11 rounded-lg bg-[#2980B9] text-sm font-semibold text-white"
+                    onClick={() => void sendKitchen()}
+                  >
+                    {t("toKitchen", { count: newLines.length })}
+                  </button>
+                  <button
+                    type="button"
+                    className="h-10 rounded-lg border border-[#D5DADF] text-sm font-semibold"
+                    onClick={() => showSuccess(t("precheckHint"))}
+                  >
+                    {t("precheck")}
+                  </button>
+                  <button
+                    type="button"
+                    className="h-10 rounded-lg bg-[#27AE60] text-sm font-semibold text-white"
+                    onClick={() => setPaying(true)}
+                    disabled={!canPay}
+                    title={!canPay ? floor("discountDenied") : t("pay")}
+                  >
+                    {t("pay")}
+                  </button>
+                  <button type="button" className="h-10 rounded-lg border text-xs font-semibold" onClick={() => void pay("CASH")}>
+                    {floor("payCash")}
+                  </button>
+                  <button type="button" className="h-10 rounded-lg border text-xs font-semibold" onClick={() => void pay("CARD")}>
+                    {floor("payCard")}
+                  </button>
+                  {hotelMode ? (
+                    <button
+                      type="button"
+                      className="col-span-2 h-10 rounded-lg border text-xs font-semibold"
+                      onClick={() => setPaying(true)}
+                    >
+                      {t("toRoom")}
+                    </button>
+                  ) : (
+                    <button type="button" disabled title={t("roomOff")} className="col-span-2 h-10 rounded-lg border text-xs opacity-50">
+                      {t("toRoom")}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      )}
+
+      {guestPick ? (
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#34495E]/40 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-lg">
+            <h2 className="mb-3 text-base font-semibold">{t("guestPick", { table: guestPick.code })}</h2>
+            <div className="grid grid-cols-4 gap-2">
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((count) => (
+                <button
+                  key={count}
+                  type="button"
+                  className="h-12 rounded-lg bg-[#EAF3FB] text-base font-semibold text-[#2980B9]"
+                  onClick={() => void startTable(guestPick, count)}
+                >
+                  {count}
+                </button>
+              ))}
+            </div>
+            <div className="mt-3 flex gap-2">
+              <input
+                className={`${MODAL_INPUT_CLASS} flex-1`}
+                type="number"
+                min={1}
+                value={customGuests}
+                onChange={(e) => setCustomGuests(e.target.value)}
+                aria-label={t("customGuests")}
+              />
+              <button
+                type="button"
+                className="h-10 rounded-lg bg-[#2980B9] px-3 text-sm font-semibold text-white"
+                onClick={() => void startTable(guestPick, Math.max(1, Number(customGuests) || 1))}
+              >
+                {t("startTable")}
+              </button>
+            </div>
+            <button type="button" className="mt-3 text-sm text-[#7F8C8D]" onClick={() => setGuestPick(null)}>
+              {tc("cancel")}
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      <ModifierPickerModal
+        open={modifierDish != null}
+        menuItemId={modifierDish?.id ?? ""}
+        dishName={modifierDish?.name ?? ""}
+        basePriceAzn={modifierDish ? Number(modifierDish.priceAzn) : undefined}
+        onClose={() => setModifierDish(null)}
+        onConfirm={(picked, portion) => {
+          const dish = modifierDish;
+          setModifierDish(null);
+          if (dish) void addDish(dish, picked, portion);
+        }}
+      />
+    </div>
+  );
+}
+
+function LineRow({
+  line,
+  azn,
+  onQty,
+}: {
+  line: TicketLine;
+  azn: string;
+  onQty: (line: TicketLine, qty: number) => Promise<void>;
+}) {
+  return (
+    <div className="mb-1 flex items-center gap-1 text-sm">
+      <span className="min-w-0 flex-1 truncate">{line.description}</span>
+      <button type="button" className="h-7 w-7 rounded border" onClick={() => void onQty(line, Math.max(0, line.qty - 1))}>
+        −
+      </button>
+      <span className="w-5 text-center tabular-nums">{line.qty}</span>
+      <button type="button" className="h-7 w-7 rounded border" onClick={() => void onQty(line, line.qty + 1)}>
+        +
+      </button>
+      <span className="w-14 text-right text-xs tabular-nums">
+        {(line.qty * Number(line.unitPriceAzn)).toFixed(2)} {azn}
+      </span>
+      <button type="button" className="h-7 w-7 text-[#C0392B]" onClick={() => void onQty(line, 0)}>
+        ✕
+      </button>
+    </div>
+  );
+}

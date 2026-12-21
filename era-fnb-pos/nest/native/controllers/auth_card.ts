@@ -1,0 +1,72 @@
+import { Controller, HttpCode, Post, Req, Res } from "@nestjs/common";
+import type { Request, Response } from "express";
+import { authCookieName, enterSatelliteTenant } from "@era/satellite-kit";
+import { z } from "zod";
+import { authenticateStaffAccessCard } from "@/lib/access-card/service";
+import { mintStaffPinSession } from "@/lib/staff-pin-session";
+import { recordFbAudit } from "@/lib/satellite-audit";
+import { assertPinLoginQuota } from "@/lib/fnb-quota";
+import { findOutletForPinLogin } from "@/lib/fnb-auth.service";
+import { OUTLET_COOKIE } from "@/lib/outlet-session";
+import { readTerminalCookie, terminalCookieHeader } from "@/lib/terminal-cookie";
+import { cookieSeconds, nestHeader, runWithStaffTenantIfPresent, sendJson, sendRouteError } from "../../bridge";
+
+const schema = z.object({
+  card: z.string().min(4).max(256),
+});
+
+@Controller()
+export class AuthCardController {
+  @Post("api/auth/card")
+  @HttpCode(200)
+  async post_0(@Req() httpReq: Request, @Res({ passthrough: false }) httpRes: Response) {
+    try {
+      await runWithStaffTenantIfPresent(httpReq, async () => {
+        const raw = terminalCookieHeader({ headers: { get: (name: string) => nestHeader(httpReq, name) } });
+        const terminal = readTerminalCookie(raw);
+        if (!terminal) return sendJson(httpRes, { error: "TERMINAL_REQUIRED" }, 401);
+
+        const body = schema.parse(httpReq.body);
+        const ip =
+          nestHeader(httpReq, "x-forwarded-for")?.split(",")[0]?.trim() ||
+          nestHeader(httpReq, "x-real-ip") ||
+          "unknown";
+        assertPinLoginQuota(ip);
+
+        enterSatelliteTenant({ organizationId: terminal.organizationId });
+        const outlet = await findOutletForPinLogin(terminal.outletId, terminal.organizationId);
+        if (
+          !outlet ||
+          (outlet.terminalRevokedAt && outlet.terminalRevokedAt.getTime() >= terminal.boundAt)
+        ) {
+          return sendJson(httpRes, { error: "TERMINAL_REQUIRED" }, 401);
+        }
+
+        const auth = await authenticateStaffAccessCard({
+          organizationId: terminal.organizationId,
+          outletId: outlet.id,
+          payload: body.card,
+        });
+        if (!auth.ok) return sendJson(httpRes, { error: auth.error }, auth.status);
+
+        const minted = await mintStaffPinSession({
+          staff: auth.staff,
+          organizationId: terminal.organizationId,
+        });
+        await recordFbAudit(
+          { userId: auth.staff.id, request: { headers: { get: (name) => nestHeader(httpReq, name) } } },
+          "StaffRoster",
+          auth.staff.id,
+          "ACCESS_CARD_LOGIN",
+          { last4: auth.staff.accessCardLast4 ?? null },
+        );
+        const boundOutletId = auth.staff.outletId || outlet.id;
+        cookieSeconds(httpRes, authCookieName(), minted.token, 60 * 60 * 8);
+        cookieSeconds(httpRes, OUTLET_COOKIE, boundOutletId, 60 * 60 * 24 * 30);
+        return sendJson(httpRes, { user: minted.user, token: minted.token });
+      });
+    } catch (err) {
+      await sendRouteError(httpRes, err);
+    }
+  }
+}

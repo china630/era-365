@@ -14,22 +14,71 @@ const tableListSelect = {
   currentTicketId: true,
 } as const;
 
-export function listPosTablesForFloor() {
+export function listPosTablesForFloor(outletId?: string) {
   return prisma.posTable.findMany({
+    where: outletId ? { outletId } : undefined,
     orderBy: { code: "asc" },
     select: tableListSelect,
   });
 }
 
-export function listOpenHeldTicketsWithTables() {
+export async function listOutletFloorStats() {
+  const [tables, tickets, shifts] = await Promise.all([
+    prisma.posTable.findMany({
+      select: { outletId: true, status: true, currentTicketId: true },
+    }),
+    prisma.ticket.findMany({
+      where: { status: { in: ["OPEN", "HELD"] } },
+      select: { outletId: true, tableId: true, totalAzn: true },
+    }),
+    prisma.posShift.findMany({
+      where: { status: "OPEN" },
+      select: { outletId: true },
+    }),
+  ]);
+  const openShift = new Set(shifts.map((row) => row.outletId));
+  const stats = new Map<
+    string,
+    { shiftOpen: boolean; openTables: number; openTotalAzn: number }
+  >();
+  for (const table of tables) {
+    const row = stats.get(table.outletId) ?? {
+      shiftOpen: openShift.has(table.outletId),
+      openTables: 0,
+      openTotalAzn: 0,
+    };
+    if (table.status === "OCCUPIED" || table.currentTicketId) row.openTables += 1;
+    stats.set(table.outletId, row);
+  }
+  for (const ticket of tickets) {
+    const row = stats.get(ticket.outletId) ?? {
+      shiftOpen: openShift.has(ticket.outletId),
+      openTables: 0,
+      openTotalAzn: 0,
+    };
+    row.openTotalAzn += Number(ticket.totalAzn) || 0;
+    stats.set(ticket.outletId, row);
+  }
+  for (const outletId of openShift) {
+    if (!stats.has(outletId)) {
+      stats.set(outletId, { shiftOpen: true, openTables: 0, openTotalAzn: 0 });
+    }
+  }
+  return stats;
+}
+
+export function listOpenHeldTicketsWithTables(outletId?: string) {
   return prisma.ticket.findMany({
     where: {
       status: { in: ["OPEN", "HELD"] },
       tableId: { not: null },
+      ...(outletId ? { outletId } : {}),
     },
     select: {
       id: true,
+      organizationId: true,
       tableId: true,
+      status: true,
       totalAzn: true,
       openedAt: true,
       waiterLabel: true,

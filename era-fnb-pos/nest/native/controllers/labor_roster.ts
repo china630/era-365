@@ -84,7 +84,14 @@ export class LaborRosterController {
       outletId: body.outletId,
       globalPersonId: body.globalPersonId,
     });
-    return sendJson(httpRes, row, 201);
+    return sendJson(httpRes, {
+      id: row.id,
+      staffCode: row.staffCode,
+      fullName: row.fullName,
+      pinRole: row.pinRole,
+      outletId: row.outletId,
+      active: row.active,
+    }, 201);
   
       });
     } catch (err) {

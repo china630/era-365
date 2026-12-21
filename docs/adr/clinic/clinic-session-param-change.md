@@ -2,11 +2,11 @@
 
 ## Status
 
-Accepted, 2026-12-16. Super-admin API only. Not SHIPPED / not Pilot. The current modal does not call it.
+Accepted, 2026-12-16. Amended 2026-12-20: clinic staff with `api:procedures.confirm`. Not SHIPPED / not Pilot. The current modal does not call it.
 
 ## Decision
 
-`POST /api/sanatorium/episodes/:id/package-assign/v3/session-params` is platform super-admin only.
+`POST /api/sanatorium/episodes/:id/package-assign/v3/session-params` needs `api:procedures.confirm` and episode data-scope. It is no longer platform super-admin only.
 
 - Scope `this` edits that future `PROPOSED` or `SCHEDULED` session. Scope `fromDay` edits every future unstarted session of the same code from that day on, package and paid.
 - Reason is required, at least 7 characters (`PARAMS_CHANGE_REASON_REQUIRED`).

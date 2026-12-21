@@ -28,7 +28,7 @@
 
 1. **UI:** `/login` — enter **ERA ID** (`orgNo`, six digits) on SHARED pool; optional `?org=` prefill. Owner login posts `{ "login", "password", "orgNo" }` (not UUID `organizationId`).
 2. **API (DEDICATED / appliance):** `POST /api/auth/login` `{ "login": "waiter", "password": "waiter" }` — session cookie. **SHARED:** add `"orgNo": "104221"`.
-3. **PIN floor:** `/pin?org=104221` — posts `{ "pin", "orgNo", "outletId" }`.
+3. **PIN floor:** `/pin?org=104221` — pair tablet, then swipe a bound card or pick a name and enter PIN. Unknown card, inactive staff, and `PIN_LOCKED` stay on `/pin`.
 4. `GET /api/menu` — seeded items
 5. `GET /api/menu?dailyOnly=true` — board uses **Asia/Baku** civil `@db.Date` (`bakuCivilUtcDate(todayBakuYmd())`), not host midnight / UTC slice
 6. Manager: `/admin/menu` — categories on the left, one dish table (name + price) on the right; search; inactive hidden unless “show inactive”; PLU / recipe SKU / image inside the dish modal
@@ -45,6 +45,7 @@ ADR: [hotel-department-duty-schedules.md](../../docs/adr/hotel-department-duty-s
 3. Prev / This week / Next; **Copy previous week**; Approve (confirm) → read-only; Reopen draft.
 4. Workforce unavailable → banner; existing cells stay; new save refused.
 5. Confirm PIN roster `/api/labor/roster` still creates PIN staff (not this grid).
+6. Manager `/admin/roster` — bind card (swipe), last4 shown, rebind, unbind. Duplicate card on another person → error.
 
 ## FNB-RBAC-01 — access matrix (SCREEN; not SHIPPED)
 

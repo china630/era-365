@@ -188,11 +188,26 @@ Scanned from `nest/native/controllers/*.ts`. UI caller column is best-effort.
 | POST | `api/fnb/desktop/v1/heartbeat` | device bearer | version, outbox | era-fnb-desktop | `desktop_v1.ts` |
 | GET | `api/fnb/desktop/v1/policy` | device bearer | — | era-fnb-desktop | `desktop_v1.ts` |
 | GET | `api/fnb/desktop/v1/catalog` | device bearer | — | era-fnb-desktop | `desktop_v1.ts` |
-| POST | `api/fnb/desktop/v1/ops` | device bearer | clientOpId | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/floor` | device bearer | — | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/staff` | device bearer | — | era-fnb-desktop | `desktop_v1.ts` |
+| POST | `api/fnb/desktop/v1/pin` | device bearer | staffId, pin | era-fnb-desktop | `desktop_v1.ts` |
+| POST | `api/fnb/desktop/v1/printer-binding` | device bearer | printerId, windowsPrinterName | era-fnb-desktop | `desktop_v1.ts` |
+| POST | `api/fnb/desktop/v1/ops` | device bearer + X-Fnb-Staff | clientOpId, kind, payload | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/payment-methods` | device bearer | — | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/in-house` | device bearer | query | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/closed-checks` | device bearer | — | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/kds` | device bearer | — | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/stream` | device bearer | — | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/print-relay` | device bearer | — | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/shift` | device bearer + X-Fnb-Staff | — | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/shift/x-report` | device bearer + X-Fnb-Staff | — | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/shift/day-close` | device bearer + X-Fnb-Staff | — | era-fnb-desktop | `desktop_v1.ts` |
+| GET | `api/fnb/desktop/v1/update-manifest` | device bearer | — | era-fnb-desktop | `desktop_v1.ts` |
 | GET | `api/admin/desktop-devices` | SCREEN_ADMIN_SETTINGS | — | `/admin/desktop-devices` | `desktop_v1.ts` |
 | POST | `api/admin/desktop-devices/:id/approve` | SCREEN_ADMIN_SETTINGS | profile | `/admin/desktop-devices` | `desktop_v1.ts` |
 | POST | `api/admin/desktop-devices/:id/revoke` | SCREEN_ADMIN_SETTINGS | — | `/admin/desktop-devices` | `desktop_v1.ts` |
 | PATCH | `api/admin/desktop-devices/:id` | SCREEN_ADMIN_SETTINGS | profile, outlet | `/admin/desktop-devices` | `desktop_v1.ts` |
 | POST | `api/admin/desktop-printers` | SCREEN_ADMIN_SETTINGS | name, kind, outlet | `/admin/desktop-devices` | `desktop_v1.ts` |
+| POST | `api/admin/desktop-print-routes` | SCREEN_ADMIN_SETTINGS | station, printer, copies, hall, device | `/admin/desktop-devices` | `desktop_v1.ts` |
 
-**Total routes:** 182
+**Total routes:** 190

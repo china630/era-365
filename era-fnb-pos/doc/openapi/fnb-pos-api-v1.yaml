@@ -257,13 +257,120 @@ paths:
       responses:
         "200":
           description: Snapshot
+  /api/fnb/desktop/v1/floor:
+    get:
+      tags: [admin]
+      summary: Open halls, tables, and checks for the device outlet
+      responses:
+        "200":
+          description: Floor snapshot
+  /api/fnb/desktop/v1/staff:
+    get:
+      tags: [admin]
+      summary: Active staff names for PIN switch. PIN hashes are never returned.
+      responses:
+        "200":
+          description: Staff list
+  /api/fnb/desktop/v1/pin:
+    post:
+      tags: [admin]
+      summary: Switch the desktop staff session by PIN
+      responses:
+        "200":
+          description: Staff token
+  /api/fnb/desktop/v1/printer-binding:
+    post:
+      tags: [admin]
+      summary: Bind this device to a Windows spooler printer name
+      responses:
+        "200":
+          description: Binding saved
+  /api/fnb/desktop/v1/payment-methods:
+    get:
+      tags: [admin]
+      summary: Org payment methods for the desktop tender window
+      responses:
+        "200":
+          description: Tender list
+  /api/fnb/desktop/v1/in-house:
+    get:
+      tags: [admin]
+      summary: In-house room and guest search through the F&B hotel bridge
+      responses:
+        "200":
+          description: Guest hits with credit flags from hotel-pms
+  /api/fnb/desktop/v1/closed-checks:
+    get:
+      tags: [admin]
+      summary: Recently closed and hotel-pending checks for the desktop payments tab
+      responses:
+        "200":
+          description: Closed checks with fiscal status
+  /api/fnb/desktop/v1/kds:
+    get:
+      tags: [admin]
+      summary: Fired kitchen lines for the desktop KDS profile
+      responses:
+        "200":
+          description: KDS lines
+  /api/fnb/desktop/v1/stream:
+    get:
+      tags: [admin]
+      summary: Device SSE stream of KDS lines for the desktop kitchen display
+      responses:
+        "200":
+          description: text/event-stream with kds snapshots
+  /api/fnb/desktop/v1/print-relay:
+    get:
+      tags: [admin]
+      summary: Pending kitchen print jobs assigned to this relay terminal
+      responses:
+        "200":
+          description: Relay queue
+  /api/fnb/desktop/v1/shift:
+    get:
+      tags: [admin]
+      summary: Open cash shift, drawer, and shift-scoped X slices for the desktop
+      responses:
+        "200":
+          description: Shift snapshot
+  /api/fnb/desktop/v1/shift/x-report:
+    get:
+      tags: [admin]
+      summary: Shift-scoped X report. Sales equal closed checks of that shift.
+      responses:
+        "200":
+          description: X report
+  /api/fnb/desktop/v1/shift/day-close:
+    get:
+      tags: [admin]
+      summary: Gün sonu sheet from the stage-1 day-close service
+      responses:
+        "200":
+          description: Day-close sheet
+  /api/fnb/desktop/v1/update-manifest:
+    get:
+      tags: [admin]
+      summary: Signed desktop update manifest. available is false until a release is published.
+      responses:
+        "200":
+          description: Manifest
+  /api/admin/desktop-print-routes:
+    post:
+      tags: [admin]
+      summary: Create a station or category kitchen print route
+      responses:
+        "200":
+          description: Route saved
   /api/fnb/desktop/v1/ops:
     post:
       tags: [admin]
-      summary: Idempotent client op (ping in 0.1.0) via FnbClientOp
+      summary: Idempotent desktop mutation via FnbClientOp. Ticket ops need X-Fnb-Staff.
       responses:
         "200":
           description: Applied or replayed
+        "409":
+          description: Table conflict
   /api/admin/desktop-devices:
     get:
       tags: [admin]

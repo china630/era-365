@@ -48,6 +48,7 @@ import { AuthLoginController } from "./controllers/auth_login";
 import { AuthLogoutController } from "./controllers/auth_logout";
 import { AuthMeController } from "./controllers/auth_me";
 import { AuthPinController } from "./controllers/auth_pin";
+import { AuthCardController } from "./controllers/auth_card";
 import { AuthSessionRefreshPermissionsController } from "./controllers/auth_session_refresh-permissions";
 import { AuthSsoExchangeController } from "./controllers/auth_sso_exchange";
 import { AuthTerminalController } from "./controllers/auth_terminal";
@@ -74,6 +75,7 @@ import { KdsLinesController } from "./controllers/kds_lines";
 import { KdsLinesLineIdController } from "./controllers/kds_lines__lineId";
 import { LaborClockController } from "./controllers/labor_clock";
 import { LaborRosterController } from "./controllers/labor_roster";
+import { LaborRosterCardController } from "./controllers/labor_roster_card";
 import { LocaleController } from "./controllers/locale";
 import { MenuController } from "./controllers/menu";
 import { MenuModifierGroupsController } from "./controllers/menu_modifier-groups";
@@ -199,6 +201,7 @@ import { KitApiController } from "../kit-api.controller";
     AuthLogoutController,
     AuthMeController,
     AuthPinController,
+    AuthCardController,
     AuthSessionRefreshPermissionsController,
     AuthSsoExchangeController,
     AuthTerminalController,
@@ -226,6 +229,7 @@ import { KitApiController } from "../kit-api.controller";
     LaborClockController,
     LaborClockSessionController,
     LaborRosterController,
+    LaborRosterCardController,
     LocaleController,
     MenuModifierGroupsController,
     MenuModifierGroupsIdController,

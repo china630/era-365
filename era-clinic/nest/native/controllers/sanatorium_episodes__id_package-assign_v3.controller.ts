@@ -4,7 +4,6 @@ import type { Request } from "express";
 import { withClinicStaff, clinicBody, clinicRoute } from "../../bridge";
 import { z } from "zod";
 import { assertEpisodeDataScope } from "@/lib/auth/clinic-data-scope";
-import { isPlatformSuperAdminUser } from "@/lib/auth/platform-super-admin";
 import { readUiLocale } from "@/lib/request-locale";
 import {
   commitPackageAssignV3,
@@ -85,12 +84,14 @@ const schema = z.object({
   bathLayout: z.enum(["continue", "fresh"]).optional(),
 });
 
-async function gate(httpReq: Request) {
+async function gate(
+  httpReq: Request,
+  permission: (typeof CLINIC_PERMISSION)[keyof typeof CLINIC_PERMISSION],
+) {
   const session = readClinicSession(httpReq);
   if (!session) throw new HttpException({ error: "Unauthorized" }, 401);
-  if (!isPlatformSuperAdminUser({ email: session.email, login: session.login })) {
-    throw new HttpException({ error: "Forbidden" }, 403);
-  }
+  const denied = await requireClinicPermission(session, permission);
+  if (denied) return { session, id: httpReq.params.id, scopeDenied: denied };
   const { id } = httpReq.params;
   const scopeDenied = await assertEpisodeDataScope(session, id);
   return { session, id, scopeDenied };
@@ -104,7 +105,7 @@ export class SanatoriumEpisodesIdPackageAssignV3Controller {
   async preview(@Req() httpReq: Request) {
     const session = readClinicSession(httpReq);
     return withClinicStaff(httpReq, session, async () => {
-      const gated = await gate(httpReq);
+      const gated = await gate(httpReq, CLINIC_PERMISSION.API_SANATORIUM_EPISODES_READ);
       if (gated.scopeDenied) return clinicBody(gated.scopeDenied);
       const body = schema.parse(httpReq.body) as V3Request;
       const locale = await readUiLocale(clinicRoute(httpReq));
@@ -125,7 +126,7 @@ export class SanatoriumEpisodesIdPackageAssignV3Controller {
   async commit(@Req() httpReq: Request) {
     const session = readClinicSession(httpReq);
     return withClinicStaff(httpReq, session, async () => {
-      const gated = await gate(httpReq);
+      const gated = await gate(httpReq, CLINIC_PERMISSION.API_PROCEDURES_CONFIRM);
       if (gated.scopeDenied) return clinicBody(gated.scopeDenied);
       const body = schema.parse(httpReq.body) as V3Request;
       const locale = await readUiLocale(clinicRoute(httpReq));
@@ -146,7 +147,7 @@ export class SanatoriumEpisodesIdPackageAssignV3Controller {
   async options(@Req() httpReq: Request) {
     const session = readClinicSession(httpReq);
     return withClinicStaff(httpReq, session, async () => {
-      const gated = await gate(httpReq);
+      const gated = await gate(httpReq, CLINIC_PERMISSION.API_SANATORIUM_EPISODES_READ);
       if (gated.scopeDenied) return clinicBody(gated.scopeDenied);
       const body = z.object({ orderId: z.string().min(1) }).parse(httpReq.body);
       const locale = await readUiLocale(clinicRoute(httpReq));
@@ -167,7 +168,7 @@ export class SanatoriumEpisodesIdPackageAssignV3Controller {
   async storno(@Req() httpReq: Request) {
     const session = readClinicSession(httpReq);
     return withClinicStaff(httpReq, session, async () => {
-      const gated = await gate(httpReq);
+      const gated = await gate(httpReq, CLINIC_PERMISSION.API_PROCEDURES_ISSUE_TICKET_WRITE);
       if (gated.scopeDenied) return clinicBody(gated.scopeDenied);
       const denied = await requireClinicPermission(gated.session, CLINIC_PERMISSION.API_PROCEDURES_ISSUE_TICKET_WRITE);
       if (denied) return clinicBody(denied);

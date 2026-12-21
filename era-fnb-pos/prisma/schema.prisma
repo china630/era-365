@@ -188,6 +188,8 @@ model Outlet {
   fnbSettings        FnbSetting[]
   desktopDevices     FnbDesktopDevice[]
   desktopPrinters    FnbPrinter[]
+  desktopPrinterBindings FnbPrinterBinding[]
+  desktopPrintRoutes FnbPrintRoute[]
 
   @@map("outlets")
   @@unique([organizationId, code])
@@ -674,6 +676,7 @@ model TicketLine {
   priceOverrideBy String?                @map("price_override_by")
   movedFromTicketId String?              @map("moved_from_ticket_id")
   clientOpId     String?                 @map("client_op_id")
+  servedAt       DateTime?               @map("served_at")
   ticket         Ticket                  @relation(fields: [ticketId], references: [id], onDelete: Cascade)
   menuItem       MenuItem?               @relation(fields: [menuItemId], references: [id])
   lineOpReason   LineOpReason?           @relation(fields: [lineOpReasonId], references: [id], onDelete: SetNull)
@@ -738,6 +741,8 @@ model PosCashDrop {
   organizationId String
   shiftId        String   @map("shift_id")
   amountAzn      Decimal  @map("amount_azn") @db.Decimal(12, 2)
+  /// DROP removes cash from the drawer. IN adds cash. Existing rows stay DROP.
+  kind           String   @default("DROP")
   note           String?
   createdAt      DateTime @default(now()) @map("created_at")
   shift          PosShift @relation(fields: [shiftId], references: [id], onDelete: Cascade)
@@ -780,12 +785,18 @@ model StaffRoster {
   active         Boolean  @default(true)
   pinFailCount   Int      @default(0) @map("pin_fail_count")
   pinLockedUntil DateTime? @map("pin_locked_until")
+  /// HMAC-SHA256 of the canonical card id. Raw track / UID is never stored.
+  accessCardHash    String?   @map("access_card_hash")
+  accessCardLast4   String?   @map("access_card_last4")
+  accessCardBoundAt DateTime? @map("access_card_bound_at")
   createdAt      DateTime @default(now()) @map("created_at")
   outlet         Outlet?  @relation(fields: [outletId], references: [id])
 
   @@map("staff_rosters")
   @@unique([organizationId, staffCode])
+  @@unique([organizationId, accessCardHash])
   @@index([organizationId])
+  @@index([organizationId, accessCardHash])
 }
 
 model PinClockEvent {
@@ -1106,6 +1117,10 @@ model PrintJob {
   status         PrintJobStatus @default(QUEUED)
   attempts       Int            @default(0)
   clientOpId     String?        @map("client_op_id")
+  clientPrintJobId String?      @map("client_print_job_id")
+  fnbPrinterId   String?        @map("fnb_printer_id")
+  relayDeviceId  String?        @map("relay_device_id")
+  relayStatus    String?        @map("relay_status")
   lastError      String?        @map("last_error")
   createdAt      DateTime       @default(now()) @map("created_at")
   updatedAt      DateTime       @updatedAt @map("updated_at")
@@ -1114,6 +1129,7 @@ model PrintJob {
 
   @@index([printerId, status])
   @@index([organizationId, createdAt])
+  @@unique([organizationId, clientPrintJobId])
   @@map("print_jobs")
 }
 
@@ -1236,6 +1252,7 @@ model FnbDesktopDevice {
   createdAt        DateTime               @default(now()) @map("created_at")
   updatedAt        DateTime               @updatedAt @map("updated_at")
   outlet           Outlet?                @relation(fields: [outletId], references: [id], onDelete: SetNull)
+  printerBinding   FnbPrinterBinding?
 
   @@unique([organizationId, installId])
   @@index([organizationId, status])
@@ -1261,7 +1278,48 @@ model FnbPrinter {
   createdAt          DateTime              @default(now()) @map("created_at")
   updatedAt          DateTime              @updatedAt @map("updated_at")
   outlet             Outlet                @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  bindings           FnbPrinterBinding[]
+  routes             FnbPrintRoute[]
 
   @@index([organizationId, outletId])
   @@map("fnb_printers")
+}
+
+/// Local USB spooler name for one desktop terminal. The Windows name is a device property.
+model FnbPrinterBinding {
+  id                  String            @id @default(cuid())
+  organizationId      String            @map("organization_id")
+  outletId            String            @map("outlet_id")
+  deviceId            String            @unique @map("device_id")
+  printerId           String            @map("printer_id")
+  windowsPrinterName  String            @map("windows_printer_name")
+  createdAt           DateTime          @default(now()) @map("created_at")
+  updatedAt           DateTime          @updatedAt @map("updated_at")
+  outlet              Outlet            @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  device              FnbDesktopDevice  @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  printer             FnbPrinter        @relation(fields: [printerId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, outletId])
+  @@map("fnb_printer_bindings")
+}
+
+/// Station or category to printer routing for desktop kitchen tickets.
+model FnbPrintRoute {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  outletId       String   @map("outlet_id")
+  documentType   String   @map("document_type")
+  station        String?
+  categoryId     String?  @map("category_id")
+  printerId      String   @map("printer_id")
+  copies         Int      @default(1)
+  hallId         String?  @map("hall_id")
+  deviceId       String?  @map("device_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  outlet         Outlet   @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  printer        FnbPrinter @relation(fields: [printerId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, outletId])
+  @@map("fnb_print_routes")
 }
