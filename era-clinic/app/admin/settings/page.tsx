@@ -24,6 +24,7 @@ import {
   CatalogField,
   DatePicker,
   Field,
+  FieldSelect,
   FilterChips,
   FORM_STACK_CLASS,
   MODAL_CHECKBOX_CLASS,
@@ -125,6 +126,8 @@ type SchedulingDefaults = {
   programSchedulingMode: "AFTER_CHECKUP" | "ON_CHECKIN";
   doctorBonusPercentInHouse: number;
   doctorBonusPercentWalkIn: number;
+  paidVisitValidityDays: number;
+  paidVisitDefaultMode: "UNLIMITED_WINDOW" | "SINGLE_VISIT_WINDOW";
   hotelFolioRevenueCode: string;
   noShowKeepsCharge: boolean;
   noShowBurnsQuota: boolean;
@@ -191,6 +194,8 @@ const SCHED_DEFAULTS: SchedulingDefaults = {
   programSchedulingMode: "AFTER_CHECKUP",
   doctorBonusPercentInHouse: 0,
   doctorBonusPercentWalkIn: 0,
+  paidVisitValidityDays: 30,
+  paidVisitDefaultMode: "UNLIMITED_WINDOW",
   hotelFolioRevenueCode: "",
   noShowKeepsCharge: true,
   noShowBurnsQuota: true,
@@ -348,6 +353,11 @@ export default function ClinicAdminSettingsPage() {
             row.programSchedulingMode === "ON_CHECKIN" ? "ON_CHECKIN" : "AFTER_CHECKUP",
           doctorBonusPercentInHouse: Number(row.doctorBonusPercentInHouse ?? 0),
           doctorBonusPercentWalkIn: Number(row.doctorBonusPercentWalkIn ?? 0),
+          paidVisitValidityDays: Number(row.paidVisitValidityDays ?? 30),
+          paidVisitDefaultMode:
+            row.paidVisitDefaultMode === "SINGLE_VISIT_WINDOW"
+              ? "SINGLE_VISIT_WINDOW"
+              : "UNLIMITED_WINDOW",
           hotelFolioRevenueCode:
             row.hotelFolioRevenueCode ?? SCHED_DEFAULTS.hotelFolioRevenueCode,
           noShowKeepsCharge: row.noShowKeepsCharge !== false,
@@ -515,6 +525,13 @@ export default function ClinicAdminSettingsPage() {
         doctorBonusPercentWalkIn: Number(
           row.doctorBonusPercentWalkIn ?? draftSched.doctorBonusPercentWalkIn,
         ),
+        paidVisitValidityDays: Number(
+          row.paidVisitValidityDays ?? draftSched.paidVisitValidityDays,
+        ),
+        paidVisitDefaultMode:
+          row.paidVisitDefaultMode === "SINGLE_VISIT_WINDOW"
+            ? "SINGLE_VISIT_WINDOW"
+            : draftSched.paidVisitDefaultMode,
         hotelFolioRevenueCode:
           row.hotelFolioRevenueCode ?? draftSched.hotelFolioRevenueCode,
         noShowKeepsCharge: row.noShowKeepsCharge !== false,
@@ -953,6 +970,15 @@ export default function ClinicAdminSettingsPage() {
                 <td className="p-3">{schedDefaults.doctorBonusPercentWalkIn}%</td>
               </tr>
               <tr className="border-b border-[#D5DADF]">
+                <td className="p-3 font-medium">{t("paidVisitSection")}</td>
+                <td className="p-3">
+                  {schedDefaults.paidVisitValidityDays} ·{" "}
+                  {schedDefaults.paidVisitDefaultMode === "SINGLE_VISIT_WINDOW"
+                    ? t("paidVisitModeSingle")
+                    : t("paidVisitModeUnlimited")}
+                </td>
+              </tr>
+              <tr className="border-b border-[#D5DADF]">
                 <td className="p-3 font-medium">{t("noShowKeepsCharge")}</td>
                 <td className="p-3">{onOff(schedDefaults.noShowKeepsCharge)}</td>
               </tr>
@@ -1326,6 +1352,38 @@ export default function ClinicAdminSettingsPage() {
               }))
             }
           />
+          <p className="pt-2 text-sm font-medium">{t("paidVisitSection")}</p>
+          <Field
+            label={t("paidVisitValidityDays")}
+            preset="count"
+            type="number"
+            min={1}
+            max={365}
+            value={draftSched.paidVisitValidityDays}
+            onChange={(e) =>
+              setDraftSched((prev) => ({
+                ...prev,
+                paidVisitValidityDays: Math.min(365, Math.max(1, Number(e.target.value) || 30)),
+              }))
+            }
+          />
+          <FieldSelect
+            preset="selectWide"
+            label={t("paidVisitDefaultMode")}
+            value={draftSched.paidVisitDefaultMode}
+            onChange={(e) =>
+              setDraftSched((prev) => ({
+                ...prev,
+                paidVisitDefaultMode:
+                  e.target.value === "SINGLE_VISIT_WINDOW"
+                    ? "SINGLE_VISIT_WINDOW"
+                    : "UNLIMITED_WINDOW",
+              }))
+            }
+          >
+            <option value="UNLIMITED_WINDOW">{t("paidVisitModeUnlimited")}</option>
+            <option value="SINGLE_VISIT_WINDOW">{t("paidVisitModeSingle")}</option>
+          </FieldSelect>
           {settingsFieldChip("noShowKeepsCharge") === "money" ? (
             <>
           <label className="flex items-center gap-2 text-sm">

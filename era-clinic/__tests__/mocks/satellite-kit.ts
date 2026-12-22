@@ -135,11 +135,34 @@ export async function resolveStaffSecret(input: {
   throw new StaffPinRequiredError();
 }
 
+export const saleForSatelliteRouted = jest.fn();
+export const voidForSatelliteRouted = jest.fn();
+export const refundForSatelliteRouted = jest.fn();
+export function isFiscalSkipped(outcome: unknown): boolean {
+  return Boolean(
+    outcome &&
+      typeof outcome === "object" &&
+      "skipped" in outcome &&
+      (outcome as { skipped?: boolean }).skipped,
+  );
+}
+export function paymentMethodsSynced(_organizationId?: string): boolean {
+  return false;
+}
+export function listPaymentMethodsForSatellite(_input?: unknown): Array<{ code: string }> {
+  return [];
+}
+export async function auditMutation(): Promise<void> {}
+
 export const resolveOperatingMode = jest.fn().mockReturnValue("STANDALONE");
 export const resolveSettlementPolicy = jest.fn();
 export const shouldDeferWalkInToHub = jest.fn().mockReturnValue(false);
 export const shouldRouteRevenueToParent = jest.fn().mockReturnValue(false);
 export const linkPersonIdentity = jest.fn();
+export const lookupGlobalPersonByFin = jest.fn().mockResolvedValue({ globalPersonId: null });
+export function isValidAzFin(fin: string): boolean {
+  return /^[0-9A-HJ-NP-Za-hj-np-z]{7}$/.test(fin.trim());
+}
 export const getPersonOpsProfile = jest.fn().mockResolvedValue(null);
 export const ensurePersonAccessGrant = jest.fn().mockResolvedValue(true);
 export function normalizePersonSex(raw: unknown): "MALE" | "FEMALE" | "UNKNOWN" | undefined {

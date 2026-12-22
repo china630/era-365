@@ -12,6 +12,8 @@ Update **this** file when a wholesale capability changes. Index: [`docs/COVERAGE
 |----|------------|-------|----------|----------|--------|---------|
 | WS-CAL-01 | Wholesale payment terms business days | — | Y | — | SHIPPED | `/admin/import-orders` |
 
+**Fiscal metadata (2026-12-22):** counter cash/card pay stores additive `fiscalMetadata` beside `fiscalNumber`. No fiscal refund/void path. Live Omnitech stays VENDOR/STUB until field cert. No new coverage ID.
+
 ## Industry VÖEN preview (platform gateway target; legacy Finance BFF pre-W2)
 | ID | Capability | OpsUI | SatAdmin | Status | Blocker |
 |----|------------|-------|----------|--------|---------|

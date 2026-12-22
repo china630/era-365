@@ -236,6 +236,7 @@ export async function fiscalize(
       qrPayload: outcome.qrPayload,
       driver: outcome.driver,
       fiscalDeviceId: outcome.fiscalDeviceId,
+      fiscalMetadata: outcome.fiscalMetadata ?? null,
     };
   }
 
@@ -277,6 +278,7 @@ export async function fiscalize(
     receiptId: sale.receiptId,
     qrPayload: sale.qrPayload,
     driver: sale.driver,
+    fiscalMetadata: sale.fiscalMetadata ?? null,
   };
 }
 

@@ -23,6 +23,22 @@ export function jsonError(message: string, status = 400) {
 
 export type RouteErrorResult = { status: number; body: Record<string, unknown> };
 
+type ZodIssueLike = { message?: unknown };
+
+/** Kit and the app can load separate `zod` copies, so `instanceof ZodError` misses kit throws. */
+function zodValidationMessage(err: unknown): string | null {
+  if (err instanceof ZodError) {
+    return err.errors.map((e) => e.message).join("; ");
+  }
+  if (!err || typeof err !== "object") return null;
+  const candidate = err as { name?: unknown; errors?: unknown };
+  if (candidate.name !== "ZodError" || !Array.isArray(candidate.errors)) return null;
+  const messages = candidate.errors
+    .map((issue) => (issue && typeof issue === "object" ? (issue as ZodIssueLike).message : null))
+    .filter((message): message is string => typeof message === "string" && message.length > 0);
+  return messages.length > 0 ? messages.join("; ") : "Invalid request";
+}
+
 export function describeRouteError(err: unknown): RouteErrorResult {
   if (isSatelliteBillingBlockedError(err)) {
     return {
@@ -30,8 +46,9 @@ export function describeRouteError(err: unknown): RouteErrorResult {
       body: { error: err.message, code: err.code, billingStatus: err.billingStatus },
     };
   }
-  if (err instanceof ZodError) {
-    return { status: 400, body: { error: err.errors.map((e) => e.message).join("; ") } };
+  const zodMessage = zodValidationMessage(err);
+  if (zodMessage) {
+    return { status: 400, body: { error: zodMessage } };
   }
   if (err instanceof IndustryModuleInactiveError) {
     return { status: 403, body: { error: err.message } };

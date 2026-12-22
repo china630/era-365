@@ -45,6 +45,7 @@ type DoctorDayEntry = {
     hasUnsignedProtocol: boolean;
     hasReadyLabs: boolean;
     hasCriticalLab: boolean;
+    paymentBadge?: "AWAITING" | "COVERED" | "PAID_WINDOW" | null;
   };
 };
 
@@ -225,6 +226,15 @@ export default function DoctorPage() {
                           <FlaskConical className="h-3.5 w-3.5" aria-hidden />
                           {entry.flags.hasCriticalLab ? t("flagCriticalLab") : t("flagReadyLabs")}
                         </span>
+                      ) : null}
+                      {entry.flags.paymentBadge === "AWAITING" ? (
+                        <span className="text-orange-800">{t("paidVisitAwaiting")}</span>
+                      ) : null}
+                      {entry.flags.paymentBadge === "COVERED" ? (
+                        <span className="text-emerald-800">{t("paidVisitCovered")}</span>
+                      ) : null}
+                      {entry.flags.paymentBadge === "PAID_WINDOW" ? (
+                        <span className="text-emerald-800">{t("paidVisitPaid")}</span>
                       ) : null}
                       {entry.queueTicket ? (
                         <span className="inline-flex items-center gap-1 text-slate-600">

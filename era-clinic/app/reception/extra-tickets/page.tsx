@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Banknote, ChevronDown, ChevronRight, Printer, Trash2 } from "lucide-react";
 import { addBakuDays, todayBakuYmd } from "@era/satellite-kit/time";
 import { OccupiedRoomFilter } from "@/components/sanatorium/OccupiedRoomFilter";
-import { bakuDateTimeDisplay } from "@/lib/baku-day";
+import { bakuDateDisplay, bakuDateTimeDisplay } from "@/lib/baku-day";
 import { useLocale, useTranslations } from "next-intl";
 import {
   CatalogField,
@@ -47,6 +47,7 @@ type ExtraRow = {
   status?: string;
   bucket?: "due" | "overdue" | "noshow" | "issued";
   printPath?: string | null;
+  paidVisitValidUntilYmd?: string | null;
 };
 
 type ListScope = "due" | "overdue" | "noshow" | "issued" | "all";
@@ -531,6 +532,9 @@ export default function ExtraTicketsPage() {
                       originLabel={originLabel}
                       kindLabel={kindLabel}
                       bucketLabel={(bucket) => (bucket ? t(`bucket.${bucket}`) : "")}
+                      windowUntilLabel={(ymd) =>
+                        t("paidVisitWindowUntil", { date: bakuDateDisplay(ymd) })
+                      }
                       showBucket={scope !== "due"}
                       rowPayable={(row) =>
                         payable && (row.bucket === "due" || row.bucket === "overdue" || !row.bucket)
@@ -600,6 +604,7 @@ function PatientBlock({
   originLabel,
   kindLabel,
   bucketLabel,
+  windowUntilLabel,
   showBucket,
   rowPayable,
   onTogglePatient,
@@ -627,6 +632,7 @@ function PatientBlock({
   originLabel: (code: string) => string;
   kindLabel: (kind?: ExtraRow["kind"]) => string;
   bucketLabel: (bucket?: ExtraRow["bucket"]) => string;
+  windowUntilLabel: (ymd: string) => string;
   showBucket: boolean;
   rowPayable: (row: ExtraRow) => boolean;
   onTogglePatient: () => void;
@@ -710,6 +716,11 @@ function PatientBlock({
                   <span className="mr-2 text-[11px] text-amber-800">{bucketLabel(row.bucket)}</span>
                 ) : null}
                 {row.procedureName}
+                {row.paidVisitValidUntilYmd ? (
+                  <span className="ml-2 text-[11px] text-emerald-800">
+                    {windowUntilLabel(row.paidVisitValidUntilYmd)}
+                  </span>
+                ) : null}
               </td>
               <td className={`${DATA_TABLE_TD_CLASS} text-right tabular-nums`}>
                 {Number(row.amountNet).toFixed(2)} AZN

@@ -121,6 +121,10 @@ model Tenant {
   doctorBonusPercentInHouse      Float                    @default(0) @map("doctor_bonus_percent_in_house")
   /// Doctor bonus % of COMPLETED extras (WALK_IN) — Wave D; default 0 until FO sets
   doctorBonusPercentWalkIn       Float                    @default(0) @map("doctor_bonus_percent_walk_in")
+  /// Paid doctor-visit window length in Asia/Baku calendar days (1–365). Default 30.
+  paidVisitValidityDays          Int                      @default(30) @map("paid_visit_validity_days")
+  /// Default window mode for a newly paid VISIT-* cheque.
+  paidVisitDefaultMode           PaidVisitEntitlementMode @default(UNLIMITED_WINDOW) @map("paid_visit_default_mode")
   /// Nafta-style bonus schedule JSON. Empty = built-in Nafta defaults.
   bonusScheduleJson              String?                  @map("bonus_schedule_json") @db.Text
   /// Which intake facts a lane needs before it opens. Null = Nafta default.
@@ -259,6 +263,23 @@ enum VisitStatus {
   IN_PROGRESS
   COMPLETED
   CANCELLED
+}
+
+enum VisitContext {
+  STANDALONE
+  WITH_TREATMENT
+  ADDITIONAL_IN_COURSE
+}
+
+enum PaidVisitEntitlementMode {
+  UNLIMITED_WINDOW
+  SINGLE_VISIT_WINDOW
+}
+
+enum PaidVisitEntitlementStatus {
+  ACTIVE
+  EXPIRED
+  REVOKED
 }
 
 enum BillingTarget {
@@ -555,6 +576,7 @@ model PatientRef {
   walkInPartyGuests     WalkInPartyGuest[]
   waitlistEntries       WaitlistEntry[]
   ambulatoryCarePlans   AmbulatoryCarePlan[]
+  paidVisitEntitlements PaidVisitEntitlement[]
   createdAt             DateTime                  @default(now())
 
   @@unique([organizationId, refCode])
@@ -623,6 +645,7 @@ model Practitioner {
   authoredDiagnoses         ClinicalDiagnosis[]             @relation("DiagnosisAuthor")
   dietAssignmentsAssigned   DietAssignment[]                @relation("DietAssignedBy")
   waitlistEntries           WaitlistEntry[]                 @relation("WaitlistPractitioner")
+  paidVisitEntitlements     PaidVisitEntitlement[]
 
   @@unique([organizationId, code])
   @@index([organizationId])
@@ -809,6 +832,10 @@ model Visit {
   practitionerId      String
   /// Optional link to sanatorium care course (Pattern B outpatient may stay null).
   clinicalEpisodeId   String?              @map("clinical_episode_id")
+  /// STANDALONE / WITH_TREATMENT / ADDITIONAL_IN_COURSE. Null on older rows.
+  visitContext        VisitContext?        @map("visit_context")
+  /// Set when this visit is covered at 0 by an active paid-visit window.
+  entitlementId       String?              @map("entitlement_id")
   status              VisitStatus          @default(IN_PROGRESS)
   payerKind           ClinicPayerKind?     @map("payer_kind")
   referralId          String?              @map("referral_id")
@@ -834,6 +861,8 @@ model Visit {
   referral            InsuranceReferral?   @relation(fields: [referralId], references: [id], onDelete: SetNull)
   prescriptions       Prescription[]
   clinicalEpisode     ClinicalEpisode?     @relation(fields: [clinicalEpisodeId], references: [id])
+  entitlement         PaidVisitEntitlement? @relation("CoveredPaidVisits", fields: [entitlementId], references: [id])
+  sourceEntitlements  PaidVisitEntitlement[] @relation("PaidVisitSource")
   serviceLines        VisitServiceLine[]
   labOrders           LabOrder[]
   discountAudits      VisitDiscountAudit[]
@@ -850,6 +879,37 @@ model Visit {
   @@index([patientRefId, status])
   @@index([organizationId])
   @@index([clinicalEpisodeId])
+  @@index([entitlementId])
+}
+
+/// Active paid doctor-visit window for one (patient, doctor) pair.
+model PaidVisitEntitlement {
+  id                 String                       @id @default(cuid())
+  organizationId     String                       @map("organization_id")
+  patientRefId       String                       @map("patient_ref_id")
+  practitionerId     String                       @map("practitioner_id")
+  serviceCode        String                       @map("service_code")
+  sourceVisitId      String                       @map("source_visit_id")
+  clinicalEpisodeId  String?                      @map("clinical_episode_id")
+  mode               PaidVisitEntitlementMode     @default(UNLIMITED_WINDOW)
+  validFrom          DateTime                     @map("valid_from")
+  validUntil         DateTime                     @map("valid_until")
+  status             PaidVisitEntitlementStatus   @default(ACTIVE)
+  usedVisitsCount    Int                          @default(0) @map("used_visits_count")
+  amountNet          Decimal                      @default(0) @map("amount_net") @db.Decimal(12, 2)
+  createdAt          DateTime                     @default(now()) @map("created_at")
+  updatedAt          DateTime                     @updatedAt @map("updated_at")
+  patientRef         PatientRef                   @relation(fields: [patientRefId], references: [id])
+  practitioner       Practitioner                 @relation(fields: [practitionerId], references: [id])
+  sourceVisit        Visit                        @relation("PaidVisitSource", fields: [sourceVisitId], references: [id])
+  clinicalEpisode    ClinicalEpisode?             @relation(fields: [clinicalEpisodeId], references: [id])
+  coveredVisits      Visit[]                      @relation("CoveredPaidVisits")
+
+  @@unique([sourceVisitId])
+  @@index([organizationId, patientRefId, practitionerId, status], map: "paid_visit_entitlement_org_patient_doctor_status_idx")
+  @@index([organizationId, status, validUntil])
+  @@index([clinicalEpisodeId])
+  @@map("paid_visit_entitlement")
 }
 
 model VisitServiceLine {
@@ -1403,6 +1463,7 @@ model ClinicalEpisode {
   labOrders                  LabOrder[]
   broughtInResults           EpisodeBroughtInResult[]
   visits                     Visit[]
+  paidVisitEntitlements      PaidVisitEntitlement[]
   procedureOrders            ProcedureOrder[]
   programInstance            ProgramInstance?
   /// CLI-56 — doctors on this course (therapist, gyn, uro, …).
@@ -3134,6 +3195,8 @@ model ClinicReceipt {
   paymentMethod       String?
   fiscalReceiptId     String?
   fiscalQrPayload     String?
+  /// Vendor-blind kit metadata: longId, shortId, documentNumber, shiftNumber, intRef.
+  fiscalMetadata      Json?
   paidAt              DateTime?
   voidedAt            DateTime?              @map("voided_at")
   voidReason          String?                @map("void_reason")

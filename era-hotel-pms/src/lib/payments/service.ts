@@ -212,6 +212,7 @@ async function linkPayment(row: IntentRow, amount: number, userId?: string | nul
         status: 'CAPTURED',
         folioPaymentId: payment.id,
         fiscalReceiptId: payment.fiscalReceiptId,
+        fiscalMetadata: payment.fiscalMetadata ?? undefined,
         capturedAmount: toDecimal(amount),
         capturedAt: row.capturedAt ?? new Date(),
         failureCode: null,
@@ -461,6 +462,7 @@ export async function refundPaymentIntent(
       status: full ? 'REFUNDED' : 'CAPTURED',
       refundedAt: full ? new Date() : row.refundedAt,
       fiscalReceiptId: payment.fiscalReceiptId ?? row.fiscalReceiptId,
+      fiscalMetadata: payment.fiscalMetadata ?? row.fiscalMetadata ?? undefined,
     },
   });
   await auditIntent(actor, updated.id, 'REFUND', {

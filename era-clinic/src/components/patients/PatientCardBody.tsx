@@ -20,6 +20,7 @@ import {
 } from "@/domain/sanatorium/lane-gate-policy";
 import { PatientCardCareTeam } from "@/components/patients/PatientCardCareTeam";
 import { PatientCardLabUnreleased } from "@/components/patients/PatientCardLabUnreleased";
+import { PaidVisitBadge, type PaidVisitBadgeView } from "@/components/sanatorium/PaidVisitBadge";
 import { PrintLanguageDialog } from "@/components/print/PrintLanguageDialog";
 import { birthDateToInputValue } from "@/domain/patient/patient-demographics";
 import { bakuDateDisplay, bakuDateKey } from "@/lib/baku-day";
@@ -200,6 +201,7 @@ export function PatientCardBody({
   const [mdmStatus, setMdmStatus] = useState<string | null>(null);
   const [courseEndsDraft, setCourseEndsDraft] = useState("");
   const [courseEndsSaving, setCourseEndsSaving] = useState(false);
+  const [paidVisitBadges, setPaidVisitBadges] = useState<PaidVisitBadgeView[]>([]);
   const [form, setForm] = useState(emptyForm);
   const locale = useLocale();
   const nationalityOptions = useMemo(
@@ -375,6 +377,17 @@ export function PatientCardBody({
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (!patientId) return;
+    void fetch(`/api/paid-visit-entitlements?patientRefIds=${encodeURIComponent(patientId)}`)
+      .then((r) => r.json())
+      .then((d) => {
+        const badges = d?.badges?.[patientId];
+        setPaidVisitBadges(Array.isArray(badges) ? badges : []);
+      })
+      .catch(() => setPaidVisitBadges([]));
+  }, [patientId]);
 
   useEffect(() => {
     setCardTab(tabFromCardPanel(panel));
@@ -564,6 +577,22 @@ export function PatientCardBody({
               <p>
                 <span className="block text-[11px] font-medium text-slate-500">{t("fullName")}</span>
                 <span className="font-semibold text-[#2C3E50]">{patient.fullName}</span>
+                {paidVisitBadges.length > 0 ? (
+                  <span className="mt-1 flex flex-wrap gap-1">
+                    {paidVisitBadges.map((badge) => (
+                      <PaidVisitBadge
+                        key={`${badge.practitionerId}-${badge.kind}`}
+                        badge={badge}
+                        labels={{
+                          active: t("paidVisitBadgeActive"),
+                          awaiting: t("paidVisitBadgeAwaiting"),
+                          expired: t("paidVisitBadgeExpired"),
+                          tooltip: t("paidVisitBadgeTooltip"),
+                        }}
+                      />
+                    ))}
+                  </span>
+                ) : null}
               </p>
               <p>
                 <span className="block text-[11px] font-medium text-slate-500">{t("refCode")}</span>

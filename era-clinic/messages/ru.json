@@ -128,7 +128,8 @@
     "patientForms": "Анкеты пациентов",
     "insuranceReport": "Реестр страховки",
     "lisProfileTemplates": "Шаблоны профилей LIS",
-    "lisCodeMap": "Карта кодов / Глоссарий"
+    "lisCodeMap": "Карта кодов / Глоссарий",
+    "expiredPaidVisits": "Истёкшие оплаченные визиты"
   },
   "adminAccess": {
     "title": "Матрица доступа по ролям",
@@ -541,7 +542,12 @@
     "selectPatient": "Пациент",
     "patientRequired": "Выберите пациента из реестра",
     "registerFirstHint": "Сначала зарегистрируйте пациента (в т.ч. walk-in).",
-    "goToPatients": "К пациентам"
+    "goToPatients": "К пациентам",
+    "paidVisitAwaiting": "Ожидает оплаты",
+    "paidVisitCovered": "Покрыт окном (0 ₼)",
+    "paidVisitPaid": "Оплачен · окно открыто",
+    "paidVisitCoveredBanner": "Покрыто оплаченным визитом до {date} (0 ₼)",
+    "forceNewPaid": "Оформить как новый платный визит"
   },
   "labOrders": {
     "title": "Анализы",
@@ -739,7 +745,10 @@
     "enableVideo": "В видео",
     "joinVideo": "Войти в видео",
     "videoEnabled": "Видеокомната готова",
-    "videoFailed": "Не удалось включить видео"
+    "videoFailed": "Не удалось включить видео",
+    "paidVisitAwaiting": "Ожидает оплаты",
+    "paidVisitCovered": "Покрыт окном (0 ₼)",
+    "paidVisitPaid": "Оплачен · окно открыто"
   },
   "nurse": {
     "title": "Доска процедур медсестры",
@@ -1171,7 +1180,8 @@
     "kind_visit": "Приём",
     "mixedPatient": "В одном чеке только один пациент. Сначала проведите этот.",
     "selectAll": "Выбрать все видимые",
-    "noMatch": "Нет строк по фильтрам."
+    "noMatch": "Нет строк по фильтрам.",
+    "paidVisitWindowUntil": "Окно до {date}"
   },
   "cashier": {
     "title": "Касса клиники",
@@ -1267,7 +1277,8 @@
     "voidReasonPrompt": "Причина аннуляции (мин. 3 символа)",
     "settleLocal": "Оплатить на кассе",
     "chargedFolio": "Ушло на folio",
-    "channelLabel": "Канал"
+    "channelLabel": "Канал",
+    "paidVisitWindowUntil": "Окно до {date}"
   },
   "booking": {
     "title": "Запись на приём",
@@ -1596,7 +1607,12 @@
     "staffEmployeeEmpty": "Выберите сотрудника",
     "staffEmploymentRequired": "Выберите сотрудника из Workforce",
     "workforcePickerUnavailable": "Workforce picker недоступен — проверьте Control Plane и platform_workforce.",
-    "originStaff": "Сотрудник"
+    "originStaff": "Сотрудник",
+    "newPaidDoctorVisit": "Платный визит врача",
+    "paidVisitBadgeActive": "Оплаченный визит · Др. {doctor} · до {date}",
+    "paidVisitBadgeAwaiting": "Ожидает оплаты визита",
+    "paidVisitBadgeExpired": "Визит истёк {date}",
+    "paidVisitBadgeTooltip": "Оплачен {paid} · осталось {days} дн. · покрытых визитов: {count}"
   },
   "adminSettings": {
     "title": "Параметры клиники",
@@ -1789,7 +1805,12 @@
     "openProcedureRules": "Правила процедур",
     "openBonusSettings": "Настройки бонусов",
     "bonusSettingsHint": "Проценты врача здесь — общий множитель extras. Расписание категорий бонуса — в отчёте бонусов.",
-    "relatedSettingsTitle": "Связанные разделы"
+    "relatedSettingsTitle": "Связанные разделы",
+    "paidVisitSection": "Платный визит врача",
+    "paidVisitValidityDays": "Срок действия оплаты (дней)",
+    "paidVisitDefaultMode": "Режим окна по умолчанию",
+    "paidVisitModeUnlimited": "Неограниченное окно",
+    "paidVisitModeSingle": "Окно на один визит"
   },
   "adminWorkingHours": {
     "title": "Рабочее время",
@@ -3326,7 +3347,13 @@
     "replaceReturn": "Вернуть",
     "replaceReturnUnused": "Вернуть неиспользованную замену родителю",
     "replaceReturnOk": "Квота замены возвращена родителю",
-    "replaceEnvelopeHint": "Конверт: {used}/{max}"
+    "replaceEnvelopeHint": "Конверт: {used}/{max}",
+    "paidVisitBadgeActive": "Оплаченный визит · Др. {doctor} · до {date}",
+    "paidVisitBadgeAwaiting": "Ожидает оплаты визита",
+    "paidVisitBadgeExpired": "Визит истёк {date}",
+    "paidVisitBadgeTooltip": "Оплачен {paid} · осталось {days} дн. · покрытых визитов: {count}",
+    "paidVisitCoveredBanner": "Покрыто оплаченным визитом до {date} (0 ₼)",
+    "forceNewPaid": "Оформить как новый платный визит"
   },
   "catalogAdmin": {
     "title": "Каталог услуг",
@@ -4187,7 +4214,16 @@
     "codeMapHint": "Код/название теста прибора → код ERA, единица и коэффициент пересчёта. Шаблон создаёт строки LisCodeMap для прибора.",
     "deviceCode": "Код прибора",
     "analyte": "Аналит",
-    "state": "Статус",
+    "state": {
+      "archivedAuto": "Архивировано автоматически",
+      "archivedCheckout": "Пациент выписан",
+      "archived": "В архиве",
+      "inBuffer": "В буфере",
+      "pendingConfirm": "Ожидает подтверждения",
+      "recalled": "Отозвано",
+      "amended": "Результат исправлен",
+      "sentFilter": "Отправлено"
+    },
     "source": "Источник",
     "sourceTenant": "Тенант",
     "sourcePlatform": "Платформа",
@@ -4239,16 +4275,6 @@
       "revertVersion": "Вернуть исходную",
       "confirm": "Подтвердить",
       "cancel": "Отмена"
-    },
-    "state": {
-      "archivedAuto": "Архивировано автоматически",
-      "archivedCheckout": "Пациент выписан",
-      "archived": "В архиве",
-      "inBuffer": "В буфере",
-      "pendingConfirm": "Ожидает подтверждения",
-      "recalled": "Отозвано",
-      "amended": "Результат исправлен",
-      "sentFilter": "Отправлено"
     },
     "toast": {
       "archived": "Отправлено в архив ✓",
@@ -4318,5 +4344,53 @@
       "IGNORED": "Не учитывается",
       "CLOSED": "В архиве"
     }
+  },
+  "paidDoctorVisit": {
+    "title": "Платный визит врача",
+    "registerNew": "Быстрая регистрация нового амбулаторного пациента",
+    "firstName": "Имя",
+    "lastName": "Фамилия",
+    "sex": "Пол",
+    "sexEmpty": "Выберите…",
+    "sexMale": "Мужской",
+    "sexFemale": "Женский",
+    "phone": "Телефон",
+    "fin": "FIN",
+    "passport": "Паспорт",
+    "searchPatient": "Поиск пациента",
+    "searchPlaceholder": "Имя / FIN / паспорт / номер отеля",
+    "patient": "Пациент",
+    "selectPatient": "Выберите пациента",
+    "visitContext": "Контекст визита",
+    "contextStandalone": "Просто приём",
+    "contextWithTreatment": "Приём с назначением лечения",
+    "contextAdditional": "Доп. приём во время лечения",
+    "service": "Услуга визита",
+    "doctor": "Врач",
+    "visitDate": "Дата",
+    "visitTime": "Время",
+    "coveredBanner": "Покрыто оплаченным визитом до {date} (0 ₼)",
+    "priceNote": "Цена каталога {price} ₼. Оплата на кассе или на ресепшене отеля.",
+    "forceNewPaid": "Оформить как новый платный визит",
+    "patientRequired": "Выберите пациента",
+    "registerRequired": "Нужны имя, фамилия и пол",
+    "idRequired": "Нужен FIN или паспорт",
+    "serviceRequired": "Выберите услугу и врача",
+    "createdCovered": "Визит покрыт оплаченным окном",
+    "createdAwaitingPay": "Визит создан. Оплата на кассе или на ресепшене отеля."
+  },
+  "expiredPaidVisits": {
+    "title": "Истёкшие оплаченные визиты",
+    "from": "С",
+    "to": "По",
+    "search": "Поиск",
+    "empty": "В этом периоде нет истёкших оплаченных визитов.",
+    "colPatient": "Пациент",
+    "colDoctor": "Врач",
+    "colService": "Услуга",
+    "colAmount": "Сумма",
+    "colPaidAt": "Оплачен",
+    "colExpiredAt": "Истёк",
+    "colStatus": "Статус / заметки"
   }
 }

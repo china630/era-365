@@ -56,6 +56,18 @@ export class ReceiptsIdReturnController {
       });
     }
 
+    let returnFiscalNumber: string | null = null;
+    let returnFiscalMetadata: import("@prisma/client").Prisma.InputJsonValue | undefined;
+    if (!dayDocSilenced) {
+      const { refundPaidRetailReceiptFiscal } = await import("@/lib/retail-fiscal-return");
+      const refunded = await refundPaidRetailReceiptFiscal({
+        organizationId: orgId,
+        original,
+      });
+      returnFiscalNumber = refunded.fiscalNumber;
+      returnFiscalMetadata = refunded.fiscalMetadata;
+    }
+
     const returnReceipt = await createReturnReceipt({
       outletId: original.outletId,
       registerId: original.registerId,
@@ -63,6 +75,8 @@ export class ReceiptsIdReturnController {
       amountNet,
       paymentMethod: original.paymentMethod,
       originalReceiptId: original.id,
+      fiscalNumber: returnFiscalNumber,
+      fiscalMetadata: returnFiscalMetadata,
       lines: original.lines,
     });
 

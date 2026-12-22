@@ -67,6 +67,8 @@ const patchSchema = z.object({
   patientCardArchiveShowNonExecuted: z.boolean().optional(),
   doctorBonusPercentInHouse: z.number().min(0).max(100).optional(),
   doctorBonusPercentWalkIn: z.number().min(0).max(100).optional(),
+  paidVisitValidityDays: z.number().int().min(1).max(365).optional(),
+  paidVisitDefaultMode: z.enum(["UNLIMITED_WINDOW", "SINGLE_VISIT_WINDOW"]).optional(),
   hotelFolioRevenueCode: z.string().max(32).nullable().optional(),
   noShowKeepsCharge: z.boolean().optional(),
   noShowBurnsQuota: z.boolean().optional(),

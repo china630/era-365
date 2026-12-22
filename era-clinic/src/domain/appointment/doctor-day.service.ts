@@ -48,6 +48,7 @@ export type DoctorDayEntry = {
     hasUnsignedProtocol: boolean;
     hasReadyLabs: boolean;
     hasCriticalLab: boolean;
+    paymentBadge: "AWAITING" | "COVERED" | "PAID_WINDOW" | null;
   };
 };
 
@@ -103,6 +104,10 @@ export async function getDoctorDayBoard(
         select: {
           id: true,
           status: true,
+          amountNet: true,
+          settledAt: true,
+          entitlementId: true,
+          sourceEntitlements: { select: { status: true }, take: 1 },
           queueTickets: {
             where: { status: { in: ["WAITING", "CALLED"] } },
             orderBy: { createdAt: "desc" },
@@ -204,6 +209,15 @@ export async function getDoctorDayBoard(
         hasUnsignedProtocol: unsigned,
         hasReadyLabs: labFlags.hasReady,
         hasCriticalLab: labFlags.hasCritical,
+        paymentBadge: visit
+          ? Number(visit.amountNet) > 0 && !visit.settledAt
+            ? "AWAITING"
+            : visit.entitlementId
+              ? "COVERED"
+              : visit.sourceEntitlements[0]?.status === "ACTIVE"
+                ? "PAID_WINDOW"
+                : null
+          : null,
       },
     };
   });

@@ -84,6 +84,8 @@ export async function createReturnReceipt(input: {
   amountNet: number;
   paymentMethod: string | null;
   originalReceiptId: string;
+  fiscalNumber?: string | null;
+  fiscalMetadata?: Prisma.InputJsonValue;
   lines: PaidReceiptForReturn["lines"];
 }) {
   return prisma.receipt.create({
@@ -94,6 +96,8 @@ export async function createReturnReceipt(input: {
       status: "PAID",
       amountNet: input.amountNet,
       paymentMethod: input.paymentMethod ?? "return",
+      fiscalNumber: input.fiscalNumber ?? null,
+      fiscalMetadata: input.fiscalMetadata ?? undefined,
       paidAt: new Date(),
       originalReceiptId: input.originalReceiptId,
       lines: {
@@ -164,6 +168,7 @@ export async function markReceiptPaid(
     customerPhone: string | null;
     loyaltyRef: string | null;
     fiscalNumber: string | null;
+    fiscalMetadata?: Prisma.InputJsonValue;
     reservationId: string | null;
     roomNumber: string | null;
     settlementChannel: string | null;
@@ -177,6 +182,7 @@ export async function markReceiptPaid(
       customerPhone: data.customerPhone,
       loyaltyRef: data.loyaltyRef,
       fiscalNumber: data.fiscalNumber,
+      fiscalMetadata: data.fiscalMetadata ?? undefined,
       paidAt: new Date(),
       reservationId: data.reservationId,
       roomNumber: data.roomNumber,

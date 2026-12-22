@@ -18,7 +18,7 @@ allow_with_note:
 ## Never touch
 Other satellites, `packages/*` unless this card owns them or the task says so, `.github/`, `docker*`, `.cursor/hooks*`, deploy scripts, any `.env*`.
 ## Entry points
-Pages in `app/`. Handlers in `nest/generated` and `nest/native` when present. i18n `messages/az.json`, `messages/ru.json`, `messages/en.json`. Prisma names: Tenant, Outlet, PatientRef, Practitioner, PractitionerScheduleRule.
+Pages in `app/`. Handlers in `nest/generated` and `nest/native` when present. i18n `messages/az.json`, `messages/ru.json`, `messages/en.json`. Prisma names: Tenant, Outlet, PatientRef, Practitioner, PractitionerScheduleRule, Visit, PaidVisitEntitlement. Paid-visit window: `POST /api/paid-doctor-visits`, `GET /api/paid-visit-entitlements`, `/reports/expired-paid-visits`.
 ## Contracts
 LIS and lab orders stay in this app. Connector bootstrap uses orchestrator resolve. ADR `docs/adr/clinic/lis-device-type-and-sample.md`.
 ## Commands

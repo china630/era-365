@@ -57,6 +57,8 @@ model B2BOrder {
   paymentTermDays     Int?
   dueDate             DateTime?      @db.Date
   fiscalNumber        String?
+  /// Vendor-blind kit metadata: longId, shortId, documentNumber, shiftNumber, intRef.
+  fiscalMetadata      Json?
   paidAt              DateTime?
   confirmedAt         DateTime?
   /** Finance TradeCreditGrant.id when on-account confirm consumed a pickup grant. */

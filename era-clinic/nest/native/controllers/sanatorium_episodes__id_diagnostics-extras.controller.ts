@@ -22,6 +22,7 @@ const prescribeSchema = z.object({
         qty: z.number().int().positive().max(40),
         note: z.string().max(2000).optional().nullable(),
         scheduledAt: z.string().max(32).optional().nullable(),
+        forceNewPaid: z.boolean().optional(),
       }),
     )
     .min(1),

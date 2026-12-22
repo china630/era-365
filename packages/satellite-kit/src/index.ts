@@ -426,6 +426,12 @@ export {
   type SatelliteFiscalizeSkipped,
 } from "./integration/satellite-fiscal";
 export {
+  validateFiscalDeviceCredentials,
+  credentialSchemaForProvider,
+  FISCAL_PROVIDER_CREDENTIAL_SCHEMAS,
+  type FiscalReceiptMetadata,
+} from "@era/fiscal";
+export {
   hydrateFiscalDevicesFromSync,
   type FiscalDeviceSyncRow,
 } from "./integration/fiscal-device-hydrate";

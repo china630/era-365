@@ -311,6 +311,13 @@ export const CLINIC_NAV: ClinicNavEntry[] = [
     preset: [CLINIC_PRESET.SANATORIUM_CLINICAL],
   },
   {
+    href: "/reports/expired-paid-visits",
+    labelKey: "expiredPaidVisits",
+    icon: FileSpreadsheet,
+    group: "reports",
+    permission: CLINIC_PERMISSION.SCREEN_ADMIN_SETTINGS,
+  },
+  {
     href: "/reports/procedures",
     labelKey: "procedureReport",
     icon: FileSpreadsheet,

@@ -70,6 +70,15 @@ export type SaleInput = {
   metadata?: Record<string, string>;
 } & FiscalContext;
 
+/** Vendor-blind receipt identifiers persisted by satellites after `sale` / `refund`. */
+export type FiscalReceiptMetadata = {
+  longId?: string;
+  shortId?: string;
+  documentNumber?: string;
+  shiftNumber?: string;
+  intRef?: string;
+};
+
 export type SaleResult = {
   receiptId: string;
   qrPayload: string | null;
@@ -77,6 +86,8 @@ export type SaleResult = {
   fiscalDeviceId: string;
   bankTerminalId?: string | null;
   bankAuthRef?: string | null;
+  /** Structured ids for later refund/void. Satellites store this JSON as-is. */
+  fiscalMetadata?: FiscalReceiptMetadata | null;
 };
 
 export type RefundInput = {
@@ -87,6 +98,12 @@ export type RefundInput = {
   fiscalDeviceId?: string;
   reason?: string;
   metadata?: Record<string, string>;
+  /** Original sale metadata (`longId`, `shortId`, `documentNumber`, …). */
+  fiscalMetadata?: FiscalReceiptMetadata | null;
+  /** Refunded basket. Optional so existing satellite callers keep compiling. */
+  lines?: SaleLine[];
+  tenders?: Tender[];
+  bankTerminalId?: string;
 } & FiscalContext;
 
 export type VoidInput = {
@@ -94,6 +111,9 @@ export type VoidInput = {
   receiptId: string;
   fiscalDeviceId?: string;
   reason?: string;
+  fiscalMetadata?: FiscalReceiptMetadata | null;
+  lines?: SaleLine[];
+  amount?: number;
 } & FiscalContext;
 
 export type DeviceShiftInput = {
@@ -153,6 +173,7 @@ export type FiscalizeResult = {
   fiscalDeviceId?: string;
   skipped?: boolean;
   skipReason?: "recorded_no_device" | "parent_fiscal";
+  fiscalMetadata?: FiscalReceiptMetadata | null;
 };
 
 export type SaleForSatelliteOutcome =
@@ -177,6 +198,10 @@ export const FISCAL_ERROR = {
   DEVICE_NOT_FOUND: "DEVICE_NOT_FOUND",
   NOT_IMPLEMENTED: "NOT_IMPLEMENTED",
   LIVE_DEVICE_REQUIRED: "LIVE_DEVICE_REQUIRED",
+  CREDENTIALS_INVALID: "CREDENTIALS_INVALID",
+  SALE_UNCONFIRMED: "SALE_UNCONFIRMED",
+  VAT_MISMATCH: "VAT_MISMATCH",
+  AMOUNT_MISMATCH: "AMOUNT_MISMATCH",
 } as const;
 
 /**

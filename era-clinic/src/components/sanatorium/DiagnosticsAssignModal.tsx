@@ -10,6 +10,7 @@ import {
   TEXT_MUTED_CLASS,
   CARD_CONTAINER_CLASS,
   DatePicker,
+  MODAL_CHECKBOX_CLASS,
   Field,
   TABLE_ROW_ICON_BTN_CLASS,
   showApiError,
@@ -18,7 +19,7 @@ import {
 import { ChevronDown, Minus, Plus, Trash2 } from "lucide-react";
 import { EPISODE_MODAL_CLASS } from "@/components/sanatorium/episode-modal-class";
 import { pickL10n, type L10n } from "@/domain/catalog/diagnostic-catalog-shared";
-import { todayBakuYmd } from "@/lib/baku-day";
+import { bakuDateDisplay, todayBakuYmd } from "@/lib/baku-day";
 import {
   buildVisitScheduledAt,
   parseDraftSchedule,
@@ -88,6 +89,7 @@ type ExtraDraft = {
 type Props = {
   open: boolean;
   episodeId: string;
+  patientRefId?: string;
   onClose: () => void;
   onSaved: () => void;
   readOnly?: boolean;
@@ -96,6 +98,7 @@ type Props = {
 export function DiagnosticsAssignModal({
   open,
   episodeId,
+  patientRefId,
   onClose,
   onSaved,
   readOnly,
@@ -119,6 +122,9 @@ export function DiagnosticsAssignModal({
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(false);
   const [blockReason, setBlockReason] = useState<string | null>(null);
+  const [forceNewPaid, setForceNewPaid] = useState(false);
+  const [windowCovered, setWindowCovered] = useState(false);
+  const [windowUntil, setWindowUntil] = useState("");
 
   const studyBalances = useMemo(
     () =>
@@ -268,6 +274,29 @@ export function DiagnosticsAssignModal({
     void loadRef.current();
   }, [open, episodeId]);
 
+  useEffect(() => {
+    if (!open || !patientRefId) {
+      setWindowCovered(false);
+      return;
+    }
+    void fetch(`/api/sanatorium/episodes/${episodeId}/care-team`)
+      .then((r) => r.json())
+      .then(async (d) => {
+        const rows = (d.items ?? d.data ?? d) as Array<{ practitionerId?: string; practitioner?: { id?: string } }>;
+        const doctorId = Array.isArray(rows)
+          ? rows[0]?.practitionerId || rows[0]?.practitioner?.id
+          : "";
+        if (!doctorId) return;
+        const res = await fetch(
+          `/api/paid-visit-entitlements?patientRefId=${encodeURIComponent(patientRefId)}&practitionerId=${encodeURIComponent(doctorId)}`,
+        );
+        const body = await res.json().catch(() => ({}));
+        setWindowCovered(Boolean(body.covered));
+        setWindowUntil(body.entitlement?.validUntilYmd ?? "");
+        if (!body.covered) setForceNewPaid(false);
+      });
+  }, [open, episodeId, patientRefId]);
+
   const draftRemaining = useMemo(() => {
     const map = new Map(studyBalances.map((b) => [b.procedureCode, b.remaining]));
     for (const d of pkgDraft) {
@@ -393,6 +422,7 @@ export function DiagnosticsAssignModal({
                 qty: d.qty,
                 scheduledAt:
                   d.kind === "visit" ? d.scheduledAt ?? null : null,
+                forceNewPaid: d.kind === "visit" ? forceNewPaid : undefined,
               })),
             }),
           },
@@ -1027,6 +1057,22 @@ export function DiagnosticsAssignModal({
           </div>
         </div>
       )}
+      {windowCovered && !forceNewPaid ? (
+        <p className="mt-3 rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+          {t("paidVisitCoveredBanner", { date: bakuDateDisplay(windowUntil) })}
+        </p>
+      ) : null}
+      {windowCovered ? (
+        <label className="mt-2 flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            className={MODAL_CHECKBOX_CLASS}
+            checked={forceNewPaid}
+            onChange={(e) => setForceNewPaid(e.target.checked)}
+          />
+          {t("forceNewPaid")}
+        </label>
+      ) : null}
     </ModalShell>
   );
 }
