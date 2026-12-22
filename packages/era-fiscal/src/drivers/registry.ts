@@ -8,11 +8,19 @@ import { NbcFiscalDriverStub } from "./nbc-stub";
 import { OmnitechFiscalDriver } from "./omnitech";
 
 function applyDeviceTransport(
-  driver: { setEndpoint?(url: string): void; setAuthToken?(token: string): void },
+  driver: {
+    setEndpoint?(url: string): void;
+    setAuthToken?(token: string): void;
+    setApiCredentials?(username: string, password: string): void;
+  },
   device?: FiscalDeviceRef,
 ): void {
-  const endpoint = device?.endpoint?.trim();
+  const endpoint =
+    device?.endpoint?.trim() || device?.secrets?.endpoint?.trim() || "";
   if (endpoint) driver.setEndpoint?.(endpoint);
+  const username = device?.secrets?.apiUsername?.trim();
+  const password = device?.secrets?.apiPassword?.trim();
+  if (username && password) driver.setApiCredentials?.(username, password);
   const token = device?.secrets?.apiToken?.trim();
   if (token) driver.setAuthToken?.(token);
 }
