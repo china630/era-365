@@ -9,6 +9,7 @@ import {
   normalizeSchedule,
   resolvePerformer,
 } from "@/domain/reports/bonus-schedule";
+import { visitEarnsDoctorBonus } from "@/domain/visit/paid-visit-entitlement";
 
 export async function loadBonusSchedule(): Promise<BonusSchedule> {
   const tenant = await requireRequestTenant();
@@ -316,6 +317,7 @@ export async function computeBonusMonth(from: string, to: string): Promise<Bonus
         paymentReceiptRef: true,
         patientOrigin: true,
         practitionerId: true,
+        entitlementId: true,
         serviceLines: {
           select: { serviceCode: true, description: true, amount: true, inPackage: true },
         },
@@ -426,6 +428,7 @@ export async function computeBonusMonth(from: string, to: string): Promise<Bonus
   }
 
   for (const visit of visits) {
+    if (!visitEarnsDoctorBonus(visit)) continue;
     const lines = visit.serviceLines.filter((line) => line.inPackage !== true);
     const hay = lines.map((line) => `${line.serviceCode} ${line.description}`).join(" ");
     const net = Number(visit.amountNet);

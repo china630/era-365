@@ -46,6 +46,7 @@ export type PractitionerCalendarSlot = {
   visitId?: string | null;
   practitionerCode?: string;
   durationMinutes?: number;
+  paymentBadge?: "AWAITING" | "COVERED" | "PAID_WINDOW" | null;
 };
 
 export type PractitionerCalendarRow = {
@@ -128,7 +129,16 @@ export async function getPractitionerDayMatrix(dayInput: Date): Promise<{
     },
     include: {
       patientRef: { select: { id: true, refCode: true, fullName: true } },
-      visit: { select: { id: true, status: true } },
+      visit: {
+        select: {
+          id: true,
+          status: true,
+          amountNet: true,
+          settledAt: true,
+          entitlementId: true,
+          sourceEntitlements: { select: { status: true }, take: 1 },
+        },
+      },
       practitioner: { select: { code: true } },
     },
   });
@@ -198,6 +208,15 @@ export async function getPractitionerDayMatrix(dayInput: Date): Promise<{
         visitId: hit.visit?.id ?? null,
         durationMinutes: hit.durationMinutes,
         practitionerCode: p.code,
+        paymentBadge: hit.visit
+          ? Number(hit.visit.amountNet) > 0 && !hit.visit.settledAt
+            ? "AWAITING"
+            : hit.visit.entitlementId
+              ? "COVERED"
+              : hit.visit.sourceEntitlements[0]?.status === "ACTIVE"
+                ? "PAID_WINDOW"
+                : null
+          : null,
       };
     });
 
@@ -269,8 +288,28 @@ export async function createAppointmentWithVisit(input: {
   resourceId: string | null;
   amountNet: number;
   serviceLines: Array<{ serviceCode: string; description: string; amount: number }>;
+  visitContext?: "STANDALONE" | "WITH_TREATMENT" | "ADDITIONAL_IN_COURSE" | null;
+  forceNewPaid?: boolean;
 }) {
-  return prisma.appointment.create({
+  const { findOpenClinicalEpisodeId, maybeApplyPaidVisitWindow, consumePaidVisitWindow } =
+    await import("@/domain/visit/paid-visit-entitlement.service");
+  const clinicalEpisodeId = await findOpenClinicalEpisodeId(input.patientRefId);
+  const serviceCode = input.serviceLines[0]?.serviceCode;
+  const covered = await maybeApplyPaidVisitWindow({
+    patientRefId: input.patientRefId,
+    practitionerId: input.practitionerId,
+    serviceCode,
+    forceNewPaid: input.forceNewPaid,
+  });
+  const amountNet = covered ? 0 : input.amountNet;
+  const serviceLines = covered
+    ? input.serviceLines.map((line) => ({ ...line, amount: 0 }))
+    : input.serviceLines;
+  const visitContext =
+    input.visitContext ??
+    (clinicalEpisodeId ? "ADDITIONAL_IN_COURSE" : "STANDALONE");
+
+  const appointment = await prisma.appointment.create({
     data: {
       organizationId: input.organizationId,
       patientRefId: input.patientRefId,
@@ -284,9 +323,14 @@ export async function createAppointmentWithVisit(input: {
           organizationId: input.organizationId,
           patientRefId: input.patientRefId,
           practitionerId: input.practitionerId,
-          amountNet: input.amountNet,
+          clinicalEpisodeId,
+          visitContext,
+          entitlementId: covered?.entitlementId,
+          amountNet,
+          settledAt: covered?.settledAt,
+          paidAt: covered?.settledAt,
           serviceLines: {
-            create: input.serviceLines.map((line) => ({
+            create: serviceLines.map((line) => ({
               serviceCode: line.serviceCode,
               description: line.description,
               amount: line.amount,
@@ -301,6 +345,8 @@ export async function createAppointmentWithVisit(input: {
       visit: { include: { serviceLines: true } },
     },
   });
+  if (covered) await consumePaidVisitWindow(covered.entitlementId);
+  return appointment;
 }
 
 export async function createScheduledBookingAppointment(input: {

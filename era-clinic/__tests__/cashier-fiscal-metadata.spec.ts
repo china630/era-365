@@ -30,6 +30,11 @@ jest.mock("@/lib/satellite-audit", () => ({
   recordClinicAudit: jest.fn(),
 }));
 
+jest.mock("@/domain/visit/paid-visit-entitlement.service", () => ({
+  createPaidVisitEntitlementForVisit: jest.fn(),
+  revokePaidVisitEntitlementForVisit: jest.fn(),
+}));
+
 jest.mock("@era/satellite-kit", () => ({
   saleForSatelliteRouted: (...args: unknown[]) => saleForSatelliteRouted(...args),
   voidForSatelliteRouted: (...args: unknown[]) => voidForSatelliteRouted(...args),

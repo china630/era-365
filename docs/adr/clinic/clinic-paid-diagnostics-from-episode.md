@@ -4,7 +4,7 @@
 
 Accepted — 2026-10-31 · amended 2026-11-01 (package money + pay desk + modal/scale parity)
 
-Related: [clinic-episode-procedure-assign-modal.md](./clinic-episode-procedure-assign-modal.md) · [clinic-extra-procedure-route.md](./clinic-extra-procedure-route.md) · [clinic-walk-in-party.md](./clinic-walk-in-party.md) · [clinic-diagnostic-catalog-db.md](./clinic-diagnostic-catalog-db.md)
+Related: [clinic-episode-procedure-assign-modal.md](./clinic-episode-procedure-assign-modal.md) · [clinic-extra-procedure-route.md](./clinic-extra-procedure-route.md) · [clinic-walk-in-party.md](./clinic-walk-in-party.md) · [clinic-diagnostic-catalog-db.md](./clinic-diagnostic-catalog-db.md) · [clinic-paid-doctor-visit-validity.md](./clinic-paid-doctor-visit-validity.md)
 
 ## Context
 
@@ -16,7 +16,7 @@ Sanatorium revenue includes paid analyses, imaging (USG, ECG, …), and doctor v
 2. **No `PENDING_PAY` on `LabOrderStatus`.** Clinical status stays `ORDERED`. Payment uses `amountNet`, `settlementPendingId`, and `settledAt` (plus `inPackage`, `prescribedByPractitionerId`, `paymentReceiptRef`, reservation and origin on the header). The door is read from `ClinicalEpisode.roomNumber` ([clinic-stay-room-source.md](./clinic-stay-room-source.md)). `LabOrder.roomNumber` and `Visit.roomNumber` are deprecated header copies and are not read; a visit with no episode may still show `Visit.roomNumber`. The columns stay until a later drop.
 3. **Package burns always `amountNet = 0`.** Auto-apply and package-assign visits write 0 even if entitlement charge would return list price. Paid overflow uses `prescribeDiagnosticsExtras` (`forcePaid`). `listPendingDiagnostics` lists only `inPackage = false` (labs) / no inPackage lines (visits). Lazy heal zeroes mispriced package rows and drops unpaid paid duplicates when a package sibling exists.
 4. **Lab journal is pay-gated.** Unpaid priced orders (`amountNet > 0`, `settledAt` null, not package) are absent from `GET /api/lab-orders`, card `pendingLabs`, and collect/results/publish/complete/blank/print APIs. After pay they appear as ordinary `ORDERED` work.
-5. **Paid visits are work-gated the same way.** Unpaid priced visits refuse complete / CPOE write / diagnosis write / prescription until `settledAt` (409 `VISIT_AWAITING_PAYMENT`). Cancel and read stay open.
+5. **Paid visits are work-gated the same way.** Unpaid priced visits refuse complete / CPOE write / diagnosis write / prescription until `settledAt` (409 `VISIT_AWAITING_PAYMENT`). Cancel and read stay open. A later `VISIT-*` with the same doctor may settle at `0 ₼` from an active paid-visit window ([clinic-paid-doctor-visit-validity.md](./clinic-paid-doctor-visit-validity.md)); that covered visit is already settled, so the gate stays closed for unpaid cheques. Extra tickets Pay and cashier settle open the window only after `settledAt`. Reverse clears `settledAt` and sets the window `REVOKED`.
 6. **Folio keys stay distinct.** Procedure extras keep `clinic-ticket-{id}`. Labs use `lab-ticket-{id}` / `sourceRef` `lab:{id}`. Visits use `visit-ticket-{id}`.
 7. **UI — assign vs cash desk.** Diagnostics modal mirrors **PackageAssignModal** lanes (not a thin twin): `assignedStudies` from snapshot (in-package lab/visit, **locked** — no trash/minus), package remaining + catalog **group accordion** on the left, dual Paketdən / Əlavə steppers + **Ödəniləcək** from prices. No **Pay** on card/modal; cash desk `/reception/extra-tickets`. `QUOTA_REMAINING` before forcePaid.
 7a. **Package auto LAB (analyses + diagnostics).** AUTO `LAB_ORDER` blocks (CBC, urine, ECG, USG, …) stamp `inPackage` + `packageQuotaCode` like AUTO visits — not only when entitlement resolve already sees the line. Auto-apply ensures the study quota row exists; GET package-assign and day-1 `linkExistingAutoOrdersToPackage` heal older unstamped unpaid auto labs onto the package while quota remains (header + items + zero `amountNet`; no over-heal). Force-paid extras with no remaining quota stay off `assignedStudies`. Package-assign LAB burns pass `packageStamp` the same way.
@@ -28,5 +28,6 @@ Sanatorium revenue includes paid analyses, imaging (USG, ECG, …), and doctor v
 
 - `prescribePaidLabOrders` (ProcedureOrder for lab codes) is removed; package-modal over-quota and the diagnostics modal call `prescribeDiagnosticsExtras`.
 - Walk-in party and settlement-confirmed already understood `lab:` / visit settle — Extra tickets Pay stamps `settledAt` after folio accept.
-- Reverse before `COLLECTED` clears `settledAt` so the order leaves the lab journal again.
+- Reverse before `COLLECTED` clears `settledAt` so the order leaves the lab journal again. Visit reverse also revokes the paid-visit window created by that cheque.
+- Diaqnostika extra-visit assign uses the same live window check as `/sanatorium` **+ Paid doctor visit**.
 - Acceptance stays SCREEN / 🟡 until UAT smoke on the diagnostics tab + Extra tickets.

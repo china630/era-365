@@ -35,6 +35,8 @@ const createSchema = z
         }),
       )
       .optional(),
+    visitContext: z.enum(["STANDALONE", "WITH_TREATMENT", "ADDITIONAL_IN_COURSE"]).optional(),
+    forceNewPaid: z.boolean().optional(),
   })
   .refine((b) => Boolean(b.patientRefId || b.patientRefCode), {
     message: "patientRefId or patientRefCode required",
@@ -149,6 +151,8 @@ export class AppointmentsController {
       resourceId: body.resourceId || null,
       amountNet,
       serviceLines,
+      visitContext: body.visitContext,
+      forceNewPaid: body.forceNewPaid,
     });
 
     const phone = patient.phone?.trim();

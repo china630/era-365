@@ -915,12 +915,28 @@ export async function listOpenEpisodes(input?: {
   const walkInIds = episodes
     .filter((e) => e.patientOrigin === "WALK_IN")
     .map((e) => e.id);
+  const { listPaidVisitBadgesForPatients } = await import(
+    "@/domain/visit/paid-visit-entitlement.service"
+  );
+  const attachPaidVisitBadges = async <T extends { patientRef?: { id: string } | null }>(
+    rows: T[],
+  ) => {
+    const ids = rows.map((row) => row.patientRef?.id).filter((id): id is string => Boolean(id));
+    const badges = await listPaidVisitBadgesForPatients(ids);
+    return rows.map((row) => ({
+      ...row,
+      paidVisitBadges: row.patientRef?.id ? badges.get(row.patientRef.id) ?? [] : [],
+    }));
+  };
+
   if (walkInIds.length === 0) {
-    const data = episodes.map((e) =>
-      withArrival({
-        ...withPackageSignal(e),
-        canCloseWalkIn: false as boolean,
-      }),
+    const data = await attachPaidVisitBadges(
+      episodes.map((e) =>
+        withArrival({
+          ...withPackageSignal(e),
+          canCloseWalkIn: false as boolean,
+        }),
+      ),
     );
     return {
       data,
@@ -961,17 +977,19 @@ export async function listOpenEpisodes(input?: {
       .map((r) => [r.clinicalEpisodeId!, r._count._all]),
   );
 
-  const data = episodes.map((e) => {
-    const base = withPackageSignal(e);
-    if (e.patientOrigin !== "WALK_IN") {
-      return withArrival({ ...base, canCloseWalkIn: false });
-    }
-    const denied = walkInCloseDenied({
-      liveProcedureCount: liveByEp.get(e.id) ?? 0,
-      openLabCount: labsByEp.get(e.id) ?? 0,
-    });
-    return withArrival({ ...base, canCloseWalkIn: !denied });
-  });
+  const data = await attachPaidVisitBadges(
+    episodes.map((e) => {
+      const base = withPackageSignal(e);
+      if (e.patientOrigin !== "WALK_IN") {
+        return withArrival({ ...base, canCloseWalkIn: false });
+      }
+      const denied = walkInCloseDenied({
+        liveProcedureCount: liveByEp.get(e.id) ?? 0,
+        openLabCount: labsByEp.get(e.id) ?? 0,
+      });
+      return withArrival({ ...base, canCloseWalkIn: !denied });
+    }),
+  );
   return {
     data,
     total,

@@ -33,7 +33,7 @@ Hotel IN_HOUSE uniqueness stays Wave E: partial unique `(organizationId, reserva
 
 Walk-in may have at most **one OPEN** episode per `patientRefId` (same org). Opening a second walk-in while one is OPEN is rejected until close (or the existing OPEN is reused — product default: **reject**, do not silently reuse a stale OPEN).
 
-Outpatient Pattern B (`/appointments` with no sanatorium episode) may keep `clinicalEpisodeId` null. Sanatorium walk-in and in-house **must** attach clinical work to the OPEN episode. Inpatient ADT remains a separate encounter; optional `episodeId` only when the admission is during a sanatorium course (not required).
+Outpatient Pattern B (`/appointments` with no sanatorium episode) may keep `clinicalEpisodeId` null **when the patient has no OPEN course**. When an OPEN `ClinicalEpisode` already exists, `createAppointmentWithVisit` attaches the new visit to that course. Sanatorium walk-in and in-house **must** attach clinical work to the OPEN episode. Inpatient ADT remains a separate encounter; optional `episodeId` only when the admission is during a sanatorium course (not required).
 
 ### D2 — What lives on the patient vs on the episode
 

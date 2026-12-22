@@ -45,6 +45,7 @@ export type MatrixSlot = {
   schedulingMode?: string;
   /** Outpatient appointment visit (when mapped from Appointment). */
   visitId?: string | null;
+  paymentBadge?: "AWAITING" | "COVERED" | "PAID_WINDOW" | null;
   /** Reception length in minutes. Procedure cells leave this empty. */
   durationMinutes?: number;
   /** Type resourceGapMinutes when this slot is under an allocation. */
@@ -617,6 +618,12 @@ export function ResourceDayMatrix({
                             }
                           >
                             <div className="truncate font-semibold">{shortName(slot.patientName)}</div>
+                            {slot.paymentBadge === "AWAITING" ? (
+                              <div className="truncate text-[10px] text-orange-800">!</div>
+                            ) : null}
+                            {slot.paymentBadge === "COVERED" || slot.paymentBadge === "PAID_WINDOW" ? (
+                              <div className="truncate text-[10px] text-emerald-800">0 ₼</div>
+                            ) : null}
                             {slot.roomNumber ? (
                               <div className="truncate">{slot.roomNumber}</div>
                             ) : null}

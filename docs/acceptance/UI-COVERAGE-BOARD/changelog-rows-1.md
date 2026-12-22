@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-22 | Clinic CLI-71 paid doctor visit window is **SCREEN** on `/sanatorium`, badges, `/reports/expired-paid-visits`, and the settings money chip. Not SHOW. AC-CLI-PAID-VISIT 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-17 | Clinic CLI-57: assign and PATCH accept physio fields and sites from `inferPhysioTypeGate` even when `ProcedureType.physioOrderFields` or `allowedSiteCodes` lag. Same assign modal. Stays **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-17 | Clinic CLI-57 hotfix: paid-extra preflight uses the same live-seat remainder as the package card (OPEN SCHEDULED holds a place; pinned snapshot and `XFER-*` included). `package-assign/commit` 409 keeps `quotaLines`. Same assign modal. Stays **SCREEN**; not SHOW. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-16 | Clinic CLI-58 rhythm cohort: `ProcedureDaySeries.rhythmGroup` shares hard-series streak across active series; empty group shares the series members; weekly cap stays per series; fills-rest unchanged. Day-series field (az/ru/en). Audit `source` on autoplan and reschedule. Stays **SCREEN**; not SHOW. Gate/Pilot/`clinic.yaml` untouched. Migration `20261216120000_procedure_day_series_rhythm_group` is additive and does not backfill. |

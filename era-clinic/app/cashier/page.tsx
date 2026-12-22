@@ -25,7 +25,7 @@ import {
   showApiError,
 } from "@era/satellite-kit/ui";
 import { CashierSettleModal } from "@/components/CashierSettleModal";
-import { bakuDateTimeDisplay } from "@/lib/baku-day";
+import { bakuDateDisplay, bakuDateKey, bakuDateTimeDisplay } from "@/lib/baku-day";
 
 type Tab = "queue" | "history" | "overQuota";
 
@@ -73,6 +73,9 @@ type ReceiptRow = {
   reprintCount: number;
   patientRef?: { refCode: string; fullName: string } | null;
   fiscalReceiptId?: string | null;
+  visit?: {
+    sourceEntitlements?: Array<{ validUntil: string; status: string }>;
+  } | null;
 };
 
 type ChargeLogRow = {
@@ -579,7 +582,18 @@ export default function CashierPage() {
                       <td className={DATA_TABLE_TD_CLASS}>
                         {t(`channel.${r.channel}` as "channel.LOCAL")}
                       </td>
-                      <td className={DATA_TABLE_TD_CLASS}>{r.status}</td>
+                      <td className={DATA_TABLE_TD_CLASS}>
+                        {r.status}
+                        {r.visit?.sourceEntitlements?.[0]?.status === "ACTIVE" ? (
+                          <div className="text-[11px] text-emerald-800">
+                            {t("paidVisitWindowUntil", {
+                              date: bakuDateDisplay(
+                                bakuDateKey(new Date(r.visit.sourceEntitlements[0].validUntil)),
+                              ),
+                            })}
+                          </div>
+                        ) : null}
+                      </td>
                       <td className={DATA_TABLE_TD_CLASS}>{Number(r.amountNet).toFixed(2)}</td>
                       <td className={DATA_TABLE_TD_CLASS}>
                         <div className="flex flex-wrap items-center gap-1">

@@ -116,6 +116,14 @@ export async function getClinicSettings() {
     checkupSectionsJson: tenant.checkupSectionsJson ?? null,
     doctorBonusPercentInHouse: tenant.doctorBonusPercentInHouse ?? 0,
     doctorBonusPercentWalkIn: tenant.doctorBonusPercentWalkIn ?? 0,
+    paidVisitValidityDays: Math.min(
+      365,
+      Math.max(1, Math.floor(Number(tenant.paidVisitValidityDays ?? 30))),
+    ),
+    paidVisitDefaultMode:
+      tenant.paidVisitDefaultMode === "SINGLE_VISIT_WINDOW"
+        ? "SINGLE_VISIT_WINDOW"
+        : "UNLIMITED_WINDOW",
     hotelFolioRevenueCode: tenant.hotelFolioRevenueCode?.trim() || null,
     noShowKeepsCharge: tenant.noShowKeepsCharge !== false,
     noShowBurnsQuota: tenant.noShowBurnsQuota !== false,
@@ -233,6 +241,8 @@ export async function updateClinicSettings(input: {
   checkupSectionsJson?: string | null;
   doctorBonusPercentInHouse?: number;
   doctorBonusPercentWalkIn?: number;
+  paidVisitValidityDays?: number;
+  paidVisitDefaultMode?: "UNLIMITED_WINDOW" | "SINGLE_VISIT_WINDOW";
   hotelFolioRevenueCode?: string | null;
   noShowKeepsCharge?: boolean;
   noShowBurnsQuota?: boolean;
@@ -477,6 +487,22 @@ export async function updateClinicSettings(input: {
               100,
               Math.max(0, Number(input.doctorBonusPercentWalkIn)),
             ),
+          }
+        : {}),
+      ...(input.paidVisitValidityDays != null
+        ? {
+            paidVisitValidityDays: Math.min(
+              365,
+              Math.max(1, Math.floor(Number(input.paidVisitValidityDays))),
+            ),
+          }
+        : {}),
+      ...(input.paidVisitDefaultMode != null
+        ? {
+            paidVisitDefaultMode:
+              input.paidVisitDefaultMode === "SINGLE_VISIT_WINDOW"
+                ? "SINGLE_VISIT_WINDOW"
+                : "UNLIMITED_WINDOW",
           }
         : {}),
       ...(input.hotelFolioRevenueCode !== undefined

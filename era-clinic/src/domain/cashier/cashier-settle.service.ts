@@ -123,8 +123,12 @@ export async function settleVisitBill(input: SettleInput) {
     });
     await prisma.visit.update({
       where: { id: bill.visitId },
-      data: { settledAt: new Date(), billingTarget: "HOTEL_FOLIO" },
+      data: { settledAt: new Date(), paidAt: new Date(), billingTarget: "HOTEL_FOLIO" },
     });
+    const { createPaidVisitEntitlementForVisit } = await import(
+      "@/domain/visit/paid-visit-entitlement.service"
+    );
+    await createPaidVisitEntitlementForVisit(bill.visitId);
     await auditMoney(input.userId, "ClinicReceipt", receipt.id, "SETTLE", {
       visitId: bill.visitId,
       channel,
@@ -175,10 +179,15 @@ export async function settleVisitBill(input: SettleInput) {
       where: { id: bill.visitId },
       data: {
         settledAt: new Date(),
+        paidAt: new Date(),
         billingTarget: "SETTLEMENT_HUB",
         settlementPendingId: pendingId || null,
       },
     });
+    const { createPaidVisitEntitlementForVisit } = await import(
+      "@/domain/visit/paid-visit-entitlement.service"
+    );
+    await createPaidVisitEntitlementForVisit(bill.visitId);
     await auditMoney(input.userId, "ClinicReceipt", receipt.id, "SETTLE", {
       visitId: bill.visitId,
       channel,
@@ -271,8 +280,12 @@ export async function settleVisitBill(input: SettleInput) {
 
   await prisma.visit.update({
     where: { id: bill.visitId },
-    data: { settledAt: new Date(), billingTarget: "FINANCE" },
+    data: { settledAt: new Date(), paidAt: new Date(), billingTarget: "FINANCE" },
   });
+  const { createPaidVisitEntitlementForVisit } = await import(
+    "@/domain/visit/paid-visit-entitlement.service"
+  );
+  await createPaidVisitEntitlementForVisit(bill.visitId);
 
   await auditMoney(input.userId, "ClinicReceipt", paid.id, "SETTLE", {
     visitId: bill.visitId,
@@ -348,6 +361,10 @@ export async function voidReceipt(input: {
       where: { id: receipt.visitId },
       data: { settledAt: null },
     });
+    const { revokePaidVisitEntitlementForVisit } = await import(
+      "@/domain/visit/paid-visit-entitlement.service"
+    );
+    await revokePaidVisitEntitlementForVisit(receipt.visitId);
   }
   await auditMoney(input.userId, "ClinicReceipt", updated.id, "VOID", {
     visitId: receipt.visitId,
@@ -403,6 +420,11 @@ export async function listReceipts(filters: {
         lines: true,
         payments: true,
         shift: { select: { id: true, code: true } },
+        visit: {
+          select: {
+            sourceEntitlements: { select: { validUntil: true, status: true }, take: 1 },
+          },
+        },
       },
       orderBy: { createdAt: "desc" },
       skip: (page - 1) * pageSize,
@@ -595,6 +617,10 @@ export async function finalizeVisitBridgeSettlement(
       paidAt: input.paidAt ?? new Date(),
     },
   });
+  const { createPaidVisitEntitlementForVisit } = await import(
+    "@/domain/visit/paid-visit-entitlement.service"
+  );
+  await createPaidVisitEntitlementForVisit(visitId);
 }
 
 export async function listOverQuotaChargeLogs(input: {

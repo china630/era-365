@@ -16,6 +16,7 @@ AC-CLI-WALKIN-PARTY is 🟡 (list+modal SCREEN; UAT §11a open) and stays **out 
 AC-CLI-OPEN-ATTEND is 🟡 (CLI-62 SCREEN; UAT §11b open) and stays **out of Scaffold BE rollup**.
 All AC-CLI-MED-* / NOTE / DOCTOR-DESK / BOOKING / INP / PORTAL / TELEHEALTH / INS / RX / FORMS / CARE-PLAN / DIET / WAITLIST / KPI rows are 🟡 and stay **out of Scaffold BE rollup** (SCREEN foundations; field UAT open).
 AC-CLI-GROUP-HOLD is 🟡 (CLI-70 SCREEN; unit negatives only; no PRD sentence) and stays **out of Scaffold BE rollup**.
+AC-CLI-PAID-VISIT is 🟡 (CLI-71 SCREEN; unit window/settle/auto-apply only; no PRD sentence) and stays **out of Scaffold BE rollup**.
 Do not call this table «product readiness».
 
 ### Residual register

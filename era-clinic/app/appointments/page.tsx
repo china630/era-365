@@ -43,6 +43,7 @@ type DetailState = {
   visitId?: string | null;
   scheduledAt?: string;
   durationMinutes?: number;
+  paymentBadge?: Slot["paymentBadge"];
 };
 
 export default function AppointmentsPage() {
@@ -137,6 +138,7 @@ export default function AppointmentsPage() {
       visitId: slot.visitId ?? null,
       scheduledAt: slot.time,
       durationMinutes: slot.durationMinutes,
+      paymentBadge: slot.paymentBadge,
     });
   }
 
@@ -336,6 +338,15 @@ export default function AppointmentsPage() {
               <span className={TEXT_MUTED_CLASS}>{tc("status")}: </span>
               {detail.status ?? "—"}
             </p>
+            {detail.paymentBadge === "AWAITING" ? (
+              <p className="text-orange-800">{t("paidVisitAwaiting")}</p>
+            ) : null}
+            {detail.paymentBadge === "COVERED" ? (
+              <p className="text-emerald-800">{t("paidVisitCovered")}</p>
+            ) : null}
+            {detail.paymentBadge === "PAID_WINDOW" ? (
+              <p className="text-emerald-800">{t("paidVisitPaid")}</p>
+            ) : null}
             {detail.scheduledAt && (
               <p>
                 <span className={TEXT_MUTED_CLASS}>{t("scheduledAt")}: </span>

@@ -13,9 +13,9 @@ import {
   TEXT_MUTED_CLASS,
   showApiError,
 } from "@era/satellite-kit/ui";
-import { bakuDateKey, bakuTimeLabel, parseBakuDateTime } from "@/lib/baku-day";
+import { bakuDateDisplay, bakuDateKey, bakuTimeLabel, parseBakuDateTime } from "@/lib/baku-day";
 
-type Practitioner = { code: string; fullName: string };
+type Practitioner = { id?: string; code: string; fullName: string };
 type PatientOption = { id: string; refCode: string; fullName: string };
 type VisitService = { code: string; name: string; durationMin: number };
 
@@ -58,6 +58,9 @@ export default function AppointmentCreateModal({ open, onClose, onCreated, prefi
   const [serviceCode, setServiceCode] = useState("");
   const [visits, setVisits] = useState<VisitService[]>([]);
   const [busy, setBusy] = useState(false);
+  const [forceNewPaid, setForceNewPaid] = useState(false);
+  const [windowCovered, setWindowCovered] = useState(false);
+  const [windowUntil, setWindowUntil] = useState("");
 
   useEffect(() => {
     if (!open) return;
@@ -69,7 +72,7 @@ export default function AppointmentCreateModal({ open, onClose, onCreated, prefi
     void fetch("/api/admin/practitioners")
       .then((r) => r.json())
       .then((d) => {
-        const rows = (d.data ?? d) as Array<{ code: string; fullName: string }>;
+        const rows = (d.data ?? d) as Array<{ id?: string; code: string; fullName: string }>;
         setPractitioners(Array.isArray(rows) ? rows : []);
         const preferred = prefill?.practitionerCode;
         if (preferred && rows.some((p) => p.code === preferred)) {
@@ -89,6 +92,24 @@ export default function AppointmentCreateModal({ open, onClose, onCreated, prefi
     }
   }, [open, prefill?.practitionerCode, prefill?.scheduledAtIso, prefill?.defaultDurationMinutes, prefill?.visitServices]);
 
+  useEffect(() => {
+    const practitioner = practitioners.find((row) => row.code === practitionerCode);
+    if (!open || !patientRefId || !practitioner?.id) {
+      setWindowCovered(false);
+      setWindowUntil("");
+      return;
+    }
+    void fetch(
+      `/api/paid-visit-entitlements?patientRefId=${encodeURIComponent(patientRefId)}&practitionerId=${encodeURIComponent(practitioner.id)}`,
+    )
+      .then((r) => r.json())
+      .then((d) => {
+        setWindowCovered(Boolean(d.covered));
+        setWindowUntil(d.entitlement?.validUntilYmd ?? "");
+        if (!d.covered) setForceNewPaid(false);
+      });
+  }, [open, patientRefId, practitionerCode, practitioners]);
+
   async function submit() {
     if (!patientRefId) {
       showApiError({ error: t("patientRequired") });
@@ -104,6 +125,7 @@ export default function AppointmentCreateModal({ open, onClose, onCreated, prefi
         scheduledAt: scheduledAt ? fromDatetimeLocal(scheduledAt) : undefined,
         durationMinutes: Number(durationMinutes) || undefined,
         serviceCode: serviceCode || undefined,
+        forceNewPaid,
       }),
     });
     setBusy(false);
@@ -178,6 +200,21 @@ export default function AppointmentCreateModal({ open, onClose, onCreated, prefi
             if (visit) setDurationMinutes(String(visit.durationMin));
           }}
         />
+        {windowCovered && !forceNewPaid ? (
+          <p className="rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+            {t("paidVisitCoveredBanner", { date: bakuDateDisplay(windowUntil) })}
+          </p>
+        ) : null}
+        {windowCovered ? (
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={forceNewPaid}
+              onChange={(e) => setForceNewPaid(e.target.checked)}
+            />
+            {t("forceNewPaid")}
+          </label>
+        ) : null}
         <Field
           label={t("durationMinutes")}
           preset="count"
@@ -188,7 +225,7 @@ export default function AppointmentCreateModal({ open, onClose, onCreated, prefi
           onChange={(e) => setDurationMinutes(e.target.value)}
         />
       </div>
-      <ModalFooter onCancel={onClose} onSubmit={() => void submit()} submitLabel={busy ? "…" : tc("save")} />
+      <ModalFooter onCancel={onClose} onSubmit={() => void submit()} cancelLabel={tc("cancel")} submitLabel={busy ? "…" : tc("save")} />
     </ModalShell>
   );
 }
