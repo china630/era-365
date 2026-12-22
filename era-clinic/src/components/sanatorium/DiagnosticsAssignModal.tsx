@@ -10,6 +10,7 @@ import {
   TEXT_MUTED_CLASS,
   CARD_CONTAINER_CLASS,
   DatePicker,
+  MODAL_CHECKBOX_CLASS,
   Field,
   TABLE_ROW_ICON_BTN_CLASS,
   showApiError,
@@ -1065,6 +1066,7 @@ export function DiagnosticsAssignModal({
         <label className="mt-2 flex items-center gap-2 text-sm">
           <input
             type="checkbox"
+            className={MODAL_CHECKBOX_CLASS}
             checked={forceNewPaid}
             onChange={(e) => setForceNewPaid(e.target.checked)}
           />

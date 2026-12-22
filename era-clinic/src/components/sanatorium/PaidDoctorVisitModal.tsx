@@ -7,6 +7,7 @@ import {
   DatePicker,
   Field,
   FieldSelect,
+  MODAL_CHECKBOX_CLASS,
   ModalFooter,
   ModalShell,
   TEXT_MUTED_CLASS,
@@ -201,6 +202,7 @@ export function PaidDoctorVisitModal({ open, onClose, onCreated }: Props) {
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
+            className={MODAL_CHECKBOX_CLASS}
             checked={registerNew}
             onChange={(e) => {
               setRegisterNew(e.target.checked);
@@ -317,6 +319,7 @@ export function PaidDoctorVisitModal({ open, onClose, onCreated }: Props) {
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
+              className={MODAL_CHECKBOX_CLASS}
               checked={forceNewPaid}
               onChange={(e) => setForceNewPaid(e.target.checked)}
             />

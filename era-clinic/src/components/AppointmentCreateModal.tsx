@@ -8,6 +8,7 @@ import {
   Field,
   FieldSelect,
   LINK_ACCENT_CLASS,
+  MODAL_CHECKBOX_CLASS,
   ModalFooter,
   ModalShell,
   TEXT_MUTED_CLASS,
@@ -209,6 +210,7 @@ export default function AppointmentCreateModal({ open, onClose, onCreated, prefi
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
+              className={MODAL_CHECKBOX_CLASS}
               checked={forceNewPaid}
               onChange={(e) => setForceNewPaid(e.target.checked)}
             />
