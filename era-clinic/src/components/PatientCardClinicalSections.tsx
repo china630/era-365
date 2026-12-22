@@ -1775,6 +1775,7 @@ export function PatientCardClinicalSections({
         <DiagnosticsAssignModal
           open={diagnosticsModalOpen}
           episodeId={episodeId}
+          patientRefId={patientRefId}
           onClose={() => setDiagnosticsModalOpen(false)}
           readOnly={readOnly || !labsUnlocked}
           onSaved={async () => {

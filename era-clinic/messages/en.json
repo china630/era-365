@@ -153,7 +153,8 @@
     "patientForms": "Patient forms",
     "insuranceReport": "Insurance register",
     "lisProfileTemplates": "LIS profile templates",
-    "lisCodeMap": "Code map / glossary"
+    "lisCodeMap": "Code map / glossary",
+    "expiredPaidVisits": "Expired paid visits"
   },
   "adminAccess": {
     "title": "Role access matrix",
@@ -566,7 +567,12 @@
     "selectPatient": "Select patient",
     "patientRequired": "Select a registered patient",
     "registerFirstHint": "Walk-in must be registered first.",
-    "goToPatients": "Open patients"
+    "goToPatients": "Open patients",
+    "paidVisitAwaiting": "Awaiting payment",
+    "paidVisitCovered": "Covered by window (0 ₼)",
+    "paidVisitPaid": "Paid · window open",
+    "paidVisitCoveredBanner": "Covered by a paid visit until {date} (0 ₼)",
+    "forceNewPaid": "Create as a new paid visit"
   },
   "labOrders": {
     "title": "Analyses",
@@ -764,7 +770,10 @@
       "COMPLETED": "Completed",
       "CANCELLED": "Cancelled",
       "NO_SHOW": "No-show"
-    }
+    },
+    "paidVisitAwaiting": "Awaiting payment",
+    "paidVisitCovered": "Covered by window (0 ₼)",
+    "paidVisitPaid": "Paid · window open"
   },
   "nurse": {
     "title": "Nurse day board",
@@ -1196,7 +1205,8 @@
     "kind_visit": "Visit",
     "mixedPatient": "One cheque is one patient. Pay this cheque first.",
     "selectAll": "Select all visible",
-    "noMatch": "No rows match the filters."
+    "noMatch": "No rows match the filters.",
+    "paidVisitWindowUntil": "Window until {date}"
   },
   "cashier": {
     "title": "Clinic cashier",
@@ -1292,7 +1302,8 @@
     "voidReasonPrompt": "Void reason (min 3 chars)",
     "settleLocal": "Collect locally",
     "chargedFolio": "Charged to folio",
-    "channelLabel": "Channel"
+    "channelLabel": "Channel",
+    "paidVisitWindowUntil": "Window until {date}"
   },
   "booking": {
     "title": "Book an appointment",
@@ -1659,7 +1670,12 @@
     "staffEmployeeEmpty": "Select employee",
     "staffEmploymentRequired": "Select an employee from Workforce",
     "workforcePickerUnavailable": "Workforce picker unavailable — check Control Plane and platform_workforce.",
-    "originStaff": "Staff"
+    "originStaff": "Staff",
+    "newPaidDoctorVisit": "Paid doctor visit",
+    "paidVisitBadgeActive": "Paid visit · Dr. {doctor} · until {date}",
+    "paidVisitBadgeAwaiting": "Visit awaiting payment",
+    "paidVisitBadgeExpired": "Visit expired {date}",
+    "paidVisitBadgeTooltip": "Paid {paid} · {days} days left · {count} covered visits"
   },
   "adminSettings": {
     "title": "Clinic settings",
@@ -1852,7 +1868,12 @@
     "openProcedureRules": "Procedure rules",
     "openBonusSettings": "Bonus settings",
     "bonusSettingsHint": "Doctor percents here are the extras multiplier. The category schedule lives on the bonus report.",
-    "relatedSettingsTitle": "Related sections"
+    "relatedSettingsTitle": "Related sections",
+    "paidVisitSection": "Paid doctor visit",
+    "paidVisitValidityDays": "Payment validity (days)",
+    "paidVisitDefaultMode": "Default window mode",
+    "paidVisitModeUnlimited": "Unlimited window",
+    "paidVisitModeSingle": "Single visit window"
   },
   "adminWorkingHours": {
     "title": "Working hours",
@@ -3378,7 +3399,13 @@
     "replaceReturn": "Return",
     "replaceReturnUnused": "Return unused transfer to parent block",
     "replaceReturnOk": "Transfer quota returned to parent",
-    "replaceEnvelopeHint": "Envelope: {used}/{max}"
+    "replaceEnvelopeHint": "Envelope: {used}/{max}",
+    "paidVisitBadgeActive": "Paid visit · Dr. {doctor} · until {date}",
+    "paidVisitBadgeAwaiting": "Visit awaiting payment",
+    "paidVisitBadgeExpired": "Visit expired {date}",
+    "paidVisitBadgeTooltip": "Paid {paid} · {days} days left · {count} covered visits",
+    "paidVisitCoveredBanner": "Covered by a paid visit until {date} (0 ₼)",
+    "forceNewPaid": "Create as a new paid visit"
   },
   "catalogAdmin": {
     "title": "Service catalog",
@@ -4187,7 +4214,16 @@
     "codeMapHint": "Map a device test code or name to an ERA analyte, unit and conversion factor. Applying a template creates LisCodeMap rows.",
     "deviceCode": "Device code",
     "analyte": "Analyte",
-    "state": "State",
+    "state": {
+      "archivedAuto": "Auto-archived",
+      "archivedCheckout": "Patient checked out",
+      "archived": "Archived",
+      "inBuffer": "In the buffer",
+      "pendingConfirm": "Waiting for confirmation",
+      "recalled": "Recalled",
+      "amended": "Result amended",
+      "sentFilter": "Sent"
+    },
     "source": "Source",
     "sourceTenant": "Tenant",
     "sourcePlatform": "Platform",
@@ -4239,16 +4275,6 @@
       "revertVersion": "Revert",
       "confirm": "Confirm",
       "cancel": "Cancel"
-    },
-    "state": {
-      "archivedAuto": "Auto-archived",
-      "archivedCheckout": "Patient checked out",
-      "archived": "Archived",
-      "inBuffer": "In the buffer",
-      "pendingConfirm": "Waiting for confirmation",
-      "recalled": "Recalled",
-      "amended": "Result amended",
-      "sentFilter": "Sent"
     },
     "toast": {
       "archived": "Archived ✓",
@@ -4318,5 +4344,53 @@
       "IGNORED": "Ignored",
       "CLOSED": "Archived"
     }
+  },
+  "paidDoctorVisit": {
+    "title": "Paid doctor visit",
+    "registerNew": "Quick-register a new ambulatory patient",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "sex": "Sex",
+    "sexEmpty": "Select…",
+    "sexMale": "Male",
+    "sexFemale": "Female",
+    "phone": "Phone",
+    "fin": "FIN",
+    "passport": "Passport",
+    "searchPatient": "Search patient",
+    "searchPlaceholder": "Name / FIN / passport / hotel room",
+    "patient": "Patient",
+    "selectPatient": "Select patient",
+    "visitContext": "Visit context",
+    "contextStandalone": "Standalone visit",
+    "contextWithTreatment": "Visit with treatment",
+    "contextAdditional": "Additional visit during treatment",
+    "service": "Visit service",
+    "doctor": "Doctor",
+    "visitDate": "Date",
+    "visitTime": "Time",
+    "coveredBanner": "Covered by a paid visit until {date} (0 ₼)",
+    "priceNote": "Catalog price {price} ₼. Payment goes to the cashier or hotel front desk.",
+    "forceNewPaid": "Create as a new paid visit",
+    "patientRequired": "Select a patient",
+    "registerRequired": "First name, last name and sex are required",
+    "idRequired": "FIN or passport is required",
+    "serviceRequired": "Select a visit service and a doctor",
+    "createdCovered": "Visit covered by the paid window",
+    "createdAwaitingPay": "Visit created. Collect payment at the cashier or hotel desk."
+  },
+  "expiredPaidVisits": {
+    "title": "Expired paid visits",
+    "from": "From",
+    "to": "To",
+    "search": "Search",
+    "empty": "No expired paid visits in this range.",
+    "colPatient": "Patient",
+    "colDoctor": "Doctor",
+    "colService": "Service",
+    "colAmount": "Amount",
+    "colPaidAt": "Paid at",
+    "colExpiredAt": "Expired at",
+    "colStatus": "Status / notes"
   }
 }

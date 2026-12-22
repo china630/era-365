@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { enterSatelliteTenant } from "@era/satellite-kit";
-import { bakuDayBounds, todayBakuYmd } from "@era/satellite-kit/time";
+import { bakuDateKey, bakuDayBounds, todayBakuYmd } from "@era/satellite-kit/time";
 import { ProcedureAttendanceError } from "@/domain/procedure/procedure-attendance.service";
 import {
   postProcedureFolioCharge,
@@ -52,6 +52,7 @@ export type ExtraTicketListRow = {
   extraTicketId: string | null;
   bucket: ExtraListBucket;
   printPath: string | null;
+  paidVisitValidUntilYmd?: string | null;
 };
 
 function diagnosticTitle(
@@ -362,6 +363,7 @@ export async function listExtrasAwaitingTicket(
         clinicalEpisode: { select: { roomNumber: true } },
         serviceLines: { orderBy: { id: "asc" }, take: 1 },
         appointment: { select: { scheduledAt: true } },
+        sourceEntitlements: { select: { validUntil: true, status: true }, take: 1 },
       },
       orderBy: { createdAt: "asc" },
       take: EXTRA_DESK_TAKE,
@@ -462,6 +464,10 @@ export async function listExtrasAwaitingTicket(
         status: paid ? "PAID" : "AWAITING_PAYMENT",
         extraTicketIssuedAt: paid ? v.settledAt : null,
         extraTicketId: null,
+        paidVisitValidUntilYmd:
+          paid && v.sourceEntitlements[0]?.status === "ACTIVE"
+            ? bakuDateKey(v.sourceEntitlements[0].validUntil)
+            : null,
       });
     }),
   ]

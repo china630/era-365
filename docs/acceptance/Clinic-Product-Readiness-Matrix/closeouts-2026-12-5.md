@@ -4,3 +4,5 @@
 
 **Closeout (2026-12-16 course recalc super-admin):** CLI-60 stays SCREEN. Gate ✅ unchanged. BE stays as it was (route now 403 for a non-super-admin). UI 🟡: the button is SuperAdmin only, not an OpsUI control, and is not SHOW. Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup stays 🟡 (worst layer). No Scaffold ✅ (unit negative only, no field path). `docs/editions/clinic.yaml` unchanged. `era-readiness-matrix` N/A (no API level or DELIVERY % change).
 
+**Closeout (2026-12-22 CLI-71 paid doctor visit window):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. New OpsUI and SatAdmin screens stay SCREEN, not SHOW. Rollup stays 🟡 (worst of UI 🟡, Demo 🟡, Pilot open). `clinic.yaml` untouched (sell claim unchanged). `era-readiness-matrix` N/A.
+

@@ -25,6 +25,8 @@ export type DiagnosticPrescribeLine = {
   note?: string | null;
   /** VISIT only — optional Baku wall time `YYYY-MM-DDTHH:mm`. */
   scheduledAt?: string | null;
+  /** When true, skip an active paid-visit window and open a new paid cheque. */
+  forceNewPaid?: boolean;
 };
 
 export type PendingDiagnosticRow = {
@@ -219,6 +221,15 @@ export async function prescribeDiagnosticsExtras(
           }
         }
         const title = await catalogTitle(service);
+        const { maybeApplyPaidVisitWindow, consumePaidVisitWindow } = await import(
+          "@/domain/visit/paid-visit-entitlement.service"
+        );
+        const covered = await maybeApplyPaidVisitWindow({
+          patientRefId: episode.patientRefId,
+          practitionerId: doctorId,
+          serviceCode: sellable,
+          forceNewPaid: Boolean(line.forceNewPaid),
+        });
         const visit = await prisma.visit.create({
           data: {
             organizationId: orgId,
@@ -229,7 +240,11 @@ export async function prescribeDiagnosticsExtras(
             status: "IN_PROGRESS",
             patientOrigin: origin,
             billingTarget: origin === "WALK_IN" ? "SETTLEMENT_HUB" : "HOTEL_FOLIO",
-            amountNet: unitPrice,
+            visitContext: "ADDITIONAL_IN_COURSE",
+            entitlementId: covered?.entitlementId,
+            amountNet: covered ? 0 : unitPrice,
+            settledAt: covered?.settledAt,
+            paidAt: covered?.settledAt,
             reservationId: episode.reservationId ?? undefined,
             roomNumber: episode.roomNumber ?? undefined,
             serviceLines: {
@@ -237,12 +252,13 @@ export async function prescribeDiagnosticsExtras(
                 organizationId: orgId,
                 serviceCode: sellable,
                 description: title,
-                amount: unitPrice,
+                amount: covered ? 0 : unitPrice,
                 inPackage: false,
               },
             },
           },
         });
+        if (covered) await consumePaidVisitWindow(covered.entitlementId);
         visitIds.push(visit.id);
       }
       continue;
@@ -844,6 +860,10 @@ export async function payDiagnosticsExtras(
             reservationId,
           },
         });
+        const { createPaidVisitEntitlementForVisit } = await import(
+          "@/domain/visit/paid-visit-entitlement.service"
+        );
+        await createPaidVisitEntitlementForVisit(visit.id);
         accepted.push({ id: visit.id, kind: "visit", name });
       } else {
         const { postHotelSettlementPending } = await import("@/lib/settlement-hub-client");
@@ -932,4 +952,8 @@ export async function reverseDiagnosticPayment(input: {
       paymentReceiptRef: null,
     },
   });
+  const { revokePaidVisitEntitlementForVisit } = await import(
+    "@/domain/visit/paid-visit-entitlement.service"
+  );
+  await revokePaidVisitEntitlementForVisit(visit.id);
 }

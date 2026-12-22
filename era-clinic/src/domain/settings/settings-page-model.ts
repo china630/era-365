@@ -67,6 +67,8 @@ export const SETTINGS_FIELD_CHIP = {
   hotelFolioRevenueCode: "money",
   doctorBonusPercentInHouse: "money",
   doctorBonusPercentWalkIn: "money",
+  paidVisitValidityDays: "money",
+  paidVisitDefaultMode: "money",
   noShowKeepsCharge: "money",
   noShowBurnsQuota: "money",
   capacityWarnPct: "money",

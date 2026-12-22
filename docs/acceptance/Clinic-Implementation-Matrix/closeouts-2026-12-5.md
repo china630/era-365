@@ -4,3 +4,5 @@
 
 **Closeout (2026-12-16 course recalc super-admin):** No new Scaffold ✅. CLI-60 stays SCREEN. The card «recalculate this course» button and `POST /api/sanatorium/episodes/:id/package-apply` require a platform super-admin. Unit `course-recalc-super-admin.spec.ts` only — no field negative path. Gate/Pilot/Sell unchanged. `clinic.yaml` untouched.
 
+**Closeout (2026-12-22 CLI-71 paid doctor visit window):** No new Scaffold ✅. AC-CLI-PAID-VISIT is 🟡 and stays **out of Scaffold BE rollup**. Settled paid `VISIT-*` opens a doctor-scoped Asia/Baku window; follow-ups with that doctor settle at 0 unless `forceNewPaid`; reverse sets `REVOKED`; unused windows expire with no refund. Units only — no field UAT. CLI-71 stays SCREEN, not SHOW. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
+

@@ -38,6 +38,13 @@ jest.mock("@/domain/lab/lab-order-write.service", () => ({
   createLabOrderWithItems: jest.fn().mockResolvedValue({ id: "lab-1" }),
 }));
 
+jest.mock("@/domain/visit/paid-visit-entitlement.service", () => ({
+  maybeApplyPaidVisitWindow: jest.fn().mockResolvedValue(null),
+  consumePaidVisitWindow: jest.fn(),
+  createPaidVisitEntitlementForVisit: jest.fn(),
+  revokePaidVisitEntitlementForVisit: jest.fn(),
+}));
+
 import { prisma } from "@/lib/prisma";
 import { createLabOrderWithItems } from "@/domain/lab/lab-order-write.service";
 

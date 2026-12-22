@@ -128,7 +128,8 @@
     "patientForms": "Pasiyent anketləri",
     "insuranceReport": "Sığorta reyestri",
     "lisProfileTemplates": "LIS profil şablonları",
-    "lisCodeMap": "Kod xəritəsi / Qlossari"
+    "lisCodeMap": "Kod xəritəsi / Qlossari",
+    "expiredPaidVisits": "Müddəti bitmiş ödənişli vizitlər"
   },
   "adminAccess": {
     "title": "Rol giriş matrisi",
@@ -541,7 +542,12 @@
     "selectPatient": "Pasiyent",
     "patientRequired": "Reyestrdən pasiyent seçin",
     "registerFirstHint": "Əvvəlcə pasiyenti qeydiyyatdan keçirin (walk-in daxil).",
-    "goToPatients": "Pasiyentlərə"
+    "goToPatients": "Pasiyentlərə",
+    "paidVisitAwaiting": "Ödəniş gözlənilir",
+    "paidVisitCovered": "Pəncərə örtür (0 ₼)",
+    "paidVisitPaid": "Ödənilib · pəncərə açıqdır",
+    "paidVisitCoveredBanner": "Ödənilmiş vizit {date}-dək örtür (0 ₼)",
+    "forceNewPaid": "Yeni ödənişli vizit kimi rəsmiləşdir"
   },
   "labOrders": {
     "title": "Analizlər",
@@ -739,7 +745,10 @@
     "enableVideo": "Videoya keç",
     "joinVideo": "Videoya qoşul",
     "videoEnabled": "Video otağı hazırdır",
-    "videoFailed": "Video aktivləşmədi"
+    "videoFailed": "Video aktivləşmədi",
+    "paidVisitAwaiting": "Ödəniş gözlənilir",
+    "paidVisitCovered": "Pəncərə örtür (0 ₼)",
+    "paidVisitPaid": "Ödənilib · pəncərə açıqdır"
   },
   "nurse": {
     "title": "Tibb bacısı lövhəsi",
@@ -1171,7 +1180,8 @@
     "kind_visit": "Qəbul",
     "mixedPatient": "Bir çekdə yalnız bir pasiyent ola bilər. Əvvəlcə bu çeki keçirin.",
     "selectAll": "Görünənlərin hamısını seç",
-    "noMatch": "Filtrə uyğun sətir yoxdur."
+    "noMatch": "Filtrə uyğun sətir yoxdur.",
+    "paidVisitWindowUntil": "Pəncərə {date}-dək"
   },
   "cashier": {
     "title": "Klinika kassası",
@@ -1267,7 +1277,8 @@
     "voidReasonPrompt": "Ləğv səbəbi (min 3 simvol)",
     "settleLocal": "Kassada ödə",
     "chargedFolio": "Folio-ya yazılıb",
-    "channelLabel": "Kanal"
+    "channelLabel": "Kanal",
+    "paidVisitWindowUntil": "Pəncərə {date}-dək"
   },
   "booking": {
     "title": "Qəbul üçün yazılma",
@@ -1596,7 +1607,12 @@
     "staffEmployeeEmpty": "Əməkdaş seçin",
     "staffEmploymentRequired": "Workforce-dan əməkdaş seçin",
     "workforcePickerUnavailable": "Workforce seçimi əlçatan deyil — Control Plane və platform_workforce yoxlayın.",
-    "originStaff": "İşçi"
+    "originStaff": "İşçi",
+    "newPaidDoctorVisit": "Ödənişli həkim viziti",
+    "paidVisitBadgeActive": "Ödənişli vizit · Dr. {doctor} · {date}-dək",
+    "paidVisitBadgeAwaiting": "Vizit ödənişi gözlənilir",
+    "paidVisitBadgeExpired": "Vizit {date} tarixində bitib",
+    "paidVisitBadgeTooltip": "Ödənilib {paid} · {days} gün qalıb · örtülmüş vizit: {count}"
   },
   "adminSettings": {
     "title": "Klinika parametrləri",
@@ -1789,7 +1805,12 @@
     "openProcedureRules": "Prosedur qaydaları",
     "openBonusSettings": "Bonus parametrləri",
     "bonusSettingsHint": "Həkim faizi burada extras üçün ümumi vuruqdur. Kateqoriya cədvəli bonus hesabatındadır.",
-    "relatedSettingsTitle": "Əlaqəli bölmələr"
+    "relatedSettingsTitle": "Əlaqəli bölmələr",
+    "paidVisitSection": "Ödənişli həkim viziti",
+    "paidVisitValidityDays": "Ödənişin etibarlılıq müddəti (gün)",
+    "paidVisitDefaultMode": "Standart pəncərə rejimi",
+    "paidVisitModeUnlimited": "Limitsiz pəncərə",
+    "paidVisitModeSingle": "Bir vizitlik pəncərə"
   },
   "adminWorkingHours": {
     "title": "İş vaxtı",
@@ -3326,7 +3347,13 @@
     "replaceReturn": "Geri",
     "replaceReturnUnused": "İstifadə olunmayan əvəzi valideynə qaytar",
     "replaceReturnOk": "Əvəz kvotası valideynə qaytarıldı",
-    "replaceEnvelopeHint": "Konvert: {used}/{max}"
+    "replaceEnvelopeHint": "Konvert: {used}/{max}",
+    "paidVisitBadgeActive": "Ödənişli vizit · Dr. {doctor} · {date}-dək",
+    "paidVisitBadgeAwaiting": "Vizit ödənişi gözlənilir",
+    "paidVisitBadgeExpired": "Vizit {date} tarixində bitib",
+    "paidVisitBadgeTooltip": "Ödənilib {paid} · {days} gün qalıb · örtülmüş vizit: {count}",
+    "paidVisitCoveredBanner": "Ödənilmiş vizit {date}-dək örtür (0 ₼)",
+    "forceNewPaid": "Yeni ödənişli vizit kimi rəsmiləşdir"
   },
   "catalogAdmin": {
     "title": "Xidmət kataloqu",
@@ -4187,7 +4214,16 @@
     "codeMapHint": "Cihaz test kodunun ERA analitə, vahidə və əmsala uyğunlaşdırılması. Şablon cihazın LisCodeMap sətirlərini yaradır.",
     "deviceCode": "Cihaz kodu",
     "analyte": "Analit",
-    "state": "Vəziyyət",
+    "state": {
+      "archivedAuto": "Avtomatik arxivləndi",
+      "archivedCheckout": "Pasiyent çıxış edib",
+      "archived": "Arxivləndi",
+      "inBuffer": "Buferdə",
+      "pendingConfirm": "Gözləyir",
+      "recalled": "Geri alındı",
+      "amended": "Nəticə düzəldilib",
+      "sentFilter": "Göndərildi"
+    },
     "source": "Mənbə",
     "sourceTenant": "Tenant",
     "sourcePlatform": "Platforma",
@@ -4239,16 +4275,6 @@
       "revertVersion": "Əvvəlkinə qaytar",
       "confirm": "Təsdiq et",
       "cancel": "Ləğv et"
-    },
-    "state": {
-      "archivedAuto": "Avtomatik arxivləndi",
-      "archivedCheckout": "Pasiyent çıxış edib",
-      "archived": "Arxivləndi",
-      "inBuffer": "Buferdə",
-      "pendingConfirm": "Gözləyir",
-      "recalled": "Geri alındı",
-      "amended": "Nəticə düzəldilib",
-      "sentFilter": "Göndərildi"
     },
     "toast": {
       "archived": "Arxivə göndərildi ✓",
@@ -4318,5 +4344,53 @@
       "IGNORED": "Nəzərə alınmır",
       "CLOSED": "Arxivləndi"
     }
+  },
+  "paidDoctorVisit": {
+    "title": "Ödənişli həkim viziti",
+    "registerNew": "Yeni ambulator pasiyenti tez qeydiyyata al",
+    "firstName": "Ad",
+    "lastName": "Soyad",
+    "sex": "Cins",
+    "sexEmpty": "Seçin…",
+    "sexMale": "Kişi",
+    "sexFemale": "Qadın",
+    "phone": "Telefon",
+    "fin": "FIN",
+    "passport": "Pasport",
+    "searchPatient": "Pasiyent axtarışı",
+    "searchPlaceholder": "Ad / FIN / pasport / otel otağı",
+    "patient": "Pasiyent",
+    "selectPatient": "Pasiyent seçin",
+    "visitContext": "Vizit konteksti",
+    "contextStandalone": "Sadə qəbul",
+    "contextWithTreatment": "Müalicə təyinatı ilə qəbul",
+    "contextAdditional": "Müalicə zamanı əlavə qəbul",
+    "service": "Vizit xidməti",
+    "doctor": "Həkim",
+    "visitDate": "Tarix",
+    "visitTime": "Saat",
+    "coveredBanner": "Ödənilmiş vizit {date}-dək örtür (0 ₼)",
+    "priceNote": "Kataloq qiyməti {price} ₼. Ödəniş kassada və ya otel resepsiyasında alınır.",
+    "forceNewPaid": "Yeni ödənişli vizit kimi rəsmiləşdir",
+    "patientRequired": "Pasiyent seçin",
+    "registerRequired": "Ad, soyad və cins tələb olunur",
+    "idRequired": "FIN və ya pasport tələb olunur",
+    "serviceRequired": "Xidmət və həkim seçin",
+    "createdCovered": "Vizit ödəniş pəncərəsi ilə örtüldü",
+    "createdAwaitingPay": "Vizit yaradıldı. Ödəniş kassada və ya otel resepsiyasında alınır."
+  },
+  "expiredPaidVisits": {
+    "title": "Müddəti bitmiş ödənişli vizitlər",
+    "from": "Başlanğıc",
+    "to": "Son",
+    "search": "Axtarış",
+    "empty": "Bu dövrdə müddəti bitmiş ödənişli vizit yoxdur.",
+    "colPatient": "Pasiyent",
+    "colDoctor": "Həkim",
+    "colService": "Xidmət",
+    "colAmount": "Məbləğ",
+    "colPaidAt": "Ödəniş tarixi",
+    "colExpiredAt": "Bitmə tarixi",
+    "colStatus": "Status / qeyd"
   }
 }

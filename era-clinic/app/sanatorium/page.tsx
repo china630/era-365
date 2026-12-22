@@ -46,6 +46,8 @@ import { ageYearsFromBirthDate } from "@/domain/patient/patient-demographics";
 import { PatientCardModal } from "@/components/patients/PatientCardModal";
 import { StaffBenefitCourseModal } from "@/components/sanatorium/StaffBenefitCourseModal";
 import { WalkInPartyWorkspace } from "@/components/sanatorium/WalkInPartyWorkspace";
+import { PaidDoctorVisitModal } from "@/components/sanatorium/PaidDoctorVisitModal";
+import { PaidVisitBadge, type PaidVisitBadgeView } from "@/components/sanatorium/PaidVisitBadge";
 
 type CourseMark = "ready" | "attention" | "blocked";
 
@@ -93,6 +95,7 @@ type Episode = {
   /** W2 — package entitlement signal for list badge. */
   packageSignal?: "OK" | "NO_PROGRAM_CODE" | "NO_PROGRAM" | "NO_PACKAGE_CONFIRMED";
   courseMark?: CourseMark;
+  paidVisitBadges?: PaidVisitBadgeView[];
   patientRef: {
     id: string;
     fullName: string;
@@ -211,6 +214,7 @@ export default function SanatoriumPage() {
   const [walkInModalOpen, setWalkInModalOpen] = useState(false);
   const [groupPartyCreateOpen, setGroupPartyCreateOpen] = useState(false);
   const [staffModalOpen, setStaffModalOpen] = useState(false);
+  const [paidVisitModalOpen, setPaidVisitModalOpen] = useState(false);
   const [walkIn, setWalkIn] = useState<WalkInForm>(emptyWalkIn);
   const [busy, setBusy] = useState(false);
   const [q, setQ] = useState("");
@@ -445,7 +449,25 @@ export default function SanatoriumPage() {
         header: t("colPatient"),
         sortable: true,
         render: (e) => (
-          <div className="font-medium">{e.patientRef?.fullName ?? t("guest")}</div>
+          <div>
+            <div className="font-medium">{e.patientRef?.fullName ?? t("guest")}</div>
+            {(e.paidVisitBadges ?? []).length > 0 ? (
+              <div className="mt-1 flex flex-wrap gap-1">
+                {(e.paidVisitBadges ?? []).map((badge) => (
+                  <PaidVisitBadge
+                    key={`${badge.practitionerId}-${badge.kind}`}
+                    badge={badge}
+                    labels={{
+                      active: t("paidVisitBadgeActive"),
+                      awaiting: t("paidVisitBadgeAwaiting"),
+                      expired: t("paidVisitBadgeExpired"),
+                      tooltip: t("paidVisitBadgeTooltip"),
+                    }}
+                  />
+                ))}
+              </div>
+            ) : null}
+          </div>
         ),
       },
       {
@@ -708,6 +730,13 @@ export default function SanatoriumPage() {
                 >
                   {t("newCourseStaff")}
                 </EraMenuItem>
+                <EraMenuItem
+                  onSelect={() => {
+                    setPaidVisitModalOpen(true);
+                  }}
+                >
+                  {t("newPaidDoctorVisit")}
+                </EraMenuItem>
               </EraMenu>
             </div>
           }
@@ -949,6 +978,12 @@ export default function SanatoriumPage() {
           <p className={`text-[12px] ${TEXT_MUTED_CLASS}`}>{t("ambulatoryHint")}</p>
         </div>
       </ModalShell>
+
+      <PaidDoctorVisitModal
+        open={paidVisitModalOpen}
+        onClose={() => setPaidVisitModalOpen(false)}
+        onCreated={() => void loadList()}
+      />
 
       <StaffBenefitCourseModal
         open={staffModalOpen}

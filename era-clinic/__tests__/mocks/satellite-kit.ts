@@ -159,6 +159,10 @@ export const resolveSettlementPolicy = jest.fn();
 export const shouldDeferWalkInToHub = jest.fn().mockReturnValue(false);
 export const shouldRouteRevenueToParent = jest.fn().mockReturnValue(false);
 export const linkPersonIdentity = jest.fn();
+export const lookupGlobalPersonByFin = jest.fn().mockResolvedValue({ globalPersonId: null });
+export function isValidAzFin(fin: string): boolean {
+  return /^[0-9A-HJ-NP-Za-hj-np-z]{7}$/.test(fin.trim());
+}
 export const getPersonOpsProfile = jest.fn().mockResolvedValue(null);
 export const ensurePersonAccessGrant = jest.fn().mockResolvedValue(true);
 export function normalizePersonSex(raw: unknown): "MALE" | "FEMALE" | "UNKNOWN" | undefined {
