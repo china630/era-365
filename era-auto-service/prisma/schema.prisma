@@ -74,6 +74,8 @@ model WorkOrder {
   completedAt        DateTime?
   paymentMethod      String?
   fiscalNumber       String?
+  /// Vendor-blind kit metadata: longId, shortId, documentNumber, shiftNumber, intRef.
+  fiscalMetadata     Json?
   paidAt             DateTime?
   appointment        Appointment?
   laborLines         WorkOrderLaborLine[]

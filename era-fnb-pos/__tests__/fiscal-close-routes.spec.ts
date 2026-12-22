@@ -141,6 +141,13 @@ describe("fiscal-close-routes", () => {
       qrPayload: "QR1",
       driver: "mock",
       fiscalDeviceId: "kkm-1",
+      fiscalMetadata: {
+        longId: "R-100",
+        shortId: "S1",
+        documentNumber: "1",
+        shiftNumber: "4",
+        intRef: "t-1",
+      },
     });
 
     const result = await executeDirectFiscalSale({
@@ -151,6 +158,13 @@ describe("fiscal-close-routes", () => {
 
     expect(result.fiscalStatus).toBe(TicketFiscalStatus.DONE);
     expect(result.fiscalReceiptId).toBe("R-100");
+    expect(result.fiscalMetadata).toEqual({
+      longId: "R-100",
+      shortId: "S1",
+      documentNumber: "1",
+      shiftNumber: "4",
+      intRef: "t-1",
+    });
     expect(saleForSatelliteRouted).toHaveBeenCalled();
   });
 

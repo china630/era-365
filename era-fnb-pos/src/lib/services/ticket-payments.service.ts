@@ -3,7 +3,7 @@ import {
   TicketPaymentEntryMode,
   TicketPaymentMethod,
   TicketPaymentStatus,
-  type Prisma,
+  Prisma,
   type Ticket,
   type TicketLine,
   type TicketPayment,
@@ -412,6 +412,7 @@ export async function executeDirectFiscalSale(params: {
   fiscalReceiptNo: string | null;
   fiscalQr: string | null;
   fiscalError: string | null;
+  fiscalMetadata?: Prisma.InputJsonValue;
 }> {
   const activeLines = liveActiveLines(params.ticket.lines);
   const openShift = await findOpenPosShiftDevices(params.ticket.outletId);
@@ -443,12 +444,14 @@ export async function executeDirectFiscalSale(params: {
       };
     }
 
+    const { fiscalMetadataFromOutcome } = await import("@/lib/fiscal-receipt-metadata");
     return {
       fiscalStatus: TicketFiscalStatus.DONE,
       fiscalReceiptId: outcome.receiptId ?? null,
       fiscalReceiptNo: outcome.receiptId ?? null,
       fiscalQr: outcome.qrPayload ?? null,
       fiscalError: null,
+      fiscalMetadata: fiscalMetadataFromOutcome(outcome),
     };
   } catch (err) {
     if (err instanceof FiscalError) {
@@ -526,6 +529,7 @@ export async function closeTicket(
   let fiscalReceiptNo: string | null = null;
   let fiscalQr: string | null = null;
   let fiscalError: string | null = null;
+  let fiscalMetadata: Prisma.InputJsonValue | undefined;
 
   if (plan.kind === "fiscal" && route === "DIRECT") {
     if (settlement === "LOCAL_CASHIER") {
@@ -541,6 +545,7 @@ export async function closeTicket(
     fiscalReceiptNo = fiscalResult.fiscalReceiptNo;
     fiscalQr = fiscalResult.fiscalQr;
     fiscalError = fiscalResult.fiscalError;
+    fiscalMetadata = fiscalResult.fiscalMetadata;
 
     if (fiscalStatus === TicketFiscalStatus.DONE && fiscalReceiptId) {
       const cardPayments = approved.filter((p) => p.method === TicketPaymentMethod.CARD);
@@ -573,6 +578,7 @@ export async function closeTicket(
       fiscalReceiptId,
       fiscalReceiptNo,
       fiscalQr,
+      fiscalMetadata: fiscalMetadata ?? undefined,
       fiscalError,
       paymentMethod: String(primaryMethod),
       tenderRoute: String(primaryMethod),
@@ -670,6 +676,7 @@ export async function retryTicketFiscal(
       fiscalReceiptId: fiscalResult.fiscalReceiptId,
       fiscalReceiptNo: fiscalResult.fiscalReceiptNo,
       fiscalQr: fiscalResult.fiscalQr,
+      fiscalMetadata: fiscalResult.fiscalMetadata ?? undefined,
       fiscalError: fiscalResult.fiscalError,
     },
   });
@@ -782,6 +789,15 @@ function fiscalSkipToStatus(reason: string | undefined): TicketFiscalStatus {
   return TicketFiscalStatus.PENDING;
 }
 
+function fiscalLinesFromTicket(lines: TicketLine[] | undefined) {
+  return liveActiveLines(lines ?? []).map((l) => ({
+    sku: l.menuItemId ?? undefined,
+    name: l.description || l.menuItemId || "Item",
+    qty: Number(l.qty),
+    unitPrice: Number(l.unitPriceAzn),
+  }));
+}
+
 async function softReverseOriginalFiscal(params: {
   ticketId: string;
   fiscalReceiptId: string | null;
@@ -789,10 +805,20 @@ async function softReverseOriginalFiscal(params: {
   organizationId: string;
   outletCode?: string;
   shiftFiscalDeviceId?: string;
+  fiscalMetadata?: unknown;
+  lines?: TicketLine[];
+  paymentMethod?: string | null;
 }): Promise<{ status: TicketFiscalStatus; error: string | null }> {
   if (!params.fiscalReceiptId?.trim()) {
     return { status: TicketFiscalStatus.NOT_REQUIRED, error: null };
   }
+  const { parseStoredFiscalMetadata } = await import("@/lib/fiscal-receipt-metadata");
+  const stored = parseStoredFiscalMetadata(params.fiscalMetadata);
+  const lines = fiscalLinesFromTicket(params.lines);
+  const refundLines =
+    lines.length > 0
+      ? lines
+      : [{ name: "Refund", qty: 1, unitPrice: params.amountAzn }];
   const device = {
     organizationId: params.organizationId,
     outletCode: params.outletCode,
@@ -804,6 +830,9 @@ async function softReverseOriginalFiscal(params: {
       documentRef: `${docSuffix}-void`,
       receiptId: params.fiscalReceiptId,
       reason: "closed_check_adjustment",
+      amount: params.amountAzn,
+      fiscalMetadata: stored,
+      lines: refundLines,
       ...device,
     });
     if (isFiscalSkipped(voided)) {
@@ -819,6 +848,14 @@ async function softReverseOriginalFiscal(params: {
         documentRef: `${docSuffix}-refund`,
         originalReceiptId: params.fiscalReceiptId,
         amount: params.amountAzn,
+        fiscalMetadata: stored,
+        lines: refundLines,
+        tenders: [
+          {
+            method: params.paymentMethod?.trim() || "CASH",
+            amount: params.amountAzn,
+          },
+        ],
         ...device,
       });
       if (isFiscalSkipped(refunded)) {
@@ -946,7 +983,10 @@ export async function refundTicketPayment(
   const organizationId = requestOrganizationId();
   await verifyManagerPin(organizationId, input.managerPin);
 
-  const ticket = await prisma.ticket.findUnique({ where: { id: ticketId } });
+  const ticket = await prisma.ticket.findUnique({
+    where: { id: ticketId },
+    include: { lines: true },
+  });
   if (!ticket || ticket.status !== "CLOSED") {
     throw new TicketPaymentRouteError("Closed ticket required", 400, "NOT_CLOSED");
   }
@@ -973,6 +1013,9 @@ export async function refundTicketPayment(
       amountAzn: amount,
       organizationId,
       shiftFiscalDeviceId: shiftDevice,
+      fiscalMetadata: ticket.fiscalMetadata,
+      lines: ticket.lines,
+      paymentMethod: original.method,
     });
     fiscalStatus = reversed.status;
     fiscalError = reversed.error;
@@ -1069,6 +1112,9 @@ export async function changeClosedCheckTender(
     organizationId,
     outletCode: ticket.outlet.code,
     shiftFiscalDeviceId: shiftDevice,
+    fiscalMetadata: ticket.fiscalMetadata,
+    lines: ticket.lines,
+    paymentMethod: ticket.paymentMethod,
   });
 
   const oldApproved = [...ticket.payments];
@@ -1088,6 +1134,7 @@ export async function changeClosedCheckTender(
   let fiscalReceiptNo: string | null = null;
   let fiscalQr: string | null = null;
   let fiscalError: string | null = fiscalReverse.error;
+  let fiscalMetadata: Prisma.InputJsonValue | undefined;
 
   if (ticket.fiscalRoute === "DIRECT") {
     const tenders = fiscalTendersFromPayments(newRows);
@@ -1102,6 +1149,7 @@ export async function changeClosedCheckTender(
       fiscalReceiptNo = sale.fiscalReceiptNo;
       fiscalQr = sale.fiscalQr;
       fiscalError = sale.fiscalError;
+      fiscalMetadata = sale.fiscalMetadata;
     } else {
       fiscalStatus = TicketFiscalStatus.NOT_REQUIRED;
     }
@@ -1121,6 +1169,7 @@ export async function changeClosedCheckTender(
       fiscalReceiptId,
       fiscalReceiptNo,
       fiscalQr,
+      fiscalMetadata: fiscalMetadata ?? undefined,
       fiscalError,
     },
   });
@@ -1153,6 +1202,9 @@ export async function transferPaidTicketToRoom(
     organizationId,
     outletCode: ticket.outlet.code,
     shiftFiscalDeviceId: shiftDevice,
+    fiscalMetadata: ticket.fiscalMetadata,
+    lines: ticket.lines,
+    paymentMethod: ticket.paymentMethod,
   });
 
   const roomReservationId = body.roomReservationId ?? ticket.roomChargeReservationId ?? undefined;
@@ -1205,6 +1257,7 @@ export async function transferPaidTicketToRoom(
       fiscalReceiptId: null,
       fiscalReceiptNo: null,
       fiscalQr: null,
+      fiscalMetadata: Prisma.DbNull,
     },
   });
 
