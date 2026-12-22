@@ -112,6 +112,7 @@ export async function recordDeposit(input: {
   const { getCurrentBusinessDate } = await import('@/lib/services/business-date.service');
   const businessDate = await getCurrentBusinessDate();
   let fiscalReceiptId: string | null = null;
+  let fiscalMetadata: import('@prisma/client').Prisma.InputJsonValue | undefined;
   if (input.paymentMethod === 'CASH' || input.paymentMethod === 'CARD') {
     const { requestOrganizationId } = await import('@/lib/request-organization');
     const orgId = requestOrganizationId();
@@ -136,7 +137,11 @@ export async function recordDeposit(input: {
         },
         orgId,
       );
-      if (!isFiscalSkipped(receipt)) fiscalReceiptId = receipt.receiptId;
+      if (!isFiscalSkipped(receipt)) {
+        fiscalReceiptId = receipt.receiptId;
+        const { fiscalMetadataFromOutcome } = await import('@/lib/fiscal-receipt-metadata');
+        fiscalMetadata = fiscalMetadataFromOutcome(receipt);
+      }
     } catch (e) {
       console.error('Deposit fiscalize failed', e);
       if (process.env.ERA_FISCAL_LIVE === 'true' || (e instanceof Error && e.name === 'FiscalError')) throw e;
@@ -152,6 +157,7 @@ export async function recordDeposit(input: {
       registerRef: input.registerRef ?? null,
       externalRef: input.externalRef ?? null,
       fiscalReceiptId,
+      fiscalMetadata: fiscalMetadata ?? undefined,
       businessDate,
       status: 'HELD',
     },
@@ -459,6 +465,10 @@ export async function payoutDepositRemainder(
     orgId,
   );
   const fiscalReceiptId = isFiscalSkipped(receipt) ? null : receipt.receiptId;
+  const { fiscalMetadataFromOutcome } = await import('@/lib/fiscal-receipt-metadata');
+  const fiscalMetadata = isFiscalSkipped(receipt)
+    ? undefined
+    : fiscalMetadataFromOutcome(receipt);
   const updated = await prisma.folioDeposit.update({
     where: { id: depositId },
     data: {
@@ -467,6 +477,7 @@ export async function payoutDepositRemainder(
       paymentMethod,
       payoutBankTerminalId: terminal ?? null,
       fiscalReceiptId,
+      fiscalMetadata: fiscalMetadata ?? undefined,
     },
   });
   const { recordReservationAudit } = await import('@/lib/reservation-audit');

@@ -471,6 +471,7 @@ export async function postPayment(input: {
 
   let fiscalReceiptId: string | null = null;
   let fiscalQrPayload: string | null = null;
+  let fiscalMetadata: import('@prisma/client').Prisma.InputJsonValue | undefined;
   const liveFiscal = process.env.ERA_FISCAL_LIVE === "true";
   const orgId = requestOrganizationId();
 
@@ -517,6 +518,8 @@ export async function postPayment(input: {
       if (!isFiscalSkipped(receipt)) {
         fiscalReceiptId = receipt.receiptId;
         fiscalQrPayload = receipt.qrPayload;
+        const { fiscalMetadataFromOutcome } = await import('@/lib/fiscal-receipt-metadata');
+        fiscalMetadata = fiscalMetadataFromOutcome(receipt);
       }
     } catch (e) {
       console.error('KKM fiscalize failed', e);
@@ -535,6 +538,7 @@ export async function postPayment(input: {
         const cashShift = await ensureOpenCashShift({
           registerId: input.registerRef?.trim() || undefined,
         });
+        const { parseStoredFiscalMetadata } = await import('@/lib/fiscal-receipt-metadata');
         const refunded = await refundForSatelliteRouted({
           organizationId: orgId,
           documentRef: `refund:${input.folioId}:${original.id}`,
@@ -543,10 +547,21 @@ export async function postPayment(input: {
           fiscalDeviceId: cashShift.fiscalDeviceId ?? undefined,
           shiftFiscalDeviceId: cashShift.fiscalDeviceId ?? undefined,
           reason: input.refundReason,
+          fiscalMetadata: parseStoredFiscalMetadata(original.fiscalMetadata),
+          lines: [
+            {
+              name: `Folio refund ${original.id.slice(0, 8)}`,
+              qty: 1,
+              unitPrice: input.amount,
+            },
+          ],
+          tenders: [{ method: input.paymentMethod, amount: input.amount }],
         });
         if (!isFiscalSkipped(refunded)) {
           fiscalReceiptId = refunded.receiptId;
           fiscalQrPayload = refunded.qrPayload;
+          const { fiscalMetadataFromOutcome } = await import('@/lib/fiscal-receipt-metadata');
+          fiscalMetadata = fiscalMetadataFromOutcome(refunded);
         }
       }
     } catch (e) {
@@ -577,6 +592,7 @@ export async function postPayment(input: {
       businessDate,
       fiscalReceiptId,
       fiscalQrPayload,
+      fiscalMetadata: fiscalMetadata ?? undefined,
       revenueCodeId: paymentCategory ? null : input.revenueCodeId ?? null,
       paymentCategory: paymentCategory ?? null,
     },
@@ -719,6 +735,40 @@ export async function voidFolioPayment(input: {
   }
   if (payment.kind === 'REFUND' && payment.fiscalReceiptId) {
     throw new Error('FISCAL_RECEIPT_VOID_BLOCKED');
+  }
+  if (payment.kind === 'PAYMENT' && payment.fiscalReceiptId) {
+    const { voidForSatelliteRouted, isFiscalSkipped } = await import('@era/satellite-kit');
+    const { parseStoredFiscalMetadata } = await import('@/lib/fiscal-receipt-metadata');
+    const liveFiscal = process.env.ERA_FISCAL_LIVE === 'true';
+    try {
+      const { ensureOpenCashShift } = await import('@/lib/services/cash-shift.service');
+      const cashShift = await ensureOpenCashShift({
+        registerId: payment.registerRef?.trim() || undefined,
+      });
+      const voided = await voidForSatelliteRouted({
+        organizationId: requestOrganizationId(),
+        documentRef: `void:${payment.id}`,
+        receiptId: payment.fiscalReceiptId,
+        fiscalDeviceId: cashShift.fiscalDeviceId ?? undefined,
+        shiftFiscalDeviceId: cashShift.fiscalDeviceId ?? undefined,
+        reason,
+        amount: decimalToNumber(payment.amount),
+        fiscalMetadata: parseStoredFiscalMetadata(payment.fiscalMetadata),
+        lines: [
+          {
+            name: `Folio void ${payment.id.slice(0, 8)}`,
+            qty: 1,
+            unitPrice: decimalToNumber(payment.amount),
+          },
+        ],
+      });
+      if (isFiscalSkipped(voided) && liveFiscal) {
+        throw new Error('FISCAL_VOID_REQUIRED');
+      }
+    } catch (e) {
+      console.error('KKM void failed', e);
+      if (liveFiscal || (e instanceof Error && e.name === 'FiscalError')) throw e;
+    }
   }
   if (payment.folio.status === 'TRANSFERRED_AR') {
     throw new Error('Cannot delete a payment after City Ledger transfer');
