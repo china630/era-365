@@ -44,6 +44,7 @@ export type {
   TenderExternal,
   SaleInput,
   SaleResult,
+  FiscalReceiptMetadata,
   RefundInput,
   VoidInput,
   DeviceShiftInput,
@@ -92,5 +93,7 @@ export type { DeviceDirectory };
 export {
   FISCAL_PROVIDER_CREDENTIAL_SCHEMAS,
   credentialSchemaForProvider,
+  validateFiscalDeviceCredentials,
   type ProviderCredentialSchema,
+  type FiscalCredentialIssue,
 } from "./credentials";

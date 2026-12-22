@@ -193,7 +193,7 @@ Suggested engineering order. Honesty: live vendor stays STUB until field device 
 | **F1 — Call sites** | Hotel, F&B, retail, clinic, auto, wholesale pay paths pass basket + ids; clinic uses `fiscalizeForSatellite`. Empty catalog → fact-only pay (Kafe). | Pay still green on `mock` |
 | **F2 — Platform SoR** | Orch device catalog + vault (N KKM + N bank POS / org); Sync by `organizationId`; SatAdmin / Super-Admin CRUD; migrate `ERA_FISCAL_*` / `ERA_NBC_KKM_*` conceptually off env. | SHARED: two orgs, isolated devices |
 | **F3 — Cashier UX** | Device select + defaults (register / shift / org); CatalogField; open-shift bind. | UAT-SMOKE UI, not curl-only |
-| **F4 — Omnitech** | Driver in kit only; agent/HTTP mapping of full contract. | Lab device or vendor sandbox; still VENDOR until field cert |
+| **F4 — Omnitech** | `OmnitechFiscalDriver` speaks OmniCashier API v2.0.0 (`POST {endpoint}` JSON `requestData.checkData.check_type`). Device credentials: `endpoint`, `apiUsername`, `apiPassword`. Satellites stay vendor-blind and persist kit `fiscalMetadata`. LAN-bridge `.exe` is a follow-up, not this wave. | Lab mock + vendor sandbox; still VENDOR until field cert |
 | **F5 — NBC / Cybernet** | Same device rows; retire hotel backlog env. | Optional; same honesty |
 | **F6 — POS meter (optional, billing)** | Count ERA stations (outlets/registers with a till), QuotaGuard / invoice overage +19. **Not** count KKM rows. | Catalog follow-up; not required to ship the kit |
 
@@ -212,3 +212,5 @@ Acceptance: do not mark live KKM Scaffold ✅ from mock receipts. COVERAGE: OpsU
 - Meter: `POS_STATION_MONTHLY` is a **gauge** (delta vs already billed this Baku month). Hotel room overage stays `industry_hotel_pms` rooms — do not report FO cash shifts as POS stations.
 - Empty catalog + `organizationId` → `recorded_no_device` (no env mock receipt). `ERA_FISCAL_LIVE=true` → `LIVE_DEVICE_REQUIRED`.
 - Omnitech with `ERA_FISCAL_LIVE=true` and no endpoint (device or `ERA_FISCAL_OMNITECH_URL`) throws. It does not return a synthetic `OMNI-<timestamp>` receipt. Lab mode without the flag may still stub.
+- OmniCashier v2 login is `check_type` 40; the kit caches `access_token` per endpoint, re-logins once on 401/expired token, and serializes calls per endpoint. Sale sends `int_ref` and, when known, `prev_doc_number`. On timeout the driver queries last document (`37`) and history (`17`) before allowing a retry. Default HTTP timeout is 30s; linked bank-POS card (`cashlessSum > 0` and POS not marked external) uses 210s.
+- Omnitech credentials on the org device row are `endpoint` + `apiUsername` + `apiPassword`. Tax regime comes from line VAT; bank POS linkage comes from `bankTerminalId` on the sale. Hotel stores nullable `fiscalMetadata` JSON beside `fiscalReceiptId` and passes it plus refund lines into kit `refund` / `void`. F&B and clinic stay on the previous call shape (Phase 2).

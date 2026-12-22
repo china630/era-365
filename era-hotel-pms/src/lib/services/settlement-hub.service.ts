@@ -53,6 +53,7 @@ type PendingFiscalOutcome = {
   fiscalQrPayload: string | null;
   fiscalReceiptNo: string | null;
   fiscalStatus: PendingFiscalStatus;
+  fiscalMetadata?: import('@prisma/client').Prisma.InputJsonValue;
 };
 
 async function fiscalizePendingSale(params: {
@@ -104,11 +105,13 @@ async function fiscalizePendingSale(params: {
       return { ...empty, fiscalStatus: 'NOT_CONFIGURED' };
     }
     if ('receiptId' in outcome && outcome.receiptId) {
+      const { fiscalMetadataFromOutcome } = await import('@/lib/fiscal-receipt-metadata');
       return {
         fiscalReceiptId: outcome.receiptId,
         fiscalQrPayload: outcome.qrPayload ?? null,
         fiscalReceiptNo: outcome.receiptId,
         fiscalStatus: 'DONE',
+        fiscalMetadata: fiscalMetadataFromOutcome(outcome),
       };
     }
     return { ...empty, fiscalStatus: fiscalStatusFromSaleOutcome(outcome) };
@@ -332,6 +335,7 @@ export async function payPendingBasket(input: PayPendingBasketInput) {
       fiscalReceiptId: fiscal.fiscalReceiptId,
       fiscalReceiptNo: fiscal.fiscalReceiptNo,
       fiscalQrPayload: fiscal.fiscalQrPayload,
+      fiscalMetadata: fiscal.fiscalMetadata ?? undefined,
       fiscalStatus: fiscal.fiscalStatus,
       paidAt,
       businessDate,
@@ -416,6 +420,7 @@ export async function payPendingCharge(input: PayPendingInput) {
       fiscalReceiptId: fiscal.fiscalReceiptId,
       fiscalReceiptNo: fiscal.fiscalReceiptNo,
       fiscalQrPayload: fiscal.fiscalQrPayload,
+      fiscalMetadata: fiscal.fiscalMetadata ?? undefined,
       fiscalStatus: fiscal.fiscalStatus,
       paidAt: new Date(),
       businessDate,

@@ -3192,6 +3192,8 @@ model FolioPayment {
   businessDate    DateTime         @db.Date
   fiscalReceiptId String?
   fiscalQrPayload String?
+  /// Vendor-blind kit metadata: longId, shortId, documentNumber, shiftNumber, intRef.
+  fiscalMetadata  Json?
   /** Article this payment is for. Leftover credit stays on this article (legacy). */
   revenueCodeId   String?
   revenueCode     RevenueCode?     @relation(fields: [revenueCodeId], references: [id], onDelete: SetNull)
@@ -3308,6 +3310,8 @@ model FolioDeposit {
   externalRef   String?
   payoutBankTerminalId String?
   fiscalReceiptId String?
+  /// Vendor-blind kit metadata for the deposit (or payout) receipt.
+  fiscalMetadata Json?
   heldAt        DateTime           @default(now())
   /** Hotel cashier business day the deposit was taken. */
   businessDate  DateTime           @db.Date
@@ -3374,6 +3378,7 @@ model HotelPaymentIntent {
   paymentUrl       String?
   idempotencyKey   String
   fiscalReceiptId  String?
+  fiscalMetadata   Json?
   folioPaymentId   String?                  @unique
   folioPayment     FolioPayment?            @relation(fields: [folioPaymentId], references: [id], onDelete: SetNull)
   publicTokenHash  String?
@@ -3456,6 +3461,8 @@ model SettlementPendingCharge {
   fiscalReceiptId  String?
   fiscalReceiptNo  String?
   fiscalQrPayload  String?
+  /// Vendor-blind kit metadata: longId, shortId, documentNumber, shiftNumber, intRef.
+  fiscalMetadata   Json?
   /// DONE | NOT_CONFIGURED | PENDING after hub pay / fiscal attempt
   fiscalStatus     String?
   paidAt           DateTime?
