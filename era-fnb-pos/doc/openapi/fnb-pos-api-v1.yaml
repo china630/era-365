@@ -37,6 +37,8 @@ paths:
       responses:
         "200":
           description: Session cookie set
+        "400":
+          description: Invalid or empty body, missing orgNo, or invalid organization code
         "401":
           description: Invalid credentials
     get:
