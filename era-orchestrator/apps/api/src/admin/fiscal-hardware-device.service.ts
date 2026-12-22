@@ -1,8 +1,10 @@
 import {
+  BadRequestException,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
 import { Prisma } from "@era365/database";
+import { validateFiscalDeviceCredentials } from "@era/fiscal";
 import { PrismaService } from "../prisma/prisma.service";
 import { decryptText, encryptText } from "../security/pii-crypto.util";
 import { UpsertFiscalHardwareDeviceDto } from "./dto/upsert-fiscal-hardware-device.dto";
@@ -88,6 +90,7 @@ export class FiscalHardwareDeviceService {
     dto: UpsertFiscalHardwareDeviceDto,
   ): Promise<FiscalHardwareDeviceView> {
     await this.requireOrg(organizationId);
+    const normalized = this.normalizeDeviceCredentials(dto, { secretsOmitted: false });
     if (dto.isOrgDefault) {
       await this.clearOrgDefault(organizationId, dto.kind);
     }
@@ -101,9 +104,9 @@ export class FiscalHardwareDeviceService {
         registerCode: this.nullIfEmpty(dto.registerCode),
         serial: this.nullIfEmpty(dto.serial),
         externalIdsJson: (dto.externalIds ?? Prisma.JsonNull) as Prisma.InputJsonValue,
-        endpoint: this.nullIfEmpty(dto.endpoint),
-        secretsCipher: dto.secrets
-          ? encryptText(JSON.stringify(dto.secrets))
+        endpoint: this.nullIfEmpty(normalized.endpoint),
+        secretsCipher: normalized.secrets
+          ? encryptText(JSON.stringify(normalized.secrets))
           : null,
         status: dto.status ?? "active",
         isOrgDefault: dto.isOrgDefault ?? false,
@@ -124,6 +127,10 @@ export class FiscalHardwareDeviceService {
       where: { id: deviceId, organizationId },
     });
     if (!existing) throw new NotFoundException("Fiscal device not found");
+    const normalized = this.normalizeDeviceCredentials(dto, {
+      secretsOmitted: dto.secrets === undefined,
+      existingEndpoint: existing.endpoint,
+    });
     if (dto.isOrgDefault) {
       await this.clearOrgDefault(organizationId, dto.kind, deviceId);
     }
@@ -137,11 +144,11 @@ export class FiscalHardwareDeviceService {
         registerCode: this.nullIfEmpty(dto.registerCode),
         serial: this.nullIfEmpty(dto.serial),
         externalIdsJson: (dto.externalIds ?? Prisma.JsonNull) as Prisma.InputJsonValue,
-        endpoint: this.nullIfEmpty(dto.endpoint),
+        endpoint: this.nullIfEmpty(normalized.endpoint),
         ...(dto.secrets !== undefined
           ? {
-              secretsCipher: dto.secrets
-                ? encryptText(JSON.stringify(dto.secrets))
+              secretsCipher: normalized.secrets
+                ? encryptText(JSON.stringify(normalized.secrets))
                 : null,
             }
           : {}),
@@ -201,6 +208,35 @@ export class FiscalHardwareDeviceService {
       select: { id: true },
     });
     if (!org) throw new NotFoundException("Organization not found");
+  }
+
+  private normalizeDeviceCredentials(
+    dto: UpsertFiscalHardwareDeviceDto,
+    opts: { secretsOmitted: boolean; existingEndpoint?: string | null },
+  ): { endpoint: string | null; secrets: Record<string, string> | null } {
+    const secrets = dto.secrets ?? null;
+    const endpoint =
+      dto.endpoint?.trim() ||
+      secrets?.endpoint?.trim() ||
+      opts.existingEndpoint?.trim() ||
+      null;
+    const issues = validateFiscalDeviceCredentials({
+      providerId: dto.providerId,
+      endpoint,
+      secrets,
+      secretsOmitted: opts.secretsOmitted,
+    });
+    if (issues.length > 0) {
+      throw new BadRequestException(
+        issues.map((i) => i.message).join("; "),
+      );
+    }
+    if (!secrets) return { endpoint, secrets: null };
+    const stored = { ...secrets };
+    delete stored.endpoint;
+    delete stored.taxRegime;
+    delete stored.bankPosLinked;
+    return { endpoint, secrets: stored };
   }
 
   private nullIfEmpty(v?: string | null): string | null {
