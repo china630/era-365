@@ -615,6 +615,8 @@ model Ticket {
   fiscalReceiptId         String?      @map("fiscal_receipt_id")
   fiscalReceiptNo         String?      @map("fiscal_receipt_no")
   fiscalQr                String?      @map("fiscal_qr")
+  /// Vendor-blind kit metadata: longId, shortId, documentNumber, shiftNumber, intRef.
+  fiscalMetadata          Json?        @map("fiscal_metadata")
   fiscalError             String?      @map("fiscal_error")
   checkType               TicketCheckType @default(SOLD) @map("check_type")
   fiscalReceiptScanUrl    String?      @map("fiscal_receipt_scan_url")

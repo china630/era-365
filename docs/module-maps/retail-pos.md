@@ -21,7 +21,7 @@
 | Events | `events/dispatch` | sale completed → orchestrator |
 | Internal | `GET/POST /api/internal/v1/organization/bind`, `GET/POST /api/internal/v1/runtime-config` | Orch Sync bind + desired-state config; `instrumentation` boot |
 
-Room charge when `shouldRouteRevenueToParent`; fiscal via `fiscalizeForSatellite`. Selling prices append to `ProductPrice`.
+Room charge when `shouldRouteRevenueToParent`; fiscal via `saleForSatelliteRouted`. Paid receipts store nullable `fiscalMetadata` beside `fiscalNumber`. Own-fiscal returns call kit `refund` with that JSON plus original lines. Selling prices append to `ProductPrice`.
 
 **SaaS Wave 3 request tenant:** staff login/SSO JWT `organizationId`; middleware `x-era-organization-id`; `getSatelliteSession()` (token org, active user, `requireRetailSatellite(org)`; one call per handler inside `try`); ops stamps via `requestOrganizationId()`. AC-RET-TENANT stays 🟡 — SHARED topology is not a sell claim.
 

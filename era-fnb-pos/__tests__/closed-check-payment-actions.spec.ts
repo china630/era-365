@@ -121,6 +121,12 @@ const closedTicket = {
   status: "CLOSED",
   totalAzn: 20,
   fiscalReceiptId: "rcpt-1",
+  fiscalMetadata: {
+    longId: "rcpt-1",
+    shortId: "S1",
+    documentNumber: "9",
+    intRef: "t-1",
+  },
   fiscalStatus: TicketFiscalStatus.DONE,
   fiscalError: null,
   fiscalRoute: "DIRECT",
@@ -178,9 +184,25 @@ describe("closed-check payment actions", () => {
       id: "t-1",
       status: "CLOSED",
       fiscalReceiptId: "rcpt-1",
+      fiscalMetadata: {
+        longId: "rcpt-1",
+        shortId: "S1",
+        documentNumber: "9",
+        intRef: "t-1",
+      },
       fiscalStatus: TicketFiscalStatus.DONE,
       fiscalError: null,
       shiftId: "shift-1",
+      paymentMethod: "CARD",
+      lines: [
+        {
+          kitchenStatus: "DONE",
+          menuItemId: "sku-1",
+          description: "Tea",
+          qty: 1,
+          unitPriceAzn: 15,
+        },
+      ],
     } as never);
     ticketPayment.findFirst.mockResolvedValue({
       id: "pay-card",
@@ -205,6 +227,24 @@ describe("closed-check payment actions", () => {
     });
 
     expect(row.linkedPaymentId).toBe("pay-card");
+    expect(voidForSatelliteRouted).toHaveBeenCalledWith(
+      expect.objectContaining({
+        receiptId: "rcpt-1",
+        fiscalMetadata: expect.objectContaining({
+          longId: "rcpt-1",
+          documentNumber: "9",
+          intRef: "t-1",
+        }),
+        lines: [
+          expect.objectContaining({
+            sku: "sku-1",
+            name: "Tea",
+            qty: 1,
+            unitPrice: 15,
+          }),
+        ],
+      }),
+    );
     expect(ticketPayment.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
@@ -231,6 +271,13 @@ describe("closed-check payment actions", () => {
     const result = await transferPaidTicketToRoom("t-1", { managerPin: "1234" }); // secrets-scan:allow test fixture managerPin
 
     expect(result.fiscalStatus).toBe(TicketFiscalStatus.NOT_REQUIRED);
+    expect(voidForSatelliteRouted).toHaveBeenCalledWith(
+      expect.objectContaining({
+        receiptId: "rcpt-1",
+        fiscalMetadata: expect.objectContaining({ longId: "rcpt-1" }),
+        lines: [expect.objectContaining({ name: "Tea" })],
+      }),
+    );
     expect(ticket.update).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({

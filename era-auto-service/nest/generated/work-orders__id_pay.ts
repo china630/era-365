@@ -47,6 +47,7 @@ export function register(http: { get: Function; post: Function; put: Function; p
     }
 
     let fiscalNumber: string | null = null;
+    let fiscalMetadata: import("@prisma/client").Prisma.InputJsonValue | undefined;
     if (isFiscalPaymentMethod(method)) {
       const orgId = requestOrganizationId();
       const outcome = await fiscalizeForSatellite(
@@ -68,12 +69,15 @@ export function register(http: { get: Function; post: Function; put: Function; p
       );
       if (!isFiscalSkipped(outcome)) {
         fiscalNumber = outcome.receiptId;
+        const { fiscalMetadataFromOutcome } = await import("@/lib/fiscal-receipt-metadata");
+        fiscalMetadata = fiscalMetadataFromOutcome(outcome);
       }
     }
 
     const paid = await markWorkOrderPaid(id, {
       paymentMethod: method,
       fiscalNumber,
+      fiscalMetadata,
     });
 
     return sendJson(httpRes, {

@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
 export function listB2BOrders(take = 100) {
@@ -37,6 +38,7 @@ export function settleCounterOrderPaid(
   id: string,
   method: string,
   fiscalNumber: string | null,
+  fiscalMetadata?: Prisma.InputJsonValue,
 ) {
   return prisma.b2BOrder.update({
     where: { id },
@@ -45,6 +47,7 @@ export function settleCounterOrderPaid(
       confirmedAt: new Date(),
       paymentMethod: method,
       fiscalNumber,
+      fiscalMetadata: fiscalMetadata ?? undefined,
       paidAt: new Date(),
     },
   });

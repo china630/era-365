@@ -78,6 +78,7 @@ export class ReceiptsIdPayController {
     const activeLines = receipt.lines.filter((line) => line.lineStatus === "ACTIVE");
 
     let fiscalNumber: string | null = null;
+    let fiscalMetadata: import("@prisma/client").Prisma.InputJsonValue | undefined;
     let settlementChannel: string | null = null;
 
     if (isRoomCharge) {
@@ -170,6 +171,8 @@ export class ReceiptsIdPayController {
       });
       if (!isFiscalSkipped(outcome)) {
         fiscalNumber = outcome.receiptId;
+        const { fiscalMetadataFromOutcome } = await import("@/lib/fiscal-receipt-metadata");
+        fiscalMetadata = fiscalMetadataFromOutcome(outcome);
       }
       settlementChannel = isFiscalSkipped(outcome)
         ? "RECORDED_NO_DEVICE"
@@ -190,6 +193,7 @@ export class ReceiptsIdPayController {
       customerPhone: body.customerPhone?.trim() || null,
       loyaltyRef: body.loyaltyRef?.trim() || null,
       fiscalNumber,
+      fiscalMetadata,
       reservationId: body.reservationId ?? null,
       roomNumber: body.roomNumber ?? null,
       settlementChannel,

@@ -237,6 +237,7 @@ export async function settleVisitBill(input: SettleInput) {
       })),
       tenders: payments.map((p) => ({ method: p.method, amount: p.amount })),
     });
+  const { fiscalMetadataFromOutcome } = await import("@/lib/fiscal-receipt-metadata");
   const fiscal = isFiscalSkipped(fiscalOutcome)
     ? { receiptId: "", qrPayload: null as string | null, driver: "none" }
     : {
@@ -244,6 +245,9 @@ export async function settleVisitBill(input: SettleInput) {
         qrPayload: fiscalOutcome.qrPayload,
         driver: fiscalOutcome.driver,
       };
+  const fiscalMetadata = isFiscalSkipped(fiscalOutcome)
+    ? undefined
+    : fiscalMetadataFromOutcome(fiscalOutcome);
 
   const paid = await prisma.clinicReceipt.update({
     where: { id: receipt.id },
@@ -251,6 +255,7 @@ export async function settleVisitBill(input: SettleInput) {
       status: "PAID",
       fiscalReceiptId: fiscal.receiptId || null,
       fiscalQrPayload: fiscal.qrPayload,
+      fiscalMetadata: fiscalMetadata ?? undefined,
       paidAt: new Date(),
       payments: {
         create: payments.map((p) => ({
@@ -299,6 +304,7 @@ export async function voidReceipt(input: {
 }) {
   const receipt = await prisma.clinicReceipt.findUnique({
     where: { id: input.receiptId },
+    include: { lines: true, payments: true },
   });
   if (!receipt) throw new Error("Receipt not found");
   if (receipt.status === "VOID") return receipt;
@@ -308,11 +314,21 @@ export async function voidReceipt(input: {
   }
 
   if (receipt.fiscalReceiptId) {
+    const { parseStoredFiscalMetadata } = await import("@/lib/fiscal-receipt-metadata");
     await voidForSatelliteRouted({
       documentRef: receipt.id,
       receiptId: receipt.fiscalReceiptId,
       organizationId: requestOrganizationId(),
       reason: input.reason,
+      amount: Number(receipt.amountNet),
+      fiscalMetadata: parseStoredFiscalMetadata(receipt.fiscalMetadata),
+      lines: receipt.lines.map((l) => ({
+        sku: l.serviceCode,
+        name: l.description,
+        qty: 1,
+        unitPrice: Number(l.amount),
+        discount: Number(l.discountAmount),
+      })),
     });
   }
 
@@ -459,6 +475,7 @@ export async function settleChargeLogLocally(input: {
       ],
       tenders: payments.map((p) => ({ method: p.method, amount: p.amount })),
     });
+  const { fiscalMetadataFromOutcome } = await import("@/lib/fiscal-receipt-metadata");
   const fiscal = isFiscalSkipped(fiscalOutcomeOver)
     ? { receiptId: "", qrPayload: null as string | null, driver: "none" }
     : {
@@ -466,6 +483,9 @@ export async function settleChargeLogLocally(input: {
         qrPayload: fiscalOutcomeOver.qrPayload,
         driver: fiscalOutcomeOver.driver,
       };
+  const fiscalMetadata = isFiscalSkipped(fiscalOutcomeOver)
+    ? undefined
+    : fiscalMetadataFromOutcome(fiscalOutcomeOver);
 
   const paid = await prisma.clinicReceipt.update({
     where: { id: receipt.id },
@@ -473,6 +493,7 @@ export async function settleChargeLogLocally(input: {
       status: "PAID",
       fiscalReceiptId: fiscal.receiptId || null,
       fiscalQrPayload: fiscal.qrPayload,
+      fiscalMetadata: fiscalMetadata ?? undefined,
       paidAt: new Date(),
       payments: {
         create: payments.map((p) => ({

@@ -8,7 +8,7 @@
 | Domain | API prefix | Notes |
 |--------|------------|-------|
 | Auth / SSO | `app/api/auth/` | local + SSO |
-| Work orders | `app/api/work-orders/` | intake, labor, parts, pay, complete, shop-floor |
+| Work orders | `app/api/work-orders/` | intake, labor, parts, pay, complete, shop-floor. B2C cash/card pay stores nullable `fiscalMetadata` beside `fiscalNumber`. No fiscal refund/void path yet |
 | Vehicles | `app/api/vehicles/` | history |
 | Appointments | `app/api/appointments/` | scheduling |
 | Parts | `parts/catalog` | catalog |

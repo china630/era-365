@@ -8,7 +8,7 @@
 | Domain | API prefix | Notes |
 |--------|------------|-------|
 | Auth / SSO | `app/api/auth/` | local + SSO |
-| Orders | `app/api/orders/` | confirm, pay, TTN |
+| Orders | `app/api/orders/` | confirm, pay, TTN. Counter cash/card pay stores nullable `fiscalMetadata` beside `fiscalNumber`. No fiscal refund/void path yet |
 | Pick / warehouse | `pick-waves/`, `pick-lists/` | wave picking |
 | Credit | `credit-limit/` | B2B credit check: Finance trade-credit facility when SKU on; stub fallback when off. Confirm consume: [finance-trade-credit-control.md](../adr/finance-trade-credit-control.md) |
 | EDI | `edi/export` | export integrations |

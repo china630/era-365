@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 export async function listWorkOrders() {
   return prisma.workOrder.findMany({
@@ -79,13 +80,18 @@ export async function updateWorkOrderIntake(
 
 export async function markWorkOrderPaid(
   id: string,
-  data: { paymentMethod: string; fiscalNumber: string | null },
+  data: {
+    paymentMethod: string;
+    fiscalNumber: string | null;
+    fiscalMetadata?: Prisma.InputJsonValue;
+  },
 ) {
   return prisma.workOrder.update({
     where: { id },
     data: {
       paymentMethod: data.paymentMethod,
       fiscalNumber: data.fiscalNumber,
+      fiscalMetadata: data.fiscalMetadata ?? undefined,
       paidAt: new Date(),
     },
   });

@@ -3134,6 +3134,8 @@ model ClinicReceipt {
   paymentMethod       String?
   fiscalReceiptId     String?
   fiscalQrPayload     String?
+  /// Vendor-blind kit metadata: longId, shortId, documentNumber, shiftNumber, intRef.
+  fiscalMetadata      Json?
   paidAt              DateTime?
   voidedAt            DateTime?              @map("voided_at")
   voidReason          String?                @map("void_reason")

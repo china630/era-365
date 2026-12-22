@@ -34,7 +34,7 @@ Modal CRUD audit (LOCAL_UAT §5): **Partial** for FB, Ret, Log, Con, CRM, Auto, 
 
 **era-bank-core:** L1 kernel = **HEADLESS** (no UI). **era-bank** ops satellite UI = **API / playbook 🟡** (teller back-office, BFF-only — no local ledger; not product GA). **era-bank-dbo** = customer channel (separate UX standard).
 
-**`@era/fiscal` Omnitech F4 (2026-12-22):** OmniCashier API v2 driver lives only in `packages/era-fiscal`. Live certified KKM stays STUB/VENDOR until field hardware UAT. Satellites remain vendor-blind.
+**`@era/fiscal` Omnitech F4 (2026-12-22):** OmniCashier API v2 driver lives only in `packages/era-fiscal`. Live certified KKM stays STUB/VENDOR until field hardware UAT. Satellites remain vendor-blind. Hotel, F&B, clinic, retail, auto-service, and wholesale persist kit `fiscalMetadata`. Logistics, construction, CRM, bank, and lab-connector have no KKM receipt path.
 
 ### Variant A access matrix (industry satellites)
 
