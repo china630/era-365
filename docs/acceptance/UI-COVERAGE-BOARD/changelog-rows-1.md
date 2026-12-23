@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-23 | Clinic CLI-57 (`06720e542`): v3 commit Zod keeps `startOn`/`startHm`/`seatOrderIds`; plan does not auto-place before chosen start; classic Save passes `courseSearchHm` into extras/masseur reseat bags. Same screens. Stays **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-23 | Clinic CLI-57 follow-up (`ead4f9072`): remembered vs search Saxla clock; v3 calendar/start default; v3 stays open; overlay active during save; checkout-morning seat documented as separate budget. Stays **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-23 | Clinic CLI-57 gap (`f6d9125`): v3 start picker; outcome/Досадить on v3+extras; admin procedures seating budget; overlay continued label tied to server flag; remembered start on later course days. Stays **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-23 | Clinic CLI-57: Saxla first-save **half-hour** (`startHm` picker); one 60s seating budget per save (extras share deadline on commit); overlay + «Досадить» on classic, v3, extras modals. Same screens. Stays **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |

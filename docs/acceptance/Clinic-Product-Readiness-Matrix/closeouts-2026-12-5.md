@@ -1,3 +1,5 @@
+**Closeout (2026-12-23 CLI-57 v3 schema + plan floor + classic course clock, PR #198 `06720e542`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 stays SCREEN (v3 commit body fields reach service; classic extras/masseur keep remembered search on later course days) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. Not SHOW. `docs/editions/clinic.yaml` unchanged.
+
 **Closeout (2026-12-23 CLI-57 remember-clock + v3 UX, PR #198 `ead4f9072`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 stays SCREEN (same modals; overlay honesty; v3 stays on form) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. Not SHOW. `docs/editions/clinic.yaml` unchanged.
 
 **Closeout (2026-12-23 CLI-57 brief gap pass, PR #198 `f6d9125`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 stays SCREEN (v3 start picker, outcome/Досадить on v3+extras, settings budget, `seatingContinued` label) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. Not SHOW. `docs/editions/clinic.yaml` unchanged.
