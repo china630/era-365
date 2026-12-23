@@ -139,25 +139,7 @@ export function notBeforeYmdFromStart(startAt: Date | null | undefined, todayYmd
   return ymd === yesterday ? yesterday : todayYmd;
 }
 
-/**
- * Default hour/day for the first-save «С какого дня и часа начать?» dialog.
- * Current Baku hour floored to :00; before clinic open → opening hour; after close → next civil day opening.
- */
-export function defaultSaxlaDialogStart(input: {
-  now: Date;
-  dayStartHour: number;
-  dayEndHour: number;
-}): { ymd: string; hour: number } {
-  const nowHour = bakuHourMinute(input.now).hour;
-  let hour = nowHour;
-  let ymd = bakuDateKey(input.now);
-  if (hour < input.dayStartHour) hour = input.dayStartHour;
-  if (hour >= input.dayEndHour) {
-    ymd = addBakuDays(ymd, 1);
-    hour = input.dayStartHour;
-  }
-  return { ymd, hour };
-}
+export { defaultSaxlaDialogStart } from "@/domain/planning/saxla-dialog-start-default";
 
 /**
  * Later Saxla, when the dialog is not shown again.

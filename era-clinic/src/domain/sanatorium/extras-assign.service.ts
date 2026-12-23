@@ -1106,9 +1106,11 @@ export async function repackPendingOpenExtras(
     select: { id: true },
   });
   if (rows.length === 0) return [];
+  const searchStart = await resolvePackageStart(episodeId, null);
   return pinUnpaidOpenExtras(
     rows.map((row) => row.id),
     episodeId,
+    searchStart,
   );
 }
 

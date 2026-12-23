@@ -106,8 +106,7 @@ import {
 } from "@/components/sanatorium/AssignSaveOutcomePanel";
 import type { ProcedureLoadMatrix } from "@/domain/planning/procedure-load-matrix";
 import { addBakuDays, bakuDateKey, bakuDateDisplay, bakuHourMinute, todayBakuYmd } from "@/lib/baku-day";
-import { defaultSaxlaDialogStart } from "@/domain/planning/clinic-day";
-import { SANATORIUM_DEFAULT_SETTINGS } from "@/domain/settings/scheduling-settings";
+import { defaultSaxlaDialogStart } from "@/domain/planning/saxla-dialog-start-default";
 import { mergeDraft, regimeOfAssignRow as regimeOf } from "@/domain/sanatorium/package-assign-draft";
 import { mapPackageAssignError } from "@/domain/sanatorium/package-assign-error-i18n";
 
@@ -1545,8 +1544,8 @@ export function PackageAssignModal({
   function defaultStartPoint(): { date: string; hour: string } {
     const { ymd, hour } = defaultSaxlaDialogStart({
       now: new Date(),
-      dayStartHour: SANATORIUM_DEFAULT_SETTINGS.dayStartHour,
-      dayEndHour: SANATORIUM_DEFAULT_SETTINGS.dayEndHour,
+      dayStartHour: 9,
+      dayEndHour: 17,
     });
     return { date: ymd, hour: String(hour) };
   }
