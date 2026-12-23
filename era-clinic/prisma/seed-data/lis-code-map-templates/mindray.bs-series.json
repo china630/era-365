@@ -1545,6 +1545,32 @@
       "orderable": true
     },
     {
+      "deviceCode": "A1c(NGSP)-3",
+      "deviceName": "A1c(NGSP)-3",
+      "analyteCode": "HBA1C",
+      "serviceCode": null,
+      "deviceUnit": "%",
+      "catalogUnit": "%",
+      "unitFactor": 1,
+      "unitOffset": 0,
+      "needsReview": false,
+      "ignored": false,
+      "orderable": true
+    },
+    {
+      "deviceCode": "Hemoglobin",
+      "deviceName": "Hemoglobin",
+      "analyteCode": "HGB",
+      "serviceCode": null,
+      "deviceUnit": "g/L",
+      "catalogUnit": "g/L",
+      "unitFactor": 1,
+      "unitOffset": 0,
+      "needsReview": false,
+      "ignored": false,
+      "orderable": true
+    },
+    {
       "deviceCode": "Fructosamine",
       "deviceName": "Fructosamine",
       "analyteCode": "FRUC",

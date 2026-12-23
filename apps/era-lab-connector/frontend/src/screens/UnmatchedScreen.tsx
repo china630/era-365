@@ -17,6 +17,8 @@ import { unmatchedTestsFraction } from '../lib/unmatchedTests';
 import { SortHeader } from '../lib/SortHeader';
 import { cycleSort, loadSort, saveSort, sortRows, type SortState } from '../lib/tableSort';
 import { UnmatchedActionsCell } from './UnmatchedActionsCell';
+import { receivedInBoardWindow } from '../lib/boardDateWindow';
+import { PatientRefCell } from '../ui/PatientRefCell';
 
 export { unmatchedTestsFraction } from '../lib/unmatchedTests';
 
@@ -42,11 +44,30 @@ type Props = {
   sampleFocus?: string | null;
   onFocusSample?: (sampleId: string) => void;
   onClearSample?: () => void;
+  dateYmd?: string;
+  todayYmd?: string;
 };
 
 const CLOSE_REASONS = ['qc', 'repeat', 'wrong_sample', 'other'] as const;
 
-export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, onLinkOrder, onAssignCode, onOpenBoard, searchQ, onCsvProvider, sampleFocus = null, onFocusSample, onClearSample }: Props) {
+export function UnmatchedScreen({
+  rows,
+  tr,
+  tz,
+  fmtLocal,
+  onRefresh,
+  setRows,
+  onLinkOrder,
+  onAssignCode,
+  onOpenBoard,
+  searchQ,
+  onCsvProvider,
+  sampleFocus = null,
+  onFocusSample,
+  onClearSample,
+  dateYmd = '',
+  todayYmd = '',
+}: Props) {
   const toast = useToast();
   const { busy, run } = useAction();
   const [tab, setTab] = useState<'open' | 'archive'>('open');
@@ -81,9 +102,13 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
   const visibleOpen = useMemo(() => {
     const needle = searchQ?.trim().toLowerCase();
     const bySample = rows.filter((u) => matchesSampleFocus(u.sampleKey, sampleFocus));
+    const byDate = bySample.filter((u) => {
+      if (sampleFocus || !dateYmd) return true;
+      return receivedInBoardWindow(u.receivedAt, dateYmd, todayYmd || dateYmd, tz);
+    });
     const filtered = !needle
-      ? bySample
-      : bySample.filter((u) => {
+      ? byDate
+      : byDate.filter((u) => {
           const hay = `${u.device || ''} ${u.patientRaw || ''} ${u.pidCurrent || ''} ${u.reason || ''} ${u.sampleKey || ''}`.toLowerCase();
           return hay.includes(needle);
         });
@@ -94,7 +119,7 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
       if (key === 'tests') return u.count ?? 0;
       return u.receivedAt || '';
     });
-  }, [rows, searchQ, sort, sampleFocus]);
+  }, [rows, searchQ, sort, sampleFocus, dateYmd, todayYmd, tz]);
 
   const visibleArchive = useMemo(() => {
     const needle = (archiveQ || searchQ || '').trim().toLowerCase();
@@ -152,6 +177,16 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
           {tr('unmatched.explain' as MsgKey)}{' '}
           <strong>{tr('unmatched.openCount' as MsgKey).replace('{count}', String(visibleOpen.length))}</strong>
         </p>
+        {dateYmd ? (
+          <p className="muted" style={{ margin: '4px 0 8px', fontSize: 12 }}>
+            {tr('unmatched.dateFiltered' as MsgKey)
+              .replace('{from}', dateYmd)
+              .replace(
+                '{through}',
+                todayYmd && dateYmd < todayYmd ? tr('unmatched.dateThroughToday' as MsgKey) : '',
+              )}
+          </p>
+        ) : null}
         <table className="grid unmatched-table">
           <thead>
             <tr>
@@ -180,12 +215,13 @@ export function UnmatchedScreen({ rows, tr, tz, fmtLocal, onRefresh, setRows, on
                   {u.autoArchived ? <span className="tag-auto-archived">{tr('unmatched.autoClosed')}</span> : null}
                 </td>
                 <td>
-                  {u.sampleKey ? (
-                    <Button type="button" size="sm" variant="ghost" onClick={() => onFocusSample?.(u.sampleKey)}>
-                      {u.sampleKey}
-                    </Button>
-                  ) : null}{' '}
-                  {u.patientRaw || '—'}
+                  <PatientRefCell
+                    tr={tr}
+                    sampleKey={u.sampleKey}
+                    patientRaw={u.patientRaw}
+                    pidCurrent={u.pidCurrent}
+                    onFocusSample={onFocusSample}
+                  />
                 </td>
                 <td title={tr('unmatched.testsHint' as MsgKey)}>{unmatchedTestsFraction(u)}</td>
                 <td className="unmatched-actions-col">

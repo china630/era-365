@@ -245,6 +245,7 @@ function displayNameForRaw(raw: RawLite, devices: readonly LisDeviceNameRow[]): 
       model: raw.model,
       protocol: raw.protocol,
       connectorId: raw.connectorId,
+      source: raw.source,
     },
     devices,
   );
@@ -547,6 +548,7 @@ export async function listPatientBoardIndex(params: {
         deviceCode: true,
         analyteCode: true,
         deviceName: true,
+        source: true,
         lisDeviceId: true,
         vendor: true,
         model: true,
@@ -626,7 +628,18 @@ export async function listPatientBoardIndex(params: {
     keySet.add(dedupeKey);
     testKeysByPatient.set(row.patientRefId, keySet);
 
-    const label = resolveDeviceDisplayName(row, lisDevices);
+    const label = resolveDeviceDisplayName(
+      {
+        deviceName: row.deviceName,
+        lisDeviceId: row.lisDeviceId,
+        vendor: row.vendor,
+        model: row.model,
+        protocol: row.protocol,
+        connectorId: row.connectorId,
+        source: row.source,
+      },
+      lisDevices,
+    );
     const set = devicesByPatient.get(row.patientRefId) ?? new Set<string>();
     set.add(label);
     devicesByPatient.set(row.patientRefId, set);
