@@ -24,6 +24,7 @@ import {
   type AssignLineInput,
   type MasseurUnmoved,
 } from "@/domain/sanatorium/package-assign.service";
+import { resolvePackageAssignSeatingBudgetMs } from "@/domain/sanatorium/package-assign-seating-budget";
 import type { UnplacedPackageLine } from "@/domain/sanatorium/package-assign-seat-settle";
 import {
   applyExtraRemovals,
@@ -109,10 +110,26 @@ export async function commitPackageAssign(
         : null;
     let unmoved: MasseurUnmoved[] = [];
     const masseurMisses: MasseurUnmoved[] = [];
+    const seatingBudgetMs =
+      assigned?.seatingBudgetMs ?? (await resolvePackageAssignSeatingBudgetMs());
+    const seatingDeadlineMs = assigned?.seatingDeadlineMs ?? Date.now() + seatingBudgetMs;
+    const sharedSeatBag =
+      assigned && assigned.seatingDeadlineMs != null
+        ? {
+            deadlineMs: assigned.seatingDeadlineMs,
+            seatingBudgetMs: assigned.seatingBudgetMs ?? seatingBudgetMs,
+            ...(assigned.seatingContinued ? { seatingContinued: true as const } : {}),
+          }
+        : {
+            deadlineMs: seatingDeadlineMs,
+            seatingBudgetMs,
+          };
     if (prefs.length > 0) {
       const applied = await applyPreferredMasseurs(episodeId, prefs, {
         confirmedByUserId: actorUserId,
         startAt,
+        deadlineMs: seatingDeadlineMs,
+        cabinBag: sharedSeatBag,
       });
       unmoved = applied.unmoved;
       masseurMisses.push(
@@ -135,7 +152,9 @@ export async function commitPackageAssign(
             seatingBudgetMs: assigned.seatingBudgetMs,
             ...(assigned.seatingContinued ? { seatingContinued: true as const } : {}),
           }
-        : undefined;
+        : extraLines.length > 0 || prefs.length > 0
+          ? sharedSeatBag
+          : undefined;
     const extras =
       extraLines.length > 0
         ? await prescribeExtras(episodeId, extraLines, actorUserId, innerOverride, startAt, {

@@ -1730,6 +1730,8 @@
     "weekday_thu": "C.a.",
     "weekday_fri": "C.",
     "weekday_sat": "Ş.",
+    "packageAssignSeatingBudgetSeconds": "Saxla əyləşdirmə limiti (san)",
+    "packageAssignSeatingBudgetSecondsHint": "Bir «Əyləş» yaddaşında bütün əyləşdirmə üçün vaxt. 10–120 san, əsasən 60.",
     "schedulingSlotMinutes": "Şəbəkə addımı (dəqiqə)",
     "defaultProcedureGapMinutes": "Yeni prosedur tipləri üçün kabinə boşluğu (dəqiqə)",
     "defaultAppointmentSlotMinutes": "Qəbul slotu müddəti (dəqiqə)",

@@ -240,6 +240,8 @@ export async function prescribeExtras(
     reason: string;
     ymd?: string;
   }>;
+  seatingBudgetMs?: number;
+  seatingContinued?: true;
 }> {
   if (!inEpisodeWrite()) {
     return withEpisodeWriteLock(episodeId, () =>
@@ -404,6 +406,13 @@ export async function prescribeExtras(
       ids.push(order.id);
     }
   }
+  let seatingContinued = false;
+  const cabinBagForSeat =
+    opts?.cabinBag ??
+    ({
+      deadlineMs: Date.now() + (await resolvePackageAssignSeatingBudgetMs()),
+      seatingBudgetMs: await resolvePackageAssignSeatingBudgetMs(),
+    } as { deadlineMs: number; seatingBudgetMs: number; seatingContinued?: boolean });
   if (planFirst && ids.length > 0) {
     const searchStart = await resolvePackageStart(episodeId, explicitStartAt ?? null);
     const created = await prisma.procedureOrder.findMany({
@@ -417,7 +426,8 @@ export async function prescribeExtras(
       .filter((row) => row.schedulingMode === "OPEN")
       .map((row) => row.id);
     if (fixedIds.length > 0) {
-      const held = await seatUnpaidExtras(fixedIds, searchStart, opts?.cabinBag);
+      const held = await seatUnpaidExtras(fixedIds, searchStart, cabinBagForSeat);
+      if (cabinBagForSeat.seatingContinued) seatingContinued = true;
       misses.push(
         ...held.map((row) => ({ ...row, schedulingMode: "FIXED" as const })),
       );
@@ -448,6 +458,8 @@ export async function prescribeExtras(
     labOrderIds,
     visitIds,
     misses,
+    seatingBudgetMs: cabinBagForSeat.seatingBudgetMs,
+    ...(seatingContinued ? { seatingContinued: true as const } : {}),
   };
 }
 
@@ -577,6 +589,9 @@ async function seatUnpaidExtras(
       startAt,
       cabinBag,
     });
+    if (placement.seatingContinued) {
+      cabinBag.seatingContinued = true;
+    }
     reported = placement.failures.map((row) => ({
       orderId: row.orderId,
       procedureCode: row.procedureCode,

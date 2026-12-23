@@ -1793,6 +1793,8 @@
     "weekday_thu": "Thu",
     "weekday_fri": "Fri",
     "weekday_sat": "Sat",
+    "packageAssignSeatingBudgetSeconds": "Saxla seating budget (s)",
+    "packageAssignSeatingBudgetSecondsHint": "One wall-clock limit per package save (seat). 10–120 s, default 60.",
     "schedulingSlotMinutes": "Grid step (minutes)",
     "defaultProcedureGapMinutes": "Default cabin idle for new procedure types (minutes)",
     "defaultAppointmentSlotMinutes": "Default doctor reception slot (minutes)",

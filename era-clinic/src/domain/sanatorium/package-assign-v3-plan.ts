@@ -59,7 +59,7 @@ export type V3PlanInput = {
   paidPlacementMode: PaidPlacementMode;
   /** Windows the clinic can offer. First free one is the automatic time. */
   windows: string[];
-  /** Earliest auto time on `todayYmd` (HH:mm). Later days use all windows. */
+  /** Earliest auto time from `todayYmd` onward (HH:mm); later days floor = max(open, this). */
   searchStartHm?: string;
 };
 
@@ -101,6 +101,10 @@ export type V3Request = {
     holes?: "continue" | "fresh";
   };
   bathLayout?: "continue" | "fresh";
+  startOn?: string;
+  startHm?: string;
+  /** Retry seating on existing PROPOSED rows (Досадить). */
+  seatOrderIds?: string[];
 };
 
 export type MissReason =
@@ -276,16 +280,24 @@ function searchDays(input: V3PlanInput, request: V3Request, row: V3CatalogRow, s
   return course.filter((day) => day.ymd > last);
 }
 
+function searchFloorHm(input: V3PlanInput, ymd: string): string | undefined {
+  if (!input.searchStartHm || ymd < input.todayYmd) return undefined;
+  const open = input.windows[0];
+  if (!open) return input.searchStartHm;
+  if (ymd === input.todayYmd) return input.searchStartHm;
+  return input.searchStartHm > open ? input.searchStartHm : open;
+}
+
 function timeAllowed(input: V3PlanInput, ymd: string, time: string): boolean {
   if (!input.windows.includes(time)) return false;
-  if (ymd === input.todayYmd && input.searchStartHm && time < input.searchStartHm) return false;
+  const floor = searchFloorHm(input, ymd);
+  if (floor && time < floor) return false;
   return true;
 }
 
 function offeredWindows(input: V3PlanInput, ymd: string): string[] {
-  if (ymd === input.todayYmd && input.searchStartHm) {
-    return input.windows.filter((time) => time >= input.searchStartHm!);
-  }
+  const floor = searchFloorHm(input, ymd);
+  if (floor) return input.windows.filter((time) => time >= floor);
   return input.windows;
 }
 
@@ -641,7 +653,7 @@ export function legalMoveTargets(
   const slots: Array<{ ymd: string; time: string }> = [];
   for (const day of input.days) {
     if (day.ymd < input.todayYmd || day.closed) continue;
-    for (const time of input.windows) {
+    for (const time of offeredWindows(input, day.ymd)) {
       const plan = planAssignV3(input, { moves: [{ orderId, toYmd: day.ymd, time }] });
       if (plan.moved.some((row) => row.orderId === orderId && row.ymd === day.ymd && row.time === time)) {
         slots.push({ ymd: day.ymd, time });

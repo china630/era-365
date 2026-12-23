@@ -8,6 +8,7 @@ import {
   placementBlockReason,
   restGap,
   nextCabinGridTime,
+  courseDaySearchStart,
   orderScarceSeriesFirst,
   scanProcedureSlots,
   unpinnedAttemptCap,
@@ -242,7 +243,7 @@ describe("scanProcedureSlots", () => {
     });
     expect(result.failures).toEqual([]);
     expect(result.planned[0]?.slotStart.getTime()).toBe(
-      parseBakuDateTime("2026-10-19", "08:00").getTime(),
+      parseBakuDateTime("2026-10-19", "09:00").getTime(),
     );
   });
 });
@@ -1224,5 +1225,21 @@ describe("paraffin substitute daily cap", () => {
     const verdict = judge(xferOrder("SVC-OZONTERAPIYA"), [seated("SVC-OZONTERAPIYA", "FIZIO")]);
     expect(verdict.ok).toBe(false);
     if (!verdict.ok) expect(verdict.reason).toBe("same_day");
+  });
+});
+
+describe("courseDaySearchStart", () => {
+  it("reuses remembered clock on later course days", () => {
+    const now = parseBakuDateTime("2026-12-23", "10:30");
+    const win = { startHour: 9, endHour: 17 };
+    const hm = courseDaySearchStart("2026-12-24", "2026-12-23", now, win, { hour: 10, minute: 30 }, 30);
+    expect(bakuHourMinute(hm)).toEqual({ hour: 10, minute: 30 });
+  });
+
+  it("does not start before that day's opening", () => {
+    const now = parseBakuDateTime("2026-12-23", "10:30");
+    const win = { startHour: 9, endHour: 17 };
+    const hm = courseDaySearchStart("2026-12-24", "2026-12-23", now, win, { hour: 8, minute: 0 }, 30);
+    expect(bakuHourMinute(hm)).toEqual({ hour: 9, minute: 0 });
   });
 });

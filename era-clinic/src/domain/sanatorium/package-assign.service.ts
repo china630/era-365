@@ -4053,7 +4053,12 @@ export type MasseurUnmoved = {
 export async function applyPreferredMasseurs(
   episodeId: string,
   prefs: Array<{ procedureCode: string; practitionerId: string | null }>,
-  opts?: { confirmedByUserId?: string; startAt?: Date | null },
+  opts?: {
+    confirmedByUserId?: string;
+    startAt?: Date | null;
+    deadlineMs?: number;
+    cabinBag?: import("@/lib/treatment-planner.service").CabinScanBag;
+  },
 ): Promise<{
   misses: Array<{
     ymd: string;
@@ -4083,6 +4088,16 @@ export async function applyPreferredMasseurs(
   const endsOn = episode?.programInstance?.endsOn ?? undefined;
   const startAt = await resolvePackageStart(episodeId, opts?.startAt);
   const todayStart = bakuDayBounds(todayBakuYmd()).start;
+  const seatingDeadlineMs =
+    opts?.deadlineMs ??
+    opts?.cabinBag?.deadlineMs ??
+    Date.now() + (await resolvePackageAssignSeatingBudgetMs());
+  const cabinBag =
+    opts?.cabinBag ??
+    ({
+      deadlineMs: seatingDeadlineMs,
+      seatingBudgetMs: await resolvePackageAssignSeatingBudgetMs(),
+    } satisfies import("@/lib/treatment-planner.service").CabinScanBag);
   const { placeConfirmedProcedures } = await import("@/lib/treatment-planner.service");
   for (const pref of prefs) {
     const code = pref.procedureCode.trim();
@@ -4144,7 +4159,8 @@ export async function applyPreferredMasseurs(
           confirmedByUserId: opts?.confirmedByUserId,
           scheduleBefore: endsOn,
           startAt,
-          deadlineMs: Date.now() + (await resolvePackageAssignSeatingBudgetMs()),
+          deadlineMs: seatingDeadlineMs,
+          cabinBag,
         });
         placed = placement.placedIds.includes(row.id);
         const miss = placement.failures[0];

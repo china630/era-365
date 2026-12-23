@@ -1730,6 +1730,8 @@
     "weekday_thu": "Чт",
     "weekday_fri": "Пт",
     "weekday_sat": "Сб",
+    "packageAssignSeatingBudgetSeconds": "Лимит посадки Saxla (с)",
+    "packageAssignSeatingBudgetSecondsHint": "Один общий дедлайн на всё сохранение «Садиться». 10–120 с, по умолчанию 60.",
     "schedulingSlotMinutes": "Шаг сетки (мин)",
     "defaultProcedureGapMinutes": "Пауза кабинета по умолчанию для новых типов (мин)",
     "defaultAppointmentSlotMinutes": "Длительность слота приёма (мин)",

@@ -29,6 +29,12 @@ jest.mock("@/domain/sanatorium/package-assign-seating-pass", () => ({
     seatingContinued: false,
   })),
 }));
+jest.mock("@/domain/sanatorium/assign-line-guard", () => ({
+  assertPackageAssignStart: jest.fn(async () => undefined),
+}));
+jest.mock("@/domain/sanatorium/package-assign.service", () => ({
+  resolvePackageStart: jest.fn(async () => new Date("2026-12-23T06:00:00Z")),
+}));
 jest.mock("@/domain/planning/clinic-day", () => {
   const actual = jest.requireActual<typeof import("@/domain/planning/clinic-day")>(
     "@/domain/planning/clinic-day",

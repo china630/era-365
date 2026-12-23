@@ -7,11 +7,14 @@ export function PackageAssignSeatingOverlay({
   budgetMs,
   t,
   zClass = "z-[450]",
+  seatingContinued = false,
 }: {
   open: boolean;
   budgetMs: number;
   t: (key: string, values?: Record<string, string | number>) => string;
   zClass?: string;
+  /** From server when a seating pass retried after the first pass. */
+  seatingContinued?: boolean;
 }) {
   const [remainMs, setRemainMs] = useState(budgetMs);
 
@@ -29,8 +32,7 @@ export function PackageAssignSeatingOverlay({
 
   if (!open) return null;
 
-  const continued = remainMs < budgetMs * 0.55;
-  const label = continued ? t("packageAssignSeatingContinued") : t("packageAssignSeatingActive");
+  const label = seatingContinued ? t("packageAssignSeatingContinued") : t("packageAssignSeatingActive");
   const seconds = Math.max(0, Math.ceil(remainMs / 1000));
 
   return (

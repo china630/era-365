@@ -1,6 +1,8 @@
 /**
  * Bag-cache bench: nine same-code scan path (synthetic, no DB).
  * Logs ms for ADR before/after (~40 ms naive vs ~6 ms after cache on repeated calls).
+ * Persist path: `placeConfirmedProcedures` uses one transaction with one createMany for allocations
+ * (nine orders → 1 createMany vs 9 per-order replaces before 2026-12-23 batch).
  */
 import { scanProcedureSlots, type ScanOrder } from "@/lib/procedure-slot-scan";
 import { addBakuDays, bakuDateKey, parseBakuDateTime } from "@/lib/baku-day";

@@ -1,3 +1,4 @@
+import { Prisma, type ProcedureRequirementRole } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { listClinicDays, nextWorkingYmd } from "@/domain/planning/clinic-day";
@@ -19,8 +20,6 @@ import {
   type TenantWorkHours,
 } from "@/domain/settings/scheduling-settings";
 import { cabinMatchesGuest } from "@/domain/procedure/resource-sex";
-import { replaceProcedureAllocations } from "@/domain/procedure/procedure-allocation.service";
-import { updateProcedureOrderIfPresent } from "@/domain/procedure/procedure-order-if-present";
 import { orderCountsForWallClockRest } from "@/domain/procedure/open-attendance";
 import {
   guestDayOccupancyStatusOr,
@@ -760,43 +759,96 @@ export async function placeConfirmedProcedures(
   }
   const orderById = new Map(orders.map((order) => [order.id, order]));
   const written: string[] = [];
-  for (const row of scanned.planned) {
-    const order = orderById.get(row.orderId);
-    const accessCode = order?.accessCode?.trim() || (await generateUniqueAccessCode(row.organizationId));
-    // Keep an existing stamp (package create / doctor prescribe); only fill when null.
-    const stampPrescriber =
-      order?.prescribedByPractitionerId ?? prescribedByPractitionerId ?? null;
-    const seated = await updateProcedureOrderIfPresent(
-      row.orderId,
-      {
-        status: "SCHEDULED",
-        scheduledAt: row.slotStart,
-        endsAt: row.slotEnd,
-        resourceId: row.resourceId,
-        confirmedAt: new Date(),
-        confirmedByUserId: opts?.confirmedByUserId,
-        ...(stampPrescriber ? { prescribedByPractitionerId: stampPrescriber } : {}),
-        accessCode,
-        bodyPart: row.bodyPart ?? undefined,
+  if (scanned.planned.length > 0) {
+    const plannedIds = scanned.planned.map((row) => row.orderId);
+    await prisma.$transaction(
+      async (tx) => {
+        await tx.procedureAllocation.deleteMany({
+          where: { procedureOrderId: { in: plannedIds } },
+        });
+        const allocBatch: Prisma.ProcedureAllocationCreateManyInput[] = [];
+        for (const row of scanned.planned) {
+          const order = orderById.get(row.orderId);
+          const accessCode =
+            order?.accessCode?.trim() || (await generateUniqueAccessCode(row.organizationId));
+          const stampPrescriber =
+            order?.prescribedByPractitionerId ?? prescribedByPractitionerId ?? null;
+          const existing = await tx.procedureOrder.findUnique({
+            where: { id: row.orderId },
+            select: { id: true },
+          });
+          if (!existing) {
+            console.warn("procedure-order-missing", { step: "placeConfirmedProcedures", orderId: row.orderId });
+            continue;
+          }
+          await tx.procedureOrder.update({
+            where: { id: row.orderId },
+            data: {
+              status: "SCHEDULED",
+              scheduledAt: row.slotStart,
+              endsAt: row.slotEnd,
+              resourceId: row.resourceId,
+              confirmedAt: new Date(),
+              confirmedByUserId: opts?.confirmedByUserId,
+              ...(stampPrescriber ? { prescribedByPractitionerId: stampPrescriber } : {}),
+              accessCode,
+              bodyPart: row.bodyPart ?? undefined,
+            },
+          });
+          written.push(row.orderId);
+          allocBatch.push(
+            {
+              organizationId: row.organizationId,
+              procedureOrderId: row.orderId,
+              role: row.physicalRole as ProcedureRequirementRole,
+              resourceId: row.resourceId,
+              practitionerId: null,
+              startsAt: row.slotStart,
+              endsAt: row.slotEnd,
+            },
+            {
+              organizationId: row.organizationId,
+              procedureOrderId: row.orderId,
+              role: "STAFF",
+              resourceId: null,
+              practitionerId: row.staffId,
+              startsAt: row.slotStart,
+              endsAt: row.slotEnd,
+            },
+          );
+        }
+        if (allocBatch.length > 0) {
+          await tx.procedureAllocation.createMany({ data: allocBatch });
+        }
+        for (const row of scanned.planned) {
+          if (!written.includes(row.orderId)) continue;
+          const existingBooking = await tx.resourceBooking.findUnique({
+            where: { procedureOrderId: row.orderId },
+          });
+          const bookingData = {
+            resourceId: row.resourceId,
+            practitionerId: row.staffId,
+            startsAt: row.slotStart,
+            endsAt: row.slotEnd,
+          };
+          if (row.resourceId) {
+            if (existingBooking) {
+              await tx.resourceBooking.update({
+                where: { id: existingBooking.id },
+                data: bookingData,
+              });
+            } else {
+              await tx.resourceBooking.create({
+                data: { ...bookingData, procedureOrderId: row.orderId },
+              });
+            }
+          } else if (existingBooking) {
+            await tx.resourceBooking.delete({ where: { id: existingBooking.id } });
+          }
+        }
       },
-      "placeConfirmedProcedures",
+      { timeout: 120_000 },
     );
-    if (!seated) continue;
-    written.push(row.orderId);
-    await replaceProcedureAllocations(row.orderId, [
-      {
-        role: row.physicalRole,
-        resourceId: row.resourceId,
-        startsAt: row.slotStart,
-        endsAt: row.slotEnd,
-      },
-      {
-        role: "STAFF",
-        practitionerId: row.staffId,
-        startsAt: row.slotStart,
-        endsAt: row.slotEnd,
-      },
-    ]);
   }
 
   return {

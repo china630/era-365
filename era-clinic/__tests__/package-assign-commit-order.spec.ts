@@ -31,6 +31,12 @@ jest.mock("@/domain/sanatorium/extras-assign.service", () => ({
   prescribeExtras: jest.fn(),
 }));
 
+jest.mock("@/domain/sanatorium/package-assign-seating-budget", () => ({
+  resolvePackageAssignSeatingBudgetMs: jest.fn(async () => 60_000),
+  clampPackageAssignSeatingBudgetMs: (n: number) => n,
+  PACKAGE_ASSIGN_SEATING_BUDGET_MS_DEFAULT: 60_000,
+}));
+
 import { commitPackageAssign } from "@/domain/sanatorium/package-assign-commit.service";
 import {
   adjustPackageAssign,
@@ -103,7 +109,11 @@ describe("commitPackageAssign order", () => {
     });
     expect(extras).toHaveBeenCalledTimes(1);
     const startArg = extras.mock.calls[0]![4] as Date;
-    expect(extras.mock.calls[0]![5]).toEqual({ cabinBag: undefined });
+    expect(extras.mock.calls[0]![5]).toEqual(
+      expect.objectContaining({
+        cabinBag: expect.objectContaining({ seatingBudgetMs: 60_000, deadlineMs: expect.any(Number) }),
+      }),
+    );
     expect(startArg.getTime()).toBe(parseBakuDateTime("2026-12-20", "15:00").getTime());
     expect(bakuHourMinute(startArg).hour).toBe(15);
   });

@@ -457,6 +457,7 @@ export function PackageAssignModal({
   /** Working days in stay tail (today…checkout−1). 0 until load — never invent 40. */
   const [staySeatMax, setStaySeatMax] = useState(0);
   const [seatingBudgetMs, setSeatingBudgetMs] = useState(PACKAGE_ASSIGN_SEATING_BUDGET_MS_DEFAULT);
+  const [seatingContinued, setSeatingContinued] = useState(false);
   const [saxlaDayStartHour, setSaxlaDayStartHour] = useState(9);
   const [saxlaDayEndHour, setSaxlaDayEndHour] = useState(17);
   const [saxlaClinicDays, setSaxlaClinicDays] = useState<SaxlaClinicDay[]>([]);
@@ -1825,6 +1826,7 @@ export function PackageAssignModal({
     }
     saveLockRef.current = true;
     setBusy(true);
+    setSeatingContinued(false);
     setError(null);
     let pendingCheckout: { names: string[]; package: boolean; extras: boolean } | null = null;
     /** Noon-hold leftovers when soft checkout is impossible (Sunday/closed) — drop like refuse. */
@@ -2106,6 +2108,7 @@ export function PackageAssignModal({
         setStaffNotice(null);
       }
       if (payload.softWarn) setSoftWarn(String(payload.softWarn));
+      setSeatingContinued(payload.seatingContinued === true);
       if (sendLines || sendExtras) setCourseStarted(true);
       if (outcomeRequested.length > 0) {
         const missesForPanel = pendingCheckout
@@ -2698,7 +2701,12 @@ export function PackageAssignModal({
       }
     >
       <div className="relative flex min-h-0 flex-1 flex-col">
-      <PackageAssignSeatingOverlay open={busy} budgetMs={seatingBudgetMs} t={tPhysio} />
+      <PackageAssignSeatingOverlay
+        open={busy}
+        budgetMs={seatingBudgetMs}
+        seatingContinued={seatingContinued}
+        t={tPhysio}
+      />
       {packagePin ? (
         <p className={`mb-2 text-[12px] ${TEXT_MUTED_CLASS}`}>
           {tPhysio("packageAssignPinnedVersion", { pin: packagePin })}

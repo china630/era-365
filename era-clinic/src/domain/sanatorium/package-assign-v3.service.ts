@@ -21,6 +21,18 @@ import { placeConfirmedWithinSeatingBudget } from "@/domain/sanatorium/package-a
 import { withEpisodeWriteLock } from "@/lib/episode-write-lock";
 import type { CabinScanBag } from "@/lib/treatment-planner.service";
 import { recordClinicAudit } from "@/lib/satellite-audit";
+import {
+  clampSaxlaStartNotInPast,
+  formatSaxlaHm,
+  parseSaxlaHm,
+} from "@/domain/planning/saxla-start-hm";
+import {
+  collectMissDaysByProcedure,
+  copyMissDays,
+  seatLinesFromCreated,
+  unplacedPackageLines,
+  type UnplacedPackageLine,
+} from "@/domain/sanatorium/package-assign-seat-settle";
 
 export class PackageAssignV3Error extends Error {
   constructor(
@@ -489,29 +501,80 @@ export async function commitPackageAssignV3(
 
     let seatingContinued = false;
     const seatingBudgetMs = board.seatingBudgetMs;
-    if (createdIds.length > 0) {
+    const saveDeadlineMs = Date.now() + seatingBudgetMs;
+    const idsToSeat = [
+      ...new Set([...createdIds, ...(request.seatOrderIds ?? [])].filter((id) => id && !id.startsWith("new:"))),
+    ];
+    let seatMisses: Array<{
+      ymd: string;
+      procedureCode: string;
+      procedureName: string;
+      reason: string;
+      staffName?: string;
+      hitAttemptCap?: boolean;
+    }> = [];
+    let unplaced: UnplacedPackageLine[] = [];
+    let seatOrderIds: string[] = [];
+    if (idsToSeat.length > 0) {
+      const { assertPackageAssignStart } = await import("@/domain/sanatorium/assign-line-guard");
       const { resolvePackageStart } = await import("@/domain/sanatorium/package-assign.service");
-      const startAt = await resolvePackageStart(episodeId, null);
+      const parsedStart =
+        request.startOn && request.startHm
+          ? (() => {
+              const hm = parseSaxlaHm(request.startHm);
+              if (!hm) return null;
+              return clampSaxlaStartNotInPast(
+                parseBakuDateTime(request.startOn, formatSaxlaHm(hm)),
+                now,
+              );
+            })()
+          : null;
+      const startAt = await resolvePackageStart(episodeId, parsedStart);
+      if (createdIds.length > 0) await assertPackageAssignStart(episodeId, startAt);
       const cabinBag: CabinScanBag = {
-        deadlineMs: Date.now() + seatingBudgetMs,
+        deadlineMs: saveDeadlineMs,
         seatingBudgetMs,
       };
       const episode = await prisma.clinicalEpisode.findUnique({
         where: { id: episodeId },
         include: { programInstance: true },
       });
-      const placement = await placeConfirmedWithinSeatingBudget(createdIds, {
+      const placement = await placeConfirmedWithinSeatingBudget(idsToSeat, {
         confirmedByUserId: actorUserId,
         startAt,
         cabinBag,
         scheduleBefore: episode?.programInstance?.endsOn ?? undefined,
       });
       seatingContinued = placement.seatingContinued;
-      const seated = new Set(placement.placedIds);
-      const drop = createdIds.filter((id) => !seated.has(id));
-      if (drop.length > 0) {
-        await prisma.procedureOrder.deleteMany({ where: { id: { in: drop }, status: "PROPOSED" } });
-      }
+      const placedSet = new Set(placement.placedIds);
+      seatOrderIds = idsToSeat.filter((id) => !placedSet.has(id));
+      const nameByCode = new Map(board.catalog.map((row) => [row.code, row.name]));
+      const newPlaced = plan.placed.filter((row) => row.orderId.startsWith("new:"));
+      const seatLines = seatLinesFromCreated(
+        newPlaced.map((row) => ({
+          procedureCode: row.procedureCode,
+          qty: 1,
+          quotaCode: row.procedureCode,
+        })),
+        createdIds,
+        nameByCode,
+      );
+      const daysByProcedure = collectMissDaysByProcedure(placement.failures);
+      unplaced = unplacedPackageLines({
+        lines: seatLines,
+        savedIds: placedSet,
+        fallbackReason: "no_slot",
+        daysByProcedure,
+      });
+      seatMisses = placement.failures.map((row) => ({
+        ymd: row.ymd ?? "",
+        procedureCode: row.procedureCode,
+        procedureName: row.procedureName,
+        reason: row.reason,
+        staffName: row.staffName,
+        ...(row.hitAttemptCap ? { hitAttemptCap: true } : {}),
+        ...copyMissDays(row),
+      }));
     }
 
     const searchHm = board.searchStartHm ?? "09:00";
@@ -529,6 +592,13 @@ export async function commitPackageAssignV3(
       searchHour: Number.isFinite(startHour) ? startHour : null,
       searchHm,
     });
-    return { ...plan, seatingContinued, seatingBudgetMs };
+    return {
+      ...plan,
+      seatingContinued,
+      seatingBudgetMs,
+      ...(seatMisses.length > 0 ? { seatMisses } : {}),
+      ...(unplaced.length > 0 ? { unplaced } : {}),
+      ...(seatOrderIds.length > 0 ? { seatOrderIds } : {}),
+    };
   });
 }

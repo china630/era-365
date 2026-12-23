@@ -11,6 +11,7 @@ import {
   CARD_CONTAINER_CLASS,
   CatalogField,
   showApiError,
+  showSuccess,
 } from "@era/satellite-kit/ui";
 import {
   PhysioSiteChips,
@@ -21,7 +22,13 @@ import {
 import { buildPhysioChipsLabels } from "@/components/physio/physio-chips-labels";
 import { inferPhysioTypeGate, siteCodeForNaftalanFill } from "@/domain/physio/physio-type-gate";
 import { paramsLabelFromPhysio } from "@/components/physio/physio-params-label";
-import { toastPackageAssignOutcome } from "@/lib/package-assign-toasts";
+import {
+  buildPackageAssignPlacedLines,
+  toastPackageAssignOutcome,
+  type AssignToastLine,
+  type AssignToastMiss,
+} from "@/lib/package-assign-toasts";
+import { AssignSaveOutcomePanel, type AssignSaveOutcomeState } from "@/components/sanatorium/AssignSaveOutcomePanel";
 import { formatQuotaRemainingError } from "@/lib/quota-remaining-message";
 import { packageAssignScopeOrGateText } from "@/lib/package-assign-block";
 import { PackageAssignSeatingOverlay } from "@/components/sanatorium/PackageAssignSeatingOverlay";
@@ -133,12 +140,16 @@ export function ExtrasAssignModal({
   const [programs, setPrograms] = useState<PhysioCatalogListItem[]>([]);
   const [substances, setSubstances] = useState<PhysioCatalogListItem[]>([]);
   const [busy, setBusy] = useState(false);
+  const [seatingBudgetMs, setSeatingBudgetMs] = useState(PACKAGE_ASSIGN_SEATING_BUDGET_MS_DEFAULT);
+  const [seatingContinued, setSeatingContinued] = useState(false);
+  const [saveOutcome, setSaveOutcome] = useState<AssignSaveOutcomeState | null>(null);
   const saveLockRef = useRef(false);
   const load = useCallback(async () => {
-    const [typesRes, pendRes, catRes] = await Promise.all([
+    const [typesRes, pendRes, catRes, assignRes] = await Promise.all([
       fetch(`/api/procedure-types?locale=${encodeURIComponent(locale)}`),
       fetch(`/api/sanatorium/episodes/${episodeId}/extras-prescribe`),
       fetch("/api/physio-catalog"),
+      fetch(`/api/sanatorium/episodes/${episodeId}/package-assign?locale=${encodeURIComponent(locale)}`),
     ]);
     let priceMap: Record<string, number> = {};
     if (pendRes.ok) {
@@ -173,6 +184,13 @@ export function ExtrasAssignModal({
         (data.substances ?? data.data?.substances ?? []) as PhysioCatalogListItem[],
       );
     }
+    if (assignRes.ok) {
+      const body = await assignRes.json().catch(() => ({}));
+      const payload = body?.data ?? body;
+      if (typeof payload?.seatingBudgetMs === "number" && Number.isFinite(payload.seatingBudgetMs)) {
+        setSeatingBudgetMs(payload.seatingBudgetMs);
+      }
+    }
   }, [episodeId, locale]);
 
   const draftTotal = useMemo(
@@ -191,6 +209,7 @@ export function ExtrasAssignModal({
     setDraft([]);
     setCode("");
     setFormOpen(false);
+    setSaveOutcome(null);
     void loadRef.current();
   }, [open, episodeId]);
 
@@ -259,6 +278,7 @@ export function ExtrasAssignModal({
     if (saveLockRef.current || busy) return;
     saveLockRef.current = true;
     setBusy(true);
+    setSeatingContinued(false);
     try {
       const res = await fetch(
         `/api/sanatorium/episodes/${episodeId}/extras-prescribe`,
@@ -281,15 +301,25 @@ export function ExtrasAssignModal({
       const d = await res.json().catch(() => ({}));
       if (res.ok) {
         const payload = d.data ?? d;
-        toastPackageAssignOutcome(
-          draft.map((row) => ({
-            procedureCode: row.procedureCode,
-            procedureName: row.procedureName,
-            qty: row.qty,
-          })),
-          Array.isArray(payload.misses) ? payload.misses : [],
-          (key, values) => tPhysio(key, values),
-        );
+        const requested: AssignToastLine[] = draft.map((row) => ({
+          procedureCode: row.procedureCode,
+          procedureName: row.procedureName,
+          qty: row.qty,
+        }));
+        const misses = (Array.isArray(payload.misses) ? payload.misses : []) as AssignToastMiss[];
+        setSeatingContinued(payload.seatingContinued === true);
+        if (misses.length > 0) {
+          setSaveOutcome({ requested, misses });
+          const placedLines = buildPackageAssignPlacedLines(requested, misses, (key, values) =>
+            tPhysio(key, values),
+          );
+          if (placedLines.length > 0) {
+            showSuccess(placedLines.slice(0, 8).join("\n"));
+          }
+        } else {
+          setSaveOutcome(null);
+          toastPackageAssignOutcome(requested, misses, (key, values) => tPhysio(key, values));
+        }
       }
       if (!res.ok) {
         const code = typeof d?.code === "string" ? d.code : null;
@@ -317,9 +347,11 @@ export function ExtrasAssignModal({
         showApiError(mapped, tc("saveFailed"));
         return;
       }
+      const payload = d.data ?? d;
+      const hadMisses = Array.isArray(payload.misses) && payload.misses.length > 0;
       setDraft([]);
       onSaved();
-      onClose();
+      if (!hadMisses) onClose();
     } catch {
       showApiError({ error: tc("saveFailed") });
     } finally {
@@ -377,7 +409,20 @@ export function ExtrasAssignModal({
         </div>
       }
     >
-      <PackageAssignSeatingOverlay open={busy} budgetMs={PACKAGE_ASSIGN_SEATING_BUDGET_MS_DEFAULT} t={tPhysio} />
+      <PackageAssignSeatingOverlay
+        open={busy}
+        budgetMs={seatingBudgetMs}
+        seatingContinued={seatingContinued}
+        t={tPhysio}
+      />
+      {saveOutcome && saveOutcome.misses.length > 0 ? (
+        <AssignSaveOutcomePanel
+          outcome={saveOutcome}
+          onShowLoad={() => setSaveOutcome(null)}
+          onReseat={() => void save()}
+          t={(key, values) => tPhysio(key, values)}
+        />
+      ) : null}
       <div className="relative mb-4 space-y-2">
         <div className="max-w-md">
           <CatalogField
