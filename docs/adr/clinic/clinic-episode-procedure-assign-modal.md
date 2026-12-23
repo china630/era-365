@@ -522,7 +522,7 @@ Unified PackageAssign card:
 4. **UI:** full-modal overlay stays «Идёт посадка процедур» for the whole HTTP save (countdown from `packageAssignSeatingBudgetMs`; `seatingContinued` is a server flag only, not a second overlay label). Block double-save; «Досадить» on the outcome panel. Timeout misses use `packageAssignMissSearchTimeout` (search did not finish), not “no places”.
 5. **V3 commit:** new rows are `PROPOSED` then `placeConfirmedProcedures` assigns cabin/staff under the same budget; audit stores `startHour` / `searchHour` like classic Saxla.
 6. **Search perf:** `CabinScanBag` caches clinic days, peak rules, placement allocations, group holds, and resource codes across chunks. Bench `place-confirmed-bag-cache.spec.ts`: nine ultraphonophoresis-style orders ~6 ms scan (synthetic, 2026-12-23).
-7. **Bath-calendar / admin reseat:** `seatPinnedOrders` and `placeOrPinOrders` set one `seatingDeadlineMs` (or reuse `cabinBag.deadlineMs`) for every `placeConfirmedProcedures` pass in that call — not a fresh budget per pass.
+7. **Bath-calendar / admin reseat:** `seatPinnedOrders` and each `placeOrPinOrders` call set one `seatingDeadlineMs` (or reuse `cabinBag.deadlineMs`) for every `placeConfirmedProcedures` pass in that invocation. `applyScheduleRecalc` and `applyReseatFuturePlan` compute one deadline per **apply** and pass it to both bath and non-bath `placeOrPinOrders` chunks — not a fresh budget per chunk or pass.
 
 ## Amendment 2026-12-12 — unplaced PROPOSED does not burn package quota
 
