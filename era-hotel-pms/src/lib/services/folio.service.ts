@@ -537,7 +537,9 @@ export async function postPayment(input: {
           prepaymentParents: input.prepaymentParents,
           metadata: {
             paymentId,
-            prepayDepositIds: input.prepayDepositIds?.join(','),
+            ...(input.prepayDepositIds?.length
+              ? { prepayDepositIds: input.prepayDepositIds.join(',') }
+              : {}),
           },
           lines: [
             {
