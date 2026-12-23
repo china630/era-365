@@ -173,6 +173,8 @@ async function seatPinnedOrders(
   const ids = Object.keys(pins);
   if (ids.length === 0) return { placedIds: [], failures: [], seatMisses: [] };
   const tenantSeatingBudgetMs = await resolvePackageAssignSeatingBudgetMs();
+  const seatingDeadlineMs =
+    seatOpts.cabinBag?.deadlineMs ?? Date.now() + tenantSeatingBudgetMs;
   const { placeConfirmedProcedures } = await import("@/lib/treatment-planner.service");
   const settings = await getSchedulingSettings();
   const policy = bathPolicyFromSettings(settings);
@@ -219,9 +221,6 @@ async function seatPinnedOrders(
     return bakuDayBounds(end).start;
   };
 
-  const pinDeadlineMs = () =>
-    seatOpts.cabinBag?.deadlineMs ?? Date.now() + tenantSeatingBudgetMs;
-
   const tryAfternoon = async (pinRecord: Record<string, string>): Promise<boolean> => {
     const afternoonPins: Record<string, string> = {};
     for (const fail of failures) {
@@ -244,7 +243,7 @@ async function seatPinnedOrders(
         pinStrict: true,
         scheduleBefore: scheduleBeforeForPins(afternoonPins),
         cabinBag: seatOpts.cabinBag,
-        deadlineMs: pinDeadlineMs(),
+        deadlineMs: seatingDeadlineMs,
         occupancyExcludeIds: seatOpts.occupancyExcludeIds,
       }),
     );
@@ -258,7 +257,7 @@ async function seatPinnedOrders(
       pinStrict: true,
       scheduleBefore: scheduleBeforeForPins(pinMap),
       cabinBag: seatOpts.cabinBag,
-      deadlineMs: pinDeadlineMs(),
+      deadlineMs: seatingDeadlineMs,
       occupancyExcludeIds: seatOpts.occupancyExcludeIds,
     }),
   );
@@ -431,7 +430,7 @@ async function seatPinnedOrders(
         pinStrict: true,
         scheduleBefore: scheduleBeforeForPins(shiftPins),
         cabinBag: seatOpts.cabinBag,
-        deadlineMs: pinDeadlineMs(),
+        deadlineMs: seatingDeadlineMs,
         occupancyExcludeIds: seatOpts.occupancyExcludeIds,
       }),
     );

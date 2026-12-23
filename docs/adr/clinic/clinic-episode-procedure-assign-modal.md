@@ -420,9 +420,7 @@ Saxla still inserts package rows before seating. If seating throws, those rows a
 
 A pinned procedure day is not abandoned on the first `day_full`, `same_day`, `no_staff`, or `closed` answer. Those answers step to the next slot on that civil day. The afternoon retry runs only after that pass still has nothing. A pin that is then moved keeps `physioFields.seatMiss` (rejected day, search clock, scanner reason, slot counts, landing day). The same snapshot is returned as `seatMisses` and written on the `package_assign` audit.
 
-The first Save still asks for the start hour. A later Save does not. If the clock has not reached that hour, search starts there. If it has, search starts at the current hour. The search does not return to clinic opening, and it does not reopen a morning that has already passed. The audit keeps the dialog hour in `startHour` and the hour actually used in `searchHour`.
-
-**Superseded 2026-12-23:** repeat clock, half-hour default, and later-save floor — see **Amendment 2026-12-23** §1–2 (`saxlaRepeatClock`, `saxlaRememberAndSearchClock`, audit `startHm` / `searchHm` on classic commit and `POST …/package-assign/commit`).
+The first Save still asks for the start day and hour (default rounds up to the next **half hour** — see Amendment 2026-12-23 §1). A later Save does not reopen that dialog. Search uses the remembered `startHm` as a lower bound (`saxlaRepeatClock`): on **today**, if the remembered time is still ahead, search starts there; if it has already passed, search starts at `max(remembered, next half-hour from now)` so no slot lies in the past; on **later course days** the remembered half-hour is kept. The search does not return to clinic opening and does not reopen a morning that has already passed on today. Audit keeps remembered `startHm` and today's clamped `searchHm` (legacy `startHour` / `searchHour` on `package_assign`, including commit).
 
 ## Amendment 2026-10-22 — unpaid extra route (SCREEN)
 
@@ -524,6 +522,7 @@ Unified PackageAssign card:
 4. **UI:** full-modal overlay stays «Идёт посадка процедур» for the whole HTTP save (countdown from `packageAssignSeatingBudgetMs`; `seatingContinued` is a server flag only, not a second overlay label). Block double-save; «Досадить» on the outcome panel. Timeout misses use `packageAssignMissSearchTimeout` (search did not finish), not “no places”.
 5. **V3 commit:** new rows are `PROPOSED` then `placeConfirmedProcedures` assigns cabin/staff under the same budget; audit stores `startHour` / `searchHour` like classic Saxla.
 6. **Search perf:** `CabinScanBag` caches clinic days, peak rules, placement allocations, group holds, and resource codes across chunks. Bench `place-confirmed-bag-cache.spec.ts`: nine ultraphonophoresis-style orders ~6 ms scan (synthetic, 2026-12-23).
+7. **Bath-calendar / admin reseat:** `seatPinnedOrders` and `placeOrPinOrders` set one `seatingDeadlineMs` (or reuse `cabinBag.deadlineMs`) for every `placeConfirmedProcedures` pass in that call — not a fresh budget per pass.
 
 ## Amendment 2026-12-12 — unplaced PROPOSED does not burn package quota
 
