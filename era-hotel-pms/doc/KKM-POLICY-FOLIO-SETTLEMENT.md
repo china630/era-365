@@ -13,7 +13,7 @@ Configure on the orchestrator org card (**Payments → Omnitech policy**). Value
 
 **Folio settle (mixed cash + card):** when `mixedTenderReceiptMode=SINGLE`, `settleFolio` issues one Omnitech sale for all cash/card lines (`documentRef` `settle:{settlementId}`) and records payments with `skipFiscal`. If that shared sale returns `SALE_WAITING_REGISTER`, payments still use `skipFiscal` so per-line fiscal does not duplicate the deferred receipt.
 
-**Prepay offset (API 6.20):** when `PREPAY_RECEIPT` deposits apply, one settle sale lists each prepay `long_id` in `parents`, line `unitPrice` is the full goods total (tenders + prepay), and `prepaymentSum` is the deposit portion. Prep-only settle (no cash/card line) still issues the offset sale. `FolioDeposit.fiscalPrepayAppliedAt` prevents applying the same prepay parent twice.
+**Prepay offset (API 6.20):** offset amount is capped by **folio charges** (gross), not the unpaid balance after deposits were moved onto the folio — e.g. charges 1000 / prepay 1000 / balance 0 still offsets 1000. `PER_TENDER` attaches prepay on the first fiscal line (`line + prepaymentSum` goods). Deferred offset uses `settle-prepay-offset:{settlementId}` (not `settle:{id}`) and does not rewrite cash/card payment receipt ids; `prepayOffsetFiscalPending` clears only after offset is issued or queued.
 
 **Queue recovery:** hotel Nest starts `startHotelFiscalSaleQueueBackgroundDrain` so `WAITING_REGISTER` rows complete without another sale; completion writes fiscal ids back onto `FolioPayment` / `FolioDeposit` / hub pending rows.
 

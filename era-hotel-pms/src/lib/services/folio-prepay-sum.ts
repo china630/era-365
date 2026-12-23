@@ -12,8 +12,23 @@ export type ReservationPrepayForFiscalSale = {
   pendingAmount: number;
 };
 
+export function settlePrepayOffsetDocumentRef(settlementId: string): string {
+  return `settle-prepay-offset:${settlementId}`;
+}
+
 function roundMoney(n: number): number {
   return Math.round(n * 100) / 100;
+}
+
+/** Gross folio charges (not net of payments / moved deposits). */
+export function folioChargeGross(
+  charges: { amount: { toNumber(): number }; qty: number }[],
+): number {
+  const gross = charges.reduce(
+    (s, c) => s + decimalToNumber(c.amount) * c.qty,
+    0,
+  );
+  return roundMoney(gross);
 }
 
 /** Prepay deposits not yet offset on a settlement sale (OmniCashier 6.20 parents). */
@@ -57,25 +72,28 @@ export async function reservationPrepayForFiscalSale(
   };
 }
 
-/** Portion of held prepay that may offset this folio balance (never above balance). */
-export function applicablePrepayOffsetAmount(
+/**
+ * Prepay offset fiscal amount: portion of PREPAY deposits covering folio charges,
+ * not the remaining unpaid balance after deposits were moved onto the folio.
+ */
+export function prepayOffsetAmountForFolio(
   prepay: ReservationPrepayForFiscalSale,
-  folioBalance: number,
+  folioChargeTotal: number,
 ): number {
-  const totalEligible = roundMoney(prepay.prepaymentSum + prepay.pendingAmount);
-  return roundMoney(Math.min(totalEligible, Math.max(0, folioBalance)));
+  const pool = roundMoney(prepay.prepaymentSum + prepay.pendingAmount);
+  return roundMoney(Math.min(pool, Math.max(0, folioChargeTotal)));
 }
 
 /** Ready parents/sum for an immediate fiscal sale (excludes deposits still queuing). */
 export function readyPrepayForFiscalSale(
   prepay: ReservationPrepayForFiscalSale,
-  folioBalance: number,
+  folioChargeTotal: number,
 ): {
   prepaymentSum: number;
   prepaymentParents: string[];
   depositIds: string[];
 } {
-  const cap = applicablePrepayOffsetAmount(prepay, folioBalance);
+  const cap = prepayOffsetAmountForFolio(prepay, folioChargeTotal);
   if (cap <= 0 || prepay.prepaymentSum <= 0) {
     return { prepaymentSum: 0, prepaymentParents: [], depositIds: [] };
   }
@@ -85,6 +103,14 @@ export function readyPrepayForFiscalSale(
     prepaymentParents: prepay.prepaymentParents,
     depositIds: prepay.depositIds,
   };
+}
+
+/** @deprecated Prefer prepayOffsetAmountForFolio */
+export function applicablePrepayOffsetAmount(
+  prepay: ReservationPrepayForFiscalSale,
+  folioChargeTotal: number,
+): number {
+  return prepayOffsetAmountForFolio(prepay, folioChargeTotal);
 }
 
 /** @deprecated Prefer reservationPrepayForFiscalSale — sum only. */
@@ -100,5 +126,12 @@ export async function markFolioDepositsPrepayFiscallyApplied(
   await prisma.folioDeposit.updateMany({
     where: { id: { in: depositIds }, fiscalPrepayAppliedAt: null },
     data: { fiscalPrepayAppliedAt: new Date() },
+  });
+}
+
+export async function clearSettlePrepayOffsetPending(settlementId: string): Promise<void> {
+  await prisma.folioSettlement.update({
+    where: { id: settlementId },
+    data: { prepayOffsetFiscalPending: false },
   });
 }

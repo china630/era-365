@@ -3307,6 +3307,8 @@ model FolioSettlement {
   completedAt   DateTime?
   /// Offset sale waiting for prepay deposit long_id (queue completion).
   prepayOffsetFiscalPending Boolean   @default(false)
+  /// Prepaid portion of folio charges to fiscalize on `settle-prepay-offset:{id}`.
+  prepayOffsetFiscalAmount Decimal?   @db.Decimal(12, 2)
   payments      FolioPayment[]
   createdAt     DateTime              @default(now())
 

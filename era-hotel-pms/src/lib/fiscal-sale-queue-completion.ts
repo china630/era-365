@@ -36,6 +36,10 @@ export async function applyHotelFiscalSaleQueueCompletion(ctx: {
   result: SaleResult;
 }): Promise<void> {
   const patch = await fiscalPatchFromResult(ctx.result);
+  const { completeDeferredSettlePrepayOffset } = await import(
+    "@/lib/services/folio-settle-prepay-offset"
+  );
+  if (await completeDeferredSettlePrepayOffset(ctx)) return;
   if (ctx.documentRef.startsWith("settle:")) {
     const settlementId = ctx.documentRef.slice("settle:".length);
     await prisma.folioPayment.updateMany({
