@@ -245,7 +245,6 @@ export async function prescribeExtras(
     );
   }
   const episode = await loadEpisode(episodeId);
-  const searchStart = await resolvePackageStart(episodeId, explicitStartAt ?? null);
   try {
     assertAssignLineCount(lines.length);
     await applyAssignLineGuards(episodeId, lines, override);
@@ -404,6 +403,7 @@ export async function prescribeExtras(
     }
   }
   if (planFirst && ids.length > 0) {
+    const searchStart = await resolvePackageStart(episodeId, explicitStartAt ?? null);
     const created = await prisma.procedureOrder.findMany({
       where: { id: { in: ids } },
       select: { id: true, schedulingMode: true },

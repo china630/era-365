@@ -14,6 +14,7 @@ jest.mock("@/domain/sanatorium/package-assign.service", () => {
   return {
     ...actual,
     resolveMasseurId: jest.fn().mockResolvedValue(null),
+    resolvePackageStart: jest.fn().mockResolvedValue(new Date("2026-11-02T11:00:00+04:00")),
   };
 });
 
