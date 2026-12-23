@@ -11,10 +11,8 @@ import {
   clampSaxlaStartNotInPast,
   formatSaxlaHm,
   parseSaxlaHm,
-  saxlaRememberAndSearchClock,
   type SaxlaHm,
 } from "@/domain/planning/saxla-start-hm";
-import type { CabinScanBag } from "@/lib/treatment-planner.service";
 import { bakuHourMinute } from "@/lib/baku-day";
 import {
   adjustPackageAssign,
@@ -26,6 +24,7 @@ import {
   type AssignLineInput,
   type MasseurUnmoved,
 } from "@/domain/sanatorium/package-assign.service";
+import { resolveCourseSearchHmForEpisode } from "@/domain/sanatorium/saxla-course-search-hm";
 import { resolvePackageAssignSeatingBudgetMs } from "@/domain/sanatorium/package-assign-seating-budget";
 import type { UnplacedPackageLine } from "@/domain/sanatorium/package-assign-seat-settle";
 import {
@@ -41,37 +40,6 @@ export type PackageAssignAdjustInput = {
   cancelAllActive?: boolean;
   cancelOrderIds?: string[];
 };
-
-async function resolveCourseSearchHmForBag(
-  episodeId: string,
-  assigned: Awaited<ReturnType<typeof assignPackageMenuLines>> | null,
-  startAt: Date | null,
-  input: PackageAssignCommitInput,
-): Promise<CabinScanBag["courseSearchHm"]> {
-  if (assigned?.rememberedStartHm) {
-    const remembered = parseSaxlaHm(assigned.rememberedStartHm);
-    if (remembered) return remembered;
-  }
-  const priorHm = await rememberedSaxlaStartHm(episodeId);
-  let rawExplicit: Date | null = null;
-  let chosenHm: SaxlaHm | null = null;
-  if (input.startOn && input.startHm) {
-    chosenHm = parseSaxlaHm(input.startHm);
-    if (chosenHm) {
-      rawExplicit = parseBakuDateTime(input.startOn, formatSaxlaHm(chosenHm));
-    }
-  }
-  const now = new Date();
-  const explicitStart = rawExplicit ? clampSaxlaStartNotInPast(rawExplicit, now) : null;
-  const startAtResolved =
-    startAt ?? explicitStart ?? (await resolvePackageStart(episodeId, null));
-  return saxlaRememberAndSearchClock({
-    rawExplicit,
-    chosenHm,
-    priorHm,
-    startAt: startAtResolved,
-  }).rememberedHm;
-}
 
 export type PackageAssignCommitInput = {
   lines?: AssignLineInput[];
@@ -146,7 +114,12 @@ export async function commitPackageAssign(
     const seatingBudgetMs =
       assigned?.seatingBudgetMs ?? (await resolvePackageAssignSeatingBudgetMs());
     const seatingDeadlineMs = assigned?.seatingDeadlineMs ?? Date.now() + seatingBudgetMs;
-    const courseSearchHm = await resolveCourseSearchHmForBag(episodeId, assigned, startAt, input);
+    const courseSearchHm = await resolveCourseSearchHmForEpisode(episodeId, {
+      rememberedStartHm: assigned?.rememberedStartHm,
+      explicitStartAt: startAt,
+      startOn: input.startOn,
+      startHm: input.startHm,
+    });
     const courseBagFields = courseSearchHm ? { courseSearchHm } : {};
     const sharedSeatBag =
       assigned && assigned.seatingDeadlineMs != null

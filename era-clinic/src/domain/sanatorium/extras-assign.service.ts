@@ -21,6 +21,8 @@ import { placeConfirmedProcedures } from "@/lib/treatment-planner.service";
 import { PLACE_CONFIRMED_BUDGET_MS } from "@/lib/procedure-slot-scan";
 import { placeConfirmedWithinSeatingBudget } from "@/domain/sanatorium/package-assign-seating-pass";
 import { resolvePackageAssignSeatingBudgetMs } from "@/domain/sanatorium/package-assign-seating-budget";
+import { resolveCourseSearchHmForEpisode } from "@/domain/sanatorium/saxla-course-search-hm";
+import type { CabinScanBag } from "@/lib/treatment-planner.service";
 import { ANAMNESIS_REQUIRED } from "@/domain/sanatorium/episode-gates";
 import {
   CARE_TEAM_REQUIRED,
@@ -227,7 +229,7 @@ export async function prescribeExtras(
   override?: ContraindicationOverride | null,
   explicitStartAt?: Date | null,
   opts?: {
-    cabinBag?: { deadlineMs: number; seatingBudgetMs: number; seatingContinued?: boolean };
+    cabinBag?: Pick<CabinScanBag, "deadlineMs" | "seatingBudgetMs" | "seatingContinued" | "courseSearchHm">;
   },
 ): Promise<{
   orderIds: string[];
@@ -407,12 +409,21 @@ export async function prescribeExtras(
     }
   }
   let seatingContinued = false;
-  const cabinBagForSeat =
+  const seatingBudgetMs =
+    opts?.cabinBag?.seatingBudgetMs ?? (await resolvePackageAssignSeatingBudgetMs());
+  const baseCabinBag =
     opts?.cabinBag ??
     ({
-      deadlineMs: Date.now() + (await resolvePackageAssignSeatingBudgetMs()),
-      seatingBudgetMs: await resolvePackageAssignSeatingBudgetMs(),
-    } as { deadlineMs: number; seatingBudgetMs: number; seatingContinued?: boolean });
+      deadlineMs: Date.now() + seatingBudgetMs,
+      seatingBudgetMs,
+    } as Pick<CabinScanBag, "deadlineMs" | "seatingBudgetMs" | "seatingContinued" | "courseSearchHm">);
+  const courseSearchHm =
+    baseCabinBag.courseSearchHm ??
+    (await resolveCourseSearchHmForEpisode(episodeId, {
+      explicitStartAt: explicitStartAt ?? null,
+    }));
+  const cabinBagForSeat =
+    courseSearchHm != null ? { ...baseCabinBag, courseSearchHm } : baseCabinBag;
   if (planFirst && ids.length > 0) {
     const searchStart = await resolvePackageStart(episodeId, explicitStartAt ?? null);
     const created = await prisma.procedureOrder.findMany({
@@ -552,7 +563,7 @@ async function stayEndForOrders(ids: string[]): Promise<Date | undefined> {
 async function seatUnpaidExtras(
   ids: string[],
   startAt: Date,
-  sharedCabinBag?: { deadlineMs: number; seatingBudgetMs: number; seatingContinued?: boolean },
+  sharedCabinBag?: Pick<CabinScanBag, "deadlineMs" | "seatingBudgetMs" | "seatingContinued" | "courseSearchHm">,
 ): Promise<
   Array<{
     orderId: string;

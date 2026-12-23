@@ -52,6 +52,7 @@ jest.mock("@/lib/prisma", () => ({
     physioListItem: { findFirst: jest.fn().mockResolvedValue(null) },
     labOrderItem: { count: jest.fn().mockResolvedValue(0) },
     visitServiceLine: { count: jest.fn().mockResolvedValue(0) },
+    satelliteAuditLog: { findMany: jest.fn().mockResolvedValue([]) },
   },
 }));
 
