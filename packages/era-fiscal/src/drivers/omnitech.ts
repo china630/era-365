@@ -16,6 +16,7 @@ import { withOmnitechEndpointLock } from "./omnitech-queue";
 import {
   OMNITECH_CHECK,
   OMNITECH_HTTP_TIMEOUT_MS,
+  assertPrepayApplicationConsistency,
   assertSaleConsistency,
   buildSaleItems,
   buildVatAmounts,
@@ -27,6 +28,7 @@ import {
   isSuccessResponse,
   isUnauthorizedResponse,
   metadataFromDocument,
+  omnitechHistoryDateRange,
   qrFromDocument,
   receiptIdFromMetadata,
   responseMessage,
@@ -156,47 +158,88 @@ export class OmnitechFiscalDriver extends PartialFiscalDriver {
 
     const split = splitTenders(input.tenders, input.bankTerminalId);
     const items = buildSaleItems(input.lines);
-    const vatAmounts = buildVatAmounts(input.lines);
-    const sum = assertSaleConsistency({
-      lines: input.lines,
-      tenders: input.tenders,
-      items,
-      vatAmounts,
-      split,
-    });
+    const prepay = input.receiptKind === "PREPAY";
+    const parents =
+      input.prepaymentParents?.map((p) => p.trim()).filter(Boolean) ?? [];
+    const prepaymentSum =
+      input.prepaymentSum != null && input.prepaymentSum > 0
+        ? input.prepaymentSum
+        : split.prepaymentSum;
+    const applyingPrepay =
+      !prepay && prepaymentSum > 0 && parents.length > 0;
+
+    let sum: number;
+    let vatAmounts: Array<{ vatPercent: number; vatSum: number }>;
+    if (applyingPrepay) {
+      const totals = assertPrepayApplicationConsistency({
+        lines: input.lines,
+        items,
+        split,
+        prepaymentSum,
+        parents,
+      });
+      sum = totals.sum;
+      vatAmounts = totals.vatAmounts;
+    } else {
+      vatAmounts = buildVatAmounts(input.lines);
+      sum = assertSaleConsistency({
+        lines: input.lines,
+        tenders: input.tenders,
+        items,
+        vatAmounts,
+        split,
+      });
+    }
     const intRef = deterministicIntRef(input.documentRef);
     const timeoutMs = saleTimeoutMs(split);
 
     return withOmnitechEndpointLock(base, async () => {
-      const prevDoc = prevDocCache.get(base);
+      await this.ensureShiftOpen(base);
+      const prevDoc =
+        input.prevDocNumber?.trim() || prevDocCache.get(base) || undefined;
       const checkData: Record<string, unknown> = {
-        check_type: OMNITECH_CHECK.SALE,
+        check_type: prepay ? OMNITECH_CHECK.PREPAY : OMNITECH_CHECK.SALE,
         cashierName: "ERA",
         currency: input.currency ?? "AZN",
         items,
         sum,
         cashSum: split.cashSum,
         cashlessSum: split.cashlessSum,
-        prepaymentSum: split.prepaymentSum,
+        prepaymentSum,
         creditSum: split.creditSum,
         bonusSum: 0,
         vatAmounts,
         int_ref: intRef,
       };
       if (prevDoc) checkData.prev_doc_number = prevDoc;
-      if (!split.cardRoutedToPos) {
-        checkData.pos_status = "false";
-        if (split.rrn) checkData.rrn = split.rrn;
-      } else if (split.rrn) {
-        checkData.rrn = split.rrn;
+      if (!prepay) {
+        if (!split.cardRoutedToPos) {
+          checkData.pos_status = "false";
+          if (split.rrn) checkData.rrn = split.rrn;
+        } else if (split.rrn) {
+          checkData.rrn = split.rrn;
+        }
       }
 
       try {
-        const body = await this.call(base, checkData, { timeoutMs });
+        const body = prepay
+          ? await this.callPrepay(base, checkData, intRef, prevDoc, { timeoutMs })
+          : applyingPrepay
+            ? await this.callSaleWithPrepayParents(
+                base,
+                checkData,
+                parents,
+                intRef,
+                prevDoc,
+                { timeoutMs },
+              )
+            : await this.call(base, checkData, { timeoutMs });
         return this.saleResultFromBody(body, input, intRef, base);
       } catch (err) {
         if (!isTransportFailure(err)) throw err;
-        const recovered = await this.recoverSale(base, intRef, input);
+        const recovered = await this.recoverSale(base, intRef, input, {
+          allowAmbiguousManualReview: true,
+        });
         if (recovered) return recovered;
         throw new FiscalError(
           FISCAL_ERROR.SALE_UNCONFIRMED,
@@ -402,7 +445,19 @@ export class OmnitechFiscalDriver extends PartialFiscalDriver {
     endpoint: string,
     intRef: string,
     input: SaleInput & { fiscalDeviceId: string },
+    opts: { allowAmbiguousManualReview?: boolean } = {},
   ): Promise<SaleResult | null> {
+    let historyFailed = false;
+    try {
+      const docs = await this.fetchHistory(endpoint);
+      const match = findDocumentByIntRef(docs, intRef);
+      if (match) {
+        const meta = metadataFromDocument(match, intRef);
+        return this.toSaleResult(match, meta, input);
+      }
+    } catch {
+      historyFailed = true;
+    }
     try {
       const lastBody = await this.call(
         endpoint,
@@ -415,17 +470,18 @@ export class OmnitechFiscalDriver extends PartialFiscalDriver {
         return this.toSaleResult(lastDoc, lastMeta, input);
       }
     } catch {
-      // Fall through to history.
-    }
-    try {
-      const docs = await this.fetchHistory(endpoint);
-      const match = findDocumentByIntRef(docs, intRef);
-      if (match) {
-        const meta = metadataFromDocument(match, intRef);
-        return this.toSaleResult(match, meta, input);
+      if (historyFailed && opts.allowAmbiguousManualReview) {
+        throw new FiscalError(
+          FISCAL_ERROR.MANUAL_REVIEW_REQUIRED,
+          `Omnitech could not confirm whether receipt ${intRef} was printed`,
+        );
       }
-    } catch {
-      return null;
+    }
+    if (historyFailed && opts.allowAmbiguousManualReview) {
+      throw new FiscalError(
+        FISCAL_ERROR.MANUAL_REVIEW_REQUIRED,
+        `Omnitech history unavailable for receipt ${intRef}`,
+      );
     }
     return null;
   }
@@ -433,12 +489,148 @@ export class OmnitechFiscalDriver extends PartialFiscalDriver {
   private async fetchHistory(
     endpoint: string,
   ): Promise<Record<string, unknown>[]> {
+    const range = omnitechHistoryDateRange();
     const body = await this.call(
       endpoint,
-      { check_type: OMNITECH_CHECK.HISTORY },
+      {
+        check_type: OMNITECH_CHECK.HISTORY,
+        date_start: range.date_start,
+        date_end: range.date_end,
+      },
       { timeoutMs: timeoutFromEnv() },
     );
     return historyDocuments(body);
+  }
+
+  private async ensureShiftOpen(endpoint: string): Promise<void> {
+    const shift = await this.call(
+      endpoint,
+      { check_type: OMNITECH_CHECK.SHIFT_STATUS },
+      { timeoutMs: timeoutFromEnv() },
+    );
+    const doc = documentPayload(shift);
+    const open =
+      doc.shift_open === true ||
+      doc.shift_open === "true" ||
+      doc.shiftOpen === true;
+    if (open) return;
+    await this.call(
+      endpoint,
+      { check_type: OMNITECH_CHECK.OPEN_SHIFT },
+      { timeoutMs: timeoutFromEnv() },
+    );
+  }
+
+  private async callPrepay(
+    endpoint: string,
+    checkData: Record<string, unknown>,
+    intRef: string,
+    prevDoc: string | undefined,
+    opts: OmnitechCallOpts,
+  ): Promise<Record<string, unknown>> {
+    const {
+      int_ref: _ignored,
+      check_type: _ct,
+      cashierName,
+      ...dataFields
+    } = checkData;
+    return this.callTokenDocument(
+      endpoint,
+      OMNITECH_CHECK.PREPAY,
+      "prepay",
+      {
+        cashier: cashierName ?? "ERA",
+        ...dataFields,
+        incomingSum: dataFields.sum,
+      },
+      intRef,
+      prevDoc,
+      opts,
+    );
+  }
+
+  private async callSaleWithPrepayParents(
+    endpoint: string,
+    checkData: Record<string, unknown>,
+    parents: string[],
+    intRef: string,
+    prevDoc: string | undefined,
+    opts: OmnitechCallOpts,
+  ): Promise<Record<string, unknown>> {
+    const {
+      int_ref: _ignored,
+      check_type: _ct,
+      cashierName,
+      prepaymentSum,
+      cashSum,
+      ...dataFields
+    } = checkData;
+    const cashReceived = Number(cashSum ?? 0);
+    return this.callTokenDocument(
+      endpoint,
+      OMNITECH_CHECK.SALE,
+      "sale",
+      {
+        cashier: cashierName ?? "ERA",
+        parents,
+        cashSum,
+        ...dataFields,
+        prepaymentSum,
+        incomingSum: Number.isFinite(cashReceived) ? cashReceived : 0,
+      },
+      intRef,
+      prevDoc,
+      opts,
+    );
+  }
+
+  private async callTokenDocument(
+    endpoint: string,
+    checkType: number,
+    docType: "prepay" | "sale",
+    dataFields: Record<string, unknown>,
+    intRef: string,
+    prevDoc: string | undefined,
+    opts: OmnitechCallOpts,
+  ): Promise<Record<string, unknown>> {
+    const parameters: Record<string, unknown> = {
+      doc_type: docType,
+      data: dataFields,
+    };
+    if (prevDoc) parameters.prev_doc_number = prevDoc;
+    const token = await this.ensureToken(endpoint);
+    const envelope: OmnitechEnvelope & { int_ref?: string } = {
+      requestData: {
+        checkData: { check_type: checkType },
+        access_token: token,
+        tokenData: {
+          parameters,
+          operationId: "createDocument",
+          version: 1,
+        },
+      },
+      int_ref: intRef,
+    };
+    const timeoutMs = opts.timeoutMs ?? timeoutFromEnv();
+    let res: Response;
+    try {
+      res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(envelope),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+    } catch (err) {
+      throw wrapTransport(err);
+    }
+    const body = await readJson(res);
+    if (!isSuccessResponse(res.status, body)) {
+      throw new FiscalError(
+        FISCAL_ERROR.NOT_IMPLEMENTED,
+        `Omnitech ${docType} token document failed: ${responseMessage(body) || res.status}`,
+      );
+    }
+    return body;
   }
 
   private saleResultFromBody(

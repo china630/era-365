@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { hotelDateKey } from '@/lib/hotel-calendar';
 import { decimalToNumber } from '@/lib/decimal';
@@ -113,18 +114,26 @@ export async function recordDeposit(input: {
   const businessDate = await getCurrentBusinessDate();
   let fiscalReceiptId: string | null = null;
   let fiscalMetadata: import('@prisma/client').Prisma.InputJsonValue | undefined;
+  const depositId = randomUUID();
+  let depositReceiptKind: "SALE" | "PREPAY" | null = null;
   if (input.paymentMethod === 'CASH' || input.paymentMethod === 'CARD') {
     const { requestOrganizationId } = await import('@/lib/request-organization');
     const orgId = requestOrganizationId();
-    const { fiscalizeForSatellite, isFiscalSkipped } = await import('@era/satellite-kit');
+    const { fiscalizeForSatellite, isFiscalSkipped, getOrgFiscalSettingsSynced, FISCAL_ERROR, FiscalError } =
+      await import('@era/satellite-kit');
+    const { ensureHotelFiscalSaleQueueStore } = await import('@/lib/fiscal-sale-queue.service');
+    ensureHotelFiscalSaleQueueStore();
     try {
       const { ensureOpenCashShift } = await import('@/lib/services/cash-shift.service');
       const cashShift = await ensureOpenCashShift({
         registerId: input.registerRef?.trim() || undefined,
       });
+      const fiscalSettings = getOrgFiscalSettingsSynced(orgId);
+      depositReceiptKind =
+        fiscalSettings.depositFiscalMode === "PREPAY_RECEIPT" ? "PREPAY" : "SALE";
       const receipt = await fiscalizeForSatellite(
         {
-          documentRef: input.reservationId,
+          documentRef: `deposit:${depositId}`,
           amount: input.amount,
           paymentMethod: input.paymentMethod,
           registerRef: input.registerRef ?? cashShift.registerId,
@@ -133,6 +142,9 @@ export async function recordDeposit(input: {
           bankTerminalId: input.bankTerminalId?.trim() || cashShift.bankTerminalId || undefined,
           shiftFiscalDeviceId: cashShift.fiscalDeviceId ?? undefined,
           shiftBankTerminalId: cashShift.bankTerminalId ?? undefined,
+          orgFiscalSettings: fiscalSettings,
+          receiptKind: depositReceiptKind,
+          metadata: { depositId },
           lines: [{ name: 'Deposit', qty: 1, unitPrice: input.amount }],
         },
         orgId,
@@ -144,11 +156,19 @@ export async function recordDeposit(input: {
       }
     } catch (e) {
       console.error('Deposit fiscalize failed', e);
-      if (process.env.ERA_FISCAL_LIVE === 'true' || (e instanceof Error && e.name === 'FiscalError')) throw e;
+      if (
+        e instanceof FiscalError &&
+        e.code === FISCAL_ERROR.SALE_WAITING_REGISTER
+      ) {
+        // Deposit recorded; queue holds the prepay/sale until the register responds.
+      } else if (process.env.ERA_FISCAL_LIVE === 'true' || (e instanceof Error && e.name === 'FiscalError')) {
+        throw e;
+      }
     }
   }
   const row = await prisma.folioDeposit.create({
     data: {
+      id: depositId,
       organizationId: stay.organizationId,
       reservationId: input.reservationId,
       reservationGuestId: guest.id,
@@ -158,6 +178,7 @@ export async function recordDeposit(input: {
       externalRef: input.externalRef ?? null,
       fiscalReceiptId,
       fiscalMetadata: fiscalMetadata ?? undefined,
+      fiscalReceiptKind: depositReceiptKind,
       businessDate,
       status: 'HELD',
     },
@@ -451,10 +472,11 @@ export async function payoutDepositRemainder(
   const terminal = paymentMethod === 'CARD' ? bankTerminalId?.trim() || undefined : undefined;
   const receipt = await fiscalizeForSatellite(
     {
-      documentRef: depositId,
+      documentRef: `deposit-payout:${depositId}`,
       amount,
       paymentMethod,
       organizationId: orgId,
+      orgFiscalSettings: (await import('@era/satellite-kit')).getOrgFiscalSettingsSynced(orgId),
       registerRef: cashShift.registerId,
       fiscalDeviceId: cashShift.fiscalDeviceId ?? undefined,
       bankTerminalId: terminal || cashShift.bankTerminalId || undefined,

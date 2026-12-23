@@ -76,9 +76,12 @@ async function fiscalizePendingSale(params: {
   const hasCashLike = params.tenders.some((t) => t.method === 'CASH' || t.method === 'CARD');
   if (!hasCashLike) return empty;
 
-  const { saleForSatelliteRouted, isFiscalSkipped, FiscalError } = await import('@era/satellite-kit');
+  const { saleForSatelliteRouted, isFiscalSkipped, FiscalError, getOrgFiscalSettingsSynced } =
+    await import('@era/satellite-kit');
+  const { ensureHotelFiscalSaleQueueStore } = await import('@/lib/fiscal-sale-queue.service');
   const { requestOrganizationId } = await import('@/lib/request-organization');
   const orgId = requestOrganizationId();
+  ensureHotelFiscalSaleQueueStore();
   const { ensureOpenCashShift } = await import('@/lib/services/cash-shift.service');
   const shift = await ensureOpenCashShift();
 
@@ -89,6 +92,7 @@ async function fiscalizePendingSale(params: {
       registerRef: shift.registerId,
       fiscalDeviceId: shift.fiscalDeviceId ?? undefined,
       shiftFiscalDeviceId: shift.fiscalDeviceId ?? undefined,
+      orgFiscalSettings: getOrgFiscalSettingsSynced(orgId),
       lines: params.lines?.length
         ? params.lines
         : [

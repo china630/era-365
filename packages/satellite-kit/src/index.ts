@@ -436,6 +436,11 @@ export {
   type FiscalDeviceSyncRow,
 } from "./integration/fiscal-device-hydrate";
 export {
+  hydrateFiscalSettingsFromSync,
+  getOrgFiscalSettingsSynced,
+  resetFiscalSettingsSyncForTests,
+} from "./integration/fiscal-settings-sync";
+export {
   hydratePaymentMethodsFromSync,
   listPaymentMethodsForSatellite,
   paymentMethodsSynced,

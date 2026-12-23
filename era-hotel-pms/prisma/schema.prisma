@@ -3261,6 +3261,26 @@ model FiscalDeviceMirror {
   @@index([organizationId, kind])
 }
 
+/// Durable Omnitech sale queue — stable documentRef per payment, survives register outages.
+model FiscalSaleQueue {
+  id             String   @id @default(uuid())
+  organizationId String
+  fiscalDeviceId String
+  documentRef    String
+  intRef         String
+  status         String   @db.VarChar(32)
+  saleInputJson  String   @db.Text
+  resultJson     String?  @db.Text
+  prevDocNumber  String?
+  lastError      String?  @db.Text
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, fiscalDeviceId, documentRef])
+  @@index([fiscalDeviceId, status])
+  @@index([organizationId])
+}
+
 model FolioPaymentAllocation {
   id        String       @id @default(uuid())
   organizationId String
@@ -3285,6 +3305,10 @@ model FolioSettlement {
   status        FolioSettlementStatus @default(OPEN)
   totalDue      Decimal               @db.Decimal(12, 2)
   completedAt   DateTime?
+  /// Offset sale waiting for prepay deposit long_id (queue completion).
+  prepayOffsetFiscalPending Boolean   @default(false)
+  /// Prepaid portion of folio charges to fiscalize on `settle-prepay-offset:{id}`.
+  prepayOffsetFiscalAmount Decimal?   @db.Decimal(12, 2)
   payments      FolioPayment[]
   createdAt     DateTime              @default(now())
 
@@ -3312,11 +3336,15 @@ model FolioDeposit {
   fiscalReceiptId String?
   /// Vendor-blind kit metadata for the deposit (or payout) receipt.
   fiscalMetadata Json?
+  /// SALE when depositFiscalMode is ORDINARY_SALE; PREPAY when intake used check_type 34.
+  fiscalReceiptKind String?          @db.VarChar(16)
   heldAt        DateTime           @default(now())
   /** Hotel cashier business day the deposit was taken. */
   businessDate  DateTime           @db.Date
   appliedAt     DateTime?
   refundedAt    DateTime?
+  /// Set when settlement sale listed this deposit in Omnitech `parents` (no double apply).
+  fiscalPrepayAppliedAt DateTime?
   createdAt     DateTime           @default(now())
 
   @@index([reservationId])

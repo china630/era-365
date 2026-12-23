@@ -230,6 +230,8 @@ export async function settleVisitBill(input: SettleInput) {
     include: { lines: true },
   });
 
+  const { ensureClinicFiscalSaleQueueStore } = await import("@/lib/fiscal-sale-queue.service");
+  ensureClinicFiscalSaleQueueStore();
   const fiscalOutcome = await saleForSatelliteRouted({
       documentRef: receipt.id,
       organizationId: requestOrganizationId(),
@@ -480,6 +482,10 @@ export async function settleChargeLogLocally(input: {
     },
   });
 
+  const { ensureClinicFiscalSaleQueueStore: ensureClinicFiscalQueueOver } = await import(
+    "@/lib/fiscal-sale-queue.service",
+  );
+  ensureClinicFiscalQueueOver();
   const fiscalOutcomeOver = await saleForSatelliteRouted({
       documentRef: receipt.id,
       organizationId: requestOrganizationId(),

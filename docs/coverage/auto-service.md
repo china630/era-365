@@ -7,7 +7,7 @@ Update **this** file when a auto-service capability changes. Index: [`docs/COVER
 |----|------------|-------|----------|----------|--------|---------|
 | AS-CAL-01 | Auto appointment working days | Y `/appointments` | Y | — | SHIPPED | calendar snap + cron |
 
-**Fiscal metadata (2026-12-22):** B2C cash/card work-order pay stores additive `fiscalMetadata` beside `fiscalNumber`. No fiscal refund/void path. Live Omnitech stays VENDOR/STUB until field cert. No new coverage ID.
+**Fiscal metadata (2026-12-22):** B2C cash/card work-order pay stores additive `fiscalMetadata` beside `fiscalNumber`. No fiscal refund/void path. **2026-12-23** Prisma `FiscalSaleQueue` + background drain + work-order completion back-fill on pay. Live Omnitech stays VENDOR/STUB until field cert. No new coverage ID.
 
 ## Industry VÖEN preview (platform gateway target; legacy Finance BFF pre-W2)
 | ID | Capability | OpsUI | SatAdmin | Status | Blocker |

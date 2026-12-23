@@ -1325,3 +1325,23 @@ model FnbPrintRoute {
   @@index([organizationId, outletId])
   @@map("fnb_print_routes")
 }
+
+model FiscalSaleQueue {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  fiscalDeviceId String   @map("fiscal_device_id")
+  documentRef    String   @map("document_ref")
+  intRef         String   @map("int_ref")
+  status         String   @db.VarChar(32)
+  saleInputJson  String   @map("sale_input_json") @db.Text
+  resultJson     String?  @map("result_json") @db.Text
+  prevDocNumber  String?  @map("prev_doc_number")
+  lastError      String?  @map("last_error") @db.Text
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, fiscalDeviceId, documentRef])
+  @@index([fiscalDeviceId, status])
+  @@index([organizationId])
+  @@map("fiscal_sale_queue")
+}

@@ -28,6 +28,8 @@ import { ElektrawebBridgePolicyController } from "./elektraweb-bridge-policy.con
 import { ElektrawebBridgePolicyService } from "./elektraweb-bridge-policy.service";
 import { FiscalHardwareDeviceController } from "./fiscal-hardware-device.controller";
 import { FiscalHardwareDeviceService } from "./fiscal-hardware-device.service";
+import { FiscalOrgSettingsController } from "./fiscal-org-settings.controller";
+import { FiscalOrgSettingsService } from "./fiscal-org-settings.service";
 import { OrgPaymentMethodController } from "./org-payment-method.controller";
 import { OrgPaymentMethodService } from "./org-payment-method.service";
 import { OrgAccessCredentialController } from "./org-access-credential.controller";
@@ -65,6 +67,7 @@ import { ChannelsModule } from "../channels/channels.module";
     AdminOrganizationsController,
     ElektrawebBridgePolicyController,
     FiscalHardwareDeviceController,
+    FiscalOrgSettingsController,
     OrgPaymentMethodController,
     OrgAccessCredentialController,
     AdminReferenceController,
@@ -81,6 +84,7 @@ import { ChannelsModule } from "../channels/channels.module";
     AdminOrganizationsService,
     ElektrawebBridgePolicyService,
     FiscalHardwareDeviceService,
+    FiscalOrgSettingsService,
     OrgPaymentMethodService,
     OrgAccessCredentialService,
     DataHubAdminClient,
@@ -97,6 +101,7 @@ import { ChannelsModule } from "../channels/channels.module";
     AdminOrganizationsService,
     ElektrawebBridgePolicyService,
     FiscalHardwareDeviceService,
+    FiscalOrgSettingsService,
     OrgPaymentMethodService,
     OrgAccessCredentialService,
   ],

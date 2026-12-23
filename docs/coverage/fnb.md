@@ -7,7 +7,7 @@ Update **this** file when a fnb capability changes. Index: [`docs/COVERAGE_MATRI
 | ID | Capability | OpsUI | Status | Blocker |
 |----|------------|-------|--------|---------|
 | FNB-01 | CARD pay + shift | Y `/orders` | SHIPPED | — |
-| FNB-02 | Real KKM NBC | mock | STUB | external. **2026-12-22** tickets store additive `fiscalMetadata`; refund/void pass stored ids + lines. Live Omnitech stays VENDOR until field cert. Status stays STUB |
+| FNB-02 | Real KKM NBC | mock | STUB | external. **2026-12-22** tickets store additive `fiscalMetadata`; refund/void pass stored ids + lines. **2026-12-23** Prisma `FiscalSaleQueue` + background drain + completion on `Ticket`; org fiscal policy via Sync. Live Omnitech stays VENDOR until field cert. Status stays STUB |
 | FNB-03 | Admin modal CRUD (menu categories/items, tables) | Y `/admin/menu`, `/admin/tables` | SHIPPED | — |
 | FNB-04 | Menu price history | Y `/admin/menu` history modal | SHIPPED | — |
 | FNB-05 | Standalone sale/shift → Finance GL | Y pay + Z-close events | SHIPPED | LOCAL_CASHIER only; hotel paths via NA |

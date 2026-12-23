@@ -19,6 +19,10 @@ import { SatelliteEndpointRegistryService } from "../satellite-events/satellite-
 import { resolveDomainEntitlements } from "../platform/domains/domain-pack-limits";
 import { decryptText } from "../security/pii-crypto.util";
 import { OrganizationProfileService } from "../organization/organization-profile.service";
+import {
+  parseOrgFiscalSettings,
+  resolveOrgFiscalSettings,
+} from "@era/fiscal";
 
 const BIND_PATH = "/api/internal/v1/organization/bind";
 const RUNTIME_CONFIG_PATH = "/api/internal/v1/runtime-config";
@@ -434,6 +438,20 @@ export class SatelliteOrgBindSyncService {
         hotelOrganizationId: cutover.hotelOrganizationId,
       };
     }
+
+    const orgRow = await this.prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { settings: true },
+    });
+    const settingsRoot =
+      orgRow?.settings &&
+      typeof orgRow.settings === "object" &&
+      !Array.isArray(orgRow.settings)
+        ? (orgRow.settings as Record<string, unknown>)
+        : {};
+    body.fiscalSettings = resolveOrgFiscalSettings(
+      parseOrgFiscalSettings(settingsRoot.fiscal),
+    );
 
     const fiscalDevices = await this.prisma.fiscalHardwareDevice.findMany({
       where: { organizationId, status: "active" },
