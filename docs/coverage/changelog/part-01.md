@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-23 | PR #198 `1d169df70`: merge `origin/dev` (`4ec152ba2`, PR #199 finance FIN-SKU-MAP-01 / PR #200 lab-connector CLI-23). Clinic CLI-57 actor/assign unchanged; UI board changelog keeps both CLI-57 and CLI-23 rows. AC-CLI-ASSIGN 🟡. No gate/sell change. |
 | 2026-12-23 | Clinic CLI-57 PR #198 `8b2ebd0aa`: hotel `createReservation` / `patchReservationFull` fan `audit.userId` as stay-product `actorUserId` (same as stay-amendment). CLI-51/CLI-57 + HOT-PKG-05 actor notes. Stays SCREEN. AC-CLI-ASSIGN 🟡. No gate/sell change. |
 | 2026-12-23 | Clinic CLI-57 PR #198 closeout: bug 501 `cabinFree`/`staffFree` on `days[]` + unseated ledger; bug 807 hotel `actorUserId` on stay-product → quota-drop audit + lab cancel; lifecycle no `Visit.roomNumber` writes. HOTEL stay-amendment fans actor. Stays SCREEN. AC-CLI-ASSIGN 🟡. `era-contracts` optional payload field. |
 | 2026-12-23 | Clinic CLI-57 (`4525c45f8` PR #198): jest `package-assign-miss-reason` aligned to full civil dates in per-day miss copy (`assignDayLabelFull`); fixes satellite (era-clinic) CI. Stays SCREEN. AC-CLI-ASSIGN 🟡. No Scaffold ✅ / SHOW / `ga`. Gate/Pilot/`clinic.yaml` untouched. |
