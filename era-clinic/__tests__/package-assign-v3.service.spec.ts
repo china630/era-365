@@ -15,12 +15,50 @@ jest.mock("@/lib/prisma", () => {
     physioSite: { findMany: jest.fn() },
     serviceCatalogCache: { findMany: jest.fn() },
     serviceDepartment: { findMany: jest.fn() },
+    satelliteAuditLog: { findMany: jest.fn().mockResolvedValue([]) },
     $transaction: jest.fn(),
   };
   prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<unknown>) => fn(prisma));
   return { prisma };
 });
 jest.mock("@/lib/satellite-audit", () => ({ recordClinicAudit: jest.fn() }));
+jest.mock("@/domain/sanatorium/package-assign-seating-pass", () => ({
+  placeConfirmedWithinSeatingBudget: jest.fn(async (ids: string[]) => ({
+    placedIds: ids,
+    failures: [],
+    seatingContinued: false,
+  })),
+}));
+jest.mock("@/domain/sanatorium/assign-line-guard", () => ({
+  assertPackageAssignStart: jest.fn(async () => undefined),
+}));
+jest.mock("@/domain/sanatorium/package-assign.service", () => ({
+  resolvePackageStart: jest.fn(async () => new Date("2026-12-23T06:00:00Z")),
+  rememberedSaxlaStartHm: jest.fn(async () => null),
+}));
+jest.mock("@/domain/planning/clinic-day", () => {
+  const actual = jest.requireActual<typeof import("@/domain/planning/clinic-day")>(
+    "@/domain/planning/clinic-day",
+  );
+  return {
+    ...actual,
+    listClinicDays: jest.fn(async () => []),
+  };
+});
+jest.mock("@/domain/settings/scheduling-settings", () => {
+  const actual = jest.requireActual<typeof import("@/domain/settings/scheduling-settings")>(
+    "@/domain/settings/scheduling-settings",
+  );
+  return {
+    ...actual,
+    getSchedulingSettings: jest.fn(async () => ({
+      ...actual.SANATORIUM_DEFAULT_SETTINGS,
+      dayStartHour: 9,
+      dayEndHour: 17,
+      closedWeekdays: [],
+    })),
+  };
+});
 
 import { prisma } from "@/lib/prisma";
 import { commitPackageAssignV3, previewPackageAssignV3 } from "@/domain/sanatorium/package-assign-v3.service";
@@ -45,6 +83,10 @@ const db = prisma as unknown as {
 describe("package assign v3 service", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    db.procedureOrder.create.mockImplementation(async (args: { data: Record<string, unknown> }) => ({
+      id: `created-${db.procedureOrder.create.mock.calls.length + 1}`,
+      ...args.data,
+    }));
     db.clinicalEpisode.findUnique.mockResolvedValue({
       id: "ep",
       organizationId: "org",
@@ -130,6 +172,7 @@ describe("package assign v3 service", () => {
       "ep",
       { lanes: [{ procedureCode: "NAFTALAN", autoTarget: 1, kind: "package" }] },
       "user-1",
+      new Date("2026-12-14T08:00:00.000Z"),
     );
     expect(db.patientContraindication.create).not.toHaveBeenCalled();
     expect(db.procedureOrder.create).toHaveBeenCalled();

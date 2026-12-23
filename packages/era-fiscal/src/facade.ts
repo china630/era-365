@@ -1,6 +1,9 @@
 import { resolveDefaultDevices, listDevices } from "./defaults";
 import { getDeviceDirectory } from "./device-directory";
+import { resolveOrgFiscalSettings } from "./fiscal-settings";
 import { getIdempotencyStore, idempotencyKey } from "./idempotency";
+import { expandSalesForMixedTenderMode } from "./mixed-tender";
+import { drainWaitingSalesForDevice, executeQueuedDriverSale } from "./queued-sale";
 import { resolveFiscalDriverByProvider } from "./drivers/registry";
 import { tendersNeedIntegratedBankAuth } from "./tender-auth";
 import type {
@@ -105,13 +108,44 @@ export async function saleForSatellite(
     }
   }
 
-  const result = await driver.sale({
-    ...input,
-    fiscalDeviceId: resolved.fiscalDeviceId,
-    bankTerminalId: resolved.bankTerminalId ?? undefined,
-  });
+  const fiscalSettings = resolveOrgFiscalSettings(input.orgFiscalSettings);
+  const expanded = expandSalesForMixedTenderMode(
+    {
+      ...input,
+      fiscalDeviceId: resolved.fiscalDeviceId,
+      bankTerminalId: resolved.bankTerminalId ?? undefined,
+    },
+    fiscalSettings.mixedTenderReceiptMode,
+  );
+
+  await drainWaitingSalesForDevice(resolved.fiscalDeviceId, driver);
+
+  if (expanded.length === 1) {
+    const result = await executeQueuedDriverSale(
+      driver,
+      expanded[0] as SaleInput & { fiscalDeviceId: string },
+    );
+    const withBank: SaleResult = {
+      ...result,
+      bankTerminalId: resolved.bankTerminalId,
+      bankAuthRef,
+    };
+    store.set(key, withBank);
+    return withBank;
+  }
+
+  let last: SaleResult | null = null;
+  for (const slice of expanded) {
+    last = await executeQueuedDriverSale(
+      driver,
+      slice as SaleInput & { fiscalDeviceId: string },
+    );
+  }
+  if (!last) {
+    throw new FiscalError(FISCAL_ERROR.NOT_IMPLEMENTED, "Mixed tender fiscal failed");
+  }
   const withBank: SaleResult = {
-    ...result,
+    ...last,
     bankTerminalId: resolved.bankTerminalId,
     bankAuthRef,
   };
@@ -217,6 +251,10 @@ export async function fiscalize(
       shiftBankTerminalId: input.shiftBankTerminalId,
       currency: input.currency,
       metadata: input.metadata,
+      receiptKind: input.receiptKind,
+      orgFiscalSettings: input.orgFiscalSettings,
+      prepaymentSum: input.prepaymentSum,
+      prepaymentParents: input.prepaymentParents,
       lines: input.lines?.length
         ? input.lines
         : [

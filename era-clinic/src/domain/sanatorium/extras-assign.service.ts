@@ -12,13 +12,16 @@ import {
   assertAssignLineCount,
 } from "@/domain/sanatorium/assign-line-guard";
 import type { ContraindicationOverride } from "@/domain/sanatorium/contraindication-override";
-import { rethrowAssignGuard } from "@/domain/sanatorium/package-assign.service";
+import {
+  rethrowAssignGuard,
+  resolvePackageStart,
+} from "@/domain/sanatorium/package-assign.service";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { placeConfirmedProcedures } from "@/lib/treatment-planner.service";
-import {
-  PLACE_CONFIRMED_BUDGET_MS,
-  SAXLA_SEATING_BUDGET_MS,
-} from "@/lib/procedure-slot-scan";
+import { resolvePackageAssignSeatingBudgetMs } from "@/domain/sanatorium/package-assign-seating-budget";
+import { placeConfirmedWithinSeatingBudget } from "@/domain/sanatorium/package-assign-seating-pass";
+import { resolveCourseSearchHmForEpisode } from "@/domain/sanatorium/saxla-course-search-hm";
+import type { CabinScanBag } from "@/lib/treatment-planner.service";
 import { ANAMNESIS_REQUIRED } from "@/domain/sanatorium/episode-gates";
 import {
   CARE_TEAM_REQUIRED,
@@ -223,6 +226,10 @@ export async function prescribeExtras(
   lines: ExtraPrescribeLine[],
   actorUserId?: string | null,
   override?: ContraindicationOverride | null,
+  explicitStartAt?: Date | null,
+  opts?: {
+    cabinBag?: Pick<CabinScanBag, "deadlineMs" | "seatingBudgetMs" | "seatingContinued" | "courseSearchHm">;
+  },
 ): Promise<{
   orderIds: string[];
   labOrderIds: string[];
@@ -234,10 +241,12 @@ export async function prescribeExtras(
     reason: string;
     ymd?: string;
   }>;
+  seatingBudgetMs?: number;
+  seatingContinued?: true;
 }> {
   if (!inEpisodeWrite()) {
     return withEpisodeWriteLock(episodeId, () =>
-      prescribeExtras(episodeId, lines, actorUserId, override),
+      prescribeExtras(episodeId, lines, actorUserId, override, explicitStartAt, opts),
     );
   }
   const episode = await loadEpisode(episodeId);
@@ -398,7 +407,24 @@ export async function prescribeExtras(
       ids.push(order.id);
     }
   }
+  let seatingContinued = false;
+  const seatingBudgetMs =
+    opts?.cabinBag?.seatingBudgetMs ?? (await resolvePackageAssignSeatingBudgetMs());
+  const baseCabinBag =
+    opts?.cabinBag ??
+    ({
+      deadlineMs: Date.now() + seatingBudgetMs,
+      seatingBudgetMs,
+    } as Pick<CabinScanBag, "deadlineMs" | "seatingBudgetMs" | "seatingContinued" | "courseSearchHm">);
+  const courseSearchHm =
+    baseCabinBag.courseSearchHm ??
+    (await resolveCourseSearchHmForEpisode(episodeId, {
+      explicitStartAt: explicitStartAt ?? null,
+    }));
+  const cabinBagForSeat =
+    courseSearchHm != null ? { ...baseCabinBag, courseSearchHm } : baseCabinBag;
   if (planFirst && ids.length > 0) {
+    const searchStart = await resolvePackageStart(episodeId, explicitStartAt ?? null);
     const created = await prisma.procedureOrder.findMany({
       where: { id: { in: ids } },
       select: { id: true, schedulingMode: true },
@@ -410,7 +436,8 @@ export async function prescribeExtras(
       .filter((row) => row.schedulingMode === "OPEN")
       .map((row) => row.id);
     if (fixedIds.length > 0) {
-      const held = await seatUnpaidExtras(fixedIds);
+      const held = await seatUnpaidExtras(fixedIds, searchStart, cabinBagForSeat);
+      if (cabinBagForSeat.seatingContinued) seatingContinued = true;
       misses.push(
         ...held.map((row) => ({ ...row, schedulingMode: "FIXED" as const })),
       );
@@ -418,7 +445,7 @@ export async function prescribeExtras(
     // OPEN = day-bucket across stay (no cabin). Pay keeps the pin; nurse seats on arrival.
     if (openIds.length > 0) {
       misses.push(
-        ...(await pinUnpaidOpenExtras(openIds, episodeId)).map((row) => ({
+        ...(await pinUnpaidOpenExtras(openIds, episodeId, searchStart)).map((row) => ({
           ...row,
           schedulingMode: "OPEN" as const,
         })),
@@ -441,6 +468,8 @@ export async function prescribeExtras(
     labOrderIds,
     visitIds,
     misses,
+    seatingBudgetMs: cabinBagForSeat.seatingBudgetMs,
+    ...(seatingContinued ? { seatingContinued: true as const } : {}),
   };
 }
 
@@ -532,6 +561,8 @@ async function stayEndForOrders(ids: string[]): Promise<Date | undefined> {
 /** Place as PROPOSED, then return seated rows to PENDING_PAY. Every miss is returned. A stay-horizon miss is also held for the checkout question. */
 async function seatUnpaidExtras(
   ids: string[],
+  startAt: Date,
+  sharedCabinBag?: Pick<CabinScanBag, "deadlineMs" | "seatingBudgetMs" | "seatingContinued" | "courseSearchHm">,
 ): Promise<
   Array<{
     orderId: string;
@@ -557,10 +588,20 @@ async function seatUnpaidExtras(
     hitAttemptCap?: boolean;
   }> = [];
   try {
-    const placement = await placeConfirmedProcedures(ids, {
+    const seatingBudgetMs =
+      sharedCabinBag?.seatingBudgetMs ?? (await resolvePackageAssignSeatingBudgetMs());
+    const cabinBag = sharedCabinBag ?? {
+      deadlineMs: Date.now() + seatingBudgetMs,
+      seatingBudgetMs,
+    };
+    const placement = await placeConfirmedWithinSeatingBudget(ids, {
       scheduleBefore: await stayEndForOrders(ids),
-      deadlineMs: Date.now() + SAXLA_SEATING_BUDGET_MS,
+      startAt,
+      cabinBag,
     });
+    if (placement.seatingContinued) {
+      cabinBag.seatingContinued = true;
+    }
     reported = placement.failures.map((row) => ({
       orderId: row.orderId,
       procedureCode: row.procedureCode,
@@ -640,6 +681,7 @@ async function seatUnpaidExtras(
 async function pinUnpaidOpenExtras(
   ids: string[],
   episodeId: string,
+  startAt: Date,
 ): Promise<
   Array<{ orderId: string; procedureCode: string; procedureName: string; reason: string; ymd?: string }>
 > {
@@ -670,7 +712,7 @@ async function pinUnpaidOpenExtras(
     );
     const pinned = await pinOpenAttendanceOrders(ids, {
       scheduleBefore,
-      startAt: new Date(),
+      startAt,
     });
     failures = pinned.failures;
   } catch (err) {
@@ -823,6 +865,7 @@ export async function placeHeldExtrasOnCheckoutMorning(
     );
   }
   if (cabinIds.length > 0) {
+    const seatingBudgetMs = await resolvePackageAssignSeatingBudgetMs();
     // Same ask-only bucket as package Place: pin endsOn, do not bump off checkout day.
     const pinYmdByOrderId: Record<string, string> = {};
     for (const row of cabinOrders) pinYmdByOrderId[row.id] = checkoutYmd;
@@ -832,7 +875,7 @@ export async function placeHeldExtrasOnCheckoutMorning(
       checkoutMorning: true,
       pinYmdByOrderId,
       pinStrict: true,
-      deadlineMs: Date.now() + PLACE_CONFIRMED_BUDGET_MS,
+      deadlineMs: Date.now() + seatingBudgetMs,
     });
     placed += placement.placed;
     misses.push(
@@ -1098,9 +1141,11 @@ export async function repackPendingOpenExtras(
     select: { id: true },
   });
   if (rows.length === 0) return [];
+  const searchStart = await resolvePackageStart(episodeId, null);
   return pinUnpaidOpenExtras(
     rows.map((row) => row.id),
     episodeId,
+    searchStart,
   );
 }
 
@@ -1343,6 +1388,8 @@ export async function payAndScheduleExtras(
 
   let placed = keepScheduledIds.length;
   if (needPlaceIds.length > 0) {
+    const seatingBudgetMs = await resolvePackageAssignSeatingBudgetMs();
+    const placementDeadlineMs = Date.now() + seatingBudgetMs;
     try {
       if (openNeedPin.length > 0) {
         const { pinOpenAttendanceOrders } = await import(
@@ -1357,7 +1404,7 @@ export async function payAndScheduleExtras(
           await placeConfirmedProcedures(fixedLoose, {
             confirmedByUserId: actorUserId,
             scheduleBefore: await stayEndForOrders(fixedLoose),
-            deadlineMs: Date.now() + PLACE_CONFIRMED_BUDGET_MS,
+            deadlineMs: placementDeadlineMs,
           })
         ).placed;
       }
@@ -1441,9 +1488,10 @@ export async function scheduleWalkInExtraAfterSettlement(orderId: string): Promi
         );
         await pinOpenAttendanceOrders([order.id], {});
       } else {
+        const seatingBudgetMs = await resolvePackageAssignSeatingBudgetMs();
         await placeConfirmedProcedures([order.id], {
           scheduleBefore: await stayEndForOrders([order.id]),
-          deadlineMs: Date.now() + PLACE_CONFIRMED_BUDGET_MS,
+          deadlineMs: Date.now() + seatingBudgetMs,
         });
       }
     } catch (err) {

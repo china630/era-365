@@ -204,8 +204,8 @@ export async function buildVisitExamPrint(
   const branding = await getPrintBranding(lang);
   const doctorName = entry.visit.practitioner?.fullName ?? null;
   const stay = await loadPrintEpisodeStay({
-    episodeId: entry.visit.clinicalEpisodeId,
-    patientRefId: entry.visit.patientRefId,
+    episodeId: entry.visit.clinicalEpisodeId ?? undefined,
+    patientRefId: entry.visit.clinicalEpisodeId ? undefined : entry.visit.patientRefId,
   });
   const titleFallback =
     service != null

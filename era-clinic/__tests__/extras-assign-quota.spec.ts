@@ -14,8 +14,25 @@ jest.mock("@/domain/sanatorium/package-assign.service", () => {
   return {
     ...actual,
     resolveMasseurId: jest.fn().mockResolvedValue(null),
+    resolvePackageStart: jest.fn().mockResolvedValue(new Date("2026-11-02T11:00:00+04:00")),
   };
 });
+
+jest.mock("@/domain/sanatorium/package-assign-seating-pass", () => ({
+  placeConfirmedWithinSeatingBudget: jest.fn(async (ids: string[]) => ({
+    placedIds: ids,
+    failures: [],
+    seatingContinued: false,
+  })),
+}));
+
+jest.mock("@/domain/sanatorium/package-assign-seating-budget", () => ({
+  resolvePackageAssignSeatingBudgetMs: jest.fn().mockResolvedValue(60_000),
+}));
+
+jest.mock("@/domain/procedure/procedure-allocation.service", () => ({
+  releaseProcedureOccupancy: jest.fn().mockResolvedValue(undefined),
+}));
 
 jest.mock("@/lib/prisma", () => ({
   prisma: {
@@ -29,7 +46,7 @@ jest.mock("@/lib/prisma", () => ({
       updateMany: jest.fn(),
       deleteMany: jest.fn(),
     },
-    procedureOrderSite: { createMany: jest.fn() },
+    procedureOrderSite: { createMany: jest.fn(), deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
     clinicalEpisode: { findUnique: jest.fn() },
     practitioner: { findFirst: jest.fn() },
     episodeCareDoctor: { findMany: jest.fn() },
@@ -40,6 +57,7 @@ jest.mock("@/lib/prisma", () => ({
     physioListItem: { findFirst: jest.fn().mockResolvedValue(null) },
     labOrderItem: { count: jest.fn().mockResolvedValue(0) },
     visitServiceLine: { count: jest.fn().mockResolvedValue(0) },
+    satelliteAuditLog: { findMany: jest.fn().mockResolvedValue([]) },
   },
 }));
 

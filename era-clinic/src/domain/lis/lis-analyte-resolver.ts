@@ -1,8 +1,13 @@
 import { prisma } from "@/lib/prisma";
 import {
+  matchPlatformAnalyteAlias,
+  platformAnalyteAliasesFromSeed,
+} from "@/domain/lis/instrument-analyte-alias-catalog";
+import {
   classifyDeviceCode,
   getDeviceType,
   inferDeviceTypeId,
+  lookupDeviceTypeEntry,
   type DeviceTypeHint,
 } from "@/domain/lis/lis-device-type";
 
@@ -59,9 +64,13 @@ function inFirmwareRange(
   return true;
 }
 
+function effectiveObxNameNorm(deviceCode: string, deviceName?: string | null): string | null {
+  return normalizeDeviceObxName(deviceName) ?? normalizeDeviceObxName(deviceCode);
+}
+
 export async function resolveAnalyteCode(input: AnalyteResolveInput): Promise<AnalyteResolveResult> {
   const code = input.deviceCode.trim();
-  const nameNorm = normalizeDeviceObxName(input.deviceName);
+  const nameNorm = effectiveObxNameNorm(code, input.deviceName);
 
   const tenantMap = await prisma.lisCodeMap.findFirst({
     where: {
@@ -161,6 +170,20 @@ export async function resolveAnalyteCode(input: AnalyteResolveInput): Promise<An
     }
   }
 
+  const seedAlias = matchPlatformAnalyteAlias(hint, code, nameNorm, platformAnalyteAliasesFromSeed());
+  if (seedAlias) {
+    if (seedAlias.analyteCode === "__IGNORE__") return { kind: "ignored" };
+    return {
+      kind: "resolved",
+      analyteCode: seedAlias.analyteCode,
+      unitFactor: seedAlias.unitFactor,
+      unitOffset: seedAlias.unitOffset,
+      decimals: null,
+      source: "platform",
+      aliasId: null,
+    };
+  }
+
   const dict = await prisma.analyteDictionary.findUnique({
     where: { code },
     select: { code: true, decimals: true, status: true },
@@ -209,7 +232,7 @@ export function resolveAnalyteCodeWithAliases(
     };
   }
   const code = input.deviceCode.trim();
-  const nameNorm = normalizeDeviceObxName(input.deviceName);
+  const nameNorm = effectiveObxNameNorm(code, input.deviceName);
   const vendor = (input.vendor ?? "").trim();
   const model = (input.model ?? "").trim();
   const protocol = (input.protocol ?? "").trim();

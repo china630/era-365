@@ -8,6 +8,7 @@ export type AssignOutcomeMissInput = {
   procedureName?: string;
   ymd?: string;
   reason?: string;
+  qty?: number;
   staffName?: string;
   hitAttemptCap?: boolean;
   days?: Array<{
@@ -45,6 +46,14 @@ export type AssignSaveOutcome = {
   misses: AssignOutcomeMissRow[];
 };
 
+function missUnitsFromInput(miss: AssignOutcomeMissInput): number {
+  if (typeof miss.qty === "number" && Number.isFinite(miss.qty) && miss.qty > 0) {
+    return Math.floor(miss.qty);
+  }
+  if (miss.days?.length) return miss.days.length;
+  return 1;
+}
+
 export function buildAssignSaveOutcome(
   requested: AssignOutcomeRequested[],
   misses: AssignOutcomeMissInput[] | undefined,
@@ -70,7 +79,7 @@ export function buildAssignSaveOutcome(
     ].join("\0");
     const prev = groups.get(key);
     if (prev) {
-      prev.count += 1;
+      prev.count += missUnitsFromInput(miss);
       // Prefer no_day copy when both horizon reasons fire for the same SKU+day.
       if (miss.reason === "no_day" && prev.reason === "no_slot") prev.reason = "no_day";
       if (miss.days?.length) prev.days = mergeOutcomeDays(prev.days, miss.days);
@@ -84,12 +93,13 @@ export function buildAssignSaveOutcome(
       reason: miss.reason,
       staffName: miss.staffName,
       hitAttemptCap: miss.hitAttemptCap === true,
-      count: 1,
+      count: missUnitsFromInput(miss),
       ...(miss.days?.length ? { days: miss.days.map((day) => ({ ...day })) } : {}),
     });
   }
   const missRows = [...groups.values()];
-  const missQty = missList.length;
+  let missQty = 0;
+  for (const miss of missList) missQty += missUnitsFromInput(miss);
   const placedQty = Math.max(0, requestedQty - missQty);
   return { requestedQty, placedQty, missQty, misses: missRows };
 }

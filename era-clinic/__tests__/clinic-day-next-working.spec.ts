@@ -1,4 +1,5 @@
 import {
+  defaultSaxlaDialogStart,
   nextWorkingYmd,
   notBeforeYmdFromStart,
   saxlaFirstClock,
@@ -6,6 +7,7 @@ import {
   type ClinicDay,
 } from "@/domain/planning/clinic-day";
 import { bakuDateKey, bakuHourMinute, parseBakuDateTime } from "@/lib/baku-day";
+import { formatSaxlaHm } from "@/domain/planning/saxla-start-hm";
 
 function day(ymd: string, working: boolean): ClinicDay {
   return {
@@ -62,24 +64,82 @@ describe("notBeforeYmdFromStart", () => {
   });
 });
 
+describe("defaultSaxlaDialogStart", () => {
+  it("rounds up to the next half hour at 14:35", () => {
+    const point = defaultSaxlaDialogStart({
+      now: parseBakuDateTime("2026-11-02", "14:35"),
+      dayStartHour: 9,
+      dayEndHour: 17,
+    });
+    expect(point).toEqual({ ymd: "2026-11-02", hour: 15, minute: 0 });
+  });
+
+  it("uses clinic open before opening and next day after close", () => {
+    expect(
+      defaultSaxlaDialogStart({
+        now: parseBakuDateTime("2026-11-02", "08:20"),
+        dayStartHour: 9,
+        dayEndHour: 17,
+      }),
+    ).toEqual({ ymd: "2026-11-02", hour: 9, minute: 0 });
+    expect(
+      defaultSaxlaDialogStart({
+        now: parseBakuDateTime("2026-11-02", "16:40"),
+        dayStartHour: 9,
+        dayEndHour: 17,
+      }),
+    ).toEqual({ ymd: "2026-11-03", hour: 9, minute: 0 });
+    expect(
+      defaultSaxlaDialogStart({
+        now: parseBakuDateTime("2026-11-02", "17:05"),
+        dayStartHour: 9,
+        dayEndHour: 17,
+      }),
+    ).toEqual({ ymd: "2026-11-03", hour: 9, minute: 0 });
+  });
+});
+
 describe("saxlaRepeatClock", () => {
   const now = parseBakuDateTime("2026-11-02", "12:26");
 
-  it("stays on the remembered hour while now is earlier", () => {
-    const clock = saxlaRepeatClock({ now, rememberedHour: 13, dayStartHour: 9, dayEndHour: 17 });
+  it("stays on the remembered hm while now is earlier", () => {
+    const clock = saxlaRepeatClock({
+      now,
+      rememberedHm: { hour: 13, minute: 0 },
+      dayStartHour: 9,
+      dayEndHour: 17,
+    });
     expect(bakuDateKey(clock)).toBe("2026-11-02");
-    expect(bakuHourMinute(clock).hour).toBe(13);
+    expect(formatSaxlaHm(bakuHourMinute(clock) as { hour: number; minute: number })).toBe("13:00");
   });
 
-  it("uses the current hour once the remembered hour has passed", () => {
+  it("uses half-hour ceil when remembered time already passed today", () => {
     const later = parseBakuDateTime("2026-11-02", "15:10");
-    const clock = saxlaRepeatClock({ now: later, rememberedHour: 13, dayStartHour: 9, dayEndHour: 17 });
-    expect(bakuHourMinute(clock).hour).toBe(15);
+    const clock = saxlaRepeatClock({
+      now: later,
+      rememberedHm: { hour: 13, minute: 0 },
+      dayStartHour: 9,
+      dayEndHour: 17,
+    });
+    expect(bakuDateKey(clock)).toBe("2026-11-02");
+    expect(formatSaxlaHm(bakuHourMinute(clock) as { hour: number; minute: number })).toBe("15:30");
   });
 
-  it("does not reopen the morning when nothing was remembered", () => {
-    const clock = saxlaRepeatClock({ now, rememberedHour: null, dayStartHour: 9, dayEndHour: 17 });
-    expect(bakuHourMinute(clock).hour).toBe(12);
+  it("uses half-hour ceil when nothing was remembered", () => {
+    const clock = saxlaRepeatClock({ now, rememberedHm: null, dayStartHour: 9, dayEndHour: 17 });
+    expect(formatSaxlaHm(bakuHourMinute(clock) as { hour: number; minute: number })).toBe("12:30");
+  });
+
+  it("moves remembered hm to the next day after clinic close", () => {
+    const evening = parseBakuDateTime("2026-11-02", "18:05");
+    const clock = saxlaRepeatClock({
+      now: evening,
+      rememberedHm: { hour: 15, minute: 30 },
+      dayStartHour: 9,
+      dayEndHour: 17,
+    });
+    expect(bakuDateKey(clock)).toBe("2026-11-03");
+    expect(formatSaxlaHm(bakuHourMinute(clock) as { hour: number; minute: number })).toBe("15:30");
   });
 });
 

@@ -54,6 +54,14 @@ async function main() {
     }
     next();
   });
+  try {
+    const { startAutoServiceFiscalSaleQueueBackgroundDrain } = await import(
+      "@/lib/fiscal-sale-queue.service"
+    );
+    startAutoServiceFiscalSaleQueueBackgroundDrain();
+  } catch (err) {
+    console.error("[auto-service] fiscal sale queue drain timer skipped", err);
+  }
   const port = Number(process.env.NEST_PORT ?? process.env.AUTO_NEST_PORT ?? 13208);
   await app.listen(port, "127.0.0.1");
   console.log(`auto nest http://127.0.0.1:${port}`);

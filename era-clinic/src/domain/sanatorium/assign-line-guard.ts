@@ -288,7 +288,11 @@ export async function applyAssignLineGuards(
     const split = takeUnknownPhysioKeys(rawFields);
     if (!line.preserveStoredPhysio && Object.keys(split.unknown).length > 0) {
       const key = Object.keys(split.unknown)[0] ?? "field";
-      throw new AssignLineGuardError(`Unknown physio field: ${key}`, "PHYSIO_FIELDS", 400);
+      throw new AssignLineGuardError(
+        `Unknown physio field "${key}" for procedure ${pt.code} (${pt.name})`,
+        "PHYSIO_FIELDS",
+        400,
+      );
     }
     let fields: PhysioOrderFields;
     try {

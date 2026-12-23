@@ -139,6 +139,11 @@ export async function loadPaidPunchReport(query: PaidPunchQuery): Promise<{
             prescribedByPractitionerId: true,
             patientRef: { select: { fullName: true } },
             prescribedByPractitioner: { select: { fullName: true } },
+            visit: {
+              select: {
+                clinicalEpisode: { select: { roomNumber: true } },
+              },
+            },
             episode: {
               select: {
                 roomNumber: true,
@@ -305,6 +310,8 @@ export async function loadPaidPunchReport(query: PaidPunchQuery): Promise<{
         liveStayRoom({
           episode: row.episode,
           hasEpisode: Boolean(row.episode),
+          visitEpisode: row.visit?.clinicalEpisode ?? null,
+          visitHasEpisode: Boolean(row.visit?.clinicalEpisode),
         }) ?? "",
       guest: row.patientRef.fullName,
       doctor:

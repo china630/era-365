@@ -23,6 +23,11 @@ import {
   setIdempotencyStore,
 } from "./idempotency";
 import {
+  getFiscalSaleQueueStore,
+  resetFiscalSaleQueueStoreForTests,
+  setFiscalSaleQueueStore,
+} from "./sale-queue";
+import {
   resolveFiscalDriver,
   resolveFiscalDriverByProvider,
   resolveFiscalProviderName,
@@ -44,6 +49,7 @@ export type {
   TenderExternal,
   SaleInput,
   SaleResult,
+  FiscalReceiptKind,
   FiscalReceiptMetadata,
   RefundInput,
   VoidInput,
@@ -80,6 +86,9 @@ export {
   setIdempotencyStore,
   createMemoryIdempotencyStore,
   resetIdempotencyStoreForTests,
+  getFiscalSaleQueueStore,
+  setFiscalSaleQueueStore,
+  resetFiscalSaleQueueStoreForTests,
   MockFiscalDriver,
   NbcFiscalDriverStub,
   NbcFiscalDriverHttp,
@@ -87,6 +96,37 @@ export {
   CybernetFiscalDriverHttp,
   OmnitechFiscalDriver,
 };
+
+export {
+  parseOrgFiscalSettings,
+  resolveOrgFiscalSettings,
+  DEFAULT_ORG_FISCAL_SETTINGS,
+  type OrgFiscalSettings,
+  type DepositFiscalMode,
+  type MixedTenderReceiptMode,
+} from "./fiscal-settings";
+
+export {
+  createMemoryFiscalSaleQueueStore,
+  type FiscalSaleQueueStore,
+  type FiscalSaleQueueUpsert,
+  type FiscalSaleQueueRecord,
+} from "./sale-queue";
+
+export { expandSalesForMixedTenderMode } from "./mixed-tender";
+
+export {
+  drainAllFiscalSaleQueueBacklog,
+  startFiscalSaleQueueBackgroundDrain,
+  stopFiscalSaleQueueBackgroundDrainForTests,
+} from "./queue-drain";
+
+export {
+  getFiscalSaleQueueCompletionHandler,
+  setFiscalSaleQueueCompletionHandler,
+  notifyFiscalSaleQueueCompleted,
+  type FiscalSaleQueueCompletionHandler,
+} from "./queue-completion";
 
 export type { DeviceDirectory };
 

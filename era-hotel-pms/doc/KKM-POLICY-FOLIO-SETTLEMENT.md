@@ -9,13 +9,15 @@ Nafta P2 split checkout supports multiple tender lines (`CASH`, `CARD`, `LOYALTY
 | `PER_TENDER` (default) | One fiscal receipt per `CASH` / `CARD` line in `settleFolio` |
 | `SINGLE` | One combined receipt (requires legal review before enable) |
 
-Configure via `HotelProfile.integrationSettingsJson`:
+Configure on the orchestrator org card (**Payments → Omnitech policy**). Values sync to satellites as `fiscalSettings` on runtime-config. Defaults: `depositFiscalMode=ORDINARY_SALE`, `mixedTenderReceiptMode=PER_TENDER` (Nafta).
 
-```json
-{
-  "mixedTenderReceiptMode": "PER_TENDER"
-}
-```
+**Folio settle (mixed cash + card):** when `mixedTenderReceiptMode=SINGLE`, `settleFolio` issues one Omnitech sale for all cash/card lines (`documentRef` `settle:{settlementId}`) and records payments with `skipFiscal`. If that shared sale returns `SALE_WAITING_REGISTER`, payments still use `skipFiscal` so per-line fiscal does not duplicate the deferred receipt.
+
+**Prepay offset (API 6.20):** offset amount is capped by **folio charges** (gross), not the unpaid balance after deposits were moved onto the folio — e.g. charges 1000 / prepay 1000 / balance 0 still offsets 1000. `PER_TENDER` attaches prepay on the first fiscal line (`line + prepaymentSum` goods). Deferred offset uses `settle-prepay-offset:{settlementId}` (not `settle:{id}`) and does not rewrite cash/card payment receipt ids; `prepayOffsetFiscalPending` clears only after offset is issued or queued.
+
+**Queue recovery:** hotel Nest starts `startHotelFiscalSaleQueueBackgroundDrain` so `WAITING_REGISTER` rows complete without another sale; completion writes fiscal ids back onto `FolioPayment` / `FolioDeposit` / hub pending rows.
+
+`HotelProfile.integrationSettingsJson.mixedTenderReceiptMode` is legacy fallback only when org policy is absent.
 
 ## Flow
 

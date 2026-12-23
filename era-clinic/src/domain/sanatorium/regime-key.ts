@@ -40,11 +40,12 @@ function stableJson(value: unknown): string {
 }
 
 export function regimeFingerprint(input: RegimeKeyInput): string {
-  const sites = [...(input.siteIds ?? [])].sort().map((id) => {
+  const siteIds = input.siteIds ?? [];
+  const sites = [...siteIds].sort().map((id) => {
     const side = input.siteLaterality?.[id] ?? "";
     return `${id}:${side ?? ""}`;
   });
-  const mode = input.siteApplyMode ?? "";
+  const mode = siteIds.length >= 2 ? (input.siteApplyMode ?? "") : "";
   const cleaned = fieldsForRegimeKey(input.physioFields);
   const fields = cleaned ? stableJson(cleaned) : "";
   return `${sites.join(",")}|${mode}|${fields}`;

@@ -148,7 +148,6 @@ export async function instantiateIntakePackage(
         status: "IN_PROGRESS",
         patientOrigin: episode.patientOrigin,
         reservationId: episode.reservationId,
-        roomNumber: episode.roomNumber,
         amountNet: charge.amountNet,
       },
     });

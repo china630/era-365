@@ -200,7 +200,10 @@ describe("CLI-57 package assign helpers", () => {
       note: "soft",
       siteApplyMode: "TURN",
       physioFields: { intensity: "MEDIUM" },
-      sites: [{ site: { titleEn: "Lumbar" } }],
+      sites: [
+        { site: { titleEn: "Lumbar" } },
+        { site: { titleEn: "Thoracic" } },
+      ],
     });
     expect(label).toContain("Lumbar");
     expect(label).toContain("növbəli");
@@ -215,6 +218,13 @@ describe("CLI-57 package assign helpers", () => {
         { omitDayBlock: true },
       ),
     ).toEqual(["tam"]);
+    expect(paramsLinesFromOrder({ bodyPart: "BACK" }, { locale: "ru" })).toEqual(["Спина"]);
+    expect(
+      paramsLinesFromOrder(
+        { sites: [{ site: { titleRu: "Поясница" } }], siteApplyMode: "TURN" },
+        { locale: "ru" },
+      ),
+    ).toEqual(["Поясница"]);
   });
 
   it("assignedAggGroupKey keeps one card per regime and splits a different regime", () => {
@@ -270,6 +280,19 @@ describe("CLI-57 package assign helpers", () => {
         },
       }),
     );
+    // Single-zone regimes ignore apply mode in the fingerprint (#145 / room 903).
+    const oneSiteTurn = regimeFingerprint({
+      siteIds: ["only"],
+      siteApplyMode: "TURN",
+      physioFields: { intensity: "LOW" },
+    });
+    const oneSiteNoMode = regimeFingerprint({
+      siteIds: ["only"],
+      siteApplyMode: "TOGETHER",
+      physioFields: { intensity: "LOW" },
+    });
+    expect(oneSiteTurn).toBe(oneSiteNoMode);
+
     // Empty / bookkeeping-only physio must not split cards (null vs {} vs bathSequence:null).
     expect(regimeFingerprint({ physioFields: null })).toBe("||");
     expect(regimeFingerprint({ physioFields: {} })).toBe("||");

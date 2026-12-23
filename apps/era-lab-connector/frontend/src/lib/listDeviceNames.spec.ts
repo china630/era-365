@@ -9,4 +9,10 @@ describe('listDeviceNames', () => {
     expect(listDeviceNames([], tr).text).toBe('—');
     expect(listDeviceNames(undefined, tr).stale).toBe(true);
   });
+
+  it('dedupes resolved device labels', () => {
+    const { text } = listDeviceNames(['mindray', 'mindray-hl7'], tr);
+    expect(text).not.toContain(',');
+    expect(text).toBe('Mindray BS-240Pro');
+  });
 });

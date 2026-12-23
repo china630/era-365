@@ -15,6 +15,12 @@ A red `+` beside the old `+` opens `PackageAssignV3Modal` for the same staff who
 - Super-admin reschedule on the episode card lists only days and times `legalMoveTargets` accepts, and saves through v3 commit. Other roles keep the existing picker. The old reschedule route is unchanged.
 - Zone edit from the dot stays on `v3/session-params` (PR-4). A partial regime from this window would clear apply mode, so this window does not send one.
 
+## Amendment 2026-12-23 — start picker, overlay, open after save
+
+- **Start:** before commit, the footer may ask start day + half-hour (`startOn` / `startHm`) using the same `saxlaClinicDays` / `defaultSaxlaDialogStart` rules as the classic modal.
+- **Save:** `PackageAssignSeatingOverlay` shows «Идёт посадка процедур» with countdown for the whole commit request (`seatingBudgetMs` from tenant settings). On partial misses the window **stays open**; `AssignSaveOutcomePanel` offers «Досадить» (`seatOrderIds` reseat) like classic Saxla.
+- **Seat:** commit runs `placeConfirmedWithinSeatingBudget`; placed rows get cabin/staff from the shared seating engine (not a stale “no cabin forever” state).
+
 ## Consequences
 
-New orders still have no cabin id (see the v3 commit ADR). Playwright for this window is not part of the mocked clinic project.
+New rows are `PROPOSED` until commit seating runs; after a successful seat they have cabin allocations like classic assign. Playwright for this window is not part of the mocked clinic project.

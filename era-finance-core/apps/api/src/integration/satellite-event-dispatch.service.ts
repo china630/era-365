@@ -95,6 +95,12 @@ import { WorkforceOrgSyncService } from "./workforce-org-sync.service";
 import { WorkforceEmploymentSyncService } from "./workforce-employment-sync.service";
 import { WorkforceTimesheetSyncService } from "./workforce-timesheet-sync.service";
 import { blindIndexCandidates, normalizeVoen } from "../security/pii-crypto.util";
+import {
+  buildQtyParkLineKey,
+  SATELLITE_QTY_PARK_SOURCE_CLINIC,
+  SATELLITE_QTY_PARK_SOURCE_HOTEL,
+  SatelliteSkuMappingService,
+} from "./satellite-sku-mapping.service";
 
 function splitGross(gross: number, vatRate: number): { net: number; vat: number } {
   const money = (value: number) => Math.round(value * 100) / 100;
@@ -169,6 +175,7 @@ export class SatelliteEventDispatchService {
     private readonly inventory: InventoryService,
     private readonly notifications: NotificationService,
     private readonly contracts: ContractsService,
+    private readonly skuMapping: SatelliteSkuMappingService,
   ) {}
 
   private async defaultOpsBookId(
@@ -806,14 +813,31 @@ export class SatelliteEventDispatchService {
           select: { id: true },
         });
         if (already) return { transactionId: already.id, stockMoves: 0, saleTotal: 0 };
-        const built = await this.buildHotelDayDocument(tx, organizationId, event);
-        if (built.lines.length === 0 && built.stockMoves === 0) return null;
+        const docRow = await tx.hotelDayDocument.findUnique({
+          where: {
+            organizationId_reference: { organizationId, reference },
+          },
+          select: { id: true },
+        });
+        const built = await this.buildHotelDayDocument(tx, organizationId, event, {
+          sourceReference: reference,
+          hotelDayDocumentId: docRow?.id,
+        });
+        if (built.lines.length === 0 && built.stockMoves === 0 && built.parkedSkus.length === 0) {
+          return null;
+        }
         const debit = built.lines.reduce((sum, line) => sum + Number(line.debit), 0);
         const credit = built.lines.reduce((sum, line) => sum + Number(line.credit), 0);
         if (built.lines.length > 0 && Math.abs(debit - credit) > 0.01) {
           throw new Error("Night audit journal is not balanced");
         }
-        if (built.lines.length === 0) return { stockMoves: built.stockMoves };
+        if (built.lines.length === 0) {
+          return {
+            stockMoves: built.stockMoves,
+            saleTotal: built.saleTotal,
+            parkedSkus: built.parkedSkus,
+          };
+        }
         const { transactionId } = await this.accounting.postJournalInTransaction(tx, {
           organizationId,
           date: new Date(`${event.payload.businessDate}T12:00:00.000Z`),
@@ -823,8 +847,21 @@ export class SatelliteEventDispatchService {
           accountingBookId: await this.defaultOpsBookId(organizationId),
           lines: built.lines,
         });
-        return { transactionId, stockMoves: built.stockMoves, saleTotal: built.saleTotal };
+        return {
+          transactionId,
+          stockMoves: built.stockMoves,
+          saleTotal: built.saleTotal,
+          parkedSkus: built.parkedSkus,
+        };
       });
+      const parkedSkus = posted && "parkedSkus" in posted ? posted.parkedSkus ?? [] : [];
+      if (parkedSkus.length > 0) {
+        const unique = [...new Set(parkedSkus)];
+        for (const externalSku of unique) {
+          const count = parkedSkus.filter((s) => s === externalSku).length;
+          await this.skuMapping.notifyPendingSkuParks(organizationId, { externalSku, count });
+        }
+      }
       await this.prisma.hotelDayDocument.update({
         where: { organizationId_reference: { organizationId, reference } },
         data: {
@@ -850,6 +887,7 @@ export class SatelliteEventDispatchService {
           nightAuditId: event.payload.nightAuditId,
           stockMoves: posted.stockMoves,
           saleTotal: "saleTotal" in posted ? posted.saleTotal : 0,
+          parkedQtySkus: "parkedSkus" in posted ? posted.parkedSkus : [],
         },
       };
     } catch (err) {
@@ -976,25 +1014,22 @@ export class SatelliteEventDispatchService {
     tx: Prisma.TransactionClient,
     organizationId: string,
     event: ReturnType<typeof satelliteHotelNightAuditClosedSchema.parse>,
-  ): Promise<{ lines: PostTransactionLine[]; stockMoves: number; saleTotal: number }> {
+    parkMeta?: { sourceReference: string; hotelDayDocumentId?: string },
+  ): Promise<{ lines: PostTransactionLine[]; stockMoves: number; saleTotal: number; parkedSkus: string[] }> {
     const money = (value: number) => Math.round(value * 100) / 100;
+    const parkedSkus: string[] = [];
+    const parkCtx = {
+      organizationId,
+      sourceReference: parkMeta?.sourceReference ?? `hotel-na:${event.payload.businessDate}`,
+      businessDate: event.payload.businessDate,
+      hotelDayDocumentId: parkMeta?.hotelDayDocumentId,
+      parkedSkus,
+    };
     if (event.payload.documentVersion === 2) {
-      return this.buildSplitDayDocument(tx, organizationId, event, money);
+      return this.buildSplitDayDocument(tx, organizationId, event, money, parkCtx);
     }
     const saleLines = event.payload.saleLines ?? [];
     const revenueLines = event.payload.revenueLines;
-    for (const line of saleLines) {
-      if (line.qty === 0 && line.amount === 0) continue;
-      const product = await tx.product.findFirst({
-        where: {
-          organizationId,
-          deletedAt: null,
-          sku: { equals: line.sku, mode: "insensitive" },
-        },
-        select: { id: true },
-      });
-      if (!product) throw new Error(`SKU not in the hotel catalog: ${line.sku}`);
-    }
     const saleTotal = money(
       saleLines.reduce((sum, line) => sum + line.amount, 0) +
         revenueLines.reduce((sum, line) => sum + line.amount, 0),
@@ -1112,8 +1147,9 @@ export class SatelliteEventDispatchService {
       saleLines,
       cogsAccount: cogs,
       lines,
+      parkCtx,
     });
-    return { lines, stockMoves, saleTotal };
+    return { lines, stockMoves, saleTotal, parkedSkus };
   }
 
   private async buildSplitDayDocument(
@@ -1121,21 +1157,16 @@ export class SatelliteEventDispatchService {
     organizationId: string,
     event: ReturnType<typeof satelliteHotelNightAuditClosedSchema.parse>,
     money: (value: number) => number,
-  ): Promise<{ lines: PostTransactionLine[]; stockMoves: number; saleTotal: number }> {
+    parkCtx: {
+      organizationId: string;
+      sourceReference: string;
+      businessDate: string;
+      hotelDayDocumentId?: string;
+      parkedSkus: string[];
+    },
+  ): Promise<{ lines: PostTransactionLine[]; stockMoves: number; saleTotal: number; parkedSkus: string[] }> {
     const moneyLines = event.payload.moneyLines ?? [];
     const qtyLines = event.payload.qtyLines ?? [];
-    for (const line of qtyLines) {
-      if (line.qty === 0) continue;
-      const product = await tx.product.findFirst({
-        where: {
-          organizationId,
-          deletedAt: null,
-          sku: { equals: line.sku, mode: "insensitive" },
-        },
-        select: { id: true },
-      });
-      if (!product) throw new Error(`SKU not in the hotel catalog: ${line.sku}`);
-    }
     const saleTotal = money(moneyLines.reduce((sum, line) => sum + line.amount, 0));
     const [cash, card, deposit, city, bank, loyalty, receivable, advance, cogs, houseUse, comp, opsUse, vatOut] =
       await Promise.all([
@@ -1253,10 +1284,12 @@ export class SatelliteEventDispatchService {
         qty: line.qty,
         warehouseCode: line.warehouseCode,
         debitAccount: debitForPurpose[line.purpose] ?? cogs,
+        purpose: line.purpose,
       })),
       lines,
+      parkCtx,
     });
-    return { lines, stockMoves, saleTotal };
+    return { lines, stockMoves, saleTotal, parkedSkus: parkCtx.parkedSkus };
   }
 
   private async assertLeafAccount(
@@ -1345,8 +1378,21 @@ export class SatelliteEventDispatchService {
     organizationId: string,
     input: {
       businessDate: string;
-      qtyLines: Array<{ sku: string; qty: number; warehouseCode?: string; debitAccount: string }>;
+      qtyLines: Array<{
+        sku: string;
+        qty: number;
+        warehouseCode?: string;
+        debitAccount: string;
+        purpose: string;
+      }>;
       lines: PostTransactionLine[];
+      parkCtx: {
+        organizationId: string;
+        sourceReference: string;
+        businessDate: string;
+        hotelDayDocumentId?: string;
+        parkedSkus: string[];
+      };
     },
   ): Promise<number> {
     const active = input.qtyLines.filter((line) => line.qty !== 0);
@@ -1365,16 +1411,32 @@ export class SatelliteEventDispatchService {
       inventoryAccount: string;
       debitAccount: string;
     }> = [];
-    for (const line of active) {
-      const product = await tx.product.findFirst({
-        where: {
-          organizationId,
-          deletedAt: null,
-          sku: { equals: line.sku, mode: "insensitive" },
-        },
-        select: { id: true, isService: true },
-      });
-      if (!product) throw new Error(`SKU not in the hotel catalog: ${line.sku}`);
+    for (let lineIndex = 0; lineIndex < active.length; lineIndex += 1) {
+      const line = active[lineIndex]!;
+      const product = await this.skuMapping.findProductForExternalSku(tx, organizationId, line.sku);
+      if (!product) {
+        const parked = await this.skuMapping.parkUnknownQtyLine(tx, {
+          organizationId: input.parkCtx.organizationId,
+          externalSku: line.sku,
+          qty: line.qty,
+          warehouseCode: line.warehouseCode,
+          debitAccountCode: line.debitAccount,
+          purpose: line.purpose,
+          sourceKind: SATELLITE_QTY_PARK_SOURCE_HOTEL,
+          sourceReference: input.parkCtx.sourceReference,
+          lineKey: buildQtyParkLineKey({
+            sourceKind: SATELLITE_QTY_PARK_SOURCE_HOTEL,
+            sourceReference: input.parkCtx.sourceReference,
+            lineIndex,
+            purpose: line.purpose,
+            externalSku: line.sku,
+          }),
+          businessDate: input.parkCtx.businessDate,
+          hotelDayDocumentId: input.parkCtx.hotelDayDocumentId,
+        });
+        if (parked.created) input.parkCtx.parkedSkus.push(line.sku.trim());
+        continue;
+      }
       const warehouse = await this.resolveQtyWarehouse(tx, organizationId, line.warehouseCode);
       if (!warehouse) throw new Error("Hotel warehouse is required to write off the day document");
       const inventoryAccount =
@@ -1503,6 +1565,13 @@ export class SatelliteEventDispatchService {
       saleLines: Array<{ sku: string; qty: number; amount: number }>;
       cogsAccount: string;
       lines: PostTransactionLine[];
+      parkCtx: {
+        organizationId: string;
+        sourceReference: string;
+        businessDate: string;
+        hotelDayDocumentId?: string;
+        parkedSkus: string[];
+      };
     },
   ): Promise<number> {
     const active = input.saleLines.filter((line) => line.qty !== 0);
@@ -1516,16 +1585,31 @@ export class SatelliteEventDispatchService {
 
     const warehouseId = await this.inventory.resolveDefaultWarehouseId(organizationId);
     const planned: Array<{ productId: string; signed: Prisma.Decimal; sku: string }> = [];
-    for (const line of active) {
-      const product = await tx.product.findFirst({
-        where: {
-          organizationId,
-          deletedAt: null,
-          sku: { equals: line.sku, mode: "insensitive" },
-        },
-        select: { id: true, isService: true },
-      });
-      if (!product) continue;
+    for (let lineIndex = 0; lineIndex < active.length; lineIndex += 1) {
+      const line = active[lineIndex]!;
+      const product = await this.skuMapping.findProductForExternalSku(tx, organizationId, line.sku);
+      if (!product) {
+        const parked = await this.skuMapping.parkUnknownQtyLine(tx, {
+          organizationId: input.parkCtx.organizationId,
+          externalSku: line.sku,
+          qty: line.qty,
+          debitAccountCode: input.cogsAccount,
+          purpose: "sale",
+          sourceKind: SATELLITE_QTY_PARK_SOURCE_HOTEL,
+          sourceReference: input.parkCtx.sourceReference,
+          lineKey: buildQtyParkLineKey({
+            sourceKind: SATELLITE_QTY_PARK_SOURCE_HOTEL,
+            sourceReference: input.parkCtx.sourceReference,
+            lineIndex,
+            purpose: "sale",
+            externalSku: line.sku,
+          }),
+          businessDate: input.parkCtx.businessDate,
+          hotelDayDocumentId: input.parkCtx.hotelDayDocumentId,
+        });
+        if (parked.created) input.parkCtx.parkedSkus.push(line.sku.trim());
+        continue;
+      }
       const recipe = await tx.productRecipe.findFirst({
         where: { organizationId, finishedProductId: product.id, deletedAt: null },
         include: {
@@ -2150,7 +2234,7 @@ export class SatelliteEventDispatchService {
   /**
    * Stock-only path for DIRECT department clinics and later service kinds.
    * Does not post revenue and does not stop because the org is a department.
-   * Unknown SKU is warn+skip, same as the procedure event.
+   * Unknown SKU is parked for accountant mapping, same queue as the hotel day document.
    */
   private async handleClinicConsumableUsed(
     organizationId: string,
@@ -2173,7 +2257,7 @@ export class SatelliteEventDispatchService {
 
   /**
    * CLI-47: write off consumable lines to Finance warehouse (warn+post).
-   * Empty lines → no-op. Unknown SKU / missing warehouse → warn, skip line.
+   * Empty lines → no-op. Unknown SKU → mapping queue. Missing warehouse → warn, skip line.
    * Dr 731 / Cr 201 or 204 via adjustStock.
    */
   private async writeOffClinicConsumableLines(
@@ -2224,25 +2308,52 @@ export class SatelliteEventDispatchService {
 
     let writtenOff = 0;
     let skipped = 0;
-    for (const line of lines) {
+    let parked = 0;
+    const expenseDebit = await this.satelliteGlAccount(
+      organizationId,
+      "SATELLITE_GL_OPS_USE",
+      "MISC_OPERATING_EXPENSE",
+    );
+    for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+      const line = lines[lineIndex]!;
       const sku = line.sku?.trim();
       if (!sku || !(line.qty > 0)) {
         skipped += 1;
         warnings.push(`Invalid line skipped: sku=${line.sku} qty=${line.qty}`);
         continue;
       }
-      const product = await this.prisma.product.findFirst({
-        where: {
-          organizationId,
-          deletedAt: null,
-          isService: false,
-          sku: { equals: sku, mode: "insensitive" },
-        },
-      });
-      if (!product) {
-        skipped += 1;
-        warnings.push(`Unknown SKU ${sku}`);
-        this.logger.warn(`Clinic TTK unknown SKU=${sku} corr=${correlationId}`);
+      const product = await this.skuMapping.findProductForExternalSku(
+        this.prisma,
+        organizationId,
+        sku,
+      );
+      if (!product || product.isService) {
+        const created = await this.prisma.$transaction(async (tx) =>
+          this.skuMapping.parkUnknownQtyLine(tx, {
+            organizationId,
+            externalSku: sku,
+            qty: line.qty,
+            warehouseCode: warehouseId,
+            debitAccountCode: expenseDebit,
+            purpose: "procedure_consumable",
+            sourceKind: SATELLITE_QTY_PARK_SOURCE_CLINIC,
+            sourceReference: correlationId,
+            lineKey: buildQtyParkLineKey({
+              sourceKind: SATELLITE_QTY_PARK_SOURCE_CLINIC,
+              sourceReference: correlationId,
+              lineIndex,
+              purpose: "procedure_consumable",
+              externalSku: sku,
+            }),
+            correlationId,
+          }),
+        );
+        if (created.created) {
+          parked += 1;
+          await this.skuMapping.notifyPendingSkuParks(organizationId, { externalSku: sku, count: 1 });
+        }
+        warnings.push(`Unknown SKU ${sku} — queued for mapping`);
+        this.logger.warn(`Clinic TTK unknown SKU=${sku} corr=${correlationId} (parked)`);
         continue;
       }
       try {
@@ -2265,6 +2376,9 @@ export class SatelliteEventDispatchService {
       }
     }
 
+    if (parked > 0) {
+      warnings.push(`${parked} line(s) queued for SKU mapping`);
+    }
     return { writtenOff, skipped, warnings, warehouseId };
   }
 

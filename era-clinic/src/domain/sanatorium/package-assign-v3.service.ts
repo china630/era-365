@@ -3,6 +3,7 @@ import { loadCatalogDisplayNameMap } from "@/domain/catalog/catalog-display-name
 import {
   legalMoveTargets,
   planAssignV3,
+  v3PlanInputWithRequestStart,
   type V3CatalogRow,
   type V3Plan,
   type V3PlanInput,
@@ -13,10 +14,28 @@ import { resolveDailyDistinctCap } from "@/domain/sanatorium/daily-package-cap";
 import { isPoolOrAliasCode } from "@/domain/sanatorium/program-block-catalog";
 import { normalizeRhythmGroup, parseBathDayModes, resolveBathBlock } from "@/domain/planning/bath-calendar";
 import { parsePaidPlacementMode } from "@/domain/sanatorium/paid-placement-mode";
+import { listClinicDays } from "@/domain/planning/clinic-day";
 import { SANATORIUM_DEFAULT_SETTINGS } from "@/domain/settings/scheduling-settings";
 import { prisma } from "@/lib/prisma";
-import { bakuDateKey, bakuTimeLabel, parseBakuDateTime, todayBakuYmd } from "@/lib/baku-day";
+import { bakuDateKey, bakuHourMinute, bakuTimeLabel, parseBakuDateTime, todayBakuYmd } from "@/lib/baku-day";
+import { clampPackageAssignSeatingBudgetMs } from "@/domain/sanatorium/package-assign-seating-budget";
+import { placeConfirmedWithinSeatingBudget } from "@/domain/sanatorium/package-assign-seating-pass";
+import { withEpisodeWriteLock } from "@/lib/episode-write-lock";
+import type { CabinScanBag } from "@/lib/treatment-planner.service";
 import { recordClinicAudit } from "@/lib/satellite-audit";
+import {
+  clampSaxlaStartNotInPast,
+  formatSaxlaHm,
+  parseSaxlaHm,
+  saxlaRememberAndSearchClock,
+} from "@/domain/planning/saxla-start-hm";
+import {
+  collectMissDaysByProcedure,
+  copyMissDays,
+  seatLinesFromCreated,
+  unplacedPackageLines,
+  type UnplacedPackageLine,
+} from "@/domain/sanatorium/package-assign-seat-settle";
 
 export class PackageAssignV3Error extends Error {
   constructor(
@@ -76,6 +95,7 @@ export type V3Board = V3PlanInput & {
   cabins: V3Cabin[];
   staff: V3Staff[];
   zones: V3Zone[];
+  seatingBudgetMs: number;
 };
 
 function addDays(ymd: string, days: number): string {
@@ -320,12 +340,27 @@ export async function loadAssignV3Board(
   });
   const start = program ? bakuDateKey(program.startsOn) : todayBakuYmd(now);
   const end = program ? bakuDateKey(program.endsOn) : addDays(start, 7);
-  const closed = new Set(tenant?.closedWeekdays ?? SANATORIUM_DEFAULT_SETTINGS.closedWeekdays);
+  const closedWeekdays = new Set(tenant?.closedWeekdays ?? SANATORIUM_DEFAULT_SETTINGS.closedWeekdays);
+  const clinicCalendar = await listClinicDays(start, addDays(end, 1));
+  const workingByYmd = new Map(clinicCalendar.map((day) => [day.ymd, day.working]));
   const days: V3PlanInput["days"] = [];
   for (let ymd = start; ymd <= end; ymd = addDays(ymd, 1)) {
     const weekday = new Date(`${ymd}T12:00:00Z`).getUTCDay();
-    days.push({ ymd, closed: closed.has(weekday), checkout: ymd === end });
+    const calendarClosed = workingByYmd.has(ymd) ? !workingByYmd.get(ymd) : closedWeekdays.has(weekday);
+    days.push({ ymd, closed: calendarClosed, checkout: ymd === end });
   }
+  const { resolvePackageStart, rememberedSaxlaStartHm } = await import(
+    "@/domain/sanatorium/package-assign.service"
+  );
+  const [priorHm, searchStart] = await Promise.all([
+    rememberedSaxlaStartHm(episodeId),
+    resolvePackageStart(episodeId, null),
+  ]);
+  const searchHm = bakuHourMinute(searchStart) as { hour: number; minute: number };
+  const rememberedHm = priorHm ?? searchHm;
+  const searchStartHm = formatSaxlaHm(searchHm);
+  const rememberedStartHm = formatSaxlaHm(rememberedHm);
+  const seatingBudgetMs = clampPackageAssignSeatingBudgetMs(tenant?.packageAssignSeatingBudgetMs);
   const quotas: V3Quota[] = balances.map((line) => ({
     code: line.procedureCode,
     name: catalogNames.get(line.procedureCode)?.trim() || templateByCode.get(line.procedureCode)?.procedureName || blockKindLabel(loc, templateByCode.get(line.procedureCode)?.kind),
@@ -346,6 +381,9 @@ export async function loadAssignV3Board(
       lunchEndHour: tenant?.lunchEndHour,
       slotMinutes: tenant?.schedulingSlotMinutes,
     }),
+    searchStartHm,
+    rememberedStartHm,
+    seatingBudgetMs,
     organizationId: episode.organizationId,
     patientRefId: episode.patientRefId ?? "",
     quotas,
@@ -361,6 +399,9 @@ function present(board: V3Board, plan: V3Plan) {
     todayYmd: board.todayYmd,
     days: board.days,
     windows: board.windows,
+    searchStartHm: board.searchStartHm,
+    rememberedStartHm: board.rememberedStartHm,
+    seatingBudgetMs: board.seatingBudgetMs,
     catalog: board.catalog,
     paidPlacementMode: board.paidPlacementMode,
     quotas: board.quotas,
@@ -380,7 +421,8 @@ export async function previewPackageAssignV3(
   if (request.baseVersion && request.baseVersion !== board.version) {
     throw new PackageAssignV3Error("Board is stale", "STALE_BOARD", 409, board);
   }
-  return present(board, planAssignV3(board, request));
+  const planInput = v3PlanInputWithRequestStart(board, request, now);
+  return present(board, planAssignV3(planInput, request));
 }
 
 export async function rescheduleOptionsV3(episodeId: string, orderId: string, now = new Date(), locale = "az") {
@@ -409,69 +451,184 @@ export async function commitPackageAssignV3(
   now = new Date(),
   locale = "az",
 ) {
-  const board = await loadAssignV3Board(episodeId, now, locale);
-  if (request.baseVersion && request.baseVersion !== board.version) {
-    throw new PackageAssignV3Error("Board is stale", "STALE_BOARD", 409, board);
-  }
-  const plan = present(board, planAssignV3(board, request));
-  await prisma.$transaction(async (tx) => {
-    for (const orderId of plan.cancelled) {
-      if (orderId.startsWith("new:")) continue;
-      await tx.procedureOrder.update({
-        where: { id: orderId },
-        data: { status: "CANCELLED", cancelledAt: now, cancelReason: "v3_stepper" },
-      });
+  return withEpisodeWriteLock(episodeId, async () => {
+    const board = await loadAssignV3Board(episodeId, now, locale);
+    if (request.baseVersion && request.baseVersion !== board.version) {
+      throw new PackageAssignV3Error("Board is stale", "STALE_BOARD", 409, board);
     }
-    for (const move of plan.moved) {
-      const asked = (request.moves ?? []).find((row) => row.orderId === move.orderId);
-      const when = parseBakuDateTime(move.ymd, `${move.time}:00`);
-      await tx.procedureOrder.update({
-        where: { id: move.orderId },
-        data: {
-          scheduledAt: when,
-          manuallyAdjusted: true,
-          ...(asked?.cabinId ? { resourceId: asked.cabinId } : {}),
-          ...(asked?.staffId ? { preferredPractitionerId: asked.staffId } : {}),
-        },
-      });
+    const planInput = v3PlanInputWithRequestStart(board, request, now);
+    const plan = present(board, planAssignV3(planInput, request));
+    const createdIds: string[] = [];
+    await prisma.$transaction(async (tx) => {
+      for (const orderId of plan.cancelled) {
+        if (orderId.startsWith("new:")) continue;
+        await tx.procedureOrder.update({
+          where: { id: orderId },
+          data: { status: "CANCELLED", cancelledAt: now, cancelReason: "v3_stepper" },
+        });
+      }
+      for (const move of plan.moved) {
+        const asked = (request.moves ?? []).find((row) => row.orderId === move.orderId);
+        const when = parseBakuDateTime(move.ymd, `${move.time}:00`);
+        await tx.procedureOrder.update({
+          where: { id: move.orderId },
+          data: {
+            scheduledAt: when,
+            manuallyAdjusted: true,
+            ...(asked?.cabinId ? { resourceId: asked.cabinId } : {}),
+            ...(asked?.staffId ? { preferredPractitionerId: asked.staffId } : {}),
+          },
+        });
+      }
+      for (const place of plan.placed) {
+        if (!place.orderId.startsWith("new:")) continue;
+        const choice = choiceForPlace(request, place.procedureCode, place.ymd, place.time);
+        const when = parseBakuDateTime(place.ymd, `${place.time}:00`);
+        const price = board.catalog.find((row) => row.code === place.procedureCode)?.price;
+        const created = await tx.procedureOrder.create({
+          data: {
+            organizationId: board.organizationId,
+            patientRefId: board.patientRefId,
+            clinicalEpisodeId: episodeId,
+            procedureCode: place.procedureCode,
+            procedureName:
+              board.catalog.find((row) => row.code === place.procedureCode)?.name ?? place.procedureCode,
+            scheduledAt: when,
+            status: "PROPOSED",
+            inPackage: place.inPackage,
+            amountNet: new Prisma.Decimal(!place.inPackage && price != null ? price : 0),
+            ...(choice?.cabinId ? { resourceId: choice.cabinId } : {}),
+            ...(choice?.staffId ? { preferredPractitionerId: choice.staffId } : {}),
+          },
+          select: { id: true },
+        });
+        createdIds.push(created.id);
+      }
+      for (const edit of request.seatEdits ?? []) {
+        if (edit.orderId.startsWith("new:")) continue;
+        if (plan.cancelled.includes(edit.orderId)) continue;
+        const data = {
+          ...(edit.cabinId ? { resourceId: edit.cabinId } : {}),
+          ...(edit.staffId ? { preferredPractitionerId: edit.staffId } : {}),
+        };
+        if (Object.keys(data).length === 0) continue;
+        await tx.procedureOrder.update({ where: { id: edit.orderId }, data });
+      }
+    });
+
+    const { resolvePackageStart, rememberedSaxlaStartHm } = await import(
+      "@/domain/sanatorium/package-assign.service"
+    );
+    const priorHm = await rememberedSaxlaStartHm(episodeId);
+    let rawExplicit: Date | null = null;
+    let chosenHm = null as ReturnType<typeof parseSaxlaHm>;
+    if (request.startOn && request.startHm) {
+      chosenHm = parseSaxlaHm(request.startHm);
+      if (chosenHm) {
+        rawExplicit = parseBakuDateTime(request.startOn, formatSaxlaHm(chosenHm));
+      }
     }
-    for (const place of plan.placed) {
-      const choice = choiceForPlace(request, place.procedureCode, place.ymd, place.time);
-      const when = parseBakuDateTime(place.ymd, `${place.time}:00`);
-      const price = board.catalog.find((row) => row.code === place.procedureCode)?.price;
-      await tx.procedureOrder.create({
-        data: {
-          organizationId: board.organizationId,
-          patientRefId: board.patientRefId,
-          clinicalEpisodeId: episodeId,
-          procedureCode: place.procedureCode,
-          procedureName: board.catalog.find((row) => row.code === place.procedureCode)?.name ?? place.procedureCode,
-          scheduledAt: when,
-          status: "SCHEDULED",
-          inPackage: place.inPackage,
-          amountNet: new Prisma.Decimal(!place.inPackage && price != null ? price : 0),
-          ...(choice?.cabinId ? { resourceId: choice.cabinId } : {}),
-          ...(choice?.staffId ? { preferredPractitionerId: choice.staffId } : {}),
-        },
-      });
-    }
-    for (const edit of request.seatEdits ?? []) {
-      if (edit.orderId.startsWith("new:")) continue;
-      if (plan.cancelled.includes(edit.orderId)) continue;
-      const data = {
-        ...(edit.cabinId ? { resourceId: edit.cabinId } : {}),
-        ...(edit.staffId ? { preferredPractitionerId: edit.staffId } : {}),
+    const explicitStart = rawExplicit ? clampSaxlaStartNotInPast(rawExplicit, now) : null;
+    const startAt =
+      explicitStart ?? (await resolvePackageStart(episodeId, null));
+    const clocks = saxlaRememberAndSearchClock({
+      rawExplicit,
+      chosenHm,
+      priorHm,
+      startAt,
+    });
+
+    let seatingContinued = false;
+    const seatingBudgetMs = board.seatingBudgetMs;
+    const saveDeadlineMs = Date.now() + seatingBudgetMs;
+    const idsToSeat = [
+      ...new Set([...createdIds, ...(request.seatOrderIds ?? [])].filter((id) => id && !id.startsWith("new:"))),
+    ];
+    let seatMisses: Array<{
+      ymd: string;
+      procedureCode: string;
+      procedureName: string;
+      reason: string;
+      staffName?: string;
+      hitAttemptCap?: boolean;
+    }> = [];
+    let unplaced: UnplacedPackageLine[] = [];
+    let seatOrderIds: string[] = [];
+    if (idsToSeat.length > 0) {
+      const { assertPackageAssignStart } = await import("@/domain/sanatorium/assign-line-guard");
+      if (createdIds.length > 0) await assertPackageAssignStart(episodeId, startAt);
+      const cabinBag: CabinScanBag = {
+        deadlineMs: saveDeadlineMs,
+        seatingBudgetMs,
+        courseSearchHm: clocks.rememberedHm,
       };
-      if (Object.keys(data).length === 0) continue;
-      await tx.procedureOrder.update({ where: { id: edit.orderId }, data });
+      const episode = await prisma.clinicalEpisode.findUnique({
+        where: { id: episodeId },
+        include: { programInstance: true },
+      });
+      const placement = await placeConfirmedWithinSeatingBudget(idsToSeat, {
+        confirmedByUserId: actorUserId,
+        startAt,
+        cabinBag,
+        scheduleBefore: episode?.programInstance?.endsOn ?? undefined,
+      });
+      seatingContinued = placement.seatingContinued;
+      const placedSet = new Set(placement.placedIds);
+      seatOrderIds = idsToSeat.filter((id) => !placedSet.has(id));
+      const nameByCode = new Map(board.catalog.map((row) => [row.code, row.name]));
+      const newPlaced = plan.placed.filter((row) => row.orderId.startsWith("new:"));
+      const seatLines = seatLinesFromCreated(
+        newPlaced.map((row) => ({
+          procedureCode: row.procedureCode,
+          qty: 1,
+          quotaCode: row.procedureCode,
+        })),
+        createdIds,
+        nameByCode,
+      );
+      const daysByProcedure = collectMissDaysByProcedure(placement.failures);
+      unplaced = unplacedPackageLines({
+        lines: seatLines,
+        savedIds: placedSet,
+        fallbackReason: "no_slot",
+        daysByProcedure,
+      });
+      seatMisses = placement.failures.map((row) => ({
+        ymd: row.ymd ?? "",
+        procedureCode: row.procedureCode,
+        procedureName: row.procedureName,
+        reason: row.reason,
+        staffName: row.staffName,
+        ...(row.hitAttemptCap ? { hitAttemptCap: true } : {}),
+        ...copyMissDays(row),
+      }));
     }
+
+    const auditRemembered = clocks.rememberedStartHm;
+    const auditSearch = clocks.searchStartHm;
+    const rememberedHour = Number.parseInt(auditRemembered.slice(0, 2), 10);
+    const rememberedMinute = auditRemembered.endsWith(":30") ? 30 : 0;
+    const searchHour = Number.parseInt(auditSearch.slice(0, 2), 10);
+    const searchMinute = auditSearch.endsWith(":30") ? 30 : 0;
+    await recordClinicAudit({ userId: actorUserId }, "ClinicalEpisode", episodeId, "package_assign", {
+      placed: plan.placed.map((row) => ({ ...row })),
+      cancelled: plan.cancelled,
+      misses: plan.misses,
+      asks: plan.asks,
+      actionSources: plan.placed.map((row) => row.actionSource),
+      startHour: Number.isFinite(rememberedHour) ? rememberedHour : null,
+      startMinute: rememberedMinute,
+      startHm: auditRemembered,
+      searchHour: Number.isFinite(searchHour) ? searchHour : null,
+      searchHm: auditSearch,
+    });
+    return {
+      ...plan,
+      seatingContinued,
+      seatingBudgetMs,
+      ...(seatMisses.length > 0 ? { seatMisses } : {}),
+      ...(unplaced.length > 0 ? { unplaced } : {}),
+      ...(seatOrderIds.length > 0 ? { seatOrderIds } : {}),
+    };
   });
-  await recordClinicAudit({ userId: actorUserId }, "ClinicalEpisode", episodeId, "package_assign", {
-    placed: plan.placed.map((row) => ({ ...row })),
-    cancelled: plan.cancelled,
-    misses: plan.misses,
-    asks: plan.asks,
-    actionSources: plan.placed.map((row) => row.actionSource),
-  });
-  return plan;
 }

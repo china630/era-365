@@ -50,6 +50,14 @@ async function main() {
     }
     next();
   });
+  try {
+    const { startRetailFiscalSaleQueueBackgroundDrain } = await import(
+      "@/lib/fiscal-sale-queue.service"
+    );
+    startRetailFiscalSaleQueueBackgroundDrain();
+  } catch (err) {
+    console.error("[retail-pos] fiscal sale queue drain timer skipped", err);
+  }
   const port = Number(process.env.NEST_PORT ?? process.env.RETAIL_NEST_PORT ?? 13204);
   await app.listen(port, "127.0.0.1");
   console.log(`retail nest http://127.0.0.1:${port}`);

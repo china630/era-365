@@ -418,6 +418,8 @@ export async function executeDirectFiscalSale(params: {
   const openShift = await findOpenPosShiftDevices(params.ticket.outletId);
 
   try {
+    const { ensureFnbFiscalSaleQueueStore } = await import("@/lib/fiscal-sale-queue.service");
+    ensureFnbFiscalSaleQueueStore();
     const outcome = await saleForSatelliteRouted({
       documentRef: params.ticket.id,
       organizationId: params.organizationId,

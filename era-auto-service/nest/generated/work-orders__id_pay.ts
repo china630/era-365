@@ -50,6 +50,8 @@ export function register(http: { get: Function; post: Function; put: Function; p
     let fiscalMetadata: import("@prisma/client").Prisma.InputJsonValue | undefined;
     if (isFiscalPaymentMethod(method)) {
       const orgId = requestOrganizationId();
+      const { ensureAutoServiceFiscalSaleQueueStore } = await import("@/lib/fiscal-sale-queue.service");
+      ensureAutoServiceFiscalSaleQueueStore();
       const outcome = await fiscalizeForSatellite(
         {
           documentRef: refreshed.id,

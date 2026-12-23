@@ -2,6 +2,9 @@
  * Decimal half-up rounding for lab display values (v0.4). Uses string math, not float.
  */
 
+/** When catalog `decimals` is null, UI and distributor default to one decimal place (display only). */
+export const DEFAULT_LAB_DISPLAY_DECIMALS = 1;
+
 function normalizeNumericSeparators(raw: string): string {
   return raw.trim().replace(",", ".");
 }
@@ -76,5 +79,5 @@ export function effectiveAnalyteDecimals(
   if (mapDecimals != null) return mapDecimals;
   if (panelDecimals != null) return panelDecimals;
   if (dictionaryDecimals != null) return dictionaryDecimals;
-  return 1;
+  return DEFAULT_LAB_DISPLAY_DECIMALS;
 }

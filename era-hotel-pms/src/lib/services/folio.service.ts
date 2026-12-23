@@ -15,6 +15,8 @@ import { parseRoomChargeNote, roomChargeNote } from '@/lib/folio-charge-note';
 import { hotelDateKey } from '@/lib/hotel-calendar';
 import { stayMoneyPair } from '@/lib/folio-money-pair';
 import { getSecret } from "@era/satellite-kit/secrets";
+import { randomUUID } from "crypto";
+import { ensureHotelFiscalSaleQueueStore } from "@/lib/fiscal-sale-queue.service";
 
 function chargeDescriptionForPost(
   systemRole: string | null,
@@ -387,6 +389,21 @@ export async function postPayment(input: {
   auditRequest?: Request;
   /** Finance City Ledger apply-back already passed hotel AR handoff — do not re-gate. */
   skipCityLedgerGate?: boolean;
+  /** Settlement already fiscalized as one mixed receipt (or deferred). */
+  skipFiscal?: boolean;
+  fiscalReceiptId?: string | null;
+  fiscalQrPayload?: string | null;
+  fiscalMetadata?: import('@prisma/client').Prisma.InputJsonValue;
+  /** Omnitech prepaymentSum from applied prepay deposits. */
+  prepaymentSum?: number;
+  /** Prepay document long_id values (API 6.20 parents). */
+  prepaymentParents?: string[];
+  /** Mark deposits consumed after a successful fiscal sale. */
+  prepayDepositIds?: string[];
+  /** Full goods total when prepay offsets part of the line (defaults to amount). */
+  fiscalGoodsTotal?: number;
+  /** Stable id for fiscal documentRef when caller pre-generates payment row. */
+  paymentId?: string;
 }) {
   const folio = await prisma.folio.findUnique({
     where: { id: input.folioId },
@@ -487,16 +504,26 @@ export async function postPayment(input: {
     }
   }
 
-  if (kind === 'PAYMENT' && ['CASH', 'CARD'].includes(input.paymentMethod)) {
-    const { fiscalizeForSatellite, isFiscalSkipped } = await import('@era/satellite-kit');
+  const paymentId = input.paymentId ?? randomUUID();
+
+  if (
+    kind === 'PAYMENT' &&
+    ['CASH', 'CARD'].includes(input.paymentMethod) &&
+    !input.skipFiscal
+  ) {
+    const { fiscalizeForSatellite, isFiscalSkipped, getOrgFiscalSettingsSynced, FISCAL_ERROR, FiscalError } =
+      await import('@era/satellite-kit');
+    ensureHotelFiscalSaleQueueStore();
     try {
       const { ensureOpenCashShift } = await import('@/lib/services/cash-shift.service');
       const cashShift = await ensureOpenCashShift({
         registerId: input.registerRef?.trim() || undefined,
       });
+      const fiscalSettings = getOrgFiscalSettingsSynced(orgId);
+      const lineTotal = input.fiscalGoodsTotal ?? input.amount;
       const receipt = await fiscalizeForSatellite(
         {
-          documentRef: input.folioId,
+          documentRef: `pay:${paymentId}`,
           amount: input.amount,
           paymentMethod: input.paymentMethod,
           registerRef: input.registerRef ?? cashShift.registerId,
@@ -505,11 +532,20 @@ export async function postPayment(input: {
           bankTerminalId: input.bankTerminalId?.trim() || cashShift.bankTerminalId || undefined,
           shiftFiscalDeviceId: cashShift.fiscalDeviceId ?? undefined,
           shiftBankTerminalId: cashShift.bankTerminalId ?? undefined,
+          orgFiscalSettings: fiscalSettings,
+          prepaymentSum: input.prepaymentSum,
+          prepaymentParents: input.prepaymentParents,
+          metadata: {
+            paymentId,
+            ...(input.prepayDepositIds?.length
+              ? { prepayDepositIds: input.prepayDepositIds.join(',') }
+              : {}),
+          },
           lines: [
             {
               name: `Folio ${input.folioId.slice(0, 8)}`,
               qty: 1,
-              unitPrice: input.amount,
+              unitPrice: lineTotal,
             },
           ],
         },
@@ -520,11 +556,28 @@ export async function postPayment(input: {
         fiscalQrPayload = receipt.qrPayload;
         const { fiscalMetadataFromOutcome } = await import('@/lib/fiscal-receipt-metadata');
         fiscalMetadata = fiscalMetadataFromOutcome(receipt);
+        if (input.prepayDepositIds?.length) {
+          const { markFolioDepositsPrepayFiscallyApplied } = await import(
+            '@/lib/services/folio-prepay-sum'
+          );
+          await markFolioDepositsPrepayFiscallyApplied(input.prepayDepositIds);
+        }
       }
     } catch (e) {
       console.error('KKM fiscalize failed', e);
-      if (liveFiscal || (e instanceof Error && e.name === 'FiscalError')) throw e;
+      if (
+        e instanceof FiscalError &&
+        e.code === FISCAL_ERROR.SALE_WAITING_REGISTER
+      ) {
+        // Payment is accepted; fiscal queue will resend when the register is back.
+      } else if (liveFiscal || (e instanceof Error && e.name === 'FiscalError')) {
+        throw e;
+      }
     }
+  } else if (input.skipFiscal && kind === 'PAYMENT') {
+    if (input.fiscalReceiptId !== undefined) fiscalReceiptId = input.fiscalReceiptId;
+    if (input.fiscalQrPayload !== undefined) fiscalQrPayload = input.fiscalQrPayload;
+    if (input.fiscalMetadata !== undefined) fiscalMetadata = input.fiscalMetadata;
   }
 
   if (kind === 'REFUND' && ['CASH', 'CARD'].includes(input.paymentMethod)) {
@@ -579,6 +632,7 @@ export async function postPayment(input: {
   await assertYearBoundaryAllows(businessDate);
   const payment = await prisma.folioPayment.create({
     data: {
+      id: paymentId,
       folioId: input.folioId,
       amount: toDecimal(input.amount),
       paymentMethod: input.paymentMethod,

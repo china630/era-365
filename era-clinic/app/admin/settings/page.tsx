@@ -140,6 +140,7 @@ type SchedulingDefaults = {
   capacityGuestEqMode: "off" | "warn" | "block";
   extraProcedureRoute: "PLAN_BEFORE_PAY" | "HOLD_UNTIL_PAY";
   paidPlacementMode: "AUTO" | "DAY_MANUAL" | "DAY_TIME_MANUAL";
+  packageAssignSeatingBudgetMs: number;
 };
 
 const CARD_DEFAULTS: CardLimits = {
@@ -208,6 +209,7 @@ const SCHED_DEFAULTS: SchedulingDefaults = {
   capacityGuestEqMode: "off",
   extraProcedureRoute: "PLAN_BEFORE_PAY",
   paidPlacementMode: "AUTO",
+  packageAssignSeatingBudgetMs: 60_000,
 };
 
 function parseGuestEqModeUi(raw: unknown): "off" | "warn" | "block" {
@@ -382,6 +384,10 @@ export default function ClinicAdminSettingsPage() {
             row.paidPlacementMode === "DAY_MANUAL" || row.paidPlacementMode === "DAY_TIME_MANUAL"
               ? row.paidPlacementMode
               : "AUTO",
+          packageAssignSeatingBudgetMs:
+            typeof row.packageAssignSeatingBudgetMs === "number"
+              ? row.packageAssignSeatingBudgetMs
+              : SCHED_DEFAULTS.packageAssignSeatingBudgetMs,
         };
         setSchedDefaults(sched);
         const loadedGate = normalizeLaneGate(row.laneGate);
@@ -566,6 +572,10 @@ export default function ClinicAdminSettingsPage() {
           row.paidPlacementMode === "DAY_MANUAL" || row.paidPlacementMode === "DAY_TIME_MANUAL"
             ? row.paidPlacementMode
             : "AUTO",
+        packageAssignSeatingBudgetMs:
+          typeof row.packageAssignSeatingBudgetMs === "number"
+            ? row.packageAssignSeatingBudgetMs
+            : draftSched.packageAssignSeatingBudgetMs,
       };
       setSchedDefaults(savedSched);
       setDraftSched(savedSched);
@@ -928,6 +938,10 @@ export default function ClinicAdminSettingsPage() {
                 </td>
               </tr>
               <tr className="border-b border-[#D5DADF]">
+                <td className="p-3 font-medium">{t("packageAssignSeatingBudgetSeconds")}</td>
+                <td className="p-3">{Math.round(schedDefaults.packageAssignSeatingBudgetMs / 1000)} s</td>
+              </tr>
+              <tr className="border-b border-[#D5DADF]">
                 <td className="p-3 font-medium">{t("extraProcedureRoute")}</td>
                 <td className="p-3">
                   {schedDefaults.extraProcedureRoute === "HOLD_UNTIL_PAY"
@@ -1107,6 +1121,20 @@ export default function ClinicAdminSettingsPage() {
           ) : null}
           {chip === "procedures" ? (
           <>
+          <Field
+            label={t("packageAssignSeatingBudgetSeconds")}
+            hint={t("packageAssignSeatingBudgetSecondsHint")}
+            preset="count"
+            type="number"
+            min={10}
+            max={120}
+            value={Math.round(draftSched.packageAssignSeatingBudgetMs / 1000)}
+            onChange={(e) => {
+              const seconds = Number(e.target.value);
+              const ms = Number.isFinite(seconds) ? Math.min(120, Math.max(10, seconds)) * 1000 : draftSched.packageAssignSeatingBudgetMs;
+              setDraftSched((prev) => ({ ...prev, packageAssignSeatingBudgetMs: ms }));
+            }}
+          />
           <Field
             label={t("schedulingSlotMinutes")}
             preset="count"

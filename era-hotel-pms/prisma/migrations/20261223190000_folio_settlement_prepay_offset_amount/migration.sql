@@ -1,0 +1,1 @@
+ALTER TABLE "FolioSettlement" ADD COLUMN "prepayOffsetFiscalAmount" DECIMAL(12,2);

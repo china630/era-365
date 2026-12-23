@@ -1,4 +1,8 @@
-import { resolveDeviceDisplayName, UNKNOWN_LIS_DEVICE_DISPLAY_NAME } from "@/domain/lab/lab-device-display-name";
+import {
+  resolveDeviceDisplayName,
+  MANUAL_LIS_DEVICE_DISPLAY_NAME,
+  UNKNOWN_LIS_DEVICE_DISPLAY_NAME,
+} from "@/domain/lab/lab-device-display-name";
 
 const devices = [
   { id: "d1", name: "Hematology bench", connectorId: "c1", protocol: "HL7", model: "BC", vendor: "Mindray" },
@@ -20,6 +24,10 @@ describe("resolveDeviceDisplayName", () => {
     expect(
       resolveDeviceDisplayName({ deviceName: null, connectorId: "c1", protocol: "HL7" }, devices),
     ).toBe("Hematology bench");
+  });
+
+  it("uses the manual-entry sentinel when source is MANUAL and device name is empty", () => {
+    expect(resolveDeviceDisplayName({ source: "MANUAL" }, devices)).toBe(MANUAL_LIS_DEVICE_DISPLAY_NAME);
   });
 
   it("falls back to vendor and model, then the unknown label", () => {

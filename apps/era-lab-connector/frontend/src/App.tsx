@@ -942,6 +942,13 @@ function App() {
           { id: 'incoming', label: tr('tab.incoming' as MsgKey) },
         ]}
       />
+      <p className="shell-tab-hint" role="note">
+        {screen === 'patients'
+          ? tr('tab.hint.board' as MsgKey)
+          : screen === 'unmatched'
+            ? tr('tab.hint.unmatched' as MsgKey)
+            : tr('tab.hint.incoming' as MsgKey)}
+      </p>
       {eraLink.state === 'serverError' && queuePending > 0 ? (
         <div className="critical-banner" role="alert">{tr('criticalEraQueue' as MsgKey)}</div>
       ) : null}
@@ -982,6 +989,7 @@ function App() {
             fmtLocal={fmtLocal}
             search={boardSearch}
             dateYmd={boardDate}
+            todayYmd={boardTodayYmd}
             sampleFocus={sampleFocus}
             onFocusSample={(id) => openSample(id)}
             onClearSample={() => { setSampleFocus(null); setSampleCardOpen(false); }}
@@ -1011,6 +1019,8 @@ function App() {
             onFocusSample={(id) => openSample(id)}
             onClearSample={() => { setSampleFocus(null); setSampleCardOpen(false); }}
             onCsvProvider={setCsvProvider}
+            dateYmd={boardDate}
+            todayYmd={boardTodayYmd}
           />
         )}
 

@@ -867,6 +867,13 @@ export function MainSidebar({
             onNavClick={onNavClick}
           />
           <SideNavSubItem
+            href="/inventory/satellite-sku-mapping"
+            label={t("inventory.skuMappingNav")}
+            isActive={pathname.startsWith("/inventory/satellite-sku-mapping")}
+            icon={PackageSearch}
+            onNavClick={onNavClick}
+          />
+          <SideNavSubItem
             href="/inventory/settings"
             label={t("inventory.settings")}
             isActive={pathname.startsWith("/inventory/settings")}

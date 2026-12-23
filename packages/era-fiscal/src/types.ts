@@ -1,5 +1,10 @@
+import type { OrgFiscalSettings } from "./fiscal-settings";
+
 /** Fiscal cash register vs guest bank POS terminal. */
 export type FiscalDeviceKind = "FISCAL_KKM" | "BANK_POS";
+
+/** Omnitech sale vs prepayment (check_type 34) receipt. */
+export type FiscalReceiptKind = "SALE" | "PREPAY";
 
 export type FiscalDeviceStatus = "active" | "retired";
 
@@ -68,6 +73,16 @@ export type SaleInput = {
   fiscalDeviceId?: string;
   bankTerminalId?: string;
   metadata?: Record<string, string>;
+  /** Default SALE. PREPAY → OmniCashier check_type 34. */
+  receiptKind?: FiscalReceiptKind;
+  /** Amount from earlier prepay deposits applied on this sale (Omnitech prepaymentSum). */
+  prepaymentSum?: number;
+  /** Prepay document long_id values for OmniCashier API 6.20 `parents`. */
+  prepaymentParents?: string[];
+  /** Org policy; defaults applied when omitted. */
+  orgFiscalSettings?: OrgFiscalSettings;
+  /** Stable prev_doc_number when resending from the durable queue. */
+  prevDocNumber?: string;
 } & FiscalContext;
 
 /** Vendor-blind receipt identifiers persisted by satellites after `sale` / `refund`. */
@@ -163,6 +178,10 @@ export type FiscalizeInput = {
   shiftBankTerminalId?: string;
   lines?: SaleLine[];
   metadata?: Record<string, string>;
+  receiptKind?: FiscalReceiptKind;
+  orgFiscalSettings?: OrgFiscalSettings;
+  prepaymentSum?: number;
+  prepaymentParents?: string[];
 };
 
 /** @deprecated Prefer SaleResult. */
@@ -200,6 +219,8 @@ export const FISCAL_ERROR = {
   LIVE_DEVICE_REQUIRED: "LIVE_DEVICE_REQUIRED",
   CREDENTIALS_INVALID: "CREDENTIALS_INVALID",
   SALE_UNCONFIRMED: "SALE_UNCONFIRMED",
+  SALE_WAITING_REGISTER: "SALE_WAITING_REGISTER",
+  MANUAL_REVIEW_REQUIRED: "MANUAL_REVIEW_REQUIRED",
   VAT_MISMATCH: "VAT_MISMATCH",
   AMOUNT_MISMATCH: "AMOUNT_MISMATCH",
 } as const;

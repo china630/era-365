@@ -1,3 +1,4 @@
+import { Prisma, type ProcedureRequirementRole } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { listClinicDays, nextWorkingYmd } from "@/domain/planning/clinic-day";
@@ -19,8 +20,6 @@ import {
   type TenantWorkHours,
 } from "@/domain/settings/scheduling-settings";
 import { cabinMatchesGuest } from "@/domain/procedure/resource-sex";
-import { replaceProcedureAllocations } from "@/domain/procedure/procedure-allocation.service";
-import { updateProcedureOrderIfPresent } from "@/domain/procedure/procedure-order-if-present";
 import { orderCountsForWallClockRest } from "@/domain/procedure/open-attendance";
 import {
   guestDayOccupancyStatusOr,
@@ -240,7 +239,50 @@ export type CabinScanBag = {
   allocStamp?: string;
   /** Shared Saxla wall deadline (Date.now() absolute). */
   deadlineMs?: number;
+  seatingBudgetMs?: number;
+  seatingContinued?: boolean;
+  clinicStamp?: string;
+  clinicDays?: Awaited<ReturnType<typeof listClinicDays>>;
+  peakRules?: Awaited<ReturnType<typeof loadPeakRulesForRange>>;
+  closedYmds?: Set<string>;
+  placementExtra?: Awaited<ReturnType<typeof loadPlacementAllocations>>;
+  placementStamp?: string;
+  groupHolds?: Awaited<ReturnType<typeof listGroupHoldViews>>;
+  groupHoldsStamp?: string;
+  resourceByCode?: Map<string, Awaited<ReturnType<typeof prisma.resource.findMany>>[number]>;
+  /** Remembered Saxla clock for days after today inside one save. */
+  courseSearchHm?: { hour: number; minute: number };
 };
+
+async function placementAllocExtra(
+  bag: CabinScanBag | undefined,
+  fromYmd: string,
+  toYmd: string,
+): Promise<Awaited<ReturnType<typeof loadPlacementAllocations>>> {
+  const stamp = `${fromYmd}|${toYmd}`;
+  if (bag?.placementStamp === stamp && bag.placementExtra) return bag.placementExtra;
+  const rows = await loadPlacementAllocations(fromYmd, toYmd);
+  if (bag) {
+    bag.placementExtra = rows;
+    bag.placementStamp = stamp;
+  }
+  return rows;
+}
+
+async function groupHoldsForScan(
+  bag: CabinScanBag | undefined,
+  fromYmd: string,
+  toYmd: string,
+): Promise<Awaited<ReturnType<typeof listGroupHoldViews>>> {
+  const stamp = `${fromYmd}|${toYmd}`;
+  if (bag?.groupHoldsStamp === stamp && bag.groupHolds) return bag.groupHolds;
+  const rows = await listGroupHoldViews({ fromYmd, toYmd });
+  if (bag) {
+    bag.groupHolds = rows;
+    bag.groupHoldsStamp = stamp;
+  }
+  return rows;
+}
 
 export async function placeConfirmedProcedures(
   orderIds: string[],
@@ -402,13 +444,22 @@ export async function placeConfirmedProcedures(
   for (const pin of Object.values(pinYmdByOrderId)) {
     if (pin && pin >= horizonEndYmd) horizonEndYmd = addBakuDays(pin, 1);
   }
-  const clinicDays = await listClinicDays(today, addBakuDays(horizonEndYmd, 7));
-  const peakRules = await loadPeakRulesForRange(
-    today,
-    addBakuDays(horizonEndYmd, 7),
-    orders[0]!.organizationId,
-  );
-  const closedYmds = new Set(clinicDays.filter((day) => !day.working).map((day) => day.ymd));
+  const clinicRangeEnd = addBakuDays(horizonEndYmd, 7);
+  const clinicStamp = `${today}|${clinicRangeEnd}|${orders[0]!.organizationId}`;
+  let clinicDays = bag?.clinicStamp === clinicStamp ? bag.clinicDays : undefined;
+  let peakRules = bag?.clinicStamp === clinicStamp ? bag.peakRules : undefined;
+  if (!clinicDays || !peakRules) {
+    clinicDays = await listClinicDays(today, clinicRangeEnd);
+    peakRules = await loadPeakRulesForRange(today, clinicRangeEnd, orders[0]!.organizationId);
+    if (bag) {
+      bag.clinicDays = clinicDays;
+      bag.peakRules = peakRules;
+      bag.clinicStamp = clinicStamp;
+      bag.closedYmds = new Set(clinicDays.filter((day) => !day.working).map((day) => day.ymd));
+    }
+  }
+  const closedYmds =
+    bag?.closedYmds ?? new Set(clinicDays.filter((day) => !day.working).map((day) => day.ymd));
   if (!opts?.pinStrict) {
     for (const [orderId, pin] of Object.entries(pinYmdByOrderId)) {
       if (!pin || !closedYmds.has(pin)) continue;
@@ -519,10 +570,13 @@ export async function placeConfirmedProcedures(
     });
   }
 
-  const resourceRows = resourceCodes.size
-    ? await prisma.resource.findMany({ where: { code: { in: [...resourceCodes] } } })
-    : [];
-  const resourceByCode = new Map(resourceRows.map((row) => [row.code, row]));
+  const resourceByCode = bag?.resourceByCode ?? new Map();
+  const missingCodes = [...resourceCodes].filter((code) => !resourceByCode.has(code));
+  if (missingCodes.length > 0) {
+    const resourceRows = await prisma.resource.findMany({ where: { code: { in: missingCodes } } });
+    for (const row of resourceRows) resourceByCode.set(row.code, row);
+    if (bag) bag.resourceByCode = resourceByCode;
+  }
   const sexFailures: PlacementFailure[] = [];
   for (const order of scanOrders) {
     const listed = order.resourceCodeList
@@ -662,12 +716,10 @@ export async function placeConfirmedProcedures(
     compatibilityRules,
     patientSlots,
     rotationContext,
-    allocations: [
-      ...allocations,
-      ...(await loadPlacementAllocations(today, horizonEndYmd)),
-    ],
+    allocations: [...allocations, ...(await placementAllocExtra(bag, today, horizonEndYmd))],
     deadlineMs,
-    groupHolds: await listGroupHoldViews({ fromYmd: today, toYmd: horizonEndYmd }),
+    groupHolds: await groupHoldsForScan(bag, today, horizonEndYmd),
+    courseHm: bag?.courseSearchHm,
   });
 
   const failures = [...untyped, ...sexFailures, ...scanned.failures];
@@ -710,43 +762,113 @@ export async function placeConfirmedProcedures(
   }
   const orderById = new Map(orders.map((order) => [order.id, order]));
   const written: string[] = [];
-  for (const row of scanned.planned) {
-    const order = orderById.get(row.orderId);
-    const accessCode = order?.accessCode?.trim() || (await generateUniqueAccessCode(row.organizationId));
-    // Keep an existing stamp (package create / doctor prescribe); only fill when null.
-    const stampPrescriber =
-      order?.prescribedByPractitionerId ?? prescribedByPractitionerId ?? null;
-    const seated = await updateProcedureOrderIfPresent(
-      row.orderId,
-      {
-        status: "SCHEDULED",
-        scheduledAt: row.slotStart,
-        endsAt: row.slotEnd,
-        resourceId: row.resourceId,
-        confirmedAt: new Date(),
-        confirmedByUserId: opts?.confirmedByUserId,
-        ...(stampPrescriber ? { prescribedByPractitionerId: stampPrescriber } : {}),
-        accessCode,
-        bodyPart: row.bodyPart ?? undefined,
+  if (scanned.planned.length > 0) {
+    const plannedIds = scanned.planned.map((row) => row.orderId);
+    await prisma.$transaction(
+      async (tx) => {
+        await tx.procedureAllocation.deleteMany({
+          where: { procedureOrderId: { in: plannedIds } },
+        });
+        const allocBatch: Prisma.ProcedureAllocationCreateManyInput[] = [];
+        const orderPatch: Array<ReturnType<typeof tx.procedureOrder.update>> = [];
+        for (const row of scanned.planned) {
+          if (!orderById.has(row.orderId)) {
+            console.warn("procedure-order-missing", { step: "placeConfirmedProcedures", orderId: row.orderId });
+            continue;
+          }
+          const order = orderById.get(row.orderId)!;
+          const accessCode =
+            order.accessCode?.trim() || (await generateUniqueAccessCode(row.organizationId));
+          const stampPrescriber =
+            order.prescribedByPractitionerId ?? prescribedByPractitionerId ?? null;
+          orderPatch.push(
+            tx.procedureOrder.update({
+              where: { id: row.orderId },
+              data: {
+                status: "SCHEDULED",
+                scheduledAt: row.slotStart,
+                endsAt: row.slotEnd,
+                resourceId: row.resourceId,
+                confirmedAt: new Date(),
+                confirmedByUserId: opts?.confirmedByUserId,
+                ...(stampPrescriber ? { prescribedByPractitionerId: stampPrescriber } : {}),
+                accessCode,
+                bodyPart: row.bodyPart ?? undefined,
+              },
+            }),
+          );
+          written.push(row.orderId);
+          allocBatch.push(
+            {
+              organizationId: row.organizationId,
+              procedureOrderId: row.orderId,
+              role: row.physicalRole as ProcedureRequirementRole,
+              resourceId: row.resourceId,
+              practitionerId: null,
+              startsAt: row.slotStart,
+              endsAt: row.slotEnd,
+            },
+            {
+              organizationId: row.organizationId,
+              procedureOrderId: row.orderId,
+              role: "STAFF",
+              resourceId: null,
+              practitionerId: row.staffId,
+              startsAt: row.slotStart,
+              endsAt: row.slotEnd,
+            },
+          );
+        }
+        await Promise.all(orderPatch);
+        if (allocBatch.length > 0) {
+          await tx.procedureAllocation.createMany({ data: allocBatch });
+        }
+        const existingBookings = await tx.resourceBooking.findMany({
+          where: { procedureOrderId: { in: written } },
+          select: { id: true, procedureOrderId: true },
+        });
+        const bookingByOrderId = new Map<
+          string,
+          { id: string; procedureOrderId: string | null }
+        >(
+          existingBookings.map(
+            (booking: { id: string; procedureOrderId: string | null }) => [
+              booking.procedureOrderId!,
+              booking,
+            ],
+          ),
+        );
+        for (const row of scanned.planned) {
+          if (!written.includes(row.orderId)) continue;
+          const existingBooking = bookingByOrderId.get(row.orderId);
+          const bookingData = {
+            resourceId: row.resourceId,
+            practitionerId: row.staffId,
+            startsAt: row.slotStart,
+            endsAt: row.slotEnd,
+          };
+          if (row.resourceId) {
+            if (existingBooking) {
+              await tx.resourceBooking.update({
+                where: { id: existingBooking.id },
+                data: bookingData,
+              });
+            } else {
+              await tx.resourceBooking.create({
+                data: {
+                  organizationId: row.organizationId,
+                  ...bookingData,
+                  procedureOrderId: row.orderId,
+                },
+              });
+            }
+          } else if (existingBooking) {
+            await tx.resourceBooking.delete({ where: { id: existingBooking.id } });
+          }
+        }
       },
-      "placeConfirmedProcedures",
+      { timeout: 120_000 },
     );
-    if (!seated) continue;
-    written.push(row.orderId);
-    await replaceProcedureAllocations(row.orderId, [
-      {
-        role: row.physicalRole,
-        resourceId: row.resourceId,
-        startsAt: row.slotStart,
-        endsAt: row.slotEnd,
-      },
-      {
-        role: "STAFF",
-        practitionerId: row.staffId,
-        startsAt: row.slotStart,
-        endsAt: row.slotEnd,
-      },
-    ]);
   }
 
   return {

@@ -48,6 +48,8 @@ const assignSchema = z
     releaseUnseated: z.boolean().optional(),
     startOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     startHour: z.number().int().min(0).max(23).optional(),
+    startMinute: z.union([z.literal(0), z.literal(30)]).optional(),
+    startHm: z.string().regex(/^\d{1,2}:(00|30)$/).optional(),
     bathLayout: z.enum(["continue", "fresh"]).optional(),
     contraindicationOverride: z.object({ reason: z.string().max(500) }).optional(),
   })
@@ -157,6 +159,8 @@ export class SanatoriumEpisodesIdPackageAssignController {
         staffPrefs: body.staffPrefs,
         startOn: body.startOn,
         startHour: body.startHour,
+        startMinute: body.startMinute,
+        startHm: body.startHm,
         bathLayout: body.bathLayout,
         contraindicationOverride: contraindicationOverrideFromSession(
           session,
@@ -172,6 +176,8 @@ export class SanatoriumEpisodesIdPackageAssignController {
       misses: committed.misses,
       rememberedHour: committed.rememberedHour,
       searchHour: committed.searchHour,
+      rememberedStartHm: committed.rememberedStartHm,
+      searchStartHm: committed.searchStartHm,
       ...(committed.seatMisses && committed.seatMisses.length > 0
         ? { seatMisses: committed.seatMisses }
         : {}),
@@ -189,7 +195,10 @@ export class SanatoriumEpisodesIdPackageAssignController {
           ...packageAssignAuditPayload({
             startOn: body.startOn ?? null,
             startHour: body.startHour ?? result.rememberedHour ?? null,
+            startMinute: body.startMinute ?? null,
+            startHm: body.startHm ?? result.rememberedStartHm ?? null,
             searchHour: result.searchHour ?? null,
+            searchHm: result.searchStartHm ?? null,
             lineCount: body.lines.length,
             placed: result.placed,
             staffPrefCount: body.staffPrefs?.length ?? 0,

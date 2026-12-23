@@ -8,6 +8,7 @@ import {
   placementBlockReason,
   restGap,
   nextCabinGridTime,
+  courseDaySearchStart,
   orderScarceSeriesFirst,
   scanProcedureSlots,
   unpinnedAttemptCap,
@@ -62,6 +63,13 @@ describe("pinSearchFrom", () => {
     const from = pinSearchFrom(parseBakuDateTime("2026-10-19", "11:00"), "2026-10-20", 9);
     expect(bakuDateKey(from)).toBe("2026-10-20");
     expect(bakuHourMinute(from).hour).toBe(9);
+  });
+
+  it("opens later pin days at remembered course hm when today is bumped", () => {
+    const now = parseBakuDateTime("2026-12-23", "14:30");
+    const from = pinSearchFrom(now, "2026-12-24", 9, { hour: 10, minute: 30 }, "2026-12-23", 5);
+    expect(bakuDateKey(from)).toBe("2026-12-24");
+    expect(bakuHourMinute(from)).toEqual({ hour: 10, minute: 30 });
   });
 });
 
@@ -242,7 +250,7 @@ describe("scanProcedureSlots", () => {
     });
     expect(result.failures).toEqual([]);
     expect(result.planned[0]?.slotStart.getTime()).toBe(
-      parseBakuDateTime("2026-10-19", "08:00").getTime(),
+      parseBakuDateTime("2026-10-19", "09:00").getTime(),
     );
   });
 });
@@ -554,7 +562,7 @@ describe("evaluateCandidateSlot", () => {
           resourceId: "cabin-1",
           practitionerId: null,
           startsAt: parseBakuDateTime(busyDay, "08:00"),
-          endsAt: parseBakuDateTime(busyDay, "18:00"),
+          endsAt: parseBakuDateTime(busyDay, "17:00"),
           procedureOrderId: "busy",
           resourceGapMinutes: 0,
         },
@@ -567,7 +575,8 @@ describe("evaluateCandidateSlot", () => {
       { ymd: closedDay, reason: "closed" },
       { ymd: busyDay, reason: "cabin_busy" },
     ]);
-    expect(JSON.stringify(days)).not.toMatch(/window/i);
+    const busyVerdict = days.find((day) => day.ymd === busyDay);
+    expect(busyVerdict?.staffFree?.length).toBeGreaterThan(0);
     expect(result.failures[0]?.ymd).not.toBe(sameDay);
   });
 
@@ -1224,5 +1233,21 @@ describe("paraffin substitute daily cap", () => {
     const verdict = judge(xferOrder("SVC-OZONTERAPIYA"), [seated("SVC-OZONTERAPIYA", "FIZIO")]);
     expect(verdict.ok).toBe(false);
     if (!verdict.ok) expect(verdict.reason).toBe("same_day");
+  });
+});
+
+describe("courseDaySearchStart", () => {
+  it("reuses remembered clock on later course days", () => {
+    const now = parseBakuDateTime("2026-12-23", "10:30");
+    const win = { startHour: 9, endHour: 17 };
+    const hm = courseDaySearchStart("2026-12-24", "2026-12-23", now, win, { hour: 10, minute: 30 }, 30);
+    expect(bakuHourMinute(hm)).toEqual({ hour: 10, minute: 30 });
+  });
+
+  it("does not start before that day's opening", () => {
+    const now = parseBakuDateTime("2026-12-23", "10:30");
+    const win = { startHour: 9, endHour: 17 };
+    const hm = courseDaySearchStart("2026-12-24", "2026-12-23", now, win, { hour: 8, minute: 0 }, 30);
+    expect(bakuHourMinute(hm)).toEqual({ hour: 9, minute: 0 });
   });
 });

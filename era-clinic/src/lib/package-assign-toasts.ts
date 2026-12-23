@@ -13,6 +13,8 @@ export type AssignDayVerdict = {
   limit?: number;
   used?: number;
   codes?: string[];
+  cabinFree?: string[];
+  staffFree?: string[];
 };
 
 export type AssignToastMiss = {
@@ -37,6 +39,13 @@ export function assignDayLabel(ymd: string): string {
   return `${match[3]}.${match[2]}`;
 }
 
+/** Full civil date for unseated lists (`DD.MM.YYYY`). */
+export function assignDayLabelFull(ymd: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
+  if (!match) return ymd;
+  return `${match[3]}.${match[2]}.${match[1]}`;
+}
+
 export function readAssignDayVerdicts(value: unknown): AssignDayVerdict[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const days: AssignDayVerdict[] = [];
@@ -49,10 +58,18 @@ export function readAssignDayVerdicts(value: unknown): AssignDayVerdict[] | unde
       limit?: unknown;
       used?: unknown;
       codes?: unknown;
+      cabinFree?: unknown;
+      staffFree?: unknown;
     };
     if (typeof day.ymd !== "string" || typeof day.reason !== "string") continue;
     const codes = Array.isArray(day.codes)
       ? day.codes.filter((code): code is string => typeof code === "string" && code.length > 0)
+      : [];
+    const cabinFree = Array.isArray(day.cabinFree)
+      ? day.cabinFree.filter((row): row is string => typeof row === "string" && row.length > 0)
+      : [];
+    const staffFree = Array.isArray(day.staffFree)
+      ? day.staffFree.filter((row): row is string => typeof row === "string" && row.length > 0)
       : [];
     days.push({
       ymd: day.ymd,
@@ -61,6 +78,8 @@ export function readAssignDayVerdicts(value: unknown): AssignDayVerdict[] | unde
       ...(typeof day.limit === "number" ? { limit: day.limit } : {}),
       ...(typeof day.used === "number" ? { used: day.used } : {}),
       ...(codes.length > 0 ? { codes } : {}),
+      ...(cabinFree.length > 0 ? { cabinFree } : {}),
+      ...(staffFree.length > 0 ? { staffFree } : {}),
     });
   }
   return days.length > 0 ? days : undefined;
@@ -92,7 +111,17 @@ export function formatAssignDayVerdicts(
           codes,
         });
       }
-      return t("packageAssignDayLine", { date: assignDayLabel(day.ymd), reason });
+      if (day.cabinFree?.length) {
+        reason = `${reason}; ${t("packageAssignMissCabinFreeWindows", {
+          windows: day.cabinFree.join(", "),
+        })}`;
+      }
+      if (day.staffFree?.length) {
+        reason = `${reason}; ${t("packageAssignMissStaffFreeWindows", {
+          windows: day.staffFree.join(", "),
+        })}`;
+      }
+      return t("packageAssignDayLine", { date: assignDayLabelFull(day.ymd), reason });
     })
     .join("; ");
 }
@@ -128,7 +157,7 @@ export function packageAssignMissReasonText(
   t: (key: string) => string,
   opts?: { hitAttemptCap?: boolean },
 ): string {
-  if (opts?.hitAttemptCap) return t("packageAssignMissBusy");
+  if (opts?.hitAttemptCap) return t("packageAssignMissSearchTimeout");
   if (reason === "no_staff" || reason === "staff_missing") return t("packageAssignMissNoStaff");
   if (reason === "staff_busy") return t("packageAssignMissStaffBusy");
   if (reason === "cabin_sex") return t("packageAssignMissCabinSex");

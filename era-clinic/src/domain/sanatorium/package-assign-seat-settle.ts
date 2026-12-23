@@ -18,6 +18,8 @@ export type UnplacedDayVerdict = {
   limit?: number;
   used?: number;
   codes?: string[];
+  cabinFree?: string[];
+  staffFree?: string[];
 };
 
 export type UnplacedPackageLine = {
@@ -66,6 +68,8 @@ export function collectMissDaysByProcedure(
         ...(day.limit != null ? { limit: day.limit } : {}),
         ...(day.used != null ? { used: day.used } : {}),
         ...(day.codes && day.codes.length > 0 ? { codes: day.codes } : {}),
+        ...(day.cabinFree && day.cabinFree.length > 0 ? { cabinFree: day.cabinFree } : {}),
+        ...(day.staffFree && day.staffFree.length > 0 ? { staffFree: day.staffFree } : {}),
       });
     }
     list.sort((a, b) => a.ymd.localeCompare(b.ymd));

@@ -1,3 +1,11 @@
+import { parseBakuDateTime } from "@/lib/baku-day";
+import {
+  clampSaxlaStartNotInPast,
+  formatSaxlaHm,
+  parseSaxlaHm,
+  saxlaRememberAndSearchClock,
+} from "@/domain/planning/saxla-start-hm";
+
 /**
  * Pure preview for the super-admin procedure window (spec v3 / v7).
  * Does not touch the database. Rhythm is counted across every bath in one
@@ -59,6 +67,10 @@ export type V3PlanInput = {
   paidPlacementMode: PaidPlacementMode;
   /** Windows the clinic can offer. First free one is the automatic time. */
   windows: string[];
+  /** Today's search floor (may be bumped when remembered time already passed). */
+  searchStartHm?: string;
+  /** Remembered course clock for future stay days (staff choice or prior audit). */
+  rememberedStartHm?: string;
 };
 
 export type V3Lane = {
@@ -99,6 +111,10 @@ export type V3Request = {
     holes?: "continue" | "fresh";
   };
   bathLayout?: "continue" | "fresh";
+  startOn?: string;
+  startHm?: string;
+  /** Retry seating on existing PROPOSED rows (Досадить). */
+  seatOrderIds?: string[];
 };
 
 export type MissReason =
@@ -259,27 +275,64 @@ function contraindicated(row: V3CatalogRow, bodyPart: string | null): boolean {
   return row.blockedBodyParts.map((value) => value.toUpperCase()).includes(bodyPart.toUpperCase());
 }
 
+function earliestPlanYmd(input: V3PlanInput, request: V3Request): string {
+  if (request.startOn && request.startOn >= input.todayYmd) return request.startOn;
+  return input.todayYmd;
+}
+
 function searchDays(input: V3PlanInput, request: V3Request, row: V3CatalogRow, seats: readonly V3Seat[]): V3Day[] {
-  const course = input.days.filter((day) => !day.checkout);
+  const floorYmd = earliestPlanYmd(input, request);
+  const course = input.days.filter((day) => !day.checkout && day.ymd >= floorYmd);
   if (!row.seriesId) return course;
   if (layout(request) === "fresh") {
-    return course.filter((day) => day.ymd >= input.todayYmd);
+    return course.filter((day) => day.ymd >= floorYmd);
   }
   const last = seats
     .filter((seat) => seat.seriesId === row.seriesId)
     .map((seat) => seat.ymd)
     .sort()
     .pop();
-  if (!last) return course.filter((day) => day.ymd >= input.todayYmd);
+  if (!last) return course.filter((day) => day.ymd >= floorYmd);
   return course.filter((day) => day.ymd > last);
+}
+
+function searchFloorHm(input: V3PlanInput, ymd: string): string | undefined {
+  if (ymd < input.todayYmd) return undefined;
+  const open = input.windows[0];
+  const remembered = input.rememberedStartHm ?? input.searchStartHm;
+  if (!remembered && !input.searchStartHm) return undefined;
+  if (ymd === input.todayYmd) return input.searchStartHm ?? remembered;
+  if (!remembered) return open;
+  return remembered > (open ?? "00:00") ? remembered : open;
+}
+
+function timeAllowed(input: V3PlanInput, ymd: string, time: string): boolean {
+  if (!input.windows.includes(time)) return false;
+  const floor = searchFloorHm(input, ymd);
+  if (floor && time < floor) return false;
+  return true;
+}
+
+function offeredWindows(input: V3PlanInput, ymd: string): string[] {
+  const floor = searchFloorHm(input, ymd);
+  if (floor) return input.windows.filter((time) => time >= floor);
+  return input.windows;
 }
 
 function nextTime(input: V3PlanInput, seats: readonly V3Seat[], ymd: string): string | null {
   const taken = new Set(seats.filter((seat) => seat.ymd === ymd).map((seat) => seat.time));
-  return input.windows.find((time) => !taken.has(time)) ?? null;
+  return offeredWindows(input, ymd).find((time) => !taken.has(time)) ?? null;
 }
 
-function pushSeat(seats: V3Seat[], row: V3CatalogRow, ymd: string, time: string, asPackage: boolean, id: string): V3Seat {
+function pushSeat(
+  seats: V3Seat[],
+  row: V3CatalogRow,
+  ymd: string,
+  time: string,
+  asPackage: boolean,
+  id: string,
+  template?: V3Seat | null,
+): V3Seat {
   const seat: V3Seat = {
     orderId: id,
     procedureCode: row.code,
@@ -293,7 +346,11 @@ function pushSeat(seats: V3Seat[], row: V3CatalogRow, ymd: string, time: string,
     started: false,
     blockCode: row.blockCode,
     seriesId: row.seriesId,
-    bodyPart: null,
+    bodyPart: template?.bodyPart ?? null,
+    ...(template?.siteIds?.length ? { siteIds: [...template.siteIds] } : {}),
+    ...(template?.note != null ? { note: template.note } : {}),
+    ...(template?.cabinId ? { cabinId: template.cabinId } : {}),
+    ...(template?.staffId ? { staffId: template.staffId } : {}),
   };
   seats.push(seat);
   return seat;
@@ -336,6 +393,31 @@ function peel(seats: V3Seat[], code: string, todayYmd: string, removeCount: numb
     if (index >= 0) seats.splice(index, 1);
   }
   return { cancelled, locked };
+}
+
+/** Merge Saxla dialog clock into preview/commit planning floors. */
+export function v3PlanInputWithRequestStart(
+  input: V3PlanInput,
+  request: V3Request,
+  now: Date,
+): V3PlanInput {
+  if (!request.startOn || !request.startHm) return input;
+  const chosenHm = parseSaxlaHm(request.startHm);
+  if (!chosenHm) return input;
+  const rawExplicit = parseBakuDateTime(request.startOn, formatSaxlaHm(chosenHm));
+  const startAt = clampSaxlaStartNotInPast(rawExplicit, now);
+  const priorHm = input.rememberedStartHm ? parseSaxlaHm(input.rememberedStartHm) : null;
+  const clocks = saxlaRememberAndSearchClock({
+    rawExplicit,
+    chosenHm,
+    priorHm,
+    startAt,
+  });
+  return {
+    ...input,
+    rememberedStartHm: clocks.rememberedStartHm,
+    searchStartHm: clocks.searchStartHm,
+  };
 }
 
 export function planAssignV3(input: V3PlanInput, request: V3Request): V3Plan {
@@ -427,6 +509,7 @@ export function planAssignV3(input: V3PlanInput, request: V3Request): V3Plan {
     if (mine().length >= lane.autoTarget) continue;
     const need = lane.autoTarget - mine().length;
     const asPackage = lane.kind === "package";
+    const templateSeat = mine()[0] ?? null;
     const dayNotes: V3Plan["misses"][number]["days"] = [];
     let made = 0;
     const days = searchDays(input, request, row, seats);
@@ -449,7 +532,15 @@ export function planAssignV3(input: V3PlanInput, request: V3Request): V3Plan {
         dayNotes.push({ ymd: day.ymd, reason: "no_slot" });
         continue;
       }
-      const seat = pushSeat(seats, row, day.ymd, time, asPackage, `new:${row.code}:${day.ymd}:${made}`);
+      const seat = pushSeat(
+        seats,
+        row,
+        day.ymd,
+        time,
+        asPackage,
+        `new:${row.code}:${day.ymd}:${made}`,
+        templateSeat,
+      );
       placed.push({
         orderId: seat.orderId,
         procedureCode: row.code,
@@ -523,7 +614,7 @@ export function planAssignV3(input: V3PlanInput, request: V3Request): V3Plan {
       });
       continue;
     }
-    const time = cell.time && input.windows.includes(cell.time) ? cell.time : nextTime(input, seats, cell.ymd);
+    const time = cell.time && timeAllowed(input, cell.ymd, cell.time) ? cell.time : nextTime(input, seats, cell.ymd);
     if (!time) continue;
     const seat = pushSeat(seats, row, cell.ymd, time, asPackage, `new:${row.code}:${cell.ymd}:click`);
     placed.push({
@@ -626,7 +717,7 @@ export function legalMoveTargets(
   const slots: Array<{ ymd: string; time: string }> = [];
   for (const day of input.days) {
     if (day.ymd < input.todayYmd || day.closed) continue;
-    for (const time of input.windows) {
+    for (const time of offeredWindows(input, day.ymd)) {
       const plan = planAssignV3(input, { moves: [{ orderId, toYmd: day.ymd, time }] });
       if (plan.moved.some((row) => row.orderId === orderId && row.ymd === day.ymd && row.time === time)) {
         slots.push({ ymd: day.ymd, time });

@@ -1,6 +1,9 @@
 /** Fallback when ingest left no listener name and no LIS device row matches. */
 export const UNKNOWN_LIS_DEVICE_DISPLAY_NAME = "Naməlum cihaz";
 
+/** Sentinel for connector i18n (`device.manualEntry`); not shown verbatim in UI. */
+export const MANUAL_LIS_DEVICE_DISPLAY_NAME = "__ERA_MANUAL_DEVICE__";
+
 export type LisDeviceNameRow = {
   id: string;
   name: string;
@@ -17,6 +20,7 @@ export type DeviceNameSource = {
   model?: string | null;
   protocol?: string | null;
   connectorId?: string | null;
+  source?: string | null;
 };
 
 function clean(value: string | null | undefined): string {
@@ -39,6 +43,10 @@ export function resolveDeviceDisplayName(
 ): string {
   const fromRow = clean(row.deviceName);
   if (fromRow) return fromRow;
+
+  if (String(row.source || "").toUpperCase() === "MANUAL") {
+    return MANUAL_LIS_DEVICE_DISPLAY_NAME;
+  }
 
   const lisId = clean(row.lisDeviceId);
   if (lisId) {

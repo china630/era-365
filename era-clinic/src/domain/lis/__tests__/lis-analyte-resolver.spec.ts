@@ -80,6 +80,30 @@ describe("lis-analyte-resolver", () => {
     if (r.kind === "resolved") expect(r.analyteCode).toBe("GLU");
   });
 
+  it("resolves Mindray creatinine when OBX code is the long test name only", () => {
+    const r = resolveAnalyteCodeWithAliases(
+      {
+        organizationId: "o1",
+        orgDeviceId: "d1",
+        ...MINDRAY,
+        deviceCode: "Creatinine (Sarcosine Oxidase Method)",
+        deviceName: null,
+      },
+      [
+        ...platformAliases,
+        {
+          ...MINDRAY,
+          keyKind: "name",
+          deviceNameNorm: "creatinine",
+          analyteCode: "CREA",
+          status: "ACTIVE",
+        },
+      ],
+    );
+    expect(r.kind).toBe("resolved");
+    if (r.kind === "resolved") expect(r.analyteCode).toBe("CREA");
+  });
+
   it("ignores AST/ALT ratio", () => {
     const r = resolveAnalyteCodeWithAliases(
       {

@@ -420,7 +420,7 @@ Saxla still inserts package rows before seating. If seating throws, those rows a
 
 A pinned procedure day is not abandoned on the first `day_full`, `same_day`, `no_staff`, or `closed` answer. Those answers step to the next slot on that civil day. The afternoon retry runs only after that pass still has nothing. A pin that is then moved keeps `physioFields.seatMiss` (rejected day, search clock, scanner reason, slot counts, landing day). The same snapshot is returned as `seatMisses` and written on the `package_assign` audit.
 
-The first Save still asks for the start hour. A later Save does not. If the clock has not reached that hour, search starts there. If it has, search starts at the current hour. The search does not return to clinic opening, and it does not reopen a morning that has already passed. The audit keeps the dialog hour in `startHour` and the hour actually used in `searchHour`.
+The first Save still asks for the start day and hour (default rounds up to the next **half hour** — see Amendment 2026-12-23 §1). A later Save does not reopen that dialog. Search uses the remembered `startHm` as a lower bound (`saxlaRepeatClock`): on **today**, if the remembered time is still ahead, search starts there; if it has already passed, search starts at `max(remembered, next half-hour from now)` so no slot lies in the past; on **later course days** the remembered half-hour is kept. The search does not return to clinic opening and does not reopen a morning that has already passed on today. Audit keeps remembered `startHm` and today's clamped `searchHm` (legacy `startHour` / `searchHour` on `package_assign`, including commit).
 
 ## Amendment 2026-10-22 — unpaid extra route (SCREEN)
 
@@ -514,6 +514,16 @@ Unified PackageAssign card:
 4. **Weekday row:** stay grid (+ aligned load matrix) shows short weekday under day numbers (`stayWeekdayShort`).
 5. **Saxla day-series:** stamp `physioFields.restYmds` from mode rest; treat checkout civil day as non-working for plan (no auto plant on departure morning).
 
+## Amendment 2026-12-23 — Saxla start hour, seating budget, search perf
+
+1. **First-save dialog clock:** `defaultSaxlaDialogStart` rounds **up** to the next **half hour** (14:00→14:30, 14:10→14:30, 14:30→15:00, 14:35→15:00). The classic start picker lists `:00` / `:30` steps. Before clinic open → that day opening; at/after clinic close → next **working** clinic day from `listClinicDays` (not a fixed 9–17 default). Audit persists `startHm` (+ legacy `startHour` / `startMinute`) and `searchHm`.
+2. **Later saves:** `saxlaRepeatClock` uses remembered `startHm` as a lower bound. If it is still ahead today, search starts there; if it passed today, search starts at `max(remembered, half-hour-ceil(now))` (no past slots today; future course days keep the remembered time). Manual pick in the past on today is clamped the same way. Shared by classic `PackageAssignModal`, `PackageAssignV3Modal`, and extras prescribe on commit.
+3. **Whole-save seating ceiling:** `Tenant.packageAssignSeatingBudgetMs` (10–120 s, default **60 s**). One wall-clock budget per Save; `placeConfirmedWithinSeatingBudget` retries only `hitAttemptCap` misses inside the same deadline. Not a fixed 20 s constant and not repeated 20 s passes. Configure under clinic Procedures settings (`packageAssignSeatingBudgetMs`).
+4. **UI:** full-modal overlay stays «Идёт посадка процедур» for the whole HTTP save (countdown from `packageAssignSeatingBudgetMs`; `seatingContinued` is a server flag only, not a second overlay label). Block double-save; «Досадить» on the outcome panel. Timeout misses use `packageAssignMissSearchTimeout` (search did not finish), not “no places”.
+5. **V3 commit:** new rows are `PROPOSED` then `placeConfirmedProcedures` assigns cabin/staff under the same budget; audit stores `startHour` / `searchHour` like classic Saxla.
+6. **Search perf:** `CabinScanBag` caches clinic days, peak rules, placement allocations, group holds, and resource codes across chunks. Bench `place-confirmed-bag-cache.spec.ts`: nine ultraphonophoresis-style orders ~6 ms scan (synthetic, 2026-12-23).
+7. **Bath-calendar / admin reseat:** `seatPinnedOrders` and each `placeOrPinOrders` call set one `seatingDeadlineMs` (or reuse `cabinBag.deadlineMs`) for every `placeConfirmedProcedures` pass in that invocation. `applyScheduleRecalc` and `applyReseatFuturePlan` compute one deadline per **apply** and pass it to both bath and non-bath `placeOrPinOrders` chunks — not a fresh budget per chunk or pass.
+
 ## Amendment 2026-12-12 — unplaced PROPOSED does not burn package quota
 
 1. **One burn list.** Assign snapshot remaining and `openPackageQuota` / `remainingPackageQuotaCode` count `SCHEDULED`, `CHECKED_IN`, `COMPLETED`, `NO_SHOW` only (`PACKAGE_QUOTA_BURN_STATUSES`, same as entitlement usage). An in-package `PROPOSED` row (including a `same_day` / checkout-morning hold) stays on the order for occupancy and the checkout question, and does **not** reduce remaining. The outcome hint that unseated sessions returned to quota matches that number.
@@ -584,10 +594,21 @@ An ambulatory `WALK_IN` has no `ProgramInstance` by design (see `clinic-course-w
 A package session that does not seat returns one verdict for every civil day the search checked (`days[]`: `ymd` + reason code). The doctor-facing list is that per-day text (az/ru/en), not one rolled-up phrase and not the last checked day alone. `reason` on the miss stays only so checkout-morning classification (`no_slot` / `no_day` / `same_day` / `day_full`) is unchanged.
 
 1. **same_day.** `orderOccupiesSameDay`: a `PROPOSED` row with no cabin does not occupy the day. A seated row (including `PROPOSED` that already has a cabin, `SCHEDULED`, `NO_SHOW`) still does. Block caps and rest still load those holds. `same_day` is checked before `day_full` on a candidate slot.
-2. **day_full detail.** The verdict may carry `block`, `limit`, `used`, and the codes already seated in that block. It does not carry free cabin or staff windows.
+2. **day_full detail.** The verdict may carry `block`, `limit`, `used`, and the codes already seated in that block. On cabin/staff/`no_slot` misses it may also carry `cabinFree` and `staffFree` (Baku `HH:MM–HH:MM` ranges for that `ymd`, capacity/staff-calendar gaps from the same occupancy the scan used).
 3. **Audit.** `POST …/package-assign/commit` writes `package_assign` with `missCount` and `misses[]` (including `days`), same shape as the older package-assign route (`packageAssignAuditPayload`).
 4. **Old modal.** The unplaced notice, outcome panel, and miss toast render `packageAssignDayLine` per day. A `day_full` day with block data uses `packageAssignMissDayFullDetail`. No new modal.
 5. **Tests.** `__tests__/procedure-slot-scan.spec.ts` (bug 501 days, PROPOSED hold, day_full detail), `__tests__/guest-day-occupancy.spec.ts`, `__tests__/package-assign-seat-settle.spec.ts`, `__tests__/package-assign-miss-reason.spec.ts`, `__tests__/package-assign-audit-misses.spec.ts`. No schema change. Not SHIPPED. AC-CLI-ASSIGN stays 🟡. No field UAT.
+
+## Amendment 2026-12-23 — permanent unseated footer (bug 501 closeout)
+
+After Saxla, both `PackageAssignModal` and `PackageAssignV3Modal` keep a **sticky bottom** `PackageAssignUnseatedLedger` for every miss returned on the last save (seat misses plus package-unplaced rows). Each line is procedure + qty when needed + per-day reasons with full `DD.MM.YYYY` dates (`assignDayLabelFull`), the localized reason, and when present `cabinFree` / `staffFree` window text from `days[]` (stored on commit audit too). There is no manual-place button on that block. `same_day` in copy applies only when that code is actually seated on that day.
+
+## Amendment 2026-12-23 — free cabin/staff windows on miss days (bug 501 closeout)
+
+1. **Scan.** After seating, each `days[]` row may include `cabinFree` and `staffFree` string arrays (`HH:MM–HH:MM`, Asia/Baku on that `ymd`). They come from `dayFreeResourceWindows` on the same allocations/staff pool the scan used (not a wider search; seating budget unchanged).
+2. **UI.** `formatAssignDayVerdicts` appends localized cabin/staff window lines; `PackageAssignUnseatedLedger` on classic and v3 uses that formatter (no manual-place control).
+3. **Audit.** `packageAssignAuditPayload` persists the arrays on `misses[].days` and unplaced `days`.
+4. **Tests.** `procedure-slot-scan.spec.ts` (bug 501 windows), `package-assign-audit-misses.spec.ts`. AC-CLI-ASSIGN stays 🟡.
 
 ## Amendment 2026-12-17 — physio field gate and stored columns
 
