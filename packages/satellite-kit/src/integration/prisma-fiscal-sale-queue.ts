@@ -17,6 +17,7 @@ export type FiscalSaleQueueRow = {
   prevDocNumber: string | null;
   lastError: string | null;
   createdAt?: Date;
+  updatedAt?: Date;
 };
 
 export type FiscalSaleQueuePrismaDelegate = {
@@ -199,6 +200,25 @@ export function createPrismaFiscalSaleQueueStore(
         data: { status },
       });
     },
+    async tryAcquireStaleInFlight(
+      organizationId,
+      documentRef,
+      fiscalDeviceId,
+      staleAfterMs,
+    ) {
+      const cutoff = new Date(Date.now() - staleAfterMs);
+      const result = await delegate.updateMany({
+        where: {
+          organizationId,
+          fiscalDeviceId,
+          documentRef,
+          status: "IN_FLIGHT",
+          updatedAt: { lt: cutoff },
+        },
+        data: { updatedAt: new Date() },
+      });
+      return Number((result as { count?: number }).count ?? 0) > 0;
+    },
     async lastPrevDocNumber(fiscalDeviceId) {
       const row = await delegate.findFirst({
         where: { fiscalDeviceId, status: "COMPLETED", prevDocNumber: { not: null } },
@@ -226,7 +246,7 @@ export function createPrismaFiscalSaleQueueStore(
     },
     async listDevicesWithBacklog() {
       const rows = await delegate.findMany({
-        where: { status: { in: ["WAITING_REGISTER", "PENDING"] } },
+        where: { status: { in: ["WAITING_REGISTER", "PENDING", "IN_FLIGHT"] } },
         distinct: ["fiscalDeviceId"],
         select: { fiscalDeviceId: true },
         take: 200,
@@ -237,7 +257,7 @@ export function createPrismaFiscalSaleQueueStore(
       const rows = await delegate.findMany({
         where: {
           fiscalDeviceId,
-          status: { in: ["WAITING_REGISTER", "PENDING"] },
+          status: { in: ["WAITING_REGISTER", "PENDING", "IN_FLIGHT"] },
         },
         orderBy: { createdAt: "asc" },
       });

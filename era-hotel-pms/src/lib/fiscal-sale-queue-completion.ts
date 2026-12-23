@@ -78,13 +78,20 @@ export async function applyHotelFiscalSaleQueueCompletion(ctx: {
   }
   const depositId = depositIdFromDocumentRef(ctx.documentRef);
   if (depositId) {
-    await prisma.folioDeposit.updateMany({
+    const deposit = await prisma.folioDeposit.update({
       where: { id: depositId },
       data: {
         fiscalReceiptId: patch.fiscalReceiptId,
         fiscalMetadata: patch.fiscalMetadata,
       },
+      select: { reservationId: true, fiscalReceiptKind: true },
     });
+    if (deposit.fiscalReceiptKind === "PREPAY") {
+      const { tryCompletePendingSettlePrepayOffsets } = await import(
+        "@/lib/services/folio-settle-prepay-offset"
+      );
+      await tryCompletePendingSettlePrepayOffsets(deposit.reservationId);
+    }
     return;
   }
   const pending = await prisma.settlementPendingCharge.findUnique({

@@ -562,8 +562,10 @@ export class OmnitechFiscalDriver extends PartialFiscalDriver {
       check_type: _ct,
       cashierName,
       prepaymentSum,
+      cashSum,
       ...dataFields
     } = checkData;
+    const cashReceived = Number(cashSum ?? 0);
     return this.callTokenDocument(
       endpoint,
       OMNITECH_CHECK.SALE,
@@ -571,9 +573,10 @@ export class OmnitechFiscalDriver extends PartialFiscalDriver {
       {
         cashier: cashierName ?? "ERA",
         parents,
+        cashSum,
         ...dataFields,
         prepaymentSum,
-        incomingSum: prepaymentSum,
+        incomingSum: Number.isFinite(cashReceived) ? cashReceived : 0,
       },
       intRef,
       prevDoc,

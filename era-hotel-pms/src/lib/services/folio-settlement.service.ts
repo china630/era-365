@@ -138,15 +138,22 @@ export async function settleFolio(input: {
     const {
       reservationPrepayForFiscalSale,
       markFolioDepositsPrepayFiscallyApplied,
+      readyPrepayForFiscalSale,
+      applicablePrepayOffsetAmount,
     } = await import('@/lib/services/folio-prepay-sum');
     const orgId = requestOrganizationId();
     ensureHotelFiscalSaleQueueStore();
     const fiscalSettings = getOrgFiscalSettingsSynced(orgId);
     const fiscalTenderLines = cashLines.filter((l) => l.method === 'CASH' || l.method === 'CARD');
-    const prepay = await reservationPrepayForFiscalSale(refreshed.reservationId);
-    const prepaymentSum = prepay.prepaymentSum;
-    const prepaymentParents = prepay.prepaymentParents;
-    const prepayDepositIds = prepay.depositIds;
+    const prepayAll = await reservationPrepayForFiscalSale(refreshed.reservationId);
+    const applicablePrepay = applicablePrepayOffsetAmount(prepayAll, balance);
+    const readyPrepay = readyPrepayForFiscalSale(prepayAll, balance);
+    const prepaymentSum = readyPrepay.prepaymentSum;
+    const prepaymentParents = readyPrepay.prepaymentParents;
+    const prepayDepositIds = readyPrepay.depositIds;
+    const prepayOffsetMustDefer =
+      prepayAll.pendingAmount > 0 &&
+      applicablePrepay > prepaymentSum + 0.01;
 
     let sharedFiscal:
       | {
@@ -162,17 +169,22 @@ export async function settleFolio(input: {
       fiscalTenderLines.length > 1 &&
       new Set(fiscalTenderLines.map((l) => l.method)).size > 1;
 
-    const fiscalGoodsTotal =
-      fiscalTenderLines.reduce((s, l) => s + l.amount, 0) + prepaymentSum;
+    const tenderTotal = fiscalTenderLines.reduce((s, l) => s + l.amount, 0);
     const prepayOnlyFiscal =
-      prepaymentSum > 0 &&
+      applicablePrepay > 0 &&
       fiscalTenderLines.length === 0 &&
-      balance <= prepaymentSum + 0.01;
-    const useSharedFiscalReceipt =
-      useSingleMixedReceipt ||
-      (prepaymentSum > 0 && (fiscalTenderLines.length > 0 || prepayOnlyFiscal));
+      balance <= applicablePrepay + 0.01;
+    const useSharedFiscalReceipt = useSingleMixedReceipt || prepayOnlyFiscal;
+    const sharedFiscalGoodsTotal = Math.min(balance, tenderTotal + applicablePrepay);
 
-    if (useSharedFiscalReceipt && fiscalGoodsTotal > 0) {
+    if (prepayOffsetMustDefer) {
+      await prisma.folioSettlement.update({
+        where: { id: settlement.id },
+        data: { prepayOffsetFiscalPending: true },
+      });
+    }
+
+    if (useSharedFiscalReceipt && sharedFiscalGoodsTotal > 0) {
       const { ensureOpenCashShift } = await import('@/lib/services/cash-shift.service');
       const shift = await ensureOpenCashShift();
       try {
@@ -190,7 +202,7 @@ export async function settleFolio(input: {
             {
               name: `Folio settlement ${refreshed.id.slice(0, 8)}`,
               qty: 1,
-              unitPrice: fiscalGoodsTotal,
+              unitPrice: sharedFiscalGoodsTotal,
             },
           ],
           tenders: fiscalTenderLines.map((l) => ({
@@ -284,8 +296,16 @@ export async function settleFolio(input: {
           isFiscalLine &&
           prepaymentSum > 0 &&
           !prepayAppliedOnTenders
-            ? fiscalGoodsTotal
-            : undefined,
+            ? line.amount +
+              Math.min(
+                applicablePrepay,
+                Math.max(0, balance - tenderTotal),
+              )
+            : !sharedFiscal &&
+                !sharedFiscalDeferred &&
+                isFiscalLine
+              ? line.amount
+              : undefined,
       });
       if (
         isFiscalLine &&

@@ -17,6 +17,8 @@ export type FiscalSaleQueueRecord = {
   result?: SaleResult;
   prevDocNumber?: string;
   lastError?: string;
+  /** Memory store only — when status became IN_FLIGHT (ms). */
+  inFlightSince?: number;
 };
 
 export type FiscalSaleQueueUpsert = {
@@ -65,6 +67,16 @@ export interface FiscalSaleQueueStore {
     fiscalDeviceId: string,
     status: "PENDING" | "WAITING_REGISTER",
   ): Promise<void>;
+  /**
+   * Claim a stale IN_FLIGHT row for drain recovery (not recently touched).
+   * Returns false while another process may still be sending.
+   */
+  tryAcquireStaleInFlight(
+    organizationId: string,
+    documentRef: string,
+    fiscalDeviceId: string,
+    staleAfterMs: number,
+  ): Promise<boolean>;
   /** Last fiscal document_number successfully linked on this device (for prev_doc_number). */
   lastPrevDocNumber(fiscalDeviceId: string): Promise<string | undefined>;
   rememberPrevDocNumber(fiscalDeviceId: string, documentNumber: string): Promise<void>;
@@ -113,7 +125,7 @@ export function createMemoryFiscalSaleQueueStore(): FiscalSaleQueueStore {
       if (!row) return false;
       if (row.status === "IN_FLIGHT" || row.status === "COMPLETED") return false;
       if (row.status !== "PENDING" && row.status !== "WAITING_REGISTER") return false;
-      byKey.set(k, { ...row, status: "IN_FLIGHT" });
+      byKey.set(k, { ...row, status: "IN_FLIGHT", inFlightSince: Date.now() });
       return true;
     },
     async releaseInFlight(organizationId, documentRef, fiscalDeviceId, status) {
@@ -121,6 +133,15 @@ export function createMemoryFiscalSaleQueueStore(): FiscalSaleQueueStore {
       const row = byKey.get(k);
       if (!row || row.status !== "IN_FLIGHT") return;
       byKey.set(k, { ...row, status });
+    },
+    async tryAcquireStaleInFlight(organizationId, documentRef, fiscalDeviceId, staleAfterMs) {
+      const k = key(organizationId, documentRef, fiscalDeviceId);
+      const row = byKey.get(k);
+      if (!row || row.status !== "IN_FLIGHT") return false;
+      const touchedAt = row.inFlightSince ?? 0;
+      if (Date.now() - touchedAt < staleAfterMs) return false;
+      byKey.set(k, { ...row, inFlightSince: Date.now() });
+      return true;
     },
     async markCompleted(organizationId, documentRef, fiscalDeviceId, result) {
       const k = key(organizationId, documentRef, fiscalDeviceId);
@@ -158,7 +179,11 @@ export function createMemoryFiscalSaleQueueStore(): FiscalSaleQueueStore {
     async listDevicesWithBacklog() {
       const ids = new Set<string>();
       for (const row of byKey.values()) {
-        if (row.status === "PENDING" || row.status === "WAITING_REGISTER") {
+        if (
+          row.status === "PENDING" ||
+          row.status === "WAITING_REGISTER" ||
+          row.status === "IN_FLIGHT"
+        ) {
           ids.add(row.fiscalDeviceId);
         }
       }
@@ -169,7 +194,9 @@ export function createMemoryFiscalSaleQueueStore(): FiscalSaleQueueStore {
         .filter(
           (r) =>
             r.fiscalDeviceId === fiscalDeviceId &&
-            (r.status === "PENDING" || r.status === "WAITING_REGISTER"),
+            r.status === "PENDING" ||
+            r.status === "WAITING_REGISTER" ||
+            r.status === "IN_FLIGHT",
         )
         .sort((a, b) => a.documentRef.localeCompare(b.documentRef));
     },

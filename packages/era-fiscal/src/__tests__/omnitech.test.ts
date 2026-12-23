@@ -378,6 +378,7 @@ describe("omnitech mock API v2", () => {
       990,
     );
     assert.equal(mock.lastSaleBody?.prepaymentSum, 100);
+    assert.equal(mock.lastSaleBody?.incomingSum, 90);
     assert.deepEqual(mock.lastSaleBody?.parents, [parentLong]);
   });
 

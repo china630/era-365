@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it, beforeEach } from "node:test";
 import { deterministicIntRef } from "../drivers/omnitech-protocol";
-import { executeQueuedDriverSale } from "../queued-sale";
+import { drainWaitingSalesForDevice, executeQueuedDriverSale } from "../queued-sale";
 import { saleForSatellite } from "../facade";
 import {
   createMemoryDeviceDirectory,
@@ -133,5 +133,65 @@ describe("fiscal sale queue", () => {
         e instanceof Error && /already in flight/.test(e.message),
     );
     assert.equal(saleCalls, 0);
+  });
+
+  it("recovers stale IN_FLIGHT after history miss via drain", async () => {
+    const saleInput = {
+      organizationId: "org-q",
+      documentRef: "pay:stale-in-flight",
+      fiscalDeviceId: "kkm-1",
+      lines: [{ name: "Pay", qty: 1, unitPrice: 10 }],
+      tenders: [{ method: "CASH", amount: 10 }],
+    };
+    const store = createMemoryFiscalSaleQueueStore();
+    setFiscalSaleQueueStore(store);
+    const intRef = deterministicIntRef(saleInput.documentRef);
+    await store.upsertPending({
+      organizationId: saleInput.organizationId,
+      fiscalDeviceId: saleInput.fiscalDeviceId,
+      documentRef: saleInput.documentRef,
+      intRef,
+      saleInput,
+    });
+    await store.tryAcquireForSend(
+      saleInput.organizationId,
+      saleInput.documentRef,
+      saleInput.fiscalDeviceId,
+    );
+    const keyed = await store.get(
+      saleInput.organizationId,
+      saleInput.documentRef,
+      saleInput.fiscalDeviceId,
+    );
+    assert.equal(keyed?.status, "IN_FLIGHT");
+    if (keyed) keyed.inFlightSince = Date.now() - 200_000;
+
+    const prevStale = process.env.ERA_FISCAL_QUEUE_IN_FLIGHT_STALE_MS;
+    process.env.ERA_FISCAL_QUEUE_IN_FLIGHT_STALE_MS = "60000";
+    let saleCalls = 0;
+    const driver = {
+      name: "omnitech",
+      history: async () => [],
+      sale: async () => {
+        saleCalls += 1;
+        return {
+          receiptId: "OMNI-stale",
+          qrPayload: null,
+          driver: "omnitech-http",
+          fiscalDeviceId: "kkm-1",
+          fiscalMetadata: { documentNumber: "77", intRef },
+        };
+      },
+    };
+    await drainWaitingSalesForDevice("kkm-1", driver as never);
+    if (prevStale === undefined) delete process.env.ERA_FISCAL_QUEUE_IN_FLIGHT_STALE_MS;
+    else process.env.ERA_FISCAL_QUEUE_IN_FLIGHT_STALE_MS = prevStale;
+    assert.equal(saleCalls, 1);
+    const done = await store.get(
+      saleInput.organizationId,
+      saleInput.documentRef,
+      saleInput.fiscalDeviceId,
+    );
+    assert.equal(done?.status, "COMPLETED");
   });
 });
