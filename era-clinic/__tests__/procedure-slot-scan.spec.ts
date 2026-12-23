@@ -64,6 +64,13 @@ describe("pinSearchFrom", () => {
     expect(bakuDateKey(from)).toBe("2026-10-20");
     expect(bakuHourMinute(from).hour).toBe(9);
   });
+
+  it("opens later pin days at remembered course hm when today is bumped", () => {
+    const now = parseBakuDateTime("2026-12-23", "14:30");
+    const from = pinSearchFrom(now, "2026-12-24", 9, { hour: 10, minute: 30 }, "2026-12-23", 5);
+    expect(bakuDateKey(from)).toBe("2026-12-24");
+    expect(bakuHourMinute(from)).toEqual({ hour: 10, minute: 30 });
+  });
 });
 
 describe("scanProcedureSlots", () => {

@@ -13,6 +13,7 @@ import { resolveDailyDistinctCap } from "@/domain/sanatorium/daily-package-cap";
 import { isPoolOrAliasCode } from "@/domain/sanatorium/program-block-catalog";
 import { normalizeRhythmGroup, parseBathDayModes, resolveBathBlock } from "@/domain/planning/bath-calendar";
 import { parsePaidPlacementMode } from "@/domain/sanatorium/paid-placement-mode";
+import { listClinicDays } from "@/domain/planning/clinic-day";
 import { SANATORIUM_DEFAULT_SETTINGS } from "@/domain/settings/scheduling-settings";
 import { prisma } from "@/lib/prisma";
 import { bakuDateKey, bakuHourMinute, bakuTimeLabel, parseBakuDateTime, todayBakuYmd } from "@/lib/baku-day";
@@ -25,6 +26,7 @@ import {
   clampSaxlaStartNotInPast,
   formatSaxlaHm,
   parseSaxlaHm,
+  saxlaRememberAndSearchClock,
 } from "@/domain/planning/saxla-start-hm";
 import {
   collectMissDaysByProcedure,
@@ -337,16 +339,26 @@ export async function loadAssignV3Board(
   });
   const start = program ? bakuDateKey(program.startsOn) : todayBakuYmd(now);
   const end = program ? bakuDateKey(program.endsOn) : addDays(start, 7);
-  const closed = new Set(tenant?.closedWeekdays ?? SANATORIUM_DEFAULT_SETTINGS.closedWeekdays);
+  const closedWeekdays = new Set(tenant?.closedWeekdays ?? SANATORIUM_DEFAULT_SETTINGS.closedWeekdays);
+  const clinicCalendar = await listClinicDays(start, addDays(end, 1));
+  const workingByYmd = new Map(clinicCalendar.map((day) => [day.ymd, day.working]));
   const days: V3PlanInput["days"] = [];
   for (let ymd = start; ymd <= end; ymd = addDays(ymd, 1)) {
     const weekday = new Date(`${ymd}T12:00:00Z`).getUTCDay();
-    days.push({ ymd, closed: closed.has(weekday), checkout: ymd === end });
+    const calendarClosed = workingByYmd.has(ymd) ? !workingByYmd.get(ymd) : closedWeekdays.has(weekday);
+    days.push({ ymd, closed: calendarClosed, checkout: ymd === end });
   }
-  const { resolvePackageStart } = await import("@/domain/sanatorium/package-assign.service");
-  const searchStart = await resolvePackageStart(episodeId, null);
-  const searchHm = bakuHourMinute(searchStart);
-  const searchStartHm = `${String(searchHm.hour).padStart(2, "0")}:${String(searchHm.minute).padStart(2, "0")}`;
+  const { resolvePackageStart, rememberedSaxlaStartHm } = await import(
+    "@/domain/sanatorium/package-assign.service"
+  );
+  const [priorHm, searchStart] = await Promise.all([
+    rememberedSaxlaStartHm(episodeId),
+    resolvePackageStart(episodeId, null),
+  ]);
+  const searchHm = bakuHourMinute(searchStart) as { hour: number; minute: number };
+  const rememberedHm = priorHm ?? searchHm;
+  const searchStartHm = formatSaxlaHm(searchHm);
+  const rememberedStartHm = formatSaxlaHm(rememberedHm);
   const seatingBudgetMs = clampPackageAssignSeatingBudgetMs(tenant?.packageAssignSeatingBudgetMs);
   const quotas: V3Quota[] = balances.map((line) => ({
     code: line.procedureCode,
@@ -369,6 +381,7 @@ export async function loadAssignV3Board(
       slotMinutes: tenant?.schedulingSlotMinutes,
     }),
     searchStartHm,
+    rememberedStartHm,
     seatingBudgetMs,
     organizationId: episode.organizationId,
     patientRefId: episode.patientRefId ?? "",
@@ -386,6 +399,7 @@ function present(board: V3Board, plan: V3Plan) {
     days: board.days,
     windows: board.windows,
     searchStartHm: board.searchStartHm,
+    rememberedStartHm: board.rememberedStartHm,
     seatingBudgetMs: board.seatingBudgetMs,
     catalog: board.catalog,
     paidPlacementMode: board.paidPlacementMode,
@@ -499,6 +513,28 @@ export async function commitPackageAssignV3(
       }
     });
 
+    const { resolvePackageStart, rememberedSaxlaStartHm } = await import(
+      "@/domain/sanatorium/package-assign.service"
+    );
+    const priorHm = await rememberedSaxlaStartHm(episodeId);
+    let rawExplicit: Date | null = null;
+    let chosenHm = null as ReturnType<typeof parseSaxlaHm>;
+    if (request.startOn && request.startHm) {
+      chosenHm = parseSaxlaHm(request.startHm);
+      if (chosenHm) {
+        rawExplicit = parseBakuDateTime(request.startOn, formatSaxlaHm(chosenHm));
+      }
+    }
+    const explicitStart = rawExplicit ? clampSaxlaStartNotInPast(rawExplicit, now) : null;
+    const startAt =
+      explicitStart ?? (await resolvePackageStart(episodeId, null));
+    const clocks = saxlaRememberAndSearchClock({
+      rawExplicit,
+      chosenHm,
+      priorHm,
+      startAt,
+    });
+
     let seatingContinued = false;
     const seatingBudgetMs = board.seatingBudgetMs;
     const saveDeadlineMs = Date.now() + seatingBudgetMs;
@@ -517,23 +553,11 @@ export async function commitPackageAssignV3(
     let seatOrderIds: string[] = [];
     if (idsToSeat.length > 0) {
       const { assertPackageAssignStart } = await import("@/domain/sanatorium/assign-line-guard");
-      const { resolvePackageStart } = await import("@/domain/sanatorium/package-assign.service");
-      const parsedStart =
-        request.startOn && request.startHm
-          ? (() => {
-              const hm = parseSaxlaHm(request.startHm);
-              if (!hm) return null;
-              return clampSaxlaStartNotInPast(
-                parseBakuDateTime(request.startOn, formatSaxlaHm(hm)),
-                now,
-              );
-            })()
-          : null;
-      const startAt = await resolvePackageStart(episodeId, parsedStart);
       if (createdIds.length > 0) await assertPackageAssignStart(episodeId, startAt);
       const cabinBag: CabinScanBag = {
         deadlineMs: saveDeadlineMs,
         seatingBudgetMs,
+        courseSearchHm: clocks.rememberedHm,
       };
       const episode = await prisma.clinicalEpisode.findUnique({
         where: { id: episodeId },
@@ -577,20 +601,23 @@ export async function commitPackageAssignV3(
       }));
     }
 
-    const searchHm = board.searchStartHm ?? "09:00";
-    const startHour = Number.parseInt(searchHm.slice(0, 2), 10);
-    const searchMinute = searchHm.endsWith(":30") ? 30 : 0;
+    const auditRemembered = clocks.rememberedStartHm;
+    const auditSearch = clocks.searchStartHm;
+    const rememberedHour = Number.parseInt(auditRemembered.slice(0, 2), 10);
+    const rememberedMinute = auditRemembered.endsWith(":30") ? 30 : 0;
+    const searchHour = Number.parseInt(auditSearch.slice(0, 2), 10);
+    const searchMinute = auditSearch.endsWith(":30") ? 30 : 0;
     await recordClinicAudit({ userId: actorUserId }, "ClinicalEpisode", episodeId, "package_assign", {
       placed: plan.placed.map((row) => ({ ...row })),
       cancelled: plan.cancelled,
       misses: plan.misses,
       asks: plan.asks,
       actionSources: plan.placed.map((row) => row.actionSource),
-      startHour: Number.isFinite(startHour) ? startHour : null,
-      startMinute: searchMinute,
-      startHm: searchHm,
-      searchHour: Number.isFinite(startHour) ? startHour : null,
-      searchHm,
+      startHour: Number.isFinite(rememberedHour) ? rememberedHour : null,
+      startMinute: rememberedMinute,
+      startHm: auditRemembered,
+      searchHour: Number.isFinite(searchHour) ? searchHour : null,
+      searchHm: auditSearch,
     });
     return {
       ...plan,

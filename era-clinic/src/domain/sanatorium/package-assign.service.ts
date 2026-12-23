@@ -2313,7 +2313,9 @@ export async function assignPackageProcedures(
       days: schedulingDays,
     });
   const startHm: SaxlaHm = bakuHourMinute(startAt) as SaxlaHm;
-  const rememberedHm: SaxlaHm = explicitStart ? startHm : (priorHm ?? startHm);
+  const chosenFromRaw =
+    rawStart && !Number.isNaN(rawStart.getTime()) ? (bakuHourMinute(rawStart) as SaxlaHm) : null;
+  const rememberedHm: SaxlaHm = chosenFromRaw ?? priorHm ?? startHm;
   const rememberedHour = rememberedHm.hour;
   const searchHour = startHm.hour;
   const rememberedStartHm = formatSaxlaHm(rememberedHm);
@@ -2469,6 +2471,7 @@ export async function assignPackageProcedures(
   const cabinBag: CabinScanBag = {
     deadlineMs: seatingDeadlineMs,
     seatingBudgetMs,
+    courseSearchHm: rememberedHm,
   };
   const seatErrors: unknown[] = [];
   const chunks = chunkCreatedIdsByLine(createdIds, resolved);

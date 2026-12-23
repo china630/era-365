@@ -250,6 +250,8 @@ export type CabinScanBag = {
   groupHolds?: Awaited<ReturnType<typeof listGroupHoldViews>>;
   groupHoldsStamp?: string;
   resourceByCode?: Map<string, Awaited<ReturnType<typeof prisma.resource.findMany>>[number]>;
+  /** Remembered Saxla clock for days after today inside one save. */
+  courseSearchHm?: { hour: number; minute: number };
 };
 
 async function placementAllocExtra(
@@ -717,6 +719,7 @@ export async function placeConfirmedProcedures(
     allocations: [...allocations, ...(await placementAllocExtra(bag, today, horizonEndYmd))],
     deadlineMs,
     groupHolds: await groupHoldsForScan(bag, today, horizonEndYmd),
+    courseHm: bag?.courseSearchHm,
   });
 
   const failures = [...untyped, ...sexFailures, ...scanned.failures];
@@ -767,34 +770,33 @@ export async function placeConfirmedProcedures(
           where: { procedureOrderId: { in: plannedIds } },
         });
         const allocBatch: Prisma.ProcedureAllocationCreateManyInput[] = [];
+        const orderPatch: Array<ReturnType<typeof tx.procedureOrder.update>> = [];
         for (const row of scanned.planned) {
-          const order = orderById.get(row.orderId);
-          const accessCode =
-            order?.accessCode?.trim() || (await generateUniqueAccessCode(row.organizationId));
-          const stampPrescriber =
-            order?.prescribedByPractitionerId ?? prescribedByPractitionerId ?? null;
-          const existing = await tx.procedureOrder.findUnique({
-            where: { id: row.orderId },
-            select: { id: true },
-          });
-          if (!existing) {
+          if (!orderById.has(row.orderId)) {
             console.warn("procedure-order-missing", { step: "placeConfirmedProcedures", orderId: row.orderId });
             continue;
           }
-          await tx.procedureOrder.update({
-            where: { id: row.orderId },
-            data: {
-              status: "SCHEDULED",
-              scheduledAt: row.slotStart,
-              endsAt: row.slotEnd,
-              resourceId: row.resourceId,
-              confirmedAt: new Date(),
-              confirmedByUserId: opts?.confirmedByUserId,
-              ...(stampPrescriber ? { prescribedByPractitionerId: stampPrescriber } : {}),
-              accessCode,
-              bodyPart: row.bodyPart ?? undefined,
-            },
-          });
+          const order = orderById.get(row.orderId)!;
+          const accessCode =
+            order.accessCode?.trim() || (await generateUniqueAccessCode(row.organizationId));
+          const stampPrescriber =
+            order.prescribedByPractitionerId ?? prescribedByPractitionerId ?? null;
+          orderPatch.push(
+            tx.procedureOrder.update({
+              where: { id: row.orderId },
+              data: {
+                status: "SCHEDULED",
+                scheduledAt: row.slotStart,
+                endsAt: row.slotEnd,
+                resourceId: row.resourceId,
+                confirmedAt: new Date(),
+                confirmedByUserId: opts?.confirmedByUserId,
+                ...(stampPrescriber ? { prescribedByPractitionerId: stampPrescriber } : {}),
+                accessCode,
+                bodyPart: row.bodyPart ?? undefined,
+              },
+            }),
+          );
           written.push(row.orderId);
           allocBatch.push(
             {
@@ -817,14 +819,19 @@ export async function placeConfirmedProcedures(
             },
           );
         }
+        await Promise.all(orderPatch);
         if (allocBatch.length > 0) {
           await tx.procedureAllocation.createMany({ data: allocBatch });
         }
+        const existingBookings = await tx.resourceBooking.findMany({
+          where: { procedureOrderId: { in: written } },
+        });
+        const bookingByOrderId = new Map(
+          existingBookings.map((booking) => [booking.procedureOrderId, booking]),
+        );
         for (const row of scanned.planned) {
           if (!written.includes(row.orderId)) continue;
-          const existingBooking = await tx.resourceBooking.findUnique({
-            where: { procedureOrderId: row.orderId },
-          });
+          const existingBooking = bookingByOrderId.get(row.orderId);
           const bookingData = {
             resourceId: row.resourceId,
             practitionerId: row.staffId,

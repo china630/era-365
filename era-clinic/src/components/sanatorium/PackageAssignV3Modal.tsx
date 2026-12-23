@@ -47,6 +47,7 @@ import {
   defaultSaxlaDialogStart,
   formatSaxlaHm,
   saxlaHalfHourStartOptions,
+  type SaxlaClinicDay,
 } from "@/domain/planning/saxla-start-hm";
 import { sortStayPlanRows, stayPlanRowStartsBlock } from "@/domain/sanatorium/stay-plan-row-order";
 import { bathTransferEnvelope, bathTransferSku, isBathTransferQuota, parseTransferQuota } from "@/domain/sanatorium/package-assign-quota";
@@ -304,6 +305,7 @@ export function PackageAssignV3Modal({
   const [startHm, setStartHm] = useState("09:00");
   const [saxlaDayStartHour, setSaxlaDayStartHour] = useState(9);
   const [saxlaDayEndHour, setSaxlaDayEndHour] = useState(18);
+  const [saxlaClinicDays, setSaxlaClinicDays] = useState<SaxlaClinicDay[]>([]);
 
   const v3 = useCallback(
     (path: string) => `/api/sanatorium/episodes/${episodeId}/package-assign/v3/${path}?locale=${encodeURIComponent(locale)}`,
@@ -325,6 +327,7 @@ export function PackageAssignV3Modal({
       seatingBudgetMs?: number;
       dayStartHour?: number;
       dayEndHour?: number;
+      saxlaClinicDays?: SaxlaClinicDay[];
     };
     setBalances(
       Array.isArray(payload?.balances)
@@ -365,6 +368,9 @@ export function PackageAssignV3Modal({
     }
     if (typeof payload.dayEndHour === "number" && Number.isFinite(payload.dayEndHour)) {
       setSaxlaDayEndHour(payload.dayEndHour);
+    }
+    if (Array.isArray(payload.saxlaClinicDays)) {
+      setSaxlaClinicDays(payload.saxlaClinicDays);
     }
   }, [episodeId, locale]);
 
@@ -823,7 +829,6 @@ export function PackageAssignV3Modal({
       await preview(request);
       await refreshAssign();
       onSaved();
-      if (planMisses.length === 0 && seatMisses.length === 0 && unplaced.length === 0) onClose();
     } finally {
       setBusy(false);
     }
@@ -836,6 +841,7 @@ export function PackageAssignV3Modal({
         now: new Date(),
         dayStartHour: saxlaDayStartHour,
         dayEndHour: saxlaDayEndHour,
+        days: saxlaClinicDays.length > 0 ? saxlaClinicDays : undefined,
       });
       setStartDate(ymd);
       setStartHm(formatSaxlaHm({ hour, minute }));

@@ -1235,12 +1235,14 @@ export function scanProcedureSlots(input: {
   /** Wall-clock stop (Date.now()). Remaining orders miss with hitAttemptCap. */
   deadlineMs?: number;
   groupHolds?: import("@/domain/planning/group-hold").GroupHoldView[];
+  /** Later course days open at this wall clock (may differ from today's bumped `now`). */
+  courseHm?: CourseSearchHm;
 }): { planned: PlannedPlacement[]; failures: PlacementFailure[]; budgetHit?: boolean } {
   const planned: PlannedPlacement[] = [];
   const failures: PlacementFailure[] = [];
   const occupancy = indexScanAllocations(input.allocations);
   const nowYmd = bakuDateKey(input.now);
-  const courseHm: CourseSearchHm = bakuHourMinute(input.now);
+  const courseHm: CourseSearchHm = input.courseHm ?? (bakuHourMinute(input.now) as CourseSearchHm);
   let budgetHit = false;
   let dayViewCache: {
     slotsLen: number;

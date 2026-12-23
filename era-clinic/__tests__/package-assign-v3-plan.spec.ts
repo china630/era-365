@@ -253,11 +253,26 @@ describe("package assign v3 plan", () => {
     const input: V3PlanInput = {
       ...board([seat({ orderId: "a", procedureCode: "NAFTALAN", ymd: "2026-12-14" })], [nafta]),
       searchStartHm: "10:30",
+      rememberedStartHm: "10:30",
       windows: ["09:00", "09:30", "10:00", "10:30", "11:00"],
     };
     const targets = legalMoveTargets(input, "a").filter((slot) => slot.ymd === "2026-12-15");
     expect(targets.length).toBeGreaterThan(0);
     expect(targets.every((slot) => slot.time >= "10:30")).toBe(true);
+  });
+
+  it("floors future stay days on remembered hm when today's search was bumped", () => {
+    const input: V3PlanInput = {
+      ...board([seat({ orderId: "a", procedureCode: "NAFTALAN", ymd: "2026-12-14" })], [nafta]),
+      todayYmd: "2026-12-14",
+      searchStartHm: "14:30",
+      rememberedStartHm: "10:30",
+      windows: ["09:00", "09:30", "10:00", "10:30", "11:00", "14:00", "14:30"],
+    };
+    const targets = legalMoveTargets(input, "a").filter((slot) => slot.ymd === "2026-12-15");
+    expect(targets.length).toBeGreaterThan(0);
+    expect(targets.every((slot) => slot.time >= "10:30")).toBe(true);
+    expect(targets.map((slot) => slot.time).sort()[0]).toBe("10:30");
   });
 
   it("offers no rest-day slot when moving a bath", () => {

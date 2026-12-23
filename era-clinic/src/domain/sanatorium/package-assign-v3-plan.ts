@@ -59,8 +59,10 @@ export type V3PlanInput = {
   paidPlacementMode: PaidPlacementMode;
   /** Windows the clinic can offer. First free one is the automatic time. */
   windows: string[];
-  /** Earliest auto time from `todayYmd` onward (HH:mm); later days floor = max(open, this). */
+  /** Today's search floor (may be bumped when remembered time already passed). */
   searchStartHm?: string;
+  /** Remembered course clock for future stay days (staff choice or prior audit). */
+  rememberedStartHm?: string;
 };
 
 export type V3Lane = {
@@ -281,11 +283,13 @@ function searchDays(input: V3PlanInput, request: V3Request, row: V3CatalogRow, s
 }
 
 function searchFloorHm(input: V3PlanInput, ymd: string): string | undefined {
-  if (!input.searchStartHm || ymd < input.todayYmd) return undefined;
+  if (ymd < input.todayYmd) return undefined;
   const open = input.windows[0];
-  if (!open) return input.searchStartHm;
-  if (ymd === input.todayYmd) return input.searchStartHm;
-  return input.searchStartHm > open ? input.searchStartHm : open;
+  const remembered = input.rememberedStartHm ?? input.searchStartHm;
+  if (!remembered && !input.searchStartHm) return undefined;
+  if (ymd === input.todayYmd) return input.searchStartHm ?? remembered;
+  if (!remembered) return open;
+  return remembered > (open ?? "00:00") ? remembered : open;
 }
 
 function timeAllowed(input: V3PlanInput, ymd: string, time: string): boolean {

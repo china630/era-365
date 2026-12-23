@@ -134,6 +134,29 @@ export function defaultSaxlaDialogStart(input: {
   return { ymd, hour: hm.hour, minute: hm.minute };
 }
 
+/** Audit + later-day scan: chosen dialog hm, else prior audit, else today's search hm. */
+export function saxlaRememberAndSearchClock(input: {
+  rawExplicit: Date | null;
+  chosenHm: SaxlaHm | null;
+  priorHm: SaxlaHm | null;
+  startAt: Date;
+}): { rememberedHm: SaxlaHm; searchHm: SaxlaHm; rememberedStartHm: string; searchStartHm: string } {
+  const searchHm = bakuHourMinute(input.startAt) as SaxlaHm;
+  const rememberedHm =
+    input.chosenHm ??
+    (input.rawExplicit && !Number.isNaN(input.rawExplicit.getTime())
+      ? (bakuHourMinute(input.rawExplicit) as SaxlaHm)
+      : null) ??
+    input.priorHm ??
+    searchHm;
+  return {
+    rememberedHm,
+    searchHm,
+    rememberedStartHm: formatSaxlaHm(rememberedHm),
+    searchStartHm: formatSaxlaHm(searchHm),
+  };
+}
+
 export function clampSaxlaStartNotInPast(startAt: Date, now: Date): Date {
   const startYmd = bakuDateKey(startAt);
   if (startYmd !== bakuDateKey(now)) return startAt;

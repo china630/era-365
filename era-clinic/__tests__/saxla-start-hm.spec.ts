@@ -7,6 +7,7 @@ import {
   saxlaHalfHourStartOptions,
   saxlaHmFromAudit,
   saxlaRepeatClock,
+  saxlaRememberAndSearchClock,
   type SaxlaClinicDay,
 } from "@/domain/planning/saxla-start-hm";
 import { bakuDateKey, bakuHourMinute, parseBakuDateTime } from "@/lib/baku-day";
@@ -63,6 +64,22 @@ describe("defaultSaxlaDialogStart", () => {
         days,
       }),
     ).toEqual({ ymd: "2026-11-04", hour: 9, minute: 0 });
+  });
+});
+
+describe("saxlaRememberAndSearchClock", () => {
+  it("keeps chosen hm in audit while search hm is clamped on today", () => {
+    const now = parseBakuDateTime("2026-11-02", "15:10");
+    const picked = parseBakuDateTime("2026-11-02", "14:00");
+    const startAt = clampSaxlaStartNotInPast(picked, now);
+    const clocks = saxlaRememberAndSearchClock({
+      rawExplicit: picked,
+      chosenHm: { hour: 14, minute: 0 },
+      priorHm: null,
+      startAt,
+    });
+    expect(clocks.rememberedStartHm).toBe("14:00");
+    expect(clocks.searchStartHm).toBe("15:30");
   });
 });
 
