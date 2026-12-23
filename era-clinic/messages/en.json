@@ -3191,6 +3191,8 @@
     "packageAssignMissNoBathMode": "Choose the bath day pattern",
     "packageAssignNeedBathPlan": "Write bath calendar changes with Plana yaz before saving",
     "packageAssignMissStaffBusy": "staff are busy at the open times",
+    "packageAssignMissCabinFreeWindows": "cabin free: {windows}",
+    "packageAssignMissStaffFreeWindows": "staff free: {windows}",
     "packageAssignMissNamed": "{reason}. {name}",
     "masseurLabel": "Masseur",
     "masseurAny": "anyone",

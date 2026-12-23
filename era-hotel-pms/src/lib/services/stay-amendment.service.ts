@@ -309,6 +309,7 @@ export async function applyStayAmendment(input: {
         checkInDate: res.checkInDate.toISOString(),
         checkOutDate: res.checkOutDate.toISOString(),
         previousProgramCode: previousProgram ?? undefined,
+        actorUserId: input.audit?.userId?.trim() || undefined,
         pax: nextPax,
       }).catch((e) => console.error('Stay product event failed', e));
     }

@@ -21,4 +21,19 @@ describe('SATELLITE_HOTEL_STAY_PRODUCT_CHANGED', () => {
     });
     expect(ok).toBe(true);
   });
+
+  it('accepts an optional hotel actor on the payload', () => {
+    const ok = isSatelliteHotelStayProductChanged({
+      type: 'SATELLITE_HOTEL_STAY_PRODUCT_CHANGED',
+      organizationId: 'org',
+      correlationId: 'c1',
+      occurredAt: new Date().toISOString(),
+      payload: {
+        reservationId: 'r1',
+        effectiveDate: '2026-08-24',
+        actorUserId: 'desk-user-1',
+      },
+    });
+    expect(ok).toBe(true);
+  });
 });

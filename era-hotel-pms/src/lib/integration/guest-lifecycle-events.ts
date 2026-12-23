@@ -283,6 +283,7 @@ export async function dispatchStayProductChanged(input: {
   sex?: string;
   birthDate?: string;
   nationality?: string;
+  actorUserId?: string;
 }) {
   const event = {
     type: SATELLITE_HOTEL_STAY_PRODUCT_CHANGED,
@@ -304,6 +305,7 @@ export async function dispatchStayProductChanged(input: {
       sex: input.sex,
       birthDate: input.birthDate,
       nationality: input.nationality,
+      ...(input.actorUserId ? { actorUserId: input.actorUserId } : {}),
     },
   };
   await rememberClinicLifecycle({
@@ -355,6 +357,7 @@ export async function fanOutClinicMedicalPackages(input: {
   checkOutDate?: string;
   previousProgramCode?: string;
   datesChanged?: boolean;
+  actorUserId?: string;
   pax: ClinicPackagePax[];
 }): Promise<void> {
   const kind = clinicPackageEventKind(input.status);
@@ -398,6 +401,7 @@ export async function fanOutClinicMedicalPackages(input: {
         roomNumber: input.roomNumber,
         checkInDate: input.checkInDate,
         checkOutDate: input.checkOutDate,
+        actorUserId: input.actorUserId,
       });
     }
     return;
@@ -419,6 +423,7 @@ export async function fanOutClinicMedicalPackages(input: {
       sex: row.sex,
       birthDate: row.birthDate,
       nationality: row.nationality,
+      actorUserId: input.actorUserId,
     });
   }
 }

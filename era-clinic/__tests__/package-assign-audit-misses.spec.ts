@@ -18,7 +18,7 @@ describe("package assign commit audit", () => {
     expect(payload.startOn).toBe("2026-12-19");
   });
 
-  it("stores misses[] with a verdict per day and no free windows", () => {
+  it("stores misses[] with a verdict per day and optional free windows", () => {
     const payload = packageAssignAuditPayload({
       lineCount: 1,
       placed: 0,
@@ -33,11 +33,9 @@ describe("package assign commit audit", () => {
             { ymd: "2026-12-18", reason: "same_day" },
             {
               ymd: "2026-12-19",
-              reason: "day_full",
-              block: "BATH",
-              limit: 1,
-              used: 1,
-              codes: ["SVC-B"],
+              reason: "cabin_busy",
+              cabinFree: ["09:00–10:00"],
+              staffFree: ["14:00–15:00"],
             },
           ],
         },
@@ -66,17 +64,15 @@ describe("package assign commit audit", () => {
           { ymd: "2026-12-18", reason: "same_day" },
           {
             ymd: "2026-12-19",
-            reason: "day_full",
-            block: "BATH",
-            limit: 1,
-            used: 1,
-            codes: ["SVC-B"],
+            reason: "cabin_busy",
+            cabinFree: ["09:00–10:00"],
+            staffFree: ["14:00–15:00"],
           },
         ],
       },
     ]);
     const unplaced = payload.unplaced as Array<{ days?: unknown }>;
     expect(unplaced[0]?.days).toHaveLength(2);
-    expect(JSON.stringify(payload)).not.toMatch(/window/i);
+    expect(JSON.stringify(payload.misses)).toContain("cabinFree");
   });
 });

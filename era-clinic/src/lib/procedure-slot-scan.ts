@@ -222,7 +222,7 @@ export type PlacementBlockCounts = {
   rule: number;
 };
 
-/** One civil day's verdict. No free cabin or staff windows — codes and the block cap only. */
+/** One civil day's verdict. Cabin/staff free windows are Baku `HH:MM–HH:MM` ranges on that ymd. */
 export type PlacementDayVerdict = {
   ymd: string;
   reason: PlacementFailureReason;
@@ -232,6 +232,10 @@ export type PlacementDayVerdict = {
   used?: number;
   /** Codes already seated in that block that day. */
   codes?: string[];
+  /** At least one cabin could fit `durationMin` (capacity-only; staff/rules not checked). */
+  cabinFree?: string[];
+  /** At least one posted staff has no STAFF overlap for `durationMin`. */
+  staffFree?: string[];
 };
 
 export type PlacementFailure = {
@@ -1030,6 +1034,183 @@ function verdictsFromScanDays(acc: Map<string, DayScanAcc>): PlacementDayVerdict
     });
 }
 
+const MAX_FREE_WINDOWS = 12;
+
+function formatBakuHm(d: Date): string {
+  const { hour, minute } = bakuHourMinute(d);
+  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+}
+
+function mergeHmRanges(ranges: Array<{ start: Date; end: Date }>): string[] {
+  if (ranges.length === 0) return [];
+  ranges.sort((a, b) => a.start.getTime() - b.start.getTime());
+  const merged: Array<{ start: Date; end: Date }> = [];
+  for (const r of ranges) {
+    const last = merged[merged.length - 1];
+    if (last && r.start.getTime() <= last.end.getTime()) {
+      if (r.end.getTime() > last.end.getTime()) last.end = r.end;
+    } else {
+      merged.push({ start: r.start, end: r.end });
+    }
+  }
+  return merged
+    .slice(0, MAX_FREE_WINDOWS)
+    .map((r) => `${formatBakuHm(r.start)}–${formatBakuHm(r.end)}`);
+}
+
+export type DayFreeWindowsInput = {
+  slotMinutes: number;
+  allocations: ScanAllocation[];
+  allocationsByResource: Map<string, ScanAllocation[]>;
+  allocationsByStaff: Map<string, ScanAllocation[]>;
+  staffByTypeAndYmd: Map<string, ScanStaff[]>;
+  noonCheckoutYmd?: string;
+  now?: Date;
+};
+
+/** Walk the civil day's grid; report contiguous cabin-capacity and staff-calendar gaps. */
+export function dayFreeResourceWindows(
+  order: ScanOrder,
+  ymd: string,
+  input: DayFreeWindowsInput,
+): { cabinFree?: string[]; staffFree?: string[] } {
+  if (order.resources.length === 0) return {};
+  const win = windowForDay(order, ymd);
+  const endHour =
+    input.noonCheckoutYmd && ymd === input.noonCheckoutYmd
+      ? Math.min(win.endHour, 12)
+      : win.endHour;
+  if (endHour <= win.startHour) return {};
+  const step = Math.max(1, input.slotMinutes);
+  const now = input.now ?? new Date();
+  const todayYmd = bakuDateKey(now);
+  let slot = bakuWallTime(bakuDayBounds(ymd).start, win.startHour);
+  if (ymd === todayYmd && now.getTime() > slot.getTime()) {
+    slot = snapUpToSlot(now, step);
+  }
+
+  let pool = input.staffByTypeAndYmd.get(`${order.procedureTypeId}|${ymd}`) ?? [];
+  if (order.preferredStaffId) {
+    pool = pool.filter((person) => person.id === order.preferredStaffId);
+  }
+
+  const cabinRanges: Array<{ start: Date; end: Date }> = [];
+  const staffRanges: Array<{ start: Date; end: Date }> = [];
+  let cabinRun: { start: Date; end: Date } | null = null;
+  let staffRun: { start: Date; end: Date } | null = null;
+  const endCabin = () => {
+    if (cabinRun) {
+      cabinRanges.push(cabinRun);
+      cabinRun = null;
+    }
+  };
+  const endStaff = () => {
+    if (staffRun) {
+      staffRanges.push(staffRun);
+      staffRun = null;
+    }
+  };
+
+  for (let guard = 0; guard < 400; guard++) {
+    if (bakuDateKey(slot) !== ymd) break;
+    if (bakuHourMinute(slot).hour >= endHour) break;
+    const hour = bakuHourMinute(slot).hour;
+    const { lunchStartHour, lunchEndHour } = order.typeHours;
+    if (hour >= lunchStartHour && hour < lunchEndHour) {
+      endCabin();
+      endStaff();
+      slot = bakuWallTime(slot, lunchEndHour);
+      continue;
+    }
+    if (!order.afterLunchAllowed && hour >= lunchEndHour) break;
+    if (!order.beforeLunchAllowed && hour < lunchEndHour) {
+      endCabin();
+      endStaff();
+      slot = bakuWallTime(slot, lunchEndHour);
+      continue;
+    }
+    const slotEnd = addMinutes(slot, order.durationMin);
+    if (bakuDateKey(slotEnd) !== ymd || bakuHourMinute(slotEnd).hour > endHour) break;
+    const lunchStart = bakuWallTime(slot, lunchStartHour);
+    const lunchEnd = bakuWallTime(slot, lunchEndHour);
+    if (slot.getTime() < lunchEnd.getTime() && slotEnd.getTime() > lunchStart.getTime()) {
+      endCabin();
+      endStaff();
+      slot = lunchEnd;
+      continue;
+    }
+
+    const cabinOpen = order.resources.some(
+      (resource) =>
+        resourceUsed(
+          input.allocationsByResource.get(resource.id) ?? input.allocations,
+          resource.id,
+          slot,
+          slotEnd,
+          order.id,
+        ) < resource.capacity,
+    );
+    const staffOpen =
+      pool.length > 0 &&
+      pool.some(
+        (person) =>
+          staffBusy(
+            input.allocationsByStaff.get(person.id) ?? input.allocations,
+            person.id,
+            slot,
+            slotEnd,
+            order.id,
+          ) === 0,
+      );
+
+    if (cabinOpen) {
+      if (!cabinRun) cabinRun = { start: slot, end: slotEnd };
+      else cabinRun.end = slotEnd;
+    } else endCabin();
+
+    if (staffOpen) {
+      if (!staffRun) staffRun = { start: slot, end: slotEnd };
+      else staffRun.end = slotEnd;
+    } else endStaff();
+
+    slot = addMinutes(slot, step);
+  }
+  endCabin();
+  endStaff();
+
+  const cabinFree = mergeHmRanges(cabinRanges);
+  const staffFree = mergeHmRanges(staffRanges);
+  return {
+    ...(cabinFree.length > 0 ? { cabinFree } : {}),
+    ...(staffFree.length > 0 ? { staffFree } : {}),
+  };
+}
+
+function attachFreeWindows(
+  days: PlacementDayVerdict[],
+  order: ScanOrder,
+  ctx: DayFreeWindowsInput,
+): PlacementDayVerdict[] {
+  return days.map((day) => {
+    const showWindows =
+      day.reason === "cabin_busy" ||
+      day.reason === "staff_busy" ||
+      day.reason === "no_cabin" ||
+      day.reason === "no_staff" ||
+      day.reason === "no_slot" ||
+      day.reason === "group_hold";
+    if (!showWindows) return day;
+    const needCabin = showWindows;
+    const needStaff = showWindows;
+    const win = dayFreeResourceWindows(order, day.ymd, ctx);
+    return {
+      ...day,
+      ...(needCabin && win.cabinFree ? { cabinFree: win.cabinFree } : {}),
+      ...(needStaff && win.staffFree ? { staffFree: win.staffFree } : {}),
+    };
+  });
+}
+
 /** Inclusive civil-day span between two YYYY-MM-DD keys (0 when equal). */
 export function bakuYmdSpanDays(fromYmd: string, toYmd: string): number {
   const a = Date.UTC(
@@ -1616,7 +1797,15 @@ export function scanProcedureSlots(input: {
       const searchHm = bakuHourMinute(searchFrom);
       const searchYmd = bakuDateKey(searchFrom);
       fillClosedScanDays(dayAcc, searchYmd, lastYmd || order.pinYmd || searchYmd, input.closedYmds);
-      const days = verdictsFromScanDays(dayAcc);
+      const days = attachFreeWindows(verdictsFromScanDays(dayAcc), order, {
+        slotMinutes: input.slotMinutes,
+        allocations: input.allocations,
+        allocationsByResource: occupancy.byResource,
+        allocationsByStaff: occupancy.byStaff,
+        staffByTypeAndYmd: input.staffByTypeAndYmd,
+        noonCheckoutYmd: input.noonCheckoutYmd,
+        now: input.now,
+      });
       failures.push({
         orderId: order.id,
         procedureCode: order.procedureCode,

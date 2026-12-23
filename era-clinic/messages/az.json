@@ -3139,6 +3139,8 @@
     "packageAssignMissNoBathMode": "vanna üçün gün blokunu seçin",
     "packageAssignNeedBathPlan": "Vanna təqvimində dəyişiklikləri əvvəl Plana yaz ilə yazın",
     "packageAssignMissStaffBusy": "boş vaxtlarda personal məşğuldur",
+    "packageAssignMissCabinFreeWindows": "kabinet boş: {windows}",
+    "packageAssignMissStaffFreeWindows": "personal boş: {windows}",
     "packageAssignMissNamed": "{reason}. {name}",
     "masseurLabel": "Masajçı",
     "masseurAny": "hər kəs",

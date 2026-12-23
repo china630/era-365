@@ -454,16 +454,17 @@ export async function recalcProgramQuotas(
         return lab.items.every((item) => item.results.length === 0);
       });
       if (toCancel.length > 0) {
+        const { recordClinicAudit } = await import("@/lib/satellite-audit");
+        const actor = opts.actorUserId?.trim() || "system:sanatorium-recalc";
         await prisma.labOrder.updateMany({
           where: { id: { in: toCancel.map((lab) => lab.id) } },
           data: {
             status: "CANCELLED",
             cancelledAt: new Date(),
             cancelReason: "package_code_dropped",
+            cancelledByUserId: actor,
           },
         });
-        const { recordClinicAudit } = await import("@/lib/satellite-audit");
-        const actor = opts.actorUserId ?? "system:sanatorium-recalc";
         await recordClinicAudit(
           { userId: actor },
           "ProgramInstance",
@@ -522,7 +523,7 @@ export async function recalcProgramQuotas(
           });
           await releaseProcedureOccupancy(dropped.map((row) => row.id));
           const { recordClinicAudit } = await import("@/lib/satellite-audit");
-          const actor = opts.actorUserId ?? "system:sanatorium-recalc";
+          const actor = opts.actorUserId?.trim() || "system:sanatorium-recalc";
           await recordClinicAudit(
             { userId: actor },
             "ProgramInstance",

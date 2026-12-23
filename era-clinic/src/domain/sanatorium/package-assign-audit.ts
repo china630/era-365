@@ -17,8 +17,8 @@ export type PackageAssignAuditUnmoved = {
 };
 
 /**
- * `package_assign` audit body. `misses[].days` is one verdict per checked day.
- * Free cabin or staff windows are not stored.
+ * `package_assign` audit body. `misses[].days` is one verdict per checked day,
+ * including optional `cabinFree` / `staffFree` Baku `HH:MM–HH:MM` ranges.
  */
 export function packageAssignAuditPayload(input: {
   lineCount: number;
@@ -63,6 +63,8 @@ export function packageAssignAuditPayload(input: {
         ...(day.limit != null ? { limit: day.limit } : {}),
         ...(day.used != null ? { used: day.used } : {}),
         ...(day.codes && day.codes.length > 0 ? { codes: day.codes } : {}),
+        ...(day.cabinFree && day.cabinFree.length > 0 ? { cabinFree: day.cabinFree } : {}),
+        ...(day.staffFree && day.staffFree.length > 0 ? { staffFree: day.staffFree } : {}),
       })),
     })),
     ...(input.seatMisses ? { seatMisses: input.seatMisses } : {}),

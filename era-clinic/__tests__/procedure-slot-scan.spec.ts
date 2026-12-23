@@ -562,7 +562,7 @@ describe("evaluateCandidateSlot", () => {
           resourceId: "cabin-1",
           practitionerId: null,
           startsAt: parseBakuDateTime(busyDay, "08:00"),
-          endsAt: parseBakuDateTime(busyDay, "18:00"),
+          endsAt: parseBakuDateTime(busyDay, "17:00"),
           procedureOrderId: "busy",
           resourceGapMinutes: 0,
         },
@@ -575,7 +575,8 @@ describe("evaluateCandidateSlot", () => {
       { ymd: closedDay, reason: "closed" },
       { ymd: busyDay, reason: "cabin_busy" },
     ]);
-    expect(JSON.stringify(days)).not.toMatch(/window/i);
+    const busyVerdict = days.find((day) => day.ymd === busyDay);
+    expect(busyVerdict?.staffFree?.length).toBeGreaterThan(0);
     expect(result.failures[0]?.ymd).not.toBe(sameDay);
   });
 

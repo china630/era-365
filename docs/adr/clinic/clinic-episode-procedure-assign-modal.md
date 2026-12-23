@@ -594,14 +594,21 @@ An ambulatory `WALK_IN` has no `ProgramInstance` by design (see `clinic-course-w
 A package session that does not seat returns one verdict for every civil day the search checked (`days[]`: `ymd` + reason code). The doctor-facing list is that per-day text (az/ru/en), not one rolled-up phrase and not the last checked day alone. `reason` on the miss stays only so checkout-morning classification (`no_slot` / `no_day` / `same_day` / `day_full`) is unchanged.
 
 1. **same_day.** `orderOccupiesSameDay`: a `PROPOSED` row with no cabin does not occupy the day. A seated row (including `PROPOSED` that already has a cabin, `SCHEDULED`, `NO_SHOW`) still does. Block caps and rest still load those holds. `same_day` is checked before `day_full` on a candidate slot.
-2. **day_full detail.** The verdict may carry `block`, `limit`, `used`, and the codes already seated in that block. It does not carry free cabin or staff windows.
+2. **day_full detail.** The verdict may carry `block`, `limit`, `used`, and the codes already seated in that block. On cabin/staff/`no_slot` misses it may also carry `cabinFree` and `staffFree` (Baku `HH:MM–HH:MM` ranges for that `ymd`, capacity/staff-calendar gaps from the same occupancy the scan used).
 3. **Audit.** `POST …/package-assign/commit` writes `package_assign` with `missCount` and `misses[]` (including `days`), same shape as the older package-assign route (`packageAssignAuditPayload`).
 4. **Old modal.** The unplaced notice, outcome panel, and miss toast render `packageAssignDayLine` per day. A `day_full` day with block data uses `packageAssignMissDayFullDetail`. No new modal.
 5. **Tests.** `__tests__/procedure-slot-scan.spec.ts` (bug 501 days, PROPOSED hold, day_full detail), `__tests__/guest-day-occupancy.spec.ts`, `__tests__/package-assign-seat-settle.spec.ts`, `__tests__/package-assign-miss-reason.spec.ts`, `__tests__/package-assign-audit-misses.spec.ts`. No schema change. Not SHIPPED. AC-CLI-ASSIGN stays 🟡. No field UAT.
 
 ## Amendment 2026-12-23 — permanent unseated footer (bug 501 closeout)
 
-After Saxla, both `PackageAssignModal` and `PackageAssignV3Modal` keep a **sticky bottom** `PackageAssignUnseatedLedger` for every miss returned on the last save (seat misses plus package-unplaced rows). Each line is procedure + qty when needed + per-day reasons with full `DD.MM.YYYY` dates (`assignDayLabelFull`). There is no manual-place button on that block. Free cabin or staff windows are still not stored on `days[]` (see §2026-12-16); the ledger shows the same localized reason codes as the outcome panel. `same_day` in copy applies only when that code is actually seated on that day.
+After Saxla, both `PackageAssignModal` and `PackageAssignV3Modal` keep a **sticky bottom** `PackageAssignUnseatedLedger` for every miss returned on the last save (seat misses plus package-unplaced rows). Each line is procedure + qty when needed + per-day reasons with full `DD.MM.YYYY` dates (`assignDayLabelFull`), the localized reason, and when present `cabinFree` / `staffFree` window text from `days[]` (stored on commit audit too). There is no manual-place button on that block. `same_day` in copy applies only when that code is actually seated on that day.
+
+## Amendment 2026-12-23 — free cabin/staff windows on miss days (bug 501 closeout)
+
+1. **Scan.** After seating, each `days[]` row may include `cabinFree` and `staffFree` string arrays (`HH:MM–HH:MM`, Asia/Baku on that `ymd`). They come from `dayFreeResourceWindows` on the same allocations/staff pool the scan used (not a wider search; seating budget unchanged).
+2. **UI.** `formatAssignDayVerdicts` appends localized cabin/staff window lines; `PackageAssignUnseatedLedger` on classic and v3 uses that formatter (no manual-place control).
+3. **Audit.** `packageAssignAuditPayload` persists the arrays on `misses[].days` and unplaced `days`.
+4. **Tests.** `procedure-slot-scan.spec.ts` (bug 501 windows), `package-assign-audit-misses.spec.ts`. AC-CLI-ASSIGN stays 🟡.
 
 ## Amendment 2026-12-17 — physio field gate and stored columns
 

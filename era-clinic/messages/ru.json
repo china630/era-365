@@ -3139,6 +3139,8 @@
     "packageAssignMissNoBathMode": "выберите режим ванн",
     "packageAssignNeedBathPlan": "Сначала запишите изменения календаря ванн кнопкой Plana yaz",
     "packageAssignMissStaffBusy": "в свободное время персонал занят",
+    "packageAssignMissCabinFreeWindows": "кабина свободна: {windows}",
+    "packageAssignMissStaffFreeWindows": "персонал свободен: {windows}",
     "packageAssignMissNamed": "{reason}. {name}",
     "masseurLabel": "Массажист",
     "masseurAny": "любой",
