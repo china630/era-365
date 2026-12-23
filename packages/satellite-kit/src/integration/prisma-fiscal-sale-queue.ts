@@ -84,7 +84,12 @@ function mapRow(row: FiscalSaleQueueRow) {
     fiscalDeviceId: row.fiscalDeviceId,
     documentRef: row.documentRef,
     intRef: row.intRef,
-    status: row.status as "PENDING" | "WAITING_REGISTER" | "COMPLETED" | "MANUAL_REVIEW",
+    status: row.status as
+      | "PENDING"
+      | "IN_FLIGHT"
+      | "WAITING_REGISTER"
+      | "COMPLETED"
+      | "MANUAL_REVIEW",
     saleInput: parseSaleInput(row.saleInputJson),
     result,
     prevDocNumber: row.prevDocNumber ?? undefined,
@@ -139,7 +144,9 @@ export function createPrismaFiscalSaleQueueStore(
         update: {
           intRef: input.intRef,
           saleInputJson: JSON.stringify(input.saleInput),
-          ...(existing?.status === "MANUAL_REVIEW" || existing?.status === "WAITING_REGISTER"
+          ...(existing?.status === "MANUAL_REVIEW" ||
+          existing?.status === "WAITING_REGISTER" ||
+          existing?.status === "IN_FLIGHT"
             ? { status: existing.status }
             : {}),
         },
@@ -167,6 +174,29 @@ export function createPrismaFiscalSaleQueueStore(
       await delegate.update({
         where: uniqueWhere(organizationId, documentRef, fiscalDeviceId),
         data: { status: "MANUAL_REVIEW", lastError: reason },
+      });
+    },
+    async tryAcquireForSend(organizationId, documentRef, fiscalDeviceId) {
+      const result = await delegate.updateMany({
+        where: {
+          organizationId,
+          fiscalDeviceId,
+          documentRef,
+          status: { in: ["PENDING", "WAITING_REGISTER"] },
+        },
+        data: { status: "IN_FLIGHT" },
+      });
+      return Number((result as { count?: number }).count ?? 0) > 0;
+    },
+    async releaseInFlight(organizationId, documentRef, fiscalDeviceId, status) {
+      await delegate.updateMany({
+        where: {
+          organizationId,
+          fiscalDeviceId,
+          documentRef,
+          status: "IN_FLIGHT",
+        },
+        data: { status },
       });
     },
     async lastPrevDocNumber(fiscalDeviceId) {

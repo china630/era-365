@@ -346,6 +346,67 @@ describe("omnitech mock API v2", () => {
     assert.equal(last?.check_type, 34);
   });
 
+  it("applies prepayment on sale with parents per API 6.20", async () => {
+    const driver = liveDriver(mock.endpoint);
+    await driver.openShift({ organizationId: "org", fiscalDeviceId: "kkm-1" });
+    const prepay = await driver.sale({
+      organizationId: "org",
+      documentRef: "deposit-prepay-apply",
+      fiscalDeviceId: "kkm-1",
+      receiptKind: "PREPAY",
+      lines: [{ name: "Deposit", qty: 1, unitPrice: 100, vatRate: 18 }],
+      tenders: [{ method: "CASH", amount: 100 }],
+    });
+    const parentLong = prepay.fiscalMetadata?.longId;
+    assert.ok(parentLong);
+    const applied = await driver.sale({
+      organizationId: "org",
+      documentRef: "settle-with-prepay",
+      fiscalDeviceId: "kkm-1",
+      prepaymentSum: 100,
+      prepaymentParents: [parentLong as string],
+      lines: [{ name: "Goods", qty: 1, unitPrice: 990, vatRate: 18 }],
+      tenders: [
+        { method: "CASH", amount: 90 },
+        { method: "CARD", amount: 800, entryMode: "EXTERNAL", external: { rrn: "RRN-P" } },
+      ],
+    });
+    assert.ok(applied.receiptId);
+    assert.equal(mock.lastSaleBody?.sum, 890);
+    assert.deepEqual(
+      (mock.lastSaleBody?.items as Array<{ itemSum: number }>)[0]?.itemSum,
+      990,
+    );
+    assert.equal(mock.lastSaleBody?.prepaymentSum, 100);
+    assert.deepEqual(mock.lastSaleBody?.parents, [parentLong]);
+  });
+
+  it("issues prepay-only offset sale when tenders are empty", async () => {
+    const driver = liveDriver(mock.endpoint);
+    await driver.openShift({ organizationId: "org", fiscalDeviceId: "kkm-1" });
+    const prepay = await driver.sale({
+      organizationId: "org",
+      documentRef: "deposit-full",
+      fiscalDeviceId: "kkm-1",
+      receiptKind: "PREPAY",
+      lines: [{ name: "Deposit", qty: 1, unitPrice: 50 }],
+      tenders: [{ method: "CASH", amount: 50 }],
+    });
+    const offset = await driver.sale({
+      organizationId: "org",
+      documentRef: "settle-prepay-only",
+      fiscalDeviceId: "kkm-1",
+      prepaymentSum: 50,
+      prepaymentParents: [prepay.fiscalMetadata?.longId ?? ""],
+      lines: [{ name: "Stay", qty: 1, unitPrice: 50 }],
+      tenders: [],
+    });
+    assert.ok(offset.receiptId);
+    assert.equal(mock.lastSaleBody?.sum, 0);
+    assert.equal(mock.lastSaleBody?.cashSum, 0);
+    assert.equal(mock.lastSaleBody?.prepaymentSum, 50);
+  });
+
   it("history requires date_start and date_end", async () => {
     const driver = liveDriver(mock.endpoint);
     await driver.openShift({ organizationId: "org", fiscalDeviceId: "kkm-1" });

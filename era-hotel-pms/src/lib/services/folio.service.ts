@@ -396,6 +396,12 @@ export async function postPayment(input: {
   fiscalMetadata?: import('@prisma/client').Prisma.InputJsonValue;
   /** Omnitech prepaymentSum from applied prepay deposits. */
   prepaymentSum?: number;
+  /** Prepay document long_id values (API 6.20 parents). */
+  prepaymentParents?: string[];
+  /** Mark deposits consumed after a successful fiscal sale. */
+  prepayDepositIds?: string[];
+  /** Full goods total when prepay offsets part of the line (defaults to amount). */
+  fiscalGoodsTotal?: number;
   /** Stable id for fiscal documentRef when caller pre-generates payment row. */
   paymentId?: string;
 }) {
@@ -514,6 +520,7 @@ export async function postPayment(input: {
         registerId: input.registerRef?.trim() || undefined,
       });
       const fiscalSettings = getOrgFiscalSettingsSynced(orgId);
+      const lineTotal = input.fiscalGoodsTotal ?? input.amount;
       const receipt = await fiscalizeForSatellite(
         {
           documentRef: `pay:${paymentId}`,
@@ -527,12 +534,16 @@ export async function postPayment(input: {
           shiftBankTerminalId: cashShift.bankTerminalId ?? undefined,
           orgFiscalSettings: fiscalSettings,
           prepaymentSum: input.prepaymentSum,
-          metadata: { paymentId },
+          prepaymentParents: input.prepaymentParents,
+          metadata: {
+            paymentId,
+            prepayDepositIds: input.prepayDepositIds?.join(','),
+          },
           lines: [
             {
               name: `Folio ${input.folioId.slice(0, 8)}`,
               qty: 1,
-              unitPrice: input.amount,
+              unitPrice: lineTotal,
             },
           ],
         },
@@ -543,6 +554,12 @@ export async function postPayment(input: {
         fiscalQrPayload = receipt.qrPayload;
         const { fiscalMetadataFromOutcome } = await import('@/lib/fiscal-receipt-metadata');
         fiscalMetadata = fiscalMetadataFromOutcome(receipt);
+        if (input.prepayDepositIds?.length) {
+          const { markFolioDepositsPrepayFiscallyApplied } = await import(
+            '@/lib/services/folio-prepay-sum'
+          );
+          await markFolioDepositsPrepayFiscallyApplied(input.prepayDepositIds);
+        }
       }
     } catch (e) {
       console.error('KKM fiscalize failed', e);

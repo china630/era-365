@@ -2,6 +2,7 @@ import type { SaleInput, SaleResult } from "./types";
 
 export type FiscalSaleQueueStatus =
   | "PENDING"
+  | "IN_FLIGHT"
   | "WAITING_REGISTER"
   | "COMPLETED"
   | "MANUAL_REVIEW";
@@ -51,6 +52,19 @@ export interface FiscalSaleQueueStore {
     fiscalDeviceId: string,
     reason: string,
   ): Promise<void>;
+  /** Atomically mark a backlog row IN_FLIGHT so drain cannot resend concurrently. */
+  tryAcquireForSend(
+    organizationId: string,
+    documentRef: string,
+    fiscalDeviceId: string,
+  ): Promise<boolean>;
+  /** Restore IN_FLIGHT to a backlog status after an unexpected failure. */
+  releaseInFlight(
+    organizationId: string,
+    documentRef: string,
+    fiscalDeviceId: string,
+    status: "PENDING" | "WAITING_REGISTER",
+  ): Promise<void>;
   /** Last fiscal document_number successfully linked on this device (for prev_doc_number). */
   lastPrevDocNumber(fiscalDeviceId: string): Promise<string | undefined>;
   rememberPrevDocNumber(fiscalDeviceId: string, documentNumber: string): Promise<void>;
@@ -77,20 +91,36 @@ export function createMemoryFiscalSaleQueueStore(): FiscalSaleQueueStore {
       if (existing?.status === "COMPLETED" && existing.result) {
         return existing;
       }
+      const preserveStatus =
+        existing?.status === "MANUAL_REVIEW" ||
+        existing?.status === "WAITING_REGISTER" ||
+        existing?.status === "IN_FLIGHT";
       const row: FiscalSaleQueueRecord = {
         organizationId: input.organizationId,
         fiscalDeviceId: input.fiscalDeviceId,
         documentRef: input.documentRef,
         intRef: input.intRef,
-        status:
-          existing?.status === "MANUAL_REVIEW" || existing?.status === "WAITING_REGISTER"
-            ? existing.status
-            : "PENDING",
+        status: preserveStatus ? existing!.status : "PENDING",
         saleInput: input.saleInput,
         prevDocNumber: existing?.prevDocNumber ?? prevDoc.get(input.fiscalDeviceId),
       };
       byKey.set(k, row);
       return row;
+    },
+    async tryAcquireForSend(organizationId, documentRef, fiscalDeviceId) {
+      const k = key(organizationId, documentRef, fiscalDeviceId);
+      const row = byKey.get(k);
+      if (!row) return false;
+      if (row.status === "IN_FLIGHT" || row.status === "COMPLETED") return false;
+      if (row.status !== "PENDING" && row.status !== "WAITING_REGISTER") return false;
+      byKey.set(k, { ...row, status: "IN_FLIGHT" });
+      return true;
+    },
+    async releaseInFlight(organizationId, documentRef, fiscalDeviceId, status) {
+      const k = key(organizationId, documentRef, fiscalDeviceId);
+      const row = byKey.get(k);
+      if (!row || row.status !== "IN_FLIGHT") return;
+      byKey.set(k, { ...row, status });
     },
     async markCompleted(organizationId, documentRef, fiscalDeviceId, result) {
       const k = key(organizationId, documentRef, fiscalDeviceId);

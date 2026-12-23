@@ -42,6 +42,18 @@ export async function applyHotelFiscalSaleQueueCompletion(ctx: {
       where: { settlementId },
       data: patch,
     });
+    const meta = ctx.saleInput.metadata as { prepayDepositIds?: string } | undefined;
+    const ids =
+      meta?.prepayDepositIds
+        ?.split(",")
+        .map((id) => id.trim())
+        .filter(Boolean) ?? [];
+    if (ids.length) {
+      const { markFolioDepositsPrepayFiscallyApplied } = await import(
+        "@/lib/services/folio-prepay-sum"
+      );
+      await markFolioDepositsPrepayFiscallyApplied(ids);
+    }
     return;
   }
   const paymentId = paymentIdFromDocumentRef(ctx.documentRef, ctx.saleInput);
@@ -50,6 +62,18 @@ export async function applyHotelFiscalSaleQueueCompletion(ctx: {
       where: { id: paymentId },
       data: patch,
     });
+    const meta = ctx.saleInput.metadata as { prepayDepositIds?: string } | undefined;
+    const ids =
+      meta?.prepayDepositIds
+        ?.split(",")
+        .map((id) => id.trim())
+        .filter(Boolean) ?? [];
+    if (ids.length) {
+      const { markFolioDepositsPrepayFiscallyApplied } = await import(
+        "@/lib/services/folio-prepay-sum"
+      );
+      await markFolioDepositsPrepayFiscallyApplied(ids);
+    }
     return;
   }
   const depositId = depositIdFromDocumentRef(ctx.documentRef);

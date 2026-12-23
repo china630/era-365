@@ -254,6 +254,7 @@ export async function fiscalize(
       receiptKind: input.receiptKind,
       orgFiscalSettings: input.orgFiscalSettings,
       prepaymentSum: input.prepaymentSum,
+      prepaymentParents: input.prepaymentParents,
       lines: input.lines?.length
         ? input.lines
         : [

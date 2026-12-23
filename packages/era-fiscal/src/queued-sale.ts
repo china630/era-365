@@ -40,7 +40,14 @@ export async function drainWaitingSalesForDevice(
   if (!store) return;
   const waiting = await store.listBacklogForDevice(fiscalDeviceId);
   for (const row of waiting) {
-    if (row.status !== "WAITING_REGISTER" && row.status !== "PENDING") continue;
+    if (
+      row.status !== "WAITING_REGISTER" &&
+      row.status !== "PENDING" &&
+      row.status !== "IN_FLIGHT"
+    ) {
+      continue;
+    }
+    if (row.status === "IN_FLIGHT") continue;
     try {
       await executeQueuedDriverSale(
         driver,
@@ -109,6 +116,19 @@ export async function executeQueuedDriverSale(
         return recovered;
       }
     }
+    const backlogBeforeSend =
+      row.status === "WAITING_REGISTER" ? "WAITING_REGISTER" : "PENDING";
+    const acquired = await store.tryAcquireForSend(
+      input.organizationId,
+      input.documentRef,
+      input.fiscalDeviceId,
+    );
+    if (!acquired) {
+      throw new FiscalError(
+        FISCAL_ERROR.NOT_IMPLEMENTED,
+        `Fiscal sale ${input.documentRef} is already in flight on the register`,
+      );
+    }
     try {
       const result = await driver.sale(withPrev);
       await store.markCompleted(
@@ -153,6 +173,12 @@ export async function executeQueuedDriverSale(
           );
         }
       }
+      await store.releaseInFlight(
+        input.organizationId,
+        input.documentRef,
+        input.fiscalDeviceId,
+        backlogBeforeSend,
+      );
       throw err;
     }
   }

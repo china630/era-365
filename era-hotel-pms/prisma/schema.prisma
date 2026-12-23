@@ -3339,6 +3339,8 @@ model FolioDeposit {
   businessDate  DateTime           @db.Date
   appliedAt     DateTime?
   refundedAt    DateTime?
+  /// Set when settlement sale listed this deposit in Omnitech `parents` (no double apply).
+  fiscalPrepayAppliedAt DateTime?
   createdAt     DateTime           @default(now())
 
   @@index([reservationId])

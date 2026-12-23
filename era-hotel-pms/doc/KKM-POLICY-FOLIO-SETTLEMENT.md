@@ -11,7 +11,9 @@ Nafta P2 split checkout supports multiple tender lines (`CASH`, `CARD`, `LOYALTY
 
 Configure on the orchestrator org card (**Payments → Omnitech policy**). Values sync to satellites as `fiscalSettings` on runtime-config. Defaults: `depositFiscalMode=ORDINARY_SALE`, `mixedTenderReceiptMode=PER_TENDER` (Nafta).
 
-**Folio settle (mixed cash + card):** when `mixedTenderReceiptMode=SINGLE`, `settleFolio` issues one Omnitech sale for all cash/card lines (`documentRef` `settle:{settlementId}`) and records payments with `skipFiscal`. When `PREPAY_RECEIPT` deposits are applied, the settle sale passes `prepaymentSum` for their total.
+**Folio settle (mixed cash + card):** when `mixedTenderReceiptMode=SINGLE`, `settleFolio` issues one Omnitech sale for all cash/card lines (`documentRef` `settle:{settlementId}`) and records payments with `skipFiscal`. If that shared sale returns `SALE_WAITING_REGISTER`, payments still use `skipFiscal` so per-line fiscal does not duplicate the deferred receipt.
+
+**Prepay offset (API 6.20):** when `PREPAY_RECEIPT` deposits apply, one settle sale lists each prepay `long_id` in `parents`, line `unitPrice` is the full goods total (tenders + prepay), and `prepaymentSum` is the deposit portion. Prep-only settle (no cash/card line) still issues the offset sale. `FolioDeposit.fiscalPrepayAppliedAt` prevents applying the same prepay parent twice.
 
 **Queue recovery:** hotel Nest starts `startHotelFiscalSaleQueueBackgroundDrain` so `WAITING_REGISTER` rows complete without another sale; completion writes fiscal ids back onto `FolioPayment` / `FolioDeposit` / hub pending rows.
 

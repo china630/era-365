@@ -77,6 +77,8 @@ export type SaleInput = {
   receiptKind?: FiscalReceiptKind;
   /** Amount from earlier prepay deposits applied on this sale (Omnitech prepaymentSum). */
   prepaymentSum?: number;
+  /** Prepay document long_id values for OmniCashier API 6.20 `parents`. */
+  prepaymentParents?: string[];
   /** Org policy; defaults applied when omitted. */
   orgFiscalSettings?: OrgFiscalSettings;
   /** Stable prev_doc_number when resending from the durable queue. */
@@ -179,6 +181,7 @@ export type FiscalizeInput = {
   receiptKind?: FiscalReceiptKind;
   orgFiscalSettings?: OrgFiscalSettings;
   prepaymentSum?: number;
+  prepaymentParents?: string[];
 };
 
 /** @deprecated Prefer SaleResult. */

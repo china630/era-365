@@ -16,6 +16,7 @@ import { withOmnitechEndpointLock } from "./omnitech-queue";
 import {
   OMNITECH_CHECK,
   OMNITECH_HTTP_TIMEOUT_MS,
+  assertPrepayApplicationConsistency,
   assertSaleConsistency,
   buildSaleItems,
   buildVatAmounts,
@@ -157,14 +158,38 @@ export class OmnitechFiscalDriver extends PartialFiscalDriver {
 
     const split = splitTenders(input.tenders, input.bankTerminalId);
     const items = buildSaleItems(input.lines);
-    const vatAmounts = buildVatAmounts(input.lines);
-    const sum = assertSaleConsistency({
-      lines: input.lines,
-      tenders: input.tenders,
-      items,
-      vatAmounts,
-      split,
-    });
+    const prepay = input.receiptKind === "PREPAY";
+    const parents =
+      input.prepaymentParents?.map((p) => p.trim()).filter(Boolean) ?? [];
+    const prepaymentSum =
+      input.prepaymentSum != null && input.prepaymentSum > 0
+        ? input.prepaymentSum
+        : split.prepaymentSum;
+    const applyingPrepay =
+      !prepay && prepaymentSum > 0 && parents.length > 0;
+
+    let sum: number;
+    let vatAmounts: Array<{ vatPercent: number; vatSum: number }>;
+    if (applyingPrepay) {
+      const totals = assertPrepayApplicationConsistency({
+        lines: input.lines,
+        items,
+        split,
+        prepaymentSum,
+        parents,
+      });
+      sum = totals.sum;
+      vatAmounts = totals.vatAmounts;
+    } else {
+      vatAmounts = buildVatAmounts(input.lines);
+      sum = assertSaleConsistency({
+        lines: input.lines,
+        tenders: input.tenders,
+        items,
+        vatAmounts,
+        split,
+      });
+    }
     const intRef = deterministicIntRef(input.documentRef);
     const timeoutMs = saleTimeoutMs(split);
 
@@ -172,11 +197,6 @@ export class OmnitechFiscalDriver extends PartialFiscalDriver {
       await this.ensureShiftOpen(base);
       const prevDoc =
         input.prevDocNumber?.trim() || prevDocCache.get(base) || undefined;
-      const prepay = input.receiptKind === "PREPAY";
-      const prepaymentSum =
-        input.prepaymentSum != null && input.prepaymentSum > 0
-          ? input.prepaymentSum
-          : split.prepaymentSum;
       const checkData: Record<string, unknown> = {
         check_type: prepay ? OMNITECH_CHECK.PREPAY : OMNITECH_CHECK.SALE,
         cashierName: "ERA",
@@ -204,7 +224,16 @@ export class OmnitechFiscalDriver extends PartialFiscalDriver {
       try {
         const body = prepay
           ? await this.callPrepay(base, checkData, intRef, prevDoc, { timeoutMs })
-          : await this.call(base, checkData, { timeoutMs });
+          : applyingPrepay
+            ? await this.callSaleWithPrepayParents(
+                base,
+                checkData,
+                parents,
+                intRef,
+                prevDoc,
+                { timeoutMs },
+              )
+            : await this.call(base, checkData, { timeoutMs });
         return this.saleResultFromBody(body, input, intRef, base);
       } catch (err) {
         if (!isTransportFailure(err)) throw err;
@@ -505,19 +534,71 @@ export class OmnitechFiscalDriver extends PartialFiscalDriver {
       cashierName,
       ...dataFields
     } = checkData;
-    const parameters: Record<string, unknown> = {
-      doc_type: "prepay",
-      data: {
+    return this.callTokenDocument(
+      endpoint,
+      OMNITECH_CHECK.PREPAY,
+      "prepay",
+      {
         cashier: cashierName ?? "ERA",
         ...dataFields,
         incomingSum: dataFields.sum,
       },
+      intRef,
+      prevDoc,
+      opts,
+    );
+  }
+
+  private async callSaleWithPrepayParents(
+    endpoint: string,
+    checkData: Record<string, unknown>,
+    parents: string[],
+    intRef: string,
+    prevDoc: string | undefined,
+    opts: OmnitechCallOpts,
+  ): Promise<Record<string, unknown>> {
+    const {
+      int_ref: _ignored,
+      check_type: _ct,
+      cashierName,
+      prepaymentSum,
+      ...dataFields
+    } = checkData;
+    return this.callTokenDocument(
+      endpoint,
+      OMNITECH_CHECK.SALE,
+      "sale",
+      {
+        cashier: cashierName ?? "ERA",
+        parents,
+        ...dataFields,
+        prepaymentSum,
+        incomingSum: prepaymentSum,
+      },
+      intRef,
+      prevDoc,
+      opts,
+    );
+  }
+
+  private async callTokenDocument(
+    endpoint: string,
+    checkType: number,
+    docType: "prepay" | "sale",
+    dataFields: Record<string, unknown>,
+    intRef: string,
+    prevDoc: string | undefined,
+    opts: OmnitechCallOpts,
+  ): Promise<Record<string, unknown>> {
+    const parameters: Record<string, unknown> = {
+      doc_type: docType,
+      data: dataFields,
     };
     if (prevDoc) parameters.prev_doc_number = prevDoc;
     const token = await this.ensureToken(endpoint);
     const envelope: OmnitechEnvelope & { int_ref?: string } = {
       requestData: {
-        checkData: { check_type: OMNITECH_CHECK.PREPAY },
+        checkData: { check_type: checkType },
         access_token: token,
         tokenData: {
           parameters,
@@ -543,7 +624,7 @@ export class OmnitechFiscalDriver extends PartialFiscalDriver {
     if (!isSuccessResponse(res.status, body)) {
       throw new FiscalError(
         FISCAL_ERROR.NOT_IMPLEMENTED,
-        `Omnitech prepay failed: ${responseMessage(body) || res.status}`,
+        `Omnitech ${docType} token document failed: ${responseMessage(body) || res.status}`,
       );
     }
     return body;

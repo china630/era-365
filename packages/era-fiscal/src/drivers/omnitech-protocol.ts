@@ -154,6 +154,70 @@ export function buildVatAmounts(
   return [...byRate.entries()].map(([vatPercent, vatSum]) => ({ vatPercent, vatSum }));
 }
 
+export function scaleVatAmountsForPrepayApplication(
+  vatAmounts: Array<{ vatPercent: number; vatSum: number }>,
+  itemSum: number,
+  payableSum: number,
+): Array<{ vatPercent: number; vatSum: number }> {
+  if (itemSum <= MONEY_EPS || Math.abs(itemSum - payableSum) <= MONEY_EPS) {
+    return vatAmounts;
+  }
+  const ratio = payableSum / itemSum;
+  return vatAmounts.map((row) => ({
+    vatPercent: row.vatPercent,
+    vatSum: roundMoney(row.vatSum * ratio),
+  }));
+}
+
+/** API 6.20: items show full goods; sum/vatAmounts reflect cash/card/credit paid now only. */
+export function assertPrepayApplicationConsistency(input: {
+  lines: SaleLine[];
+  items: Array<Record<string, unknown>>;
+  split: TenderSplit;
+  prepaymentSum: number;
+  parents: string[];
+}): { sum: number; vatAmounts: Array<{ vatPercent: number; vatSum: number }> } {
+  if (!input.parents.length) {
+    throw new FiscalError(
+      FISCAL_ERROR.AMOUNT_MISMATCH,
+      "Omnitech prepay application requires prepaymentParents (long_id)",
+    );
+  }
+  const itemSum = roundMoney(
+    input.items.reduce((s, it) => s + Number(it.itemSum ?? 0), 0),
+  );
+  const prepaymentSum = roundMoney(input.prepaymentSum);
+  if (prepaymentSum <= 0) {
+    throw new FiscalError(
+      FISCAL_ERROR.AMOUNT_MISMATCH,
+      "Omnitech prepay application requires prepaymentSum > 0",
+    );
+  }
+  const paidNow = roundMoney(
+    input.split.cashSum + input.split.cashlessSum + input.split.creditSum,
+  );
+  const expectedSum = roundMoney(itemSum - prepaymentSum);
+  if (Math.abs(paidNow - expectedSum) > MONEY_EPS) {
+    throw new FiscalError(
+      FISCAL_ERROR.AMOUNT_MISMATCH,
+      `Omnitech prepay sale paid-now mismatch: tenders ${paidNow} vs expected ${expectedSum}`,
+    );
+  }
+  if (Math.abs(paidNow + prepaymentSum - itemSum) > MONEY_EPS) {
+    throw new FiscalError(
+      FISCAL_ERROR.AMOUNT_MISMATCH,
+      `Omnitech prepay sale total mismatch: items ${itemSum} vs prepay+tenders ${paidNow + prepaymentSum}`,
+    );
+  }
+  const fullVat = buildVatAmounts(input.lines);
+  const vatAmounts = scaleVatAmountsForPrepayApplication(
+    fullVat,
+    itemSum,
+    expectedSum,
+  );
+  return { sum: expectedSum, vatAmounts };
+}
+
 export function assertSaleConsistency(input: {
   lines: SaleLine[];
   tenders: Tender[];

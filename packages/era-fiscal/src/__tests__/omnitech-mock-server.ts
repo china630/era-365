@@ -196,9 +196,17 @@ export class OmnitechMockServer {
         });
         this.shiftNumber += 1;
         return;
-      case 1:
+      case 1: {
+        const params = asObj(asObj(requestData.tokenData)?.parameters) ?? {};
+        if (str(params.doc_type) === "sale") {
+          const data = asObj(params.data) ?? {};
+          const intRef = str(parsed.int_ref) ?? str(checkData.int_ref);
+          await this.handleSale({ ...data, int_ref: intRef, check_type: 1 }, req, res);
+          return;
+        }
         await this.handleSale(checkData, req, res);
         return;
+      }
       case 34: {
         const params = asObj(asObj(requestData.tokenData)?.parameters) ?? {};
         const data = asObj(params.data) ?? {};
@@ -253,14 +261,38 @@ export class OmnitechMockServer {
       (s, it) => s + Number(asObj(it)?.itemSum ?? 0),
       0,
     );
-    const tender =
-      Number(checkData.cashSum ?? 0) +
-      Number(checkData.cashlessSum ?? 0) +
-      Number(checkData.prepaymentSum ?? 0) +
-      Number(checkData.creditSum ?? 0);
-    if (Math.abs(itemSum - sum) > 0.02 || Math.abs(tender - sum) > 0.02) {
-      json(res, 200, { code: 4, message: "sum mismatch" });
-      return;
+    const cashSum = Number(checkData.cashSum ?? 0);
+    const cashlessSum = Number(checkData.cashlessSum ?? 0);
+    const prepaymentSum = Number(checkData.prepaymentSum ?? 0);
+    const creditSum = Number(checkData.creditSum ?? 0);
+    const parents = checkData.parents;
+    const prepayApply =
+      Array.isArray(parents) &&
+      parents.length > 0 &&
+      prepaymentSum > 0 &&
+      Number(checkData.check_type) === 1;
+    if (prepayApply) {
+      for (const parentId of parents) {
+        const parent = this.receipts.find(
+          (r) => r.long_id === parentId && r.check_type === 34,
+        );
+        if (!parent) {
+          json(res, 200, { code: 6, message: "prepay parent not found" });
+          return;
+        }
+      }
+      const paidNow = cashSum + cashlessSum + creditSum;
+      const tender = paidNow + prepaymentSum;
+      if (Math.abs(itemSum - tender) > 0.02 || Math.abs(paidNow - sum) > 0.02) {
+        json(res, 200, { code: 4, message: "sum mismatch" });
+        return;
+      }
+    } else {
+      const tender = cashSum + cashlessSum + prepaymentSum + creditSum;
+      if (Math.abs(itemSum - sum) > 0.02 || Math.abs(tender - sum) > 0.02) {
+        json(res, 200, { code: 4, message: "sum mismatch" });
+        return;
+      }
     }
     if (this.saleDelayMs > 0) {
       await sleep(this.saleDelayMs);

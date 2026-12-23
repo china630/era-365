@@ -89,4 +89,49 @@ describe("fiscal sale queue", () => {
     assert.equal(saleCalls, 0);
     assert.equal(result.fiscalMetadata?.documentNumber, "9");
   });
+
+  it("does not drain a row while sale is IN_FLIGHT", async () => {
+    const saleInput = {
+      organizationId: "org-q",
+      documentRef: "pay:in-flight",
+      fiscalDeviceId: "kkm-1",
+      lines: [{ name: "Pay", qty: 1, unitPrice: 10 }],
+      tenders: [{ method: "CASH", amount: 10 }],
+    };
+    const store = createMemoryFiscalSaleQueueStore();
+    setFiscalSaleQueueStore(store);
+    const intRef = deterministicIntRef(saleInput.documentRef);
+    await store.upsertPending({
+      organizationId: saleInput.organizationId,
+      fiscalDeviceId: saleInput.fiscalDeviceId,
+      documentRef: saleInput.documentRef,
+      intRef,
+      saleInput,
+    });
+    await store.tryAcquireForSend(
+      saleInput.organizationId,
+      saleInput.documentRef,
+      saleInput.fiscalDeviceId,
+    );
+    let saleCalls = 0;
+    const driver = {
+      name: "omnitech",
+      history: async () => [],
+      sale: async () => {
+        saleCalls += 1;
+        return {
+          receiptId: "OMNI-x",
+          qrPayload: null,
+          driver: "omnitech-http",
+          fiscalDeviceId: "kkm-1",
+        };
+      },
+    };
+    await assert.rejects(
+      () => executeQueuedDriverSale(driver as never, saleInput as never),
+      (e: unknown) =>
+        e instanceof Error && /already in flight/.test(e.message),
+    );
+    assert.equal(saleCalls, 0);
+  });
 });

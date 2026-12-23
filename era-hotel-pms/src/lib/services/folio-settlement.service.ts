@@ -135,12 +135,18 @@ export async function settleFolio(input: {
     const { getOrgFiscalSettingsSynced, saleForSatelliteRouted, isFiscalSkipped, FiscalError, FISCAL_ERROR } =
       await import('@era/satellite-kit');
     const { ensureHotelFiscalSaleQueueStore } = await import('@/lib/fiscal-sale-queue.service');
-    const { reservationPrepaymentSumForSale } = await import('@/lib/services/folio-prepay-sum');
+    const {
+      reservationPrepayForFiscalSale,
+      markFolioDepositsPrepayFiscallyApplied,
+    } = await import('@/lib/services/folio-prepay-sum');
     const orgId = requestOrganizationId();
     ensureHotelFiscalSaleQueueStore();
     const fiscalSettings = getOrgFiscalSettingsSynced(orgId);
     const fiscalTenderLines = cashLines.filter((l) => l.method === 'CASH' || l.method === 'CARD');
-    const prepaymentSum = await reservationPrepaymentSumForSale(refreshed.reservationId);
+    const prepay = await reservationPrepayForFiscalSale(refreshed.reservationId);
+    const prepaymentSum = prepay.prepaymentSum;
+    const prepaymentParents = prepay.prepaymentParents;
+    const prepayDepositIds = prepay.depositIds;
 
     let sharedFiscal:
       | {
@@ -149,16 +155,26 @@ export async function settleFolio(input: {
           fiscalMetadata?: import('@prisma/client').Prisma.InputJsonValue;
         }
       | undefined;
+    let sharedFiscalDeferred = false;
 
     const useSingleMixedReceipt =
       fiscalSettings.mixedTenderReceiptMode === 'SINGLE' &&
       fiscalTenderLines.length > 1 &&
       new Set(fiscalTenderLines.map((l) => l.method)).size > 1;
 
-    if (useSingleMixedReceipt) {
+    const fiscalGoodsTotal =
+      fiscalTenderLines.reduce((s, l) => s + l.amount, 0) + prepaymentSum;
+    const prepayOnlyFiscal =
+      prepaymentSum > 0 &&
+      fiscalTenderLines.length === 0 &&
+      balance <= prepaymentSum + 0.01;
+    const useSharedFiscalReceipt =
+      useSingleMixedReceipt ||
+      (prepaymentSum > 0 && (fiscalTenderLines.length > 0 || prepayOnlyFiscal));
+
+    if (useSharedFiscalReceipt && fiscalGoodsTotal > 0) {
       const { ensureOpenCashShift } = await import('@/lib/services/cash-shift.service');
       const shift = await ensureOpenCashShift();
-      const mixTotal = fiscalTenderLines.reduce((s, l) => s + l.amount, 0);
       try {
         const outcome = await saleForSatelliteRouted({
           organizationId: orgId,
@@ -168,11 +184,13 @@ export async function settleFolio(input: {
           shiftFiscalDeviceId: shift.fiscalDeviceId ?? undefined,
           orgFiscalSettings: fiscalSettings,
           prepaymentSum: prepaymentSum > 0 ? prepaymentSum : undefined,
+          prepaymentParents:
+            prepaymentParents.length > 0 ? prepaymentParents : undefined,
           lines: [
             {
               name: `Folio settlement ${refreshed.id.slice(0, 8)}`,
               qty: 1,
-              unitPrice: mixTotal,
+              unitPrice: fiscalGoodsTotal,
             },
           ],
           tenders: fiscalTenderLines.map((l) => ({
@@ -180,7 +198,11 @@ export async function settleFolio(input: {
             amount: l.amount,
             rrn: l.bankReference,
           })),
-          metadata: { settlementId: settlement.id, folioId: refreshed.id },
+          metadata: {
+            settlementId: settlement.id,
+            folioId: refreshed.id,
+            prepayDepositIds: prepayDepositIds.join(','),
+          },
         });
         if (!isFiscalSkipped(outcome) && 'receiptId' in outcome) {
           const { fiscalMetadataFromOutcome } = await import('@/lib/fiscal-receipt-metadata');
@@ -189,11 +211,17 @@ export async function settleFolio(input: {
             fiscalQrPayload: outcome.qrPayload ?? null,
             fiscalMetadata: fiscalMetadataFromOutcome(outcome),
           };
+          if (prepayDepositIds.length) {
+            await markFolioDepositsPrepayFiscallyApplied(prepayDepositIds);
+          }
         }
       } catch (e) {
         if (
-          !(e instanceof FiscalError && e.code === FISCAL_ERROR.SALE_WAITING_REGISTER)
+          e instanceof FiscalError &&
+          e.code === FISCAL_ERROR.SALE_WAITING_REGISTER
         ) {
+          sharedFiscalDeferred = true;
+        } else {
           throw e;
         }
       }
@@ -224,14 +252,47 @@ export async function settleFolio(input: {
         bankTerminalId: line.bankTerminalId,
         createdByUserId: input.createdByUserId,
         auditRequest: input.auditRequest,
-        skipFiscal: Boolean(sharedFiscal && isFiscalLine),
+        skipFiscal: Boolean((sharedFiscal || sharedFiscalDeferred) && isFiscalLine),
         ...(sharedFiscal && isFiscalLine ? sharedFiscal : {}),
         prepaymentSum:
-          !sharedFiscal && isFiscalLine && prepaymentSum > 0 && !prepayAppliedOnTenders
+          !sharedFiscal &&
+          !sharedFiscalDeferred &&
+          isFiscalLine &&
+          prepaymentSum > 0 &&
+          !prepayAppliedOnTenders
             ? prepaymentSum
             : undefined,
+        prepaymentParents:
+          !sharedFiscal &&
+          !sharedFiscalDeferred &&
+          isFiscalLine &&
+          prepaymentSum > 0 &&
+          !prepayAppliedOnTenders
+            ? prepaymentParents
+            : undefined,
+        prepayDepositIds:
+          !sharedFiscal &&
+          !sharedFiscalDeferred &&
+          isFiscalLine &&
+          prepaymentSum > 0 &&
+          !prepayAppliedOnTenders
+            ? prepayDepositIds
+            : undefined,
+        fiscalGoodsTotal:
+          !sharedFiscal &&
+          !sharedFiscalDeferred &&
+          isFiscalLine &&
+          prepaymentSum > 0 &&
+          !prepayAppliedOnTenders
+            ? fiscalGoodsTotal
+            : undefined,
       });
-      if (isFiscalLine && !sharedFiscal && prepaymentSum > 0) {
+      if (
+        isFiscalLine &&
+        !sharedFiscal &&
+        !sharedFiscalDeferred &&
+        prepaymentSum > 0
+      ) {
         prepayAppliedOnTenders = true;
       }
       await allocatePaymentFifo(refreshed.id, payment.id, line.amount);
