@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-23 Omnitech fiscal queue):** No new Scaffold ✅. FNB-02 stays STUB (field-intent). Prisma `FiscalSaleQueue` + background drain + ticket completion on direct fiscal pay; org `fiscalSettings` via Sync. Proof: kit `fiscal-queue.test.ts` / `omnitech.test.ts`. Gate/Pilot/`fnb.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-20 staff access cards):** FNB-CARD-01 is API/SCREEN. Floor staff can sign in or switch with an MSR/RFID card; PIN stays. Hash + last4 only. No PRD AC sentence, so **no Scaffold ✅** (🟡 out of BE rollup). Proof: `__tests__/fnb-access-card-parse.spec.ts`, `__tests__/fnb-access-card-api.spec.ts`. UAT unsigned. BE rollup stays ✅. Gate/Pilot/`fnb.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-20 Elektra till modes):** FNB-HALL-01 and FNB-DESKTOP-01 stay API/SCREEN. Web and desktop tills default to Elektra (outlet cards, chessboard hall, 3-column order) and keep Classic 3-column as a header toggle. On shelled web pages the toggle sits in the left header slot; shell-parity for `fnb-pos` measured 0 violations. No PRD AC sentence, so **no Scaffold ✅** (🟡 out of BE rollup). Proof: `era-fnb-pos/__tests__/pos-ui-mode.spec.ts` (unknown mode falls back to elektra; classic stays) and desktop `frontend/src/ui/posUiMode.spec.ts`. UAT unsigned. Windows exe not built. BE rollup stays ✅. Gate/Pilot/`fnb.yaml` untouched. `era-readiness-matrix` N/A (no DELIVERY % / consumer-hook change).

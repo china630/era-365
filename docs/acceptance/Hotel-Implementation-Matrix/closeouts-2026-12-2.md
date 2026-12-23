@@ -74,5 +74,7 @@
 
 **Seed hygiene (2026-09-22):** Boot `db:seed` is reference insert-if-missing only ([ADR satellite-seed-hygiene](../../adr/satellite-seed-hygiene.md)); wipe/demo is `db:seed:demo`. Not implied as droplet boot. No Scaffold/ga change.
 
+**Omnitech policy + durable queue (2026-12-23, PR #201):** Org `fiscalSettings` (deposit prepay vs ordinary sale; mixed tender SINGLE vs PER_TENDER); `@era/fiscal` durable `FiscalSaleQueue` + background drain + history-before-retry; hotel `settleFolio` SINGLE mixed receipt + `prepaymentSum` on applied prepay deposits; completion back-fill on payments/deposits/hub pending. Proof: `packages/era-fiscal` queue tests + `omnitech.test.ts`; hotel `settlement-pending-pay.spec.ts`. Live Omnitech stays **field-intent VENDOR/STUB** — **does not** reopen **AC-HOT-CASH** Scaffold ✅; HOT-CASH-01/04 stay SHIPPED deepen only; HOT-CASH-03 stays API. Pilot `[ ]`; `hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 ---
 

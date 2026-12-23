@@ -11,6 +11,6 @@ Update **this** file when a retail capability changes. Index: [`docs/COVERAGE_MA
 | RET-STAFF-01 | CP `STAFF_PROVISIONED` → retail cashier login (`cpEmploymentId`); uncheck or module disconnect → `STAFF_DEACTIVATED` | SatAdmin Hesablar `/settings/users`, `/admin/access`, `/settings/logins` | API | OrgOwner card Giriş hüquqları checkbox; UAT-SMOKE not run — not SHIPPED |
 | RET-ACCT-01 | Hesablar: users, access matrix, login journal | SatAdmin those three screens | API | Nav group; login journal writes on `/api/auth/login`; not SHIPPED |
 
-**Fiscal metadata (2026-12-22):** receipts store additive `fiscalMetadata` beside `fiscalNumber`. Own-fiscal return passes stored ids + lines into kit `refund`. Live Omnitech stays VENDOR/STUB until field cert. No new coverage ID. AC-RET-FISCAL stays External.
+**Fiscal metadata (2026-12-22):** receipts store additive `fiscalMetadata` beside `fiscalNumber`. Own-fiscal return passes stored ids + lines into kit `refund`. **2026-12-23** Prisma `FiscalSaleQueue` + background drain + receipt completion back-fill on own-fiscal pay. Live Omnitech stays VENDOR/STUB until field cert. No new coverage ID. AC-RET-FISCAL stays External.
 
 ---

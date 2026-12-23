@@ -7,6 +7,8 @@
 **Legend:** Scaffold ✅ / 🟡 / `[ ]` · Pilot-ready `[x]` / `[ ]` / ⏸  
 **Scaffold ✅** only with PRD wording + negative path + no Critical residual + not field-intent.
 
+**Closeout (2026-12-23 Omnitech fiscal queue):** No new Scaffold ✅. Work-order fiscal stays STUB/External. Prisma `FiscalSaleQueue` + background drain + work-order completion on B2C pay. Gate/Pilot/`auto-service.yaml` untouched. `era-readiness-matrix` N/A.
+
 **BE deepen (2026-08-17):** Negative-path suites landed — `__tests__/auto-wo-negative.spec.ts`, `auto-appt-negative.spec.ts`, `auto-plat-negative.spec.ts`.
 
 ---

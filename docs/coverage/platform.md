@@ -36,7 +36,7 @@ Modal CRUD audit (LOCAL_UAT §5): **Partial** for FB, Ret, Log, Con, CRM, Auto, 
 
 **`@era/fiscal` Omnitech F4 (2026-12-22):** OmniCashier API v2 driver lives only in `packages/era-fiscal`. Live certified KKM stays STUB/VENDOR until field hardware UAT. Satellites remain vendor-blind. Hotel, F&B, clinic, retail, auto-service, and wholesale persist kit `fiscalMetadata`. Logistics, construction, CRM, bank, and lab-connector have no KKM receipt path.
 
-**Omnitech policy + queue (2026-12-23):** org `fiscalSettings` (`depositFiscalMode`, `mixedTenderReceiptMode`) on orchestrator Payments → Omnitech policy; Sync `fiscalSettings`. Durable `FiscalSaleQueue` on hotel, clinic, F&B, retail, auto-service, wholesale; background queue drain; prepay `check_type` 34 + `prepaymentSum` on folio settle; history `date_start`/`date_end`. Live KKM stays VENDOR/STUB.
+**Omnitech policy + queue (2026-12-23):** org `fiscalSettings` (`depositFiscalMode`, `mixedTenderReceiptMode`) on orchestrator Payments → Omnitech policy; Sync `fiscalSettings`. Durable `FiscalSaleQueue` on hotel, clinic, F&B, retail, auto-service, wholesale; Nest background queue drain; history-before-retry; completion hooks write fiscal ids back; prepay `check_type` 34 + `prepaymentSum` on folio settle; history `date_start`/`date_end`. Live KKM stays VENDOR/STUB — no Scaffold ✅ / `ga` / Pilot flip.
 
 ### Variant A access matrix (industry satellites)
 
