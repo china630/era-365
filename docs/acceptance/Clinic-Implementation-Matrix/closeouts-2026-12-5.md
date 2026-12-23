@@ -1,3 +1,5 @@
+**Closeout (2026-12-23 PR #198 green CI, HEAD `9d15c8c84`):** No new Scaffold ✅. AC-CLI-ASSIGN stays 🟡. GitHub branch CI **23/23 green** on `9d15c8c84` (merge-blocking). `check:acceptance:strict` PASS — no field negative path. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-23 PR #198 merge `origin/dev`, `1d169df70`):** No new Scaffold ✅. AC-CLI-ASSIGN stays 🟡. Merged dev `4ec152ba2` (PR #199 finance SKU park, PR #200 lab-connector UX); clinic assign code unchanged. UI-COVERAGE-BOARD changelog keeps CLI-57 rows + CLI-23 PR #200 row. `check:acceptance:strict` + era-clinic jest **1478** post-merge — no field negative path. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-23 CLI-57 lifecycle room test, PR #198 `346736545`):** No new Scaffold ✅. AC-CLI-ASSIGN stays 🟡. `guest-departed-moved.spec.ts` — `ROOM_CHANGED` asserts episode-only room (no `Visit.updateMany`; matches `260e685bc` behavior). jest **8** in file — no field negative path. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
