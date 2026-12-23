@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-23 | Clinic CLI-57 (`260e685bc`): unseated ledger shows per-day reason + `cabinFree`/`staffFree`; hotel amend actor on quota-drop; lifecycle episode-only room. Same assign modals. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-23 | Clinic CLI-57 (`4525c45f8`): `package-assign-miss-reason.spec` expects full `DD.MM.YYYY` per-day miss lines (`assignDayLabelFull`). Same screens. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-23 | Clinic CLI-57 (`61e24a4b9`): sticky `PackageAssignUnseatedLedger` on classic + v3 assign modals; contra body-part labels; balance «+» same lane. Same screens. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-23 | Clinic CLI-57/CLI-59 (`c4ea5ce66`): schedule-recalc/reseat **apply** shares one tenant seating deadline across bath and non-bath `placeOrPinOrders` chunks. SA working-hours chips unchanged. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
