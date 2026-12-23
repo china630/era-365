@@ -1,3 +1,5 @@
+**Closeout (2026-12-23 PR #198 merged to `dev`, `2f6e63ceb`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Merged #198; rollup stays 🟡. `docs/editions/clinic.yaml` unchanged. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-23 PR #198 merge `origin/dev`, `1d169df70`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. Dev carry-in (finance/lab) does not lift clinic Demo/Pilot/sell. Rollup stays 🟡. `docs/editions/clinic.yaml` unchanged. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-23 CLI-57 lifecycle room test, PR #198 `346736545`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CI test only (no product delta). Rollup stays 🟡. `docs/editions/clinic.yaml` unchanged. `era-readiness-matrix` N/A.
