@@ -1,3 +1,5 @@
+**Closeout (2026-12-23 CLI-57 lifecycle room test, PR #198 `346736545`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CI test only (no product delta). Rollup stays 🟡. `docs/editions/clinic.yaml` unchanged. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-23 CLI-57 bug 807 tail, PR #198 `8b2ebd0aa`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-51/CLI-57 HOT-PKG-05 actor deepen (reservation create/patch fan-out) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. Not SHOW. `docs/editions/clinic.yaml` unchanged. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-23 CLI-57 leftovers 501/807/room, PR #198 `260e685bc`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-51/CLI-57 SCREEN (miss windows + hotel actor on quota drop + episode-only room on lifecycle) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. Not SHOW. `docs/editions/clinic.yaml` unchanged. `era-readiness-matrix` N/A.
