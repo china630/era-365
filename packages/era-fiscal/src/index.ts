@@ -111,6 +111,7 @@ export {
   type FiscalSaleQueueStore,
   type FiscalSaleQueueUpsert,
   type FiscalSaleQueueRecord,
+  type FiscalSaleQueueDrainTarget,
 } from "./sale-queue";
 
 export { expandSalesForMixedTenderMode } from "./mixed-tender";
@@ -119,6 +120,8 @@ export {
   drainAllFiscalSaleQueueBacklog,
   startFiscalSaleQueueBackgroundDrain,
   stopFiscalSaleQueueBackgroundDrainForTests,
+  setFiscalSaleQueueDrainContextForTests,
+  type FiscalSaleQueueDrainContext,
 } from "./queue-drain";
 
 export {

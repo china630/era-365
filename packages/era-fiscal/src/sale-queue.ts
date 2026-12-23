@@ -29,6 +29,11 @@ export type FiscalSaleQueueUpsert = {
   saleInput: SaleInput;
 };
 
+export type FiscalSaleQueueDrainTarget = {
+  organizationId: string;
+  fiscalDeviceId: string;
+};
+
 export interface FiscalSaleQueueStore {
   get(
     organizationId: string,
@@ -83,6 +88,11 @@ export interface FiscalSaleQueueStore {
   listWaitingForDevice(fiscalDeviceId: string): Promise<FiscalSaleQueueRecord[]>;
   /** Devices with at least one PENDING or WAITING_REGISTER row. */
   listDevicesWithBacklog(): Promise<string[]>;
+  /**
+   * Org-scoped device keys with backlog. Uses an unscoped delegate when the
+   * store is Prisma-backed so background drain can run without request tenant.
+   */
+  listBacklogDrainTargets(): Promise<FiscalSaleQueueDrainTarget[]>;
   /** Backlog rows for one device (PENDING + WAITING_REGISTER), oldest first. */
   listBacklogForDevice(fiscalDeviceId: string): Promise<FiscalSaleQueueRecord[]>;
 }
@@ -177,17 +187,29 @@ export function createMemoryFiscalSaleQueueStore(): FiscalSaleQueueStore {
       );
     },
     async listDevicesWithBacklog() {
-      const ids = new Set<string>();
+      const targets = await this.listBacklogDrainTargets();
+      return [...new Set(targets.map((t) => t.fiscalDeviceId))];
+    },
+    async listBacklogDrainTargets() {
+      const keys = new Set<string>();
+      const targets: FiscalSaleQueueDrainTarget[] = [];
       for (const row of byKey.values()) {
         if (
-          row.status === "PENDING" ||
-          row.status === "WAITING_REGISTER" ||
-          row.status === "IN_FLIGHT"
+          row.status !== "PENDING" &&
+          row.status !== "WAITING_REGISTER" &&
+          row.status !== "IN_FLIGHT"
         ) {
-          ids.add(row.fiscalDeviceId);
+          continue;
         }
+        const composite = `${row.organizationId}|${row.fiscalDeviceId}`;
+        if (keys.has(composite)) continue;
+        keys.add(composite);
+        targets.push({
+          organizationId: row.organizationId,
+          fiscalDeviceId: row.fiscalDeviceId,
+        });
       }
-      return [...ids];
+      return targets;
     },
     async listBacklogForDevice(fiscalDeviceId) {
       return [...byKey.values()]
