@@ -116,7 +116,7 @@ export default function SatelliteSkuMappingPage() {
           {t("inventory.skuMappingExternalSku")}: <strong>{selectedSku}</strong>
         </p>
       ) : null}
-      <motionExtras productId={productId} setProductId={setProductId} t={t} />
+      <SkuMappingProductIdField productId={productId} setProductId={setProductId} t={t} />
       <button
         type="button"
         className={PRIMARY_BUTTON_CLASS}
@@ -129,7 +129,7 @@ export default function SatelliteSkuMappingPage() {
   );
 }
 
-function motionExtras({
+function SkuMappingProductIdField({
   productId,
   setProductId,
   t,
