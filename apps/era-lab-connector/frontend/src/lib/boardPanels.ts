@@ -12,6 +12,8 @@ export type BoardAnalyteRow = {
   labelEn?: string;
   value?: string | null;
   valueRaw?: string | null;
+  /** Catalog unit from the clinic panel definition (device value is unitDisplay). */
+  unit?: string | null;
   unitDisplay?: string | null;
   distState?: string | null;
   rawResultId?: string | null;

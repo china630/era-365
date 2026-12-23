@@ -42,10 +42,10 @@ func Verify(path string) (Info, error) {
 	if err != nil {
 		return info, err
 	}
-	if containsASCII(raw, "0.5.2") {
-		info.Version = "0.5.2"
+	if containsASCII(raw, "0.5.3") {
+		info.Version = "0.5.3"
 	} else {
-		return info, fmt.Errorf("version string 0.5.2 not found in binary")
+		return info, fmt.Errorf("version string 0.5.3 not found in binary")
 	}
 	info.HasIcon = hasIconDir(f) || containsASCII(raw, "ICON")
 	if !info.HasIcon {

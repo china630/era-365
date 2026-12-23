@@ -1,4 +1,4 @@
-# ERA Lab Connector 0.5.2
+# ERA Lab Connector 0.5.3
 
 Portable Windows app (Go + Wails v3): receive lab analyzers, pair with ERA Clinic, unmatched handling, tray.
 
@@ -46,4 +46,4 @@ go vet ./internal/core/... ./internal/app/...
 
 ## UAT
 
-See `CHANGELOG.md`, `release-notes/0.5.2.md`, and `docs/UAT-APP-V0.5.2.md`. Priors: `UAT-APP-V0.5.1.md` and earlier files in this folder.
+See `CHANGELOG.md`, `release-notes/0.5.3.md`, and `docs/UAT-APP-V0.5.2.md`. Priors: `UAT-APP-V0.5.1.md` and earlier files in this folder.

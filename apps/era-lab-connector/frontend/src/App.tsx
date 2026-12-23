@@ -106,7 +106,7 @@ function App() {
   });
   const [tz, setTz] = useState('Asia/Baku');
   const [screen, setScreen] = useState<Screen>('patients');
-  const [version, setVersion] = useState('0.5.2');
+  const [version, setVersion] = useState('0.5.3');
   const [updateBanner, setUpdateBanner] = useState<any>({ visible: false });
   const [updateModal, setUpdateModal] = useState(false);
   const [updateToast, setUpdateToast] = useState('');
