@@ -388,10 +388,6 @@ export async function handleRoomChanged(event: SatelliteHotelRoomChangedEvent) {
   const nextRoom = p.newRoomNumber?.trim();
   // Never wipe episode/visit room with empty ROOM_CHANGED; only replace with a real number.
   if (!nextRoom) return;
-  await prisma.visit.updateMany({
-    where: { reservationId: p.reservationId, status: "IN_PROGRESS" },
-    data: { roomNumber: nextRoom },
-  });
   // Fan-out room to all OPEN episodes on this reservation (matrix reads episode.roomNumber).
   await prisma.clinicalEpisode.updateMany({
     where: { reservationId: p.reservationId, status: "OPEN" },
@@ -409,10 +405,6 @@ export async function handleStayProductChanged(
   if (roomNumber) {
     await prisma.clinicalEpisode.updateMany({
       where: { reservationId: p.reservationId, status: "OPEN" },
-      data: { roomNumber },
-    });
-    await prisma.visit.updateMany({
-      where: { reservationId: p.reservationId, status: "IN_PROGRESS" },
       data: { roomNumber },
     });
   }
@@ -542,6 +534,7 @@ export async function handleStayProductChanged(
           startsOn: checkIn,
           endsOn: checkOut,
           reservationId: p.reservationId,
+          actorUserId: p.actorUserId,
         });
       } else if (programCode && (await shouldAutoInstantiateProgramOnCheckin())) {
         await instantiateProgramFromTemplate({
@@ -559,7 +552,17 @@ export async function handleStayProductChanged(
         const { applyPackageAutoBlocks } = await import(
           "@/domain/sanatorium/package-auto-apply.service"
         );
-        await applyPackageAutoBlocks(episode.id, { trigger: "CARE_TEAM", step: "CHECKIN" });
+        await applyPackageAutoBlocks(episode.id, { trigger: "CARE_TEAM", step: "CHECKIN" }).catch(
+          (err) => console.error("[stay-product] check-in auto step", episode.id, err),
+        );
+        const careDoctors = await prisma.episodeCareDoctor.count({
+          where: { episodeId: episode.id },
+        });
+        if (careDoctors > 0) {
+          await applyPackageAutoBlocks(episode.id, { trigger: "CARE_TEAM", step: "DOCTOR" }).catch(
+            (err) => console.error("[stay-product] doctor auto step", episode.id, err),
+          );
+        }
       }
     } catch (e) {
       console.error("stay-product recalc failed", episode.id, e);

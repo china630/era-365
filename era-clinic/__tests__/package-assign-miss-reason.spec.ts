@@ -41,8 +41,8 @@ describe("package assign failure text", () => {
       },
       { hitAttemptCap: true },
     );
-    expect(keys).toEqual(["packageAssignMissBusy"]);
-    expect(text).toBe("packageAssignMissBusy");
+    expect(keys).toEqual(["packageAssignMissSearchTimeout"]);
+    expect(text).toBe("packageAssignMissSearchTimeout");
   });
 
   it("lists a reason for each day instead of one rolled-up phrase", () => {
@@ -67,7 +67,7 @@ describe("package assign failure text", () => {
       },
     );
     expect(text).toBe(
-      "18.12 — packageAssignMissSameDay; 19.12 — block BATH 1/1: SVC-A",
+      "18.12.2026 — packageAssignMissSameDay; 19.12.2026 — block BATH 1/1: SVC-A",
     );
     expect(text).not.toBe("packageAssignMissSameDay");
   });

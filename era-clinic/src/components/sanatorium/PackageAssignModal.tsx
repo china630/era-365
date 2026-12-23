@@ -104,8 +104,18 @@ import {
   AssignSaveOutcomePanel,
   type AssignSaveOutcomeState,
 } from "@/components/sanatorium/AssignSaveOutcomePanel";
+import { PackageAssignUnseatedLedger } from "@/components/sanatorium/PackageAssignUnseatedLedger";
 import type { ProcedureLoadMatrix } from "@/domain/planning/procedure-load-matrix";
 import { addBakuDays, bakuDateKey, bakuDateDisplay, bakuHourMinute, todayBakuYmd } from "@/lib/baku-day";
+import {
+  defaultSaxlaDialogStart,
+  formatSaxlaHm,
+  parseSaxlaHm,
+  saxlaHalfHourStartOptions,
+  type SaxlaClinicDay,
+} from "@/domain/planning/saxla-dialog-start-default";
+import { PackageAssignSeatingOverlay } from "@/components/sanatorium/PackageAssignSeatingOverlay";
+import { PACKAGE_ASSIGN_SEATING_BUDGET_MS_DEFAULT } from "@/domain/sanatorium/package-assign-seating-budget-default";
 import { mergeDraft, regimeOfAssignRow as regimeOf } from "@/domain/sanatorium/package-assign-draft";
 import { mapPackageAssignError } from "@/domain/sanatorium/package-assign-error-i18n";
 
@@ -329,6 +339,7 @@ export function PackageAssignModal({
 }: Props) {
   const locale = useLocale();
   const tPhysio = useTranslations("patientCard");
+  const tContraParts = useTranslations("contraindications.parts");
   const tc = useTranslations("common");
   const { auth } = useClinicAuth();
   const canOverrideContra =
@@ -357,7 +368,7 @@ export function PackageAssignModal({
   } | null>(null);
   const [startOpen, setStartOpen] = useState(false);
   const [startDate, setStartDate] = useState("");
-  const [startHour, setStartHour] = useState("9");
+  const [startHm, setStartHm] = useState("09:00");
   const [softWarn, setSoftWarn] = useState<string | null>(null);
   const [blockReason, setBlockReason] = useState<PackageBlockReason | null>(null);
   const [formLane, setFormLane] = useState<"package" | "extra" | null>(null);
@@ -419,7 +430,7 @@ export function PackageAssignModal({
     extras: boolean;
   } | null>(null);
   const [holesAskOpen, setHolesAskOpen] = useState(false);
-  const [pendingSaveStart, setPendingSaveStart] = useState<{ date: string; hour: string } | null | undefined>(undefined);
+  const [pendingSaveStart, setPendingSaveStart] = useState<{ date: string; hm: string } | null | undefined>(undefined);
   /** Kept across start-hour dialog so holes → fresh is not lost. */
   const [pendingBathLayout, setPendingBathLayout] = useState<"continue" | "fresh" | null>(null);
   /** First paid + confirm: once per code:regime for this modal session. */
@@ -443,10 +454,15 @@ export function PackageAssignModal({
   const [loadMatrix, setLoadMatrix] = useState<ProcedureLoadMatrix | null>(null);
   /** After Saxla with misses: replaces heat until dismissed. Quota already returned. */
   const [saveOutcome, setSaveOutcome] = useState<AssignSaveOutcomeState | null>(null);
-  const [staffNotice, setStaffNotice] = useState<string | null>(null);
+  const [unseatedLedger, setUnseatedLedger] = useState<AssignToastMiss[]>([]);
   const [stayPlan, setStayPlan] = useState<StayPlan>({ days: [], checkoutYmd: null, closedDays: [], marks: [] });
   /** Working days in stay tail (today…checkout−1). 0 until load — never invent 40. */
   const [staySeatMax, setStaySeatMax] = useState(0);
+  const [seatingBudgetMs, setSeatingBudgetMs] = useState(PACKAGE_ASSIGN_SEATING_BUDGET_MS_DEFAULT);
+  const [seatingContinued, setSeatingContinued] = useState(false);
+  const [saxlaDayStartHour, setSaxlaDayStartHour] = useState(9);
+  const [saxlaDayEndHour, setSaxlaDayEndHour] = useState(17);
+  const [saxlaClinicDays, setSaxlaClinicDays] = useState<SaxlaClinicDay[]>([]);
   const [courseStarted, setCourseStarted] = useState(false);
   const [planFocus, setPlanFocus] = useState<string | null>(null);
   const [pendingCancel, setPendingCancel] = useState<Set<string>>(new Set());
@@ -491,6 +507,18 @@ export function PackageAssignModal({
       payload.stayPlan ?? { days: [], checkoutYmd: null, closedDays: [], marks: [] },
     );
     setStaySeatMax(resolveStaySeatMax(payload.staySeatMax));
+    if (typeof payload.seatingBudgetMs === "number" && Number.isFinite(payload.seatingBudgetMs)) {
+      setSeatingBudgetMs(payload.seatingBudgetMs);
+    }
+    if (typeof payload.dayStartHour === "number" && Number.isFinite(payload.dayStartHour)) {
+      setSaxlaDayStartHour(payload.dayStartHour);
+    }
+    if (typeof payload.dayEndHour === "number" && Number.isFinite(payload.dayEndHour)) {
+      setSaxlaDayEndHour(payload.dayEndHour);
+    }
+    if (Array.isArray(payload.saxlaClinicDays)) {
+      setSaxlaClinicDays(payload.saxlaClinicDays as SaxlaClinicDay[]);
+    }
     setCourseStarted(payload.courseStarted === true);
     if (Array.isArray(payload.daySeriesCodes)) {
       setDaySeriesCodes(payload.daySeriesCodes.map((row: unknown) => String(row)));
@@ -1112,6 +1140,27 @@ export function PackageAssignModal({
     });
   }
 
+  function assignedForBalance(procedureCode: string): PackageAssignedAgg | undefined {
+    return assigned.find(
+      (row) =>
+        row.procedureCode === procedureCode ||
+        menuQuotaForAssigned(row) === procedureCode ||
+        (row.packageQuotaCode
+          ? parseTransferQuota(row.packageQuotaCode)?.fromCode === procedureCode
+          : false),
+    );
+  }
+
+  function plusFromBalance(procedureCode: string) {
+    const existing = assignedForBalance(procedureCode);
+    const rem = draftRemaining.get(procedureCode) ?? balances.find((b) => b.procedureCode === procedureCode)?.remaining ?? 0;
+    if (existing && rem > 0 && (draftRemaining.get(menuQuotaForAssigned(existing)) ?? rem) > 0) {
+      applyAssignedGoal(existing, currentGoalForAssigned(existing) + 1);
+      return;
+    }
+    openForm(procedureCode);
+  }
+
   function openForm(code: string, fillAllQty = false) {
     if (leaveOpenFormAlone(code)) return;
     const bal = balances.find((b) => b.procedureCode === code);
@@ -1540,17 +1589,14 @@ export function PackageAssignModal({
     return fields ?? null;
   }
 
-  function defaultStartPoint(): { date: string; hour: string } {
-    const { hour } = bakuHourMinute(new Date());
-    // End of the current hour, then one more hour. 11:22 → 13:00.
-    let next = hour + 2;
-    let date = todayBakuYmd();
-    if (next >= 17) {
-      next = 9;
-      date = addBakuDays(date, 1);
-    }
-    if (next < 9) next = 9;
-    return { date, hour: String(next) };
+  function defaultStartPoint(): { date: string; hm: string } {
+    const { ymd, hour, minute } = defaultSaxlaDialogStart({
+      now: new Date(),
+      dayStartHour: saxlaDayStartHour,
+      dayEndHour: saxlaDayEndHour,
+      days: saxlaClinicDays.length > 0 ? saxlaClinicDays : undefined,
+    });
+    return { date: ymd, hm: formatSaxlaHm({ hour, minute }) };
   }
 
   function noonMissNames(
@@ -1705,20 +1751,20 @@ export function PackageAssignModal({
   }
 
   /** Saxla entry: may still need start-hour then holes ask (ADR order). */
-  async function save(start?: { date: string; hour: string }, bathLayout: "continue" | "fresh" = "continue") {
+  async function save(start?: { date: string; hm: string }, bathLayout: "continue" | "fresh" = "continue") {
     await runPackageSave(start, bathLayout, false);
   }
 
   /** After holes continue/fresh — do not re-ask holes. */
   async function saveWithLayout(
-    start: { date: string; hour: string } | undefined,
+    start: { date: string; hm: string } | undefined,
     bathLayout: "continue" | "fresh",
   ) {
     await runPackageSave(start, bathLayout, true);
   }
 
   async function runPackageSave(
-    start: { date: string; hour: string } | undefined,
+    start: { date: string; hm: string } | undefined,
     bathLayout: "continue" | "fresh",
     holesResolved: boolean,
   ) {
@@ -1788,7 +1834,7 @@ export function PackageAssignModal({
     if (lines.length > 0 && needsSlot && !blockReason && !start && !courseStarted && assigned.length === 0) {
       const point = defaultStartPoint();
       setStartDate(point.date);
-      setStartHour(point.hour);
+      setStartHm(point.hm);
       setPendingBathLayout(bathLayout);
       setHolesAskOpen(false);
       setStartOpen(true);
@@ -1803,6 +1849,7 @@ export function PackageAssignModal({
     }
     saveLockRef.current = true;
     setBusy(true);
+    setSeatingContinued(false);
     setError(null);
     let pendingCheckout: { names: string[]; package: boolean; extras: boolean } | null = null;
     /** Noon-hold leftovers when soft checkout is impossible (Sunday/closed) — drop like refuse. */
@@ -1862,7 +1909,17 @@ export function PackageAssignModal({
                 },
               }
             : {}),
-          ...(start ? { startOn: start.date, startHour: Number(start.hour) } : {}),
+          ...(start
+            ? (() => {
+                const hm = parseSaxlaHm(start.hm) ?? { hour: 9, minute: 0 };
+                return {
+                  startOn: start.date,
+                  startHour: hm.hour,
+                  startMinute: hm.minute,
+                  startHm: formatSaxlaHm(hm),
+                };
+              })()
+            : {}),
           ...(bathLayout === "fresh" ? { bathLayout: "fresh" } : {}),
           ...(contraReasonRef.current.trim().length >= MIN_CONTRAINDICATION_OVERRIDE_REASON
             ? { contraindicationOverride: { reason: contraReasonRef.current.trim() } }
@@ -2029,7 +2086,8 @@ export function PackageAssignModal({
             days: row.days,
           })),
         );
-      } else {
+      }
+      if (missRows.length > 0) {
         outcomeMisses.push(...missRows);
       }
       const noonNames = noonMissNames(missRows);
@@ -2042,38 +2100,13 @@ export function PackageAssignModal({
           releaseExtrasHold = true;
         }
       }
-      const unmoved = Array.isArray(payload.unmoved) ? payload.unmoved : [];
-      if (unmoved.length > 0 || packageUnplaced.length > 0) {
-        const linesNotice = [
-          ...unmoved.map((row: { procedureName?: string; procedureCode?: string; ymd?: string; reason?: string }) => {
-            const name = row.procedureName || row.procedureCode || "";
-            const reason =
-              row.reason === "past"
-                ? tPhysio("packageAssignUnmovedPast")
-                : row.reason === "manually_adjusted"
-                  ? tPhysio("packageAssignUnmovedManual")
-                  : tPhysio("packageAssignUnmovedSlot");
-            return tPhysio("packageAssignUnmovedLine", {
-              name,
-              date: row.ymd || "",
-              reason,
-            });
-          }),
-          ...packageUnplaced.map((row) => {
-            const dayText = formatAssignDayVerdicts(row.days, (key, values) => tPhysio(key, values));
-            return tPhysio("packageAssignUnplacedLine", {
-              name: row.procedureName || row.procedureCode,
-              qty: String(row.qty),
-              reason: dayText || row.reason || "",
-            });
-          }),
-        ];
-        const title = unmoved.length > 0 ? tPhysio("packageAssignUnmovedTitle") : tPhysio("packageAssignUnplacedTitle");
-        setStaffNotice([title, ...linesNotice].join("\n"));
+      if (outcomeMisses.length > 0) {
+        setUnseatedLedger(outcomeMisses);
       } else {
-        setStaffNotice(null);
+        setUnseatedLedger([]);
       }
       if (payload.softWarn) setSoftWarn(String(payload.softWarn));
+      setSeatingContinued(payload.seatingContinued === true);
       if (sendLines || sendExtras) setCourseStarted(true);
       if (outcomeRequested.length > 0) {
         const missesForPanel = pendingCheckout
@@ -2665,6 +2698,13 @@ export function PackageAssignModal({
         </div>
       }
     >
+      <div className="relative flex min-h-0 flex-1 flex-col">
+      <PackageAssignSeatingOverlay
+        open={busy}
+        budgetMs={seatingBudgetMs}
+        seatingContinued={seatingContinued}
+        t={tPhysio}
+      />
       {packagePin ? (
         <p className={`mb-2 text-[12px] ${TEXT_MUTED_CLASS}`}>
           {tPhysio("packageAssignPinnedVersion", { pin: packagePin })}
@@ -2678,7 +2718,9 @@ export function PackageAssignModal({
             {(contraAsk.hits.length > 0 ? contraAsk.hits : [{ procedureCode: "", procedureName: "—", bodyParts: [] }]).map((hit) => (
               <li key={`${hit.procedureCode}-${hit.bodyParts.join(",")}`}>
                 {hit.procedureName}
-                {hit.bodyParts.length > 0 ? ` — ${hit.bodyParts.join(", ")}` : ""}
+                {hit.bodyParts.length > 0
+                  ? ` — ${hit.bodyParts.map((part) => tContraParts(part as "BACK")).join(", ")}`
+                  : ""}
               </li>
             ))}
           </ul>
@@ -2716,11 +2758,6 @@ export function PackageAssignModal({
             </button>
           </div>
         </div>
-      ) : null}
-      {staffNotice ? (
-        <p role="alert" className="mb-2 whitespace-pre-line text-sm text-amber-900">
-          {staffNotice}
-        </p>
       ) : null}
       {softWarn ? (
         <p className="mb-2 text-[12px] text-amber-700">
@@ -2796,7 +2833,7 @@ export function PackageAssignModal({
                         type="button"
                         className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
                         disabled={rem < 1 || busy || formSlotOpen}
-                        onClick={() => openForm(b.procedureCode)}
+                        onClick={() => plusFromBalance(b.procedureCode)}
                         title={
                           finishFormTitle ??
                           (picker ? labels.pickPoolSku ?? tPhysio("packageAssignPoolHint") : undefined)
@@ -3687,6 +3724,7 @@ export function PackageAssignModal({
                 outcome={saveOutcome}
                 onShowLoad={() => setSaveOutcome(null)}
                 onFocusMiss={(procedureCode) => focusMissProcedure(procedureCode)}
+                onReseat={() => void save()}
                 t={(key, values) => tPhysio(key, values)}
               />
             ) : (
@@ -3747,6 +3785,7 @@ export function PackageAssignModal({
                   outcome={saveOutcome}
                   onShowLoad={() => setSaveOutcome(null)}
                   onFocusMiss={(procedureCode) => focusMissProcedure(procedureCode)}
+                  onReseat={() => void save()}
                   t={(key, values) => tPhysio(key, values)}
                 />
               ) : (
@@ -3807,6 +3846,12 @@ export function PackageAssignModal({
             </div>
           </div>
         )}
+      </div>
+      <PackageAssignUnseatedLedger
+        misses={unseatedLedger}
+        title={tPhysio("packageAssignUnplacedTitle")}
+        t={(key, values) => tPhysio(key, values)}
+      />
       </div>
     </ModalShell>
   );
@@ -3908,7 +3953,7 @@ export function PackageAssignModal({
             disabled={busy}
             onClick={() => {
               setDiscardOpen(false);
-              void save(startOpen ? { date: startDate, hour: startHour } : undefined);
+              void save(startOpen ? { date: startDate, hm: startHm } : undefined);
             }}
           >
             {labels.save}
@@ -3944,12 +3989,12 @@ export function PackageAssignModal({
           <button
             type="button"
             className={PRIMARY_BUTTON_CLASS}
-            disabled={busy || !startDate || !startHour}
+            disabled={busy || !startDate || !startHm}
             onClick={() => {
               const layout = pendingBathLayout ?? "continue";
               setPendingBathLayout(null);
               setStartOpen(false);
-              void save({ date: startDate, hour: startHour }, layout);
+              void save({ date: startDate, hm: startHm }, layout);
             }}
           >
             {labels.save}
@@ -3982,12 +4027,12 @@ export function PackageAssignModal({
           <CatalogField
             kind="CLOSED_SMALL"
             label={tPhysio("packageAssignStartHour")}
-            value={startHour}
-            onChange={(value) => setStartHour(String(value ?? "9"))}
-            options={Array.from({ length: 8 }, (_, index) => {
-              const hour = String(9 + index);
-              return { value: hour, label: `${hour.padStart(2, "0")}:00` };
-            })}
+            value={startHm}
+            onChange={(value) => setStartHm(String(value ?? "09:00"))}
+            options={saxlaHalfHourStartOptions(saxlaDayStartHour, saxlaDayEndHour).map((hm) => ({
+              value: hm,
+              label: hm,
+            }))}
           />
         </div>
       </div>

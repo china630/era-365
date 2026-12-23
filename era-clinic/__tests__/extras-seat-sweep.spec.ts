@@ -14,6 +14,7 @@ jest.mock("@/domain/sanatorium/package-assign.service", () => {
   return {
     ...actual,
     resolveMasseurId: jest.fn().mockResolvedValue(null),
+    resolvePackageStart: jest.fn().mockResolvedValue(new Date("2026-11-02T11:00:00+04:00")),
   };
 });
 
@@ -51,6 +52,7 @@ jest.mock("@/lib/prisma", () => ({
     physioListItem: { findFirst: jest.fn().mockResolvedValue(null) },
     labOrderItem: { count: jest.fn().mockResolvedValue(0) },
     visitServiceLine: { count: jest.fn().mockResolvedValue(0) },
+    satelliteAuditLog: { findMany: jest.fn().mockResolvedValue([]) },
   },
 }));
 

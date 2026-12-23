@@ -378,6 +378,10 @@ export async function applyScheduleRecalc(episodeId?: string): Promise<ScheduleM
     });
   }
   const { placeOrPinOrders } = await import("@/domain/procedure/place-or-pin-orders");
+  const { resolvePackageAssignSeatingBudgetMs } = await import(
+    "@/domain/sanatorium/package-assign-seating-budget"
+  );
+  const seatingDeadlineMs = Date.now() + (await resolvePackageAssignSeatingBudgetMs());
   const pinOf = (rows: typeof toPlace) =>
     Object.fromEntries(rows.map((row) => [row.orderId, row.ymd]));
   const baths = toPlace.filter((row) => row.bath);
@@ -385,13 +389,13 @@ export async function applyScheduleRecalc(episodeId?: string): Promise<ScheduleM
   if (baths.length > 0) {
     await placeOrPinOrders(
       baths.map((row) => row.orderId),
-      { pinYmdByOrderId: pinOf(baths) },
+      { pinYmdByOrderId: pinOf(baths), deadlineMs: seatingDeadlineMs },
     );
   }
   if (others.length > 0) {
     await placeOrPinOrders(
       others.map((row) => row.orderId),
-      { pinYmdByOrderId: pinOf(others) },
+      { pinYmdByOrderId: pinOf(others), deadlineMs: seatingDeadlineMs },
     );
   }
   const { dropUnseatedInPackageOrders } = await import(

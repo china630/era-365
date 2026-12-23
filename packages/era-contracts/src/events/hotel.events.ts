@@ -359,6 +359,8 @@ const guestLifecycleBasePayload = z.object({
   nationality: z.string().min(2).max(8).optional(),
   /** Guest.phone at check-in. Clinic uses it for the stay packet. */
   phone: z.string().min(1).max(32).optional(),
+  /** Hotel desk user who changed the stay (amendment audit). */
+  actorUserId: z.string().min(1).optional(),
 });
 
 export const SATELLITE_HOTEL_GUEST_CHECKED_IN =

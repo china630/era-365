@@ -57,7 +57,6 @@ export async function seedAutoPaidLabs(episodeId: string): Promise<void> {
         autoPaidStay: true,
         patientOrigin: episode.patientOrigin === "WALK_IN" ? "WALK_IN" : "IN_HOUSE",
         reservationId: episode.reservationId,
-        roomNumber: episode.roomNumber,
       });
     } catch (err) {
       const code = (err as { code?: string }).code;

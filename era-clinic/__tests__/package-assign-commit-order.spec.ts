@@ -20,6 +20,9 @@ jest.mock("@/domain/sanatorium/package-assign.service", () => {
     adjustPackageAssign: jest.fn(),
     assignPackageMenuLines: jest.fn(),
     applyPreferredMasseurs: jest.fn(),
+    resolvePackageStart: jest.fn(),
+    rememberedSaxlaHour: jest.fn(),
+    rememberedSaxlaStartHm: jest.fn(),
   };
 });
 
@@ -28,16 +31,29 @@ jest.mock("@/domain/sanatorium/extras-assign.service", () => ({
   prescribeExtras: jest.fn(),
 }));
 
+jest.mock("@/domain/sanatorium/package-assign-seating-budget", () => ({
+  resolvePackageAssignSeatingBudgetMs: jest.fn(async () => 60_000),
+  clampPackageAssignSeatingBudgetMs: (n: number) => n,
+  PACKAGE_ASSIGN_SEATING_BUDGET_MS_DEFAULT: 60_000,
+}));
+
 import { commitPackageAssign } from "@/domain/sanatorium/package-assign-commit.service";
 import {
   adjustPackageAssign,
   assignPackageMenuLines,
+  rememberedSaxlaHour,
+  rememberedSaxlaStartHm,
+  resolvePackageStart,
 } from "@/domain/sanatorium/package-assign.service";
 import { prescribeExtras } from "@/domain/sanatorium/extras-assign.service";
+import { bakuHourMinute, parseBakuDateTime } from "@/lib/baku-day";
 
 const adjust = adjustPackageAssign as jest.Mock;
 const assign = assignPackageMenuLines as jest.Mock;
 const extras = prescribeExtras as jest.Mock;
+const resolveStart = resolvePackageStart as jest.Mock;
+const remembered = rememberedSaxlaHour as jest.Mock;
+const rememberedHm = rememberedSaxlaStartHm as jest.Mock;
 
 describe("commitPackageAssign order", () => {
   beforeEach(() => {
@@ -58,6 +74,9 @@ describe("commitPackageAssign order", () => {
       visitIds: [],
       misses: [],
     });
+    resolveStart.mockResolvedValue(parseBakuDateTime("2026-11-02", "12:00"));
+    remembered.mockResolvedValue(null);
+    rememberedHm.mockResolvedValue(null);
   });
 
   it("adjusts and places package lines before paid extras", async () => {
@@ -80,6 +99,23 @@ describe("commitPackageAssign order", () => {
       extras: { lines: [{ procedureCode: "SVC-MASSAGE", qty: 1 }] },
     });
     expect(order).toEqual(["adjust", "assign", "extras"]);
+  });
+
+  it("passes the first-save start clock through to paid extras", async () => {
+    await commitPackageAssign("ep-1", {
+      startOn: "2026-12-20",
+      startHour: 15,
+      extras: { lines: [{ procedureCode: "SVC-MASSAGE", qty: 1 }] },
+    });
+    expect(extras).toHaveBeenCalledTimes(1);
+    const startArg = extras.mock.calls[0]![4] as Date;
+    expect(extras.mock.calls[0]![5]).toEqual(
+      expect.objectContaining({
+        cabinBag: expect.objectContaining({ seatingBudgetMs: 60_000, deadlineMs: expect.any(Number) }),
+      }),
+    );
+    expect(startArg.getTime()).toBe(parseBakuDateTime("2026-12-20", "15:00").getTime());
+    expect(bakuHourMinute(startArg).hour).toBe(15);
   });
 
   it("still returns QUOTA_REMAINING from prescribeExtras after package lines", async () => {

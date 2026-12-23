@@ -15,6 +15,8 @@ model Tenant {
   enabledPresets                 String[]                 @default(["outpatient"]) @map("enabled_presets")
   programSchedulingMode          ProgramSchedulingMode    @default(AFTER_CHECKUP) @map("program_scheduling_mode")
   schedulingSlotMinutes          Int                      @default(5) @map("scheduling_slot_minutes")
+  /// Wall-clock ceiling for one package-assign Save seating pass (ms). Asia/Baku ops default tuned after scan perf work.
+  packageAssignSeatingBudgetMs   Int                      @default(60000) @map("package_assign_seating_budget_ms")
   /// Default appointment slot length for new practitioners (outpatient doctor matrix).
   /// Each practitioner may override via `Practitioner.defaultSlotMinutes`.
   defaultAppointmentSlotMinutes  Int                      @default(30) @map("default_appointment_slot_minutes")

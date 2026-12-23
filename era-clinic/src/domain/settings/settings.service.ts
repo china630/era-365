@@ -27,6 +27,7 @@ import {
   type CapacityGuestEqMode,
 } from "@/lib/capacity-thresholds";
 import { clampNoShowNightSweepHour } from "@/domain/procedure/no-show-night-sweep";
+import { clampPackageAssignSeatingBudgetMs } from "@/domain/sanatorium/package-assign-seating-budget";
 
 const DEFAULT_TENANT_CODE = "default";
 
@@ -55,6 +56,9 @@ export async function getClinicSettings() {
     enabledPresets: tenant.enabledPresets as ClinicPresetCode[],
     programSchedulingMode: tenant.programSchedulingMode,
     schedulingSlotMinutes: tenant.schedulingSlotMinutes,
+    packageAssignSeatingBudgetMs: clampPackageAssignSeatingBudgetMs(
+      tenant.packageAssignSeatingBudgetMs,
+    ),
     defaultAppointmentSlotMinutes:
       tenant.defaultAppointmentSlotMinutes ??
       SANATORIUM_DEFAULT_SETTINGS.defaultAppointmentSlotMinutes,
@@ -191,6 +195,7 @@ export async function updateClinicSettings(input: {
   enabledPresets?: string[];
   programSchedulingMode?: ProgramSchedulingMode;
   schedulingSlotMinutes?: number;
+  packageAssignSeatingBudgetMs?: number;
   defaultAppointmentSlotMinutes?: number;
   procedureOverQuotaPolicy?: ProcedureOverQuotaPolicy;
   procedureCheckInMode?: ProcedureCheckInMode;
@@ -379,6 +384,13 @@ export async function updateClinicSettings(input: {
         : {}),
       ...(input.schedulingSlotMinutes != null
         ? { schedulingSlotMinutes: input.schedulingSlotMinutes }
+        : {}),
+      ...(input.packageAssignSeatingBudgetMs != null
+        ? {
+            packageAssignSeatingBudgetMs: clampPackageAssignSeatingBudgetMs(
+              input.packageAssignSeatingBudgetMs,
+            ),
+          }
         : {}),
       ...(defaultAppointmentSlotMinutes != null
         ? { defaultAppointmentSlotMinutes }

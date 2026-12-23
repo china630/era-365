@@ -1330,6 +1330,7 @@ export async function patchReservationFull(
         checkOutDate: updated.checkOutDate.toISOString(),
         previousProgramCode: previousProgram ?? undefined,
         datesChanged: Boolean(datesChanged),
+        actorUserId: audit?.userId?.trim() || undefined,
         pax: updated.paxGuests,
       }).catch((e) => console.error('clinic package fan-out failed', e));
     }

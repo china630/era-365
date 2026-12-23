@@ -4,6 +4,7 @@
 import { prisma } from "@/lib/prisma";
 import { placeConfirmedProcedures } from "@/lib/treatment-planner.service";
 import { pinOpenAttendanceOrders } from "@/domain/procedure/open-attendance";
+import { resolvePackageAssignSeatingBudgetMs } from "@/domain/sanatorium/package-assign-seating-budget";
 
 export type PlaceOrPinOpts = {
   confirmedByUserId?: string;
@@ -12,6 +13,8 @@ export type PlaceOrPinOpts = {
   pinYmdByOrderId?: Record<string, string>;
   pinStrict?: boolean;
   atomic?: boolean;
+  /** Wall-clock deadline for cabin seating; default one tenant budget from call start. */
+  deadlineMs?: number;
 };
 
 export type PlaceOrPinResult = {
@@ -40,6 +43,8 @@ export async function placeOrPinOrders(
   });
   const openIds = rows.filter((r) => r.schedulingMode === "OPEN").map((r) => r.id);
   const fixedIds = rows.filter((r) => r.schedulingMode !== "OPEN").map((r) => r.id);
+  const deadlineMs =
+    opts?.deadlineMs ?? Date.now() + (await resolvePackageAssignSeatingBudgetMs());
 
   const out: PlaceOrPinResult = {
     placed: 0,
@@ -67,6 +72,7 @@ export async function placeOrPinOrders(
       pinYmdByOrderId: opts?.pinYmdByOrderId,
       pinStrict: opts?.pinStrict,
       atomic: opts?.atomic,
+      deadlineMs,
     });
     out.placed += fixed.placed;
     out.placedIds.push(...fixed.placedIds);

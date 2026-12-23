@@ -326,6 +326,8 @@ export async function recalcProgramQuotas(
     reservationId?: string | null;
     /** Manual package apply: pin the course to the current template version of the same code. */
     adoptCurrentVersion?: boolean;
+    /** Audit actor for package_code_dropped cancellations. */
+    actorUserId?: string;
   },
 ) {
   const instance = await prisma.programInstance.findUnique({
@@ -452,14 +454,29 @@ export async function recalcProgramQuotas(
         return lab.items.every((item) => item.results.length === 0);
       });
       if (toCancel.length > 0) {
+        const { recordClinicAudit } = await import("@/lib/satellite-audit");
+        const actor = opts.actorUserId?.trim() || "system:sanatorium-recalc";
         await prisma.labOrder.updateMany({
           where: { id: { in: toCancel.map((lab) => lab.id) } },
           data: {
             status: "CANCELLED",
             cancelledAt: new Date(),
             cancelReason: "package_code_dropped",
+            cancelledByUserId: actor,
           },
         });
+        await recordClinicAudit(
+          { userId: actor },
+          "ProgramInstance",
+          instanceId,
+          "package_code_dropped",
+          {
+            episodeId: instance.episodeId,
+            procedureCode: line.procedureCode,
+            kind: "lab",
+            orderIds: toCancel.map((lab) => lab.id),
+          },
+        );
       }
       const [orders, visits] = await Promise.all([
         prisma.procedureOrder.count({
@@ -505,6 +522,20 @@ export async function recalcProgramQuotas(
             },
           });
           await releaseProcedureOccupancy(dropped.map((row) => row.id));
+          const { recordClinicAudit } = await import("@/lib/satellite-audit");
+          const actor = opts.actorUserId?.trim() || "system:sanatorium-recalc";
+          await recordClinicAudit(
+            { userId: actor },
+            "ProgramInstance",
+            instanceId,
+            "package_code_dropped",
+            {
+              episodeId: instance.episodeId,
+              procedureCode: line.procedureCode,
+              kind: "procedure_proposed",
+              orderIds: dropped.map((row) => row.id),
+            },
+          );
         }
       }
     }

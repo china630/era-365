@@ -2,6 +2,7 @@
  * CLI-57 — package lazy-assign from ProgramProcedureBalance (ADR clinic-episode-procedure-assign-modal).
  */
 import { randomBytes } from "crypto";
+import { formatCoarseBodyPartLabel } from "@/domain/physio/body-part-label";
 import { regimeFromOrderSites } from "@/domain/sanatorium/regime-key";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -15,11 +16,9 @@ import {
 import type { ContraindicationHit, ContraindicationOverride } from "@/domain/sanatorium/contraindication-override";
 import { notePackageAssignWrite, runAdjustWriteProbe } from "@/domain/sanatorium/package-assign-write-fault";
 import { requestOrganizationId } from "@/lib/request-organization";
-import { placeConfirmedProcedures, type CabinScanBag } from "@/lib/treatment-planner.service";
-import {
-  PLACE_CONFIRMED_BUDGET_MS,
-  SAXLA_SEATING_BUDGET_MS,
-} from "@/lib/procedure-slot-scan";
+import { type CabinScanBag } from "@/lib/treatment-planner.service";
+import { placeConfirmedWithinSeatingBudget } from "@/domain/sanatorium/package-assign-seating-pass";
+import { resolvePackageAssignSeatingBudgetMs } from "@/domain/sanatorium/package-assign-seating-budget";
 import {
   releaseProcedureOccupancy,
   replaceProcedureAllocations,
@@ -53,7 +52,12 @@ import {
   QuotaBelowMinError,
   transferableBathUnits,
 } from "@/lib/program-quota";
-import { saxlaRepeatClock } from "@/domain/planning/clinic-day";
+import { clampSaxlaStartNotInPast, listClinicDays, saxlaRepeatClock } from "@/domain/planning/clinic-day";
+import {
+  formatSaxlaHm,
+  saxlaHmFromAudit,
+  type SaxlaHm,
+} from "@/domain/planning/saxla-start-hm";
 import {
   dailyCapForQuota,
   loadEpisodeDailyCaps,
@@ -466,10 +470,12 @@ export function paramsLinesFromOrder(
     })
     .filter((x): x is string => Boolean(x));
   if (siteNames.length) parts.push(siteNames.join(", "));
-  if (o.siteApplyMode) {
+  if (siteNames.length >= 2 && o.siteApplyMode) {
     parts.push(APPLY_MODE_LABEL[lang][o.siteApplyMode] ?? String(o.siteApplyMode));
   }
-  if (o.bodyPart) parts.push(o.bodyPart);
+  if (o.bodyPart) {
+    parts.push(formatCoarseBodyPartLabel(opts?.locale, o.bodyPart) ?? o.bodyPart);
+  }
   if (o.physioFields && typeof o.physioFields === "object" && !Array.isArray(o.physioFields)) {
     const pf = { ...(o.physioFields as Record<string, unknown>) };
     if (pf.dayBlock != null) pf.dayBlock = String(pf.dayBlock);
@@ -843,7 +849,26 @@ export async function getPackageAssignSnapshot(
   courseStarted: boolean;
   /** Working days in stay tail (today…checkout−1 inclusive). Caps Miqdar / Say / stepper with tail occupancy. */
   staySeatMax: number;
+  seatingBudgetMs: number;
+  dayStartHour: number;
+  dayEndHour: number;
+  saxlaClinicDays: import("@/domain/planning/saxla-start-hm").SaxlaClinicDay[];
 }> {
+  const [seatingBudgetMs, scheduling, saxlaClinicDayRows] = await Promise.all([
+    resolvePackageAssignSeatingBudgetMs(),
+    getSchedulingSettings(),
+    clinicDaysHorizon(),
+  ]);
+  const snapshotSaxla = {
+    dayStartHour: scheduling.dayStartHour,
+    dayEndHour: scheduling.dayEndHour,
+    saxlaClinicDays: saxlaClinicDayRows.map((d) => ({
+      ymd: d.ymd,
+      working: d.working,
+      startHour: d.startHour,
+      endHour: d.endHour,
+    })),
+  };
   let episode = await loadEpisodeForAssign(episodeId, {
     requireClinicalGates: false,
     requireProgram: false,
@@ -874,6 +899,8 @@ export async function getPackageAssignSnapshot(
         courseStarted: false,
         // No ProgramInstance (ambulatory walk-in): days up to plannedEndsOn, not 0, so extras "+" is not refused.
         staySeatMax: await countNoProgramStaySeatMax(episodeId),
+        seatingBudgetMs,
+        ...snapshotSaxla,
       };
     }
     const { tryOpenProgramAfterTherapistStage } = await import(
@@ -941,6 +968,8 @@ export async function getPackageAssignSnapshot(
         courseStarted: false,
         // No ProgramInstance (ambulatory walk-in): days up to plannedEndsOn, not 0, so extras "+" is not refused.
         staySeatMax: await countNoProgramStaySeatMax(episodeId),
+        seatingBudgetMs,
+        ...snapshotSaxla,
       };
     }
   }
@@ -1202,6 +1231,7 @@ export async function getPackageAssignSnapshot(
       omitDayBlock: true,
     });
     const movable =
+      !o.manuallyAdjusted &&
       !started &&
       bakuDateKey(o.scheduledAt) >= todayBakuYmd() &&
       (o.status === "PROPOSED" || o.status === "SCHEDULED");
@@ -1408,6 +1438,8 @@ export async function getPackageAssignSnapshot(
     daySeriesCodes,
     courseStarted: orders.length > 0 || paidLive > 0,
     staySeatMax,
+    seatingBudgetMs,
+    ...snapshotSaxla,
   };
 }
 
@@ -1905,8 +1937,8 @@ function assignFailure(err: unknown): PackageAssignError {
   return new PackageAssignError(message, "PLACE_FAILED", 409);
 }
 
-/** Dialog hour from the latest package_assign audit that actually stored one. A later save with startHour null does not erase it. */
-async function rememberedSaxlaHour(episodeId: string): Promise<number | null> {
+/** Remembered start hm from the latest package_assign audit that stored one. */
+export async function rememberedSaxlaStartHm(episodeId: string): Promise<SaxlaHm | null> {
   const rows = await prisma.satelliteAuditLog.findMany({
     where: { entityType: "ClinicalEpisode", entityId: episodeId, action: "package_assign" },
     orderBy: { createdAt: "desc" },
@@ -1916,10 +1948,9 @@ async function rememberedSaxlaHour(episodeId: string): Promise<number | null> {
   for (const row of rows) {
     if (!row.changesJson) continue;
     try {
-      const parsed = JSON.parse(row.changesJson) as { startHour?: unknown };
-      const hour = parsed.startHour;
-      if (typeof hour !== "number" || !Number.isInteger(hour) || hour < 0 || hour > 23) continue;
-      return hour;
+      const parsed = JSON.parse(row.changesJson) as Record<string, unknown>;
+      const hm = saxlaHmFromAudit(parsed);
+      if (hm) return hm;
     } catch {
       continue;
     }
@@ -1927,15 +1958,34 @@ async function rememberedSaxlaHour(episodeId: string): Promise<number | null> {
   return null;
 }
 
+/** Dialog hour from audit (legacy callers). */
+export async function rememberedSaxlaHour(episodeId: string): Promise<number | null> {
+  const hm = await rememberedSaxlaStartHm(episodeId);
+  return hm?.hour ?? null;
+}
+
+async function clinicDaysHorizon(): Promise<Awaited<ReturnType<typeof listClinicDays>>> {
+  const from = todayBakuYmd();
+  return listClinicDays(from, addBakuDays(from, 21));
+}
+
 /** Explicit dialog clock, or the repeat rule when this save did not send one. */
-async function resolvePackageStart(episodeId: string, explicit: Date | null | undefined): Promise<Date> {
-  if (explicit && !Number.isNaN(explicit.getTime())) return explicit;
+export async function resolvePackageStart(
+  episodeId: string,
+  explicit: Date | null | undefined,
+): Promise<Date> {
+  const now = new Date();
+  if (explicit && !Number.isNaN(explicit.getTime())) {
+    return clampSaxlaStartNotInPast(explicit, now);
+  }
   const settings = await getSchedulingSettings();
+  const days = await clinicDaysHorizon();
   return saxlaRepeatClock({
-    now: new Date(),
-    rememberedHour: await rememberedSaxlaHour(episodeId),
+    now,
+    rememberedHm: await rememberedSaxlaStartHm(episodeId),
     dayStartHour: settings.dayStartHour,
     dayEndHour: settings.dayEndHour,
+    days,
   });
 }
 
@@ -1983,6 +2033,8 @@ export async function assignPackageProcedures(
   rememberedHour?: number | null;
   /** Hour this save actually searched from. */
   searchHour?: number | null;
+  rememberedStartHm?: string | null;
+  searchStartHm?: string | null;
   seatMisses?: Array<{
     orderId?: string;
     ymd: string;
@@ -2005,6 +2057,9 @@ export async function assignPackageProcedures(
   }>;
   /** Lines that did not persist. A thrown error rolls the whole episode transaction back. */
   unplaced?: UnplacedPackageLine[];
+  seatingContinued?: boolean;
+  seatingBudgetMs?: number;
+  seatingDeadlineMs?: number;
 }> {
   if (!inEpisodeWrite()) {
     return withEpisodeWriteLock(episodeId, () => assignPackageProcedures(episodeId, lines, opts));
@@ -2246,18 +2301,29 @@ export async function assignPackageProcedures(
   } catch (err) {
     rethrowAssignGuard(err);
   }
-  const explicitStart = rawStart;
+  const now = new Date();
+  const schedulingDays = await clinicDaysHorizon();
+  const explicitStart = rawStart ? clampSaxlaStartNotInPast(rawStart, now) : null;
   const allowYesterday =
     explicitStart != null && bakuDateKey(explicitStart) === addBakuDays(todayBakuYmd(), -1);
-  const priorHour = explicitStart ? null : await rememberedSaxlaHour(episodeId);
-  const startAt = explicitStart ?? saxlaRepeatClock({
-    now: new Date(),
-    rememberedHour: priorHour,
-    dayStartHour: settings.dayStartHour,
-    dayEndHour: settings.dayEndHour,
-  });
-  const rememberedHour = explicitStart ? bakuHourMinute(explicitStart).hour : (priorHour ?? bakuHourMinute(startAt).hour);
-  const searchHour = bakuHourMinute(startAt).hour;
+  const priorHm = explicitStart ? null : await rememberedSaxlaStartHm(episodeId);
+  const startAt =
+    explicitStart ??
+    saxlaRepeatClock({
+      now,
+      rememberedHm: priorHm,
+      dayStartHour: settings.dayStartHour,
+      dayEndHour: settings.dayEndHour,
+      days: schedulingDays,
+    });
+  const startHm: SaxlaHm = bakuHourMinute(startAt) as SaxlaHm;
+  const chosenFromRaw =
+    rawStart && !Number.isNaN(rawStart.getTime()) ? (bakuHourMinute(rawStart) as SaxlaHm) : null;
+  const rememberedHm: SaxlaHm = chosenFromRaw ?? priorHm ?? startHm;
+  const rememberedHour = rememberedHm.hour;
+  const searchHour = startHm.hour;
+  const rememberedStartHm = formatSaxlaHm(rememberedHm);
+  const searchStartHm = formatSaxlaHm(startHm);
   const workStart = startAt;
 
   const createdIds: string[] = [];
@@ -2404,8 +2470,13 @@ export async function assignPackageProcedures(
   const { pinOpenAttendanceOrders } = await import(
     "@/domain/procedure/open-attendance"
   );
-  const seatingDeadlineMs = Date.now() + SAXLA_SEATING_BUDGET_MS;
-  const cabinBag: CabinScanBag = { deadlineMs: seatingDeadlineMs };
+  const seatingBudgetMs = await resolvePackageAssignSeatingBudgetMs();
+  const seatingDeadlineMs = Date.now() + seatingBudgetMs;
+  const cabinBag: CabinScanBag = {
+    deadlineMs: seatingDeadlineMs,
+    seatingBudgetMs,
+    courseSearchHm: rememberedHm,
+  };
   const seatErrors: unknown[] = [];
   const chunks = chunkCreatedIdsByLine(createdIds, resolved);
   type FixedChunk = {
@@ -2547,13 +2618,13 @@ export async function assignPackageProcedures(
         tail && !redispatchedFixedUsed.has(chunk.quotaKey)
           ? (redispatchedFixedUsed.add(chunk.quotaKey), tail.fixedIds)
           : [];
-      const placement = await placeConfirmedProcedures([...fixedTail, ...chunk.ids], {
+      const placement = await placeConfirmedWithinSeatingBudget([...fixedTail, ...chunk.ids], {
         confirmedByUserId: opts?.confirmedByUserId,
         scheduleBefore: instance.endsOn,
         startAt,
         cabinBag,
-        deadlineMs: seatingDeadlineMs,
       });
+      if (placement.seatingContinued) cabinBag.seatingContinued = true;
       for (const row of placement.failures) holdStayMiss(row.orderId, row.reason, row.hitAttemptCap);
       misses.push(
         ...placement.failures.map((row) => ({
@@ -2595,13 +2666,13 @@ export async function assignPackageProcedures(
     }
     if (!redispatchedFixedUsed.has(quotaKey) && tail.fixedIds.length > 0) {
       redispatchedFixedUsed.add(quotaKey);
-      const placement = await placeConfirmedProcedures(tail.fixedIds, {
+      const placement = await placeConfirmedWithinSeatingBudget(tail.fixedIds, {
         confirmedByUserId: opts?.confirmedByUserId,
         scheduleBefore: instance.endsOn,
         startAt,
         cabinBag,
-        deadlineMs: seatingDeadlineMs,
       });
+      if (placement.seatingContinued) cabinBag.seatingContinued = true;
       for (const row of placement.failures) holdStayMiss(row.orderId, row.reason, row.hitAttemptCap);
       placedIds.push(...placement.placedIds);
       misses.push(
@@ -2733,9 +2804,14 @@ export async function assignPackageProcedures(
     orderIds: createdIds.filter((id) => kept.has(id)),
     rememberedHour,
     searchHour,
+    rememberedStartHm,
+    searchStartHm,
     ...(misses.length > 0 ? { misses } : {}),
     ...(seatMisses.length > 0 ? { seatMisses } : {}),
     ...(unplaced.length > 0 ? { unplaced } : {}),
+    ...(cabinBag.seatingContinued ? { seatingContinued: true as const } : {}),
+    seatingBudgetMs: cabinBag.seatingBudgetMs,
+    seatingDeadlineMs: cabinBag.deadlineMs,
   };
   } catch (err) {
     if (inEpisodeWrite()) throw err;
@@ -3532,6 +3608,7 @@ export async function adjustPackageAssign(
         inPackage: true,
         status: { in: [...ADJUSTABLE] },
         checkedInAt: null,
+        manuallyAdjusted: false,
         scheduledAt: { gte: bakuDayBounds(todayBakuYmd()).start },
       },
       select: { id: true, packageQuotaCode: true, procedureCode: true },
@@ -3943,7 +4020,7 @@ export async function placeProposedOnCheckoutMorning(
       checkoutMorning: true,
       pinYmdByOrderId,
       pinStrict: true,
-      deadlineMs: Date.now() + PLACE_CONFIRMED_BUDGET_MS,
+      deadlineMs: Date.now() + (await resolvePackageAssignSeatingBudgetMs()),
     });
     placed += placement.placed;
     misses.push(
@@ -3984,7 +4061,12 @@ export type MasseurUnmoved = {
 export async function applyPreferredMasseurs(
   episodeId: string,
   prefs: Array<{ procedureCode: string; practitionerId: string | null }>,
-  opts?: { confirmedByUserId?: string; startAt?: Date | null },
+  opts?: {
+    confirmedByUserId?: string;
+    startAt?: Date | null;
+    deadlineMs?: number;
+    cabinBag?: import("@/lib/treatment-planner.service").CabinScanBag;
+  },
 ): Promise<{
   misses: Array<{
     ymd: string;
@@ -4014,6 +4096,16 @@ export async function applyPreferredMasseurs(
   const endsOn = episode?.programInstance?.endsOn ?? undefined;
   const startAt = await resolvePackageStart(episodeId, opts?.startAt);
   const todayStart = bakuDayBounds(todayBakuYmd()).start;
+  const seatingDeadlineMs =
+    opts?.deadlineMs ??
+    opts?.cabinBag?.deadlineMs ??
+    Date.now() + (await resolvePackageAssignSeatingBudgetMs());
+  const cabinBag =
+    opts?.cabinBag ??
+    ({
+      deadlineMs: seatingDeadlineMs,
+      seatingBudgetMs: await resolvePackageAssignSeatingBudgetMs(),
+    } satisfies import("@/lib/treatment-planner.service").CabinScanBag);
   const { placeConfirmedProcedures } = await import("@/lib/treatment-planner.service");
   for (const pref of prefs) {
     const code = pref.procedureCode.trim();
@@ -4075,7 +4167,8 @@ export async function applyPreferredMasseurs(
           confirmedByUserId: opts?.confirmedByUserId,
           scheduleBefore: endsOn,
           startAt,
-          deadlineMs: Date.now() + PLACE_CONFIRMED_BUDGET_MS,
+          deadlineMs: seatingDeadlineMs,
+          cabinBag,
         });
         placed = placement.placedIds.includes(row.id);
         const miss = placement.failures[0];
@@ -4166,8 +4259,13 @@ export async function assignPackageMenuLines(
   }>;
   rememberedHour?: number | null;
   searchHour?: number | null;
+  rememberedStartHm?: string | null;
+  searchStartHm?: string | null;
   seatMisses?: Awaited<ReturnType<typeof assignPackageProcedures>>["seatMisses"];
   unplaced?: UnplacedPackageLine[];
+  seatingContinued?: boolean;
+  seatingBudgetMs?: number;
+  seatingDeadlineMs?: number;
 }> {
   if (!inEpisodeWrite()) {
     return withEpisodeWriteLock(episodeId, () => assignPackageMenuLines(episodeId, lines, opts));
@@ -4233,6 +4331,11 @@ export async function assignPackageMenuLines(
     [];
   let rememberedHour: number | null | undefined;
   let searchHour: number | null | undefined;
+  let rememberedStartHm: string | null | undefined;
+  let searchStartHm: string | null | undefined;
+  let seatingContinued: boolean | undefined;
+  let seatingBudgetMs: number | undefined;
+  let seatingDeadlineMs: number | undefined;
   const seatMisses: NonNullable<Awaited<ReturnType<typeof assignPackageProcedures>>["seatMisses"]> = [];
   const unplaced: UnplacedPackageLine[] = [];
   if (studies.length > 0) await preflightPackageStudies(episodeId, studies);
@@ -4246,6 +4349,11 @@ export async function assignPackageMenuLines(
     orderIds.push(...result.orderIds);
     rememberedHour = result.rememberedHour;
     searchHour = result.searchHour;
+    rememberedStartHm = result.rememberedStartHm;
+    searchStartHm = result.searchStartHm;
+    seatingContinued = result.seatingContinued;
+    seatingBudgetMs = result.seatingBudgetMs;
+    seatingDeadlineMs = result.seatingDeadlineMs;
     if (result.misses) misses.push(...result.misses);
     if (result.seatMisses) seatMisses.push(...result.seatMisses);
     if (result.unplaced) unplaced.push(...result.unplaced);
@@ -4260,8 +4368,13 @@ export async function assignPackageMenuLines(
     misses,
     rememberedHour,
     searchHour,
+    rememberedStartHm,
+    searchStartHm,
     ...(seatMisses.length > 0 ? { seatMisses } : {}),
     ...(unplaced.length > 0 ? { unplaced } : {}),
+    ...(seatingContinued ? { seatingContinued } : {}),
+    ...(seatingBudgetMs != null ? { seatingBudgetMs } : {}),
+    ...(seatingDeadlineMs != null ? { seatingDeadlineMs } : {}),
   };
 }
 
@@ -4437,7 +4550,6 @@ async function assignPackageStudies(
             status: "IN_PROGRESS",
             patientOrigin: origin,
             reservationId: episode.reservationId,
-            roomNumber: episode.roomNumber,
             amountNet: 0,
           },
         });
