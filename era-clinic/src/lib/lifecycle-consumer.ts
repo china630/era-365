@@ -559,7 +559,17 @@ export async function handleStayProductChanged(
         const { applyPackageAutoBlocks } = await import(
           "@/domain/sanatorium/package-auto-apply.service"
         );
-        await applyPackageAutoBlocks(episode.id, { trigger: "CARE_TEAM", step: "CHECKIN" });
+        await applyPackageAutoBlocks(episode.id, { trigger: "CARE_TEAM", step: "CHECKIN" }).catch(
+          (err) => console.error("[stay-product] check-in auto step", episode.id, err),
+        );
+        const careDoctors = await prisma.episodeCareDoctor.count({
+          where: { episodeId: episode.id },
+        });
+        if (careDoctors > 0) {
+          await applyPackageAutoBlocks(episode.id, { trigger: "CARE_TEAM", step: "DOCTOR" }).catch(
+            (err) => console.error("[stay-product] doctor auto step", episode.id, err),
+          );
+        }
       }
     } catch (e) {
       console.error("stay-product recalc failed", episode.id, e);

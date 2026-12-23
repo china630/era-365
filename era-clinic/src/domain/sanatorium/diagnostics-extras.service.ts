@@ -246,7 +246,6 @@ export async function prescribeDiagnosticsExtras(
             settledAt: covered?.settledAt,
             paidAt: covered?.settledAt,
             reservationId: episode.reservationId ?? undefined,
-            roomNumber: episode.roomNumber ?? undefined,
             serviceLines: {
               create: {
                 organizationId: orgId,
@@ -286,7 +285,6 @@ export async function prescribeDiagnosticsExtras(
           amountsByCode: { [service.code]: unitPrice, [sellable]: unitPrice },
           prescribedByPractitionerId,
           reservationId: episode.reservationId,
-          roomNumber: episode.roomNumber,
         });
         labOrderIds.push(order.id);
       } catch (err) {

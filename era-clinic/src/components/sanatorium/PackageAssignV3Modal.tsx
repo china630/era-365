@@ -36,6 +36,7 @@ import { inferPhysioTypeGate } from "@/domain/physio/physio-type-gate";
 import { isBakuSundayYmd, stayMonthSpans, stayMonthTitle, stayWeekdayShort, stayWindowDays } from "@/domain/sanatorium/stay-day-axis";
 import { PackageAssignSeatingOverlay } from "@/components/sanatorium/PackageAssignSeatingOverlay";
 import { AssignSaveOutcomePanel, type AssignSaveOutcomeState } from "@/components/sanatorium/AssignSaveOutcomePanel";
+import { PackageAssignUnseatedLedger } from "@/components/sanatorium/PackageAssignUnseatedLedger";
 import { PACKAGE_ASSIGN_SEATING_BUDGET_MS_DEFAULT } from "@/domain/sanatorium/package-assign-seating-budget-default";
 import {
   buildPackageAssignPlacedLines,
@@ -296,6 +297,7 @@ export function PackageAssignV3Modal({
   const [hoverBox, setHoverBox] = useState<{ top: number; left: number } | null>(null);
   const hoverTimer = useRef<number | null>(null);
   const [saveOutcome, setSaveOutcome] = useState<AssignSaveOutcomeState | null>(null);
+  const [unseatedLedger, setUnseatedLedger] = useState<AssignToastMiss[]>([]);
   const [seatingContinued, setSeatingContinued] = useState(false);
   const [pendingSeatIds, setPendingSeatIds] = useState<string[]>([]);
   const [seatingBudgetMs, setSeatingBudgetMs] = useState(PACKAGE_ASSIGN_SEATING_BUDGET_MS_DEFAULT);
@@ -778,6 +780,7 @@ export function PackageAssignV3Modal({
     }
     if (misses.length > 0) {
       setSaveOutcome({ requested, misses });
+      setUnseatedLedger(misses);
       const placedLines = buildPackageAssignPlacedLines(requested, misses, (key, values) =>
         t(key, values),
       );
@@ -787,6 +790,7 @@ export function PackageAssignV3Modal({
       return;
     }
     setSaveOutcome(null);
+    setUnseatedLedger([]);
   }
 
   async function runSave(start?: { date: string; hm: string }) {
@@ -2009,6 +2013,11 @@ export function PackageAssignV3Modal({
           {form && form.mode === "cell" ? formPanel : null}
         </div>
       </div>
+      <PackageAssignUnseatedLedger
+        misses={unseatedLedger}
+        title={t("packageAssignUnplacedTitle")}
+        t={(key, values) => t(key, values)}
+      />
       {hoverSeat && hoverBox ? (
         <div
           className="pointer-events-none fixed z-40 max-w-56 rounded border border-slate-200 bg-white px-2 py-1 text-[11px] leading-snug text-[#1E293B] shadow"

@@ -326,6 +326,8 @@ export async function recalcProgramQuotas(
     reservationId?: string | null;
     /** Manual package apply: pin the course to the current template version of the same code. */
     adoptCurrentVersion?: boolean;
+    /** Audit actor for package_code_dropped cancellations. */
+    actorUserId?: string;
   },
 ) {
   const instance = await prisma.programInstance.findUnique({
@@ -460,6 +462,20 @@ export async function recalcProgramQuotas(
             cancelReason: "package_code_dropped",
           },
         });
+        const { recordClinicAudit } = await import("@/lib/satellite-audit");
+        const actor = opts.actorUserId ?? "system:sanatorium-recalc";
+        await recordClinicAudit(
+          { userId: actor },
+          "ProgramInstance",
+          instanceId,
+          "package_code_dropped",
+          {
+            episodeId: instance.episodeId,
+            procedureCode: line.procedureCode,
+            kind: "lab",
+            orderIds: toCancel.map((lab) => lab.id),
+          },
+        );
       }
       const [orders, visits] = await Promise.all([
         prisma.procedureOrder.count({
@@ -505,6 +521,20 @@ export async function recalcProgramQuotas(
             },
           });
           await releaseProcedureOccupancy(dropped.map((row) => row.id));
+          const { recordClinicAudit } = await import("@/lib/satellite-audit");
+          const actor = opts.actorUserId ?? "system:sanatorium-recalc";
+          await recordClinicAudit(
+            { userId: actor },
+            "ProgramInstance",
+            instanceId,
+            "package_code_dropped",
+            {
+              episodeId: instance.episodeId,
+              procedureCode: line.procedureCode,
+              kind: "procedure_proposed",
+              orderIds: dropped.map((row) => row.id),
+            },
+          );
         }
       }
     }

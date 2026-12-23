@@ -556,7 +556,6 @@ export async function createLabOrderWithItems(
         prescribedByPractitionerId: params.prescribedByPractitionerId ?? undefined,
         paymentReceiptRef: params.paymentReceiptRef ?? undefined,
         reservationId: reservationId ?? undefined,
-        roomNumber: roomNumber ?? undefined,
         patientOrigin: resolvedOrigin,
         ...(isExternal
           ? {

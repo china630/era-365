@@ -104,6 +104,7 @@ import {
   AssignSaveOutcomePanel,
   type AssignSaveOutcomeState,
 } from "@/components/sanatorium/AssignSaveOutcomePanel";
+import { PackageAssignUnseatedLedger } from "@/components/sanatorium/PackageAssignUnseatedLedger";
 import type { ProcedureLoadMatrix } from "@/domain/planning/procedure-load-matrix";
 import { addBakuDays, bakuDateKey, bakuDateDisplay, bakuHourMinute, todayBakuYmd } from "@/lib/baku-day";
 import {
@@ -338,6 +339,7 @@ export function PackageAssignModal({
 }: Props) {
   const locale = useLocale();
   const tPhysio = useTranslations("patientCard");
+  const tContraParts = useTranslations("contraindications.parts");
   const tc = useTranslations("common");
   const { auth } = useClinicAuth();
   const canOverrideContra =
@@ -452,7 +454,7 @@ export function PackageAssignModal({
   const [loadMatrix, setLoadMatrix] = useState<ProcedureLoadMatrix | null>(null);
   /** After Saxla with misses: replaces heat until dismissed. Quota already returned. */
   const [saveOutcome, setSaveOutcome] = useState<AssignSaveOutcomeState | null>(null);
-  const [staffNotice, setStaffNotice] = useState<string | null>(null);
+  const [unseatedLedger, setUnseatedLedger] = useState<AssignToastMiss[]>([]);
   const [stayPlan, setStayPlan] = useState<StayPlan>({ days: [], checkoutYmd: null, closedDays: [], marks: [] });
   /** Working days in stay tail (today…checkout−1). 0 until load — never invent 40. */
   const [staySeatMax, setStaySeatMax] = useState(0);
@@ -1136,6 +1138,27 @@ export function PackageAssignModal({
       stayWorkingDays: staySeatMax,
       checkoutMorningFree: checkoutMorningFreeForCode(code),
     });
+  }
+
+  function assignedForBalance(procedureCode: string): PackageAssignedAgg | undefined {
+    return assigned.find(
+      (row) =>
+        row.procedureCode === procedureCode ||
+        menuQuotaForAssigned(row) === procedureCode ||
+        (row.packageQuotaCode
+          ? parseTransferQuota(row.packageQuotaCode)?.fromCode === procedureCode
+          : false),
+    );
+  }
+
+  function plusFromBalance(procedureCode: string) {
+    const existing = assignedForBalance(procedureCode);
+    const rem = draftRemaining.get(procedureCode) ?? balances.find((b) => b.procedureCode === procedureCode)?.remaining ?? 0;
+    if (existing && rem > 0 && (draftRemaining.get(menuQuotaForAssigned(existing)) ?? rem) > 0) {
+      applyAssignedGoal(existing, currentGoalForAssigned(existing) + 1);
+      return;
+    }
+    openForm(procedureCode);
   }
 
   function openForm(code: string, fillAllQty = false) {
@@ -2063,7 +2086,8 @@ export function PackageAssignModal({
             days: row.days,
           })),
         );
-      } else {
+      }
+      if (missRows.length > 0) {
         outcomeMisses.push(...missRows);
       }
       const noonNames = noonMissNames(missRows);
@@ -2076,36 +2100,10 @@ export function PackageAssignModal({
           releaseExtrasHold = true;
         }
       }
-      const unmoved = Array.isArray(payload.unmoved) ? payload.unmoved : [];
-      if (unmoved.length > 0 || packageUnplaced.length > 0) {
-        const linesNotice = [
-          ...unmoved.map((row: { procedureName?: string; procedureCode?: string; ymd?: string; reason?: string }) => {
-            const name = row.procedureName || row.procedureCode || "";
-            const reason =
-              row.reason === "past"
-                ? tPhysio("packageAssignUnmovedPast")
-                : row.reason === "manually_adjusted"
-                  ? tPhysio("packageAssignUnmovedManual")
-                  : tPhysio("packageAssignUnmovedSlot");
-            return tPhysio("packageAssignUnmovedLine", {
-              name,
-              date: row.ymd || "",
-              reason,
-            });
-          }),
-          ...packageUnplaced.map((row) => {
-            const dayText = formatAssignDayVerdicts(row.days, (key, values) => tPhysio(key, values));
-            return tPhysio("packageAssignUnplacedLine", {
-              name: row.procedureName || row.procedureCode,
-              qty: String(row.qty),
-              reason: dayText || row.reason || "",
-            });
-          }),
-        ];
-        const title = unmoved.length > 0 ? tPhysio("packageAssignUnmovedTitle") : tPhysio("packageAssignUnplacedTitle");
-        setStaffNotice([title, ...linesNotice].join("\n"));
+      if (outcomeMisses.length > 0) {
+        setUnseatedLedger(outcomeMisses);
       } else {
-        setStaffNotice(null);
+        setUnseatedLedger([]);
       }
       if (payload.softWarn) setSoftWarn(String(payload.softWarn));
       setSeatingContinued(payload.seatingContinued === true);
@@ -2720,7 +2718,9 @@ export function PackageAssignModal({
             {(contraAsk.hits.length > 0 ? contraAsk.hits : [{ procedureCode: "", procedureName: "—", bodyParts: [] }]).map((hit) => (
               <li key={`${hit.procedureCode}-${hit.bodyParts.join(",")}`}>
                 {hit.procedureName}
-                {hit.bodyParts.length > 0 ? ` — ${hit.bodyParts.join(", ")}` : ""}
+                {hit.bodyParts.length > 0
+                  ? ` — ${hit.bodyParts.map((part) => tContraParts(part as "BACK")).join(", ")}`
+                  : ""}
               </li>
             ))}
           </ul>
@@ -2758,11 +2758,6 @@ export function PackageAssignModal({
             </button>
           </div>
         </div>
-      ) : null}
-      {staffNotice ? (
-        <p role="alert" className="mb-2 whitespace-pre-line text-sm text-amber-900">
-          {staffNotice}
-        </p>
       ) : null}
       {softWarn ? (
         <p className="mb-2 text-[12px] text-amber-700">
@@ -2838,7 +2833,7 @@ export function PackageAssignModal({
                         type="button"
                         className={`${PRIMARY_BUTTON_CLASS} !px-2 !py-0.5 text-[12px]`}
                         disabled={rem < 1 || busy || formSlotOpen}
-                        onClick={() => openForm(b.procedureCode)}
+                        onClick={() => plusFromBalance(b.procedureCode)}
                         title={
                           finishFormTitle ??
                           (picker ? labels.pickPoolSku ?? tPhysio("packageAssignPoolHint") : undefined)
@@ -3852,6 +3847,11 @@ export function PackageAssignModal({
           </div>
         )}
       </div>
+      <PackageAssignUnseatedLedger
+        misses={unseatedLedger}
+        title={tPhysio("packageAssignUnplacedTitle")}
+        t={(key, values) => tPhysio(key, values)}
+      />
       </div>
     </ModalShell>
   );

@@ -599,6 +599,10 @@ A package session that does not seat returns one verdict for every civil day the
 4. **Old modal.** The unplaced notice, outcome panel, and miss toast render `packageAssignDayLine` per day. A `day_full` day with block data uses `packageAssignMissDayFullDetail`. No new modal.
 5. **Tests.** `__tests__/procedure-slot-scan.spec.ts` (bug 501 days, PROPOSED hold, day_full detail), `__tests__/guest-day-occupancy.spec.ts`, `__tests__/package-assign-seat-settle.spec.ts`, `__tests__/package-assign-miss-reason.spec.ts`, `__tests__/package-assign-audit-misses.spec.ts`. No schema change. Not SHIPPED. AC-CLI-ASSIGN stays 🟡. No field UAT.
 
+## Amendment 2026-12-23 — permanent unseated footer (bug 501 closeout)
+
+After Saxla, both `PackageAssignModal` and `PackageAssignV3Modal` keep a **sticky bottom** `PackageAssignUnseatedLedger` for every miss returned on the last save (seat misses plus package-unplaced rows). Each line is procedure + qty when needed + per-day reasons with full `DD.MM.YYYY` dates (`assignDayLabelFull`). There is no manual-place button on that block. Free cabin or staff windows are still not stored on `days[]` (see §2026-12-16); the ledger shows the same localized reason codes as the outcome panel. `same_day` in copy applies only when that code is actually seated on that day.
+
 ## Amendment 2026-12-17 — physio field gate and stored columns
 
 The assign modals build the doctor form from `inferPhysioTypeGate(code, name)`. The write path used to allow `physioFields` and laterality only when `ProcedureType.physioOrderFields` already listed the code. A production row for `SVC-4-KAMERALI-HIDROQALVANIZASIYA` still had `{LATERALITY}` after the gate started requiring `SUBSTANCE_OR_ADDITIVE`, so Save returned 400 `PHYSIO_FIELDS` for the field the form had just rendered.

@@ -2,6 +2,7 @@
  * CLI-57 — package lazy-assign from ProgramProcedureBalance (ADR clinic-episode-procedure-assign-modal).
  */
 import { randomBytes } from "crypto";
+import { formatCoarseBodyPartLabel } from "@/domain/physio/body-part-label";
 import { regimeFromOrderSites } from "@/domain/sanatorium/regime-key";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -469,10 +470,12 @@ export function paramsLinesFromOrder(
     })
     .filter((x): x is string => Boolean(x));
   if (siteNames.length) parts.push(siteNames.join(", "));
-  if (o.siteApplyMode) {
+  if (siteNames.length >= 2 && o.siteApplyMode) {
     parts.push(APPLY_MODE_LABEL[lang][o.siteApplyMode] ?? String(o.siteApplyMode));
   }
-  if (o.bodyPart) parts.push(o.bodyPart);
+  if (o.bodyPart) {
+    parts.push(formatCoarseBodyPartLabel(opts?.locale, o.bodyPart) ?? o.bodyPart);
+  }
   if (o.physioFields && typeof o.physioFields === "object" && !Array.isArray(o.physioFields)) {
     const pf = { ...(o.physioFields as Record<string, unknown>) };
     if (pf.dayBlock != null) pf.dayBlock = String(pf.dayBlock);
@@ -1228,6 +1231,7 @@ export async function getPackageAssignSnapshot(
       omitDayBlock: true,
     });
     const movable =
+      !o.manuallyAdjusted &&
       !started &&
       bakuDateKey(o.scheduledAt) >= todayBakuYmd() &&
       (o.status === "PROPOSED" || o.status === "SCHEDULED");
@@ -3604,6 +3608,7 @@ export async function adjustPackageAssign(
         inPackage: true,
         status: { in: [...ADJUSTABLE] },
         checkedInAt: null,
+        manuallyAdjusted: false,
         scheduledAt: { gte: bakuDayBounds(todayBakuYmd()).start },
       },
       select: { id: true, packageQuotaCode: true, procedureCode: true },
@@ -4545,7 +4550,6 @@ async function assignPackageStudies(
             status: "IN_PROGRESS",
             patientOrigin: origin,
             reservationId: episode.reservationId,
-            roomNumber: episode.roomNumber,
             amountNet: 0,
           },
         });

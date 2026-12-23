@@ -324,7 +324,15 @@ function nextTime(input: V3PlanInput, seats: readonly V3Seat[], ymd: string): st
   return offeredWindows(input, ymd).find((time) => !taken.has(time)) ?? null;
 }
 
-function pushSeat(seats: V3Seat[], row: V3CatalogRow, ymd: string, time: string, asPackage: boolean, id: string): V3Seat {
+function pushSeat(
+  seats: V3Seat[],
+  row: V3CatalogRow,
+  ymd: string,
+  time: string,
+  asPackage: boolean,
+  id: string,
+  template?: V3Seat | null,
+): V3Seat {
   const seat: V3Seat = {
     orderId: id,
     procedureCode: row.code,
@@ -338,7 +346,11 @@ function pushSeat(seats: V3Seat[], row: V3CatalogRow, ymd: string, time: string,
     started: false,
     blockCode: row.blockCode,
     seriesId: row.seriesId,
-    bodyPart: null,
+    bodyPart: template?.bodyPart ?? null,
+    ...(template?.siteIds?.length ? { siteIds: [...template.siteIds] } : {}),
+    ...(template?.note != null ? { note: template.note } : {}),
+    ...(template?.cabinId ? { cabinId: template.cabinId } : {}),
+    ...(template?.staffId ? { staffId: template.staffId } : {}),
   };
   seats.push(seat);
   return seat;
@@ -497,6 +509,7 @@ export function planAssignV3(input: V3PlanInput, request: V3Request): V3Plan {
     if (mine().length >= lane.autoTarget) continue;
     const need = lane.autoTarget - mine().length;
     const asPackage = lane.kind === "package";
+    const templateSeat = mine()[0] ?? null;
     const dayNotes: V3Plan["misses"][number]["days"] = [];
     let made = 0;
     const days = searchDays(input, request, row, seats);
@@ -519,7 +532,15 @@ export function planAssignV3(input: V3PlanInput, request: V3Request): V3Plan {
         dayNotes.push({ ymd: day.ymd, reason: "no_slot" });
         continue;
       }
-      const seat = pushSeat(seats, row, day.ymd, time, asPackage, `new:${row.code}:${day.ymd}:${made}`);
+      const seat = pushSeat(
+        seats,
+        row,
+        day.ymd,
+        time,
+        asPackage,
+        `new:${row.code}:${day.ymd}:${made}`,
+        templateSeat,
+      );
       placed.push({
         orderId: seat.orderId,
         procedureCode: row.code,

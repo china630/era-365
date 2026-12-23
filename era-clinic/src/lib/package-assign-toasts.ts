@@ -37,6 +37,13 @@ export function assignDayLabel(ymd: string): string {
   return `${match[3]}.${match[2]}`;
 }
 
+/** Full civil date for unseated lists (`DD.MM.YYYY`). */
+export function assignDayLabelFull(ymd: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
+  if (!match) return ymd;
+  return `${match[3]}.${match[2]}.${match[1]}`;
+}
+
 export function readAssignDayVerdicts(value: unknown): AssignDayVerdict[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const days: AssignDayVerdict[] = [];
@@ -92,7 +99,7 @@ export function formatAssignDayVerdicts(
           codes,
         });
       }
-      return t("packageAssignDayLine", { date: assignDayLabel(day.ymd), reason });
+      return t("packageAssignDayLine", { date: assignDayLabelFull(day.ymd), reason });
     })
     .join("; ");
 }
