@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-23 | Clinic CLI-57: Saxla first-save hour rounds up; one 60s default seating budget per save with overlay countdown and «Досадить» on classic, v3, and extras assign modals. Same screens. Stays **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-22 | Clinic CLI-71 paid doctor visit window is **SCREEN** on `/sanatorium`, badges, `/reports/expired-paid-visits`, and the settings money chip. Not SHOW. AC-CLI-PAID-VISIT 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-17 | Clinic CLI-57: assign and PATCH accept physio fields and sites from `inferPhysioTypeGate` even when `ProcedureType.physioOrderFields` or `allowedSiteCodes` lag. Same assign modal. Stays **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-17 | Clinic CLI-57 hotfix: paid-extra preflight uses the same live-seat remainder as the package card (OPEN SCHEDULED holds a place; pinned snapshot and `XFER-*` included). `package-assign/commit` 409 keeps `quotaLines`. Same assign modal. Stays **SCREEN**; not SHOW. Gate/Pilot/`clinic.yaml` untouched. |
