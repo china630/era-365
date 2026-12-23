@@ -13,6 +13,11 @@ on:
         options:
           - "false"
           - "true"
+  pull_request:
+    branches: [dev, master]
+    paths:
+      - "apps/era-lab-connector/**"
+      - ".github/workflows/qa-pr.yml"
 
 jobs:
   lab-connector-ui:
@@ -28,6 +33,10 @@ jobs:
       - run: npm --prefix apps/era-lab-connector/frontend ci
       - run: npx playwright install --with-deps chromium
       - run: npm --prefix apps/era-lab-connector/frontend test
+      - name: Lab connector frontend typecheck
+        run: npm --prefix apps/era-lab-connector/frontend exec tsc --noEmit
+      - name: Lab connector frontend production build
+        run: npm --prefix apps/era-lab-connector/frontend run build
       - name: Mocked UI (lab connector)
         env:
           UPDATE_BASELINE: ${{ github.event.inputs.update_baseline == 'true' && '1' || '' }}
@@ -44,6 +53,7 @@ jobs:
           if-no-files-found: ignore
 
   clinic-ui:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

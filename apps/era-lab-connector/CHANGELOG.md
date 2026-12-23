@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.3
+
+TypeScript build fix for the patient board (`BoardAnalyteRow.unit` for catalog unit mismatch checks). QA PR workflow runs frontend `tsc` and production build on lab-connector diffs. Carries PR #200 shell UX (board legends, date window alignment, lab value display rounding and unit warnings) without changing 0.5.2 binaries already released.
+
 ## 0.5.2
 
 Device types, sample-level move, and a per-code «Kod təyin et» dialog. Field UAT stays open (`docs/UAT-APP-V0.5.2.md`). Not a GA release. The Windows release workflow is not dispatched from this change.
