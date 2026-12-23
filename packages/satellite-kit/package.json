@@ -104,6 +104,10 @@
       "types": "./dist/integration/folio-charge-ref.d.ts",
       "default": "./dist/integration/folio-charge-ref.js"
     },
+    "./integration/prisma-fiscal-sale-queue": {
+      "types": "./dist/integration/prisma-fiscal-sale-queue.d.ts",
+      "default": "./dist/integration/prisma-fiscal-sale-queue.js"
+    },
     "./integration/person-name": {
       "types": "./dist/integration/person-name.d.ts",
       "default": "./dist/integration/person-name.js"

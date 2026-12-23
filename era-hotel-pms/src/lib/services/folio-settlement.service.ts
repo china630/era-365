@@ -132,6 +132,75 @@ export async function settleFolio(input: {
   });
 
   try {
+    const { getOrgFiscalSettingsSynced, saleForSatelliteRouted, isFiscalSkipped, FiscalError, FISCAL_ERROR } =
+      await import('@era/satellite-kit');
+    const { ensureHotelFiscalSaleQueueStore } = await import('@/lib/fiscal-sale-queue.service');
+    const { reservationPrepaymentSumForSale } = await import('@/lib/services/folio-prepay-sum');
+    const orgId = requestOrganizationId();
+    ensureHotelFiscalSaleQueueStore();
+    const fiscalSettings = getOrgFiscalSettingsSynced(orgId);
+    const fiscalTenderLines = cashLines.filter((l) => l.method === 'CASH' || l.method === 'CARD');
+    const prepaymentSum = await reservationPrepaymentSumForSale(refreshed.reservationId);
+
+    let sharedFiscal:
+      | {
+          fiscalReceiptId: string | null;
+          fiscalQrPayload: string | null;
+          fiscalMetadata?: import('@prisma/client').Prisma.InputJsonValue;
+        }
+      | undefined;
+
+    const useSingleMixedReceipt =
+      fiscalSettings.mixedTenderReceiptMode === 'SINGLE' &&
+      fiscalTenderLines.length > 1 &&
+      new Set(fiscalTenderLines.map((l) => l.method)).size > 1;
+
+    if (useSingleMixedReceipt) {
+      const { ensureOpenCashShift } = await import('@/lib/services/cash-shift.service');
+      const shift = await ensureOpenCashShift();
+      const mixTotal = fiscalTenderLines.reduce((s, l) => s + l.amount, 0);
+      try {
+        const outcome = await saleForSatelliteRouted({
+          organizationId: orgId,
+          documentRef: `settle:${settlement.id}`,
+          registerRef: shift.registerId,
+          fiscalDeviceId: shift.fiscalDeviceId ?? undefined,
+          shiftFiscalDeviceId: shift.fiscalDeviceId ?? undefined,
+          orgFiscalSettings: fiscalSettings,
+          prepaymentSum: prepaymentSum > 0 ? prepaymentSum : undefined,
+          lines: [
+            {
+              name: `Folio settlement ${refreshed.id.slice(0, 8)}`,
+              qty: 1,
+              unitPrice: mixTotal,
+            },
+          ],
+          tenders: fiscalTenderLines.map((l) => ({
+            method: l.method,
+            amount: l.amount,
+            rrn: l.bankReference,
+          })),
+          metadata: { settlementId: settlement.id, folioId: refreshed.id },
+        });
+        if (!isFiscalSkipped(outcome) && 'receiptId' in outcome) {
+          const { fiscalMetadataFromOutcome } = await import('@/lib/fiscal-receipt-metadata');
+          sharedFiscal = {
+            fiscalReceiptId: outcome.receiptId,
+            fiscalQrPayload: outcome.qrPayload ?? null,
+            fiscalMetadata: fiscalMetadataFromOutcome(outcome),
+          };
+        }
+      } catch (e) {
+        if (
+          !(e instanceof FiscalError && e.code === FISCAL_ERROR.SALE_WAITING_REGISTER)
+        ) {
+          throw e;
+        }
+      }
+    }
+
+    let prepayAppliedOnTenders = false;
+
     for (const line of cashLines) {
       if (line.method === 'LOYALTY_POINTS') {
         const ref =
@@ -145,6 +214,7 @@ export async function settleFolio(input: {
         await captureAuthorization(line.authorizationId, line.amount);
       }
 
+      const isFiscalLine = line.method === 'CASH' || line.method === 'CARD';
       const payment = await postPayment({
         folioId: refreshed.id,
         amount: line.amount,
@@ -154,7 +224,16 @@ export async function settleFolio(input: {
         bankTerminalId: line.bankTerminalId,
         createdByUserId: input.createdByUserId,
         auditRequest: input.auditRequest,
+        skipFiscal: Boolean(sharedFiscal && isFiscalLine),
+        ...(sharedFiscal && isFiscalLine ? sharedFiscal : {}),
+        prepaymentSum:
+          !sharedFiscal && isFiscalLine && prepaymentSum > 0 && !prepayAppliedOnTenders
+            ? prepaymentSum
+            : undefined,
       });
+      if (isFiscalLine && !sharedFiscal && prepaymentSum > 0) {
+        prepayAppliedOnTenders = true;
+      }
       await allocatePaymentFifo(refreshed.id, payment.id, line.amount);
 
       await prisma.folioPayment.update({

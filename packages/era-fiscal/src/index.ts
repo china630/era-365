@@ -109,9 +109,24 @@ export {
 export {
   createMemoryFiscalSaleQueueStore,
   type FiscalSaleQueueStore,
+  type FiscalSaleQueueUpsert,
+  type FiscalSaleQueueRecord,
 } from "./sale-queue";
 
 export { expandSalesForMixedTenderMode } from "./mixed-tender";
+
+export {
+  drainAllFiscalSaleQueueBacklog,
+  startFiscalSaleQueueBackgroundDrain,
+  stopFiscalSaleQueueBackgroundDrainForTests,
+} from "./queue-drain";
+
+export {
+  getFiscalSaleQueueCompletionHandler,
+  setFiscalSaleQueueCompletionHandler,
+  notifyFiscalSaleQueueCompleted,
+  type FiscalSaleQueueCompletionHandler,
+} from "./queue-completion";
 
 export type { DeviceDirectory };
 

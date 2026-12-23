@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it, beforeEach } from "node:test";
+import { deterministicIntRef } from "../drivers/omnitech-protocol";
+import { executeQueuedDriverSale } from "../queued-sale";
 import { saleForSatellite } from "../facade";
 import {
   createMemoryDeviceDirectory,
@@ -43,5 +45,48 @@ describe("fiscal sale queue", () => {
     const second = await saleForSatellite(input);
     if ("skipped" in first || "skipped" in second) throw new Error("unexpected skip");
     assert.equal(first.receiptId, second.receiptId);
+  });
+
+  it("looks up history before resending a PENDING row after crash", async () => {
+    const saleInput = {
+      organizationId: "org-q",
+      documentRef: "pay:crash-1",
+      fiscalDeviceId: "kkm-1",
+      lines: [{ name: "Pay", qty: 1, unitPrice: 10 }],
+      tenders: [{ method: "CASH", amount: 10 }],
+    };
+    const store = createMemoryFiscalSaleQueueStore();
+    setFiscalSaleQueueStore(store);
+    const intRef = deterministicIntRef(saleInput.documentRef);
+    await store.upsertPending({
+      organizationId: saleInput.organizationId,
+      fiscalDeviceId: saleInput.fiscalDeviceId,
+      documentRef: saleInput.documentRef,
+      intRef,
+      saleInput,
+    });
+    let saleCalls = 0;
+    const driver = {
+      name: "omnitech",
+      history: async () => [
+        { documentNumber: "9", shortId: "S9", intRef, longId: "L9" },
+      ],
+      sale: async () => {
+        saleCalls += 1;
+        return {
+          receiptId: "OMNI-new",
+          qrPayload: null,
+          driver: "omnitech-http",
+          fiscalDeviceId: "kkm-1",
+          fiscalMetadata: { documentNumber: "10", intRef: "pay-crash-1" },
+        };
+      },
+    };
+    const result = await executeQueuedDriverSale(
+      driver as never,
+      saleInput as never,
+    );
+    assert.equal(saleCalls, 0);
+    assert.equal(result.fiscalMetadata?.documentNumber, "9");
   });
 });

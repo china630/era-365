@@ -152,6 +152,8 @@ export class ReceiptsIdPayController {
       return sendJson(httpRes, { ...deferred, printChrome });
     } else if (isFiscalPaymentMethod(body.paymentMethod) && !shouldFiscalizeOnParent(mode)) {
       const { saleForSatelliteRouted } = await import("@era/satellite-kit");
+      const { ensureRetailFiscalSaleQueueStore } = await import("@/lib/fiscal-sale-queue.service");
+      ensureRetailFiscalSaleQueueStore();
       const outcome = await saleForSatelliteRouted({
         documentRef: id,
         organizationId: orgId,

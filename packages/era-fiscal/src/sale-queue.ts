@@ -55,6 +55,10 @@ export interface FiscalSaleQueueStore {
   lastPrevDocNumber(fiscalDeviceId: string): Promise<string | undefined>;
   rememberPrevDocNumber(fiscalDeviceId: string, documentNumber: string): Promise<void>;
   listWaitingForDevice(fiscalDeviceId: string): Promise<FiscalSaleQueueRecord[]>;
+  /** Devices with at least one PENDING or WAITING_REGISTER row. */
+  listDevicesWithBacklog(): Promise<string[]>;
+  /** Backlog rows for one device (PENDING + WAITING_REGISTER), oldest first. */
+  listBacklogForDevice(fiscalDeviceId: string): Promise<FiscalSaleQueueRecord[]>;
 }
 
 export function createMemoryFiscalSaleQueueStore(): FiscalSaleQueueStore {
@@ -78,7 +82,10 @@ export function createMemoryFiscalSaleQueueStore(): FiscalSaleQueueStore {
         fiscalDeviceId: input.fiscalDeviceId,
         documentRef: input.documentRef,
         intRef: input.intRef,
-        status: "PENDING",
+        status:
+          existing?.status === "MANUAL_REVIEW" || existing?.status === "WAITING_REGISTER"
+            ? existing.status
+            : "PENDING",
         saleInput: input.saleInput,
         prevDocNumber: existing?.prevDocNumber ?? prevDoc.get(input.fiscalDeviceId),
       };
@@ -113,8 +120,28 @@ export function createMemoryFiscalSaleQueueStore(): FiscalSaleQueueStore {
     },
     async listWaitingForDevice(fiscalDeviceId) {
       return [...byKey.values()].filter(
-        (r) => r.fiscalDeviceId === fiscalDeviceId && r.status === "WAITING_REGISTER",
+        (r) =>
+          r.fiscalDeviceId === fiscalDeviceId &&
+          (r.status === "WAITING_REGISTER" || r.status === "PENDING"),
       );
+    },
+    async listDevicesWithBacklog() {
+      const ids = new Set<string>();
+      for (const row of byKey.values()) {
+        if (row.status === "PENDING" || row.status === "WAITING_REGISTER") {
+          ids.add(row.fiscalDeviceId);
+        }
+      }
+      return [...ids];
+    },
+    async listBacklogForDevice(fiscalDeviceId) {
+      return [...byKey.values()]
+        .filter(
+          (r) =>
+            r.fiscalDeviceId === fiscalDeviceId &&
+            (r.status === "PENDING" || r.status === "WAITING_REGISTER"),
+        )
+        .sort((a, b) => a.documentRef.localeCompare(b.documentRef));
     },
     clear() {
       byKey.clear();

@@ -11,6 +11,10 @@ Nafta P2 split checkout supports multiple tender lines (`CASH`, `CARD`, `LOYALTY
 
 Configure on the orchestrator org card (**Payments → Omnitech policy**). Values sync to satellites as `fiscalSettings` on runtime-config. Defaults: `depositFiscalMode=ORDINARY_SALE`, `mixedTenderReceiptMode=PER_TENDER` (Nafta).
 
+**Folio settle (mixed cash + card):** when `mixedTenderReceiptMode=SINGLE`, `settleFolio` issues one Omnitech sale for all cash/card lines (`documentRef` `settle:{settlementId}`) and records payments with `skipFiscal`. When `PREPAY_RECEIPT` deposits are applied, the settle sale passes `prepaymentSum` for their total.
+
+**Queue recovery:** hotel Nest starts `startHotelFiscalSaleQueueBackgroundDrain` so `WAITING_REGISTER` rows complete without another sale; completion writes fiscal ids back onto `FolioPayment` / `FolioDeposit` / hub pending rows.
+
 `HotelProfile.integrationSettingsJson.mixedTenderReceiptMode` is legacy fallback only when org policy is absent.
 
 ## Flow

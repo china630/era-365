@@ -85,6 +85,14 @@ async function main() {
   } catch (err) {
     console.error("[clinic] group-hold auto-release schedule skipped", err);
   }
+  try {
+    const { startClinicFiscalSaleQueueBackgroundDrain } = await import(
+      "@/lib/fiscal-sale-queue.service"
+    );
+    startClinicFiscalSaleQueueBackgroundDrain();
+  } catch (err) {
+    console.error("[clinic] fiscal sale queue drain timer skipped", err);
+  }
   const port = Number(process.env.NEST_PORT ?? process.env.CLINIC_NEST_PORT ?? 13203);
   await app.listen(port, "127.0.0.1");
   console.log(`clinic nest http://127.0.0.1:${port}`);

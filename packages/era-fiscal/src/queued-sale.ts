@@ -3,6 +3,7 @@ import {
   deterministicIntRef,
   receiptIdFromMetadata,
 } from "./drivers/omnitech-protocol";
+import { notifyFiscalSaleQueueCompleted } from "./queue-completion";
 import { getFiscalSaleQueueStore } from "./sale-queue";
 import type { FiscalDriver } from "./types";
 import { FISCAL_ERROR, FiscalError, type SaleInput, type SaleResult } from "./types";
@@ -37,9 +38,9 @@ export async function drainWaitingSalesForDevice(
 ): Promise<void> {
   const store = getFiscalSaleQueueStore();
   if (!store) return;
-  const waiting = await store.listWaitingForDevice(fiscalDeviceId);
+  const waiting = await store.listBacklogForDevice(fiscalDeviceId);
   for (const row of waiting) {
-    if (row.status !== "WAITING_REGISTER") continue;
+    if (row.status !== "WAITING_REGISTER" && row.status !== "PENDING") continue;
     try {
       await executeQueuedDriverSale(
         driver,
@@ -60,6 +61,11 @@ export async function executeQueuedDriverSale(
   const store = getFiscalSaleQueueStore();
   const intRef = deterministicIntRef(input.documentRef);
   if (store) {
+    const existingBefore = await store.get(
+      input.organizationId,
+      input.documentRef,
+      input.fiscalDeviceId,
+    );
     const row = await store.upsertPending({
       organizationId: input.organizationId,
       fiscalDeviceId: input.fiscalDeviceId,
@@ -85,7 +91,8 @@ export async function executeQueuedDriverSale(
       ...input,
       prevDocNumber: prev,
     };
-    if (row.status === "WAITING_REGISTER") {
+    const isRetry = Boolean(existingBefore && existingBefore.status !== "COMPLETED");
+    if (isRetry || row.status === "WAITING_REGISTER") {
       const recovered = await tryRecoverFromRegister(driver, withPrev, intRef);
       if (recovered) {
         await store.markCompleted(
@@ -94,6 +101,11 @@ export async function executeQueuedDriverSale(
           input.fiscalDeviceId,
           recovered,
         );
+        await notifyFiscalSaleQueueCompleted({
+          documentRef: input.documentRef,
+          saleInput: input,
+          result: recovered,
+        });
         return recovered;
       }
     }
@@ -111,6 +123,11 @@ export async function executeQueuedDriverSale(
           result.fiscalMetadata.documentNumber,
         );
       }
+      await notifyFiscalSaleQueueCompleted({
+        documentRef: input.documentRef,
+        saleInput: input,
+        result,
+      });
       return result;
     } catch (err) {
       if (err instanceof FiscalError) {

@@ -70,6 +70,14 @@ async function main() {
   } catch (err) {
     console.error("[hotel-pms] webhook drain timer skipped", err);
   }
+  try {
+    const { startHotelFiscalSaleQueueBackgroundDrain } = await import(
+      "@/lib/fiscal-sale-queue.service"
+    );
+    startHotelFiscalSaleQueueBackgroundDrain();
+  } catch (err) {
+    console.error("[hotel-pms] fiscal sale queue drain timer skipped", err);
+  }
   const port = Number(process.env.NEST_PORT ?? process.env.HOTEL_NEST_PORT ?? 13201);
   await app.listen(port, "127.0.0.1");
   console.log(`hotel guest nest http://127.0.0.1:${port}`);

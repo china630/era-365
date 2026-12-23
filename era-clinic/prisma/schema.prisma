@@ -4226,3 +4226,22 @@ model GroupHoldPlacement {
   @@index([organizationId, startsAt])
   @@map("group_hold_placements")
 }
+
+model FiscalSaleQueue {
+  id             String   @id @default(uuid())
+  organizationId String
+  fiscalDeviceId String
+  documentRef    String
+  intRef         String
+  status         String   @db.VarChar(32)
+  saleInputJson  String   @db.Text
+  resultJson     String?  @db.Text
+  prevDocNumber  String?
+  lastError      String?  @db.Text
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, fiscalDeviceId, documentRef])
+  @@index([fiscalDeviceId, status])
+  @@index([organizationId])
+}

@@ -389,6 +389,15 @@ export async function postPayment(input: {
   auditRequest?: Request;
   /** Finance City Ledger apply-back already passed hotel AR handoff — do not re-gate. */
   skipCityLedgerGate?: boolean;
+  /** Settlement already fiscalized as one mixed receipt (or deferred). */
+  skipFiscal?: boolean;
+  fiscalReceiptId?: string | null;
+  fiscalQrPayload?: string | null;
+  fiscalMetadata?: import('@prisma/client').Prisma.InputJsonValue;
+  /** Omnitech prepaymentSum from applied prepay deposits. */
+  prepaymentSum?: number;
+  /** Stable id for fiscal documentRef when caller pre-generates payment row. */
+  paymentId?: string;
 }) {
   const folio = await prisma.folio.findUnique({
     where: { id: input.folioId },
@@ -489,9 +498,13 @@ export async function postPayment(input: {
     }
   }
 
-  const paymentId = randomUUID();
+  const paymentId = input.paymentId ?? randomUUID();
 
-  if (kind === 'PAYMENT' && ['CASH', 'CARD'].includes(input.paymentMethod)) {
+  if (
+    kind === 'PAYMENT' &&
+    ['CASH', 'CARD'].includes(input.paymentMethod) &&
+    !input.skipFiscal
+  ) {
     const { fiscalizeForSatellite, isFiscalSkipped, getOrgFiscalSettingsSynced, FISCAL_ERROR, FiscalError } =
       await import('@era/satellite-kit');
     ensureHotelFiscalSaleQueueStore();
@@ -513,6 +526,7 @@ export async function postPayment(input: {
           shiftFiscalDeviceId: cashShift.fiscalDeviceId ?? undefined,
           shiftBankTerminalId: cashShift.bankTerminalId ?? undefined,
           orgFiscalSettings: fiscalSettings,
+          prepaymentSum: input.prepaymentSum,
           metadata: { paymentId },
           lines: [
             {
@@ -541,6 +555,10 @@ export async function postPayment(input: {
         throw e;
       }
     }
+  } else if (input.skipFiscal && kind === 'PAYMENT') {
+    if (input.fiscalReceiptId !== undefined) fiscalReceiptId = input.fiscalReceiptId;
+    if (input.fiscalQrPayload !== undefined) fiscalQrPayload = input.fiscalQrPayload;
+    if (input.fiscalMetadata !== undefined) fiscalMetadata = input.fiscalMetadata;
   }
 
   if (kind === 'REFUND' && ['CASH', 'CARD'].includes(input.paymentMethod)) {

@@ -54,6 +54,14 @@ async function main() {
     }
     next();
   });
+  try {
+    const { startWholesaleFiscalSaleQueueBackgroundDrain } = await import(
+      "@/lib/fiscal-sale-queue.service"
+    );
+    startWholesaleFiscalSaleQueueBackgroundDrain();
+  } catch (err) {
+    console.error("[wholesale] fiscal sale queue drain timer skipped", err);
+  }
   const port = Number(process.env.NEST_PORT ?? process.env.WHOLESALE_NEST_PORT ?? 13209);
   await app.listen(port, "127.0.0.1");
   console.log(`wholesale nest http://127.0.0.1:${port}`);

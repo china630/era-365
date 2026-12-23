@@ -115,6 +115,7 @@ export async function recordDeposit(input: {
   let fiscalReceiptId: string | null = null;
   let fiscalMetadata: import('@prisma/client').Prisma.InputJsonValue | undefined;
   const depositId = randomUUID();
+  let depositReceiptKind: "SALE" | "PREPAY" | null = null;
   if (input.paymentMethod === 'CASH' || input.paymentMethod === 'CARD') {
     const { requestOrganizationId } = await import('@/lib/request-organization');
     const orgId = requestOrganizationId();
@@ -128,6 +129,8 @@ export async function recordDeposit(input: {
         registerId: input.registerRef?.trim() || undefined,
       });
       const fiscalSettings = getOrgFiscalSettingsSynced(orgId);
+      depositReceiptKind =
+        fiscalSettings.depositFiscalMode === "PREPAY_RECEIPT" ? "PREPAY" : "SALE";
       const receipt = await fiscalizeForSatellite(
         {
           documentRef: `deposit:${depositId}`,
@@ -140,8 +143,8 @@ export async function recordDeposit(input: {
           shiftFiscalDeviceId: cashShift.fiscalDeviceId ?? undefined,
           shiftBankTerminalId: cashShift.bankTerminalId ?? undefined,
           orgFiscalSettings: fiscalSettings,
-          receiptKind:
-            fiscalSettings.depositFiscalMode === 'PREPAY_RECEIPT' ? 'PREPAY' : 'SALE',
+          receiptKind: depositReceiptKind,
+          metadata: { depositId },
           lines: [{ name: 'Deposit', qty: 1, unitPrice: input.amount }],
         },
         orgId,
@@ -175,6 +178,7 @@ export async function recordDeposit(input: {
       externalRef: input.externalRef ?? null,
       fiscalReceiptId,
       fiscalMetadata: fiscalMetadata ?? undefined,
+      fiscalReceiptKind: depositReceiptKind,
       businessDate,
       status: 'HELD',
     },
