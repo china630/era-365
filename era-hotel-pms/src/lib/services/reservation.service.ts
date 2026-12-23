@@ -840,6 +840,7 @@ export async function createReservation(input: {
         roomNumber: room?.roomNumber,
         checkInDate: reservation.checkInDate.toISOString(),
         checkOutDate: reservation.checkOutDate.toISOString(),
+        actorUserId: input.audit?.userId?.trim() || undefined,
         pax: party,
       }).catch((e) => console.error('sanatorium booking created failed', e));
     }
