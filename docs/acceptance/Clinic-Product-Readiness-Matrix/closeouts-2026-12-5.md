@@ -1,3 +1,5 @@
+**Closeout (2026-12-23 CLI-57 seating deadline per call, PR #198 `ce01ac245`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 stays SCREEN (server scheduling honesty; ADR text) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. Not SHOW. `docs/editions/clinic.yaml` unchanged. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-23 CLI-57 ADR sync + tenant seating budget, PR #198 `61c065b10` / `7501e98a1`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 stays SCREEN (docs + server: pay/walk-in/checkout/bath pin use `packageAssignSeatingBudgetMs`; ADRs match half-hour + overlay + v3 seating) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. Not SHOW. `docs/editions/clinic.yaml` unchanged. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-23 CLI-57 CI typecheck, PR #198 `70adb1d48`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 stays SCREEN (no UI/API contract change) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. Not SHOW. `docs/editions/clinic.yaml` unchanged. `era-readiness-matrix` N/A.

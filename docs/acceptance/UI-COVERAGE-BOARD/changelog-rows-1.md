@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-23 | Clinic CLI-57 (`ce01ac245`): bath pin + admin `placeOrPinOrders` share one seating deadline per call; ADR 2026-11-02 matches half-hour rule. Same screens. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-23 | Clinic CLI-57 (`7501e98a1`): ADRs synced to half-hour Saxla + single overlay label + v3 commit seating; extras pay / walk-in / checkout-morning / bath pin use tenant `packageAssignSeatingBudgetMs` (no 12s). Same screens. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-23 | Clinic CLI-57 (`70adb1d48`): CI-only — `placeConfirmedProcedures` `resourceBooking` Prisma typing (`organizationId` on create). Same modals. Stays **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-23 | Clinic CLI-57 (`278ac0a94`): standalone `extras-prescribe` seating bag gets shared remembered `courseSearchHm` (`resolveCourseSearchHmForEpisode`). Same ExtrasAssignModal screen. Stays **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
