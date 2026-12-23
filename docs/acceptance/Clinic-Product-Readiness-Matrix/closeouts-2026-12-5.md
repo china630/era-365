@@ -1,4 +1,4 @@
-**Closeout (2026-12-23 CLI-57 Saxla hour ceil + seating budget):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 stays SCREEN (overlay + countdown on classic/v3/extras; ceil start hour; 60s default seating budget; «Досадить») — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. Not SHOW. No Scaffold ✅. `docs/editions/clinic.yaml` unchanged. `era-readiness-matrix` N/A.
+**Closeout (2026-12-23 CLI-57 half-hour Saxla + seating budget, Chingiz brief):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 stays SCREEN (overlay + countdown; **half-hour** start picker; 60s shared seating budget; «Досадить») — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. Not SHOW. No Scaffold ✅. `docs/editions/clinic.yaml` unchanged. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-16 stay reconcile boot tenant):** CLI-54 stays SCREEN. AC-CLI-SAN-PAX stays 🟡. The in-process stay reconcile now runs each pool organization inside `runWithSatelliteTenant`; the boot pass no longer fails with `SatelliteOrganizationUnboundError` on SHARED. Gate / Pilot / Edition / Sell unchanged. `docs/editions/clinic.yaml` unchanged.
 
