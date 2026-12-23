@@ -115,7 +115,7 @@ export class OmnitechMockServer {
         return;
       }
       this.opsSinceLogin += 1;
-      await this.dispatch(checkType, checkData, req, res);
+      await this.dispatch(checkType, checkData, requestData, parsed, req, res);
     } catch (err) {
       if (!res.headersSent && !res.destroyed) {
         json(res, 500, {
@@ -149,6 +149,8 @@ export class OmnitechMockServer {
   private async dispatch(
     checkType: number,
     checkData: Json,
+    requestData: Json,
+    parsed: Json,
     req: http.IncomingMessage,
     res: http.ServerResponse,
   ): Promise<void> {
@@ -197,6 +199,13 @@ export class OmnitechMockServer {
       case 1:
         await this.handleSale(checkData, req, res);
         return;
+      case 34: {
+        const params = asObj(asObj(requestData.tokenData)?.parameters) ?? {};
+        const data = asObj(params.data) ?? {};
+        const intRef = str(parsed.int_ref) ?? str(checkData.int_ref);
+        await this.handleSale({ ...data, int_ref: intRef, check_type: 34 }, req, res);
+        return;
+      }
       case 10:
         this.lastRollbackBody = checkData;
         json(res, 200, {
@@ -212,9 +221,14 @@ export class OmnitechMockServer {
         json(res, 200, { code: 0, data: last ?? {} });
         return;
       }
-      case 17:
+      case 17: {
+        if (!checkData.date_start || !checkData.date_end) {
+          json(res, 200, { code: 3, message: "date_start and date_end required" });
+          return;
+        }
         json(res, 200, { code: 0, data: { documents: this.receipts } });
         return;
+      }
       default:
         json(res, 200, { code: 2, message: `unsupported check_type ${checkType}` });
     }
@@ -254,7 +268,7 @@ export class OmnitechMockServer {
     if (req.aborted || res.destroyed || !res.writable) {
       return;
     }
-    const doc = this.issueDoc(1, checkData, sum);
+    const doc = this.issueDoc(Number(checkData.check_type) || 1, checkData, sum);
     this.saleCount += 1;
     if (this.dropAfterPrint) {
       this.dropAfterPrint = false;

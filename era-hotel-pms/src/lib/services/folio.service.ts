@@ -15,6 +15,8 @@ import { parseRoomChargeNote, roomChargeNote } from '@/lib/folio-charge-note';
 import { hotelDateKey } from '@/lib/hotel-calendar';
 import { stayMoneyPair } from '@/lib/folio-money-pair';
 import { getSecret } from "@era/satellite-kit/secrets";
+import { randomUUID } from "crypto";
+import { ensureHotelFiscalSaleQueueStore } from "@/lib/fiscal-sale-queue.service";
 
 function chargeDescriptionForPost(
   systemRole: string | null,
@@ -487,16 +489,21 @@ export async function postPayment(input: {
     }
   }
 
+  const paymentId = randomUUID();
+
   if (kind === 'PAYMENT' && ['CASH', 'CARD'].includes(input.paymentMethod)) {
-    const { fiscalizeForSatellite, isFiscalSkipped } = await import('@era/satellite-kit');
+    const { fiscalizeForSatellite, isFiscalSkipped, getOrgFiscalSettingsSynced, FISCAL_ERROR, FiscalError } =
+      await import('@era/satellite-kit');
+    ensureHotelFiscalSaleQueueStore();
     try {
       const { ensureOpenCashShift } = await import('@/lib/services/cash-shift.service');
       const cashShift = await ensureOpenCashShift({
         registerId: input.registerRef?.trim() || undefined,
       });
+      const fiscalSettings = getOrgFiscalSettingsSynced(orgId);
       const receipt = await fiscalizeForSatellite(
         {
-          documentRef: input.folioId,
+          documentRef: `pay:${paymentId}`,
           amount: input.amount,
           paymentMethod: input.paymentMethod,
           registerRef: input.registerRef ?? cashShift.registerId,
@@ -505,6 +512,8 @@ export async function postPayment(input: {
           bankTerminalId: input.bankTerminalId?.trim() || cashShift.bankTerminalId || undefined,
           shiftFiscalDeviceId: cashShift.fiscalDeviceId ?? undefined,
           shiftBankTerminalId: cashShift.bankTerminalId ?? undefined,
+          orgFiscalSettings: fiscalSettings,
+          metadata: { paymentId },
           lines: [
             {
               name: `Folio ${input.folioId.slice(0, 8)}`,
@@ -523,7 +532,14 @@ export async function postPayment(input: {
       }
     } catch (e) {
       console.error('KKM fiscalize failed', e);
-      if (liveFiscal || (e instanceof Error && e.name === 'FiscalError')) throw e;
+      if (
+        e instanceof FiscalError &&
+        e.code === FISCAL_ERROR.SALE_WAITING_REGISTER
+      ) {
+        // Payment is accepted; fiscal queue will resend when the register is back.
+      } else if (liveFiscal || (e instanceof Error && e.name === 'FiscalError')) {
+        throw e;
+      }
     }
   }
 
@@ -579,6 +595,7 @@ export async function postPayment(input: {
   await assertYearBoundaryAllows(businessDate);
   const payment = await prisma.folioPayment.create({
     data: {
+      id: paymentId,
       folioId: input.folioId,
       amount: toDecimal(input.amount),
       paymentMethod: input.paymentMethod,

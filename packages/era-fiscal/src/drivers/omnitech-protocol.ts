@@ -8,6 +8,7 @@ import { FISCAL_ERROR, FiscalError } from "../types";
 
 export const OMNITECH_CHECK = {
   SALE: 1,
+  PREPAY: 34,
   ROLLBACK: 10,
   X_REPORT: 12,
   Z_REPORT: 13,
@@ -29,9 +30,14 @@ const FORBIDDEN_ITEM_CHARS = /[\u0000-\u001F\u007F"'`\\<>{}[\]|^~]/g;
 export type OmnitechEnvelope = {
   requestData: {
     checkData: Record<string, unknown>;
-    tokenData?: { parameters: Record<string, unknown> };
+    tokenData?: {
+      parameters: Record<string, unknown>;
+      operationId?: string;
+      version?: number;
+    };
     access_token?: string;
   };
+  int_ref?: string;
 };
 
 export type OmnitechResponse = {
@@ -299,6 +305,24 @@ export function findDocumentByIntRef(
   intRef: string,
 ): Record<string, unknown> | undefined {
   return docs.find((d) => str(d.int_ref ?? d.intRef) === intRef);
+}
+
+export function formatOmnitechDateTime(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+/** OmniCashier history (`check_type` 17) requires date_start and date_end. */
+export function omnitechHistoryDateRange(
+  now = new Date(),
+  daysBack = 2,
+): { date_start: string; date_end: string } {
+  const end = now;
+  const start = new Date(now.getTime() - daysBack * 24 * 60 * 60 * 1000);
+  return {
+    date_start: formatOmnitechDateTime(start),
+    date_end: formatOmnitechDateTime(end),
+  };
 }
 
 function asRecord(v: unknown): Record<string, unknown> | undefined {

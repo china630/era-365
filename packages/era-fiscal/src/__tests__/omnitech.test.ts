@@ -1,5 +1,10 @@
 import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
+import {
+  createMemoryFiscalSaleQueueStore,
+  resetFiscalSaleQueueStoreForTests,
+  setFiscalSaleQueueStore,
+} from "../sale-queue";
 import { OmnitechFiscalDriver, resetOmnitechRuntimeForTests } from "../drivers/omnitech";
 import { resetOmnitechEndpointLocksForTests } from "../drivers/omnitech-queue";
 import {
@@ -28,6 +33,8 @@ describe("omnitech live mode", () => {
     delete process.env.ERA_FISCAL_OMNITECH_URL;
     resetOmnitechRuntimeForTests();
     resetOmnitechEndpointLocksForTests();
+    resetFiscalSaleQueueStoreForTests();
+    setFiscalSaleQueueStore(createMemoryFiscalSaleQueueStore());
   });
 
   afterEach(() => {
@@ -116,6 +123,8 @@ describe("omnitech mock API v2", () => {
   beforeEach(async () => {
     resetOmnitechRuntimeForTests();
     resetOmnitechEndpointLocksForTests();
+    resetFiscalSaleQueueStoreForTests();
+    setFiscalSaleQueueStore(createMemoryFiscalSaleQueueStore());
     mock = new OmnitechMockServer();
     await mock.start();
   });
@@ -319,6 +328,40 @@ describe("omnitech mock API v2", () => {
       (e: unknown) =>
         e instanceof FiscalError && e.code === FISCAL_ERROR.SALE_UNCONFIRMED,
     );
+  });
+
+  it("sends prepay check_type 34 when receiptKind is PREPAY", async () => {
+    const driver = liveDriver(mock.endpoint);
+    await driver.openShift({ organizationId: "org", fiscalDeviceId: "kkm-1" });
+    await driver.sale({
+      organizationId: "org",
+      documentRef: "deposit-prepay",
+      fiscalDeviceId: "kkm-1",
+      receiptKind: "PREPAY",
+      lines: [{ name: "Deposit", qty: 1, unitPrice: 25 }],
+      tenders: [{ method: "CASH", amount: 25 }],
+    });
+    assert.equal(mock.saleCount, 1);
+    const last = mock.receipts.at(-1);
+    assert.equal(last?.check_type, 34);
+  });
+
+  it("history requires date_start and date_end", async () => {
+    const driver = liveDriver(mock.endpoint);
+    await driver.openShift({ organizationId: "org", fiscalDeviceId: "kkm-1" });
+    await driver.sale({
+      organizationId: "org",
+      documentRef: "hist-1",
+      fiscalDeviceId: "kkm-1",
+      lines: [{ name: "H", qty: 1, unitPrice: 1 }],
+      tenders: [{ method: "CASH", amount: 1 }],
+    });
+    const hist = await driver.history({
+      organizationId: "org",
+      fiscalDeviceId: "kkm-1",
+      intRef: "hist-1",
+    });
+    assert.equal(hist.length, 1);
   });
 
   it("hydrates username credentials from the device directory row", async () => {

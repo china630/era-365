@@ -9,13 +9,9 @@ Nafta P2 split checkout supports multiple tender lines (`CASH`, `CARD`, `LOYALTY
 | `PER_TENDER` (default) | One fiscal receipt per `CASH` / `CARD` line in `settleFolio` |
 | `SINGLE` | One combined receipt (requires legal review before enable) |
 
-Configure via `HotelProfile.integrationSettingsJson`:
+Configure on the orchestrator org card (**Payments → Omnitech policy**). Values sync to satellites as `fiscalSettings` on runtime-config. Defaults: `depositFiscalMode=ORDINARY_SALE`, `mixedTenderReceiptMode=PER_TENDER` (Nafta).
 
-```json
-{
-  "mixedTenderReceiptMode": "PER_TENDER"
-}
-```
+`HotelProfile.integrationSettingsJson.mixedTenderReceiptMode` is legacy fallback only when org policy is absent.
 
 ## Flow
 

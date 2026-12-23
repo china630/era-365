@@ -93,6 +93,12 @@ const runtimeBodySchema = z.object({
   clinicCutover: clinicCutoverSchema.optional(),
   /** Per-org fiscal KKM / bank POS devices — hydrate @era/fiscal directory. */
   fiscalDevices: z.array(fiscalDeviceSyncSchema).max(200).optional(),
+  fiscalSettings: z
+    .object({
+      depositFiscalMode: z.enum(["ORDINARY_SALE", "PREPAY_RECEIPT"]).optional(),
+      mixedTenderReceiptMode: z.enum(["PER_TENDER", "SINGLE"]).optional(),
+    })
+    .optional(),
   /** Org payment method catalog (orchestrator SoR). */
   paymentMethods: z
     .array(
@@ -318,6 +324,12 @@ export function createRuntimeConfigHandlers(opts: RuntimeConfigHandlerOptions = 
       if (opts.onFiscalDevices) {
         await opts.onFiscalDevices(body.organizationId, body.fiscalDevices);
       }
+    }
+    if (body.organizationId && body.fiscalSettings !== undefined) {
+      const { hydrateFiscalSettingsFromSync } = await import(
+        "../integration/fiscal-settings-sync"
+      );
+      hydrateFiscalSettingsFromSync(body.organizationId, body.fiscalSettings);
     }
     if (body.organizationId && body.paymentMethods !== undefined) {
       const { hydratePaymentMethodsFromSync } = await import(

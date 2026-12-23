@@ -3261,6 +3261,26 @@ model FiscalDeviceMirror {
   @@index([organizationId, kind])
 }
 
+/// Durable Omnitech sale queue — stable documentRef per payment, survives register outages.
+model FiscalSaleQueue {
+  id             String   @id @default(uuid())
+  organizationId String
+  fiscalDeviceId String
+  documentRef    String
+  intRef         String
+  status         String   @db.VarChar(32)
+  saleInputJson  String   @db.Text
+  resultJson     String?  @db.Text
+  prevDocNumber  String?
+  lastError      String?  @db.Text
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, fiscalDeviceId, documentRef])
+  @@index([fiscalDeviceId, status])
+  @@index([organizationId])
+}
+
 model FolioPaymentAllocation {
   id        String       @id @default(uuid())
   organizationId String

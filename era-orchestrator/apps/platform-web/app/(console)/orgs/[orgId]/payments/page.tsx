@@ -77,6 +77,11 @@ export default function OrgPaymentsPage() {
   const [payDraft, setPayDraft] = useState<PayDraft>(EMPTY_PAY);
   const [savingPay, setSavingPay] = useState(false);
   const [savingFiscal, setSavingFiscal] = useState(false);
+  const [fiscalPolicy, setFiscalPolicy] = useState({
+    depositFiscalMode: "ORDINARY_SALE" as "ORDINARY_SALE" | "PREPAY_RECEIPT",
+    mixedTenderReceiptMode: "PER_TENDER" as "PER_TENDER" | "SINGLE",
+  });
+  const [savingFiscalPolicy, setSavingFiscalPolicy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
 
@@ -86,14 +91,22 @@ export default function OrgPaymentsPage() {
     if (!token || !orgId) return;
     setLoading(true);
     try {
-      const [modeRes, fiscalRes, payRes] = await Promise.all([
+      const [modeRes, fiscalRes, payRes, policyRes] = await Promise.all([
         orchFetch(`/v1/admin/orgs/${orgId}/operating-mode`, { token }),
         orchFetch(`/v1/admin/orgs/${orgId}/fiscal-devices`, { token }),
         orchFetch(`/v1/admin/orgs/${orgId}/payment-methods`, { token }),
+        orchFetch(`/v1/admin/orgs/${orgId}/fiscal-settings`, { token }),
       ]);
       if (modeRes.ok) setMode((await modeRes.json()) as OperatingMode);
       if (fiscalRes.ok) setFiscalDevices((await fiscalRes.json()) as FiscalDeviceRow[]);
       if (payRes.ok) setPaymentMethods((await payRes.json()) as PaymentMethodRow[]);
+      if (policyRes.ok) {
+        const policy = (await policyRes.json()) as typeof fiscalPolicy;
+        setFiscalPolicy({
+          depositFiscalMode: policy.depositFiscalMode ?? "ORDINARY_SALE",
+          mixedTenderReceiptMode: policy.mixedTenderReceiptMode ?? "PER_TENDER",
+        });
+      }
     } finally {
       setLoading(false);
     }
@@ -142,6 +155,26 @@ export default function OrgPaymentsPage() {
       await reload();
     } finally {
       setSavingFiscal(false);
+    }
+  }
+
+  async function saveFiscalPolicy() {
+    if (!token) return;
+    setSavingFiscalPolicy(true);
+    setMessage("");
+    try {
+      const res = await orchFetch(`/v1/admin/orgs/${orgId}/fiscal-settings`, {
+        token,
+        method: "PATCH",
+        body: JSON.stringify(fiscalPolicy),
+      });
+      if (!res.ok) {
+        setMessage(t("fiscalPolicySaveFailed", { status: res.status }));
+        return;
+      }
+      setMessage(t("fiscalPolicySaved"));
+    } finally {
+      setSavingFiscalPolicy(false);
     }
   }
 
@@ -336,6 +369,49 @@ export default function OrgPaymentsPage() {
           </ul>
         </OrgSectionCard>
       ) : (
+        <>
+        <OrgSectionCard title={t("fiscalPolicyTitle")} hint={t("fiscalPolicyHint")}>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <CatalogField
+              kind="CLOSED_SMALL"
+              label={t("depositFiscalMode")}
+              value={fiscalPolicy.depositFiscalMode}
+              onChange={(next) =>
+                setFiscalPolicy((p) => ({
+                  ...p,
+                  depositFiscalMode: String(next) as "ORDINARY_SALE" | "PREPAY_RECEIPT",
+                }))
+              }
+              options={[
+                { value: "ORDINARY_SALE", label: t("depositOrdinarySale") },
+                { value: "PREPAY_RECEIPT", label: t("depositPrepayReceipt") },
+              ]}
+            />
+            <CatalogField
+              kind="CLOSED_SMALL"
+              label={t("mixedTenderReceiptMode")}
+              value={fiscalPolicy.mixedTenderReceiptMode}
+              onChange={(next) =>
+                setFiscalPolicy((p) => ({
+                  ...p,
+                  mixedTenderReceiptMode: String(next) as "PER_TENDER" | "SINGLE",
+                }))
+              }
+              options={[
+                { value: "PER_TENDER", label: t("mixedPerTender") },
+                { value: "SINGLE", label: t("mixedSingle") },
+              ]}
+            />
+          </div>
+          <button
+            type="button"
+            className={`${PRIMARY_BUTTON_CLASS} mt-3`}
+            disabled={savingFiscalPolicy}
+            onClick={() => void saveFiscalPolicy()}
+          >
+            {t("fiscalPolicySave")}
+          </button>
+        </OrgSectionCard>
         <OrgSectionCard title={t("fiscalTitle")} hint={t("fiscalHint")}>
           <ul className="space-y-2">
             {fiscalDevices.map((d) => (
@@ -377,6 +453,7 @@ export default function OrgPaymentsPage() {
             ) : null}
           </ul>
         </OrgSectionCard>
+        </>
       )}
 
       <ModalShell open={fiscalOpen} onClose={() => setFiscalOpen(false)} title={t("fiscalAdd")}>

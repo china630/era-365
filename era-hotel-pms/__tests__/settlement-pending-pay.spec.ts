@@ -48,6 +48,14 @@ jest.mock('@era/satellite-kit', () => ({
   saleForSatelliteRouted: (...args: unknown[]) => saleForSatelliteRouted(...args),
   isFiscalSkipped: (outcome: { skipped?: boolean }) => Boolean(outcome?.skipped),
   FiscalError: MockFiscalError,
+  getOrgFiscalSettingsSynced: () => ({
+    depositFiscalMode: 'ORDINARY_SALE',
+    mixedTenderReceiptMode: 'PER_TENDER',
+  }),
+}));
+
+jest.mock('@/lib/fiscal-sale-queue.service', () => ({
+  ensureHotelFiscalSaleQueueStore: jest.fn(),
 }));
 
 import { prisma } from '@/lib/prisma';
@@ -124,7 +132,7 @@ describe('settlement pending pay (F6.H)', () => {
     );
   });
 
-  it('accepts mixed CASH + CARD tenders', async () => {
+  it('accepts mixed CASH + CARD tenders and passes org fiscal settings to the kit', async () => {
     saleForSatelliteRouted.mockResolvedValueOnce({
       receiptId: 'KKM-MIX',
       qrPayload: null,
@@ -142,6 +150,10 @@ describe('settlement pending pay (F6.H)', () => {
 
     expect(saleForSatelliteRouted).toHaveBeenCalledWith(
       expect.objectContaining({
+        orgFiscalSettings: {
+          depositFiscalMode: 'ORDINARY_SALE',
+          mixedTenderReceiptMode: 'PER_TENDER',
+        },
         tenders: [
           { method: 'CASH', amount: 10 },
           expect.objectContaining({ method: 'CARD', amount: 20, entryMode: 'EXTERNAL' }),

@@ -27,6 +27,7 @@ import {
   isSuccessResponse,
   isUnauthorizedResponse,
   metadataFromDocument,
+  omnitechHistoryDateRange,
   qrFromDocument,
   receiptIdFromMetadata,
   responseMessage,
@@ -168,35 +169,48 @@ export class OmnitechFiscalDriver extends PartialFiscalDriver {
     const timeoutMs = saleTimeoutMs(split);
 
     return withOmnitechEndpointLock(base, async () => {
-      const prevDoc = prevDocCache.get(base);
+      await this.ensureShiftOpen(base);
+      const prevDoc =
+        input.prevDocNumber?.trim() || prevDocCache.get(base) || undefined;
+      const prepay = input.receiptKind === "PREPAY";
+      const prepaymentSum =
+        input.prepaymentSum != null && input.prepaymentSum > 0
+          ? input.prepaymentSum
+          : split.prepaymentSum;
       const checkData: Record<string, unknown> = {
-        check_type: OMNITECH_CHECK.SALE,
+        check_type: prepay ? OMNITECH_CHECK.PREPAY : OMNITECH_CHECK.SALE,
         cashierName: "ERA",
         currency: input.currency ?? "AZN",
         items,
         sum,
         cashSum: split.cashSum,
         cashlessSum: split.cashlessSum,
-        prepaymentSum: split.prepaymentSum,
+        prepaymentSum,
         creditSum: split.creditSum,
         bonusSum: 0,
         vatAmounts,
         int_ref: intRef,
       };
       if (prevDoc) checkData.prev_doc_number = prevDoc;
-      if (!split.cardRoutedToPos) {
-        checkData.pos_status = "false";
-        if (split.rrn) checkData.rrn = split.rrn;
-      } else if (split.rrn) {
-        checkData.rrn = split.rrn;
+      if (!prepay) {
+        if (!split.cardRoutedToPos) {
+          checkData.pos_status = "false";
+          if (split.rrn) checkData.rrn = split.rrn;
+        } else if (split.rrn) {
+          checkData.rrn = split.rrn;
+        }
       }
 
       try {
-        const body = await this.call(base, checkData, { timeoutMs });
+        const body = prepay
+          ? await this.callPrepay(base, checkData, intRef, prevDoc, { timeoutMs })
+          : await this.call(base, checkData, { timeoutMs });
         return this.saleResultFromBody(body, input, intRef, base);
       } catch (err) {
         if (!isTransportFailure(err)) throw err;
-        const recovered = await this.recoverSale(base, intRef, input);
+        const recovered = await this.recoverSale(base, intRef, input, {
+          allowAmbiguousManualReview: true,
+        });
         if (recovered) return recovered;
         throw new FiscalError(
           FISCAL_ERROR.SALE_UNCONFIRMED,
@@ -402,7 +416,19 @@ export class OmnitechFiscalDriver extends PartialFiscalDriver {
     endpoint: string,
     intRef: string,
     input: SaleInput & { fiscalDeviceId: string },
+    opts: { allowAmbiguousManualReview?: boolean } = {},
   ): Promise<SaleResult | null> {
+    let historyFailed = false;
+    try {
+      const docs = await this.fetchHistory(endpoint);
+      const match = findDocumentByIntRef(docs, intRef);
+      if (match) {
+        const meta = metadataFromDocument(match, intRef);
+        return this.toSaleResult(match, meta, input);
+      }
+    } catch {
+      historyFailed = true;
+    }
     try {
       const lastBody = await this.call(
         endpoint,
@@ -415,17 +441,18 @@ export class OmnitechFiscalDriver extends PartialFiscalDriver {
         return this.toSaleResult(lastDoc, lastMeta, input);
       }
     } catch {
-      // Fall through to history.
-    }
-    try {
-      const docs = await this.fetchHistory(endpoint);
-      const match = findDocumentByIntRef(docs, intRef);
-      if (match) {
-        const meta = metadataFromDocument(match, intRef);
-        return this.toSaleResult(match, meta, input);
+      if (historyFailed && opts.allowAmbiguousManualReview) {
+        throw new FiscalError(
+          FISCAL_ERROR.MANUAL_REVIEW_REQUIRED,
+          `Omnitech could not confirm whether receipt ${intRef} was printed`,
+        );
       }
-    } catch {
-      return null;
+    }
+    if (historyFailed && opts.allowAmbiguousManualReview) {
+      throw new FiscalError(
+        FISCAL_ERROR.MANUAL_REVIEW_REQUIRED,
+        `Omnitech history unavailable for receipt ${intRef}`,
+      );
     }
     return null;
   }
@@ -433,12 +460,93 @@ export class OmnitechFiscalDriver extends PartialFiscalDriver {
   private async fetchHistory(
     endpoint: string,
   ): Promise<Record<string, unknown>[]> {
+    const range = omnitechHistoryDateRange();
     const body = await this.call(
       endpoint,
-      { check_type: OMNITECH_CHECK.HISTORY },
+      {
+        check_type: OMNITECH_CHECK.HISTORY,
+        date_start: range.date_start,
+        date_end: range.date_end,
+      },
       { timeoutMs: timeoutFromEnv() },
     );
     return historyDocuments(body);
+  }
+
+  private async ensureShiftOpen(endpoint: string): Promise<void> {
+    const shift = await this.call(
+      endpoint,
+      { check_type: OMNITECH_CHECK.SHIFT_STATUS },
+      { timeoutMs: timeoutFromEnv() },
+    );
+    const doc = documentPayload(shift);
+    const open =
+      doc.shift_open === true ||
+      doc.shift_open === "true" ||
+      doc.shiftOpen === true;
+    if (open) return;
+    await this.call(
+      endpoint,
+      { check_type: OMNITECH_CHECK.OPEN_SHIFT },
+      { timeoutMs: timeoutFromEnv() },
+    );
+  }
+
+  private async callPrepay(
+    endpoint: string,
+    checkData: Record<string, unknown>,
+    intRef: string,
+    prevDoc: string | undefined,
+    opts: OmnitechCallOpts,
+  ): Promise<Record<string, unknown>> {
+    const {
+      int_ref: _ignored,
+      check_type: _ct,
+      cashierName,
+      ...dataFields
+    } = checkData;
+    const parameters: Record<string, unknown> = {
+      doc_type: "prepay",
+      data: {
+        cashier: cashierName ?? "ERA",
+        ...dataFields,
+        incomingSum: dataFields.sum,
+      },
+    };
+    if (prevDoc) parameters.prev_doc_number = prevDoc;
+    const token = await this.ensureToken(endpoint);
+    const envelope: OmnitechEnvelope & { int_ref?: string } = {
+      requestData: {
+        checkData: { check_type: OMNITECH_CHECK.PREPAY },
+        access_token: token,
+        tokenData: {
+          parameters,
+          operationId: "createDocument",
+          version: 1,
+        },
+      },
+      int_ref: intRef,
+    };
+    const timeoutMs = opts.timeoutMs ?? timeoutFromEnv();
+    let res: Response;
+    try {
+      res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(envelope),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+    } catch (err) {
+      throw wrapTransport(err);
+    }
+    const body = await readJson(res);
+    if (!isSuccessResponse(res.status, body)) {
+      throw new FiscalError(
+        FISCAL_ERROR.NOT_IMPLEMENTED,
+        `Omnitech prepay failed: ${responseMessage(body) || res.status}`,
+      );
+    }
+    return body;
   }
 
   private saleResultFromBody(
