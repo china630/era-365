@@ -1,8 +1,10 @@
+import { PrismaClient } from "@prisma/client";
 import {
   setFiscalSaleQueueStore,
   setFiscalSaleQueueCompletionHandler,
   startFiscalSaleQueueBackgroundDrain,
 } from "@era/fiscal";
+import { runWithSatelliteTenant } from "@era/satellite-kit";
 import { createPrismaFiscalSaleQueueStore } from "@era/satellite-kit/integration/prisma-fiscal-sale-queue";
 import { prisma } from "@/lib/prisma";
 import { applyHotelFiscalSaleQueueCompletion } from "@/lib/fiscal-sale-queue-completion";
@@ -10,9 +12,23 @@ import { applyHotelFiscalSaleQueueCompletion } from "@/lib/fiscal-sale-queue-com
 let registered = false;
 let drainStarted = false;
 
+/** Bare client — no tenant extension — for backlog discovery on the drain timer. */
+let discoverPrisma: PrismaClient | undefined;
+
+function fiscalSaleQueueDiscoverDelegate() {
+  if (!discoverPrisma) {
+    discoverPrisma = new PrismaClient({ log: ["error"] });
+  }
+  return discoverPrisma.fiscalSaleQueue;
+}
+
 export function ensureHotelFiscalSaleQueueStore(): void {
   if (registered) return;
-  setFiscalSaleQueueStore(createPrismaFiscalSaleQueueStore(prisma.fiscalSaleQueue));
+  setFiscalSaleQueueStore(
+    createPrismaFiscalSaleQueueStore(prisma.fiscalSaleQueue, {
+      discoverDelegate: fiscalSaleQueueDiscoverDelegate(),
+    }),
+  );
   setFiscalSaleQueueCompletionHandler((ctx) => applyHotelFiscalSaleQueueCompletion(ctx));
   registered = true;
 }
@@ -20,13 +36,11 @@ export function ensureHotelFiscalSaleQueueStore(): void {
 export function startHotelFiscalSaleQueueBackgroundDrain(): void {
   ensureHotelFiscalSaleQueueStore();
   if (drainStarted) return;
-  startFiscalSaleQueueBackgroundDrain();
+  startFiscalSaleQueueBackgroundDrain({
+    drainContext: {
+      runInOrganization: (organizationId, fn) =>
+        Promise.resolve(runWithSatelliteTenant({ organizationId }, fn)),
+    },
+  });
   drainStarted = true;
-}
-
-export function resetHotelFiscalSaleQueueStoreForTests(): void {
-  registered = false;
-  drainStarted = false;
-  setFiscalSaleQueueStore(null);
-  setFiscalSaleQueueCompletionHandler(null);
 }

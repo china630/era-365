@@ -59,9 +59,19 @@ function mapRow(row: FiscalSaleQueueRow) {
   };
 }
 
+export type CreatePrismaFiscalSaleQueueStoreOptions = {
+  /**
+   * Unscoped Prisma delegate (no tenant extension) for backlog discovery on
+   * background timers. Required on SHARED where the process org bind is cleared.
+   */
+  discoverDelegate?: FiscalSaleQueuePrismaDelegate;
+};
+
 export function createPrismaFiscalSaleQueueStore(
   delegate: FiscalSaleQueuePrismaDelegate,
+  options?: CreatePrismaFiscalSaleQueueStoreOptions,
 ): FiscalSaleQueueStore {
+  const discoverDelegate = options?.discoverDelegate;
   const uniqueWhere = (
     organizationId: string,
     documentRef: string,
@@ -205,14 +215,30 @@ export function createPrismaFiscalSaleQueueStore(
         })
         .then((rows) => rows.map(mapRow));
     },
-    async listDevicesWithBacklog() {
-      const rows = await delegate.findMany({
+    async listBacklogDrainTargets() {
+      const discovery = discoverDelegate ?? delegate;
+      const rows = await discovery.findMany({
         where: { status: { in: ["WAITING_REGISTER", "PENDING", "IN_FLIGHT"] } },
-        distinct: ["fiscalDeviceId"],
-        select: { fiscalDeviceId: true },
+        distinct: ["organizationId", "fiscalDeviceId"],
+        select: { organizationId: true, fiscalDeviceId: true },
         take: 200,
       });
-      return [...new Set(rows.map((r) => r.fiscalDeviceId))];
+      const keys = new Set<string>();
+      const targets: { organizationId: string; fiscalDeviceId: string }[] = [];
+      for (const row of rows) {
+        const organizationId = row.organizationId.trim();
+        const fiscalDeviceId = row.fiscalDeviceId.trim();
+        if (!organizationId || !fiscalDeviceId) continue;
+        const composite = `${organizationId}|${fiscalDeviceId}`;
+        if (keys.has(composite)) continue;
+        keys.add(composite);
+        targets.push({ organizationId, fiscalDeviceId });
+      }
+      return targets;
+    },
+    async listDevicesWithBacklog() {
+      const targets = await this.listBacklogDrainTargets();
+      return [...new Set(targets.map((t) => t.fiscalDeviceId))];
     },
     async listBacklogForDevice(fiscalDeviceId) {
       const rows = await delegate.findMany({
