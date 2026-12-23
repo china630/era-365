@@ -78,5 +78,7 @@
 
 **Omnitech 6.20 + queue race (2026-12-23, PR #201 follow-up):** Kit sale applying prepay sends OmniCashier **6.20** (`parents` long_id, full `items`, scaled `sum`/`vatAmounts`); prepay-only offset sale; `FiscalSaleQueue` `IN_FLIGHT` during send; hotel `fiscalPrepayAppliedAt` prevents double parent; SINGLE shared settle uses `skipFiscal` when shared sale returns `SALE_WAITING_REGISTER`. Proof: `omnitech.test.ts` (6.20 + prepay-only), `fiscal-queue.test.ts` (IN_FLIGHT). No new Scaffold ✅; HOT-CASH-01/03/04 deepen only. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
+**Omnitech settle hardening (2026-12-23, PR #201):** `incomingSum`=cash; stale `IN_FLIGHT` drain; `PER_TENDER` keeps separate cash/card receipts (prepay on first line); `prepayOffsetFiscalPending` when deposit `long_id` queued; prepay goods capped to folio balance. Proof: `omnitech.test.ts`, `fiscal-queue.test.ts` stale IN_FLIGHT. No Scaffold ✅; HOT-CASH-01/03 deepen. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 ---
 

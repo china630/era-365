@@ -2,3 +2,5 @@
 
 **Closeout (2026-12-23 Omnitech 6.20 + settle deferral):** Fiscal kit + hotel settle deepen only (prepay `parents`, `fiscalPrepayAppliedAt`, SINGLE `SALE_WAITING_REGISTER` skipFiscal, queue `IN_FLIGHT`). No UI change. AC-HOT-CASH stays out of Scaffold ✅ rollup. Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup worst layer still Pilot open. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
+**Closeout (2026-12-23 Omnitech PER_TENDER prepay + deferred offset):** Backend-only hotel fiscal deepen (`PER_TENDER` prepay on first line, capped goods, `prepayOffsetFiscalPending`, stale queue drain). No UI change. Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup unchanged. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
