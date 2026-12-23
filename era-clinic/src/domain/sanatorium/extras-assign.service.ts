@@ -18,9 +18,8 @@ import {
 } from "@/domain/sanatorium/package-assign.service";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { placeConfirmedProcedures } from "@/lib/treatment-planner.service";
-import { PLACE_CONFIRMED_BUDGET_MS } from "@/lib/procedure-slot-scan";
-import { placeConfirmedWithinSeatingBudget } from "@/domain/sanatorium/package-assign-seating-pass";
 import { resolvePackageAssignSeatingBudgetMs } from "@/domain/sanatorium/package-assign-seating-budget";
+import { placeConfirmedWithinSeatingBudget } from "@/domain/sanatorium/package-assign-seating-pass";
 import { resolveCourseSearchHmForEpisode } from "@/domain/sanatorium/saxla-course-search-hm";
 import type { CabinScanBag } from "@/lib/treatment-planner.service";
 import { ANAMNESIS_REQUIRED } from "@/domain/sanatorium/episode-gates";
@@ -866,6 +865,7 @@ export async function placeHeldExtrasOnCheckoutMorning(
     );
   }
   if (cabinIds.length > 0) {
+    const seatingBudgetMs = await resolvePackageAssignSeatingBudgetMs();
     // Same ask-only bucket as package Place: pin endsOn, do not bump off checkout day.
     const pinYmdByOrderId: Record<string, string> = {};
     for (const row of cabinOrders) pinYmdByOrderId[row.id] = checkoutYmd;
@@ -875,7 +875,7 @@ export async function placeHeldExtrasOnCheckoutMorning(
       checkoutMorning: true,
       pinYmdByOrderId,
       pinStrict: true,
-      deadlineMs: Date.now() + PLACE_CONFIRMED_BUDGET_MS,
+      deadlineMs: Date.now() + seatingBudgetMs,
     });
     placed += placement.placed;
     misses.push(
@@ -1388,6 +1388,8 @@ export async function payAndScheduleExtras(
 
   let placed = keepScheduledIds.length;
   if (needPlaceIds.length > 0) {
+    const seatingBudgetMs = await resolvePackageAssignSeatingBudgetMs();
+    const placementDeadlineMs = Date.now() + seatingBudgetMs;
     try {
       if (openNeedPin.length > 0) {
         const { pinOpenAttendanceOrders } = await import(
@@ -1402,7 +1404,7 @@ export async function payAndScheduleExtras(
           await placeConfirmedProcedures(fixedLoose, {
             confirmedByUserId: actorUserId,
             scheduleBefore: await stayEndForOrders(fixedLoose),
-            deadlineMs: Date.now() + PLACE_CONFIRMED_BUDGET_MS,
+            deadlineMs: placementDeadlineMs,
           })
         ).placed;
       }
@@ -1486,9 +1488,10 @@ export async function scheduleWalkInExtraAfterSettlement(orderId: string): Promi
         );
         await pinOpenAttendanceOrders([order.id], {});
       } else {
+        const seatingBudgetMs = await resolvePackageAssignSeatingBudgetMs();
         await placeConfirmedProcedures([order.id], {
           scheduleBefore: await stayEndForOrders([order.id]),
-          deadlineMs: Date.now() + PLACE_CONFIRMED_BUDGET_MS,
+          deadlineMs: Date.now() + seatingBudgetMs,
         });
       }
     } catch (err) {

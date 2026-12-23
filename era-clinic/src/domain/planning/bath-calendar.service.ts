@@ -36,7 +36,7 @@ import {
 } from "@/domain/planning/bath-calendar";
 import { syncEntitlementUsage } from "@/domain/sanatorium/entitlement-usage.service";
 import type { CabinScanBag } from "@/lib/treatment-planner.service";
-import { PLACE_CONFIRMED_BUDGET_MS } from "@/lib/procedure-slot-scan";
+import { resolvePackageAssignSeatingBudgetMs } from "@/domain/sanatorium/package-assign-seating-budget";
 
 const LOCKED = new Set(["CHECKED_IN", "COMPLETED"]);
 
@@ -172,6 +172,7 @@ async function seatPinnedOrders(
       : { startAt: (opts as Date | null | undefined) ?? null };
   const ids = Object.keys(pins);
   if (ids.length === 0) return { placedIds: [], failures: [], seatMisses: [] };
+  const tenantSeatingBudgetMs = await resolvePackageAssignSeatingBudgetMs();
   const { placeConfirmedProcedures } = await import("@/lib/treatment-planner.service");
   const settings = await getSchedulingSettings();
   const policy = bathPolicyFromSettings(settings);
@@ -219,7 +220,7 @@ async function seatPinnedOrders(
   };
 
   const pinDeadlineMs = () =>
-    seatOpts.cabinBag?.deadlineMs ?? Date.now() + PLACE_CONFIRMED_BUDGET_MS;
+    seatOpts.cabinBag?.deadlineMs ?? Date.now() + tenantSeatingBudgetMs;
 
   const tryAfternoon = async (pinRecord: Record<string, string>): Promise<boolean> => {
     const afternoonPins: Record<string, string> = {};

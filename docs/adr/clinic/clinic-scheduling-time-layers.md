@@ -120,7 +120,7 @@ A procedure save reads rules, staff and occupancy once for the cabin chunks of t
 
 Adding package sessions does not lift sessions already on the plan. The unfinished quota tail is seated again only when the start hour, the masseur, or the procedure itself changes. A quantity cut removes the latest not-started sessions of that procedure whose day is still today or later, including a hand-moved one when it is the latest. Check-in, completed, and past days stay. Open attendance uses the same cut and is not laid out again.
 
-The first save asks the start day and hour in its own dialog. The default is the end of the current hour plus one hour, whole hours 09:00–16:00, otherwise the next day at 09:00.
+The first save asks the start day and hour in its own dialog. Default start rounds Baku time up to the next half hour with clinic-day guards — see [clinic-episode-procedure-assign-modal.md](./clinic-episode-procedure-assign-modal.md) Amendment 2026-12-23 (not “current hour + 2”).
 
 Checkout morning stays one question for package and paid misses. A paid miss is held until the guest answers. No-show burns the package quota for both cabin and open attendance when the clinic switch is on (default). Turning it off leaves the balance.
 
