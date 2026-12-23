@@ -1,3 +1,5 @@
+**Closeout (2026-12-23 CLI-57 standalone extras course clock, PR #198 `278ac0a94`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 stays SCREEN (`ExtrasAssignModal` POST unchanged; server passes remembered `courseSearchHm` on seating bag) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. Not SHOW. `docs/editions/clinic.yaml` unchanged. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-23 CLI-57 v3 schema + plan floor + classic course clock, PR #198 `06720e542`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 stays SCREEN (v3 commit body fields reach service; classic extras/masseur keep remembered search on later course days) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. Not SHOW. `docs/editions/clinic.yaml` unchanged.
 
 **Closeout (2026-12-23 CLI-57 remember-clock + v3 UX, PR #198 `ead4f9072`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 stays SCREEN (same modals; overlay honesty; v3 stays on form) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. Not SHOW. `docs/editions/clinic.yaml` unchanged.
