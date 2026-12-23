@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-23 | Clinic CLI-57 (`61e24a4b9`): sticky `PackageAssignUnseatedLedger` on classic + v3 assign modals; contra body-part labels; balance «+» same lane. Same screens. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-23 | Clinic CLI-57/CLI-59 (`c4ea5ce66`): schedule-recalc/reseat **apply** shares one tenant seating deadline across bath and non-bath `placeOrPinOrders` chunks. SA working-hours chips unchanged. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-23 | Clinic CLI-57 (`ce01ac245`): bath pin + admin `placeOrPinOrders` share one seating deadline per call; ADR 2026-11-02 matches half-hour rule. Same screens. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-23 | Clinic CLI-57 (`7501e98a1`): ADRs synced to half-hour Saxla + single overlay label + v3 commit seating; extras pay / walk-in / checkout-morning / bath pin use tenant `packageAssignSeatingBudgetMs` (no 12s). Same screens. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
