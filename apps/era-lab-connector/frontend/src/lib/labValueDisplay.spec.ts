@@ -56,8 +56,34 @@ describe('formatLabDisplay', () => {
       'az',
       tr,
     );
-    expect(out.displayValue).toBe('135');
+    expect(out.displayValue).toBe('135.0');
     expect(out.unit).toBe('g/L');
     expect(out.warn).toBeUndefined();
+  });
+
+  it('rounds numeric display to one decimal when decimals is null', () => {
+    const out = formatLabDisplay(
+      { valueRaw: '57.868463', unitRaw: 'µmol/L', valueType: 'NUMERIC', code: 'CREA' },
+      'az',
+      tr,
+    );
+    expect(out.displayValue).toBe('57.9');
+    expect(out.warn).toBeUndefined();
+  });
+
+  it('warns when device unit differs from catalog', () => {
+    const out = formatLabDisplay(
+      {
+        valueRaw: '42',
+        unitRaw: 'µmol/L',
+        catalogUnit: '%',
+        valueType: 'NUMERIC',
+        code: 'HBA1C',
+      },
+      'en',
+      (k) => (k === 'board.unitMismatch' ? 'UNIT!' : t('en', k)),
+    );
+    expect(out.displayValue).toBe('42.0');
+    expect(out.warn).toBe('UNIT!');
   });
 });

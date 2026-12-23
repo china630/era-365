@@ -3,19 +3,18 @@
  * Full Nest dispatch is covered by integration tests when available.
  */
 describe("clinic TTK finance write-off policy", () => {
-  it("documents warn+post: unknown SKU skips without throwing", () => {
+  it("documents park: unknown SKU queues without throwing", () => {
     const warnings: string[] = [];
     const lines = [{ sku: "MISSING", qty: 1 }];
-    let skipped = 0;
+    let parked = 0;
     for (const line of lines) {
-      // Simulate resolve miss
       const product = null;
       if (!product) {
-        skipped += 1;
-        warnings.push(`Unknown SKU ${line.sku}`);
+        parked += 1;
+        warnings.push(`Unknown SKU ${line.sku} — queued for mapping`);
       }
     }
-    expect(skipped).toBe(1);
+    expect(parked).toBe(1);
     expect(warnings[0]).toContain("MISSING");
   });
 

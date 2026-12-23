@@ -1,10 +1,15 @@
 import type { Lang, MsgKey } from '../i18n';
 import { roundLabValue } from './roundLabValue';
 
+/** Default fractional digits when catalog `decimals` is unset (display only; raw storage unchanged). */
+export const DEFAULT_LAB_DISPLAY_DECIMALS = 1;
+
 export type LabValueRow = {
   valueRaw?: string;
   valueNorm?: string;
   unitRaw?: string | null;
+  /** Expected unit from clinic catalog / panel definition. */
+  catalogUnit?: string | null;
   decimals?: number | null;
   valueType?: string | null;
   refText?: string | null;
@@ -61,12 +66,18 @@ function glossaryKey(code: string): MsgKey | null {
 
 function formatNumericLike(raw: string, decimals: number | null | undefined): string {
   const trimmed = raw.trim();
-  if (typeof decimals === 'number' && Number.isFinite(decimals)) {
-    return roundLabValue(trimmed, decimals);
-  }
   const normalized = trimmed.replace(',', '.');
-  if (PLAIN_NUMERIC.test(normalized)) return trimmed;
-  return trimmed;
+  if (!PLAIN_NUMERIC.test(normalized)) return trimmed;
+  const places =
+    typeof decimals === 'number' && Number.isFinite(decimals) ? decimals : DEFAULT_LAB_DISPLAY_DECIMALS;
+  return roundLabValue(trimmed, places);
+}
+
+function unitsMismatch(catalogUnit: string | null | undefined, deviceUnit: string | null | undefined): boolean {
+  const expected = normalizeUnit(catalogUnit);
+  const actual = normalizeUnit(deviceUnit);
+  if (!expected || !actual) return false;
+  return expected !== actual;
 }
 
 function compactValue(raw: string): string {
@@ -120,5 +131,12 @@ export function formatLabDisplay(
   }
 
   const displayValue = formatNumericLike(primary, row.decimals ?? null);
-  return { displayValue, unit: qualitative && !microscopy ? '' : unit, unitHint };
+  const unitWarn =
+    !qualitative && unitsMismatch(row.catalogUnit, row.unitRaw) ? tr('board.unitMismatch' as MsgKey) : undefined;
+  return {
+    displayValue,
+    unit: qualitative && !microscopy ? '' : unit,
+    unitHint,
+    warn: unitWarn,
+  };
 }

@@ -274,6 +274,36 @@ export type ClassifiedCode = {
 
 const IDENTITY_FORBIDDEN = new Set(["PCT"]);
 
+function obxLookupNorm(key: string): string {
+  let s = key.trim().replace(/\s+/g, " ");
+  s = s.replace(/\(.*?\)\s*$/u, "").trim();
+  s = s.replace(/µ/g, "μ");
+  return s.toLowerCase();
+}
+
+/** Match OBX device code or full test name against template deviceCode / deviceName (incl. Mindray suffix strip). */
+export function lookupDeviceTypeEntry(
+  deviceTypeId: string | null | undefined,
+  lookupKey: string,
+): DeviceTypeCode | null {
+  const key = lookupKey.trim();
+  if (!deviceTypeId || !key || key.includes(",")) return null;
+  const entries = deviceTypeDefaultCodes(deviceTypeId);
+  const upper = key.toUpperCase();
+  const norm = obxLookupNorm(key);
+  for (const e of entries) {
+    const dc = (e.deviceCode || "").trim();
+    const dn = (e.deviceName || "").trim();
+    if (dc && dc.toUpperCase() === upper) return e;
+    if (dn && dn.toUpperCase() === upper) return e;
+    if (norm) {
+      if (dc && obxLookupNorm(dc) === norm) return e;
+      if (dn && obxLookupNorm(dn) === norm) return e;
+    }
+  }
+  return null;
+}
+
 /** Device-type default for one code. Does not apply clinic overrides or catalog identity. */
 export function classifyDeviceCode(
   hint: DeviceTypeHint,
@@ -284,7 +314,7 @@ export function classifyDeviceCode(
   if (!typeId || !code || code.includes(",")) {
     return { analyteCode: null, ignored: false, unitFactor: null, unitOffset: null, source: "none" };
   }
-  const hit = deviceTypeDefaultCodes(typeId).find((e) => e.deviceCode.toUpperCase() === code.toUpperCase());
+  const hit = lookupDeviceTypeEntry(typeId, code);
   if (!hit) {
     return { analyteCode: null, ignored: false, unitFactor: null, unitOffset: null, source: "none" };
   }
