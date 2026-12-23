@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-23 | PR #201 merged to `dev` (`85855c832`): Omnitech fiscal policy + durable queue + hotel API 6.20 prepay offset (charge gross cap, `settle-prepay-offset`, `PER_TENDER` / `SINGLE`); platform Sync `fiscalSettings`; satellites queue wiring. COVERAGE hotel HOT-CASH + platform deepen; Implementation/Product closeouts; CI 23/23 on `4b8e1cf95`. No Scaffold ✅ / Pilot / `hotel.yaml` sell change. `era-readiness-matrix` N/A. |
 | 2026-12-23 | PR #198 merged to `dev` (`2f6e63ceb`): CLI-57 Saxla/501/807/room + hotel actor fan-out; AC-CLI-ASSIGN 🟡; no gate/sell change. |
 | 2026-12-23 | PR #198 `1d169df70`: merge `origin/dev` (`4ec152ba2`, PR #199 finance FIN-SKU-MAP-01 / PR #200 lab-connector CLI-23). Clinic CLI-57 actor/assign unchanged; UI board changelog keeps both CLI-57 and CLI-23 rows. AC-CLI-ASSIGN 🟡. No gate/sell change. |
 | 2026-12-23 | Clinic CLI-57 PR #198 `8b2ebd0aa`: hotel `createReservation` / `patchReservationFull` fan `audit.userId` as stay-product `actorUserId` (same as stay-amendment). CLI-51/CLI-57 + HOT-PKG-05 actor notes. Stays SCREEN. AC-CLI-ASSIGN 🟡. No gate/sell change. |
