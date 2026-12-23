@@ -1,3 +1,5 @@
+**Closeout (2026-12-23 CLI-57 remember-clock + v3 UX, PR #198 `ead4f9072`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 stays SCREEN (same modals; overlay honesty; v3 stays on form) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. Not SHOW. `docs/editions/clinic.yaml` unchanged.
+
 **Closeout (2026-12-23 CLI-57 brief gap pass, PR #198 `f6d9125`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 stays SCREEN (v3 start picker, outcome/Досадить on v3+extras, settings budget, `seatingContinued` label) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. Not SHOW. `docs/editions/clinic.yaml` unchanged.
 
 **Closeout (2026-12-23 CLI-57 half-hour Saxla + seating budget, Chingiz brief):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 stays SCREEN (overlay + countdown; **half-hour** start picker; 60s shared seating budget; «Досадить») — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. Not SHOW. No Scaffold ✅. `docs/editions/clinic.yaml` unchanged. `era-readiness-matrix` N/A.
