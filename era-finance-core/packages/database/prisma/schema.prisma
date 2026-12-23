@@ -229,6 +229,8 @@ model Organization {
   earlyAccessSignups              EarlyAccessSignup[]
   satelliteEventsProcessed        SatelliteEventProcessed[]
   hotelDayDocuments               HotelDayDocument[]
+  satelliteProductSkuAliases      SatelliteProductSkuAlias[]
+  satelliteQtyLineParks           SatelliteQtyLinePark[]
   auditSamples                    AuditSample[]
   auditEngagements                AuditEngagement[]
   auditEngagementInvitesTargets   AuditEngagementInvite[]          @relation("OrgAuditEngagementInvites")
@@ -2043,9 +2045,61 @@ model HotelDayDocument {
   updatedAt      DateTime               @updatedAt @map("updated_at")
   organization   Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
+  parkedQtyLines                  SatelliteQtyLinePark[]
+
   @@unique([organizationId, reference], map: "hotel_day_documents_org_ref_uidx")
   @@index([organizationId, status])
   @@map("hotel_day_documents")
+}
+
+enum SatelliteQtyLineParkStatus {
+  PENDING
+  POSTED
+
+  @@map("satellite_qty_line_park_status")
+}
+
+/// Satellite code (hotel POS, clinic TTK, housekeeping) mapped to a Finance product card.
+model SatelliteProductSkuAlias {
+  id             String       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  externalSku    String       @map("external_sku") @db.VarChar(128)
+  productId      String       @map("product_id") @db.Uuid
+  source         String       @default("SATELLITE") @db.VarChar(32)
+  createdAt      DateTime     @default(now()) @map("created_at")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  product        Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, externalSku], map: "satellite_sku_alias_org_sku_uidx")
+  @@index([organizationId, productId])
+  @@map("satellite_product_sku_aliases")
+}
+
+/// Quantity line held until the accountant links external SKU to a Finance product.
+model SatelliteQtyLinePark {
+  id                 String                     @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  organizationId     String                     @map("organization_id") @db.Uuid
+  status             SatelliteQtyLineParkStatus @default(PENDING)
+  externalSku        String                     @map("external_sku") @db.VarChar(128)
+  qty                Decimal                    @db.Decimal(19, 4)
+  warehouseCode      String?                    @map("warehouse_code") @db.VarChar(64)
+  debitAccountCode   String                     @map("debit_account_code") @db.VarChar(32)
+  purpose            String                     @db.VarChar(64)
+  sourceKind         String                     @map("source_kind") @db.VarChar(32)
+  sourceReference    String                     @map("source_reference") @db.VarChar(128)
+  lineKey            String                     @map("line_key") @db.VarChar(256)
+  businessDate       String?                    @map("business_date") @db.VarChar(10)
+  hotelDayDocumentId String?                    @map("hotel_day_document_id") @db.Uuid
+  correlationId      String?                    @map("correlation_id") @db.VarChar(128)
+  contextJson        Json?                      @map("context_json")
+  postedAt           DateTime?                  @map("posted_at") @db.Timestamptz(6)
+  createdAt          DateTime                   @default(now()) @map("created_at")
+  organization       Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  hotelDayDocument   HotelDayDocument?          @relation(fields: [hotelDayDocumentId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, lineKey], map: "satellite_qty_park_org_line_uidx")
+  @@index([organizationId, status, externalSku])
+  @@map("satellite_qty_line_parks")
 }
 
 model SatelliteEventProcessed {
@@ -3748,6 +3802,7 @@ model Product {
   unitOfMeasure            UnitOfMeasure?            @relation(fields: [unitOfMeasureCode], references: [code], onDelete: SetNull)
   stockItems               StockItem[]
   stockMovements           StockMovement[]
+  satelliteSkuAliases      SatelliteProductSkuAlias[]
   deletedAt                DateTime?                 @map("deleted_at") @db.Timestamptz(6)
   deletedByUserId          String?                   @map("deleted_by_user_id") @db.Uuid
   deletedReason            String?                   @map("deleted_reason")
