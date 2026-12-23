@@ -3,6 +3,7 @@ import { loadCatalogDisplayNameMap } from "@/domain/catalog/catalog-display-name
 import {
   legalMoveTargets,
   planAssignV3,
+  v3PlanInputWithRequestStart,
   type V3CatalogRow,
   type V3Plan,
   type V3PlanInput,
@@ -420,7 +421,8 @@ export async function previewPackageAssignV3(
   if (request.baseVersion && request.baseVersion !== board.version) {
     throw new PackageAssignV3Error("Board is stale", "STALE_BOARD", 409, board);
   }
-  return present(board, planAssignV3(board, request));
+  const planInput = v3PlanInputWithRequestStart(board, request, now);
+  return present(board, planAssignV3(planInput, request));
 }
 
 export async function rescheduleOptionsV3(episodeId: string, orderId: string, now = new Date(), locale = "az") {
@@ -454,7 +456,8 @@ export async function commitPackageAssignV3(
     if (request.baseVersion && request.baseVersion !== board.version) {
       throw new PackageAssignV3Error("Board is stale", "STALE_BOARD", 409, board);
     }
-    const plan = present(board, planAssignV3(board, request));
+    const planInput = v3PlanInputWithRequestStart(board, request, now);
+    const plan = present(board, planAssignV3(planInput, request));
     const createdIds: string[] = [];
     await prisma.$transaction(async (tx) => {
       for (const orderId of plan.cancelled) {

@@ -3,6 +3,7 @@ import { ClinicApiGuard, readClinicSession } from "../clinic-api.guard";
 import type { Request } from "express";
 import { withClinicStaff, clinicBody, clinicRoute } from "../../bridge";
 import { z } from "zod";
+import { packageAssignV3RequestSchema } from "@/domain/sanatorium/package-assign-v3-request.schema";
 import { assertEpisodeDataScope } from "@/lib/auth/clinic-data-scope";
 import { readUiLocale } from "@/lib/request-locale";
 import {
@@ -18,71 +19,7 @@ import { CLINIC_PERMISSION } from "@/lib/auth/clinic-permissions";
 import { requireClinicPermission } from "@/lib/api-utils";
 import type { V3Request } from "@/domain/sanatorium/package-assign-v3-plan";
 
-const lane = z.object({
-  procedureCode: z.string().min(1),
-  autoTarget: z.number().int().min(0).max(40),
-  kind: z.enum(["package", "paid"]),
-});
-
-const schema = z.object({
-  baseVersion: z.string().optional(),
-  lanes: z.array(lane).max(40).optional(),
-  cellAdds: z
-    .array(
-      z.object({
-        procedureCode: z.string().min(1),
-        ymd: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-        time: z.string().regex(/^\d{2}:\d{2}$/).optional(),
-        confirmedPaid: z.boolean().optional(),
-        cabinId: z.string().min(1).optional(),
-        staffId: z.string().min(1).nullable().optional(),
-      }),
-    )
-    .max(40)
-    .optional(),
-  moves: z
-    .array(
-      z.object({
-        orderId: z.string().min(1),
-        toYmd: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-        time: z.string().regex(/^\d{2}:\d{2}$/).optional(),
-        cabinId: z.string().min(1).optional(),
-        staffId: z.string().min(1).nullable().optional(),
-      }),
-    )
-    .max(40)
-    .optional(),
-  seatEdits: z
-    .array(
-      z.object({
-        orderId: z.string().min(1),
-        cabinId: z.string().min(1).optional(),
-        staffId: z.string().min(1).nullable().optional(),
-      }),
-    )
-    .max(40)
-    .optional(),
-  cancels: z.array(z.object({ orderId: z.string().min(1) })).max(40).optional(),
-  unplacedPaidAdds: z
-    .array(
-      z.object({
-        procedureCode: z.string().min(1),
-        ymd: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-        confirmed: z.boolean().optional(),
-      }),
-    )
-    .max(40)
-    .optional(),
-  unplacedPackageContinue: z.array(z.object({ procedureCode: z.string().min(1) })).max(40).optional(),
-  answers: z
-    .object({
-      checkoutMorning: z.enum(["place", "skip"]).optional(),
-      addAsPaid: z.enum(["paid", "skip"]).optional(),
-      holes: z.enum(["continue", "fresh"]).optional(),
-    })
-    .optional(),
-  bathLayout: z.enum(["continue", "fresh"]).optional(),
-});
+const schema = packageAssignV3RequestSchema;
 
 async function gate(
   httpReq: Request,

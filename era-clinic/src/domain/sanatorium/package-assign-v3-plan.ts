@@ -1,3 +1,11 @@
+import { parseBakuDateTime } from "@/lib/baku-day";
+import {
+  clampSaxlaStartNotInPast,
+  formatSaxlaHm,
+  parseSaxlaHm,
+  saxlaRememberAndSearchClock,
+} from "@/domain/planning/saxla-start-hm";
+
 /**
  * Pure preview for the super-admin procedure window (spec v3 / v7).
  * Does not touch the database. Rhythm is counted across every bath in one
@@ -267,18 +275,24 @@ function contraindicated(row: V3CatalogRow, bodyPart: string | null): boolean {
   return row.blockedBodyParts.map((value) => value.toUpperCase()).includes(bodyPart.toUpperCase());
 }
 
+function earliestPlanYmd(input: V3PlanInput, request: V3Request): string {
+  if (request.startOn && request.startOn >= input.todayYmd) return request.startOn;
+  return input.todayYmd;
+}
+
 function searchDays(input: V3PlanInput, request: V3Request, row: V3CatalogRow, seats: readonly V3Seat[]): V3Day[] {
-  const course = input.days.filter((day) => !day.checkout);
+  const floorYmd = earliestPlanYmd(input, request);
+  const course = input.days.filter((day) => !day.checkout && day.ymd >= floorYmd);
   if (!row.seriesId) return course;
   if (layout(request) === "fresh") {
-    return course.filter((day) => day.ymd >= input.todayYmd);
+    return course.filter((day) => day.ymd >= floorYmd);
   }
   const last = seats
     .filter((seat) => seat.seriesId === row.seriesId)
     .map((seat) => seat.ymd)
     .sort()
     .pop();
-  if (!last) return course.filter((day) => day.ymd >= input.todayYmd);
+  if (!last) return course.filter((day) => day.ymd >= floorYmd);
   return course.filter((day) => day.ymd > last);
 }
 
@@ -367,6 +381,31 @@ function peel(seats: V3Seat[], code: string, todayYmd: string, removeCount: numb
     if (index >= 0) seats.splice(index, 1);
   }
   return { cancelled, locked };
+}
+
+/** Merge Saxla dialog clock into preview/commit planning floors. */
+export function v3PlanInputWithRequestStart(
+  input: V3PlanInput,
+  request: V3Request,
+  now: Date,
+): V3PlanInput {
+  if (!request.startOn || !request.startHm) return input;
+  const chosenHm = parseSaxlaHm(request.startHm);
+  if (!chosenHm) return input;
+  const rawExplicit = parseBakuDateTime(request.startOn, formatSaxlaHm(chosenHm));
+  const startAt = clampSaxlaStartNotInPast(rawExplicit, now);
+  const priorHm = input.rememberedStartHm ? parseSaxlaHm(input.rememberedStartHm) : null;
+  const clocks = saxlaRememberAndSearchClock({
+    rawExplicit,
+    chosenHm,
+    priorHm,
+    startAt,
+  });
+  return {
+    ...input,
+    rememberedStartHm: clocks.rememberedStartHm,
+    searchStartHm: clocks.searchStartHm,
+  };
 }
 
 export function planAssignV3(input: V3PlanInput, request: V3Request): V3Plan {

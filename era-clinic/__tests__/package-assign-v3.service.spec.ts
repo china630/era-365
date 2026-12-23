@@ -172,6 +172,7 @@ describe("package assign v3 service", () => {
       "ep",
       { lanes: [{ procedureCode: "NAFTALAN", autoTarget: 1, kind: "package" }] },
       "user-1",
+      new Date("2026-12-14T08:00:00.000Z"),
     );
     expect(db.patientContraindication.create).not.toHaveBeenCalled();
     expect(db.procedureOrder.create).toHaveBeenCalled();

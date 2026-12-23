@@ -4,11 +4,13 @@ import {
   consecutiveSeriesDays,
   legalMoveTargets,
   planAssignV3,
+  v3PlanInputWithRequestStart,
   replacementContraindicated,
   type V3CatalogRow,
   type V3PlanInput,
   type V3Seat,
 } from "@/domain/sanatorium/package-assign-v3-plan";
+import { parseBakuDateTime } from "@/lib/baku-day";
 
 const days = ["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18"].map((ymd) => ({
   ymd,
@@ -259,6 +261,32 @@ describe("package assign v3 plan", () => {
     const targets = legalMoveTargets(input, "a").filter((slot) => slot.ymd === "2026-12-15");
     expect(targets.length).toBeGreaterThan(0);
     expect(targets.every((slot) => slot.time >= "10:30")).toBe(true);
+  });
+
+  it("does not place auto lanes before chosen Saxla start day", () => {
+    const base = board([], [nafta]);
+    const input = v3PlanInputWithRequestStart(
+      {
+        ...base,
+        todayYmd: "2026-12-14",
+        searchStartHm: "14:30",
+        rememberedStartHm: "10:30",
+        days: [
+          { ymd: "2026-12-14", closed: false },
+          { ymd: "2026-12-15", closed: false },
+          { ymd: "2026-12-16", closed: false, checkout: true },
+        ],
+      },
+      { startOn: "2026-12-15", startHm: "10:30" },
+      parseBakuDateTime("2026-12-14", "14:00"),
+    );
+    const plan = planAssignV3(input, {
+      startOn: "2026-12-15",
+      startHm: "10:30",
+      lanes: [{ procedureCode: "NAFTALAN", autoTarget: 1, kind: "package" }],
+    });
+    expect(plan.placed.every((row) => row.ymd >= "2026-12-15")).toBe(true);
+    if (plan.placed[0]) expect(plan.placed[0].time >= "10:30").toBe(true);
   });
 
   it("floors future stay days on remembered hm when today's search was bumped", () => {
