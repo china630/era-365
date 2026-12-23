@@ -9,6 +9,8 @@
 
 **Closeout (2026-12-23 Omnitech fiscal queue):** No new Scaffold ✅. AC-RET-FISCAL stays External/STUB. Prisma `FiscalSaleQueue` + background drain + receipt completion on own-fiscal pay. Gate/Pilot/`retail.yaml` untouched. `era-readiness-matrix` N/A.
 
+**Closeout (2026-12-23 Omnitech queue IN_FLIGHT):** Shared kit queue acquire; retail unchanged. AC-RET-FISCAL STUB. Gate/Pilot/`retail.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 event token):** No new Scaffold ✅. Production shift open reads only `SATELLITE_EVENT_SERVICE_TOKEN`. No PRD AC sentence for that split. Gate/Pilot/`retail.yaml` untouched. `era-readiness-matrix` N/A.
 
 **Closeout (2026-11-26 Nest query URL):** No new Scaffold ✅. Handlers that read `requestUrl` or a missing `request` define them. AC rows stay as they are. `retail.yaml` untouched. `era-readiness-matrix` N/A.

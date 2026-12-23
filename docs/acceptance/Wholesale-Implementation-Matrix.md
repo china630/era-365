@@ -9,6 +9,8 @@
 
 **Closeout (2026-12-23 Omnitech fiscal queue):** No new Scaffold ✅. Counter fiscal stays STUB/External. Prisma `FiscalSaleQueue` + background drain + B2B order completion on counter pay. Gate/Pilot/`wholesale.yaml` untouched. `era-readiness-matrix` N/A.
 
+**Closeout (2026-12-23 Omnitech queue IN_FLIGHT):** Shared kit queue acquire; wholesale unchanged. Gate/Pilot/`wholesale.yaml` untouched. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-10 finance token):** No new Scaffold ✅. Production credit-limit calls require `FINANCE_INTERNAL_SERVICE_TOKEN` and do not borrow another token. No PRD AC sentence for that split. Gate/Pilot/`wholesale.yaml` untouched. `era-readiness-matrix` N/A.
 
 **BE deepen (2026-08-17):** Negative-path suites landed — `__tests__/ws-ord-negative.spec.ts`, `ws-pick-negative.spec.ts`, `ws-credit-negative.spec.ts`, `ws-plat-negative.spec.ts`. TENANT stays out of BE rollup.

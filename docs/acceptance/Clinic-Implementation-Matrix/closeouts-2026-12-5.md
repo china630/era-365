@@ -8,3 +8,5 @@
 
 **Closeout (2026-12-23 Omnitech fiscal queue):** No new Scaffold ✅. AC-CLI-FISCAL / CLI-24 stay STUB (field-intent). Prisma `FiscalSaleQueue` + Nest background drain + receipt completion on cashier settle; org fiscal policy via orch Sync. Proof: existing cashier fiscal metadata tests + kit queue unit tests. CLI-33 SHIPPED deepen only. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
 
+**Closeout (2026-12-23 Omnitech queue IN_FLIGHT):** Shared kit `tryAcquireForSend` before `driver.sale`; clinic delegate unchanged. CLI-24 STUB. Gate/Pilot/`clinic.yaml` untouched. `era-readiness-matrix` N/A.
+

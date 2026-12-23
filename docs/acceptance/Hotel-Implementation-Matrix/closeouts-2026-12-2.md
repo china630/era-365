@@ -76,5 +76,7 @@
 
 **Omnitech policy + durable queue (2026-12-23, PR #201):** Org `fiscalSettings` (deposit prepay vs ordinary sale; mixed tender SINGLE vs PER_TENDER); `@era/fiscal` durable `FiscalSaleQueue` + background drain + history-before-retry; hotel `settleFolio` SINGLE mixed receipt + `prepaymentSum` on applied prepay deposits; completion back-fill on payments/deposits/hub pending. Proof: `packages/era-fiscal` queue tests + `omnitech.test.ts`; hotel `settlement-pending-pay.spec.ts`. Live Omnitech stays **field-intent VENDOR/STUB** — **does not** reopen **AC-HOT-CASH** Scaffold ✅; HOT-CASH-01/04 stay SHIPPED deepen only; HOT-CASH-03 stays API. Pilot `[ ]`; `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
+**Omnitech 6.20 + queue race (2026-12-23, PR #201 follow-up):** Kit sale applying prepay sends OmniCashier **6.20** (`parents` long_id, full `items`, scaled `sum`/`vatAmounts`); prepay-only offset sale; `FiscalSaleQueue` `IN_FLIGHT` during send; hotel `fiscalPrepayAppliedAt` prevents double parent; SINGLE shared settle uses `skipFiscal` when shared sale returns `SALE_WAITING_REGISTER`. Proof: `omnitech.test.ts` (6.20 + prepay-only), `fiscal-queue.test.ts` (IN_FLIGHT). No new Scaffold ✅; HOT-CASH-01/03/04 deepen only. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 ---
 
