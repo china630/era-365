@@ -20,53 +20,14 @@ export type FiscalSaleQueueRow = {
   updatedAt?: Date;
 };
 
+/** Loose shape so each satellite's generated Prisma client is assignable. */
 export type FiscalSaleQueuePrismaDelegate = {
-  findUnique(args: {
-    where: {
-      organizationId_fiscalDeviceId_documentRef: {
-        organizationId: string;
-        fiscalDeviceId: string;
-        documentRef: string;
-      };
-    };
-  }): Promise<FiscalSaleQueueRow | null>;
-  findMany(args: {
-    where: Record<string, unknown>;
-    orderBy?: Record<string, unknown>;
-    select?: Record<string, unknown>;
-    distinct?: string[];
-    take?: number;
-  }): Promise<FiscalSaleQueueRow[]>;
-  findFirst(args: {
-    where: Record<string, unknown>;
-    orderBy?: Record<string, unknown>;
-    select?: Record<string, unknown>;
-  }): Promise<Pick<FiscalSaleQueueRow, "prevDocNumber"> | null>;
-  upsert(args: {
-    where: {
-      organizationId_fiscalDeviceId_documentRef: {
-        organizationId: string;
-        fiscalDeviceId: string;
-        documentRef: string;
-      };
-    };
-    create: Record<string, unknown>;
-    update: Record<string, unknown>;
-  }): Promise<FiscalSaleQueueRow>;
-  update(args: {
-    where: {
-      organizationId_fiscalDeviceId_documentRef: {
-        organizationId: string;
-        fiscalDeviceId: string;
-        documentRef: string;
-      };
-    };
-    data: Record<string, unknown>;
-  }): Promise<unknown>;
-  updateMany(args: {
-    where: Record<string, unknown>;
-    data: Record<string, unknown>;
-  }): Promise<unknown>;
+  findUnique(args: unknown): Promise<FiscalSaleQueueRow | null>;
+  findMany(args: unknown): Promise<FiscalSaleQueueRow[]>;
+  findFirst(args: unknown): Promise<Pick<FiscalSaleQueueRow, "prevDocNumber"> | null>;
+  upsert(args: unknown): Promise<FiscalSaleQueueRow>;
+  update(args: unknown): Promise<unknown>;
+  updateMany(args: unknown): Promise<unknown>;
 };
 
 function parseSaleInput(raw: string): SaleInput {

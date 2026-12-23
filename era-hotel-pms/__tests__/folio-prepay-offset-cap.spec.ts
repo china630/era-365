@@ -1,5 +1,3 @@
-import { describe, it } from "node:test";
-import assert from "node:assert/strict";
 import {
   prepayOffsetAmountForFolio,
   readyPrepayForFiscalSale,
@@ -14,10 +12,10 @@ describe("prepay offset cap", () => {
       pendingDepositIds: [],
       pendingAmount: 0,
     };
-    assert.equal(prepayOffsetAmountForFolio(prepay, 1000), 1000);
-    assert.equal(prepayOffsetAmountForFolio(prepay, 0), 0);
+    expect(prepayOffsetAmountForFolio(prepay, 1000)).toBe(1000);
+    expect(prepayOffsetAmountForFolio(prepay, 0)).toBe(0);
     const ready = readyPrepayForFiscalSale(prepay, 1000);
-    assert.equal(ready.prepaymentSum, 1000);
+    expect(ready.prepaymentSum).toBe(1000);
   });
 
   it("caps offset at folio charges when deposit exceeds charges", () => {
@@ -28,6 +26,6 @@ describe("prepay offset cap", () => {
       pendingDepositIds: [],
       pendingAmount: 0,
     };
-    assert.equal(prepayOffsetAmountForFolio(prepay, 1000), 1000);
+    expect(prepayOffsetAmountForFolio(prepay, 1000)).toBe(1000);
   });
 });
