@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ConnectorService } from '../../bindings/era/lab-connector/internal/app';
 import type { MsgKey } from '../i18n';
-import { humanDeviceLabel } from '../lib/deviceLabels';
+import { humanDeviceLabel, isManualDeviceDisplayName } from '../lib/deviceLabels';
 import { mergeRows, type OutboxDelivery } from '../lib/incomingMerge';
 import { SortHeader } from '../lib/SortHeader';
 import { cycleSort, loadSort, saveSort, sortRows, type SortState } from '../lib/tableSort';
@@ -90,6 +90,7 @@ function incomingDeviceLabel(
 ): string {
   const raw = (row.deviceDisplayName || row.device || '').trim();
   if (!raw) return tr('unknownDevice');
+  if (isManualDeviceDisplayName(raw)) return tr('device.manualEntry');
   const human = humanDeviceLabel(raw);
   return human === '—' ? tr('unknownDevice') : human;
 }

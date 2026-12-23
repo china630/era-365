@@ -12,6 +12,8 @@ The effective map is clinic `lis_code_map` over the device-type template. `GET /
 
 ## Listeners
 
+Device-type templates and `instrument-analyte-aliases.csv` match analyzer OBX keys by `deviceCode`, full `deviceName`, or the same string with a trailing `(… Method)` stripped (Mindray Creatinine/Glucose). Tenant `lis_code_map` short keys are unchanged; resolution falls through to template + platform aliases when the DB alias table is empty. Catalog `decimals` null → **one** decimal half-up for display and distributor `valueNorm`; raw ingest is not rewritten.
+
 `POST /api/lis/v1/listeners` (and register, when the connector is already ACTIVE and sends listeners) upserts one `lis_device` per local listener. The match key is connector + listener name. An existing row keeps its stored runtime config and send mode, so ports and ACK are not rewritten. Config is stored only when the row has none, and only from the payload the connector sent. When the device has no code map and a template exists, the template is applied; `needsReview` entries stay `DRAFT`. Each create, type fill, and template apply is audited.
 
 ## Backfill

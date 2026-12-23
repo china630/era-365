@@ -1,6 +1,7 @@
 import {
   classifyDeviceCode,
   inferDeviceTypeId,
+  lookupDeviceTypeEntry,
   lookupEffectiveCode,
   matchRawToDevice,
   mergeEffectiveCodeMap,
@@ -65,6 +66,17 @@ describe("Mythic field classification parity", () => {
     expect(classifyDeviceCode(FIELD, "WBC,RBC,GRA").analyteCode).toBeNull();
     const map = mergeEffectiveCodeMap([], [{ deviceCode: "WBC,RBC", analyteCode: "WBC" }]);
     expect(map).toHaveLength(0);
+  });
+
+  it("matches Mindray long OBX names to template deviceName", () => {
+    const typeId = "mindray.bs-series";
+    const hit = lookupDeviceTypeEntry(typeId, "Creatinine (Sarcosine Oxidase Method)");
+    expect(hit?.analyteCode).toBe("CREA");
+    const classified = classifyDeviceCode(
+      { vendor: "Mindray", model: "BS-240Pro", protocol: "HL7", device: "mindray" },
+      "Glucose (GOD-POD Method)",
+    );
+    expect(classified.analyteCode).toBe("GLU");
   });
 });
 

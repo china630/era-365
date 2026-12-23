@@ -12,7 +12,7 @@ Clinic serves `deviceTypeId` and the effective code map (clinic overrides, then 
 
 Version `0.5.2` (`ConnectorService.Version`, user-agent `ERA-Lab-Connector/0.5.2`). «Kod təyin et» is one row per instrument code, with analyte search prefilled from the server map. Clicking a sample id opens one sample card and filters Lövhə, Gələnlər and Uyğunsuz to that sample. A fully unrecognised packet that names a patient stays on Uyğunsuz. Release notes `apps/era-lab-connector/release-notes/0.5.2.md`. UAT `docs/UAT-APP-V0.5.2.md`.
 
-Toolbar date filters Uyğunsuz and Gələnlər with the same inclusive `receivedAt` window as Lövhə (one day or «through today»). Lövhə lists row numbers and a patient counter; «Son vaxt» is ERA `receivedAt` (tooltip). Tabs have a one-line hint (board / unmatched / incoming). Panel status badges use distinct colours (`panel-badge-*`, not the red nav count badge). Patient id displays as six digits without duplicating sample id.
+Toolbar date filters Uyğunsuz and Gələnlər with the same inclusive `receivedAt` window as Lövhə (one day or «through today»). Lövhə lists row numbers and a patient counter; «Son vaxt» is ERA `receivedAt` (tooltip). Tabs have a one-line hint (board / unmatched / incoming). Panel status badges use distinct colours (`panel-badge-*`, not the red nav count badge). Patient id displays as six digits without duplicating sample id. Numeric cells round to **one** decimal for display when catalog `decimals` is null (raw `valueRaw` / stored lab value unchanged). A device unit that differs from the panel/catalog unit shows `board.unitMismatch` (no silent unit swap). `source: MANUAL` rows with no device name show `device.manualEntry`, not Naməlum cihaz.
 
 ## Shell (0.5.1)
 

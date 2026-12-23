@@ -527,6 +527,8 @@ const dict = {
   "settings.tab.paths": "Пути",
   "valueMissingFromDevice": "Значение с прибора не получено",
   "unknownDevice": "Неизвестный прибор",
+  "device.manualEntry": "Ручной ввод",
+  "board.unitMismatch": "Единица прибора не совпадает с каталогом",
   "searchNoMatch": "Нет пациентов по этому поиску",
   "uniqueTests": "Число уникальных аналитов (как в детализации)",
   "glossary.NEGATIVE": "Отрицательный",

@@ -527,6 +527,8 @@ const dict = {
   "settings.tab.paths": "Yollar",
   "valueMissingFromDevice": "Cihazdan dəyər alınmadı",
   "unknownDevice": "Naməlum cihaz",
+  "device.manualEntry": "Əl ilə daxil",
+  "board.unitMismatch": "Cihaz vahidi kataloqdan fərqlənir",
   "searchNoMatch": "Axtarışa uyğun pasiyent yoxdur",
   "uniqueTests": "Unikal analit sayı (detalla eyni məntiq)",
   "glossary.NEGATIVE": "Mənfi",

@@ -121,6 +121,7 @@ function valueCell(
     {
       valueRaw: a.valueRaw ?? a.value ?? '',
       unitRaw: a.unitDisplay,
+      catalogUnit: a.unit,
       decimals: a.decimals,
       valueType: a.valueType,
       refText: a.refText,
@@ -131,8 +132,8 @@ function valueCell(
     lang,
     tr,
   );
-  if (labDisp.warn) {
-    return { text: '—', warn: tr('board.valueMissingDevice' as MsgKey), locked };
+  if (labDisp.displayValue === '—' && labDisp.warn) {
+    return { text: '—', warn: labDisp.warn, locked };
   }
   const unit = labDisp.unit ? ` ${labDisp.unit}` : '';
   return { text: `${labDisp.displayValue}${unit}`, warn: labDisp.warn, hint: labDisp.unitHint, locked };

@@ -527,6 +527,8 @@ const dict = {
   "settings.tab.paths": "Paths",
   "valueMissingFromDevice": "Value not received from device",
   "unknownDevice": "Unknown device",
+  "device.manualEntry": "Manual entry",
+  "board.unitMismatch": "Device unit differs from catalog",
   "searchNoMatch": "No patients match this search",
   "uniqueTests": "Unique analyte count (same logic as detail)",
   "glossary.NEGATIVE": "Negative",
