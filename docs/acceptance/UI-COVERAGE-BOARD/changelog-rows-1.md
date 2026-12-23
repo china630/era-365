@@ -1,5 +1,6 @@
 | Date | Change |
 |------|--------|
+| 2026-12-23 | Clinic CLI-57 (`7501e98a1`): ADRs synced to half-hour Saxla + single overlay label + v3 commit seating; extras pay / walk-in / checkout-morning / bath pin use tenant `packageAssignSeatingBudgetMs` (no 12s). Same screens. **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-23 | Clinic CLI-57 (`70adb1d48`): CI-only — `placeConfirmedProcedures` `resourceBooking` Prisma typing (`organizationId` on create). Same modals. Stays **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-23 | Clinic CLI-57 (`278ac0a94`): standalone `extras-prescribe` seating bag gets shared remembered `courseSearchHm` (`resolveCourseSearchHmForEpisode`). Same ExtrasAssignModal screen. Stays **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
 | 2026-12-23 | Clinic CLI-57 (`06720e542`): v3 commit Zod keeps `startOn`/`startHm`/`seatOrderIds`; plan does not auto-place before chosen start; classic Save passes `courseSearchHm` into extras/masseur reseat bags. Same screens. Stays **SCREEN**; not SHOW. AC-CLI-ASSIGN 🟡. Gate/Pilot/`clinic.yaml` untouched. |
