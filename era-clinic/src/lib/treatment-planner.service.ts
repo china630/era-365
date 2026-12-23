@@ -825,9 +825,18 @@ export async function placeConfirmedProcedures(
         }
         const existingBookings = await tx.resourceBooking.findMany({
           where: { procedureOrderId: { in: written } },
+          select: { id: true, procedureOrderId: true },
         });
-        const bookingByOrderId = new Map(
-          existingBookings.map((booking) => [booking.procedureOrderId, booking]),
+        const bookingByOrderId = new Map<
+          string,
+          { id: string; procedureOrderId: string | null }
+        >(
+          existingBookings.map(
+            (booking: { id: string; procedureOrderId: string | null }) => [
+              booking.procedureOrderId!,
+              booking,
+            ],
+          ),
         );
         for (const row of scanned.planned) {
           if (!written.includes(row.orderId)) continue;
@@ -846,7 +855,11 @@ export async function placeConfirmedProcedures(
               });
             } else {
               await tx.resourceBooking.create({
-                data: { ...bookingData, procedureOrderId: row.orderId },
+                data: {
+                  organizationId: row.organizationId,
+                  ...bookingData,
+                  procedureOrderId: row.orderId,
+                },
               });
             }
           } else if (existingBooking) {
