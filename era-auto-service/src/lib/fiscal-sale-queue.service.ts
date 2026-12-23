@@ -26,7 +26,7 @@ export function ensureAutoServiceFiscalSaleQueueStore(): void {
   if (registered) return;
   setFiscalSaleQueueStore(
     createPrismaFiscalSaleQueueStore(prisma.fiscalSaleQueue, {
-      discoverDelegate: fiscalSaleQueueDiscoverDelegate(),
+      discoverDelegate: fiscalSaleQueueDiscoverDelegate,
     }),
   );
   setFiscalSaleQueueCompletionHandler((ctx) =>

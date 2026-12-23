@@ -29,4 +29,23 @@ describe("createPrismaFiscalSaleQueueStore backlog discovery", () => {
     const targets = await store.listBacklogDrainTargets();
     assert.deepEqual(targets, discoverRows);
   });
+
+  it("defers discoverDelegate factory until listBacklogDrainTargets runs", async () => {
+    let constructed = 0;
+    const store = createPrismaFiscalSaleQueueStore(
+      { findMany: async () => [] } as never,
+      {
+        discoverDelegate: () => {
+          constructed += 1;
+          return {
+            findMany: async () => [{ organizationId: "org-a", fiscalDeviceId: "kkm-1" }],
+          } as never;
+        },
+      },
+    );
+    assert.equal(constructed, 0);
+    const targets = await store.listBacklogDrainTargets();
+    assert.equal(constructed, 1);
+    assert.deepEqual(targets, [{ organizationId: "org-a", fiscalDeviceId: "kkm-1" }]);
+  });
 });

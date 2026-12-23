@@ -63,15 +63,26 @@ export type CreatePrismaFiscalSaleQueueStoreOptions = {
   /**
    * Unscoped Prisma delegate (no tenant extension) for backlog discovery on
    * background timers. Required on SHARED where the process org bind is cleared.
+   * Pass a factory so unit tests that mock `@prisma/client` are not forced to
+   * construct a client when the store is registered outside the drain timer.
    */
-  discoverDelegate?: FiscalSaleQueuePrismaDelegate;
+  discoverDelegate?: FiscalSaleQueuePrismaDelegate | (() => FiscalSaleQueuePrismaDelegate);
 };
+
+function resolveDiscoverDelegate(
+  discover: CreatePrismaFiscalSaleQueueStoreOptions["discoverDelegate"],
+  tenantDelegate: FiscalSaleQueuePrismaDelegate,
+): FiscalSaleQueuePrismaDelegate {
+  if (typeof discover === "function") return discover();
+  if (discover) return discover;
+  return tenantDelegate;
+}
 
 export function createPrismaFiscalSaleQueueStore(
   delegate: FiscalSaleQueuePrismaDelegate,
   options?: CreatePrismaFiscalSaleQueueStoreOptions,
 ): FiscalSaleQueueStore {
-  const discoverDelegate = options?.discoverDelegate;
+  const discoverOption = options?.discoverDelegate;
   const uniqueWhere = (
     organizationId: string,
     documentRef: string,
@@ -216,7 +227,7 @@ export function createPrismaFiscalSaleQueueStore(
         .then((rows) => rows.map(mapRow));
     },
     async listBacklogDrainTargets() {
-      const discovery = discoverDelegate ?? delegate;
+      const discovery = resolveDiscoverDelegate(discoverOption, delegate);
       const rows = await discovery.findMany({
         where: { status: { in: ["WAITING_REGISTER", "PENDING", "IN_FLIGHT"] } },
         distinct: ["organizationId", "fiscalDeviceId"],

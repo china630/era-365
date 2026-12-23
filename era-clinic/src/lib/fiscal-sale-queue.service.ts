@@ -26,7 +26,7 @@ export function ensureClinicFiscalSaleQueueStore(): void {
   if (registered) return;
   setFiscalSaleQueueStore(
     createPrismaFiscalSaleQueueStore(prisma.fiscalSaleQueue, {
-      discoverDelegate: fiscalSaleQueueDiscoverDelegate(),
+      discoverDelegate: fiscalSaleQueueDiscoverDelegate,
     }),
   );
   setFiscalSaleQueueCompletionHandler((ctx) => applyClinicFiscalSaleQueueCompletion(ctx));
