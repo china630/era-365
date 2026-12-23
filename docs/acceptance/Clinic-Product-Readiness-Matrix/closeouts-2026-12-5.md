@@ -1,3 +1,5 @@
+**Closeout (2026-12-23 CLI-57 full-date miss test, PR #198 `4525c45f8`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 stays SCREEN (copy-only test alignment) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. Not SHOW. `docs/editions/clinic.yaml` unchanged. `era-readiness-matrix` N/A.
+
 **Closeout (2026-12-23 CLI-57 assign leftovers, PR #198 `61e24a4b9`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57 stays **SCREEN** (sticky unseated ledger + i18n body parts + lane «+»; server lifecycle/quota audit/room readers) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. Not SHOW. No Scaffold ✅. `docs/editions/clinic.yaml` unchanged. `era-readiness-matrix` N/A.
 
 **Closeout (2026-12-23 CLI-57 one deadline per recalc/reseat apply, PR #198 `c4ea5ce66`):** Gate ✅ / BE ✅ / UI 🟡 / Demo 🟡 / Pilot [ ] / Edition `mvp` / Sell unchanged. CLI-57/CLI-59 stay SCREEN (server: admin apply does not double tenant seating budget across chunks) — **do not** lift Demo/Pilot/sell. Rollup stays 🟡. Not SHOW. `docs/editions/clinic.yaml` unchanged. `era-readiness-matrix` N/A.
