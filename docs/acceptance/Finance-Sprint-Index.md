@@ -6,7 +6,8 @@
 
 Header honesty = **Product Readiness** rollup (not «all ✅»).  
 Current rollup: Gate ✅ · BE ✅ · UI 🟡 · Demo ❌ · Sell: do not claim GA — many FIN-* API-only  
-**Clinic consumables (2026-12-14):** day-document purpose `procedure_consumable` unchanged. Unknown catalog SKU still rejects the document. Stock-only event skips an unknown SKU. No new Scaffold ✅. Rollup stays Demo ❌. Gate / BE / UI 🟡 / Pilot / Sell unchanged. `finance.yaml` untouched. `era-readiness-matrix` N/A.  
+**Satellite SKU park (2026-12-23):** unknown qty SKU parks; map `/inventory/satellite-sku-mapping`. FIN-SKU-MAP-01 SCREEN. AC-FIN-DAY stays 🟡. No new Scaffold ✅. Rollup stays Demo ❌. Gate / BE / UI 🟡 / Pilot / Sell unchanged. `finance.yaml` untouched. `era-readiness-matrix` N/A.  
+**Clinic consumables (2026-12-14):** day-document purpose `procedure_consumable` unchanged. Unknown SKU parked per 2026-12-23 wave (not document reject / not silent skip). No new Scaffold ✅. `finance.yaml` untouched. `era-readiness-matrix` N/A.  
 **Page column (2026-12-10):** `/admin/links` uses the shared column. No new Scaffold ✅. Does not change Gate / BE / UI 🟡 / Demo ❌ / Pilot / Sell. `finance.yaml` untouched. `era-readiness-matrix` N/A.  
 **Encrypted store (2026-12-10):** production reads the finance managed names only from `era_managed_secrets`. AC-FIN-AUD stays 🟡. Does not change Gate / BE / UI 🟡 / Demo ❌ / Pilot / Sell. `finance.yaml` untouched. `era-readiness-matrix` N/A.  
 **Audit and payroll secrets (2026-12-10):** production requires `AUDIT_HASH_SECRET` and `PAYROLL_EXPORT_SIGN_SECRET`. AC-FIN-AUD stays 🟡. Does not change Gate / BE / UI 🟡 / Demo ❌ / Pilot / Sell. `finance.yaml` untouched. `era-readiness-matrix` N/A.  

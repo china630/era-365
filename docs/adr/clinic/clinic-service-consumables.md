@@ -66,11 +66,11 @@ Procedure hotel key stays `clinic-proc:{orderId}:{index}`. Lab collection key in
 
 ### D7 — Unknown SKU on the hotel day document
 
-Finance `explodeQtyLines` rejects the whole day document when a SKU is missing from the hotel catalog, including amount 0 ([HOSPITALITY_FINANCE_BOUNDARY.md](../../HOSPITALITY_FINANCE_BOUNDARY.md)). The standalone write-off warns and skips that line. This ADR does **not** change the day-document rule. New kinds that travel through night audit inherit the existing refusal. A skip-and-warn on the day document would change live procedure behaviour and is out of this decision.
+Finance parks unknown qty lines in `satellite_qty_line_parks` and posts money plus known qty ([ADR finance-satellite-sku-park.md](../finance-satellite-sku-park.md), [HOSPITALITY_FINANCE_BOUNDARY.md](../../HOSPITALITY_FINANCE_BOUNDARY.md)). Standalone DIRECT consumable uses the same queue. Accountants map `externalSku` → Finance product; alias reposts parked qty.
 
 ### D8 — Accounts
 
-Night-audit purpose `procedure_consumable` debits the operating-expense account (NAS `SATELLITE_GL_OPS_USE`, the 731 expense) and credits the warehouse inventory account (201 or 204). A later generic purpose, if added, maps to the same two accounts. Standalone `adjustStock` stays Dr 731 / Cr 201 or 204, warn + post, unknown SKU skipped.
+Night-audit purpose `procedure_consumable` debits the operating-expense account (NAS `SATELLITE_GL_OPS_USE`, the 731 expense) and credits the warehouse inventory account (201 or 204). A later generic purpose, if added, maps to the same two accounts. Standalone `adjustStock` stays Dr 731 / Cr 201 or 204 when the SKU is known; unknown SKU is parked until mapped.
 
 ## Waves
 

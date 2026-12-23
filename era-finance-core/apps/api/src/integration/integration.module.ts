@@ -16,6 +16,8 @@ import { HotelDayDocumentInternalController } from "./hotel-day-document.interna
 import { HotelCommissionOffsetController } from "./hotel-commission-offset.controller";
 import { SatelliteChannelsController } from "./satellite-channels.controller";
 import { QaimeDayCloseInternalController } from "./qaime-day-close.internal.controller";
+import { SatelliteSkuMappingController } from "./satellite-sku-mapping.controller";
+import { SatelliteSkuMappingService } from "./satellite-sku-mapping.service";
 import { SatelliteEventDispatchService } from "./satellite-event-dispatch.service";
 import { SatelliteEventIdempotencyService } from "./satellite-event-idempotency.service";
 import { SatelliteEventWorker } from "./satellite-event.worker";
@@ -33,6 +35,7 @@ import { FinanceAccountingAdapterService } from "./accounting-adapter.service";
     HotelCommissionOffsetController,
     SatelliteChannelsController,
     QaimeDayCloseInternalController,
+    SatelliteSkuMappingController,
   ],
   imports: [
     PrismaModule,
@@ -51,6 +54,7 @@ import { FinanceAccountingAdapterService } from "./accounting-adapter.service";
     PiiCryptoService,
     WorkforceOrgEnsureService,
     SatelliteEventIdempotencyService,
+    SatelliteSkuMappingService,
     SatelliteEventDispatchService,
     FinanceAccountingAdapterService,
     SatelliteEventWorker,
@@ -62,6 +66,7 @@ import { FinanceAccountingAdapterService } from "./accounting-adapter.service";
   exports: [
     FinanceAccountingAdapterService,
     SatelliteEventDispatchService,
+    SatelliteSkuMappingService,
     WorkforceEmploymentSyncService,
   ],
 })
