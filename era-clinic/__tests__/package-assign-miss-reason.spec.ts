@@ -67,7 +67,7 @@ describe("package assign failure text", () => {
       },
     );
     expect(text).toBe(
-      "18.12 — packageAssignMissSameDay; 19.12 — block BATH 1/1: SVC-A",
+      "18.12.2026 — packageAssignMissSameDay; 19.12.2026 — block BATH 1/1: SVC-A",
     );
     expect(text).not.toBe("packageAssignMissSameDay");
   });
