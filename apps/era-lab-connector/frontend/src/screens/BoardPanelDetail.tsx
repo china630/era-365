@@ -22,6 +22,7 @@ import {
 } from '../lib/boardPanels';
 import { localizeCode } from '../lib/localizeCode';
 import { ChangeIdDialog } from './ChangeIdDialog';
+import { displayPatientRef } from '../lib/patientRefDisplay';
 
 type BoardDetail = {
   patient?: { refCode?: string; fullName?: string };
@@ -236,10 +237,17 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
 
   return (
     <div className="board-panels">
+      <div className="board-legend" role="note">
+        <strong>{tr('board.legendTitle' as MsgKey)}</strong>
+        <ul>
+          <li>{tr('board.legendLock' as MsgKey)}</li>
+          <li>{tr('board.legendStatus' as MsgKey)}: {tr('board.legendWaitingPanel' as MsgKey)}; {tr('board.legendPartialPanel' as MsgKey)}; {tr('board.legendCompletedPanel' as MsgKey)}</li>
+        </ul>
+      </div>
       <div className="patient-board-detail-header">
         <span>
           {board.patient?.fullName || '—'}
-          {board.patient?.refCode ? ` · ${board.patient.refCode}` : ''}
+          {board.patient?.refCode ? ` · ${displayPatientRef(board.patient.refCode)}` : ''}
         </span>
         <Button
           type="button"
@@ -278,7 +286,18 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
                 {panel.isRepeat || (panel.instanceNo ?? 0) > 1 ? (
                   <span className="badge"> #{panel.instanceNo ?? 2}</span>
                 ) : null}
-                <span className={`badge badge--${panel.itemStatus || 'none'}`}>
+                <span
+                  className={`panel-badge panel-badge--${panel.itemStatus || 'none'}`}
+                  title={
+                    panel.itemStatus === 'WAITING'
+                      ? tr('board.legendWaitingPanel' as MsgKey)
+                      : panel.itemStatus === 'PARTIAL' || panel.itemStatus === 'SENT_PARTIAL'
+                        ? tr('board.legendPartialPanel' as MsgKey)
+                        : panel.itemStatus === 'COMPLETED'
+                          ? tr('board.legendCompletedPanel' as MsgKey)
+                          : undefined
+                  }
+                >
                   {badge ? tr(badge) : '—'}
                 </span>
                 <span className="muted"> {panelFraction(panel)}</span>
@@ -324,6 +343,13 @@ export function BoardPanelDetail({ tr, lang, tz, fmtLocal, patientRef, board, on
                 size="sm"
                 variant="primary"
                 disabled={busy || !canSendPanel(panel, serverReady)}
+                title={
+                  panel.sampleNotMarked
+                    ? tr('board.sampleNotMarked' as MsgKey)
+                    : panel.itemStatus === 'PARTIAL' || panel.itemStatus === 'SENT_PARTIAL'
+                      ? tr('board.partialConfirmBody' as MsgKey).replace('{missing}', (panel.missingCodes || []).join(', ') || '—')
+                      : undefined
+                }
                 onClick={() => {
                   if (panel.itemStatus === 'PARTIAL' || panel.itemStatus === 'SENT_PARTIAL') {
                     setPartialPanel(panel);

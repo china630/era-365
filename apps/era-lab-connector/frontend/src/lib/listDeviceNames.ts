@@ -8,13 +8,18 @@ export function listDeviceNames(
 ): { text: string; stale?: boolean } {
   if (names === undefined) return { text: '—', stale: true };
   if (!names.length) return { text: '—' };
-  const text = names
-    .map((n) => {
-      const raw = String(n || '').trim();
-      if (!raw) return tr('unknownDevice');
-      const human = humanDeviceLabel(raw);
-      return human === '—' ? tr('unknownDevice') : human;
-    })
-    .join(', ');
+  const unknown = tr('unknownDevice');
+  const labels: string[] = [];
+  const seen = new Set<string>();
+  for (const n of names) {
+    const raw = String(n || '').trim();
+    if (!raw) continue;
+    const human = humanDeviceLabel(raw);
+    const label = human === '—' ? unknown : human;
+    if (seen.has(label)) continue;
+    seen.add(label);
+    labels.push(label);
+  }
+  const text = labels.length ? labels.join(', ') : '—';
   return { text };
 }

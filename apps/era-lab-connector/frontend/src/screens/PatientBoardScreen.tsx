@@ -370,11 +370,6 @@ export function PatientBoardScreen({
 
       {listMsg ? <p className="warn">{listMsg}</p> : null}
       {manualMsg ? <p className="toast ok">{manualMsg}</p> : null}
-      <div className="filters-row">
-        <Button type="button" variant="primary" onClick={() => setManualOpen(true)}>
-          {tr('act.addManual')}
-        </Button>
-      </div>
       <ManualEntryDialog
         tr={tr}
         lang={lang}
@@ -389,33 +384,59 @@ export function PatientBoardScreen({
 
       <div className="patient-board-split" style={{ ['--board-split-w' as string]: `${splitPct}%` }}>
         <div className="patient-board-split__pane-left">
+          <div className="patient-board-list-toolbar">
+            <span className="muted">
+              {tr('board.rowCount' as MsgKey).replace('{count}', String(sortedList.length))}
+            </span>
+            <Button type="button" size="sm" variant="secondary" onClick={() => setManualOpen(true)}>
+              {tr('act.addManual')}
+            </Button>
+          </div>
           {filteredList.length === 0 && listEmptyMessage ? (
             <p className="muted">{listEmptyMessage}</p>
           ) : (
             <table className="data-table fixed-cols board-list-table">
               <thead>
                 <tr>
+                  <th className="col-row-no" scope="col" aria-hidden>
+                    {tr('col_rowNo' as MsgKey)}
+                  </th>
                   <SortHeader label={tr('col_patient')} col="name" sort={sort} onSort={onSort} />
                   <SortHeader label={tr('patientId')} col="id" sort={sort} onSort={onSort} />
                   <SortHeader label={tr('col_testCount')} col="tests" sort={sort} onSort={onSort} />
                   <SortHeader label={tr('col_devices')} col="devices" sort={sort} onSort={onSort} />
-                  <SortHeader label={tr('col_lastTime')} col="lastReceivedAt" sort={sort} onSort={onSort} />
+                  <SortHeader
+                    label={tr('col_lastTime')}
+                    col="lastReceivedAt"
+                    sort={sort}
+                    onSort={onSort}
+                    title={tr('board.lastReceivedHint' as MsgKey)}
+                  />
                 </tr>
               </thead>
               <tbody>
-                {sortedList.map((row) => {
+                {sortedList.map((row, rowIndex) => {
                   const id = row.refCode ? displayId(row.refCode) : '—';
                   const key = row.patientRefId || row.refCode || id;
                   const active = row.refCode != null && selectedRef === row.refCode;
+                  const openOnly =
+                    (row.testCount === 0 || row.testCount === undefined) &&
+                    !row.lastReceivedAt &&
+                    !(row.deviceNames?.length);
                   return (
                     <tr
                       key={key}
                       className={`patient row-selectable${active ? ' row-active' : ''}`}
                       onClick={() => selectPatient(row)}
                     >
-                      <td title={row.fullName || ''}>{row.fullName || '—'}</td>
+                      <td className="col-row-no">{rowIndex + 1}</td>
+                      <td title={openOnly ? tr('board.openOrderOnly' as MsgKey) : row.fullName || ''}>
+                        {row.fullName || '—'}
+                      </td>
                       <td>{id}</td>
-                      <td>{row.testCount === undefined ? '—' : row.testCount}</td>
+                      <td title={openOnly ? tr('board.openOrderOnly' as MsgKey) : undefined}>
+                        {row.testCount === undefined ? '—' : row.testCount}
+                      </td>
                       <td
                         title={
                           listDeviceNames(row.deviceNames, tr).stale

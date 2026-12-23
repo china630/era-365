@@ -11,6 +11,9 @@ import { matchesSampleFocus } from '../lib/sampleFocus';
 import { Button } from '../ui/Button';
 import { SampleFocusBar } from '../ui/SampleFocusBar';
 import { ChangeIdDialog } from './ChangeIdDialog';
+import { receivedInBoardWindow } from '../lib/boardDateWindow';
+import { displayPatientRef } from '../lib/patientRefDisplay';
+import { PatientRefCell } from '../ui/PatientRefCell';
 import '../shell/shell.css';
 
 export type IncomingStatus =
@@ -53,6 +56,7 @@ type Props = {
   rows?: IncomingRow[];
   search?: string;
   dateYmd?: string;
+  todayYmd?: string;
   /** Configured capture listener ids/names (shell toolbar); merged into device filter. */
   captureListeners?: string[];
   onRefresh?: () => void;
@@ -79,19 +83,6 @@ const PIPE_KEYS = [
   'pipeline.buffer',
   'pipeline.order',
 ] as const;
-
-function ymdInTz(iso: string, tz: string): string {
-  try {
-    return new Intl.DateTimeFormat('en-CA', {
-      timeZone: tz,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(new Date(iso));
-  } catch {
-    return iso.slice(0, 10);
-  }
-}
 
 function incomingDeviceLabel(
   row: { device?: string; deviceDisplayName?: string },
@@ -298,6 +289,7 @@ export function IncomingScreen({
   rows: rowsProp,
   search = '',
   dateYmd,
+  todayYmd = '',
   captureListeners,
   onRefresh,
   onCsvProvider,
@@ -396,7 +388,9 @@ export function IncomingScreen({
     const idQ = idFilter.trim().toLowerCase();
     const rows = sourceRows.filter((r) => {
       if (!matchesSampleFocus(r.sampleKey, sampleFocus)) return false;
-      if (!sampleFocus && effectiveDate && ymdInTz(r.receivedAt, tz) !== effectiveDate) return false;
+      if (!sampleFocus && effectiveDate && !receivedInBoardWindow(r.receivedAt, effectiveDate, todayYmd || effectiveDate, tz)) {
+        return false;
+      }
       if (deviceFilter && incomingDeviceLabel(r, tr) !== deviceFilter) return false;
       if (statusFilter && r.status !== statusFilter) return false;
       if (idQ && !(r.patientId || r.patientRaw || '').toLowerCase().includes(idQ)) return false;
@@ -413,7 +407,7 @@ export function IncomingScreen({
       if (key === 'test') return r.preview || '';
       return r.receivedAt || '';
     });
-  }, [sourceRows, search, effectiveDate, tz, deviceFilter, statusFilter, idFilter, tr, sort, sampleFocus]);
+  }, [sourceRows, search, effectiveDate, todayYmd, tz, deviceFilter, statusFilter, idFilter, tr, sort, sampleFocus]);
 
   useEffect(() => {
     if (!onCsvProvider) return;
@@ -425,7 +419,7 @@ export function IncomingScreen({
         rows: filtered.map((r) => [
           r.receivedAt ? fmtLocal(r.receivedAt, tz) : '',
           incomingDeviceLabel(r, tr),
-          r.patientId || r.patientRaw || '',
+          displayPatientRef(r.patientId || r.patientRaw) || '',
           tr(STATUS_KEYS[r.status]),
           r.preview || '',
         ]),
@@ -475,8 +469,9 @@ export function IncomingScreen({
         onOpenCard={() => { if (sampleFocus) onFocusSample?.(sampleFocus); }}
         onClear={() => onClearSample?.()}
       />
+      <p className="shell-incoming__explain">{tr('incoming.explain' as MsgKey)}</p>
       {!shellToolbarDate ? (
-        <header className="row" style={{ padding: '8px 10px', alignItems: 'center' }}>
+        <header className="row shell-incoming__title-row" style={{ padding: '4px 10px', alignItems: 'center', minHeight: 36 }}>
           <h2 style={{ margin: 0, fontSize: '14px' }}>{tr('term.incoming')}</h2>
           {loading ? <span className="shell-statusbar__muted">{tr('refresh')}…</span> : null}
           <Button
@@ -492,7 +487,7 @@ export function IncomingScreen({
           </Button>
         </header>
       ) : loading ? (
-        <p className="shell-statusbar__muted" style={{ padding: '4px 10px', margin: 0 }}>
+        <p className="shell-statusbar__muted" style={{ padding: '4px 10px', margin: 0, minHeight: 20 }}>
           {tr('refresh')}…
         </p>
       ) : null}
@@ -568,17 +563,17 @@ export function IncomingScreen({
                 >
                   <td>{fmtLocal(row.receivedAt, tz)}</td>
                   <td>{incomingDeviceLabel(row, tr)}</td>
-                  <td>
-                    {row.sampleKey ? (
-                      <span onClick={(e) => e.stopPropagation()}>
-                        <Button type="button" size="sm" variant="ghost" onClick={() => onFocusSample?.(row.sampleKey || '')}>
-                          {tr('incoming.notes.sampleId' as MsgKey)} {row.sampleKey}
-                        </Button>
-                      </span>
-                    ) : null}{' '}
-                    {row.idReason === 'suspicious_short_id'
-                      ? tr('incoming.shortId')
-                      : (row.patientId || row.patientRaw || tr('noId'))}
+                  <td onClick={(e) => e.stopPropagation()}>
+                    {row.idReason === 'suspicious_short_id' ? (
+                      <span>{tr('incoming.shortId')}</span>
+                    ) : (
+                      <PatientRefCell
+                        tr={tr}
+                        sampleKey={row.sampleKey}
+                        patientRaw={row.patientRaw || row.patientId}
+                        onFocusSample={onFocusSample}
+                      />
+                    )}
                     {names[row.patientId] || names[row.patientRaw || ''] || row.patientName
                       ? ` · ${names[row.patientId] || names[row.patientRaw || ''] || row.patientName}`
                       : ''}
@@ -596,7 +591,12 @@ export function IncomingScreen({
                     </Button>
                   </td>
                   <td>
-                    <span className={chipClass(row.status)}>{tr(STATUS_KEYS[row.status])}</span>
+                    <span
+                      className={chipClass(row.status)}
+                      title={row.status === 'pending' ? tr('state.pendingConfirmHint' as MsgKey) : undefined}
+                    >
+                      {tr(STATUS_KEYS[row.status])}
+                    </span>
                   </td>
                   <td>{row.preview ?? '—'}</td>
                   <td>
