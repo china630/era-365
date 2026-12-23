@@ -4,3 +4,5 @@
 
 **Closeout (2026-12-23 Omnitech PER_TENDER prepay + deferred offset):** Backend-only hotel fiscal deepen (`PER_TENDER` prepay on first line, capped goods, `prepayOffsetFiscalPending`, stale queue drain). No UI change. Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup unchanged. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
+**Closeout (2026-12-23 Prepay offset charge cap):** Backend-only: offset by charge gross, separate deferred ref, no payment receipt overwrite. Gate ✅ / BE ✅ / UI ✅ / Demo ✅ / Pilot [ ] / Edition `mvp` / Sell unchanged. Rollup unchanged. `hotel.yaml` untouched. `era-readiness-matrix` N/A.
+

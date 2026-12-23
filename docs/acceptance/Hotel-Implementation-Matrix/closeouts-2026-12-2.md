@@ -80,5 +80,7 @@
 
 **Omnitech settle hardening (2026-12-23, PR #201):** `incomingSum`=cash; stale `IN_FLIGHT` drain; `PER_TENDER` keeps separate cash/card receipts (prepay on first line); `prepayOffsetFiscalPending` when deposit `long_id` queued; prepay goods capped to folio balance. Proof: `omnitech.test.ts`, `fiscal-queue.test.ts` stale IN_FLIGHT. No Scaffold ✅; HOT-CASH-01/03 deepen. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
 
+**Prepay offset charge cap (2026-12-23, PR #201):** Offset capped by folio charge gross (balance 0 + full prepay still offsets); `settle-prepay-offset:{settlementId}`; `prepayOffsetFiscalAmount`; payment rows not overwritten on defer. Proof: `__tests__/folio-prepay-offset-cap.spec.ts`. No Scaffold ✅; HOT-CASH-01/03 deepen. Gate/Pilot/`hotel.yaml` untouched. `era-readiness-matrix` N/A.
+
 ---
 
