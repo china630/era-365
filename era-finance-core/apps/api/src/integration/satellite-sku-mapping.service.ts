@@ -13,6 +13,7 @@ import { AccountingService, type PostTransactionLine } from "../accounting/accou
 import { InventoryService } from "../inventory/inventory.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { PostingAccountResolver } from "../accounting/posting/posting-account-resolver.service";
+import { bakuDateKey } from "@era/satellite-kit/time";
 
 export const SATELLITE_QTY_PARK_SOURCE_HOTEL = "HOTEL_DAY_DOCUMENT";
 export const SATELLITE_QTY_PARK_SOURCE_CLINIC = "CLINIC_DIRECT";
@@ -299,7 +300,7 @@ export class SatelliteSkuMappingService {
     product: { id: string; isService: boolean },
     reference: string,
   ) {
-    const businessDate = row.businessDate ?? new Date().toISOString().slice(0, 10);
+    const businessDate = row.businessDate ?? bakuDateKey();
     const qty = Number(row.qty);
     if (qty === 0) return;
 
