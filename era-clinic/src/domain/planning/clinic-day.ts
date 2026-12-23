@@ -1,5 +1,4 @@
 import { addBakuDays, bakuDateKey, bakuDayBounds, bakuHourMinute, parseBakuDateTime } from "@/lib/baku-day";
-import { saxlaDialogHourCeil } from "@/domain/planning/saxla-dialog-start-default";
 import { prisma } from "@/lib/prisma";
 import { getSchedulingSettings } from "@/domain/settings/scheduling-settings";
 import type { ClinicDayKind, DayBoundary } from "@/domain/planning/procedure-day-window";
@@ -140,41 +139,11 @@ export function notBeforeYmdFromStart(startAt: Date | null | undefined, todayYmd
   return ymd === yesterday ? yesterday : todayYmd;
 }
 
-export { defaultSaxlaDialogStart } from "@/domain/planning/saxla-dialog-start-default";
-
-/**
- * Later Saxla, when the dialog is not shown again.
- * Remembered hour when still in the future; else ceil of current hour. Never seat into passed clock on today.
- */
-export function saxlaRepeatClock(input: {
-  now: Date;
-  rememberedHour: number | null;
-  dayStartHour: number;
-  dayEndHour: number;
-}): Date {
-  const nowHm = bakuHourMinute(input.now);
-  const ceilHour = saxlaDialogHourCeil(input.now);
-  const remembered =
-    input.rememberedHour != null && input.rememberedHour >= 0 && input.rememberedHour <= 23
-      ? input.rememberedHour
-      : null;
-  let ymd = bakuDateKey(input.now);
-  let hour: number;
-  if (remembered != null && (nowHm.hour < remembered || (nowHm.hour === remembered && nowHm.minute === 0))) {
-    hour = Math.max(remembered, input.dayStartHour);
-  } else {
-    hour = Math.max(ceilHour, input.dayStartHour);
-  }
-  if (nowHm.hour >= input.dayEndHour) {
-    ymd = addBakuDays(ymd, 1);
-    hour =
-      remembered != null ? Math.max(remembered, input.dayStartHour) : input.dayStartHour;
-  } else if (hour >= input.dayEndHour) {
-    ymd = addBakuDays(ymd, 1);
-    hour = input.dayStartHour;
-  }
-  return parseBakuDateTime(ymd, `${String(hour).padStart(2, "0")}:00`);
-}
+export {
+  defaultSaxlaDialogStart,
+  saxlaRepeatClock,
+  clampSaxlaStartNotInPast,
+} from "@/domain/planning/saxla-start-hm";
 
 /** First series day keeps the Saxla hour when the start day is closed or shifted. */
 export function saxlaFirstClock(

@@ -29,7 +29,10 @@ export function packageAssignAuditPayload(input: {
   unmoved?: PackageAssignAuditUnmoved[];
   startOn?: string | null;
   startHour?: number | null;
+  startMinute?: number | null;
+  startHm?: string | null;
   searchHour?: number | null;
+  searchHm?: string | null;
   staffPrefCount?: number;
   seatMisses?: unknown[];
 }): Record<string, unknown> {
@@ -37,7 +40,10 @@ export function packageAssignAuditPayload(input: {
   return {
     ...(input.startOn !== undefined ? { startOn: input.startOn } : {}),
     ...(input.startHour !== undefined ? { startHour: input.startHour } : {}),
+    ...(input.startMinute !== undefined ? { startMinute: input.startMinute } : {}),
+    ...(input.startHm !== undefined ? { startHm: input.startHm } : {}),
     ...(input.searchHour !== undefined ? { searchHour: input.searchHour } : {}),
+    ...(input.searchHm !== undefined ? { searchHm: input.searchHm } : {}),
     lineCount: input.lineCount,
     placed: input.placed,
     ...(input.cancelled != null ? { cancelled: input.cancelled } : {}),

@@ -226,6 +226,9 @@ export async function prescribeExtras(
   actorUserId?: string | null,
   override?: ContraindicationOverride | null,
   explicitStartAt?: Date | null,
+  opts?: {
+    cabinBag?: { deadlineMs: number; seatingBudgetMs: number; seatingContinued?: boolean };
+  },
 ): Promise<{
   orderIds: string[];
   labOrderIds: string[];
@@ -240,7 +243,7 @@ export async function prescribeExtras(
 }> {
   if (!inEpisodeWrite()) {
     return withEpisodeWriteLock(episodeId, () =>
-      prescribeExtras(episodeId, lines, actorUserId, override, explicitStartAt),
+      prescribeExtras(episodeId, lines, actorUserId, override, explicitStartAt, opts),
     );
   }
   const episode = await loadEpisode(episodeId);
@@ -414,7 +417,7 @@ export async function prescribeExtras(
       .filter((row) => row.schedulingMode === "OPEN")
       .map((row) => row.id);
     if (fixedIds.length > 0) {
-      const held = await seatUnpaidExtras(fixedIds, searchStart);
+      const held = await seatUnpaidExtras(fixedIds, searchStart, opts?.cabinBag);
       misses.push(
         ...held.map((row) => ({ ...row, schedulingMode: "FIXED" as const })),
       );
@@ -537,6 +540,7 @@ async function stayEndForOrders(ids: string[]): Promise<Date | undefined> {
 async function seatUnpaidExtras(
   ids: string[],
   startAt: Date,
+  sharedCabinBag?: { deadlineMs: number; seatingBudgetMs: number; seatingContinued?: boolean },
 ): Promise<
   Array<{
     orderId: string;
@@ -562,8 +566,12 @@ async function seatUnpaidExtras(
     hitAttemptCap?: boolean;
   }> = [];
   try {
-    const seatingBudgetMs = await resolvePackageAssignSeatingBudgetMs();
-    const cabinBag = { deadlineMs: Date.now() + seatingBudgetMs, seatingBudgetMs };
+    const seatingBudgetMs =
+      sharedCabinBag?.seatingBudgetMs ?? (await resolvePackageAssignSeatingBudgetMs());
+    const cabinBag = sharedCabinBag ?? {
+      deadlineMs: Date.now() + seatingBudgetMs,
+      seatingBudgetMs,
+    };
     const placement = await placeConfirmedWithinSeatingBudget(ids, {
       scheduleBefore: await stayEndForOrders(ids),
       startAt,

@@ -8,16 +8,22 @@ import type { ContraindicationOverride } from "@/domain/sanatorium/contraindicat
 import { rethrowAssignGuard } from "@/domain/sanatorium/package-assign.service";
 import { parseBakuDateTime } from "@/lib/baku-day";
 import {
+  clampSaxlaStartNotInPast,
+  formatSaxlaHm,
+  parseSaxlaHm,
+  type SaxlaHm,
+} from "@/domain/planning/saxla-start-hm";
+import { bakuHourMinute } from "@/lib/baku-day";
+import {
   adjustPackageAssign,
   applyPreferredMasseurs,
   assignPackageMenuLines,
   reconcilePackageAssignCard,
-  rememberedSaxlaHour,
+  rememberedSaxlaStartHm,
   resolvePackageStart,
   type AssignLineInput,
   type MasseurUnmoved,
 } from "@/domain/sanatorium/package-assign.service";
-import { bakuHourMinute } from "@/lib/baku-day";
 import type { UnplacedPackageLine } from "@/domain/sanatorium/package-assign-seat-settle";
 import {
   applyExtraRemovals,
@@ -43,6 +49,8 @@ export type PackageAssignCommitInput = {
   };
   startOn?: string;
   startHour?: number;
+  startMinute?: number;
+  startHm?: string;
   bathLayout?: "continue" | "fresh";
   contraindicationOverride?: ContraindicationOverride | null;
 };
@@ -61,10 +69,17 @@ export async function commitPackageAssign(
   return withEpisodeWriteLock(episodeId, async () => {
     const packageLines = input.lines ?? [];
     const extraLinesEarly = input.extras?.lines ?? [];
-    const startAt =
-      input.startOn && input.startHour != null
-        ? parseBakuDateTime(input.startOn, `${String(input.startHour).padStart(2, "0")}:00`)
-        : null;
+    const startAt = (() => {
+      if (!input.startOn) return null;
+      const hm =
+        (input.startHm ? parseSaxlaHm(input.startHm) : null) ??
+        (input.startHour != null
+          ? { hour: input.startHour, minute: input.startMinute === 30 ? 30 : 0 }
+          : null);
+      if (!hm) return null;
+      const raw = parseBakuDateTime(input.startOn, formatSaxlaHm(hm));
+      return clampSaxlaStartNotInPast(raw, new Date());
+    })();
     const override = input.contraindicationOverride ?? null;
     const innerOverride = override ? { ...override, audit: "skip" as const } : null;
     try {
@@ -113,9 +128,19 @@ export async function commitPackageAssign(
     const extraLines = input.extras?.lines ?? [];
     const removals = input.extras?.removals ?? [];
     if (removals.length > 0) await applyExtraRemovals(episodeId, removals);
+    const sharedCabinBag =
+      assigned && assigned.seatingDeadlineMs != null && assigned.seatingBudgetMs != null
+        ? {
+            deadlineMs: assigned.seatingDeadlineMs,
+            seatingBudgetMs: assigned.seatingBudgetMs,
+            ...(assigned.seatingContinued ? { seatingContinued: true as const } : {}),
+          }
+        : undefined;
     const extras =
       extraLines.length > 0
-        ? await prescribeExtras(episodeId, extraLines, actorUserId, innerOverride, startAt)
+        ? await prescribeExtras(episodeId, extraLines, actorUserId, innerOverride, startAt, {
+            cabinBag: sharedCabinBag,
+          })
         : null;
     const unplaced: UnplacedPackageLine[] = assigned?.unplaced ?? [];
     const extraMisses = (extras?.misses ?? []).map((row) => ({
@@ -126,14 +151,25 @@ export async function commitPackageAssign(
     }));
     let rememberedHour = assigned?.rememberedHour ?? null;
     let searchHour = assigned?.searchHour ?? null;
+    let rememberedStartHm = assigned?.rememberedStartHm ?? null;
+    let searchStartHm = assigned?.searchStartHm ?? null;
     if (searchHour == null && (extraLines.length > 0 || prefs.length > 0)) {
       const resolved = await resolvePackageStart(episodeId, startAt);
-      searchHour = bakuHourMinute(resolved).hour;
+      const hm = bakuHourMinute(resolved) as SaxlaHm;
+      searchHour = hm.hour;
+      searchStartHm = formatSaxlaHm(hm);
       if (rememberedHour == null) {
-        rememberedHour =
-          startAt != null && !Number.isNaN(startAt.getTime())
-            ? bakuHourMinute(startAt).hour
-            : await rememberedSaxlaHour(episodeId);
+        if (startAt != null && !Number.isNaN(startAt.getTime())) {
+          const startHm = bakuHourMinute(startAt) as SaxlaHm;
+          rememberedHour = startHm.hour;
+          rememberedStartHm = formatSaxlaHm(startHm);
+        } else {
+          const remembered = await rememberedSaxlaStartHm(episodeId);
+          if (remembered) {
+            rememberedHour = remembered.hour;
+            rememberedStartHm = formatSaxlaHm(remembered);
+          }
+        }
       }
     }
     return {
@@ -145,6 +181,8 @@ export async function commitPackageAssign(
       unmoved,
       rememberedHour,
       searchHour,
+      rememberedStartHm,
+      searchStartHm,
       seatMisses: assigned?.seatMisses,
       softWarn: assigned?.softWarn ?? null,
       extras,

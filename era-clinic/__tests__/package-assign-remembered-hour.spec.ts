@@ -20,7 +20,7 @@ describe("rememberedSaxlaHour", () => {
   it("returns the newest audit row that stored startHour", async () => {
     findMany.mockResolvedValue([
       { changesJson: JSON.stringify({ placed: 0 }) },
-      { changesJson: JSON.stringify({ startHour: 15, searchHour: 16 }) },
+      { changesJson: JSON.stringify({ startHm: "15:30", startHour: 15 }) },
       { changesJson: JSON.stringify({ startHour: 13 }) },
     ]);
     await expect(rememberedSaxlaHour("ep-1")).resolves.toBe(15);

@@ -516,6 +516,7 @@ export async function commitPackageAssignV3(
 
     const searchHm = board.searchStartHm ?? "09:00";
     const startHour = Number.parseInt(searchHm.slice(0, 2), 10);
+    const searchMinute = searchHm.endsWith(":30") ? 30 : 0;
     await recordClinicAudit({ userId: actorUserId }, "ClinicalEpisode", episodeId, "package_assign", {
       placed: plan.placed.map((row) => ({ ...row })),
       cancelled: plan.cancelled,
@@ -523,7 +524,10 @@ export async function commitPackageAssignV3(
       asks: plan.asks,
       actionSources: plan.placed.map((row) => row.actionSource),
       startHour: Number.isFinite(startHour) ? startHour : null,
+      startMinute: searchMinute,
+      startHm: searchHm,
       searchHour: Number.isFinite(startHour) ? startHour : null,
+      searchHm,
     });
     return { ...plan, seatingContinued, seatingBudgetMs };
   });

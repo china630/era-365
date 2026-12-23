@@ -64,6 +64,8 @@ const commitSchema = z.object({
     .optional(),
   startOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   startHour: z.number().int().min(0).max(23).optional(),
+  startMinute: z.union([z.literal(0), z.literal(30)]).optional(),
+  startHm: z.string().regex(/^\d{1,2}:(00|30)$/).optional(),
   bathLayout: z.enum(["continue", "fresh"]).optional(),
   contraindicationOverride: z.object({ reason: z.string().max(500) }).optional(),
 });
@@ -103,7 +105,10 @@ export class SanatoriumEpisodesIdPackageAssignCommitController {
             ...packageAssignAuditPayload({
               startOn: body.startOn ?? null,
               startHour: body.startHour ?? result.rememberedHour ?? null,
+              startMinute: body.startMinute ?? null,
+              startHm: body.startHm ?? (result as { rememberedStartHm?: string }).rememberedStartHm ?? null,
               searchHour: result.searchHour ?? null,
+              searchHm: (result as { searchStartHm?: string }).searchStartHm ?? null,
               lineCount: body.lines.length,
               placed: result.placed,
               cancelled: result.cancelled,

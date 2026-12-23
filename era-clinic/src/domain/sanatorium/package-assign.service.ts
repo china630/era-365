@@ -18,7 +18,6 @@ import { requestOrganizationId } from "@/lib/request-organization";
 import { type CabinScanBag } from "@/lib/treatment-planner.service";
 import { placeConfirmedWithinSeatingBudget } from "@/domain/sanatorium/package-assign-seating-pass";
 import { resolvePackageAssignSeatingBudgetMs } from "@/domain/sanatorium/package-assign-seating-budget";
-import { PLACE_CONFIRMED_BUDGET_MS } from "@/lib/procedure-slot-scan";
 import {
   releaseProcedureOccupancy,
   replaceProcedureAllocations,
@@ -52,7 +51,12 @@ import {
   QuotaBelowMinError,
   transferableBathUnits,
 } from "@/lib/program-quota";
-import { saxlaRepeatClock } from "@/domain/planning/clinic-day";
+import { clampSaxlaStartNotInPast, listClinicDays, saxlaRepeatClock } from "@/domain/planning/clinic-day";
+import {
+  formatSaxlaHm,
+  saxlaHmFromAudit,
+  type SaxlaHm,
+} from "@/domain/planning/saxla-start-hm";
 import {
   dailyCapForQuota,
   loadEpisodeDailyCaps,
@@ -843,8 +847,25 @@ export async function getPackageAssignSnapshot(
   /** Working days in stay tail (today…checkout−1 inclusive). Caps Miqdar / Say / stepper with tail occupancy. */
   staySeatMax: number;
   seatingBudgetMs: number;
+  dayStartHour: number;
+  dayEndHour: number;
+  saxlaClinicDays: import("@/domain/planning/saxla-start-hm").SaxlaClinicDay[];
 }> {
-  const seatingBudgetMs = await resolvePackageAssignSeatingBudgetMs();
+  const [seatingBudgetMs, scheduling, saxlaClinicDayRows] = await Promise.all([
+    resolvePackageAssignSeatingBudgetMs(),
+    getSchedulingSettings(),
+    clinicDaysHorizon(),
+  ]);
+  const snapshotSaxla = {
+    dayStartHour: scheduling.dayStartHour,
+    dayEndHour: scheduling.dayEndHour,
+    saxlaClinicDays: saxlaClinicDayRows.map((d) => ({
+      ymd: d.ymd,
+      working: d.working,
+      startHour: d.startHour,
+      endHour: d.endHour,
+    })),
+  };
   let episode = await loadEpisodeForAssign(episodeId, {
     requireClinicalGates: false,
     requireProgram: false,
@@ -876,6 +897,7 @@ export async function getPackageAssignSnapshot(
         // No ProgramInstance (ambulatory walk-in): days up to plannedEndsOn, not 0, so extras "+" is not refused.
         staySeatMax: await countNoProgramStaySeatMax(episodeId),
         seatingBudgetMs,
+        ...snapshotSaxla,
       };
     }
     const { tryOpenProgramAfterTherapistStage } = await import(
@@ -944,6 +966,7 @@ export async function getPackageAssignSnapshot(
         // No ProgramInstance (ambulatory walk-in): days up to plannedEndsOn, not 0, so extras "+" is not refused.
         staySeatMax: await countNoProgramStaySeatMax(episodeId),
         seatingBudgetMs,
+        ...snapshotSaxla,
       };
     }
   }
@@ -1412,6 +1435,7 @@ export async function getPackageAssignSnapshot(
     courseStarted: orders.length > 0 || paidLive > 0,
     staySeatMax,
     seatingBudgetMs,
+    ...snapshotSaxla,
   };
 }
 
@@ -1909,8 +1933,8 @@ function assignFailure(err: unknown): PackageAssignError {
   return new PackageAssignError(message, "PLACE_FAILED", 409);
 }
 
-/** Dialog hour from the latest package_assign audit that actually stored one. A later save with startHour null does not erase it. */
-export async function rememberedSaxlaHour(episodeId: string): Promise<number | null> {
+/** Remembered start hm from the latest package_assign audit that stored one. */
+export async function rememberedSaxlaStartHm(episodeId: string): Promise<SaxlaHm | null> {
   const rows = await prisma.satelliteAuditLog.findMany({
     where: { entityType: "ClinicalEpisode", entityId: episodeId, action: "package_assign" },
     orderBy: { createdAt: "desc" },
@@ -1920,10 +1944,9 @@ export async function rememberedSaxlaHour(episodeId: string): Promise<number | n
   for (const row of rows) {
     if (!row.changesJson) continue;
     try {
-      const parsed = JSON.parse(row.changesJson) as { startHour?: unknown };
-      const hour = parsed.startHour;
-      if (typeof hour !== "number" || !Number.isInteger(hour) || hour < 0 || hour > 23) continue;
-      return hour;
+      const parsed = JSON.parse(row.changesJson) as Record<string, unknown>;
+      const hm = saxlaHmFromAudit(parsed);
+      if (hm) return hm;
     } catch {
       continue;
     }
@@ -1931,18 +1954,34 @@ export async function rememberedSaxlaHour(episodeId: string): Promise<number | n
   return null;
 }
 
+/** Dialog hour from audit (legacy callers). */
+export async function rememberedSaxlaHour(episodeId: string): Promise<number | null> {
+  const hm = await rememberedSaxlaStartHm(episodeId);
+  return hm?.hour ?? null;
+}
+
+async function clinicDaysHorizon(): Promise<Awaited<ReturnType<typeof listClinicDays>>> {
+  const from = todayBakuYmd();
+  return listClinicDays(from, addBakuDays(from, 21));
+}
+
 /** Explicit dialog clock, or the repeat rule when this save did not send one. */
 export async function resolvePackageStart(
   episodeId: string,
   explicit: Date | null | undefined,
 ): Promise<Date> {
-  if (explicit && !Number.isNaN(explicit.getTime())) return explicit;
+  const now = new Date();
+  if (explicit && !Number.isNaN(explicit.getTime())) {
+    return clampSaxlaStartNotInPast(explicit, now);
+  }
   const settings = await getSchedulingSettings();
+  const days = await clinicDaysHorizon();
   return saxlaRepeatClock({
-    now: new Date(),
-    rememberedHour: await rememberedSaxlaHour(episodeId),
+    now,
+    rememberedHm: await rememberedSaxlaStartHm(episodeId),
     dayStartHour: settings.dayStartHour,
     dayEndHour: settings.dayEndHour,
+    days,
   });
 }
 
@@ -1990,6 +2029,8 @@ export async function assignPackageProcedures(
   rememberedHour?: number | null;
   /** Hour this save actually searched from. */
   searchHour?: number | null;
+  rememberedStartHm?: string | null;
+  searchStartHm?: string | null;
   seatMisses?: Array<{
     orderId?: string;
     ymd: string;
@@ -2014,6 +2055,7 @@ export async function assignPackageProcedures(
   unplaced?: UnplacedPackageLine[];
   seatingContinued?: boolean;
   seatingBudgetMs?: number;
+  seatingDeadlineMs?: number;
 }> {
   if (!inEpisodeWrite()) {
     return withEpisodeWriteLock(episodeId, () => assignPackageProcedures(episodeId, lines, opts));
@@ -2255,18 +2297,27 @@ export async function assignPackageProcedures(
   } catch (err) {
     rethrowAssignGuard(err);
   }
-  const explicitStart = rawStart;
+  const now = new Date();
+  const schedulingDays = await clinicDaysHorizon();
+  const explicitStart = rawStart ? clampSaxlaStartNotInPast(rawStart, now) : null;
   const allowYesterday =
     explicitStart != null && bakuDateKey(explicitStart) === addBakuDays(todayBakuYmd(), -1);
-  const priorHour = explicitStart ? null : await rememberedSaxlaHour(episodeId);
-  const startAt = explicitStart ?? saxlaRepeatClock({
-    now: new Date(),
-    rememberedHour: priorHour,
-    dayStartHour: settings.dayStartHour,
-    dayEndHour: settings.dayEndHour,
-  });
-  const rememberedHour = explicitStart ? bakuHourMinute(explicitStart).hour : (priorHour ?? bakuHourMinute(startAt).hour);
-  const searchHour = bakuHourMinute(startAt).hour;
+  const priorHm = explicitStart ? null : await rememberedSaxlaStartHm(episodeId);
+  const startAt =
+    explicitStart ??
+    saxlaRepeatClock({
+      now,
+      rememberedHm: priorHm,
+      dayStartHour: settings.dayStartHour,
+      dayEndHour: settings.dayEndHour,
+      days: schedulingDays,
+    });
+  const startHm: SaxlaHm = bakuHourMinute(startAt) as SaxlaHm;
+  const rememberedHm: SaxlaHm = explicitStart ? startHm : (priorHm ?? startHm);
+  const rememberedHour = rememberedHm.hour;
+  const searchHour = startHm.hour;
+  const rememberedStartHm = formatSaxlaHm(rememberedHm);
+  const searchStartHm = formatSaxlaHm(startHm);
   const workStart = startAt;
 
   const createdIds: string[] = [];
@@ -2746,11 +2797,14 @@ export async function assignPackageProcedures(
     orderIds: createdIds.filter((id) => kept.has(id)),
     rememberedHour,
     searchHour,
+    rememberedStartHm,
+    searchStartHm,
     ...(misses.length > 0 ? { misses } : {}),
     ...(seatMisses.length > 0 ? { seatMisses } : {}),
     ...(unplaced.length > 0 ? { unplaced } : {}),
     ...(cabinBag.seatingContinued ? { seatingContinued: true as const } : {}),
     seatingBudgetMs: cabinBag.seatingBudgetMs,
+    seatingDeadlineMs: cabinBag.deadlineMs,
   };
   } catch (err) {
     if (inEpisodeWrite()) throw err;
@@ -3958,7 +4012,7 @@ export async function placeProposedOnCheckoutMorning(
       checkoutMorning: true,
       pinYmdByOrderId,
       pinStrict: true,
-      deadlineMs: Date.now() + PLACE_CONFIRMED_BUDGET_MS,
+      deadlineMs: Date.now() + (await resolvePackageAssignSeatingBudgetMs()),
     });
     placed += placement.placed;
     misses.push(
@@ -4090,7 +4144,7 @@ export async function applyPreferredMasseurs(
           confirmedByUserId: opts?.confirmedByUserId,
           scheduleBefore: endsOn,
           startAt,
-          deadlineMs: Date.now() + PLACE_CONFIRMED_BUDGET_MS,
+          deadlineMs: Date.now() + (await resolvePackageAssignSeatingBudgetMs()),
         });
         placed = placement.placedIds.includes(row.id);
         const miss = placement.failures[0];
@@ -4181,10 +4235,13 @@ export async function assignPackageMenuLines(
   }>;
   rememberedHour?: number | null;
   searchHour?: number | null;
+  rememberedStartHm?: string | null;
+  searchStartHm?: string | null;
   seatMisses?: Awaited<ReturnType<typeof assignPackageProcedures>>["seatMisses"];
   unplaced?: UnplacedPackageLine[];
   seatingContinued?: boolean;
   seatingBudgetMs?: number;
+  seatingDeadlineMs?: number;
 }> {
   if (!inEpisodeWrite()) {
     return withEpisodeWriteLock(episodeId, () => assignPackageMenuLines(episodeId, lines, opts));
@@ -4250,6 +4307,11 @@ export async function assignPackageMenuLines(
     [];
   let rememberedHour: number | null | undefined;
   let searchHour: number | null | undefined;
+  let rememberedStartHm: string | null | undefined;
+  let searchStartHm: string | null | undefined;
+  let seatingContinued: boolean | undefined;
+  let seatingBudgetMs: number | undefined;
+  let seatingDeadlineMs: number | undefined;
   const seatMisses: NonNullable<Awaited<ReturnType<typeof assignPackageProcedures>>["seatMisses"]> = [];
   const unplaced: UnplacedPackageLine[] = [];
   if (studies.length > 0) await preflightPackageStudies(episodeId, studies);
@@ -4263,6 +4325,11 @@ export async function assignPackageMenuLines(
     orderIds.push(...result.orderIds);
     rememberedHour = result.rememberedHour;
     searchHour = result.searchHour;
+    rememberedStartHm = result.rememberedStartHm;
+    searchStartHm = result.searchStartHm;
+    seatingContinued = result.seatingContinued;
+    seatingBudgetMs = result.seatingBudgetMs;
+    seatingDeadlineMs = result.seatingDeadlineMs;
     if (result.misses) misses.push(...result.misses);
     if (result.seatMisses) seatMisses.push(...result.seatMisses);
     if (result.unplaced) unplaced.push(...result.unplaced);
@@ -4277,8 +4344,13 @@ export async function assignPackageMenuLines(
     misses,
     rememberedHour,
     searchHour,
+    rememberedStartHm,
+    searchStartHm,
     ...(seatMisses.length > 0 ? { seatMisses } : {}),
     ...(unplaced.length > 0 ? { unplaced } : {}),
+    ...(seatingContinued ? { seatingContinued } : {}),
+    ...(seatingBudgetMs != null ? { seatingBudgetMs } : {}),
+    ...(seatingDeadlineMs != null ? { seatingDeadlineMs } : {}),
   };
 }
 

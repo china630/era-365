@@ -10,7 +10,12 @@ jest.mock("@/lib/prisma", () => ({
   prisma: {
     clinicalEpisode: { findUnique: jest.fn() },
     procedureOrder: { findMany: jest.fn().mockResolvedValue([]) },
+    tenant: { findFirst: jest.fn().mockResolvedValue({ packageAssignSeatingBudgetMs: 60_000 }) },
   },
+}));
+
+jest.mock("@/domain/sanatorium/package-assign-seating-budget", () => ({
+  resolvePackageAssignSeatingBudgetMs: jest.fn().mockResolvedValue(60_000),
 }));
 
 jest.mock("@/domain/planning/clinic-day", () => ({

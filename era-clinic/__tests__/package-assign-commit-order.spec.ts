@@ -22,6 +22,7 @@ jest.mock("@/domain/sanatorium/package-assign.service", () => {
     applyPreferredMasseurs: jest.fn(),
     resolvePackageStart: jest.fn(),
     rememberedSaxlaHour: jest.fn(),
+    rememberedSaxlaStartHm: jest.fn(),
   };
 });
 
@@ -35,6 +36,7 @@ import {
   adjustPackageAssign,
   assignPackageMenuLines,
   rememberedSaxlaHour,
+  rememberedSaxlaStartHm,
   resolvePackageStart,
 } from "@/domain/sanatorium/package-assign.service";
 import { prescribeExtras } from "@/domain/sanatorium/extras-assign.service";
@@ -45,6 +47,7 @@ const assign = assignPackageMenuLines as jest.Mock;
 const extras = prescribeExtras as jest.Mock;
 const resolveStart = resolvePackageStart as jest.Mock;
 const remembered = rememberedSaxlaHour as jest.Mock;
+const rememberedHm = rememberedSaxlaStartHm as jest.Mock;
 
 describe("commitPackageAssign order", () => {
   beforeEach(() => {
@@ -67,6 +70,7 @@ describe("commitPackageAssign order", () => {
     });
     resolveStart.mockResolvedValue(parseBakuDateTime("2026-11-02", "12:00"));
     remembered.mockResolvedValue(null);
+    rememberedHm.mockResolvedValue(null);
   });
 
   it("adjusts and places package lines before paid extras", async () => {
@@ -99,6 +103,7 @@ describe("commitPackageAssign order", () => {
     });
     expect(extras).toHaveBeenCalledTimes(1);
     const startArg = extras.mock.calls[0]![4] as Date;
+    expect(extras.mock.calls[0]![5]).toEqual({ cabinBag: undefined });
     expect(startArg.getTime()).toBe(parseBakuDateTime("2026-12-20", "15:00").getTime());
     expect(bakuHourMinute(startArg).hour).toBe(15);
   });

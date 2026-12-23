@@ -22,6 +22,7 @@ const t = (key: string, values?: { count?: number; name?: string; reason?: strin
   if (key === "packageAssignMissNoSlot") return "no slot";
   if (key === "packageAssignMissNoDay") return "no day";
   if (key === "packageAssignMissBusy") return "busy";
+  if (key === "packageAssignMissSearchTimeout") return "search timeout";
   return `${key}:${values?.count ?? 0}`;
 };
 
@@ -104,7 +105,7 @@ describe("toastPackageAssignOutcome", () => {
       ],
       t,
     );
-    expect(lines).toEqual(["2 x Alpha — no slot", "1 x Alpha — busy"]);
+    expect(lines).toEqual(["2 x Alpha — no slot", "1 x Alpha — search timeout"]);
   });
 
   it("builds placed lines as requested minus misses per code", () => {
