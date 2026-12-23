@@ -128,7 +128,7 @@ export function packageAssignMissReasonText(
   t: (key: string) => string,
   opts?: { hitAttemptCap?: boolean },
 ): string {
-  if (opts?.hitAttemptCap) return t("packageAssignMissBusy");
+  if (opts?.hitAttemptCap) return t("packageAssignMissSearchTimeout");
   if (reason === "no_staff" || reason === "staff_missing") return t("packageAssignMissNoStaff");
   if (reason === "staff_busy") return t("packageAssignMissStaffBusy");
   if (reason === "cabin_sex") return t("packageAssignMissCabinSex");

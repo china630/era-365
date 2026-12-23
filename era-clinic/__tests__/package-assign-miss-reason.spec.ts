@@ -41,8 +41,8 @@ describe("package assign failure text", () => {
       },
       { hitAttemptCap: true },
     );
-    expect(keys).toEqual(["packageAssignMissBusy"]);
-    expect(text).toBe("packageAssignMissBusy");
+    expect(keys).toEqual(["packageAssignMissSearchTimeout"]);
+    expect(text).toBe("packageAssignMissSearchTimeout");
   });
 
   it("lists a reason for each day instead of one rolled-up phrase", () => {

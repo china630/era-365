@@ -24,6 +24,8 @@ import { paramsLabelFromPhysio } from "@/components/physio/physio-params-label";
 import { toastPackageAssignOutcome } from "@/lib/package-assign-toasts";
 import { formatQuotaRemainingError } from "@/lib/quota-remaining-message";
 import { packageAssignScopeOrGateText } from "@/lib/package-assign-block";
+import { PackageAssignSeatingOverlay } from "@/components/sanatorium/PackageAssignSeatingOverlay";
+import { PACKAGE_ASSIGN_SEATING_BUDGET_MS_DEFAULT } from "@/domain/sanatorium/package-assign-seating-budget-default";
 
 type ProcOption = { value: string; label: string; name: string; amount?: number };
 
@@ -375,6 +377,7 @@ export function ExtrasAssignModal({
         </div>
       }
     >
+      <PackageAssignSeatingOverlay open={busy} budgetMs={PACKAGE_ASSIGN_SEATING_BUDGET_MS_DEFAULT} t={tPhysio} />
       <div className="relative mb-4 space-y-2">
         <div className="max-w-md">
           <CatalogField

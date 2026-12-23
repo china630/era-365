@@ -240,7 +240,48 @@ export type CabinScanBag = {
   allocStamp?: string;
   /** Shared Saxla wall deadline (Date.now() absolute). */
   deadlineMs?: number;
+  seatingBudgetMs?: number;
+  seatingContinued?: boolean;
+  clinicStamp?: string;
+  clinicDays?: Awaited<ReturnType<typeof listClinicDays>>;
+  peakRules?: Awaited<ReturnType<typeof loadPeakRulesForRange>>;
+  closedYmds?: Set<string>;
+  placementExtra?: Awaited<ReturnType<typeof loadPlacementAllocations>>;
+  placementStamp?: string;
+  groupHolds?: Awaited<ReturnType<typeof listGroupHoldViews>>;
+  groupHoldsStamp?: string;
+  resourceByCode?: Map<string, Awaited<ReturnType<typeof prisma.resource.findMany>>[number]>;
 };
+
+async function placementAllocExtra(
+  bag: CabinScanBag | undefined,
+  fromYmd: string,
+  toYmd: string,
+): Promise<Awaited<ReturnType<typeof loadPlacementAllocations>>> {
+  const stamp = `${fromYmd}|${toYmd}`;
+  if (bag?.placementStamp === stamp && bag.placementExtra) return bag.placementExtra;
+  const rows = await loadPlacementAllocations(fromYmd, toYmd);
+  if (bag) {
+    bag.placementExtra = rows;
+    bag.placementStamp = stamp;
+  }
+  return rows;
+}
+
+async function groupHoldsForScan(
+  bag: CabinScanBag | undefined,
+  fromYmd: string,
+  toYmd: string,
+): Promise<Awaited<ReturnType<typeof listGroupHoldViews>>> {
+  const stamp = `${fromYmd}|${toYmd}`;
+  if (bag?.groupHoldsStamp === stamp && bag.groupHolds) return bag.groupHolds;
+  const rows = await listGroupHoldViews({ fromYmd, toYmd });
+  if (bag) {
+    bag.groupHolds = rows;
+    bag.groupHoldsStamp = stamp;
+  }
+  return rows;
+}
 
 export async function placeConfirmedProcedures(
   orderIds: string[],
@@ -402,13 +443,22 @@ export async function placeConfirmedProcedures(
   for (const pin of Object.values(pinYmdByOrderId)) {
     if (pin && pin >= horizonEndYmd) horizonEndYmd = addBakuDays(pin, 1);
   }
-  const clinicDays = await listClinicDays(today, addBakuDays(horizonEndYmd, 7));
-  const peakRules = await loadPeakRulesForRange(
-    today,
-    addBakuDays(horizonEndYmd, 7),
-    orders[0]!.organizationId,
-  );
-  const closedYmds = new Set(clinicDays.filter((day) => !day.working).map((day) => day.ymd));
+  const clinicRangeEnd = addBakuDays(horizonEndYmd, 7);
+  const clinicStamp = `${today}|${clinicRangeEnd}|${orders[0]!.organizationId}`;
+  let clinicDays = bag?.clinicStamp === clinicStamp ? bag.clinicDays : undefined;
+  let peakRules = bag?.clinicStamp === clinicStamp ? bag.peakRules : undefined;
+  if (!clinicDays || !peakRules) {
+    clinicDays = await listClinicDays(today, clinicRangeEnd);
+    peakRules = await loadPeakRulesForRange(today, clinicRangeEnd, orders[0]!.organizationId);
+    if (bag) {
+      bag.clinicDays = clinicDays;
+      bag.peakRules = peakRules;
+      bag.clinicStamp = clinicStamp;
+      bag.closedYmds = new Set(clinicDays.filter((day) => !day.working).map((day) => day.ymd));
+    }
+  }
+  const closedYmds =
+    bag?.closedYmds ?? new Set(clinicDays.filter((day) => !day.working).map((day) => day.ymd));
   if (!opts?.pinStrict) {
     for (const [orderId, pin] of Object.entries(pinYmdByOrderId)) {
       if (!pin || !closedYmds.has(pin)) continue;
@@ -519,10 +569,13 @@ export async function placeConfirmedProcedures(
     });
   }
 
-  const resourceRows = resourceCodes.size
-    ? await prisma.resource.findMany({ where: { code: { in: [...resourceCodes] } } })
-    : [];
-  const resourceByCode = new Map(resourceRows.map((row) => [row.code, row]));
+  const resourceByCode = bag?.resourceByCode ?? new Map();
+  const missingCodes = [...resourceCodes].filter((code) => !resourceByCode.has(code));
+  if (missingCodes.length > 0) {
+    const resourceRows = await prisma.resource.findMany({ where: { code: { in: missingCodes } } });
+    for (const row of resourceRows) resourceByCode.set(row.code, row);
+    if (bag) bag.resourceByCode = resourceByCode;
+  }
   const sexFailures: PlacementFailure[] = [];
   for (const order of scanOrders) {
     const listed = order.resourceCodeList
@@ -662,12 +715,9 @@ export async function placeConfirmedProcedures(
     compatibilityRules,
     patientSlots,
     rotationContext,
-    allocations: [
-      ...allocations,
-      ...(await loadPlacementAllocations(today, horizonEndYmd)),
-    ],
+    allocations: [...allocations, ...(await placementAllocExtra(bag, today, horizonEndYmd))],
     deadlineMs,
-    groupHolds: await listGroupHoldViews({ fromYmd: today, toYmd: horizonEndYmd }),
+    groupHolds: await groupHoldsForScan(bag, today, horizonEndYmd),
   });
 
   const failures = [...untyped, ...sexFailures, ...scanned.failures];

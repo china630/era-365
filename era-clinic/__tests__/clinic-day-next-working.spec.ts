@@ -64,13 +64,13 @@ describe("notBeforeYmdFromStart", () => {
 });
 
 describe("defaultSaxlaDialogStart", () => {
-  it("floors to the current hour at 14:35", () => {
+  it("rounds up to the next hour at 14:35", () => {
     const point = defaultSaxlaDialogStart({
       now: parseBakuDateTime("2026-11-02", "14:35"),
       dayStartHour: 9,
       dayEndHour: 17,
     });
-    expect(point).toEqual({ ymd: "2026-11-02", hour: 14 });
+    expect(point).toEqual({ ymd: "2026-11-02", hour: 15 });
   });
 
   it("uses clinic open before opening and next day after close", () => {
@@ -87,7 +87,7 @@ describe("defaultSaxlaDialogStart", () => {
         dayStartHour: 9,
         dayEndHour: 17,
       }),
-    ).toEqual({ ymd: "2026-11-02", hour: 16 });
+    ).toEqual({ ymd: "2026-11-03", hour: 9 });
     expect(
       defaultSaxlaDialogStart({
         now: parseBakuDateTime("2026-11-02", "17:05"),
@@ -107,16 +107,16 @@ describe("saxlaRepeatClock", () => {
     expect(bakuHourMinute(clock).hour).toBe(13);
   });
 
-  it("keeps the remembered hour after it has passed on the same day", () => {
+  it("uses rounded-up now when remembered hour already passed today", () => {
     const later = parseBakuDateTime("2026-11-02", "15:10");
     const clock = saxlaRepeatClock({ now: later, rememberedHour: 13, dayStartHour: 9, dayEndHour: 17 });
     expect(bakuDateKey(clock)).toBe("2026-11-02");
-    expect(bakuHourMinute(clock).hour).toBe(13);
+    expect(bakuHourMinute(clock).hour).toBe(16);
   });
 
   it("does not reopen the morning when nothing was remembered", () => {
     const clock = saxlaRepeatClock({ now, rememberedHour: null, dayStartHour: 9, dayEndHour: 17 });
-    expect(bakuHourMinute(clock).hour).toBe(12);
+    expect(bakuHourMinute(clock).hour).toBe(13);
   });
 
   it("moves remembered hour to the next day after clinic close", () => {

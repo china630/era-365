@@ -18,10 +18,9 @@ import {
 } from "@/domain/sanatorium/package-assign.service";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { placeConfirmedProcedures } from "@/lib/treatment-planner.service";
-import {
-  PLACE_CONFIRMED_BUDGET_MS,
-  SAXLA_SEATING_BUDGET_MS,
-} from "@/lib/procedure-slot-scan";
+import { PLACE_CONFIRMED_BUDGET_MS } from "@/lib/procedure-slot-scan";
+import { placeConfirmedWithinSeatingBudget } from "@/domain/sanatorium/package-assign-seating-pass";
+import { resolvePackageAssignSeatingBudgetMs } from "@/domain/sanatorium/package-assign-seating-budget";
 import { ANAMNESIS_REQUIRED } from "@/domain/sanatorium/episode-gates";
 import {
   CARE_TEAM_REQUIRED,
@@ -563,10 +562,12 @@ async function seatUnpaidExtras(
     hitAttemptCap?: boolean;
   }> = [];
   try {
-    const placement = await placeConfirmedProcedures(ids, {
+    const seatingBudgetMs = await resolvePackageAssignSeatingBudgetMs();
+    const cabinBag = { deadlineMs: Date.now() + seatingBudgetMs, seatingBudgetMs };
+    const placement = await placeConfirmedWithinSeatingBudget(ids, {
       scheduleBefore: await stayEndForOrders(ids),
-      deadlineMs: Date.now() + SAXLA_SEATING_BUDGET_MS,
       startAt,
+      cabinBag,
     });
     reported = placement.failures.map((row) => ({
       orderId: row.orderId,

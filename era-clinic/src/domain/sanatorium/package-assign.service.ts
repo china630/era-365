@@ -15,11 +15,10 @@ import {
 import type { ContraindicationHit, ContraindicationOverride } from "@/domain/sanatorium/contraindication-override";
 import { notePackageAssignWrite, runAdjustWriteProbe } from "@/domain/sanatorium/package-assign-write-fault";
 import { requestOrganizationId } from "@/lib/request-organization";
-import { placeConfirmedProcedures, type CabinScanBag } from "@/lib/treatment-planner.service";
-import {
-  PLACE_CONFIRMED_BUDGET_MS,
-  SAXLA_SEATING_BUDGET_MS,
-} from "@/lib/procedure-slot-scan";
+import { type CabinScanBag } from "@/lib/treatment-planner.service";
+import { placeConfirmedWithinSeatingBudget } from "@/domain/sanatorium/package-assign-seating-pass";
+import { resolvePackageAssignSeatingBudgetMs } from "@/domain/sanatorium/package-assign-seating-budget";
+import { PLACE_CONFIRMED_BUDGET_MS } from "@/lib/procedure-slot-scan";
 import {
   releaseProcedureOccupancy,
   replaceProcedureAllocations,
@@ -843,7 +842,9 @@ export async function getPackageAssignSnapshot(
   courseStarted: boolean;
   /** Working days in stay tail (today…checkout−1 inclusive). Caps Miqdar / Say / stepper with tail occupancy. */
   staySeatMax: number;
+  seatingBudgetMs: number;
 }> {
+  const seatingBudgetMs = await resolvePackageAssignSeatingBudgetMs();
   let episode = await loadEpisodeForAssign(episodeId, {
     requireClinicalGates: false,
     requireProgram: false,
@@ -874,6 +875,7 @@ export async function getPackageAssignSnapshot(
         courseStarted: false,
         // No ProgramInstance (ambulatory walk-in): days up to plannedEndsOn, not 0, so extras "+" is not refused.
         staySeatMax: await countNoProgramStaySeatMax(episodeId),
+        seatingBudgetMs,
       };
     }
     const { tryOpenProgramAfterTherapistStage } = await import(
@@ -941,6 +943,7 @@ export async function getPackageAssignSnapshot(
         courseStarted: false,
         // No ProgramInstance (ambulatory walk-in): days up to plannedEndsOn, not 0, so extras "+" is not refused.
         staySeatMax: await countNoProgramStaySeatMax(episodeId),
+        seatingBudgetMs,
       };
     }
   }
@@ -1408,6 +1411,7 @@ export async function getPackageAssignSnapshot(
     daySeriesCodes,
     courseStarted: orders.length > 0 || paidLive > 0,
     staySeatMax,
+    seatingBudgetMs,
   };
 }
 
@@ -2008,6 +2012,8 @@ export async function assignPackageProcedures(
   }>;
   /** Lines that did not persist. A thrown error rolls the whole episode transaction back. */
   unplaced?: UnplacedPackageLine[];
+  seatingContinued?: boolean;
+  seatingBudgetMs?: number;
 }> {
   if (!inEpisodeWrite()) {
     return withEpisodeWriteLock(episodeId, () => assignPackageProcedures(episodeId, lines, opts));
@@ -2407,8 +2413,12 @@ export async function assignPackageProcedures(
   const { pinOpenAttendanceOrders } = await import(
     "@/domain/procedure/open-attendance"
   );
-  const seatingDeadlineMs = Date.now() + SAXLA_SEATING_BUDGET_MS;
-  const cabinBag: CabinScanBag = { deadlineMs: seatingDeadlineMs };
+  const seatingBudgetMs = await resolvePackageAssignSeatingBudgetMs();
+  const seatingDeadlineMs = Date.now() + seatingBudgetMs;
+  const cabinBag: CabinScanBag = {
+    deadlineMs: seatingDeadlineMs,
+    seatingBudgetMs,
+  };
   const seatErrors: unknown[] = [];
   const chunks = chunkCreatedIdsByLine(createdIds, resolved);
   type FixedChunk = {
@@ -2550,13 +2560,13 @@ export async function assignPackageProcedures(
         tail && !redispatchedFixedUsed.has(chunk.quotaKey)
           ? (redispatchedFixedUsed.add(chunk.quotaKey), tail.fixedIds)
           : [];
-      const placement = await placeConfirmedProcedures([...fixedTail, ...chunk.ids], {
+      const placement = await placeConfirmedWithinSeatingBudget([...fixedTail, ...chunk.ids], {
         confirmedByUserId: opts?.confirmedByUserId,
         scheduleBefore: instance.endsOn,
         startAt,
         cabinBag,
-        deadlineMs: seatingDeadlineMs,
       });
+      if (placement.seatingContinued) cabinBag.seatingContinued = true;
       for (const row of placement.failures) holdStayMiss(row.orderId, row.reason, row.hitAttemptCap);
       misses.push(
         ...placement.failures.map((row) => ({
@@ -2598,13 +2608,13 @@ export async function assignPackageProcedures(
     }
     if (!redispatchedFixedUsed.has(quotaKey) && tail.fixedIds.length > 0) {
       redispatchedFixedUsed.add(quotaKey);
-      const placement = await placeConfirmedProcedures(tail.fixedIds, {
+      const placement = await placeConfirmedWithinSeatingBudget(tail.fixedIds, {
         confirmedByUserId: opts?.confirmedByUserId,
         scheduleBefore: instance.endsOn,
         startAt,
         cabinBag,
-        deadlineMs: seatingDeadlineMs,
       });
+      if (placement.seatingContinued) cabinBag.seatingContinued = true;
       for (const row of placement.failures) holdStayMiss(row.orderId, row.reason, row.hitAttemptCap);
       placedIds.push(...placement.placedIds);
       misses.push(
@@ -2739,6 +2749,8 @@ export async function assignPackageProcedures(
     ...(misses.length > 0 ? { misses } : {}),
     ...(seatMisses.length > 0 ? { seatMisses } : {}),
     ...(unplaced.length > 0 ? { unplaced } : {}),
+    ...(cabinBag.seatingContinued ? { seatingContinued: true as const } : {}),
+    seatingBudgetMs: cabinBag.seatingBudgetMs,
   };
   } catch (err) {
     if (inEpisodeWrite()) throw err;
@@ -4171,6 +4183,8 @@ export async function assignPackageMenuLines(
   searchHour?: number | null;
   seatMisses?: Awaited<ReturnType<typeof assignPackageProcedures>>["seatMisses"];
   unplaced?: UnplacedPackageLine[];
+  seatingContinued?: boolean;
+  seatingBudgetMs?: number;
 }> {
   if (!inEpisodeWrite()) {
     return withEpisodeWriteLock(episodeId, () => assignPackageMenuLines(episodeId, lines, opts));

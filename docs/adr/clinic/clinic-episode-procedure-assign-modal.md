@@ -516,6 +516,15 @@ Unified PackageAssign card:
 4. **Weekday row:** stay grid (+ aligned load matrix) shows short weekday under day numbers (`stayWeekdayShort`).
 5. **Saxla day-series:** stamp `physioFields.restYmds` from mode rest; treat checkout civil day as non-working for plan (no auto plant on departure morning).
 
+## Amendment 2026-12-23 — Saxla start hour, seating budget, search perf
+
+1. **First-save dialog hour:** client `defaultSaxlaDialogStart` rounds **up** to the next whole hour (14:35→15:00; 14:00→14:00). Before clinic open → opening hour; at/after clinic close → next working day at opening.
+2. **Later saves:** `saxlaRepeatClock` uses the remembered `startHour` from `package_assign` audit when it is still in the future today; if that hour already passed, search starts at the rounded-up current hour. Shared by classic `PackageAssignModal`, `PackageAssignV3Modal`, and extras prescribe when seating runs.
+3. **Whole-save seating ceiling:** `Tenant.packageAssignSeatingBudgetMs` (10–120 s, default **60 s**). One wall-clock budget per Save; `placeConfirmedWithinSeatingBudget` retries only `hitAttemptCap` misses inside the same deadline. Not a fixed 20 s constant and not repeated 20 s passes. Configure under clinic Procedures settings (`packageAssignSeatingBudgetMs`).
+4. **UI:** full-modal overlay «Идёт посадка процедур» / «Посадка продолжается» with countdown; block double-save; «Досадить» on the outcome panel. Timeout misses use `packageAssignMissSearchTimeout` (search did not finish), not “no places”.
+5. **V3 commit:** new rows are `PROPOSED` then `placeConfirmedProcedures` assigns cabin/staff under the same budget; audit stores `startHour` / `searchHour` like classic Saxla.
+6. **Search perf:** `CabinScanBag` caches clinic days, peak rules, placement allocations, group holds, and resource codes across chunks. Bench `place-confirmed-bag-cache.spec.ts`: nine ultraphonophoresis-style orders ~6 ms scan (synthetic, 2026-12-23).
+
 ## Amendment 2026-12-12 — unplaced PROPOSED does not burn package quota
 
 1. **One burn list.** Assign snapshot remaining and `openPackageQuota` / `remainingPackageQuotaCode` count `SCHEDULED`, `CHECKED_IN`, `COMPLETED`, `NO_SHOW` only (`PACKAGE_QUOTA_BURN_STATUSES`, same as entitlement usage). An in-package `PROPOSED` row (including a `same_day` / checkout-morning hold) stays on the order for occupancy and the checkout question, and does **not** reduce remaining. The outcome hint that unseated sessions returned to quota matches that number.

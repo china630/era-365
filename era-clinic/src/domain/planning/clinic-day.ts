@@ -1,4 +1,5 @@
 import { addBakuDays, bakuDateKey, bakuDayBounds, bakuHourMinute, parseBakuDateTime } from "@/lib/baku-day";
+import { saxlaDialogHourCeil } from "@/domain/planning/saxla-dialog-start-default";
 import { prisma } from "@/lib/prisma";
 import { getSchedulingSettings } from "@/domain/settings/scheduling-settings";
 import type { ClinicDayKind, DayBoundary } from "@/domain/planning/procedure-day-window";
@@ -143,8 +144,7 @@ export { defaultSaxlaDialogStart } from "@/domain/planning/saxla-dialog-start-de
 
 /**
  * Later Saxla, when the dialog is not shown again.
- * When a remembered hour exists, search always starts at that hour (same civil day), not the current hour.
- * No remembered hour → current hour (not clinic open). After today's clinic close → next day at that hour.
+ * Remembered hour when still in the future; else ceil of current hour. Never seat into passed clock on today.
  */
 export function saxlaRepeatClock(input: {
   now: Date;
@@ -152,24 +152,26 @@ export function saxlaRepeatClock(input: {
   dayStartHour: number;
   dayEndHour: number;
 }): Date {
-  const nowHour = bakuHourMinute(input.now).hour;
+  const nowHm = bakuHourMinute(input.now);
+  const ceilHour = saxlaDialogHourCeil(input.now);
   const remembered =
     input.rememberedHour != null && input.rememberedHour >= 0 && input.rememberedHour <= 23
       ? input.rememberedHour
       : null;
   let ymd = bakuDateKey(input.now);
   let hour: number;
-  if (remembered != null) {
+  if (remembered != null && (nowHm.hour < remembered || (nowHm.hour === remembered && nowHm.minute === 0))) {
     hour = Math.max(remembered, input.dayStartHour);
-    if (nowHour >= input.dayEndHour) {
-      ymd = addBakuDays(ymd, 1);
-    }
   } else {
-    hour = Math.max(nowHour, input.dayStartHour);
-    if (hour >= input.dayEndHour) {
-      ymd = addBakuDays(ymd, 1);
-      hour = input.dayStartHour;
-    }
+    hour = Math.max(ceilHour, input.dayStartHour);
+  }
+  if (nowHm.hour >= input.dayEndHour) {
+    ymd = addBakuDays(ymd, 1);
+    hour =
+      remembered != null ? Math.max(remembered, input.dayStartHour) : input.dayStartHour;
+  } else if (hour >= input.dayEndHour) {
+    ymd = addBakuDays(ymd, 1);
+    hour = input.dayStartHour;
   }
   return parseBakuDateTime(ymd, `${String(hour).padStart(2, "0")}:00`);
 }

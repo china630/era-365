@@ -15,7 +15,11 @@ import { normalizeRhythmGroup, parseBathDayModes, resolveBathBlock } from "@/dom
 import { parsePaidPlacementMode } from "@/domain/sanatorium/paid-placement-mode";
 import { SANATORIUM_DEFAULT_SETTINGS } from "@/domain/settings/scheduling-settings";
 import { prisma } from "@/lib/prisma";
-import { bakuDateKey, bakuTimeLabel, parseBakuDateTime, todayBakuYmd } from "@/lib/baku-day";
+import { bakuDateKey, bakuHourMinute, bakuTimeLabel, parseBakuDateTime, todayBakuYmd } from "@/lib/baku-day";
+import { clampPackageAssignSeatingBudgetMs } from "@/domain/sanatorium/package-assign-seating-budget";
+import { placeConfirmedWithinSeatingBudget } from "@/domain/sanatorium/package-assign-seating-pass";
+import { withEpisodeWriteLock } from "@/lib/episode-write-lock";
+import type { CabinScanBag } from "@/lib/treatment-planner.service";
 import { recordClinicAudit } from "@/lib/satellite-audit";
 
 export class PackageAssignV3Error extends Error {
@@ -76,6 +80,7 @@ export type V3Board = V3PlanInput & {
   cabins: V3Cabin[];
   staff: V3Staff[];
   zones: V3Zone[];
+  seatingBudgetMs: number;
 };
 
 function addDays(ymd: string, days: number): string {
@@ -326,6 +331,11 @@ export async function loadAssignV3Board(
     const weekday = new Date(`${ymd}T12:00:00Z`).getUTCDay();
     days.push({ ymd, closed: closed.has(weekday), checkout: ymd === end });
   }
+  const { resolvePackageStart } = await import("@/domain/sanatorium/package-assign.service");
+  const searchStart = await resolvePackageStart(episodeId, null);
+  const searchHm = bakuHourMinute(searchStart);
+  const searchStartHm = `${String(searchHm.hour).padStart(2, "0")}:${String(searchHm.minute).padStart(2, "0")}`;
+  const seatingBudgetMs = clampPackageAssignSeatingBudgetMs(tenant?.packageAssignSeatingBudgetMs);
   const quotas: V3Quota[] = balances.map((line) => ({
     code: line.procedureCode,
     name: catalogNames.get(line.procedureCode)?.trim() || templateByCode.get(line.procedureCode)?.procedureName || blockKindLabel(loc, templateByCode.get(line.procedureCode)?.kind),
@@ -346,6 +356,8 @@ export async function loadAssignV3Board(
       lunchEndHour: tenant?.lunchEndHour,
       slotMinutes: tenant?.schedulingSlotMinutes,
     }),
+    searchStartHm,
+    seatingBudgetMs,
     organizationId: episode.organizationId,
     patientRefId: episode.patientRefId ?? "",
     quotas,
@@ -361,6 +373,8 @@ function present(board: V3Board, plan: V3Plan) {
     todayYmd: board.todayYmd,
     days: board.days,
     windows: board.windows,
+    searchStartHm: board.searchStartHm,
+    seatingBudgetMs: board.seatingBudgetMs,
     catalog: board.catalog,
     paidPlacementMode: board.paidPlacementMode,
     quotas: board.quotas,
@@ -409,69 +423,108 @@ export async function commitPackageAssignV3(
   now = new Date(),
   locale = "az",
 ) {
-  const board = await loadAssignV3Board(episodeId, now, locale);
-  if (request.baseVersion && request.baseVersion !== board.version) {
-    throw new PackageAssignV3Error("Board is stale", "STALE_BOARD", 409, board);
-  }
-  const plan = present(board, planAssignV3(board, request));
-  await prisma.$transaction(async (tx) => {
-    for (const orderId of plan.cancelled) {
-      if (orderId.startsWith("new:")) continue;
-      await tx.procedureOrder.update({
-        where: { id: orderId },
-        data: { status: "CANCELLED", cancelledAt: now, cancelReason: "v3_stepper" },
-      });
+  return withEpisodeWriteLock(episodeId, async () => {
+    const board = await loadAssignV3Board(episodeId, now, locale);
+    if (request.baseVersion && request.baseVersion !== board.version) {
+      throw new PackageAssignV3Error("Board is stale", "STALE_BOARD", 409, board);
     }
-    for (const move of plan.moved) {
-      const asked = (request.moves ?? []).find((row) => row.orderId === move.orderId);
-      const when = parseBakuDateTime(move.ymd, `${move.time}:00`);
-      await tx.procedureOrder.update({
-        where: { id: move.orderId },
-        data: {
-          scheduledAt: when,
-          manuallyAdjusted: true,
-          ...(asked?.cabinId ? { resourceId: asked.cabinId } : {}),
-          ...(asked?.staffId ? { preferredPractitionerId: asked.staffId } : {}),
-        },
-      });
-    }
-    for (const place of plan.placed) {
-      const choice = choiceForPlace(request, place.procedureCode, place.ymd, place.time);
-      const when = parseBakuDateTime(place.ymd, `${place.time}:00`);
-      const price = board.catalog.find((row) => row.code === place.procedureCode)?.price;
-      await tx.procedureOrder.create({
-        data: {
-          organizationId: board.organizationId,
-          patientRefId: board.patientRefId,
-          clinicalEpisodeId: episodeId,
-          procedureCode: place.procedureCode,
-          procedureName: board.catalog.find((row) => row.code === place.procedureCode)?.name ?? place.procedureCode,
-          scheduledAt: when,
-          status: "SCHEDULED",
-          inPackage: place.inPackage,
-          amountNet: new Prisma.Decimal(!place.inPackage && price != null ? price : 0),
-          ...(choice?.cabinId ? { resourceId: choice.cabinId } : {}),
-          ...(choice?.staffId ? { preferredPractitionerId: choice.staffId } : {}),
-        },
-      });
-    }
-    for (const edit of request.seatEdits ?? []) {
-      if (edit.orderId.startsWith("new:")) continue;
-      if (plan.cancelled.includes(edit.orderId)) continue;
-      const data = {
-        ...(edit.cabinId ? { resourceId: edit.cabinId } : {}),
-        ...(edit.staffId ? { preferredPractitionerId: edit.staffId } : {}),
+    const plan = present(board, planAssignV3(board, request));
+    const createdIds: string[] = [];
+    await prisma.$transaction(async (tx) => {
+      for (const orderId of plan.cancelled) {
+        if (orderId.startsWith("new:")) continue;
+        await tx.procedureOrder.update({
+          where: { id: orderId },
+          data: { status: "CANCELLED", cancelledAt: now, cancelReason: "v3_stepper" },
+        });
+      }
+      for (const move of plan.moved) {
+        const asked = (request.moves ?? []).find((row) => row.orderId === move.orderId);
+        const when = parseBakuDateTime(move.ymd, `${move.time}:00`);
+        await tx.procedureOrder.update({
+          where: { id: move.orderId },
+          data: {
+            scheduledAt: when,
+            manuallyAdjusted: true,
+            ...(asked?.cabinId ? { resourceId: asked.cabinId } : {}),
+            ...(asked?.staffId ? { preferredPractitionerId: asked.staffId } : {}),
+          },
+        });
+      }
+      for (const place of plan.placed) {
+        if (!place.orderId.startsWith("new:")) continue;
+        const choice = choiceForPlace(request, place.procedureCode, place.ymd, place.time);
+        const when = parseBakuDateTime(place.ymd, `${place.time}:00`);
+        const price = board.catalog.find((row) => row.code === place.procedureCode)?.price;
+        const created = await tx.procedureOrder.create({
+          data: {
+            organizationId: board.organizationId,
+            patientRefId: board.patientRefId,
+            clinicalEpisodeId: episodeId,
+            procedureCode: place.procedureCode,
+            procedureName:
+              board.catalog.find((row) => row.code === place.procedureCode)?.name ?? place.procedureCode,
+            scheduledAt: when,
+            status: "PROPOSED",
+            inPackage: place.inPackage,
+            amountNet: new Prisma.Decimal(!place.inPackage && price != null ? price : 0),
+            ...(choice?.cabinId ? { resourceId: choice.cabinId } : {}),
+            ...(choice?.staffId ? { preferredPractitionerId: choice.staffId } : {}),
+          },
+          select: { id: true },
+        });
+        createdIds.push(created.id);
+      }
+      for (const edit of request.seatEdits ?? []) {
+        if (edit.orderId.startsWith("new:")) continue;
+        if (plan.cancelled.includes(edit.orderId)) continue;
+        const data = {
+          ...(edit.cabinId ? { resourceId: edit.cabinId } : {}),
+          ...(edit.staffId ? { preferredPractitionerId: edit.staffId } : {}),
+        };
+        if (Object.keys(data).length === 0) continue;
+        await tx.procedureOrder.update({ where: { id: edit.orderId }, data });
+      }
+    });
+
+    let seatingContinued = false;
+    const seatingBudgetMs = board.seatingBudgetMs;
+    if (createdIds.length > 0) {
+      const { resolvePackageStart } = await import("@/domain/sanatorium/package-assign.service");
+      const startAt = await resolvePackageStart(episodeId, null);
+      const cabinBag: CabinScanBag = {
+        deadlineMs: Date.now() + seatingBudgetMs,
+        seatingBudgetMs,
       };
-      if (Object.keys(data).length === 0) continue;
-      await tx.procedureOrder.update({ where: { id: edit.orderId }, data });
+      const episode = await prisma.clinicalEpisode.findUnique({
+        where: { id: episodeId },
+        include: { programInstance: true },
+      });
+      const placement = await placeConfirmedWithinSeatingBudget(createdIds, {
+        confirmedByUserId: actorUserId,
+        startAt,
+        cabinBag,
+        scheduleBefore: episode?.programInstance?.endsOn ?? undefined,
+      });
+      seatingContinued = placement.seatingContinued;
+      const seated = new Set(placement.placedIds);
+      const drop = createdIds.filter((id) => !seated.has(id));
+      if (drop.length > 0) {
+        await prisma.procedureOrder.deleteMany({ where: { id: { in: drop }, status: "PROPOSED" } });
+      }
     }
+
+    const searchHm = board.searchStartHm ?? "09:00";
+    const startHour = Number.parseInt(searchHm.slice(0, 2), 10);
+    await recordClinicAudit({ userId: actorUserId }, "ClinicalEpisode", episodeId, "package_assign", {
+      placed: plan.placed.map((row) => ({ ...row })),
+      cancelled: plan.cancelled,
+      misses: plan.misses,
+      asks: plan.asks,
+      actionSources: plan.placed.map((row) => row.actionSource),
+      startHour: Number.isFinite(startHour) ? startHour : null,
+      searchHour: Number.isFinite(startHour) ? startHour : null,
+    });
+    return { ...plan, seatingContinued, seatingBudgetMs };
   });
-  await recordClinicAudit({ userId: actorUserId }, "ClinicalEpisode", episodeId, "package_assign", {
-    placed: plan.placed.map((row) => ({ ...row })),
-    cancelled: plan.cancelled,
-    misses: plan.misses,
-    asks: plan.asks,
-    actionSources: plan.placed.map((row) => row.actionSource),
-  });
-  return plan;
 }

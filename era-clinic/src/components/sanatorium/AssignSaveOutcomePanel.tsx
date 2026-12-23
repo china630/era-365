@@ -45,11 +45,13 @@ export function AssignSaveOutcomePanel({
   outcome,
   onShowLoad,
   onFocusMiss,
+  onReseat,
   t,
 }: {
   outcome: AssignSaveOutcomeState;
   onShowLoad: () => void;
   onFocusMiss?: (procedureCode: string, ymd?: string) => void;
+  onReseat?: () => void;
   t: (key: string, values?: Record<string, string | number>) => string;
 }) {
   const summary: AssignSaveOutcome = buildAssignSaveOutcome(outcome.requested, outcome.misses);
@@ -64,9 +66,20 @@ export function AssignSaveOutcomePanel({
             requested: summary.requestedQty,
           })}
         </p>
-        <button type="button" className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[11px]`} onClick={onShowLoad}>
-          {t("packageAssignShowLoad")}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {onReseat ? (
+            <button
+              type="button"
+              className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[11px]`}
+              onClick={onReseat}
+            >
+              {t("packageAssignReseat")}
+            </button>
+          ) : null}
+          <button type="button" className={`${SECONDARY_BUTTON_CLASS} !px-2 !py-0.5 text-[11px]`} onClick={onShowLoad}>
+            {t("packageAssignShowLoad")}
+          </button>
+        </div>
       </div>
       {summary.missQty > 0 ? (
         <p className={`text-[11px] ${TEXT_MUTED_CLASS}`}>{t("packageAssignOutcomeQuotaHint")}</p>

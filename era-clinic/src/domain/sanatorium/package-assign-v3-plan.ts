@@ -59,6 +59,8 @@ export type V3PlanInput = {
   paidPlacementMode: PaidPlacementMode;
   /** Windows the clinic can offer. First free one is the automatic time. */
   windows: string[];
+  /** Earliest auto time on `todayYmd` (HH:mm). Later days use all windows. */
+  searchStartHm?: string;
 };
 
 export type V3Lane = {
@@ -274,9 +276,22 @@ function searchDays(input: V3PlanInput, request: V3Request, row: V3CatalogRow, s
   return course.filter((day) => day.ymd > last);
 }
 
+function timeAllowed(input: V3PlanInput, ymd: string, time: string): boolean {
+  if (!input.windows.includes(time)) return false;
+  if (ymd === input.todayYmd && input.searchStartHm && time < input.searchStartHm) return false;
+  return true;
+}
+
+function offeredWindows(input: V3PlanInput, ymd: string): string[] {
+  if (ymd === input.todayYmd && input.searchStartHm) {
+    return input.windows.filter((time) => time >= input.searchStartHm!);
+  }
+  return input.windows;
+}
+
 function nextTime(input: V3PlanInput, seats: readonly V3Seat[], ymd: string): string | null {
   const taken = new Set(seats.filter((seat) => seat.ymd === ymd).map((seat) => seat.time));
-  return input.windows.find((time) => !taken.has(time)) ?? null;
+  return offeredWindows(input, ymd).find((time) => !taken.has(time)) ?? null;
 }
 
 function pushSeat(seats: V3Seat[], row: V3CatalogRow, ymd: string, time: string, asPackage: boolean, id: string): V3Seat {
@@ -523,7 +538,7 @@ export function planAssignV3(input: V3PlanInput, request: V3Request): V3Plan {
       });
       continue;
     }
-    const time = cell.time && input.windows.includes(cell.time) ? cell.time : nextTime(input, seats, cell.ymd);
+    const time = cell.time && timeAllowed(input, cell.ymd, cell.time) ? cell.time : nextTime(input, seats, cell.ymd);
     if (!time) continue;
     const seat = pushSeat(seats, row, cell.ymd, time, asPackage, `new:${row.code}:${cell.ymd}:click`);
     placed.push({

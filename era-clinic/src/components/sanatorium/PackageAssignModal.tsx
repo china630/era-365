@@ -107,6 +107,8 @@ import {
 import type { ProcedureLoadMatrix } from "@/domain/planning/procedure-load-matrix";
 import { addBakuDays, bakuDateKey, bakuDateDisplay, bakuHourMinute, todayBakuYmd } from "@/lib/baku-day";
 import { defaultSaxlaDialogStart } from "@/domain/planning/saxla-dialog-start-default";
+import { PackageAssignSeatingOverlay } from "@/components/sanatorium/PackageAssignSeatingOverlay";
+import { PACKAGE_ASSIGN_SEATING_BUDGET_MS_DEFAULT } from "@/domain/sanatorium/package-assign-seating-budget-default";
 import { mergeDraft, regimeOfAssignRow as regimeOf } from "@/domain/sanatorium/package-assign-draft";
 import { mapPackageAssignError } from "@/domain/sanatorium/package-assign-error-i18n";
 
@@ -448,6 +450,7 @@ export function PackageAssignModal({
   const [stayPlan, setStayPlan] = useState<StayPlan>({ days: [], checkoutYmd: null, closedDays: [], marks: [] });
   /** Working days in stay tail (today…checkout−1). 0 until load — never invent 40. */
   const [staySeatMax, setStaySeatMax] = useState(0);
+  const [seatingBudgetMs, setSeatingBudgetMs] = useState(PACKAGE_ASSIGN_SEATING_BUDGET_MS_DEFAULT);
   const [courseStarted, setCourseStarted] = useState(false);
   const [planFocus, setPlanFocus] = useState<string | null>(null);
   const [pendingCancel, setPendingCancel] = useState<Set<string>>(new Set());
@@ -492,6 +495,9 @@ export function PackageAssignModal({
       payload.stayPlan ?? { days: [], checkoutYmd: null, closedDays: [], marks: [] },
     );
     setStaySeatMax(resolveStaySeatMax(payload.staySeatMax));
+    if (typeof payload.seatingBudgetMs === "number" && Number.isFinite(payload.seatingBudgetMs)) {
+      setSeatingBudgetMs(payload.seatingBudgetMs);
+    }
     setCourseStarted(payload.courseStarted === true);
     if (Array.isArray(payload.daySeriesCodes)) {
       setDaySeriesCodes(payload.daySeriesCodes.map((row: unknown) => String(row)));
@@ -2662,6 +2668,8 @@ export function PackageAssignModal({
         </div>
       }
     >
+      <div className="relative flex min-h-0 flex-1 flex-col">
+      <PackageAssignSeatingOverlay open={busy} budgetMs={seatingBudgetMs} t={tPhysio} />
       {packagePin ? (
         <p className={`mb-2 text-[12px] ${TEXT_MUTED_CLASS}`}>
           {tPhysio("packageAssignPinnedVersion", { pin: packagePin })}
@@ -3684,6 +3692,7 @@ export function PackageAssignModal({
                 outcome={saveOutcome}
                 onShowLoad={() => setSaveOutcome(null)}
                 onFocusMiss={(procedureCode) => focusMissProcedure(procedureCode)}
+                onReseat={() => void save()}
                 t={(key, values) => tPhysio(key, values)}
               />
             ) : (
@@ -3744,6 +3753,7 @@ export function PackageAssignModal({
                   outcome={saveOutcome}
                   onShowLoad={() => setSaveOutcome(null)}
                   onFocusMiss={(procedureCode) => focusMissProcedure(procedureCode)}
+                  onReseat={() => void save()}
                   t={(key, values) => tPhysio(key, values)}
                 />
               ) : (
@@ -3804,6 +3814,7 @@ export function PackageAssignModal({
             </div>
           </div>
         )}
+      </div>
       </div>
     </ModalShell>
   );

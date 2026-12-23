@@ -148,6 +148,8 @@ export async function commitPackageAssign(
       seatMisses: assigned?.seatMisses,
       softWarn: assigned?.softWarn ?? null,
       extras,
+      ...(assigned?.seatingContinued ? { seatingContinued: true as const } : {}),
+      ...(assigned?.seatingBudgetMs != null ? { seatingBudgetMs: assigned.seatingBudgetMs } : {}),
     };
   });
 }

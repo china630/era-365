@@ -33,6 +33,8 @@ import {
 import { buildPhysioChipsLabels } from "@/components/physio/physio-chips-labels";
 import { inferPhysioTypeGate } from "@/domain/physio/physio-type-gate";
 import { isBakuSundayYmd, stayMonthSpans, stayMonthTitle, stayWeekdayShort, stayWindowDays } from "@/domain/sanatorium/stay-day-axis";
+import { PackageAssignSeatingOverlay } from "@/components/sanatorium/PackageAssignSeatingOverlay";
+import { PACKAGE_ASSIGN_SEATING_BUDGET_MS_DEFAULT } from "@/domain/sanatorium/package-assign-seating-budget-default";
 import { sortStayPlanRows, stayPlanRowStartsBlock } from "@/domain/sanatorium/stay-plan-row-order";
 import { bathTransferEnvelope, bathTransferSku, isBathTransferQuota, parseTransferQuota } from "@/domain/sanatorium/package-assign-quota";
 import {
@@ -114,6 +116,7 @@ type Plan = {
   quotas?: Quota[];
   cabins?: Cabin[];
   staff?: Staff[];
+  seatingBudgetMs?: number;
 };
 
 type BalanceRow = {
@@ -701,8 +704,11 @@ export function PackageAssignV3Modal({
         setError(result.data.error ?? tc("failed"));
         return;
       }
+      const misses = Array.isArray(result.data?.misses) ? result.data.misses : [];
+      await preview(request);
+      await refreshAssign();
       onSaved();
-      onClose();
+      if (misses.length === 0) onClose();
     } finally {
       setBusy(false);
     }
@@ -1277,6 +1283,16 @@ export function PackageAssignV3Modal({
         />
       }
     >
+      <div className="relative flex min-h-0 flex-1 flex-col">
+      <PackageAssignSeatingOverlay
+        open={busy}
+        budgetMs={
+          typeof plan?.seatingBudgetMs === "number" && Number.isFinite(plan.seatingBudgetMs)
+            ? plan.seatingBudgetMs
+            : PACKAGE_ASSIGN_SEATING_BUDGET_MS_DEFAULT
+        }
+        t={(key, values) => t(key, values)}
+      />
       {error ? <p role="alert" className={`mb-2 text-[13px] ${TEXT_DANGER_CLASS}`}>{error}</p> : null}
       {!plan ? <p className={`mb-2 text-[13px] ${TEXT_MUTED_CLASS}`}>{t("packageAssignV3Loading")}</p> : null}
       {(plan?.asks ?? []).map((ask) => (
@@ -1882,6 +1898,7 @@ export function PackageAssignV3Modal({
           {hoverSeat.note ? <p className="m-0">{hoverSeat.note}</p> : null}
         </div>
       ) : null}
+      </div>
       {seatDialog}
     </ModalShell>
   );
