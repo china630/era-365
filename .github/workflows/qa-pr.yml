@@ -34,9 +34,11 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm --prefix apps/era-lab-connector/frontend test
       - name: Lab connector frontend typecheck
-        run: npm --prefix apps/era-lab-connector/frontend exec tsc --noEmit
+        working-directory: apps/era-lab-connector/frontend
+        run: npx tsc --noEmit
       - name: Lab connector frontend production build
-        run: npm --prefix apps/era-lab-connector/frontend run build
+        working-directory: apps/era-lab-connector/frontend
+        run: npm run build
       - name: Mocked UI (lab connector)
         env:
           UPDATE_BASELINE: ${{ github.event.inputs.update_baseline == 'true' && '1' || '' }}
