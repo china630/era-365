@@ -12,9 +12,12 @@ import {
   applyPreferredMasseurs,
   assignPackageMenuLines,
   reconcilePackageAssignCard,
+  rememberedSaxlaHour,
+  resolvePackageStart,
   type AssignLineInput,
   type MasseurUnmoved,
 } from "@/domain/sanatorium/package-assign.service";
+import { bakuHourMinute } from "@/lib/baku-day";
 import type { UnplacedPackageLine } from "@/domain/sanatorium/package-assign-seat-settle";
 import {
   applyExtraRemovals,
@@ -112,7 +115,7 @@ export async function commitPackageAssign(
     if (removals.length > 0) await applyExtraRemovals(episodeId, removals);
     const extras =
       extraLines.length > 0
-        ? await prescribeExtras(episodeId, extraLines, actorUserId, innerOverride)
+        ? await prescribeExtras(episodeId, extraLines, actorUserId, innerOverride, startAt)
         : null;
     const unplaced: UnplacedPackageLine[] = assigned?.unplaced ?? [];
     const extraMisses = (extras?.misses ?? []).map((row) => ({
@@ -121,6 +124,18 @@ export async function commitPackageAssign(
       procedureName: row.procedureName,
       reason: row.reason,
     }));
+    let rememberedHour = assigned?.rememberedHour ?? null;
+    let searchHour = assigned?.searchHour ?? null;
+    if (searchHour == null && (extraLines.length > 0 || prefs.length > 0)) {
+      const resolved = await resolvePackageStart(episodeId, startAt);
+      searchHour = bakuHourMinute(resolved).hour;
+      if (rememberedHour == null) {
+        rememberedHour =
+          startAt != null && !Number.isNaN(startAt.getTime())
+            ? bakuHourMinute(startAt).hour
+            : await rememberedSaxlaHour(episodeId);
+      }
+    }
     return {
       cancelled: cancelled.reduce((sum, n) => sum + n, 0),
       placed: assigned?.placed ?? 0,
@@ -128,8 +143,8 @@ export async function commitPackageAssign(
       misses: [...(assigned?.misses ?? []), ...masseurMisses, ...extraMisses],
       unplaced,
       unmoved,
-      rememberedHour: assigned?.rememberedHour ?? null,
-      searchHour: assigned?.searchHour ?? null,
+      rememberedHour,
+      searchHour,
       seatMisses: assigned?.seatMisses,
       softWarn: assigned?.softWarn ?? null,
       extras,

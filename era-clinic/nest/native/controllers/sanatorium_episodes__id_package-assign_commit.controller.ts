@@ -101,6 +101,9 @@ export class SanatoriumEpisodesIdPackageAssignCommitController {
           {
             source: "autoplan",
             ...packageAssignAuditPayload({
+              startOn: body.startOn ?? null,
+              startHour: body.startHour ?? result.rememberedHour ?? null,
+              searchHour: result.searchHour ?? null,
               lineCount: body.lines.length,
               placed: result.placed,
               cancelled: result.cancelled,

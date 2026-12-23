@@ -1906,7 +1906,7 @@ function assignFailure(err: unknown): PackageAssignError {
 }
 
 /** Dialog hour from the latest package_assign audit that actually stored one. A later save with startHour null does not erase it. */
-async function rememberedSaxlaHour(episodeId: string): Promise<number | null> {
+export async function rememberedSaxlaHour(episodeId: string): Promise<number | null> {
   const rows = await prisma.satelliteAuditLog.findMany({
     where: { entityType: "ClinicalEpisode", entityId: episodeId, action: "package_assign" },
     orderBy: { createdAt: "desc" },
@@ -1928,7 +1928,10 @@ async function rememberedSaxlaHour(episodeId: string): Promise<number | null> {
 }
 
 /** Explicit dialog clock, or the repeat rule when this save did not send one. */
-async function resolvePackageStart(episodeId: string, explicit: Date | null | undefined): Promise<Date> {
+export async function resolvePackageStart(
+  episodeId: string,
+  explicit: Date | null | undefined,
+): Promise<Date> {
   if (explicit && !Number.isNaN(explicit.getTime())) return explicit;
   const settings = await getSchedulingSettings();
   return saxlaRepeatClock({

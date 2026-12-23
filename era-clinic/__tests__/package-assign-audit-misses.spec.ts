@@ -1,6 +1,23 @@
 import { packageAssignAuditPayload } from "@/domain/sanatorium/package-assign-audit";
 
 describe("package assign commit audit", () => {
+  it("stores startHour and searchHour for repeat Saxla", () => {
+    const payload = packageAssignAuditPayload({
+      startOn: "2026-12-19",
+      startHour: 15,
+      searchHour: 15,
+      lineCount: 1,
+      placed: 1,
+      cancelled: 0,
+      misses: [],
+      unplaced: [],
+      unmoved: [],
+    });
+    expect(payload.startHour).toBe(15);
+    expect(payload.searchHour).toBe(15);
+    expect(payload.startOn).toBe("2026-12-19");
+  });
+
   it("stores misses[] with a verdict per day and no free windows", () => {
     const payload = packageAssignAuditPayload({
       lineCount: 1,

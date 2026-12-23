@@ -106,6 +106,8 @@ import {
 } from "@/components/sanatorium/AssignSaveOutcomePanel";
 import type { ProcedureLoadMatrix } from "@/domain/planning/procedure-load-matrix";
 import { addBakuDays, bakuDateKey, bakuDateDisplay, bakuHourMinute, todayBakuYmd } from "@/lib/baku-day";
+import { defaultSaxlaDialogStart } from "@/domain/planning/clinic-day";
+import { SANATORIUM_DEFAULT_SETTINGS } from "@/domain/settings/scheduling-settings";
 import { mergeDraft, regimeOfAssignRow as regimeOf } from "@/domain/sanatorium/package-assign-draft";
 import { mapPackageAssignError } from "@/domain/sanatorium/package-assign-error-i18n";
 
@@ -1541,16 +1543,12 @@ export function PackageAssignModal({
   }
 
   function defaultStartPoint(): { date: string; hour: string } {
-    const { hour } = bakuHourMinute(new Date());
-    // End of the current hour, then one more hour. 11:22 → 13:00.
-    let next = hour + 2;
-    let date = todayBakuYmd();
-    if (next >= 17) {
-      next = 9;
-      date = addBakuDays(date, 1);
-    }
-    if (next < 9) next = 9;
-    return { date, hour: String(next) };
+    const { ymd, hour } = defaultSaxlaDialogStart({
+      now: new Date(),
+      dayStartHour: SANATORIUM_DEFAULT_SETTINGS.dayStartHour,
+      dayEndHour: SANATORIUM_DEFAULT_SETTINGS.dayEndHour,
+    });
+    return { date: ymd, hour: String(hour) };
   }
 
   function noonMissNames(

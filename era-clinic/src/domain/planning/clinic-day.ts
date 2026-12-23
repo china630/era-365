@@ -140,9 +140,29 @@ export function notBeforeYmdFromStart(startAt: Date | null | undefined, todayYmd
 }
 
 /**
+ * Default hour/day for the first-save «С какого дня и часа начать?» dialog.
+ * Current Baku hour floored to :00; before clinic open → opening hour; after close → next civil day opening.
+ */
+export function defaultSaxlaDialogStart(input: {
+  now: Date;
+  dayStartHour: number;
+  dayEndHour: number;
+}): { ymd: string; hour: number } {
+  const nowHour = bakuHourMinute(input.now).hour;
+  let hour = nowHour;
+  let ymd = bakuDateKey(input.now);
+  if (hour < input.dayStartHour) hour = input.dayStartHour;
+  if (hour >= input.dayEndHour) {
+    ymd = addBakuDays(ymd, 1);
+    hour = input.dayStartHour;
+  }
+  return { ymd, hour };
+}
+
+/**
  * Later Saxla, when the dialog is not shown again.
- * Before the remembered hour, search from that hour. Once the clock has reached it, search from the current hour.
- * A passed morning stays closed. No remembered hour means the current hour, not clinic open.
+ * When a remembered hour exists, search always starts at that hour (same civil day), not the current hour.
+ * No remembered hour → current hour (not clinic open). After today's clinic close → next day at that hour.
  */
 export function saxlaRepeatClock(input: {
   now: Date;
@@ -155,11 +175,19 @@ export function saxlaRepeatClock(input: {
     input.rememberedHour != null && input.rememberedHour >= 0 && input.rememberedHour <= 23
       ? input.rememberedHour
       : null;
-  let hour = Math.max(remembered ?? nowHour, nowHour, input.dayStartHour);
   let ymd = bakuDateKey(input.now);
-  if (hour >= input.dayEndHour) {
-    ymd = addBakuDays(ymd, 1);
-    hour = input.dayStartHour;
+  let hour: number;
+  if (remembered != null) {
+    hour = Math.max(remembered, input.dayStartHour);
+    if (nowHour >= input.dayEndHour) {
+      ymd = addBakuDays(ymd, 1);
+    }
+  } else {
+    hour = Math.max(nowHour, input.dayStartHour);
+    if (hour >= input.dayEndHour) {
+      ymd = addBakuDays(ymd, 1);
+      hour = input.dayStartHour;
+    }
   }
   return parseBakuDateTime(ymd, `${String(hour).padStart(2, "0")}:00`);
 }

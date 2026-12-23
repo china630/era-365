@@ -1,4 +1,5 @@
 import {
+  defaultSaxlaDialogStart,
   nextWorkingYmd,
   notBeforeYmdFromStart,
   saxlaFirstClock,
@@ -62,6 +63,41 @@ describe("notBeforeYmdFromStart", () => {
   });
 });
 
+describe("defaultSaxlaDialogStart", () => {
+  it("floors to the current hour at 14:35", () => {
+    const point = defaultSaxlaDialogStart({
+      now: parseBakuDateTime("2026-11-02", "14:35"),
+      dayStartHour: 9,
+      dayEndHour: 17,
+    });
+    expect(point).toEqual({ ymd: "2026-11-02", hour: 14 });
+  });
+
+  it("uses clinic open before opening and next day after close", () => {
+    expect(
+      defaultSaxlaDialogStart({
+        now: parseBakuDateTime("2026-11-02", "08:20"),
+        dayStartHour: 9,
+        dayEndHour: 17,
+      }),
+    ).toEqual({ ymd: "2026-11-02", hour: 9 });
+    expect(
+      defaultSaxlaDialogStart({
+        now: parseBakuDateTime("2026-11-02", "16:40"),
+        dayStartHour: 9,
+        dayEndHour: 17,
+      }),
+    ).toEqual({ ymd: "2026-11-02", hour: 16 });
+    expect(
+      defaultSaxlaDialogStart({
+        now: parseBakuDateTime("2026-11-02", "17:05"),
+        dayStartHour: 9,
+        dayEndHour: 17,
+      }),
+    ).toEqual({ ymd: "2026-11-03", hour: 9 });
+  });
+});
+
 describe("saxlaRepeatClock", () => {
   const now = parseBakuDateTime("2026-11-02", "12:26");
 
@@ -71,15 +107,28 @@ describe("saxlaRepeatClock", () => {
     expect(bakuHourMinute(clock).hour).toBe(13);
   });
 
-  it("uses the current hour once the remembered hour has passed", () => {
+  it("keeps the remembered hour after it has passed on the same day", () => {
     const later = parseBakuDateTime("2026-11-02", "15:10");
     const clock = saxlaRepeatClock({ now: later, rememberedHour: 13, dayStartHour: 9, dayEndHour: 17 });
-    expect(bakuHourMinute(clock).hour).toBe(15);
+    expect(bakuDateKey(clock)).toBe("2026-11-02");
+    expect(bakuHourMinute(clock).hour).toBe(13);
   });
 
   it("does not reopen the morning when nothing was remembered", () => {
     const clock = saxlaRepeatClock({ now, rememberedHour: null, dayStartHour: 9, dayEndHour: 17 });
     expect(bakuHourMinute(clock).hour).toBe(12);
+  });
+
+  it("moves remembered hour to the next day after clinic close", () => {
+    const evening = parseBakuDateTime("2026-11-02", "18:05");
+    const clock = saxlaRepeatClock({
+      now: evening,
+      rememberedHour: 15,
+      dayStartHour: 9,
+      dayEndHour: 17,
+    });
+    expect(bakuDateKey(clock)).toBe("2026-11-03");
+    expect(bakuHourMinute(clock).hour).toBe(15);
   });
 });
 

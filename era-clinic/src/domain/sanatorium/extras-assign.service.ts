@@ -12,7 +12,10 @@ import {
   assertAssignLineCount,
 } from "@/domain/sanatorium/assign-line-guard";
 import type { ContraindicationOverride } from "@/domain/sanatorium/contraindication-override";
-import { rethrowAssignGuard } from "@/domain/sanatorium/package-assign.service";
+import {
+  rethrowAssignGuard,
+  resolvePackageStart,
+} from "@/domain/sanatorium/package-assign.service";
 import { requestOrganizationId } from "@/lib/request-organization";
 import { placeConfirmedProcedures } from "@/lib/treatment-planner.service";
 import {
@@ -223,6 +226,7 @@ export async function prescribeExtras(
   lines: ExtraPrescribeLine[],
   actorUserId?: string | null,
   override?: ContraindicationOverride | null,
+  explicitStartAt?: Date | null,
 ): Promise<{
   orderIds: string[];
   labOrderIds: string[];
@@ -237,10 +241,11 @@ export async function prescribeExtras(
 }> {
   if (!inEpisodeWrite()) {
     return withEpisodeWriteLock(episodeId, () =>
-      prescribeExtras(episodeId, lines, actorUserId, override),
+      prescribeExtras(episodeId, lines, actorUserId, override, explicitStartAt),
     );
   }
   const episode = await loadEpisode(episodeId);
+  const searchStart = await resolvePackageStart(episodeId, explicitStartAt ?? null);
   try {
     assertAssignLineCount(lines.length);
     await applyAssignLineGuards(episodeId, lines, override);
@@ -410,7 +415,7 @@ export async function prescribeExtras(
       .filter((row) => row.schedulingMode === "OPEN")
       .map((row) => row.id);
     if (fixedIds.length > 0) {
-      const held = await seatUnpaidExtras(fixedIds);
+      const held = await seatUnpaidExtras(fixedIds, searchStart);
       misses.push(
         ...held.map((row) => ({ ...row, schedulingMode: "FIXED" as const })),
       );
@@ -418,7 +423,7 @@ export async function prescribeExtras(
     // OPEN = day-bucket across stay (no cabin). Pay keeps the pin; nurse seats on arrival.
     if (openIds.length > 0) {
       misses.push(
-        ...(await pinUnpaidOpenExtras(openIds, episodeId)).map((row) => ({
+        ...(await pinUnpaidOpenExtras(openIds, episodeId, searchStart)).map((row) => ({
           ...row,
           schedulingMode: "OPEN" as const,
         })),
@@ -532,6 +537,7 @@ async function stayEndForOrders(ids: string[]): Promise<Date | undefined> {
 /** Place as PROPOSED, then return seated rows to PENDING_PAY. Every miss is returned. A stay-horizon miss is also held for the checkout question. */
 async function seatUnpaidExtras(
   ids: string[],
+  startAt: Date,
 ): Promise<
   Array<{
     orderId: string;
@@ -560,6 +566,7 @@ async function seatUnpaidExtras(
     const placement = await placeConfirmedProcedures(ids, {
       scheduleBefore: await stayEndForOrders(ids),
       deadlineMs: Date.now() + SAXLA_SEATING_BUDGET_MS,
+      startAt,
     });
     reported = placement.failures.map((row) => ({
       orderId: row.orderId,
@@ -640,6 +647,7 @@ async function seatUnpaidExtras(
 async function pinUnpaidOpenExtras(
   ids: string[],
   episodeId: string,
+  startAt: Date,
 ): Promise<
   Array<{ orderId: string; procedureCode: string; procedureName: string; reason: string; ymd?: string }>
 > {
@@ -670,7 +678,7 @@ async function pinUnpaidOpenExtras(
     );
     const pinned = await pinOpenAttendanceOrders(ids, {
       scheduleBefore,
-      startAt: new Date(),
+      startAt,
     });
     failures = pinned.failures;
   } catch (err) {
