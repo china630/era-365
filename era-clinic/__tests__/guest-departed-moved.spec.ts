@@ -340,10 +340,7 @@ describe("hotel person-level lifecycle (Depart / Move)", () => {
         data: { roomNumber: "805" },
       }),
     );
-    expect(mockedVisits.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: { roomNumber: "805" },
-      }),
-    );
+    // Episode.roomNumber is SoT; Visit header room is not duplicated on ROOM_CHANGED.
+    expect(mockedVisits.updateMany).not.toHaveBeenCalled();
   });
 });
