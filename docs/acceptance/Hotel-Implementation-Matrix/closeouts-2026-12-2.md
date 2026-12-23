@@ -84,5 +84,7 @@
 
 **CI prepay test + Prisma delegate (2026-12-23, PR #201):** Jest suite for charge-cap spec; `@era/satellite-kit` `FiscalSaleQueuePrismaDelegate` loosened for satellite `next build`. Proof: CI satellite matrix. No Scaffold ✅ change. `era-readiness-matrix` N/A.
 
+**Fiscal metadata typing (2026-12-23, PR #201):** `postPayment` omits optional `prepayDepositIds` from sale metadata when empty (Next `tsc` build). No Scaffold ✅ change. `era-readiness-matrix` N/A.
+
 ---
 
