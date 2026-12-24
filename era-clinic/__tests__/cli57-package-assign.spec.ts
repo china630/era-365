@@ -6,6 +6,7 @@ import {
   paramsLinesFromOrder,
   mergeParamLines,
   assignedAggGroupKey,
+  packageAssignOrderSeatedOnPlan,
   pickAdjustCancellations,
   isPackagePoolCode,
   isEntitlementBucket,
@@ -225,6 +226,14 @@ describe("CLI-57 package assign helpers", () => {
         { locale: "ru" },
       ),
     ).toEqual(["Поясница"]);
+  });
+
+  it("packageAssignOrderSeatedOnPlan counts cabin or non-PROPOSED only", () => {
+    expect(
+      packageAssignOrderSeatedOnPlan({ resourceId: "cab-1", status: "PROPOSED" }),
+    ).toBe(true);
+    expect(packageAssignOrderSeatedOnPlan({ resourceId: null, status: "PROPOSED" })).toBe(false);
+    expect(packageAssignOrderSeatedOnPlan({ resourceId: null, status: "SCHEDULED" })).toBe(true);
   });
 
   it("assignedAggGroupKey keeps one card per regime and splits a different regime", () => {

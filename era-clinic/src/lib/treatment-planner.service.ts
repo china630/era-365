@@ -250,8 +250,9 @@ export type CabinScanBag = {
   groupHolds?: Awaited<ReturnType<typeof listGroupHoldViews>>;
   groupHoldsStamp?: string;
   resourceByCode?: Map<string, Awaited<ReturnType<typeof prisma.resource.findMany>>[number]>;
-  /** Remembered Saxla clock for days after today inside one save. */
+  /** Remembered Saxla clock; applies only on `courseStartYmd`. */
   courseSearchHm?: { hour: number; minute: number };
+  courseStartYmd?: string;
 };
 
 async function placementAllocExtra(
@@ -720,6 +721,7 @@ export async function placeConfirmedProcedures(
     deadlineMs,
     groupHolds: await groupHoldsForScan(bag, today, horizonEndYmd),
     courseHm: bag?.courseSearchHm,
+    courseStartYmd: bag?.courseStartYmd,
   });
 
   const failures = [...untyped, ...sexFailures, ...scanned.failures];

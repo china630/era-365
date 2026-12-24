@@ -65,11 +65,20 @@ describe("pinSearchFrom", () => {
     expect(bakuHourMinute(from).hour).toBe(9);
   });
 
-  it("opens later pin days at remembered course hm when today is bumped", () => {
+  it("opens pin days after course start at day open, not remembered hm", () => {
     const now = parseBakuDateTime("2026-12-23", "14:30");
-    const from = pinSearchFrom(now, "2026-12-24", 9, { hour: 10, minute: 30 }, "2026-12-23", 5);
+    const from = pinSearchFrom(
+      now,
+      "2026-12-24",
+      9,
+      { hour: 10, minute: 30 },
+      "2026-12-23",
+      5,
+      undefined,
+      "2026-12-23",
+    );
     expect(bakuDateKey(from)).toBe("2026-12-24");
-    expect(bakuHourMinute(from)).toEqual({ hour: 10, minute: 30 });
+    expect(bakuHourMinute(from)).toEqual({ hour: 9, minute: 0 });
   });
 });
 
@@ -250,7 +259,7 @@ describe("scanProcedureSlots", () => {
     });
     expect(result.failures).toEqual([]);
     expect(result.planned[0]?.slotStart.getTime()).toBe(
-      parseBakuDateTime("2026-10-19", "09:00").getTime(),
+      parseBakuDateTime("2026-10-19", "08:00").getTime(),
     );
   });
 });
@@ -799,7 +808,18 @@ describe("evaluateCandidateSlot", () => {
 });
 
 describe("placementBlockReason", () => {
-  const empty = { day_full: 0, same_day: 0, no_staff: 0, closed: 0, staff_busy: 0, cabin_busy: 0, rule: 0 };
+  const empty = {
+    day_full: 0,
+    same_day: 0,
+    no_staff: 0,
+    closed: 0,
+    staff_busy: 0,
+    cabin_busy: 0,
+    rule: 0,
+    patient_rest: 0,
+    lunch: 0,
+    rest_before_close: 0,
+  };
 
   it("prefers day_full when the package cap rejected every slot", () => {
     expect(placementBlockReason(true, false, { ...empty, day_full: 12 })).toBe("day_full");
@@ -808,6 +828,60 @@ describe("placementBlockReason", () => {
   it("still reports no_staff when the duty pool was empty", () => {
     expect(placementBlockReason(true, false, empty)).toBe("no_staff");
   });
+
+  it("prefers patient_rest over generic rule when both were scanned", () => {
+    expect(
+      placementBlockReason(true, true, { ...empty, rule: 40, patient_rest: 3 }),
+    ).toBe("patient_rest");
+  });
+
+  it("prefers rest_before_close over rule on a short day", () => {
+    expect(
+      placementBlockReason(true, true, { ...empty, rule: 8, rest_before_close: 2 }),
+    ).toBe("rest_before_close");
+  });
+});
+
+describe("short Saturday guest rest before close", () => {
+  const saturday = "2026-12-26";
+
+  it("classifies rest past 13:00 close as rest_before_close, not rule", () => {
+    const saturdayOrder: ScanOrder = {
+      ...order(),
+      patientRestMinutes: 15,
+      durationMin: 30,
+      dayEndHour: 13,
+      dayWindowByYmd: new Map([[saturday, { startHour: 9, endHour: 13 }]]),
+    };
+    const verdict = evaluateCandidateSlot({
+      order: saturdayOrder,
+      slotStart: parseBakuDateTime(saturday, "12:56"),
+      slotEnd: parseBakuDateTime(saturday, "12:59"),
+      packageCap: 8,
+      closedYmds: new Set(),
+      staffByTypeAndYmd: new Map([
+        [`type-1|${saturday}`, [{ id: "nurse-1", fullName: "A", code: "N1" }]],
+      ]),
+      rules: [],
+      rotationRules: [],
+      compatibilityRules: [],
+      patientSlots: [
+        {
+          code: "SVC-OTHER",
+          start: parseBakuDateTime(saturday, "12:00"),
+          end: parseBakuDateTime(saturday, "12:55"),
+          patientRestMinutes: 15,
+          inPackage: true,
+          countsForRest: true,
+        },
+      ],
+      rotationContext: [],
+      allocations: [],
+    });
+    expect(verdict.ok).toBe(false);
+    if (!verdict.ok) expect(verdict.reason).toBe("rest_before_close");
+  });
+
 });
 
 describe("isDayInvariantPinMiss", () => {
@@ -1237,17 +1311,96 @@ describe("paraffin substitute daily cap", () => {
 });
 
 describe("courseDaySearchStart", () => {
-  it("reuses remembered clock on later course days", () => {
-    const now = parseBakuDateTime("2026-12-23", "10:30");
+  const satWin = { startHour: 9, endHour: 13 };
+  const startYmd = "2026-12-23";
+  const todayYmd = "2026-12-23";
+
+  it("applies remembered hm only on the course start day", () => {
+    const now = parseBakuDateTime(todayYmd, "10:30");
     const win = { startHour: 9, endHour: 17 };
-    const hm = courseDaySearchStart("2026-12-24", "2026-12-23", now, win, { hour: 10, minute: 30 }, 30);
+    const first = courseDaySearchStart(startYmd, startYmd, todayYmd, now, win, { hour: 10, minute: 30 }, 30);
+    expect(bakuHourMinute(first)).toEqual({ hour: 10, minute: 30 });
+    const later = courseDaySearchStart("2026-12-24", startYmd, todayYmd, now, win, { hour: 10, minute: 30 }, 30);
+    expect(bakuHourMinute(later)).toEqual({ hour: 9, minute: 0 });
+  });
+
+  it("does not start before opening on start day", () => {
+    const now = parseBakuDateTime(startYmd, "10:30");
+    const win = { startHour: 9, endHour: 17 };
+    const hm = courseDaySearchStart(startYmd, startYmd, todayYmd, now, win, { hour: 8, minute: 0 }, 30);
     expect(bakuHourMinute(hm)).toEqual({ hour: 10, minute: 30 });
   });
 
-  it("does not start before that day's opening", () => {
-    const now = parseBakuDateTime("2026-12-23", "10:30");
-    const win = { startHour: 9, endHour: 17 };
-    const hm = courseDaySearchStart("2026-12-24", "2026-12-23", now, win, { hour: 8, minute: 0 }, 30);
-    expect(bakuHourMinute(hm)).toEqual({ hour: 9, minute: 0 });
+  it("opens later short Saturdays at 09:00 regardless of remembered hm", () => {
+    const now = parseBakuDateTime("2026-12-24", "12:49");
+    const sat = "2026-12-26";
+    for (const remembered of [
+      { hour: 13, minute: 0 },
+      { hour: 14, minute: 30 },
+      { hour: 16, minute: 0 },
+    ]) {
+      const hm = courseDaySearchStart(sat, "2026-12-24", "2026-12-24", now, satWin, remembered, 5);
+      expect(bakuHourMinute(hm)).toEqual({ hour: 9, minute: 0 });
+    }
+  });
+
+  it("on start day when hm is at short-day close, cursor is at civil close", () => {
+    const now = parseBakuDateTime("2026-12-26", "12:49");
+    const hm = courseDaySearchStart(
+      "2026-12-26",
+      "2026-12-26",
+      "2026-12-26",
+      now,
+      satWin,
+      { hour: 13, minute: 0 },
+      5,
+    );
+    expect(bakuHourMinute(hm)).toEqual({ hour: 13, minute: 0 });
+  });
+});
+
+describe("courseStartYmd scan", () => {
+  it("seats after first day from 09:00 while first day respects startHm", () => {
+    const busyAfternoon: ScanPatientSlot[] = [];
+    const day = "2026-12-29";
+    for (const start of ["14:00", "14:30", "15:00", "15:30", "16:00", "16:30"]) {
+      const slotStart = parseBakuDateTime(day, start);
+      busyAfternoon.push({
+        code: "OTHER",
+        start: slotStart,
+        end: new Date(slotStart.getTime() + 30 * 60_000),
+        patientRestMinutes: 0,
+        inPackage: true,
+        countsForRest: true,
+      });
+    }
+    const probe: ScanOrder = {
+      ...order(),
+      id: "massage-1",
+      procedureCode: "MASSAGE",
+      durationMin: 30,
+      dayEndHour: 17,
+      dayWindowByYmd: new Map([[day, { startHour: 9, endHour: 17 }]]),
+    };
+    const result = scanProcedureSlots({
+      orders: [probe],
+      now: parseBakuDateTime("2026-12-24", "12:49"),
+      slotMinutes: 5,
+      packageCap: 8,
+      horizonEndYmd: "2026-12-30",
+      closedYmds: new Set(),
+      staffByTypeAndYmd: new Map([[`type-1|${day}`, [{ id: "nurse-1", fullName: "A", code: "N1" }]]]),
+      rules: [],
+      rotationRules: [],
+      compatibilityRules: [],
+      patientSlots: busyAfternoon,
+      rotationContext: [],
+      allocations: [],
+      courseHm: { hour: 13, minute: 0 },
+      courseStartYmd: "2026-12-24",
+    });
+    expect(result.planned).toHaveLength(1);
+    expect(bakuDateKey(result.planned[0]!.slotStart)).toBe(day);
+    expect(bakuHourMinute(result.planned[0]!.slotStart).hour).toBe(9);
   });
 });

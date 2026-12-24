@@ -69,6 +69,8 @@ export const SLOT_REASON_MESSAGE: Record<PlacementFailureReason, string> = {
   checkout_noon: "On checkout day the procedure must finish by 12:00",
   rule: "Procedure rule conflict",
   patient_rest: "The guest has no free window: the procedure overlaps or the rest gap is too short",
+  rest_before_close:
+    "Not enough time before closing after the guest rest interval on a short working day",
   no_slot: "Selected time is outside working hours",
   past: "Cannot reschedule into the past",
   not_scheduled: "Only a scheduled procedure can be moved",

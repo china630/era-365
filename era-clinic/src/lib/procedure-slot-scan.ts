@@ -38,6 +38,7 @@ export type PlacementFailureReason =
   | "checkout_noon"
   | "rule"
   | "patient_rest"
+  | "rest_before_close"
   | "no_slot"
   | "past"
   | "not_scheduled"
@@ -46,25 +47,51 @@ export type PlacementFailureReason =
 
 export type CourseSearchHm = { hour: number; minute: number };
 
-/** Wall time on a course day: today uses `now`; later days use remembered hm (not before open). */
+export function courseHmMinutes(hm: CourseSearchHm): number {
+  return hm.hour * 60 + hm.minute;
+}
+
+/** True when remembered Saxla clock is at or past civil close (e.g. 13:00 on a 09–13 Saturday). */
+export function courseHmAtOrPastDayClose(courseHm: CourseSearchHm, win: DayHourWindow): boolean {
+  return courseHmMinutes(courseHm) >= win.endHour * 60;
+}
+
+/**
+ * Search cursor for a civil day. Remembered Saxla `courseHm` applies only on `startYmd`.
+ * Later course days always open at `dayOpen` (still never before `now` on today).
+ * When `startYmd` has `courseHm` at/after close, return civil close so the scanner advances.
+ */
 export function courseDaySearchStart(
   ymd: string,
+  startYmd: string,
   todayYmd: string,
   now: Date,
   win: DayHourWindow,
   courseHm: CourseSearchHm,
   slotMinutes: number,
 ): Date {
-  if (ymd === todayYmd) {
-    const open = bakuWallTime(bakuDayBounds(ymd).start, win.startHour);
+  const open = bakuWallTime(bakuDayBounds(ymd).start, win.startHour);
+  const notBeforeToday = (preferred: Date): Date => {
+    if (ymd !== todayYmd) return preferred.getTime() < open.getTime() ? open : preferred;
     const floor = now.getTime() > open.getTime() ? now : open;
-    return snapUpToSlot(floor, slotMinutes);
+    return preferred.getTime() < floor.getTime() ? floor : preferred;
+  };
+
+  if (ymd > startYmd) {
+    return snapUpToSlot(notBeforeToday(open), slotMinutes);
   }
-  const openMin = win.startHour * 60;
-  const courseMin = courseHm.hour * 60 + courseHm.minute;
-  const hour = Math.floor(Math.max(openMin, courseMin) / 60);
-  const minute = Math.max(openMin, courseMin) % 60;
-  return snapUpToSlot(bakuWallTime(bakuDayBounds(ymd).start, hour, minute), slotMinutes);
+  if (ymd < startYmd) {
+    return snapUpToSlot(notBeforeToday(open), slotMinutes);
+  }
+
+  if (courseHmAtOrPastDayClose(courseHm, win)) {
+    return bakuWallTime(bakuDayBounds(ymd).start, win.endHour, 0);
+  }
+  const courseMin = Math.max(courseHmMinutes(courseHm), win.startHour * 60);
+  const hour = Math.floor(courseMin / 60);
+  const minute = courseMin % 60;
+  const preferred = bakuWallTime(bakuDayBounds(ymd).start, hour, minute);
+  return snapUpToSlot(notBeforeToday(preferred), slotMinutes);
 }
 
 /** First pin day uses Saxla `now`; later pin days use the remembered course clock. */
@@ -76,13 +103,15 @@ export function pinSearchFrom(
   todayYmd?: string,
   slotMinutes = 5,
   dayWindowByYmd?: Map<string, DayHourWindow>,
+  courseStartYmd?: string,
 ): Date {
   if (!pinYmd) return now;
   const hm = courseHm ?? { hour: typeDayStartHour, minute: 0 };
   const win =
     dayWindowByYmd?.get(pinYmd) ?? { startHour: typeDayStartHour, endHour: 24 };
   const today = todayYmd ?? bakuDateKey(now);
-  return courseDaySearchStart(pinYmd, today, now, win, hm, slotMinutes);
+  const startYmd = courseStartYmd ?? today;
+  return courseDaySearchStart(pinYmd, startYmd, today, now, win, hm, slotMinutes);
 }
 
 /** Next working-hour start. 14:36 with a 17:00 close becomes 15:00. After the close, next morning. */
@@ -220,6 +249,9 @@ export type PlacementBlockCounts = {
   cabin_busy: number;
   staff_busy: number;
   rule: number;
+  patient_rest: number;
+  lunch: number;
+  rest_before_close: number;
 };
 
 /** One civil day's verdict. Cabin/staff free windows are Baku `HH:MM–HH:MM` ranges on that ymd. */
@@ -317,13 +349,14 @@ function windowForDay(
 function dayOpenCursor(
   nextYmd: string,
   order: Pick<ScanOrder, "typeHours" | "dayEndHour" | "dayWindowByYmd">,
+  startYmd: string,
   todayYmd: string,
   now: Date,
   courseHm: CourseSearchHm,
   slotMinutes: number,
 ): Date {
   const nextWin = windowForDay(order, nextYmd);
-  return courseDaySearchStart(nextYmd, todayYmd, now, nextWin, courseHm, slotMinutes);
+  return courseDaySearchStart(nextYmd, startYmd, todayYmd, now, nextWin, courseHm, slotMinutes);
 }
 
 function nextOpenSlot(
@@ -332,10 +365,11 @@ function nextOpenSlot(
   closed: Set<string>,
   horizonEndYmd: string,
   slotMinutes: number,
-  noonCheckoutYmd?: string,
-  courseHm?: CourseSearchHm,
-  todayYmd?: string,
-  scanNow?: Date,
+  noonCheckoutYmd: string | undefined,
+  courseHm: CourseSearchHm | undefined,
+  startYmd: string,
+  todayYmd: string | undefined,
+  scanNow: Date | undefined,
 ): Date | null {
   const hm = courseHm ?? { hour: order.typeHours.dayStartHour, minute: 0 };
   const today = todayYmd ?? bakuDateKey(cursor);
@@ -351,15 +385,15 @@ function nextOpenSlot(
       noonCheckoutYmd && ymd === noonCheckoutYmd ? Math.min(win.endHour, 12) : win.endHour;
     if (bakuHourMinute(d).hour >= endHour) {
       const nextYmd = addBakuDays(ymd, 1);
-      d = dayOpenCursor(nextYmd, order, today, now, hm, slotMinutes);
+      d = dayOpenCursor(nextYmd, order, startYmd, today, now, hm, slotMinutes);
       continue;
     }
     if (bakuHourMinute(d).hour < win.startHour) {
-      d = courseDaySearchStart(ymd, today, now, win, hm, slotMinutes);
+      d = courseDaySearchStart(ymd, startYmd, today, now, win, hm, slotMinutes);
     }
     if (closed.has(ymd)) {
       const nextYmd = addBakuDays(ymd, 1);
-      d = dayOpenCursor(nextYmd, order, today, now, hm, slotMinutes);
+      d = dayOpenCursor(nextYmd, order, startYmd, today, now, hm, slotMinutes);
       continue;
     }
     return d;
@@ -373,16 +407,17 @@ function nextMorning(
   closed: Set<string>,
   horizonEndYmd: string,
   slotMinutes: number,
-  noonCheckoutYmd?: string,
-  courseHm?: CourseSearchHm,
-  todayYmd?: string,
-  scanNow?: Date,
+  noonCheckoutYmd: string | undefined,
+  courseHm: CourseSearchHm | undefined,
+  startYmd: string,
+  todayYmd: string | undefined,
+  scanNow: Date | undefined,
 ): Date | null {
   const nextYmd = addBakuDays(bakuDateKey(from), 1);
   const hm = courseHm ?? { hour: order.typeHours.dayStartHour, minute: 0 };
   const today = todayYmd ?? bakuDateKey(from);
   const now = scanNow ?? from;
-  const d = dayOpenCursor(nextYmd, order, today, now, hm, slotMinutes);
+  const d = dayOpenCursor(nextYmd, order, startYmd, today, now, hm, slotMinutes);
   return nextOpenSlot(
     d,
     order,
@@ -391,6 +426,7 @@ function nextMorning(
     slotMinutes,
     noonCheckoutYmd,
     hm,
+    startYmd,
     today,
     now,
   );
@@ -655,6 +691,32 @@ export function restGap(
   return false;
 }
 
+/** True when mandatory guest rest after an existing slot leaves no time before civil day close. */
+function guestRestExtendsPastDayClose(
+  slots: ScanPatientSlot[],
+  startAt: Date,
+  durationMin: number,
+  endLimitHour: number,
+): boolean {
+  const key = bakuDateKey(startAt);
+  const dayClose = bakuWallTime(bakuDayBounds(key).start, endLimitHour);
+  const existing = slots.filter(
+    (slot) => slot.countsForRest && bakuDateKey(slot.start) === key,
+  );
+  for (const slot of existing) {
+    const need = Math.max(0, slot.patientRestMinutes);
+    if (need <= 0) continue;
+    if (startAt.getTime() < slot.end.getTime()) continue;
+    const earliestStart = new Date(slot.end.getTime() + need * 60_000);
+    const candidateStart = new Date(Math.max(startAt.getTime(), earliestStart.getTime()));
+    const candidateEnd = new Date(candidateStart.getTime() + durationMin * 60_000);
+    if (earliestStart.getTime() >= dayClose.getTime() || candidateEnd.getTime() > dayClose.getTime()) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export type CandidateSlotInput = {
   order: ScanOrder;
   slotStart: Date;
@@ -836,6 +898,9 @@ export function evaluateCandidateSlot(
     return fail("rule", true);
   }
   if (restGap(input.patientSlots, slotStart, slotEnd, order.patientRestMinutes)) {
+    if (guestRestExtendsPastDayClose(input.patientSlots, slotStart, order.durationMin, endLimit)) {
+      return fail("rest_before_close", true);
+    }
     return fail("patient_rest", true);
   }
 
@@ -910,6 +975,9 @@ export function placementBlockReason(
   if (blocks.same_day > 0) return "same_day";
   if (blocks.closed > 0) return "closed";
   if (!sawStaffPool) return "no_staff";
+  if (blocks.rest_before_close > 0) return "rest_before_close";
+  if (blocks.patient_rest > 0) return "patient_rest";
+  if (blocks.lunch > 0) return "lunch";
   const ranked = (Object.entries(blocks) as Array<[PlacementFailureReason, number]>)
     .filter(([, count]) => count > 0)
     .sort((a, b) => b[1] - a[1]);
@@ -931,7 +999,10 @@ function bumpBlockCount(blocks: PlacementBlockCounts, reason: PlacementFailureRe
   else if (reason === "closed") blocks.closed += 1;
   else if (reason === "staff_busy") blocks.staff_busy += 1;
   else if (reason === "cabin_busy" || reason === "group_hold") blocks.cabin_busy += 1;
-  else if (reason === "rule" || reason === "patient_rest" || reason === "lunch") blocks.rule += 1;
+  else if (reason === "rule") blocks.rule += 1;
+  else if (reason === "patient_rest") blocks.patient_rest += 1;
+  else if (reason === "lunch") blocks.lunch += 1;
+  else if (reason === "rest_before_close") blocks.rest_before_close += 1;
 }
 
 function emptyBlockCounts(): PlacementBlockCounts {
@@ -943,6 +1014,9 @@ function emptyBlockCounts(): PlacementBlockCounts {
     cabin_busy: 0,
     staff_busy: 0,
     rule: 0,
+    patient_rest: 0,
+    lunch: 0,
+    rest_before_close: 0,
   };
 }
 
@@ -1411,14 +1485,17 @@ export function scanProcedureSlots(input: {
   /** Wall-clock stop (Date.now()). Remaining orders miss with hitAttemptCap. */
   deadlineMs?: number;
   groupHolds?: import("@/domain/planning/group-hold").GroupHoldView[];
-  /** Later course days open at this wall clock (may differ from today's bumped `now`). */
+  /** Remembered Saxla clock; applies only on `courseStartYmd`. */
   courseHm?: CourseSearchHm;
+  /** First placement day (`startOn` or today). */
+  courseStartYmd?: string;
 }): { planned: PlannedPlacement[]; failures: PlacementFailure[]; budgetHit?: boolean } {
   const planned: PlannedPlacement[] = [];
   const failures: PlacementFailure[] = [];
   const occupancy = indexScanAllocations(input.allocations);
   const nowYmd = bakuDateKey(input.now);
   const courseHm: CourseSearchHm = input.courseHm ?? (bakuHourMinute(input.now) as CourseSearchHm);
+  const startYmd = input.courseStartYmd ?? nowYmd;
   let budgetHit = false;
   let dayViewCache: {
     slotsLen: number;
@@ -1460,7 +1537,16 @@ export function scanProcedureSlots(input: {
         : order.typeHours.dayStartHour;
       pushBudgetMiss(
         order,
-        pinSearchFrom(input.now, order.pinYmd, pinStartHour, courseHm, nowYmd, input.slotMinutes),
+        pinSearchFrom(
+          input.now,
+          order.pinYmd,
+          pinStartHour,
+          courseHm,
+          nowYmd,
+          input.slotMinutes,
+          undefined,
+          startYmd,
+        ),
       );
       continue;
     }
@@ -1475,7 +1561,16 @@ export function scanProcedureSlots(input: {
         : order.typeHours.dayStartHour;
       pushBudgetMiss(
         order,
-        pinSearchFrom(input.now, order.pinYmd, pinStartHour, courseHm, nowYmd, input.slotMinutes),
+        pinSearchFrom(
+          input.now,
+          order.pinYmd,
+          pinStartHour,
+          courseHm,
+          nowYmd,
+          input.slotMinutes,
+          undefined,
+          startYmd,
+        ),
       );
       continue;
     }
@@ -1500,6 +1595,8 @@ export function scanProcedureSlots(input: {
       courseHm,
       nowYmd,
       input.slotMinutes,
+      undefined,
+      startYmd,
     );
     let slotStart = nextOpenSlot(
       searchFrom,
@@ -1509,6 +1606,7 @@ export function scanProcedureSlots(input: {
       input.slotMinutes,
       input.noonCheckoutYmd,
       courseHm,
+      startYmd,
       nowYmd,
       input.now,
     );
@@ -1521,6 +1619,7 @@ export function scanProcedureSlots(input: {
         input.slotMinutes,
         input.noonCheckoutYmd,
         courseHm,
+        startYmd,
         nowYmd,
         input.now,
       );
@@ -1534,6 +1633,7 @@ export function scanProcedureSlots(input: {
         input.slotMinutes,
         input.noonCheckoutYmd,
         courseHm,
+        startYmd,
         nowYmd,
         input.now,
       );
@@ -1628,6 +1728,7 @@ export function scanProcedureSlots(input: {
           input.slotMinutes,
           input.noonCheckoutYmd,
           courseHm,
+          startYmd,
           nowYmd,
           input.now,
         );
@@ -1642,6 +1743,7 @@ export function scanProcedureSlots(input: {
           input.slotMinutes,
           input.noonCheckoutYmd,
           courseHm,
+          startYmd,
           nowYmd,
           input.now,
         );
@@ -1692,6 +1794,7 @@ export function scanProcedureSlots(input: {
                 input.slotMinutes,
                 input.noonCheckoutYmd,
                 courseHm,
+                startYmd,
                 nowYmd,
                 input.now,
               )
@@ -1716,6 +1819,7 @@ export function scanProcedureSlots(input: {
               input.slotMinutes,
               input.noonCheckoutYmd,
               courseHm,
+              startYmd,
               nowYmd,
               input.now,
             )
@@ -1727,6 +1831,7 @@ export function scanProcedureSlots(input: {
               input.slotMinutes,
               input.noonCheckoutYmd,
               courseHm,
+              startYmd,
               nowYmd,
               input.now,
             );
@@ -1810,7 +1915,19 @@ export function scanProcedureSlots(input: {
         orderId: order.id,
         procedureCode: order.procedureCode,
         procedureName: order.procedureName,
-        reason: hitAttemptCap && blocks.day_full + blocks.same_day + blocks.cabin_busy + blocks.rule + blocks.staff_busy + blocks.no_staff + blocks.closed === 0
+        reason:
+          hitAttemptCap &&
+          blocks.day_full +
+            blocks.same_day +
+            blocks.cabin_busy +
+            blocks.rule +
+            blocks.patient_rest +
+            blocks.rest_before_close +
+            blocks.lunch +
+            blocks.staff_busy +
+            blocks.no_staff +
+            blocks.closed ===
+            0
           ? "no_slot"
           : placementBlockReason(opened, sawStaffPool, blocks),
         ymd: lastYmd || order.pinYmd || undefined,

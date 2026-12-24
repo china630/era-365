@@ -126,7 +126,7 @@ export function formatAssignDayVerdicts(
     .join("; ");
 }
 
-function missUnits(miss: AssignToastMiss): number {
+export function missUnits(miss: AssignToastMiss): number {
   if (typeof miss.qty === "number" && Number.isFinite(miss.qty) && miss.qty > 0) {
     return Math.floor(miss.qty);
   }
@@ -165,6 +165,7 @@ export function packageAssignMissReasonText(
   if (reason === "day_full") return t("packageAssignMissDayFull");
   if (reason === "same_day") return t("packageAssignMissSameDay");
   if (reason === "rule") return t("packageAssignMissRule");
+  if (reason === "rest_before_close") return t("packageAssignMissRestBeforeClose");
   if (reason === "patient_rest") return t("packageAssignMissPatientRest");
   if (reason === "no_slot") return t("packageAssignMissNoSlot");
   if (reason === "anamnesis") return t("packageAssignMissAnamnesis");

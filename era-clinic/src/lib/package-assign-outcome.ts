@@ -143,6 +143,8 @@ export function packageAssignMissAdviceKey(
       return "packageAssignAdviceRule";
     case "patient_rest":
       return "packageAssignAdvicePatientRest";
+    case "rest_before_close":
+      return "packageAssignAdviceRestBeforeClose";
     case "no_slot":
       return "packageAssignAdviceNoSlot";
     case "anamnesis":
